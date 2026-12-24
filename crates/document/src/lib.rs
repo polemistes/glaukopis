@@ -582,6 +582,9 @@ pub struct Section {
     /// the typesetting). Where the design has no such id it does nothing.
     #[serde(rename = "as", skip_serializing_if = "Option::is_none")]
     pub as_: Option<String>,
+    /// What the document type that it came with calls it, by which the boxes of the design name it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub given: Option<String>,
     /// Whether the element says its name is printed as a heading, which wins
     /// over what its level says; nothing where it says nothing.
     #[serde(skip_serializing_if = "Option::is_none")]

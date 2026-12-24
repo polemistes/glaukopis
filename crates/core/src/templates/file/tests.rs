@@ -73,8 +73,10 @@ fn memoir(on: &Computer) -> (String, String, String) {
     mine.fonts = vec![font_hash.clone()];
     mine.design = Some(json!({
         "styles": {"text": {"font": OWN, "size": 12}},
-        "pages": {"text": {"boxes": [{"carries": {"image": {"file": mark, "extension": "png", "alt": "Mark"}}}]}},
+        "pages": {"text": {"boxes": {"mark": {"carries": {"element": "mark"}}}}},
     }));
+    let image = json!({"kind": "figure", "id": "f", "file": mark, "extension": "png", "alt": "Mark"});
+    mine.elements.push(serde_json::from_value(json!({"id": "mark", "name": "Mark", "blocks": [image]})).unwrap());
     let saved = on.templates.save_own(mine).unwrap();
     (saved.id, font_hash, mark)
 }
@@ -89,6 +91,7 @@ fn a_type_given_as_a_file_comes_back_whole_with_its_fonts_pictures_and_style_on_
     assert_eq!((taken.id.as_str(), taken.name.as_str(), taken.group), (id.as_str(), "My memoir", Group::Own));
     assert_eq!(b.own_types().len(), 1, "it is listed at once");
     assert_eq!(b.templates.design_of(&id), a.templates.design_of(&id), "its pages are the same");
+    assert_eq!(b.templates.get(&id).unwrap().elements, a.templates.get(&id).unwrap().elements);
     // The files are the library's, by their hashes, and the font is a font.
     let library = b.library.lock().unwrap();
     assert_eq!(library.file_view(&font).unwrap().kind, FileKind::Font);
@@ -215,14 +218,13 @@ fn a_file_that_does_not_read_or_reaches_outside_is_refused_and_nothing_of_it_is_
 }
 
 #[test]
-fn the_pictures_a_design_holds_are_found_wherever_they_are_said() {
+fn the_pictures_in_the_elements_of_a_type_are_found_wherever_they_stand() {
     let h = |c: char| c.to_string().repeat(64);
-    let said = json!({
-        "design": {"pages": {"text": {"boxes": [{"carries": {"image": {"file": h('a')}}}, {"carries": "text"}]}}},
-        "choices": [{"id": "x", "options": [{"id": "y", "design": {"pages/cover/boxes": [{"carries": {"image": {"file": h('b')}}}]}}]}],
-        "other": {"image": {"file": h('c')}},
-        "again": {"carries": {"image": {"file": h('a')}}},
-        "not a hash": {"carries": {"image": {"file": "../x"}}},
-    });
-    assert_eq!(pictures_in(&said), vec![h('a'), h('b')]);
+    let image = |file: String| json!({"kind": "figure", "file": file});
+    let elements = json!([
+        {"id": "mark", "blocks": [image(h('a')), {"kind": "row", "items": [image(h('b')), image(h('a'))]}]},
+        {"id": "text", "under": [{"blocks": [image(h('c')), image("../x".into())]}]},
+    ]);
+    let template = Template { elements: serde_json::from_value(elements).unwrap(), ..Default::default() };
+    assert_eq!(pictures_in(&template).unwrap(), vec![h('a'), h('b'), h('c')]);
 }

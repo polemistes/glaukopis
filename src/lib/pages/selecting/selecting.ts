@@ -22,15 +22,16 @@ import { samePlace } from '../under';
 /** The stream a box is read in; none where it holds no words. */
 export function streamOf(box: MapBox, page: number): string | null {
   switch (box.carries) {
-    case 'words':
     case 'name':
     case 'number':
       return `${page}/${box.name}`;
     case 'notes':
       return 'notes';
-    case 'image':
     case 'nothing':
       return null;
+    // What a box contains is a text of its own, whatever pages it goes through.
+    case 'element':
+      return `element ${box.said ?? ''}`;
     default:
       return 'text';
   }

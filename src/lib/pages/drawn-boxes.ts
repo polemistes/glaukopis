@@ -8,15 +8,15 @@
  * from the margins, and whatever else is said of it. Which page that is
  * follows from what the adjustment is kept by:
  *
- * - *what it names*, where that begins on the page: the adjustment is kept
- *   by the element that is named, or that has the picture, without a place,
- *   and the box stands on the page where the text comes to where that was
- *   written. So a text that is taken out of the text it stood in, and a
- *   picture that is placed, go with what is about them;
+ * - *what it names*, where that is in the text of the document and begins on
+ *   the page: the adjustment is kept by the element that is named, or that has
+ *   the picture, without a place, and the box stands on the page where the text
+ *   comes to where that was written. So a picture that is placed goes with what
+ *   is about it;
  * - *a letter of the page*, that in the middle of its text, of what is not in
- *   what the box names: the box stands on the page that has that letter, as
- *   all that is said of one page does, and so on the page that has the greater
- *   part of the text it was drawn beside (`letterOf`);
+ *   what the box names nor the same on every page: the box stands on the page
+ *   that has that letter, as all that is said of one page does, and so on the
+ *   page that has the greater part of the text it was drawn beside (`letterOf`);
  * - *the document*, where the page has no letter: the first page.
  *
  * **On a page laid by hand** (`PageMap.own`) it is no adjustment: the page has
@@ -30,9 +30,10 @@
  * element it holds in, and from then on it is a box of the design as any
  * other (`MapBox.path`). That goes one way: undo takes it back.
  *
- * What a box names, an element or a picture, is out of the text it was
- * written in, and begins in the first box that names it; what has no room
- * goes on in the next. Deleting the last box that names it puts it back.
+ * What a box names, an element or a picture, begins in the first box that
+ * names it; what has no room goes on in the next. A picture of a text is out of
+ * that meanwhile, and stands in it again when the box is deleted; an element
+ * stays where it is in the document, and is on no page.
  *
  * **Carried to another page** (`carryBox`), by dragging it there, a box stands
  * where it was let go, said from that page's margins, and is kept as a box
@@ -46,10 +47,11 @@
 
 import type { BoxSaid, CarriesSaid, MapBox, MapThing, PageMap, Spot } from '$lib/api/pages';
 import { asStep, saidIn } from '$lib/document/design-paths';
-import { designSaidIn, sayDesignIn } from '$lib/document/designs';
+import { designOf, designSaidIn, sayDesignIn } from '$lib/document/designs';
 import type { Adjusted, Adjustment } from '$lib/project/model/changing/designs';
 import type { Project } from '$lib/project/model/project.svelte';
 import { newId } from '$lib/util/id';
+import { isInText } from './boxes/contained';
 import { designPath } from './laying';
 
 /** A part of a page, in points from its top left corner. */
@@ -112,15 +114,25 @@ const isIn = (project: Project, id: string | null, over: string) =>
 const things = (map: PageMap) => map.boxes.flatMap((box) => box.things);
 const firstLetter = (thing: MapThing) => thing.lines?.[0]?.words[0]?.[2] ?? 0;
 
+/** Whether a box has the same on every page that has it, as the design of the document says it: its letters are of no one page. */
+function isTheSame(project: Project, at: string, box: MapBox): boolean {
+  if (box.drawn || !box.path || box.carries !== 'element') return false;
+  const { design = {}, changes = [] } = designOf(project, at);
+  const said = [design, ...changes].map((one) => saidIn(one, `${box.path}/same`));
+  return said.findLast((one) => one !== undefined) === true;
+}
+
 /**
  * The letter in the middle of the text of a page, of what is `outside` what a
  * box names: of the running text where there is some, else of all that stands
- * on the page. A box that goes with it stands on the page that has the greater
- * part of that text, whatever comes before it. Nothing where no word is there.
+ * on the page and not on others too. A box that goes with it stands on the page
+ * that has the greater part of that text, whatever comes before it. Nothing
+ * where no word is there.
  */
 export function letterOf(
   map: PageMap,
   outside: (element: string | null) => boolean = () => true,
+  isSame: (box: MapBox) => boolean = () => false,
 ): (Spot & { element: string }) | null {
   const words = (boxes: PageMap['boxes']) =>
     boxes
@@ -130,7 +142,7 @@ export function letterOf(
         (thing.lines ?? []).flatMap((line) => line.words.map((word) => ({ thing, word }))),
       );
   const running = words(map.boxes.filter((box) => box.carries === 'text'));
-  const all = running.length ? running : words(map.boxes);
+  const all = running.length ? running : words(map.boxes.filter((box) => !isSame(box)));
   const middle = all[Math.floor(all.length / 2)];
   if (!middle?.thing.place.element) return null;
   const { element, steps } = middle.thing.place;
@@ -145,7 +157,8 @@ const begins = (thing: MapThing, element: string) => {
 /**
  * What a box on a page is kept by, and so which page it goes with (see the
  * head of this file). `home` is where a picture that it names stands on this
- * page, where it does; an element that it names is looked for on the page.
+ * page, where it does; an element of the text that it names is looked for on
+ * the page.
  */
 export function keptBy(
   project: Project,
@@ -157,22 +170,26 @@ export function keptBy(
   const named = namedBy(carries);
   const element =
     carries && typeof carries === 'object' && 'element' in carries ? carries.element : null;
-  if (element && things(map).some((thing) => begins(thing, element))) return { element };
+  const inText = !!element && isInText(project, element, at);
+  if (inText && things(map).some((thing) => begins(thing, element))) return { element };
   if (named && !element && home) return { element: home.element };
   // A letter of the page that is not in what the box names, which stands wherever the box does.
   const outside = (id: string | null) => !element || !isIn(project, id, element);
-  const middle = letterOf(map, outside);
+  const isSame = (box: MapBox) => isTheSame(project, at, box);
+  const middle = letterOf(map, outside, isSame);
   if (middle) return { element: middle.element, from: { steps: middle.steps, at: middle.at } };
   const { from } = map;
   if (from?.element && outside(from.element))
     return { element: from.element, from: { steps: from.steps, at: from.at } };
-  const other = things(map).find((thing) => thing.place.element && outside(thing.place.element));
+  const other = things({ ...map, boxes: map.boxes.filter((box) => !isSame(box)) }).find(
+    (thing) => thing.place.element && outside(thing.place.element),
+  );
   if (other?.place.element)
     return {
       element: other.place.element,
       from: { steps: other.place.steps, at: firstLetter(other) },
     };
-  return { element: element ?? at };
+  return { element: inText ? element : at };
 }
 
 /** A box as the adjustment that keeps it. */

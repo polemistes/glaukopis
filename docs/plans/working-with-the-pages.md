@@ -633,7 +633,7 @@ all settings, levels, page numbers, texts in step, *Keep page breaks*, the marks
   Nothing is converted.
 - Then the caption that belonged to the image or the table, and the number of the equation, are taken out of the engine.
 
-### 4. *Boxes*, and the document types
+### 4. *Boxes*, and the document types (done 2026-12-24)
 
 - **The element *Boxes*** is made by the first that needs it, under the typeset element and last there. It is *Not
   printed* and has a mark of its own, and its name is in the language of the document. *New texts in* chooses another.
@@ -882,6 +882,19 @@ Each in a sentence or two, in plain words: what was not settled, what was chosen
 - **Drawing round boxes** begins where nothing is, and leaves out the main text, the notes, the header and the page number.
 - **A line of *Layers* that is dragged** puts its box in front of another or behind it on that page alone, and the text goes
   through its boxes as before.
+- **A *Plain document* has no page number**, since its design has no box for one. What a type brings is what its design names.
+- **What is added last to a document goes before *Boxes***, which stays the last; and *Boxes* goes where another type is chosen and
+  nothing is left in it.
+- **What keeps an element that a type brought**, where another type is chosen, is that the writer has written in it, put something under
+  it, or had another box show it. A new name alone does not.
+- **An element that an option brought** goes when the option is turned off, unless it was written in; then it is there again when the
+  option comes back.
+- **An element that is typeset no more keeps its own *Boxes***, apart from those of the document it is in.
+- ***Page number* stands in the list of what a box can contain**, so that one is as easy to get as before. It is an element that is the same
+  on each page.
+- **What is the same on each page** has no *Box 2 of 3*, and is never kept with a place in the text.
+- **An element that is saved into a type of the writer's own** is the writer's in that document, and is not taken away with the type.
+- **A map tells of a box that is the same on each page**, so that drawing round boxes leaves the header and the page number out.
 
 ## To tell the owner
 
@@ -895,3 +908,8 @@ When all is finished: what could be lost of the owner's own files, and what was 
   leaves the project as it is.
 - **On the phone** a paragraph with nothing in it but a citation or a field now counts as text.
 - **Not built**: *Ctrl+A* takes all boxes of a page in the sketch. The plan says nothing of it.
+- **Documents that are there already** get no elements in *Boxes* by themselves: their headers and page numbers are gone from the pages until the
+  document type is chosen again. An image that a design held itself, as a mark on a cover, is no longer in the project.
+- **The leaflet**: its front, back and flap can show new texts, or what is *Not printed*, but not what stands in the text, since its
+  inside has that.
+- **In files for Word, Writer and LaTeX** the headers and the page numbers of a type are not written for now.

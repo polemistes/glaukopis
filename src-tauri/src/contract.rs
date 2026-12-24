@@ -872,6 +872,7 @@ fn what_is_sent_is_what_the_interface_declares() {
             path: Some("pages/text/boxes/text".into()),
             by_line: carries == "notes",
             drawn: carries == "nothing",
+            same: carries == "element",
             columns: if carries == "text" { vec![(72.0, 140.0), (232.0, 140.0)] } else { Vec::new() },
             x: 72.0,
             y: 72.0,
@@ -1558,7 +1559,7 @@ fn what_is_sent_is_what_the_interface_declares() {
     put("template", "templates.Template", &templates.get("plain").unwrap());
     put("templateSummaries", "templates.TemplateSummary[]", &templates.list());
     let for_type = glaukopis_core::pages::Design::for_type(
-        serde_json::json!({"pages": {"page-a": {"own": true}}, "uses": {"all": {"page": "page-a"}}}),
+        serde_json::json!({"pages": {"page-a": {"own": true}}, "uses": {"#e1": {"page": "page-a"}}}),
         &[],
     )
     .unwrap();

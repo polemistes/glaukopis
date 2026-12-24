@@ -468,8 +468,13 @@ impl Block {
                 let (up, down) = paragraph.text.reach(line);
                 let more = |by: f64| if by > 0.01 { by } else { 0.0 };
                 let (over, under) = (more(up - self.reach.0), more(down - self.reach.1));
-                let band = self.band.0.max(up + over.min(1.0)) + line.over(&paragraph.text.ready).unwrap_or(0.0);
-                (band.max(0.0), self.band.1.max(down + under.min(1.0)), down)
+                // Where lines may stand closer than the letters are high, only what is higher than those moves them apart.
+                let apart = |band: f64, reach: f64, over: f64| match self.look.closer && over <= 0.0 {
+                    true => band,
+                    false => band.max(reach + over.min(1.0)),
+                };
+                let band = apart(self.band.0, up, over) + line.over(&paragraph.text.ready).unwrap_or(0.0);
+                (band.max(0.0), apart(self.band.1, down, under), down)
             }
             _ => (self.band.0, self.band.1, self.reach.1),
         }

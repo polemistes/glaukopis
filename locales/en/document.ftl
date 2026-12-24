@@ -86,3 +86,15 @@ document-article = Article
 document-subsection = Subsection
 document-subsubsection = Subsubsection
 document-slide = Slide
+# The element in which what the boxes on the pages show stands: the header, the number of the page, a title page.
+document-boxes = Boxes
+# What the elements in it are called that a document type brings: each has what it is called by, as a field.
+document-title = Title
+document-subtitle = Subtitle
+document-author = Author
+document-affiliation = Affiliation
+document-email = Email
+document-sender = Sender
+document-date = Date
+document-heading = Heading
+document-page-number = Page number

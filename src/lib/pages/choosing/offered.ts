@@ -13,7 +13,8 @@
 
 import type { LeanDocument } from '$lib/api/documents';
 import type { Design, PageMap, PagesRequest } from '$lib/api/pages';
-import type { TemplateGroup, TemplateSummary } from '$lib/api/templates';
+import type { Template, TemplateGroup, TemplateSummary } from '$lib/api/templates';
+import { broughtUnmade } from '$lib/document/boxes';
 import type { HeldType } from '$lib/project/model/changing/held-types';
 import { isMade } from '$lib/project/model/spots';
 
@@ -71,16 +72,25 @@ export function offeredTypes(
  * What a type's pages are asked for with: the request of the document's own
  * pages, under the type's key, with the type's design in the place of the one
  * held, and nothing of what the document says otherwise or of one page alone.
- * The fonts the type carries are sent beside those of the document.
+ * Its boxes show the elements that the type brings, as if they were there, and
+ * those that the type of the document gave it are none of them. The fonts the
+ * type carries are sent beside those of the document.
  */
-export function typeAsked(
-  asked: PagesRequest,
-  design: Design,
-  fonts: readonly string[] = [],
-): PagesRequest {
+export function typeAsked(asked: PagesRequest, type: Template, design: Design): PagesRequest {
   const { changes: _c, within: _w, types: _t, adjusted: _a, fonts: carried = [], ...rest } = asked;
-  const all = [...new Set([...carried, ...fonts])];
-  return { ...rest, design, ...(all.length ? { fonts: all } : {}) };
+  const all = [...new Set([...carried, ...(type.fonts ?? [])])];
+  const { boxed: _b, ...document } = asked.document;
+  const boxed = broughtUnmade(type, design, document.language);
+  return {
+    ...rest,
+    design,
+    document: {
+      ...document,
+      sections: document.sections.map(({ given: _g, ...section }) => section),
+      ...(boxed.length ? { boxed } : {}),
+    },
+    ...(all.length ? { fonts: all } : {}),
+  };
 }
 
 /**

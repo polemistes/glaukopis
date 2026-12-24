@@ -22,7 +22,7 @@ use super::adjusting::{
     NumbersSaid, On, Pin, There, line_of, said_of_words,
 };
 use super::asked::Answers;
-use super::carried::{How, Pages, Settled, Taken, figures, settle};
+use super::carried::{How, Pages, Settled, Taken, figures, once_for_each, settle};
 use super::cells::{self, Own, Parts, Ruled, TABLE};
 use super::counting::{Counted, Sign, Written};
 use super::design::{After, AuthorsAt, Design, Shown as NumberShown, Together};
@@ -226,6 +226,8 @@ pub struct Carried {
     pub same: bool,
     /// Of a text of its own: every how many of its lines show their number, and on which side, where they are counted.
     pub lines: Option<(u32, Side)>,
+    /// What the box says of its letters.
+    pub style: Said,
 }
 
 /// A paragraph.
@@ -558,6 +560,7 @@ pub(crate) fn read_counted(
     let figures = figures(&settled, &pages, &drawn);
     // What a box shows is a text of its own, whose levels and design are not those of the document.
     let mut row = row.to_vec();
+    once_for_each(&mut row, &mut settled, &mut within);
     own::settle(&mut row, &mut settled, &mut within, design, nearer);
     let row = &row[..];
     let mut reader = Reader {
@@ -735,7 +738,7 @@ pub(super) struct Here<'a> {
     /// The program makes it, and all that is printed counts as its text, letter
     /// by letter. The name of an element that is printed here again is without
     /// its notes, its marks of reference and the ends of its lines.
-    made: bool,
+    pub(super) made: bool,
 }
 
 impl Here<'_> {
@@ -784,7 +787,7 @@ impl<'a> Stands<'a> {
 
 /// What a paragraph stands in: the design that holds there, its style, how
 /// deep it is and in how many steps, what it stands after, and its box.
-type UnderKey = (usize, String, u32, u32, String, usize);
+type UnderKey = (usize, String, u32, u32, String, (usize, bool));
 
 pub(super) struct Reader<'a> {
     pub(super) doc: &'a Document,
@@ -870,7 +873,7 @@ impl<'a> Reader<'a> {
     /// All that is said of a paragraph that stands so.
     pub(super) fn under(&mut self, stands: Stands) -> Rc<Under> {
         let Stands { style, depth, steps, after } = stands;
-        let key = (self.by, style.to_owned(), depth, steps, after.to_owned(), self.box_);
+        let key = (self.by, style.to_owned(), depth, steps, after.to_owned(), (self.box_, self.is_same()));
         if let Some(under) = self.unders.get(&key) {
             return under.clone();
         }
@@ -888,10 +891,16 @@ impl<'a> Reader<'a> {
         under
     }
 
+    /// What is read now is the same on every page that has its box.
+    fn is_same(&self) -> bool {
+        matches!(self.lane, Lane::Box(n) if self.out.carried[n].same)
+    }
+
     /// What all that is said of a paragraph comes to.
     fn come_to(&mut self, said: Said, steps: u32) -> Rc<Under> {
         let mut look = self.design.look(&said);
         look.indent_start += f64::from(steps) * look.indent_step;
+        look.closer = self.is_same();
         self.marks += 1;
         Rc::new(Under { said, look: Arc::new(look), steps, id: self.marks })
     }
@@ -1098,7 +1107,15 @@ impl<'a> Reader<'a> {
         let same = taken.how.same;
         let lines = matches!(cargo, Cargo::Element(_)).then(|| counted_lines(self.of_text_at(self.out.elements.len())));
         let lines = lines.flatten();
-        self.out.carried.push(Carried { cargo, of, on: taken.on, apart: self.apart, same, lines });
+        self.out.carried.push(Carried {
+            cargo,
+            of,
+            on: taken.on,
+            apart: self.apart,
+            same,
+            lines,
+            style: taken.how.style.clone(),
+        });
         let lane = Lane::Box(self.out.carried.len() - 1);
         let before = (self.give(&taken.how.style), std::mem::replace(&mut self.lane, lane));
         let out = read(self);
@@ -2040,8 +2057,7 @@ impl<'a> Reader<'a> {
             ready.places.whole.push(from..ready.text.len());
         }
         // Of what is the same on every page a paragraph is not there where all that its fields say comes to nothing.
-        let same = matches!(self.lane, Lane::Box(n) if self.out.carried[n].same);
-        if same && ready.says == Some(false) && ready.fields.is_empty() {
+        if self.is_same() && ready.says == Some(false) && ready.fields.is_empty() {
             return None;
         }
         // A list keeps an item that nothing is written in, as the writer sees it stand there; and so is the paragraph there

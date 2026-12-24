@@ -23,6 +23,7 @@ import Pencil from '@lucide/svelte/icons/pencil';
 import Plus from '@lucide/svelte/icons/plus';
 import Scissors from '@lucide/svelte/icons/scissors';
 import Shapes from '@lucide/svelte/icons/shapes';
+import SquarePen from '@lucide/svelte/icons/square-pen';
 import Tag from '@lucide/svelte/icons/tag';
 import Trash2 from '@lucide/svelte/icons/trash-2';
 import { languages, t } from '$lib/i18n';
@@ -39,6 +40,7 @@ import { insertPartItems } from '$lib/document/adding-parts';
 import { kindColour } from './model/kinds';
 import { manageKinds, newKind } from './kinds.svelte';
 import { isTypeset, typesetAt, typesetOver } from '$lib/document/documents.svelte';
+import { newTextsIn } from '$lib/document/boxes';
 import { typesetFrom } from '$lib/document/held-types.svelte';
 import { addCataloguePart, levelByPlace, levelsAt } from '$lib/document/levels';
 import { askOwnPart } from './own-part.svelte';
@@ -61,7 +63,7 @@ import { router } from '$lib/state/router.svelte';
 import type { ProjectInfo } from '$lib/api/projects';
 import { makePortable, portable } from '$lib/projects/portable';
 import type { Project } from './model/project.svelte';
-import { PROJECT, STATUSES } from './model/types';
+import { PROJECT, STATUSES, type NodeRecord } from './model/types';
 import { subtree, topmost, type Tree } from './model/tree';
 import { elementFrom, saysWhence } from './from.svelte';
 import { carriedWithin, pickElement } from './picker.svelte';
@@ -496,6 +498,28 @@ export function labelItems(project: Project, ids: string[]): MenuItem[] {
   ];
 }
 
+/**
+ * *New texts here* for the menu of an element: what the writer writes in a new box of what is typeset over it goes in it,
+ * and in *Boxes* again where that is turned off. It is checked at *Boxes* where nothing else is said, and grey at an
+ * element that stands for another, which has nothing of its own.
+ */
+function newTextsHere(project: Project, one: NodeRecord): MenuItem {
+  const of = one.id === PROJECT ? PROJECT : typesetOver(project, one.id);
+  const said = newTextsIn(project, of);
+  const here = said ? said === one.id : project.boxesOf(of) === one.id;
+  return {
+    label: t('project-new-texts-here'),
+    icon: SquarePen,
+    checked: here || undefined,
+    disabled: !!one.include,
+    action: () => {
+      project.checkpoint();
+      project.setNewTextsIn(of, here || one.boxes ? null : one.id);
+      project.checkpoint();
+    },
+  };
+}
+
 export function elementMenu(
   project: Project,
   ids: string[],
@@ -693,6 +717,7 @@ export function elementMenu(
         disabled: isProject,
         action: () => void typesetFrom(project, one.id, !isTypeset(project, one.id)),
       },
+      newTextsHere(project, one),
       {
         label: t('project-document-into'),
         icon: FileInput,

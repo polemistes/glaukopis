@@ -21,6 +21,7 @@ const { PROJECT } = await import('$lib/project/model/types');
 const { files } = await import('$lib/files/store.svelte');
 const { carriedHere, carriedLooked, carryFonts, chooseFont, fontsTold, LARGE } =
   await import('./carrying-fonts');
+const { newForBox } = await import('./boxes');
 const { sayShared } = await import('$lib/project/model/shared-through');
 const { toasts } = await import('$lib/ui/toast.svelte');
 const { carriedFonts } = await import('./fonts');
@@ -134,9 +135,12 @@ describe('the fonts a document carries', () => {
     expect(carriedHere(p)).toBe('');
     files.put(file(true) as unknown as FileView);
     expect(carriedHere(p)).toBe(hash('a'));
-    // And so is a picture that the design holds of its own.
-    const image = { file: hash('b'), extension: 'svg', alt: '' };
-    p.sayDesign(PROJECT, { 'pages/text/boxes/mark': { carries: { image } } });
+    // And so is an image in an element that a box shows.
+    const image = { file: hash('b'), extension: 'svg', alt: '', name: '', caption: [], width: 50 };
+    const blocks = [{ kind: 'figure' as const, id: '', ...image }];
+    const mark = newForBox(p, PROJECT, { name: 'Mark', blocks });
+    expect(carriedHere(p)).toBe(hash('a'));
+    p.sayDesign(PROJECT, { 'pages/text/boxes/mark': { carries: { element: mark } } });
     expect(carriedHere(p)).toBe(hash('a'));
     files.put({ ...file(true), hash: hash('b') } as unknown as FileView);
     expect(carriedHere(p)).toBe(`${hash('a')} ${hash('b')}`);

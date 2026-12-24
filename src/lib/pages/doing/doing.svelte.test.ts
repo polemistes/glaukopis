@@ -190,6 +190,7 @@ async function setUp() {
       pageNow: () => 2,
       lay: (n, what) => void layPage(project, PROJECT, 'left', n, what),
       add: () => {},
+      write: () => {},
     });
     pages.follow();
     taking.follow();
@@ -291,7 +292,6 @@ const CASES: Partial<Record<`${Thing} ${ActionId}`, Case>> = {
   'page duplicate': ofPage('copy'),
   'page delete': ofPage('away'),
   'box delete': boxGone,
-  'box toText': boxGone,
   'paragraph pageEnds': {
     given: ({ take, ways }) => take(ways.line),
     changes: ({ said, doing }) => {
@@ -537,5 +537,25 @@ describe('what is done with what', () => {
     key.run(new KeyboardEvent('keydown'));
     await settled();
     expect(said().design).toEqual({ 'pages/text/boxes/side': null });
+  });
+});
+
+describe('what a box contains', () => {
+  it('can be a new element, made where new texts go, as one step of undo', async () => {
+    const { project, adjusting, take, ways, said, settled } = await setUp();
+    expect(adjusting.containNew()).toBeNull();
+    await take(ways.box);
+    const made = adjusting.containNew({ name: 'An owl' }, { same: true })!;
+    await settled();
+    expect(said().design).toEqual({
+      'pages/text/boxes/side/carries': { element: made },
+      'pages/text/boxes/side/same': true,
+    });
+    const boxes = project.boxesOf(PROJECT)!;
+    expect(project.node(made)?.title).toBe('An owl');
+    expect(project.pathTo(made)).toEqual([PROJECT, boxes, made]);
+    project.undo();
+    expect(said().design).toEqual({});
+    expect([project.node(made), project.boxesOf(PROJECT)]).toEqual([undefined, null]);
   });
 });

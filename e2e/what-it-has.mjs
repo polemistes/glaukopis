@@ -74,7 +74,7 @@ const fromTheType = async () => {
 /** The elements under The Sea, with the names of the texts that have none as a dash. */
 const sections = () =>
   app.exec(
-    `return [...document.querySelectorAll('.text-view .section .heading')].map((h) => h.querySelector('.prose')?.textContent.trim() || '—').map((name) => (name === 'Name of the element' ? '—' : name)).filter((name) => !/^(First|Second) of /.test(name))`,
+    `return [...document.querySelectorAll('.text-view .section .heading')].map((h) => h.querySelector('.prose')?.textContent.trim() || '—').map((name) => (name === 'Name of the element' ? '—' : name)).filter((name) => !/^(First|Second) of /.test(name)).filter((name, i, all) => !all.includes('Boxes') || i < all.indexOf('Boxes'))`,
   );
 const asText = async () => {
   await app.view('text');

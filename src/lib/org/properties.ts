@@ -344,6 +344,9 @@ export function writeProperties(e: OrgElement, w: DrawerWriting): string[] {
       e.printed === null || e.printed === undefined ? undefined : e.printed ? 't' : 'nil',
     ],
     ['AS', e.as ?? undefined],
+    ['BOXES', e.boxes ? 't' : undefined],
+    ['GIVEN', e.given ? propertyText(e.given) : undefined],
+    ['NEW_TEXTS_IN', e.newTextsIn ?? undefined],
     ['INCLUDE', e.include ?? undefined],
     ['ORIGIN', e.origin ?? undefined],
     ['POS', e.pos ? `${Math.round(e.pos.x)},${Math.round(e.pos.y)}` : undefined],
@@ -410,6 +413,9 @@ export interface ReadProperties {
   when: When | null;
   printed: boolean | null;
   as: string | null;
+  boxes: boolean;
+  given: string | null;
+  newTextsIn: string | null;
   include: string | null;
   origin: string | null;
   pos: Position | null;
@@ -431,6 +437,9 @@ export function readProperties(lines: string[]): ReadProperties {
     when: null,
     printed: null,
     as: null,
+    boxes: false,
+    given: null,
+    newTextsIn: null,
     include: null,
     origin: null,
     pos: null,
@@ -477,6 +486,15 @@ export function readProperties(lines: string[]): ReadProperties {
         break;
       case 'AS':
         out.as = v || null;
+        break;
+      case 'BOXES':
+        out.boxes = bool(v) === true;
+        break;
+      case 'GIVEN':
+        out.given = v || null;
+        break;
+      case 'NEW_TEXTS_IN':
+        out.newTextsIn = v || null;
         break;
       case 'INCLUDE':
         out.include = v || null;

@@ -117,7 +117,10 @@ then lacks is left. When their turn comes:
 - **Captions**, which are then paragraphs, and fields in the text.
 - **A part printed or exported alone**, with the look and the levels of what it stands in, and none of its fixed pages.
 
-**Tests put aside until then:** none yet.
+**Tests put aside until then** (each says so where it stands, `#[ignore = "waits for the other kinds of file…"]`):
+
+- Headers, page numbers and what they follow, which types show in boxes with elements since 2026-12-24. In
+  `crates/core/src/export/`: `form/tests.rs`, 3; `tests/latex.rs`, 3; `tests/whole.rs`, 1; `tests/word.rs`, 3; `tests/writer.rs`, 2.
 
 ## What is only possible
 

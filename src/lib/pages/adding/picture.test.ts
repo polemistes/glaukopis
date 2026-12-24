@@ -4,7 +4,8 @@ import { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
 import { drawBox, drawnIn } from '../drawn-boxes';
 import { saidOf } from './adding';
-import { figureInto, nearestText, placeFor } from './picture';
+import { newForBox } from '$lib/document/boxes';
+import { anotherImage, elementWith, figureInto, nearestText, placeFor } from './picture';
 
 /** A document of two elements, the first of three paragraphs. */
 function document() {
@@ -124,5 +125,21 @@ describe('a picture that is added', () => {
       'paragraph',
       'paragraph',
     ]);
+  });
+});
+
+describe('an image in an element of its own', () => {
+  it('is called as its file, and becomes another with the name of that, unless the writer gave it one', () => {
+    const project = new Project(null);
+    project.begin('The North');
+    const picture = (hash: string, name: string) => ({ hash, name, extension: 'jpg' });
+    const id = newForBox(project, PROJECT, elementWith(picture('a', 'owl.at.night.jpg')));
+    const now = () => [project.node(id)!.title, project.node(id)!.set.map((one) => one.file)];
+    expect(now()).toEqual(['owl.at.night', ['a']]);
+    anotherImage(project, id, picture('b', 'moon.jpg'));
+    expect(now()).toEqual(['moon', ['b']]);
+    project.setTitle(id, 'The mark');
+    anotherImage(project, id, picture('c', 'sun.jpg'));
+    expect(now()).toEqual(['The mark', ['c']]);
   });
 });

@@ -221,6 +221,9 @@ function readWhole(text: string, references: RefRecord[]): OrgProject {
           element.when = got.when;
           element.printed = got.printed;
           element.as = got.as;
+          element.boxes = got.boxes;
+          element.given = got.given;
+          element.newTextsIn = got.newTextsIn;
           element.include = got.include;
           element.origin = got.origin;
           element.pos = got.pos;
@@ -327,6 +330,9 @@ function blankElement(id: string, depth: number): OrgElement {
     printed: null,
     as: null,
     excluded: false,
+    boxes: false,
+    given: null,
+    newTextsIn: null,
     include: null,
     origin: null,
     pos: null,

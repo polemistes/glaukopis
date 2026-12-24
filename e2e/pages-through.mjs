@@ -1,12 +1,12 @@
-// Elements dragged to the pages, a text dragged out of the text, and a text
+// Elements dragged to the pages, and a text
 // through several boxes (typesetting anew, step 19, sketches 18 to 21b). Two
 // pages are laid by the hook, as `laid-pages.mjs` lays them: the first with
 // a box for "The aurora", one for "The bear" and an empty one; the second
 // with two more boxes for "The aurora" and one for the running text. An
-// element is dragged from the list onto the empty box, which then contains
-// it, and another onto the page where no box is, where a box is drawn for
-// it, as wide as the column; a heading taken on the pages is dragged out of
-// the text and has a box of its own. A box of "The aurora" taken, the others
+// element that is not printed is dragged from the list onto the empty box, which
+// then contains it, and another onto the page where no box is, where a box is
+// drawn for it, as wide as the column; one that is in the text is not taken,
+// neither from the list nor from the text. A box of "The aurora" taken, the others
 // of its text are outlined and numbered, and the panel says "Box 2 of 3";
 // pressed, the boxes are pressed in another order, which the text then runs
 // in, and which one undo takes back. A ground said for all boxes of "The
@@ -150,6 +150,14 @@ try {
   await drawn(app);
   await app.screenshot('through-laid.png');
 
+  // ---- one that is in the text stands there and nowhere else ----
+  const drawnNow = () => app.exec(`return window.__glaukopisPages.drawn()`);
+  const inText = await onView(app, 1, await boxOf(app, 1, 'aside'));
+  await dragTo(app, await rowOf(app, 'The long night'), inText);
+  await sleep(800);
+  check('an element of the text dragged from the list onto a box is not taken', (await thingsOn(app)).every((thing) => thing.box !== 'aside') && !(await drawnNow()).length);
+  await remade(app, () => app.execAsync(`return await window.__glaukopisPages.notPrinted(arguments[0])`, [ids.dogs, ids.table]));
+
   // ---- an element from the list onto a box ----
   const aside = await onView(app, 1, await boxOf(app, 1, 'aside'));
   await dragTo(app, await rowOf(app, 'The dogs let loose'), aside, 'through-18-over-a-box.png');
@@ -175,7 +183,7 @@ try {
   await app.screenshot('through-18-drawn.png');
   await letGo(app);
 
-  // ---- a text out of the text it stands in ----
+  // ---- nothing is dragged out of the text ----
   const heading = await wordAt(app, 'long');
   await clickInto(app, heading);
   taken = await takenNow(app);
@@ -186,15 +194,9 @@ try {
   const there = await onView(app, page, { x: textBox.x + textBox.width - 40, y: textBox.y + textBox.height - 160, width: 0, height: 0 });
   const from = await wordAt(app, 'long');
   await dragTo(app, from, there, 'through-20-dragged.png');
-  const night = await until('a box drawn for the heading', async () =>
-    (await app.exec(`return window.__glaukopisPages.drawn()`)).find((one) => one.said?.carries?.element === ids.night) ?? null).catch(() => null);
-  check('dragged out of the text, it has a box of its own', !!night, JSON.stringify(night?.said));
-  await drawn(app);
-  const after = await thingsOn(app);
-  const inBox = after.filter((thing) => thing.place.element === ids.night).map((thing) => thing.box);
-  check('and it stands in that box alone, out of the running text', inBox.length > 0 && inBox.every((box) => box === night?.box), inBox.join());
-  await app.screenshot('through-20a-its-box.png');
-  await letGo(app);
+  await sleep(800);
+  check('dragged, words are selected and it stays in the text', !(await drawnNow()).some((one) => one.said?.carries?.element === ids.night));
+  await letGo(app).catch(() => {});
 
   // ---- the boxes of a text, numbered ----
   taken = await takeBox(app, 2, 'one');

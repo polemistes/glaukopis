@@ -60,20 +60,22 @@
         "boxes": {
           "number": {"foot": -36},
           "head": {
-            "carries": {"words": "{name-chapter}"},
+            "carries": {"element": "chapter"},
+            "same": true,
+            "textStyle": "running",
             "top": -28,
             "inner": 30,
             "outer": 30,
             "style": {"align": "middle", "caps": "small", "tracking": 0.05}
           }
         },
-        "left": {"boxes": {"head": {"carries": {"words": "{title}"}}}}
+        "left": {"boxes": {"head": {"carries": {"element": "title"}, "same": true, "textStyle": "running"}}}
       },
       "opening": {"boxes": {"head": null}},
       "quiet": {"boxes": {"head": null, "number": null}},
       "copyright": {"based": "quiet", "boxes": {"text": {"stands": "end"}}},
       "apart": {"based": "quiet", "top": 170},
-      "notes": {"boxes": {"head": {"carries": {"words": "{name-1}"}}}}
+      "notes": {"boxes": {"head": {"carries": {"element": "heading"}, "same": true, "textStyle": "running"}}}
     },
     "numbering": {"all": {"written": "i"}, "levels": {"from": 1, "written": "1"}},
     "uses": {
@@ -147,6 +149,23 @@
       "contents-2": {"indentStart": 0, "before": 6}
     }
   },
+  "elements": [
+    {
+      "id": "chapter",
+      "name": "@chapter",
+      "blocks": [{"kind": "paragraph", "content": [{"kind": "field", "says": "name", "of": "chapter"}]}]
+    },
+    {
+      "id": "title",
+      "name": "@title",
+      "blocks": [{"kind": "paragraph", "content": [{"kind": "field", "says": "title"}]}]
+    },
+    {
+      "id": "heading",
+      "name": "@heading",
+      "blocks": [{"kind": "paragraph", "content": [{"kind": "field", "says": "name", "of": "1"}]}]
+    }
+  ],
   "choices": [
     {
       "id": "page",
@@ -211,8 +230,8 @@
           "design": {
             "pages": {
               "text": {
-                "boxes": {"head": {"carries": {"words": "{name-chapter}"}}},
-                "left": {"boxes": {"head": {"carries": {"words": "{title}"}}}}
+                "boxes": {"head": {"carries": {"element": "chapter"}, "same": true, "textStyle": "running"}},
+                "left": {"boxes": {"head": {"carries": {"element": "title"}, "same": true, "textStyle": "running"}}}
               }
             }
           }
@@ -222,8 +241,8 @@
           "design": {
             "pages": {
               "text": {
-                "boxes": {"head": {"carries": {"words": "{name-chapter}"}}},
-                "left": {"boxes": {"head": {"carries": {"words": "{name-chapter}"}}}}
+                "boxes": {"head": {"carries": {"element": "chapter"}, "same": true, "textStyle": "running"}},
+                "left": {"boxes": {"head": {"carries": {"element": "chapter"}, "same": true, "textStyle": "running"}}}
               }
             }
           }
@@ -233,8 +252,8 @@
           "design": {
             "pages": {
               "text": {
-                "boxes": {"head": {"carries": {"words": "{title}"}}},
-                "left": {"boxes": {"head": {"carries": {"words": "{title}"}}}}
+                "boxes": {"head": {"carries": {"element": "title"}, "same": true, "textStyle": "running"}},
+                "left": {"boxes": {"head": {"carries": {"element": "title"}, "same": true, "textStyle": "running"}}}
               }
             }
           }

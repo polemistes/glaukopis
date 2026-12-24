@@ -131,7 +131,7 @@ describe('a box that does not show all that is in it, in words', () => {
     expect(shortWords(naming, text)).toBe(
       'Page iii: the box of “The tides” does not show all its text.',
     );
-    const words: Short = { page: 2, box: 'number', lines: true, shown: box('number', 'words') };
+    const words: Short = { page: 2, box: 'number', lines: true, shown: box('number', 'element') };
     expect(shortWords(naming, words)).toBe('Page 2: a box does not show all that is in it.');
   });
 });

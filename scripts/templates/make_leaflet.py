@@ -69,11 +69,11 @@ def sides(paper, fold):
     edge = {"outer": -PAST} if n == len(outside) else {"inner": -PAST} if n == 1 else {}
     folds_at = {"inner": 0} if n == len(outside) else {"outer": 0} if n == 1 else {"inner": 0, "outer": 0}
     boxes[side]["picture"] = {
-        "carries": {"image": {}}, "panel": n, "from": "page", "top": -PAST, "height": r(picture_high + PAST),
+        "carries": {"figure": ""}, "panel": n, "from": "page", "top": -PAST, "height": r(picture_high + PAST),
         **folds_at, **edge, "order": -1,
     }
     boxes[side]["title"] = {
-        "carries": {"words": "{title}"}, "panel": n, "from": "page", "top": r(picture_high + 14),
+        "carries": {"element": "title"}, "same": True, "textStyle": "running", "panel": n, "from": "page", "top": r(picture_high + 14),
         "inner": r(M["fold"] if n > 1 else M["edge"]), "outer": r(M["fold"] if n < len(outside) else M["edge"]),
         "height": 96, "shrink": 0.3, "stands": "end", "style": "@title",
     }
@@ -181,6 +181,13 @@ def template():
         "basedOn": "plain",
         "style": "chicago-notes-bibliography",
         "design": design(),
+        "elements": [
+            {
+                "id": "title",
+                "name": "@title",
+                "blocks": [{"kind": "paragraph", "content": [{"kind": "field", "says": "title"}]}],
+            }
+        ],
         "choices": [
             {"id": "folds", "options": [{"id": f, "design": {"uses": uses(f)}} for f in ["three", "zigzag", "two"]]},
             {"id": "page", "options": [{"id": p, "design": styled({"pages": page_designs(p)})} for p in PAPERS]},

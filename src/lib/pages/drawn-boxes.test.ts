@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { MapThing, PageMap } from '$lib/api/pages';
+import type { MapBox, MapThing, PageMap } from '$lib/api/pages';
+import { newForBox } from '$lib/document/boxes';
 import { PROJECT } from '$lib/project/model/types';
 import { Project } from '$lib/project/model/project.svelte';
 import {
@@ -134,6 +135,29 @@ describe('what a box that is drawn is kept by', () => {
     expect(keptBy(project, PROJECT, alone, { element: b })).toEqual({ element: b });
   });
 
+  it('is a letter beside it where what it names is not printed in the text, and none that is on every page', () => {
+    const { project, a } = document();
+    const owl = newForBox(project, PROJECT, { name: 'An owl' });
+    const title = newForBox(project, PROJECT, { name: 'Title' });
+    const naming = { element: owl };
+    const head = {
+      ...page([text(title, 0, 20)]).boxes[0],
+      name: 'head',
+      carries: 'element' as const,
+    };
+    const boxes = (...more: MapBox[]): PageMap => ({
+      ...page([]),
+      boxes: [{ ...head, path: 'pages/text/boxes/head' }, ...more],
+    });
+    const own = { ...head, name: 'b1', drawn: true, things: [text(owl, 0, 60)] };
+    const beside = { ...head, name: 'side', things: [text(a, 0, 200, 9)] };
+    // It begins here, and stands in no text whose page it could go with.
+    expect(keptBy(project, PROJECT, boxes(own, beside), naming).element).toBe(a);
+    project.sayDesign(PROJECT, { 'pages/text/boxes/head': { same: true } });
+    expect(keptBy(project, PROJECT, boxes(own), naming)).toEqual({ element: PROJECT });
+    expect(keptBy(project, PROJECT, boxes(own, beside), naming).element).toBe(a);
+  });
+
   it('is where a picture stands that it names, and the document on a page with nothing on it', () => {
     const { project, a, c } = document();
     const map = page([text(a, 4, 60)]);
@@ -160,7 +184,7 @@ describe('a box that is drawn', () => {
     map.boxes.push(
       {
         name: 'picture',
-        carries: 'image',
+        carries: 'element',
         order: 2,
         x: 0,
         y: 0,
@@ -395,14 +419,14 @@ describe('a box carried to another page', () => {
     expect(
       carriedOf(project, PROJECT, own, {
         name: 'aside',
-        carries: 'words',
+        carries: 'element',
         path: 'pages/page-x/boxes/aside',
       }),
     ).toBeNull();
     expect(
       carriedOf(project, PROJECT, own, {
         name: 'head',
-        carries: 'words',
+        carries: 'element',
         path: 'pages/text/boxes/head',
       }),
     ).toBeNull();

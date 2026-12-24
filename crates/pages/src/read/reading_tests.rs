@@ -43,6 +43,24 @@ pub(crate) fn read_whole(
     read(doc, design, nearer, answers, pictures.as_deref())
 }
 
+/// A document with the element that the plain design has a box for on every page, as every document is given it: the
+/// number of the page.
+pub(crate) fn with_number(doc: &Document) -> Document {
+    const NUMBER: &str = "page-number";
+    let mut doc = doc.clone();
+    if doc.boxed.iter().all(|of| of.element.as_deref() != Some(NUMBER)) {
+        let says = Inline::Field {
+            says: glaukopis_document::Says::Page,
+            of: None,
+            written: None,
+            id: String::new(),
+            marks: Default::default(),
+        };
+        doc.boxed.push(Section { level: 0, depth: 1, ..section(NUMBER, 0, "Page number", vec![para(vec![says])]) });
+    }
+    doc
+}
+
 /// The plain design with headings that are numbered.
 fn numbered_headings() -> Design {
     let mut design = Design::plain();
@@ -132,7 +150,8 @@ pub(crate) fn written_at<'a>(row: &[Stretch<'a>], place: &Place) -> &'a [Inline]
     for step in &place.steps {
         at = match (step, at) {
             // Of one whose name is not printed, or is not there, only its number stands.
-            (Step::Name, _) => At::Line(stretch.heading.unwrap_or_default()),
+            // That of what only a box shows is printed where the box says so.
+            (Step::Name, _) => At::Line(stretch.heading.or(stretch.name.filter(|_| stretch.apart)).unwrap_or_default()),
             (Step::Block(n), At::Blocks(list)) => At::Block(&list[*n as usize]),
             (Step::Side(n), At::Block(Block::Parallel { left, right })) => {
                 At::Blocks(if *n == 0 { left } else { right })

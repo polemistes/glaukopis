@@ -17,8 +17,6 @@ export function carriesOf(box: MapBox): CarriesSaid | null {
       return said ? { element: said } : null;
     case 'figure':
       return said ? { figure: said } : null;
-    case 'part':
-      return said ? { part: said } : null;
     case 'text':
     case 'notes':
       return box.carries;

@@ -11,11 +11,12 @@
  * order, the kinds it puts in hand and their keys, what it calls the
  * bibliography and the notes, what is made of it and its choices; what the
  * document requires and its reference style as it has them now; its design
- * whole, with all that the document says otherwise laid in by the core,
- * without what is said of one page alone or within one element, and without
- * the pages laid by hand; the writer's own kinds of paragraph and of words;
- * and the fonts it carries that the design or those kinds name, by their
- * hashes. The pictures of its design are named in the design.
+ * whole, with all that the document says otherwise laid in by the core and
+ * with its row of pages, those laid by hand among them, without what is said
+ * within one element or follows the text; the elements in *Boxes* that its
+ * boxes show, with the images in them; the writer's own kinds of paragraph and
+ * of words; and the fonts it carries that the design or those kinds name, by
+ * their hashes.
  */
 
 import type { OwnKind } from '$lib/api/documents';
@@ -25,11 +26,15 @@ import {
   templatesDeleteOwn,
   templatesDesignForType,
   templatesSaveOwn,
+  type ElementOfType,
   type Template,
 } from '$lib/api/templates';
 import { isNamed, textsIn } from '$lib/project/model/changing/fonts';
 import { ownKindsOf } from '$lib/project/model/changing/passage-kinds';
 import type { Project } from '$lib/project/model/project.svelte';
+import { namedInBoxes } from '$lib/project/model/changing/in-boxes';
+import { elementOf } from './boxes';
+import { asStep } from './design-paths';
 import { levelsAt } from './levels';
 import { designOf } from './designs';
 import { standsText } from './stands';
@@ -43,6 +48,8 @@ export interface OfDocument {
   style: string;
   /** Its design whole, as a type holds it. */
   design: Design;
+  /** The elements in *Boxes* that its boxes show. */
+  elements: ElementOfType[];
   /** What the document says of its own pages alone, which the type has not: it keeps that. */
   kept: DesignChanges;
   kinds: OwnKind[];
@@ -128,7 +135,14 @@ export const typeName = (name: string) => name.replace(/\s+/g, ' ').trim();
  * from where it is of the writer's own too.
  */
 export function ownTypeOf(of: OfDocument, name: string, id = '', parts?: PartsOfType): Template {
-  const { source: _source, ownKinds: _kinds, fonts: _fonts, choices, ...type } = of.type;
+  const {
+    source: _source,
+    ownKinds: _kinds,
+    fonts: _fonts,
+    elements: _elements,
+    choices,
+    ...type
+  } = of.type;
   const design = parts
     ? { ...of.design, others: parts.filter((part) => part !== 'body') }
     : of.design;
@@ -146,6 +160,7 @@ export function ownTypeOf(of: OfDocument, name: string, id = '', parts?: PartsOf
     ...(lines?.pages === true ? { lineNumbers: true } : { lineNumbers: false }),
     ...(parts ? { contents: contentsOf(parts, of.type.contents) } : {}),
     design,
+    ...(of.elements.length ? { elements: of.elements } : {}),
     ...(choices?.length ? { choices } : {}),
     ...(of.fonts.length ? { fonts: of.fonts } : {}),
     ...(of.kinds.length ? { ownKinds: of.kinds } : {}),
@@ -154,6 +169,64 @@ export function ownTypeOf(of: OfDocument, name: string, id = '', parts?: PartsOf
 
 /** The writer's own kinds of paragraph and of words of a project, as a type carries them. */
 export const kindsOf = (project: Project): OwnKind[] => ownKindsOf(project);
+
+const record = (value: unknown): value is Record<string, unknown> =>
+  !!value && typeof value === 'object' && !Array.isArray(value);
+
+/** Every box that a design says what carries, with the path that says it. */
+function* carryingIn(design: Design): Generator<{ path: string; box: Record<string, unknown> }> {
+  for (const [name, page] of Object.entries(record(design.pages) ? design.pages : {})) {
+    if (!record(page)) continue;
+    const at = `pages/${asStep(name)}`;
+    for (const [side, of] of [
+      [at, page],
+      [`${at}/left`, page.left],
+    ] as const)
+      if (record(of) && record(of.boxes))
+        for (const [box, said] of Object.entries(of.boxes))
+          if (record(said) && record(said.carries))
+            yield { path: `${side}/boxes/${asStep(box)}/carries`, box: said };
+  }
+}
+
+/**
+ * The elements that the boxes of a design show, for a type to bring: those in
+ * *Boxes* of the document, each by the name that the design has for it. A box
+ * that shows an element which stands elsewhere, or an image in the text, is
+ * for the writer of the next document to fill: it waits for one in the type,
+ * and what it showed is said by this document alone (`kept`).
+ */
+function elementsForType(project: Project, at: string, type: Template, whole: Design) {
+  const design = structuredClone(whole);
+  const given = project.givenIn(at);
+  const boxes = project.boxesOf(at);
+  const kept: DesignChanges = {};
+  const elements = new Map<string, ElementOfType>();
+  const ofType = (name: string) => type.elements?.find((one) => one.id === name);
+  for (const { path, box } of carryingIn(design)) {
+    const { element, figure } = box.carries as { element?: unknown; figure?: unknown };
+    if (typeof figure === 'string' && figure) {
+      kept[path] = box.carries;
+      box.carries = { figure: '' };
+    }
+    if (typeof element !== 'string' || !element || elements.has(element)) continue;
+    const id = given.get(element) ?? element;
+    if (boxes && id !== boxes && project.pathTo(id).includes(boxes))
+      elements.set(element, elementOf(project, at, id, element, ofType(element)));
+    else {
+      kept[path] = box.carries;
+      box.carries = { element: '' };
+    }
+  }
+  // What an option of a choice names comes along too, though the document has another.
+  for (const name of namedInBoxes(type.choices))
+    if (!elements.has(name)) {
+      const id = given.get(name);
+      const one = id ? elementOf(project, at, id, name, ofType(name)) : ofType(name);
+      if (one) elements.set(name, one);
+    }
+  return { design, elements: [...elements.values()], kept };
+}
 
 /** What is saved of the document of an element as a type, as it is now. */
 export async function documentAsType(project: Project, at: string): Promise<OfDocument> {
@@ -165,7 +238,8 @@ export async function documentAsType(project: Project, at: string): Promise<OfDo
   const named = new Set<string>();
   textsIn(made.design, named);
   const fonts = project.fonts.filter((font) => isNamed(font, named)).map((font) => font.hash);
-  return { type, style, design: made.design, kept: made.kept, kinds, fonts };
+  const of = elementsForType(project, at, type, made.design);
+  return { type, style, ...of, kept: { ...made.kept, ...of.kept }, kinds, fonts };
 }
 
 /** The writer's own types on this computer, as the list has them. */

@@ -10,7 +10,7 @@ import { languages, t } from '$lib/i18n';
 import type { MapBox, PageOf, TextLook } from '$lib/api/pages';
 import { kindName, specOf } from '$lib/editor/base/kinds';
 import type { Project } from '$lib/project/model/project.svelte';
-import { stepOf, type There, type Way } from './ways';
+import { isPictureBox, stepOf, type There, type Way } from './ways';
 
 /** What is read to say what something is. */
 export interface About {
@@ -23,8 +23,8 @@ export interface About {
   called: Readonly<Record<string, string>>;
   /** The elements that boxes contain, by their ids: the first and the last page that each stands on in such a box. */
   boxed?: Readonly<Record<string, readonly [number, number]>>;
-  /** What an other part of the document is called, by its id (`called` of `levelsAt`). */
-  part?: (id: string) => string;
+  /** The text of the document runs through boxes on the pages. */
+  runs?: boolean;
 }
 
 /** A page by its number as it is printed, or its count where it has none. */
@@ -103,10 +103,10 @@ function figureName({ things }: MapBox): string {
 
 /** What a box is called: any with a text in it is a text box, whoever that text is of, and one that holds an image or a table by itself is that. */
 export const boxName = (box: MapBox | undefined): string => {
-  if (box?.carries === 'image') return t('pages-thing-picture');
   if (box?.carries === 'figure') return figureName(box);
   if (box?.carries === 'number') return t('pages-number');
-  const text = ['text', 'element', 'part', 'name', 'words'].includes(box?.carries ?? '');
+  if (isPictureBox(box)) return t('pages-box-image');
+  const text = ['text', 'element', 'name'].includes(box?.carries ?? '');
   return t(text ? 'pages-box-text' : 'pages-box');
 };
 
@@ -178,16 +178,10 @@ export const mmBoth = (width: number, height: number) =>
 /** What a box carries. */
 export function carried(box: MapBox, about: About): string {
   switch (box.carries) {
-    case 'part':
-      // An other part, by its id, as the writer calls it.
-      return box.said ? (about.part?.(box.said) ?? box.said) : '';
     case 'element':
       return elementName(about, box.said ?? '');
     case 'figure':
       return figureName(box);
-    case 'words':
-      // Words that are the number of the page are that, whatever stands about it.
-      return box.said?.includes('{page}') ? t('pages-carries-number') : t('pages-carries-words');
     case 'text':
       return t('pages-carries-text');
     case 'name':
@@ -255,7 +249,7 @@ export function factsOf(way: Way, about: About, there?: There, look?: TextLook |
     case 'box':
       return there?.box
         ? [
-            ...(there.box.carries === 'text' || there.box.carries === 'image'
+            ...(there.box.carries === 'text'
               ? []
               : [fact('carries', t('pages-carries'), carried(there.box, about))]),
             size(there.box.width, there.box.height),

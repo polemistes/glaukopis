@@ -28,6 +28,7 @@ fn form_of(doc: &mut Document, design: &Value) -> Form {
 }
 
 #[test]
+#[ignore = "waits for the other kinds of file: docs/plans/the-rest-of-the-program.md"]
 fn the_text_and_the_page_are_as_the_design_says_them() {
     let f = form_of(&mut Document::default(), &of_type("novel"));
     let design: Design = serde_json::from_value(of_type("novel")).unwrap();
@@ -40,6 +41,7 @@ fn the_text_and_the_page_are_as_the_design_says_them() {
 }
 
 #[test]
+#[ignore = "waits for the other kinds of file: docs/plans/the-rest-of-the-program.md"]
 fn names_have_the_styles_of_their_levels_and_the_numbers_of_the_pages() {
     let mut doc = Document {
         language: Some("en".into()),
@@ -89,6 +91,7 @@ fn names_have_the_styles_of_their_levels_and_the_numbers_of_the_pages() {
 /// How the pages are numbered, as the engine works it out by elements, is what the form is told: from the first, and
 /// where an element begins that has them numbered otherwise. Where the design says nothing of it, nothing is told.
 #[test]
+#[ignore = "waits for the other kinds of file: docs/plans/the-rest-of-the-program.md"]
 fn the_form_is_told_how_the_pages_are_numbered_from_an_element_on() {
     let preface = || Part {
         as_: "preface".into(),

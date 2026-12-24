@@ -24,7 +24,7 @@ use crate::read::sheet::{Carries, Waits};
 use crate::set::flow::{Flow, Stands};
 use crate::set::paging::Page;
 use glaukopis_document::fixtures::{kind, para, text};
-use glaukopis_document::{Contributor, Document, Placed};
+use glaukopis_document::{Contributor, Document, Placed, Section};
 
 /// How the pages of a type are laid together, as `tried/types.json` has it of each. The engine is handed a design whole,
 /// and knows no types: a test in the core (`templates::tests`) holds that this comes to what is handed over.
@@ -93,6 +93,28 @@ pub(super) fn of_style(id: &str) -> String {
     all_laid()[id].style.clone().unwrap()
 }
 
+/// The elements that a type brings with it for the boxes of its design, as the window hands them over.
+pub(super) fn brought(id: &str) -> Vec<Section> {
+    let mut out: Vec<Section> = Vec::new();
+    for of in all_laid()[id].designs.iter().rev().map(String::as_str).chain(["plain"]) {
+        for one in file_of(of)["elements"].as_array().into_iter().flatten() {
+            let id = one["id"].as_str().unwrap();
+            if out.iter().all(|there| there.element.as_deref() != Some(id)) {
+                let blocks = serde_json::from_value(one["blocks"].clone()).unwrap();
+                out.push(Section { level: 0, depth: 1, ..section(id, 0, id, blocks) });
+            }
+        }
+    }
+    out
+}
+
+/// A document with what the type of the pages of a name (`type-<id>-…`) brings.
+fn with_brought(doc: &Document, name: &str) -> Document {
+    let of = every_type().filter(|id| name.strip_prefix("type-").is_some_and(|name| name.starts_with(*id)));
+    let boxed = of.max_by_key(|id| id.len()).map(brought).unwrap_or_default();
+    Document { boxed: doc.boxed.iter().cloned().chain(boxed).collect(), ..doc.clone() }
+}
+
 /// The pages of a document by a design, written to be looked at under a name, and held to what every type holds.
 pub(super) fn tried(
     doc: &Document,
@@ -101,6 +123,7 @@ pub(super) fn tried(
     style: &str,
     pictures: Option<&Path>,
 ) -> (Flow, Vec<Page>) {
+    let doc = &with_brought(doc, name);
     let read = read_whole(doc, design, &Nearer::default(), style, pictures.map(Path::to_owned));
     let (flow, pages) = show_read(doc, design, name, read);
     as_every_type(&flow, &pages, design);

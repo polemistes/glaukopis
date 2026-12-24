@@ -11,7 +11,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, sleep } from './harness.mjs';
-import { takenNow, broughtIn, click, clickInto, drawn, maps, remade, scroller, stamps, thingsOn, until, wordAt } from './on-pages.mjs';
+import { takenNow, boxWords, broughtIn, click, clickInto, drawn, maps, remade, scroller, stamps, thingsOn, until, wordAt } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -137,8 +137,9 @@ try {
 
   // ---- the name of the journal at the top of every page ----
   let head;
+  const journal = await boxWords(app, NAME, 'Header');
   await remade(app, async () => {
-    head = await hook('draw(arguments[0], arguments[1])', 1, { carries: { words: '{page}' }, top: -40, height: 16, inner: 0, width: 200 });
+    head = await hook('draw(arguments[0], arguments[1])', 1, { ...journal, top: -40, height: 16, inner: 0, width: 200 });
   });
   const named = (await maps(app, [1]))[0].boxes.map((box) => box.name);
   check('a box is drawn over the text of the first page', named.includes(head), `${head} among ${named.join(', ')}`);
@@ -155,14 +156,10 @@ try {
   await until('something to be taken', () => takenNow(app));
   if ((await takenNow(app)).is !== 'box') await app.panel.step('box');
   await until('the box to be taken', async () => (await takenNow(app))?.is === 'box');
-  await app.click(`${await app.panel.to('says')} .ProseMirror`);
-  await app.keys(['Control', 'a']);
-  await app.keys(NAME);
-  await remade(app, () => app.press('Enter'));
   await hold('All pages', 'Everywhere like this');
   await sleep(500);
   const all = await maps(app);
-  const heads = all.filter((map) => map.boxes.some((box) => box.carries === 'words' && box.said === NAME && box.y < 72));
+  const heads = all.filter((map) => map.boxes.some((box) => box.carries === 'element' && box.said === journal.carries.element && box.things.length > 0 && box.y < 72));
   check(
     'the name of the journal stands at the top of every page',
     heads.length === all.length && all.length > 1,

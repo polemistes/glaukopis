@@ -13,6 +13,7 @@ its head what it does; that is not repeated here.
 - [From a click to what is taken](#from-a-click-to-what-is-taken)
 - [What can be done with it](#what-can-be-done-with-it)
 - [The panel beside the pages](#the-panel-beside-the-pages)
+- [What a box contains](#what-a-box-contains)
 - [What can be said of it, and where it holds](#what-can-be-said-of-it-and-where-it-holds)
 - [How a change is written, and undone](#how-a-change-is-written-and-undone)
 - [What a view is made of](#what-a-view-is-made-of)
@@ -123,7 +124,8 @@ search all read the same table, so that they never say different things.
 
 `layers.ts` tells all that lies on a page, from front to back, by its map, and what of it lies at a
 point; `pile.ts` puts it in another order, for the page alone, as a line of *Layers* is dragged;
-`finding.ts` is the search, over the actions and the settings of `everything/`.
+`finding.ts` is the search, over the actions, the settings of `everything/` and the rows of their own
+that have a name (`ROWS`).
 
 ## The panel beside the pages
 
@@ -135,8 +137,8 @@ The settings are those of `everything/`, and nowhere else is there a list of the
 taken and is said otherwise than in the design has rows of its own before them: the design of a page
 (`designs/PageDesign.svelte`), what was adjusted on it (`told/AdjustedHere.svelte`), what a box
 contains (`boxes/Contains.svelte`), what its text is in step with (`in-step/`), which box of a
-text it is (`through/BoxOf.svelte`), and the numbers of pages (`numbers/PageNumbersRows.svelte`).
-Such a row is a `panel/Field.svelte`.
+text it is (`through/BoxOf.svelte`), and the numbers of pages (`numbers/PageNumbersRows.svelte`);
+and the document has where new texts go (`boxes/NewTextsIn.svelte`). Such a row is a `panel/Field.svelte`.
 
 It stands beside the pages as the document pane stands beside a side: with the same width where
 nothing was dragged, and the same line to drag. Whether it is shown and how wide it is are the
@@ -144,6 +146,29 @@ window's (`panes.pagesPanel` in `sides/panes.svelte.ts`), so that nothing on the
 something is taken; what of it is open is kept with the view (`panel/state.svelte.ts`). In a view
 that has no room for both it lies over the pages, and is closed there until it is asked for.
 *Levels* stands in its place, and what is taken stands over that.
+
+## What a box contains
+
+A box shows an element of the document, or nothing, but for those that carry what the pages are made
+of: the text of the document itself (`text`), its notes, the name and the number of the element that
+the page is of, and an image of a text that was given a place on the page (`figure`). A header, the
+number of a page and a mark that is on every page are elements as any other, with a field or an image
+in them.
+
+- **The elements of boxes stand in *Boxes*** (`document/boxes.ts`), which is not printed, or where the
+  writer says that new texts go. What a document type calls those that it brought is kept with them,
+  and the design names them so; the engine and its maps tell of each by its own id.
+- **A text stands in one place only.** `elementsOf` in `boxes/contained.ts` says which are free for a
+  box: none that is in another box, or in the text of what is, and none of the text of the document where
+  that runs through boxes on the pages (`Pages.runs`). The list of the panel has the others grey, and
+  what is dragged onto the pages is taken only where it is free. So nothing is dragged out of a text on
+  the pages, and nothing goes back into it.
+- **Something new for a box** is made by `Adjusting.containNew`, in the step of undo that has the box
+  contain it. An image that is dropped on a box makes an element with that; on one that has an image it
+  takes the place of that in the element.
+- **What is the same on every page** (`same`) runs through no boxes: it has no *Box 2 of 3*, and its
+  letters say of no page which it is (`isTheSame` in `drawn-boxes.ts`).
+- Whoever deletes a box leaves its element where it is.
 
 ## What can be said of it, and where it holds
 
@@ -269,9 +294,9 @@ Lengths are in points from the top left corner of the page, pages are counted fr
 | `panel/` | The panel beside the pages |
 | `everything/` | All that can be said of what is taken: every setting, which thing has which, and the row of one |
 | `fields/` | The fields that a setting is changed in |
-| `boxes/` | What a box contains, the style of its text, whether it can be taken away; what is said of one for its page alone; on which page an element has its box |
-| `moving/` | Dragging: a box to another place or size, or to another page; a picture out of its text; the number of a heading off its name; how near text comes |
-| `through/` | An element or an image dragged onto the pages; the boxes a text runs through, and their order |
+| `boxes/` | What a box contains, and which elements are free for it; where new texts go; the style of its text, whether it can be taken away; what is said of one for its page alone; on which page an element has its box |
+| `moving/` | Dragging: a box to another place or size, or to another page; a picture of a text to a place on its page; the number of a heading off its name; how near text comes |
+| `through/` | An element or an image dragged onto the pages from beside them; the boxes a text runs through, and their order |
 | `adding/` | Drawing a box, a picture, a line or a shape |
 | `selecting/` | Words selected and copied |
 | `designs/` | The design of a page, chosen or made |

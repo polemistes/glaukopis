@@ -12,6 +12,13 @@
     },
     "styles": {"heading-1": {"before": 28, "after": 10}}
   },
+  "elements": [
+    {
+      "id": "page-number",
+      "name": "@page-number",
+      "blocks": [{"kind": "paragraph", "content": [{"kind": "field", "says": "page"}]}]
+    }
+  ],
   "style": "harvard-cite-them-right",
   "contents": [{"part": "body"}, {"part": "notes"}],
   "kinds": [],

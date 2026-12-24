@@ -252,7 +252,12 @@ impl<'a> Reader<'a> {
             match self.said(self.element, *says, of.as_deref()) {
                 Some(Ok(said)) => {
                     something = !said.trim().is_empty();
-                    self.made(ready, &said, &look, here);
+                    if here.made {
+                        self.made(ready, &said, &look, here);
+                    } else if !said.is_empty() {
+                        ready.said(&said, &look, here.source);
+                        here.fresh = false;
+                    }
                     if !id.is_empty() {
                         self.out.fields.entry(id.clone()).or_insert(said);
                     }

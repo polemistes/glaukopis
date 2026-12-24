@@ -1,11 +1,11 @@
 /**
- * A box taken away, and what it contained back in the text. Every box: an empty
- * one, one that the type gave, and that of the running text. Of one that was
- * drawn on its page, that page; of one of the design, all pages that have it by
- * what is said at the place that is shown, or this page alone, which is then
- * laid by hand, or, where it cannot be, says it of itself
- * (`Adjusting.letBoxGo`). One step of undo. It is done by *Delete* and *Back
- * into the text* (`doing/actions.ts`).
+ * A box taken away: every box, an empty one, one that the type gave, and that
+ * of the running text. Of one that was drawn on its page, that page; of one of
+ * the design, all pages that have it by what is said at the place that is shown,
+ * or this page alone, which is then laid by hand, or, where it cannot be, says
+ * it of itself (`Adjusting.letBoxGo`). One step of undo. What it contained stays
+ * where it is in the document, and is on no page; an image that was placed out
+ * of its text stands in that again. It is done by *Delete* (`doing/actions.ts`).
  */
 
 import type { MapBox } from '$lib/api/pages';
@@ -24,6 +24,3 @@ export function boxToLetGo(adjusting: Adjusting): MapBox | null {
   if (place?.at === 'here') return (now.map?.design && laid) || box.carries !== 'text' ? box : null;
   return box.path && place ? box : null;
 }
-
-/** Whether what a box contains stands somewhere in the text when the box is gone, other than the running text. */
-export const fromTheText = (box: MapBox) => ['element', 'part', 'figure'].includes(box.carries);

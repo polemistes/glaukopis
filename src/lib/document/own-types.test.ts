@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Template, TemplateSummary } from '$lib/api/templates';
 import type { Design, DesignChanges } from '$lib/api/pages';
+import type { Block, Inline } from '$lib/api/text';
 
 /** A type as this computer has it. */
 const type = (id: string, more: Partial<Template> = {}): Template => ({
@@ -69,9 +70,9 @@ vi.mock('$lib/api/templates', async (original) => ({
   },
   templatesDesignForType: async (design: Design | null, changes: DesignChanges[]) => {
     const whole = laid(design ?? {}, changes) as Record<string, unknown>;
-    const pages = (whole.pages ?? {}) as Record<string, unknown>;
-    const kept = 'page-a' in pages ? { 'pages/page-a': pages['page-a'] } : {};
-    delete pages['page-a'];
+    const uses = (whole.uses ?? {}) as Record<string, unknown>;
+    const kept = '#one' in uses ? { 'uses/#one': uses['#one'] } : {};
+    delete uses['#one'];
     return { design: whole, kept };
   },
   templatesSaveOwn: async (template: Template) => {
@@ -108,6 +109,7 @@ const { PROJECT } = await import('$lib/project/model/types');
 const { documents } = await import('./documents.svelte');
 const { designOf } = await import('./designs');
 const { chooseType } = await import('./held-types.svelte');
+const { newForBox } = await import('./boxes');
 const {
   documentAsType,
   ownTypeOf,
@@ -132,6 +134,7 @@ async function aManuscript() {
     'styles/text/size': 11,
     'styles/text/font': 'EB Garamond',
     'pages/page-a': { own: true },
+    'uses/#one': { page: 'opening' },
   });
   p.setDocument(PROJECT, { style: 'my-journal' });
   const kind = p.createPassageKind({
@@ -154,9 +157,10 @@ describe('a type of the writer’s own (step 22 of the typesetting)', () => {
     expect(of.design).toEqual({
       styles: { text: { size: 11, font: 'EB Garamond' } },
       lines: { pages: true },
-      pages: {},
+      pages: { 'page-a': { own: true } },
+      uses: {},
     });
-    expect(of.kept).toEqual({ 'pages/page-a': { own: true } });
+    expect(of.kept).toEqual({ 'uses/#one': { page: 'opening' } });
     expect(of.kinds).toEqual([{ id: kind, name: 'Verse', family: 'paragraph', basedOn: 'quote' }]);
     expect(of.fonts).toEqual([HASH]);
 
@@ -191,7 +195,7 @@ describe('a type of the writer’s own (step 22 of the typesetting)', () => {
     const top = p.node(PROJECT)!;
     expect([top.document.template, top.heldType?.type.id]).toEqual([id, id]);
     // The design is the type's now, and nothing of it is said twice: only what is of its own pages alone.
-    expect(p.designSaid(PROJECT)).toEqual({ 'pages/page-a': { own: true } });
+    expect(p.designSaid(PROJECT)).toEqual({ 'uses/#one': { page: 'opening' } });
     const now = designOf(p, PROJECT);
     expect(laid(now.design!, now.changes ?? [])).toEqual(
       laid(before.design!, before.changes ?? []),
@@ -217,6 +221,84 @@ describe('a type of the writer’s own (step 22 of the typesetting)', () => {
     other.undo();
     other.undo();
     expect(other.passageKind(kind)).toBeUndefined();
+  });
+
+  it('takes the elements in Boxes along that its boxes show, and has a box wait for one where it showed another', async () => {
+    const { p } = await aManuscript();
+    const page = { kind: 'field' as const, says: 'page' as const };
+    const text = (...content: Inline[]): Block => ({
+      kind: 'paragraph',
+      name: 'text',
+      indent: 0,
+      content,
+    });
+    // What the type brought, a text of the writer's own with an image in it and one under it, and one in the document.
+    const brought = { id: 'number', name: '@page-number', blocks: [text(page)] };
+    core.types.manuscript.elements = [
+      brought,
+      { id: 'title', name: '@title', blocks: [text({ kind: 'field', says: 'title' })] },
+    ];
+    core.types.manuscript.choices = [
+      { id: 'head', options: [{ id: 'title', design: { x: { carries: { element: 'title' } } } }] },
+    ];
+    const shows = (element: string) => ({ carries: { element } });
+    core.designs.manuscript = {
+      pages: { text: { boxes: { number: shows('number') }, left: { boxes: {} } } },
+    };
+    await documents.reload();
+    await chooseType(p, PROJECT, 'manuscript');
+    const image = {
+      kind: 'figure' as const,
+      id: 'f',
+      file: HASH,
+      extension: 'png',
+      name: 'Owl',
+      alt: '',
+      caption: [],
+      width: 50,
+    };
+    const owl = newForBox(p, PROJECT, { name: 'Owl', blocks: [image] });
+    p.addChild(owl, { title: 'Its wings' });
+    const chapter = p.addChild(PROJECT, { title: 'One' })!;
+    p.sayDesign(PROJECT, {
+      'pages/text/boxes/owl': shows(owl),
+      'pages/text/left/boxes/owl': shows(owl),
+      'pages/text/boxes/chapter': shows(chapter),
+      'pages/text/boxes/image': { carries: { figure: 'in-the-text' } },
+    });
+    const before = designOf(p, PROJECT);
+    const id = await saveOwnType(p, PROJECT, 'Owls');
+
+    const { elements, design } = core.types[id];
+    // What an option of it shows comes along too.
+    expect(elements).toMatchObject([
+      { ...brought, blocks: [{ content: [page] }] },
+      { id: owl, name: 'Owl', blocks: [{ file: HASH }], under: [{ name: 'Its wings' }] },
+      { id: 'title', name: '@title' },
+    ]);
+    expect(design!.pages).toMatchObject({
+      text: {
+        boxes: {
+          number: shows('number'),
+          owl: shows(owl),
+          chapter: shows(''),
+          image: { carries: { figure: '' } },
+        },
+        left: { boxes: { owl: shows(owl) } },
+      },
+    });
+    // The document it was saved of has what it had.
+    const now = designOf(p, PROJECT);
+    const flat = (d: typeof before) => laid(d.design!, d.changes ?? []).pages;
+    expect(flat(now)).toEqual(flat(before));
+
+    const other = new Project(null);
+    other.begin('Another');
+    await chooseType(other, PROJECT, id);
+    const made = other.givenIn(PROJECT);
+    expect([...made.keys()]).toEqual(['number', owl]);
+    expect(other.node(made.get(owl)!)?.title).toBe('Owl');
+    expect(other.usedPictures().map((one) => one.hash)).toEqual([HASH]);
   });
 
   it('is renamed where no other of the writer’s own has the name, and deleted with the documents that hold it as they were', async () => {

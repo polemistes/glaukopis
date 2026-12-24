@@ -45,6 +45,7 @@ import { documentMark } from '$lib/project/model/document';
 import type { Project } from '$lib/project/model/project.svelte';
 import { describeError } from '$lib/ui/toast.svelte';
 import { KEPT } from '$lib/ui/pages';
+import { runsOn } from './boxes/contained';
 import { pagesAsked } from './request';
 
 /** So long after the last change the pages are made anew, in milliseconds, at the least and at the most. */
@@ -78,6 +79,8 @@ export class Pages {
   called = $state.raw<Readonly<Record<string, string>>>({});
   /** The elements and the pictures that boxes name, by their ids: the first and the last page that each stands on in such a box. */
   boxed = $state.raw<Readonly<Record<string, readonly [number, number]>>>({});
+  /** Whether the text of the document runs through boxes on them. */
+  readonly runs = $derived(runsOn(this.pages, this.trouble));
   /** The halves of the ties made by hand that do not hold, by their ids, with why. */
   untied = $state.raw<ReadonlyMap<string, Untied['why']>>(new Map());
   /** Every place where something is said of the numbers of pages, with the first page it holds on. */
@@ -148,7 +151,7 @@ export class Pages {
       void this.#project.documentsSaid;
       this.later();
     });
-    // A font that the document carries, or a picture that its design holds, has arrived, and its pages were made without it.
+    // A font that the document carries, or an image in what a box shows, has arrived, and its pages were made without it.
     $effect(() => {
       void carriedHere(this.#project);
       this.later();

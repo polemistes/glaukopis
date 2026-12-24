@@ -1,17 +1,16 @@
 /**
- * An element dragged onto the pages: from the list of documents at the left,
- * from the text or its outline beside the pages, or out of the text it stands
- * in on the pages themselves. Over a box that is there, that box is to contain
- * it; elsewhere on the page a box is drawn that contains it, as wide as the
- * column of text under the pointer and as high as what is in it, and the text
- * goes round it. Plain functions over the map of a page and the project, tested
- * on their own; `through.svelte.ts` holds what goes on while it is dragged.
- *
- * A box contains an element that is there: nothing is written into a box, and
- * no element is made by drawing one.
+ * An element dragged onto the pages, from the list of documents at the left, or
+ * from the text or its outline beside the pages: one that is in no other text on
+ * them (`elementsOf` in `boxes/contained.ts`). Over a box that is there, that box
+ * is to contain it; elsewhere on the page a box is drawn that contains it, as
+ * wide as the column of text under the pointer and as high as what is in it, and
+ * the text goes round it. Nothing is dragged out of a text on the pages. An image
+ * is dragged into a box that waits for one, or has one: an element is made of it.
+ * Plain functions over the map of a page and the project, tested on their own;
+ * `through.svelte.ts` holds what goes on while it is dragged.
  */
 
-import type { BoxSaid, CarriesSaid, MapBox, PageMap } from '$lib/api/pages';
+import type { BoxSaid, MapBox, PageMap } from '$lib/api/pages';
 import { sayDesignIn } from '$lib/document/designs';
 import { FILES_DRAGGED } from '$lib/files/store.svelte';
 import { PICTURE_ENDINGS, PICTURES_DRAGGED } from '$lib/files/pictures.svelte';
@@ -20,10 +19,7 @@ import type { ElementsPayload } from '$lib/projects/elements-of';
 import type { Project } from '$lib/project/model/project.svelte';
 import type { DragPayload } from '$lib/ui/drag.svelte';
 import { pathFor, placeSaid, sayOfDrawn, drawnOf, type Rect } from '../drawn-boxes';
-import { stepOf, type Way } from '../ways';
-
-/** What an element is dragged as that is taken on the pages, out of the text it stands in: only the pages take it. */
-export const OUT_OF_THE_TEXT = 'element-on-pages';
+import { isPictureBox } from '../ways';
 
 /** So far the texts of the other boxes keep from a box that is drawn for what is dropped, in points. */
 export const AWAY = 8;
@@ -35,8 +31,7 @@ export const ofDocument = (project: Project, at: string, id: string) =>
 /**
  * The element that is dragged, where it is one that the pages of this
  * document take: of the elements dragged, the first. From the text and its
- * outline the project is had itself; from the list and from the pages, by its
- * id.
+ * outline the project is had itself; from the list, by its id.
  */
 export function elementDragged(
   payload: DragPayload,
@@ -48,8 +43,8 @@ export function elementDragged(
   if (payload.kind === 'elements') {
     const data = payload.data as Partial<ElementsPayload> | null;
     if (data?.project === project && Array.isArray(data.ids)) ids = data.ids;
-  } else if (payload.kind === ELEMENTS_OF || payload.kind === OUT_OF_THE_TEXT) {
-    const of = elementsOf({ ...payload, kind: ELEMENTS_OF });
+  } else if (payload.kind === ELEMENTS_OF) {
+    const of = elementsOf(payload);
     if (of?.project === projectId) ids = of.ids;
   }
   const [id] = ids;
@@ -59,8 +54,7 @@ export function elementDragged(
 /**
  * The image of the library that is dragged, by the hash of its file: the first
  * of those dragged that is one, from the files of the library or the pictures
- * of the project. Only a box that waits for an image, or has one of the
- * design's own, takes it.
+ * of the project.
  */
 export function imageDragged(
   payload: DragPayload,
@@ -85,21 +79,15 @@ export function imageFileDragged(payload: DragPayload): string | null {
   return paths.find((path): path is string => typeof path === 'string' && isImage(path)) ?? null;
 }
 
-/** Whether a box is one that an image can be given to: one that waits for an image, or has one of the design's own. */
-export const takesImage = (box: MapBox) => box.waits === 'image' || box.carries === 'image';
-
 /**
- * The element that what is taken is, where it can be dragged out of the text:
- * an element that is taken by the path, or by its name on the page.
+ * Whether a box is one that an image can be given to: one that contains nothing, an image box or any other that is there
+ * to be filled, or one that contains an image and nothing else.
  */
-export function elementTaken(way: Way | null): string | null {
-  if (!way) return null;
-  if (stepOf(way) === 'element') return way.element ?? null;
-  const thing = way.thing;
-  const isName =
-    stepOf(way) === 'thing' && thing?.place.steps.length === 1 && thing.place.steps[0] === 'name';
-  return isName ? (thing.place.element ?? null) : null;
-}
+export const takesImage = (box: MapBox) =>
+  !!box.waits || (box.carries === 'nothing' && !box.byLine) || isImageOfItsOwn(box);
+
+/** Whether a box contains an element that is an image and nothing else: another can be given it. */
+const isImageOfItsOwn = (box: MapBox) => box.carries === 'element' && isPictureBox(box);
 
 const inside = ({ x, y, width, height }: Rect, px: number, py: number) =>
   px >= x && px <= x + width && py >= y && py <= y + height;
@@ -186,17 +174,7 @@ export function newBoxSaid(
  * it. Whoever calls it makes the step of undo.
  */
 export function giveToBox(project: Project, at: string, map: PageMap, box: MapBox, id: string) {
-  return giveBox(project, at, map, box, { element: id });
-}
-
-/** The same with anything a box may carry: an image of the design's own. */
-export function giveBox(
-  project: Project,
-  at: string,
-  map: PageMap,
-  box: MapBox,
-  carries: CarriesSaid,
-) {
+  const carries = { element: id };
   const drawn = drawnOf(project, box);
   if (drawn) {
     sayOfDrawn(project, at, drawn, { carries }, map);

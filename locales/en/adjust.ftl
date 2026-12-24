@@ -297,26 +297,13 @@ adjust-run-in = Run-in heading
     .also = run-in, side heading
 adjust-run-room = Room before that text
 
-## The entry of a contents, and what a page says of itself: words with fields in them.
+## The entry of a contents: words with fields in them.
 
 adjust-entry = Entry text
     .also = leader, dots, table of contents
-adjust-says = Text
-    .also = running head, header, footer, folio
 adjust-field-number = Number
 adjust-field-name = Name
 adjust-field-page = Page number
-adjust-field-pages = Number of pages
-adjust-field-title = Title
-adjust-field-author = Author
-adjust-field-date = Date
-adjust-field-place = Place
-adjust-field-affiliation = Author's affiliation
-adjust-field-email = Author's e-mail
-# The name and the number of the element of a level or an other part that the page is in, by what
-# the document calls it: "Chapter: name".
-adjust-field-name-of = { $name }: name
-adjust-field-number-of = { $name }: number
 
 ## A word.
 

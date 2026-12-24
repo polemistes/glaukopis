@@ -72,6 +72,13 @@
     "levels": ["section"],
     "parts": {"section": {"numbered": "never"}}
   },
+  "elements": [
+    {
+      "id": "title",
+      "name": "@title",
+      "blocks": [{"kind": "paragraph", "content": [{"kind": "field", "says": "title"}]}]
+    }
+  ],
   "choices": [
     {
       "id": "page",
@@ -113,7 +120,13 @@
         {"id": "none", "design": {"pages": {"text": {"boxes": {"head": null}}}}},
         {
           "id": "title",
-          "design": {"pages": {"text": {"boxes": {"head": {"carries": {"words": "{title}"}, "top": -32}}}}}
+          "design": {
+            "pages": {
+              "text": {
+                "boxes": {"head": {"carries": {"element": "title"}, "same": true, "textStyle": "running", "top": -32}}
+              }
+            }
+          }
         }
       ]
     }

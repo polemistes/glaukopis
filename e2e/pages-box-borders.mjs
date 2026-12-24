@@ -16,7 +16,7 @@ import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync, statSync, 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, Key, outputDir, sleep } from './harness.mjs';
-import { takenNow, broughtIn, click, drawn, maps, pointer, remade, scroller, until, wordAt } from './on-pages.mjs';
+import { takenNow, boxWords, broughtIn, click, drawn, maps, pointer, remade, scroller, until, wordAt } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -121,10 +121,11 @@ try {
 
   // ==== the borders of all boxes ====
   // A head over the text of every page, a number under it, and a box for what is not there, which shows nothing.
+  const [head, number] = [await boxWords(app, '{title}', 'Title'), await boxWords(app, '{page}', 'Page number')];
   await remade(app, () =>
     hook(app, 'design(arguments[0])', {
-      'pages/text/boxes/head': { carries: { words: '{title}' }, top: -26 },
-      'pages/text/boxes/number': { carries: { words: '{page}' }, foot: -30 },
+      'pages/text/boxes/head': { ...head, top: -26 },
+      'pages/text/boxes/number': { ...number, foot: -30 },
       'pages/text/boxes/lost': { carries: { element: 'not-there' }, inner: 300, top: -50, width: 90, height: 30 },
     }),
   );

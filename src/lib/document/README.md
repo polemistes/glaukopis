@@ -11,6 +11,7 @@ there are, and what a document reads of the one it holds.
 | --- | --- |
 | `documents.svelte.ts` | What is typeset (`isTypeset`, `typesetAt`), the types and styles of the computer, and what is asked of a document: `holderOf`, `typeAt`, `templateUsed`, `documentRequest` |
 | `held-types.svelte.ts` | *Typeset from here* turned on and off (`typesetFrom`), and when a document takes a type, and holds it |
+| `boxes.ts` | *Boxes*, in which what the boxes on the pages show stands: what a type brings, made there and let go again, and new texts |
 | `designs.ts`, `design-paths.ts` | The design with all that the writer says otherwise, and where that is said (`designSaidIn`, `sayDesignIn`); paths in it |
 | `levels.ts`, `stands.ts`, `adding-parts.ts` | Levels and parts, where they stand, and one added |
 | `own-types.ts`, `type-file.ts`, `type-carries.ts` | Types of the writer's own, also as a file |
@@ -28,6 +29,11 @@ Its window is `document/window/`.
   typeset over it. A chapter has the first when it is seen by itself, and the second in the book. Whoever
   reads or writes either says whose pages it is on (`designSaidIn`, `sayDesignIn`). *Else* what is said of
   one shows in the other.
+- **What a type calls the elements that it brings is kept with each** (`given`), and the boxes of its design
+  name them so. So a type is held as it is, and never rewritten. Of an element that has a type of its own they
+  are its own, and not those of what is typeset over it.
+- **What the writer has written in goes nowhere**: an element that a type brought goes with it only where it is
+  as the type made it.
 - An element that is no longer typeset keeps its type and what was said of its pages, and says no type.
   So ask `isTypeset`, and not whether it holds one.
 - No rule is made for one type. What one can do, all can.

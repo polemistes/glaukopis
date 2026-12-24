@@ -118,7 +118,7 @@ try {
     const all = map.boxes.flatMap((box) => box.things.map((thing) => ({ ...thing, box: box.name })));
     const first = all.find((thing) => thing.place.element === element && thing.place.steps[0]?.block !== undefined);
     const carries = (what) => map.boxes.find((box) => box.carries === what);
-    return { x: first?.lines?.at(-2).x, number: carries('number'), name: carries('name'), ofPage: map.boxes.find((box) => box.said?.includes('{page}')) };
+    return { x: first?.lines?.at(-2).x, number: carries('number'), name: carries('name'), ofPage: map.boxes.find((box) => box.name === 'number' && box.carries === 'element') };
   };
   const was = await onPage();
   check('its page has a box with its own number', !!was.ofPage, JSON.stringify(was.ofPage?.name));

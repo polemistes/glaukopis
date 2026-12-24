@@ -335,6 +335,10 @@ pub struct Look {
     pub sign_over: bool,
     /// Of a formula: its number stands where the line begins, and not where it ends.
     pub sign_first: bool,
+    /// Its lines stand as close as is said also where that is closer than the letters are high, as in what is the same on
+    /// every page. It is no setting.
+    #[serde(skip)]
+    pub closer: bool,
     /// The sign has a number in it, which counts. Where it has none, or is
     /// not to be shown, a heading, a figure and a table have no sign.
     pub numbered: bool,
@@ -450,6 +454,7 @@ impl Default for Look {
             sign_apart: false,
             sign_over: false,
             sign_first: false,
+            closer: false,
             numbered: false,
             again: String::new(),
             fits: false,
@@ -489,7 +494,7 @@ impl Look {
     /// A number that tells this look from every other.
     pub(super) fn key(&self) -> u64 {
         let mut h = DefaultHasher::new();
-        serde_json::to_string(self).unwrap_or_default().hash(&mut h);
+        (serde_json::to_string(self).unwrap_or_default(), self.closer).hash(&mut h);
         h.finish()
     }
 }

@@ -362,6 +362,7 @@
     ],
     "document": [
       "adding-parts.ts",
+      "boxes.ts",
       "brings.ts",
       "carrying-fonts.ts",
       "design-paths.ts",
@@ -398,12 +399,12 @@
     "project/model": [
       "blocks.ts",
       "changing/chat.ts",
-      "changing/design-pictures.ts",
       "changing/designs.ts",
       "changing/elements.ts",
       "changing/files.ts",
       "changing/fonts.ts",
       "changing/held-types.ts",
+      "changing/in-boxes.ts",
       "changing/links.ts",
       "changing/passage-kinds.ts",
       "changing/styles.ts",

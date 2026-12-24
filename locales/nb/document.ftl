@@ -57,3 +57,15 @@ document-article = Artikkel
 document-subsection = Underavsnitt
 document-subsubsection = Under-underavsnitt
 document-slide = Lysbilde
+# The element in which what the boxes on the pages show stands: the header, the number of the page, a title page.
+document-boxes = Bokser
+# What the elements in it are called that a document type brings: each has what it is called by, as a field.
+document-title = Tittel
+document-subtitle = Undertittel
+document-author = Forfatter
+document-affiliation = Tilknytning
+document-email = E-post
+document-sender = Avsender
+document-date = Dato
+document-heading = Overskrift
+document-page-number = Sidetall

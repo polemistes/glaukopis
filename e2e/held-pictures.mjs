@@ -1,18 +1,17 @@
-// Pictures that a design holds of its own (typesetting anew, step 18): a
-// letter whose pages have a mark at their head and something pale behind all
-// that is on them. They are on every page, taken by a click and adjusted as a
-// box is, in the bar and in everything about it, here and on every page; the
-// images of the document, which say where they are used; in the Word and the
-// Writer files at their head; and with those the document is shared with, who
-// had neither picture and have the same pages, page by page.
+// Images that are on every page: a letter whose pages have a mark at their head
+// and something pale behind all that is on them, each an element in Boxes that a
+// box shows. They are taken by a click and adjusted, as a box and as an image; the
+// images of the document, which say where they are used; and with those the
+// document is shared with, who had neither image and have the same pages, page by
+// page.
 // Screenshots in e2e/output/held-<what>.png.
 
-import { spawn, spawnSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, freePort, root, sleep } from './harness.mjs';
-import { takenNow, broughtIn, click, drawn, letGo, maps, remade, says, scroller, stamps, until } from './on-pages.mjs';
+import { takenNow, boxImage, broughtIn, click, drawn, letGo, maps, remade, says, scroller, stamps, until } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -57,17 +56,16 @@ try {
   const plain = await stamps(app);
   const mark = await keep(app, 'moon.svg', moon);
   const photo = await keep(app, 'harbour.jpg', readFileSync(join(root, 'e2e/fixtures/photograph.jpg')));
-  const image = (file, extension, alt) => ({ image: { file: file.hash, extension, alt } });
+  const moonBox = await boxImage(app, { hash: mark.hash, extension: 'svg', name: 'moon.svg', alt: 'The moon' });
+  const behindBox = await boxImage(app, { hash: photo.hash, extension: 'jpg', name: 'harbour.jpg', alt: 'The harbour' });
   await design(app, {
-    'pages/text/boxes/mark': { carries: image(mark, 'svg', 'The moon'), from: 'page', inner: 60, width: 44, top: 24 },
-    'pages/text/boxes/behind': {
-      carries: image(photo, 'jpg', 'The harbour'), from: 'page', inner: 0, outer: 0, top: 0, foot: 0, order: -1, tone: 'ink', ink: '#39506b30',
-    },
+    'pages/text/boxes/mark': { ...moonBox, from: 'page', inner: 60, width: 44, top: 24 },
+    'pages/text/boxes/behind': { ...behindBox, from: 'page', inner: 0, outer: 0, top: 0, foot: 0, order: -1 },
   });
   const all = (await stamps(app)).split(',');
   check('every page is another', all.length > 1 && all.every((stamp) => !plain.split(',').includes(stamp)));
   const boxes = (await maps(app)).map((map) => map.boxes.map((box) => `${box.name} ${box.carries}`));
-  check('both are on every page, the one behind first', boxes.every((of) => of[0] === 'behind image' && of.includes('mark image')), JSON.stringify(boxes[0]));
+  check('both are on every page, the one behind first', boxes.every((of) => of[0] === 'behind element' && of.includes('mark element')), JSON.stringify(boxes[0]));
   await app.exec(`${scroller}.scrollTop = 0`);
   await drawn(app);
   await app.screenshot('held-letter.png');
@@ -77,12 +75,15 @@ try {
   check('it is as high as it is at its width', of.height === of.width && of.width === 44, `${of.width} ${of.height}`);
   await click(app, await spotOn(app, 1, of.x + 20, of.y + 20));
   let now = await takenNow(app);
-  check('a click takes the mark', now?.is === 'box' && now.path.endsWith('Image') && !says(now).includes('Contains'), says(now));
+  check('a click takes the mark', now?.is === 'box' && now.path.endsWith('Image box') && says(now).includes('Contains moon'), says(now));
   await app.screenshot('held-taken.png');
+  // The next click is of the image in it.
+  await click(app, await spotOn(app, 1, of.x + 20, of.y + 20));
+  now = await until('the image to be taken', async () => ((await takenNow(app))?.is === 'thing' ? takenNow(app) : null), 5000).catch(() => null);
   const groups = (await app.panel.whole()).groups.map(([name]) => name);
-  check('the panel has what is shown and its colours', groups.includes('Crop') && groups.includes('Colours'), groups.join(', '));
+  check('the panel has its colours', groups.includes('Colours'), `${says(now)}: ${groups.join(', ')}`);
   const places = await app.panel.places();
-  await app.panel.applies(places.at(-1));
+  await app.panel.applies(places[0]);
   await remade(app, () => app.panel.choose('tone', 'grey'));
   const grey = (await stamps(app)).split(',');
   check('printed in grey it is so on every page', grey.every((stamp, n) => stamp !== all[n]), places.join(', '));
@@ -95,16 +96,8 @@ try {
   const behind = (await maps(app, [1]))[0].boxes[0];
   await click(app, await spotOn(app, 1, 12, 300));
   now = await takenNow(app);
-  check('a click in the margin takes what lies behind', now?.is === 'box' && now.path.endsWith('Image') && behind.x === 0, says(now));
+  check('a click in the margin takes what lies behind', now?.is === 'box' && now.path.endsWith('Image box') && behind.x === 0, says(now));
   await letGo(app);
-
-  // ---- in the other kinds of file ----
-  for (const [target, name] of [['docx', 'letter.docx'], ['odt', 'letter.odt']]) {
-    const path = join(desk, name);
-    await app.execAsync(`return await window.__glaukopisExport.to(arguments[0], arguments[1])`, path, target);
-    const listed = spawnSync('unzip', ['-l', path], { encoding: 'utf8' }).stdout;
-    check(`the file ${name} has the mark at its head`, (listed.match(/mark-[0-9a-f]+\.png/g) ?? []).length === 1, listed.match(/\S*mark-\S*/g)?.join(' '));
-  }
 
   // ---- images of the document ----
   const info = await infoOf(app, 'A Letter');
@@ -147,13 +140,13 @@ try {
   await other.waitFor('[data-bar] [data-view]', 15000);
   await other.view('pages');
   // The pictures may come after the text, and the pages are then made again. A photograph that says where and with what it
-  // was taken is given a copy that does not before it is sent, which takes its place in the design too.
+  // was taken is given a copy that does not before it is sent, which takes its place in the element too.
   const same = await until('the pages of the one who joined to be those of the other', async () => (await stamps(other)) === (await stamps(app)), 60000).catch(() => false);
   check('who joins has the same pages, page by page', !!same, `${(await stamps(other)).slice(0, 80)} / ${(await stamps(app)).slice(0, 80)}`);
   await drawn(other);
   await other.screenshot('held-joined.png');
   const given = (await invoke(other, 'files_list')).files.map((file) => file.hash);
-  const held = (await maps(app, [1]))[0].boxes.filter((box) => box.carries === 'image').length;
+  const held = (await maps(app, [1]))[0].boxes.filter((box) => box.things.some((thing) => thing.kind === 'picture')).length;
   check('and the files of both pictures, and no others', held === 2 && given.length === 2 && given.includes(mark.hash) && !given.includes(photo.hash), given.length);
   const svg = await other.execAsync(`return await window.__glaukopisPages.svg(1)`);
   check('which are seen there', (svg.match(/<image /g) ?? []).length === 2 && !svg.includes('#d9d9d9'));

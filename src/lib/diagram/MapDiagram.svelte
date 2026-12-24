@@ -1129,7 +1129,10 @@
     openContextMenu(event, menuFor(selected.has(id) ? selection : [id], el));
   }
 
-  const empty = $derived(tree.sequence.length <= 1);
+  /** Nothing of the writer's stands under the element in view: *Boxes* may, which a document type fills. */
+  const empty = $derived(
+    (tree.children.get(tree.root) ?? []).every((id) => project.node(id)?.boxes),
+  );
   /** How far the writing of the map has come, where its elements say. */
   const progress = $derived(progressOf(project, at));
 

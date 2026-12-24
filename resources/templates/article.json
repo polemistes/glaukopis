@@ -34,7 +34,13 @@
         "outer": 52,
         "boxes": {
           "text": {"columns": 2, "gap": 18},
-          "head": {"carries": {"words": "{title}"}, "top": -26, "style": {"italic": true}},
+          "head": {
+            "carries": {"element": "title"},
+            "same": true,
+            "textStyle": "running",
+            "top": -26,
+            "style": {"italic": true}
+          },
           "number": {"top": -26, "foot": null, "style": {"align": "end"}}
         }
       },
@@ -79,6 +85,13 @@
       "quote": {"size": 9, "lineSpacing": 11, "indentStart": 10, "indentEnd": 10, "before": 6, "after": 6}
     }
   },
+  "elements": [
+    {
+      "id": "title",
+      "name": "@title",
+      "blocks": [{"kind": "paragraph", "content": [{"kind": "field", "says": "title"}]}]
+    }
+  ],
   "choices": [
     {
       "id": "page",
@@ -112,7 +125,14 @@
     {
       "id": "head",
       "options": [
-        {"id": "title", "design": {"pages": {"text": {"boxes": {"head": {"carries": {"words": "{title}"}}}}}}},
+        {
+          "id": "title",
+          "design": {
+            "pages": {
+              "text": {"boxes": {"head": {"carries": {"element": "title"}, "same": true, "textStyle": "running"}}}
+            }
+          }
+        },
         {"id": "none", "design": {"pages": {"text": {"boxes": {"head": null}}}}}
       ]
     }

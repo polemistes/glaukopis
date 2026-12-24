@@ -78,6 +78,7 @@ pages-margin-left = Venstre marg
 pages-margin-right = Høyre marg
 # Den delen av en side som den løpende teksten står i.
 pages-box-text = Tekstboks
+pages-box-image = Bildeboks
 # En annen del av en side med noe i: sidetallet, notene, et bilde.
 pages-box = Boks
 # Two places in two texts that are to stand on the same page, or on two that face each other.
@@ -166,15 +167,13 @@ pages-spaces = Mellomrom
 pages-tight = Trange
 pages-normal = Normale
 pages-open = Åpne
-# Foran det en boks har i seg: «Inneholder Noter». En del forfatteren har laget selv, står der med navnet sitt.
+# Foran det en boks har i seg: «Inneholder Noter». Et element står der med navnet sitt.
 pages-carries = Inneholder
 pages-carries-text = Tekst
 pages-carries-notes = Noter
 # Navnet på elementet som sidene er til, som øverst på den første av dem.
 pages-carries-name = Navn
 pages-carries-number = Sidetall
-# Ord som står likt på mange sider, som tittelen på boken øverst.
-pages-carries-words = Egendefinert tekst
 pages-carries-nothing = Ingenting
 
 ## Hva en boks inneholder, valgt i panelet for den: «Inneholder [Nordlyset]»,
@@ -183,15 +182,19 @@ pages-carries-nothing = Ingenting
 
 # Om en boks, i listen over hva den kan inneholde: teksten som ikke står i en egen boks, og som da fortsetter i denne.
 pages-contains-text = Hovedtekst
+# I den samme listen, øverst: det lages et element for boksen, og en går til det for å skrive.
+pages-contains-new-text = Ny tekst
+# Det samme med et bilde, som en blir spurt om.
+pages-contains-new-image = Nytt bilde …
 pages-contains-find = Finn et element
 pages-contains-none-found = Ikke noe slikt element
 # Ved navnet på et element, siden der det har en boks: «s. 4», i listen over dokumenter og i listen til en boks. $page: tallet slik siden har det.
 pages-contains-on = s. { $page }
 # Det samme der det fortsetter gjennom bokser på flere sider.
 pages-contains-from-to = s. { $first }–{ $last }
-# Sist i menyen over hvor noe gjelder: boksen tas bort, og det den inneholdt, står i teksten igjen.
-pages-back-into-text = Tilbake i teksten
-    .also = nullstill, fjern
+# Blant det som sies om hele dokumentet: elementet som det som skrives i en ny boks, legges i, valgt fra en liste.
+pages-new-texts-in = Nye tekster i
+    .also = sted, elementer, tre, under, bokser
 pages-waits-image = Dra et bilde hit
 pages-waits-element = Dra et element hit
 pages-style-new = Ny stil …
@@ -301,7 +304,8 @@ pages-add-picture = Bilde
 pages-add-line = Linje
 # En boks med bakgrunn, firkantet til å begynne med, som kan gjøres rund eller få en annen form.
 pages-add-shape = Form
-pages-add-image-frame = Ramme for et bilde
+# En boks som venter på et bilde, eller på et element, som dras inn i den; den skriver ikke ut noe før det.
+pages-add-image-frame = Bildeboks
 pages-add-element-frame = Ramme for et element
 # Tittelen på dialogen der bildet som skal tegnes på en side, velges.
 pages-add-picture-choose = Velg et bilde

@@ -57,11 +57,16 @@ const linesSaid = (lineNumbers: boolean | undefined): DesignChanges =>
 type Elements = {
   parts: { element?: string | null; sections: { element?: string | null }[] }[];
   sections: { element?: string | null }[];
+  boxed?: { element?: string | null }[];
 };
 
-/** The elements that a document is made of, also those that stand in it in the place of another. */
+/** The elements that a document is made of, also those that stand in it in the place of another, and those that only boxes show. */
 function* elementsOf(document: Elements): Generator<string> {
-  const all = [...document.parts.flatMap((part) => [part, ...part.sections]), ...document.sections];
+  const all = [
+    ...document.parts.flatMap((part) => [part, ...part.sections]),
+    ...document.sections,
+    ...(document.boxed ?? []),
+  ];
   for (const { element } of all) if (element) yield element;
 }
 

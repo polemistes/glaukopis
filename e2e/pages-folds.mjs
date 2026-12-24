@@ -12,7 +12,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, sleep } from './harness.mjs';
-import { broughtIn, click, drawn, maps, remade, until, wordAt } from './on-pages.mjs';
+import { boxWords, broughtIn, click, drawn, maps, remade, until, wordAt } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -121,10 +121,9 @@ try {
   await app.screenshot('pages-folds-1-three-panels.png');
 
   // ---- a box in the second panel ----
+  const midword = await boxWords(app, 'Midword stands in a panel');
   await remade(app, () =>
-    app.exec(
-      `window.__glaukopisPages.design({ 'pages/text/boxes/mid': { carries: { words: 'Midword stands in a panel' }, inner: 0, top: 360, width: 160, height: 30, order: 1 } })`,
-    ),
+    app.exec(`window.__glaukopisPages.design({ 'pages/text/boxes/mid': { ...arguments[0], inner: 0, top: 360, width: 160, height: 30, order: 1 } })`, midword),
   );
   const box = async () => (await maps(app, [1]))[0].boxes.find((one) => one.name === 'mid');
   const before = await box();

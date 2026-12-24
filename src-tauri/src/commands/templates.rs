@@ -81,9 +81,9 @@ pub fn templates_chosen_in(
 }
 
 /// A design with what a document says otherwise laid in, as a type of the
-/// writer's own holds it whole: without the pages laid by hand and what is
-/// said of one element by its id (step 22 of the typesetting), which are given
-/// back apart for the document to keep. The plain design where none is given.
+/// writer's own holds it whole, with its row of pages: without what is said of
+/// the pages of one element by its id, which is given back apart for the
+/// document to keep. The plain design where none is given.
 #[tauri::command(async)]
 pub fn templates_design_for_type(
     design: Option<serde_json::Value>,

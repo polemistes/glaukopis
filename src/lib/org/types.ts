@@ -39,6 +39,12 @@ export interface OrgElement {
   /** What it is set as in its document, a level or an other part, by its id; null as it stands. */
   as: string | null;
   excluded: boolean;
+  /** Whether it is *Boxes* of what is typeset over it. */
+  boxes: boolean;
+  /** What the document type that it came with calls it; null where the writer made it. */
+  given: string | null;
+  /** The element that new texts of its boxes go in, by its id; null where that is *Boxes*. */
+  newTextsIn: string | null;
   include: string | null;
   origin: string | null;
   pos: Position | null;

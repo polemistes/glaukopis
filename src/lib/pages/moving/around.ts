@@ -29,8 +29,7 @@ const overlap = (a: Rect, b: Rect) =>
   a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 
 /** Whether a box carries a text that runs, which other boxes may be printed over or hide. */
-const runs = (box: MapBox) =>
-  box.carries === 'text' || box.carries === 'element' || box.carries === 'part';
+const runs = (box: MapBox) => box.carries === 'text' || box.carries === 'element';
 
 /**
  * How text goes about a box, as it says and as the boxes lie on its page:

@@ -1178,7 +1178,11 @@ impl Flow {
             self.at_foot(&laid, count, space, notes)
         };
         // The text goes as far down as the lowest of it: the last row, the last of the other of two, or a picture.
-        let reaches = |r: &Row| r.y + r.down.min(self.block(r.of).reach.1);
+        // Of lines that stand closer than their letters are high the last goes as deep as those.
+        let reaches = |r: &Row| {
+            let block = self.block(r.of);
+            r.y + if block.look.closer { block.reach.1 } else { r.down.min(block.reach.1) }
+        };
         let text = rows.iter().map(reaches).fold(words, f64::max);
         let (height, needs) = match foot.first() {
             None => (text, text),

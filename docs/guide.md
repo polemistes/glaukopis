@@ -1592,8 +1592,8 @@ with the window it belongs to, and the next time it opens as large as it was.
 
 ### Things added, drawn and moved
 
-At the end of the bar of the pages is **Add**, with **Box**, **Image**, **Line** and
-**Shape**. Choose one, then press on a page where it is to begin and drag to where it
+At the end of the bar of the pages is **Add**, with **Box**, **Image**, **Line**,
+**Shape** and **Image box**. Choose one, then press on a page where it is to begin and drag to where it
 is to end. While you drag, its size is shown beside the pointer, such as *36 × 58 mm*,
 and of a line its length. Near the edge of something that is there already, a
 margin, a column, the room between two columns, a box or an image, it takes hold of
@@ -1611,9 +1611,10 @@ drawn each time: choose again in **Add** for the next.
   paragraph there, and placed where you drew it. It goes with that text if the
   text comes to another page. Where the page has no text of yours, Glaukopis says
   so, and nothing is added.
+- An **image box** waits for an image, which stands in no text (see *Empty frames*).
 
 The text goes round all of them. What you draw lies in front of everything that is on
-the page already, an image of the document type's or a box drawn before it, so that
+the page already, an image behind the text or a box drawn before it, so that
 you can take it by a click wherever it is. To put it further back, drag its line in **Layers**, or
 write a number at **In front of others**, under *Place* in the panel. **Ctrl+Z** takes back
 what was drawn, and an image with it out of the text.
@@ -1631,8 +1632,8 @@ it larger or smaller, and drag its inside to move it; its size, or where it stan
 while you drag. It takes hold of the edges of what is near: the margins, the other boxes and
 their columns, the images. A box you have drawn can be dragged by its inside to another page:
 near the top or the foot of the pages they scroll, and where you let go it stands, on that page,
-as far from its margins as it was dropped. From then on it goes with the text of that page, also
-when it holds something written elsewhere; **Ctrl+Z** brings it back. A box drawn on a page laid
+as far from its margins as it was dropped. From then on it goes with the text of that page;
+**Ctrl+Z** brings it back. A box drawn on a page laid
 by hand goes to another page the same way. A box that the
 document type has stands as **Applies to** says, on this page, in an element or on all
 pages, and one that stands from the outer margin or the foot of the page goes on standing from
@@ -1642,7 +1643,7 @@ there. **Escape** while you drag leaves it where it was.
 There it has a box of its own, as wide as it was, and the text closes up where it stood. It
 keeps that place on the page, and if the text it was in comes to another page, it goes along.
 Under the name of its box stands where that is, such as **Place** *Foot of the page*.
-**Back into the text** sets the image in its text again. A table and an equation
+**Delete** the box, and the image stands in its text again. A table and an equation
 are dragged out in the same way. One in a table, or beside another image, is not.
 
 **Text wrap**, of an image and of a box, says how the text goes about it:
@@ -1665,32 +1666,36 @@ near it.
 
 #### What a box contains
 
-Take a box on a page, and the panel says what it contains, after **Contains**.
-Press that to choose. The list has a field to find an element by its name,
-and under it the elements of the document in the order of the tree. Beside
-an element that has a box stands the page it is on, **p. 4**, or **p. 4–5**
-where it goes on through boxes on several pages; the one the box contains is
-marked. Under the elements stand **Main text**,
-which then goes on in this box, and **Page number**.
+A box shows an element of the document, or nothing. That holds for the header and the
+number of a page too: each is an element with a field in it (see *Fields*), which you
+write in as in any other. Click twice on what stands in a box, and you are in its text.
 
-A box of words of its own, as the head or the foot of a page, can have among them
-the page number, the number of pages, the name of what the page stands in, and of the
-document its title, its author, its date and its place, and the affiliation and e-mail
-of its first author, as *Document properties* has them.
+**Where it stands.** What boxes show stands in *Boxes*, an element that is last in the document
+and is **Not printed** in its text. It is made when something needs it: a document type puts the header,
+the page number and what else its boxes show there, and so does what you write in a new
+box. Call it something else, or move it, as you like. **New texts in**, in the panel
+where nothing is taken, chooses another element for new texts to go in, as **New texts here** in
+the menu of an element does. When you choose
+another document type, what the old one put in *Boxes* goes with it, but not what you have
+written in.
 
-An element that is given to a box is taken out of the text that runs from
-page to page, and the text after it closes up. It is still where it was in the document: only its
-place on the pages is another. The list of documents says beside its name on
-which page it has its box, while the pages of the document are shown, so that
-you see what is left to place.
+Take a box on a page, and the panel says what it contains, after **Contains**. Press that
+to choose:
 
-Where the box holds for more than this page (**Every page like this**, **All
-pages**, or within an element), the list has besides the other parts of the
-document, by what it calls them, as *Key terms* (see *Levels and other parts*). A
-box that contains one has, on every page, the element set as that part in the
-element whose pages those are: every chapter's *Key terms*. The pages of an element
-that has none are without it. On a single page a box contains one element, so
-parts are not offered there. A label of your own puts nothing in a box.
+- **New text** makes an element for the box, and takes you to its text, to write.
+- **New image…** asks for an image, and makes an element with that.
+- **Page number** makes an element with the number of the page, which is then the same in the
+  box on every page that has it.
+- Any **element of the document** that is in no other text on the pages, found by its name in
+  the field over them. Those that are grey stand somewhere already: in the text that runs
+  from page to page, or in another box, or as a part of what is in one. An element that is
+  **Not printed** is no part of the text it stands in, and can be chosen.
+- **Main text** is the text of the document itself, which then goes on in this box.
+- **Nothing** empties the box, which stays.
+
+Beside an element that has a box stands the page it is on, **p. 4**, or **p. 4–5** where it
+goes on through boxes on several pages. The list of documents says the same beside its
+name while the pages of the document are shown, so that you see what is left to place.
 
 **Heading** prints the name of the element over its text in the box, as the heading it is
 where it stands in the tree. It is off from the start: the name is then a title, by which you
@@ -1707,9 +1712,8 @@ it is said of the style, and so of every box that has it.
 **Delete** takes the box away, as **Delete** or **Backspace** on the keyboard does while the
 box is taken: from this page alone where **Applies to** has **Only this page**, or from all
 pages like it. Every box can be deleted so, an empty one, one that the document type
-gave, and the box of the text that runs from page to page. **Back into the
-text** does the same for a box that contains an element, an image or a part, and says what
-becomes of that: it stands in the text again where the tree has it. A box of
+gave, and the box of the text that runs from page to page. What the box contained stays where
+it is in the document, and is on no page until a box contains it again. A box of
 the document type deleted from one page alone makes that page one laid by hand,
 with a design of its own (see *Pages laid one by one*). Where a page cannot be
 laid by hand, it goes with the first letter of the page, as what is said of one
@@ -1726,20 +1730,15 @@ and the list of what you should know says it before the pages are printed.
 
 #### An element in a box
 
-A box contains an element of the document; nothing is written into a box.
-Drag an element onto the pages, by its row in the list at the left, or by its
-grip in the text or the outline beside the pages. Over a box, the box is
-marked with the element's name: let go, and the box contains it. Let go where
+An element that is in no other text on the pages can be dragged onto them, by its row in the
+list at the left, or by its grip in the text or the outline beside the pages. Over a box,
+the box is marked with the element's name: let go, and the box contains it. Let go where
 no box is, and a box is drawn there for it, as wide as the column under the
 pointer and as high as what is in it, and the text goes round it. The box is
 then taken, so that you can say more of it at once.
 
-An element can also be dragged out of the text it stands in. Take its
-heading on a page, then drag it to where it is to stand: it has a
-box of its own there, and the text it stood in closes up. It is still where it
-was in the document; only its place on the pages is another. Delete the box
-and it stands in the text again. A paragraph alone cannot be dragged out: a box
-contains a whole element, so make the paragraph an element of its own first.
+Nothing is taken out of a text for a box. What is to stand by itself on the pages
+stands in *Boxes*, or is made **Not printed** in the menu of the element.
 
 #### Empty frames
 
@@ -1749,9 +1748,11 @@ type, is a dashed frame with **Drag an image here** or **Drag an element here** 
 it. Such a frame is only on the screen: it prints nothing, and no text goes round
 it. Drag an element onto it, by its row in the list at the left, and it contains
 that element. Drag an image onto it from your desktop or a program of files, from the
-files of the library, or from the images of the document pane, and it shows that
-image; one from outside Glaukopis is taken into the library's images as it is. So too
-a box that shows an image already is given another. Delete a frame you do not need as any box.
+files of the library, or from the images of the document pane: an element is made of it in
+*Boxes*, called as its file, and the box shows that. One from outside Glaukopis is taken
+into the library's images as it is. Any box with nothing in it takes an image so; and
+dragged onto a box that shows an image, the new one takes the place of that. Delete a
+frame you do not need as any box.
 
 #### A text through several boxes
 
@@ -2665,11 +2666,12 @@ parts, each with a check, in the order they stand; those that the document's typ
 has and the document has not are there unchecked. Who chooses the type has the
 checked parts under *Other parts* in **Levels**, with **Add**. It saves besides
 what the document requires, its reference style, its pages as they are with all
-you have changed on them for the whole document, what each level does, your own
-kinds of paragraph and of words, and the fonts it carries that its pages are set in. What you have
-said of one page alone, adjusted at one place or within one element, and the
-pages you have laid one by one stay the document's own, and go into no type. The
-document then has the new type, and its pages are as they were. A name that one
+you have changed on them for the whole document, those you have laid one by one too, what
+each level does, your own kinds of paragraph and of words, and the fonts it carries that its
+pages are set in. The elements in *Boxes* that its boxes show go with it, with the images in
+them; a box that shows an element which stands elsewhere waits for one in the type. What
+follows the text, as a box drawn beside it, and what you have adjusted at one place or
+within one element stay the document's own, and go into no type. The document then has the new type, and its pages are as they were. A name that one
 of your own types has asks whether that one is replaced; documents that have it
 keep it as it was.
 
@@ -2685,7 +2687,7 @@ computer.
 **A type of your own as a file.** **Save as a file…**, in the menu of a type
 of your own, writes it as one file, its name ending in `.glaukopis-type`, to
 give to others: with it go the fonts it is set in that do not come with
-Glaukopis, the images its pages hold of their own, and its reference style
+Glaukopis, the images in its elements, and its reference style
 where that is one you made or fetched. **Import a type…**, under the list of
 types, takes such a file in: the type is among your own at once, first in the
 list, its fonts and images among the files of your library, and its style

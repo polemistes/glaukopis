@@ -1,8 +1,8 @@
 <script lang="ts">
   /**
    * **Add**, at the end of the bar of the pages: a menu of what can be drawn
-   * on a page, a box, a picture, a line, a shape, or a frame that waits for an
-   * image or an element (`drawing.svelte.ts`).
+   * on a page, a box, a picture, a line, a shape, an image box, or a frame that
+   * waits for an element (`drawing.svelte.ts`).
    * Pressed while something is chosen, it is given up.
    */
   import ChevronDown from '@lucide/svelte/icons/chevron-down';

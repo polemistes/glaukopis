@@ -13,7 +13,7 @@ import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from '
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, root, sleep } from './harness.mjs';
-import { broughtIn, drawn, remade, until } from './on-pages.mjs';
+import { boxImage, broughtIn, drawn, remade, until } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -76,10 +76,11 @@ try {
     folder: null,
   });
   // A ground on every page, to its edges, which are printed past nowhere; and a photograph of 48 dots two inches wide.
+  const inBox = await boxImage(app, { hash: photo.hash, extension: 'jpg', name: 'harbour.jpg', alt: 'The harbour' });
   await remade(app, () =>
     app.exec(`window.__glaukopisPages.design(arguments[0])`, {
       'pages/text/ground': '#e9dcc0',
-      'pages/text/boxes/photo': { carries: { image: { file: photo.hash, extension: 'jpg', alt: 'The harbour' } }, from: 'page', inner: 72, top: 60, width: 144 },
+      'pages/text/boxes/photo': { ...inBox, from: 'page', inner: 72, top: 60, width: 144 },
     }),
   );
   const count = await app.exec(`return window.__glaukopisPages.stamps().length`);
@@ -95,7 +96,7 @@ try {
   const lacks = await lacksShown(app);
   check(
     'the picture of few dots is said, with its name and how many dots it has',
-    lacks.some((l) => /^Pages? 1.*: a picture, harbour\.jpg, has \d+ dots to an inch, and a press asks for 300\.$/.test(l)),
+    lacks.some((l) => /^Pages? 1.*: an image, harbour\.jpg, has \d+ dots to an inch, and a press asks for 300\.$/.test(l)),
     lacks.join(' | '),
   );
   check(

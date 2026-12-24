@@ -179,7 +179,7 @@ const record = (value: unknown): value is Record<string, unknown> =>
   !!value && typeof value === 'object' && !Array.isArray(value);
 
 /** The same, where the elements that boxes carry are called what they are here: `is` where it is said itself what one carries. */
-function pointed<T>(value: T, point: (id: string) => string, is = false): T {
+export function pointed<T>(value: T, point: (id: string) => string, is = false): T {
   if (Array.isArray(value)) return value.map((of: unknown) => pointed(of, point)) as T;
   if (!record(value)) return value;
   const of = Object.entries(value).map(([name, one]): [string, unknown] => [
@@ -189,6 +189,14 @@ function pointed<T>(value: T, point: (id: string) => string, is = false): T {
       : pointed(one, point, name === 'carries'),
   ]);
   return Object.fromEntries(of) as T;
+}
+
+/** What an element keeps under a key of what it says of its pages, where the elements that boxes carry are called what they are here. */
+export function keptPointed(key: string, value: unknown, point: (id: string) => string): unknown {
+  // With the places in the text as they are kept.
+  if (key.startsWith(ADJUSTED))
+    return record(value) ? { ...value, said: pointed(value.said, point) } : value;
+  return pointed(value, point, key.endsWith('/carries'));
 }
 
 const partsOf = (p: Project, element: string) => ({

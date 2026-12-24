@@ -240,7 +240,7 @@
     "term": {"italic": true},
     "refmark": {"scale": 0.65, "raise": 0.5, "figures": "lining", "italic": false, "weight": 400}
   },
-  "pages": {"text": {"boxes": {"number": {"carries": {"words": "{page}"}, "foot": -40, "style": {"align": "middle"}}}}},
+  "pages": {"text": {"boxes": {"number": {"carries": {"element": "page-number"}, "same": true, "textStyle": "running", "foot": -40, "style": {"align": "middle"}}}}},
   "parts": {
     "dedication": {"text": "dedication", "named": false},
     "copyright": {"text": "copyright", "named": false},

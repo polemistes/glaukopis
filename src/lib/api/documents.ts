@@ -86,6 +86,8 @@ export interface ExportSection {
   element: string | null;
   /** What the element is set as (*Set as*): a level or an other part of the design, by its id, never read as a word. */
   as?: string;
+  /** What the document type that it came with calls it, by which the boxes of the design name it. */
+  given?: string;
   /** Whether the element says its name is printed, which wins over its level. */
   printed?: boolean;
   /** How deep the element stands in the tree of the document, whatever names there are. */
@@ -174,6 +176,11 @@ export interface ExportDocument {
   /** The elements of a matter or cover kind among the direct children of the element printed. */
   parts: ExportPart[];
   sections: ExportSection[];
+  /**
+   * What only boxes on its pages show, and is in none of its texts: elements that are not printed, or stand under one
+   * that is not. Each stands `depth` 1 and `level` 0, with those under it after it, whose headings are from level 1.
+   */
+  boxed?: ExportSection[];
   /** Where the parts stand among the runs of the text; without it, the order is that of the template's contents. */
   order?: ExportPlaced[];
   references: ExportReference[];
@@ -203,6 +210,7 @@ export interface LeanSection {
   heading: Inline[] | null;
   element: string | null;
   as?: string;
+  given?: string;
   printed?: boolean;
   depth?: number;
   made?: ExportMade;
@@ -213,8 +221,9 @@ export interface LeanSection {
   blocks: Block[] | null;
 }
 
-export interface LeanDocument extends Omit<ExportDocument, 'sections'> {
+export interface LeanDocument extends Omit<ExportDocument, 'sections' | 'boxed'> {
   sections: LeanSection[];
+  boxed?: LeanSection[];
 }
 
 export type Target = 'pdf' | 'docx' | 'odt' | 'latex' | 'markdown' | 'html' | 'epub';

@@ -14,7 +14,7 @@ import { copyFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, root, sleep } from './harness.mjs';
-import { takenNow, broughtIn, click, clickInto, drawn, letGo, maps, pointer, remade, says, scroller, until, wordAt, FURTHER } from './on-pages.mjs';
+import { takenNow, boxWords, broughtIn, click, clickInto, drawn, letGo, maps, pointer, remade, says, scroller, until, wordAt, FURTHER } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -464,7 +464,7 @@ try {
     'styles/heading-part': { based: 'heading', size: 26, lineSpacing: 30, numbered: true, sign: 'Part I.' },
     'styles/heading-study': { based: 'heading', size: 16, lineSpacing: 20, numbered: true, sign: '1' },
     'styles/heading-detail': { based: 'heading', size: 11.5, numbered: true, sign: '1.1' },
-    'pages/text/boxes/head': { carries: { words: '{name-part} – {number-study}' }, top: -30 },
+    'pages/text/boxes/head': { ...(await boxWords(app, '{name:part} – {number:study}')), top: -30 },
   });
   b = await take('Detailed1x0');
   const ofParts = await places();
@@ -479,7 +479,7 @@ try {
   // ==== a poster ====
   await broughtIn(app, 'A poster', join(desk, 'poster.md'));
   await app.click(`[data-crumb-last]`).catch(() => {});
-  await design({ 'pages/text/width': 420, 'pages/text/height': 595, 'pages/text/inner': 40, 'pages/text/outer': 40, 'styles/text/size': 20, 'styles/text/lineSpacing': 26, 'pages/text/boxes/side': { carries: { words: 'At the quay' }, foot: -40, inner: 0, width: 120 }, single: true });
+  await design({ 'pages/text/width': 420, 'pages/text/height': 595, 'pages/text/inner': 40, 'pages/text/outer': 40, 'styles/text/size': 20, 'styles/text/lineSpacing': 26, 'pages/text/boxes/side': { ...(await boxWords(app, 'At the quay')), foot: -40, inner: 0, width: 120 }, single: true });
   b = await take('Friday');
   const ofPoster = await places();
   check('on a poster there is no division to hold in', !ofPoster.some((p) => /division|chapter|section|scene/i.test(p)) && ofPoster[0] === 'Only here' && ofPoster.at(-1) === 'Everywhere like this' && ofPoster.length <= 3, ofPoster.join(' | '));
@@ -490,6 +490,9 @@ try {
   const side = (await maps(app, [1]))[0].boxes.find((box) => box.name === 'side');
   const sideAt = await app.exec(`const b = document.querySelector('[data-page="1"]').getBoundingClientRect(); const k = b.width / 420; return { x: b.left + arguments[0] * k, y: b.top + arguments[1] * k };`, side.x + 20, side.y + side.height / 2);
   await click(app, sideAt);
+  await until('something to be taken', () => takenNow(app));
+  if ((await takenNow(app)).is !== 'box') await app.panel.step('box');
+  await until('the box to be taken', async () => (await takenNow(app))?.is === 'box');
   b = await takenNow(app);
   check('a box on it has its width and its height', b?.is === 'box' && b.facts.some((f) => /^Width/.test(f)) && b.facts.some((f) => /^Height/.test(f)), says(b));
   await panel.to('boxWidth');

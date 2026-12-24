@@ -159,7 +159,6 @@ function containsOf(
   if (carries && typeof carries === 'object') {
     if ('element' in carries) return elementName(about, carries.element);
     if ('figure' in carries) return t('pages-thing-picture');
-    if ('part' in carries) return carries.part;
   }
   return carries === 'text' ? t('pages-carries-text') : null;
 }

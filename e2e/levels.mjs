@@ -25,7 +25,7 @@ import { copyFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, sleep } from './harness.mjs';
-import { takenNow, broughtIn, click, clickInto, drawn, maps, pointer, says, scroller, stamps, thingsOn, until, wordAt } from './on-pages.mjs';
+import { takenNow, boxWords, broughtIn, click, clickInto, drawn, maps, pointer, says, scroller, stamps, thingsOn, until, wordAt } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -550,11 +550,11 @@ try {
 
   // ==== 32: the number of a page, said where it is ====
   // The plain type prints no numbers of pages: a box for them is given, as the design of a type gives it.
-  await design({ 'pages/text/boxes/number': { carries: { words: '{page}' }, foot: -40, style: { align: 'middle' } } });
+  await design({ 'pages/text/boxes/number': { ...(await boxWords(app, '{page}', 'Page number')), foot: -40, style: { align: 'middle' } } });
   const pageNumber = await until('the number of a page', async () => {
     const all = await maps(app);
-    // The box that prints the number of the page, by what it carries; a page after those that 29c laid out.
-    const pageNumberOf = (map) => map?.boxes.find((box) => box.carries === 'words' && box.said?.includes('{page}'));
+    // The box that prints the number of the page, by its name; a page after those that 29c laid out.
+    const pageNumberOf = (map) => map?.boxes.find((box) => box.name === 'number' && box.carries === 'element');
     const at = all.findIndex((map, n) => n >= 4 && pageNumberOf(map));
     return at < 0 ? null : { page: at + 1, box: pageNumberOf(all[at]) };
   }, 20000).catch(() => null);

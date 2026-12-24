@@ -4,13 +4,12 @@
  * `Through.svelte` shows it.
  *
  * - **An element dragged onto the pages**, from the list, the text or its
- *   outline beside, or out of the text it stands in on the pages: over a box
- *   that is there, that box is marked to contain it; let go, it does. Where
- *   no box is, one is drawn that contains it, and is then taken
- *   (`dropping.ts`).
- * - **An image of the library dragged onto a box that waits for one**, or one
- *   that has a picture of the design's own: let go, the box has it, as the
- *   design's own. Nowhere else on the pages is it taken.
+ *   outline beside, where it is in no other text on them: over a box that is
+ *   there, that box is marked to contain it; let go, it does. Where no box is,
+ *   one is drawn that contains it, and is then taken (`dropping.ts`).
+ * - **An image of the library dragged onto a box** that contains nothing, or an
+ *   image: let go, an element is made of it that the box contains, or the one
+ *   that is there has it. Nowhere else on the pages is it taken.
  * - **The boxes of a text**, while a box is taken that contains an element,
  *   or the running text where that has more boxes than one on a page: the
  *   others are outlined and numbered in the order the text runs, and the panel
@@ -26,6 +25,9 @@ import { pagesBoxes, type BoxOn, type PageMap } from '$lib/api/pages';
 import type { Project } from '$lib/project/model/project.svelte';
 import type { DragPayload, DropEvent } from '$lib/ui/drag.svelte';
 import type { Adjusting } from '../adjusting.svelte';
+import { newForBox } from '$lib/document/boxes';
+import { anotherImage, elementWith } from '../adding/picture';
+import { elementsOf } from '../boxes/contained';
 import { drawBox, type Rect } from '../drawn-boxes';
 import type { Pages } from '../pages.svelte';
 import type { Point, Taking } from '../taking.svelte';
@@ -37,16 +39,12 @@ import { pictures } from '$lib/files/pictures.svelte';
 import {
   boxUnder,
   elementDragged,
-  elementTaken,
-  giveBox,
   giveToBox,
   imageDragged,
   imageFileDragged,
   takesImage,
   newBoxAt,
   newBoxSaid,
-  ofDocument,
-  OUT_OF_THE_TEXT,
 } from './dropping';
 import {
   orderSaid,
@@ -154,6 +152,10 @@ export class Through implements BoxesOfText {
     const box = map && size && way ? thereOn(way, map, size)[0]?.box : undefined;
     if (turn !== this.#turn) return;
     if (!way || !map || !box) return this.#clear();
+    // What is the same on every page that has it runs through no boxes.
+    const told = textOf(box) ? await this.#pages.all({ page: way.page, box: box.name }) : null;
+    if (turn !== this.#turn) return;
+    if (told?.look?.same === true) return this.#clear();
     const element = textOf(box);
     const found = element
       ? await this.#ofElement(element)
@@ -270,9 +272,20 @@ export class Through implements BoxesOfText {
 
   // ---- what is dragged onto the pages ----
 
-  /** The element that is dragged, where these pages take it. */
+  /** The element that is dragged, where these pages take it: it is in no other text on them. */
   dragged(payload: DragPayload): string | null {
-    return elementDragged(payload, this.#project, this.#projectId, this.#at);
+    const id = elementDragged(payload, this.#project, this.#projectId, this.#at);
+    // Asked again and again while it is dragged, of the same.
+    if (id !== this.#asked?.id || this.#asked.pages !== this.#pages.pages)
+      this.#asked = { id, pages: this.#pages.pages, free: !!id && this.#isFree(id) };
+    return this.#asked.free ? id : null;
+  }
+  #asked: { id: string | null; pages: unknown; free: boolean } | null = null;
+
+  #isFree(id: string): boolean {
+    const { boxed, called, runs } = this.#pages;
+    const about = { project: this.#project, at: this.#at, called, boxed, runs };
+    return !!elementsOf(about).find((row) => row.id === id)?.free;
   }
 
   /** The image of the library that is dragged, by its file, where it is one. */
@@ -304,7 +317,7 @@ export class Through implements BoxesOfText {
     return box && takesImage(box) ? { hash, path, point, map, box } : null;
   }
 
-  /** The box under it is given the image that was let go of over it, as the design's own. One step of undo; the box is taken. */
+  /** The box under it is given the image that was let go of over it, in an element that it contains. One step of undo; the box is taken. */
   async #dropImage(event: DropEvent, scale: number) {
     const at = this.#imageAt(event, scale);
     if (!at) return;
@@ -317,17 +330,12 @@ export class Through implements BoxesOfText {
         ? await pictures.addFile(at.path)
         : null;
     if (!picture) return;
-    const carries = {
-      image: { file: picture.hash, extension: picture.extension, alt: picture.alt },
-    };
-    const taken = this.#taking.taken;
-    const isTaken =
-      !!taken &&
-      stepOf(taken) === 'box' &&
-      taken.page === map.number &&
-      taken.box?.name === box.name;
-    if (isTaken) this.#adjusting.sayOfBox({ carries });
-    else this.#adjusting.change(() => giveBox(this.#project, this.#at, map, box, carries));
+    const [project, there] = [this.#project, box.carries === 'element' ? box.said : null];
+    this.#adjusting.change(() => {
+      if (there) return anotherImage(project, there, picture);
+      const id = newForBox(project, this.#at, elementWith(picture));
+      this.#give(map, box.name, id);
+    });
     this.#taking.take({ page: point.page, box: { name: box.name, nth: 0 } });
   }
 
@@ -428,22 +436,5 @@ export class Through implements BoxesOfText {
       name = drawBox(this.#project, this.#at, map, newBoxSaid(map, size, place, id));
     });
     return name;
-  }
-
-  /**
-   * What is dragged where the pointer is pressed on what is taken, where that
-   * is an element of the document: it is taken out of the text it stands in.
-   * Nothing where it is not that.
-   */
-  dragOut(point: Point): DragPayload | null {
-    const way = this.#taking.taken;
-    const id = elementTaken(way);
-    if (!way || !id || !ofDocument(this.#project, this.#at, id)) return null;
-    const map = this.#pages.mapNow(point.page);
-    const size = this.#pages.pages[point.page - 1];
-    if (!map || !size || !thereOn(way, map, size).some((there) => within(there.area, point)))
-      return null;
-    const label = elementName({ project: this.#project, called: this.#pages.called }, id);
-    return { kind: OUT_OF_THE_TEXT, data: { project: this.#projectId, ids: [id] }, label };
   }
 }

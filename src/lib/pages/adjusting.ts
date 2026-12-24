@@ -469,7 +469,9 @@ export function placesOf(taken: Taken, about: About): Place[] {
   const own = ofPage && map?.own && map.design ? map.design : null;
   if (own) out.push(everywhere('pages-only-this-page', own));
   else if (target) here(ofPage ? 'pages-only-this-page' : 'pages-only-here');
-  const text = step === 'box' ? textOf(there?.box) : null;
+  // What is the same on every page runs through no boxes.
+  const same = (told?.look as { same?: unknown } | undefined)?.same === true;
+  const text = step === 'box' && !same ? textOf(there?.box) : null;
   if (text)
     out.push({
       at: 'through',

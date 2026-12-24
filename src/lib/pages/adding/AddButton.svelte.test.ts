@@ -48,7 +48,7 @@ describe('Add, in the bar of the pages', () => {
       'Line',
       'Shape',
       '',
-      'Frame for an image',
+      'Image box',
       'Frame for an element',
     ]);
     const line = items[2];

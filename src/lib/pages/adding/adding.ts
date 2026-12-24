@@ -18,9 +18,8 @@
  *   it is dragged larger.
  * - A **picture** is a box that names a figure of the document, which is put
  *   into the text first (`picture.ts`).
- * - A **frame** for an image or for an element is a box that waits for one,
- *   an image of the design's own with no file or an element with no id: a
- *   dashed frame in the window, to drag one into, which prints nothing.
+ * - An **image box** and a **frame** for an element are boxes that wait for
+ *   one: a dashed frame in the window, to drag one into, which prints nothing.
  */
 
 import type { BoxSaid, PageMap } from '$lib/api/pages';
@@ -150,7 +149,7 @@ export function saidOf(
       };
     case 'image-frame':
       return {
-        carries: { image: { file: '', extension: '' } },
+        carries: { figure: '' },
         ...place,
         empty: true,
         away: AWAY[added],

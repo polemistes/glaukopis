@@ -40,7 +40,7 @@ function kindOfStyle(style: string): Kind {
 }
 
 /** What may be said of a box that is not the text's, by what it may be. */
-const BOXES: readonly Kind[] = ['box', 'words-box', 'image-box'];
+const BOXES: readonly Kind[] = ['box', 'picture-box'];
 
 /** What a change is of, and what of that: nothing where there are no words for it. */
 function told(project: Project, path: string): [of: string, what: string] | null {
@@ -62,6 +62,7 @@ function told(project: Project, path: string): [of: string, what: string] | null
         return [t('adjust-group-notes'), settingName('notesAt')];
       if (further.length || setting === undefined) return null;
       if (box === 'text') return pair(of, nameIn('text-box', setting));
+      if (setting === 'carries') return [t('pages-box'), t('pages-carries')];
       return pair(
         t('pages-box'),
         BOXES.map((kind) => nameIn(kind, setting)).find((name) => name) ?? null,

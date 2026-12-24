@@ -289,6 +289,7 @@ try {
   let scales = await shrunkOn();
   check('a text that has no room in its box is made smaller, all of it alike', scales.length > 3 && scales[0] < 0.9 && scales[0] > 0.3 && new Set(scales).size === 1, scales[0]);
   await app.exec(`document.querySelector('.pages-view .scroller').scrollTop = 0`);
+  // The first click takes the box, and the next the paragraph in it.
   now = await take('Paragraph1x1');
   const painted = await app.exec(`return document.querySelector('[data-page="1"] canvas').dataset.drawn ?? ''`);
   const told = () => app.exec(`return document.querySelector('${app.panel.within('[data-fact="shrunk"]')}')?.textContent.trim() ?? ''`);

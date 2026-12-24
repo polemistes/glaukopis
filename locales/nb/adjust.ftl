@@ -292,25 +292,13 @@ adjust-run-in = Innfelt overskrift
     .also = innløpende overskrift
 adjust-run-room = Luft før teksten
 
-## En linje i innholdsfortegnelsen, og det en side sier om seg selv: ord med felter i.
+## En linje i innholdsfortegnelsen: ord med felter i.
 
 adjust-entry = Oppføringstekst
     .also = utpunktering
-adjust-says = Tekst
-    .also = kolumnetittel, topptekst, bunntekst
 adjust-field-number = Nummer
 adjust-field-name = Navn
 adjust-field-page = Sidetall
-adjust-field-pages = Antall sider
-adjust-field-title = Tittel
-adjust-field-author = Forfatter
-adjust-field-date = Dato
-adjust-field-place = Sted
-adjust-field-affiliation = Forfatterens tilknytning
-adjust-field-email = Forfatterens e-post
-# Navnet og nummeret på elementet på et nivå eller en annen del som siden er i, ved det dokumentet kaller det: «Kapittel: navn».
-adjust-field-name-of = { $name }: navn
-adjust-field-number-of = { $name }: nummer
 
 ## Et ord.
 

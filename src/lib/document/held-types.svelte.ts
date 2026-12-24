@@ -28,6 +28,8 @@ import type { DesignChanges } from '$lib/api/pages';
 import { isOldDesign, type HeldType } from '$lib/project/model/changing/held-types';
 import type { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
+import { TYPE_HELD } from '$lib/project/model/origins';
+import { takeBrought } from './boxes';
 import { carryTypeFonts, kindsCarried } from './type-carries';
 import {
   documents,
@@ -77,6 +79,7 @@ async function fillIn(project: Project, holder: string, id: string): Promise<boo
   const holds = project.holdType(holder, has && !old ? { ...has, design: held.design } : held);
   if (holds && old) project.letOldDesignGo();
   if (holds && !has) carried(project, held, false);
+  if (holds) takeBrought(project, holder, held, null, TYPE_HELD);
   return holds;
 }
 
@@ -153,19 +156,22 @@ export const goesWith = (project: Project, at: string, chosen: string): DesignCh
 
 /**
  * Has an element say a type chosen for it, read already (`typeToHold`), and
- * hold it, with what a type of the writer's own carries (`type-carries.ts`):
- * one step of undo. Where the type is another, what the element says of its
+ * hold it, with what a type of the writer's own carries (`type-carries.ts`)
+ * and the elements that its boxes show (`boxes.ts`): one step of undo. Where the type is another, what the element says of its
  * pages otherwise than its design goes with the design it was said of; what
  * holds within it or within the elements under it, and what was adjusted at
  * one place, stays.
  */
 function holdChosen(project: Project, at: string, chosen: string, held: HeldType | null) {
   const another = isAnother(project, at, chosen);
+  const was = project.node(at)?.heldType;
   project.checkpoint();
   project.transact(() => {
     project.setDocument(at, { template: chosen });
     if (another) project.letDesignGo(at);
-    if (held && project.holdType(at, held, true)) carried(project, held, true);
+    if (!held || !project.holdType(at, held, true)) return;
+    carried(project, held, true);
+    takeBrought(project, at, held, was);
   });
   project.checkpoint();
 }

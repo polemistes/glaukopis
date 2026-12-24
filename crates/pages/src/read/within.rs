@@ -92,8 +92,8 @@ impl Within {
 
     /// Has it known of every element which design holds in it, of so many as there are.
     pub(super) fn fill(&mut self, elements: usize) {
-        if self.of.is_empty() {
-            self.of = vec![0; elements];
+        if self.of.len() < elements {
+            self.of.resize(elements, 0);
         }
     }
 

@@ -39,7 +39,7 @@ import { cleanFont, fontChanges } from './changing/fonts';
 import type { CarriedFont, CarriedProfile } from '$lib/api/pages';
 import { cleanProfile, profileChanges } from './changing/profiles';
 import { designChanges, isOfPages } from './changing/designs';
-import { designPictureChanges } from './changing/design-pictures';
+import { inBoxesChanges } from './changing/in-boxes';
 import { HELD_TYPE, heldTypeChanges, heldTypeOf, type HeldType } from './changing/held-types';
 import {
   FONT_CARRIED,
@@ -221,7 +221,7 @@ type DesignSaid = typeof designChanges;
 type StyleChanges = typeof styleChanges;
 type FontChanges = typeof fontChanges;
 type ProfileChanges = typeof profileChanges;
-type DesignPictures = typeof designPictureChanges;
+type InBoxes = typeof inBoxesChanges;
 
 /** Tags as the document holds them: words, each once, sorted as words are sorted. */
 function tagsOf(value: unknown): string[] {
@@ -264,7 +264,7 @@ export interface Project
     StyleChanges,
     FontChanges,
     ProfileChanges,
-    DesignPictures {}
+    InBoxes {}
 
 export class Project {
   readonly doc: Y.Doc;
@@ -1184,6 +1184,9 @@ export class Project {
       printed: typeof n.get('printed') === 'boolean' ? (n.get('printed') as boolean) : null,
       as: str(n.get('as')) || null,
       excluded: n.get('excluded') === true,
+      boxes: n.get('boxes') === true,
+      given: str(n.get('given')) || null,
+      newTextsIn: str(n.get('newTextsIn')) || null,
       include: (n.get('include') as string | null | undefined) || null,
       origin:
         origin && origin.node
@@ -1464,13 +1467,11 @@ export class Project {
 
   /**
    * The pictures of the figures of the project, or within one of its
-   * elements, and those that the designs of its documents hold of their own,
-   * each once, as the project names them.
+   * elements, each once, as the project names them.
    */
   usedPictures(within: string = PROJECT): { hash: string; extension: string; name: string }[] {
     const out = new Map<string, { hash: string; extension: string; name: string }>();
-    const { sequence } = this.tree(within);
-    for (const id of sequence) {
+    for (const id of this.tree(within).sequence) {
       const n = this.nodes.get(id);
       if (!n) continue;
       // The cover of an e-book is a figure among them, in an element of the kind `cover`.
@@ -1478,12 +1479,6 @@ export class Project {
         if (s.kind !== 'figure' || !s.file || out.has(s.file)) continue;
         out.set(s.file, { hash: s.file, extension: s.extension ?? '', name: s.name ?? '' });
       }
-    }
-    const ofDesigns = this.designPictures();
-    if (ofDesigns.length) {
-      const inside = new Set(sequence);
-      for (const { at, file, extension, alt } of ofDesigns)
-        if (inside.has(at) && !out.has(file)) out.set(file, { hash: file, extension, name: alt });
     }
     return [...out.values()];
   }
@@ -1767,7 +1762,7 @@ Object.assign(
   styleChanges,
   fontChanges,
   profileChanges,
-  designPictureChanges,
+  inBoxesChanges,
 );
 
 /**

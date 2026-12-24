@@ -161,6 +161,32 @@ pub struct Field {
     pub of: Late,
 }
 
+/// The words of a field as a look has them: in capitals where it says so, and in smaller ones for small letters where its
+/// font has no small capitals; each stretch with the look that it then has.
+fn dressed(said: &str, look: &Arc<Look>) -> Vec<(String, Arc<Look>)> {
+    match look.caps {
+        Caps::Upper => vec![(said.to_uppercase(), look.clone())],
+        Caps::Small if !has_small_capitals(&look.font) => {
+            let less = Arc::new(smaller(look));
+            let mut out: Vec<(String, Arc<Look>)> = Vec::new();
+            for c in said.chars() {
+                let own = if c.is_lowercase() { &less } else { look };
+                match out.last_mut().filter(|last| Arc::ptr_eq(&last.1, own)) {
+                    Some(last) => last.0.extend(c.to_uppercase()),
+                    None => out.push((c.to_uppercase().collect(), own.clone())),
+                }
+            }
+            out
+        }
+        _ => vec![(said.to_owned(), look.clone())],
+    }
+}
+
+/// The look of small letters printed as capitals, where a font has no small ones.
+fn smaller(look: &Look) -> Look {
+    Look { size: look.size * 0.8, caps: Caps::None, ..look.clone() }
+}
+
 #[derive(Debug, Clone)]
 pub struct Ready {
     pub look: Arc<Look>,
@@ -237,10 +263,7 @@ impl Ready {
         let mut small: Option<Arc<Look>> = None;
         let caps = match look.caps {
             Caps::Small if !has_small_capitals(&look.font) => {
-                let mut less = (**look).clone();
-                less.size *= 0.8;
-                less.caps = Caps::None;
-                small = Some(Arc::new(less));
+                small = Some(Arc::new(smaller(look)));
                 Caps::Small
             }
             Caps::Small => Caps::None,
@@ -278,6 +301,16 @@ impl Ready {
         self.put(text, look, source, Came::Thing);
     }
 
+    /// The same in capitals, where the look has it so, as the words of a field.
+    pub fn said(&mut self, text: &str, look: &Arc<Look>, source: u32) {
+        self.origin(source, Came::Thing);
+        for (text, look) in dressed(text, look) {
+            let begin = self.text.len();
+            self.text.push_str(&text);
+            self.piece(begin, &look);
+        }
+    }
+
     /// Puts in words that came of nothing in the writer's text, at a place there.
     pub fn given(&mut self, text: &str, look: &Arc<Look>, source: u32) {
         self.put(text, look, source, Came::Nothing);
@@ -293,7 +326,8 @@ impl Ready {
     /// Puts in the place of what only the pages can say, which stands for one thing in the writer's text, or for nothing there.
     pub fn field(&mut self, instead: &str, of: Late, look: &Arc<Look>, source: u32, came: Came) {
         let begin = self.text.len();
-        self.put(instead, look, source, came);
+        let instead: String = dressed(instead, look).into_iter().map(|part| part.0).collect();
+        self.put(&instead, look, source, came);
         self.fields.push(Field { range: begin..self.text.len(), of });
     }
 
@@ -427,23 +461,41 @@ impl Ready {
         let here = |field: &&Field| stretch.start <= field.range.start && field.range.end <= stretch.end;
         let fields: Vec<(&Range<usize>, Cow<str>)> =
             self.fields.iter().filter(here).map(|field| (&field.range, says(&field.of))).collect();
-        let to = |at: usize| moved_by(&fields, at);
+        let printed: Vec<(&Range<usize>, Cow<str>)> =
+            fields.iter().map(|(range, said)| (*range, self.as_there(range, said))).collect();
+        let to = |at: usize| moved_by(&printed, at);
         let moved = |range: &Range<usize>| to(range.start)..to(range.end);
         let mut text = String::with_capacity(self.text.len() + 8);
         let mut from = 0;
-        for (range, said) in &fields {
+        for (range, said) in &printed {
             text.push_str(&self.text[from..range.start]);
             text.push_str(said);
             from = range.end;
         }
         text.push_str(&self.text[from..]);
-        let pieces = self.pieces.iter().map(|p| Piece { range: moved(&p.range), ..p.clone() });
+        let mut pieces: Vec<Piece> = Vec::with_capacity(self.pieces.len());
+        for piece in &self.pieces {
+            let whole = moved(&piece.range);
+            let mut from = whole.start;
+            // Where a font has no small capitals, those that a field says are letters of two sizes.
+            let small = piece.look.caps == Caps::Small && !has_small_capitals(&piece.look.font);
+            for (of, said) in fields.iter().filter(|(of, _)| small && piece.range.contains(&of.start)) {
+                let at = to(of.start);
+                pieces.push(Piece { range: from..at, ..piece.clone() });
+                from = at;
+                for (text, look) in dressed(said, &piece.look) {
+                    pieces.push(Piece { range: from..from + text.len(), key: key_of(&look), look });
+                    from += text.len();
+                }
+            }
+            pieces.push(Piece { range: from..whole.end, ..piece.clone() });
+        }
         let gaps = |of: &BTreeMap<usize, f64>| of.iter().map(|(at, gap)| (to(*at), *gap)).collect();
         let Places { gaps: of_a_width, wider, .. } = &self.places;
         let ready = Ready {
             look: self.look.clone(),
             text,
-            pieces: pieces.filter(|p| !p.range.is_empty()).collect(),
+            pieces: pieces.into_iter().filter(|p| !p.range.is_empty()).collect(),
             origins: self.origins.iter().map(|o| Origin { at: to(o.at), ..*o }).collect(),
             things: self.things.iter().map(|(at, thing)| (to(*at), thing.clone())).collect(),
             notes: self.notes.iter().map(|(note, at)| (*note, to(*at))).collect(),
@@ -458,10 +510,21 @@ impl Ready {
         (ready, to(stretch.end))
     }
 
+    /// What a field says that stands there, as its letters are.
+    fn as_there<'n>(&self, range: &Range<usize>, said: &'n str) -> Cow<'n, str> {
+        let there = self.pieces.iter().find(|piece| piece.range.contains(&range.start));
+        match there.filter(|piece| piece.look.caps != Caps::None) {
+            Some(piece) => dressed(said, &piece.look).into_iter().map(|part| part.0).collect::<String>().into(),
+            None => said.into(),
+        }
+    }
+
     /// The same of all of it, to be set as if the words had been written: with all that was said of places in it, and
     /// a key of its own.
     pub fn with_all_said<'n>(&self, says: impl Fn(&Late) -> Cow<'n, str>) -> Ready {
-        let fields: Vec<(&Range<usize>, Cow<str>)> = self.fields.iter().map(|f| (&f.range, says(&f.of))).collect();
+        let said: Vec<(&Range<usize>, Cow<str>)> = self.fields.iter().map(|f| (&f.range, says(&f.of))).collect();
+        let fields: Vec<(&Range<usize>, Cow<str>)> =
+            said.iter().map(|(range, said)| (*range, self.as_there(range, said))).collect();
         let to = |at: usize| moved_by(&fields, at);
         let moved = |range: &Range<usize>| to(range.start)..to(range.end);
         let (with, _) = self.with_said(&(0..self.text.len()), &says);

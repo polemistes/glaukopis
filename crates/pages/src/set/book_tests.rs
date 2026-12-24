@@ -18,7 +18,7 @@ use crate::read::adjusting::Nearer;
 use crate::read::design::Design;
 use crate::read::order::Is;
 use crate::read::reading::{Read, Step};
-use crate::read::reading_tests::{in_parts, read_in, read_whole, section, tree};
+use crate::read::reading_tests::{in_parts, read_in, read_whole, section, tree, with_number};
 use crate::tell::drawing::svg;
 use crate::tell::map;
 use crate::tell::map_tests::maps_are_right;
@@ -275,7 +275,7 @@ fn book_of(count: usize) -> Document {
         let Some(of) = doc.sections.get_mut(n) else { continue };
         of.blocks.insert(1, para(vec![text("It was said of old that the owl sees in the dark "), cite(work, None)]));
     }
-    doc
+    with_number(&doc)
 }
 
 /// A part of the document that the program makes.
@@ -465,7 +465,7 @@ fn change_named(doc: &mut Document, dice: &mut Dice, gone: &mut Vec<Section>) ->
                     // It is not printed any more, and is there for its box alone, with something under it.
                     let under = section("g3", 1, "Under it", vec![prose(4 + dice.next(30), n)]);
                     let under = Section { depth: 2, ..under };
-                    doc.boxed = vec![Section { level: 0, depth: 1, ..of }, under];
+                    doc.boxed.extend([Section { level: 0, depth: 1, ..of }, under]);
                     return "what stands in a box set not to be printed";
                 }
                 "what stands in a box alone taken out"
@@ -475,12 +475,13 @@ fn change_named(doc: &mut Document, dice: &mut Dice, gone: &mut Vec<Section>) ->
                 doc.sections[at].blocks = blocks;
                 "other words in a box"
             }
-            None if !doc.boxed.is_empty() => {
+            None if doc.boxed.len() > 1 => {
                 if dice.next(2) == 0 {
-                    doc.boxed[0].blocks = vec![noted(4 + dice.next(60), n, &[(3, 6)])];
+                    doc.boxed[1].blocks = vec![noted(4 + dice.next(60), n, &[(3, 6)])];
                     return "other words in a box, of what is not printed";
                 }
-                doc.boxed.clear();
+                // All but the number of the page, which every document has.
+                doc.boxed.truncate(1);
                 "what is not printed taken out"
             }
             None => {
@@ -1309,7 +1310,8 @@ const DIVIDED: usize = 3 + TYPES.len();
 /// Then the first of them by each of the types that have pages of their own.
 fn divided(which: usize) -> (Document, Design) {
     if let Some(id) = which.checked_sub(3).map(|n| TYPES[n]) {
-        return (divided(0).0, crate::types_tests::of_type(id));
+        let doc = Document { boxed: crate::types_tests::brought(id), ..divided(0).0 };
+        return (doc, crate::types_tests::of_type(id));
     }
     let head =
         |said: &str, top: i32| json!({"carries": {"words": said}, "top": top, "style": {"size": 7, "lineSpacing": 8}});

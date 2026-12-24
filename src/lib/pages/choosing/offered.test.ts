@@ -79,7 +79,8 @@ describe('the pages of a type', () => {
       fonts: ['a'],
     };
     const design = { pages: { text: { width: 400 } } };
-    const made = typeAsked(asked, design, ['b', 'a']);
+    const type = { id: 'novel', fonts: ['b', 'a'] } as unknown as Template;
+    const made = typeAsked(asked, type, design);
     expect(made).toEqual({
       key: 'k',
       document: asked.document,
@@ -87,7 +88,39 @@ describe('the pages of a type', () => {
       design,
       fonts: ['a', 'b'],
     });
-    expect(typeAsked({ ...asked, fonts: undefined }, design)).not.toHaveProperty('fonts');
+    const { fonts: _, ...without } = type;
+    expect(typeAsked({ ...asked, fonts: undefined }, without, design)).not.toHaveProperty('fonts');
+  });
+
+  it('show the elements that the type brings, and not those that the document has of the type it is of', () => {
+    const section = (element: string, given?: string) => ({
+      level: 0,
+      heading: null,
+      element,
+      stamp: `${element}.1`,
+      blocks: [],
+      ...(given ? { given } : {}),
+    });
+    const asked = {
+      key: 'k',
+      style: 'apa',
+      document: { language: 'nb', sections: [section('one', 'x')], boxed: [section('t', 'title')] },
+    } as unknown as PagesRequest;
+    const blocks = [{ kind: 'paragraph', name: 'text', indent: 0, content: [] }];
+    const type = {
+      id: 'novel',
+      elements: [
+        { id: 'title', name: '@title', blocks },
+        { id: 'not-named', name: 'Other' },
+      ],
+    } as unknown as Template;
+    const design = { pages: { text: { boxes: { head: { carries: { element: 'title' } } } } } };
+    const { document } = typeAsked(asked, type, design);
+    expect(document.sections).toEqual([section('one')]);
+    expect(document.boxed).toMatchObject([
+      { given: 'title', level: 0, depth: 1, heading: [{ text: 'Tittel' }], blocks },
+    ]);
+    expect(document.boxed![0].element).not.toBe('t');
   });
 
   it('are stood for by the first on which the running text stands, not by a title page or a dedication', () => {

@@ -33,6 +33,9 @@ pub struct LeanSection {
     /// What the element is set as: a level or an other part, by its id.
     #[serde(default, rename = "as")]
     pub as_: Option<String>,
+    /// What the document type that it came with calls it.
+    #[serde(default)]
+    pub given: Option<String>,
     /// Whether the element says its name is printed.
     #[serde(default)]
     pub printed: Option<bool>,
@@ -129,6 +132,7 @@ impl Sent {
                 blocks: blocks.as_ref().clone(),
                 element: section.element,
                 as_: section.as_,
+                given: section.given,
                 printed: section.printed,
                 depth: section.depth,
                 made: section.made,

@@ -267,11 +267,11 @@ export class Choosing {
     const design = offered.held
       ? (offered.held.design ?? {})
       : await templatesDesignWith(id, options);
-    const fonts = offered.held ? offered.held.type.fonts : (await documents.templateOf(id)).fonts;
+    const type = offered.held?.type ?? (await documents.templateOf(id));
     const { style } = await documents.choiceRead(project, at);
     await carriedLooked(project);
     const key = this.keyOf(id);
-    const asked = typeAsked(pagesAsked(key, project, at, style), design, fonts ?? []);
+    const asked = typeAsked(pagesAsked(key, project, at, style), type, design);
     try {
       const made = await pagesMake(asked);
       const count = made.pages.length;

@@ -126,12 +126,16 @@ pub struct How {
     pub same: bool,
     /// Its name is printed over it as a heading.
     pub heading: bool,
+    /// What other boxes say of its letters that have the same on every page, where that is another: it is read once for
+    /// each of them ([`once_for_each`]).
+    pub others: Vec<Said>,
 }
 
 impl How {
     /// As a box says it, with the style of the text in it.
     pub(super) fn of(of: &BoxDesign) -> How {
-        How { style: of.of_text(), anew: of.anew, same: of.same && of.by == By::Page, heading: of.heading }
+        let (style, same) = (of.of_text(), of.same && of.by == By::Page);
+        How { style, anew: of.anew, same, heading: of.heading, others: Vec::new() }
     }
 }
 
@@ -300,7 +304,10 @@ fn given_on(design: &Design, name: &str) -> Vec<Given> {
         boxes.retain(|of| of.carries.given().is_some_and(|id| !id.is_empty()));
         boxes.sort_by(|a, b| a.comes().total_cmp(&b.comes()));
         for of in boxes {
-            let is = |there: &&mut Given| there.carries == of.carries && there.how.same == How::of(&of).same;
+            let how = How::of(&of);
+            let is = |there: &&mut Given| {
+                there.carries == of.carries && there.how.same == how.same && (!how.same || there.how.style == how.style)
+            };
             let there = match out.iter_mut().find(is) {
                 Some(there) => there,
                 None => {
@@ -362,8 +369,13 @@ pub fn settle(row: &[Stretch], design: &Design, within: &Within, drawn: &[Drawn]
                 let there = found.entry(n).or_insert_with(|| how.clone());
                 // It goes on where any box has it go on.
                 there.same &= how.same;
+                if there.style != how.style && !there.others.contains(&how.style) {
+                    there.others.push(how.style.clone());
+                }
             }
         }
+        // The boxes that a text goes on through have it as the first of them does.
+        found.values_mut().filter(|how| !how.same).for_each(|how| how.others.clear());
         if found == given {
             return (settled, whole);
         }
@@ -375,6 +387,37 @@ pub fn settle(row: &[Stretch], design: &Design, within: &Within, drawn: &[Drawn]
         given = found;
     }
     unreachable!("it comes to an end, as fewer and fewer are named")
+}
+
+/// Has what is the same on every page, and whose letters boxes say otherwise of, stand in the row once for each of those
+/// boxes: it is read again after all else, with all that is under it.
+pub(super) fn once_for_each(row: &mut Vec<Stretch>, settled: &mut Vec<Settled>, within: &mut Within) {
+    for top in 0..row.len() {
+        let is_so = |taken: &Taken| !taken.how.others.is_empty();
+        let Some(taken) = settled[top].taken.clone().filter(|taken| settled[top].given && is_so(taken)) else {
+            continue;
+        };
+        let under = |n: usize| std::iter::successors(Some(n), |&n| settled[n].over).any(|n| n == top);
+        let all: Vec<usize> = (top..row.len()).take_while(|&n| under(n)).collect();
+        for style in &taken.how.others {
+            let by = row.len() - top;
+            for &n in &all {
+                let to = |of: Option<usize>| of.map(|of| if of >= top { of + by } else { of });
+                let mut again =
+                    Settled { within: to(settled[n].within), text: to(settled[n].text), ..settled[n].clone() };
+                again.over = settled[n].over.map(|over| if over >= top { over + by } else { over });
+                if n == top {
+                    let how = How { style: style.clone(), others: Vec::new(), ..taken.how.clone() };
+                    again.taken = Some(Taken { how, ..taken.clone() });
+                }
+                let there = Stretch { apart: true, ..row[n].clone() };
+                row.push(there);
+                settled.push(again);
+                within.fill(row.len());
+                within.set(row.len() - 1, within.nth(n));
+            }
+        }
+    }
 }
 
 /// The same where it is known which elements boxes name.

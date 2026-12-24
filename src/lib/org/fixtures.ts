@@ -545,6 +545,10 @@ const template: Template = {
     note: '#+not a keyword',
   },
   outputs: [{ id: 'main', targets: ['pdf', 'docx'] }],
+  elements: [
+    { id: 'page-number', name: '@page-number', blocks: [p([{ kind: 'field', says: 'page' }])] },
+    { id: 'note', name: 'A note', under: [{ id: '', name: 'Under it', blocks: [p([t('More')])] }] },
+  ],
 };
 
 const element = (
@@ -557,6 +561,9 @@ const element = (
   printed: null,
   as: null,
   excluded: false,
+  boxes: false,
+  given: null,
+  newTextsIn: null,
   include: null,
   origin: null,
   pos: null,
@@ -610,6 +617,7 @@ export function everything(): OrgProject {
           unit: 'year',
           lanes: [{ kind: 'k-scene' }, { element: 'scene1', each: true }],
         },
+        newTextsIn: 'kinds',
         heldType: {
           type: template,
           design: { styles: { text: { size: 11 } }, pages: { text: { boxes: { head: null } } } },
@@ -658,6 +666,8 @@ export function everything(): OrgProject {
         blocks: kinds,
         kind: 'k-char',
         status: 'idea',
+        boxes: true,
+        given: 'page-number',
       }),
       element({ id: 'blocks', depth: 2, name: [t('Blocks')], blocks, status: 'done' }),
       element({

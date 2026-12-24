@@ -40,7 +40,7 @@ import type { KeyId } from '$lib/shell/keys.svelte';
 import type { Added } from '../adding/adding';
 import { targetOf } from '../adjusting';
 import type { Adjusting } from '../adjusting.svelte';
-import { boxToLetGo, fromTheText } from '../boxes/back';
+import { boxToLetGo } from '../boxes/letting-go';
 import { endPage, letPageEndGo, pageEndsAt } from '../ending/ending';
 import { laying } from '../laying';
 import type { Pages } from '../pages.svelte';
@@ -67,6 +67,8 @@ export interface Lent {
   lay: (page: number, what: Laying) => void;
   /** Something is to be drawn on a page. */
   add: (what: Added) => void;
+  /** Goes to the text of an element, where it is written. */
+  write: (element: string) => void;
 }
 
 export interface Action {
@@ -158,16 +160,6 @@ export const ACTIONS = {
   front: { name: 'doing-front', icon: BringToFront, can: never, run: nothing },
   back: { name: 'doing-back', icon: SendToBack, can: never, run: nothing },
   goOn: { name: 'doing-go-on', icon: CornerDownRight, can: never, run: nothing },
-  // What a box contained of the text stands in the text again, and the box goes.
-  toText: {
-    name: 'pages-back-into-text',
-    icon: Undo2,
-    can: (lent, on) => {
-      const box = boxOf(lent, on);
-      return !!box && fromTheText(box);
-    },
-    run: ({ adjusting }) => void adjusting.letBoxGo(),
-  },
   earlier: { name: 'doing-earlier', icon: ArrowLeft, can: never, run: nothing },
   later: { name: 'doing-later', icon: ArrowRight, can: never, run: nothing },
   captions: { name: 'doing-captions', icon: Captions, can: never, run: nothing },
@@ -220,7 +212,7 @@ export const actionOf = (id: ActionId): Action => ACTIONS[id];
 export const HAS: Readonly<Record<Thing, readonly ActionId[]>> = {
   document: ['add', 'paste', 'captions'],
   page: ['add', 'addBefore', 'duplicate', 'copy', 'paste', 'delete', 'earlier', 'later'],
-  box: ['cut', 'copy', 'paste', 'delete', 'front', 'back', 'goOn', 'toText'],
+  box: ['cut', 'copy', 'paste', 'delete', 'front', 'back', 'goOn'],
   image: ['cut', 'copy', 'paste', 'delete'],
   table: ['cut', 'copy', 'paste', 'delete'],
   equation: ['cut', 'copy', 'paste', 'delete'],

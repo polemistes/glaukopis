@@ -1,6 +1,7 @@
 /** What the e2e scripts ask of the pages in view: where words stand, which a picture of a page does not tell. */
 
 import type { LookAsked, LookTold, PageMap, PageOf, TextPlace } from '$lib/api/pages';
+import type { Block, Inline, Says } from '$lib/api/text';
 import type { Project } from '$lib/project/model/project.svelte';
 import { isMade, shared, sharedAt } from '$lib/project/model/spots';
 
@@ -17,6 +18,17 @@ export function lettersAt(project: Project, { element, steps }: TextPlace): stri
     .within(text.node)
     .map((n) => (shared.name(n) === 'text' ? n.toString().replace(/<[^>]*>/g, '') : '￼'))
     .join('');
+}
+
+/** Words as an element for a box has them, with fields among them: `{page}`, `{name:chapter}`. */
+export function written(words: string): Block[] {
+  const content = words.split(/(\{[^{}]+\})/).flatMap((part): Inline[] => {
+    const field = /^\{([^:{}]+)(?::([^{}]+))?\}$/.exec(part);
+    if (field)
+      return [{ kind: 'field', says: field[1] as Says, ...(field[2] ? { of: field[2] } : {}) }];
+    return part ? [{ kind: 'text', text: part, marks: {} }] : [];
+  });
+  return [{ kind: 'paragraph', name: 'text', indent: 0, content }];
 }
 
 /**

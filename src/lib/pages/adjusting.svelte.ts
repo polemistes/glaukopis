@@ -30,7 +30,7 @@ import { heldAt } from '$lib/document/documents.svelte';
 import { carriedFonts } from '$lib/document/fonts';
 import { familyKey } from '$lib/fonts/fonts.svelte';
 import type { Adjusted, Adjustment } from '$lib/project/model/changing/designs';
-import { designReader, levelsAt } from '$lib/document/levels';
+import { designReader } from '$lib/document/levels';
 import type { Project } from '$lib/project/model/project.svelte';
 import {
   asked,
@@ -91,6 +91,8 @@ import {
   writeTogether,
 } from './moving/apart';
 import { numbering } from '$lib/figures/numbering.svelte';
+import type { Block } from '$lib/api/text';
+import { newForBox } from '$lib/document/boxes';
 import { newId } from '$lib/util/id';
 import type { Pages } from './pages.svelte';
 import type { Taking } from './taking.svelte';
@@ -170,7 +172,7 @@ export class Adjusting {
     single: this.#pages.single,
     called: this.#pages.called,
     boxed: this.#pages.boxed,
-    part: (id) => levelsAt(this.#project, this.#at).called(id),
+    runs: this.#pages.runs,
   }));
   readonly #now = $derived.by((): Taken | null => {
     const whole = this.#taking.document;
@@ -602,6 +604,22 @@ export class Adjusting {
       Object.entries(more).map(([name, value]) => [`${path}/${asStep(name)}`, value]),
     );
     this.change(() => sayDesignIn(this.#project, this.#at, changes, place.element));
+  }
+
+  /**
+   * Has the box that is taken contain a new element, which goes where new texts
+   * of the document do (`document/boxes.ts`), at the place that is shown. One
+   * step of undo. Gives its id; nothing where no box is taken.
+   */
+  containNew(of: { name?: string; blocks?: readonly Block[] } = {}, more: BoxSaid = {}) {
+    const box = this.#now?.there?.box;
+    if (!box || fromWay(this.#now!.way) !== 'box') return null;
+    let made: string | null = null;
+    this.change(() => {
+      made = newForBox(this.#project, this.#at, of);
+      this.sayOfBox({ ...more, carries: { element: made } });
+    });
+    return made;
   }
 
   /**

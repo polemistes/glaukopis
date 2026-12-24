@@ -43,7 +43,6 @@ describe('the text of a box', () => {
   it('is the element it contains, and nothing else', () => {
     expect(textOf(box('a', { said: 'e1' }))).toBe('e1');
     expect(textOf(box('a', { carries: 'text' }))).toBeNull();
-    expect(textOf(box('a', { carries: 'part', said: 'Aside' }))).toBeNull();
     expect(textOf(undefined)).toBeNull();
   });
 });
@@ -68,6 +67,9 @@ describe('the place where something holds for all boxes of a text', () => {
     expect(placesOf({ ...taken, way: text, there }, about).some((p) => p.at === 'through')).toBe(
       false,
     );
+    // Nor has one with what is the same on every page, as a header.
+    const told = { look: { same: true } } as unknown as Taken['told'];
+    expect(placesOf({ ...taken, told }, about).some((p) => p.at === 'through')).toBe(false);
   });
 
   it('says a setting by the name it has at one box alone', () => {

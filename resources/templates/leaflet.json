@@ -33,7 +33,7 @@
         "panels": [274.96, 283.46, 283.46],
         "boxes": {
           "picture": {
-            "carries": {"image": {}},
+            "carries": {"figure": ""},
             "panel": 3,
             "from": "page",
             "top": -9,
@@ -43,7 +43,9 @@
             "order": -1
           },
           "title": {
-            "carries": {"words": "{title}"},
+            "carries": {"element": "title"},
+            "same": true,
+            "textStyle": "running",
             "panel": 3,
             "from": "page",
             "top": 347.35,
@@ -114,7 +116,7 @@
         "panels": [280.63, 280.63, 280.63],
         "boxes": {
           "picture": {
-            "carries": {"image": {}},
+            "carries": {"figure": ""},
             "panel": 1,
             "from": "page",
             "top": -9,
@@ -124,7 +126,9 @@
             "order": -1
           },
           "title": {
-            "carries": {"words": "{title}"},
+            "carries": {"element": "title"},
+            "same": true,
+            "textStyle": "running",
             "panel": 1,
             "from": "page",
             "top": 347.35,
@@ -188,7 +192,7 @@
         "panels": [420.94, 420.94],
         "boxes": {
           "picture": {
-            "carries": {"image": {}},
+            "carries": {"figure": ""},
             "panel": 2,
             "from": "page",
             "top": -9,
@@ -198,7 +202,9 @@
             "order": -1
           },
           "title": {
-            "carries": {"words": "{title}"},
+            "carries": {"element": "title"},
+            "same": true,
+            "textStyle": "running",
             "panel": 2,
             "from": "page",
             "top": 347.35,
@@ -257,10 +263,7 @@
     },
     "uses": {"all": {"page": "outside-three", "then": ["inside-three"]}},
     "levels": ["section", "subsection"],
-    "parts": {
-      "section": {"numbered": "never"},
-      "subsection": {"numbered": "never"}
-    },
+    "parts": {"section": {"numbered": "never"}, "subsection": {"numbered": "never"}},
     "styles": {
       "text": {"size": 10, "lineSpacing": 13.5, "indentFirst": 10, "hyphenate": true},
       "heading-section": {
@@ -281,6 +284,13 @@
       }
     }
   },
+  "elements": [
+    {
+      "id": "title",
+      "name": "@title",
+      "blocks": [{"kind": "paragraph", "content": [{"kind": "field", "says": "title"}]}]
+    }
+  ],
   "choices": [
     {
       "id": "folds",
@@ -314,7 +324,7 @@
                 "panels": [274.96, 283.46, 283.46],
                 "boxes": {
                   "picture": {
-                    "carries": {"image": {}},
+                    "carries": {"figure": ""},
                     "panel": 3,
                     "from": "page",
                     "top": -9,
@@ -324,7 +334,9 @@
                     "order": -1
                   },
                   "title": {
-                    "carries": {"words": "{title}"},
+                    "carries": {"element": "title"},
+                    "same": true,
+                    "textStyle": "running",
                     "panel": 3,
                     "from": "page",
                     "top": 347.35,
@@ -395,7 +407,7 @@
                 "panels": [280.63, 280.63, 280.63],
                 "boxes": {
                   "picture": {
-                    "carries": {"image": {}},
+                    "carries": {"figure": ""},
                     "panel": 1,
                     "from": "page",
                     "top": -9,
@@ -405,7 +417,9 @@
                     "order": -1
                   },
                   "title": {
-                    "carries": {"words": "{title}"},
+                    "carries": {"element": "title"},
+                    "same": true,
+                    "textStyle": "running",
                     "panel": 1,
                     "from": "page",
                     "top": 347.35,
@@ -469,7 +483,7 @@
                 "panels": [420.94, 420.94],
                 "boxes": {
                   "picture": {
-                    "carries": {"image": {}},
+                    "carries": {"figure": ""},
                     "panel": 2,
                     "from": "page",
                     "top": -9,
@@ -479,7 +493,9 @@
                     "order": -1
                   },
                   "title": {
-                    "carries": {"words": "{title}"},
+                    "carries": {"element": "title"},
+                    "same": true,
+                    "textStyle": "running",
                     "panel": 2,
                     "from": "page",
                     "top": 347.35,
@@ -559,7 +575,7 @@
                 "panels": [258.0, 267.0, 267.0],
                 "boxes": {
                   "picture": {
-                    "carries": {"image": {}},
+                    "carries": {"figure": ""},
                     "panel": 3,
                     "from": "page",
                     "top": -9,
@@ -569,7 +585,9 @@
                     "order": -1
                   },
                   "title": {
-                    "carries": {"words": "{title}"},
+                    "carries": {"element": "title"},
+                    "same": true,
+                    "textStyle": "running",
                     "panel": 3,
                     "from": "page",
                     "top": 356.72,
@@ -640,7 +658,7 @@
                 "panels": [264.0, 264.0, 264.0],
                 "boxes": {
                   "picture": {
-                    "carries": {"image": {}},
+                    "carries": {"figure": ""},
                     "panel": 1,
                     "from": "page",
                     "top": -9,
@@ -650,7 +668,9 @@
                     "order": -1
                   },
                   "title": {
-                    "carries": {"words": "{title}"},
+                    "carries": {"element": "title"},
+                    "same": true,
+                    "textStyle": "running",
                     "panel": 1,
                     "from": "page",
                     "top": 356.72,
@@ -714,7 +734,7 @@
                 "panels": [396.0, 396.0],
                 "boxes": {
                   "picture": {
-                    "carries": {"image": {}},
+                    "carries": {"figure": ""},
                     "panel": 2,
                     "from": "page",
                     "top": -9,
@@ -724,7 +744,9 @@
                     "order": -1
                   },
                   "title": {
-                    "carries": {"words": "{title}"},
+                    "carries": {"element": "title"},
+                    "same": true,
+                    "textStyle": "running",
                     "panel": 2,
                     "from": "page",
                     "top": 356.72,

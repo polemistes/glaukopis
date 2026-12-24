@@ -1,16 +1,16 @@
 /**
- * What a box contains, as its panel says it and lets it be chosen: an element of
- * the document, an other part of it, the text that runs from page to page, or
- * the number of the page; and the style of the text in it. Plain functions over the
+ * What a box contains, as its panel says it and lets it be chosen: an element
+ * that is in no other text on the pages, or the text of the document that runs
+ * from page to page; and the style of the text in it. Plain functions over the
  * project and the map of a page, tested on their own. Nothing is said of a
  * chapter: only what the document itself says.
  */
 
-import type { CarriesSaid, MapBox, PageOf } from '$lib/api/pages';
+import type { MapBox, PageOf, Trouble } from '$lib/api/pages';
+import type { Block } from '$lib/api/text';
 import { asStep, fromStep } from '$lib/document/design-paths';
 import { inHand, kindName, specOf } from '$lib/editor/base/kinds';
 import { t } from '$lib/i18n';
-import { levelsAt } from '$lib/document/levels';
 import type { Project } from '$lib/project/model/project.svelte';
 import { designSaidIn, sayDesignIn } from '$lib/document/designs';
 import { documents } from '$lib/document/documents.svelte';
@@ -19,16 +19,16 @@ import { calledOnPages, carried, elementName, pageName, type About } from '../to
 
 /**
  * Whether what a box contains is chosen in its panel: of one that was drawn,
- * where it has a text or the number of the page, and of one of the design
- * that has an element, a part or nothing. What else the design has, as the
- * running text, its notes, the number of the page and a picture of its own,
- * and a picture that was placed, is only told.
+ * where it has a text, and of one of the design that has an element or nothing.
+ * What else the design has, as the running text, its notes and the name of the
+ * element that the page is of, and an image of the text that was placed, is only
+ * told.
  */
 export function offersContains(box: MapBox | undefined): box is MapBox {
   if (!box) return false;
   // One that waits for an image or an element is given one by choosing it as well as by dragging it there.
-  if (box.waits || ['element', 'part', 'nothing'].includes(box.carries)) return true;
-  return !!box.drawn && ['text', 'words'].includes(box.carries);
+  if (box.waits || ['element', 'nothing'].includes(box.carries)) return true;
+  return !!box.drawn && box.carries === 'text';
 }
 
 /** What the button of a box says that it contains. */
@@ -43,31 +43,92 @@ export interface ElementRow {
   name: string;
   /** How far under the top of the document it stands, the first level being 0. */
   depth: number;
+  /** It is in no other text on the pages, so that the box can contain it. */
+  free: boolean;
+}
+
+/** The box that is to contain something, as far as what is free for it goes. */
+export interface For {
+  /** The element that it contains now. */
+  now?: string | null;
+  /** No other box has that. */
+  alone?: boolean;
+}
+
+/**
+ * Whether the text of a document runs through boxes on its pages: some of it stands on one before that from which on it
+ * has no box. That of a poster has none.
+ */
+export function runsOn(pages: readonly PageOf[], trouble: readonly Trouble[]): boolean {
+  const without = trouble.flatMap((one) => (one.kind === 'over' && !one.box ? [one.page] : []));
+  const from = Math.min(Infinity, ...without);
+  return pages.some((page, i) => !!page.begins && i + 1 < from);
+}
+
+/** Whether an element is in the text of another that it stands under: nothing on the way to it is left out of that. */
+export function isInText(project: Project, id: string, over: string): boolean {
+  const way = project.pathTo(id);
+  const at = way.indexOf(over);
+  return at >= 0 && way.slice(at + 1).every((one) => !project.node(one)?.excluded);
 }
 
 /**
  * The elements of the document at `at`, in the order of the tree, each by its
- * name: what a box can contain. Not the top, whose name is the title, and
- * nothing that is left out of the document. Read from the tree alone, without
- * the texts, however many there are.
+ * name and whether a box can contain it: a text stands in one place only. So one
+ * is not free that is in another box, or in the text of what is in one, or has
+ * such in its own text; nor one of the text of the document, where that runs
+ * through boxes. What is not printed is no part of the text it stands in. Not
+ * the top, whose name is the title. Read from the tree alone, without the texts,
+ * however many there are.
  */
-export function elementsOf(about: Pick<About, 'project' | 'at' | 'called'>): ElementRow[] {
-  const { project, at } = about;
-  const tree = project.tree(at);
+export function elementsOf(
+  about: Pick<About, 'project' | 'at' | 'called' | 'boxed' | 'runs'>,
+  { now = null, alone = true }: For = {},
+): ElementRow[] {
+  const { project, at, boxed = {}, runs = false } = about;
+  const children = project.tree(at).children;
+  const inBox = (id: string) => id in boxed && !(id === now && alone);
   const out: ElementRow[] = [];
-  const walk = (id: string, depth: number) => {
-    for (const child of tree.children.get(id) ?? []) {
-      if (project.node(child)?.excluded) continue;
-      out.push({ id: child, name: elementName(about, child), depth });
-      walk(child, depth + 1);
+  /** Goes through what stands under an element: whether something in its text is in a box. */
+  const walk = (id: string, depth: number, inRunning: boolean, inOther: boolean): boolean => {
+    let any = false;
+    for (const child of children.get(id) ?? []) {
+      const node = project.node(child);
+      const inIt = !node?.excluded;
+      const row = { id: child, name: elementName(about, child), depth, free: false };
+      out.push(row);
+      const [running, other] = [inRunning && inIt, (inOther && inIt) || inBox(child)];
+      const under = walk(child, depth + 1, running, other);
+      row.free = child === now || !(node?.boxes || running || other || under);
+      any ||= inIt && (under || inBox(child));
     }
+    return any;
   };
-  walk(at, 0);
+  walk(at, 0, runs, false);
   return out;
 }
 
+/** The elements that new texts can go in, in the same order: the document itself first, and none that stands for another. */
+export function placesForNew(about: Pick<About, 'project' | 'at' | 'called'>): ElementRow[] {
+  const { project, at } = about;
+  const rows = elementsOf({ project, at, called: about.called }).filter(
+    ({ id }) => !project.node(id)?.boxes,
+  );
+  return [
+    { id: at, name: elementName(about, at), depth: 0, free: true },
+    ...rows.map((row) => ({
+      ...row,
+      depth: row.depth + 1,
+      free: !project.node(row.id)?.include,
+    })),
+  ];
+}
+
 /** Those of the elements whose names have all the words that were written, as they are written in any case. */
-export function found(rows: readonly ElementRow[], written: string): readonly ElementRow[] {
+export function found<Row extends { name: string }>(
+  rows: readonly Row[],
+  written: string,
+): readonly Row[] {
   const words = written.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
   if (!words.length) return rows;
   return rows.filter((row) => {
@@ -76,45 +137,33 @@ export function found(rows: readonly ElementRow[], written: string): readonly El
   });
 }
 
-/** An other part of the document, as it stands in the list of what a box can contain. */
-export interface PartRow {
-  id: string;
-  /** What the writer calls it, for showing alone. */
-  name: string;
+/** What a box contains, by what the map tells of it: the running text, or one element. */
+export function containsNow(box: MapBox): 'text' | { element: string } | null {
+  if (box.carries === 'text') return 'text';
+  return box.carries === 'element' && box.said ? { element: box.said } : null;
 }
 
-/**
- * The other parts of the design of the document (`others`), in their order,
- * each by what the writer calls it. A box that contains one has, on every
- * page, the element of that part that stands in the element whose pages those
- * are; it is said by the part's id. A label puts nothing in a box.
- */
-export function partsOf(project: Project, at: string): PartRow[] {
-  return levelsAt(project, at).others.map(({ id, called }) => ({ id, name: called }));
-}
+// ---- the number of the page ----
 
-/** What a box contains, as it is said: one element, a part, the running text, or the number of the page. */
-export const ELEMENT = (id: string): CarriesSaid => ({ element: id });
-export const PART = (id: string): CarriesSaid => ({ part: id });
-export const RUNNING: CarriesSaid = 'text';
-export const PAGE_NUMBER: CarriesSaid = { words: '{page}' };
+/** Whether some text has the number of the page in it, once for each text that was read. */
+const numbered = new WeakMap<readonly Block[], boolean>();
 
-/** Which of those a box contains, by what the map tells of it. */
-export function containsNow(
-  box: MapBox,
-): 'text' | 'page' | { element: string } | { part: string } | null {
-  switch (box.carries) {
-    case 'element':
-      return box.said ? { element: box.said } : null;
-    case 'part':
-      return box.said ? { part: box.said } : null;
-    case 'text':
-      return 'text';
-    case 'words':
-      return box.said?.trim() === '{page}' ? 'page' : null;
-    default:
-      return null;
-  }
+const hasPage = (value: unknown): boolean =>
+  Array.isArray(value)
+    ? value.some(hasPage)
+    : !!value &&
+      typeof value === 'object' &&
+      (((value as { kind?: unknown }).kind === 'field' &&
+        (value as { says?: unknown }).says === 'page') ||
+        Object.values(value).some(hasPage));
+
+/** Whether a box prints the number of the page, which is in the text of the element it contains: what is said there is the numbers of pages. */
+export function isNumberBox(project: Project, box: MapBox | undefined): boolean {
+  if (box?.carries !== 'element' || !box.said || !project.node(box.said)) return false;
+  const blocks = project.blocksOf(box.said);
+  let is = numbered.get(blocks);
+  if (is === undefined) numbered.set(blocks, (is = hasPage(blocks)));
+  return is;
 }
 
 /**

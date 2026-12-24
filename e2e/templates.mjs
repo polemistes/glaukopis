@@ -198,12 +198,16 @@ try {
   await app.keys(['Control', 'd']);
   await app.waitFor('.text-view .section', 5000);
   await sleep(500);
-  const sections = () =>
-    app.exec(
+  /** The elements of the text: those before Boxes, which stands last with what the type brings for its pages. */
+  const sections = async () => {
+    const all = await app.exec(
       `return Array.from(document.querySelectorAll('.text-view .section')).map((s) => ({
          heading: s.querySelector('.heading')?.textContent.replace(/\\s+/g, ' ').trim() ?? '',
        }))`,
     );
+    const boxes = all.findIndex(({ heading }) => heading.startsWith('Boxes'));
+    return boxes < 0 ? all : all.slice(0, boxes);
+  };
   let seen = await sections();
   check(
     'the abstract is made the last child, and set as an abstract',

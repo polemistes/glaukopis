@@ -345,10 +345,7 @@ describe('what is told beside a place, and the ways that mend it', () => {
     const map = page();
     const small = map.boxes[2];
     expect(carriesOf(small)).toEqual({ element: 'c' });
-    expect(carriesOf({ ...small, carries: 'part', said: 'Key terms' })).toEqual({
-      part: 'Key terms',
-    });
-    expect(carriesOf({ ...small, carries: 'words', said: '{page}' })).toBeNull();
+    expect(carriesOf({ ...small, carries: 'name', said: undefined })).toBeNull();
     // Two of its six lines stand within it.
     expect(linesIn(small)).toBe(2);
     expect(shrinkFor(2, 10)).toBe(0.35);

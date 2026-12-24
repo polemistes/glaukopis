@@ -83,9 +83,8 @@ export const fileChanges = {
   /**
    * Every figure of the project that shows the picture `from` shows `to`
    * in its place, by a change that is not undone: a copy of it without what
-   * it says of itself, where that does not go to the others;
-   * and so does every page whose design holds it. What is known of the file
-   * follows it. Gives how many figures changed, and places in designs.
+   * it says of itself, where that does not go to the others. What is known of
+   * the file follows it. Gives how many figures changed.
    */
   swapPicture(this: Project, from: string, to: ElementPicture): number {
     if (!from || !to.hash || from === to.hash) return 0;
@@ -99,9 +98,7 @@ export const fileChanges = {
       ))
         figures.push(found as Y.XmlElement);
     }
-    const ofDesigns = this.designPictures().some((one) => one.file === from);
-    if (!figures.length && !ofDesigns) return 0;
-    let count = figures.length;
+    if (!figures.length) return 0;
     const was = this.fileNow(from);
     this.transact(() => {
       if (was)
@@ -120,10 +117,8 @@ export const fileChanges = {
         figure.setAttribute('extension', to.extension);
         figure.setAttribute('name', to.name);
       }
-      if (ofDesigns)
-        count += this.swapDesignPicture(from, { file: to.hash, extension: to.extension });
     }, WHENCE);
-    return count;
+    return figures.length;
   },
 
   /** Enters files the texts hold that the project does not know of: with no source, saved and not undone. Gives those entered. */

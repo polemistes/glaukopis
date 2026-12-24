@@ -17,6 +17,7 @@ import {
 } from '../everything/groups';
 import type { Taken } from '../adjusting';
 import { nameOf, type About } from '../told';
+import { offersContains } from '../boxes/contained';
 import { pathOf, same, type There, type Way } from '../ways';
 import { actionOf, ACTIONS, ADDS, HAS, type ActionId } from './actions';
 import { THINGS, thingOf, type On, type Thing } from './things';
@@ -51,17 +52,23 @@ const OF: Readonly<Record<Exclude<Kind, 'document'>, string>> = {
   cell: 'pages-cell',
   formula: 'pages-thing-formula',
   'text-box': 'pages-box',
-  'words-box': 'pages-box',
   'picture-box': 'pages-box',
-  'image-box': 'pages-box',
   box: 'pages-box',
   page: 'pages-told-page',
   element: 'doing-element',
 };
 
+/** What has a row of its own in the panel, and is no setting of the core's: where that is found, and what has it. */
+export const ROWS = {
+  contains: { name: 'pages-carries', of: 'box', css: '[data-contains]' },
+  newTextsIn: { name: 'pages-new-texts-in', of: 'document', css: '[data-new-texts-in]' },
+} as const satisfies Record<string, { name: string; of: Thing; css: string }>;
+export type RowId = keyof typeof ROWS;
+
 /** Something that was found, by what it is. */
 export type What =
   | { is: 'action'; id: ActionId }
+  | { is: 'row'; id: RowId }
   | { is: 'add'; id: Added }
   | { is: 'setting'; id: string; group: string };
 
@@ -163,6 +170,26 @@ export function found(written: string, asked: Asked, kindOf: (taken: Taken) => K
         way: null,
         can: about.pages.length > 0,
       });
+
+  // ---- rows of their own ----
+  for (const id of Object.keys(ROWS) as RowId[]) {
+    const { name, of } = ROWS[id];
+    if (!matches(name, sought)) continue;
+    const what: What = { is: 'row', id };
+    const at = each.findIndex(({ thing }) => thing === of);
+    const [way, there] = at < 0 ? [] : [each[at].way, on(ways[at])];
+    // A box may be of the design, and only be told what it contains.
+    if (id === 'contains' && (at < 0 || !offersContains(there?.box ?? now.there?.box)))
+      others.push({ what, name: t(name), of: t(CALLED.box), way: null, can: false });
+    else
+      hits.push({
+        what,
+        name: t(name),
+        of: nameOf(at < 0 ? { over: 'document', page: 1 } : ways[at], about, there),
+        way: way ?? null,
+        can: true,
+      });
+  }
 
   // ---- settings ----
   const atHand = new Set<string>();

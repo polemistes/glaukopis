@@ -1,8 +1,7 @@
 /**
  * Words with fields in them, as a design says them: `{number} {name}`, a tab
  * and `{page}`. A field, and a tab, is one thing among the letters: it is put in and
- * taken away whole. Where the words may have lines, as those of a box, a new
- * line is one thing too, written as a line ends.
+ * taken away whole.
  */
 
 import { Schema, type Node } from 'prosemirror-model';
@@ -31,18 +30,8 @@ export const schema = new Schema({
       leafText: (node) => node.attrs.said,
       toDOM: ({ attrs }) => ['span', { class: 'in-words', 'data-said': attrs.said }, attrs.name],
     },
-    line: {
-      group: 'inline',
-      inline: true,
-      selectable: false,
-      leafText: () => '\n',
-      toDOM: () => ['br'],
-    },
   },
 });
-
-/** A new line, where the words may have lines. */
-export const lineNode = (): Node => schema.nodes.line.create();
 
 const within = (said: string) => said.replace(/^\{|\}$/g, '').trim();
 
@@ -54,21 +43,14 @@ export function fieldNode(said: string, fields: readonly FieldOf[]): Node {
   return schema.nodes.field.create({ said, name: name || within(said) });
 }
 
-/** Words with the fields in them as things of their own; and their lines, where they may have some, else a space for each. */
-export function wordsRead(value: string, fields: readonly FieldOf[], lines = false): Node {
-  const said = lines ? value.replace(/\r\n?/g, '\n') : value.replace(/[\r\n]+/g, ' ');
-  const parts = said.split(/(\{[^{}]+\}|\t|\n)/);
+/** Words with the fields in them as things of their own, on one line. */
+export function wordsRead(value: string, fields: readonly FieldOf[]): Node {
+  const parts = value.replace(/[\r\n]+/g, ' ').split(/(\{[^{}]+\}|\t)/);
   return schema.node(
     'doc',
     null,
     parts.flatMap((part, i) =>
-      part === '\n'
-        ? [lineNode()]
-        : i % 2
-          ? [fieldNode(part, fields)]
-          : part
-            ? [schema.text(part)]
-            : [],
+      i % 2 ? [fieldNode(part, fields)] : part ? [schema.text(part)] : [],
     ),
   );
 }

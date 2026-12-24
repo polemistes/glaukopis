@@ -14,7 +14,7 @@ import { copyFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, root, sleep } from './harness.mjs';
-import { takenNow, broughtIn, click, clickInto, drawn, letGo, maps, pointer, remade, says, scroller, thingsOn, until, wordAt } from './on-pages.mjs';
+import { takenNow, boxWords, broughtIn, click, clickInto, drawn, letGo, maps, pointer, remade, says, scroller, thingsOn, until, wordAt } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -162,7 +162,8 @@ try {
   check('and the box is gone with the last step back', (await hook(app, 'drawn()')).length === 0);
 
   // ==== a box of the design, said from the outer margin and the foot ====
-  await remade(app, () => hook(app, 'design(arguments[0])', { 'pages/text/boxes/stamp': { carries: { words: 'Harbour notes' }, outer: 0, foot: -40, width: 120, height: 30, ground: '#f0e6d2' } }));
+  const stamped = await boxWords(app, 'Harbour notes');
+  await remade(app, () => hook(app, 'design(arguments[0])', { 'pages/text/boxes/stamp': { ...stamped, outer: 0, foot: -40, width: 120, height: 30, ground: '#f0e6d2' } }));
   const stamps = async () => (await maps(app)).slice(0, 3).map((map) => map.boxes.find((one) => one.name === 'stamp'));
   const first = await stamps();
   check('a box of the design is on every page', first.every(Boolean));
@@ -212,13 +213,12 @@ try {
   picture = await pictureNow();
   check('and it stands in that box, at the foot of its page', picture?.box.carries === 'figure' && picture.box.drawn && picture.box.y > map.margins.top + 400, JSON.stringify(picture && { page: picture.page, y: picture.box.y }));
   b = await until('the box of the picture to be taken', async () => ((await takenNow(app))?.is === 'box' ? takenNow(app) : null));
-  const canGoBack = await app.panel.can('toText');
-  check('the panel says where it stands, and that it can go back into the text', b.facts.includes('Place Foot of the page') && canGoBack === true, `${says(b)} ${canGoBack}`);
+  check('the panel says where it stands', b.facts.includes('Place Foot of the page'), says(b));
   await app.screenshot('moving-picture-placed');
   await undo();
   picture = await pictureNow();
   check('undone, it stands in its text again', picture?.box.carries === 'text' && (await hook(app, 'drawn()')).length === 0);
-  // Again, and back by its action.
+  // Again, and its box deleted.
   await letGo(app);
   await wordAt(app, 'Harbourwords');
   picture = await pictureNow();
@@ -226,9 +226,9 @@ try {
   at = await middleOf('[data-placing]');
   await drag(at, [0, Math.round(down * k)]);
   await until('the box of the picture to be taken', async () => (await takenNow(app))?.is === 'box');
-  await remade(app, () => app.panel.do('toText'));
+  await remade(app, () => app.panel.do('delete'));
   picture = await pictureNow();
-  check('put back into the text, it stands in its text again', picture?.box.carries === 'text' && (await hook(app, 'drawn()')).length === 0);
+  check('its box deleted, it stands in its text again', picture?.box.carries === 'text' && (await hook(app, 'drawn()')).length === 0);
   await letGo(app).catch(() => {});
 
   // ==== how near the text may come to a picture in the text ====

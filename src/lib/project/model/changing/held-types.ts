@@ -13,10 +13,11 @@
 
 import type { OwnKind } from '$lib/api/documents';
 import type { Design } from '$lib/api/pages';
-import type { Template } from '$lib/api/templates';
+import type { ElementOfType, Template } from '$lib/api/templates';
+import type { Block } from '$lib/api/text';
 import type * as Y from 'yjs';
 import { TYPE_HELD } from '../origins';
-import { DESIGN } from './designs';
+import { DESIGN, pointed } from './designs';
 import type { Project } from '../project.svelte';
 import { family } from './passage-kinds';
 
@@ -78,6 +79,29 @@ function ownKindsOf(value: unknown): { ownKinds?: OwnKind[] } {
   return kinds.length ? { ownKinds: kinds } : {};
 }
 
+/** The elements that a type brings for its boxes, each with an id, once; nothing where there are none. */
+function elementsOf(value: unknown): { elements?: ElementOfType[] } {
+  const seen = new Set<string>();
+  const read = (given: unknown, isTop: boolean): ElementOfType[] => {
+    const one = record(given);
+    const id = typeof one?.id === 'string' ? one.id.trim() : '';
+    if (!one || (isTop && (!id || seen.has(id)))) return [];
+    if (isTop) seen.add(id);
+    const blocks = Array.isArray(one.blocks) ? (one.blocks.filter(record) as unknown[]) : [];
+    const under = (Array.isArray(one.under) ? one.under : []).flatMap((of) => read(of, false));
+    return [
+      {
+        id,
+        name: typeof one.name === 'string' ? one.name : '',
+        ...(blocks.length ? { blocks: blocks as Block[] } : {}),
+        ...(under.length ? { under } : {}),
+      },
+    ];
+  };
+  const elements = (Array.isArray(value) ? value : []).flatMap((one) => read(one, true));
+  return elements.length ? { elements } : {};
+}
+
 /** The kinds of file that were made once and are no more: a type held from before may name them. */
 const GONE = new Set(['pdf-latex']);
 
@@ -128,6 +152,7 @@ export function cleanType(value: unknown): Template | null {
       ...(Array.isArray(given.choices) && given.choices.length ? { choices: given.choices } : {}),
       ...(strings(given.fonts).length ? { fonts: strings(given.fonts) } : {}),
       ...ownKindsOf(given.ownKinds),
+      ...elementsOf(given.elements),
     }),
   ) as Template;
 }
@@ -144,6 +169,23 @@ export function cleanHeldType(value: unknown): HeldType | null {
   return {
     type,
     ...(design ? { design: JSON.parse(JSON.stringify(design)) as Design } : {}),
+  };
+}
+
+/**
+ * A type as another element holds it, where the elements of the document that its boxes name by their ids are called
+ * what they are there: those of a type that was saved of the document itself (`document/own-types.ts`).
+ */
+export function heldPointed(held: HeldType, point: (id: string) => string): HeldType {
+  const { type, design } = held;
+  const { elements, choices } = type;
+  return {
+    type: {
+      ...type,
+      ...(elements ? { elements: elements.map((one) => ({ ...one, id: point(one.id) })) } : {}),
+      ...(choices ? { choices: pointed(choices, point) } : {}),
+    },
+    ...(design ? { design: pointed(design, point) } : {}),
   };
 }
 

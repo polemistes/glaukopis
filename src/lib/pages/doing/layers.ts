@@ -12,7 +12,8 @@ import type { Project } from '$lib/project/model/project.svelte';
 import { isMade } from '$lib/project/model/spots';
 import { lettersAt, shortened } from '../told/said';
 import { boxName, elementName, nameOf, type About } from '../told';
-import { isNumberBox, thereOn, wayOf, type PageSize, type Way } from '../ways';
+import { isNumberBox } from '../boxes/contained';
+import { thereOn, wayOf, type PageSize, type Way } from '../ways';
 
 export interface Layer {
   /** The way to it, by which it is taken. */
@@ -23,9 +24,9 @@ export interface Layer {
 }
 
 /** What a box is called where all are listed: notes and the number of the page are told from the others. */
-function layerName(box: MapBox): string {
+function layerName(box: MapBox, project: Project): string {
   if (box.carries === 'notes') return t('pages-carries-notes');
-  return isNumberBox(box) ? t('pages-carries-number') : boxName(box);
+  return isNumberBox(project, box) ? t('pages-carries-number') : boxName(box);
 }
 
 /** The first words of a text as they stand on the page: of the line that it begins with there. */
@@ -39,7 +40,6 @@ function wordsOfThing(project: Project, { place, lines }: MapThing): string {
 
 function wordsOf(box: MapBox, about: Pick<About, 'project' | 'called'>): string | null {
   if (box.carries === 'element' && box.said) return elementName(about, box.said);
-  if (box.carries === 'words') return isNumberBox(box) ? null : (box.said ?? null);
   for (const thing of box.things) {
     const words = wordsOfThing(about.project, thing);
     if (words) return words;
@@ -50,7 +50,11 @@ function wordsOf(box: MapBox, about: Pick<About, 'project' | 'called'>): string 
 /** A box as it is listed. */
 function layerOf(map: PageMap, box: MapBox, about: Pick<About, 'project' | 'called'>): Layer {
   const words = wordsOf(box, about);
-  return { way: wayOf(map, box), name: layerName(box), words: words && shortened(words) };
+  return {
+    way: wayOf(map, box),
+    name: layerName(box, about.project),
+    words: words && shortened(words),
+  };
 }
 
 /** All that lies on a page, what is in front first. Of boxes that each line has one of, the first of a name is there for all. */

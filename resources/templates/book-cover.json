@@ -49,7 +49,9 @@
             "style": {"size": 9, "lineSpacing": 12, "between": 4}
           },
           "spine-title": {
-            "carries": {"words": "{title}"},
+            "carries": {"element": "title"},
+            "same": true,
+            "textStyle": "running",
             "panel": 2,
             "from": "page",
             "top": 30,
@@ -62,7 +64,9 @@
             "style": {"font": "@heading", "size": 15, "lineSpacing": 18, "align": "start", "colour": "@accent"}
           },
           "spine-author": {
-            "carries": {"words": "{author}"},
+            "carries": {"element": "author"},
+            "same": true,
+            "textStyle": "running",
             "panel": 2,
             "from": "page",
             "top": 30,
@@ -75,7 +79,9 @@
             "style": {"size": 11, "lineSpacing": 14, "align": "end", "caps": "small", "tracking": 0.06}
           },
           "title": {
-            "carries": {"words": "{title}"},
+            "carries": {"element": "title"},
+            "same": true,
+            "textStyle": "running",
             "panel": 3,
             "top": 14,
             "height": 112,
@@ -91,7 +97,9 @@
             }
           },
           "subtitle": {
-            "carries": {"words": "{subtitle}"},
+            "carries": {"element": "subtitle"},
+            "same": true,
+            "textStyle": "running",
             "panel": 3,
             "top": 134,
             "height": 40,
@@ -99,7 +107,9 @@
             "style": {"size": 13, "lineSpacing": 16, "align": "middle", "italic": true, "hyphenate": false}
           },
           "author": {
-            "carries": {"words": "{author}"},
+            "carries": {"element": "author"},
+            "same": true,
+            "textStyle": "running",
             "panel": 3,
             "foot": 0,
             "height": 28,
@@ -114,7 +124,7 @@
               "hyphenate": false
             }
           },
-          "picture": {"carries": {"image": {}}, "panel": 3, "top": 186, "foot": 50}
+          "picture": {"carries": {"figure": ""}, "panel": 3, "top": 186, "foot": 50}
         }
       },
       "more": {"boxes": {"text": {"carries": "text", "panel": 1}}}
@@ -126,6 +136,23 @@
     "levels": ["section"],
     "parts": {"section": {"numbered": "never", "named": false}}
   },
+  "elements": [
+    {
+      "id": "title",
+      "name": "@title",
+      "blocks": [{"kind": "paragraph", "content": [{"kind": "field", "says": "title"}]}]
+    },
+    {
+      "id": "author",
+      "name": "@author",
+      "blocks": [{"kind": "paragraph", "content": [{"kind": "field", "says": "author"}]}]
+    },
+    {
+      "id": "subtitle",
+      "name": "@subtitle",
+      "blocks": [{"kind": "paragraph", "content": [{"kind": "field", "says": "subtitle"}]}]
+    }
+  ],
   "choices": [
     {
       "id": "page",

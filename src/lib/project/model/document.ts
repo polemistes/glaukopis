@@ -28,6 +28,10 @@
  * - `order` says where the parts stand among the runs of the text.
  * - What every element is set as (`as`, an id of a level or an other part) is
  *   sent with it, and nothing of the writer's labels, which print nothing.
+ * - What boxes on the pages show and is not in the text, as all that stands in
+ *   *Boxes*, stands beside it (`boxed`), each as a text of its own with its
+ *   name. What a document type calls an element that it gave is said of those
+ *   of this document alone (`given`), as another in it may have the same type.
  */
 
 import type {
@@ -112,6 +116,20 @@ function childrenPrinted(project: Project, children: readonly string[]): Child[]
  * in the place of an element is walked in that place.
  */
 export function walkDocument(project: Project, id: string, visit: (placed: Placed) => void) {
+  walk(project, id, visit, false);
+}
+
+/**
+ * The same of an element that a box shows and that is not in the text of the
+ * document: it is read whether it is left out of that or not, and with what
+ * is under it and is not left out itself. It is at level 0 and depth 1, and its
+ * children are from level 1.
+ */
+export function walkBoxed(project: Project, id: string, visit: (placed: Placed) => void) {
+  walk(project, id, visit, true);
+}
+
+function walk(project: Project, id: string, visit: (placed: Placed) => void, boxed: boolean) {
   const tree = project.tree();
   /**
    * A branch: the document itself, a part of it, or what stands in the
@@ -142,9 +160,11 @@ export function walkDocument(project: Project, id: string, visit: (placed: Place
       made: boolean,
     ) => {
       const node = project.node(nodeId);
-      if (!node || node.excluded) return;
+      /** The element that a box shows, which is the top of what is walked. */
+      const inBox = boxed && isRoot && isTop;
+      if (!node || (node.excluded && !inBox)) return;
       const printed = !isRoot && node.titleHtml.length > 0;
-      const clone = !isRoot && !!node.include;
+      const clone = (!isRoot || inBox) && !!node.include;
       visit({
         ...(node.printed !== null ? { said: node.printed } : {}),
         id: nodeId,
@@ -183,14 +203,15 @@ export function walkDocument(project: Project, id: string, visit: (placed: Place
       // What a part Glaukopis makes among the children would be about: the
       // whole list, under the top of the document or of a part; else this
       // element, or the clone that stands for the branch it is the top of.
-      const over: { over?: string; about?: string } = !isRoot
-        ? { over: nodeId, about: nodeId }
-        : standsFor
-          ? { over: standsFor, about: nodeId }
-          : {};
+      const over: { over?: string; about?: string } =
+        !isRoot || inBox
+          ? { over: nodeId, about: nodeId }
+          : standsFor
+            ? { over: standsFor, about: nodeId }
+            : {};
       for (const child of childrenPrinted(project, tree.children.get(nodeId) ?? [])) {
         // A part of the document: a direct child of the top, of a kind of the catalogue.
-        if (isRoot && isTop && child.part) {
+        if (isRoot && isTop && child.part && !boxed) {
           walkBranch(child.id, 0, within, false, child.id, child.part.id);
           continue;
         }
@@ -210,7 +231,7 @@ export function walkDocument(project: Project, id: string, visit: (placed: Place
     };
     walk(top, level, true, kind, topDepth, {}, false);
   };
-  if (project.node(id)) walkBranch(id, 0, new Set([id]), true, undefined, undefined);
+  if (project.node(id)) walkBranch(id, 0, new Set([id]), true, undefined, undefined, boxed ? 1 : 0);
 }
 
 /**
@@ -285,6 +306,7 @@ export function buildDocument(project: Project, id: string): ExportDocument {
   return built(project, id, {
     blocks: (element) => project.blocksOf(element),
     name: (element) => readTitle(project.fragment(element, 'title') ?? undefined),
+    boxes: true,
   });
 }
 
@@ -292,6 +314,8 @@ export function buildDocument(project: Project, id: string): ExportDocument {
 interface Reading {
   blocks: (element: string) => Block[];
   name: (element: string) => Inline[];
+  /** With what only boxes on the pages show. */
+  boxes?: boolean;
 }
 
 /** The id by which something numbered is asked about: the element it stands in, and the how manieth in that it is. */
@@ -356,6 +380,7 @@ function built(project: Project, id: string, read: Reading): ExportDocument {
   };
   const cited = new Set<string>();
   let list = body;
+  const boxed: Listed = { sections: [], depths: [], last: new Map() };
   const waiting: Waiting[] = [];
   const partLists: Listed[] = [];
   const push = (section: ExportSection, depth: number) => {
@@ -364,10 +389,18 @@ function built(project: Project, id: string, read: Reading): ExportDocument {
     list.depths.push(depth);
   };
 
-  walkDocument(project, id, (placed) => {
+  /** What the type of this document calls the elements that it gave it, by their ids. */
+  const given = new Map<string, string>();
+  if (read.boxes) for (const [name, of] of project.givenIn(id)) given.set(of, name);
+  /** The elements that are in the text, or in what a box shows. */
+  const there = new Set<string>();
+
+  const add = (placed: Placed) => {
+    there.add(placed.id);
     if (!placed.clone) for (const ref of project.node(placed.id)?.cited ?? []) cited.add(ref);
     const blocks = placed.clone ? [] : read.blocks(placed.id);
-    list = body;
+    const calls = given.get(placed.id);
+    if (list !== boxed) list = body;
     if (placed.part) {
       if (placed.part === placed.id) {
         // A part begins: the text before it is a run, and the part stands after it.
@@ -385,7 +418,7 @@ function built(project: Project, id: string, read: Reading): ExportDocument {
       }
       list = partLists[partLists.length - 1];
     }
-    if (placed.root) {
+    if (placed.root && !(placed.top && list === boxed)) {
       // The text of the top of a branch, before its first section. Its name
       // is the title of the document or of the part, or the heading of what
       // stood for it.
@@ -393,18 +426,27 @@ function built(project: Project, id: string, read: Reading): ExportDocument {
       const authors = placed.part === placed.id ? authorsOf(project, placed.id) : {};
       if (blocks.length || authors.authors)
         push(
-          { level: placed.level, heading: null, blocks, element: placed.id, ...authors },
+          {
+            level: placed.level,
+            heading: null,
+            blocks,
+            element: placed.id,
+            ...(calls ? { given: calls } : {}),
+            ...authors,
+          },
           placed.depth,
         );
       return;
     }
-    const heading = placed.printed ? read.name(placed.id) : [];
+    // The name of what a box shows is a title, which the box prints or not.
+    const heading = placed.printed || placed.top ? read.name(placed.id) : [];
     const section: ExportSection = {
       level: placed.level,
       heading: heading.length ? heading : null,
       blocks,
       element: placed.id,
       ...(asOf(project, placed.id) ? { as: asOf(project, placed.id) } : {}),
+      ...(calls ? { given: calls } : {}),
       ...(placed.said !== undefined ? { printed: placed.said } : {}),
       depth: placed.depth,
       ...authorsOf(project, placed.id),
@@ -417,9 +459,16 @@ function built(project: Project, id: string, read: Reading): ExportDocument {
         at: placed.over === undefined ? undefined : list.last.get(placed.over),
         about: placed.about,
       });
-  });
+  };
+  walkDocument(project, id, add);
 
   endRun();
+
+  // What boxes show and is not in the text, each once: one that stands in another is in that.
+  if (read.boxes) {
+    list = boxed;
+    for (const of of project.elementsOnPages(id)) if (!there.has(of)) walkBoxed(project, of, add);
+  }
 
   // What each part Glaukopis makes deeper down is about: from the first
   // section of the element over it up to the first section after it that
@@ -461,6 +510,7 @@ function built(project: Project, id: string, read: Reading): ExportDocument {
     identifiers: settings.identifiers ?? {},
     parts,
     sections,
+    ...(boxed.sections.length ? { boxed: boxed.sections } : {}),
     order,
     references,
     kinds,
@@ -480,7 +530,7 @@ export function leanDocument(
 ): LeanDocument {
   const whole = buildDocument(project, id);
   let n = 0;
-  const sections: LeanSection[] = whole.sections.map((section) => {
+  const lean = (section: ExportSection): LeanSection => {
     // A part that is of no element, or of one that is read as it is asked for, is sent as it is.
     const stamp = (section.element && project.stampOf(section.element)) || `?.${n++}`;
     const known = !stamp.startsWith('?') && sent.has(stamp);
@@ -489,6 +539,7 @@ export function leanDocument(
       heading: section.heading,
       element: section.element,
       ...(section.as ? { as: section.as } : {}),
+      ...(section.given ? { given: section.given } : {}),
       ...(section.printed !== undefined && section.printed !== null
         ? { printed: section.printed }
         : {}),
@@ -498,8 +549,13 @@ export function leanDocument(
       stamp,
       blocks: known ? null : section.blocks,
     };
-  });
-  return { ...whole, sections };
+  };
+  const { boxed, ...rest } = whole;
+  return {
+    ...rest,
+    sections: whole.sections.map(lean),
+    ...(boxed ? { boxed: boxed.map(lean) } : {}),
+  };
 }
 
 /**
@@ -510,12 +566,12 @@ export function leanDocument(
  * changed.
  */
 export function documentMark(document: LeanDocument): string {
-  const { sections, ...head } = document;
-  const parts = sections.map(
+  const { sections, boxed = [], ...head } = document;
+  const parts = [...sections, ...boxed].map(
     (s) =>
-      `${s.stamp}/${s.level}/${s.depth ?? ''}/${s.printed ?? ''}/${s.as ?? ''}/${s.made ? JSON.stringify(s.made) : ''}/${s.heading ? JSON.stringify(s.heading) : ''}`,
+      `${s.stamp}/${s.level}/${s.depth ?? ''}/${s.printed ?? ''}/${s.as ?? ''}/${s.given ?? ''}/${s.made ? JSON.stringify(s.made) : ''}/${s.heading ? JSON.stringify(s.heading) : ''}`,
   );
-  return `${JSON.stringify(head)}\n${parts.join('\n')}`;
+  return `${JSON.stringify(head)}\n${sections.length}\n${parts.join('\n')}`;
 }
 
 /** The words of a document, as they would be counted by a publisher: without the notes, and with them. */

@@ -18,7 +18,7 @@ import { widthFor } from '$lib/project/model/picture-width';
 import { blockElements, sayFormOf } from '$lib/project/model/blocks';
 import type { Project } from '$lib/project/model/project.svelte';
 import { isMade, sameWay, shared, texts } from '$lib/project/model/spots';
-import type { FigureBlock } from '$lib/api/text';
+import type { Block, FigureBlock } from '$lib/api/text';
 import { newId } from '$lib/util/id';
 import type { Rect } from '../drawn-boxes';
 
@@ -110,20 +110,48 @@ export function placeFor(
   return { element, index, steps: [{ block: first.block + (goesOn ? 0 : 1) }] };
 }
 
+/** A picture of the library as it stands in a text. */
+export const figureOf = (picture: PictureOf): FigureBlock => ({
+  kind: 'figure',
+  id: newId(),
+  file: picture.hash,
+  extension: picture.extension,
+  name: picture.name,
+  caption: [],
+  alt: picture.alt ?? '',
+  width: widthFor(picture),
+});
+
+/** What a file is called, without its ending. */
+const nameOfFile = (name: string) => name.replace(/\.[^.\s]+$/, '');
+
+/** An element with a picture and nothing else, for a box to contain: it is called as the file of that is. */
+export const elementWith = (picture: PictureOf): { name: string; blocks: Block[] } => ({
+  name: nameOfFile(picture.name),
+  blocks: [figureOf(picture)],
+});
+
+/** Has an element that is an image and nothing else have another, and be called as that is where it was called as the one before. */
+export function anotherImage(project: Project, element: string, picture: PictureOf) {
+  const node = project.fragment(element, 'body')?.toArray().find(isFigure);
+  if (!node) return;
+  const before = nameOfFile(String(node.getAttribute('name') ?? ''));
+  const { file, extension, name, alt, width } = figureOf(picture);
+  project.transact(() => {
+    for (const [key, value] of Object.entries({ file, extension, name, alt, width }))
+      node.setAttribute(key, value as string);
+    if (project.node(element)?.title === before) project.setTitle(element, nameOfFile(name));
+  });
+}
+
+const isFigure = (node: unknown): node is Y.XmlElement =>
+  node instanceof Y.XmlElement && node.nodeName === 'figure';
+
 /** Puts a figure of a picture into the text of an element, where `into` says, and gives its id. */
 export function figureInto(project: Project, into: Into, picture: PictureOf): string | null {
   const body = project.fragment(into.element, 'body');
   if (!body) return null;
-  const figure: FigureBlock = {
-    kind: 'figure',
-    id: newId(),
-    file: picture.hash,
-    extension: picture.extension,
-    name: picture.name,
-    caption: [],
-    alt: picture.alt ?? '',
-    width: widthFor(picture),
-  };
+  const figure = figureOf(picture);
   const elements = blockElements([figure]);
   project.transact(() => {
     sayFormOf(body, elements);

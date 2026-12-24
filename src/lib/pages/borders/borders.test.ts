@@ -7,7 +7,7 @@ const map: Pick<PageMap, 'boxes' | 'empty'> = {
     { name: 'text', carries: 'text', x: 50, y: 60, width: 300, height: 500, things: [] },
     {
       name: 'number',
-      carries: 'words',
+      carries: 'element',
       x: 50,
       y: 580,
       width: 300,

@@ -44,7 +44,7 @@ def looks(s):
 def title_box(place, s, weight=800):
     size, spacing = looks(s)["title"]
     return {
-        "carries": {"words": "{title}"},
+        "carries": {"element": "title"}, "same": True, "textStyle": "running",
         "from": "page",
         **place,
         "shrink": 0.08,
@@ -90,7 +90,7 @@ def pages(w, h):
         "boxes": {
             "number": None,
             "picture": {
-                "carries": {"image": {}},
+                "carries": {"figure": ""},
                 "from": "page",
                 "top": -PAST,
                 "inner": -PAST,
@@ -126,7 +126,7 @@ def pages(w, h):
         "boxes": {
             "number": None,
             "picture": {
-                "carries": {"image": {}},
+                "carries": {"figure": ""},
                 "from": "page",
                 "top": -PAST,
                 "foot": -PAST,
@@ -229,6 +229,13 @@ def template():
         "basedOn": "plain",
         "style": "chicago-notes-bibliography",
         "design": design(),
+        "elements": [
+            {
+                "id": "title",
+                "name": "@title",
+                "blocks": [{"kind": "paragraph", "content": [{"kind": "field", "says": "title"}]}],
+            }
+        ],
         "choices": [
             {"id": "page", "options": size_options},
             {

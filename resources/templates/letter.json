@@ -28,7 +28,9 @@
         "boxes": {
           "number": null,
           "sender": {
-            "carries": {"words": "{author}"},
+            "carries": {"element": "author"},
+            "same": true,
+            "textStyle": "running",
             "from": "page",
             "top": 42.52,
             "outer": 56.69,
@@ -36,7 +38,9 @@
             "style": {"align": "end"}
           },
           "sender-affiliation": {
-            "carries": {"words": "{affiliation}"},
+            "carries": {"element": "affiliation"},
+            "same": true,
+            "textStyle": "running",
             "from": "page",
             "top": 57.52,
             "outer": 56.69,
@@ -44,7 +48,9 @@
             "style": {"align": "end"}
           },
           "sender-email": {
-            "carries": {"words": "{email}"},
+            "carries": {"element": "email"},
+            "same": true,
+            "textStyle": "running",
             "from": "page",
             "top": 72.52,
             "outer": 56.69,
@@ -52,7 +58,9 @@
             "style": {"align": "end"}
           },
           "return": {
-            "carries": {"words": "{author}, {affiliation}"},
+            "carries": {"element": "sender"},
+            "same": true,
+            "textStyle": "running",
             "from": "page",
             "inner": 70.87,
             "top": 150.24,
@@ -69,7 +77,9 @@
             "style": {"indentFirst": 0, "align": "start", "hyphenate": false, "between": 0}
           },
           "date": {
-            "carries": {"words": "{date}"},
+            "carries": {"element": "date"},
+            "same": true,
+            "textStyle": "running",
             "from": "page",
             "outer": 56.69,
             "top": 266.46,
@@ -84,6 +94,38 @@
     "parts": {"section": {"numbered": "never", "named": false}},
     "levels": ["section"]
   },
+  "elements": [
+    {
+      "id": "author",
+      "name": "@author",
+      "blocks": [{"kind": "paragraph", "content": [{"kind": "field", "says": "author"}]}]
+    },
+    {
+      "id": "affiliation",
+      "name": "@affiliation",
+      "blocks": [{"kind": "paragraph", "content": [{"kind": "field", "says": "affiliation"}]}]
+    },
+    {
+      "id": "email",
+      "name": "@email",
+      "blocks": [{"kind": "paragraph", "content": [{"kind": "field", "says": "email"}]}]
+    },
+    {
+      "id": "sender",
+      "name": "@sender",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "content": [
+            {"kind": "field", "says": "author"},
+            {"kind": "text", "text": ", "},
+            {"kind": "field", "says": "affiliation"}
+          ]
+        }
+      ]
+    },
+    {"id": "date", "name": "@date", "blocks": [{"kind": "paragraph", "content": [{"kind": "field", "says": "date"}]}]}
+  ],
   "choices": [
     {
       "id": "page",

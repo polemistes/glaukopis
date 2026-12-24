@@ -10,9 +10,8 @@
  */
 
 import { untrack } from 'svelte';
-import { open } from '@tauri-apps/plugin-dialog';
 import type { CarriesSaid, PageMap } from '$lib/api/pages';
-import { PICTURE_ENDINGS, pictures } from '$lib/files/pictures.svelte';
+import { pictures } from '$lib/files/pictures.svelte';
 import { t } from '$lib/i18n';
 import type { Project } from '$lib/project/model/project.svelte';
 import { notify } from '$lib/ui/toast.svelte';
@@ -22,6 +21,7 @@ import type { Pages } from '../pages.svelte';
 import { edgesOn, type Edges } from '../snapping';
 import type { Taking } from '../taking.svelte';
 import { drawnBetween, isDrawn, saidOf, type Added, type At, type Drawn } from './adding';
+import { pictureFileChosen } from './chosen';
 import { figureInto, placeFor, type PictureOf } from './picture';
 
 /** So near an edge, in pixels of the window, what is drawn takes hold of it. */
@@ -88,12 +88,8 @@ export class Drawing {
       this.added = added;
       return;
     }
-    const chosen = await open({
-      title: t('pages-add-picture-choose'),
-      multiple: false,
-      filters: [{ name: t('figures-picture-files'), extensions: PICTURE_ENDINGS }],
-    });
-    if (typeof chosen === 'string' && choice === this.#choice) await this.pictureFrom(chosen);
+    const chosen = await pictureFileChosen();
+    if (chosen && choice === this.#choice) await this.pictureFrom(chosen);
   }
 
   /** A picture is to be drawn, from a file of this computer: it is taken into the library first. */

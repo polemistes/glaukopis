@@ -303,7 +303,7 @@ fn make_here(dir: &Path, kept: &mut Option<Kept>) -> Result<(PagesMade, Took)> {
     let mut wanted: Wanted = serde_json::from_slice(&bytes)?;
     drop(bytes);
     let mut said = Vec::new();
-    let design = laid(wanted.design.take(), &wanted.changes, &mut said);
+    let design = laid(wanted.design.take(), &wanted.changes, &mut said).pointed(&wanted.document);
     let nearer = std::mem::take(&mut wanted.nearer).laid(&mut said);
     let read_with = {
         let mut h = DefaultHasher::new();
@@ -359,7 +359,7 @@ fn read(wanted: &Wanted, design: &Design, nearer: &Nearer, dir: &Path, stop: &At
 /// kept nowhere; with what is to be said of them. `dir` is for the work.
 pub fn pdf_here(wanted: &Wanted, dir: &Path, stop: &AtomicBool) -> Result<(Vec<u8>, Vec<Trouble>)> {
     let mut said = Vec::new();
-    let design = laid(wanted.design.clone(), &wanted.changes, &mut said);
+    let design = laid(wanted.design.clone(), &wanted.changes, &mut said).pointed(&wanted.document);
     let nearer = wanted.nearer.clone().laid(&mut said);
     let book = Book::new(read(wanted, &design, &nearer, dir, stop)?, design);
     let bytes = book.pdf(&About::of(&wanted.document.for_readers()), &Made::Screen)?;

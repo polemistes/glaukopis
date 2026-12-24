@@ -25,7 +25,7 @@ const map: PageMap = {
   stamp: 1,
   left: false,
   boxes: [
-    box('head', { carries: 'words', y: 20, height: 12 }),
+    box('head', { carries: 'element', same: true, y: 20, height: 12 }),
     box('text', { carries: 'text', things: [paragraph] }),
     box('notes', { carries: 'notes', byLine: true, x: 360, width: 30 }),
     box('one', { drawn: true, y: 200, width: 100, height: 40 }),

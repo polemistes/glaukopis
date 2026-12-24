@@ -1,14 +1,15 @@
 // What a box contains, chosen in its panel (typesetting anew, step 19; sketches
-// 18, 18a, 18b, 19, 20a, 8 and 14a). A box drawn on the first page, for an
-// element written later, is taken; the list of what it can contain has the elements of
-// the document in the order of the tree, found by a part of a name, and one is
-// chosen: it stands in the box, and the list of documents says on which page.
-// The switch Heading prints the name of that element over its text; the box is
-// given a style for its text, and a new style made by its name; said to hold
-// for all pages, the box is given a part of the writer's own, which every
-// element of that part then has in it; and it goes back into the text, by the
-// action of that name and by Delete. Each is undone, one step at a time.
-// Screenshots in e2e/output/contains-<what>.png.
+// 18, 18a, 18b, 19 and 14a). A box drawn on the first page, for an element that
+// is not printed, is taken; the list of what it can contain has a new text first,
+// and the elements of the document in the order of the tree, those of the running
+// text grey. One is found by a part of its name and chosen: it stands in the box,
+// and the list of documents says on which page. The switch Heading prints the name
+// of that element over its text; the box is given a style for its text, and a new
+// style made by its name. Given the number of the page, an element with that is
+// made in Boxes; given a new text, one goes to it and writes, and it is on the
+// page. New texts can be said to go elsewhere. Deleted, the box is gone, and its
+// element is on no page and still in the document. Each is undone, one step at a
+// time. Screenshots in e2e/output/contains-<what>.png.
 
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -67,10 +68,9 @@ async function take(app, page, name) {
 const shown = (app) => app.exec(`return document.querySelector('${app.panel.within('[data-contains-now]')}')?.textContent.trim() ?? null`);
 const opened = (app, what) =>
   app.exec(
-    `return [...document.querySelectorAll('[role=dialog] ${what}')].map((e) => [e.dataset.containsElement ?? e.dataset.containsPart ?? e.dataset.containsBesides ?? e.dataset.styleChoice, e.querySelector('.what')?.textContent.trim(), e.querySelector('[data-contains-on]')?.textContent.trim() ?? '', e.getAttribute('aria-selected')])`,
+    `return [...document.querySelectorAll('[role=dialog] ${what}')].map((e) => [e.dataset.containsElement ?? e.dataset.containsBesides ?? e.dataset.styleChoice, e.querySelector('.what')?.textContent.trim(), e.querySelector('[data-contains-on]')?.textContent.trim() ?? '', e.getAttribute('aria-selected'), e.getAttribute('aria-disabled')])`,
   );
-/** Chooses in a menu that is open, by its words. */
-const inMenu = (app, words) => app.clickText('.menu [role="menuitem"]', words);
+const kept = (app) => app.exec(`return window.__glaukopisPages.inBoxes()`);
 const styleOf = async (app, page, name) =>
   (await boxNow(app, page, name))?.things.find((thing) => thing.kind === 'text' && thing.place.steps[0] !== 'name')?.style;
 
@@ -91,21 +91,8 @@ try {
     await app.click(folded);
     await sleep(400);
   }
-  // Two of them the writer sets as a part of their own, How to, by Set as in the menu of their rows (levels.md).
-  const rowNamed = (name) =>
-    app.exec(`return [...document.querySelectorAll('[data-projects-pane] .row.element')].find((r) => r.querySelector('.name')?.textContent.trim() === arguments[0]) ?? null`, name);
-  await app.rightClick(await rowNamed('The dogs let loose'));
-  await app.waitFor('.menu');
-  await inMenu(app, 'A part of your own…');
-  await app.waitFor('[data-own-part] input');
-  await app.type('[data-own-part] input', 'How to');
-  await app.clickText('dialog[open] footer button', 'Create');
-  await app.waitGone('[data-own-part]', 5000);
-  await sleep(500);
-  await app.rightClick(await rowNamed('The bear'));
-  await app.waitFor('.menu');
-  await inMenu(app, 'How to');
-  await sleep(1500);
+  // Two of them are not printed: what is in the text stands in that alone.
+  await remade(app, () => hook(app, 'notPrinted(arguments[0])', [ids.song, ids.table]));
 
   // ---- a box that was drawn, taken ----
   const name = await hook(app, 'draw(1, arguments[0])', { carries: { element: ids.table }, away: 8, inner: 180, top: 20, width: 150, height: 230, ground: '#e3ecf0', inset: 6, style: { size: 9, lineSpacing: 11 } });
@@ -121,8 +108,10 @@ try {
   let rows = await opened(app, '[role=option]');
   const order = rows.filter((row) => Object.values(ids).includes(row[0])).map((row) => row[1]);
   check('it has the elements in the order of the tree', order.join('|') === 'The aurora|The dogs let loose|The bear|The song of the bugs|At table', order.join('|'));
-  check('and under them the running text and the number of the page', rows.slice(-2).map((row) => row[0]).join() === 'text,page', rows.slice(-2).map((row) => row[1]).join('|'));
-  check('but no part, while the box is of this page alone', !rows.some((row) => row[1] === 'How to'));
+  check('over them a new text, a new image and the number of the page', rows.slice(0, 3).map((row) => row[0]).join() === 'new-text,new-image,page', rows.slice(0, 3).map((row) => row[1]).join('|'));
+  check('and under them the running text, and nothing', rows.slice(-2).map((row) => row[0]).join() === 'text,nothing', rows.slice(-2).map((row) => row[1]).join('|'));
+  const grey = rows.filter((row) => row[4] === 'true').map((row) => row[0]);
+  check('those of the running text are grey', [ids.aurora, ids.dogs, ids.bear].every((id) => grey.includes(id)) && !grey.includes(ids.song) && !grey.includes(ids.table), grey.join());
   await app.type('[data-contains-find]', 'song bugs');
   await sleep(300);
   rows = await opened(app, '[data-contains-element]');
@@ -183,53 +172,58 @@ try {
   await until('the style as it was', async () => (await styleOf(app, 1, name)) === 'text').catch(() => null);
   check('undone in one step, the box is as it was', (await styleOf(app, 1, name)) === 'text' && (await boxNow(app, 1, name))?.said === ids.song, String(await styleOf(app, 1, name)));
 
-  // ---- for all pages, a part ----
+  // ---- the number of the page ----
+  const choose = async (what) => {
+    await app.click(app.panel.within('[data-contains] button'));
+    await app.waitFor('[data-contains-find]');
+    await app.click(`[data-contains-besides="${what}"]`);
+  };
   await take(app, 1, name);
-  check('it can go back into the text', (await app.panel.can('toText')) === true);
-  const places = await app.panel.places();
-  await remade(app, () => app.panel.applies(places.includes('All pages') ? 'All pages' : 'Everywhere like this'));
-  b = await until('the box of the design to be taken', async () => {
-    const now = await takenNow(app);
-    return now?.is === 'box' && now.holds && !/^Only/.test(now.holds) ? now : null;
-  });
-  await app.click(app.panel.within('[data-contains] button'));
-  await app.waitFor('[data-contains-find]');
-  await sleep(300);
-  rows = await opened(app, '[data-contains-part]');
-  check('held for all pages, the list has the other parts of the document, the writer\'s own among them', rows.length > 1 && rows.filter((row) => row[1] === 'How to').length === 1, JSON.stringify(rows));
-  await app.screenshot('contains-parts.png');
-  await remade(app, async () =>
-    app.click(await app.exec(`return [...document.querySelectorAll('[data-contains-part]')].find((e) => e.querySelector('.what')?.textContent.trim() === 'How to') ?? null`)),
-  );
-  const all = await maps(app);
-  const parts = all.flatMap((map) => map.boxes.filter((one) => one.carries === 'part'));
-  const thereIn = (id) => all.some((map) => map.boxes.some((one) => one.carries === 'part' && one.things.some((thing) => thing.place.element === id)));
-  check('every element of that part has it in the box', parts.length > 0 && thereIn(ids.dogs) && thereIn(ids.bear) && !thereIn(ids.aurora), `${parts.length} boxes`);
-  await app.exec(`${scroller}.scrollTop = 0`);
-  await drawn(app);
-  await app.screenshot('contains-part.png');
+  await remade(app, () => choose('page'));
+  let made = await kept(app);
+  box = await boxNow(app, 1, name);
+  check('given the number of the page, an element with that is made in Boxes', made.length === 1 && made[0].name === 'Page number' && box?.said === made[0].id, JSON.stringify(made));
+  check('and the panel has the numbers of the pages', await app.exists(app.panel.within('[data-page-numbers]')));
+  await app.screenshot('contains-page-number.png');
   await undo(app);
-  await undo(app);
-  const back = await hook(app, 'drawn()');
-  check('undone, it is the box of one page again, with its element', back.length === 1 && back[0].box === name && back[0].said.carries.element === ids.song, JSON.stringify(back.map((one) => one.said.carries)));
+  check('undone in one step, the element is gone too', !(await kept(app)).length && (await boxNow(app, 1, name))?.said === ids.song);
 
-  // ---- back into the text ----
+  // ---- a new text, which one goes to ----
   await take(app, 1, name);
-  await remade(app, () => app.panel.do('toText'));
-  let now = await thingsOn(app);
-  check('back into the text, the box is gone', (await hook(app, 'drawn()')).length === 0);
-  check('and what it contained stands in the text again', now.filter((thing) => thing.words.startsWith('Put me')).every((thing) => thing.box === 'text'));
-  check('and the list says no page', !(await app.exec(`return !!document.querySelector('[data-element="${ids.song}"] [data-boxed-on]')`)));
-  await app.screenshot('contains-back.png');
-  await undo(app);
-  check('undone, it has its box', (await hook(app, 'drawn()')).length === 1);
+  await choose('new-text');
+  await until('the new text to be written in', () => app.exec(`return !!document.activeElement?.closest?.('.ProseMirror')`), 15000);
+  await app.keys('Snow fell on the deck');
+  made = await kept(app);
+  check('a new text is an element in Boxes, and one writes in it at once', made.length === 1, JSON.stringify(made));
+  await app.view('pages').catch(() => {});
+  await until('what was written in the box', async () => (await thingsOn(app)).some((thing) => thing.box === name && thing.words.startsWith('Snow fell')), 20000).catch(() => null);
+  const written = (await thingsOn(app)).filter((thing) => thing.words.startsWith('Snow fell'));
+  check('what is written is in the box, and nowhere else', written.length === 1 && written[0].box === name, JSON.stringify(written.map((thing) => [thing.page, thing.box])));
+  await app.screenshot('contains-new-text.png');
+
+  // ---- where new texts go ----
+  await app.press('Escape');
+  await until('nothing to be taken', () => app.panel.nothing());
+  const goes = () => app.exec(`return document.querySelector('${app.panel.within('[data-new-texts-in] [data-contains-now]')}')?.textContent.trim() ?? null`);
+  check('new texts go in Boxes', (await goes()) === 'Boxes', String(await goes()));
+  await app.click(app.panel.within('[data-new-texts-in] button'));
+  await app.waitFor('[data-contains-find]');
+  await app.click(`[data-contains-element="${ids.table}"]`);
+  await until('it to be said', async () => (await goes()) === 'At table').catch(() => null);
+  check('or where the writer says', (await goes()) === 'At table', String(await goes()));
+  await app.keys(['Control', 'z']);
+  await until('it to be undone', async () => (await goes()) === 'Boxes').catch(() => null);
+  check('undone, they go in Boxes', (await goes()) === 'Boxes', String(await goes()));
+
+  // ---- deleted ----
   await take(app, 1, name);
   await remade(app, () => app.press('Delete'));
-  now = await thingsOn(app);
-  check('Delete does the same', (await hook(app, 'drawn()')).length === 0 && now.filter((thing) => thing.words.startsWith('Put me')).every((thing) => thing.box === 'text'));
+  check('Delete takes the box away', (await hook(app, 'drawn()')).length === 0);
+  check('and what it contained is on no page', !(await thingsOn(app)).some((thing) => thing.words.startsWith('Snow fell')));
+  check('but still in the document', (await kept(app)).length === 1);
+  await app.screenshot('contains-deleted.png');
   await undo(app);
-  check('and is undone as well', (await hook(app, 'drawn()')).length === 1);
-
+  check('undone, it has its box', (await hook(app, 'drawn()')).length === 1);
 } catch (err) {
   check('the script ran to its end', false, String(err.stack ?? err).slice(0, 900));
   await app.screenshot('contains-failed.png').catch(() => {});

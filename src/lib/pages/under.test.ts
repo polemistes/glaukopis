@@ -34,6 +34,15 @@ const box = (things: MapThing[], more: Partial<MapBox> = {}): MapBox => ({
   things,
   ...more,
 });
+/** A box with an element that is an image and nothing else, which fills it. */
+const imageBox = (
+  name: string,
+  rect: { x: number; y: number; width: number; height: number },
+): MapBox => {
+  const place = { element: name, steps: [{ block: 0 }] };
+  const things: MapThing[] = [{ kind: 'picture', place, style: 'figure', ...rect }];
+  return { ...box(things), name, carries: 'element', said: name, ...rect };
+};
 const page = (...boxes: MapBox[]): PageMap => ({
   number: 1,
   stamp: 1,
@@ -226,7 +235,7 @@ describe('what stands under a point of a page', () => {
       width: 100,
       height: 60,
     });
-    const image = box([], { name: 'image', carries: 'image', x: 0, y: 0, width: 500, height: 400 });
+    const image = imageBox('image', { x: 0, y: 0, width: 500, height: 400 });
     expect(under(page(image, drawn), 200, 180)?.box.name).toBe('drawn');
     // Beside it the image, and behind the image the box is covered.
     expect(under(page(image, drawn), 100, 100)?.box.name).toBe('image');
@@ -263,10 +272,9 @@ describe('what stands under a point of a page', () => {
   });
 });
 
-describe('a picture of the design of the pages', () => {
-  const all = { x: 0, y: 0, width: 500, height: 700 };
-  const behind = box([], { name: 'behind', carries: 'image', ...all });
-  const mark = box([], { name: 'mark', carries: 'image', x: 100, y: 100, width: 60, height: 60 });
+describe('an image in a box of its own', () => {
+  const behind = imageBox('behind', { x: 0, y: 0, width: 500, height: 700 });
+  const mark = imageBox('mark', { x: 100, y: 100, width: 60, height: 60 });
   const map = page(behind, box([paragraph]), mark);
 
   it('is what is there where nothing stands before it', () => {
@@ -274,7 +282,6 @@ describe('a picture of the design of the pages', () => {
     // In the margin, where the text has ended, and before the text.
     expect([at(20, 300), at(200, 400), at(110, 110)]).toEqual(['behind', 'behind', 'mark']);
     expect(under(map, 220, 105)?.thing).toBe(paragraph);
-    expect(cameFrom(under(map, 110, 110))).toBeNull();
   });
 });
 
@@ -323,7 +330,7 @@ describe('a table', () => {
 
 describe('where one reads', () => {
   const map = page(
-    box([text(9, 60, [line(100, 60, 0, 2)])], { name: 'head', carries: 'words', y: 60 }),
+    box([text(9, 60, [line(100, 60, 0, 2)])], { name: 'head', carries: 'element', y: 60 }),
     box([paragraph, text(1, 140, [line(100, 140, 0, 6)])]),
   );
   it('is the first letter of the running text at the top of what is in view', () => {

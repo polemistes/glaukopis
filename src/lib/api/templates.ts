@@ -6,6 +6,7 @@
 import { call } from './backend';
 import type { OwnKind } from './documents';
 import type { DesignChanges, Design } from './pages';
+import type { Block } from './text';
 
 export type TemplateGroup =
   | 'plain'
@@ -89,6 +90,21 @@ export interface TemplateSummary {
   requirements: Requirements;
 }
 
+/**
+ * An element that a document type brings with it, for a box of its design: a document that is given the type is
+ * given it, in *Boxes*.
+ */
+export interface ElementOfType {
+  /** The boxes of the design name it so. */
+  id: string;
+  /** What it is called in the document: words, or `@` and one of the words of documents, in the language of that. */
+  name: string;
+  /** What is written in it, with fields; nothing where that is the writer's to write. */
+  blocks?: Block[];
+  /** What stands under it, each as an element of its own. */
+  under?: ElementOfType[];
+}
+
 /** A template whole: what a built-in one leaves to its base is filled in by the core on reading. */
 export interface Template {
   id: string;
@@ -106,6 +122,8 @@ export interface Template {
   called?: Record<string, string>;
   /** How its text looks and its pages are made, where it has a design of its own. */
   design?: Design;
+  /** The elements that the boxes of its design show, and those of what it is based on. */
+  elements?: ElementOfType[];
   contents: ContentsItem[];
   /** The kinds of elements it puts in hand, by catalogue id. */
   kinds: string[];
@@ -124,7 +142,7 @@ export interface Template {
   /**
    * The files of the fonts it carries, by their hashes among the library's
    * files: those of a type of one's own that its design is set in and that do
-   * not come with Glaukopis. The pictures of its design are named where they are said.
+   * not come with Glaukopis.
    */
   fonts?: string[];
   /**
@@ -189,8 +207,8 @@ export const templatesSaveOwn = (template: Template) =>
 export const templatesDeleteOwn = (id: string) => call<void>('templates_delete_own', { id });
 /**
  * A design with what a document says otherwise laid in, as a type of the
- * writer's own holds it whole: without the pages laid by hand, and what is
- * said of one element by its id, which are given back apart. The plain
+ * writer's own holds it whole, with its row of pages: without what is said of
+ * the pages of one element by its id, which is given back apart. The plain
  * design where none is given.
  */
 export const templatesDesignForType = (design: Design | null, changes: DesignChanges[]) =>

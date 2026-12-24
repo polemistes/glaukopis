@@ -5,7 +5,7 @@
 use serde_json::json;
 
 use super::page_tests::{in_box, made, made_of, nothing_is_lost, pieces};
-use super::types_tests::{every_type, of_type};
+use super::types_tests::{by_type, every_type, of_type};
 use crate::read::design::Design;
 use crate::read::reading::What;
 use crate::read::reading_tests::{leads_back, of, printed, read_in, read_plain, read_whole, tree};
@@ -99,7 +99,7 @@ fn a_plain_document_has_nothing_on_its_pages_that_the_writer_did_not_put_there()
     let doc = titled("The night\nThe day");
     let (flow, pages) = set(&doc, &plain);
     assert_eq!(pages.len(), 1, "a name begins no page");
-    assert!(pages[0].boxes.iter().all(|of| !matches!(of.holds, Holds::Words(_))), "and there is no number on it");
+    assert!(pages[0].boxes.iter().all(|of| !matches!(of.holds, Holds::Same(_))), "and there is no number on it");
     assert_eq!(in_box(&flow, &pages[0], "text"), "The night Words of element 0. The day Words of element 1.");
     // What is a page by itself wherever it stands is so here too.
     let of = titled("Thanks : dedication\nAbstract : abstract\nThe day");
@@ -107,8 +107,8 @@ fn a_plain_document_has_nothing_on_its_pages_that_the_writer_did_not_put_there()
     assert_eq!(said.len(), 2, "{said:?}");
     assert!(said[0].ends_with("Words of element 0.") && said[1].contains("The day"), "{said:?}");
     // Any other type has what its pages are made with.
-    let (_, letter) = set(&doc, &of_type("report"));
-    assert!(letter.iter().any(|page| page.boxes.iter().any(|of| matches!(of.holds, Holds::Words(_)))));
+    let (_, report) = by_type(&doc, "report", None);
+    assert!(report.iter().any(|page| page.boxes.iter().any(|of| matches!(of.holds, Holds::Same(_)))));
 }
 
 #[test]

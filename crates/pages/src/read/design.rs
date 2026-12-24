@@ -29,7 +29,7 @@ use serde_json::Value;
 
 use super::colour;
 use super::settings::{Look, Said, asked, more, over, scale_of};
-use super::sheet::{InRow, Use, same_name};
+use super::sheet::{Use, same_name};
 use glaukopis_document::kinds::{self, OwnKind};
 use glaukopis_document::parts::GeneratedPart;
 use glaukopis_document::{NotePlace, Side};
@@ -126,8 +126,8 @@ impl Spine {
     }
 }
 
-/// A design as a type of the writer's own holds it, and what of the
-/// document's pages alone it has not ([`Design::for_type`]).
+/// A design as a type of the writer's own holds it, and what of the pages of
+/// single elements it has not ([`Design::for_type`]).
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct ForType {
     pub design: Value,
@@ -483,49 +483,29 @@ impl Design {
     }
 
     /// A design with what a document says otherwise laid in, as a type of the
-    /// writer's own holds it whole: all that is
-    /// said of the document, without what is of this document's pages alone.
-    /// The designs of pages that are one page's own, laid by hand, go, and
-    /// with them their places in the lists of pages, where the first page
-    /// keeps the design its own was made on; so goes what is said of the pages
-    /// of one element by its id (`uses` by `#`), which another document has
-    /// not. The designs made of a page by a name are kept. What went is given
-    /// back too, as changes by their paths, for the document to keep: laid
-    /// over the design of the type, they give its pages as they were.
+    /// writer's own holds it whole: all that is said of the document, with its row
+    /// of pages, those that were laid by hand among them. What is said of the pages
+    /// of one element by its id (`uses` by `#`), which another document has not,
+    /// goes, and with it the pages laid by hand that nothing else has. What went
+    /// is given back too, as changes by their paths, for the document to keep:
+    /// laid over the design of the type, they give its pages as they were.
     pub fn for_type(said: Value, changes: &[Said]) -> serde_json::Result<ForType> {
         let (mut design, _) = Design::with(said, changes)?;
-        let own: Vec<String> = design.pages.keys().filter(|name| design.is_own(name)).cloned().collect();
-        let based = |name: &str| {
-            let said = design.pages.get(name).and_then(|said| said.get(BASED)).and_then(Value::as_str);
-            let made_on = said.filter(|based| !based.trim().is_empty() && !own.iter().any(|o| o == based));
-            made_on.unwrap_or(TEXT).to_owned()
-        };
-        let mut uses = design.uses.clone();
-        uses.retain(|key, _| !key.starts_with('#'));
-        for one in uses.values_mut() {
-            if own.contains(&one.page.design) {
-                one.page.design = based(&one.page.design);
-            }
-            let last = one.then.last().filter(|last| own.contains(&last.design));
-            let last = last.map(|last| InRow { design: based(&last.design), ..*last });
-            one.then.retain(|one| !own.contains(&one.design));
-            if one.then.is_empty()
-                && let Some(last) = last
-            {
-                one.then.push(last);
-            }
-        }
         let mut kept = Said::new();
-        for name in &own {
-            kept.insert(format!("pages/{}", step_of(name)), design.pages[name].clone().into());
+        for (key, of) in design.uses.iter().filter(|(key, _)| key.starts_with('#')) {
+            kept.insert(format!("uses/{}", step_of(key)), serde_json::to_value(of)?);
         }
-        for (key, was) in &design.uses {
-            if uses.get(key) != Some(was) {
-                kept.insert(format!("uses/{}", step_of(key)), serde_json::to_value(was)?);
+        design.uses.retain(|key, _| !key.starts_with('#'));
+        let has = |name: &str| {
+            let rows = design.uses.values().flat_map(|of| std::iter::once(&of.page).chain(&of.then));
+            rows.into_iter().any(|one| one.design == name)
+        };
+        let gone: Vec<String> = design.pages.keys().filter(|name| design.is_own(name) && !has(name)).cloned().collect();
+        for name in gone {
+            if let Some(said) = design.pages.remove(&name) {
+                kept.insert(format!("pages/{}", step_of(&name)), said.into());
             }
         }
-        design.uses = uses;
-        design.pages.retain(|name, _| !own.contains(name));
         Ok(ForType { design: serde_json::to_value(&design)?, kept })
     }
 
@@ -1169,23 +1149,25 @@ mod tests {
         }
     }
     /// What a type of one's own is saved with: the design and all that the
-    /// document says otherwise, without the pages laid by hand and what is
-    /// said of one element by its id.
+    /// document says otherwise, its row of pages with those laid by hand, without
+    /// what is said of one element by its id.
     #[test]
     fn a_design_as_a_type_holds_it_whole() {
         let said = laid_over(
             &Design::plain_said(),
             &json!({
                 "pages": {
-                    "opening": {"boxes": {"head": {"carries": {"words": "{title}"}}}},
+                    "opening": {"boxes": {"head": {"carries": {"element": "title"}}}},
                     "page-a": {"own": true, "based": "opening", "boxes": {"x": {"top": 3}}},
                     "page-b": {"own": true, "based": "text"},
+                    "page-c": {"own": true, "based": "text"},
+                    "page-d": {"own": true, "based": "text"},
                     "design-mine": {"name": "Mine", "based": "text"},
                 },
                 "uses": {
                     "all": {"page": "page-a", "then": ["page-b", "design-mine", "text"]},
                     "chapter": {"page": "opening", "then": ["page-b"]},
-                    "#e1": {"page": "design-mine"},
+                    "#e1": {"page": "page-c", "then": ["page-b"]},
                 },
             }),
         );
@@ -1197,13 +1179,16 @@ mod tests {
         let d = Design::deserialize(&whole).unwrap();
         assert_eq!(d.styles["text"]["size"], json!(12));
         assert!(!d.page(TEXT, false).boxes.contains_key("number"), "what was let go stays gone");
-        let mut pages: Vec<&str> = d.pages.keys().map(String::as_str).collect();
-        pages.sort();
-        assert!(pages.contains(&"opening") && pages.contains(&"design-mine"), "{pages:?}");
-        assert!(!pages.iter().any(|name| name.starts_with("page-")), "{pages:?}");
-        assert!(d.uses["all"].page == "opening" && d.uses["all"].then == ["design-mine", "text"]);
-        assert_eq!(d.uses["chapter"].then, ["text"], "the last of the list keeps the design its own was made on");
-        assert!(!d.uses.contains_key("#e1"));
+        for has in ["opening", "design-mine", "page-a", "page-b"] {
+            assert!(d.pages.contains_key(has), "{has}");
+        }
+        assert!(d.is_own("page-a"), "it is laid by hand in a document of the type too");
+        assert_eq!(d.uses["all"].then, ["page-b", "design-mine", "text"]);
+        // What is of one element, and what no page is made by, is the document's own.
+        let mut keeps: Vec<&str> = kept.keys().map(String::as_str).collect();
+        keeps.sort();
+        assert_eq!(keeps, ["pages/page-c", "pages/page-d", "uses/#e1"]);
+        assert!(!d.uses.contains_key("#e1") && !d.pages.contains_key("page-c"));
         // Laid again over the plain design, it is itself.
         assert_eq!(laid_over(&Design::plain_said(), &whole), whole);
         // What went, kept by the document, gives its pages as they were.

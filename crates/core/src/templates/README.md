@@ -19,6 +19,9 @@ The shell uses all of it, and the export reads the order of the parts from the t
   page engine sees it.
 - A type of the writer's own holds its design whole, as the document had it that it was saved
   of. Nothing is laid under it but the plain design.
+- **What its boxes show are elements that it brings** (`ElementOfType`), which its design names by the
+  ids that it gives them. A document that is given the type is given them, by the window
+  (`src/lib/document/boxes.ts`); `get` has them with those of what the type is based on.
 - A document holds its design as it was when its type was chosen. A type changed later changes
   no document.
 - A type from someone else is read and found good before anything of it is kept, and no name in

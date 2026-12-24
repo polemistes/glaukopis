@@ -16,7 +16,7 @@ import { same, wayOf, type Way } from './ways';
 
 /** What the other boxes of a page stand on: what its design has there for the text of the document, and says on every page. */
 export const isGround = (box: MapBox): boolean =>
-  !box.drawn && (!!box.byLine || ['text', 'notes', 'words'].includes(box.carries));
+  !box.drawn && (!!box.byLine || !!box.same || ['text', 'notes'].includes(box.carries));
 
 /** Whether nothing is at a point of a page that a press there could be for: no box, or only the room that the running text has left. */
 export function isBare(map: PageMap, x: number, y: number): boolean {

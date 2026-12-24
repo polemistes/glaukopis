@@ -40,7 +40,7 @@
         "boxes": {
           "text": null,
           "picture": {
-            "carries": {"image": {}},
+            "carries": {"figure": ""},
             "from": "page",
             "inner": 0,
             "outer": -9,
@@ -76,7 +76,7 @@
       },
       "spot": {
         "boxes": {
-          "picture": {"carries": {"image": {}}, "fit": "whole", "top": 0, "height": 300},
+          "picture": {"carries": {"figure": ""}, "fit": "whole", "top": 0, "height": 300},
           "text": {"top": 318, "stands": "start"}
         }
       },

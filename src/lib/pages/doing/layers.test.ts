@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { MapBox, MapThing, PageMap } from '$lib/api/pages';
 import { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
+import { newForBox, PAGE_NUMBER } from '$lib/document/boxes';
 import { lineOf, tableAt } from '../fixtures';
 import { waysAt } from '../ways';
 import { isOn, layersAt, layersOf } from './layers';
@@ -12,6 +13,7 @@ const tides = project.addChild(PROJECT, {
   title: 'The tides',
   body: 'Twice a day the sea rises, and twice it falls again.',
 })!;
+const number = newForBox(project, PROJECT, { name: '@page-number', blocks: PAGE_NUMBER });
 const about = { project, called: {}, at: PROJECT, pages: [], single: false, boxed: {} };
 const size = { width: 400, height: 600 };
 
@@ -44,7 +46,7 @@ describe('what lies on a page', () => {
       map(
         box('text', { carries: 'text', things: [text(12)] }),
         box('side', { carries: 'element', said: tides, things: [text(0)] }),
-        box('number', { carries: 'words', said: '– {page} –' }),
+        box('number', { carries: 'element', said: number }),
         box('owl', { carries: 'figure', things: [picture] }),
         box('shape'),
       ),
@@ -53,7 +55,7 @@ describe('what lies on a page', () => {
     expect(layers.map(({ name, words }) => [name, words])).toEqual([
       ['Box', null],
       ['Image', null],
-      ['Page number', null],
+      ['Page number', 'Page number'],
       ['Text box', 'The tides'],
       // The words that the text has on this page, and no more of them than are shown.
       ['Text box', 'the sea rises, and twice it…'],

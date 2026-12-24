@@ -20,8 +20,8 @@
   const step = $derived(Math.max(design.height / 64, 4));
   const thick = $derived(step * 0.42);
 
-  const TEXT = new Set(['text', 'element', 'part', 'notes']);
-  const PICTURE = new Set(['picture', 'figure', 'image']);
+  const TEXT = new Set(['text', 'element', 'notes']);
+  const PICTURE = new Set(['picture', 'figure']);
 
   /** Where the lines of a box of text stand, from its top down. */
   function lines(box: BoxShown): number[] {
@@ -58,14 +58,6 @@
         y={box.y}
         width={box.width * 0.6}
         height={Math.min(box.height, step * 1.2)}
-      />
-    {:else if box.carries === 'words'}
-      <rect
-        class="line"
-        x={box.x}
-        y={box.y + Math.max(0, box.height - thick) / 2}
-        width={Math.min(box.width, step * 6)}
-        height={thick}
       />
     {:else if !box.ground && !box.border}
       <rect

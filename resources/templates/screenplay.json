@@ -25,7 +25,9 @@
         "outer": 72,
         "boxes": {
           "number": {
-            "carries": {"words": "{page}."},
+            "carries": {"element": "page-number"},
+            "same": true,
+            "textStyle": "running",
             "top": -36,
             "foot": null,
             "outer": 0,
@@ -95,6 +97,13 @@
     "levels": ["section"],
     "parts": {"section": {"numbered": "never"}}
   },
+  "elements": [
+    {
+      "id": "page-number",
+      "name": "@page-number",
+      "blocks": [{"kind": "paragraph", "content": [{"kind": "field", "says": "page"}, {"kind": "text", "text": "."}]}]
+    }
+  ],
   "choices": [
     {
       "id": "page",

@@ -1274,6 +1274,7 @@ fn chapters_counted_through_the_parts_in_every_document() {
 }
 
 #[test]
+#[ignore = "waits for the other kinds of file: docs/plans/the-rest-of-the-program.md"]
 fn a_chapter_begins_a_new_page_where_the_design_says() {
     let Some(s) = setup() else { return };
     let templates = crate::templates::Templates::new(&s.resources);

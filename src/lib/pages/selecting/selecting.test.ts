@@ -91,7 +91,8 @@ describe('the order of the document', () => {
   it('puts the words of a page in the order of the document, each stream by itself', () => {
     // The second column is told of before the first, and a running head and the notes are among them.
     const map = page(1, [
-      box('head', 'words', [thing({ element: null, steps: [{ made: 0 }] }, [line(10, [[0, 4]])])]),
+      box('head', 'name', [thing({ element: null, steps: [{ made: 0 }] }, [line(10, [[0, 4]])])]),
+      { ...box('side', 'element', [thing(p('b', 0), [line(60, [[0, 4]])])]), said: 'b' },
       box('text', 'text', [
         thing(p('a', 1), [line(100, [[0, 3]])]),
         thing(p('a', 0), [
@@ -116,6 +117,8 @@ describe('the order of the document', () => {
     ]);
     expect(piecesOf(map, 'notes', order)).toHaveLength(1);
     expect(piecesOf(map, '1/head', order)).toHaveLength(1);
+    // What stands in a box is a text of its own.
+    expect(piecesOf(map, 'element b', order)).toHaveLength(1);
   });
 });
 

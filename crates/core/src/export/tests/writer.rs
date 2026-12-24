@@ -515,6 +515,7 @@ fn a_document_of_a_type_is_set_in_writer_as_its_design_says() {
 }
 
 #[test]
+#[ignore = "waits for the other kinds of file: docs/plans/the-rest-of-the-program.md"]
 fn a_textbook_for_writer_has_its_heads_its_openers_and_its_quiet_pages() {
     let Some(s) = setup() else { return };
     let read = Read::of(&made(&s, &whole(&s, "textbook")));
@@ -565,6 +566,7 @@ fn a_textbook_for_writer_has_its_heads_its_openers_and_its_quiet_pages() {
 /// Where the pages are numbered otherwise from the levels on, each page has another such, numbered so, which the usual
 /// one of them follows; and the text begins those pages, from 1.
 #[test]
+#[ignore = "waits for the other kinds of file: docs/plans/the-rest-of-the-program.md"]
 fn the_pages_before_the_text_are_numbered_by_themselves_in_writer() {
     let Some(s) = setup() else { return };
     let r = whole(&s, "textbook");

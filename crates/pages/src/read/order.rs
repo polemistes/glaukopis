@@ -200,6 +200,10 @@ pub(super) fn settle_levels(row: &mut [Stretch], design: &Design, heading: bool)
         (top.level, top.heading) = (0, None);
         // One that the program makes is still that.
         top.is = top.is.take().filter(Is::is_other);
+    } else if top.level == 0 {
+        // What only boxes show is handed over at no level, with its name.
+        let shown = top.printed.or(design.part(top.names()).named).unwrap_or(true);
+        (top.level, top.heading) = (1, top.name.filter(|_| shown));
     }
     // The first headings in it are as those of the first level.
     let least = under.iter().map(|stretch| stretch.level).min().unwrap_or(1);

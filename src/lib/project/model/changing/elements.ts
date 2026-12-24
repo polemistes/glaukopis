@@ -11,7 +11,7 @@ import { newId } from '$lib/util/id';
 import { str, type YNode } from '../origins';
 import type { Project } from '../project.svelte';
 import { fillBody, fillTitle } from '../text';
-import { isAncestor, subtree, topmost } from '../tree';
+import { isAncestor, pathTo, subtree, topmost } from '../tree';
 import type { When } from '../solve';
 import {
   PROJECT,
@@ -22,7 +22,9 @@ import {
   type TimelineSettings,
 } from '../types';
 import { deleteComments } from './comments';
-import { isOfPages } from './designs';
+import { isOfPages, keptPointed } from './designs';
+import { HELD_TYPE, heldPointed, type HeldType } from './held-types';
+import { hasBoxes } from './in-boxes';
 import { lookOf, makeLink } from './links';
 
 /** A key that sorts between two siblings. `siblings` is the list the element will join, without it. */
@@ -46,6 +48,10 @@ export function keyAt(p: Project, siblings: string[], index: number): string {
     return generateKeyBetween(before, null);
   }
 }
+
+/** Where among some elements one comes that is put last: before *Boxes*, where that is the last of them (`document/boxes.ts`). */
+export const atEnd = (p: Project, siblings: readonly string[]): number =>
+  siblings.length - (p.node(siblings.at(-1))?.boxes ? 1 : 0);
 
 function order(p: Project, id: string): string {
   return str(p.yNodes.get(id)?.get('order'), 'a0');
@@ -75,6 +81,9 @@ export function makeNode(
   if (init.body) fillBody(body, init.body);
   return n;
 }
+
+/** What is said of an element that stands in the boxes of what is typeset, or is there for them: it is of that, and not of another it comes to stand in. */
+export const OF_THE_TYPESET = ['boxes', 'given'] as const;
 
 /** What is not copied with an element: its place, its content, and what documents of before said of it. */
 const NOT_CLONED = new Set(['title', 'body', 'map', 'side']);
@@ -180,7 +189,7 @@ export function deleteNodes(p: Project, ids: Set<string>) {
 export const elementChanges = {
   /**
    * Adds an element under another. `index` is its place among the children,
-   * at the end when absent; `pos` where it stands, relative to its parent,
+   * at the end when absent, before *Boxes*; `pos` where it stands, relative to its parent,
    * when it is not to be placed automatically. Nothing is added under a
    * clone, which has no sub-elements of its own.
    */
@@ -195,7 +204,7 @@ export const elementChanges = {
     const siblings = tree.children.get(parentId) ?? [];
     const id = newId();
     this.transact(() => {
-      const order = keyAt(this, siblings, options.index ?? siblings.length);
+      const order = keyAt(this, siblings, options.index ?? atEnd(this, siblings));
       makeNode(this, id, {
         parent: parentId,
         order,
@@ -294,6 +303,11 @@ export const elementChanges = {
 
   setExcluded(this: Project, id: string, excluded: boolean) {
     set(this, id, 'excluded', excluded, false);
+  },
+
+  /** Says in which element new texts for the boxes of one that is typeset go; with nothing, in its *Boxes*. */
+  setNewTextsIn(this: Project, id: string, element: string | null) {
+    set(this, id, 'newTextsIn', element, null);
   },
 
   /** Changes what is said of an element as a document. What is set empty is no longer said. */
@@ -417,7 +431,7 @@ export const elementChanges = {
       const moving = new Set(movable);
       const list = tree.children.get(parentId) ?? [];
       // Where in the list, counted without those that are moving.
-      let at = index ?? list.length;
+      let at = index ?? atEnd(this, list);
       at -= list.slice(0, at).filter((id) => moving.has(id)).length;
       const siblings = list.filter((id) => !moving.has(id));
 
@@ -464,7 +478,7 @@ export const elementChanges = {
     this.transact(() => {
       const list = tree.children.get(parentId) ?? [];
       const siblings = list.slice();
-      let at = index ?? list.length;
+      let at = index ?? atEnd(this, list);
       const map = new Map<string, string>();
       for (const top of tops) {
         for (const old of subtree(tree, top)) map.set(old, newId());
@@ -492,6 +506,19 @@ export const elementChanges = {
         }
       }
       cloneLinks(this, map);
+      // The boxes of what was copied show the copies of the elements that they showed; and what a document type gave is
+      // of the one that has the type, and is the writer's own where that was not copied with it.
+      const point = (id: string) => map.get(id) ?? id;
+      for (const [old, id] of map) {
+        const n = this.yNodes.get(id);
+        const over = pathTo(tree, old).slice(0, -1);
+        if (!over.some((one) => map.has(one) && hasBoxes(this, one)))
+          for (const key of OF_THE_TYPESET) n?.delete(key);
+        for (const [key, value] of [...(n ?? [])])
+          if (key === HELD_TYPE) n!.set(key, heldPointed(value as HeldType, point));
+          else if (key === 'newTextsIn' && typeof value === 'string') n!.set(key, point(value));
+          else if (isOfPages(key)) n!.set(key, keptPointed(key, value, point));
+      }
       // Where what is under each copy lies on its surface, by the ids of the copies.
       for (const id of map.values()) {
         const n = this.yNodes.get(id);

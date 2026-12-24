@@ -314,6 +314,32 @@ describe('an element typeset from', () => {
     expect([p.node(a)!.document.template, item(p, a).checked]).toEqual(['plain', true]);
   });
 
+  it('has new texts for the boxes on its pages go in one that the menu of that says', () => {
+    const { p, a, b } = project();
+    const here = (id: string) =>
+      elementMenu(p, [id], {}).find((i) => 'label' in i && i.label === 'New texts here') as {
+        checked?: boolean;
+        action: () => void;
+      };
+    const boxes = p.addChild(PROJECT, { title: 'Boxes' })!;
+    p.yNodes.get(boxes)!.set('boxes', true);
+    expect([here(boxes).checked, here(a).checked]).toEqual([true, undefined]);
+    here(a).action();
+    expect(p.node(PROJECT)!.newTextsIn).toBe(a);
+    expect([here(boxes).checked, here(a).checked, here(b).checked]).toEqual([
+      undefined,
+      true,
+      undefined,
+    ]);
+    here(a).action();
+    expect(p.node(PROJECT)!.newTextsIn).toBeNull();
+    // In a chapter that is typeset by itself it is of that.
+    p.setDocument(a, { template: 'plain' });
+    const under = p.addChild(a, { title: 'Under A' })!;
+    here(under).action();
+    expect([p.node(PROJECT)!.newTextsIn, p.node(a)!.newTextsIn]).toEqual([null, under]);
+  });
+
   it('is set as what the document it stands in has, and not as what its own type has', () => {
     const { p, a, b } = project();
     const type = (levels: string[]) => ({

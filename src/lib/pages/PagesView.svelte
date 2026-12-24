@@ -90,13 +90,15 @@
   import { numbersUi, tellNumbers } from './numbers/asked.svelte';
   import PageNumbersPopover from './numbers/PageNumbersPopover.svelte';
   import { Taking, type Point } from './taking.svelte';
+  import { newForBox } from '$lib/document/boxes';
+  import { elementWith, type PictureOf } from './adding/picture';
   import { drawBox, drawnIn } from './drawn-boxes';
   import { layPage } from './laying';
   import Through from './through/Through.svelte';
-  import { lettersAt, wordsOn } from './testing';
+  import { boxUnder } from './through/dropping';
+  import { lettersAt, wordsOn, written } from './testing';
   import Selected from './selecting/Selected.svelte';
   import { Selecting } from './selecting/selecting.svelte';
-  import { elementTaken } from './through/dropping';
   import { holderOf, thereOn, type LevelOf } from './ways';
   import Levels from './levels/Levels.svelte';
   import { levelsAsked, levelsTaken } from './levels/asked.svelte';
@@ -708,25 +710,14 @@
 
   /**
    * A press on a page selects words where it is dragged, and draws round boxes where nothing is there
-   * that it could be for; one at an element that is taken drags that out of its text.
+   * that it could be for.
    */
   function onpointerdown(event: PointerEvent, n: number) {
     if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
       return;
     if ((event.target as Element).closest('[data-edge], button, input')) return;
     const point = pointAt(event, n);
-    const way = taking.taken;
     const map = pages.mapNow(n);
-    if (way && map && elementTaken(way)) {
-      const at = thereOn(way, map, pages.pages[n - 1]).some(
-        ({ area }) =>
-          point.x >= area.x &&
-          point.x <= area.x + area.width &&
-          point.y >= area.y &&
-          point.y <= area.y + area.height,
-      );
-      if (at) return;
-    }
     if (map && isBare(map, point.x, point.y)) round.press(event);
     else selecting.press(event, point);
   }
@@ -758,7 +749,17 @@
     if (event.ctrlKey || event.metaKey || event.shiftKey) return;
     const point = pointAt(event, n);
     const from = await taking.letters(point);
-    if (!from || gone) return;
+    if (gone) return;
+    if (!from) {
+      // A box whose text has nothing in it yet has no letter to go to.
+      const map = pages.mapNow(n);
+      const box = map && boxUnder(map, point.x, point.y);
+      if (box?.carries === 'element' && box.said && !box.things.length) {
+        taking.letGo();
+        doing.lent.write(box.said);
+      }
+      return;
+    }
     // What the program made is no text to write in: that of what it leads to is.
     const leads = isMade(from.spot.steps) ? await taking.leads(point) : null;
     if (gone) return;
@@ -945,6 +946,25 @@
         return name;
       },
       drawn: () => drawnIn(project),
+      // An element made for a box, where new texts go, with words in it or an image of the library; and *Boxes*.
+      forBox: (name: string, has: string | PictureOf) =>
+        newForBox(
+          project,
+          at,
+          typeof has === 'string' ? { name, blocks: written(has) } : elementWith(has),
+        ),
+      // Elements that are not printed, as *Not printed* in their menu has it: a box can show them.
+      notPrinted: (ids: string[]) => {
+        project.checkpoint();
+        project.transact(() => ids.forEach((id) => project.setExcluded(id, true)));
+        project.checkpoint();
+      },
+      inBoxes: () =>
+        (project.tree().children.get(project.boxesOf(at) ?? '') ?? []).map((id) => ({
+          id,
+          name: project.node(id)?.title,
+          given: project.node(id)?.given,
+        })),
       // Something done to a page by hand, as its menu does it (`laying.ts`); and what each page is among its pages.
       lay: (n: number, what: Laying) => layPage(project, at, key, n, what),
       laid: () => pages.pages.map((page) => page.laid ?? null),
@@ -1041,6 +1061,7 @@
     pageNow: () => page,
     lay: (n, what) => allPages.lay(n, what),
     add: (added) => void drawing.choose(added),
+    write: (element) => ontext({ element, steps: [{ block: 0 }], at: 0 }, 0),
   });
   onMount(() => shortcuts.bind(doing.keys(() => here() && !allPages.shown && !choosing.shown)));
 

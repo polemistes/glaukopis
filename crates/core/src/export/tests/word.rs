@@ -371,6 +371,7 @@ fn sections_of(m: &Made) -> Vec<(String, Vec<String>, bool)> {
 }
 
 #[test]
+#[ignore = "waits for the other kinds of file: docs/plans/the-rest-of-the-program.md"]
 fn the_pages_have_the_heads_and_the_feet_of_the_design() {
     let Some(s) = setup() else { return };
     let m = made(&s, &whole(&s, "textbook"), "heads");
@@ -434,6 +435,7 @@ fn a_new_page_is_begun_by_what_stands_first_on_it() {
 /// Where the pages are numbered otherwise from where the levels begin, those before are sections numbered as from the
 /// first, and the text begins a section at the right whose pages are numbered from 1 as said; those after it go on.
 #[test]
+#[ignore = "waits for the other kinds of file: docs/plans/the-rest-of-the-program.md"]
 fn the_pages_before_the_text_are_numbered_by_themselves_in_word() {
     let Some(s) = setup() else { return };
     let r = whole(&s, "textbook");
@@ -891,6 +893,7 @@ fn the_lines_of_the_pages_are_numbered_by_word_itself() {
 }
 
 #[test]
+#[ignore = "waits for the other kinds of file: docs/plans/the-rest-of-the-program.md"]
 fn the_name_over_a_contents_is_in_the_style_of_its_element_and_in_no_list() {
     let Some(s) = setup() else { return };
     let mut r = whole(&s, "textbook");

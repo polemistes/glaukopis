@@ -25,10 +25,11 @@
   import { openMenu } from '$lib/ui/menu.svelte';
   import { keyOf } from '../adjusting';
   import Contains from '../boxes/Contains.svelte';
-  import { offersContains } from '../boxes/contained';
+  import { isNumberBox, offersContains } from '../boxes/contained';
+  import NewTextsIn from '../boxes/NewTextsIn.svelte';
   import PageDesign from '../designs/PageDesign.svelte';
   import type { Doing } from '../doing/doing.svelte';
-  import { found, type Hit } from '../doing/finding';
+  import { found, ROWS, type Hit } from '../doing/finding';
   import type { Group } from '../everything/groups';
   import { kindOf } from '../everything/groups';
   import Row from '../everything/Row.svelte';
@@ -42,7 +43,7 @@
   import AdjustedHere from '../told/AdjustedHere.svelte';
   import { tellingOf } from '../told/telling.svelte';
   import { ALWAYS_TOLD, factsOf, nameOf } from '../told';
-  import { isNumberBox, pathOf, stepOf } from '../ways';
+  import { pathOf, stepOf } from '../ways';
   import Actions from './Actions.svelte';
   import FoundList from './Found.svelte';
   import Layers from './Layers.svelte';
@@ -186,6 +187,11 @@
       }
       if (way) void taking.take(way);
       return void show(`[data-action="${what.id}"]`);
+    }
+    if (what.is === 'row') {
+      if (!way) taking.letGo();
+      else if (way !== taking.taken) void taking.take(way);
+      return void show(ROWS[what.id].css);
     }
     if (what.group) panel.opened.add(what.group);
     if (way) {
@@ -348,11 +354,11 @@
             {#if telling}<AdjustedHere page={now.way.page} {about} />{/if}
           {/if}
           {#if contains}
-            <Contains {adjusting} box={contains} {onkeys} />
+            <Contains {adjusting} box={contains} {onkeys} onwrite={doing.lent.write} />
             <InStep {adjusting} box={contains} {onkeys} />
           {/if}
           {#if box && adjusting.through}<BoxOf through={adjusting.through} />{/if}
-          {#if isNumberBox(box)}
+          {#if isNumberBox(about.project, box)}
             <PageNumbersRows {adjusting} page={now.way.page} {onkeys} />
           {/if}
           {#each first as group, i (i)}
@@ -360,6 +366,7 @@
               {#each group.dials as dial (dial.id)}<Row {adjusting} {dial} />{/each}
             </div>
           {/each}
+          {#if !taking.taken}<NewTextsIn {adjusting} {onkeys} />{/if}
           <div class="groups">
             {#each rest as group (group.id)}
               {@const open = panel.opened.has(group.id)}

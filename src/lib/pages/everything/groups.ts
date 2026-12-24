@@ -56,9 +56,7 @@ export type Kind =
   | 'cell'
   | 'formula'
   | 'text-box'
-  | 'words-box'
   | 'picture-box'
-  | 'image-box'
   | 'box'
   | 'page'
   | 'element'
@@ -183,25 +181,9 @@ export const GROUPS: Readonly<Record<Kind, readonly In[]>> = {
     group('inside', 'inset insetTop insetBottom insetStart insetEnd'),
     set('ground'),
   ],
-  'words-box': [
-    group('', 'says boxWidth boxHeight around boxAway shrink'),
-    group('places', 'from panel fromInner fromOuter fromTop fromFoot order turn'),
-    group('inside', 'inset insetTop insetBottom insetStart insetEnd'),
-    group('shapes', 'shape corners'),
-    group('ground', SETS.ground.replace(' corners', '')),
-  ],
   'picture-box': [
     group('', 'boxWidth boxHeight around boxAway fit shrink'),
     group('places', 'from panel fromInner fromOuter fromTop fromFoot order turn'),
-    group('shapes', 'shape corners'),
-    group('ground', SETS.ground.replace(' corners', '')),
-  ],
-  'image-box': [
-    group('', 'boxWidth boxHeight around boxAway fit shrink'),
-    group('shown', 'showX showY enlarged'),
-    group('tones', 'tone ink'),
-    group('places', 'from panel fromInner fromOuter fromTop fromFoot order turn'),
-    group('inside', 'inset insetTop insetBottom insetStart insetEnd'),
     group('shapes', 'shape corners'),
     group('ground', SETS.ground.replace(' corners', '')),
   ],
@@ -268,15 +250,7 @@ export function kindOf({ way, there }: Taken): Kind {
   return ENTRIES.test(style) ? 'entry' : 'paragraph';
 }
 const boxKind = (box: MapBox | undefined): Kind =>
-  box?.carries === 'text'
-    ? 'text-box'
-    : box?.carries === 'words'
-      ? 'words-box'
-      : isPictureBox(box)
-        ? 'picture-box'
-        : box?.carries === 'image'
-          ? 'image-box'
-          : 'box';
+  box?.carries === 'text' ? 'text-box' : isPictureBox(box) ? 'picture-box' : 'box';
 
 // ---- a setting as a dial ----
 
@@ -570,10 +544,6 @@ function special(
       const own = wordOf(title, about);
       // Said by its name, it is the word of whatever language the document is in.
       return { value: own, spread: (words) => [words === own ? title : words] };
-    }
-    case 'says': {
-      const { carries } = look as { carries?: { words?: string } };
-      return { value: carries?.words ?? '', spread: (words) => [{ words }] };
     }
     case 'panels':
       return { value: panelsOf(look.panels) };

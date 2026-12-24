@@ -230,6 +230,7 @@ impl Request {
             writes: None,
         };
         let nearer = nearer.laid(&mut said);
+        let design = design.pointed(&self.document);
         let mut document = self.document.clone();
         let form = Form::with_pictures(&mut document, &design, &nearer, pictures);
         (document, form, said)
@@ -721,6 +722,7 @@ fn part_sections(part: &Part, form: &Form) -> Vec<Section> {
         blocks: own,
         element: part.element.clone(),
         as_: Some(part.as_.clone()),
+        given: None,
         printed: part.printed,
         depth: 0,
         made: None,

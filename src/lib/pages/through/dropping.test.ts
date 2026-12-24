@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { MapBox, PageMap } from '$lib/api/pages';
+import type { MapBox, MapThing, PageMap } from '$lib/api/pages';
 import { ELEMENTS_OF } from '$lib/projects/elements-of';
 import { PROJECT } from '$lib/project/model/types';
 import { Project } from '$lib/project/model/project.svelte';
@@ -9,13 +9,11 @@ import {
   boxUnder,
   columnAt,
   elementDragged,
-  elementTaken,
   giveToBox,
   imageDragged,
   imageFileDragged,
   newBoxAt,
   newBoxSaid,
-  OUT_OF_THE_TEXT,
   SHOWN_HIGH,
   takesImage,
 } from './dropping';
@@ -69,11 +67,10 @@ describe('what is dragged onto the pages', () => {
   const { project, aurora } = document();
   const id = 'project-1';
 
-  it('is an element of the document from the text, the list or the pages', () => {
+  it('is an element of the document from the text or the list', () => {
     const fromText = { kind: 'elements', data: { project, at: PROJECT, ids: [aurora] }, label: '' };
     const fromList = { kind: ELEMENTS_OF, data: { project: id, ids: [aurora] }, label: '' };
-    const fromPages = { kind: OUT_OF_THE_TEXT, data: { project: id, ids: [aurora] }, label: '' };
-    for (const payload of [fromText, fromList, fromPages])
+    for (const payload of [fromText, fromList])
       expect(elementDragged(payload, project, id, PROJECT)).toBe(aurora);
   });
 
@@ -93,27 +90,6 @@ describe('what is dragged onto the pages', () => {
     );
     // An element that does not stand in the document whose pages these are.
     expect(elementDragged(list([aurora]), project, id, 'elsewhere')).toBeNull();
-  });
-});
-
-describe('what is taken that can be dragged out of the text', () => {
-  const name = {
-    kind: 'text' as const,
-    place: { element: 'e1', steps: ['name' as const] },
-    style: 'h',
-  };
-  it('is an element taken by its name or by the path', () => {
-    expect(elementTaken({ page: 1, box: { name: 'text', nth: 0 }, thing: name })).toBe('e1');
-    expect(elementTaken({ over: 'element', element: 'e2', page: 1 })).toBe('e2');
-  });
-  it('is nothing else: a paragraph, a line of the name, a box, the document', () => {
-    const paragraph = { ...name, place: { element: 'e1', steps: [{ block: 0 }] } };
-    const at = { page: 1, box: { name: 'text', nth: 0 } };
-    expect(elementTaken({ ...at, thing: paragraph })).toBeNull();
-    expect(elementTaken({ ...at, thing: name, line: { from: 0, to: 4, nth: 0 } })).toBeNull();
-    expect(elementTaken(at)).toBeNull();
-    expect(elementTaken({ over: 'document', page: 1 })).toBeNull();
-    expect(elementTaken(null)).toBeNull();
   });
 });
 
@@ -180,7 +156,7 @@ describe('an element given to a box that is there', () => {
 });
 
 describe('an image of the library dragged onto the pages', () => {
-  it('is the first of those dragged that is an image, and only a box that waits for one or has one takes it', () => {
+  it('is the first of those dragged that is an image, and only a box with nothing in it or an image takes it', () => {
     const isImage = (hash: string) => hash.startsWith('img');
     const files = { kind: 'library-files', data: ['pdf1', 'img2'], label: '' };
     expect(imageDragged(files, isImage)).toBe('img2');
@@ -193,7 +169,21 @@ describe('an image of the library dragged onto the pages', () => {
     expect(imageFileDragged({ ...outside, data: ['/desk/Notes.pdf'] })).toBeNull();
     expect(imageFileDragged({ ...outside, kind: 'pictures' })).toBeNull();
     expect(takesImage(box('cover', { carries: 'figure', waits: 'image' }))).toBe(true);
-    expect(takesImage(box('mark', { carries: 'image' }))).toBe(true);
-    expect(takesImage(box('aside', { carries: 'element', waits: 'element' }))).toBe(false);
+    expect(takesImage(box('aside', { carries: 'element', waits: 'element' }))).toBe(true);
+    expect(takesImage(box('empty', { carries: 'nothing' }))).toBe(true);
+    const thing = (kind: MapThing['kind']): MapThing => ({
+      kind,
+      place: { element: 'e1', steps: [{ block: 0 }] },
+      style: 'figure',
+      ...{ x: 0, y: 0, width: 10, height: 10 },
+    });
+    const [image, text] = [thing('picture'), thing('text')];
+    const of = (things: MapThing[]) => box('b', { carries: 'element', said: 'e1', things });
+    expect(takesImage(of([image]))).toBe(true);
+    expect(takesImage(of([image, text]))).toBe(false);
+    // One of the text that was placed stays what it is.
+    expect(takesImage(box('placed', { carries: 'figure', said: 'f1', things: [image] }))).toBe(
+      false,
+    );
   });
 });

@@ -8,7 +8,7 @@ use crate::read::adjusting::Nearer;
 use crate::read::asked::questions;
 use crate::read::design::Design;
 use crate::read::reading::{Step, What};
-use crate::read::reading_tests::read_in;
+use crate::read::reading_tests::{read_in, read_whole};
 use crate::set::book::Book;
 use crate::set::feet_tests::note;
 use crate::set::flow::{Aside, Of, Stands};
@@ -26,7 +26,9 @@ fn beside(id: &str, under: u8, words: usize) -> Section {
 
 /// A document with some texts, and what stands beside them.
 fn with(sections: Vec<Section>, boxed: Vec<Section>) -> Document {
-    Document { boxed, ..doc(sections) }
+    // Their names are of no account in these, and `element` has them printed.
+    let boxed = boxed.into_iter().map(|top| if top.level == 0 { Section { heading: None, ..top } } else { top });
+    Document { boxed: boxed.collect(), ..doc(sections) }
 }
 
 /// Pages whose first has some boxes, and then those of the text.
@@ -615,4 +617,24 @@ fn a_field_in_a_text_says_on_which_pages_the_next_box_and_the_one_before_it_are(
     let last = stands_in(&book.flow, &book.pages, "b199")[0].split('.').next().unwrap().parse::<usize>().unwrap();
     assert!(last > 1);
     assert_eq!(said(last - 1, "one"), [format!("From {} to .", last - 1)]);
+}
+
+#[test]
+fn the_name_of_an_element_that_only_a_box_shows_is_printed_where_the_box_has_its_heading() {
+    // As the window hands it over: at no level, and one deep.
+    let shown = Section { level: 0, depth: 1, ..told("b", 1, 20) };
+    let all = Document { boxed: vec![shown], ..doc(vec![told("a", 1, 100)]) };
+    for heading in [false, true] {
+        let boxed = element("b", json!({"top": 200, "height": 60, "heading": heading}));
+        let d = design(json!({"pages": {"text": {"boxes": {"box": boxed}}}}));
+        let book = Book::new(read_in(&all, &d, STYLE), d);
+        assert_eq!(in_box(&book.flow, &book.pages[0], "box").contains("Of b"), heading);
+        // So also in one that was drawn.
+        let d = design(json!({}));
+        let said = json!({"carries": {"element": "b"}, "top": 200, "height": 60, "heading": heading});
+        let drawn = json!([{"id": "1", "element": "a", "on": "box", "box": "drawn-1", "drawn": true, "said": said}]);
+        let nearer = Nearer { adjusted: serde_json::from_value(drawn).unwrap(), ..Nearer::default() };
+        let book = Book::new(read_whole(&all, &d, &nearer, STYLE, None), d);
+        assert_eq!(in_box(&book.flow, &book.pages[0], "drawn-1").contains("Of b"), heading, "drawn");
+    }
 }

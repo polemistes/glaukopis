@@ -76,13 +76,10 @@ try {
   await app.screenshot('laid-first.png');
 
   // ---- taken where it stands ----
-  await clickInto(app, await wordAt(app, 'Between'));
+  await clickInto(app, await wordAt(app, 'Between'), 'box');
   let taken = await takenNow(app);
-  check('a word in a box is taken with the paragraph it is of', taken?.path.includes('Text box'), says(taken));
+  check('a click on a word in a box takes the box', taken?.is === 'box' && taken.path.includes('Text box'), says(taken));
   await app.screenshot('laid-taken.png');
-  // Out by the way in to the box, which says what it contains.
-  await app.panel.step('box');
-  taken = await takenNow(app);
   check('its box says which element it contains', says(taken).includes('Contains') && says(taken).includes('Small'), says(taken));
   await letGo(app);
 

@@ -1456,10 +1456,16 @@ impl Maker<'_> {
         tight.find(|tight| tight.next == usual.next).unwrap_or(usual)
     }
 
-    /// What a box carries is a picture, with what is said of it.
+    /// What a box carries is a picture, with what is said of it: one that it names, or that is all there is in the
+    /// element that it does.
     pub(super) fn is_picture(&self, item: usize) -> bool {
+        let is_one = || matches!(self.flow.read.items[item].what, What::Picture(_));
         match self.cargo(item) {
-            Some(Cargo::Figure(_)) => matches!(self.flow.read.items[item].what, What::Picture(_)),
+            Some(Cargo::Figure(_)) => is_one(),
+            Some(Cargo::Element(_)) => {
+                let rows = &self.flow.rows;
+                is_one() && rows.before(item).is_none() && rows.after(item).is_none()
+            }
             _ => false,
         }
     }
@@ -1671,8 +1677,8 @@ impl Maker<'_> {
         let room = &there.room;
         let about = ((room.x + room.width / 2.0, room.y + room.height / 2.0), of.turn);
         let pieces = there.holds.pieces();
-        let shows = |p: &Piece| p.filled.things.iter().any(|put| matches!(put.what, Stands::Picture { .. }));
-        let is_picture = matches!(of.carries, Carries::Figure(_)) && pieces.iter().any(shows);
+        let shows = |put: &Put| matches!(put.what, Stands::Picture { .. }) && self.is_picture(put.of.item());
+        let is_picture = pieces.iter().any(|p| p.filled.things.iter().any(shows));
         if is_picture && of.ground.is_none() && of.border.is_none() && !pieces.is_empty() {
             // The shape of the picture itself, and not of the room it is in.
             let of = |p: &Piece| {

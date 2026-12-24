@@ -2,7 +2,7 @@
  * A type of one's own given to others as a file, `<its name>.glaukopis-type`,
  * and taken in from one (the plan of the typesetting, step 22). The file is
  * written and read by the core (`templates/file.rs`), with the fonts the type
- * carries, the pictures of its design and its reference style where that is
+ * carries, the images in its elements and its reference style where that is
  * one of the writer's own; here are the dialogs that ask where, what is said
  * of it, and the list of types read again once one is taken in.
  *

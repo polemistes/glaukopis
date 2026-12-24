@@ -157,23 +157,14 @@ export interface AdjustedAt {
  * What a box carries, as a design says it and as it is said of one that was
  * drawn (`Carries` in `crates/pages/src/read/sheet.rs`): nothing; the running
  * `text`, which then goes on in it; the `notes` of that; the `name` of the
- * element whose pages these are, or its `number` where that stands by itself; a `part` of it, by the
- * name the writer gave that part; one `element` of the document, or one
- * `figure` (a picture, a table or a formula), by its id, wherever it was
- * written; `words` of its own, with fields as `{page}`; an `image` that the
- * design holds of its own.
+ * element whose pages these are, or its `number` where that stands by itself;
+ * one `element` of the document, by its id or by what the document type that
+ * brought it calls it (`given`), with an image in it or a text; or one `figure` of a
+ * text (a picture, a table or a formula), by its id. With an empty id it waits
+ * for one, a `figure` for an image.
  */
 export type CarriesSaid =
-  | 'nothing'
-  | 'text'
-  | 'notes'
-  | 'name'
-  | 'number'
-  | { part: string }
-  | { element: string }
-  | { figure: string }
-  | { words: string }
-  | { image: { file: string; extension: string; alt?: string } };
+  'nothing' | 'text' | 'notes' | 'name' | 'number' | { element: string } | { figure: string };
 
 /**
  * A box as it is said (`BoxDesign` in `sheet.rs` has all of it; named here
@@ -194,6 +185,8 @@ export interface BoxSaid {
   away?: number | null;
   /** Where it comes among the boxes that one text goes through on a page. */
   textOrder?: number;
+  /** Its text is the same on every page that has it, and does not go on from one to the next. */
+  same?: boolean;
   /** What is said of all text in it. */
   style?: Record<string, unknown>;
   [name: string]: unknown;
@@ -418,7 +411,7 @@ export interface Laid {
 
 /** Something the writer is to know of the pages. */
 export type Trouble =
-  /** The file of a picture is not there, and its place is left grey. One that the design holds has no place in a text. */
+  /** The file of a picture is not there, and its place is left grey. */
   | { kind: 'picture'; page: number; name: string; place?: TextPlace }
   /**
    * A box has more to carry than it has room for, and nothing after it takes the rest: what it
@@ -612,21 +605,17 @@ export interface MapBox {
   name: string;
   carries:
     | 'text'
-    | 'part'
     | 'element'
     | 'figure'
     | 'name'
     | 'number'
     | 'notes'
+    | 'nothing'
+    // What the core can still tell of, and no box is said to carry any more.
+    | 'part'
     | 'words'
-    | 'image'
-    | 'nothing';
-  /**
-   * Which part, by its name; which element, or which picture, table or
-   * formula (`figure`), by its id; which words, with their fields, `{page}`, as they
-   * are written; of an `image`, a picture that the design holds of its own,
-   * what is seen on it.
-   */
+    | 'image';
+  /** Which element, or which picture, table or formula (`figure`), by its id. */
   said?: string;
   /** Where the design says it, for all pages like this: `pages/text/boxes/number`. */
   path?: string;
@@ -638,6 +627,8 @@ export interface MapBox {
    * would say it for all pages like this.
    */
   drawn?: boolean;
+  /** What it shows is the same on each of its pages, as a header. */
+  same?: boolean;
   /**
    * It is for an image or an element and has none yet: a frame on the pages to
    * drag one into, or to press and choose one, of which nothing is printed.

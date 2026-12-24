@@ -85,6 +85,7 @@ pages-margin-left = Left margin
 pages-margin-right = Right margin
 # The part of a page that the running text stands in.
 pages-box-text = Text box
+pages-box-image = Image box
 # Another part of a page with something in it: the number of the page, the notes, a picture.
 pages-box = Box
 # Two places in two texts that are to stand on the same page, or on two that face each other.
@@ -174,15 +175,13 @@ pages-spaces = Spaces
 pages-tight = Tight
 pages-normal = Normal
 pages-open = Open
-# Before what a box has in it: "Contains Notes". A part of the writer's own stands there by its name.
+# Before what a box has in it: "Contains Notes". An element stands there by its name.
 pages-carries = Contains
 pages-carries-text = Text
 pages-carries-notes = Notes
 # The name of the element whose pages these are, as at the top of its first page.
 pages-carries-name = Name
 pages-carries-number = Page number
-# Words that stand alike on many pages, as the title of the book at their top.
-pages-carries-words = Custom text
 pages-carries-nothing = Nothing
 
 ## What a box contains, chosen in its panel: "Contains [The aurora]", from a
@@ -191,15 +190,19 @@ pages-carries-nothing = Nothing
 
 # Of a box, in the list of what it can contain: the text that is not in a box of its own, which then goes on in this one.
 pages-contains-text = Main text
+# In the same list, first in it: an element is made for the box, and one goes to it to write.
+pages-contains-new-text = New text
+# The same with an image, which is asked for.
+pages-contains-new-image = New image…
 pages-contains-find = Find an element
 pages-contains-none-found = No such element
 # Beside the name of an element, the page where it has a box: "p. 4", in the list of documents and in that of a box. $page: the number as the page has it.
 pages-contains-on = p. { $page }
 # The same where it goes on through boxes on several pages.
 pages-contains-from-to = p. { $first }–{ $last }
-# What can be done with a box: the box is taken away, and what it contained stands in the text again.
-pages-back-into-text = Back into the text
-    .also = return, reset, remove
+# Among what is said of the whole document: the element that what is written in a new box goes in, chosen from a list.
+pages-new-texts-in = New texts in
+    .also = place, elements, tree, under, boxes
 # In a box on the pages that waits for something to be dragged into it, which is not printed.
 pages-waits-image = Drag an image here
 pages-waits-element = Drag an element here
@@ -311,8 +314,8 @@ pages-add-picture = Image
 pages-add-line = Line
 # A box with a ground, square at first, which can be made round or cut to another shape.
 pages-add-shape = Shape
-# A frame that waits for an image, or for an element, to be dragged into it; it prints nothing until then.
-pages-add-image-frame = Frame for an image
+# A box that waits for an image, or for an element, to be dragged into it; it prints nothing until then.
+pages-add-image-frame = Image box
 pages-add-element-frame = Frame for an element
 # The title of the dialog in which the picture to be drawn on a page is chosen.
 pages-add-picture-choose = Choose an image

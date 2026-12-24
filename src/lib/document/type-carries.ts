@@ -5,8 +5,8 @@
  * the same id; and the files of the fonts it is set in, which the document
  * then carries as it carries a font chosen for its words
  * (`carrying-fonts.ts`), so that its pages are the same on every computer.
- * The pictures of its design are of the project as soon as an element holds
- * the type, as they are wherever a design says them (`designPictures`).
+ * The elements that its boxes show, with the images in them, are made in the
+ * document when the type is chosen (`boxes.ts`).
  *
  * Wherever a type comes to be held, the kinds are given in the same change
  * (`kindsCarried`), and the fonts after it (`carryTypeFonts`).

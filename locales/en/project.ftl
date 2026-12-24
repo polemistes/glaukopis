@@ -372,5 +372,7 @@ project-beside-tabs = The document's tabs
 # An element that is typeset by itself, with pages of its own.
 # In the menu of an element; checked on one that is, where choosing it turns it off, and grey at the top, which always is.
 project-make-document = Typeset from here
+# In the same menu: what is written in a new box on the pages goes in this element, and not in Boxes. Checked where it does.
+project-new-texts-here = New texts here
 # The sign of such an element, in the path, the list and the diagram.
 project-the-document = Typeset from here

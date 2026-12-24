@@ -50,7 +50,7 @@
   import { spacesTold } from '../told';
   import { stepOf } from '../ways';
   import { designsOf, divisionsOf, namesIn, shareTold } from './groups';
-  import { fieldsOf, shareRead, UNDER } from './rows';
+  import { entryFields, shareRead, UNDER } from './rows';
 
   interface Props {
     adjusting: Adjusting;
@@ -345,13 +345,7 @@
         wide
       />
     {:else if dial.of === 'fields'}
-      <FieldsText
-        {label}
-        value={String(dial.value ?? '')}
-        fields={fieldsOf(dial.id, adjusting.now!, adjusting.about)}
-        lines={dial.id === 'says'}
-        onchange={fix}
-      />
+      <FieldsText {label} value={String(dial.value ?? '')} fields={entryFields()} onchange={fix} />
     {:else if dial.of === 'sides'}
       <SidesField
         {label}

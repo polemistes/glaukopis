@@ -97,7 +97,7 @@ export function addPartOfType(
   const before = order.slice(0, nth).reverse();
   const after = order.slice(nth + 1);
   return made(project, at, part, (title) => {
-    const put = (index: number) => project.addChild(at, { title, index });
+    const put = (index?: number) => project.addChild(at, { title, index });
     const stands = childrenStanding(project, at);
     const last = (what: string) => stands.lastIndexOf(what);
     // A cover may stand anywhere, and says nothing of where what is printed goes.
@@ -110,7 +110,7 @@ export function addPartOfType(
     if (next >= 0) return put(next);
     const cover = Math.max(-1, ...before.map(last));
     if (cover >= 0) return put(cover + 1);
-    return put(after.includes('body') ? 0 : stands.length);
+    return put(after.includes('body') ? 0 : undefined);
   });
 }
 

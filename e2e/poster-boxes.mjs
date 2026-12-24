@@ -123,6 +123,8 @@ try {
   const middle = await at(frameBox.x + frameBox.width / 2, frameBox.y + frameBox.height / 2);
   await follows(() => dropImage(middle));
   const filled = await boxNamed(forImage.name);
+  const kept = await app.exec(`return window.__glaukopisPages.inBoxes()`);
+  check('an element is made of it in Boxes, called as its file', filled?.carries === 'element' && kept.some((one) => one.id === filled.said), JSON.stringify(kept));
   check('the image fills the frame', filled && !(await frames()).some((f) => f.name === forImage.name), JSON.stringify(filled && { carries: filled.carries, said: filled.said, things: filled.things?.length }));
   await app.screenshot('poster-boxes-1-image');
 
@@ -159,7 +161,7 @@ try {
   const imageAt = { x: filled.x + 60, y: filled.y + filled.height / 2 };
   await click(app, await at(imageAt.x, imageAt.y));
   const image = await until('something to be taken', () => takenNow(app), 4000).catch(() => null);
-  check('a click on the picture beside the box takes the picture', image?.path.endsWith('Image'), says(image));
+  check('a click on the picture beside the box takes the box of the picture', image?.path.endsWith('Image box'), says(image));
   {
     const [a, b] = [await at(imageAt.x, imageAt.y), await at(imageAt.x + 200, imageAt.y + 60)];
     await follows(async () => {
@@ -189,7 +191,7 @@ try {
 
   // ---- the image deleted, and another given ----
   await click(app, await at(moved.x + 30, moved.y + 100));
-  check('the picture is taken again', (await until('something to be taken', () => takenNow(app), 4000).catch(() => null))?.path.endsWith('Image'), says(await takenNow(app)));
+  check('the picture is taken again', (await until('something to be taken', () => takenNow(app), 4000).catch(() => null))?.path.endsWith('Image box'), says(await takenNow(app)));
   await follows(() => app.press('Delete'));
   const back = (await frames()).find((f) => f.name === forImage.name);
   const emptied = await boxNamed(forImage.name);
@@ -203,8 +205,10 @@ try {
   await app.screenshot('poster-boxes-6-again');
 
   // ---- the frame deleted: what was given first, then the frame itself ----
+  await app.press('Escape');
+  await sleep(400);
   await click(app, await at(beside.x, beside.y));
-  check('the frame is taken', (await until('something to be taken', () => takenNow(app), 4000).catch(() => null))?.path.endsWith('Image'), says(await takenNow(app)));
+  check('the frame is taken', (await until('something to be taken', () => takenNow(app), 4000).catch(() => null))?.path.endsWith('Image box'), says(await takenNow(app)));
   await follows(() => app.press('Delete'));
   check('the first Delete takes its image away', (await frames()).some((f) => f.name === forImage.name));
   if (!(await takenNow(app))) await click(app, await at(beside.x, beside.y));

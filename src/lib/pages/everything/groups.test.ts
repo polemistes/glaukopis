@@ -22,6 +22,11 @@ const ELSEWHERE: Record<string, string> = {
   // The boxes of a page are each taken by themselves, and what one says of its text is said at that text.
   'page boxes': 'a box is taken',
   'box style': 'the text in it is taken',
+  'box carries': 'chosen in a row of its own (`boxes/Contains.svelte`)',
+  // Of an image that a design held itself, which no box is said to have any more: it is said of the image in the box.
+  ...Object.fromEntries(
+    ['showX', 'showY', 'enlarged', 'tone', 'ink'].map((name) => [`box ${name}`, 'of the image']),
+  ),
   // They are written where the line stands on the page.
   'box continuedOnSays': 'what the line says',
   'box continuedFromSays': 'the same of the other',
@@ -33,7 +38,7 @@ const WHERE: Record<string, { kinds: Kind[]; as?: (name: string) => string }> = 
   table: { kinds: ['table'] },
   cell: { kinds: ['cell'] },
   page: { kinds: ['page'] },
-  box: { kinds: ['box', 'words-box', 'picture-box', 'image-box', 'text-box'] },
+  box: { kinds: ['box', 'picture-box', 'text-box'] },
   notes: { kinds: ['note', 'document'], as: (name) => `notes/${name}` },
   contents: { kinds: ['entry', 'document'], as: (name) => `contents/${name}` },
   lines: { kinds: ['document'], as: (name) => `lines/${name}` },
@@ -242,10 +247,16 @@ describe('everything about one thing', () => {
     expect(kinds(textOf(name))).toBe('heading');
     expect(kinds(textOf(thing({ style: 'contents-chapter' })))).toBe('entry');
     expect(kinds(textOf(thing({ kind: 'note', style: 'note' })))).toBe('note');
-    const words = page({ boxes: [box([], { name: 'head', carries: 'words', said: '{page}' })] });
-    expect(kinds({ box: { name: 'head', nth: 0 } }, words)).toBe('words-box');
-    const mark = page({ boxes: [box([], { name: 'mark', carries: 'image' })] });
-    expect(kinds({ box: { name: 'mark', nth: 0 } }, mark)).toBe('image-box');
+    // A box with an element that is an image and nothing else is one of an image; with a text it is a box.
+    const owl = [thing({ kind: 'picture', style: 'figure' })];
+    const boxed = page({
+      boxes: [
+        box(owl, { name: 'mark', carries: 'element', said: 'e1' }),
+        box([...owl, name], { name: 'text', carries: 'element', said: 'e2' }),
+      ],
+    });
+    expect(kinds({ box: { name: 'mark', nth: 0 } }, boxed)).toBe('picture-box');
+    expect(kinds({ box: { name: 'text', nth: 0 } }, boxed)).toBe('box');
     const none = { way: { over: 'document', page: 1 }, told: whole, whole } as Taken;
     expect(groupsOf(none, about).map((group) => group.name)).toEqual([
       '',
@@ -457,7 +468,7 @@ describe('everything about one thing', () => {
   });
 
   it('of a box offers the panel it stands in only where its page is folded, or it is said to stand in one', () => {
-    const words = page({ boxes: [box([], { name: 'head', carries: 'words', said: '{page}' })] });
+    const words = page({ boxes: [box([], { name: 'head', carries: 'element', said: 'e1' })] });
     const of = (look: Record<string, unknown>, folds: number[]): Taken => ({
       ...taken({ box: { name: 'head', nth: 0 } }, { look: { ...usual(['box']), ...look } }, words),
       page: { ...size, folds },

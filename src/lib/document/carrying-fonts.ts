@@ -19,6 +19,7 @@
  * what there is to know of the pages (`pages/remarks.ts`).
  */
 
+import { untrack } from 'svelte';
 import { SvelteMap } from 'svelte/reactivity';
 import { fontsCarry, type FontUsed } from '$lib/api/pages';
 import { sharingServer, type ServerInfo } from '$lib/api/sharing';
@@ -28,6 +29,7 @@ import { isPagesWindow } from '$lib/shell/windows/pages';
 import { isOfPages } from '$lib/project/model/changing/designs';
 import { called, chosenOf, isNamed, textsIn } from '$lib/project/model/changing/fonts';
 import { HELD_TYPE, type HeldType } from '$lib/project/model/changing/held-types';
+import { hasBoxes } from '$lib/project/model/changing/in-boxes';
 import type { Project } from '$lib/project/model/project.svelte';
 import { letGoProfiles } from './profiles';
 import { sharedThrough } from '$lib/project/model/shared-through';
@@ -267,18 +269,29 @@ export async function carryFonts(project: Project, used: readonly FontUsed[] = [
   }
 }
 
-/** The files that pages are made with beside the texts: the fonts a project carries, and the pictures its designs hold. */
-const madeWith = (project: Project): string[] => [
-  ...project.fonts.map((font) => font.hash),
-  ...project.designPictures().map((picture) => picture.file),
-];
+/**
+ * The files that pages are made with beside the text: the fonts a project carries, and the images in what the boxes on
+ * them show, as a mark that is on every page. Follows what is said of the pages, and not the texts.
+ */
+function madeWith(project: Project): string[] {
+  const fonts = project.fonts.map((font) => font.hash);
+  void project.documentsSaid;
+  const images = untrack(() =>
+    project
+      .documentElements()
+      .filter((id) => hasBoxes(project, id))
+      .flatMap((id) => project.elementsOnPages(id))
+      .flatMap((id) => project.node(id)?.set ?? [])
+      .flatMap((one) => (one.kind === 'figure' && one.file ? [one.file] : [])),
+  );
+  return [...new Set([...fonts, ...images])];
+}
 
 /**
- * Those of the fonts a project carries and of the pictures its designs hold
- * that are on this computer, in few signs: another where one has arrived, from
- * another computer or with those it is shared with, and pages made without it
- * are then made again. Nothing is known before the files of the library are
- * read, which this asks for.
+ * Those of them that are on this computer, in few signs: another where one has
+ * arrived, from another computer or with those the project is shared with, and
+ * pages made without it are then made again. Nothing is known before the files
+ * of the library are read, which this asks for.
  */
 export function carriedHere(project: Project): string {
   const all = madeWith(project);

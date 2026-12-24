@@ -116,6 +116,21 @@ export const letGo = async (app) => {
 /** The stamps of all pages: others when anything on them is. */
 export const stamps = (app) => app.exec(`return window.__glaukopisPages?.stamps().join() ?? ''`);
 
+/**
+ * What a box says that has some words the same on every page, as a header has: an element with them is made in *Boxes*,
+ * with fields among them as `{page}` and `{name:chapter}`. What else the box says is put beside it.
+ */
+export const boxWords = async (app, said, name = said) => ({
+  carries: { element: await app.exec('return window.__glaukopisPages.forBox(arguments[0], arguments[1])', name, said) },
+  same: true,
+  textStyle: 'running',
+});
+/** The same of an image of the library, by its hash, its ending and its name. */
+export const boxImage = async (app, { hash, extension, name, alt = '' }) => ({
+  carries: { element: await app.exec('return window.__glaukopisPages.forBox(arguments[0], arguments[1])', name, { hash, extension, name, alt }) },
+  same: true,
+});
+
 /** Does something, and waits until the pages have been made with it and what is in view is drawn. */
 export const remade = async (app, does, ms = 20000) => {
   const were = await stamps(app);

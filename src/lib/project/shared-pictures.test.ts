@@ -90,17 +90,6 @@ describe('the pictures of a shared project', () => {
     expect(s.synced()).toBe(4);
   });
 
-  it('and those that its design holds are synced when one is said', async () => {
-    const s = shared();
-    s.connect(true);
-    const image = { file: A, extension: 'svg', alt: '' };
-    s.project.sayDesign(PROJECT, { 'pages/text/boxes/mark': { carries: { image } } });
-    await s.settle();
-    expect(s.synced()).toBe(2);
-    await s.write('Sing');
-    expect(s.synced()).toBe(2);
-  });
-
   it('and the fonts that it carries are synced when it comes to carry one', async () => {
     const s = shared();
     s.connect(true);

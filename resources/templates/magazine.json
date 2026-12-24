@@ -26,12 +26,16 @@
         "boxes": {
           "text": {"columns": 3, "gap": 12},
           "number": {
-            "carries": {"words": "{page}"},
+            "carries": {"element": "page-number"},
+            "same": true,
+            "textStyle": "running",
             "foot": -30,
             "style": {"font": "@sans", "size": 7.5, "lineSpacing": 9, "weight": 700, "align": "end", "indentFirst": 0}
           },
           "folio": {
-            "carries": {"words": "{title}"},
+            "carries": {"element": "title"},
+            "same": true,
+            "textStyle": "running",
             "foot": -30,
             "style": {
               "font": "@sans",
@@ -50,7 +54,7 @@
       "opening": {
         "boxes": {
           "picture": {
-            "carries": {"image": {}},
+            "carries": {"figure": ""},
             "from": "page",
             "inner": 0,
             "outer": -8.5,
@@ -65,7 +69,7 @@
       "around": {
         "boxes": {
           "picture": {
-            "carries": {"image": {}},
+            "carries": {"figure": ""},
             "from": "page",
             "inner": 108.09,
             "width": 210,
@@ -99,7 +103,7 @@
           "text": null,
           "number": null,
           "folio": null,
-          "picture": {"carries": {"image": {}}, "from": "page", "inner": 0, "outer": -8.5, "top": -8.5, "foot": 30}
+          "picture": {"carries": {"figure": ""}, "from": "page", "inner": 0, "outer": -8.5, "top": -8.5, "foot": 30}
         }
       },
       "contents": {"boxes": {"text": {"columns": 1}, "folio": null}},
@@ -108,7 +112,7 @@
           "number": null,
           "folio": null,
           "picture": {
-            "carries": {"image": {}},
+            "carries": {"figure": ""},
             "from": "page",
             "inner": 0,
             "outer": -8.5,
@@ -117,7 +121,9 @@
             "order": -1
           },
           "masthead": {
-            "carries": {"words": "{title}"},
+            "carries": {"element": "title"},
+            "same": true,
+            "textStyle": "running",
             "from": "page",
             "inner": 30,
             "outer": 30,
@@ -133,7 +139,9 @@
             }
           },
           "date": {
-            "carries": {"words": "{date}"},
+            "carries": {"element": "date"},
+            "same": true,
+            "textStyle": "running",
             "from": "page",
             "inner": 30,
             "outer": 30,
@@ -313,6 +321,19 @@
     "levels": ["article", "section", "subsection"],
     "contents": {"has": {"section": false, "subsection": false}}
   },
+  "elements": [
+    {
+      "id": "page-number",
+      "name": "@page-number",
+      "blocks": [{"kind": "paragraph", "content": [{"kind": "field", "says": "page"}]}]
+    },
+    {
+      "id": "title",
+      "name": "@title",
+      "blocks": [{"kind": "paragraph", "content": [{"kind": "field", "says": "title"}]}]
+    },
+    {"id": "date", "name": "@date", "blocks": [{"kind": "paragraph", "content": [{"kind": "field", "says": "date"}]}]}
+  ],
   "choices": [
     {
       "id": "page",

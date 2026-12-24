@@ -202,6 +202,18 @@ export interface NodeRecord {
   as: string | null;
   /** Whether the element is left out of the document. */
   excluded: boolean;
+  /**
+   * It is *Boxes* of what is typeset over it, whatever it is called: what boxes on the pages show stands in it, where
+   * the writer does not say otherwise (`document/boxes.ts`).
+   */
+  boxes: boolean;
+  /**
+   * What the document type that it came with calls it, by which the boxes of the design name it; nothing where the writer
+   * made it.
+   */
+  given: string | null;
+  /** Of what is typeset: the element that new texts of its boxes go in, by its id; nothing where that is *Boxes*. */
+  newTextsIn: string | null;
   /** An element whose branch stands in this element's place in the document. */
   include: string | null;
   /** Where the element was copied from. */

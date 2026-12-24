@@ -6,7 +6,7 @@
 //! manifest.json            the form, the type's name, when and by what it was written
 //! type.json                the type whole
 //! pictures.json            what the library says of each file that comes with it
-//! pictures/<hash>.<ext>    the pictures its design holds of its own
+//! pictures/<hash>.<ext>    the pictures in the elements that it brings for its boxes
 //! fonts/<hash>.<ext>       the fonts it carries
 //! style.csl                its reference style, where that is one of the writer's own
 //! ```
@@ -45,32 +45,27 @@ const STYLE: &str = "style.csl";
 /// The most a style may hold: far more than one does.
 const MOST_STYLE: u64 = 4 << 20;
 
-/// The files of the pictures that boxes carry of the design's own, anywhere
-/// in what is said: in its design and in the designs of its choices. Each
-/// once, in the order they are found.
-pub fn pictures_in(said: &Value) -> Vec<String> {
-    fn search(value: &Value, name: &str, out: &mut Vec<String>) {
-        let image = (name == "carries").then(|| value.get("image")).flatten();
-        if let Some(file) = image.and_then(|image| image.get("file")).and_then(Value::as_str) {
-            if is_hash(file) && !out.iter().any(|known| known == file) {
-                out.push(file.to_owned());
-            }
-            return;
-        }
+/// The files of the pictures in the elements that a type brings for its boxes,
+/// each once, in the order they are found.
+pub fn pictures_in(template: &Template) -> Result<Vec<String>> {
+    fn search(value: &Value, out: &mut Vec<String>) {
         match value {
-            // What is said as the path of a change is said as its last step.
             Value::Object(names) => {
-                for (of, one) in names {
-                    search(one, of.rsplit('/').next().unwrap_or(of), out);
+                let is_one = names.get("kind").and_then(Value::as_str) == Some("figure");
+                if let Some(file) = names.get("file").and_then(Value::as_str).filter(|file| is_one && is_hash(file))
+                    && !out.iter().any(|known| known == file)
+                {
+                    out.push(file.to_owned());
                 }
+                names.values().for_each(|one| search(one, out));
             }
-            Value::Array(all) => all.iter().for_each(|one| search(one, name, out)),
+            Value::Array(all) => all.iter().for_each(|one| search(one, out)),
             _ => {}
         }
     }
     let mut out = Vec::new();
-    search(said, "", &mut out);
-    out
+    search(&serde_json::to_value(&template.elements)?, &mut out);
+    Ok(out)
 }
 
 impl Templates {
@@ -95,7 +90,7 @@ impl Templates {
     }
 
     /// A type of the writer's own as the bytes of its file: with the files
-    /// of its fonts and of the pictures of its design that the library has,
+    /// of its fonts and of the pictures in its elements that the library has,
     /// and its reference style where that is one of the writer's own.
     pub fn file_bytes(&self, id: &str, styles: &Styles, images: &impl Images, app: &str) -> Result<Vec<u8>> {
         let template = self.to_give(id)?;
@@ -114,7 +109,7 @@ impl Templates {
         if let Some(style) = own_style {
             put_part(&mut zip, STYLE, styles.read(style)?.as_bytes(), packed(), holds)?;
         }
-        let pictures = pictures_in(&serde_json::to_value(&template)?);
+        let pictures = pictures_in(&template)?;
         put_files(&mut zip, &pictures, &template.fonts, images, holds)?;
         Ok(zip.finish().map_err(|e| holds.unwritable(e))?.into_inner())
     }
@@ -170,7 +165,7 @@ impl Templates {
 
         // The files it names, each holding what its name says, and each a font or a picture.
         let mut named: BTreeSet<String> = template.fonts.iter().cloned().collect();
-        named.extend(pictures_in(&serde_json::to_value(&template)?));
+        named.extend(pictures_in(&template)?);
         let wanted = |hash: &str| named.contains(hash);
         let mut wrong: Option<String> = None;
         files_in(&mut archive, holds, &wanted, &mut |said, bytes| {

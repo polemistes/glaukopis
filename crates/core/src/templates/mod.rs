@@ -200,6 +200,10 @@ pub struct Template {
     /// together.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub design: Option<serde_json::Value>,
+    /// The elements that the boxes of its design show, each by an id that the design names it by: a document that is given the
+    /// type is given them, among those that stand in its boxes. With those of the types whose designs lie under its own.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub elements: Vec<ElementOfType>,
     /// The order of the document.
     pub contents: Vec<ContentsItem>,
     /// The kinds of elements it puts in hand, by catalogue id.
@@ -226,6 +230,33 @@ pub struct Template {
     /// it has none of the same id: those of a type of one's own.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub own_kinds: Vec<KindOfOwn>,
+}
+
+/// An element that a document type brings with it, for a box of its design.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct ElementOfType {
+    /// The boxes of the design name it so.
+    pub id: String,
+    /// What it is called in the document: words, or `@` and one of the words of documents, in the language of that.
+    pub name: String,
+    /// What is written in it, with fields; nothing where that is the writer's to write.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub blocks: Vec<crate::document::Block>,
+    /// What stands under it, each as an element of its own, whose `id` says nothing.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub under: Vec<ElementOfType>,
+}
+
+impl ElementOfType {
+    /// The number of the page.
+    fn page_number() -> ElementOfType {
+        use crate::document::{Block, Inline, Says};
+        let marks = Default::default();
+        let number = Inline::Field { says: Says::Page, of: None, written: None, id: String::new(), marks };
+        let blocks = vec![Block::of_kind("text", vec![number])];
+        ElementOfType { id: "page-number".into(), name: "@page-number".into(), blocks, under: Vec::new() }
+    }
 }
 
 /// A kind of paragraph or of words of the writer's own, as a type carries it:
@@ -283,6 +314,8 @@ impl Template {
             .collect(),
             outputs: vec![Output::document()],
             style: Some("harvard-cite-them-right".into()),
+            // The number of the page, for which the design that lies under all others has a box.
+            elements: vec![ElementOfType::page_number()],
             ..Default::default()
         }
     }
@@ -664,6 +697,28 @@ impl Templates {
 
     /// The template with an id, whole.
     pub fn get(&self, id: &str) -> Result<Template> {
+        let mut t = self.read(id)?;
+        if t.group != Group::Own {
+            t.elements = self.elements_of(&t);
+        }
+        Ok(t)
+    }
+
+    /// The elements that the boxes of a type show: its own, and those of the types whose designs lie under its own, where
+    /// it has none of the same id. The number of the page is among what every design is laid over.
+    fn elements_of(&self, t: &Template) -> Vec<ElementOfType> {
+        let mut out: Vec<ElementOfType> = Vec::new();
+        let plain = self.read(PLAIN).into_iter();
+        for one in self.designed(t.clone()).into_iter().chain(plain).flat_map(|t| t.elements) {
+            if out.iter().all(|there| there.id != one.id) {
+                out.push(one);
+            }
+        }
+        out
+    }
+
+    /// The same as its file has it, with no elements but its own.
+    fn read(&self, id: &str) -> Result<Template> {
         if !id_is_good(id) {
             return Err(Error::invalid(tr!("core-export-template-bad-id", id = id)));
         }
@@ -698,13 +753,13 @@ impl Templates {
             let base = (t.id != PLAIN).then(|| t.based_on.clone().filter(|b| *b != t.id).unwrap_or(PLAIN.into()));
             chain.push(t);
             at = match base {
-                Some(b) => Some(self.get(&b).or_else(|_| self.get(PLAIN))?),
+                Some(b) => Some(self.read(&b).or_else(|_| self.read(PLAIN))?),
                 None => None,
             };
         }
         if at.is_some() {
             // A chain that goes round: the plain document under it.
-            chain.push(self.get(PLAIN)?);
+            chain.push(self.read(PLAIN)?);
         }
         Ok(chain)
     }
@@ -793,7 +848,7 @@ impl Templates {
         if to_be_sent {
             let own = chain.iter().position(|t| !sent(t)).unwrap_or(chain.len());
             chain.truncate(own);
-            chain.extend(self.get(MANUSCRIPT).and_then(|manuscript| self.chain(manuscript)).unwrap_or_default());
+            chain.extend(self.read(MANUSCRIPT).and_then(|manuscript| self.chain(manuscript)).unwrap_or_default());
         }
         let of_it = |t: &Template| plain || t.id != PLAIN;
         chain.into_iter().filter(|t| t.design.is_some() && of_it(t)).collect()

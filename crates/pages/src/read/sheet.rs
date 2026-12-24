@@ -24,7 +24,7 @@ use super::design::{Design, TEXT, step_of};
 use super::settings::{Align, Begins, Look, Pad, Said, asked, more, read};
 use super::shapes::{Around, Shape};
 use super::standing::{INK, Tone};
-use glaukopis_document::Inline;
+use glaukopis_document::{Document, Inline};
 
 /// The style that the text in a box is of, by its name, among what the box says of its letters.
 pub const TEXT_STYLE: &str = "textStyle";
@@ -756,7 +756,7 @@ impl BoxDesign {
 
     /// What it says of the text in it: its settings, and with them the name
     /// of the style that its text is of, where it says one ([`TEXT_STYLE`]).
-    pub(super) fn of_text(&self) -> Said {
+    pub(crate) fn of_text(&self) -> Said {
         let mut said = self.style.clone();
         if let Some(name) = self.text_style.as_deref().map(str::trim).filter(|name| !name.is_empty()) {
             said.insert(TEXT_STYLE.into(), name.into());
@@ -958,6 +958,24 @@ impl Design {
         row[there.or(any).unwrap_or(row.len() - 1..row.len())].to_vec()
     }
 
+    /// The same where the boxes that name an element as the document type that it came with calls it (`Section::given`)
+    /// name it by its own id.
+    pub fn pointed(mut self, doc: &Document) -> Design {
+        let all = doc.sections.iter().chain(&doc.boxed);
+        let given: BTreeMap<&str, &str> =
+            all.filter_map(|of| Some((of.given.as_deref()?, of.element.as_deref()?))).collect();
+        if given.is_empty() {
+            return self;
+        }
+        for said in self.pages.values_mut() {
+            point(said, &given);
+            if let Some(Value::Object(left)) = said.get_mut(LEFT) {
+                point(left, &given);
+            }
+        }
+        self
+    }
+
     /// Whether the page of a number, counted from 1, stands at the left of two that face each other.
     pub fn at_left(&self, number: usize) -> bool {
         !self.single && number.is_multiple_of(2) != self.first_left
@@ -989,6 +1007,18 @@ impl Design {
             corners: of.corners,
             ..Look::default()
         })
+    }
+}
+
+/// Has the boxes of a design of pages that name an element so name it by its id.
+fn point(page: &mut Said, given: &BTreeMap<&str, &str>) {
+    let boxes = page.get_mut(BOXES).and_then(Value::as_object_mut).into_iter().flatten();
+    for (_, of) in boxes {
+        if let Some(Value::String(id)) = of.get_mut("carries").and_then(|carries| carries.get_mut("element"))
+            && let Some(there) = given.get(id.as_str())
+        {
+            *id = (*there).to_owned();
+        }
     }
 }
 

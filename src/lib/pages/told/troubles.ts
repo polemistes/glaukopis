@@ -121,16 +121,16 @@ function firstOnPage(map: PageMap, one: Told): boolean {
 /** Whether a box can be dragged larger: one there is one of for each line it carries cannot. */
 const canGrow = (box: MapBox | undefined) => !!box && !box.byLine;
 
-/** Whether the text of a box can be made smaller: it carries a text, and not a picture or words of its own. */
+/** Whether the text of a box can be made smaller: it carries a text, and not a picture. */
 const hasText = (box: MapBox | undefined) =>
-  !!box && ['element', 'part', 'text', 'notes'].includes(box.carries);
+  !!box && ['element', 'text', 'notes'].includes(box.carries);
 
 /** The ways that mend what is told, in the order they are offered; leaving it last. */
 export function mendsOf(one: Told, map: PageMap | undefined, page: { height: number }): Mend[] {
   const out: Mend[] = [];
   if (one.kind === 'over') {
     const box = map?.boxes.find((of) => of.name === one.box);
-    if (box && box.carries !== 'words' && box.carries !== 'image') out.push('another-box');
+    if (box) out.push('another-box');
     if (canGrow(box)) out.push('larger');
     if (hasText(box)) out.push('smaller-text');
   } else if (one.kind === 'broken') {

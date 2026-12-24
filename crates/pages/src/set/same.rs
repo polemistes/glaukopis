@@ -80,7 +80,7 @@ pub(super) fn mark_of(of: &BoxDesign, page: &PageDesign, left: bool, design: &De
 impl Same {
     /// The text as it stands on a page, with what that says; nothing where nothing of it is printed there.
     pub fn set(&self, flow: &Flow, there: &PageBox, running: &Running) -> Option<Set> {
-        let carried = carried_by_id(&flow.read, &self.id)?;
+        let carried = carried_as(&flow.read, &self.id, &self.of)?;
         let own = |item: &Item| item.lane == Lane::Box(carried);
         let read = alone(&flow.read, &own, &|late| running.says(flow, late, &there.name));
         if read.items.is_empty() {
@@ -114,7 +114,7 @@ impl Same {
         for outline in self.away.iter() {
             format!("{outline:?}").hash(h);
         }
-        let Some(carried) = carried_by_id(&flow.read, &self.id) else { return };
+        let Some(carried) = carried_as(&flow.read, &self.id, &self.of) else { return };
         for (n, item) in flow.read.items.iter().enumerate().filter(|(_, item)| item.lane == Lane::Box(carried)) {
             flow.keys[n].hash(h);
             each_text(item, &mut |text| {
@@ -127,15 +127,19 @@ impl Same {
 
     /// The numbers of its things in the row, where it is there.
     pub fn items<'a>(&self, flow: &'a Flow) -> impl Iterator<Item = usize> + 'a {
-        let lane = carried_by_id(&flow.read, &self.id).map(Lane::Box);
+        let lane = carried_as(&flow.read, &self.id, &self.of).map(Lane::Box);
         let items = flow.read.items.iter().enumerate();
         items.filter(move |(_, item)| Some(item.lane) == lane).map(|(n, _)| n)
     }
 }
 
-/// What a box shows of the element with an id, by its number in [`Read::carried`].
-fn carried_by_id(read: &Read, id: &str) -> Option<usize> {
-    read.carried.iter().position(|carried| carried.cargo.id() == Some(id))
+/// What a box shows of the element with an id, by its number in [`Read::carried`]: as it says of its letters, for which it
+/// was read by itself.
+fn carried_as(read: &Read, id: &str, of: &BoxDesign) -> Option<usize> {
+    let style = of.of_text();
+    let is = |carried: &Carried| carried.cargo.id() == Some(id);
+    let own = read.carried.iter().position(|carried| is(carried) && carried.style == style);
+    own.or_else(|| read.carried.iter().position(is))
 }
 
 /// Shows every paragraph of a thing, but for its notes.

@@ -1877,6 +1877,25 @@ export const template: templates.Template = {
       }
     }
   },
+  "elements": [
+    {
+      "blocks": [
+        {
+          "content": [
+            {
+              "kind": "field",
+              "says": "page"
+            }
+          ],
+          "indent": 0,
+          "kind": "paragraph",
+          "name": "text"
+        }
+      ],
+      "id": "page-number",
+      "name": "@page-number"
+    }
+  ],
   "group": "plain",
   "id": "plain",
   "kindKeys": {
@@ -5036,19 +5055,13 @@ export const designForType: templates.DesignForType = {
       "width": null
     },
     "styles": {},
-    "uses": {
-      "all": {
-        "begins": null,
-        "page": "text",
-        "then": []
-      }
-    }
+    "uses": {}
   },
   "kept": {
     "pages/page-a": {
       "own": true
     },
-    "uses/all": {
+    "uses/#e1": {
       "begins": null,
       "page": "page-a",
       "then": []
@@ -7912,6 +7925,7 @@ export const pageMaps: pages.PageMap[] = [
         "height": 500.0,
         "name": "text",
         "path": "pages/text/boxes/text",
+        "same": true,
         "things": [],
         "width": 300.0,
         "x": 72.0,

@@ -12,7 +12,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, sleep } from './harness.mjs';
-import { takenNow, broughtIn, click, drawn, letGo, maps, remade, says, scroller, thingsOn, until } from './on-pages.mjs';
+import { takenNow, boxWords, broughtIn, click, drawn, letGo, maps, remade, says, scroller, thingsOn, until } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -170,7 +170,7 @@ try {
   }
 
   // ---- words near the edge, said for a press ----
-  const near = await hook(app, 'draw(1, arguments[0])', { carries: { words: 'Close to the cut' }, from: 'page', top: 3, inner: 160, width: 260, height: 24 });
+  const near = await hook(app, 'draw(1, arguments[0])', { ...(await boxWords(app, 'Close to the cut')), from: 'page', top: 3, inner: 160, width: 260, height: 24 });
   check('a box of words is drawn near the top edge of the first page', !!near, String(near));
   await remade(app, () => sleep(300)).catch(() => {});
   await exportDialog(app);

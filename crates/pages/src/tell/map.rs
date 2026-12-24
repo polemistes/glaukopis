@@ -149,6 +149,9 @@ pub struct MapBox {
     /// It was drawn on this page, which alone has it: no design does.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub drawn: bool,
+    /// What it shows is the same on each of its pages, as a header.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub same: bool,
     /// It is for an image or an element and has none yet: a frame to drag one into, of which nothing is printed.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub waits: Option<Waits>,
@@ -875,6 +878,7 @@ fn of_box(flow: &Flow, of: &PageBox, running: &Running) -> MapBox {
         path: None,
         by_line: false,
         drawn: false,
+        same: matches!(of.holds, Holds::Same(_)),
         waits: of.waits,
         columns: Vec::new(),
         x: near(x),

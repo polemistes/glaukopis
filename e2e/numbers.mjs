@@ -11,11 +11,14 @@ function check(name, ok, detail = '') {
   console.log(`${ok ? 'ok  ' : 'FAIL'}  ${name}${detail ? `  (${detail})` : ''}`);
 }
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+/** What a document type brings for the boxes on its pages, which is no part of the text. */
+const OF_BOXES = ['Boxes', 'Title', 'Page number'];
+const withoutBoxes = (names) => names.filter((name) => !OF_BOXES.includes(name));
 /** The name of every box of the map, with the number before it: "I Part one", "Alpha". */
-const mapNumbers = () =>
-  app.exec(
+const mapNumbers = async () =>
+  withoutBoxes(await app.exec(
     `return Array.from(document.querySelectorAll('.diagram .node')).map((n) => ((n.querySelector('.caption .number')?.textContent.trim() ?? '') + ' ' + (n.querySelector('.caption .name')?.textContent.trim() ?? '')).trim()).sort()`,
-  );
+  ));
 const app = await App.launch({ width: 1440, height: 900 });
 try {
   await app.installErrorHook();
@@ -78,7 +81,7 @@ try {
   const crumb = await app.exec(`return ${app.path}?.querySelector('[data-crumb-last]')?.textContent.trim() ?? null`);
   check(
     'the headings of the text view carry the same numbers, the title of the document none',
-    same(inText, ['', '1 Part one', '1.1 Alpha', '1.2 Beta', '2 Part two', '2.1 Gamma', '2.2 Delta']) &&
+    same(withoutBoxes(inText), ['', '1 Part one', '1.1 Alpha', '1.2 Beta', '2 Part two', '2.1 Gamma', '2.2 Delta']) &&
       (await app.inView()) === 'A book in parts' &&
       !/\d/.test(crumb ?? '1'),
     `${crumb}: ${inText.join(' | ')}`,
@@ -101,7 +104,8 @@ try {
   );
   check(
     'the outline lists each element with its number',
-    same(outlined, ['A book in parts', '1 Part one', '1.1 Alpha', '1.2 Beta', '2 Part two', '2.1 Gamma', '2.2 Delta']),
+    // What boxes show stands in Boxes, after all of the text.
+    same(outlined.slice(0, 7), ['A book in parts', '1 Part one', '1.1 Alpha', '1.2 Beta', '2 Part two', '2.1 Gamma', '2.2 Delta']),
     outlined.join(' | '),
   );
   await app.screenshot('numbers-2-text-outline');

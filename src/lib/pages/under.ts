@@ -296,7 +296,6 @@ function inBox(box: MapBox, point: Point, near: Near): Lies | null {
     const has = !right ? 'gap' : found.thing.lines && !way.table ? 'words' : 'thing';
     return { ...way, has };
   }
-  if (box.carries === 'image') return { box, has: 'thing' };
   if (!box.things.length) return { box, has: 'nothing' };
   return { ...(beside(box, p) ?? { box }), has: 'gap' };
 }

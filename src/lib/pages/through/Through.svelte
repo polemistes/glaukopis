@@ -13,7 +13,7 @@
   import { t } from '$lib/i18n';
   import type { Project } from '$lib/project/model/project.svelte';
   import Button from '$lib/ui/Button.svelte';
-  import { dropTarget, startDrag } from '$lib/ui/drag.svelte';
+  import { dropTarget } from '$lib/ui/drag.svelte';
   import type { Adjusting } from '../adjusting.svelte';
   import type { Rect } from '../drawn-boxes';
   import type { Laid } from '../laid';
@@ -101,14 +101,6 @@
   onMount(() => {
     const el = scroller;
     if (!el) return;
-    // What is taken, an element, is dragged out of the text it stands in.
-    const onpointerdown = (event: PointerEvent) => {
-      if (event.button !== 0 || through.ordering) return;
-      // Not from an edge, nor from the number of a name, which is dragged off it and not with the element.
-      if ((event.target as Element).closest('[data-edge], [data-number-off]')) return;
-      const point = pointOf(event);
-      if (point && through.dragOut(point)) startDrag(event, () => through.dragOut(point));
-    };
     // While the order is said, a click on a page presses the box there, and takes nothing.
     const onclick = (event: MouseEvent) => {
       if (!through.ordering || (event.target as Element).closest('[data-order-bar]')) return;
@@ -129,12 +121,10 @@
       event.stopPropagation();
       through.giveUp();
     };
-    el.addEventListener('pointerdown', onpointerdown);
     el.addEventListener('click', onclick, true);
     el.addEventListener('pointermove', onpointermove, true);
     window.addEventListener('keydown', onkeydown, true);
     return () => {
-      el.removeEventListener('pointerdown', onpointerdown);
       el.removeEventListener('click', onclick, true);
       el.removeEventListener('pointermove', onpointermove, true);
       window.removeEventListener('keydown', onkeydown, true);

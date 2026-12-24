@@ -17,8 +17,7 @@
  * is deleted. Pictures are in the store, which all projects share; what the
  * project knows of each file its texts show (what it is called, when it was
  * taken, the words read in it, its source) goes with them, for a project
- * that does not know the file, and so with the pictures that their designs
- * hold of their own. So do the fonts the project carries, of
+ * that does not know the file. So do the fonts the project carries, of
  * those that the designs of the elements and their kinds name, and the
  * profiles of presses it carries, of those that the elements are exported
  * for as documents.
@@ -29,13 +28,13 @@ import * as Y from 'yjs';
 import type { Bound, When } from '$lib/project/model/solve';
 import { newId } from '$lib/util/id';
 import { writeBody, writeName } from '$lib/project/model/blocks';
-import { keyAt, makeNode } from '$lib/project/model/changing/elements';
+import { atEnd, keyAt, makeNode, OF_THE_TYPESET } from '$lib/project/model/changing/elements';
 import { lookOf, makeLink } from '$lib/project/model/changing/links';
 import type { HeldFile } from '$lib/project/model/files';
+import { heldPointed, type HeldType } from '$lib/project/model/changing/held-types';
 import { called, chosenOf, isNamed, textsIn } from '$lib/project/model/changing/fonts';
 import type { CarriedFont } from '$lib/api/pages';
 import type { CarriedProfile } from '$lib/api/pages';
-import { ownPicturesIn } from '$lib/project/model/changing/design-pictures';
 import { isOfPages, kindRenamed, type PagesSaid } from '$lib/project/model/changing/designs';
 import { ownPartsOf, takeOwnParts, type CarriedPart } from '$lib/document/levels';
 import type { Project } from '$lib/project/model/project.svelte';
@@ -136,7 +135,16 @@ const LEFT = new Set([
  * says of itself as a document. Not where it stood, its kind, or how it was
  * shown under another.
  */
-const TOP_TAKES = ['about', 'made', 'status', 'when', 'document', 'heldType', 'timeline'];
+const TOP_TAKES = [
+  'about',
+  'made',
+  'status',
+  'when',
+  'document',
+  'heldType',
+  'newTextsIn',
+  'timeline',
+];
 
 /** How elements are made of a portable form, where not as new elements under one. */
 export interface Making {
@@ -248,7 +256,6 @@ function carry(p: Project, tops: string[], from?: string | null): Portable {
   const look = (list: PortableElement[]) => {
     for (const e of list) {
       filesShown(e.text, shown);
-      for (const one of ownPicturesIn([e.facts.heldType, e.pages])) shown.add(one.file);
       look(e.children);
     }
   };
@@ -580,30 +587,39 @@ export function makePortable(
       if (e.pages) p.takePages(id, e.pages, point, kindOf);
     };
 
-    const write = (e: PortableElement, under: string | null, order: string) => {
+    /** The type that an element held, as it holds it here; nothing where it held none. */
+    const typeOf = (value: unknown): HeldType | null => {
+      if (!value || typeof value !== 'object') return null;
+      const held = heldPointed(structuredClone(value) as HeldType, point);
+      const styles = held.design?.styles;
+      if (!styles || typeof styles !== 'object' || [...passages].every(([a, b]) => a === b))
+        return held;
+      const renamed = Object.entries(styles).map(([name, said]) => [
+        kindRenamed(`styles/${name}`, kindOf).slice('styles/'.length),
+        said,
+      ]);
+      return { ...held, design: { ...held.design, styles: Object.fromEntries(renamed) } };
+    };
+
+    /** Whether an element has boxes of its own (`hasBoxes`). */
+    const isTypeset = ({ facts }: PortableElement) =>
+      !!facts.heldType || !!(facts.document as { template?: unknown } | undefined)?.template;
+
+    /** Makes an element with what stands under it; `typeset`, where one over it that came with it has boxes of its own. */
+    const write = (e: PortableElement, under: string | null, order: string, typeset = false) => {
       const id = ids.get(e.id)!;
       const n = makeNode(p, id, { parent: under, order });
       for (const [key, value] of Object.entries(e.facts)) {
         if (LEFT.has(key) || value === undefined || value === null) continue;
+        // What was given by a type is the writer's own where what has the type did not come with it.
+        if (!typeset && OF_THE_TYPESET.some((one) => one === key)) continue;
         n.set(key, structuredClone(value));
       }
-      // The type it holds says how the writer's own kinds look by their ids, which may be others here.
-      const held = e.facts.heldType as
-        { design?: { styles?: Record<string, unknown> } } | undefined;
-      const styles = held?.design?.styles;
-      if (styles && typeof styles === 'object' && [...passages].some(([a, b]) => a !== b))
-        n.set('heldType', {
-          ...structuredClone(held),
-          design: {
-            ...structuredClone(held.design),
-            styles: Object.fromEntries(
-              Object.entries(structuredClone(styles)).map(([name, said]) => [
-                kindRenamed(`styles/${name}`, kindOf).slice('styles/'.length),
-                said,
-              ]),
-            ),
-          },
-        });
+      // The type it holds names elements by their ids, and says how the writer's own kinds look by theirs, which may
+      // be others here.
+      const held = typeOf(e.facts.heldType);
+      if (held) n.set('heldType', held);
+      if (typeof e.facts.newTextsIn === 'string') n.set('newTextsIn', point(e.facts.newTextsIn));
       const as = e.facts.as;
       if (typeof as === 'string' && parts.has(as)) n.set('as', parts.get(as));
       const kind = e.facts.kind;
@@ -620,7 +636,7 @@ export function makePortable(
         );
       say(n, id, e, true);
       const keys = e.children.length ? generateNKeysBetween(null, null, e.children.length) : [];
-      e.children.forEach((child, i) => write(child, id, keys[i]));
+      e.children.forEach((child, i) => write(child, id, keys[i], typeset || isTypeset(e)));
       return n;
     };
 
@@ -633,18 +649,22 @@ export function makePortable(
           const value = filled.facts[key];
           if (value !== undefined && value !== null) n.set(key, structuredClone(value));
         }
+        const held = typeOf(filled.facts.heldType);
+        if (held) n.set('heldType', held);
+        if (typeof filled.facts.newTextsIn === 'string')
+          n.set('newTextsIn', point(filled.facts.newTextsIn));
         // A name of its own is the place's from then; one without a name leaves the place its own.
         say(n, parent.id, filled, inlineText(filled.name).trim() !== '');
         let at = siblings.length;
         for (const child of filled.children) {
-          write(child, parent.id, keyAt(p, siblings, at));
+          write(child, parent.id, keyAt(p, siblings, at), isTypeset(filled));
           siblings.splice(at++, 0, ids.get(child.id)!);
         }
         made.push(parent.id);
       }
     } else {
       const before = place.before ? siblings.indexOf(place.before) : -1;
-      let index = before >= 0 ? before : siblings.length;
+      let index = before >= 0 ? before : atEnd(p, siblings);
       for (const e of carried.elements) {
         const n = write(e, parent.id, keyAt(p, siblings, index));
         const id = ids.get(e.id)!;
