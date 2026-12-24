@@ -136,9 +136,6 @@
   async function step(by: 1 | -1) {
     if (sources.tabs.length > 1 && (await mayLeave())) sides.stepTab(spec.key, by);
   }
-  async function add(hash: string) {
-    if (await mayLeave()) sides.showFileIn(spec.key, hash);
-  }
 
   /** Several files chosen at once: each a tab after the one shown, in the order chosen, the last shown. */
   async function addAll(hashes: string[]) {

@@ -264,7 +264,6 @@ vi.mock('$lib/api/documents', async (original) => ({
 const { flushSync } = await import('svelte');
 const { Project } = await import('$lib/project/model/project.svelte');
 const { PROJECT } = await import('$lib/project/model/types');
-const { asStep } = await import('$lib/document/design-paths');
 const { differing, isSame, saidAll, valueAt } = await import('$lib/document/laid');
 const { CATALOGUE } = await import('$lib/editor/base/kinds');
 const { designNow } = await import('$lib/document/held-choices');

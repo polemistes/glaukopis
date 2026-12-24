@@ -117,22 +117,6 @@ export function usesOf(style: Style, name: string): number {
 // Options
 // ---------------------------------------------------------------------
 
-/** Options of names that a citation or bibliography hands down to its names. */
-export const NAME_OPTIONS = [
-  'and',
-  'delimiter-precedes-last',
-  'delimiter-precedes-et-al',
-  'et-al-min',
-  'et-al-use-first',
-  'et-al-use-last',
-  'et-al-subsequent-min',
-  'et-al-subsequent-use-first',
-  'initialize',
-  'initialize-with',
-  'name-as-sort-order',
-  'sort-separator',
-] as const;
-
 /** The elements <name> that a citation or bibliography prints. */
 export function namesIn(style: Style, scope: Scope): Element[] {
   const start = scopeElement(style, scope);

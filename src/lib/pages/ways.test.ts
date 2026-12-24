@@ -463,8 +463,6 @@ describe('on the pages the typesetting is tried on', () => {
           cy + (x - cx) * Math.sin(a) + (y - cy) * Math.cos(a),
         ];
       };
-      // A box with an element is taken before what is in it: the word is then one press further in.
-      const pressed = (at: [number, number]) => clicks(map, at, at, at, at);
       let [words, spaces, cells, numbers] = [0, 0, 0, 0];
       for (const box of map.boxes)
         for (const thing of box.things) {

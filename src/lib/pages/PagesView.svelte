@@ -102,17 +102,7 @@
   import { GoingOn } from './through/going-on.svelte';
   import Through from './through/Through.svelte';
   import { lettersAt, wordsOn, written } from './testing';
-  import {
-    holderOf,
-    inwards,
-    isText,
-    same,
-    stepOf,
-    thereOn,
-    wayOf,
-    type LevelOf,
-    type Way,
-  } from './ways';
+  import { holderOf, inwards, isText, same, stepOf, wayOf, type LevelOf, type Way } from './ways';
   import { followable } from './leading';
   import { nameByWords, writtenInBox } from './writing/made';
   import Pen from './writing/Pen.svelte';

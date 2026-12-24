@@ -10,10 +10,9 @@
  */
 
 import { getCurrentWebviewWindow } from '@tauri-apps/api/webviewWindow';
-import { fromBase64 } from '$lib/util/base64';
 import { listen } from '@tauri-apps/api/event';
 import type { Block } from './text';
-import { call, inTauri, withHead, type Count, type Told } from './backend';
+import { call, inTauri, type Count, type Told } from './backend';
 import type { FileView } from './files';
 
 /** The notebook as it is on disk: its state, none where nothing was written yet, and the changes after it. */
@@ -125,65 +124,6 @@ function loadedOf(buffer: ArrayBuffer): LoadedNotebook {
   return { state: state.length ? state : null, updates };
 }
 
-/** Adds a change to the log, written at `time` (milliseconds since 1970; now, where it is not said). */
-export const notebookAppend = (update: Uint8Array, time?: number) =>
-  call<void>('notebook_append', withHead({ time: time ?? null }, update));
-
-/** Saves the whole state, and empties the log. */
-export const notebookSaveState = (document: Uint8Array, summary: NotebookSummary) =>
-  call<void>('notebook_save_state', withHead({ summary }, document));
-
-/** Adds a change to the log of the tree of Snippets, as `notebookAppend` to the notebook's. */
-export const snippetsAppend = (update: Uint8Array, time?: number) =>
-  call<void>('snippets_append', withHead({ time: time ?? null }, update));
-
-/** Saves the whole state of the tree of Snippets, and empties its log. */
-export const snippetsSaveState = (document: Uint8Array, summary: NotebookSummary) =>
-  call<void>('snippets_save_state', withHead({ summary }, document));
-
-/** Says which files the snippets of the tree hold now, as `notebookSayHeld` of the notebook. */
-export const snippetsSayHeld = (files: string[]) => call<void>('snippets_say_held', { files });
-
-/** Hears what the other windows, and the writer's other computers, write into the tree of Snippets. */
-export async function onSnippetsUpdate(heard: (update: Uint8Array) => void): Promise<() => void> {
-  if (!inTauri) return () => {};
-  return getCurrentWebviewWindow().listen<NotebookUpdate>('snippets-update', (e) =>
-    heard(fromBase64(e.payload.update)),
-  );
-}
-
-/**
- * Keeps the notebook's folder as it is on disk in `notebook/before-snippets/`,
- * once, before its notes of the old shape are first brought to the shape of
- * snippets; gives whether it was kept now (not where it was kept before, or
- * nothing was ever written). Fails where it could not be kept.
- */
-export const notebookKeepBefore = () => call<boolean>('notebook_keep_before');
-
-/**
- * Writes the readable copy of the notebook into its folder: `notebook.org`,
- * with the pictures its notes show (by their hashes) in `pictures/` and
- * the files they hold in `files/`, each by the name given. A copy to be
- * read, never read back.
- */
-export const notebookReadableWrite = (
-  org: string,
-  pictures: string[],
-  files: { hash: string; name: string }[],
-) => call<void>('notebook_readable_write', { org, pictures, files });
-
-/**
- * Hears what the other windows write into the notebook. The shell passes a
- * change to every window but the one that wrote it, so this window listens
- * as itself. Gives what ends the listening.
- */
-export async function onNotebookUpdate(heard: (update: Uint8Array) => void): Promise<() => void> {
-  if (!inTauri) return () => {};
-  return getCurrentWebviewWindow().listen<NotebookUpdate>('notebook-update', (e) =>
-    heard(fromBase64(e.payload.update)),
-  );
-}
-
 /**
  * Takes files of this computer into the notebook, and the files in folders
  * among them: each is copied into the store, with what it says of itself
@@ -259,27 +199,9 @@ export const notebookDevice = () => call<string>('notebook_device');
 /** A file of the store as it is, by its hash, whether the library lists it or the notebook holds it alone. */
 export const notebookFile = (hash: string) => call<FileView>('notebook_file', { hash });
 
-/** Says that notes hold these files of the store, so that none of them leaves it with the library's listing of it. */
-export const notebookHold = (hashes: string[]) => call<void>('notebook_hold', { hashes });
-
 /** Puts a file the notebook holds among the library's files, with where it came from; gives it as the library shows it. */
 export const notebookToLibrary = (hash: string, origin: string | null) =>
   call<FileView>('notebook_to_library', { hash, origin });
-
-/**
- * Says which files the notes hold, when the notebook has been read for the
- * first time since the application started: a file the notebook held alone
- * and no note holds any more leaves the store. Gives how many left. Asked
- * again in the same run, nothing is done.
- */
-export const notebookSweep = (held: string[]) => call<number>('notebook_sweep', { held });
-
-/**
- * Says which files the notes hold now, by their hashes, where that has
- * changed and the whole notebook is not saved: what the sweep of the next
- * run and the synchronization judge by is true while the notebook is open.
- */
-export const notebookSayHeld = (files: string[]) => call<void>('notebook_say_held', { files });
 
 // ---- what the plugin for Firefox hands over ----
 
@@ -396,21 +318,6 @@ export const notebookInboxWaiting = () => call<number>('notebook_inbox_waiting')
  */
 export const notebookTakePiece = (ticket: string, name: string, content: string) =>
   call<void>('notebook_take_piece', { ticket, name, content });
-
-/** The file of a ticket, whole: taken into the store as the notebook's, as a file taken in is. */
-export const notebookTakeWhole = (ticket: string, name: string) =>
-  call<NotebookFile>('notebook_take_whole', { ticket, name });
-
-/** What a file says of itself, apart from the file: what `notebookTakeFacts` gives. */
-export type NotebookFacts = Omit<NotebookFile, 'file' | 'shown'>;
-
-/**
- * What the file sent under a ticket says of itself, read under the name
- * given; what was sent is thrown away, and nothing is taken in (the phone,
- * of the head of a photograph it makes smaller).
- */
-export const notebookTakeFacts = (ticket: string, name: string) =>
-  call<NotebookFacts>('notebook_take_facts', { ticket, name });
 
 /** What was sent under a ticket, thrown away. */
 export const notebookTakeDropped = (ticket: string) =>

@@ -10,7 +10,7 @@ import { newId } from '$lib/util/id';
 import { blockElements, sayFormOf } from '../blocks';
 import { RECORD } from '../origins';
 import type { Project } from '../project.svelte';
-import type { Inline, ParagraphBlock } from '$lib/api/text';
+import type { ParagraphBlock } from '$lib/api/text';
 import type { RefRecord } from '../types';
 
 export const referenceChanges = {

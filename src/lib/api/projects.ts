@@ -71,8 +71,6 @@ export interface Folder {
  * The three forms of the page of projects: the last used, as cards; all of
  * them, as a list in folders; and all of them as a map around the owl.
  */
-/** The forms of the page of projects; the owl map, once a third, is a place of its own. */
-export type ProjectsShown = 'recent' | 'list';
 
 export interface ProjectSummary {
   name?: string;
@@ -210,11 +208,6 @@ export interface Place {
   x: number;
   y: number;
 }
-/** Where folders and projects were put by hand on the map of the projects, by key. */
-export const owlPlaces = () => call<Record<string, Place>>('owl_places');
-/** Puts things on the map of the projects, or (null) lets them be placed by themselves; returns all places. */
-export const owlPlacesSet = (changes: Record<string, Place | null>) =>
-  call<Record<string, Place>>('owl_places_set', { changes });
 /** Makes a folder; under the id given, where one is made again as it was. */
 export const folderCreate = (name: string, parent: string | null, id?: string) =>
   call<Folder>('folder_create', { name, parent, id: id ?? null });
@@ -230,12 +223,7 @@ export const folderMove = (id: string, parent: string | null) =>
 export const folderDelete = (id: string) => call<void>('folder_delete', { id });
 export const projectMoveToFolder = (id: string, folder: string | null) =>
   call<ProjectInfo>('project_move_to_folder', { id, folder });
-/** With a kind, remembers which form of the page is shown; without, says which was remembered. */
-export const projectsShown = (kind?: ProjectsShown) =>
-  call<ProjectsShown>('projects_shown', { kind: kind ?? null });
 export const projectHistory = (id: string) => call<HistoryEntry[]>('project_history', { id });
-export const projectHistoryState = (id: string, entry: string) =>
-  call<string>('project_history_state', { id, entry });
 
 // ---- a project as one file: see `commands/projectfile.rs` ----
 

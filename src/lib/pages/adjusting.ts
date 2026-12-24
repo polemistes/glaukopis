@@ -34,9 +34,9 @@ import { asStep, fromStep } from '$lib/document/design-paths';
 import { t } from '$lib/i18n';
 import type { Adjusted, Adjustment } from '$lib/project/model/changing/designs';
 import { isMade, sameWay } from '$lib/project/model/spots';
-import { elementName, nameOf, type About } from './told';
+import { elementName, type About } from './told';
 import { textOf } from './through/text-of';
-import { heldBy, isPictureBox, stepOf, type There, type ThingOf, type Way } from './ways';
+import { heldBy, stepOf, type There, type ThingOf, type Way } from './ways';
 
 export type DialId = string;
 

@@ -134,7 +134,7 @@ export function intoElements(nb: Notebook, p: Project, name: string) {
     );
     const boxKeys = boxes.length ? generateNKeysBetween(null, null, boxes.length) : [];
     boxes.forEach((box, i) => {
-      const n = makeNode(p, box.id, { parent: PROJECT, order: boxKeys[i], title: box.name });
+      makeNode(p, box.id, { parent: PROJECT, order: boxKeys[i], title: box.name });
       writeUnder(box.id, boxOrder(nb, box.id));
     });
     // Where what lay loose in a box lies on the one surface of Snippets.

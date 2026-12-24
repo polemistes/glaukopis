@@ -224,9 +224,6 @@ export function digitOfKind(
   return KEY_DIGITS.find((d) => keys[d] !== undefined && renamed(keys[d]) === id);
 }
 
-/** A kind of the writer's own, as much of it as the shape of a text needs: what it is based on. */
-export type OwnKindLike = BasedKind;
-
 /** Whether a kind is at hand where nobody has said it: a plain one, and one that the project's texts use. */
 export const isInHand = (project: Project, kind: string): boolean =>
   PLAIN_KINDS.includes(renamed(kind)) ||

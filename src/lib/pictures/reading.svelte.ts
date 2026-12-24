@@ -20,7 +20,7 @@
 import { isBackendError } from '$lib/api/backend';
 import type { Imported } from '$lib/api/imported';
 import { notebookFile } from '$lib/api/notebook';
-import { ocrPicture, ocrStop, ocrTry, PICTURE_ENDINGS, type Asked, type Tried } from '$lib/api/ocr';
+import { ocrPicture, ocrStop, ocrTry, type Asked, type Tried } from '$lib/api/ocr';
 import { languages, newTextLanguage, t } from '$lib/i18n';
 import { howFromSettings } from '$lib/ocr/how';
 import { reader } from '$lib/ocr/reader.svelte';

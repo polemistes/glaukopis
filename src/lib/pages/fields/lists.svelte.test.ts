@@ -8,7 +8,7 @@ vi.mock(
   () => import('../../../../node_modules/svelte/src/index-client.js'),
 );
 
-const { all, clear, key, leave, named, one, open, press, say, settled, show, stubBrowser, write } =
+const { all, clear, key, named, one, open, press, say, show, stubBrowser } =
   await import('./testing');
 const { menuState } = await import('$lib/ui/menu.svelte');
 const { borderSides, tableLines } = await import('./sides');

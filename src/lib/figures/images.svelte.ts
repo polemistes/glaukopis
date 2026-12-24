@@ -6,10 +6,7 @@
  */
 
 import { open } from '@tauri-apps/plugin-dialog';
-import type { ProjectInfo } from '$lib/api/projects';
 import { t } from '$lib/i18n';
-import type { Project } from '$lib/project/model/project.svelte';
-import { projects } from '$lib/projects/projects.svelte';
 import { notifyOk } from '$lib/ui/toast.svelte';
 import { isPicturePath, pictures, PICTURE_ENDINGS, type Picture } from '$lib/files/pictures.svelte';
 
@@ -50,20 +47,6 @@ export async function addPictures(): Promise<Picture[]> {
   if (taken.length)
     notifyOk(t('files-images-taken-in', { count: taken.length, name: taken[0].name }));
   return taken;
-}
-
-/**
- * The projects that use an image as a figure. The list of projects says
- * what each used when it was last saved; of the project that is open, what
- * it uses now.
- */
-export function usersOf(hash: string, open?: Project | null): ProjectInfo[] {
-  const openId = open ? pictures.project : null;
-  return projects.list.filter((p) =>
-    p.id === openId
-      ? open!.usedPictures().some((u) => u.hash === hash)
-      : (p.pictures ?? []).includes(hash),
-  );
 }
 
 /** What kind of file an image is, in words. */

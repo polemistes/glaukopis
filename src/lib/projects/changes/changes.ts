@@ -20,8 +20,6 @@ import {
   openElsewhere,
   writeElsewhere,
 } from '../elsewhere';
-import type { Project } from '$lib/project/model/project.svelte';
-import type { Position } from '$lib/project/model/types';
 import { projects } from '../projects.svelte';
 import { router } from '$lib/state/router.svelte';
 import { confirm } from '$lib/ui/confirm.svelte';
@@ -368,67 +366,6 @@ function askProjects(list: ProjectInfo[]): Promise<boolean> {
     confirm: t('home-delete-many-confirm'),
     danger: true,
   });
-}
-
-/**
- * Where an element stands in its project: under which, before which of
- * those beside it (none at the end), and where it was put by hand.
- */
-export interface ElementPlace {
-  id: string;
-  parent: string;
-  before: string | null;
-  pos: Position | null;
-}
-
-/** Puts elements where they are to stand, each before the one named, as `move` counts places. */
-function putElements(project: Project, places: ElementPlace[]) {
-  project.checkpoint();
-  for (const place of places) {
-    const list = project.tree().children.get(place.parent) ?? [];
-    const at = place.before ? list.indexOf(place.before) : -1;
-    project.move([place.id], place.parent, at < 0 ? list.length : at, {
-      pos: place.pos,
-      keepFolded: true,
-    });
-  }
-  project.checkpoint();
-}
-
-/**
- * Moves elements of a project that is shown on the map of the projects, as
- * its own map moves them: to stand elsewhere under the same parent, under
- * another, or where they were dropped. The project is opened to be written
- * in, and let go. One change, undone as one: what was is given back.
- */
-export async function moveElements(
-  projectId: string,
-  to: ElementPlace[],
-  from: ElementPlace[],
-  message: string,
-) {
-  if (!to.length) return;
-  // Written, and read again for the map of the projects, which shows it.
-  const write = async (places: ElementPlace[]) => {
-    await writeElsewhere(projectId, (project) => putElements(project, places));
-    closedTrees.again(projectId);
-  };
-  try {
-    await write(to);
-  } catch (error) {
-    notifyError(t('home-failed'), error);
-    return;
-  }
-  // Quietly, as a move in the project's own map is: the arranging of a map.
-  homeUndo.remember(
-    {
-      message,
-      // Put back in the order opposite to that they were taken.
-      undo: () => write(from.slice().reverse()),
-      redo: () => write(to),
-    },
-    { quietly: true },
-  );
 }
 
 /**

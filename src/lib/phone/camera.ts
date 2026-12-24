@@ -41,15 +41,6 @@ const ASKED = 8192;
 /** Where it is remembered on the phone that the web view's camera is too small or absent. */
 const REMEMBERED = 'glaukopis-phone-camera';
 
-/** Whether the web view's camera was found too small or absent on this phone before. */
-export function systemCamera(): boolean {
-  try {
-    return localStorage.getItem(REMEMBERED) === 'system';
-  } catch {
-    return false;
-  }
-}
-
 /** Remembers that the web view's camera is too small or absent. */
 function rememberSystem() {
   try {

@@ -5,7 +5,7 @@
    * is the same work under another id. What is not asked is said below.
    */
   import type { SummaryLite } from '$lib/api/library';
-  import type { FileChoice, FoundWork } from '$lib/api/projects';
+  import type { FileChoice } from '$lib/api/projects';
   import { t } from '$lib/i18n';
   import { reasonWords } from '$lib/references/format';
   import { fieldLabel } from '$lib/references/schema';

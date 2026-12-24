@@ -44,11 +44,6 @@ function author(p: Project): ChatMessage['author'] {
   return { id: p.me?.id ?? '', name: p.me?.name ?? '' };
 }
 
-/** A message as it is to be kept: trimmed, and cut where it is too long. */
-export function cleanMessage(text: string): string {
-  return cleanWords({ text }).text;
-}
-
 /**
  * Marks in order and as few as can say them: each within the words and not
  * empty, of a known kind, those of one kind that touch or overlap made one.

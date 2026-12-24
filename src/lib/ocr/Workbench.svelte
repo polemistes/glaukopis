@@ -37,7 +37,7 @@
     type PageTextView,
     type Scheme,
   } from '$lib/api/ocr';
-  import { listed, t, worded } from '$lib/i18n';
+  import { listed, t } from '$lib/i18n';
   import { describeError } from '$lib/ui/toast.svelte';
   import { newId } from '$lib/util/id';
   import { firstSource, howFromSettings } from './how';

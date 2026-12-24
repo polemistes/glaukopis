@@ -48,7 +48,7 @@ import { markUnlisted } from '$lib/projects/elsewhere';
 import { deleteNodes, makeNode } from '$lib/project/model/changing/elements';
 import type { FileToHold } from '$lib/project/model/changing/files';
 import { paragraphWith, pictureIn, type ElementPicture } from '$lib/project/model/changing/things';
-import { nowIso, str } from '$lib/project/model/origins';
+import { str } from '$lib/project/model/origins';
 import { Project } from '$lib/project/model/project.svelte';
 import { aboutOf, sameSource, sourcesIn } from '$lib/project/model/sources';
 import { blocksText, fillTitle } from '$lib/project/model/text';

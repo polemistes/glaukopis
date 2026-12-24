@@ -325,8 +325,8 @@ reads; what it must keep up with it does from its `follow()`, called as the view
 | `Bordered`, `AllShown`, `Choosing` | The borders of all boxes; all pages, small; the choosing of a document type |
 | `Changing` | The choices of the document, and the option of one that is being changed |
 
-`Telling`, `Tying` and `Designs` are reached from within the view by `tellingOf`, `tyingOf` and
-`designsHere`, which give nothing outside one.
+`Telling` and `Designs` are reached from within the view by `tellingOf` and `designsHere`, which
+give nothing outside one.
 
 Over each page lie the marks that belong to it, inside the page's own element. What must not
 be cut off at the edge of a page, as the line of a tie, lies over all of them in the same sheet and

@@ -368,13 +368,6 @@ function profilesNamed(p: Project, elements: PortableElement[]): CarriedProfile[
   return p.profiles.filter((one) => named.has(one.hash)).map((one) => structuredClone(one));
 }
 
-/** How many elements a portable form holds, all under the topmost counted. */
-export function countPortable(carried: Portable): number {
-  const count = (list: PortableElement[]): number =>
-    list.reduce((n, e) => n + 1 + count(e.children), 0);
-  return count(carried.elements);
-}
-
 /**
  * The kinds of paragraph and of words that arrive: those of the same id
  * here are used, else those of the same name and family, else they are

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatRoute, parseRoute, router } from './router.svelte';
+import { formatRoute, parseRoute } from './router.svelte';
 
 describe('where one is', () => {
   it('names the start screen, and reads the old places of the home as it', () => {

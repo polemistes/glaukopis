@@ -18,7 +18,7 @@ import type { EditorView, NodeView } from 'prosemirror-view';
 import { mount, unmount } from 'svelte';
 import { currentProject } from '$lib/editor/base/references.svelte';
 import { tableWidth, type Stand } from '$lib/project/model/schema';
-import { anchorOf, hooksOf, standing } from '$lib/editor/base/ui.svelte';
+import { hooksOf, standing } from '$lib/editor/base/ui.svelte';
 import { numbering, topOf } from '$lib/figures/numbering.svelte';
 import { groupAt, setCaption } from '$lib/editor/base/captions';
 import { standAlone, standBeside, usualOf, type Usual } from '$lib/figures/placing';

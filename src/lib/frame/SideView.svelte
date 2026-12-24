@@ -41,7 +41,6 @@
   import { PROJECT } from '$lib/project/model/types';
   import { openProjects } from '$lib/opened/open-projects.svelte';
   import { outlineItems } from '$lib/text/outline';
-  import { panes } from '$lib/sides/panes.svelte';
   import { pathRenaming } from './path-rename.svelte';
   import SideBar from './SideBar.svelte';
   import { sideApis, type SideApi } from '$lib/opened/side-api.svelte';

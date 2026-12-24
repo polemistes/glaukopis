@@ -38,7 +38,7 @@ import { isElsewhereAtLeft, mirrorSaid, sheetOf } from '../boxes/mirrored';
 import { designOf, withDesign, type InRow } from '../fields/in-row';
 import { panelsOf } from '../fields/panels';
 import { levelsAt } from '$lib/document/levels';
-import { isPictureBox, stepOf, type Step, type Way } from '../ways';
+import { isPictureBox, stepOf, type Way } from '../ways';
 import { kebab, namesOf, SETTINGS, type Setting } from './settings';
 
 export interface Group {
@@ -318,23 +318,6 @@ export function divisionsOf({ project, at }: About, whole: AllTold | null | unde
   const ids = Array.isArray(whole?.look.levels) ? (whole.look.levels as unknown[]) : [];
   const { called } = levelsAt(project, at);
   return ids.flatMap((id) => (typeof id === 'string' ? [{ value: id, label: called(id) }] : []));
-}
-
-/**
- * The levels of the document, each by its id with what the writer calls it, or
- * else by how deep it is: the id is never shown.
- */
-export function levelsOf(whole: AllTold | null | undefined): Choice[] {
-  const ids = Array.isArray(whole?.look.levels) ? (whole.look.levels as unknown[]) : [];
-  return ids.flatMap((id, n) => {
-    if (typeof id !== 'string') return [];
-    const called = whole?.look[`parts/${id}/called`];
-    const label =
-      typeof called === 'string' && called.trim()
-        ? called.trim()
-        : t('adjust-each-level', { level: n + 1 });
-    return [{ value: id, label }];
-  });
 }
 
 /** The levels and the other parts of the document, by their ids, each with what it is called. */

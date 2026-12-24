@@ -62,18 +62,6 @@ export function paragraphWords(paragraph: PMNode): string {
   return out.replace(/^\n+|\n+$/g, '');
 }
 
-/** The words of a text as they read, plain: a paragraph to a line, those that hold none left out. */
-export function wordsOfDoc(doc: PMNode): string {
-  const out: string[] = [];
-  doc.descendants((node) => {
-    if (!node.isTextblock) return true;
-    const words = paragraphWords(node);
-    if (words.trim()) out.push(words);
-    return false;
-  });
-  return out.join('\n');
-}
-
 /** Writes paragraphs into a text snippet just made, in the place of the empty one it was made with. */
 export function writeParagraphs(notebook: Snippets, snippet: string, paragraphs: PMNode[]) {
   if (!paragraphs.length) return;

@@ -172,8 +172,6 @@ export const filesFolderMove = (id: string, parent: string | null) =>
 export const filesFolderDelete = (id: string, withFolders: boolean, withFiles: boolean) =>
   call<number>('files_folder_delete', { id, withFolders, withFiles });
 
-export const fileMove = (hash: string, folder: string | null) =>
-  call<FileView>('file_move', { hash, folder });
 /** What the file is called in the lists. */
 export const fileRename = (hash: string, name: string) =>
   call<FileView>('file_rename', { hash, name });
@@ -195,8 +193,6 @@ export interface NamedFiles {
  */
 export const filesNameByReference = (hashes: string[]) =>
   call<NamedFiles>('files_name_by_reference', { hashes });
-/** Removes the file from every reference that has it, and from the store. */
-export const fileRemove = (hash: string) => call<void>('file_remove', { hash });
 /** The folders that removing these files would leave empty; not those empty before. */
 export const filesLeftEmpty = (hashes: string[]) => call<string[]>('files_left_empty', { hashes });
 /** What came of removing many files: how many files, and how many folders. */

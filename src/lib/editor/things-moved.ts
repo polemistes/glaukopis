@@ -33,7 +33,6 @@ import { ReplaceAroundStep, ReplaceStep } from 'prosemirror-transform';
 import type { Node } from 'prosemirror-model';
 import { ySyncPluginKey } from 'y-prosemirror';
 import type * as Y from 'yjs';
-import type { Adjustment } from '$lib/project/model/changing/designs';
 import type { Project } from '$lib/project/model/project.svelte';
 import {
   THINGS,

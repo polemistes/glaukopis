@@ -86,7 +86,6 @@ import { startChanges, startsOf } from './starts';
 import { cleanTag, TagCounts, tagChanges, tagsIn } from './tags';
 import type {
   About,
-  AboutPage,
   BoxRecord,
   HeldFile,
   NewSource,
@@ -102,7 +101,6 @@ import type {
   StartRecord,
   TagCount,
   ToFile,
-  Way,
   Went,
 } from './types';
 import { wentsOf } from './went';
@@ -178,9 +176,6 @@ export function imageOf(value: unknown): SnippetImage | null {
   if (alt) image.alt = alt;
   return image;
 }
-
-/** Whether a value is a whole number above nought: a count of pixels. */
-const isCount = (n: unknown): n is number => typeof n === 'number' && Number.isInteger(n) && n > 0;
 
 /** Whether a part of the document is a snippet of the new shape: it says its kind (stage 3). */
 export function isShaped(snippet: Y.Map<unknown>): boolean {

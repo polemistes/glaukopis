@@ -19,14 +19,6 @@ import type { Numbering } from '$lib/api/text';
  * description list; each a paragraph of its own where nothing groups them.
  */
 export type Grouping = 'lines' | 'quote' | 'list' | 'code' | 'glossary' | 'none';
-export const GROUPINGS: readonly Grouping[] = [
-  'lines',
-  'quote',
-  'list',
-  'code',
-  'glossary',
-  'none',
-];
 
 export const NUMBERINGS: readonly Numbering[] = ['none', 'counted', 'given'];
 

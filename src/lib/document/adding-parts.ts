@@ -7,7 +7,7 @@
 import { partsInOrder, suggestedParts } from '$lib/project/model/composition';
 import { childrenStanding, standsText } from './stands';
 import type { Template } from '$lib/api/templates';
-import { documentWord, t } from '$lib/i18n';
+import { documentWord } from '$lib/i18n';
 import { templateName, typeAtCached } from './documents.svelte';
 import { addCataloguePart, levelsAt } from './levels';
 import type { Project } from '$lib/project/model/project.svelte';

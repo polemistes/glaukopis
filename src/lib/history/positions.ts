@@ -8,8 +8,7 @@
  */
 
 import * as Y from 'yjs';
-import { addItems, tidyItems } from './reading';
-import type { Items, Passage, Piece } from './types';
+import type { Passage } from './types';
 
 /** The item of the sign at an offset: the copy that made it, and its clock. */
 function itemAt(passage: Passage, offset: number): { client: number; clock: number } | null {
@@ -53,39 +52,4 @@ export function stretch(
 /** The whole of a passage, as a stretch. */
 export function whole(passage: Passage): { from: Uint8Array; to: Uint8Array } | null {
   return stretch(passage, 0, lengthOf(passage));
-}
-
-/**
- * The items to be seen in a stretch of a passage, as `Accepted.visible`
- * wants them: of the pieces that are there now, and what formats them.
- */
-export function visibleIn(passage: Passage, start = 0, end = lengthOf(passage)): Items {
-  const items: Items = {};
-  let at = 0;
-  for (const piece of passage.pieces) {
-    const length = piece.runs.reduce((n, r) => n + r[2], 0);
-    const inside = at < end && at + length > start;
-    if (inside && piece.status !== 'removed')
-      take(items, piece, Math.max(start - at, 0), Math.min(end - at, length));
-    at += length;
-  }
-  return tidyItems(items);
-}
-
-/** The items of a piece from one offset in it to another, and all that formats it. */
-function take(items: Items, piece: Piece, from: number, to: number) {
-  let at = 0;
-  const texts = new Set<string>();
-  for (const [client, clock, length] of piece.runs) {
-    const a = Math.max(from - at, 0);
-    const b = Math.min(to - at, length);
-    if (b > a) addItems(items, client, clock + a, b - a);
-    for (let i = 0; i < length; i++) texts.add(`${client}:${clock + i}`);
-    at += length;
-  }
-  // What formats the piece is not text: all of it is taken.
-  for (const [client, ranges] of Object.entries(piece.items))
-    for (const [first, after] of ranges)
-      for (let clock = first; clock < after; clock++)
-        if (!texts.has(`${client}:${clock}`)) addItems(items, Number(client), clock, 1);
 }

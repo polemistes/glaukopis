@@ -106,11 +106,6 @@ export function attributesAt(element: AnyType, at: At): Record<string, unknown> 
   return out;
 }
 
-/** The item a type is the content of: where it stands in its parent. */
-export function itemOf(type: AnyType): Y.Item | null {
-  return type._item;
-}
-
 /** The children of a type in the order they stand, those that are deleted among them. */
 export function* children(type: AnyType): Generator<Y.Item> {
   for (let item = type._start; item !== null; item = item.right) yield item;

@@ -220,18 +220,6 @@ export interface Named {
 }
 
 /**
- * What the review keeps of a person in the project, in the table `reviews`
- * by the person's id: the history keeps these moments and items when it
- * keeps older history less finely, and asks before it takes history out
- * that they need.
- */
-export interface KeptReview {
-  /** `Y.encodeSnapshot` of the moment they review from. */
-  moment: Uint8Array;
-  accepted: Accepted[];
-}
-
-/**
  * The history of a project, as the review asks it. Made by the history,
  * answered from a worker; what changes the project is done here, in the
  * document that is worked in, as a change of this person's.

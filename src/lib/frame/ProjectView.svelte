@@ -49,7 +49,6 @@
   import RowEnd from './RowEnd.svelte';
   import RowStart from '$lib/home/RowStart.svelte';
   import { getCurrentWindow } from '@tauri-apps/api/window';
-  import { inTauri } from '$lib/api/backend';
   import { keysFor, shortcuts } from '$lib/shell/keys.svelte';
   import { settings } from '$lib/state/settings.svelte';
   import { documents, isTypeset, typesetAt } from '$lib/document/documents.svelte';
@@ -233,8 +232,6 @@
   const at = $derived(active?.at ?? PROJECT);
   /** The document of the active side: the nearest typeset element at or over the one in view. What the keys of the document open. */
   const activeDocument = $derived(project ? typesetAt(project, at) : at);
-  /** The projects the sides show, by id: marked in the menu of all projects. */
-  const shownIds = $derived([...new Set(sides.maps.map((s) => s.project))]);
 
   const openOf = (spec: SideSpec) => (isMap(spec) ? openProjects.get(spec.project) : undefined);
 
@@ -931,7 +928,6 @@
   // The keys of a project, while one is shown: see `shell/keys`. They act in the active side.
   onMount(() => {
     const reviewing = () => !!documentPane.review;
-    const shown = () => !!active;
     /** The keys of the tree, the views and writing: only while a side that shows a project has the focus. */
     const onMap = () => !!active && mapFocused;
     return shortcuts.bind({
@@ -1320,7 +1316,6 @@
 
 <!-- What is asked from the menu of an element is done in the project of the active side. -->
 <ProjectDialogs
-  {project}
   focused={project}
   at={active?.at ?? undefined}
   ongo={(element) => activeApi?.goTo(element)}

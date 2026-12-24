@@ -7,9 +7,6 @@
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import { inTauri } from '$lib/api/backend';
 
-/** What the shell labels every window that marks by, with its number after it (`CUT_WINDOW` in `src-tauri/src/cut.rs`). */
-export const CUT_WINDOW = 'cut';
-
 /**
  * Whether a window so labelled marks a part of the screen, or frames for a
  * moment the part cut again (`cut-frame`, `FRAME_WINDOW` in the shell).

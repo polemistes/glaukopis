@@ -9,8 +9,7 @@
  * The list scrolls as a whole, so what is in view is read from where the
  * rows begin in the element that scrolls them. Where nothing scrolls them,
  * all are drawn: a list that cannot be scrolled shows what it has. Where
- * nothing has a size (no layout), the first screenful or so is drawn. The
- * rows of Snippets, which are all of one height, have `rows-window.svelte.ts`.
+ * nothing has a size (no layout), the first screenful or so is drawn.
  */
 
 /** How far beyond what is in view rows are drawn, above and below, in pixels. */

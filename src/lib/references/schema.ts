@@ -121,12 +121,6 @@ export function primaryFields(type: string): string[] {
   return typesById.get(type)?.primary ?? ['author', 'title', 'date', 'note'];
 }
 
-/** Who stands first for a type: authors, or editors for edited works. */
-export function leadingNameField(type: string): string {
-  const primary = primaryFields(type);
-  return primary.find((f) => isNameField(f)) ?? 'author';
-}
-
 /** The types to choose from, in the language of the interface. */
 export function typeOptions() {
   return schema.types.map((type) => ({

@@ -611,18 +611,6 @@ export function insertField(said: Pick<InlineField, 'says' | 'of'>): Command {
   };
 }
 
-/** The cursor to the very beginning or end of the text. */
-export function cursorTo(where: 'start' | 'end'): Command {
-  return (state, dispatch) => {
-    if (dispatch) {
-      const selection =
-        where === 'start' ? TextSelection.atStart(state.doc) : TextSelection.atEnd(state.doc);
-      dispatch(state.tr.setSelection(selection));
-    }
-    return true;
-  };
-}
-
 export function isAtStart(state: EditorState): boolean {
   const { selection } = state;
   const start = TextSelection.atStart(state.doc).$from;
@@ -638,13 +626,4 @@ export function isAtStart(state: EditorState): boolean {
 export function isAtEnd(state: EditorState): boolean {
   const { selection } = state;
   return selection.empty && selection.to >= TextSelection.atEnd(state.doc).to;
-}
-
-export function isEmptyDoc(state: EditorState): boolean {
-  const { doc } = state;
-  return (
-    doc.childCount <= 1 &&
-    (doc.firstChild?.content.size ?? 0) === 0 &&
-    (doc.firstChild?.type.name ?? 'paragraph') === 'paragraph'
-  );
 }

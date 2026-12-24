@@ -32,9 +32,7 @@
   import PassageKindDialog from '$lib/project/PassageKindDialog.svelte';
 
   interface Props {
-    /** The project of the view, once it is open. */
-    project: Project | null;
-    /** The project of the pane that has the focus: what the dialogs act on. */
+    /** The project of the pane that has the focus, once it is open: what the dialogs act on. */
     focused: Project | null;
     /** The element in view of the pane that has the focus. */
     at: string | undefined;
@@ -42,7 +40,7 @@
     ongo: (element: string) => void;
   }
 
-  let { project, focused, at, ongo }: Props = $props();
+  let { focused, at, ongo }: Props = $props();
 
   // The dialog is of the project that is open: it goes with the view.
   onDestroy(() => {

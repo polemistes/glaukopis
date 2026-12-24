@@ -4,14 +4,14 @@
  * is taken, of the tie that is pointed at in the list of what was adjusted, or
  * the tie that is taken itself; and what is done to that one, where its words
  * are to stand and letting it go. One for each view of pages, made with it
- * (`PagesView.svelte`), and had by what is in that view through `tyingOf`.
+ * (`PagesView.svelte`).
  *
  * A tie is taken by the mark on its line, and is then what is taken of the
  * pages, which the panel beside them is then of (`TieRows.svelte`); nothing else
  * is taken meanwhile. What a tie is, and how it is kept, is `ties.ts`.
  */
 
-import { getContext, setContext, untrack } from 'svelte';
+import { untrack } from 'svelte';
 import type { Adjusted } from '$lib/project/model/changing/designs';
 import type { Project } from '$lib/project/model/project.svelte';
 import { sameWay } from '$lib/project/model/spots';
@@ -39,11 +39,6 @@ import {
   type Word,
 } from './ties';
 
-const KEY = Symbol('tying');
-
-/** What the view of pages that something stands in ties. */
-export const tyingOf = (): Tying | undefined => getContext<Tying | undefined>(KEY);
-
 export class Tying {
   readonly #pages: Pages;
   readonly #taking: Taking;
@@ -70,7 +65,6 @@ export class Tying {
     this.#adjusting = adjusting;
     this.#telling = telling;
     this.#project = project;
-    setContext(KEY, this);
   }
 
   /** Lets go of the tie that is taken where anything else is, and of the word that waits where its paragraph is no longer: called as the view is made. */

@@ -17,7 +17,7 @@ import { sides } from './sides.svelte';
 import { testHook } from '$lib/shell/testing';
 import { projects } from '$lib/projects/projects.svelte';
 import { router } from '$lib/state/router.svelte';
-import { openMenu, type MenuItem } from '$lib/ui/menu.svelte';
+import { type MenuItem } from '$lib/ui/menu.svelte';
 import { toasts } from '$lib/ui/toast.svelte';
 import { withFile } from './sources';
 import { sourcesStore } from './sources.svelte';
@@ -83,12 +83,6 @@ export function tabsItems(hashes: string[]): MenuItem[] {
     return [{ label: t('files-tabs-no-project'), disabled: true, action: () => {} }];
   if (!last) return rest;
   return [item(last), ...(rest.length ? [{ kind: 'separator' } as MenuItem] : []), ...rest];
-}
-
-/** Opens the menu of projects to add files to, from what was pressed. */
-export async function addToTabsMenu(anchor: HTMLElement, hashes: string[]) {
-  if (!projects.loaded) await projects.load();
-  openMenu(anchor, tabsItems(hashes), { align: 'start' });
 }
 
 /** Whether there is a project to add files to; the projects are read where they were not. */

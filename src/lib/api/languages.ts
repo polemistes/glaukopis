@@ -59,9 +59,5 @@ export const languagesOffered = (server: string | null) =>
 export const languagesInstall = (server: string | null, offered: OfferedLanguage) =>
   call<InstalledLanguage[]>('languages_install', { server, offered });
 
-/** Imports files: packages, extensions of dictionaries, the files of a dictionary, or data for Tesseract. */
-export const languagesImport = (paths: string[]) =>
-  call<InstalledLanguage[]>('languages_import', { paths });
-
 export const languagesRemove = (kind: LanguageKind, name: string) =>
   call<void>('languages_remove', { kind, name });

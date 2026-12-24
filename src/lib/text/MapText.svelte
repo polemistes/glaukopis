@@ -189,7 +189,6 @@
     indent: number;
   }
 
-  let root = $state<HTMLDivElement>();
   let scroller = $state<HTMLDivElement>();
   let column = $state<HTMLDivElement>();
   /** Elements whose editors are there, the most recently used last. */
@@ -1572,12 +1571,7 @@
   }}
 />
 
-<div
-  class="text-view"
-  bind:this={root}
-  style:--margin="{marginWidth}px"
-  data-at-top={atTop ?? undefined}
->
+<div class="text-view" style:--margin="{marginWidth}px" data-at-top={atTop ?? undefined}>
   {#if searching}
     <SearchBar bind:this={bar} search={searching} onclose={() => closeSearch(true)} />
   {/if}

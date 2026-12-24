@@ -26,7 +26,6 @@ import {
   splitCell,
   toggleHeader,
 } from 'prosemirror-tables';
-import type { EditorView } from 'prosemirror-view';
 import { placeForBlock } from '$lib/editor/base/commands';
 import {
   captionNode,

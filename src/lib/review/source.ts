@@ -45,14 +45,6 @@ export function sameChoice(a: Choice | null, b: Choice): boolean {
   return a.moment.time === b.moment.time && a.name === b.name;
 }
 
-/** What a project without a history offers. */
-export const NO_HISTORY: Source = {
-  history: null,
-  me: null,
-  choices: async () => [],
-  turnOn: null,
-};
-
 /**
  * What the review can have of the history of a project. While the project
  * does not keep its history there is none to ask, only the offer to keep it.
