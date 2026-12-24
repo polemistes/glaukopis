@@ -213,4 +213,6 @@ dials-shape-own = Own shape
 dials-page = Page { $number }
 # The last in the list, for the page of this number and all that follow.
 dials-pages-from = From page { $number }
+# A page that comes after all that repeat, whatever number it gets.
+dials-page-after = After them
 dials-page-add = Add a page

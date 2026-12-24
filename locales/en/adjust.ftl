@@ -631,6 +631,8 @@ adjust-fonts = Fonts
     .also = typefaces, families
 adjust-uses-page = First page
     .also = design, master page, opening
+# Of the whole document: the design of its first page.
+adjust-uses-first = First page design
 adjust-uses-then = Pages after it
     .also = design, master page
 adjust-uses-begins = Begins

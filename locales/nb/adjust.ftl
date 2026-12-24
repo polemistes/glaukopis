@@ -619,6 +619,8 @@ adjust-fonts = Skrifter
     .also = font, skrifttyper
 adjust-uses-page = Første side
     .also = utforming, mønsterside, åpning
+# Om hele dokumentet: utformingen av den første siden.
+adjust-uses-first = Utforming av første side
 adjust-uses-then = Sidene etter
     .also = utforming, mønsterside
 adjust-uses-begins = Begynner

@@ -2016,7 +2016,8 @@ runs along the spine.
 Where pages face each other, the first page stands at the right and the book is bound
 at the left. With nothing selected on the pages, **First page** and **Spine**, under **Pages**
 in the panel, say for the whole document at which side each is. Where the spine is at the
-right, the pages run from right to left.
+right, the pages run from right to left. **First page design** and **Pages after it**, in the
+same place, say which design each of the first pages has, and which one repeats.
 
 Whatever reaches past the spine on one of two such pages is printed on
 the other too, under what stands there: an image can lie across a spread. It can be

@@ -244,6 +244,22 @@ describe('the designs of the pages that follow', () => {
     ]);
   });
 
+  it('may have one that repeats with others after it, and one that a page has for itself', () => {
+    const again = { design: 'text', repeats: 'one' };
+    const { told } = show(DesignsField, { value: ['quiet', again, 'page-x'], designs });
+    const names = all('.designs .name').map((el) => el.textContent);
+    expect(names).toEqual(['Page 2', 'From page 3', 'After them']);
+    const selects = all<HTMLSelectElement>('select');
+    expect(selects.map((one) => one.selectedOptions[0].textContent!.trim())).toEqual([
+      'Quiet',
+      'Text',
+      'Custom',
+    ]);
+    selects[1].value = 'quiet';
+    selects[1].dispatchEvent(new Event('change', { bubbles: true }));
+    expect(told).toEqual([['quiet', { design: 'quiet', repeats: 'one' }, 'page-x']]);
+  });
+
   it('may be none', () => {
     const { told } = show(DesignsField, { value: [], designs });
     press(one('[data-add]'));

@@ -1,16 +1,20 @@
 <script lang="ts">
-  /** The designs of the pages that follow on the first, one for each, the last for all the rest. */
+  /**
+   * The designs of the pages that follow on the first, one for each, and one of them for all the rest: the
+   * last, or another that the writer has made to repeat, with those that come after them.
+   */
   import X from '@lucide/svelte/icons/x';
   import { t } from '$lib/i18n';
   import IconButton from '$lib/ui/IconButton.svelte';
   import Select from '$lib/ui/Select.svelte';
   import Add from './Add.svelte';
+  import { designOf, repeating, withDesign, type InRow } from './in-row';
 
   interface Props {
     label: string;
-    /** The designs by their names; none where nothing is said. */
-    value: readonly string[];
-    onchange: (value: string[]) => void;
+    /** The pages by their designs; none where nothing is said. */
+    value: readonly InRow[];
+    onchange: (value: InRow[]) => void;
     designs: readonly { name: string; label: string }[];
     /** The number of the page that the first of them is for. */
     from?: number;
@@ -19,27 +23,37 @@
   let { label, value, onchange, designs, from = 2 }: Props = $props();
 
   let now = $derived(value);
+  const again = $derived(repeating(now));
+  const nameOf = (i: number) => {
+    if (again >= 0 && i > again) return t('dials-page-after');
+    return t(i === again ? 'dials-pages-from' : 'dials-page', { number: from + i });
+  };
+  /** Those there are, and that of a page laid by hand, which is of that page alone. */
+  const choices = (design: string) => {
+    const all = designs.map((of) => ({ value: of.name, label: of.label }));
+    return all.some((of) => of.value === design)
+      ? all
+      : [{ value: design, label: t('pages-design-own') }, ...all];
+  };
 
-  function say(next: string[]) {
+  function say(next: InRow[]) {
     now = next;
     onchange(next);
   }
 </script>
 
 <div class="designs" role="group" aria-label={label}>
-  {#each now as design, i (i)}
-    {@const last = i === now.length - 1}
-    {@const name = last
-      ? t('dials-pages-from', { number: from + i })
-      : t('dials-page', { number: from + i })}
+  {#each now as one, i (i)}
+    {@const design = designOf(one)}
+    {@const name = nameOf(i)}
     <div class="row" data-design={i}>
       <span class="name">{name}</span>
       <Select
         value={design}
-        options={designs.map((of) => ({ value: of.name, label: of.label }))}
+        options={choices(design)}
         size="sm"
         ariaLabel={name}
-        onchange={(chosen) => say(now.map((of, n) => (n === i ? chosen : of)))}
+        onchange={(chosen) => say(now.map((of, n) => (n === i ? withDesign(of, chosen) : of)))}
       />
       <IconButton
         label={t('dials-remove', { name })}
@@ -53,7 +67,7 @@
   <Add
     label={t('dials-page-add')}
     disabled={!designs.length}
-    onclick={() => say([...now, now.at(-1) ?? designs[0].name])}
+    onclick={() => say([...now, now.length ? designOf(now.at(-1)!) : designs[0].name])}
   />
 </div>
 

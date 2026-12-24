@@ -29,6 +29,7 @@ import {
 import { hundredths, lengthTold, mmBoth, nameOf, type About } from '../told';
 import { styleName, textStylesOf } from '../boxes/contained';
 import { isElsewhereAtLeft, mirrorSaid, sheetOf } from '../boxes/mirrored';
+import { designOf, withDesign, type InRow } from '../fields/in-row';
 import { panelsOf } from '../fields/panels';
 import { levelsAt } from '$lib/document/levels';
 import { isPictureBox, stepOf, type Step, type Way } from '../ways';
@@ -424,8 +425,14 @@ function choicesOf(id: string, taken: Taken, about: About): Choice[] | undefined
       return depths(about, whole, t('adjust-again-never'));
     case 'contentsOf':
       return levelsAndOthers(about);
-    case 'usesPage':
-      return designsOf(whole);
+    case 'usesPage': {
+      const all = designsOf(whole);
+      const now = told?.look['uses/page'] as InRow | undefined;
+      // That of a page laid by hand is of that page alone, and has no name.
+      return now && !all.some(({ value }) => value === designOf(now))
+        ? [{ value: designOf(now), label: t('pages-design-own') }, ...all]
+        : all;
+    }
     // The running text, and every style that a paragraph can be set in, but the one it is of.
     case 'based': {
       const now = told?.look.based;
@@ -495,8 +502,22 @@ function special(
     case 'setTogether':
       return { here: [id] };
     // The pages of a document are made by the design that every other is based on where nothing is said.
-    case 'usesPage':
-      return taken.way.over === 'document' && !look['uses/page'] ? { value: 'text' } : {};
+    case 'usesPage': {
+      const isWhole = taken.way.over === 'document';
+      const now = look['uses/page'] as InRow | undefined;
+      return {
+        // First page is what is said there of the side that it is on.
+        ...(isWhole ? { name: t('adjust-uses-first') } : {}),
+        ...(now
+          ? {
+              value: designOf(now),
+              spread: (name) => [name === null ? null : withDesign(now, name as string)],
+            }
+          : isWhole
+            ? { value: 'text' }
+            : {}),
+      };
+    }
     // As the page has it: it can be said within an element too, which the design does not tell of.
     case 'inner':
     case 'outer':

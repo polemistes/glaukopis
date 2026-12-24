@@ -212,4 +212,6 @@ dials-shape-own = Egen form
 dials-page = Side { $number }
 # Den siste i listen, for siden med dette nummeret og alle etter den.
 dials-pages-from = Fra side { $number }
+# En side som kommer etter alle som gjentas, hvilket nummer den nå får.
+dials-page-after = Etter dem
 dials-page-add = Legg til en side

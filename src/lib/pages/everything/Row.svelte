@@ -15,6 +15,7 @@
   import Plus from '@lucide/svelte/icons/plus';
   import RotateCcw from '@lucide/svelte/icons/rotate-ccw';
   import type { CaptionSaid } from '$lib/document/captions';
+  import type { InRow } from '../fields/in-row';
   import type { Shape } from '../fields/shapes';
   import { borderSides, tableLines } from '../fields/sides';
   import { signTold } from '../fields/signs';
@@ -406,7 +407,7 @@
     {:else if dial.of === 'designs'}
       <DesignsField
         {label}
-        value={(dial.value as string[] | null) ?? []}
+        value={(dial.value as InRow[] | null) ?? []}
         designs={designsOf(adjusting.now?.whole).map(({ value, label }) => ({
           name: value,
           label,
