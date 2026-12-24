@@ -116,10 +116,10 @@ describe('the form of the texts', () => {
     expect(formInUpdate(new Uint8Array())).toBe(0);
   });
 
-  it('is the third in this version, in which the notebook is reshaped into snippets', () => {
+  it('is the fourth in this version, in which a text can hold fields', () => {
     // Raised with what is added to `project/model/schema.ts` that an earlier version does not know, and with
     // the snippets of the new shape, which no block or mark needs.
-    expect(FORM).toBe(3);
+    expect(FORM).toBe(4);
   });
 
   it('is said by the document before the first ground of words is put into one of its texts', () => {
@@ -159,6 +159,23 @@ describe('the form of the texts', () => {
     views.push(second);
     second.dispatch(second.state.tr.insert(1, bodySchema.text('marked', [ground])));
     expect(formOf(other)).toBe(2);
+  });
+
+  it('is said before the first field is put into a text', () => {
+    const doc = new Y.Doc();
+    const text = doc.getXmlFragment('text');
+    const view = new EditorView(document.body.appendChild(document.createElement('div')), {
+      state: EditorState.create({
+        schema: bodySchema,
+        plugins: [ySyncPlugin(text), saysForm(text)],
+      }),
+    });
+    views.push(view);
+    const field = bodySchema.nodes.field.create({ says: 'count' });
+    view.dispatch(view.state.tr.insert(1, field));
+    expect(formOf(doc)).toBe(4);
+    const line = bodySchema.nodes.paragraph.create(null, [field]);
+    expect(formOfText(bodySchema.node('doc', null, [line]))).toBe(4);
   });
 
   it('is asked of the marks of the words of a text too', () => {

@@ -136,6 +136,36 @@ figures-targets-none = There is nothing to refer to yet: no image, no table, no 
 # A box to tick: what is chosen is referred to by the number of the page it stands on.
 figures-targets-by-page = By its page number
 
+## Fields: names and numbers in a text that follow what they say. These are the
+## names of what there is to choose among, and stand in the text where what a
+## field says is known only on the pages.
+
+figures-field-page = Page number
+figures-field-pages = Number of pages
+figures-field-title = Title
+figures-field-subtitle = Subtitle
+figures-field-author = Author
+figures-field-date = Date
+figures-field-place = Place
+figures-field-affiliation = Affiliation
+figures-field-email = Email
+figures-field-next = Page of the next box
+figures-field-previous = Page of the previous box
+# A number of its own for each label: how many there have been by now with the same words before it.
+figures-field-count = Count
+# The name and the number of an element of a level, by what the document calls the level: Chapter name, Scene number.
+figures-field-level-name = { $level } name
+figures-field-level-number = { $level } number
+# What a level is called there in a document that has none: by how deep the element stands.
+figures-field-deep = Level { $level }
+# Of an element, where the field says of none which it is.
+figures-field-name = Name
+figures-field-number = Number
+# Over how a count can be written: 1, i, a.
+figures-field-written = Written as
+# Which field it is, in the menu of a field in the text.
+figures-field-shows = Shows
+
 ## Shown by the stylesheet, where the page has no element for the words.
 
 figures-picture-absent = The image is not on this device

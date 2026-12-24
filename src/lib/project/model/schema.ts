@@ -10,7 +10,7 @@
 import { colourOf } from '$lib/util/colours';
 import { Schema, type MarkSpec, type NodeSpec } from 'prosemirror-model';
 import { tableNodes } from 'prosemirror-tables';
-import type { CiteItem, CiteMode } from '$lib/api/text';
+import { SAYS, type CiteItem, type CiteMode, type Says } from '$lib/api/text';
 
 /**
  * How a language is named where a passage says it is in one. The interface
@@ -603,7 +603,62 @@ const bodyNodes: Record<string, NodeSpec> = {
       node.attrs.label,
     ],
   },
+  /**
+   * A name or a number that follows when what it says is another: the
+   * number of the page, the title, the name of the chapter, how many there
+   * have been. One letter, and no part of the words: spelling, search and
+   * the count of words pass over it. `says` is which it is (`Says`), `of`
+   * which level a name or a number is of, by its id, `written` how a count
+   * is written, by an example, and `id` that by which words point to a
+   * count, which is given it when some first do. `marks` are the marks it
+   * has, as words have them: the shared document keeps no marks but those
+   * of words, so they stand here too (`editor/base/field-marks.ts`). What
+   * is not said is nothing, so that it is not stored.
+   */
+  field: {
+    group: 'inline',
+    inline: true,
+    atom: true,
+    draggable: true,
+    attrs: {
+      says: { default: 'title' },
+      of: { default: null },
+      written: { default: null },
+      id: { default: null },
+      marks: { default: null },
+    },
+    parseDOM: [
+      {
+        tag: 'span[data-field]',
+        getAttrs: (node) => {
+          const el = node as HTMLElement;
+          const says = saysOf(el.getAttribute('data-field'));
+          if (!says) return false;
+          return {
+            says,
+            of: el.getAttribute('data-of') || null,
+            written: el.getAttribute('data-written') || null,
+            id: el.getAttribute('data-id') || null,
+            marks: null,
+          };
+        },
+      },
+    ],
+    toDOM: (node) => [
+      'span',
+      {
+        'data-field': node.attrs.says,
+        'data-of': node.attrs.of || null,
+        'data-written': node.attrs.written || null,
+        'data-id': node.attrs.id || null,
+        class: 'doc-field',
+      },
+    ],
+  },
 };
+
+/** What a field says, from what may say it; nothing for what none does. */
+export const saysOf = (value: unknown): Says | null => SAYS.find((says) => says === value) ?? null;
 
 /** How wide a picture is, in hundredths of the width of the text. */
 export function figureWidth(value: unknown): number {
@@ -635,7 +690,7 @@ export function tableWidth(value: unknown): number {
 }
 
 /** What is said of a figure or a table, in the line that is its caption. */
-const SAID = '(text | hard_break | citation | math | crossref)*';
+const SAID = '(text | hard_break | citation | math | crossref | field)*';
 
 /**
  * Mathematics, in the notation of TeX, and figures. The picture of a figure

@@ -97,7 +97,7 @@ export interface Heading {
   /**
    * What stands where the name was to be that a name cannot hold, by the
    * names of its nodes (`citation`, `footnote`, `math`, `refmark`,
-   * `crossref`, `linemark`), each once, in the order they stand. Where
+   * `crossref`, `field`, `linemark`), each once, in the order they stand. Where
    * there is any, nothing is to be made of this.
    */
   holds: string[];

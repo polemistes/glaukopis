@@ -42,7 +42,7 @@ import type { Project } from '$lib/project/model/project.svelte';
 import { nowIso } from '$lib/project/model/origins';
 import { plain, sourceOf, type NewSource, type Source } from '$lib/project/model/sources';
 import { inlineText, readTitle } from '$lib/project/model/text';
-import type { Block, Inline } from '$lib/api/text';
+import type { Block, Inline, InlineText } from '$lib/api/text';
 import { topmost } from '$lib/project/model/tree';
 import {
   PROJECT,
@@ -425,18 +425,31 @@ function takeKinds(p: Project, carried: Portable, passages: Map<string, string>)
 
 /**
  * A text as it is to be written where it arrives: its kinds of paragraph
- * and of words named as they are there (`kind`), and words that point to
- * an element that came with it pointing to what it is there (`point`).
+ * and of words named as they are there (`kind`), words that point to
+ * an element that came with it pointing to what it is there (`point`), and
+ * a field of a part of the writer's own of what that is there (`part`).
  */
-function retold(blocks: Block[], kind: (id: string) => string, point: (id: string) => string) {
+function retold(
+  blocks: Block[],
+  kind: (id: string) => string,
+  point: (id: string) => string,
+  part: (id: string) => string,
+) {
+  const marks = (had: InlineText['marks']): InlineText['marks'] => {
+    const said = had.kind;
+    return said && typeof said === 'object' && typeof said.name === 'string'
+      ? { ...had, kind: { ...said, name: kind(said.name) } }
+      : had;
+  };
   const line = (inlines: Inline[]): Inline[] =>
     inlines.map((i): Inline => {
-      if (i.kind === 'text') {
-        const said = i.marks.kind;
-        if (said && typeof said === 'object' && typeof said.name === 'string')
-          return { ...i, marks: { ...i.marks, kind: { ...said, name: kind(said.name) } } };
-        return i;
-      }
+      if (i.kind === 'text') return { ...i, marks: marks(i.marks) };
+      if (i.kind === 'field')
+        return {
+          ...i,
+          ...(i.of ? { of: part(i.of) } : {}),
+          ...(i.marks ? { marks: marks(i.marks) } : {}),
+        };
       if (i.kind === 'crossref') return { ...i, target: point(i.target) };
       if (i.kind === 'footnote') return { ...i, content: line(i.content) };
       return i;
@@ -524,6 +537,7 @@ export function makePortable(
     const kindOf = (id: string) => passages.get(id) ?? id;
     // The parts of the writer's own they are set as, by the ids they have in this document.
     const parts = takeOwnParts(p, parent.id, carried.parts ?? []);
+    const partOf = (id: string) => parts.get(id) ?? id;
 
     // What the project it came from knew of the files the texts show, for those this one does not know.
     for (const { source, ...file } of carried.files ?? []) {
@@ -558,7 +572,7 @@ export function makePortable(
           copied: copied.at,
         });
       if (sources.length) p.addSourcesTo(id, sources);
-      const { blocks, line } = retold(e.text, kindOf, point);
+      const { blocks, line } = retold(e.text, kindOf, point, partOf);
       const title = n.get('title');
       const body = n.get('body');
       if (named && title instanceof Y.XmlFragment) writeName(title, line(e.name));

@@ -54,6 +54,7 @@ import {
 } from './inline';
 import { bool, jsonOf, num, ownSlugs, readPlist, str, writePlist, type Value } from './properties';
 import type { PassageKindRecord, RefRecord } from '$lib/project/model/types';
+import type { PointedAs } from './types';
 
 /** What writing and reading a text needs of the project it belongs to. */
 export interface TextContext {
@@ -1574,15 +1575,21 @@ const BLOCK_NAMES = new Set([
 export const takenName = (name: string): boolean =>
   !!KIND_FACTS[name] || BLOCK_NAMES.has(name) || RESERVED_NAMES.has(name);
 
-/** What a cross-reference may point to in these blocks: their figures, tables and equations. */
-export function targetsOf(
-  blocks: readonly Block[],
-  into = new Map<string, 'fig' | 'tab' | 'eq'>(),
-) {
+/** What a cross-reference may point to in these blocks: their figures, tables and equations, and their counts. */
+export function targetsOf(blocks: readonly Block[], into = new Map<string, PointedAs>()) {
+  const line = (inlines: readonly Inline[]) => {
+    for (const i of inlines)
+      if (i.kind === 'field' && i.id) into.set(i.id, 'count');
+      else if (i.kind === 'footnote') line(i.content);
+  };
   for (const b of blocks) {
-    if (b.kind === 'figure' && b.id) into.set(b.id, 'fig');
-    else if (b.kind === 'table') {
+    if (b.kind === 'paragraph') line(b.content);
+    else if (b.kind === 'figure') {
+      if (b.id) into.set(b.id, 'fig');
+      line(b.caption);
+    } else if (b.kind === 'table') {
       if (b.id) into.set(b.id, 'tab');
+      line(b.caption);
       for (const row of b.rows) for (const cell of row) targetsOf(cell.content, into);
     } else if (b.kind === 'equation' && b.id) into.set(b.id, 'eq');
     else if (b.kind === 'row') targetsOf(b.items, into);
@@ -1600,7 +1607,7 @@ export function textContext(opts: {
   /** The names the blocks of the writer's own kinds are written by; made from their names where not given. */
   slugs?: Map<string, string>;
   references: RefRecord[];
-  targets: Map<string, 'fig' | 'tab' | 'eq'>;
+  targets: Map<string, PointedAs>;
   /** Makes a kind of the writer's own of a name no kind has, and gives its id; without it, the name is the id. */
   make?: (name: string, words: boolean) => string;
   /** Told of words that would not read back the same, as `InlineWriting.unsure` is. */

@@ -108,7 +108,8 @@ pub enum Inline {
         /// How a count is written, by an example: `1`, `i`, `I`, `a`, `A`.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         written: Option<String>,
-        /// Of a count, by which words in the text point to it.
+        /// Of a count, by which words in the text point to it. Of any other, by which what it says is told
+        /// to who shows the text without its pages.
         #[serde(default, skip_serializing_if = "String::is_empty")]
         id: String,
         /// The marks it has, as words have them.

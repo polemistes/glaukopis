@@ -2,6 +2,7 @@
   import { t } from '$lib/i18n';
   import Button from '$lib/ui/Button.svelte';
   import Dialog from '$lib/ui/Dialog.svelte';
+  import { fieldName } from '$lib/figures/fields';
   import { compare, type Compared } from './compare';
   import type { Project } from './model/project.svelte';
   import { blocksText } from './model/text';
@@ -25,13 +26,13 @@
   const names = $derived(
     copy && original ? compare(original.title, copy.title) : ([] as Compared[]),
   );
+  /** The words of a text, in which a field is what it is called. */
+  const wordsOf = (element: string) =>
+    blocksText(project.blocksOf(element), true, (field) =>
+      fieldName(field, { project, at: element }),
+    );
   const texts = $derived(
-    copy && original
-      ? compare(
-          blocksText(project.blocksOf(original.id), true),
-          blocksText(project.blocksOf(id), true),
-        )
-      : ([] as Compared[]),
+    copy && original ? compare(wordsOf(original.id), wordsOf(id)) : ([] as Compared[]),
   );
   const alike = $derived(
     names.every((p) => p.status === 'same') && texts.every((p) => p.status === 'same'),

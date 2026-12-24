@@ -463,6 +463,8 @@ pub struct Read {
     pub asked: Vec<AskedLine>,
     /// What the fields in its texts count, in the order they are written in (`fields.rs`).
     pub counts: Vec<Count>,
+    /// What its other fields say, where that is known without the pages, of those that have an id: by that.
+    pub fields: HashMap<String, String>,
     /// Where each work of a bibliography stands in the row: by the number of
     /// the element that has that, and the key of the work.
     pub works: HashMap<(usize, Arc<str>), usize>,
@@ -641,8 +643,10 @@ pub(crate) fn read_counted(
         Target::Thing(written) => Some(((*id).to_owned(), written.clone())),
         Target::Count(n) => {
             let count = &reader.out.counts[*n];
-            let whole = format!("{}{}", count.before, count.number);
-            let (called, number) = (whole.clone() + &count.closes(), count.number.clone());
+            let up_to = format!("{}{}", count.before, count.number);
+            let (called, number) = (up_to.clone() + &count.closes(), count.number.clone());
+            // Of what is only called by the count in what is kept with it, nothing stands before it.
+            let whole = if count.id == **id { up_to } else { String::new() };
             Some(((*id).to_owned(), Written { whole, called, number, label: count.label().to_owned() }))
         }
         Target::Element { .. } => None,

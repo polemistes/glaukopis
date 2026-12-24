@@ -80,6 +80,43 @@ export interface InlineRefMark {
   label: string;
 }
 
+/** What a field says: `Says` in `crates/document/`, which tells what each is. */
+export const SAYS = [
+  'page',
+  'pages',
+  'title',
+  'subtitle',
+  'author',
+  'date',
+  'place',
+  'affiliation',
+  'email',
+  'name',
+  'number',
+  'count',
+  'next',
+  'previous',
+] as const;
+export type Says = (typeof SAYS)[number];
+
+/**
+ * A name or a number that follows when what it says is another: the number
+ * of the page, the title, the name of the chapter, how many figures there
+ * have been. One letter of its text, and no part of the words.
+ */
+export interface InlineField {
+  kind: 'field';
+  says: Says;
+  /** Of a name or a number of an element: which one, by the id of a level, or by how deep its name stands (`1`). */
+  of?: string;
+  /** How a count is written, by an example: `i`, `a`; nothing for figures. */
+  written?: string;
+  /** Of a count, by which words in the text point to it; nothing until some do. */
+  id?: string;
+  /** The marks it has, as words have them. */
+  marks?: InlineText['marks'];
+}
+
 /**
  * What the writer said of one line by hand, where lines are numbered:
  * a mark at the start of the line — the first thing in its
@@ -111,6 +148,7 @@ export type Inline =
   | InlineMath
   | InlineCrossRef
   | InlineRefMark
+  | InlineField
   | InlineLineMark;
 
 /** Where something stands, when it is not where the design has it: see `project/model/schema.ts`. */

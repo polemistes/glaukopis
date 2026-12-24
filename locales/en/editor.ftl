@@ -248,6 +248,8 @@ editor-enter-paragraph = Paragraph break
 editor-enter-line = Line break
 editor-image = Image
 editor-inline-number = Inline number…
+# A name or a number that follows what it says: a menu of those there are.
+editor-field = Field
 
 ## The numbering of lines, in two windows, and the side of the annotations (stage 2 of the contributors and the lines)
 # The title of the window, and the item of the text's right-click menu that opens it.

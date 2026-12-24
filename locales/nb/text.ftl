@@ -16,6 +16,7 @@ text-holds-footnote = en note
 text-holds-math = en formel
 text-holds-refmark = et tall i linjen
 text-holds-crossref = en kryssreferanse
+text-holds-field = et felt
 text-holds-linemark = et tall eller ord i margen
 text-holds-other = noe et navn ikke kan romme
 text-join = Slå sammen med elementet over

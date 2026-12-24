@@ -1,7 +1,7 @@
 /**
  * What the window shows of the design of a document where its text is
- * written: how tables and figures stand there, and the numbers of its
- * headings, figures, tables and formulas, told by what makes its pages.
+ * written: how tables and figures stand there, the numbers of its
+ * headings, figures, tables, formulas and counts, and what fields say, told by what makes its pages.
  * Mirrors `commands/design.rs` and `crates/core/src/export/form/window.rs`.
  */
 
@@ -81,7 +81,10 @@ export interface DesignShown {
   kinds: Record<string, ShownKind>;
 }
 
-/** A number as it is written: before the thing, *Figure 2.*; where it is spoken of, *Figure 2*; and alone, *2*. */
+/**
+ * A number as it is written: before the thing, *Figure 2.*; where it is spoken of, *Figure 2*; and alone, *2*. Of an
+ * image that is called by the count in its caption nothing stands before it, and `whole` is empty.
+ */
 export interface Written {
   whole: string;
   called: string;
@@ -94,8 +97,10 @@ export interface Written {
 export interface DesignNumbers {
   /** Of every element that has one, by its id. */
   elements: Record<string, Written>;
-  /** Of every figure, table and formula, by its id; one without a number has what such things are called. */
+  /** Of every figure, table, formula and count, by its id; one without a number has what such things are called. */
   things: Record<string, Written>;
+  /** What every other field says, by its id; one that only the pages can tell of is not there. */
+  fields: Record<string, string>;
   /** What every element is that is of a level or an other part, by the id of that: `chapter`. */
   is: Record<string, string>;
 }

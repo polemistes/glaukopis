@@ -243,7 +243,7 @@ export function documentsOf(project: ProjectRead): ReadDocument[] {
  * What words that point say in the document of an element. A document that
  * is searched is not open, and the numbers it is printed with are not known
  * here: what says itself that it has a label is counted one by one from the
- * beginning, each label by itself, and nothing else has a number. The document is walked from `top`:
+ * beginning, each label by itself, a count by the words before it, and nothing else has a number. The document is walked from `top`:
  * the tree under the project that is the document, or the project itself,
  * for the whole of it.
  */
@@ -258,6 +258,15 @@ function pointersOf(project: ProjectRead, words: PointerWords, top: string): Map
       if (!root && e.name && !out.has(id))
         out.set(id, { kind: 'part', number: null, called: '', words: e.name });
       for (const s of e.set) {
+        if (s.kind === 'count') {
+          const before = s.before ?? '';
+          const n = (counted.get(`#${before}`) ?? 0) + 1;
+          counted.set(`#${before}`, n);
+          const called = `${before}${n}`.replace(/ /g, '\u00a0');
+          if (s.id && !out.has(s.id))
+            out.set(s.id, { kind: s.kind, number: String(n), called, words: s.words });
+          continue;
+        }
         const label = s.label;
         const number = label
           ? String(counted.set(label, (counted.get(label) ?? 0) + 1).get(label))

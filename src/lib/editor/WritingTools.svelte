@@ -31,6 +31,7 @@
   import AlignLeft from '@lucide/svelte/icons/align-left';
   import Bold from '@lucide/svelte/icons/bold';
   import BookType from '@lucide/svelte/icons/book-type';
+  import Brackets from '@lucide/svelte/icons/brackets';
   import ChevronDown from '@lucide/svelte/icons/chevron-down';
   import Clapperboard from '@lucide/svelte/icons/clapperboard';
   import Code from '@lucide/svelte/icons/code';
@@ -74,6 +75,7 @@
   import { commentsUi } from '$lib/comments/ui.svelte';
   import { languageName, newTextLanguage, t, TEXT_LANGUAGES } from '$lib/i18n';
   import { keysFor, kindKeys as keysOfDigit } from '$lib/shell/keys.svelte';
+  import { fieldItems } from '$lib/figures/field-view.svelte';
   import { showPictures } from '$lib/figures/images.svelte';
   import { documents, templateUsedCached, typeAtCached } from '$lib/document/documents.svelte';
   import { insertPartItems } from '$lib/document/adding-parts';
@@ -92,6 +94,7 @@
   import {
     insertBreak,
     insertEquation,
+    insertField,
     insertFootnote,
     insertMath,
     kindMarkOf,
@@ -454,6 +457,13 @@
           shortcut: keysFor('writing-crossref'),
           disabled: !hooks?.point,
           action: () => hooks?.point?.(view),
+        },
+        {
+          kind: 'submenu',
+          label: t('editor-field'),
+          icon: Brackets,
+          disabled: !insertField({ says: 'title' })(view.state),
+          items: fieldItems(view),
         },
         {
           label: t('editor-inline-number'),

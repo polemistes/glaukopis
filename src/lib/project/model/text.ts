@@ -16,10 +16,12 @@
  */
 
 import * as Y from 'yjs';
-import { figureWidth, labelOf, flow, stand, tableWidth, type Labelled } from './schema';
+import { figureWidth, labelOf, flow, saysOf, stand, tableWidth, type Labelled } from './schema';
 import type { CiteItem, Numbering, Side } from '$lib/api/text';
 import { factsOf, NUMBERINGS, renamed, type BasedKind } from './families';
+import { asksOf, joinedOutline, outlineOf } from './outline';
 import type {
+  InlineField,
   InlineText,
   RefForm,
   InlineLineMark,
@@ -35,17 +37,19 @@ export function refForm(value: unknown): RefForm {
 }
 
 /**
- * Something that stands in a text by itself and may have a number in the
- * document: a figure or an equation. Kept with each element, in the order
+ * Something that stands in a text and may have a number in the
+ * document: a figure, an equation, a count. Kept with each element, in the order
  * they stand in, so that they can be numbered without reading the texts.
  */
 export interface SetOff {
-  kind: 'figure' | 'equation' | 'table';
+  kind: 'figure' | 'equation' | 'table' | 'count';
   id: string;
-  /** Its label: null where it is as is said for all of its kind, empty for none. */
+  /** Its label: null where it is as is said for all of its kind, empty for none. Of a count, nothing: that is what stands before it. */
   label: string | null;
-  /** What tells it from the others, in words: what is said of a figure, the formula of an equation. */
+  /** What tells it from the others, in words: what is said of a figure, the formula of an equation, what comes after a count. */
   words: string;
+  /** Of a count: the words before it in its paragraph. */
+  before?: string;
   /** Of a figure: its picture. */
   file?: string;
   extension?: string;
@@ -125,6 +129,39 @@ export function everyOf(value: unknown): number | null {
 
 const text = (value: unknown): string => (typeof value === 'string' ? value : '');
 
+/** Marks as they are kept, by the names the schema has: one that holds nothing as `true`. */
+function marksOf(held: unknown): InlineText['marks'] {
+  const marks: InlineText['marks'] = {};
+  if (!held || typeof held !== 'object') return marks;
+  for (const [name, value] of Object.entries(held)) {
+    if (value == null || value === false) continue;
+    marks[plainMark(name)] = typeof value === 'object' ? (value as Record<string, unknown>) : true;
+  }
+  return marks;
+}
+
+/** A field with what it says and no more; nothing where it says what no field does. */
+export function field(said: {
+  says: unknown;
+  of?: unknown;
+  written?: unknown;
+  id?: unknown;
+  marks?: unknown;
+}): InlineField | null {
+  const says = saysOf(said.says);
+  if (!says) return null;
+  const [of, written, id] = [text(said.of), text(said.written), text(said.id)];
+  const marks = marksOf(said.marks);
+  return {
+    kind: 'field',
+    says,
+    ...(of ? { of } : {}),
+    ...(written ? { written } : {}),
+    ...(id ? { id } : {}),
+    ...(Object.keys(marks).length ? { marks } : {}),
+  };
+}
+
 /**
  * The name of a mark as the schema has it. y-prosemirror keeps a mark that may
  * overlap itself under its name and eight signs after `--`; raised and lowered
@@ -143,13 +180,7 @@ function inlinesOf(parent: Y.XmlElement | Y.XmlFragment): Inline[] {
         attributes?: Record<string, unknown>;
       }[]) {
         if (typeof op.insert !== 'string' || !op.insert) continue;
-        const marks: InlineText['marks'] = {};
-        for (const [name, value] of Object.entries(op.attributes ?? {})) {
-          if (value == null || value === false) continue;
-          marks[plainMark(name)] =
-            typeof value === 'object' ? (value as Record<string, unknown>) : true;
-        }
-        out.push({ kind: 'text', text: op.insert, marks });
+        out.push({ kind: 'text', text: op.insert, marks: marksOf(op.attributes) });
       }
     } else if (child instanceof Y.XmlElement) {
       switch (child.nodeName) {
@@ -190,6 +221,11 @@ function inlinesOf(parent: Y.XmlElement | Y.XmlFragment): Inline[] {
         case 'refmark': {
           const label = text(child.getAttribute('label') as unknown).trim();
           if (label) out.push({ kind: 'refmark', label });
+          break;
+        }
+        case 'field': {
+          const got = field(child.getAttributes() as unknown as Parameters<typeof field>[0]);
+          if (got) out.push(got);
           break;
         }
         case 'linemark':
@@ -473,30 +509,34 @@ export function readTitle(fragment: Y.XmlFragment | undefined): Inline[] {
   return inlinesOf(fragment);
 }
 
-export function inlineText(inlines: Inline[], withNotes = false): string {
+/** What is told of a field in words, by who knows what it says or is called: nothing, where nobody says. */
+type FieldWords = (field: InlineField) => string;
+
+export function inlineText(inlines: Inline[], withNotes = false, field?: FieldWords): string {
   let out = '';
   for (const i of inlines) {
     if (i.kind === 'text') out += i.text;
     else if (i.kind === 'break') out += '\n';
     else if (i.kind === 'math') out += i.tex;
-    else if (i.kind === 'footnote' && withNotes) out += ` [${inlineText(i.content, true)}]`;
+    else if (i.kind === 'field') out += field?.(i) ?? '';
+    else if (i.kind === 'footnote' && withNotes) out += ` [${inlineText(i.content, true, field)}]`;
   }
   return out;
 }
 
-export function blocksText(blocks: Block[], withNotes = false): string {
+export function blocksText(blocks: Block[], withNotes = false, field?: FieldWords): string {
   const parts: string[] = [];
+  const line = (inlines: Inline[]) => inlineText(inlines, withNotes, field);
+  const within = (list: Block[]) => blocksText(list, withNotes, field);
   for (const b of blocks) {
-    if (b.kind === 'paragraph') parts.push(inlineText(b.content, withNotes));
-    else if (b.kind === 'parallel')
-      parts.push(blocksText(b.left, withNotes), blocksText(b.right, withNotes));
-    else if (b.kind === 'figure') parts.push(inlineText(b.caption, withNotes));
+    if (b.kind === 'paragraph') parts.push(line(b.content));
+    else if (b.kind === 'parallel') parts.push(within(b.left), within(b.right));
+    else if (b.kind === 'figure') parts.push(line(b.caption));
     else if (b.kind === 'equation') parts.push(b.tex);
-    else if (b.kind === 'row') parts.push(blocksText(b.items, withNotes));
+    else if (b.kind === 'row') parts.push(within(b.items));
     else if (b.kind === 'table') {
-      parts.push(inlineText(b.caption, withNotes));
-      for (const row of b.rows)
-        parts.push(row.map((cell) => blocksText(cell.content, withNotes)).join('\t'));
+      parts.push(line(b.caption));
+      for (const row of b.rows) parts.push(row.map((cell) => within(cell.content)).join('\t'));
     }
   }
   return parts.join('\n');
@@ -538,8 +578,11 @@ export function countWords(text: string): number {
 const WORD = /[\p{Alphabetic}\p{N}\p{M}]+(?:['’\-][\p{Alphabetic}\p{N}\p{M}]+)*/gu;
 
 export interface BodyFacts {
-  /** The figures and equations, in the order they stand in. */
+  /** The figures, the equations and the counts, in the order they stand in. */
   set: SetOff[];
+  /** As much of the text as their numbers go by, and what its fields ask for: see `outline.ts`. */
+  outline: Block[];
+  asks: string[];
   /** Without text, and without anything else that is part of a document. */
   empty: boolean;
   words: number;
@@ -565,6 +608,7 @@ export interface BodyFacts {
  */
 export function joinedFacts(parts: BodyFacts[]): BodyFacts {
   const set: SetOff[] = [];
+  const asks = new Set<string>();
   const cited = new Set<string>();
   const uses = new Set<string>();
   let empty = true;
@@ -574,6 +618,7 @@ export function joinedFacts(parts: BodyFacts[]): BodyFacts {
   let noteWords = 0;
   for (const f of parts) {
     for (const s of f.set) set.push(s);
+    for (const ask of f.asks) asks.add(ask);
     for (const id of f.cited) cited.add(id);
     for (const id of f.uses) uses.add(id);
     empty &&= f.empty;
@@ -582,8 +627,31 @@ export function joinedFacts(parts: BodyFacts[]): BodyFacts {
     placedNotes += f.placedNotes;
     noteWords += f.noteWords;
   }
-  return { set, empty, words, cited: [...cited], notes, placedNotes, noteWords, uses: [...uses] };
+  const outline = set.length
+    ? joinedOutline(
+        parts.map((f) => ({ outline: f.outline, counts: f.set.some((s) => s.kind === 'count') })),
+      )
+    : [];
+  return {
+    set,
+    outline,
+    asks: [...asks],
+    empty,
+    words,
+    cited: [...cited],
+    notes,
+    placedNotes,
+    noteWords,
+    uses: [...uses],
+  };
 }
+
+/** What comes after a count in its line, without the stop and the space between the two: what tells it from the others. */
+const afterCount = (line: Inline[], at: number): string =>
+  inlineText(line.slice(at + 1))
+    .replace(/^[\s.:)\]–—]+/, '')
+    .replace(/\s+/g, ' ')
+    .trim();
 
 export function bodyFacts(blocks: Block[]): BodyFacts {
   const cited: string[] = [];
@@ -595,12 +663,13 @@ export function bodyFacts(blocks: Block[]): BodyFacts {
   let placedNotes = 0;
   /** What the notes say. */
   let noted = '';
-  /** Figures, formulas, tables and breaks: what is part of a document without being words. */
+  /** Figures, formulas, tables, fields and breaks: what is part of a document without being words. */
   let set = 0;
   const setOff: SetOff[] = [];
+  const fields: InlineField[] = [];
   let text = '';
   const visitInlines = (inlines: Inline[]) => {
-    for (const i of inlines) {
+    for (const [at, i] of inlines.entries()) {
       if (i.kind === 'text') {
         text += i.text;
         const kind = i.marks.kind;
@@ -610,6 +679,20 @@ export function bodyFacts(blocks: Block[]): BodyFacts {
         // A formula in the line stands for a word, and so do words that point.
         text += ' x ';
         set++;
+      } else if (i.kind === 'field') {
+        // No word, but part of the document.
+        set++;
+        fields.push(i);
+        const kind = i.marks?.kind;
+        if (kind && typeof kind === 'object') use(kind.name);
+        if (i.says === 'count')
+          setOff.push({
+            kind: 'count',
+            id: i.id ?? '',
+            label: null,
+            words: afterCount(inlines, at),
+            before: inlineText(inlines.slice(0, at)).replace(/\s+/g, ' ').trimStart(),
+          });
       } else if (i.kind === 'citation') {
         for (const item of i.items) if (!cited.includes(item.id)) cited.push(item.id);
       } else if (i.kind === 'footnote') {
@@ -670,6 +753,8 @@ export function bodyFacts(blocks: Block[]): BodyFacts {
   visit(blocks);
   return {
     set: setOff,
+    outline: outlineOf(blocks),
+    asks: asksOf(fields),
     empty: !text.trim() && !cited.length && !notes && !set,
     words: countWords(text),
     cited,

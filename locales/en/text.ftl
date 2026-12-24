@@ -19,6 +19,7 @@ text-holds-footnote = a note
 text-holds-math = a formula
 text-holds-refmark = an inline number
 text-holds-crossref = a cross-reference
+text-holds-field = a field
 text-holds-linemark = a number or words in the margin
 text-holds-other = something a name cannot hold
 text-join = Join to the element above

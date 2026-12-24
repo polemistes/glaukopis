@@ -276,9 +276,13 @@ fn what_is_no_project_file_is_refused() {
         zip.finish().unwrap().into_inner()
     };
     assert_eq!(kind_of(zip_of(&[("other.txt", b"x")])), "This is not a document file of Glaukopis.");
+    let later = FORMAT + 1;
+    let manifest = format!(r#"{{"format": {later}, "name": "Later"}}"#);
     assert_eq!(
-        kind_of(zip_of(&[("manifest.json", br#"{"format": 4, "name": "Later"}"#), ("document.bin", b"x")])),
-        "This document file was written by a later version of Glaukopis (form 4). Update Glaukopis to open it."
+        kind_of(zip_of(&[("manifest.json", manifest.as_bytes()), ("document.bin", b"x")])),
+        format!(
+            "This document file was written by a later version of Glaukopis (form {later}). Update Glaukopis to open it."
+        )
     );
     assert_eq!(
         kind_of(zip_of(&[("manifest.json", br#"{"format": 1, "name": "Empty"}"#)])),

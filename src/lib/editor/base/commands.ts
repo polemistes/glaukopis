@@ -10,8 +10,9 @@ import {
   type EditorState,
 } from 'prosemirror-state';
 import { renamed, type BasedKind } from '$lib/project/model/families';
-import type { RefForm } from '$lib/api/text';
+import type { InlineField, RefForm } from '$lib/api/text';
 import { newId } from '$lib/util/id';
+import { FIELD } from './field-marks';
 import { catalogueKindOf, specOf } from './kinds';
 import { bodySchema } from '$lib/project/model/schema';
 import type { CiteItem, CiteMode } from '$lib/api/text';
@@ -248,7 +249,7 @@ export function kindMarkOf(state: EditorState): { name: string; lang: string } |
   let found: Mark | undefined;
   state.doc.nodesBetween(from, to, (node) => {
     if (found) return false;
-    if (node.isText) found = type.isInSet(node.marks);
+    if (node.isText || node.type.name === FIELD) found = type.isInSet(node.marks);
     return !found;
   });
   return found ? kindAttrs(found) : null;
@@ -307,7 +308,7 @@ export function languageOf(state: EditorState): string | null {
   else
     state.doc.nodesBetween(from, to, (node) => {
       if (found) return false;
-      if (node.isText) found = type.isInSet(node.marks);
+      if (node.isText || node.type.name === FIELD) found = type.isInSet(node.marks);
       return !found;
     });
   const tag = typeof found?.attrs.tag === 'string' ? found.attrs.tag.trim() : '';
@@ -568,6 +569,22 @@ export function insertCrossRef(target: string, form: RefForm = 'full'): Command 
       dispatch(
         state.tr.replaceSelectionWith(type.create({ target, form }), false).scrollIntoView(),
       );
+    return true;
+  };
+}
+
+/** A field where the cursor is, with the marks that words written there would have. */
+export function insertField(said: Pick<InlineField, 'says' | 'of'>): Command {
+  return (state, dispatch) => {
+    const type = state.schema.nodes[FIELD];
+    if (!type) return false;
+    const { $from, $to } = state.selection;
+    if (!$from.sameParent($to) || !$from.parent.inlineContent) return false;
+    if (!$from.parent.canReplaceWith($from.index(), $to.index(), type)) return false;
+    if (dispatch) {
+      const field = type.create({ says: said.says, of: said.of ?? null });
+      dispatch(state.tr.replaceSelectionWith(field).scrollIntoView());
+    }
     return true;
   };
 }

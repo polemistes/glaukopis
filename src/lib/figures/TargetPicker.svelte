@@ -1,8 +1,10 @@
 <script lang="ts">
   /**
-   * Where what the text is to point to is chosen: a figure, an equation, or
-   * a part of the document of the element in view.
+   * Where what the text is to point to is chosen: a figure, an equation, a
+   * count, or a part of the document of the element in view. The counts stand
+   * under what they count, as the writer calls that.
    */
+  import Brackets from '@lucide/svelte/icons/brackets';
   import Heading from '@lucide/svelte/icons/heading';
   import Image from '@lucide/svelte/icons/image';
   import Search from '@lucide/svelte/icons/search';
@@ -34,12 +36,24 @@
 
   const numbers = $derived(numbering.of(project, request.at));
 
-  const GROUPS = $derived<{ kind: Pointed['kind']; heading: string }[]>([
-    { kind: 'figure', heading: t('figures-targets-figures') },
-    { kind: 'table', heading: t('figures-targets-tables') },
-    { kind: 'equation', heading: t('figures-targets-equations') },
-    { kind: 'part', heading: t('figures-targets-parts') },
-  ]);
+  const ORDER: Pointed['kind'][] = ['figure', 'table', 'equation', 'count', 'part'];
+  /** What stands over one in the list: what it is, or of a count what it counts, where that is a word. */
+  const headingOf = (p: Pointed): string => {
+    switch (p.kind) {
+      case 'figure':
+        return t('figures-targets-figures');
+      case 'table':
+        return t('figures-targets-tables');
+      case 'equation':
+        return t('figures-targets-equations');
+      case 'count':
+        return /\p{L}/u.test(p.label ?? '') ? p.label! : t('figures-field-count');
+      case 'part':
+        return t('figures-targets-parts');
+    }
+  };
+  /** By what it is known here: a count that nothing points to yet has no id. */
+  const keyOf = (p: Pointed) => p.id || (p.kind === 'count' ? `${p.element} ${p.nth}` : '');
 
   /** What is called what: "Figure 2", "(1)", "2.1". */
   const called = (p: Pointed) => (p.kind === 'part' ? (p.number ?? '') : pointerText(p, 'full'));
@@ -49,13 +63,20 @@
     const seen = new Set<string>();
     const found = numbers.all.filter((p) => {
       // What has nothing to be pointed by, or stands in the document twice, is offered once or not at all.
-      if (!p.id || seen.has(p.id)) return false;
-      seen.add(p.id);
-      if (p.kind === 'equation' && p.number === null) return false;
+      const key = keyOf(p);
+      if (!key || seen.has(key)) return false;
+      seen.add(key);
+      if ((p.kind === 'equation' || p.kind === 'count') && p.number === null) return false;
       const hay = `${called(p)} ${p.words}`.toLowerCase();
       return words.every((w) => hay.includes(w));
     });
-    return GROUPS.flatMap((g) => found.filter((p) => p.kind === g.kind));
+    return ORDER.flatMap((kind) => {
+      const those = found.filter((p) => p.kind === kind);
+      // Under each heading those that it is of, in the order in which the first of each stands.
+      return [...new Set(those.map(headingOf))].flatMap((heading) =>
+        those.filter((p) => headingOf(p) === heading),
+      );
+    });
   });
 
   $effect(() => {
@@ -71,7 +92,11 @@
       ?.scrollIntoView({ block: 'nearest' });
   });
 
-  const pick = (target: Pointed) => request.onpick(target, byPage ? 'page' : 'full');
+  function pick(target: Pointed) {
+    // The first time that something points to a count, it is given what it is pointed to by.
+    const id = target.id || project.countId(target.element, target.nth ?? 0);
+    if (id) request.onpick({ ...target, id }, byPage ? 'page' : 'full');
+  }
 
   function onkeydown(event: KeyboardEvent) {
     const n = rows.length;
@@ -117,9 +142,9 @@
     </div>
 
     <div class="results" bind:this={list} role="listbox" aria-label={t('figures-targets-results')}>
-      {#each rows as row, i (row.id)}
-        {#if i === 0 || rows[i - 1].kind !== row.kind}
-          <div class="heading">{GROUPS.find((g) => g.kind === row.kind)?.heading}</div>
+      {#each rows as row, i (keyOf(row))}
+        {#if i === 0 || headingOf(rows[i - 1]) !== headingOf(row)}
+          <div class="heading">{headingOf(row)}</div>
         {/if}
         {@const shown =
           row.kind === 'figure' && row.file
@@ -146,6 +171,8 @@
               <Table size={15} />
             {:else if row.kind === 'equation'}
               <Sigma size={15} />
+            {:else if row.kind === 'count'}
+              <Brackets size={15} />
             {:else}
               <Heading size={15} />
             {/if}

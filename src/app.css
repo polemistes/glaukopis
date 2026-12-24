@@ -1196,6 +1196,27 @@ span.math.selected {
   background: var(--danger-soft);
   color: var(--danger);
 }
+/* A field: what it says, and quieter what it is called where that is known only on the pages. */
+.doc-field {
+  padding: 0.02em 0.16em;
+  border-radius: 4px;
+  background: var(--accent-softer);
+  color: var(--accent-strong);
+  font-variant-numeric: lining-nums;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  cursor: pointer;
+  transition: background var(--fast) var(--ease);
+}
+.doc-field.named {
+  color: var(--ink-3);
+}
+.prose:not(.static) .doc-field:hover,
+.doc-field.selected,
+.doc-field.ProseMirror-selectednode {
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 1px var(--accent);
+}
 .note-panel.formula-panel,
 .note-panel.figure-panel {
   border-top-color: var(--accent);

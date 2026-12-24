@@ -54,7 +54,7 @@ interface Written {
 }
 
 /** The numbers of the document the text of an editor is part of, and what the document calls things. */
-function documentOf(
+export function documentOf(
   view: EditorView,
 ): { numbers: Numbers; element: string; at: string; shown?: DesignShown } | null {
   const hooks = hooksOf.get(view);

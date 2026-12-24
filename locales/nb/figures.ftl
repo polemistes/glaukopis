@@ -134,6 +134,36 @@ figures-targets-none = Det er ingenting å vise til ennå: ikke noe bilde, ingen
 # En boks å krysse av i: det som velges, vises det til med nummeret på siden det står på.
 figures-targets-by-page = Med sidetallet
 
+## Felt: navn og tall i en tekst som følger det de sier. Dette er navnene på
+## dem man kan velge blant, og de står i teksten der det et felt sier, bare er
+## kjent på sidene.
+
+figures-field-page = Sidetall
+figures-field-pages = Antall sider
+figures-field-title = Tittel
+figures-field-subtitle = Undertittel
+figures-field-author = Forfatter
+figures-field-date = Dato
+figures-field-place = Sted
+figures-field-affiliation = Tilknytning
+figures-field-email = E-post
+figures-field-next = Siden til neste boks
+figures-field-previous = Siden til forrige boks
+# Et eget tall for hver etikett: hvor mange det til nå har vært med de samme ordene foran.
+figures-field-count = Løpenummer
+# Navnet og nummeret til et element på et nivå, etter det dokumentet kaller nivået: Kapittel, navn; Scene, nummer.
+figures-field-level-name = { $level }, navn
+figures-field-level-number = { $level }, nummer
+# Hva et nivå kalles der i et dokument som ikke har noen: etter hvor dypt elementet står.
+figures-field-deep = Nivå { $level }
+# Til et element, der feltet ikke sier hvilket det er.
+figures-field-name = Navn
+figures-field-number = Nummer
+# Over hvordan et løpenummer kan skrives: 1, i, a.
+figures-field-written = Skrives som
+# Hvilket felt det er, i menyen til et felt i teksten.
+figures-field-shows = Viser
+
 ## Vist av stilarket, der siden ikke har noe element for ordene.
 
 figures-picture-absent = Bildet finnes ikke på denne enheten

@@ -45,6 +45,7 @@ import type {
 import { partOf, type PartSpec } from './parts';
 import { ownKindsOf } from './changing/passage-kinds';
 import type { Project } from './project.svelte';
+import { outlineAsked } from './outline';
 import { readTitle } from './text';
 import type { Block, Inline } from '$lib/api/text';
 import type { Contributor } from '$lib/api/people';
@@ -296,33 +297,50 @@ interface Reading {
 /** The id by which something numbered is asked about: the element it stands in, and the how manieth in that it is. */
 export const numberedId = (element: string, nth: number) => `${element}#${nth}`;
 
+/** The id by which what a field says of its element or its document is asked about, by what it asks for (`askOf`). */
+export const askedId = (element: string, ask: string) => `${element}?${ask}`;
+
 /**
  * An element as a document whose numbers are asked for: whether each element
- * has a name, and not which, and of the texts the figures, the tables and the
- * formulas, as each element keeps them (`numberedId`), so that no text is
- * read, and nothing in it is other for a word written.
+ * has a name, and not which, and of the texts as much as the numbers in them
+ * go by (`outline.ts`), so that no text is read, and nothing in it is other
+ * for a word written elsewhere than right before a count. The names, and what
+ * is told of the document, are there only where some field says them.
  */
 export function outlineDocument(project: Project, id: string): OutlineDocument {
   const named: Inline[] = [{ kind: 'text', text: '-', marks: {} }];
-  const none = { caption: [], width: 0 };
+  let says = new Set<string>();
+  for (const { asks } of project.nodes.values())
+    if (asks.length) says = new Set([...says, ...asks.map((ask) => ask.split(':')[0])]);
+  const names = says.delete('name');
+  says.delete('number');
   const whole = built(project, id, {
-    blocks: (element) =>
-      (project.node(element)?.set ?? []).map(({ kind, label }, nth): Block => {
-        const id = numberedId(element, nth);
-        const labelled = label === null ? {} : { label };
-        switch (kind) {
-          case 'figure':
-            return { ...none, ...labelled, kind, id, file: '', extension: '', name: '', alt: '' };
-          case 'table':
-            return { ...none, ...labelled, kind, id, rows: [] };
-          case 'equation':
-            return { ...labelled, kind, id, tex: 'x' };
-        }
-      }),
-    name: (element) => (project.node(element)?.titleHtml.length ? named : []),
+    blocks: (element) => {
+      const { outline, asks } = project.node(element) ?? { outline: [], asks: [] };
+      return outlineAsked(
+        outline,
+        asks,
+        (nth) => numberedId(element, nth),
+        (ask) => askedId(element, ask),
+      );
+    },
+    name: (element) =>
+      !project.node(element)?.titleHtml.length
+        ? []
+        : names
+          ? readTitle(project.fragment(element, 'title') ?? undefined)
+          : named,
   });
-  const { language, parts, sections, order } = whole;
-  return { ...(language ? { language } : {}), parts, sections, order };
+  const { language, parts, sections, order, kinds } = whole;
+  const { title, subtitle, contributors, anonymous, date, identifiers } = whole;
+  return {
+    ...(language ? { language } : {}),
+    parts,
+    sections,
+    order,
+    ...(kinds?.length ? { kinds } : {}),
+    ...(says.size ? { title, subtitle, contributors, anonymous, date, identifiers } : {}),
+  };
 }
 
 function built(project: Project, id: string, read: Reading): ExportDocument {

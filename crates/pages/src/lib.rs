@@ -281,8 +281,11 @@ pub use read::colour::hex as hex_colour;
 // What the files that have no pages of ours are told of a document
 // ---------------------------------------------------------------------------
 
-/// Tells of every element, and the numbers of pictures, tables and formulas, as the pages have them.
+/// Tells of every element, and the numbers of pictures, tables, formulas and counts, as the pages have them.
 pub use tell::in_files::told;
+
+/// These numbers, and what the fields say that is known without the pages.
+pub use tell::in_files::InTexts;
 
 /// What is told of one element: its style, its number, and what it begins on.
 pub use tell::in_files::Told;

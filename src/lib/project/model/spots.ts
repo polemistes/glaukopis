@@ -11,6 +11,7 @@
 
 import * as Y from 'yjs';
 import type { Spot, Step, TextPlace } from '$lib/api/pages';
+import { saysOf } from './schema';
 
 /** How a text is read in one of the forms it is had in. */
 export interface Reading<N> {
@@ -41,6 +42,8 @@ function counted<N>(r: Reading<N>, node: N): boolean {
       return typeof r.said(node, 'target') === 'string' && r.said(node, 'target') !== '';
     case 'refmark':
       return full(r.said(node, 'label'));
+    case 'field':
+      return saysOf(r.said(node, 'says')) !== null;
     default:
       return true;
   }

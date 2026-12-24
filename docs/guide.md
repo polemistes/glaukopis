@@ -421,8 +421,8 @@ is under **More** (see *Glaukopis snippets, on a phone*).
 - **Insert** puts in what is not typed: a **Citation**, a **Note**, a
   **Comment**, an **Image**, a **Table**, a table from a file, a
   **Formula** in the line, an **Equation** on a line of its own, a
-  **Cross-reference**, an **Inline number**, two texts side by side, a page
-  break and a column break, and a **Part** of the document.
+  **Cross-reference**, a **Field**, an **Inline number**, two texts side by
+  side, a page break and a column break, and a **Part** of the document.
 
 **Insert** › **Part** adds a part of the document, such as an abstract or a
 bibliography, as an element of its own. First come the parts the document
@@ -448,6 +448,7 @@ Everything the tools do can be done from the keys, and much of it by typing:
 | Write a note | **Insert** › **Note**, or **Ctrl+Alt+F** |
 | Put in an image | **Insert** › **Image**, or **Ctrl+Alt+P**; or drop the file on the text; or paste |
 | Add a part of the document | **Insert** › **Part** |
+| Put in a page number, the name of the chapter, or a number that counts | **Insert** › **Field** (see *Fields*) |
 | Write a formula in the line | **Insert**, or **Ctrl+Alt+M** |
 | Write an equation on a line of its own | **Insert**, or **Ctrl+Alt+E** |
 | Set words in italics or bold | **Italic** or **Bold**, or **Ctrl+I**, **Ctrl+B** |
@@ -494,7 +495,7 @@ paragraph takes what is selected of the first for the name, and every
 paragraph after it whole for the text; one that begins at the very end of a
 paragraph or of a line and goes on into the next begins with the next.
 **What is not words**, a citation, a note, a formula, an inline number, a
-cross-reference, or a number or words set in the margin of the line, cannot
+cross-reference, a field, or a number or words set in the margin of the line, cannot
 stand in a name: where the paragraph, its line or what is selected holds
 any, nothing is made, and a message says what it holds. Take it out, or
 select the words without it, and press again. For an **empty element**, press **Enter** for an empty line,
@@ -538,13 +539,13 @@ between its cells. Nothing is added for italics or anything else. A program
 that takes more, as a word processor does, is given the lists as lists, the
 quotations as quotations and the italics as italics. Pasted into a text in
 Glaukopis, what you copied is what it was: its kinds of paragraph, its
-indents and numbers, its citations and its notes.
+indents and numbers, its citations, its fields and its notes.
 
 What a sign has done is undone by **Backspace**, should the sign have been
 meant as a sign.
 
-Notes, citations, formulas, images and cross-references each have a box of
-their own, which opens when they are pressed. The arrows go through the
+Notes, citations, formulas, images, cross-references and fields each have a box
+or a menu of their own, which opens when they are pressed. The arrows go through the
 text without opening them: what the cursor comes to is selected, and
 **Enter** opens it. **Backspace** at the beginning of a paragraph selects an
 image or a table that stands before it, and a second **Backspace** takes it
@@ -1125,8 +1126,9 @@ Where the text says *see figure 2*, the number should follow the image: if
 another image with the label *Figure* is put in before it, the text is to say
 *figure 3*. Make such a cross-reference with **Insert › Cross-reference…**, or
 **Ctrl+Alt+R**, and choose what it refers to: an image, a table, a numbered
-equation, or a part of the document, which is an element, by its name.
-They can be found by their captions.
+equation, a *Count* (see *Fields*), or a part of the document, which is an
+element, by its name. They can be found by their captions, and a *Count* by what
+stands after it. The counts stand under what they count, as *Plate*.
 
 The cross-reference then says what the document calls the thing:
 
@@ -1135,6 +1137,8 @@ The cross-reference then says what the document calls the thing:
   by the word the document has for such things, or by the number of its page;
 - an **equation** by its number as it stands beside it, *(1)*, or by the
   number alone;
+- a **count** by the words before it and its number, *Plate 3*, or by the number
+  alone; a parenthesis that opens before it is closed after it, *(3)*;
 - a **part** by its number where the headings are numbered, *2.1* or *Chapter
   2*, as its level writes it, and by its
   name where they are not, or whenever you choose the name;
@@ -1152,6 +1156,42 @@ In a PDF and on a web page a cross-reference leads to what it refers to when
 it is pressed. If that is taken away, or is not printed, it is shown as **?**
 in red where you write and as **[?]** on the page, and the export remarks on
 it.
+
+### Fields
+
+A field is a name or a number in a text that follows when what it says is
+another. Put one in with **Insert** › **Field**:
+
+- **Page number** and **Number of pages**;
+- **Title**, **Subtitle**, **Author**, **Affiliation**, **Email**, **Date** and
+  **Place**, as *Document properties* has them; the affiliation and the address are
+  those of the first author;
+- **Page of the next box** and **Page of the previous box**, in a text that goes
+  through several boxes;
+- **Count**, a number that counts;
+- for each level of the document its name and its number, by what the document
+  calls the level: **Chapter name** and **Chapter number**, **Scene name** and
+  **Scene number**. It is the chapter or the scene that the field stands in. A
+  document without levels has **Level 1 name** and **Level 1 number**.
+
+Where you write, a field shows what it says where that is known without the
+pages: the title, the author, the name and the number of the chapter, a count.
+Else it shows what it is called, in grey, as *Page number* does, and says it on
+the pages. So does one that has nothing to say, as *Author* in a document
+without one, which is not printed.
+
+**Count** says how many there have been by now with the same standing before it
+in its paragraph. *Figure* and a *Count* after it is *Figure 1* the first time and
+*Figure 2* the next, and *Plate* and a *Count* is *Plate 1*. So the label is what
+you write, and each is counted by itself. For numbers within a chapter, put
+**Chapter number** and a stop before the *Count*: *Figure 2.1*, *Figure 2.2*, and in
+the next chapter *Figure 3.1*. A cross-reference can refer to it (see above).
+
+Press a field for its menu. A *Count* has there how it is written: *1, 2, 3*;
+*i, ii, iii*; *I, II, III*; *a, b, c*; *A, B, C*. **Shows** makes it another field, and
+**Remove** takes it away. A field is set in bold, in italics or as a kind of words
+as the words about it are. It is no word: spelling, search and the count of words
+pass over it. Copied to another program it is what it shows.
 
 ### Inline numbers
 
@@ -6302,7 +6342,7 @@ what Glaukopis works from:
   its text is under it, with its kinds of paragraph as Org's blocks
   (`#+BEGIN_QUOTE`, `#+BEGIN_VERSE`, lists with `- `), its marks as Org's
   (`/italic/`, `*bold*`), its notes as `[fn::…]` and its citations as
-  `[cite:@key]`. What is said of an element (its part, how far it has come,
+  `[cite:@key]`, its fields as Org's macros, `{{{title}}}`. What is said of an element (its part, how far it has come,
   when it is, its associations with their words, arrows and colours, its
   *Document properties*) is in a drawer under its headline, and its
   comments in another. The reference styles the document holds follow

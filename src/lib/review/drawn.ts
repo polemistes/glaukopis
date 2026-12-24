@@ -24,7 +24,7 @@ const OURS = 'review-mark';
 
 /** What stands in drawn text as one sign, and is not gone into. */
 const ATOMS =
-  'span.citation, span.math, span.crossref, span.refmark, span.linemark, span.footnote, span.hard-break, br';
+  'span.citation, span.math, span.crossref, span.doc-field, span.refmark, span.linemark, span.footnote, span.hard-break, br';
 
 function elements(y: Y.XmlFragment): Y.XmlElement[] {
   return y.toArray().filter((c): c is Y.XmlElement => c instanceof Y.XmlElement);

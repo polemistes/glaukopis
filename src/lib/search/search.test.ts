@@ -85,6 +85,7 @@ const rich: Block[] = [
     { kind: 'crossref', target: 'f1', form: 'full' },
     { kind: 'break' },
     t('next line wrath'),
+    { kind: 'field', says: 'count' },
   ),
 ];
 
@@ -121,7 +122,7 @@ describe('the passages of a text', () => {
       ['line', 'wrath'],
       ['line', 'nine'],
       ['equation', ''],
-      ['line', `Before ${NO_TEXT} after ${NO_TEXT} and ${NO_TEXT}\nnext line wrath`],
+      ['line', `Before ${NO_TEXT} after ${NO_TEXT} and ${NO_TEXT}\nnext line wrath${NO_TEXT}`],
     ]);
     expect(passages[1].within).toEqual({ passage: 0, at: 50 });
     expect(passages[0].text[50]).toBe(NO_TEXT);
@@ -131,7 +132,7 @@ describe('the passages of a text', () => {
     const passages = bodyPassages(rich, LABELS);
     expect(passages[9].text).toBe('E = mc^2');
     expect(passages[10].text).toBe(
-      `Before (Nagy 1979, 73) after x^2 and Figure 1\nnext line wrath`,
+      `Before (Nagy 1979, 73) after x^2 and Figure 1\nnext line wrath${NO_TEXT}`,
     );
     // A note is a note still: its text is a passage of its own.
     expect(passages[0].text).toContain(NO_TEXT);

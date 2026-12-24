@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import * as Y from 'yjs';
 import { writeBody } from './blocks';
 import { Project } from './project.svelte';
-import { bodyFacts, paragraph, readBody } from './text';
+import { bodyFacts, joinedFacts, paragraph, readBody } from './text';
 import type { Block, Inline } from '$lib/api/text';
 import { PROJECT } from './types';
 
@@ -69,7 +69,7 @@ function long(paragraphs = 200) {
   /** What the record says of the text, against what reading it all says. */
   const same = () => {
     const whole = readBody(body());
-    const facts = bodyFacts(whole);
+    const facts = joinedFacts([bodyFacts(whole)]);
     const n = pr.node(id)!;
     expect(pr.blocksOf(id)).toEqual(whole);
     expect({
@@ -80,6 +80,8 @@ function long(paragraphs = 200) {
       placedNotes: n.placedNotes,
       noteWords: n.noteWords,
       set: n.set,
+      outline: n.outline,
+      asks: n.asks,
       uses: n.uses,
     }).toEqual(facts);
   };

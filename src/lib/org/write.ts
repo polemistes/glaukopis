@@ -20,7 +20,7 @@ import {
   writeHeldType,
   writePages,
 } from './properties';
-import type { OrgElement, OrgProject, OrgTextOptions } from './types';
+import type { OrgElement, OrgProject, OrgTextOptions, PointedAs } from './types';
 
 /**
  * The words of a writing that no way of writing reads back the same: said
@@ -96,7 +96,7 @@ function elementLines(
 /** The whole project as Org. */
 export function writeProject(p: OrgProject): string {
   const slugs = ownSlugs(p.paragraphKinds, takenName);
-  const targets = new Map<string, 'fig' | 'tab' | 'eq'>();
+  const targets = new Map<string, PointedAs>();
   for (const e of p.elements) targetsOf(e.blocks, targets);
   const unsure = unsureWords();
   const ctx = textContext({

@@ -10,11 +10,12 @@
  * text as `model/text.ts` gives it, `editors.ts`, which reads an editor, and
  * `replacing.ts`, which reads the project where it keeps the text.
  *
- * What is not text (a citation, a formula, words that point, a note) stands
+ * What is not text (a citation, a formula, words that point, a field, a note) stands
  * in a passage as one sign, U+FFFC, and nothing matches across it. Where
  * what stands outside the text is taken in, a citation stands as it is
  * shown, a formula as it is written in TeX, and words that point as what
- * they say; a note is one sign still, since its text is a passage of its own.
+ * they say; a note is one sign still, since its text is a passage of its own,
+ * and so is a field, which is no word.
  *
  * Where a search crosses paragraphs, the lines of a text that
  * follow one another are read as one, joined by a paragraph separator
@@ -38,7 +39,7 @@ export interface Labels {
   crossref(target: string, form: RefForm): string;
 }
 
-export type PieceKind = 'text' | 'break' | 'citation' | 'math' | 'crossref' | 'note';
+export type PieceKind = 'text' | 'break' | 'citation' | 'math' | 'crossref' | 'field' | 'note';
 
 /** A part of a passage: a run of text, or one thing that is not text. */
 export interface Piece {
@@ -78,7 +79,7 @@ const str = (value: unknown): string => (typeof value === 'string' ? value : '')
  * the one of the citations that were found (`found/gather.ts`), so that
  * they all read the same text with the same offsets. A citation, a note,
  * a formula and words that point are one sign (or, where `labels` are
- * given, what is shown of them); a break of the line is a new line; a
+ * given, what is shown of them), and so is a field; a break of the line is a new line; a
  * reference mark and a line mark are nothing, since they are no part of
  * the words, and so is a formula without TeX or words that point to
  * nothing, which show nothing. Of what this version does not know,
@@ -116,6 +117,8 @@ export function signOf(
         text: labels ? labels.crossref(target, refForm(attr('form'))) || '?' : NO_TEXT,
       };
     }
+    case 'field':
+      return { kind: 'field', text: NO_TEXT };
     case 'refmark':
     case 'linemark':
       return null;
@@ -132,6 +135,7 @@ const NODE_OF: Record<Exclude<Inline['kind'], 'text'>, string> = {
   math: 'math',
   crossref: 'crossref',
   refmark: 'refmark',
+  field: 'field',
   linemark: 'linemark',
 };
 

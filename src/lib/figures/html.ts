@@ -12,11 +12,12 @@
 import { citationLabel, isMissing } from '$lib/editor/base/references.svelte';
 import { figureWidth, foundAttrs, groundStyle, tableWidth } from '$lib/project/model/schema';
 import { isPictureName } from '$lib/files/pictures.svelte';
+import { fieldName } from './fields';
 import { languageName, t } from '$lib/i18n';
 import { colourOf } from '$lib/util/colours';
 import { groupingOf, type BasedKind } from '$lib/project/model/families';
 import { linesOf, stretches, stretchNumbers, type Shown } from '$lib/project/model/lines';
-import type { Block, Inline, InlineLineMark, ParagraphBlock } from '$lib/api/text';
+import type { Block, Inline, InlineLineMark, InlineText, ParagraphBlock } from '$lib/api/text';
 
 /** The notes met so far. */
 type Notes = { n: number };
@@ -39,45 +40,57 @@ function escape(text: string): string {
     .replace(/"/g, '&quot;');
 }
 
+/** Words, or a field, with the marks they have about them. */
+function marked(words: string, marks: InlineText['marks']): string {
+  let html = words;
+  if (marks.em) html = `<em>${html}</em>`;
+  if (marks.strong) html = `<strong>${html}</strong>`;
+  if (marks.smallcaps) html = `<span class="smallcaps">${html}</span>`;
+  if (marks.sup) html = `<sup>${html}</sup>`;
+  if (marks.sub) html = `<sub>${html}</sub>`;
+  if (marks.strike) html = `<s>${html}</s>`;
+  if (marks.underline) html = `<u>${html}</u>`;
+  if (marks.code) html = `<code>${html}</code>`;
+  // The ground of words, a highlight.
+  const ground = colourOf(marks.ground);
+  if (ground)
+    html = `<mark data-ground="${ground}" style="${escape(groundStyle(ground))}">${html}</mark>`;
+  // The language of a passage, inside any kind of words, as the editor has it: its name is told on hover.
+  const lang = marks.lang;
+  const tag = typeof lang === 'object' && typeof lang.tag === 'string' ? lang.tag.trim() : '';
+  if (tag)
+    html = `<span class="lang" lang="${escape(tag)}" title="${escape(languageName(tag))}">${html}</span>`;
+  // A kind of words: a foreign word with its language, the title of a work, a term.
+  const kind = marks.kind;
+  if (typeof kind === 'object' && typeof kind.name === 'string' && kind.name) {
+    const lang = typeof kind.lang === 'string' && kind.lang ? ` lang="${escape(kind.lang)}"` : '';
+    html = `<span class="kind" data-kind="${escape(kind.name)}"${lang}>${html}</span>`;
+  }
+  if (marks.link) html = `<a>${html}</a>`;
+  // A citation that was found, and is not yet tied to a reference.
+  const found = foundAttrs(marks.found);
+  if (found && !found.left)
+    html = `<span class="found" data-by="${escape(found.by)}" data-found-id="${escape(found.id)}">${html}</span>`;
+  return html;
+}
+
 function inlines(list: Inline[], notes: Notes): string {
   let out = '';
   for (const i of list) {
     switch (i.kind) {
       case 'text': {
         // A hard space is ringed as the editor rings it, for the marks of whitespace (`editor/hard-space.ts`).
-        let html = escape(i.text).replace(/\u00a0/g, HARD_SPACE_HTML);
-        if (i.marks.em) html = `<em>${html}</em>`;
-        if (i.marks.strong) html = `<strong>${html}</strong>`;
-        if (i.marks.smallcaps) html = `<span class="smallcaps">${html}</span>`;
-        if (i.marks.sup) html = `<sup>${html}</sup>`;
-        if (i.marks.sub) html = `<sub>${html}</sub>`;
-        if (i.marks.strike) html = `<s>${html}</s>`;
-        if (i.marks.underline) html = `<u>${html}</u>`;
-        if (i.marks.code) html = `<code>${html}</code>`;
-        // The ground of words, a highlight.
-        const ground = colourOf(i.marks.ground);
-        if (ground)
-          html = `<mark data-ground="${ground}" style="${escape(groundStyle(ground))}">${html}</mark>`;
-        // The language of a passage, inside any kind of words, as the editor has it: its name is told on hover.
-        const lang = i.marks.lang;
-        const tag = typeof lang === 'object' && typeof lang.tag === 'string' ? lang.tag.trim() : '';
-        if (tag)
-          html = `<span class="lang" lang="${escape(tag)}" title="${escape(languageName(tag))}">${html}</span>`;
-        // A kind of words: a foreign word with its language, the title of a work, a term.
-        const kind = i.marks.kind;
-        if (typeof kind === 'object' && typeof kind.name === 'string' && kind.name) {
-          const lang =
-            typeof kind.lang === 'string' && kind.lang ? ` lang="${escape(kind.lang)}"` : '';
-          html = `<span class="kind" data-kind="${escape(kind.name)}"${lang}>${html}</span>`;
-        }
-        if (i.marks.link) html = `<a>${html}</a>`;
-        // A citation that was found, and is not yet tied to a reference.
-        const found = foundAttrs(i.marks.found);
-        if (found && !found.left)
-          html = `<span class="found" data-by="${escape(found.by)}" data-found-id="${escape(found.id)}">${html}</span>`;
-        out += html;
+        const html = escape(i.text).replace(/\u00a0/g, HARD_SPACE_HTML);
+        out += marked(html, i.marks);
         break;
       }
+      case 'field':
+        // What it says is put in where it is shown (`figures/hydrate.svelte.ts`): here it is what it is called.
+        out += marked(
+          `<span class="doc-field named" data-field="${i.says}"${i.of ? ` data-of="${escape(i.of)}"` : ''}${i.id ? ` data-id="${escape(i.id)}"` : ''}>${escape(fieldName(i))}</span>`,
+          i.marks ?? {},
+        );
+        break;
       case 'break':
         out += BREAK;
         break;

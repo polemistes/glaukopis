@@ -50,8 +50,9 @@ use crate::written::times::now;
 /// them, of the second form, as a file that a version which would lose them
 /// refuses, by the guard it has always had. The third form
 /// is the notebook's reshaped into snippets, which no project says: a file
-/// is never written in it, and is read in it as in the second.
-pub const FORMAT: u32 = 3;
+/// is never written in it, and is read in it as in the second. The fourth is
+/// said by a project with a field in a text.
+pub const FORMAT: u32 = 4;
 /// What the name of a project file ends in.
 pub const ENDING: &str = "glaukopis";
 

@@ -17,6 +17,7 @@ import { prosemirrorToYXmlFragment } from 'y-prosemirror';
 import * as Y from 'yjs';
 import type { CiteItem, CiteMode } from '$lib/api/text';
 import { bodySchema } from '$lib/project/model/schema';
+import { fieldName } from '$lib/figures/fields';
 import { blocksHtml } from '$lib/figures/html';
 import { paragraph, readBody } from '$lib/project/model/text';
 import type { Block, Inline } from '$lib/api/text';
@@ -38,7 +39,7 @@ const text = (
 /**
  * The text with what a mind map cannot hold turned into words: citations
  * into what they read as, notes into their words in square brackets where
- * they stand, a reference mark into its label. Words that point to a
+ * they stand, a reference mark into its label, a field into what it is called. Words that point to a
  * figure or a part have nothing to point to, and are counted.
  */
 export function spoken(blocks: Block[], cite: Cite, left: LeftOut): Block[] {
@@ -51,6 +52,8 @@ export function spoken(blocks: Block[], cite: Cite, left: LeftOut): Block[] {
           return [text(' ['), ...line(i.content), text(']')];
         case 'refmark':
           return [text(`${i.label} `)];
+        case 'field':
+          return [text(fieldName(i), i.marks)];
         case 'crossref':
           leave(left, 'references');
           return [];

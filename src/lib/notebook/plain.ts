@@ -19,6 +19,8 @@ function withoutTaken(marks: InlineText['marks']): InlineText['marks'] {
 function plainInlines(list: Inline[]): Inline[] {
   return list.map((i): Inline => {
     if (i.kind === 'footnote') return { ...i, content: plainInlines(i.content) };
+    // A count put in twice is two counts, and nothing points to either yet.
+    if (i.kind === 'field') return { ...i, id: undefined };
     if (i.kind !== 'text' || !passageOf(i.marks)) return i;
     return { ...i, marks: withoutTaken(i.marks) };
   });

@@ -105,7 +105,7 @@ export function citationText(
 
 // ---- words that point ----
 
-export type PointedKind = 'figure' | 'table' | 'equation' | 'part';
+export type PointedKind = 'figure' | 'table' | 'equation' | 'count' | 'part';
 
 /** So many letters there are of what is said of something, at the most, where it is only named by that. */
 const IN_SHORT = 40;
@@ -189,4 +189,7 @@ export interface Pointed {
   /** Of a figure: its picture. */
   file?: string;
   extension?: string;
+  /** Of a count: the how manieth in its element it is, by which it is found where it has no id yet, and what it counts. */
+  nth?: number;
+  label?: string;
 }

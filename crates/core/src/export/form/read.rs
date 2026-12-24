@@ -528,8 +528,8 @@ impl Form {
     /// The same with the pictures that the design holds of its own, which are in this folder.
     pub fn with_pictures(doc: &mut Document, design: &Design, nearer: &Nearer, pictures: Option<&Path>) -> Form {
         name_all(doc);
-        let (told, things) = glaukopis_pages::told(doc, design, nearer);
-        let mut form = Form::told(doc, design, &told, things, pictures);
+        let (told, in_texts) = glaukopis_pages::told(doc, design, nearer);
+        let mut form = Form::told(doc, design, &told, in_texts.things, pictures);
         form.theres = settle(doc, design, &told, pictures);
         form
     }

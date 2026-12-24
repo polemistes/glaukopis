@@ -14,7 +14,7 @@
 
 import { ySyncPluginKey } from 'y-prosemirror';
 import * as Y from 'yjs';
-import { formOfMark, raiseForm } from './form';
+import { formOfMark, formOfNode, raiseForm } from './form';
 import { figureWidth, foundAttrs, GROUND, tableWidth } from './schema';
 import { colourOf } from '$lib/util/colours';
 import { newId } from '$lib/util/id';
@@ -22,6 +22,7 @@ import { blocksText, indentOf } from './text';
 import type {
   Block,
   Inline,
+  InlineField,
   InlineText,
   InlineLineMark,
   ParagraphBlock,
@@ -55,7 +56,7 @@ const BODY_MARKS = new Set([
 const TITLE_MARKS = new Set(['em', 'smallcaps', 'sup', 'sub']);
 
 /**
- * The form of the texts that the marks of the words written since
+ * The form of the texts that the marks of the words and the fields written since
  * `blockElements` began need, and what each element it made needs by them:
  * the elements are not in a document yet, and cannot be asked.
  */
@@ -164,6 +165,9 @@ function inlineChildren(inlines: Inline[], line: Line, known = BODY_MARKS): Chil
         if (line !== 'said' && i.label.trim())
           out.push(element('refmark', { label: i.label.trim() }));
         break;
+      case 'field':
+        out.push(fieldElement(i, known));
+        break;
       case 'linemark':
         // A line is a line of the text, not of a note or of what is said of a figure.
         if (line === 'text') out.push(lineMarkElement(i));
@@ -177,6 +181,22 @@ function inlineChildren(inlines: Inline[], line: Line, known = BODY_MARKS): Chil
     }
   }
   return out;
+}
+
+/** A field, with its marks as the plugin of the editors keeps them (`editor/base/field-marks.ts`). */
+function fieldElement(f: InlineField, known: Set<string>): Y.XmlElement {
+  const marks = Object.entries(attributesOf(f.marks ?? {}, known)).map(([name, held]) => [
+    name,
+    Object.keys(held as object).length ? held : true,
+  ]);
+  needed = Math.max(needed, formOfNode('field'));
+  return element('field', {
+    says: f.says,
+    of: f.of || null,
+    written: f.written || null,
+    id: f.id || null,
+    marks: marks.length ? Object.fromEntries(marks) : null,
+  });
 }
 
 /** A line mark: what it says, and nothing of what it does not. */
@@ -311,7 +331,7 @@ function setOff(block: Block): Y.XmlElement | null {
  * and tables that have no id are given one.
  */
 export function blockElements(blocks: readonly Block[]): Y.XmlElement[] {
-  // What the marks of the words written here need of the form of the texts: said of each element made (`sayFormOf`).
+  // What the marks of the words and the fields written here need of the form of the texts: said of each element made (`sayFormOf`).
   needed = 1;
   const out = plainElements(blocks);
   if (needed > 1) for (const made of out) needs.set(made, needed);

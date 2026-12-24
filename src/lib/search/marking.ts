@@ -119,7 +119,8 @@ function newRound() {
   round++;
 }
 
-const ATOMS = 'span.citation, span.math, span.crossref, span.footnote, span.hard-break, br';
+const ATOMS =
+  'span.citation, span.math, span.crossref, span.doc-field, span.footnote, span.hard-break, br';
 
 /** What stands in drawn text and is not read at all: a reference mark, the number of a line, a line mark. */
 const PASSED = 'span.refmark, span.line-number, span.linemark';

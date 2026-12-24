@@ -609,7 +609,7 @@ all settings, levels, page numbers, texts in step, *Keep page breaks*, the marks
   as today, and is right in both.
 - A new document is a *Plain document*, with nothing in its tree but the top.
 
-### 2. Fields in the text
+### 2. Fields in the text (done 2026-12-24)
 
 - A field in the schema of a text (`src/lib/project/model/schema.ts`), as one letter, shown in the text view as what it is
   called, or as what it says where that is the same everywhere. *Field* puts it in, where the other things are put in.
@@ -856,6 +856,17 @@ Each in a sentence or two, in plain words: what was not settled, what was chosen
 - **Pieces that do not depend on each other were built at the same time**, 5 beside 1 and 2, and each went into `main` when it was
   done.
 
+- ***Count* is *Løpenummer* in Bokmål**, and the fields are those that the words of a box have, with *Subtitle*, *Affiliation*, *Email*,
+  *Date* and *Place*, which the types need. Where a document has no levels, they are called *Level 1 name* and so on.
+- **What a count counts is all that stands before it in its paragraph**: *Plate* and *Plate* are counted together, and
+  *Harbour. Plate* is counted by itself.
+- **A field that has nothing to say in the text view** stands there grey with its name, so that it can be found and removed.
+- **In the readable copy of a project a field is a macro of Org's**, `{{{title}}}`, and what points to a count `[[count:id]]`. In
+  an Org file from elsewhere such stay as they are written.
+- **A field is one sign when one searches**, and is found by what it says.
+- **A count is given an id by the first that points to it**, which is no step of undo by itself.
+- **An image is called by the count in its caption** where words refer to it.
+
 ## To tell the owner
 
 When all is finished: what could be lost of the owner's own files, and what was thought of and not built.
@@ -864,3 +875,6 @@ When all is finished: what could be lost of the owner's own files, and what was 
   whole, unless it is said again, as it is read as said of the element's own pages. Where the typesetting was set to start is
   forgotten. An element that already had a type has pages of its own as soon as one is in it, also a document whose type was
   chosen and that was then brought into another.
+- **A project with a field in it cannot be opened by an earlier version of the program**, nor be shared with one. It says so, and
+  leaves the project as it is.
+- **On the phone** a paragraph with nothing in it but a citation or a field now counts as text.

@@ -191,6 +191,12 @@ language would use, not a transliteration of the English.
   *etikett*: the word the Norwegian Word has for the same thing in its dialog
   of captions (*Etikett: Figur*, *Ny etikett…*), and so the one most writers
   know; *figurtekst* and *bildetekst* are the caption, not the label.
+- **field** — a name or a number in a text that follows when what it says is
+  another: the number of the page, the title, the name of the chapter. In Bokmål
+  *felt*. The fields are called by what they say, *Page number*, *Chapter name*.
+- **count** — the field that says how many there have been by now with the same
+  words before it: *Figure 3*, *Plate 3*. In Bokmål *løpenummer*, since *telling* is
+  the act of counting and *nummer* is that of a chapter.
 - **figure** — said only of an image that has the label *Figure*, as in the
   list of figures. In Bokmål *figur*.
 - **caption** — the text under an image or over a table.

@@ -303,5 +303,17 @@ export const documentExportStop = (ticket: string) =>
   call<void>('document_export_stop', { ticket });
 export const openPath = (path: string, reveal = false) => call<void>('open_path', { path, reveal });
 
-/** A document without its texts: its elements, how they stand, and what in them may be numbered. */
-export type OutlineDocument = Pick<ExportDocument, 'language' | 'parts' | 'sections' | 'order'>;
+/**
+ * A document without its texts: its elements, how they stand, and what in them may be numbered, with the
+ * kinds of the writer's own; and what is told of it, where a field in a text says that.
+ */
+export type OutlineDocument = Pick<
+  ExportDocument,
+  'language' | 'parts' | 'sections' | 'order' | 'kinds'
+> &
+  Partial<
+    Pick<
+      ExportDocument,
+      'title' | 'subtitle' | 'contributors' | 'anonymous' | 'date' | 'identifiers'
+    >
+  >;

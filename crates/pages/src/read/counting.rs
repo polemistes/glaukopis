@@ -82,7 +82,8 @@ pub struct Sign(Vec<Part>);
 /// What a sign comes to for one thing.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
 pub struct Written {
-    /// As it stands before the thing: `Figure 2.`.
+    /// As it stands before the thing: `Figure 2.`. Empty where nothing does, as of an image that is called by the
+    /// count in its caption.
     pub whole: String,
     /// As it is called elsewhere: `Figure 2`.
     pub called: String,

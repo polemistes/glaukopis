@@ -278,7 +278,7 @@ export function holdsOf(pieces: Piece[]): Holds {
         if (i.marks.link) holds.links = true;
         if (passageOf(i.marks)) holds.passages = true;
         else if (i.text.trim()) holds.own = true;
-      } else if (i.kind === 'math' || i.kind === 'citation') holds.own = true;
+      } else if (i.kind === 'math' || i.kind === 'citation' || i.kind === 'field') holds.own = true;
     });
   }
   return holds;

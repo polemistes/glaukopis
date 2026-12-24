@@ -1246,6 +1246,7 @@ export const designNumbers: design.DesignNumbers = {
       "whole": "1"
     }
   },
+  "fields": {},
   "is": {},
   "things": {
     "f": {

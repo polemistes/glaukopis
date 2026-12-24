@@ -3,10 +3,11 @@
 //! a text cannot be written without, the same as they are there.
 //!
 //! [`Shown`] is of the design alone. [`Numbers`] is of the document: the
-//! number of every heading, figure, table and formula, told by the engine of
+//! number of every heading, figure, table, formula and count, told by the engine of
 //! the pages, so that the list, the diagram and the text call a chapter what
-//! the pages call it, and nothing is counted by two rules; and what each element is,
-//! a level or an other part, as the pages have it.
+//! the pages call it, and nothing is counted by two rules; what each element is,
+//! a level or an other part, as the pages have it; and what the fields say
+//! that tell of the document and of the element they stand in.
 
 use std::collections::BTreeMap;
 
@@ -17,7 +18,7 @@ use super::{Form, Hung, NearerSaid, Ruled};
 use crate::document::kinds::{self, OwnKind};
 use crate::document::{Document, Side, Stand};
 use crate::templates::Pages;
-use glaukopis_pages::{Caps, Design, Look, Nearer, Said, TEXT, Written};
+use glaukopis_pages::{Caps, Design, InTexts, Look, Nearer, Said, TEXT, Written};
 
 /// A design as it is asked with: as the document holds it, the plain one
 /// where it holds none, and what is said otherwise, one laid on the other.
@@ -186,7 +187,8 @@ pub fn shown(said: DesignSaid) -> Shown {
 
 /// A document of which the numbers are asked for. Its texts need not be in
 /// it: the elements are, each with a name where it has one, and of what
-/// stands in their texts whatever may be numbered, with an id.
+/// stands in their texts whatever may be numbered, with an id, the words that
+/// stand before a count, and the fields, each with an id too.
 #[derive(Debug, Clone, Default, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct NumbersAsked {
@@ -205,9 +207,11 @@ pub struct NumbersAsked {
 pub struct Numbers {
     /// Of every element that has one, by its id; of one that stands twice, as it stands first.
     pub elements: BTreeMap<String, Written>,
-    /// Of every figure, table and formula, by its id. One without a number
+    /// Of every figure, table, formula and count, by its id. One without a number
     /// has what such things are called.
     pub things: BTreeMap<String, Written>,
+    /// What every other field says that has an id, by that. One that only the pages can tell of is not there.
+    pub fields: BTreeMap<String, String>,
     /// What every element is that is of a level or an other part, by the id of that: `chapter`.
     pub is: BTreeMap<String, String>,
 }
@@ -216,7 +220,8 @@ pub struct Numbers {
 pub fn numbers(asked: NumbersAsked) -> Numbers {
     // What cannot be read of a design is passed over: the pages say it.
     let nearer = asked.nearer.laid(&mut Vec::new());
-    let (told, things) = glaukopis_pages::told(&asked.document, &asked.said.read(), &nearer);
+    let (told, InTexts { things, fields }) =
+        glaukopis_pages::told(&asked.document.for_readers(), &asked.said.read(), &nearer);
     let (mut elements, mut is) = (BTreeMap::new(), BTreeMap::new());
     for of in told {
         let Some(id) = of.element else { continue };
@@ -227,7 +232,7 @@ pub fn numbers(asked: NumbersAsked) -> Numbers {
             elements.entry(id).or_insert(number);
         }
     }
-    Numbers { elements, things: things.into_iter().collect(), is }
+    Numbers { elements, things: things.into_iter().collect(), fields: fields.into_iter().collect(), is }
 }
 
 #[cfg(test)]
@@ -322,6 +327,59 @@ mod tests {
         assert!(told.iter().any(|(_, of)| *of == "appendix"), "{told:?}");
         let plain = numbers(asked(json!({"document": document()})));
         assert!(plain.is.values().all(|of| of != "chapter"), "the plain design has no levels");
+    }
+
+    /// A count is told by its id as a figure is, an image that has no label by the count in what is kept with it, and
+    /// any other field by what it says; one that asks for the page is told of nowhere.
+    #[test]
+    fn the_counts_and_what_fields_say_are_told() {
+        let text = |text: &str| json!({"kind": "text", "text": text});
+        let field = |id: &str, said: Value| {
+            let mut field = json!({"kind": "field", "id": id});
+            field.as_object_mut().unwrap().extend(said.as_object().unwrap().clone());
+            field
+        };
+        let count = |id: &str| field(id, json!({"says": "count"}));
+        let caption = |content: Value| json!({"kind": "paragraph", "name": "caption", "content": content});
+        let of = |says: &str| json!({"says": says, "of": "chapter"});
+        let blocks = |n: usize| {
+            json!([
+                {"kind": "figure", "id": format!("f{n}"), "file": ""},
+                caption(json!([text("Figure "), field("", of("number")), text("."), count(&format!("c{n}"))])),
+                {"kind": "paragraph", "content": [
+                    text("("), field(&format!("r{n}"), json!({"says": "count", "written": "i"})),
+                    field(&format!("name{n}"), of("name")), field(&format!("title{n}"), json!({"says": "title"})),
+                    field(&format!("author{n}"), json!({"says": "author"})), field(&format!("page{n}"), json!({"says": "page"})),
+                ]},
+            ])
+        };
+        let chapter = |n: usize, name: &str| json!({"element": format!("e{n}"), "level": 1, "heading": [text(name)], "blocks": blocks(n)});
+        let changes = json!([{
+            "levels": ["chapter"],
+            "parts/chapter/numbered": "always",
+            "styles/heading-chapter/sign": "1",
+            "styles/caption/withBefore": true,
+        }]);
+        let mut document = json!({
+            "title": [text("The owl")],
+            "contributors": [{"name": "A. Scholar"}],
+            "sections": [chapter(1, "Waves"), chapter(2, "Tides")],
+        });
+        let now = numbers(asked(json!({"document": document, "changes": changes})));
+        let figure = |n: &str| (format!("Figure {n}.1"), "1".to_owned());
+        let told = |id: &str| (now.things[id].called.clone(), now.things[id].number.clone());
+        assert_eq!((told("c1"), told("c2")), (figure("1"), figure("2")));
+        assert_eq!((told("f1"), told("f2")), (figure("1"), figure("2")));
+        // The image itself has nothing before it.
+        assert_eq!((now.things["f1"].whole.as_str(), now.things["c1"].whole.as_str()), ("", "Figure 1.1"));
+        assert_eq!((told("r1").0, told("r2").0), ("(i)".to_owned(), "(ii)".to_owned()));
+        let said = |id: &str| now.fields.get(id).map(String::as_str);
+        assert_eq!((said("name1"), said("name2")), (Some("Waves"), Some("Tides")));
+        assert_eq!((said("title2"), said("author2"), said("page2")), (Some("The owl"), Some("A. Scholar"), None));
+        // Of an anonymous document nobody is told.
+        document["anonymous"] = true.into();
+        let now = numbers(asked(json!({"document": document, "changes": changes})));
+        assert_eq!(now.fields["author2"], "");
     }
 
     #[test]

@@ -1,12 +1,13 @@
 /**
  * What a project keeps of the works it cites and what is written about
- * them; what is added to the text of an element where there is no cursor to
+ * them; what a count in a text is pointed to by; what is added to the text of an element where there is no cursor to
  * say where, citations and figures; and the words spelling leaves alone.
  * These are methods of `Project`, which takes them in (see there).
  */
 
 import * as Y from 'yjs';
 import { newId } from '$lib/util/id';
+import { RECORD } from '../origins';
 import type { Project } from '../project.svelte';
 import type { Inline } from '$lib/api/text';
 import type { RefRecord } from '../types';
@@ -37,6 +38,34 @@ export const referenceChanges = {
       citation.setAttribute('mode', 'normal');
       paragraph.insert(paragraph.length, [citation]);
     });
+  },
+
+  /**
+   * The id by which words point to a count in the text of an element, by how
+   * many counts stand before it there. It is given one the first time, which
+   * is no change of the writer's and is not undone. Nothing where there is no
+   * such count.
+   */
+  countId(this: Project, element: string, nth: number): string | null {
+    let left = nth;
+    const find = (parent: Y.XmlFragment): Y.XmlElement | null => {
+      for (const child of parent.toArray()) {
+        if (!(child instanceof Y.XmlElement)) continue;
+        const says = child.nodeName === 'field' ? (child.getAttribute('says') as unknown) : null;
+        if (says === 'count' && left-- === 0) return child;
+        const found = find(child);
+        if (found) return found;
+      }
+      return null;
+    };
+    const body = this.fragment(element, 'body');
+    const count = body && find(body);
+    if (!count) return null;
+    const had = count.getAttribute('id') as unknown;
+    if (typeof had === 'string' && had) return had;
+    const id = newId();
+    this.doc.transact(() => count.setAttribute('id', id), RECORD);
+    return id;
   },
 
   /**

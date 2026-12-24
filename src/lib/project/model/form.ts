@@ -33,15 +33,21 @@ import * as Y from 'yjs';
  * before the first snippet of the new shape is in it
  * (`notebook/model/notebook.svelte.ts`, `SNIPPETS_FORM`), since what an
  * earlier version must not do is write notes of the old shape into such a
- * document, or read its snippets as notes. A project never says it.
+ * document, or read its snippets as notes. A project never says it. The
+ * fourth came with the fields in a text: the number of the page, the title, a count.
  */
-export const FORM = 3;
+export const FORM = 4;
 
 /** The marks of words that an earlier form does not know, by their names in the schema, each with the form it came with. */
 const SINCE_MARKS: Readonly<Record<string, number>> = { ground: 2 };
 
 /** The form a mark of words needs, by its name; the first for one every form knows. */
 export const formOfMark = (name: string): number => SINCE_MARKS[name] ?? 1;
+
+/** So with what stands in a text and is not words. */
+const SINCE_NODES: Readonly<Record<string, number>> = { field: 4 };
+
+export const formOfNode = (name: string): number => SINCE_NODES[name] ?? 1;
 
 /** The map of a document that says its form. */
 const NAME = 'form';
@@ -72,10 +78,11 @@ export function raiseForm(doc: Y.Doc, to: number): void {
   doc.transact(() => said.set(String(to), true));
 }
 
-/** The form the marks of the words in a piece of a text need. */
-function formOfMarksIn(piece: Node | Fragment): number {
+/** The form that what stands in a piece of a text needs, and the marks of its words. */
+function formIn(piece: Node | Fragment): number {
   let form = 1;
   piece.descendants((node) => {
+    form = Math.max(form, formOfNode(node.type.name));
     for (const mark of node.marks) form = Math.max(form, formOfMark(mark.type.name));
     return form < FORM;
   });
@@ -83,10 +90,10 @@ function formOfMarksIn(piece: Node | Fragment): number {
 }
 
 /** The form a text is of by what it holds: the first where it holds nothing a later form brought. */
-export const formOfText = (text: Node): number => formOfMarksIn(text);
+export const formOfText = (text: Node): number => formIn(text);
 
 /**
- * The form of what a change puts into a text: of the marks the change
+ * The form of what a change puts into a text: of the things and the marks the change
  * itself brings, on words it puts in or on words that were there. The words
  * that were there already are not gone through: this is asked of every
  * change, and a text may be long.
@@ -97,7 +104,7 @@ function formOfChange(tr: Transaction): number {
     if (form >= FORM) break;
     if (step instanceof AddMarkStep) form = Math.max(form, formOfMark(step.mark.type.name));
     else if (step instanceof ReplaceStep || step instanceof ReplaceAroundStep)
-      form = Math.max(form, formOfMarksIn(step.slice.content));
+      form = Math.max(form, formIn(step.slice.content));
   }
   return form;
 }

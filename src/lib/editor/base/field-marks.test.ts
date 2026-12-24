@@ -1,0 +1,101 @@
+import { EditorState, NodeSelection, TextSelection } from 'prosemirror-state';
+import { EditorView } from 'prosemirror-view';
+import { ySyncPlugin, ySyncPluginKey } from 'y-prosemirror';
+import { afterEach, describe, expect, it } from 'vitest';
+import * as Y from 'yjs';
+import { blockElements } from '$lib/project/model/blocks';
+import { bodySchema } from '$lib/project/model/schema';
+import { paragraph, readBody } from '$lib/project/model/text';
+import type { Inline } from '$lib/api/text';
+import { insertField, toggle, toggleKind } from './commands';
+import { fieldMarks, fieldsIn } from './field-marks';
+
+let views: EditorView[] = [];
+afterEach(() => {
+  for (const view of views) view.destroy();
+  views = [];
+});
+
+/** An editor of a text that the shared document holds. */
+function open(text: Y.XmlFragment): EditorView {
+  const view = new EditorView(document.body.appendChild(document.createElement('div')), {
+    state: EditorState.create({
+      schema: bodySchema,
+      plugins: [ySyncPlugin(text), fieldMarks()],
+    }),
+  });
+  views.push(view);
+  return view;
+}
+
+function textOf(...content: Inline[]): Y.XmlFragment {
+  const text = new Y.Doc().getXmlFragment('text');
+  text.insert(0, blockElements([paragraph(content)]));
+  return text;
+}
+
+const words = (text: string): Inline => ({ kind: 'text', text, marks: {} });
+const run = (view: EditorView, command: ReturnType<typeof toggle>) =>
+  command(view.state, view.dispatch, view);
+/** The marks of the first field in an editor. */
+const marksIn = (view: EditorView) => {
+  let out: string[] = [];
+  view.state.doc.descendants((node) => {
+    if (node.type.name === 'field') out = node.marks.map((mark) => mark.type.name);
+  });
+  return out;
+};
+const said = (text: Y.XmlFragment) => {
+  const [block] = readBody(text);
+  return block.kind === 'paragraph'
+    ? block.content.filter((i) => i.kind === 'field').map((i) => i.marks ?? null)
+    : [];
+};
+
+describe('the marks of a field', () => {
+  it('are said in the shared document where words with a field among them are marked', () => {
+    const text = textOf(words('In '), { kind: 'field', says: 'title' }, words('.'));
+    const view = open(text);
+    view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 1, 6)));
+    run(view, toggle('em'));
+    run(view, toggleKind('foreign', 'la'));
+    expect(said(text)).toEqual([{ em: true, kind: { name: 'foreign', lang: 'la' } }]);
+    // Another who opens the text has them.
+    expect(marksIn(open(text)).sort()).toEqual(['em', 'kind']);
+    run(view, toggle('em'));
+    expect(said(text)).toEqual([{ kind: { name: 'foreign', lang: 'la' } }]);
+  });
+
+  it('are those of the words that it is written among', () => {
+    const text = textOf({ kind: 'text', text: 'Bold ', marks: { strong: true } });
+    const view = open(text);
+    view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 6)));
+    insertField({ says: 'name', of: 'chapter' })(view.state, view.dispatch);
+    expect(readBody(text)).toMatchObject([
+      {
+        content: [
+          { text: 'Bold ' },
+          { kind: 'field', says: 'name', of: 'chapter', marks: { strong: true } },
+        ],
+      },
+    ]);
+  });
+
+  it('come and go by what is said, by another or by undo, and the field stays selected', () => {
+    const text = textOf({ kind: 'field', says: 'count' });
+    const undo = new Y.UndoManager(text, { trackedOrigins: new Set([ySyncPluginKey]) });
+    const [view, other] = [open(text), open(text)];
+    view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, 1)));
+    run(view, toggle('strong'));
+    expect(view.state.selection).toBeInstanceOf(NodeSelection);
+    expect(marksIn(other)).toEqual(['strong']);
+    undo.undo();
+    expect([marksIn(view), marksIn(other), said(text)]).toEqual([[], [], [null]]);
+  });
+
+  it('are looked for only where fields stand', () => {
+    const view = open(textOf(words('Words '), { kind: 'field', says: 'page' }));
+    expect(fieldsIn(view.state.doc)).toBe(1);
+    expect(fieldsIn(open(textOf(words('Words'))).state.doc)).toBe(0);
+  });
+});

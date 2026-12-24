@@ -10,6 +10,7 @@ All that the editor and those that work on a text need, without the editor itsel
 | `references.svelte.ts` | The works that are cited: what a citation says, and the project whose texts are written |
 | `places.ts` | A place in a text, as the pages know it, found in an editor |
 | `changes.ts` | What a change touched |
+| `field-marks.ts` | The marks of a field, held alike in the editor and in the shared document, which keeps marks of words alone |
 | `dragged.ts`, `language-menu.ts` | What is dragged within a text, and the menu of languages |
 
 ## What must be kept

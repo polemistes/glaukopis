@@ -15,6 +15,7 @@ const NAMED: Record<string, () => string> = {
   math: () => t('text-holds-math'),
   refmark: () => t('text-holds-refmark'),
   crossref: () => t('text-holds-crossref'),
+  field: () => t('text-holds-field'),
   linemark: () => t('text-holds-linemark'),
 };
 

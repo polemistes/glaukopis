@@ -31,6 +31,7 @@ import type { CiteItem, CiteMode } from '$lib/api/text';
 import { NO_NOTES_BEFORE, numberNotes, type NotesBefore } from '$lib/project/model/note-numbers';
 import { untrack } from 'svelte';
 import { numbering, topOf } from '$lib/figures/numbering.svelte';
+import { FieldView, showsNote } from '$lib/figures/field-view.svelte';
 import { CrossRefView, FormulaView } from '$lib/figures/views.svelte';
 import { markIn, searchMarks } from '$lib/search/decorations';
 import { spellingOptions } from '$lib/spelling/menu';
@@ -230,11 +231,13 @@ export class FootnoteView implements NodeView {
           math: (n, v, getPos) => new FormulaView(n, v, getPos),
           crossref: (n, v, getPos) => new CrossRefView(n, v, getPos),
           refmark: (n, v, getPos) => new RefMarkView(n, v, getPos),
+          field: (n, v, getPos) => new FieldView(n, v, getPos),
         },
         attributes: { spellcheck: 'false' },
       },
     );
     hooksOf.within(this.#shownText, view);
+    showsNote(this.#shownText, view, getPos);
     noteViews.set(this.dom, this);
     this.dom.addEventListener(OPEN, this.#asked);
     this.dom.addEventListener(SHOW, this.#shown);
@@ -414,6 +417,7 @@ export class FootnoteView implements NodeView {
         math: (node, v, getPos) => new FormulaView(node, v, getPos),
         crossref: (node, v, getPos) => new CrossRefView(node, v, getPos),
         refmark: (node, v, getPos) => new RefMarkView(node, v, getPos),
+        field: (node, v, getPos) => new FieldView(node, v, getPos),
       },
       dispatchTransaction: (tr) => {
         const inner = this.#inner;
@@ -451,6 +455,7 @@ export class FootnoteView implements NodeView {
       },
     });
     if (hooks) hooksOf.set(this.#inner, hooks);
+    showsNote(this.#inner, outer, this.#getPos);
     // What is found in the note by a search is marked where it is written.
     viewsByDom.set(this.#inner.dom, this.#inner);
 

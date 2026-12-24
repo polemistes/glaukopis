@@ -18,6 +18,7 @@ import {
   DOMSerializer,
   Fragment,
   Slice,
+  type DOMOutputSpec,
   type Node,
   type ResolvedPos,
   type Schema,
@@ -29,6 +30,7 @@ import type { OrgTextOptions } from '$lib/org/types';
 import { blockElements } from '$lib/project/model/blocks';
 import { groupingOf, renamed, type BasedKind } from '$lib/project/model/families';
 import type { Block, CiteItem, CiteMode } from '$lib/api/text';
+import { fieldsMarked } from './base/field-marks';
 import { citationLabel } from './base/references.svelte';
 
 /**
@@ -47,7 +49,7 @@ export function looksLikeOrg(text: string): boolean {
 function blocksNode(blocks: Block[], schema: Schema): Node {
   const held = new Y.Doc().getXmlFragment('pasted');
   held.insert(0, blockElements(blocks));
-  return yXmlFragmentToProseMirrorRootNode(held, schema);
+  return fieldsMarked(yXmlFragmentToProseMirrorRootNode(held, schema));
 }
 
 /**
@@ -131,13 +133,15 @@ export function loneCitation(slice: Slice): { items: CiteItem[]; mode: CiteMode 
 /**
  * What is copied is seen with, beside itself: the language of the text, in
  * which its citations are worded; the kinds of paragraph of the writer's
- * own, by what they are based on; and the words of what points to a figure,
- * a table or a part, which only the document that is shown knows.
+ * own, by what they are based on; the words of what points to a figure,
+ * a table or a part, and what a field says or is called, which only the
+ * document that is shown knows.
  */
 export interface Seen {
   language: string | null | undefined;
   own?: readonly BasedKind[];
   pointed?: (target: string, form: string) => string;
+  field?: (field: Node) => string;
 }
 
 /** A paragraph as it is seen, or a row of a table, and whether it stands right under the one before it, with no blank line between. */
@@ -157,7 +161,7 @@ const STEP = '    ';
 
 /**
  * Words as they are seen: a citation as it is shown, a formula as it was
- * written, what points elsewhere as it reads, a note's words in brackets
+ * written, what points elsewhere and a field as they read, a note's words in brackets
  * where it stands. A line break is a new line, or a space where all must
  * stand on one line, as in a note or the cell of a table.
  */
@@ -183,6 +187,9 @@ function wordsSeen(fragment: Fragment, seen: Seen, oneLine = false): string {
         break;
       case 'crossref':
         out += seen.pointed?.(String(child.attrs.target), String(child.attrs.form)) ?? '';
+        break;
+      case 'field':
+        out += seen.field?.(child) ?? '';
         break;
       default:
         if (child.content.size) out += wordsSeen(child.content, seen, oneLine);
@@ -412,7 +419,7 @@ function listOf(run: HTMLElement[], doc: Document, own: readonly BasedKind[]): D
 /**
  * The HTML of what is copied, for other programs and for Glaukopis: as the
  * schema writes it, with the points of a list in lists and quotations in
- * block quotations (`grouped`), and a citation with its words inside its
+ * block quotations (`grouped`), and a citation and a field with their words inside their
  * span, so that what is pasted elsewhere reads as the text does; pasted
  * back here, all is read by what is said of each paragraph and citation as
  * before.
@@ -421,6 +428,7 @@ export function copiedHtml(
   schema: Schema,
   language: () => string | null | undefined,
   own: () => readonly BasedKind[] = () => [],
+  field: Seen['field'] = () => '',
 ): DOMSerializer {
   const base = DOMSerializer.fromSchema(schema);
   const nodes = { ...base.nodes };
@@ -435,6 +443,8 @@ export function copiedHtml(
       },
       citationText(node, language()),
     ];
+    const plain = nodes.field;
+    nodes.field = (node) => [...(plain(node) as [string, object]), field(node)] as DOMOutputSpec;
   }
   return new (class extends DOMSerializer {
     // The content of every node is written through here too: the lists of a cell are made in it.
@@ -463,6 +473,7 @@ export function copiedOf(
   language: string | null | undefined,
   own: readonly BasedKind[] = [],
   pointed?: Seen['pointed'],
+  field?: Seen['field'],
 ): { text: string; html: string } {
   const holder = document.createElement('div');
   const schema = slice.content.firstChild?.type.schema;
@@ -472,9 +483,10 @@ export function copiedOf(
         schema,
         () => language,
         () => own,
+        field,
       ).serializeFragment(slice.content),
     );
   const first = holder.firstElementChild;
   if (first) first.setAttribute('data-pm-slice', `${slice.openStart} ${slice.openEnd} []`);
-  return { text: seenText(slice, { language, own, pointed }), html: holder.innerHTML };
+  return { text: seenText(slice, { language, own, pointed, field }), html: holder.innerHTML };
 }

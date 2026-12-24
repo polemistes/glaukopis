@@ -33,7 +33,7 @@ const written = (whole: string, number: string): Written => ({
 
 /** Figures 1, 2, 3 and formulas by themselves, where one says no other; and the first level of sections as chapters. */
 function tell({ sections, parts }: NumbersAsked['document']): DesignNumbers {
-  const told: DesignNumbers = { elements: {}, things: {}, is: {} };
+  const told: DesignNumbers = { elements: {}, things: {}, fields: {}, is: {} };
   const counted = { figure: 0, table: 0, equation: 0, chapter: 0 };
   for (const section of [...sections, ...parts.flatMap((part) => part.sections)]) {
     if (section.heading && section.level === 1)
@@ -123,6 +123,15 @@ describe('the numbers of a document', () => {
     write(p, b, fig('f3', 'd', 'Another shield'), text('After, and more.'));
     p.setTitle(b, 'The shield of Achilles');
     expect(JSON.stringify(outlineDocument(p, top))).toBe(before);
+  });
+
+  it('of an image that is called by the count in its caption stand where it is pointed to, and not before it', () => {
+    const { p, top } = sample();
+    const told = tell(outlineDocument(p, top));
+    told.things[`${top}#0`] = { whole: '', called: 'Plate 1', number: '1', label: 'Plate' };
+    const n = numbersOf(p, top, told);
+    expect(n.within.get(top)?.figure).toEqual([null]);
+    expect(pointerText(n.byId.get('f0'), 'full')).toBe('Plate\u00a01');
   });
 
   it('are those of each element, and of what stands in it, in the order of the document', () => {

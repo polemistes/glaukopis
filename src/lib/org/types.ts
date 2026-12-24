@@ -104,6 +104,9 @@ export interface OrgProject {
   references: RefRecord[];
 }
 
+/** How what a cross-reference points to is said before its id: a figure, a table, an equation, a count. */
+export type PointedAs = 'fig' | 'tab' | 'eq' | 'count';
+
 /** What reading and writing a text needs to know of the project it belongs to. */
 export interface OrgTextOptions {
   /** The kinds of paragraph and of words of the writer's own: written by their names. */
@@ -112,10 +115,10 @@ export interface OrgTextOptions {
   references?: RefRecord[];
   /**
    * What a cross-reference points to, by its target: a figure, a table, an
-   * equation; anything else is taken for an element. Found in the blocks
+   * equation, a count; anything else is taken for an element. Found in the blocks
    * written where not given.
    */
-  targets?: Map<string, 'fig' | 'tab' | 'eq'>;
+  targets?: Map<string, PointedAs>;
   /**
    * Whether what reads the text trims the ends of its lines, as Org and its
    * editors do: a space at the end or the start of a line is then written

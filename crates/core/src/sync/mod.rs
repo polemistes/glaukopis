@@ -52,8 +52,9 @@ pub fn notebook_refused(data: &DataDir) -> bool {
 /// test holds the two to be the same. The server is told it with every
 /// exchange, and sends nothing of a project in a later form. The third is
 /// the notebook reshaped into snippets: a device of an earlier version stops
-/// when it meets the notebook of a device that has reshaped it.
-pub const FORM: u32 = 3;
+/// when it meets the notebook of a device that has reshaped it. The fourth is
+/// the fields in a text.
+pub const FORM: u32 = 4;
 
 /// What the system calls this device: offered as its name among the
 /// writer's devices, which the writer may change before it is sent

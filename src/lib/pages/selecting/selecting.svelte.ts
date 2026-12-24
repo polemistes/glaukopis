@@ -14,7 +14,9 @@
 import { yXmlFragmentToProseMirrorRootNode } from 'y-prosemirror';
 import type { Node } from 'prosemirror-model';
 import type { PageMap } from '$lib/api/pages';
+import { fieldsMarked } from '$lib/editor/base/field-marks';
 import { copiedOf } from '$lib/editor/clipboard';
+import { fieldsOf } from '$lib/figures/field-view.svelte';
 import { bodySchema, titleSchema } from '$lib/project/model/schema';
 import { numbering, pointerText } from '$lib/figures/numbering.svelte';
 import { putWritten } from '$lib/references/copying';
@@ -287,8 +289,8 @@ export class Selecting {
     return out;
   }
 
-  /** The texts of the project, each read once for a copy. */
-  #texts(): Texts {
+  /** The texts of the project, each read once for a copy; `fields` is given what the fields in them say. */
+  #texts(fields: Map<Node, string>): Texts {
     const project = this.#project;
     const read = new Map<string, Node | null>();
     const once = (key: string, make: () => Node | null) => {
@@ -300,10 +302,12 @@ export class Selecting {
         const fragment = project.fragment(element, which);
         if (!fragment) return null;
         try {
-          return yXmlFragmentToProseMirrorRootNode(
-            fragment,
-            which === 'title' ? titleSchema : bodySchema,
-          );
+          const schema = which === 'title' ? titleSchema : bodySchema;
+          const text = fieldsMarked(yXmlFragmentToProseMirrorRootNode(fragment, schema));
+          if (which === 'body')
+            for (const [field, says] of fieldsOf(project, this.#at, element, text))
+              fields.set(field, says);
+          return text;
         } catch (error) {
           console.warn('a text could not be read to be copied', error);
           return null;
@@ -323,14 +327,16 @@ export class Selecting {
 
   /** What is selected, as words and as HTML, as a copy from the text is made. */
   async copied(): Promise<{ text: string; html: string }> {
-    const slice = await sliceOf(this.#texts(), stretchesOf(await this.#portions()));
+    const fields = new Map<Node, string>();
+    const slice = await sliceOf(this.#texts(fields), stretchesOf(await this.#portions()));
     if (!slice) return { text: '', html: '' };
     const { settings } = this.#project.documentOf(this.#at);
     // What points elsewhere reads as it does in the text of the document.
     const numbers = numbering.of(this.#project, this.#at);
     const pointed = (target: string, form: string) =>
       pointerText(numbers.byId.get(target), refForm(form));
-    return copiedOf(slice, settings.language, this.#project.passageKinds, pointed);
+    const field = (one: Node) => fields.get(one) ?? '';
+    return copiedOf(slice, settings.language, this.#project.passageKinds, pointed, field);
   }
 
   /** Puts what is selected on the clipboard. The clipboard is asked at once, while the key is answered. */

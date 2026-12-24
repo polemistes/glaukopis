@@ -242,7 +242,7 @@ impl<'a> Reader<'a> {
 
     /// Puts in what a field says.
     pub(super) fn field(&mut self, ready: &mut Ready, under: &Under, inline: &Inline, here: &mut Here) {
-        let Inline::Field { says, of, marks, .. } = inline else { return };
+        let Inline::Field { says, of, id, marks, .. } = inline else { return };
         let look = self.words_look(under, marks);
         let mut something = false;
         if let Some(&n) = self.counts.of.get(&std::ptr::from_ref(inline)) {
@@ -253,6 +253,9 @@ impl<'a> Reader<'a> {
                 Some(Ok(said)) => {
                     something = !said.trim().is_empty();
                     self.made(ready, &said, &look, here);
+                    if !id.is_empty() {
+                        self.out.fields.entry(id.clone()).or_insert(said);
+                    }
                 }
                 Some(Err((late, instead))) => self.late(ready, &instead, late, &look, here),
                 None => {}

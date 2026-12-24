@@ -5,6 +5,7 @@ import type { CompositionChanges } from './composition';
 import type { When } from './solve';
 import type { SetOff } from './text';
 import type { Role, Contributor } from '$lib/api/people';
+import type { Block } from '$lib/api/text';
 /** The records of a project, as the interface reads them from the document. */
 
 /**
@@ -233,8 +234,11 @@ export interface NodeRecord {
   placedNotes: number;
   /** The words that stand in notes, which are among the words. */
   noteWords: number;
-  /** The figures and equations of the text, in the order they stand in. */
+  /** The figures, the equations and the counts of the text, in the order they stand in. */
   set: SetOff[];
+  /** As much of the text as their numbers go by, and what its fields ask for: see `outline.ts`. */
+  outline: Block[];
+  asks: string[];
   /** The ids of the kinds of paragraph and of words the text uses, each once, in the order of first use. */
   uses: string[];
 

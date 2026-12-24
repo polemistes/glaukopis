@@ -13,7 +13,10 @@
  * `@end` first where they say where they stand, formulas `$…$` (or
  * `\(…\)` where a `$` could not be read), reference marks `{#3:16}`,
  * cross-references `[[fig:hull]]`, `[[fig:hull][n]]`, `[[fig:hull][name]]`
- * and `[[id:…]]` for a part.
+ * and `[[id:…]]` for a part. A field is a macro of Org's, `{{{title}}}`,
+ * with what more is said of it in brackets: `{{{name(chapter)}}}` for the
+ * name of the chapter, `{{{count(i,b2c4)}}}` for a count in Roman numerals
+ * that is pointed to by `[[count:b2c4]]`.
  *
  * What is said of a line by hand stands at its end, in braces: `{45}` a
  * number or label, `{-}` not counted, `{~}` counted with no number shown,
@@ -29,7 +32,8 @@
  */
 
 import { linesOf } from '$lib/project/model/lines';
-import type { Inline, InlineLineMark, InlineText } from '$lib/api/text';
+import type { Inline, InlineField, InlineLineMark, InlineText } from '$lib/api/text';
+import { saysOf } from '$lib/project/model/schema';
 import { colourOf } from '$lib/util/colours';
 import { readCitation, writeCitation } from './cite';
 import {
@@ -182,6 +186,28 @@ export function lineMark(said: Omit<InlineLineMark, 'kind'>): InlineLineMark | n
   return Object.keys(mark).length > 1 ? mark : null;
 }
 
+/** A field with only what it says of what it is, and its marks in their plain form; nothing of what is no field. */
+function fieldSaid(
+  said: { says: unknown } & Partial<Omit<InlineField, 'says'>>,
+): InlineField | null {
+  const says = saysOf(said.says);
+  if (!says) return null;
+  const marks = canonicalMarks(said.marks);
+  const isCount = says === 'count';
+  return {
+    kind: 'field',
+    says,
+    ...(said.of && (says === 'name' || says === 'number') ? { of: said.of } : {}),
+    ...(isCount && said.written ? { written: said.written } : {}),
+    ...(isCount && said.id ? { id: said.id } : {}),
+    ...(Object.keys(marks).length ? { marks } : {}),
+  };
+}
+
+/** The marks of what can have some: of words, and of a field. */
+const marksOf = (i: Inline): Marks | null =>
+  i.kind === 'text' ? i.marks : i.kind === 'field' ? (i.marks ?? {}) : null;
+
 /**
  * Inline content as it is written and read: marks in their plain form,
  * runs of words with the same marks as one, no empty words, line marks and
@@ -212,6 +238,9 @@ export function normalInlines(items: readonly Inline[]): Inline[] {
       if (i.label.trim()) out.push({ kind: 'refmark', label: i.label.trim() });
     } else if (i.kind === 'citation') {
       out.push({ kind: 'citation', items: i.items.map((c) => ({ ...c })), mode: i.mode });
+    } else if (i.kind === 'field') {
+      const field = fieldSaid(i);
+      if (field) out.push(field);
     } else out.push({ ...i });
   }
   return out;
@@ -265,26 +294,22 @@ function treeOf(items: readonly Inline[], open: ReadonlySet<string> = new Set())
   let i = 0;
   while (i < items.length) {
     const item = items[i];
-    if (item.kind !== 'text') {
-      out.push({ t: 'atom', item });
-      i++;
-      continue;
-    }
-    const fresh = Object.keys(item.marks).filter((n) => !open.has(markKey(n, item.marks[n])));
-    if (!fresh.length) {
-      out.push({ t: 'text', text: item.text });
+    const marks = marksOf(item);
+    const fresh = Object.keys(marks ?? {}).filter((n) => !open.has(markKey(n, marks![n])));
+    if (!marks || !fresh.length) {
+      out.push(item.kind === 'text' ? { t: 'text', text: item.text } : { t: 'atom', item });
       i++;
       continue;
     }
     let best = fresh[0];
     let reach = -1;
     for (const name of fresh) {
-      const key = markKey(name, item.marks[name]);
+      const key = markKey(name, marks[name]);
       let j = i + 1;
       while (j < items.length) {
-        const next = items[j];
-        if (next.kind !== 'text' || !(name in next.marks)) break;
-        if (markKey(name, next.marks[name]) !== key) break;
+        const next = marksOf(items[j]);
+        if (!next || !(name in next)) break;
+        if (markKey(name, next[name]) !== key) break;
         j++;
       }
       if (j > reach || (j === reach && rank(name) < rank(best))) {
@@ -293,11 +318,11 @@ function treeOf(items: readonly Inline[], open: ReadonlySet<string> = new Set())
       }
     }
     const inner = new Set(open);
-    inner.add(markKey(best, item.marks[best]));
+    inner.add(markKey(best, marks[best]));
     out.push({
       t: 'mark',
       name: best,
-      value: item.marks[best],
+      value: marks[best],
       kids: treeOf(items.slice(i, reach), inner),
     });
     i = reach;
@@ -373,6 +398,7 @@ function firstSign(node: MarkNode | undefined, after: string): string {
     case 'break':
       return '\n';
     case 'refmark':
+    case 'field':
       return '{';
     case 'math':
       return '$';
@@ -451,7 +477,17 @@ const writeSpan = (node: Extract<MarkNode, { t: 'mark' }>, w: Writing): string =
 
 /** Whether a link may be written as Org's own: not one that would read as a cross-reference or a picture. */
 const orgLink = (href: string) =>
-  !!href && !/[\n\0]/.test(href) && !/^(fig|tab|eq|id|file):/i.test(href);
+  !!href && !/[\n\0]/.test(href) && !/^(fig|tab|eq|count|id|file):/i.test(href);
+
+/** What is said in the brackets of a macro, as Org has it: a comma that is no comma between two, and a closing sign, have a backslash before them. */
+const macroSaid = (s: string) => s.replace(/[\\,(){}\n]/g, (c) => (c === '\n' ? ' ' : `\\${c}`));
+
+/** A field as a macro of Org's: `{{{title}}}`, `{{{name(chapter)}}}`, `{{{count(i,b2c4)}}}`. */
+function writeField({ says, of, written, id }: InlineField): string {
+  const said =
+    says === 'count' ? (id ? [written ?? '', id] : written ? [written] : []) : of ? [of] : [];
+  return `{{{${says}${said.length ? `(${said.map(macroSaid).join(',')})` : ''}}}}`;
+}
 
 function writeNode(node: MarkNode, before: string, after: string, w: Writing): string {
   if (node.t === 'text')
@@ -517,6 +553,8 @@ function writeNode(node: MarkNode, before: string, after: string, w: Writing): s
             ? `${target}[page]]`
             : `${target}]`;
     }
+    case 'field':
+      return writeField(item);
     case 'refmark':
       return `{#${item.label.replace(/[\\{}]/g, (c) => `\\${c}`)}}`;
     case 'break':
@@ -661,10 +699,12 @@ function signBefore(s: string, at: number): string {
   return s[at - 1];
 }
 
-/** Adds a mark to every run of words given, not to what is within a note. */
+/** Adds a mark to every run of words given and every field, not to what is within a note. */
 function withMark(items: Item[], name: string, value: Record<string, unknown> | true): Item[] {
   return items.map((i) =>
-    i.kind === 'text' && !(name in i.marks) ? { ...i, marks: { ...i.marks, [name]: value } } : i,
+    (i.kind === 'text' || i.kind === 'field') && !(name in (i.marks ?? {}))
+      ? { ...i, marks: { ...i.marks, [name]: value } }
+      : i,
   );
 }
 
@@ -760,7 +800,24 @@ function specEnd(s: string, from: number): number {
   return -1;
 }
 
-const LINK_PARTS = /^(fig|tab|eq|id):(.+)$/s;
+/** A macro of Org's: its name, and what is said in its brackets. */
+const MACRO = /\{\{\{([a-z]+)(?:\(((?:\\[^\n\0]|[^\\)\n\0])*)\))?\}\}\}/iy;
+
+/** The field that a macro is, by its name and what is said in its brackets, parted by commas; nothing of another macro. */
+function readField(name: string, said: string): InlineField | null {
+  const parts = [''];
+  for (let k = 0; k < said.length; k++) {
+    if (said[k] === ',') parts.push('');
+    else {
+      if (said[k] === '\\' && k + 1 < said.length) k++;
+      parts[parts.length - 1] += said[k];
+    }
+  }
+  const [first, second] = parts.map((part) => part.trim());
+  return fieldSaid({ says: name, of: first, written: first, id: second });
+}
+
+const LINK_PARTS = /^(fig|tab|eq|count|id):(.+)$/s;
 
 class Reader {
   i = 0;
@@ -905,6 +962,7 @@ class Reader {
     else if (c === '~' || c === '=') got = this.verbatim(c);
     else if (c === '$') got = this.math();
     else if (c === '{' && s[at + 1] === '#') got = this.refmark();
+    else if (c === '{' && s.startsWith('{{{', at)) got = this.field();
     else if (c === '{' && s[at + 1] === '}') {
       // Empty braces, as Org writes after an entity or a space at a line's end: nothing.
       this.i += 2;
@@ -1015,6 +1073,16 @@ class Reader {
       } else label += c;
     }
     return null;
+  }
+
+  /** A macro of Org's that is a field; any other is left as the words it is. */
+  field(): Item[] | null {
+    MACRO.lastIndex = this.i;
+    const macro = MACRO.exec(this.s);
+    const field = macro && readField(macro[1].toLowerCase(), macro[2] ?? '');
+    if (!field) return null;
+    this.i += macro[0].length;
+    return [field];
   }
 
   link(): Item[] | null {

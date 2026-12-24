@@ -65,6 +65,9 @@ describe('what is copied', () => {
         nodes.hard_break.create(),
         'and ',
         bodySchema.text('more', [bodySchema.marks.em.create()]),
+        nodes.field.create({ says: 'name', of: 'chapter', id: null }, null, [
+          bodySchema.marks.em.create(),
+        ]),
         nodes.footnote.create(null, [bodySchema.text('A note.')]),
       ),
       p({ kind: 'item' }, 'One'),

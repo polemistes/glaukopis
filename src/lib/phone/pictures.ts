@@ -12,7 +12,7 @@
 
 import * as Y from 'yjs';
 import type { Project } from '$lib/project/model/project.svelte';
-import { blocksText } from '$lib/project/model/text';
+import { bodyFacts } from '$lib/project/model/text';
 import type { Block, FigureBlock } from '$lib/api/text';
 import { writeBody } from '$lib/project/model/blocks';
 import { PROJECT } from '$lib/project/model/types';
@@ -23,16 +23,19 @@ export interface DocumentPicture {
   figure: FigureBlock;
 }
 
+/** Whether a block is a paragraph with nothing in it: neither words nor what is no word, as a citation or a field. */
+const isBlank = (b: Block): boolean => b.kind === 'paragraph' && bodyFacts([b]).empty;
+
 /** The one picture a text holds, where it holds one and nothing else. */
 export function onlyPicture(blocks: readonly Block[]): FigureBlock | null {
-  const held = blocks.filter((b) => !(b.kind === 'paragraph' && !blocksText([b]).trim()));
+  const held = blocks.filter((b) => !isBlank(b));
   const [one] = held;
   return held.length === 1 && one.kind === 'figure' && one.file ? one : null;
 }
 
 /** Whether a text holds nothing: no block, or paragraphs without words. */
 export function holdsNothing(blocks: readonly Block[]): boolean {
-  return blocks.every((b) => b.kind === 'paragraph' && !blocksText([b]).trim());
+  return blocks.every(isBlank);
 }
 
 /**

@@ -1,7 +1,7 @@
 /**
  * Text that is shown and not written is made as HTML, in which a picture is
  * the name of its file, a formula what was written, words that point
- * nothing and a note no number. Here they are given what they are shown
+ * nothing, a field what it is called and a note no number. Here they are given what they are shown
  * as, when the text has been put into the page and whenever it is put
  * there anew.
  */
@@ -9,6 +9,8 @@
 import { untrack } from 'svelte';
 import type { Project } from '$lib/project/model/project.svelte';
 import { refForm } from '$lib/project/model/text';
+import type { Says } from '$lib/api/text';
+import { fieldName, fieldSays, showField } from './fields';
 import { showFormula } from './math.svelte';
 import { captionLabel, numbering, pointerText, topOf } from './numbering.svelte';
 import { pictures, showPicture } from '$lib/files/pictures.svelte';
@@ -92,6 +94,12 @@ function fill(root: HTMLElement, shown: Shown) {
     if (number) equation.dataset.number = number.whole;
     else delete equation.dataset.number;
   });
+  let counts = 0;
+  for (const el of root.querySelectorAll<HTMLElement>('[data-field]')) {
+    const field = { says: el.dataset.field as Says, of: el.dataset.of };
+    const says = fieldSays(field, within, field.says === 'count' ? counts++ : 0);
+    showField(el, { says, text: says || fieldName(field, { project: shown.project, at }) });
+  }
   for (const el of root.querySelectorAll<HTMLElement>('[data-crossref]')) {
     const pointed = numbers.byId.get(el.dataset.crossref ?? '');
     const text = pointerText(pointed, refForm(el.dataset.form));

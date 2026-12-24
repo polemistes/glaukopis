@@ -246,6 +246,8 @@ editor-enter-paragraph = Avsnittsskift
 editor-enter-line = Linjeskift
 editor-image = Bilde
 editor-inline-number = Tall i linjen …
+# Et navn eller tall som følger det det sier: en meny med dem som finnes.
+editor-field = Felt
 
 ## Nummereringen av linjer, i to vinduer, og siden merknadene står på (trinn 2 av bidragsyterne og linjene)
 # Tittelen på vinduet, og punktet i tekstens høyreklikkmeny som åpner det.

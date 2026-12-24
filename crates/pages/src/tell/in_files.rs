@@ -62,16 +62,26 @@ pub struct Byline {
     pub words: String,
 }
 
-/// Tells of all elements of a document in their order, and the number of
-/// each figure, table and formula that has an id, by that. No citation and no
-/// formula is asked for, and nothing is put on a page.
-pub fn told(doc: &Document, design: &Design, nearer: &Nearer) -> (Vec<Told>, HashMap<String, Written>) {
+/// The numbers of what stands in the texts of a document, and what is said there.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct InTexts {
+    /// The number of each figure, table, formula and count that has an id, by that.
+    pub things: HashMap<String, Written>,
+    /// What each other field that has an id says, by that, where it is known without the pages.
+    pub fields: HashMap<String, String>,
+}
+
+/// Tells of all elements of a document in their order, and of what stands in
+/// their texts. No citation and no formula is asked for, and nothing is put on
+/// a page.
+pub fn told(doc: &Document, design: &Design, nearer: &Nearer) -> (Vec<Told>, InTexts) {
     // What only boxes show is in no such file.
     let without = (!doc.boxed.is_empty()).then(|| Document { boxed: Vec::new(), ..doc.clone() });
     let doc = without.as_ref().unwrap_or(doc);
     let row = in_order(doc, design);
     let within = Within::of(&row, design, &nearer.within);
-    let (read, headings, things) = read_counted(doc, design, nearer, &row, Answers::default(), None);
+    let (mut read, headings, things) = read_counted(doc, design, nearer, &row, Answers::default(), None);
+    let fields = std::mem::take(&mut read.fields);
     let mut on = None;
     let mut numbers = numbered::in_files(&read, design);
     let all = row.iter().zip(&read.elements).zip(headings).enumerate().map(|(n, ((stretch, element), number))| {
@@ -106,7 +116,7 @@ pub fn told(doc: &Document, design: &Design, nearer: &Nearer) -> (Vec<Told>, Has
             listed: read.listed.get(&n).cloned(),
         }
     });
-    (all.collect(), things)
+    (all.collect(), InTexts { things, fields })
 }
 
 /// The line of authors among the things of an element, and whether it stands over its name.

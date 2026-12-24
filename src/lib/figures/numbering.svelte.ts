@@ -1,6 +1,6 @@
 /**
- * The numbers that figures, equations and the parts of a document have, and
- * what the document calls them.
+ * The numbers that figures, equations, counts and the parts of a document have, and
+ * what the document calls them; and what fields say that is known without the pages.
  *
  * A number belongs to a document, and a document is an element, the one
  * in view: the same figure is the second in the document of one element
@@ -24,7 +24,7 @@ import {
 } from '$lib/api/design';
 import { designAt } from '$lib/document/designs';
 import { documents } from '$lib/document/documents.svelte';
-import { numberedId, outlineDocument, walkDocument } from '$lib/project/model/document';
+import { askedId, numberedId, outlineDocument, walkDocument } from '$lib/project/model/document';
 import type { Project } from '$lib/project/model/project.svelte';
 import { levelsAt } from '$lib/document/levels';
 import { partOf } from '$lib/project/model/parts';
@@ -41,6 +41,9 @@ export interface Within {
   figure: (Written | null)[];
   table: (Written | null)[];
   equation: (Written | null)[];
+  count: (Written | null)[];
+  /** What the other fields in its text say, by what they ask for (`askOf`): not there where only the pages can say it. */
+  fields: Record<string, string>;
   /** The notes that stand before the element in the document (`project/model/note-numbers.ts`). */
   notes: NotesBefore;
 }
@@ -49,7 +52,7 @@ export interface Numbers {
   /** What can be pointed to, in the order of the document. */
   all: Pointed[];
   byId: Map<string, Pointed>;
-  /** The numbers of the figures, the tables and the equations of each element, in the order they stand in, and the notes before it. */
+  /** The numbers of the figures, the tables, the equations and the counts of each element, in the order they stand in, what its fields say, and the notes before it. */
   within: Map<string, Within>;
   /** What each element is that is of a level or an other part, by the id of that, as the core tells it. */
   is: Record<string, string>;
@@ -60,7 +63,7 @@ export interface Numbers {
 }
 
 /** The numbers of a document of which nothing has been told yet. */
-const NOT_TOLD: DesignNumbers = { elements: {}, things: {}, is: {} };
+const NOT_TOLD: DesignNumbers = { elements: {}, things: {}, fields: {}, is: {} };
 
 /** A word and its number stay on one line: the spaces in what something is called do not break. */
 const unbroken = (words: string) => words.replace(/ /g, '\u00a0');
@@ -117,7 +120,18 @@ export function numbersOf(
     // The same element may stand twice in a document, where a branch stands
     // in the place of an element: its numbers are those of the first.
     const first = !within.has(placed.id);
-    const numbers: Within = { figure: [], table: [], equation: [], notes: { ...notes } };
+    const numbers: Within = {
+      figure: [],
+      table: [],
+      equation: [],
+      count: [],
+      fields: {},
+      notes: { ...notes },
+    };
+    for (const ask of node.asks) {
+      const said = told.fields[askedId(placed.id, ask)];
+      if (said !== undefined) numbers.fields[ask] = said;
+    }
     // The notes are numbered through the document; a clone's own text is not printed.
     if (!placed.clone) {
       notes.notes += node.notes - node.placedNotes;
@@ -126,16 +140,20 @@ export function numbersOf(
     node.set.forEach((s, nth) => {
       if (isOwnLabel(s.label)) labels.add(s.label);
       const written = told.things[numberedId(placed.id, nth)];
-      numbers[s.kind].push(written?.number ? written : null);
+      // One that is only called by the count in its caption has no number of its own before it.
+      numbers[s.kind].push(written?.number && written.whole ? written : null);
       put({
         id: s.id,
         kind: s.kind,
         number: written?.number || null,
-        called: unbroken(written?.called || usually[s.kind]),
+        called: unbroken(
+          written?.called || (s.kind === 'count' ? (s.before ?? '') : usually[s.kind]),
+        ),
         words: s.words,
         element: placed.id,
-        file: s.file,
-        extension: s.extension,
+        ...(s.kind === 'count'
+          ? { nth: numbers.count.length - 1, label: written?.label ?? '' }
+          : { file: s.file, extension: s.extension }),
       });
     });
     if (first) within.set(placed.id, numbers);
@@ -165,6 +183,7 @@ export function formsOf(kind: PointedKind, numbered: boolean): { form: RefForm; 
   switch (kind) {
     case 'figure':
     case 'table':
+    case 'count':
       return [
         { form: 'full', label: t('figures-form-full') },
         { form: 'number', label: t('figures-form-number') },
@@ -199,7 +218,9 @@ export function sameNumbers(a: Numbers, b: Numbers): boolean {
     x.words === y.words &&
     x.element === y.element &&
     x.file === y.file &&
-    x.extension === y.extension;
+    x.extension === y.extension &&
+    x.nth === y.nth &&
+    x.label === y.label;
   if (!a.all.every((x, i) => same(x, b.all[i]))) return false;
   const list = (x: (Written | null)[], y: (Written | null)[] | undefined) =>
     !!y && x.length === y.length && x.every((n, i) => n?.whole === y[i]?.whole);
@@ -207,16 +228,22 @@ export function sameNumbers(a: Numbers, b: Numbers): boolean {
     const y = b.within.get(element);
     if (!list(x.figure, y?.figure) || !list(x.table, y?.table) || !list(x.equation, y?.equation))
       return false;
+    // How a count is written makes its number another, though it is called by the same words.
+    if (!list(x.count, y?.count) || !x.count.every((n, i) => n?.number === y?.count[i]?.number))
+      return false;
+    if (!sameWords(x.fields, y!.fields)) return false;
     if (x.notes.notes !== y?.notes.notes || x.notes.placed !== y.notes.placed) return false;
   }
   if (a.divided?.join('\n') !== b.divided?.join('\n')) return false;
   if (a.labels.join('\n') !== b.labels.join('\n')) return false;
-  if (a.is === b.is) return true;
-  const divisions = Object.entries(a.is);
-  return (
-    divisions.length === Object.keys(b.is).length &&
-    divisions.every(([element, division]) => b.is[element] === division)
-  );
+  return sameWords(a.is, b.is);
+}
+
+/** Whether two lists of words by names are the same. */
+function sameWords(a: Record<string, string>, b: Record<string, string>): boolean {
+  if (a === b) return true;
+  const all = Object.entries(a);
+  return all.length === Object.keys(b).length && all.every(([name, word]) => b[name] === word);
 }
 
 class Numbering {

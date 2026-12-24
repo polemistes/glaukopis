@@ -53,6 +53,7 @@ import { kindKeyOf } from '$lib/shell/keys.svelte';
 import { settings } from '$lib/state/settings.svelte';
 import { continuesPlugin } from './continues';
 import { movesDragged } from './base/dragged';
+import { fieldMarks, FIELD, fieldsIn } from './base/field-marks';
 import { toggleGround } from './ground';
 import { LAYOUT_NUMBERS, stretchNumbersPlugin } from './numbers';
 import { acrossParallel, backOutOfParallel } from './parallel';
@@ -60,15 +61,23 @@ import { refMarkKey } from './refmarks';
 import { hardSpaces, insertHardSpace } from './hard-space';
 import type { EditorHooks, KeyAction } from './base/ui.svelte';
 
-/** Where the figures, tables and equations of a text stand, by their ids; those that have none by the empty id. */
+/**
+ * Where the figures, tables and equations of a text stand, by their ids, and the counts that have one; those of the
+ * others that have none by the empty id.
+ */
 function idsIn(doc: ProseNode): Map<string, number[]> {
   const out = new Map<string, number[]>();
+  const put = (id: string, pos: number) => out.set(id, [...(out.get(id) ?? []), pos]);
   doc.descendants((node, pos) => {
     const name = node.type.name;
-    if (name !== 'figure' && name !== 'equation' && name !== 'tabular') return !node.isTextblock;
-    const id = String(node.attrs.id ?? '');
-    out.set(id, [...(out.get(id) ?? []), pos]);
-    return false;
+    if (name === FIELD) {
+      if (node.attrs.id) put(String(node.attrs.id), pos);
+      return false;
+    }
+    if (name !== 'figure' && name !== 'equation' && name !== 'tabular')
+      return !node.isTextblock || fieldsIn(node) > 0;
+    put(String(node.attrs.id ?? ''), pos);
+    return fieldsIn(node) > 0;
   });
   return out;
 }
@@ -78,6 +87,7 @@ function idsIn(doc: ProseNode): Map<string, number[]> {
  * it on the pages goes with it by that (`project/things-moved.ts`). One that has
  * none, or has that of another in the same text, as when it was copied, is given
  * one of its own: of two, the one that was not there before, wherever it was put.
+ * So is a count that has that of another; one that nothing points to has none.
  * What others have written is left to them.
  */
 function ids(): Plugin {
@@ -87,7 +97,10 @@ function ids(): Plugin {
       let tr: Transaction | null = null;
       const given = (pos: number) => {
         tr ??= state.tr;
-        tr.setNodeMarkup(pos, undefined, { ...state.doc.nodeAt(pos)!.attrs, id: newId() });
+        const node = state.doc.nodeAt(pos)!;
+        // A copy of a count is another, which nothing points to yet.
+        const id = node.type.name === FIELD ? null : newId();
+        tr.setNodeMarkup(pos, undefined, { ...node.attrs, id }, node.marks);
       };
       let was: Map<string, number[]> | null = null;
       for (const [id, all] of idsIn(state.doc)) {
@@ -220,7 +233,16 @@ function onEdgeLine(view: EditorView, edge: 'top' | 'bottom'): boolean {
 }
 
 /** What is opened by Enter when it is selected: what has a box of its own. */
-const OPENED = ['citation', 'footnote', 'math', 'equation', 'figure', 'crossref', 'refmark'];
+const OPENED = [
+  'citation',
+  'footnote',
+  'math',
+  'equation',
+  'figure',
+  'crossref',
+  'refmark',
+  'field',
+];
 
 /**
  * Opens what is selected, if it is something that has a box of its own. The
@@ -373,6 +395,8 @@ export function bodyPlugins(schema: Schema, hooks: EditorHooks): Plugin[] {
     kindKeys,
     cite,
     ids(),
+    // What a field says of its marks: see `base/field-marks.ts`.
+    fieldMarks(),
     rows(),
     // The rings of the hard spaces: see `hard-space.ts`.
     hardSpaces(),

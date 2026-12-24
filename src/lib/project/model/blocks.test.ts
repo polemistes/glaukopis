@@ -326,6 +326,12 @@ describe('text written without an editor', () => {
         { kind: 'crossref', target: 'f1', form: 'name' },
         { kind: 'refmark', label: '3:16' },
         {
+          kind: 'field',
+          says: 'number',
+          of: 'chapter',
+          marks: { strong: {}, lang: { tag: 'la' } },
+        },
+        {
           kind: 'footnote',
           content: [t('Note'), { kind: 'footnote', content: [t('no')] }, linemark({ number: '1' })],
         },
@@ -340,6 +346,15 @@ describe('text written without an editor', () => {
       { name: 'citation', attrs: { items: [{ id: 'r1' }], mode: 'intext' }, children: [] },
       { name: 'crossref', attrs: { target: 'f1', form: 'name' }, children: [] },
       { name: 'refmark', attrs: { label: '3:16' }, children: [] },
+      {
+        name: 'field',
+        attrs: {
+          says: 'number',
+          of: 'chapter',
+          marks: { strong: true, lang: { tag: 'la' } },
+        },
+        children: [],
+      },
       { name: 'footnote', attrs: { place: '' }, children: [['Note']] },
       { name: 'footnote', attrs: { place: 'end' }, children: [['End']] },
       ['b'],

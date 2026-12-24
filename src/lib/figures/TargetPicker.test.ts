@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { NumbersAsked } from '$lib/api/design';
 
 // The picker is mounted and used, so with the browser's Svelte: the tests
 // otherwise run with the server's, in which nothing is followed.
@@ -26,6 +27,8 @@ Element.prototype.scrollIntoView = () => {};
 const { flushSync, mount, unmount } = await import('svelte');
 const { Project } = await import('$lib/project/model/project.svelte');
 const { PROJECT } = await import('$lib/project/model/types');
+const { writeBody } = await import('$lib/project/model/blocks');
+const { paragraph } = await import('$lib/project/model/text');
 const { default: TargetPicker } = await import('./TargetPicker.svelte');
 
 let done = () => {};
@@ -58,10 +61,53 @@ function setUp(form?: 'page') {
     target.remove();
   };
   const byPage = document.querySelector<HTMLInputElement>('[data-by-page]')!;
-  return { tides, picked, byPage, row: () => document.querySelector<HTMLElement>('[data-index]')! };
+  return {
+    project,
+    tides,
+    picked,
+    byPage,
+    row: () => document.querySelector<HTMLElement>('[data-index]')!,
+  };
 }
 
+/** The core tells the numbers: here every count is the first of its label. */
+vi.mock('$lib/api/design', () => ({
+  designNumbers: async ({ document }: NumbersAsked) => {
+    const line = document.sections.flatMap((s) => s.blocks);
+    const things = line.flatMap((b) => {
+      if (b.kind !== 'paragraph') return [];
+      const label = b.content[0]?.kind === 'text' ? b.content[0].text : '';
+      return b.content.flatMap((i) =>
+        i.kind === 'field' && i.id
+          ? [[i.id, { whole: `${label}1`, called: `${label}1`, number: '1', label: label.trim() }]]
+          : [],
+      );
+    });
+    return { elements: {}, things: Object.fromEntries(things), fields: {}, is: {} };
+  },
+}));
+
 describe('choosing what the text points to', () => {
+  it('has the counts under what they count, and gives one an id when it is first pointed to', async () => {
+    const { project, tides, picked } = setUp();
+    const count = { kind: 'field' as const, says: 'count' as const };
+    const text = (text: string) => ({ kind: 'text' as const, text, marks: {} });
+    writeBody(project.fragment(tides, 'body')!, [
+      paragraph([text('Plate '), count, text('. The moon.')]),
+      paragraph([text('('), count, text(')')]),
+    ]);
+    await new Promise((done) => setTimeout(done, 200));
+    flushSync();
+    const headings = [...document.querySelectorAll('.targets .heading')].map((h) => h.textContent);
+    expect(headings).toEqual(['Plate', 'Count', 'Parts of the document']);
+    const plate = document.querySelector<HTMLElement>('[data-kind="count"]')!;
+    expect(plate.textContent?.replace(/\s+/g, ' ').trim()).toBe('Plate 1 The moon.');
+    plate.click();
+    const [id] = project.node(tides)!.set.map((s) => s.id);
+    expect(id).toBeTruthy();
+    expect(picked).toEqual([[id, 'full']]);
+  });
+
   it('points as the document calls it, or by the number of its page where that is ticked', () => {
     const { tides, picked, byPage, row } = setUp();
     expect(byPage.checked).toBe(false);

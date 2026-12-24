@@ -12,8 +12,10 @@
 import * as Y from 'yjs';
 import { historyCut, historyMerge, historyRead, historyRoom } from '$lib/api/history';
 import { citationLabel } from '$lib/editor/base/references.svelte';
+import { fieldName } from '$lib/figures/fields';
 import type { CiteItem, CiteMode } from '$lib/api/text';
 import { HISTORY, type Project } from '$lib/project/model/project.svelte';
+import { field } from '$lib/project/model/text';
 import { toBase64 } from '$lib/util/base64';
 import { newId } from '$lib/util/id';
 import { wasEnded, WorkerClient, WorkerError } from '$lib/util/worker-client';
@@ -265,7 +267,7 @@ export class ProjectHistory implements History {
 
   async compare(at: string, reference: Reference, elements?: string[]): Promise<BranchChanges> {
     const changes = await this.#ask<BranchChanges>('compare', at, reference, elements);
-    for (const p of changes.passages) label(p.pieces, this.project);
+    for (const p of changes.passages) label(p.pieces, this.project, p.place.element);
     return changes;
   }
 
@@ -276,7 +278,7 @@ export class ProjectHistory implements History {
     reference: Reference,
   ): Promise<Version[]> {
     const versions = await this.#ask<Version[]>('versions', place, from, to, reference);
-    for (const v of versions) label(v.pieces, this.project);
+    for (const v of versions) label(v.pieces, this.project, place.element);
     return versions;
   }
 
@@ -297,7 +299,7 @@ export class ProjectHistory implements History {
   /** An element and all under it after a record, compared with them after another. */
   async branchAt(at: string, when: When, since: When | null): Promise<BranchAt> {
     const reading = await this.#ask<BranchAt>('branchAt', at, when, since);
-    for (const p of reading.all) label(p.pieces, this.project);
+    for (const p of reading.all) label(p.pieces, this.project, p.place.element);
     return reading;
   }
 
@@ -435,8 +437,7 @@ export class ProjectHistory implements History {
 }
 
 /** What objects in the text are called, as they are shown. */
-function label(pieces: Piece[], project: Project) {
-  void project;
+function label(pieces: Piece[], project: Project, at: string) {
   for (const p of pieces) {
     for (const object of [p.object, p.objectBefore]) {
       if (!object) continue;
@@ -447,6 +448,11 @@ function label(pieces: Piece[], project: Project) {
         );
       else if (object.kind === 'math') object.label = String(object.attrs.tex ?? '');
       else if (object.kind === 'refmark') object.label = String(object.attrs.label ?? '');
+      // What a field said then is not known: it is shown by what it is called.
+      else if (object.kind === 'field') {
+        const said = field(object.attrs as { says: unknown });
+        if (said) object.label = fieldName(said, project.node(at) ? { project, at } : null);
+      }
       // A line mark is shown by the number given its line, where it has one.
       else if (object.kind === 'linemark') object.label = String(object.attrs.number ?? '');
     }

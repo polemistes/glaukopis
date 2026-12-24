@@ -48,7 +48,7 @@ mean; that is not repeated here.
 | All that is said of a text, a box, a page or the document, each setting with its value and the path where the design says it | `everything.rs`, `map.rs` (`look`) |
 | Changes of the design that do something to a page: add it, move it, give it another design | `laying.rs` |
 | The PDF: for a screen, a printing press, an archive or a booklet | `pdf.rs`, `booklet.rs` |
-| For Word, Writer, web, e-book and LaTeX, which have no pages of ours: what each element is called, its number and where it begins (`told`) | `in_files.rs` |
+| For Word, Writer, web, e-book and LaTeX, which have no pages of ours, and for a text where it is written: what each element is called, its number and where it begins (`told`); the numbers of what stands in the texts, and what the fields there say that is known without pages (`InTexts`) | `in_files.rs` |
 
 The engine is a crate of its own. It uses `crates/base/`, `crates/document/`, Typst and
 krilla, and nothing else of Glaukopis. The window never calls it in its own process:

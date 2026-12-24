@@ -48,6 +48,13 @@ function text(own: { passage: string; words: string }, pointsTo: string): Block[
       { kind: 'crossref', target: pointsTo, form: 'name' },
       t(' and '),
       { kind: 'crossref', target: 'f1', form: 'number' },
+      { kind: 'field', says: 'count', written: 'i', id: 'c1' },
+      {
+        kind: 'field',
+        says: 'name',
+        of: 'chapter',
+        marks: { em: true, kind: { name: own.words, lang: '' } },
+      },
       {
         kind: 'footnote',
         content: [

@@ -74,6 +74,7 @@
     FormulaView,
     pointedIn,
   } from '$lib/figures/views.svelte';
+  import { fieldsShown, FieldView } from '$lib/figures/field-view.svelte';
   import { insertCrossRef, insertFigure } from './base/commands';
   import { refForm } from '$lib/project/model/text';
   import { pressedFound } from '$lib/sides/found.svelte';
@@ -632,6 +633,7 @@
                 figure: (node, v, getPos) => new FigureView(node, v, getPos),
                 crossref: (node, v, getPos) => new CrossRefView(node, v, getPos),
                 refmark: (node, v, getPos) => new RefMarkView(node, v, getPos),
+                field: (node, v, getPos) => new FieldView(node, v, getPos),
                 pagebreak: (node) => new PageBreakView(node),
                 file: (node, v, getPos) => new HeldFileView(node, v, getPos),
               }
@@ -654,7 +656,8 @@
           const slice = v.state.selection.content();
           const said = loneCitation(slice);
           if (!said) return false;
-          const usual = () => copiedOf(slice, language, holder.passageKinds, pointedIn(v));
+          const usual = () =>
+            copiedOf(slice, language, holder.passageKinds, pointedIn(v), fieldsShown(v));
           putWritten(holder.citationWritten(element, said).catch(usual)).catch(() => {});
           return true;
         },
@@ -662,11 +665,17 @@
         clipboardTextParser: kind === 'body' ? pastedText : undefined,
         // What is copied as text is as it is seen; as HTML, it has lists as lists and says all that Glaukopis reads back.
         clipboardTextSerializer: (slice, v) =>
-          seenText(slice, { language, own: holder.passageKinds, pointed: pointedIn(v) }),
+          seenText(slice, {
+            language,
+            own: holder.passageKinds,
+            pointed: pointedIn(v),
+            field: fieldsShown(v),
+          }),
         clipboardSerializer: copiedHtml(
           schema,
           () => language,
           () => holder.passageKinds,
+          (field) => (view ? fieldsShown(view)(field) : ''),
         ),
         // A citation that was found is gone through where it is pressed; a
         // commented passage shows its thread.
