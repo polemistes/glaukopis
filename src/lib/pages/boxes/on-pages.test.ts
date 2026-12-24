@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { MapBox, MapThing, PageMap, PageOf } from '$lib/api/pages';
+import { sayDesignIn } from '$lib/document/designs';
 import { cleanType } from '$lib/project/model/changing/held-types';
 import { PROJECT } from '$lib/project/model/types';
 import { Project } from '$lib/project/model/project.svelte';
@@ -212,7 +213,12 @@ describe('the pages that a box is on', () => {
       besides,
     );
     expect(all().sort()).toEqual(['ends', 'ends', 'stops']);
-    endHere(project, PROJECT, map(4), box, false, besides);
+    // What ended is on no page after, and is known by its text.
+    sayDesignIn(project, PROJECT, {
+      'pages/text/boxes/one/carries': { element: box.said },
+      'pages/text/boxes/three/carries': { element: box.said },
+    });
+    endHere(project, PROJECT, map(4), box, false);
     expect(all()).toEqual([]);
   });
 

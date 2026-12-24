@@ -227,7 +227,19 @@ export function endHere(
   { before, after }: { before: string[]; after: string[] } = { before: [], after: [] },
 ) {
   const mark = markOn(project, at, map, box);
-  const others = [...before, ...after];
+  const text = textOf(box);
+  // Those that ended with it are on no page after, and are known by what they contain.
+  const isOfText = (name: string) => {
+    const said = boxSaidIn(project, at, map.design ?? 'text', name);
+    return !!text && !!said && asBox(project, name, said).said === text;
+  };
+  const named = project
+    .elementsOfPages()
+    .flatMap((id) => project.adjustmentsOf(id))
+    .flatMap((one) => (one.on === 'box' && !one.drawn && one.box ? [one.box] : []));
+  const others = [...new Set([...before, ...after, ...named.filter(isOfText)])].filter(
+    (name) => name !== box.name,
+  );
   // Where any of them ended before, by which all of them did.
   const ended = new Set(
     [box.name, ...others]

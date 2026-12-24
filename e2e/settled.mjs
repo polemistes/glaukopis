@@ -38,7 +38,7 @@ const boxes = async () => (await maps(app)).map((map) => map.boxes.map((box) => 
 /** Takes a page by the tab under it. */
 const takePage = async (n) => {
   await app.execAsync(`const s = ${scroller}; s.scrollTop = 0; for (let i = 0; i < 80 && !document.querySelector('[data-page-tab="' + arguments[0] + '"]'); i++) { s.scrollTop += 500; await new Promise((r) => setTimeout(r, 60)); }`, n);
-  await app.exec(`document.querySelector('[data-page-tab="' + arguments[0] + '"]').scrollIntoView({ block: 'center' })`, n);
+  await until(`the tab of page ${n}`, () => app.exec(`const t = document.querySelector('[data-page-tab="' + arguments[0] + '"]'); t?.scrollIntoView({ block: 'center' }); return !!t`, n));
   await sleep(200);
   await app.click(`[data-page-tab="${n}"]`);
   await sleep(300);
