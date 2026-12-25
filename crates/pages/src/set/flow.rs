@@ -38,7 +38,7 @@ use super::ties::{Found, Ties};
 use crate::read::adjusting::{Follows, Goes, Here, Pin};
 use crate::read::formula;
 use crate::read::picture::{Framed, Shown};
-use crate::read::reading::{Cargo, Carried, Item, Lane, Read, Text, What};
+use crate::read::reading::{Cargo, Carried, Item, Lane, Read, Step, Text, What};
 use crate::read::settings::{Align, Begins, Look};
 use crate::read::shapes::{Around, Outline};
 use crate::read::sheet::Rect;
@@ -983,6 +983,17 @@ impl Flow {
             Kind::Break(_) => !self.goes_on(item) || self.two(item).is_some(),
             _ => false,
         }
+    }
+
+    /// The name in the running text of an element that has something under it in a box of its own: a title that it is
+    /// known by, as that of an element in a box is, and no text that is left.
+    pub(super) fn is_name_over_boxes(&self, item: usize) -> bool {
+        let there = &self.read.items[item];
+        let in_box = |n: usize| match self.read.items[n].lane {
+            Lane::Box(of) => matches!(self.read.carried[of].cargo, Cargo::Element(_)),
+            _ => false,
+        };
+        there.lane == Lane::Text && there.place.steps == [Step::Name] && self.rows.under(there.element).any(in_box)
     }
 
     /// A thing is of a text that goes on from page to page: the running text, or one of its own in a box.

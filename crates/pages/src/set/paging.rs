@@ -339,6 +339,11 @@ pub fn passed_before_all(flow: &Flow, design: &Design) -> Option<usize> {
     Maker::new(flow, design).pass_by(&mut flow.start())
 }
 
+/// Whether the writer is told that the text has no box from a thing on ([`Page::boxless`]).
+pub fn is_left(flow: &Flow, design: &Design, first: usize) -> bool {
+    Maker::new(flow, design).is_left(first)
+}
+
 /// A design of pages ready to be used at one side.
 #[derive(Debug)]
 pub(super) struct Sheet {
@@ -591,9 +596,22 @@ impl<'a> Maker<'a> {
             let to = self.end_of_run(first);
             state.at = to.map_or_else(|| self.flow.end(), At::start);
             state.begins = Begins::Page;
-            passed = passed.or(Some(first));
+            passed = self.first_left(passed, Some(first));
         }
         passed
+    }
+
+    /// Something of the stretch that a thing is in is text, from that on, and not only names of elements whose texts are
+    /// in boxes.
+    pub(super) fn is_left(&self, first: usize) -> bool {
+        let to = self.end_of_run(first);
+        let stretch = std::iter::successors(Some(first), |&n| self.flow.next(n)).take_while(|&n| Some(n) != to);
+        stretch.into_iter().any(|n| !self.flow.is_name_over_boxes(n))
+    }
+
+    /// Of two stretches that have no box, by the first thing of each, the one that is told of: the first that has text.
+    pub(super) fn first_left(&self, one: Option<usize>, other: Option<usize>) -> Option<usize> {
+        one.filter(|&n| other.is_none() || self.is_left(n)).or(other)
     }
 
     /// Where the text goes on after the stretch that a thing is in; nothing where it ends with that. That has a part in

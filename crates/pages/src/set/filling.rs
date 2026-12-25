@@ -615,7 +615,7 @@ impl Maker<'_> {
             page.boxless = Some(first);
         }
         // Nor is what was to stand on pages that there are none of.
-        page.boxless = page.boxless.or(self.pass_by(&mut page.next));
+        page.boxless = self.first_left(page.boxless, self.pass_by(&mut page.next));
         if turned.is_some() {
             // What comes of the pages that this stands among is as it was; those of the document, or of the element whose
             // text has ended, are asked whether more of them come, as after the last that comes once.
@@ -628,7 +628,7 @@ impl Maker<'_> {
             self.hold_for_named(&mut page.next, &pages, (run, nth));
             // What waited for the pages before it is passed by now, and those that stand after it come.
             if let Some(first) = self.pass_by(&mut page.next) {
-                page.boxless = page.boxless.or(Some(first));
+                page.boxless = self.first_left(page.boxless, Some(first));
                 self.hold_for_named(&mut page.next, &pages, (run, nth));
             }
         }

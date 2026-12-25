@@ -307,7 +307,8 @@ have been answered in `Running` before. *Else* it is cut off at the spine.
 **Nothing is left out unsaid.** What a box has no room for, with no box after it to
 take the rest, is not printed: nothing is printed past the foot of a box. That is
 counted (`PageBox::over`, `PageBox::left`) and told (`Trouble::Over`), and so is a
-text that has no box at all (`Page::boxless`). Only in the running text, what no
+text that has no box at all (`Page::boxless`), but not the name alone of an element
+whose texts are in boxes (`is_left` in `paging.rs`). Only in the running text, what no
 page can hold stands past the foot, and that is told too (`Trouble::Past`). *Else*
 the writer loses words without knowing.
 

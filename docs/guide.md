@@ -1839,7 +1839,8 @@ next page that has a box for it, and the page stays, with what else it has. From
 program added for the text, its only text box cannot be deleted. Deleted from all pages, what
 stands in no box is not printed, no page is made for it, and one page is left. The pages say so where
 the text would go on, **The text has no box from here on. The rest is not printed.**,
-and the list of what you should know says it before the pages are printed.
+and the list of what you should know says it before the pages are printed. The name of an element
+whose texts all stand in boxes of their own is no such text, and is not told of.
 
 #### A box on many pages
 

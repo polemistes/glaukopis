@@ -125,6 +125,38 @@ fn a_page_for_what_is_not_printed_comes_though_there_is_no_text_and_nothing_of_i
     assert_eq!(pages_told(&book, &[]).trouble.iter().filter(|of| over(of)).count(), 1);
 }
 
+/// A page laid by hand and no other, with a box for each of some elements and none for the text.
+fn by_hand(shown: &[&str]) -> Design {
+    let of = |(n, id): (usize, &&str)| ((*id).to_owned(), element(id, json!({"top": 250 * n, "height": 240})));
+    let mut boxes: serde_json::Map<String, Value> = shown.iter().enumerate().map(of).collect();
+    boxes.insert("text".into(), Value::Null);
+    design(json!({
+        "pages": {"page-x": {"own": true, "based": "text", "boxes": boxes}},
+        "uses": {"all": {"page": {"design": "page-x", "repeats": "not"}, "then": []}}
+    }))
+}
+
+#[test]
+fn the_text_has_no_box_where_something_of_it_is_in_none_but_not_for_the_name_over_texts_that_are_in_boxes() {
+    // Two texts under an element with a name and nothing else, as a file with a title is brought in.
+    let over = |blocks: Vec<Block>| {
+        doc(vec![Section { blocks, ..told("top", 1, 0) }, told("a", 2, 40), told("b", 2, 40), told("c", 2, 0)])
+    };
+    let left = |all: &Document, shown: &[&str]| {
+        let trouble = pages_told(&book(all, &by_hand(shown)), &[]).trouble;
+        let of = trouble.iter().find_map(|of| match of {
+            Trouble::Over { page: 1, name, contains, .. } if name.is_empty() => contains.clone(),
+            _ => None,
+        });
+        of.unwrap_or_default()
+    };
+    let all = over(vec![]);
+    assert_eq!(left(&all, &["a", "b", "c"]), "");
+    // A text that is in no box, a name with nothing under it that is in one, and words under the name over them.
+    assert_eq!((left(&all, &["a", "c"]), left(&all, &["a", "b"])), ("top".into(), "top".into()));
+    assert_eq!(left(&over(vec![para(vec![text("Of both.")])]), &["a", "b", "c"]), "top");
+}
+
 /// A header as a document type has it, and what a page says of itself in it.
 fn head(content: Vec<glaukopis_document::Inline>) -> Section {
     Section { blocks: vec![para(content)], ..beside("head", 0, 0) }
