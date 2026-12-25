@@ -97,6 +97,38 @@ try {
   }
   check('each is undone, one step for each', true);
 
+  // ---- a box drawn while nothing is written goes with its page ----
+  await app.home();
+  await app.beginProject();
+  await app.type('dialog input', 'The owl');
+  await app.clickText('dialog footer button', 'Create');
+  await app.waitFor('.text-view .section', 8000);
+  await app.view('pages');
+  await sleep(500);
+  await drawn(app);
+  const drawnBoxes = async () => (await app.exec(`return window.__glaukopisPages.drawn()`)).length;
+  const onFirst = async () => (await maps(app))[0].boxes.map((box) => box.name);
+  const box = await app.execAsync(
+    `return await window.__glaukopisPages.draw(1, { carries: 'nothing', empty: true, inner: 20, top: 60, width: 200, height: 120 })`,
+  );
+  await until('the box', async () => (await onFirst()).includes(box));
+  await takePage(app);
+  await press(app, DELETE);
+  await comes(app, 0);
+  check('a box drawn before anything is written goes with its page', (await drawnBoxes()) === 0);
+  await press(app, ['Control', 'z']);
+  await comes(app, 1);
+  check('undone, it is there again', (await onFirst()).includes(box));
+  await takePage(app);
+  await press(app, DELETE);
+  await comes(app, 0);
+  await app.click('[data-pages-add]');
+  await sleep(300);
+  await app.clickText('[role="menuitem"]', menu.at(-1)[0]);
+  await comes(app, 1);
+  await sleep(300);
+  check('and the page that is added then has no box', (await onFirst()).length === 0, (await onFirst()).join());
+
   await broughtIn(app, 'Winter', join(desk, 'winter.md'));
   const many = await count(app);
   check('a long text has many pages', many > 3, String(many));

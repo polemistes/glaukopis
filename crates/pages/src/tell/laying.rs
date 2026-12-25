@@ -155,6 +155,10 @@ pub struct Laid {
     /// of where it was: but for the boxes that were drawn on them, which follow the text.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub alone: Vec<usize>,
+    /// The pages, counted from 1, that are taken away: a box that was drawn on one of them and has no text to follow
+    /// goes with it.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub gone: Vec<usize>,
     /// A page follows the text, so. One that followed it before and was moved, taken away or put into the row follows
     /// it so no longer.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -384,6 +388,17 @@ impl Run<'_> {
         Some((list, gone))
     }
 
+    /// The pages, counted from 1, that go when the page `n` is taken away: that alone, or all that come again as it does,
+    /// but not the writer's own among them.
+    fn goes_with(&self, book: &Book, n: usize) -> Vec<usize> {
+        let whole = self.clone().whole();
+        if self.is_spare(&book.pages[n]) || !whole.pages.unit(whole.nth).again {
+            return vec![n + 1];
+        }
+        let is_of = |of: Run| of.key == whole.key && of.whole().nth == whole.nth;
+        (0..book.pages.len()).filter(|&m| run_of(book, m).is_some_and(is_of)).map(|m| m + 1).collect()
+    }
+
     /// The text of an element with pages of its own has this page and no other, so that it is there for as long as it has
     /// a box for that.
     fn stays(&self, page: &Page) -> bool {
@@ -596,6 +611,7 @@ pub fn lay(book: &Book, number: usize, laying: &Laying) -> Option<Laid> {
             };
             let gone;
             (list, gone) = run.without(&book.pages[n])?;
+            out.gone = run.goes_with(book, n);
             let is_left = |gone: &String| list.iter().any(|one| one.design == *gone);
             out.let_go.extend(gone.into_iter().filter(|gone| design.is_own(gone) && !is_left(gone)));
             if list.is_empty() {
@@ -894,6 +910,7 @@ fn lay_follower(book: &Book, n: usize, name: &str, laying: &Laying) -> Option<La
         }
         Laying::Away => {
             out.let_go.push(name.to_owned());
+            out.gone.push(number);
             out.page = number.min(book.pages.len().saturating_sub(1)).max(1);
         }
         Laying::Stay => {

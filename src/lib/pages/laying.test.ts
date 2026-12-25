@@ -2,7 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
 import type { PageOf } from '$lib/api/pages';
-import { designPath, laying, letAloneGo, ownDesignIn, writeFollowing, writeLaid } from './laying';
+import {
+  designPath,
+  laying,
+  letAloneGo,
+  letGoneGo,
+  ownDesignIn,
+  writeFollowing,
+  writeLaid,
+} from './laying';
 
 describe('pages laid by hand', () => {
   it('are written as the core says, all that was said of a design that is let go first', () => {
@@ -91,6 +99,31 @@ describe('pages laid by hand', () => {
     expect(project.adjustmentsOf(one)).toHaveLength(3);
     letAloneGo(project, { say: {}, page: 1, alone: [1] }, [page]);
     expect(project.adjustmentsOf(one).map((said) => said.box)).toEqual(['b1']);
+  });
+
+  it('take the boxes along that were drawn on them and have no text to follow, where they are deleted', () => {
+    const project = new Project(null);
+    project.begin('The North');
+    const from = { steps: ['name' as const], at: 0 };
+    const box = { on: 'box', drawn: true, said: { carries: 'nothing' } } as const;
+    const ids = [
+      { ...box, box: 'b1' },
+      { ...box, box: 'b2', from },
+      { ...box, box: 'b3' },
+      { on: 'page', said: { top: 90 } } as const,
+    ].map((said) => project.adjust(PROJECT, said)!);
+    const pages = [[ids[0], ids[1], ids[3]], [ids[2]]].map(
+      (adjusted) => ({ adjusted }) as unknown as PageOf,
+    );
+    const left = () =>
+      project
+        .adjustmentsOf(PROJECT)
+        .map((said) => said.box ?? said.on)
+        .sort();
+    letGoneGo(project, PROJECT, { say: {}, page: 1 }, pages);
+    expect(left()).toHaveLength(4);
+    letGoneGo(project, PROJECT, { say: {}, page: 1, gone: [1] }, pages);
+    expect(left()).toEqual(['b2', 'b3', 'page']);
   });
 
   it('have designs whose names are escaped in a path', () => {

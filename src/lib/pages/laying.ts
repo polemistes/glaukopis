@@ -86,6 +86,18 @@ export function letAloneGo(project: Project, { alone = [] }: Laid, pages: readon
       project.letAdjustmentGo(element, id);
 }
 
+/**
+ * Lets go of the boxes that were drawn on pages that are taken away (`Laid.gone`) and have no text to follow, as nothing
+ * was written there yet: they would be on the next page that is added. The others go where their text does.
+ */
+export function letGoneGo(project: Project, at: string, laid: Laid, pages: readonly PageOf[]) {
+  const ids = new Set(laid.gone?.flatMap((n) => pages[n - 1]?.adjusted ?? []));
+  if (!ids.size) return;
+  for (const { id, element, on, drawn, from, said } of project.adjustmentsOf(at))
+    if (ids.has(id) && on === 'box' && drawn && !from && said.onPage === undefined)
+      project.letAdjustmentGo(element, id);
+}
+
 /** A laying, with a new id for what it makes where it makes something. */
 export function laying(
   what:
@@ -150,6 +162,7 @@ export async function layPage(
     writeLaid(project, at, laid);
     writeFollowing(project, at, what, laid, pages[page - 1]?.laid);
     letAloneGo(project, laid, pages);
+    letGoneGo(project, at, laid, pages);
   });
   project.checkpoint();
   return laid.page;

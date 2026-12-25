@@ -7436,6 +7436,9 @@ export const pagesLaid: pages.Laid = {
     },
     "order": 1.5
   },
+  "gone": [
+    4
+  ],
   "letGo": [
     "page-a1"
   ],

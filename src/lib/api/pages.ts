@@ -467,6 +467,8 @@ export interface Laid {
   page: number;
   /** The pages of which what was said of them alone is said in a design now, and is let go of where it was; boxes that were drawn on them stay. */
   alone?: number[];
+  /** The pages that are taken away: a box that was drawn on one of them and has no text to follow goes with it. */
+  gone?: number[];
   /**
    * A page follows the text, so: which design is its own, the letter that it stands after, and where it stands among
    * those that follow the same letter. One that followed it and was moved, taken away or put into the row does so no

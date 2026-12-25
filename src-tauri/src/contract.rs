@@ -728,6 +728,7 @@ fn what_is_sent_is_what_the_interface_declares() {
         .into(),
         page: 3,
         alone: vec![2],
+        gone: vec![4],
         follows: Some(glaukopis_core::pages::Following {
             design: "page-b2".into(),
             from: glaukopis_core::pages::Spot { place: text_place.clone(), at: 12 },

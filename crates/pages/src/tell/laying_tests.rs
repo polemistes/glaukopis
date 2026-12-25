@@ -510,8 +510,9 @@ fn a_page_comes_again_alone_or_with_the_one_that_faces_it_and_no_longer() {
     // They change sides, and one of them alone goes on.
     let (_, other, laid) = lay_on(&all, &d, 2, Laying::Move { count: 1, to: 4 });
     assert_eq!((names(&other)[1..3].to_vec(), laid.page), (vec![own("y"), own("x")], 3));
-    let (_, one, _) = lay_on(&all, &d, 2, Laying::Away);
+    let (_, one, laid) = lay_on(&all, &d, 2, Laying::Away);
     assert_eq!(count(&names(&one), &own("x")), 0);
+    assert!(laid.gone.len() > 1 && laid.gone.iter().all(|n| names(&two)[n - 1] == own("x")), "{:?}", laid.gone);
     assert!(count(&names(&one), &own("y")) > 1);
 }
 
@@ -603,8 +604,14 @@ fn pages_that_come_again_are_one_run_though_the_writers_own_stand_among_them() {
     // Moved, whichever of them is asked about, that stays among them; taken away or said not to come again, it is left.
     let (_, moved, laid) = lay_on(&long, &d, 5, Laying::Move { count: 1, to: last + 1 });
     assert_eq!((names(&moved)[..4].to_vec(), laid.page), (vec![own("y"), "text".into(), "text".into(), own("x")], 2));
-    let (_, away, _) = lay_on(&long, &d, 1, Laying::Away);
+    let (_, away, laid) = lay_on(&long, &d, 1, Laying::Away);
     assert_eq!(names(&away), [own("x"), own("y")]);
+    // The writer's own page among them is not one of those that go.
+    assert!(
+        laid.gone.starts_with(&[1, 2, 4, 5]) && laid.gone.last() == Some(&(before.pages.len() - 1)),
+        "{:?}",
+        laid.gone
+    );
     let (_, off, _) = lay_on(&long, &d, 4, repeat_for("text", Repeats::Not));
     assert_eq!(names(&off), ["text".into(), own("x"), own("y")]);
     // One of them that is changed by hand is one of them still, and a copy of one is the writer's own.
@@ -625,8 +632,10 @@ fn without_text(design: &Design, name: &str) -> Design {
 #[test]
 fn the_last_page_is_taken_away_and_there_are_none_until_one_is_added() {
     let all = three();
+    let were = book(&all, &design(json!({}))).pages.len();
     let (d, none, laid) = lay_on(&all, &design(json!({})), 1, Laying::Away);
     assert_eq!((none.pages.len(), laid.say), (0, [("uses/all/none".to_owned(), json!(true))].into()));
+    assert!(were > 1 && laid.gone == (1..=were).collect::<Vec<_>>());
     // All that is told of it and made of it holds nothing.
     assert!(super::told::told(&none, &[]).pages.is_empty());
     assert!(lay(&none, 1, &Laying::Copy { id: "x".into() }).is_none());
@@ -691,7 +700,7 @@ fn a_page_that_the_text_does_not_need_is_taken_away_by_itself() {
     let spare = book(&short, &d);
     assert_eq!((names(&spare), of(&spare, 1)), (vec!["text".into(), own("z")], (true, false, None)));
     let (_, gone, laid) = lay_on(&short, &d, 2, Laying::Away);
-    assert_eq!((names(&gone), laid.let_go), (vec!["text".into()], vec![own("z")]));
+    assert_eq!((names(&gone), laid.let_go, laid.gone), (vec!["text".into()], vec![own("z")], vec![2]));
     // Where the pages come again no more, that which was changed stays.
     let (_, off, _) = lay_on(&long, &d, 1, repeat_for("text", Repeats::Not));
     assert_eq!(names(&off), ["text".into(), own("z")]);
