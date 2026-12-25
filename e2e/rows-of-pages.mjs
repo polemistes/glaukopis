@@ -143,9 +143,29 @@ try {
   check('a page is dragged by its tab to where the line is', line !== null && dropped < 3 && dropped === Number(line), `line ${line}, now ${dropped}`);
   await undo(app);
 
-  // ---- repeats ----
+  // ---- a box has pages added ----
   await take(app, 3);
-  check('a page of one’s own does not repeat', (await rowNow(app, '[data-page-repeats]'))?.value === 'not', JSON.stringify(await rowNow(app, '[data-page-repeats]')));
+  check('whether a page repeats is not said at the page', !(await app.exists(app.panel.within('[data-add-pages]'))));
+  const hook = (call, ...args) => app.execAsync(`return await window.__glaukopisPages.${call}`, ...args);
+  const letters_ = (await thingsOn(app)).find((thing) => thing.words.startsWith('Letters')).place.element;
+  await remade(app, () => hook('notPrinted([arguments[0]])', letters_));
+  let run;
+  await remade(app, async () => (run = await hook('draw(3, arguments[0])', { carries: { element: letters_ }, inner: 0, top: 0, width: 220, height: 260 })));
+  const once = await names(app);
+  await take(app, 3);
+  await app.panel.layer(run);
+  await app.waitFor(app.panel.within('[data-add-pages] select'));
+  check('a box that is new has none added', (await rowNow(app, '[data-add-pages]')).value === 'not', JSON.stringify(await rowNow(app, '[data-add-pages]')));
+  check('and says that it is full', await app.exists(`[data-go-on="${run}"]`));
+  await choose(app, '[data-add-pages]', 'one');
+  now = await laid(app);
+  const come = now.filter((one) => one.design === now[2].design).length;
+  check('pages are added for its text, as many as that needs', come > 1 && now[2].repeats === 'one' && !now[2].added && now[3].added && !(await app.exists(`[data-go-on="${run}"]`)), (await names(app)).join(' '));
+  await app.screenshot('rows-add-pages.png');
+  await until('the box to say so', async () => (await rowNow(app, '[data-add-pages]'))?.value === 'one');
+  await choose(app, '[data-add-pages]', 'not');
+  check('and no longer', JSON.stringify(await names(app)) === JSON.stringify(once), (await names(app)).join(' '));
+  for (let i = 0; i < 4; i++) await undo(app);
 
   // ---- follows the text ----
   await take(app, 3);

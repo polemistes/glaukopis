@@ -7494,6 +7494,7 @@ export const pagesLayings: pages.Laying[] = [
   {
     "do": "repeat",
     "id": "b0",
+    "name": "text",
     "repeats": "two"
   },
   {
@@ -7680,6 +7681,7 @@ export const pageMaps: pages.PageMap[] = [
     ],
     "boxes": [
       {
+        "adds": true,
         "carries": "text",
         "columns": [
           [
@@ -9513,6 +9515,7 @@ export const pagesKnown: pages.SettingsKnown = {
       ]
     },
     "usual": {
+      "adds": true,
       "anew": true,
       "around": "shape",
       "asContent": false,

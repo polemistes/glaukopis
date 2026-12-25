@@ -63,6 +63,7 @@ function told(project: Project, path: string): [of: string, what: string] | null
       if (further.length || setting === undefined) return null;
       if (box === 'text') return pair(of, nameIn('text-box', setting));
       if (setting === 'carries') return [t('pages-box'), t('pages-carries')];
+      if (setting === 'adds') return [t('pages-box'), t('pages-add-pages')];
       return pair(
         t('pages-box'),
         BOXES.map((kind) => nameIn(kind, setting)).find((name) => name) ?? null,

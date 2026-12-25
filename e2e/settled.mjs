@@ -200,7 +200,8 @@ try {
   await remade(app, () => app.panel.write('60', 'top'));
   const tops = async () => (await maps(app, [1, 2, 3])).map((one) => Math.round(one.margins.top));
   const [here, other] = await tops();
-  await choose('[data-page-repeats]', 'one');
+  await takeBox(1, 'text');
+  await choose('[data-add-pages]', 'one');
   const all = await tops();
   check('a margin of the first page alone is on all that come of it when it is made to repeat', here !== other && all.every((top) => top === here), `${here}, ${other}: ${all.join()} ${(await names()).join(' ')}`);
   await app.screenshot('settled-repeat.png');

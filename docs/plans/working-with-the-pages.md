@@ -168,10 +168,12 @@ in any text, and the program prints no number of an image, a table or an equatio
 
 ### Pages
 
-- **A page can repeat.** For as long as any text on it has more to come, the program adds another
-  page like it, with all that is on it: the boxes, the head, the number. It is the page that
-  repeats, and not a box. Where a text has no more room and no page repeats, that is told, as
-  today.
+- **A box can have pages added.** For as long as its text has more to come, the program adds another
+  page like the one it is on, with all that is on that: the boxes, the head, the number. It is said at the box, by
+  *Add pages*, and not at the page: when the box is deleted nothing goes on, and no page repeats. The box of the text of the
+  document has them added from the start; one that is drawn where it is chosen, or where it comes on every page of some that are added already. Chosen for one
+  box, the others on that page have none. Where a text has no more room and none are
+  added for it, that is told, as today.
 - **Any page in the row can repeat**, and not only the last: an article that runs, a fixed page,
   and then another article.
 - **Two pages that face each other can repeat together.** With a text in a box on the left one and
@@ -464,8 +466,8 @@ and not explained.
   and is on from the start.
 - **What is said holds for this page alone until more is chosen.** *Applies to* has *From here on* and *Every
   page like this* besides, and for the header, the number and the page itself *All pages*. A box has these on
-  every page, also on one that does not repeat: such a page repeats from then on, with the one it faces where that
-  repeats already, and what else is on it stays on this page alone. Where there is only
+  every page, also on one that does not repeat, where the box has a text: pages are added for it from then on, with the one
+  it faces where that repeats already, and what else is on it stays on this page alone. Where there is only
   one page yet, what is said is of all that come of it: the owner deleted all the boxes of the only page, and
   got a new page with all of them again.
 - **Where a box that comes on many pages begins, ends, and is left out** is said at the boxes, and not by the
@@ -727,7 +729,7 @@ all settings, levels, page numbers, texts in step, *Keep page breaks*, the marks
 ### 10. Pages, images and tables (done 2026-12-24)
 
 - **Pages**: *Add* has the page, after this one or after a run. Which pages the program has added is seen on them, and a
-  page that can be moved has its grip. *Repeat*, also two and two; among such, two pages are added. *Pages of its own* for an
+  page that can be moved has its grip. *Add pages*, at a box, also two and two; among such, two pages are added. *Pages of its own* for an
   element. Which side the first page and the spine are on. *Delete* of a page that repeats takes those that came of it.
 - **Images, tables and equations** in a text: *Position*, in line or anywhere on the page of the *Text before* or the *Text
   after*, and *Text wrap*, in all cases.
@@ -923,8 +925,8 @@ Each in a sentence or two, in plain words: what was not settled, what was chosen
 - **The red sign at a full box** is for a text that can go on. What cannot, as a word that is too wide, has the mark it had.
 - **Whether *Line between boxes* is on** stays on this computer.
 - **A box that is empty**, with no ground and no border, is a dashed frame on the screen.
-- ***Every page like this* for a box on a page that does not repeat** has the page repeat from then on, together with the one that faces it where that repeats
-  already. The look of the page goes along, and what else stands on it stays there alone. On the first of them *Begins here* and *Ends here* are not offered.
+- ***Every page like this* for a box on a page that does not repeat** turns on *Add pages* where the box has a text, together with the page that faces it where that repeats
+  already; for any other box it is grey. The look of the page goes along, and what else stands on it stays there alone. On the first of them *Begins here* and *Ends here* are not offered.
 - **A page that repeats and was changed by hand** belongs to the run still. A copy of it, and a page that is pasted, are the writer's own, and can be deleted alone.
 - **The only text box of a page that the program added** cannot be deleted from that page alone.
 - **Under each page stands its number as a tab**: pale where the program added the page, with a grip where it can be moved, and a sign where it repeats. The page is dragged by it.

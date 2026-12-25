@@ -73,8 +73,13 @@ fn names(book: &Book) -> Vec<String> {
     book.pages.iter().map(|p| p.design.as_deref().unwrap_or("-").to_owned()).collect()
 }
 
+/// For its box `one`, or that of the running text.
 fn repeat(repeats: Repeats) -> Laying {
-    Laying::Repeat { repeats, id: "q".into() }
+    repeat_for("one", repeats)
+}
+
+fn repeat_for(name: &str, repeats: Repeats) -> Laying {
+    Laying::Repeat { repeats, name: name.into(), id: "q".into() }
 }
 
 fn own(n: &str) -> String {
@@ -511,6 +516,62 @@ fn a_page_comes_again_alone_or_with_the_one_that_faces_it_and_no_longer() {
 }
 
 #[test]
+fn a_page_comes_again_for_the_boxes_that_have_it_do_so_and_the_text_of_another_ends_with_it() {
+    let all = doc(vec![told("a", 1, 500), told("b", 1, 1200), told("c", 1, 300)]);
+    let (d, _, _) = lay_on(&all, &design(json!({})), 1, Laying::Before { id: "x".into() });
+    let half = |id: &str, at: Value| {
+        let mut of = element(id, json!({"height": 240}));
+        of.as_object_mut().unwrap().extend(at.as_object().unwrap().clone());
+        of
+    };
+    let path = |name: &str| format!("pages/{}/boxes/{name}", own("x"));
+    let say = [(path("one"), half("a", json!({"top": 0}))), (path("two"), half("b", json!({"foot": 0})))].into();
+    let d = written(&d, &Laid { say, ..Laid::default() });
+    let of = |book: &Book| {
+        let pages: Vec<&crate::set::paging::Page> =
+            book.pages.iter().filter(|page| page.design.as_deref() == Some(&own("x"))).collect();
+        let over = |name: &str| -> Vec<usize> {
+            let is = |page: &&&crate::set::paging::Page| page.boxes.iter().any(|b| &*b.name == name && b.over);
+            pages.iter().filter(is).map(|page| page.number).collect()
+        };
+        (pages.len(), over("one"), over("two"))
+    };
+    // From the start neither has, and both are full.
+    assert_eq!(of(&book(&all, &d)), (1, vec![1], vec![1]));
+    // For the one, as many come as that needs; the other goes on on them, and is full on the last.
+    let (d, one, laid) = lay_on(&all, &d, 1, repeat_for("one", Repeats::One));
+    assert_eq!(laid.say[&format!("{}/adds", path("two"))], json!(false));
+    let (count, _, over) = of(&one);
+    assert!(count > 1);
+    assert_eq!((of(&one).1, over), (vec![], vec![count]));
+    // For both, as many as the longer needs; then for that alone, and it is said of the box.
+    let (d, both, laid) = lay_on(&all, &d, 2, repeat_for("two", Repeats::One));
+    assert_eq!(laid.say, [(format!("{}/adds", path("two")), json!(true))].into());
+    let (more, one, two) = of(&both);
+    assert!(more > count && one.is_empty() && two.is_empty());
+    let (d, _, laid) = lay_on(&all, &d, 2, repeat_for("one", Repeats::Not));
+    assert_eq!(laid.say, [(format!("{}/adds", path("one")), json!(false))].into());
+    assert!(lay(&book(&all, &d), 1, &repeat_for("one", Repeats::Not)).is_none());
+    // A page that is added among them is empty, though all there are are laid by hand.
+    let (alone, _, _) = lay_on(&all, &d, both.pages.len(), Laying::Away);
+    let (_, added, laid) = lay_on(&all, &alone, 1, Laying::After { id: "n".into() });
+    assert!(added.pages[laid.page - 1].holds_nothing() && added.pages[laid.page - 1].boxes.is_empty());
+    // For neither, it is there once.
+    let (_, none, _) = lay_on(&all, &d, 1, repeat_for("two", Repeats::Not));
+    assert_eq!((of(&none), laid_of(&none, 0).unwrap().repeats), ((1, vec![1], vec![1]), None));
+    // So also the running text, where another box has its page come again.
+    let say = [("pages/text/boxes/two".to_owned(), half("b", json!({"foot": 0, "away": 8})))].into();
+    let d = written(&design(json!({})), &Laid { say, ..Laid::default() });
+    let long = doc(vec![self::told("a", 1, 2500), self::told("b", 1, 500)]);
+    let with = book(&long, &d);
+    let (_, without, laid) = lay_on(&long, &d, 1, repeat_for("text", Repeats::Not));
+    assert_eq!(laid.say, [("pages/text/boxes/text/adds".to_owned(), json!(false))].into());
+    assert!(without.pages.len() > 1 && without.pages.len() < with.pages.len());
+    let over = |page: &crate::set::paging::Page| page.boxes.iter().any(|b| &*b.name == "text" && b.over);
+    assert!(over(without.pages.last().unwrap()) && !without.pages[..without.pages.len() - 1].iter().any(over));
+}
+
+#[test]
 fn pages_that_come_again_are_moved_and_taken_away_all_together() {
     let (all, d) = with_two(900, 400);
     let (d, before, _) = lay_on(&all, &d, 1, repeat(Repeats::One));
@@ -544,7 +605,7 @@ fn pages_that_come_again_are_one_run_though_the_writers_own_stand_among_them() {
     assert_eq!((names(&moved)[..4].to_vec(), laid.page), (vec![own("y"), "text".into(), "text".into(), own("x")], 2));
     let (_, away, _) = lay_on(&long, &d, 1, Laying::Away);
     assert_eq!(names(&away), [own("x"), own("y")]);
-    let (_, off, _) = lay_on(&long, &d, 4, repeat(Repeats::Not));
+    let (_, off, _) = lay_on(&long, &d, 4, repeat_for("text", Repeats::Not));
     assert_eq!(names(&off), ["text".into(), own("x"), own("y")]);
     // One of them that is changed by hand is one of them still, and a copy of one is the writer's own.
     let changed = Laying::Design { name: "text".into(), every: false, id: "z".into() };
@@ -593,7 +654,7 @@ fn a_page_with_no_box_for_a_text_that_goes_on_is_a_page_as_any_other() {
     let long = doc(vec![told("a", 1, 1500)]);
     // The box is deleted from every page: those that came of it go, and one is left, which comes again no more.
     let (d, _, _) = lay_on(&long, &design(json!({})), 1, Laying::Before { id: "x".into() });
-    let (d, off, _) = lay_on(&long, &d, 2, repeat(Repeats::Not));
+    let (d, off, _) = lay_on(&long, &d, 2, repeat_for("text", Repeats::Not));
     assert_eq!(names(&off), [own("x"), "text".into()]);
     let d = without_text(&d, "text");
     let bare = book(&long, &d);
@@ -632,7 +693,7 @@ fn a_page_that_the_text_does_not_need_is_taken_away_by_itself() {
     let (_, gone, laid) = lay_on(&short, &d, 2, Laying::Away);
     assert_eq!((names(&gone), laid.let_go), (vec!["text".into()], vec![own("z")]));
     // Where the pages come again no more, that which was changed stays.
-    let (_, off, _) = lay_on(&long, &d, 1, repeat(Repeats::Not));
+    let (_, off, _) = lay_on(&long, &d, 1, repeat_for("text", Repeats::Not));
     assert_eq!(names(&off), ["text".into(), own("z")]);
 }
 
@@ -832,13 +893,19 @@ fn a_page_that_is_made_to_come_again_takes_what_was_said_of_it_alone_along() {
             "said": {"carries": "nothing", "empty": true, "outer": -90, "width": 80, "top": 0, "height": 40}}),
     ];
     let doc = doc(vec![told("a", 1, 900)]);
-    let (_, _, after, laid) = follow_on(&doc, (&d, &all), 1, repeat(Repeats::One));
+    let (_, _, after, laid) = follow_on(&doc, (&d, &all), 1, repeat_for("text", Repeats::One));
     assert_eq!(laid.alone, [1]);
     assert_eq!(laid.say[&format!("pages/{}", own("q"))], json!({"own": true, "based": "opening", "top": 90}));
     let margins = |n: usize| (after.pages[n].margins[0], after.pages[n].margins[2]);
     assert_eq!((names(&after)[..2].to_vec(), margins(0), margins(1)), (vec![own("q"); 2], (40.0, 90.0), (40.0, 90.0)));
+    // With a box that was drawn there it is given one of its own, which others made as it do not have.
+    let words = json!({"carries": {"element": "b"}, "outer": -90, "width": 80, "top": 0, "height": 40});
+    let drawn = json!({"id": "3", "element": "a", "on": "box", "box": "words", "drawn": true, "from": all[0]["from"], "said": words});
+    let two = self::doc(vec![told("a", 1, 900), told("b", 1, 400)]);
+    let (_, _, _, laid) = follow_on(&two, (&d, &[drawn]), 1, repeat_for("words", Repeats::One));
+    assert_eq!(laid.say[&format!("pages/{}", own("q"))], json!({"own": true, "based": "opening"}));
     // One that nothing was said of has its design.
-    let (_, after, laid) = lay_on(&doc, &d, 1, repeat(Repeats::One));
+    let (_, after, laid) = lay_on(&doc, &d, 1, repeat_for("text", Repeats::One));
     assert_eq!((laid.alone.len(), names(&after)[1].as_str()), (0, "opening"));
 }
 

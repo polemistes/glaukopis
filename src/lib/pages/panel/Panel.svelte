@@ -32,6 +32,7 @@
   import Choices from '../choosing/Choices.svelte';
   import { isNumberBox, offersContains } from '../boxes/contained';
   import NewTextsIn from '../boxes/NewTextsIn.svelte';
+  import AddPages from '../boxes/AddPages.svelte';
   import OnPages from '../boxes/OnPages.svelte';
   import Centre from '../moving/Centre.svelte';
   import PageDesign from '../designs/PageDesign.svelte';
@@ -175,6 +176,7 @@
       adjusting.places.map((one) => ({
         label: one.name,
         checked: !!place && keyOf(one) === keyOf(place),
+        disabled: !!one.off,
         action: () => adjusting.choose(one),
       })),
     );
@@ -459,7 +461,10 @@
           {/if}
           <PlacedRows {adjusting} {taking} {onkeys} />
           {#if box && adjusting.through}<BoxOf through={adjusting.through} />{/if}
-          {#if box}<OnPages {adjusting} {onkeys} />{/if}
+          {#if box}
+            <AddPages {adjusting} {onkeys} />
+            <OnPages {adjusting} {onkeys} />
+          {/if}
           {#if isNumberBox(about.project, box)}
             <PageNumbersRows {adjusting} page={now.way.page} {onkeys} />
           {/if}

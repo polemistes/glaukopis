@@ -235,8 +235,8 @@ in them.
 - **A text goes on in another box** by *Go on in another box*, or the red sign at a box that is full
   (`told/Marks.svelte`): `through/going-on.ts` says in which it can, never back, and what is said for it.
 - Whoever deletes a box leaves its element where it is.
-- **A page repeats for a text that goes on in a box**, and the engine tells of none as repeating that has no such box.
-  Where the last goes from all pages like it, `comesNoMore` in `boxes/going.ts` has the page left as one that
+- **It is a box that has pages added** for its text (*Add pages*, `boxes/add-pages.ts`; `MapBox.adds`), and a page repeats for
+  that: the engine tells of none as repeating that has no such box. Where the last goes from all pages like it, `comesNoMore` in `boxes/going.ts` has the page left as one that
   repeats no more.
 - **There may be no pages** (`Pages.hasNone`): the view is empty, the panel is of the document, and *Add page* adds the first.
 
@@ -399,14 +399,14 @@ Lengths are in points from the top left corner of the page, pages are counted fr
 | `panel/` | The panel beside the pages |
 | `everything/` | All that can be said of what is taken: every setting, which thing has which, and the row of one |
 | `fields/` | The fields that a setting is changed in |
-| `boxes/` | What a box contains, and which elements are free for it; where new texts go; the style of its text, whether it can be taken away; what is said of one for its page alone; on which page an element has its box |
+| `boxes/` | What a box contains, and which elements are free for it; where new texts go; the style of its text, whether it can be taken away; what is said of one for its page alone; whether pages are added for its text; on which page an element has its box |
 | `moving/` | What is moved, by the pointer, the keys or to the middle of its page: boxes, to another page too, and an image of a text to a place of its own, or by its *Position*; a box made another size; the number of a heading off its name; how near text comes |
 | `through/` | An element or an image dragged onto the pages from beside them; the boxes a text runs through, their order, and another box that it goes on in |
 | `adding/` | Drawing a box, a picture, a line or a shape |
 | `writing/` | Writing on the pages: the editor that is not seen, the cursor and what is marked, the keys that go by lines, copying, an element made in a box |
 | `designs/` | The design of a page, chosen or made |
 | `all/` | All pages, small; which pages are moved together, and where to |
-| `row/` | The row of pages: which hang together, which can be deleted (all but those that a text needs) and moved, *Repeat*, *Page* and *Pages of its own* in the panel, and the tab under each page, by which it is moved |
+| `row/` | The row of pages: which hang together, which can be deleted (all but those that a text needs) and moved, *Page* and *Pages of its own* in the panel, and the tab under each page, by which it is moved |
 | `levels/` | The panel of levels and other parts |
 | `numbers/` | The numbers of pages |
 | `styles/` | *Styles* in the panel: every style of the design, each opening what can be said of it, also of what stands on no page |

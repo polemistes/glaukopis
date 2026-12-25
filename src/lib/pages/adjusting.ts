@@ -35,7 +35,7 @@ import { t } from '$lib/i18n';
 import type { Adjusted, Adjustment } from '$lib/project/model/changing/designs';
 import { isMade, sameWay } from '$lib/project/model/spots';
 import { elementName, type About } from './told';
-import { textOf } from './through/text-of';
+import { hasPages, textOf } from './through/text-of';
 import { heldBy, stepOf, type There, type ThingOf, type Way } from './ways';
 
 export type DialId = string;
@@ -336,6 +336,8 @@ export interface Place {
   margins?: boolean;
   /** The design is that of a page laid by hand, and so of this page alone. */
   alone?: boolean;
+  /** It cannot be chosen: a page comes again only for a box with a text. */
+  off?: boolean;
 }
 
 /** The margins of a page, as the dials they are. */
@@ -481,6 +483,7 @@ export function placesOf(taken: Taken, about: About): Place[] {
   // One that this page alone has is said with a letter to begin on it, where there are others like it before.
   const begins = !!taken.alone && !laid?.follows && (!among?.after || !!map?.from);
   const from = !!on || isFirst || again || begins;
+  const off = again && !hasPages(there?.box) ? { off: true } : {};
   // An image of a text stands in it once.
   if (step === 'box' && from && boxPath && there?.box?.carries !== 'figure') {
     out.push({
@@ -490,8 +493,9 @@ export function placesOf(taken: Taken, about: About): Place[] {
       name: t('pages-from-here-on'),
       // From the first of its pages on is the same as on every one of them.
       ...(on?.begins || on?.first || isFirst ? { begun: true } : {}),
+      ...off,
     });
-    if (again) out.push({ at: 'again', element: about.at, name: t('pages-every-page') });
+    if (again) out.push({ at: 'again', element: about.at, name: t('pages-every-page'), ...off });
   }
   // What is the same on every page runs through no boxes.
   const same = (told?.look as { same?: unknown } | undefined)?.same === true;

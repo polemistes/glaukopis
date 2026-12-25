@@ -1,13 +1,11 @@
 <script lang="ts">
   /**
-   * What a page is in the row of pages, in the panel beside them: *Repeat*, whether it comes again for
-   * as long as anything on it goes on, alone or together with the one that faces it; *Page*, whether it
-   * follows the text or is always this page; and *Pages of its own* for the element whose text is on
-   * it. What cannot be chosen of a page is grey.
+   * What a page is in the row of pages, in the panel beside them: *Page*, whether it follows the text or
+   * is always this page; and *Pages of its own* for the element whose text is on it. That it comes again
+   * is said at the box that has it do so (`boxes/AddPages.svelte`). What cannot be chosen of a page is grey.
    */
   import type { PageLaid } from '$lib/api/pages';
   import { t } from '$lib/i18n';
-  import Select from '$lib/ui/Select.svelte';
   import type { Doing } from '../doing/doing.svelte';
   import { laying } from '../laying';
   import Field from '../panel/Field.svelte';
@@ -29,15 +27,6 @@
   const of = $derived(pages.pages[page - 1]);
   const laid = $derived<PageLaid | undefined>(of?.laid);
 
-  const repeats = $derived([
-    { value: 'not' as const, label: t('pages-repeat-off') },
-    { value: 'one' as const, label: t('pages-repeat-one') },
-    {
-      value: 'two' as const,
-      label: t('pages-repeat-two'),
-      disabled: !laid?.faces && laid?.repeats !== 'two',
-    },
-  ]);
   /** The element that can have pages of its own. */
   const element = $derived(of ? elementOnPage(of, taking.maps.get(page), at) : null);
   const own = $derived(!!element && hasOwnPages(project, at, element));
@@ -54,21 +43,6 @@
 </script>
 
 {#if laid}
-  <div data-page-repeats>
-    <Field name={t('pages-repeat')}>
-      <Select
-        ariaLabel={t('pages-repeat')}
-        size="sm"
-        value={laid.repeats ?? 'not'}
-        options={repeats}
-        disabled={!!laid.follows}
-        onchange={(value) => {
-          lay(page, laying('repeat', { repeats: value }));
-          onkeys();
-        }}
-      />
-    </Field>
-  </div>
   <PageField
     follows={!!laid.follows}
     can={!!laid.follows || !!laid.canFollow}

@@ -188,11 +188,11 @@ pages-contains-none-found = Ikke noe slikt element
 pages-contains-on = s. { $page }
 # Det samme der det fortsetter gjennom bokser på flere sider.
 pages-contains-from-to = s. { $first }–{ $last }
-pages-repeat = Gjenta
-    .also = igjen, hver, flere sider, tekstside
-pages-repeat-off = Av
-pages-repeat-one = Denne siden
-pages-repeat-two = Begge sidene
+pages-add-pages = Legg til sider
+    .also = gjenta, igjen, hver, flere sider, tekstside
+pages-add-pages-off = Av
+pages-add-pages-one = Denne siden
+pages-add-pages-two = Begge sidene
 pages-page-is = Side
     .also = følge, fast, flytte, bli, tekst
 pages-page-follows = Følger teksten

@@ -23,6 +23,7 @@ const ELSEWHERE: Record<string, string> = {
   'page boxes': 'a box is taken',
   'box style': 'the text in it is taken',
   'box carries': 'chosen in a row of its own (`boxes/Contains.svelte`)',
+  'box adds': 'chosen in a row of its own (`boxes/AddPages.svelte`)',
 };
 /** What has the settings of each set that the core knows, and how they are called there. */
 const WHERE: Record<string, { kinds: Kind[]; as?: (name: string) => string }> = {

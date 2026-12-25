@@ -458,6 +458,13 @@ describe('where it can hold', () => {
     expect(again.slice(0, 3).map(({ at }) => at)).toEqual(['everywhere', 'on', 'again']);
     expect(names(again).slice(0, 3)).toEqual(['This page', 'From here on', 'Every page like this']);
     expect(namesAt(dial, again[2])).toEqual([]);
+    // They come only for a text: with a box that has none it cannot be chosen.
+    expect(again.map(({ off }) => !!off)).not.toContain(true);
+    const bare = { ...onPage(box), alone: true, map: none, page: own({ noneLike: true }) };
+    const shape = { ...bare.there!.box!, carries: 'nothing' as const };
+    const there = { ...bare.there!, box: shape };
+    const places = placesOf({ ...bare, there } as Taken, about());
+    expect(places.filter(({ off }) => off).map(({ at }) => at)).toEqual(['on', 'again']);
     // One that follows the text has none like it, and none that come after it.
     const follows = at(undefined, { alone: true, map: none, page: own({ follows: 'a' }) });
     expect(names(follows)).not.toContain('From here on');

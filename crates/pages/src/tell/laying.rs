@@ -22,8 +22,8 @@
 //!   `uses`), until one is added. Only one that was added since a text goes on is there for as long as that needs it, and
 //!   the only page of an element that has its own, while it has a box for the text of that.
 //! - **A page moved**, or two that face each other, stands before another.
-//! - **A page comes again** for a text that goes on in a box on it, and is as any other where it has no such box
-//!   (`as_made` in `carried.rs`).
+//! - **A page comes again** for the boxes on it that have it do so ([`BoxDesign::adds`]), and is as any other where it has
+//!   none (`as_made` in `carried.rs`). It is said of a box ([`Laying::Repeat`]).
 //! - **A page that comes again** is one page of the row, whichever of those that came of it is asked about: taken away
 //!   or moved, it takes them all with it. Of two that come again together one can be taken away, and the other then comes
 //!   again alone, or they can change sides. A page put among such two and two is put there with an empty one that faces
@@ -88,10 +88,13 @@ pub enum Laying {
     Follow { id: String },
     /// One that follows the text is always this page: it has the place in the row where it stands.
     Stay,
-    /// It comes again for as long as anything on it has more to come, alone or together with the one that faces it; or
-    /// it does not.
+    /// It comes again for as long as the text in a box of it has more to come, alone or together with the one that faces
+    /// it; or it does not for that box. No other box of it has it do so that did not, but on the page that faces it all do.
     Repeat {
         repeats: Repeats,
+        /// The box, by its name in the design of the page; none where it is to come again for no box at all.
+        #[serde(default)]
+        name: String,
         /// What a design is called by that has what was said of the page alone, where anything was.
         #[serde(default)]
         id: String,
@@ -279,7 +282,7 @@ impl Run<'_> {
     }
 
     /// Where in the row, before those that come again by the place of one of them, others stand that are of them: as they
-    /// are, or changed by hand, while they have a box for a text that goes on. Of two that come together it is where the first of the two is. The writer's own pages
+    /// are, or changed by hand, while they have a box that has them come. Of two that come together it is where the first of the two is. The writer's own pages
     /// may stand among them.
     fn others(&self, nth: usize) -> Vec<usize> {
         let (row, unit) = (&self.pages.row, self.pages.unit(nth));
@@ -290,10 +293,10 @@ impl Run<'_> {
             at -= long;
             let those = &row[at..at + long];
             let is_of = |(one, of): (&InRow, &InRow)| self.design.stands_for(&one.design) == of.design;
-            let goes_on = || (at..at + long).any(|nth| self.pages.has_on(nth, BoxDesign::goes_on));
+            let adds = || (at..at + long).any(|nth| self.pages.has_on(nth, BoxDesign::adds));
             if those.iter().any(InRow::is_marked) {
                 break;
-            } else if those.iter().zip(&row[unit.first..]).all(is_of) && goes_on() {
+            } else if those.iter().zip(&row[unit.first..]).all(is_of) && adds() {
                 out.push(at);
             } else if !those.iter().all(|one| self.design.is_own(&one.design)) {
                 break;
@@ -395,6 +398,26 @@ impl Run<'_> {
         unit.again.then_some(if unit.is_two() { Repeats::Two } else { Repeats::One })
     }
 
+    /// How it does for one of its boxes, by the name of that; or for any where none is given.
+    fn repeats_for(&self, of: &str) -> Option<Repeats> {
+        let adds = |(name, box_): (&str, &BoxDesign)| box_.adds() && (of.is_empty() || name == of);
+        self.repeats().filter(|_| self.pages.boxes_on(self.nth).any(adds) || of.is_empty())
+    }
+
+    /// Whether the pages come again as they do whether one of its boxes has them do so or not: where it is not to, for
+    /// another; and where it is to have them come so, in the same way.
+    fn repeats_besides(&self, of: &str, how: Repeats) -> bool {
+        let others = |nth: usize| {
+            let mut boxes = self.pages.boxes_on(nth);
+            boxes.any(|(name, box_)| box_.adds() && (nth != self.nth || name != of))
+        };
+        !of.is_empty()
+            && match how {
+                Repeats::Not => self.repeats().is_some() && self.pages.unit(self.nth).all().any(others),
+                how => self.repeats() == Some(how),
+            }
+    }
+
     /// The number of the first of the pages that come again with it, whose own is `number`. What stands among them and
     /// is none of the row, as a page that follows the text, is passed by.
     fn first(&self, book: &Book, number: usize) -> usize {
@@ -487,7 +510,9 @@ pub fn laid_of(book: &Book, n: usize) -> Option<PageLaid> {
         added: unit.again && (run.copy > 0 || run.leads(run.nth) > run.before),
         none_like,
         runs: unit.again
-            && (run.copy > 0 || unit.all().any(|nth| goes_on(run.pages, nth)) || run.after(book, n) > n + 2),
+            && (run.copy > 0
+                || unit.all().any(|nth| run.pages.has_on(nth, BoxDesign::adds))
+                || run.after(book, n) > n + 2),
         faces: !unit.is_two() && facing(book, &run, n).is_some(),
         follows: None,
         stays,
@@ -579,8 +604,17 @@ pub fn lay(book: &Book, number: usize, laying: &Laying) -> Option<Laid> {
                 return Some(out);
             }
         }
-        Laying::Repeat { repeats, id } => match repeats {
-            _ if *repeats == whole.repeats().unwrap_or(Repeats::Not) => return None,
+        Laying::Repeat { repeats, name: of, .. } if *repeats == whole.repeats_for(of).unwrap_or(Repeats::Not) => {
+            return None;
+        }
+        // The pages come as they did: for another box still, or for one more.
+        Laying::Repeat { repeats, name: of, .. } if whole.repeats_besides(of, *repeats) => {
+            say_adds(design, (whole.name(), whole.name()), &mut out.say, |name, _| {
+                (name == of).then_some(*repeats != Repeats::Not)
+            });
+            return Some(out);
+        }
+        Laying::Repeat { repeats, id, name: of } => match repeats {
             Repeats::Not => {
                 let by;
                 (list, by) = whole.said();
@@ -619,11 +653,12 @@ pub fn lay(book: &Book, number: usize, laying: &Laying) -> Option<Laid> {
                 }
             }
             Repeats::One => {
-                if let Some((name, said)) = with_what_is_alone(book, n, run.name(), id) {
+                if let Some((name, said)) = with_what_is_alone(book, n, run.name(), id, &|name| name == of) {
                     page(&name, said);
                     list[at].design = name;
                     out.alone.push(number);
                 }
+                say_adds(design, (run.name(), &list[at].design), &mut out.say, |name, _| Some(name == of));
                 comes_again(&mut list, at..at + 1, Repeats::One, run.pages, &[run.nth]);
             }
             Repeats::Two => {
@@ -631,19 +666,30 @@ pub fn lay(book: &Book, number: usize, laying: &Laying) -> Option<Laid> {
                 let (reached, places) = run.reached(&[(other.nth, other.copy)]);
                 list = reached;
                 let faced = design.faced_by(number)?;
+                let mut boxes = BTreeMap::new();
                 for (number, run, there) in [(number, &run, places[0]), (faced, &other, places[1])] {
                     let id = if there == places[0] { id.clone() } else { format!("{id}-2") };
                     let is_once = !run.pages.unit(run.nth).again;
                     if let Some((name, said)) =
-                        with_what_is_alone(book, number - 1, run.name(), &id).filter(|_| is_once)
+                        with_what_is_alone(book, number - 1, run.name(), &id, &|name| there != places[0] || name == of)
+                            .filter(|_| is_once)
                     {
                         page(&name, said);
                         list[there].design = name;
                         out.alone.push(number);
                     }
+                    let is_this = there == places[0];
+                    if is_once || is_this {
+                        say_adds(design, (run.name(), &list[there].design), &mut boxes, |name, _| match is_this {
+                            true if name == of => Some(true),
+                            true => is_once.then_some(false),
+                            false => Some(true),
+                        });
+                    }
                 }
                 let first = places[0].min(places[1]);
                 comes_again(&mut list, first..first + 2, Repeats::Two, run.pages, &[run.nth, other.nth]);
+                out.say.append(&mut boxes);
             }
         },
         Laying::Again { id } => {
@@ -789,9 +835,8 @@ fn first_page(design: &Design, laying: &Laying) -> Option<Laid> {
     let name = own_name(id)?;
     let row = [InRow { design: name.clone(), repeats: Some(Repeats::Not) }];
     let rest = design.pages_of(None).pop().map(|last| last.design).filter(|last| design.pages.contains_key(last));
-    let on = rest.map_or(TEXT.to_owned(), |rest| if design.is_own(&rest) { based_of(design, &rest) } else { rest });
     let mut out = Laid { page: 1, ..Laid::default() };
-    out.say.insert(format!("pages/{}", step_of(&name)), empty_page(design, &on));
+    out.say.insert(format!("pages/{}", step_of(&name)), empty_page(design, rest.as_deref().unwrap_or(TEXT)));
     keep_the_others(design, &[], &mut out.say);
     out.say.insert(format!("uses/{ALL}/page"), row_said(&row)[0].take());
     out.say.insert(format!("uses/{ALL}/then"), row_said(&row[1..]));
@@ -953,19 +998,44 @@ fn made_of_own(design: &Design, own: &str, (made, called): (&str, &str), out: &m
     out.let_go.push(own.to_owned());
 }
 
-/// Whether a page of a row has a box with something that goes on from page to page: the running text, or an element that
-/// is not the same on each.
-fn goes_on(pages: &Pages, nth: usize) -> bool {
-    pages.has_on(nth, |of| of.carries == Carries::Text) || pages.given(nth).iter().any(|of| !of.how.same)
+/// Says of the boxes of a design whether they have their page come again, those with a text that goes on, where it is
+/// otherwise than they do now: in the design that is `made` of it, or in that itself.
+fn say_adds(
+    design: &Design,
+    (of, made): (&str, &str),
+    say: &mut BTreeMap<String, Value>,
+    adds: impl Fn(&str, &BoxDesign) -> Option<bool>,
+) {
+    let at_right = design.page(of, false).boxes;
+    for (name, there) in design.boxes_of(of).iter().filter(|(_, there)| there.goes_on()) {
+        let Some(is) = adds(name, there).filter(|is| *is != there.adds()) else { continue };
+        let side = if at_right.contains_key(name) { "" } else { "left/" };
+        say.insert(format!("pages/{}/{side}boxes/{}/adds", step_of(made), step_of(name)), is.into());
+    }
 }
 
 /// The design of a page with what was said of that page alone, as one of its own, by which it comes again so: what was said
 /// of it then holds for all that come of it. None where nothing was, or where its design is its own already, in which
-/// that is said. The boxes that were drawn on it follow the text, and stay with that.
-fn with_what_is_alone(book: &Book, n: usize, now: &str, id: &str) -> Option<(String, Value)> {
+/// that is said. The boxes that were drawn on it follow the text, and stay with that; but one with a text that is to come
+/// again (`comes`) is put in that design by the window, since the pages that are made as this one was are not to have it.
+fn with_what_is_alone(
+    book: &Book,
+    n: usize,
+    now: &str,
+    id: &str,
+    comes: &dyn Fn(&str) -> bool,
+) -> Option<(String, Value)> {
     let mut said = book.pages[n].alone.as_deref()?.clone();
-    said.remove(crate::read::adjusting::DRAWN);
-    if said.is_empty() || book.design.is_own(now) {
+    let drawn = said.remove(crate::read::adjusting::DRAWN);
+    let goes_on = |of: &Value| {
+        let of: Option<BoxDesign> = serde_json::from_value(of.clone()).ok();
+        of.is_some_and(|of| of.goes_on() && of.carries.waits().is_none())
+    };
+    let has = drawn
+        .as_ref()
+        .and_then(Value::as_object)
+        .is_some_and(|all| all.iter().any(|(name, of)| comes(name) && goes_on(of)));
+    if (said.is_empty() && !has) || book.design.is_own(now) {
         return None;
     }
     said.extend([(OWN.to_owned(), true.into()), (BASED.to_owned(), now.into())]);
@@ -1266,8 +1336,11 @@ fn read_home(design: &Design) -> String {
     pages.design(pages.home).to_owned()
 }
 
-/// A page with nothing on it, as the pages after all those laid are, but for the running text.
+/// A page with nothing on it, as the pages after all those laid are, but for the running text; where those are laid by
+/// hand too, as what they are made on.
 fn empty_page(design: &Design, rest: &str) -> Value {
+    let on = if design.is_own(rest) { based_of(design, rest) } else { rest.to_owned() };
+    let rest = on.as_str();
     let mut boxes = serde_json::Map::new();
     for (name, of) in design.boxes_of(rest) {
         if of.carries == Carries::Text {

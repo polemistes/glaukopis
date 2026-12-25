@@ -22,27 +22,21 @@ import { newId } from '$lib/util/id';
 import { keepersOf, madeOf, targetOf } from '../adjusting';
 import { drawnOf, goneFrom, holdElsewhere, letBoxGo, letDrawnGo, pathFor } from '../drawn-boxes';
 import { designPath, laying, writeLaid } from '../laying';
-import { textOf } from '../through/text-of';
-import { isPictureBox } from '../ways';
 import { laidByHand } from './following';
 import { adjustedHere } from './here';
 import { boxSaidIn } from './in-design';
 import { canTakeOut, takeOut } from './on-pages';
 
-/** Whether a box has a text that goes on from page to page, as the design of its page has it. */
-const goesOn = (box: MapBox): boolean =>
-  !box.drawn && !box.same && (box.carries === 'text' || !!textOf(box)) && !isPictureBox(box);
-
 /**
- * Whether a page is there for the text in a box alone: it was added since that goes on, and no other box on it has any
- * that does. That box is not taken away from it, since the text would have the page made again.
+ * Whether a page is there for the text in a box alone: it was added since that goes on, and no other box on it has
+ * pages added. That box is not taken away from it, since the text would have the page made again.
  */
 export const isForTextIn = (page: PageOf | undefined, map: PageMap, box: MapBox): boolean =>
-  !!page?.laid?.added && goesOn(box) && map.boxes.filter(goesOn).length === 1;
+  !!page?.laid?.added && !!box.adds && map.boxes.filter((one) => one.adds).length === 1;
 
 /**
  * What is said for a page to come again no more as some boxes of it go from all pages like it, where none of those that
- * are left has a text that goes on: it is there still, and what came of it goes. Nothing where another has, or where it
+ * are left has it do so: it is there still, and what came of it goes. Nothing where another has, or where it
  * did not come again.
  */
 export async function comesNoMore(
@@ -51,8 +45,9 @@ export async function comesNoMore(
   map: PageMap,
   boxes: readonly MapBox[],
 ): Promise<Laid | null> {
-  const isLeft = (box: MapBox) => goesOn(box) && !boxes.some(({ name }) => name === box.name);
-  if (page?.laid?.repeats !== 'one' || !boxes.some(goesOn) || map.boxes.some(isLeft)) return null;
+  const isLeft = (box: MapBox) => box.adds && !boxes.some(({ name }) => name === box.name);
+  const has = boxes.some((box) => box.adds);
+  if (page?.laid?.repeats !== 'one' || !has || map.boxes.some(isLeft)) return null;
   return pagesLay(key, map.number, laying('repeat', { repeats: 'not' }));
 }
 

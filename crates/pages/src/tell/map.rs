@@ -28,7 +28,7 @@ use crate::read::reading::{Item, Lane, Place, Read, Step, Table, What};
 use crate::read::ready::{Came, Ready, THING, To};
 use crate::read::settings::{Align, Look, OF_A_WHOLE, Said};
 use crate::read::shapes::{Shape, turned};
-use crate::read::sheet::{By, Carries, Rect, Waits};
+use crate::read::sheet::{BoxDesign, By, Carries, Rect, Waits};
 use crate::set::blocks::is_hung;
 use crate::set::book::Book;
 use crate::set::flow::{Aside, CellAt, Flow, Of, Put, Stands};
@@ -152,6 +152,9 @@ pub struct MapBox {
     /// What it shows is the same on each of its pages, as a header.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub same: bool,
+    /// Its page comes again for as long as the text in it has more to come, where that may come again (`PageLaid::repeats`).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub adds: bool,
     /// It is for an image or an element and has none yet: a frame to drag one into, of which nothing is printed.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub waits: Option<Waits>,
@@ -437,7 +440,8 @@ fn alone(book: &Book, n: usize) -> PageMap {
         });
         let columns = columns.unwrap_or_default();
         let order = there.map_or(0.0, |there| there.order);
-        MapBox { said, path, by_line, drawn, columns, order, ..of_box(&book.flow, of, running) }
+        let adds = !drawn && there.is_some_and(BoxDesign::adds);
+        MapBox { said, path, by_line, drawn, adds, columns, order, ..of_box(&book.flow, of, running) }
     };
     let [inner, outer, top, foot] = page.margins.map(near);
     let said = ["width", "height", "inner", "outer", "top", "foot"];
@@ -885,6 +889,7 @@ fn of_box(flow: &Flow, of: &PageBox, running: &Running) -> MapBox {
         by_line: false,
         drawn: false,
         same: matches!(of.holds, Holds::Same(_)),
+        adds: false,
         waits: of.waits,
         columns: Vec::new(),
         x: near(x),

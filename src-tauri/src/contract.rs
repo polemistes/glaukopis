@@ -746,7 +746,7 @@ fn what_is_sent_is_what_the_interface_declares() {
             Laying::Follow { id: "b8".into() },
             Laying::Again { id: "b9".into() },
             Laying::Stay,
-            Laying::Repeat { repeats: glaukopis_core::pages::Repeats::Two, id: "b0".into() },
+            Laying::Repeat { repeats: glaukopis_core::pages::Repeats::Two, name: "text".into(), id: "b0".into() },
             Laying::PagesOf {
                 element: "Hx3".into(),
                 id: "b7".into(),
@@ -895,6 +895,7 @@ fn what_is_sent_is_what_the_interface_declares() {
             by_line: carries == "notes",
             drawn: carries == "nothing",
             same: carries == "element",
+            adds: carries == "text",
             columns: if carries == "text" { vec![(72.0, 140.0), (232.0, 140.0)] } else { Vec::new() },
             x: 72.0,
             y: 72.0,

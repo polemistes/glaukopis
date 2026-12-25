@@ -488,6 +488,8 @@ pub(super) struct Maker<'a> {
     pub(super) filling: Cell<usize>,
     /// The boxes that are not on the page after the one that is being made, and whether they never come again.
     pub(super) off: RefCell<Vec<(Arc<str>, bool)>>,
+    /// The page that is being made is the last of those that come again, though a box on it has more: none has them come.
+    pub(super) comes_no_more: Cell<bool>,
     /// The page that is being made is one of those of an element of a text of its own.
     pub(super) turned_now: Cell<Option<(usize, bool)>>,
 }
@@ -514,6 +516,7 @@ impl<'a> Maker<'a> {
             owed_by: RefCell::default(),
             filling: Cell::default(),
             off: RefCell::default(),
+            comes_no_more: Cell::default(),
             turned_now: Cell::default(),
         }
     }
@@ -931,7 +934,10 @@ impl<'a> Maker<'a> {
             return nth + 1;
         }
         let goes_on = |unit: &Unit| {
-            let has = |carries: &dyn Fn(&BoxDesign) -> bool| unit.all().any(|n| pages.has_on(n, carries));
+            // One that is not to have the page come again has what it has only on those that come.
+            let has = |carries: &dyn Fn(&BoxDesign) -> bool| {
+                unit.all().any(|n| pages.has_on(n, |of| (of.adds() || !unit.again) && carries(of)))
+            };
             let text = !self.is_past(on, &next.at) || self.holds_text(next);
             let cargo = |rest: &Rest| {
                 let of = self.flow.carried_by(self.flow.left_of(rest)?)?;

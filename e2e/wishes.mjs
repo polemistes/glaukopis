@@ -793,17 +793,14 @@ try {
       await app.panel.applies('All pages');
       await then(() => app.panel.do('delete'));
       await letGo(app);
-      await press(1, 5, 300);
-      await app.panel.do('addBefore');
-      await sleep(900);
-      await letGo(app);
+      // The page is left, and repeats no more: it is the first of the two.
       await press(1, 5, 300);
       await then(() => app.panel.do('add'));
       await box(1, [37, 51], [377, 541], { shows: 'De bello Gallico' });
       await box(2, [43, 51], [382, 541], { shows: 'The war in Gaul' });
       await letGo(app);
-      await press(1, 5, 300);
-      await choose('[data-page-repeats] select', 'two');
+      await press(1, 200, 300);
+      await choose('[data-add-pages] select', 'two');
       const now = await pages();
       check('the two texts face each other, page by page', now.length === 4, `${now.length} pages`);
     },

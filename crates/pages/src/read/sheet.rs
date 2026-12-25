@@ -210,6 +210,9 @@ pub struct BoxDesign {
     /// Of an element: it is the same on every page that has the box, from its beginning, as a header is; else it goes on
     /// from one of them to the next.
     pub same: bool,
+    /// Where its page may come again, that does so for as long as the text in the box has more to come; or not, and what has
+    /// no room is left out when nothing else has the page come.
+    pub adds: bool,
     /// It prints a line at its foot where the text in it goes on on another page, and one at its top where that comes from
     /// another: so long as it does.
     pub continued_on: bool,
@@ -284,6 +287,7 @@ impl Default for BoxDesign {
             empty: false,
             anew: true,
             same: false,
+            adds: true,
             continued_on: false,
             continued_from: false,
             continued_on_says: Vec::new(),
@@ -736,6 +740,11 @@ impl BoxDesign {
     /// on every page. One that waits to be given something is there for that.
     pub(crate) fn goes_on(&self) -> bool {
         self.carries == Carries::Text || (self.carries.given().is_some() && !self.same)
+    }
+
+    /// Its page comes again for the text in it.
+    pub(crate) fn adds(&self) -> bool {
+        self.goes_on() && self.adds
     }
 
     /// The element that it shows alike on every page that has it, as a head does.

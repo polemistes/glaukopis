@@ -188,6 +188,8 @@ export interface BoxSaid {
   textOrder?: number;
   /** Its text is the same on every page that has it, and does not go on from one to the next. */
   same?: boolean;
+  /** Its page comes again for as long as its text has more to come, where that may come again, unless it says not. */
+  adds?: boolean;
   /** What is said of all text in it. */
   style?: Record<string, unknown>;
   [name: string]: unknown;
@@ -413,10 +415,11 @@ export type Laying =
   | { do: 'follow'; id: string }
   | { do: 'stay' }
   /**
-   * It comes again, alone or together with the one that faces it, and what was said of it alone holds for all that come
-   * of it then, in a design by the id; or it does not.
+   * It comes again for the text in a box of it, by the `name` of that, alone or together with the one that faces it, and
+   * what was said of it alone holds for all that come of it then, in a design by the id; or it does not for that box, nor
+   * for any where none is named.
    */
-  | { do: 'repeat'; repeats: 'not' | 'one' | 'two'; id: string }
+  | { do: 'repeat'; repeats: 'not' | 'one' | 'two'; name?: string; id: string }
   /**
    * A box of it is to be on every page like it, of which there are none (`PageLaid.noneLike`): it comes again from now
    * on, with the page that faces it where that does so. The box is then to be said on `page-<id>`, which it is made on.
@@ -681,6 +684,8 @@ export interface MapBox {
   drawn?: boolean;
   /** What it shows is the same on each of its pages, as a header. */
   same?: boolean;
+  /** Its page comes again for as long as the text in it has more to come, where that may come again (`PageLaid.repeats`). */
+  adds?: boolean;
   /**
    * It is for an image or an element and has none yet: a frame on the pages to
    * drag one into, or to press and choose one, of which nothing is printed.

@@ -408,8 +408,9 @@ its `Unit` (`carried.rs`):
 
 - it may *come again* (`{"design": …, "repeats": "one"}`) for as long as any text on it has
   more to come, and the next in the row comes after that; or it does together with the one
-  after it, which it faces (`"two"`). Where nothing in the row says it, the last comes again. Only a box with a
-  text that goes on (`BoxDesign::goes_on`) has it come again: a page without one is there once, whatever is said of it (`as_made`).
+  after it, which it faces (`"two"`). Where nothing in the row says it, the last comes again. It does so
+  for the boxes on it that have it (`BoxDesign::adds`): each with a text that goes on, unless it says not. A page without one is there once, whatever is said of it (`as_made`); and what goes on
+  in a box that does not is left out after the last that comes for another (`Maker::comes_no_more`).
 - one that was *laid by hand*, with a design of its own (`own`), is always there. One of those that come
   again that was only changed so (`changed`) is of them still, and stands in the place of one of them
   (`Design::stands_for`); else it is the writer's own, and may stand among them (`Run::others`). A page that

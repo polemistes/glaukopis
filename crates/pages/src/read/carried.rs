@@ -44,7 +44,7 @@ pub struct Pages {
     /// holds within the element ([`Within`]).
     pub by: usize,
     /// Its pages in their order, the first and those after it, each with its design. One that is said to come again is
-    /// said so here only where a text goes on on it ([`as_made`]).
+    /// said so here only where a box on it has it do so ([`as_made`]).
     pub row: Vec<InRow>,
     /// There are none, as the writer deleted them ([`Use::none`]): the row has one that is never made.
     pub none: bool,
@@ -317,26 +317,26 @@ impl Pages {
 /// A row of pages as it is made.
 struct AsMade {
     row: Vec<InRow>,
-    /// Those that are there once though they are not laid by hand: on which no text goes on, while it is said of them
+    /// Those that are there once though they are not laid by hand: which no box has come again, while it is said of them
     /// whether they come again.
     single: HashSet<usize>,
     /// The last comes again since nothing says that any does.
     last_comes: bool,
 }
 
-/// A row where a page comes again only for a text that goes on on it, whatever is said of it. Of those that are as one
+/// A row where a page comes again only for a box that has it do so ([`BoxDesign::adds`]), whatever is said of it. Of those that are as one
 /// that comes again no more, and stood right before it only since it did, there is none left.
 fn as_made(design: &Design, mut row: Vec<InRow>) -> AsMade {
     let mut single = HashSet::new();
     let is_marked = row.iter().any(InRow::is_marked);
-    let goes_on = |of: &InRow| design.boxes_of(&of.design).iter().any(|(_, of)| of.goes_on());
+    let adds = |of: &InRow| design.boxes_of(&of.design).iter().any(|(_, of)| of.adds());
     let mut nth = 0;
     while nth < row.len() {
         let said = row[nth].repeats;
         let is_two = said == Some(Repeats::Two) && nth + 1 < row.len();
         let next = nth + 1 + usize::from(is_two);
         let again = said.map_or(!is_marked && next == row.len(), |said| said != Repeats::Not);
-        if !(again || said.is_some()) || row[nth..next].iter().any(goes_on) {
+        if !(again || said.is_some()) || row[nth..next].iter().any(adds) {
             nth = next;
             continue;
         }
@@ -351,7 +351,7 @@ fn as_made(design: &Design, mut row: Vec<InRow>) -> AsMade {
             single.extend(next - plain - (1 + usize::from(is_two))..nth);
         }
     }
-    let last_comes = !is_marked && row.last().is_some_and(goes_on);
+    let last_comes = !is_marked && row.last().is_some_and(adds);
     // Else the last would come again since nothing says any more that any does.
     if is_marked && !row.iter().any(InRow::is_marked) {
         row.last_mut().expect("a page of it is there once").repeats = Some(Repeats::Not);

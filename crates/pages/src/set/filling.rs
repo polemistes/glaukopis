@@ -522,11 +522,18 @@ impl Maker<'_> {
         let waits = !self.off.borrow().is_empty() && loads.iter().any(is_carried);
         let has_text =
             |n: usize| pages.boxes_on(n).any(|(name, of)| of.carries == Carries::Text && !self.is_off(name, waits));
-        let goes_on = pages.ahead(nth).any(has_text);
-        // What has no room where none has, by a row that says which of its pages come again or as the box ends here, is
-        // left out.
-        let ends = !goes_on && (pages.marked || pages.later(nth, |of| of.carries == Carries::Text));
+        // Of a page that comes again for one box and not for another it is known whether it does when all that it has has
+        // been put on it.
+        let may_be_last = unit.again && pages.nth(nth) == unit.last && follows.is_none() && turned.is_none();
+        let may_be_last = may_be_last && unit.all().any(|n| pages.has_on(n, |of| of.goes_on() && !of.adds()));
+        self.comes_no_more.set(false);
+        let (mut goes_on, mut ends);
         loop {
+            let comes = |n: &usize| !(self.comes_no_more.get() && unit.all().contains(n));
+            goes_on = pages.ahead(nth).filter(comes).any(has_text);
+            // What has no room where none has, by a row that says which of its pages come again or as the box ends here,
+            // is left out.
+            ends = !goes_on && (pages.marked || pages.later(nth, |of| of.carries == Carries::Text));
             (boxes, left_over) = self.boxes(&sheet, &loads, &pages, at, (high, &low));
             *even = start.clone();
             let further = || self.further(&pages, nth);
@@ -550,9 +557,14 @@ impl Maker<'_> {
                 }
             }
             // A box of the text that is lower than was thought leaves the others more room.
-            if !self.come_lower(&sheet, &mut boxes, &mut low) {
-                break;
+            if self.come_lower(&sheet, &mut boxes, &mut low) {
+                continue;
             }
+            if may_be_last && !self.comes_no_more.get() && !self.has_more(&pages, unit, on, &next, &left_over) {
+                self.comes_no_more.set(true);
+                continue;
+            }
+            break;
         }
         // What is to stand beside its line, now that every line has its place.
         if sheet.boxes.iter().any(|b| b.of.by == By::Line) {
@@ -624,6 +636,15 @@ impl Maker<'_> {
             page.next.nth = self.nth_after(on, nth, &page.next);
         }
         Draft { page, sheet }
+    }
+
+    /// Whether pages that come again do so after one with this left of what is on it, for a box that has them do so.
+    fn has_more(&self, pages: &Pages, unit: Unit, on: Option<usize>, next: &State, left: &[Rest]) -> bool {
+        let adds = |is: &dyn Fn(&BoxDesign) -> bool| unit.all().any(|n| pages.has_on(n, |of| of.adds() && is(of)));
+        let text = !self.is_past(on, &next.at) || self.holds_text(next);
+        let cargo = |rest: &Rest| self.cargo(self.flow.left_of(rest)?);
+        (text && adds(&|of| of.carries == Carries::Text))
+            || left.iter().filter_map(cargo).any(|cargo| adds(&|of| carries(of, cargo)))
     }
 
     /// Where a box of the running text stands that is so high, and no higher.
@@ -924,7 +945,11 @@ impl Maker<'_> {
             if from < unit.last {
                 return Some(from + 1);
             }
-            if unit.again && asked(&unit) {
+            let adds = |of: usize, n: usize| {
+                let cargo = &self.flow.read.carried[of].cargo;
+                pages.has_on(n, |there| there.adds() && carries(there, cargo))
+            };
+            if unit.again && unit.all().any(|n| named.iter().any(|&of| adds(of, n) && asks(of, n))) {
                 return Some(unit.first);
             }
             nth = unit.last + 1;
@@ -1137,6 +1162,9 @@ impl Maker<'_> {
         (run, nth): (Option<usize>, usize),
     ) -> GoesOn {
         let nth = pages.nth(nth);
+        // Those that this is one of come again no more.
+        let unit = pages.unit(nth);
+        let is_gone = |later: usize| self.comes_no_more.get() && unit.all().contains(&later);
         // On the pages of an element of a text of its own that goes on on those, or on the pages after them.
         if let (Some(of), Some((_, _))) = (self.named(rest), self.turned_now.get()) {
             let more = pages.later(nth, |there| carries(there, cargo)) || self.flow.rows.has_stops(of);
@@ -1163,11 +1191,15 @@ impl Maker<'_> {
                     .flow
                     .rows
                     .stops_after(of, run, nth)
+                    .filter(|stop| !(stop.run == run && is_gone(stop.nth)))
                     .filter(|stop| !any_off || is_there(&self.pages_of(self.flow.rows.on_run(stop.run)), stop.nth));
                 or_drawn(further(stops.map(|stop| stop.run == run && alike(stop.nth)).collect()), of)
             }
             (Some(of), None) => or_drawn(GoesOn::Not, of),
-            (None, _) => further(pages.ahead(nth).filter(|&nth| is_there(pages, nth)).map(alike).collect()),
+            (None, _) => {
+                let later = pages.ahead(nth).filter(|&nth| !is_gone(nth) && is_there(pages, nth));
+                further(later.map(alike).collect())
+            }
         }
     }
 

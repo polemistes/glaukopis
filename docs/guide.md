@@ -1856,8 +1856,9 @@ Where a document has only one page of a design yet, what you say is of all that 
 
 A box that you have drawn is on its page alone. Choose **From here on**, **Every page like this** or
 **All pages**, and it comes on those too. A page that you have added has none like it: chosen for a box
-there, **Every page like this** has the page repeat from then on, together with the one that faces it
-where that repeats already. What else is on the page stays on it alone.
+there, **Every page like this** has pages added for its text from then on (see *Pages that repeat*), together with
+the one that faces it where that repeats already. What else is on the page stays on it alone. A box with
+no text has no pages to come on there, and the choice is grey.
 
 A box stands as far from the spine on a left page as on a right one, and so the two are each other's
 mirror image. Turn off **Mirror on facing pages**, under *Place*, and it stands at the same place on every
@@ -1996,20 +1997,26 @@ document still, and is printed when a box contains it again. **Add page** adds t
 
 #### Pages that repeat
 
-A page can repeat: for as long as any text on it has more to come, the program adds
-another page like it, with all that is on it. Select the page, and **Repeat** in
-the panel says whether it does: **Off**, **This page**, or **Both pages**, where it
-repeats together with the one that faces it, as a text at the left and its
-translation at the right. Any page can repeat, and others can stand after it: an
+A box with a text can have pages added: for as long as its text has more to come, the program adds
+another page like the one it is on, with all that is on that. Select the box, and **Add pages** in
+the panel says whether it does: **Off**, **This page**, or **Both pages**, where the page
+comes together with the one that faces it, as a text at the left and its
+translation at the right. Any page can repeat so, and others can stand after it: an
 article, a page of images, and then another article. The page that repeats has the
 sign for it under it, and a line joins it with those that came of it.
+
+The box of the text of the document has pages added from the start. A box that you draw has none; once pages are
+added for it, or it comes on every page of some that are added already, it has them too until you turn it off. Where it
+is **Off**, a box that is full has the red sign (see *A box that is full*). Of two boxes with a text on
+the same page each says it for itself: a text that has none added goes on on the pages that come for the other,
+and is left out after the last of them, which its box there says.
 
 What is on a page that repeats is on all of them, also what you had said of that page
 alone before you made it repeat. What you say for **This page** after that is of the
 one you said it on.
 
-A page repeats only for a text that goes on. Delete the box of the text from every page like it,
-and those that came of it go: the page is left, and repeats no more.
+Delete the box from every page like it, and those that came of it go: the page is left, and
+repeats no more.
 
 A page that the program added cannot be moved or deleted by itself while the text needs it: move or
 delete the page that repeats, and all that came of it go with it. Pages of your own that stand among

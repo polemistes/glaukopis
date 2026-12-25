@@ -118,7 +118,7 @@ export function laying(
     case 'again':
       return { do: what, id };
     case 'repeat':
-      return { do: 'repeat', id, repeats: more.repeats ?? 'not' };
+      return { do: 'repeat', id, name: more.name ?? '', repeats: more.repeats ?? 'not' };
     case 'pagesOf':
       return { do: 'pagesOf', id, element: more.element ?? '', names: more.names ?? ['', ''] };
     case 'away':

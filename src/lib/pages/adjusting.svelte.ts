@@ -65,6 +65,8 @@ import {
   type Target,
 } from './adjusting';
 import { withSame } from './boxes/contained';
+import { addPages, adding, type Adds } from './boxes/add-pages';
+import { hasPages } from './through/text-of';
 import { comesNoMore, goingHere } from './boxes/going';
 import {
   aloneOf,
@@ -107,6 +109,7 @@ import type { Taking } from './taking.svelte';
 import { keptOf, saidOf, sayOfAll, type BoxesOfText, type Kept } from './through/all-boxes';
 import type { About } from './told';
 import { optionChanged } from './choosing/changing.svelte';
+import { facedBy } from './sides';
 import { comesAgain, holdOnAll } from './boxes/again';
 import { canFollow, followText, laidByHand, stayOnPage } from './boxes/following';
 import { settingPath } from './boxes/in-design';
@@ -468,7 +471,7 @@ export class Adjusting {
    */
   choose(to: Place) {
     const from = this.place;
-    if (!from || keyOf(from) === keyOf(to)) return;
+    if (!from || to.off || keyOf(from) === keyOf(to)) return;
     if (this.#now?.page?.laid?.noneLike && this.#now.alone && (to.at === 'again' || to.at === 'on'))
       return void this.#onAllLikeIt();
     if (this.#chooseOfBox(from, to)) return this.#choose(keyOf(to));
@@ -500,6 +503,18 @@ export class Adjusting {
       });
   }
 
+  /** Has pages added for the text of the box that is taken, or none (`boxes/add-pages.ts`). One step of undo. */
+  async addPages(repeats: Adds) {
+    const [project, at, takes] = [this.#project, this.#at, this.#taking.takes];
+    const { map, there } = this.#now ?? {};
+    if (!map || !there?.box) return;
+    const { key, pages, sides } = this.#pages;
+    const other = repeats === 'two' ? facedBy(map.number, sides, pages.length) : null;
+    const faces = other ? await this.#pages.map(other) : null;
+    const does = await addPages(project, at, key, pages, map, there.box, repeats, faces);
+    if (does && takes === this.#taking.takes) this.change(does);
+  }
+
   /** Has the box that its page alone has be on every page like that, which comes again from then on. */
   async #onAllLikeIt() {
     const [project, at, takes] = [this.#project, this.#at, this.#taking.takes];
@@ -507,7 +522,7 @@ export class Adjusting {
     const carried = map && there?.box && aloneOf(project, at, map, there.box);
     const again = carried && (await comesAgain(this.#pages.key, map.number));
     if (!carried || !again || takes !== this.#taking.takes) return;
-    this.change(() => holdOnAll(project, at, again, carried));
+    this.change(() => holdOnAll(project, at, again, adding(carried)));
     this.#choose(again.design);
   }
 
@@ -523,10 +538,12 @@ export class Adjusting {
     const { path } = box;
     const was = aloneOf(project, at, map, box);
     if (was && !to.alone && to.at !== 'here' && to.at !== 'through') {
-      const alone: Carried =
+      const same: Carried =
         'drawn' in was
           ? { drawn: { ...was.drawn, said: { ...withSame(project, was.drawn.said) } } }
           : { ...was, said: withSame(project, was.said) };
+      // Where its page comes again for another already, it does for this too.
+      const alone = now.page?.laid?.repeats && hasPages(box) ? adding(same) : same;
       const there = pathFor(path, to.at === 'within' ? map.design : to.of);
       this.change(() =>
         to.at === 'on' && now.among?.after

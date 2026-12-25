@@ -87,6 +87,7 @@ const map = (number: number): PageMap => ({
     {
       name: 'text',
       carries: 'text',
+      adds: true,
       x: 50,
       y: 50,
       width: 300,
@@ -1539,11 +1540,11 @@ describe('the row of pages', () => {
     expect(target.querySelector('[data-page-line]')).toBeNull();
   });
 
-  it('is chosen in the panel: whether a page repeats, and whether it follows the text', async () => {
+  it('is chosen in the panel: whether pages are added for a box, and whether a page follows the text', async () => {
     core.laid = [own, text, { ...text, added: true }];
-    const { target, settled } = await setUp();
-    take(target, 1);
-    await settled();
+    const all = await setUp();
+    const { target, settled } = all;
+    await into(all, 60, 70, 1);
     const chooser = (css: string) =>
       panel(target)!.querySelector<HTMLSelectElement>(`${css} select`)!;
     const choose = async (css: string, value: string) => {
@@ -1552,16 +1553,22 @@ describe('the row of pages', () => {
       select.dispatchEvent(new Event('change', { bubbles: true }));
       await settled();
     };
-    const options = [...chooser('[data-page-repeats]').options];
+    // Its page has none added yet, though another may.
+    expect(chooser('[data-add-pages]').value).toBe('not');
+    const options = [...chooser('[data-add-pages]').options];
     expect(options.map((one) => [one.value, one.disabled])).toEqual([
       ['not', false],
       ['one', false],
       ['two', true],
     ]);
-    await choose('[data-page-repeats]', 'one');
+    await choose('[data-add-pages]', 'one');
+    take(target, 1);
+    await settled();
+    // It is said at the box, and not at the page.
+    expect(panel(target)!.querySelector('[data-add-pages]')).toBeNull();
     await choose('[data-page-follows]', 'text');
     expect(core.layings).toMatchObject([
-      [1, { do: 'repeat', repeats: 'one' }],
+      [1, { do: 'repeat', name: 'text', repeats: 'one' }],
       [1, { do: 'follow' }],
     ]);
     take(target, 2);

@@ -197,12 +197,12 @@ pages-contains-none-found = No such element
 pages-contains-on = p. { $page }
 # The same where it goes on through boxes on several pages.
 pages-contains-from-to = p. { $first }–{ $last }
-# Whether a page comes again, with all that is on it, for as long as any text on it has more to come: it does not, it does alone, or together with the page that faces it.
-pages-repeat = Repeat
-    .also = again, every, more pages, text page
-pages-repeat-off = Off
-pages-repeat-one = This page
-pages-repeat-two = Both pages
+# At a box with a text: whether the program adds pages like its own, with all that is on it, for as long as that has more to come: it does not, one after this page, or together with the page that faces it.
+pages-add-pages = Add pages
+    .also = repeat, again, every, more pages, text page
+pages-add-pages-off = Off
+pages-add-pages-one = This page
+pages-add-pages-two = Both pages
 # Where a page of the writer's own stands, or a box that one page alone has: with a place in the text, so that it moves on as more is written before it, or always as that page of the document.
 pages-page-is = Page
     .also = follow, fixed, move, stay, text
