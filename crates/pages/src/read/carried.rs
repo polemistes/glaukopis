@@ -17,7 +17,7 @@
 use std::collections::{HashMap, HashSet};
 
 use super::adjusting::Drawn;
-use super::design::{Design, DownTo, IsOf};
+use super::design::{Design, DownTo, IsOf, TEXT};
 use super::order::Stretch;
 use super::settings::{Begins, Said};
 use super::sheet::{BoxDesign, By, Carries, InRow, Repeats, Use};
@@ -43,8 +43,11 @@ pub struct Pages {
     /// Which design they are made by: 0 for that of the document, or one that
     /// holds within the element ([`Within`]).
     pub by: usize,
-    /// Its pages in their order, the first and those after it, each with its design.
+    /// Its pages in their order, the first and those after it, each with its design. One that is said to come again is
+    /// said so here only where a text goes on on it ([`as_made`]).
     pub row: Vec<InRow>,
+    /// There are none, as the writer deleted them ([`Use::none`]): the row has one that is never made.
+    pub none: bool,
     /// What each of them is in the row.
     units: Vec<Unit>,
     /// The first of those that the running text goes on on for as long as there is more of it. Where an element in it has
@@ -88,8 +91,7 @@ impl Unit {
     }
 
     /// What each page of a row is, that of the document itself (`whole`) or of an element.
-    fn all_of(design: &Design, row: &[InRow], whole: bool) -> Vec<Unit> {
-        let marked = row.iter().any(InRow::is_marked);
+    fn all_of(design: &Design, AsMade { row, single, last_comes }: &AsMade, whole: bool) -> Vec<Unit> {
         let mut out: Vec<Unit> = Vec::with_capacity(row.len());
         // The first after those that came again last.
         let mut since = 0;
@@ -98,7 +100,7 @@ impl Unit {
             let last = first + usize::from(one.repeats == Some(Repeats::Two) && first + 1 < row.len());
             let again = match one.repeats {
                 Some(repeats) => repeats != Repeats::Not,
-                None => !marked && last + 1 == row.len(),
+                None => *last_comes && last + 1 == row.len(),
             };
             // One that has come already in the same run comes only as it is needed: also as one that was laid by hand.
             let is = |n: usize| {
@@ -109,7 +111,11 @@ impl Unit {
                     })
             };
             let came = (since..first).any(is);
-            let always = if again { whole && one.is_marked() && !came } else { design.is_own(&one.design) };
+            let always = if again {
+                whole && one.is_marked() && !came
+            } else {
+                design.is_own(&one.design) || (whole && single.contains(&first))
+            };
             out.extend((first..=last).map(|_| Unit { first, last, again, came, always }));
             if again {
                 since = last + 1;
@@ -190,7 +196,12 @@ impl Pages {
     }
 
     fn made(design: &Design, by: usize, of: Option<&Use>, whole: bool) -> Pages {
-        let row = design.pages_of(of);
+        if of.is_some_and(|of| of.none) {
+            return Pages::none(by, of.and_then(|of| of.begins));
+        }
+        let made = as_made(design, design.pages_of(of));
+        let units = Unit::all_of(design, &made, whole);
+        let row = made.row;
         let designs: Vec<&str> = row.iter().map(|one| one.design.as_str()).collect();
         let mut known: HashMap<&str, (Vec<String>, Vec<BoxDesign>)> = HashMap::new();
         for &name in &designs {
@@ -203,7 +214,6 @@ impl Pages {
         let given = designs.iter().map(|name| named[name].clone()).collect();
         let (names, boxes): (Vec<Vec<String>>, Vec<Vec<BoxDesign>>) =
             designs.iter().map(|name| known[name].clone()).unzip();
-        let units = Unit::all_of(design, &row, whole);
         let has_text = |n: usize| boxes[n].iter().any(|of| of.carries == Carries::Text);
         let last = row.len() - 1;
         let marked = row.iter().any(InRow::is_marked);
@@ -216,7 +226,16 @@ impl Pages {
         };
         let text = boxes.iter().flatten().find(|of| of.carries == Carries::Text).map(BoxDesign::of_text);
         let text = text.unwrap_or_default();
-        Pages { by, begins: of.and_then(|u| u.begins), row, units, home, marked, boxes, names, given, text }
+        let (begins, none) = (of.and_then(|u| u.begins), false);
+        Pages { by, begins, none, row, units, home, marked, boxes, names, given, text }
+    }
+
+    /// Where there are none.
+    fn none(by: usize, begins: Option<Begins>) -> Pages {
+        let row = vec![InRow { design: TEXT.to_owned(), repeats: Some(Repeats::Not) }];
+        let units = vec![Unit { first: 0, last: 0, again: false, came: false, always: false }];
+        let (boxes, names, given) = (vec![Vec::new()], vec![Vec::new()], vec![Vec::new()]);
+        Pages { by, begins, none: true, row, units, marked: true, boxes, names, given, ..Pages::default() }
     }
 
     /// Which of its pages is one by its number from the first: the last of them for all after it.
@@ -227,6 +246,11 @@ impl Pages {
     /// The design of the `nth` of them.
     pub fn design(&self, nth: usize) -> &str {
         &self.row[self.nth(nth)].design
+    }
+
+    /// The last of them comes again, though nothing is said of that.
+    pub fn last_comes(&self) -> bool {
+        !self.marked && self.units.last().is_some_and(|unit| unit.again)
     }
 
     /// What the `nth` of them is in the row.
@@ -288,6 +312,51 @@ impl Pages {
     pub fn given(&self, nth: usize) -> &[Given] {
         self.given.get(nth).map_or(&[], Vec::as_slice)
     }
+}
+
+/// A row of pages as it is made.
+struct AsMade {
+    row: Vec<InRow>,
+    /// Those that are there once though they are not laid by hand: on which no text goes on, while it is said of them
+    /// whether they come again.
+    single: HashSet<usize>,
+    /// The last comes again since nothing says that any does.
+    last_comes: bool,
+}
+
+/// A row where a page comes again only for a text that goes on on it, whatever is said of it. Of those that are as one
+/// that comes again no more, and stood right before it only since it did, there is none left.
+fn as_made(design: &Design, mut row: Vec<InRow>) -> AsMade {
+    let mut single = HashSet::new();
+    let is_marked = row.iter().any(InRow::is_marked);
+    let goes_on = |of: &InRow| design.boxes_of(&of.design).iter().any(|(_, of)| of.goes_on());
+    let mut nth = 0;
+    while nth < row.len() {
+        let said = row[nth].repeats;
+        let is_two = said == Some(Repeats::Two) && nth + 1 < row.len();
+        let next = nth + 1 + usize::from(is_two);
+        let again = said.map_or(!is_marked && next == row.len(), |said| said != Repeats::Not);
+        if !(again || said.is_some()) || row[nth..next].iter().any(goes_on) {
+            nth = next;
+            continue;
+        }
+        let is_as = |&n: &usize| !single.contains(&n) && !row[n].is_marked() && row[n].design == row[nth].design;
+        let plain = if again && !is_two { (0..nth).rev().take_while(is_as).count() } else { 0 };
+        if again {
+            row[nth].repeats = None;
+        }
+        row.drain(nth - plain..nth);
+        nth = next - plain;
+        if said.is_some() {
+            single.extend(next - plain - (1 + usize::from(is_two))..nth);
+        }
+    }
+    let last_comes = !is_marked && row.last().is_some_and(goes_on);
+    // Else the last would come again since nothing says any more that any does.
+    if is_marked && !row.iter().any(InRow::is_marked) {
+        row.last_mut().expect("a page of it is there once").repeats = Some(Repeats::Not);
+    }
+    AsMade { row, single, last_comes }
 }
 
 /// The boxes of a design of pages that name something, at either side.
@@ -495,8 +564,8 @@ fn settle_with(
 
 /// Whether what is said of the pages of an element says nothing but where it begins.
 fn only_begins(used: &Use) -> bool {
-    let Use { page, then, begins: _ } = used;
-    page.is_none() && then.is_empty()
+    let Use { page, then, begins: _, none } = used;
+    page.is_none() && then.is_empty() && !none
 }
 
 /// Which elements are as deep as something goes, as one goes through them.

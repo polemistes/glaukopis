@@ -1837,7 +1837,7 @@ makes that page one laid by hand, with a design of its own (see *Pages laid one 
 **The box of the text deleted.** Deleted from one page, the text goes on in the
 next page that has a box for it, and the page stays, with what else it has. From a page that the
 program added for the text, its only text box cannot be deleted. Deleted from all pages, what
-stands in no box is not printed, and no page is made for it. The pages say so where
+stands in no box is not printed, no page is made for it, and one page is left. The pages say so where
 the text would go on, **The text has no box from here on. The rest is not printed.**,
 and the list of what you should know says it before the pages are printed.
 
@@ -1991,6 +1991,9 @@ with the page and not with the text on it, so a page that holds nothing but boxe
 keeps them where they are. Its head names the first element that begins in its
 boxes.
 
+**No pages.** Where you delete every page the document has none. All that you wrote is in the
+document still, and is printed when a box contains it again. **Add page** adds the first.
+
 #### Pages that repeat
 
 A page can repeat: for as long as any text on it has more to come, the program adds
@@ -2005,9 +2008,13 @@ What is on a page that repeats is on all of them, also what you had said of that
 alone before you made it repeat. What you say for **This page** after that is of the
 one you said it on.
 
-A page that the program added cannot be moved or deleted by itself: move or delete
-the page that repeats, and all that came of it go with it. Pages of your own that stand among
-them are moved along, and stay when it is deleted. A page that you add between
+A page repeats only for a text that goes on. Delete the box of the text from every page like it,
+and those that came of it go: the page is left, and repeats no more.
+
+A page that the program added cannot be moved or deleted by itself while the text needs it: move or
+delete the page that repeats, and all that came of it go with it. Pages of your own that stand among
+them are moved along, and stay when it is deleted. One that you changed, and that the text no
+longer comes to, is a page as any other. A page that you add between
 two that repeat together comes with another, so that the two go on facing each
 other.
 
@@ -2292,9 +2299,11 @@ page that is selected as you read the pages; what cannot be done with it is grey
   empty, waiting for the elements you give them. **Copy** and **Paste** have copies of their texts
   come along (see *What can be done with it*).
 - **Delete** deletes the page with its boxes, never a text:
-  what the boxes contained stands among what is not placed yet. It can be done
-  only with a page that has a place of its own, as one added or laid by hand, and
-  with one that repeats: those that came of it go with it.
+  what the boxes contained stands among what is not placed yet. Every page can be
+  deleted, also the last one, and with one that repeats go those that came of it. Only a
+  page that a text needs is grey: one that the program added since the text goes on, one left
+  empty before a chapter that begins at the other side, and the only page of a chapter with
+  **Pages of its own**, while it has a box for the text.
 - **Move earlier** and **Move later** put the page before the one before it, or after
   the one after it.
 - **Design…** goes to the page, selected, where the panel says what its design is.

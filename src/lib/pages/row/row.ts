@@ -97,13 +97,21 @@ export function runName(
   return elementName(about, boxed?.said ?? page.on ?? about.at);
 }
 
-/** Whether a page can be taken away, and moved: one with a place of its own, of those that came of one that repeats the first. */
-export function canGo(pages: Made, n: number, sides: Sides): boolean {
+/**
+ * Whether a page can be taken away. Only one that a text needs cannot: one that was added since the text goes on, one
+ * left empty before what is to begin after it, and the only one of an element that has pages of its own.
+ */
+export function canGo(pages: Made, n: number): boolean {
+  const laid = laidOf(pages, n);
+  return !!laid && !laid.added && !laid.stays && (!!laid.once || !!laid.repeats);
+}
+
+/** Whether a page can be moved: one that has another of its row beside it, or that follows the text; of those that came of one that repeats the first. */
+export function canMove(pages: Made, n: number, sides: Sides): boolean {
   const laid = laidOf(pages, n);
   if (!laid || laid.added) return false;
-  if (!laid.repeats) return !!laid.once;
-  // Of a row something is always left.
-  if (laid.repeats === 'two') return true;
+  if (laid.repeats === 'two' || laid.follows) return true;
+  if (!laid.repeats && !laid.once) return false;
   const [first, last] = spanOf(pages, n, sides);
   for (let m = first + 1; m < last; m++) if (isOwn(laidOf(pages, m))) return true;
   return !!beside(pages, first, -1) || !!beside(pages, last, 1);
@@ -125,7 +133,7 @@ export function placesFollowing(pages: Made, n: number): number[] {
 
 /** What moves a page to before the one before it, or to after the one after it, with those that hang together with it; nothing where it cannot be moved so. */
 export function moveBy(pages: Made, n: number, way: 1 | -1, sides: Sides): Laying | null {
-  if (!canGo(pages, n, sides)) return null;
+  if (!canMove(pages, n, sides)) return null;
   const move = (to: number): Laying => ({ do: 'move', count: 1, to });
   const { follows, repeats } = laidOf(pages, n)!;
   if (follows) {
@@ -166,7 +174,7 @@ export function seenAs(pages: Made, n: number, sides: Sides): Seen {
   const isOfRow = isInRow(pages, n);
   return {
     added: !!laid?.added,
-    moves: canGo(pages, n, sides),
+    moves: canMove(pages, n, sides),
     repeats: !!laid?.repeats && !laid.added,
     before: isOfRow && joined(beside(pages, n, -1), n),
     after: isOfRow && joined(n, beside(pages, n, 1)),

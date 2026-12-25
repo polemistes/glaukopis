@@ -554,7 +554,7 @@
   /** Goes to a page, its top at the top of the view. */
   function toPage(n: number) {
     if (allPages.shown) return allPages.view?.toPage(n);
-    if (!standing || !scroller) return;
+    if (!standing || !scroller || !count) return;
     const to = Math.min(count, Math.max(1, n));
     scroller.scrollTop = laid.tops[to - 1] - AROUND.top;
     scrolled = scroller.scrollTop;
@@ -1320,6 +1320,8 @@
   export const pageNow = () => page;
   /** How many there are. */
   export const pageCount = () => count;
+  /** There are none, and one can be added. */
+  export const hasNone = () => pages.hasNone;
   /** The numbers of the pages as they are printed; empty for one that has none. */
   export const labels = () => pages.pages.map((p) => p.label);
   /** The zoom as it was chosen. */
@@ -1537,7 +1539,7 @@
             onkeys={toPages}
           />
         </div>
-      {:else if pages.failure === null}
+      {:else if pages.failure === null && !pages.hasNone}
         <div class="coming" data-pages-coming><Spinner size={22} /></div>
       {/if}
     </div>
@@ -1594,7 +1596,7 @@
     >
       <!-- What is taken is shown over the levels, and they are there again when it is let go of. -->
       {#if panelOpen && (taking.all.length || tying.tie || !levelsShown)}
-        {#if count && adjusting.now}
+        {#if (count || pages.hasNone) && adjusting.now}
           <Panel
             {doing}
             state={panelState}

@@ -124,6 +124,9 @@ export class Pages {
   madeWith = $state(0);
   /** Why the pages could not be made the last time, in the words of the core; nothing where they were. */
   failure = $state<string | null>(null);
+  #hasMade = $state(false);
+  /** The pages were made, and there are none: the writer deleted them all. */
+  readonly hasNone = $derived(this.#hasMade && !this.pages.length);
   /** Whether they are being made. */
   working = $state(false);
   /** What is read, as the view says it. */
@@ -308,6 +311,7 @@ export class Pages {
       this.madeWith = madeWith;
       this.readOn = readOn;
       this.pages = made.pages;
+      this.#hasMade = true;
       this.failure = null;
       took.made = performance.now() - began;
       this.took = took;

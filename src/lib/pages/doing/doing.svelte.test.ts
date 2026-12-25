@@ -49,6 +49,7 @@ const core = {
   looks: {} as Record<string, object>,
   /** There is the first page alone. */
   only: false,
+  none: false,
   /** A text goes on from page to page on them. */
   runs: false,
   /** How often something was put on the clipboard of the system. */
@@ -84,7 +85,8 @@ vi.mock('$lib/api/pages', () => ({
     await core.making;
     const laid = { ...page.laid!, ...(core.runs ? { runs: true } : {}) };
     const first = { ...page, laid, adjusted: core.adjusted };
-    return { pages: core.only ? [first] : [first, page], single: false, trouble: [] };
+    const pages = core.none ? [] : core.only ? [first] : [first, page];
+    return { pages, single: false, trouble: [] };
   },
   pagesDrawn: async () => [],
   pagesMaps: async (_: string, numbers: number[]) => numbers.map(map),
@@ -265,6 +267,7 @@ async function setUp() {
     laid: [],
     runs: false,
     only: false,
+    none: false,
     adjusted: [],
     looks: {},
     written: 0,
@@ -1056,6 +1059,25 @@ describe('a page added where a text goes on from page to page', () => {
     if ('action' in run) run.action();
     await settled();
     expect(core.laid).toMatchObject([[1, { do: 'afterRun' }]]);
+  });
+});
+
+describe('a document that has no pages, as the writer deleted them', () => {
+  it('can be given one, and nothing else is done there', async () => {
+    const { doing, taking, settled } = await setUp();
+    core.none = true;
+    await doing.lent.pages.refresh(true);
+    await settled();
+    expect([doing.lent.pages.hasNone, taking.taken]).toEqual([true, null]);
+    expect(
+      doing
+        .list()
+        .filter(({ can }) => can)
+        .map(({ id }) => id),
+    ).toEqual(['add', 'captions']);
+    doing.run('add');
+    await settled();
+    expect(core.laid).toMatchObject([[expect.any(Number), { do: 'after' }]]);
   });
 });
 

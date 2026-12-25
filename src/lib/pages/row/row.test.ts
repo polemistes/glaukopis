@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { PageLaid, PageOf } from '$lib/api/pages';
 import { movedOf, placesFor } from '../all/moving';
-import { canGo, moveBy, placesFollowing, seenAs, spanOf } from './row';
+import { canGo, canMove, moveBy, placesFollowing, seenAs, spanOf } from './row';
 
 const TWO = { single: false };
 const ONE = { single: true };
@@ -57,7 +57,7 @@ describe('the row of pages', () => {
       page(own),
     ];
     for (const n of [1, 3]) expect(spanOf(among, n, TWO)).toEqual([1, 3]);
-    expect([1, 2, 3, 4].map((n) => canGo(among, n, TWO))).toEqual([true, true, false, true]);
+    expect([1, 2, 3, 4].map((n) => canGo(among, n))).toEqual([true, true, false, true]);
     expect(moveBy(among, 1, 1, TWO)).toEqual(move(5));
     expect(moveBy(among, 2, 1, TWO)).toEqual(move(4));
     const line = [1, 2, 3, 4].map((n) => seenAs(among, n, TWO)).map((of) => [of.before, of.after]);
@@ -69,15 +69,24 @@ describe('the row of pages', () => {
     ]);
   });
 
-  it('has a page taken away and moved that has a place of its own, and of those that repeat the first', () => {
-    const can = (pages: PageOf[]) =>
-      pages.flatMap((_, i) => (canGo(pages, i + 1, TWO) ? [i + 1] : []));
-    expect(can(row)).toEqual([1, 2, 3, 6, 7]);
-    expect(can(facing)).toEqual([1, 2, 3, 6]);
-    // Of a document whose pages are all alike none can.
-    expect(can([page({ ...one, first: true }, text), page({ ...one, ...added }, text)])).toEqual(
-      [],
-    );
+  it('has every page taken away but one that a text needs, and moved where another stands beside it', () => {
+    const can = (pages: PageOf[]) => pages.flatMap((_, i) => (canGo(pages, i + 1) ? [i + 1] : []));
+    const moves = (pages: PageOf[]) =>
+      pages.flatMap((_, i) => (canMove(pages, i + 1, TWO) ? [i + 1] : []));
+    expect([can(row), moves(row)]).toEqual([
+      [1, 2, 3, 6, 7],
+      [1, 2, 3, 6, 7],
+    ]);
+    expect([can(facing), moves(facing)]).toEqual([
+      [1, 2, 3, 6],
+      [1, 2, 3, 6],
+    ]);
+    // Of a document whose pages are all alike they go together, and none can be moved.
+    const alike = [page({ ...one, first: true }, text), page({ ...one, ...added }, text)];
+    expect([can(alike), moves(alike)]).toEqual([[1], []]);
+    // So also the only one there is, but where an element has it for its text; and one left empty is none.
+    expect([can([page(own)]), moves([page(own)])]).toEqual([[1], []]);
+    expect(can([page({ once: true, stays: true }), page()])).toEqual([]);
   });
 
   it('has a page moved past all that hang together', () => {

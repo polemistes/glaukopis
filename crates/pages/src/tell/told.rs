@@ -33,7 +33,7 @@ use crate::set::flow::{Flow, Of, Put, Stands};
 use crate::set::keeping::Why;
 use crate::set::lines::{Line, SAME_ROOM};
 use crate::set::numbered::{self, By, LEVELS, first_level};
-use crate::set::paging::{Holds, Page, PageBox};
+use crate::set::paging::{Holds, Page, PageBox, passed_before_all};
 use crate::set::running::Running;
 use crate::set::same::{self, Set};
 use crate::set::source::{self, Spot};
@@ -601,7 +601,8 @@ fn trouble(book: &Book, of_fonts: Vec<Trouble>, said: &[String]) -> Vec<Trouble>
                 out.push(super::on_pages::over(&book.flow, page, of));
             }
         }
-        if let Some(first) = page.boxless {
+        let before = || passed_before_all(&book.flow, &book.design).filter(|_| page.number == 1);
+        if let Some(first) = page.boxless.or_else(before) {
             let contains =
                 book.flow.read.items.get(first).and_then(|item| item.place.element.as_deref().map(str::to_owned));
             let (name, lines, others, wide) = (String::new(), 0, 0, false);

@@ -1,6 +1,10 @@
-import { describe, expect, it } from 'vitest';
-import type { MapBox, PageMap, PageOf } from '$lib/api/pages';
-import { isForTextIn } from './going';
+import { describe, expect, it, vi } from 'vitest';
+import type { Laying, MapBox, PageLaid, PageMap, PageOf } from '$lib/api/pages';
+
+vi.mock('$lib/api/pages', () => ({
+  pagesLay: async (_: string, page: number, what: Laying) => ({ page, say: { [what.do]: what } }),
+}));
+const { comesNoMore, isForTextIn } = await import('./going');
 
 describe('a page that was added for a text', () => {
   const box = (name: string, more: Partial<MapBox>): MapBox => ({
@@ -22,5 +26,19 @@ describe('a page that was added for a text', () => {
     expect(isForTextIn(page(true), map(text, other), text)).toBe(false);
     // One that was drawn there is no text of all such pages.
     expect(isForTextIn(page(true), map(text, { ...other, drawn: true }), text)).toBe(true);
+  });
+
+  it('comes no more where the last box that has such a text goes from all of them', async () => {
+    const laid = (more: Partial<PageLaid>) => ({ laid: { design: 'text', ...more } }) as PageOf;
+    const comes = laid({ repeats: 'one' });
+    const other = box('two', { carries: 'element', said: 'b' });
+    const no = async (page: PageOf, on: PageMap, ...gone: MapBox[]) =>
+      (await comesNoMore('key', page, on, gone))?.say.repeat;
+    expect(await no(comes, map(text, header), text)).toMatchObject({ repeats: 'not' });
+    expect(await no(comes, map(text, other), text, other)).toMatchObject({ repeats: 'not' });
+    // Another goes on still, it was none that does, or the page did not come again.
+    expect(await no(comes, map(text, other), text)).toBeUndefined();
+    expect(await no(comes, map(text, header), header)).toBeUndefined();
+    expect(await no(laid({ once: true }), map(text), text)).toBeUndefined();
   });
 });

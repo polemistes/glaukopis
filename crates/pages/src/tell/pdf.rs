@@ -65,6 +65,7 @@ use crate::set::paging::Page;
 use crate::set::running::Running;
 use glaukopis_base::error::{Error, Result};
 use glaukopis_base::roman;
+use glaukopis_base::tr;
 use glaukopis_document::Document;
 use marks::Laid;
 pub use press::{Press, Pressed};
@@ -187,6 +188,9 @@ pub fn for_press(book: &Book, about: &About, press: &Arc<Press>) -> Result<Vec<u
 
 /// The pages of a book as a PDF made for what is asked.
 pub fn asked(book: &Book, about: &About, asked: &Made) -> Result<Vec<u8>> {
+    if book.pages.is_empty() {
+        return Err(Error::Invalid(tr!("core-pages-none")));
+    }
     let about = &About { from_right: book.design.bound_right, ..about.clone() };
     let press;
     let kind = match asked {

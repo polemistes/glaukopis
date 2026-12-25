@@ -203,7 +203,7 @@ impl Book {
         if first < old.len() || first < new.len() || kept || anew {
             let mut pages: Vec<Page> = Vec::new();
             let mut rest = std::mem::take(&mut self.pages).into_iter().peekable();
-            let mut state = self.flow.start();
+            let mut state = maker.start();
             let place = |at: &At| (at.item, at.at);
             // What is said of a page by its number is of another page where those before it are more or fewer.
             let by_number = |read: &'_ Read, number: usize| -> Vec<Pin> {
@@ -211,7 +211,7 @@ impl Book {
             };
             let (had, has) = (&before.read, &self.flow.read);
             let is_said_so = |was: usize, number: usize| by_number(had, was) == by_number(has, number);
-            while pages.is_empty() || !maker.is_done(&state) {
+            while !maker.has_all(pages.len(), &state) {
                 let number = pages.len() + 1;
                 // Those that begin before this are passed, and those that begin in what is gone.
                 while rest.peek().is_some_and(|p| moved.at(&p.from.at).is_none_or(|at| place(&at) < place(&state.at))) {

@@ -408,7 +408,8 @@ its `Unit` (`carried.rs`):
 
 - it may *come again* (`{"design": …, "repeats": "one"}`) for as long as any text on it has
   more to come, and the next in the row comes after that; or it does together with the one
-  after it, which it faces (`"two"`). Where nothing in the row says it, the last comes again.
+  after it, which it faces (`"two"`). Where nothing in the row says it, the last comes again. Only a box with a
+  text that goes on (`BoxDesign::goes_on`) has it come again: a page without one is there once, whatever is said of it (`as_made`).
 - one that was *laid by hand*, with a design of its own (`own`), is always there. One of those that come
   again that was only changed so (`changed`) is of them still, and stands in the place of one of them
   (`Design::stands_for`); else it is the writer's own, and may stand among them (`Run::others`). A page that
@@ -424,6 +425,10 @@ its `Unit` (`carried.rs`):
   them: a stretch of its own (`Rows::pages_in`), with nothing of the row of things in it.
 
 Where no page of a row comes again, what has no room is left out, and told.
+
+**There may be none** (`"none": true` in `uses`), as the writer deleted them all, of the document or of an element:
+what was to stand on them is passed by (`Maker::pass_by`), and told, and what `page` and `then` say is kept for
+the elements that say nothing of theirs. So a book may have no pages: *else* everything else here has one at least.
 
 What the writer does to a page of a row is worked out in `laying.rs`. One that comes again is
 one page there, whichever of those that came of it is asked about: moved or taken away, it takes

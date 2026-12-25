@@ -17,6 +17,8 @@
     /** What is being drawn now; nothing where nothing is. */
     adding: Added | null;
     disabled?: boolean;
+    /** There is no page to draw anything on, but one can be added. */
+    bare?: boolean;
     /** Only its sign, where the bar has little room. */
     narrow?: boolean;
     /** How a page is added, as entries of the menu. */
@@ -24,13 +26,14 @@
     onadd: (added: Added | null) => void;
   }
 
-  let { adding, disabled = false, narrow = false, pages, onadd }: Props = $props();
+  let { adding, disabled = false, bare = false, narrow = false, pages, onadd }: Props = $props();
 
   function menu(event: MouseEvent) {
     if (adding) return onadd(null);
     const all = ADDS.map(({ what, name, icon }) => ({
       label: t(name),
       icon,
+      disabled: bare,
       action: () => onadd(what),
     }));
     // What waits for something stands by itself.

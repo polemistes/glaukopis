@@ -320,8 +320,8 @@ pub(super) fn text_in(boxes: &[PageBox]) -> impl Iterator<Item = &Piece> + Clone
 pub fn pages(flow: &Flow, design: &Design) -> Vec<Page> {
     let maker = Maker::new(flow, design);
     let mut out = Vec::new();
-    let mut next = flow.start();
-    while out.is_empty() || !maker.is_done(&next) {
+    let mut next = maker.start();
+    while !maker.has_all(out.len(), &next) {
         let before = next;
         out.extend(maker.opening(out.len() + 1, &before));
         next = out.last().map_or_else(State::default, |p: &Page| p.next.clone());
@@ -331,6 +331,12 @@ pub fn pages(flow: &Flow, design: &Design) -> Vec<Page> {
         }
     }
     out
+}
+
+/// The first thing of a text that is on no page, as there are none for it, before all that is on some; nothing where the
+/// first page has the first of the text.
+pub fn passed_before_all(flow: &Flow, design: &Design) -> Option<usize> {
+    Maker::new(flow, design).pass_by(&mut flow.start())
 }
 
 /// A design of pages ready to be used at one side.
@@ -558,6 +564,43 @@ impl<'a> Maker<'a> {
     /// All of the document stands before this.
     pub fn is_done(&self, state: &State) -> bool {
         self.flow.is_done(&state.at) && !self.holds(state) && state.held.is_none() && state.between.is_empty()
+    }
+
+    /// The pages are all there, of which so many are made: the document has one in any case, but where the writer deleted
+    /// them all.
+    pub fn has_all(&self, made: usize, state: &State) -> bool {
+        self.is_done(state) && (made > 0 || self.flow.read.pages.none)
+    }
+
+    /// How the first page begins.
+    pub fn start(&self) -> State {
+        let mut state = self.flow.start();
+        self.pass_by(&mut state);
+        state
+    }
+
+    /// Has the text go on after what is to stand on pages that there are none of ([`Pages::none`]). Gives the first
+    /// thing that is passed by.
+    pub(super) fn pass_by(&self, state: &mut State) -> Option<usize> {
+        let mut passed = None;
+        while !self.flow.is_done(&state.at) && !self.is_held(state) && self.pages_of(self.of(state.at.item)).none {
+            let first = state.at.item;
+            let to = self.end_of_run(first);
+            state.at = to.map_or_else(|| self.flow.end(), At::start);
+            state.begins = Begins::Page;
+            passed = passed.or(Some(first));
+        }
+        passed
+    }
+
+    /// Where the text goes on after the stretch that a thing is in; nothing where it ends with that. That has a part in
+    /// what is being made.
+    pub(super) fn end_of_run(&self, item: usize) -> Option<usize> {
+        let run = self.flow.rows.run(item);
+        let ends = |n: &usize| self.flow.rows.run(*n) != run || self.flow.opens(&At::start(*n));
+        let to = std::iter::successors(Some(item), |&n| self.flow.next(n)).skip(1).find(ends);
+        self.look(item, to.unwrap_or(self.flow.read.items.len() - 1));
+        to
     }
 
     /// The page that begins so is left to what is still to be printed from

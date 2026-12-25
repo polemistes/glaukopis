@@ -59,6 +59,7 @@ function setUp(
   const view = {
     pageNow: () => said.page ?? 12,
     pageCount: () => labels.length,
+    hasNone: () => false,
     labels: () => labels,
     zoomChosen: () => said.zoom ?? null,
     factor: () => said.factor ?? 1,

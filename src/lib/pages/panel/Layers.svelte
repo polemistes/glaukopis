@@ -44,6 +44,8 @@
   let of = $state(0);
   $effect(() => {
     const [n, all, about] = [page, pages.pages, adjusting.about];
+    // Nothing lies on a page where there are none.
+    if (pages.hasNone) [layers, out, of] = [[], [], 0];
     if (panel.folded || !all[n - 1]) return;
     let gone = false;
     const read = async () => {
@@ -126,7 +128,7 @@
   >
     <span class="title">{t('doing-layers')}</span>
     <ChevronDown size={14} aria-hidden="true" />
-    <span class="page">{nameOf({ page }, adjusting.about)}</span>
+    {#if !pages.hasNone}<span class="page">{nameOf({ page }, adjusting.about)}</span>{/if}
   </button>
   {#if !panel.folded}
     <div

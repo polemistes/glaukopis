@@ -478,7 +478,11 @@ and not explained.
   the text is finished.
 - **Deleting a page that repeats** takes all the pages with it that have come of it, but not the writer's own
   among them, and no text. A page that the program has added is grey to *Delete*, and so is the only text box
-  on it for *This page*.
+  on it for *This page*: the text needs them. It is the only reason for which a page or a box cannot be deleted. So one
+  left empty before a chapter is grey, and the only page of a chapter with *Pages of its own* while that has a box for
+  the text.
+- **A document may have no pages.** The last one can be deleted as any other: the view is then empty, and *Add page*
+  adds the first.
 - **A right click** gives what can be done with the thing under the pointer, as beside the pages and in the
   same order, and a list of all that lies there.
 - **One search** finds actions and settings.

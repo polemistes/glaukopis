@@ -81,12 +81,12 @@ const pageOf = (lent: Lent, { way }: On) => (way ? way.page : lent.pageNow());
 const laidOf = (lent: Lent, on: On) => lent.pages.pages[pageOf(lent, on) - 1]?.laid;
 /** Something done to a page by hand, where the page can be laid by hand. */
 const lays = (what: 'after' | 'before' | 'copy'): Pick<Action, 'can' | 'run'> => ({
-  can: (lent, on) => !!laidOf(lent, on),
+  // Where there are no pages one can be added all the same.
+  can: (lent, on) => !!laidOf(lent, on) || (what === 'after' && lent.pages.hasNone),
   run: (lent, on) => lent.lay(pageOf(lent, on), laying(what)),
 });
-/** A page goes only where it has a place of its own, or is the first of those that repeat. */
-const pageCanGo = (lent: Lent, on: On) =>
-  !!on.way && canGo(lent.pages.pages, on.way.page, lent.pages.sides);
+/** A page goes unless a text needs it. */
+const pageCanGo = (lent: Lent, on: On) => !!on.way && canGo(lent.pages.pages, on.way.page);
 /** A page is put before the one before it, or after the one after it. */
 const moves = (way: 1 | -1): Pick<Action, 'can' | 'run'> => {
   const by = ({ pages }: Lent, on: On) =>

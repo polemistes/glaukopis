@@ -9,7 +9,7 @@
  */
 
 import type { PageOf } from '$lib/api/pages';
-import { canGo, placesFollowing, spanOf } from '../row/row';
+import { canMove, placesFollowing, spanOf } from '../row/row';
 import { facedBy, type Sides } from '../sides';
 
 /** What is taken hold of to be moved: the first of its pages, counted from 1, and how many. */
@@ -38,7 +38,7 @@ export function runOf(pages: readonly PageOf[], n: number): number[] {
 
 /** What is moved where a page is taken hold of; nothing where it cannot be moved. */
 export function movedOf(pages: readonly PageOf[], n: number, sides: Sides): Moved | null {
-  if (!canGo(pages, n, sides)) return null;
+  if (!canMove(pages, n, sides)) return null;
   const { once, repeats, follows } = pages[n - 1].laid!;
   const [first, last] = spanOf(pages, n, sides);
   if (repeats || follows || !once) return { page: first, count: last - first + 1 };

@@ -597,15 +597,13 @@ impl Maker<'_> {
         let left_out = if texts { ends && !self.is_past(on, &page.next.at) } else { !goes_on && !ended };
         if flows && !held && left_out {
             let first = page.next.at.item;
-            let run = self.flow.rows.run(first);
-            let ends = |n: &usize| self.flow.rows.run(*n) != run || self.flow.opens(&At::start(*n));
-            let to = std::iter::successors(Some(first), |&n| self.flow.next(n)).skip(1).find(ends);
-            // Where that ends has a part in how this page does.
-            self.look(first, to.unwrap_or(self.flow.read.items.len() - 1));
+            let to = self.end_of_run(first);
             page.next.at = to.map_or_else(|| self.flow.end(), At::start);
             page.next.begins = Begins::Page;
             page.boxless = Some(first);
         }
+        // Nor is what was to stand on pages that there are none of.
+        page.boxless = page.boxless.or(self.pass_by(&mut page.next));
         if turned.is_some() {
             // What comes of the pages that this stands among is as it was; those of the document, or of the element whose
             // text has ended, are asked whether more of them come, as after the last that comes once.
@@ -616,6 +614,11 @@ impl Maker<'_> {
             }
         } else if self.is_past(on, &page.next.at) {
             self.hold_for_named(&mut page.next, &pages, (run, nth));
+            // What waited for the pages before it is passed by now, and those that stand after it come.
+            if let Some(first) = self.pass_by(&mut page.next) {
+                page.boxless = page.boxless.or(Some(first));
+                self.hold_for_named(&mut page.next, &pages, (run, nth));
+            }
         }
         if page.next.held.is_none() {
             page.next.nth = self.nth_after(on, nth, &page.next);

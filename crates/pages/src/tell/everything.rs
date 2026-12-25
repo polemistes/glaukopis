@@ -209,6 +209,7 @@ fn used(told: &mut LookTold, pages: Option<&Pages>, like: &str, begins: Option<B
         page: pages.row[0].clone(),
         then: pages.row[1..].to_vec(),
         begins: begins.or(pages.begins),
+        none: pages.none,
     });
     let path = format!("uses/{}", step_of(like));
     Part { told, name: "uses", path }.tell_all(said_of(&used.unwrap_or(Use { begins, ..Use::default() })));

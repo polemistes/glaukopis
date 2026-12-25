@@ -65,7 +65,7 @@ import {
   type Target,
 } from './adjusting';
 import { withSame } from './boxes/contained';
-import { goingHere } from './boxes/going';
+import { comesNoMore, goingHere } from './boxes/going';
 import {
   aloneOf,
   carriedOf,
@@ -827,7 +827,11 @@ export class Adjusting {
       const [design, element] =
         place.at === 'through' ? [now.map?.design, this.#at] : [place.of, place.element];
       const path = pathFor(box.path, place.at === 'within' ? now.map?.design : design);
+      // Of a page that has a design of its own, or within one element, the others have it still.
+      const isOfAll = place.at !== 'within' && element === this.#at && !!now.map && !now.map.own;
+      const left = isOfAll ? await comesNoMore(this.#pages.key, now.page, now.map!, [box]) : null;
       this.change(() => {
+        if (left) writeLaid(this.#project, this.#at, left);
         letBoxGo(this.#project, this.#at, path, element);
         besides();
       });

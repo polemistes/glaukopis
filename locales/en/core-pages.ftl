@@ -18,6 +18,8 @@ core-pages-nowhere = { $count ->
     [one] A reference to a page in the text is to something that stands on no page. It is set as ?.
    *[other] { $count } references to pages in the text are to something that stands on no page. They are set as ?.
 }
+# Where a PDF was asked for.
+core-pages-none = The document has no pages.
 # A profile says how a printing press prints, so that the colours of a document can be made its inks. $name: the name of the profile; $message: why, as the program said it, in English.
 core-pages-press-unread = The output profile “{ $name }” could not be read: { $message }
 # The profile is of a screen or a scanner, not of a press that prints in inks.

@@ -380,6 +380,8 @@ export interface PageLaid {
    * stands, and which design is its own. This is the element that has the letter.
    */
   follows?: string;
+  /** It cannot be taken away: it is the only page of an element that has pages of its own, and has a box for the text of that. */
+  stays?: boolean;
   /** It has a place in the row, and there is text before it that it can follow instead. */
   canFollow?: boolean;
   /** Where another design is said for every page like it, and those are of every element of a division: what that is called in the document's words. */
@@ -388,7 +390,7 @@ export interface PageLaid {
 
 /** What is done to a page by hand. An `id` names a design that is made, and is new: `newId()`. */
 export type Laying =
-  /** An empty page after it, or before it. */
+  /** An empty page after it, or before it; where there are none, the first. */
   | { do: 'after' | 'before'; id: string }
   /** The same, after the last of the pages that come again with it, however many they become. */
   | { do: 'afterRun'; id: string }
@@ -397,6 +399,7 @@ export type Laying =
   /**
    * It is taken away with its boxes, and never a text: one that comes again
    * with all that came of it, and of two that do so together this one alone.
+   * Where it was the last there are none, until one is added.
    */
   | { do: 'away' }
   /**

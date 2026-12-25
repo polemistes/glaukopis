@@ -450,6 +450,9 @@ pub struct Use {
     pub then: Vec<InRow>,
     /// Where it begins: on a page, or on one at the left or the right.
     pub begins: Option<Begins>,
+    /// There are none of them: the writer deleted the last. What was to stand on them is on no page.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub none: bool,
 }
 
 impl Use {
@@ -459,6 +462,7 @@ impl Use {
             page: if self.page.is_none() { there.page.clone() } else { self.page.clone() },
             then: if self.then.is_empty() { there.then.clone() } else { self.then.clone() },
             begins: self.begins.or(there.begins),
+            none: self.none || there.none,
         }
     }
 }
@@ -726,6 +730,12 @@ impl BoxDesign {
             said.insert(TEXT_STYLE.into(), name.into());
         }
         said
+    }
+
+    /// A text goes on from it to the next page that has it: the running text, or what it names where that is not the same
+    /// on every page. One that waits to be given something is there for that.
+    pub(crate) fn goes_on(&self) -> bool {
+        self.carries == Carries::Text || (self.carries.given().is_some() && !self.same)
     }
 
     /// The element that it shows alike on every page that has it, as a head does.

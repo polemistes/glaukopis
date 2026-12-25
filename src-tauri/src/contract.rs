@@ -601,6 +601,7 @@ fn what_is_sent_is_what_the_interface_declares() {
                         runs: true,
                         faces: false,
                         follows: Some("e1".into()),
+                        stays: true,
                         can_follow: true,
                         every: on.as_ref().map(|_| "chapter".into()),
                     }),

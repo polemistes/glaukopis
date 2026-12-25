@@ -106,7 +106,7 @@ impl Rows {
         let names = |nth: usize| out.given.iter().any(|&of| stops_on(&read.pages, nth, &read.carried[of].cargo));
         // What stands in boxes alone is none of the text; where that was put into them, there is none left to be written.
         let is_apart = |item: &Item| matches!(item.lane, Lane::Box(of) if read.carried[of].apart);
-        if read.items.iter().all(is_apart) {
+        if !read.pages.none && read.items.iter().all(is_apart) {
             let pages = &read.pages;
             // Those laid by hand are there in any case, and what is drawn on one is said in the design of that.
             let is_own = |nth: usize| pages.unit(nth).always && !pages.unit(nth).again;
@@ -404,7 +404,7 @@ impl Rows {
             of.pair.and_then(|pair| self.pairs.get(pair)).is_some_and(|p| p.0 == Some(item) || p.1 == Some(item));
         (of.pair.is_some(), begins).hash(h);
         let pages = read.elements.get(of.element).and_then(|e| e.on).and_then(|n| read.elements[n].pages.as_ref());
-        pages.map(|p| (&p.row, p.units())).hash(h);
+        pages.map(|p| (&p.row, p.units(), p.none)).hash(h);
         // A design that holds within an element is another where anything in it is.
         if let Some(by) = pages.and_then(|p| read.designs.get(p.by.checked_sub(1)?)) {
             by.mark.hash(h);

@@ -51,6 +51,8 @@
   let { view, narrow = false, tuck = {}, onwindow, middle }: Props = $props();
 
   const count = $derived(view?.pageCount() ?? 0);
+  /** The writer deleted them all: one can be added. */
+  const none = $derived(view?.hasNone() ?? false);
   const page = $derived(view?.pageNow() ?? 0);
   const labels = $derived(view?.labels() ?? []);
   /** A page by its number as it is printed, or its count where it has none. */
@@ -367,7 +369,8 @@
   </button>
   <AddButton
     adding={view?.adding() ?? null}
-    disabled={!count}
+    disabled={!count && !none}
+    bare={none}
     {narrow}
     pages={() => view?.pagesToAdd() ?? []}
     onadd={(added) => view?.add(added)}
@@ -395,7 +398,7 @@
     label={t('doing-panel')}
     size="sm"
     active={panel}
-    disabled={!count || all || types}
+    disabled={(!count && !none) || all || types}
     data-pages-panel={panel ? 'on' : 'off'}
     onclick={() => view?.showPanel(!panel)}
   >

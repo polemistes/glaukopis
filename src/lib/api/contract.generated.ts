@@ -7058,7 +7058,8 @@ export const pagesMade: pages.PagesMade = {
         "once": true,
         "own": true,
         "repeats": "two",
-        "runs": true
+        "runs": true,
+        "stays": true
       },
       "moved": true,
       "numbers": {
@@ -7193,7 +7194,8 @@ export const pagesMade: pages.PagesMade = {
         "once": true,
         "own": true,
         "repeats": "two",
-        "runs": true
+        "runs": true,
+        "stays": true
       },
       "moved": true,
       "numbers": {

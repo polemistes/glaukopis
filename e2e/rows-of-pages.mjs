@@ -146,10 +146,6 @@ try {
   // ---- repeats ----
   await take(app, 3);
   check('a page of one’s own does not repeat', (await rowNow(app, '[data-page-repeats]'))?.value === 'not', JSON.stringify(await rowNow(app, '[data-page-repeats]')));
-  await choose(app, '[data-page-repeats]', 'one');
-  check('it is said to repeat', (await laid(app))[2].repeats === 'one', JSON.stringify((await laid(app))[2]));
-  await choose(app, '[data-page-repeats]', 'not');
-  check('and no longer', !(await laid(app))[2].repeats);
 
   // ---- follows the text ----
   await take(app, 3);

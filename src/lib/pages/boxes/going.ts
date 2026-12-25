@@ -5,13 +5,15 @@
  * - Of a page that is laid by hand its own design says it.
  * - One of a design is taken out of the page, and can be put back in *Layers* (`on-pages.ts`).
  * - Where the page is the only one of its design yet, that says it, so that the next one has none of them either.
+ * - Where it was the last box of its page with a text that goes on, those that came of that page go, and it is left as a
+ *   page that comes again no more (`comesNoMore`).
  * - The box of the main text cannot be taken out so: what is said of a page goes with a letter of its text, which would
  *   go with that. The page is laid by hand for it, with all that it had but the boxes that go, and so stays where it was.
  *
  * Plain functions over the project and the map of a page; whoever calls what they give makes the step of undo.
  */
 
-import type { MapBox, PageMap, PageOf } from '$lib/api/pages';
+import { pagesLay, type Laid, type MapBox, type PageMap, type PageOf } from '$lib/api/pages';
 import { asStep } from '$lib/document/design-paths';
 import { sayDesignIn } from '$lib/document/designs';
 import type { Adjusted } from '$lib/project/model/changing/designs';
@@ -19,7 +21,7 @@ import type { Project } from '$lib/project/model/project.svelte';
 import { newId } from '$lib/util/id';
 import { keepersOf, madeOf, targetOf } from '../adjusting';
 import { drawnOf, goneFrom, holdElsewhere, letBoxGo, letDrawnGo, pathFor } from '../drawn-boxes';
-import { designPath, writeLaid } from '../laying';
+import { designPath, laying, writeLaid } from '../laying';
 import { textOf } from '../through/text-of';
 import { isPictureBox } from '../ways';
 import { laidByHand } from './following';
@@ -37,6 +39,22 @@ const goesOn = (box: MapBox): boolean =>
  */
 export const isForTextIn = (page: PageOf | undefined, map: PageMap, box: MapBox): boolean =>
   !!page?.laid?.added && goesOn(box) && map.boxes.filter(goesOn).length === 1;
+
+/**
+ * What is said for a page to come again no more as some boxes of it go from all pages like it, where none of those that
+ * are left has a text that goes on: it is there still, and what came of it goes. Nothing where another has, or where it
+ * did not come again.
+ */
+export async function comesNoMore(
+  key: string,
+  page: PageOf | undefined,
+  map: PageMap,
+  boxes: readonly MapBox[],
+): Promise<Laid | null> {
+  const isLeft = (box: MapBox) => goesOn(box) && !boxes.some(({ name }) => name === box.name);
+  if (page?.laid?.repeats !== 'one' || !boxes.some(goesOn) || map.boxes.some(isLeft)) return null;
+  return pagesLay(key, map.number, laying('repeat', { repeats: 'not' }));
+}
 
 /** Of the page that boxes are taken away from: whether it can be laid by hand for that, and whether it is the only one of its design (`isOnly`). */
 export interface Of {
@@ -144,12 +162,14 @@ export async function goingHere(
   const isOfAll = only && !map.own;
   const withText = !isOfAll && !map.own && own.some((box) => box.carries === 'text');
   const made = lays && withText ? await laidByHand(key, map) : null;
+  const left = isOfAll ? await comesNoMore(key, page, map, boxes) : null;
   return () => {
     for (const box of boxes) {
       const drawn = drawnOf(project, box);
       if (drawn) letDrawnGo(project, drawn);
     }
     if (isOfAll) {
+      if (left) writeLaid(project, at, left);
       for (const { path } of own) if (path) letBoxGo(project, at, pathFor(path, design));
     } else if (map.own && design)
       for (const { name } of own) sayDesignIn(project, at, goneFrom(project, at, design, name));

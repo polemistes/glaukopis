@@ -245,6 +245,11 @@ pub(super) fn may_be_left_out(flow: &Flow, pages: &[Page], element: usize) -> bo
             return true;
         }
     }
+    // Nor is what stands on pages that there are none of, as the writer deleted them.
+    let on = elements[element].on.and_then(|n| elements[n].pages.as_deref()).unwrap_or(&flow.read.pages);
+    if on.none {
+        return true;
+    }
     let mut left_out: Vec<usize> = Vec::new();
     // What stands on a page alone that follows a letter in it has no letter to follow: the window does not let it be so.
     for pin in flow.read.pins.iter().filter(|pin| pin.goes == crate::read::adjusting::Goes::After) {

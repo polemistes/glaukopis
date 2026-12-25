@@ -235,6 +235,10 @@ in them.
 - **A text goes on in another box** by *Go on in another box*, or the red sign at a box that is full
   (`told/Marks.svelte`): `through/going-on.ts` says in which it can, never back, and what is said for it.
 - Whoever deletes a box leaves its element where it is.
+- **A page repeats for a text that goes on in a box**, and the engine tells of none as repeating that has no such box.
+  Where the last goes from all pages like it, `comesNoMore` in `boxes/going.ts` has the page left as one that
+  repeats no more.
+- **There may be no pages** (`Pages.hasNone`): the view is empty, the panel is of the document, and *Add page* adds the first.
 
 ## What can be said of it, and where it holds
 
@@ -402,7 +406,7 @@ Lengths are in points from the top left corner of the page, pages are counted fr
 | `writing/` | Writing on the pages: the editor that is not seen, the cursor and what is marked, the keys that go by lines, copying, an element made in a box |
 | `designs/` | The design of a page, chosen or made |
 | `all/` | All pages, small; which pages are moved together, and where to |
-| `row/` | The row of pages: which hang together, *Repeat*, *Page* and *Pages of its own* in the panel, and the tab under each page, by which it is moved |
+| `row/` | The row of pages: which hang together, which can be deleted (all but those that a text needs) and moved, *Repeat*, *Page* and *Pages of its own* in the panel, and the tab under each page, by which it is moved |
 | `levels/` | The panel of levels and other parts |
 | `numbers/` | The numbers of pages |
 | `styles/` | *Styles* in the panel: every style of the design, each opening what can be said of it, also of what stands on no page |
