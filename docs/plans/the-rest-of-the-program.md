@@ -27,12 +27,13 @@ way. Three things decide it:
 | 1, done | The sketch of how one works with the pages, tried and judged by the owner | `working-with-the-pages.md`, step 2 | |
 | 3, done | What the page engine is to be able to do | `working-with-the-pages.md`, step 3 | |
 | 4, done | The window with the pages | `working-with-the-pages.md`, step 4 | |
-| 5 | References and files as two places, and any view in a side | to be written, with a sketch; below | its sketch with 3 and 4 |
+| 5 | References and files as two places, and any view in a side | `references-and-files.md`, with a sketch | its sketch with 3 and 4 |
 | 6 | A cross-reference to a place in the text | below | with 5 |
 | 7 | The other kinds of file, and a part printed alone | below | |
 | 8 | The whole gone through: every test and script, the guide, and the owner's own trial | | |
 
-- **5 is next.** It waits for the owner's word, and begins with its plan and a sketch.
+- **5 is next.** Its plan and its sketch are made (2026-12-25), and wait for the owner to try them. Nothing of it is built
+  before the owner's word.
 - **7 waits until the pages and the PDF are as they should be** (the owner, 2026-12-24).
 
 Each goes into `main` when it is finished.
@@ -72,28 +73,7 @@ In the core they are saved together, by `library/`.
 **In the code** the two are parted now, in the window (`files/`, `references/`) and in the core (`files/`,
 `references/`, with `library/` over both), with nothing changed for the writer.
 
-**On the screen**, as a step of its own, with sketches for the owner first:
-
-- **The word *Library* goes.** *References* and *Files* are two places.
-- **A side can hold any view**, by one common rule. References and files come first.
-  Surfaces cannot stand in a side today either, and could follow.
-- **Room for the trees.** It is rarely necessary to have more than one tree open at
-  a time, and sometimes a second window serves better. One idea is that references
-  and files are lists of their own in the pane at the left where the documents are,
-  each apart and never mixed in one list. The side then holds only what is in the
-  collection or the folder that is chosen there.
-
-**What works across the two stays**, among it: a PDF that is dropped becomes a
-reference with its file, files are named by their reference, and one is asked about
-the files when a reference is deleted.
-
-**Not settled:**
-
-1. Whether the document pane keeps **All**, which lists every reference of the
-   library under *References* and every image under *Images*, when the same lists
-   can stand beside the text; or shows only what the document uses.
-2. Where a file opens that is chosen in *Files* in a side: in the other side, or
-   where the writer chooses.
+**Its plan is `references-and-files.md`**, with a sketch beside it. The owner tries that and decides what is not settled.
 
 ## A cross-reference to a place in the text
 

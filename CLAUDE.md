@@ -14,7 +14,8 @@ The program is divided into parts, so that each can be changed without reading
 the others (the owner, 2026-12-22): the page engine, the window and the core
 (`docs/plans/page-engine-by-itself.md`, `docs/plans/dividing-the-rest.md`). What
 is left to do, and its order, is in `docs/plans/the-rest-of-the-program.md`, and
-how one works with the pages in `docs/plans/working-with-the-pages.md`. It is
+how one works with the pages in `docs/plans/working-with-the-pages.md`. What comes
+next, references and files as two places, is in `docs/plans/references-and-files.md`. It is
 done on the branch `modular`, which goes into `main` after each finished step.
 The owner says when each step begins, and nothing of it is built before. What is not done, not right or not certain about
 the pages is in `docs/plans/page-engine-doubts.md`: the owner decides about each,
@@ -58,7 +59,7 @@ unchanged.
   are needed. `docs/guide.md` is the user's guide.
 
 **History is not a guide to how things should be.** `docs/old/`, `docs/adr/`,
-`docs/brief.md`, `PLAN.md` and every plan but the five named above tell how the
+`docs/brief.md`, `PLAN.md` and every plan but the six named above tell how the
 program came to be; much in them has been replaced since. Look there only for
 the reason of something you are about to change and cannot explain, and then
 only for that. `docs/archive/` is never opened, listed or searched unless the

@@ -41,6 +41,7 @@ HISTORY = ("docs/old/", "docs/adr/", "docs/archive/", "docs/brief.md", "PLAN.md"
 LIVING_PLANS = {
     "docs/plans/the-rest-of-the-program.md",
     "docs/plans/working-with-the-pages.md",
+    "docs/plans/references-and-files.md",
     "docs/plans/page-engine-doubts.md",
 }
 SAID_IN = (".ts", ".svelte", ".js", ".mjs", ".css", ".rs", ".md", ".py", ".sh", ".ftl", ".toml", ".yml", ".json", ".html")
