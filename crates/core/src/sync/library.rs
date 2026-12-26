@@ -9,7 +9,7 @@
 //! | `meta` | `form` | the form of the library's document: `"1"` |
 //! | `file-folders` | `<folder>/name`, `/parent`, `/order` | a folder of the files, field by field |
 //! | `files` | `<hash>/added` | the record of a file: when it was taken in |
-//! | | `<hash>/name`, `/folder`, `/origin`, `/width`, `/height`, `/alt`, `/from`, `/notebook` | the rest of it, field by field |
+//! | | `<hash>/name`, `/folder`, `/origin`, `/width`, `/height`, `/alt`, `/from`, `/notebook` | the rest of it, field by field; an origin that is a folder of a computer is not told |
 //! | | `<hash>/mark/<id>` | a bookmark in it: `{page, at, name}` |
 //! | `references` | `<id>/=added` | a reference: when it was added |
 //! | | `<id>/=type`, `/=key`, `/=modified`, `/=merged`, `/=zotero` | the entry's own parts |
@@ -603,13 +603,19 @@ pub const MARK: &str = "notebook";
 /// The name by which a record is there.
 pub const RECORD: &str = "added";
 
+/// Whether an origin names a folder of the computer the file was taken in on. That says nothing on another, and may
+/// have the name of the one who writes in it: it stays on that computer, and is not told.
+fn is_of_a_folder(origin: &str) -> bool {
+    !origin.contains("://") && origin.contains(['/', '\\'])
+}
+
 fn names_of_record(r: &FileRecord, out: &mut BTreeMap<String, String>) {
     let h = &r.hash;
     out.insert(format!("{h}/{RECORD}"), r.added.clone());
     out.insert(format!("{h}/name"), r.name.clone());
     let optional = [
         ("folder", r.folder.clone()),
-        ("origin", r.origin.clone()),
+        ("origin", r.origin.clone().filter(|origin| !is_of_a_folder(origin))),
         ("width", r.width.map(|w| w.to_string())),
         ("height", r.height.map(|h| h.to_string())),
         ("alt", Some(r.alt.clone()).filter(|a| !a.is_empty())),
@@ -710,7 +716,11 @@ impl Store for Records<'_> {
                         }
                     }
                     "folder" => record.folder = text().filter(|f| !f.is_empty()),
-                    "origin" => record.origin = text().filter(|o| !o.is_empty()),
+                    // The folder it was fetched from here is not told, and so not taken away by what others say.
+                    "origin" => {
+                        let here = record.origin.take().filter(|origin| is_of_a_folder(origin));
+                        record.origin = text().filter(|o| !o.is_empty()).or(here);
+                    }
                     "width" => record.width = value.and_then(|w| w.parse().ok()),
                     "height" => record.height = value.and_then(|h| h.parse().ok()),
                     "alt" => record.alt = value.unwrap_or_default().to_owned(),
@@ -1011,6 +1021,9 @@ mod tests {
         let record = b.lib().files.get(&hash).cloned().expect("the record is on the other computer");
         assert_eq!(record.folder.as_deref(), Some(shelf.id.as_str()));
         assert_eq!(record.name, a.lib().files.get(&hash).unwrap().name);
+        // The folder it was fetched from is known where it was fetched, and is told to no other.
+        assert_eq!(record.origin, None);
+        assert_eq!(server.get("files", &format!("{hash}/origin")), None);
         assert_eq!(
             b.lib().get(&work.id).unwrap().attachments(),
             vec![record.path.clone()],
@@ -1030,6 +1043,8 @@ mod tests {
             let r = lib.files.get(&hash).unwrap();
             assert_eq!((r.name.as_str(), r.bookmarks.clone()), ("Renamed.pdf", vec![mark.clone()]));
         }
+        let origin = a.lib().files.get(&hash).unwrap().origin.clone();
+        assert_eq!(origin, Some(source.display().to_string()));
         // Removed on one: from the other's record, its reference and its disk.
         a.lib().remove_file(&hash).unwrap();
         a.meet(&server);

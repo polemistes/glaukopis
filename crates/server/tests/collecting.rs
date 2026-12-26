@@ -316,7 +316,8 @@ impl Device {
                 r.hash,
                 r.name,
                 r.folder,
-                r.origin,
+                // A folder is of the computer the file was fetched on, and stays there.
+                r.origin.as_ref().filter(|origin| origin.contains("://")),
                 r.added,
                 r.width,
                 r.height,
