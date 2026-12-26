@@ -139,6 +139,14 @@ try {
   await sleep(400);
   check('pressed, the page is taken and the setting shown', !!(await row('past')), (await panel()).name);
   await app.screenshot('everything-5-page.png');
+  // With the page taken a colour is of many things that are not at hand, and each row says of which.
+  hits = await app.panel.find('colour');
+  const over = await app.exec(
+    `const body = document.querySelector('.panel .body').getBoundingClientRect();
+     return Math.max(...[...document.querySelectorAll('.panel [data-found]')].map((one) => Math.round(one.getBoundingClientRect().right - body.right)));`,
+  );
+  check('no row of what is found is wider than the panel', hits.some((hit) => hit.of.length > 40) && over <= 0, `${over} over, ${hits.map((hit) => hit.of).join(' / ')}`);
+  await app.panel.find('');
 
   // ---- the page ----
   await hold('All pages');

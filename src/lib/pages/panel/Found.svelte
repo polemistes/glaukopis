@@ -41,8 +41,10 @@
 </div>
 
 <style>
+  /* No row is wider than the panel, however many things a setting is of. */
   .hits {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1px;
     margin: 0 -8px;
   }
