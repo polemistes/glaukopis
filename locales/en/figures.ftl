@@ -105,7 +105,7 @@ figures-sign-words = Text
 figures-may-break = May break here
 figures-may-break-not-here = A formula cannot break within a fraction, braces or brackets that grow.
 
-## Cross-references to a figure, a table, an equation or a part.
+## Cross-references to a figure, a table, an equation, a part or words in a text.
 
 figures-points-by = Shown as
 figures-form-full = The word and the number
@@ -117,6 +117,8 @@ figures-form-its-name = Its name
 figures-form-page = Its page number
 # Seen in the text where that number is to be printed, since the text has no pages. $what: "Figure 2", or the name of a part.
 figures-page-of = page of { $what }
+# The same of words in a text that are made a target.
+figures-page-of-words = page of “{ $words }”
 figures-go-to = Go to what it refers to
 figures-pointed-gone = What this refers to is no longer in the document
 figures-point-elsewhere = Refer to something else…
@@ -124,17 +126,18 @@ figures-point-elsewhere = Refer to something else…
 ## Choosing what a cross-reference refers to.
 
 figures-targets = Choose what to refer to
-figures-targets-placeholder = Refer to an image, a table, an equation, a part
+figures-targets-placeholder = Refer to an image, a table, an equation, a part, a place in the text
 figures-targets-search = Search what can be referred to
 figures-targets-results = Results
 figures-targets-figures = Images
 figures-targets-tables = Tables
 figures-targets-equations = Equations
 figures-targets-parts = Parts of the document
+figures-targets-words = Places in the text
 figures-targets-figure-unsaid = An image without a caption
 figures-targets-table-unsaid = A table without a caption
 figures-targets-no-match = No matches
-figures-targets-none = There is nothing to refer to yet: no image, no table, no numbered equation, no part with a name.
+figures-targets-none = There is nothing to refer to yet: no image, no table, no numbered equation, no part with a name, no words made a target.
 # A box to tick: what is chosen is referred to by the number of the page it stands on.
 figures-targets-by-page = By its page number
 

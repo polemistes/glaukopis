@@ -1,10 +1,11 @@
 # A cross-reference to a place in the text
 
-A plan, settled with the owner 2026-12-26, who said the same day that it is to be built. Its place among all that is to
-be done is step 6 of `the-rest-of-the-program.md`. How it is when it is built is said by the `README.md` of each part and by
-the guide, and where they differ from this file, they hold.
+A plan, settled with the owner 2026-12-26. **It is built, the same day, on the branch `modular`.** What is left is that the
+owner tries it; then it goes into `main`. Its place among all that is to be done is step 6 of
+`the-rest-of-the-program.md`. How it is now is said by the `README.md` of each part and by the guide, and where they differ
+from this file, they hold.
 
-A cross-reference points to an image, a table, an equation, a count or an element. It is to point to words in a text as
+A cross-reference pointed to an image, a table, an equation, a count or an element, and is to point to words in a text as
 well.
 
 ## How it works
@@ -28,15 +29,16 @@ well.
 
 ## The page of a count
 
-A cross-reference to a *Count* by its page number says the page that the paragraph of the count begins on. It is to say
-the page that the count itself stands on, and to lead there. It is found as the page of a target is, by the line.
+A cross-reference to a *Count* by its page number said the page that the paragraph of the count begins on. It is to say
+the page that the count itself stands on, and to lead there. It is found as the page of a target is, by the line. A count
+in a caption is where its image or its table is, as before: one is led to that, and not to the words under it.
 
 ## How it is built
 
 1. **The engine** (`crates/pages/`): what a text has of targets and of counts is kept with where in it they stand, as the
    signs of its notes are (`read/ready.rs`), and the page is that of the line (`set/leads.rs`).
 2. **What a text holds** (`src/lib/project/model/`): the mark, its Org form, what is known of a text by its targets, and the form of
-   the texts, which rises by one.
+   the texts, which rises to the sixth.
 3. **The window**: the command, the list to choose from, what the cross-reference says and where it goes to, the brackets.
 4. **The guide**, with the words in English and Bokmål, and a script in `e2e/`.
 

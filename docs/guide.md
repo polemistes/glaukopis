@@ -463,7 +463,7 @@ is under **More** (see *Glaukopis snippets, on a phone*).
 - **Insert** puts in what is not typed: a **Citation**, a **Note**, a
   **Comment**, an **Image**, a **Table**, a table from a file, a
   **Formula** in the line, an **Equation** on a line of its own, a
-  **Cross-reference**, a **Field**, an **Inline number**, two texts side by
+  **Cross-reference**, a **Cross-reference target**, a **Field**, an **Inline number**, two texts side by
   side, a page break and a column break, and a **Part** of the document.
 
 **Insert** › **Part** adds a part of the document, such as an abstract or a
@@ -563,7 +563,8 @@ at once. It is so in every text, and stays as you choose it.
 every paragraph, **↵** at a break
 within a paragraph, and a small ring over a **hard space**, a space that no
 line is broken at, as between a number and its unit, written with
-**Ctrl+Shift+Space**. The marks are on the screen only: they are not
+**Ctrl+Shift+Space**, and thin brackets around words that are the target of a
+cross-reference. The marks are on the screen only: they are not
 printed, copied or searched. The button hides them and shows them again,
 everywhere.
 
@@ -1195,14 +1196,14 @@ Where you write, things stand as they will on the pages. How the text breaks
 around an image differs a little between the kinds of file, as each has its
 own way of doing it.
 
-### Cross-references to images, tables, equations and parts
+### Cross-references to images, tables, equations, parts and places in the text
 
 Where the text says *see figure 2*, the number should follow the image: if
 another image called *Figure* is put in before it, the text is to say
 *figure 3*. Make such a cross-reference with **Insert › Cross-reference…**, or
 **Ctrl+Alt+R**, and choose what it refers to: an image, a table, an
-equation with a number, a *Count* (see *Fields*), or a part of the document, which is an
-element, by its name. They can be found by their captions, and a *Count* by what
+equation with a number, a *Count* (see *Fields*), a part of the document, which is an
+element, by its name, or a place in the text (see below). They can be found by their captions, and a *Count* by what
 stands after it. The counts stand under what they count, as *Plate*.
 
 The cross-reference then says what the document calls the thing:
@@ -1222,6 +1223,15 @@ The cross-reference then says what the document calls the thing:
   number** afterwards. In the text, which has no pages, it is shown as *page of
   Figure 2*. On the pages it is the number, and follows the image when that
   comes to another page.
+
+**A place in the text** can be referred to when its words are made a target: select them, and choose
+**Insert › Cross-reference target**. They then stand under **Places in the text** when you choose what
+to refer to. The cross-reference is the number of the page that they begin on, and reads *page of
+“the wrath of Achilles”* where you write. The words can be in the text, in a note, in a caption or in a table,
+and the same words belong to one target. They are the target wherever they come to stand, also when they
+are cut and pasted elsewhere; a copy of them is none. To take the target away, put the cursor in the
+words and choose **Cross-reference target** again. **Formatting marks** show such words between thin
+brackets.
 
 Words like *see*, *page* and *section* you write yourself. Press the cross-reference
 to change how it is shown, to go to what it refers to, or to have it refer
@@ -6803,7 +6813,7 @@ finds a command by its name, and does it.
 | **Ctrl+Alt+P** | In the text: an image |
 | **Ctrl+Alt+T** | In the text: a table |
 | **Ctrl+Alt+M**, **Ctrl+Alt+E** | In the text: a formula in the line, an equation |
-| **Ctrl+Alt+R** | In the text: a cross-reference to an image, a table, an equation, a part |
+| **Ctrl+Alt+R** | In the text: a cross-reference to an image, a table, an equation, a part, a place in the text |
 | **Ctrl+Alt+K** | In the text: an inline number, a verse or a page of an edition |
 | **Ctrl+F**, **Ctrl+H** | In the text and in the edit box of an element: search; search and replace |
 | **Enter**, **Shift+Enter** | In the search: the next that is found, the one before; **F3** and **Shift+F3** as well |

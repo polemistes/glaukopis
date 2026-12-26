@@ -592,6 +592,8 @@
         untrack(() => (owner && holder.has(owner) ? (holder.kindBegins?.(owner, of) ?? []) : [])),
       takePicture: (path: string) => holder.pictureFromFile(path),
       point: kind === 'body' ? point : undefined,
+      targetElsewhere: (id: string) =>
+        untrack(() => !!owner && !!holder.targetElsewhere?.(owner, id)),
       element: untrack(() => element),
       at: untrack(() => at),
       inView: untrack(() => inView),

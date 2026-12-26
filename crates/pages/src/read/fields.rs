@@ -29,7 +29,7 @@ use std::sync::Arc;
 use super::counting::Sign;
 use super::design::Design;
 use super::order::{Is, Stretch};
-use super::reading::{About, Here, Place, Reader, Step, Target, Under};
+use super::reading::{About, Here, Place, Reader, Step, Target, Under, stands_at};
 use super::ready::{Came, Ready, To};
 use super::settings::Look;
 use glaukopis_document::kinds::{self, OwnKind};
@@ -244,8 +244,10 @@ impl<'a> Reader<'a> {
     pub(super) fn field(&mut self, ready: &mut Ready, under: &Under, inline: &Inline, here: &mut Here) {
         let Inline::Field { says, of, id, marks, .. } = inline else { return };
         let look = self.words_look(under, marks);
+        let begin = ready.text.len();
         let mut something = false;
         if let Some(&n) = self.counts.of.get(&std::ptr::from_ref(inline)) {
+            ready.stands.push((To::Count(n), begin));
             self.count_said(ready, n, &look, here);
             something = true;
         } else {
@@ -266,6 +268,7 @@ impl<'a> Reader<'a> {
                 None => {}
             }
         }
+        stands_at(ready, begin, marks);
         ready.says = Some(something || ready.says == Some(true));
     }
 

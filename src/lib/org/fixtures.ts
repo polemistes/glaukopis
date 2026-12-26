@@ -354,6 +354,11 @@ const kinds: Block[] = [
     { kind: 'crossref', target: 'blocks', form: 'name' },
     t(', and a count, '),
     { kind: 'crossref', target: 'law', form: 'full' },
+    t(', and words that are made '),
+    t('a target', { target: { id: 'wrath' } }),
+    t(', some', { em: true, target: { id: 'wrath' } }),
+    t(' of them in italics: '),
+    { kind: 'crossref', target: 'wrath', form: 'page' },
     t('.'),
   ]),
   p([

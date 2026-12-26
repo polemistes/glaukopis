@@ -113,6 +113,7 @@ export function labelWordsOf({ language }: DocumentSettings): LabelWords {
       figure: documentWord(language, 'Figure'),
       table: documentWord(language, 'Table'),
       page: t('figures-page-of', { what: '{}' }),
+      pageOfWords: t('figures-page-of-words', { words: '{}' }),
     },
   };
 }

@@ -1,7 +1,7 @@
 <script lang="ts">
   /**
    * Where what the text is to point to is chosen: a figure, an equation, a
-   * count, or a part of the document of the element in view. The counts stand
+   * count, a part of the document of the element in view, or words in it that are made a target. The counts stand
    * under what they count, as the writer calls that.
    */
   import Brackets from '@lucide/svelte/icons/brackets';
@@ -10,6 +10,7 @@
   import Search from '@lucide/svelte/icons/search';
   import Sigma from '@lucide/svelte/icons/sigma';
   import Table from '@lucide/svelte/icons/table';
+  import Target from '@lucide/svelte/icons/target';
   import type { TargetRequest } from '$lib/editor/base/ui.svelte';
   import { t } from '$lib/i18n';
   import { keyLabel } from '$lib/shell/keys.svelte';
@@ -32,11 +33,12 @@
   let byPage = $state(request.form === 'page');
   let active = $state(0);
   let input = $state<HTMLInputElement>();
+  let box = $state<HTMLInputElement>();
   let list = $state<HTMLDivElement>();
 
   const numbers = $derived(numbering.of(project, request.at));
 
-  const ORDER: Pointed['kind'][] = ['figure', 'table', 'equation', 'count', 'part'];
+  const ORDER: Pointed['kind'][] = ['figure', 'table', 'equation', 'count', 'part', 'words'];
   /** What stands over one in the list: what it is, or of a count what it counts, where that is a word. */
   const headingOf = (p: Pointed): string => {
     switch (p.kind) {
@@ -50,13 +52,18 @@
         return /\p{L}/u.test(p.label ?? '') ? p.label! : t('figures-field-count');
       case 'part':
         return t('figures-targets-parts');
+      case 'words':
+        return t('figures-targets-words');
     }
   };
   /** By what it is known here: a count that nothing points to yet has no id. */
   const keyOf = (p: Pointed) => p.id || (p.kind === 'count' ? `${p.element} ${p.nth}` : '');
 
-  /** What is called what: "Figure 2", "(1)", "2.1". */
-  const called = (p: Pointed) => (p.kind === 'part' ? (p.number ?? '') : pointerText(p, 'full'));
+  /** What is called what: "Figure 2", "(1)", "2.1". Words in a text are called nothing. */
+  const called = (p: Pointed) => {
+    if (p.kind === 'words') return '';
+    return p.kind === 'part' ? (p.number ?? '') : pointerText(p, 'full');
+  };
 
   const rows = $derived.by(() => {
     const words = query.toLowerCase().split(/\s+/).filter(Boolean);
@@ -68,6 +75,7 @@
       if (!key || p.inCaption || seen.has(key)) return false;
       seen.add(key);
       if ((p.kind === 'equation' || p.kind === 'count') && p.number === null) return false;
+      if (p.kind === 'words' && !p.words.trim()) return false;
       const hay = `${called(p)} ${p.words}`.toLowerCase();
       return words.every((w) => hay.includes(w));
     });
@@ -80,8 +88,15 @@
     });
   });
 
+  /** Words in a text have nothing but their page to be known by. */
+  const pageAlone = $derived(rows[active]?.kind === 'words');
+
   $effect(() => {
     input?.focus();
+  });
+  $effect.pre(() => {
+    // The box is not to be ticked then, and the keys go on in the field.
+    if (pageAlone && box && document.activeElement === box) input?.focus();
   });
   $effect(() => {
     void query;
@@ -96,7 +111,7 @@
   function pick(target: Pointed) {
     // The first time that something points to a count, it is given what it is pointed to by.
     const id = target.id || project.countId(target.element, target.nth ?? 0);
-    if (id) request.onpick({ ...target, id }, byPage ? 'page' : 'full');
+    if (id) request.onpick({ ...target, id }, byPage || target.kind === 'words' ? 'page' : 'full');
   }
 
   function onkeydown(event: KeyboardEvent) {
@@ -174,6 +189,8 @@
               <Sigma size={15} />
             {:else if row.kind === 'count'}
               <Brackets size={15} />
+            {:else if row.kind === 'words'}
+              <Target size={15} />
             {:else}
               <Heading size={15} />
             {/if}
@@ -200,7 +217,14 @@
     </div>
 
     <label class="by">
-      <input type="checkbox" bind:checked={byPage} {onkeydown} data-by-page />
+      <input
+        type="checkbox"
+        bind:this={box}
+        bind:checked={() => byPage || pageAlone, (ticked) => (byPage = ticked)}
+        disabled={pageAlone}
+        {onkeydown}
+        data-by-page
+      />
       {t('figures-targets-by-page')}
     </label>
 

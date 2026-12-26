@@ -13,7 +13,9 @@
 //!
 //! An element stands where its name does, or else the first of what is
 //! printed of it; one with nothing printed of itself where what is under it
-//! begins. What is printed nowhere has no page.
+//! begins. A count and words that are made a target stand on the line that they
+//! begin on, as the sign of a note does; but a count in a caption stands where the
+//! image or the table does that it is of. What is printed nowhere has no page.
 //!
 //! [`Field`]: crate::read::ready::Field
 //! [`Running::says`]: super::running::Running::says
@@ -52,12 +54,13 @@ pub(crate) struct Where<'a> {
     items: Vec<Option<At<'a>>>,
     notes: Vec<Option<At<'a>>>,
     ids: OnceCell<HashMap<&'a str, Named>>,
-    calls: OnceCell<HashMap<usize, Called<'a>>>,
+    within: OnceCell<HashMap<To, Within<'a>>>,
 }
 
-/// Where a note is called: the text that calls it, how far into that, and the line it is on.
-struct Called<'a> {
-    by: Of,
+/// Where something stands in a text, as the sign of a note does, a count, and words that are made a target: the text,
+/// how far into that, and the line it begins on.
+struct Within<'a> {
+    of: Of,
     letter: usize,
     line: Option<At<'a>>,
 }
@@ -73,7 +76,7 @@ impl<'a> Where<'a> {
             };
             there.get_or_insert(at);
         }
-        Where { flow, pages, items, notes, ids: OnceCell::new(), calls: OnceCell::new() }
+        Where { flow, pages, items, notes, ids: OnceCell::new(), within: OnceCell::new() }
     }
 
     /// The first that is seen of what words lead to; none of an address, and
@@ -81,18 +84,19 @@ impl<'a> Where<'a> {
     pub fn find(&self, to: &To) -> Option<At<'a>> {
         match to {
             To::Address(_) => None,
-            To::Thing(id) => match self.named(id)? {
-                Named::Element(n) => self.element(n),
-                Named::Item(item, nth) => self.item(item, nth),
-                Named::Count(n) => self.count(n),
+            To::Thing(id) => match self.named(id) {
+                Some(Named::Element(n)) => self.element(n),
+                Some(Named::Item(item, nth)) => self.item(item, nth),
+                Some(Named::Count(n)) => self.find(&To::Count(n)),
+                None => self.within(to)?.line,
             },
             To::Element(n) => self.element(*n),
-            To::Count(n) => self.count(*n),
+            To::Count(n) => self.count_in_text(*n).and_then(|within| within.line).or_else(|| self.count(*n)),
             To::Note(n) => match self.flow.read.notes.get(*n)?.at_end {
                 Some(item) => self.item(item, None),
                 None => self.notes[*n],
             },
-            To::Call(n) => self.calls().get(n)?.line,
+            To::Call(_) => self.within(to)?.line,
             To::Work(element, key) => self.item(*self.flow.read.works.get(&(*element, key.clone()))?, None),
         }
     }
@@ -125,24 +129,31 @@ impl<'a> Where<'a> {
         };
         let of_element = |n: usize| Place { element: read.elements[n].id.clone(), steps: vec![Step::Name] };
         let start = |place: Place| Some(Spot { place, at: 0 });
+        // What stands in a text is there where it begins.
+        let in_text = |to: &To| {
+            let within = self.within(to)?;
+            let source = source::as_read(self.flow, within.of)?.ready.source(within.letter);
+            Some((spot_of(within.of, source)?, at, Some(source)))
+        };
+        let of_count = |n: usize| {
+            let start = || Some((start(read.counts.get(n)?.place.clone())?, at, None));
+            self.count_in_text(n).and_then(|_| in_text(&To::Count(n))).or_else(start)
+        };
         let spot = match to {
             To::Address(_) => None,
             To::Element(n) => start(of_element(*n)),
-            To::Count(n) => start(read.counts.get(*n)?.place.clone()),
-            To::Thing(id) => match self.named(id)? {
-                Named::Count(n) => start(read.counts.get(n)?.place.clone()),
-                Named::Element(n) => start(of_element(n)),
-                Named::Item(item, None) => start(read.items[item].place.clone()),
-                Named::Item(item, Some(nth)) => {
+            To::Count(n) => return of_count(*n),
+            To::Thing(id) => match self.named(id) {
+                None => return in_text(to),
+                Some(Named::Count(n)) => return of_count(n),
+                Some(Named::Element(n)) => start(of_element(n)),
+                Some(Named::Item(item, None)) => start(read.items[item].place.clone()),
+                Some(Named::Item(item, Some(nth))) => {
                     start(self.flow.shown(Of::Picture { item, nth }).unwrap_or(&read.items[item]).place.clone())
                 }
             },
             To::Note(_) => spot_of(of, 0),
-            To::Call(n) => {
-                let call = self.calls().get(n)?;
-                let source = source::as_read(self.flow, call.by)?.ready.source(call.letter);
-                return Some((spot_of(call.by, source)?, at, Some(source)));
-            }
+            To::Call(_) => return in_text(to),
             To::Work(..) => start(read.items[of.item()].place.clone()),
         };
         Some((spot?, at, None))
@@ -156,7 +167,13 @@ impl<'a> Where<'a> {
         first.piece.filled.things.iter().find(|put| put.of == of).map(|put| At { put, ..first })
     }
 
-    /// The first that is seen of the thing of the row, or of the note, that has a count.
+    /// Where a count stands in a text: nothing of one in a caption, which is shown with what that is of.
+    fn count_in_text(&self, n: usize) -> Option<&Within<'a>> {
+        self.within(&To::Count(n)).filter(|within| !matches!(within.of, Of::Kept { .. } | Of::Caption { .. }))
+    }
+
+    /// The first that is seen of the thing of the row, or of the note, that has a count: where that stands on no line
+    /// of its own.
     fn count(&self, n: usize) -> Option<At<'a>> {
         let read = &self.flow.read;
         let count = read.counts.get(n)?;
@@ -210,36 +227,37 @@ impl<'a> Where<'a> {
         ids.get(id).copied()
     }
 
-    fn calls(&self) -> &HashMap<usize, Called<'a>> {
-        self.calls.get_or_init(|| {
-            let mut out: HashMap<usize, Called> = HashMap::new();
-            let mut callers: HashMap<Of, Vec<(usize, usize)>> = HashMap::new();
+    /// Where something stands in a text: the first of it, where that is in several.
+    fn within(&self, to: &To) -> Option<&Within<'a>> {
+        let all = self.within.get_or_init(|| {
+            let mut out: HashMap<To, Within> = HashMap::new();
+            let mut held: HashMap<Of, Vec<(To, usize)>> = HashMap::new();
             for of in (0..self.flow.read.items.len()).flat_map(|item| source::texts_of(self.flow, item)) {
-                let Some(text) = source::as_read(self.flow, of).filter(|text| !text.ready.notes.is_empty()) else {
-                    continue;
-                };
-                for &(note, at) in &text.ready.notes {
+                let Some(text) = source::as_read(self.flow, of) else { continue };
+                let notes = text.ready.notes.iter().map(|&(note, at)| (To::Call(note), at));
+                for (to, letter) in notes.chain(text.ready.stands.iter().cloned()) {
                     // Those of a note at the end are come to where that is called, and where it stands.
-                    if out.contains_key(&note) {
+                    if out.contains_key(&to) {
                         continue;
                     }
-                    out.insert(note, Called { by: of, letter: at, line: None });
-                    callers.entry(of).or_default().push((note, at));
+                    out.insert(to.clone(), Within { of, letter, line: None });
+                    held.entry(of).or_default().push((to, letter));
                 }
             }
             for at in source::all_put(self.pages) {
                 let Stands::Line(line) = &at.put.what else { continue };
-                for (note, letter) in callers.get(&at.put.of).into_iter().flatten() {
-                    // What is called by the large letters that a paragraph begins with is in none of its lines.
+                for (to, letter) in held.get(&at.put.of).into_iter().flatten() {
+                    // What stands in the large letters that a paragraph begins with is in none of its lines.
                     if *letter < line.next
-                        && let Some(call) = out.get_mut(note)
+                        && let Some(within) = out.get_mut(to)
                     {
-                        call.line.get_or_insert(at);
+                        within.line.get_or_insert(at);
                     }
                 }
             }
             out
-        })
+        });
+        all.get(to)
     }
 }
 

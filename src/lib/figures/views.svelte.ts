@@ -772,21 +772,27 @@ export class CrossRefView implements NodeView {
       [
         ...(pointed && of
           ? [
-              { kind: 'heading' as const, label: t('figures-points-by') },
-              ...formsOf(pointed.kind, pointed.number !== null).map((f) => ({
-                label: f.label,
-                hint: pointerText(pointed, f.form),
-                checked:
-                  f.form === form ||
-                  (f.form === 'full' && form === 'number' && pointed.kind === 'part'),
-                action: () => this.#set({ form: f.form }),
-              })),
-              { kind: 'separator' as const },
+              // Words in a text are shown by their page and in no other way.
+              ...(pointed.kind === 'words'
+                ? []
+                : [
+                    { kind: 'heading' as const, label: t('figures-points-by') },
+                    ...formsOf(pointed.kind, pointed.number !== null).map((f) => ({
+                      label: f.label,
+                      hint: pointerText(pointed, f.form),
+                      checked:
+                        f.form === form ||
+                        (f.form === 'full' && form === 'number' && pointed.kind === 'part'),
+                      action: () => this.#set({ form: f.form }),
+                    })),
+                    { kind: 'separator' as const },
+                  ]),
               {
                 label: t('figures-go-to'),
                 action: () => {
                   const at =
                     document.querySelector(`[data-id="${CSS.escape(pointed.id)}"]`) ??
+                    document.querySelector(`[data-target="${CSS.escape(pointed.id)}"]`) ??
                     document.querySelector(`[data-section="${CSS.escape(pointed.element)}"]`) ??
                     document.querySelector(`[data-node="${CSS.escape(pointed.element)}"]`);
                   at?.scrollIntoView({ block: 'center', behavior: 'smooth' });

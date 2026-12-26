@@ -129,7 +129,7 @@ pub struct Places {
 pub enum To {
     /// An address elsewhere.
     Address(String),
-    /// Something of the document by its id: an element, or a figure, a table or a formula.
+    /// Something of the document by its id: an element, a figure, a table or a formula, or words that are made a target.
     Thing(Arc<str>),
     /// An element by its number in [`Read::elements`], as an entry of a contents leads to its own.
     ///
@@ -199,6 +199,9 @@ pub struct Ready {
     pub notes: Vec<(usize, usize)>,
     /// The marks of reference in it, what each says and where it stands.
     pub marks: Vec<(String, usize)>,
+    /// What stands in it that words elsewhere may lead to, each with where it begins: its counts, and the words that
+    /// are made a target. In no key, as what words lead to is in none.
+    pub stands: Vec<(To, usize)>,
     /// What words lead to when they are pressed. Not in the key, as all that
     /// is printed is the same: so it is asked of the paragraph as it was read,
     /// and never of what was measured, which others are set by too.
@@ -225,6 +228,7 @@ impl Ready {
             things: BTreeMap::new(),
             notes: Vec::new(),
             marks: Vec::new(),
+            stands: Vec::new(),
             links: Vec::new(),
             fields: Vec::new(),
             styles: Vec::new(),
@@ -500,6 +504,7 @@ impl Ready {
             things: self.things.iter().map(|(at, thing)| (to(*at), thing.clone())).collect(),
             notes: self.notes.iter().map(|(note, at)| (*note, to(*at))).collect(),
             marks: Vec::new(),
+            stands: self.stands.iter().map(|(of, at)| (of.clone(), to(*at))).collect(),
             links: self.links.iter().map(|(range, of)| (moved(range), of.clone())).collect(),
             fields: Vec::new(),
             styles: Vec::new(),

@@ -36,12 +36,13 @@ import * as Y from 'yjs';
  * document, or read its snippets as notes. A project never says it. The
  * fourth came with the fields in a text: the number of the page, the title, a count.
  * The fifth came with captions that are paragraphs: a table without what was said
- * of it in it, and a row that has them among its things.
+ * of it in it, and a row that has them among its things. The sixth came with words
+ * that are made a target.
  */
-export const FORM = 5;
+export const FORM = 6;
 
 /** The marks of words that an earlier form does not know, by their names in the schema, each with the form it came with. */
-const SINCE_MARKS: Readonly<Record<string, number>> = { ground: 2 };
+const SINCE_MARKS: Readonly<Record<string, number>> = { ground: 2, target: 6 };
 
 /** The form a mark of words needs, by its name; the first for one every form knows. */
 export const formOfMark = (name: string): number => SINCE_MARKS[name] ?? 1;

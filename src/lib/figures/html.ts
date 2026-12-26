@@ -70,9 +70,23 @@ function marked(words: string, marks: InlineText['marks']): string {
   return html;
 }
 
+/** The target that words are made, or a field, by its id; nothing for what is none. */
+function targetOf(i: Inline): string | null {
+  const said = i.kind === 'text' || i.kind === 'field' ? i.marks?.target : null;
+  return said && typeof said === 'object' && typeof said.id === 'string' ? said.id || null : null;
+}
+
 function inlines(list: Inline[], notes: Notes): string {
   let out = '';
+  let target: string | null = null;
   for (const i of list) {
+    // About all else that is said of the words, as the editor has it: those that stand together are one.
+    const now = targetOf(i);
+    if (now !== target) {
+      if (target) out += '</span>';
+      if (now) out += `<span class="crossref-target" data-target="${escape(now)}">`;
+      target = now;
+    }
     switch (i.kind) {
       case 'text': {
         // A hard space is ringed as the editor rings it, for the marks of whitespace (`editor/hard-space.ts`).
@@ -115,7 +129,7 @@ function inlines(list: Inline[], notes: Notes): string {
         break;
     }
   }
-  return out;
+  return target ? `${out}</span>` : out;
 }
 
 function plain(list: Inline[]): string {

@@ -162,6 +162,8 @@ export function numbersOf(
           : { file: s.file, extension: s.extension }),
       });
     });
+    for (const { id, words } of node.targets)
+      put({ id, kind: 'words', number: null, called: '', words, element: placed.id });
     if (first) within.set(placed.id, numbers);
   });
   return { all, byId, within, is: told.is, divided };
@@ -174,7 +176,10 @@ export function numbersOf(
  */
 export function pointerText(pointed: Pointed | undefined, form: RefForm): string {
   // The number of a page is never known here, and what is said in its place is in the language of the window.
-  return pointerWords(pointed, form, t('figures-page-of', { what: '{}' }));
+  return pointerWords(pointed, form, {
+    page: t('figures-page-of', { what: '{}' }),
+    pageOfWords: t('figures-page-of-words', { words: '{}' }),
+  });
 }
 
 /** The forms words can point by, for each kind, with what each is called in the interface. */
@@ -203,6 +208,8 @@ export function formsOf(kind: PointedKind, numbered: boolean): { form: RefForm; 
             page,
           ]
         : [{ form: 'full', label: t('figures-form-its-name') }, page];
+    case 'words':
+      return [page];
   }
 }
 

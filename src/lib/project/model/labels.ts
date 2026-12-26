@@ -105,7 +105,7 @@ export function citationText(
 
 // ---- words that point ----
 
-export type PointedKind = 'figure' | 'table' | 'equation' | 'count' | 'part';
+export type PointedKind = 'figure' | 'table' | 'equation' | 'count' | 'part' | 'words';
 
 /** So many letters there are of what is said of something, at the most, where it is only named by that. */
 const IN_SHORT = 40;
@@ -117,21 +117,23 @@ function inShort(words: string): string {
 
 /**
  * The words that point to something, as the document calls it. Nothing,
- * when it cannot be pointed to. `page` stands in the place of the number of
+ * when it cannot be pointed to. `on` stands in the place of the number of
  * a page, which the text does not know: the braces stand for what is on it.
  */
 export function pointerText(
   pointed: { kind: PointedKind; number: string | null; called: string; words: string } | undefined,
   form: RefForm,
-  page: string,
+  on: PageOf,
 ): string {
   if (!pointed) return '';
   const { kind, number, called, words } = pointed;
+  // Words in a text have neither a number nor a name, and nothing is said of them but their page.
+  if (kind === 'words') return on.pageOfWords.replace('{}', () => inShort(words) || '…');
   if (form === 'page') {
     // Whose page it is, so that one can tell it from the others: a part by its name, and what has no
     // number by what is said of it.
     const named = kind === 'part' || number === null ? inShort(words) : '';
-    return page.replace('{}', () => named || pointerText(pointed, 'full', page));
+    return on.page.replace('{}', () => named || pointerText(pointed, 'full', on));
   }
   if (kind === 'part' && (number === null || form === 'name')) return words;
   if (kind === 'equation' && number === null) return '';
@@ -151,11 +153,15 @@ export interface LabelWords {
 }
 
 /** What the search, which has not the numbers of a document that is not open, calls what is pointed to. */
-export interface PointerWords {
+export interface PointerWords extends PageOf {
   figure: string;
   table: string;
-  /** What stands in the place of the number of a page: see `pointerText`. */
+}
+
+/** What stands in the place of the number of a page: that of something, and that of words in a text. See `pointerText`. */
+export interface PageOf {
   page: string;
+  pageOfWords: string;
 }
 
 /** The words of a document without a format or a language of its own, in English. */
@@ -166,7 +172,12 @@ export const PLAIN_WORDS: LabelWords = {
     noDate: 'n.d.',
     locators: Object.fromEntries(LOCATOR_LABELS.map(([kind, word]) => [kind, word])),
   },
-  pointer: { figure: 'Figure', table: 'Table', page: 'page of {}' },
+  pointer: {
+    figure: 'Figure',
+    table: 'Table',
+    page: 'page of {}',
+    pageOfWords: 'page of “{}”',
+  },
 };
 
 /** The words of a citation, from words sent as data. */

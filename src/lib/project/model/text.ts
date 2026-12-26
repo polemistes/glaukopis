@@ -54,6 +54,13 @@ export interface SetOff {
   name?: string;
 }
 
+/** Words in a text that are made a target, which a cross-reference says the page of. */
+export interface TargetWords {
+  /** What a cross-reference names them by. */
+  id: string;
+  words: string;
+}
+
 /** A paragraph of a kind, with what is said of it beyond its words. */
 export function paragraph(
   content: Inline[],
@@ -559,6 +566,8 @@ export interface BodyFacts {
   /** As much of the text as their numbers go by, and what its fields ask for: see `outline.ts`. */
   outline: Block[];
   asks: string[];
+  /** The words that are made a target, each target once, in the order they stand in. */
+  targets: TargetWords[];
   /** Without text, and without anything else that is part of a document. */
   empty: boolean;
   words: number;
@@ -584,6 +593,7 @@ export interface BodyFacts {
  */
 export function joinedFacts(parts: BodyFacts[]): BodyFacts {
   const set: SetOff[] = [];
+  const targets = new Map<string, string>();
   const asks = new Set<string>();
   const cited = new Set<string>();
   const uses = new Set<string>();
@@ -594,6 +604,9 @@ export function joinedFacts(parts: BodyFacts[]): BodyFacts {
   let noteWords = 0;
   for (const f of parts) {
     for (const s of f.set) set.push(s);
+    // One that goes on in the next paragraph is one.
+    for (const { id, words } of f.targets)
+      targets.set(id, [targets.get(id), words].filter(Boolean).join(' '));
     for (const ask of f.asks) asks.add(ask);
     for (const id of f.cited) cited.add(id);
     for (const id of f.uses) uses.add(id);
@@ -612,6 +625,7 @@ export function joinedFacts(parts: BodyFacts[]): BodyFacts {
     set,
     outline,
     asks: [...asks],
+    targets: [...targets].map(([id, words]) => ({ id, words })),
     empty,
     words,
     cited: [...cited],
@@ -642,12 +656,19 @@ export function bodyFacts(blocks: Block[]): BodyFacts {
   /** Figures, formulas, tables, fields and breaks: what is part of a document without being words. */
   let set = 0;
   const setOff: SetOff[] = [];
+  const targets = new Map<string, string>();
+  const targeted = (marks: InlineText['marks'] | undefined, words: string) => {
+    const said = marks?.target;
+    const id = said && typeof said === 'object' ? said.id : null;
+    if (typeof id === 'string' && id) targets.set(id, (targets.get(id) ?? '') + words);
+  };
   const fields: InlineField[] = [];
   let text = '';
   const visitInlines = (inlines: Inline[]) => {
     for (const [at, i] of inlines.entries()) {
       if (i.kind === 'text') {
         text += i.text;
+        targeted(i.marks, i.text);
         const kind = i.marks.kind;
         if (kind && typeof kind === 'object') use(kind.name);
       } else if (i.kind === 'break') text += ' ';
@@ -659,6 +680,7 @@ export function bodyFacts(blocks: Block[]): BodyFacts {
         // No word, but part of the document.
         set++;
         fields.push(i);
+        targeted(i.marks, '');
         const kind = i.marks?.kind;
         if (kind && typeof kind === 'object') use(kind.name);
         if (i.says === 'count')
@@ -720,6 +742,7 @@ export function bodyFacts(blocks: Block[]): BodyFacts {
   visit(blocks);
   return {
     set: setOff,
+    targets: [...targets].map(([id, words]) => ({ id, words })),
     outline: outlineOf(blocks),
     asks: asksOf(fields),
     empty: !text.trim() && !cited.length && !notes && !set,

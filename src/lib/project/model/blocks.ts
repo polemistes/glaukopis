@@ -15,7 +15,7 @@
 import { ySyncPluginKey } from 'y-prosemirror';
 import * as Y from 'yjs';
 import { formOfMark, formOfNode, raiseForm } from './form';
-import { figureWidth, foundAttrs, GROUND, tableWidth } from './schema';
+import { figureWidth, foundAttrs, GROUND, TARGET, tableWidth } from './schema';
 import { colourOf } from '$lib/util/colours';
 import { newId } from '$lib/util/id';
 import { blocksText, indentOf } from './text';
@@ -50,6 +50,7 @@ const BODY_MARKS = new Set([
   'found',
   // The ground of words, a highlight: of every text.
   GROUND,
+  TARGET,
 ]);
 
 /** The marks a name can have. */
@@ -95,6 +96,11 @@ function attributesOf(marks: InlineText['marks'], known: Set<string>): Record<st
       const tag = held.tag;
       if (typeof tag !== 'string' || !tag.trim()) continue;
       out.lang = { tag: tag.trim() };
+    } else if (name === TARGET) {
+      const id = held.id;
+      if (typeof id !== 'string' || !id) continue;
+      out.target = { id };
+      needed = Math.max(needed, formOfMark(name));
     } else if (name === GROUND) {
       const colour = colourOf(value);
       if (colour) {

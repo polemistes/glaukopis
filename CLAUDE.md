@@ -16,10 +16,12 @@ the others (the owner, 2026-12-22): the page engine, the window and the core
 is left to do, and its order, is in `docs/plans/the-rest-of-the-program.md`, and
 how one works with the pages in `docs/plans/working-with-the-pages.md`. References and
 files as two places, `docs/plans/references-and-files.md`, is done. A cross-reference to
-a place in the text, `docs/plans/a-place-in-the-text.md`, is being built. The work is
-done on the branch `modular`, which goes into `main` after each finished step. The owner says when each step begins, and nothing of it is built before. What is not done, not right or not certain about
-the pages is in `docs/plans/page-engine-doubts.md`: the owner decides about each,
-and nothing of it is mended before.
+a place in the text, `docs/plans/a-place-in-the-text.md`, is built, and waits for the
+owner to try it. The work is done on the branch `modular`, which goes into `main` after
+each finished step. The owner says when each step begins, and nothing of it is built
+before. What is not done, not right or not certain about the pages is in
+`docs/plans/page-engine-doubts.md`: the owner decides about each, and nothing of it is
+mended before.
 
 **The program is not used before all of it is finished** (the owner, 2026-12-23):
 the order is the one that finishes the whole soonest and most safely, and nothing

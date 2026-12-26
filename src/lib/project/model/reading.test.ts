@@ -80,6 +80,7 @@ function long(paragraphs = 200) {
       set: n.set,
       outline: n.outline,
       asks: n.asks,
+      targets: n.targets,
       uses: n.uses,
     }).toEqual(facts);
   };

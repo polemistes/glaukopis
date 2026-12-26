@@ -115,6 +115,8 @@ figures-form-its-name = Navnet
 figures-form-page = Sidetallet
 # Det som vises i teksten der det nummeret skal stå, siden teksten ikke har sider. $what: «Figur 2», eller navnet på en del.
 figures-page-of = siden til { $what }
+# Det samme om ord i en tekst som er gjort til mål.
+figures-page-of-words = siden til «{ $words }»
 figures-go-to = Gå til det den viser til
 figures-pointed-gone = Det denne viste til, er ikke i dokumentet
 figures-point-elsewhere = Vis til noe annet …
@@ -122,17 +124,18 @@ figures-point-elsewhere = Vis til noe annet …
 ## Å velge hva det skal vises til.
 
 figures-targets = Velg hva det skal vises til
-figures-targets-placeholder = Vis til et bilde, en tabell, en ligning, en del
+figures-targets-placeholder = Vis til et bilde, en tabell, en ligning, en del, et sted i teksten
 figures-targets-search = Søk i det som kan vises til
 figures-targets-results = Resultater
 figures-targets-figures = Bilder
 figures-targets-tables = Tabeller
 figures-targets-equations = Ligninger
 figures-targets-parts = Deler av dokumentet
+figures-targets-words = Steder i teksten
 figures-targets-figure-unsaid = Et bilde uten bildetekst
 figures-targets-table-unsaid = En tabell uten tabelltekst
 figures-targets-no-match = Ingen treff
-figures-targets-none = Det er ingenting å vise til ennå: ikke noe bilde, ingen tabell, ingen nummerert ligning, ingen del med navn.
+figures-targets-none = Det er ingenting å vise til ennå: ikke noe bilde, ingen tabell, ingen nummerert ligning, ingen del med navn, ingen ord som er gjort til mål.
 # En boks å krysse av i: det som velges, vises det til med nummeret på siden det står på.
 figures-targets-by-page = Med sidetallet
 

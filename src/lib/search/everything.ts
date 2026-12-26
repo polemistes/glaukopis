@@ -39,6 +39,7 @@ import {
   readTitle,
   refForm,
   type SetOff,
+  type TargetWords,
 } from '$lib/project/model/text';
 import type { Block } from '$lib/api/text';
 import { buildTree, pathTo, type FlatNode, type Tree } from '$lib/project/model/tree';
@@ -74,6 +75,8 @@ interface ElementRead {
   heading: boolean;
   include: string | null;
   set: SetOff[];
+  /** The words in its text that are made a target. */
+  targets: TargetWords[];
   /** What the captions in its text say. */
   captions: CaptionFacts;
   /** What is said of it as a document, of its own. */
@@ -156,6 +159,7 @@ export function readProject(
     if (!n) continue;
     const title = readTitle(n.get('title') as Y.XmlFragment | undefined);
     const blocks = readBody(n.get('body') as Y.XmlFragment | undefined, own);
+    const { set, targets } = bodyFacts(blocks);
     elements.push({
       id: nodeId,
       name: inlineText(title).trim(),
@@ -165,7 +169,8 @@ export function readProject(
       excluded: n.get('excluded') === true,
       heading: n.get('heading') !== false,
       include: (n.get('include') as string | null | undefined) || null,
-      set: bodyFacts(blocks).set,
+      set,
+      targets,
       captions: captionFacts(blocks, own),
       document: (n.get('document') as DocumentSettings | undefined) ?? {},
       tree: pathTo(tree, nodeId)[1] ?? null,
@@ -290,6 +295,8 @@ function pointersOf(project: ProjectRead, words: PointerWords, top: string): Map
         if (thing !== undefined && !calls.has(thing)) calls.set(thing, call);
       });
       e.set.forEach((s, nth) => s.kind !== 'count' && put(s, nth, calls.get(nth)));
+      for (const { id, words } of e.targets)
+        if (!out.has(id)) out.set(id, { kind: 'words', number: null, called: '', words });
       if (!root && e.include && !within.has(e.include))
         walkBranch(e.include, new Set([...within, e.include]));
       for (const child of project.tree.children.get(id) ?? []) walk(child, false);
@@ -461,7 +468,7 @@ export function searchProject(
           pointerText(
             (pointers ??= pointersOf(project, said.pointer, tree)).get(target),
             refForm(form),
-            said.pointer.page,
+            said.pointer,
           ),
       };
       labelled.set(tree, (known = { labels, key: JSON.stringify(said) }));

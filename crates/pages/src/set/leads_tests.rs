@@ -121,6 +121,61 @@ fn a_number_of_a_page_is_that_of_the_page_where_it_stands() {
     }
 }
 
+/// Words that are made a target, by the id they are known by.
+fn target(words: &str, id: &str) -> Inline {
+    Inline::Text { text: words.into(), marks: [("target".to_owned(), json!({"id": id}))].into() }
+}
+
+#[test]
+fn the_page_of_words_and_of_a_count_is_that_of_the_line_they_begin_on() {
+    let long = |times: usize| "The owl flies by night and is heard by all who wake. ".repeat(times);
+    let Inline::Text { text: wrath, mut marks } = target("wrath of Achilles", "wrath") else { unreachable!() };
+    marks.insert("em".into(), true.into());
+    let points = |to: &str| para(vec![text("See page "), page_of(to), text(" and page "), page_of("plate"), text(".")]);
+    let mut doc = of(vec![
+        points("wrath"),
+        // A target of which some words have another look is one, and begins where the first of them do.
+        para(vec![
+            text(&long(40)),
+            // The first of it is a field, which says nothing but what the page is.
+            Inline::Field { says: Says::Page, of: None, written: None, id: String::new(), marks: marks.clone() },
+            target(" The ", "wrath"),
+            Inline::Text { text: wrath, marks },
+            text(&format!(". {}Plate ", long(60))),
+            count("plate", "1"),
+            text(&format!(". {}", long(20))),
+        ]),
+    ]);
+    let book = made(&doc, &pages_of("i"));
+    maps_are_right(&doc, &book);
+    let place = at("e1", &[Step::Block(1)]);
+    let page = |words: &str| {
+        let has = |at: &source::At| {
+            let super::flow::Stands::Line(line) = &at.put.what else { return false };
+            let source = source::source_of(&book.flow, at.put.of).filter(|source| source.place == place);
+            source.is_some_and(|source| source.text.ready.text[line.start..line.end].contains(words))
+        };
+        source::all_put(&book.pages).find(has).unwrap().page
+    };
+    let (begins, wrath, plate) = (page("The owl"), page("Achilles"), page("1"));
+    assert!(begins < wrath && wrath < plate, "{begins} {wrath} {plate}");
+    let label = |page: usize| &book.running[page].page;
+    let said = |book: &Book| whole(book, &at("e1", &[Step::Block(0)]));
+    assert_eq!(said(&book), format!("See page {} and page {}.", label(wrath), label(plate)));
+    // They lead to the words themselves, and not to where the paragraph begins.
+    let begin = long(40).len() as u32;
+    let first = at("e1", &[Step::Block(0)]);
+    let (spot, found) = there(leads(&book, &first, Kind::Text, 9, None));
+    assert_eq!((spot, found.page), (Spot { place: place.clone(), at: begin }, wrath + 1));
+    let (spot, found) = there(leads(&book, &first, Kind::Text, 20, None));
+    let counted = begin + 1 + " The wrath of Achilles. Plate ".len() as u32 + long(60).len() as u32;
+    assert_eq!((spot, found.page), (Spot { place, at: counted }, plate + 1));
+    // What is no longer there has no page, and it is said.
+    doc.sections[0].blocks[0] = points("gone");
+    let book = made(&doc, &pages_of("i"));
+    assert!(said(&book).starts_with("See page [?] and page "), "{}", said(&book));
+}
+
 #[test]
 fn a_line_ends_where_it_did_whatever_its_numbers_are_and_is_as_wide() {
     let mut design = pages_of("1");

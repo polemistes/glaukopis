@@ -94,6 +94,7 @@ export const RESERVED_NAMES = new Set([
 
 /** The order marks are opened in where they reach as far: the outermost first. */
 const ORDER = [
+  'target',
   'link',
   'found',
   'kind',
@@ -130,7 +131,7 @@ function foundOf(value: unknown): Record<string, unknown> | null {
 
 /**
  * Marks as they are written and read: a plain mark as `true`, a link with
- * its address, a kind with its name and language, a language with its
+ * its address, a target with its id, a kind with its name and language, a language with its
  * tag, a found citation with all it holds. A mark that is not known, or
  * that lacks what it needs, is left out.
  */
@@ -151,6 +152,8 @@ export function canonicalMarks(marks: Marks | undefined): Marks {
     } else if (name === 'found') {
       const found = foundOf(value);
       if (found) out.found = found;
+    } else if (name === 'target') {
+      if (typeof held.id === 'string' && held.id) out.target = { id: held.id };
     } else if (name === 'ground') {
       const colour = colourOf(value);
       if (colour) out.ground = { value: colour };
@@ -443,6 +446,9 @@ function spanSpec(name: string, value: unknown, w: Writing): string {
     // The ground of words, a highlight: what is said, with no name before it, as the language of some words is.
     case 'ground':
       return `ground=${specValue(String(held.value ?? ''))}`;
+    // Words that are made a target, by what a cross-reference names them.
+    case 'target':
+      return `target=${specValue(String(held.id ?? ''))}`;
     case 'link':
       return `link href=${specValue(String(held.href ?? ''))}`;
     case 'kind': {
@@ -775,7 +781,8 @@ function readSpec(spec: string): { name: string | null; said: Map<string, unknow
     }
   }
   if (name !== null && !/^\.?[\p{L}\p{N}][\p{L}\p{N}_.-]*$/u.test(name)) return null;
-  if (name === null && !['lang', 'ground', ...BY_HAND].some((word) => said.has(word))) return null;
+  if (name === null && !['lang', 'ground', 'target', ...BY_HAND].some((word) => said.has(word)))
+    return null;
   return { name, said };
 }
 
@@ -1167,10 +1174,11 @@ class Reader {
       return typeof v === 'string' ? v : '';
     };
     if (name === null) {
-      // With no name: the language of the words, and the ground of them, whichever are said.
-      const marked = text('lang') ? withMark(kids, 'lang', { tag: text('lang') }) : kids;
+      // With no name: the language of the words, the ground of them, and what they are a target as, whichever are said.
+      let marked = text('lang') ? withMark(kids, 'lang', { tag: text('lang') }) : kids;
       const ground = colourOf(said.get('ground'));
-      return ground ? withMark(marked, 'ground', { value: ground }) : marked;
+      if (ground) marked = withMark(marked, 'ground', { value: ground });
+      return text('target') ? withMark(marked, 'target', { id: text('target') }) : marked;
     }
     if (SPAN_NAMES[name]) return withMark(kids, SPAN_NAMES[name], true);
     if (name === 'link')

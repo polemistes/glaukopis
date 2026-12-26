@@ -92,6 +92,7 @@ function make(spec: Record<string, Partial<NodeRecord> & { parent: string | null
       set: [],
       outline: [],
       asks: [],
+      targets: [],
       uses: [],
       sources: [],
       about: {},

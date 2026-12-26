@@ -722,7 +722,8 @@ body.dragging * {
 
 /* The marks of whitespace, shown or not by the toggle with the
    pilcrow in a side's bar: ¶ at the end of every paragraph of a text, ↵ at
-   a break within one, and a ring over a hard space. Ordinary spaces are not
+   a break within one, a ring over a hard space, and brackets about words that
+   are made the target of a cross-reference. Ordinary spaces are not
    marked: the ring alone tells the hard from the soft. The marks are the
    style sheet's and no text, so they are not copied, searched or printed;
    they take no room, so the lines wrap as they would without them.
@@ -772,6 +773,34 @@ body.dragging * {
 }
 :root[data-marks='on'] .prose.body p:has(> br.ProseMirror-trailingBreak)::after {
   content: none;
+}
+/* The words a cross-reference is the page of, between brackets, which stand
+   in the spaces beside the words: these stand as they would without. */
+:root[data-marks='on'] .prose .crossref-target::before,
+:root[data-marks='on'] .prose .crossref-target::after {
+  content: '[';
+  display: inline-block;
+  width: 0.36em;
+  margin-inline-start: -0.36em;
+  overflow: visible;
+  text-align: end;
+  text-indent: 0;
+  white-space: nowrap;
+  color: var(--ink-4);
+  font-family: var(--font-ui);
+  font-size: 0.8em;
+  font-style: normal;
+  font-weight: normal;
+  text-decoration: none;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+:root[data-marks='on'] .prose .crossref-target::after {
+  content: ']';
+  width: 0;
+  margin-inline-start: 0;
+  text-align: start;
 }
 /* A hard space: a small ring over it, as word processors show one. */
 :root[data-marks='on'] .hard-space {

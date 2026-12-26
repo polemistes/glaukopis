@@ -62,6 +62,11 @@ function made(project: Project): TextHolder {
         project.passageKinds,
       ),
     topOf: (element) => topOf(project, element),
+    targetElsewhere: (element, id) => {
+      for (const node of project.nodes.values())
+        if (node.id !== element && node.targets.some((target) => target.id === id)) return true;
+      return false;
+    },
     threadsOf: (element) => project.threadsOf(element),
     citationWritten: (element, said) => citationWrittenIn(project, element, said),
     // An image of a text of a project is one of the library's images.

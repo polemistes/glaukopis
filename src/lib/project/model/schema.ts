@@ -64,6 +64,27 @@ export const LOCATOR_LABELS: [string, string][] = [
 ];
 
 const marks: Record<string, MarkSpec> = {
+  /**
+   * Words that are made a target: `id` is what a cross-reference to them
+   * names them by, and says the page of. First, and so about every other mark: words of which
+   * some are bold are one target, and seen as one.
+   */
+  target: {
+    attrs: { id: { default: '' } },
+    excludes: 'target',
+    // What is written beside it is not part of it.
+    inclusive: false,
+    parseDOM: [
+      {
+        tag: 'span[data-target]',
+        getAttrs: (node) => {
+          const id = (node as HTMLElement).getAttribute('data-target');
+          return id ? { id } : false;
+        },
+      },
+    ],
+    toDOM: (mark) => ['span', { class: 'crossref-target', 'data-target': mark.attrs.id }, 0],
+  },
   em: {
     parseDOM: [{ tag: 'i' }, { tag: 'em' }, { style: 'font-style=italic' }],
     toDOM: () => ['em', 0],
@@ -267,6 +288,9 @@ export const MARKER = '#ffe066';
 
 /** The name of the mark of the ground of words. */
 export const GROUND = 'ground';
+
+/** The name of the mark of words that are made a target. */
+export const TARGET = 'target';
 
 /** The ground of words as the style of what holds them: the colour is said, and the style sheet draws it (`app.css`). */
 export const groundStyle = (value: string) => `--ground: ${value}`;

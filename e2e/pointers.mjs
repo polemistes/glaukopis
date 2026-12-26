@@ -245,6 +245,99 @@ try {
   await until('the words to point again', async () => (await pointers())[0] === 'Figure 1');
   check('they can be pointed to something else', (await pointers()).join('|') === 'Figure 1|(1)|The word', (await pointers()).join('|'));
 
+  // ---- words in the text are made a target ----
+  const selectWords = (scope, words) =>
+    app.exec(
+      `const walker = document.createTreeWalker(document.querySelector(arguments[0]), NodeFilter.SHOW_TEXT);
+       for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+         const at = n.data.indexOf(arguments[1]);
+         if (at < 0) continue;
+         const r = document.createRange(); r.setStart(n, at); r.setEnd(n, at + arguments[1].length);
+         const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+         return true;
+       }
+       return false;`,
+      `${scope} .ProseMirror.body`,
+      words,
+    );
+  /** Goes to write in a section, and puts the cursor at the end of its first paragraph. */
+  const writeIn = async (name) => {
+    await mark();
+    await app.click(`${section(name)} .body p`);
+    await app.waitFor(`${section(name)} .ProseMirror.body`, 5000);
+    await sleep(300);
+    await app.press('End');
+  };
+  const targets = () =>
+    app.exec(
+      `return Array.from(document.querySelectorAll('.text-view .crossref-target')).map((e) => e.closest('.section').dataset.title + ': ' + e.textContent)`,
+    );
+  const last = async () => (await pointers()).at(-1);
+
+  await writeIn('The word');
+  await selectWords(section('The word'), 'first word');
+  await sleep(200);
+  await app.barMenu('data-insert');
+  await app.clickText('.menu [role^="menuitem"]', 'Cross-reference target');
+  await until('the target', async () => (await targets()).length === 1);
+  check('the words that are selected are made a target', (await targets()).join() === 'The word: first word', (await targets()).join());
+  const signs = await app.exec(
+    `const e = document.querySelector('.text-view .crossref-target');
+     return ['::before', '::after'].map((one) => getComputedStyle(e, one).content).join(' ') + ' ' + document.documentElement.dataset.marks`,
+  );
+  check('they stand between brackets with the marks of whitespace', signs === '"[" "]" on', signs);
+  await app.barMenu('data-insert');
+  const ticked = await app.exec(
+    `return Array.from(document.querySelectorAll('.menu [role^="menuitem"]')).filter((e) => e.querySelector('.lucide-check')).map((e) => e.textContent.trim()).join('|')`,
+  );
+  check('it is ticked where the cursor is in them', ticked === 'Cross-reference target', ticked);
+  await app.press('Escape');
+  await app.waitGone('.menu');
+
+  await writeIn('The shield');
+  await app.keys(' It stands on page ');
+  await app.keys(['Control', 'Alt', 'r']);
+  await app.waitFor('.targets input', 3000);
+  await sleep(250);
+  await app.keys('first word');
+  await sleep(250);
+  const found = await app.exec(
+    `return Array.from(document.querySelectorAll('.targets .heading, .targets .row .words')).map((e) => e.textContent.trim()).join('|')`,
+  );
+  check('they are among what can be referred to, by themselves', found === 'Places in the text|first word', found);
+  await app.screenshot('pointers-5-places');
+  await app.press('Enter');
+  await app.waitGone('.targets');
+  await until('the page of the words', async () => (await last()) === 'page of “first word”');
+  check('the text says whose page it is', true);
+  await app.screenshot('pointers-6-page-of-words');
+  const placed = await app.printed();
+  check('the document has the number of the page', /It stands on page \d+/.test(placed), placed.slice(-300));
+  const after = (await app.piecesOnPages()).flatMap((page, i) => page.pieces.map((piece) => ({ ...piece, page: i + 1 })));
+  const on = after.find((piece) => /first word of/.test(piece.words))?.page;
+  // Links beside each other that lead to one page are read as one: it is the number that ends it.
+  const pressed = after.flatMap((piece) => piece.links);
+  check('which leads to it', !!on && pressed.find((link) => link.words.endsWith(`page ${on}`) || link.words === String(on))?.to === on, JSON.stringify({ on, pressed }));
+
+  // Cut, and pasted in the text of another element: they are the target there. Copied, they are none.
+  await writeIn('The word');
+  await selectWords(section('The word'), 'first word');
+  await sleep(200);
+  await app.keys(['Control', 'x']);
+  await until('the words to be gone', async () => (await last()) === '?!');
+  check('where the words are gone, what refers to them says so', true);
+  await writeIn('The shield');
+  await app.keys(['Control', 'v']);
+  await until('the target in its new place', async () => (await targets()).join() === 'The shield: first word');
+  await until('the reference to follow', async () => (await last()) === 'page of “first word”');
+  check('words that are cut are the target where they are pasted', true);
+  await writeIn('The word');
+  await app.keys(['Control', 'v']);
+  await until('the copy', () => app.exec(`return document.querySelector(arguments[0]).textContent.includes('first word')`, `${section('The word')} .body`));
+  await sleep(300);
+  check('and a copy of them is none', (await targets()).join() === 'The shield: first word', (await targets()).join());
+  await app.screenshot('pointers-7-moved');
+
   const errors = await app.pageErrors();
   check('no errors in the window', errors.length === 0, errors.join(' ‖ '));
 } catch (error) {

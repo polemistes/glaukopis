@@ -67,6 +67,7 @@
   import Table from '@lucide/svelte/icons/table';
   import Tag from '@lucide/svelte/icons/tag';
   import TextQuote from '@lucide/svelte/icons/text-quote';
+  import Target from '@lucide/svelte/icons/target';
   import Type from '@lucide/svelte/icons/type';
   import Underline from '@lucide/svelte/icons/underline';
   import WholeWord from '@lucide/svelte/icons/whole-word';
@@ -122,6 +123,7 @@
   } from './base/kinds';
   import LanguageDialog from './LanguageDialog.svelte';
   import { editPassageKind, newPassageKind } from './own-kinds.svelte';
+  import { targetsAt, toggleTarget } from './base/targets';
   import { editorUi, hooksOf } from './base/ui.svelte';
   import { askRefMark } from './refmarks';
   import { groundAt, groundItems, groundsOpenedIn, toggleGround } from './ground';
@@ -458,6 +460,13 @@
           shortcut: keysFor('writing-crossref'),
           disabled: !hooks?.point,
           action: () => hooks?.point?.(view),
+        },
+        {
+          label: t('editor-target'),
+          icon: Target,
+          disabled: !hooks?.point || !toggleTarget(view.state),
+          checked: targetsAt(view.state).size > 0,
+          action: () => run(toggleTarget, view),
         },
         {
           kind: 'submenu',

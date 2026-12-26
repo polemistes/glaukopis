@@ -25,6 +25,8 @@ fields.
   that. What any other field says is the same in all of the text of an element.
 - An image, a table and an equation have no text and no number: these are in the caption beside it, which
   is a paragraph (`project/model/captions.ts`). What refers to one is told by the count in that.
+- Words in a text are pointed to by the mark they carry (`editor/base/targets.ts`), and shown by their page alone. The
+  core is not asked about them: they have no number.
 - An editor and the drawn text must look the same: what is changed in `views.svelte.ts` is changed
   in `html.ts`.
 - A formula is HTML that the core made. It is cleaned before it is shown (`sanitise`), since a

@@ -3,7 +3,7 @@ import type { About } from './sources';
 import type { KindFamily } from '$lib/api/documents';
 import type { CompositionChanges } from './composition';
 import type { When } from './solve';
-import type { SetOff } from './text';
+import type { SetOff, TargetWords } from './text';
 import type { Role, Contributor } from '$lib/api/people';
 import type { Block } from '$lib/api/text';
 /** The records of a project, as the interface reads them from the document. */
@@ -251,6 +251,8 @@ export interface NodeRecord {
   /** As much of the text as their numbers go by, and what its fields ask for: see `outline.ts`. */
   outline: Block[];
   asks: string[];
+  /** The words in its text that are made a target, each target once, in the order they stand in. */
+  targets: TargetWords[];
   /** The ids of the kinds of paragraph and of words the text uses, each once, in the order of first use. */
   uses: string[];
 

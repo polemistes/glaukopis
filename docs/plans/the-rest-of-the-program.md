@@ -28,11 +28,12 @@ way. Three things decide it:
 | 3, done | What the page engine is to be able to do | `working-with-the-pages.md`, step 3 | |
 | 4, done | The window with the pages | `working-with-the-pages.md`, step 4 | |
 | 5, done | References and files as two places, and any view in a side | `references-and-files.md`, with a sketch | its sketch with 3 and 4 |
-| 6 | A cross-reference to a place in the text | `a-place-in-the-text.md` | |
+| 6, built | A cross-reference to a place in the text | `a-place-in-the-text.md` | |
 | 7 | The other kinds of file, and a part printed alone | below | |
 | 8 | The whole gone through: every test and script, the guide, and the owner's own trial | | |
 
-- **5 is done**: the owner has tried it (2026-12-26). **6 is being built.**
+- **5 is done**: the owner has tried it (2026-12-26). **6 is built** the same day, and goes into `main` when
+  the owner has tried it.
 - **7 waits until the pages and the PDF are as they should be** (the owner, 2026-12-24).
 
 Each goes into `main` when it is finished.

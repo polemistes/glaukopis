@@ -76,7 +76,7 @@ describe('words that point', () => {
     called: 'Abbildung\u00a03',
     words: 'Shield',
   };
-  const PAGE = 'siden til {}';
+  const PAGE = { page: 'siden til {}', pageOfWords: 'siden til «{}»' };
   it('say what the document calls a thing, or the number alone', () => {
     expect(pointerText(figure, 'full', PAGE)).toBe('Abbildung\u00a03');
     expect(pointerText(figure, 'number', PAGE)).toBe('3');
@@ -93,6 +93,17 @@ describe('words that point', () => {
     const q = { kind: 'equation' as const, number: '2', called: '(2)', words: 'E = mc^2' };
     expect(pointerText(q, 'full', PAGE)).toBe('(2)');
     expect(pointerText({ ...q, number: null }, 'full', PAGE)).toBe('');
+  });
+
+  it('say the page of words in a text, whatever they are asked for', () => {
+    const wrath = {
+      kind: 'words' as const,
+      number: null,
+      called: '',
+      words: 'the wrath  of Achilles',
+    };
+    expect(pointerText(wrath, 'page', PAGE)).toBe('siden til «the wrath of Achilles»');
+    expect(pointerText(wrath, 'full', PAGE)).toBe('siden til «the wrath of Achilles»');
   });
 
   it('say whose page it is, where it is the number of a page that is to stand there', () => {

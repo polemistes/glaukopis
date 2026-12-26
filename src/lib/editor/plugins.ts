@@ -61,6 +61,7 @@ import {
   selectBefore,
 } from './base/captions';
 import { fieldMarks, FIELD, fieldsIn } from './base/field-marks';
+import { targetCopies } from './base/targets';
 import { toggleGround } from './ground';
 import { LAYOUT_NUMBERS, stretchNumbersPlugin } from './numbers';
 import { acrossParallel, backOutOfParallel } from './parallel';
@@ -406,6 +407,7 @@ export function bodyPlugins(schema: Schema, hooks: EditorHooks): Plugin[] {
     kindKeys,
     cite,
     ids(),
+    targetCopies((id) => hooks.targetElsewhere?.(id) ?? false),
     // What a field says of its marks: see `base/field-marks.ts`.
     fieldMarks(),
     rows(),

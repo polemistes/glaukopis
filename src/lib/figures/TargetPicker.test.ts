@@ -121,6 +121,29 @@ describe('choosing what the text points to', () => {
     ]);
   });
 
+  it('has the words that are made a target by themselves, and points to them by their page', async () => {
+    const { project, tides, picked, byPage } = setUp();
+    const target = { id: 'moon' };
+    writeBody(project.fragment(tides, 'body')!, [
+      paragraph([
+        { kind: 'text', text: 'Drawn by ', marks: {} },
+        { kind: 'text', text: 'the ', marks: { target } },
+        { kind: 'text', text: 'moon', marks: { em: true, target } },
+      ]),
+    ]);
+    await new Promise((done) => setTimeout(done, 200));
+    flushSync();
+    const headings = [...document.querySelectorAll('.targets .heading')].map((h) => h.textContent);
+    expect(headings).toEqual(['Parts of the document', 'Places in the text']);
+    const words = document.querySelector<HTMLElement>('[data-kind="words"]')!;
+    expect(words.textContent?.trim()).toBe('the moon');
+    words.dispatchEvent(new PointerEvent('pointerenter'));
+    flushSync();
+    expect([byPage.checked, byPage.disabled]).toEqual([true, true]);
+    words.click();
+    expect(picked).toEqual([['moon', 'page']]);
+  });
+
   it('keeps to the page where what is replaced did, and is taken by Enter from there too', () => {
     const { tides, picked, byPage } = setUp('page');
     expect(byPage.checked).toBe(true);

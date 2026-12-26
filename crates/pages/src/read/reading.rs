@@ -639,7 +639,7 @@ pub(crate) fn read_counted(
             let whole = if count.id == **id { up_to } else { String::new() };
             Some(((*id).to_owned(), Written { whole, called, number, label: count.label().to_owned() }))
         }
-        Target::Element { .. } => None,
+        Target::Element { .. } | Target::Words => None,
     });
     let things = things.collect();
     let mut out = reader.out;
@@ -682,6 +682,8 @@ pub(super) struct Under {
 /// What words may point to.
 pub(super) enum Target<'a> {
     Thing(Written),
+    /// Words in a text, which have neither a number nor a name: they are known by their page alone.
+    Words,
     /// What is called by a count, by its number in [`Read::counts`].
     Count(usize),
     Element {
@@ -1273,6 +1275,7 @@ impl<'a> Reader<'a> {
                 self.targets.entry(id).or_insert(Target::Element { number: number.clone(), name });
             }
             self.headings.push(number);
+            let mut words = Vec::new();
             walk(
                 stretch.blocks,
                 &mut |block| {
@@ -1289,8 +1292,11 @@ impl<'a> Reader<'a> {
                         self.targets.entry(id).or_insert(Target::Thing(bare));
                     }
                 },
-                &mut |_| {},
+                &mut |line| targets_in(line, &mut words),
             );
+            for id in words {
+                self.targets.entry(id).or_insert(Target::Words);
+            }
             self.count_fields(n);
         }
         self.counted_fields();
@@ -2095,6 +2101,7 @@ impl<'a> Reader<'a> {
                     }
                     self.marked(ready, under, &text[lead..], marks, here);
                     link(ready, begin, marks);
+                    stands_at(ready, begin, marks);
                     if let Some(style) = self.style_of(marks).filter(|_| begin < ready.text.len()) {
                         ready.styles.push((begin..ready.text.len(), style.to_owned()));
                     }
@@ -2542,9 +2549,10 @@ impl<'a> Reader<'a> {
     /// Words that point to something, as the document calls it.
     fn pointer(&mut self, ready: &mut Ready, under: &Under, target: &str, form: RefForm, here: &mut Here) {
         let begin = ready.text.len();
+        let to = To::Thing(target.into());
         match self.targets.get(target) {
-            Some(_) if form == RefForm::Page => {
-                let of = Late::PageOf(To::Thing(target.into()));
+            Some(target) if form == RefForm::Page || matches!(target, Target::Words) => {
+                let of = Late::PageOf(to.clone());
                 ready.field(self.noughts, of, &under.look, here.source, Came::Thing);
                 here.fresh = false;
             }
@@ -2572,7 +2580,7 @@ impl<'a> Reader<'a> {
                     }
                 }
             }
-            None => {}
+            Some(Target::Words) | None => {}
         }
         if ready.text.len() == begin {
             self.astray += 1;
@@ -2580,7 +2588,7 @@ impl<'a> Reader<'a> {
             self.made(ready, "[?]", &look, here);
             return;
         }
-        ready.links.push((begin..ready.text.len(), To::Thing(target.into())));
+        ready.links.push((begin..ready.text.len(), to));
     }
 
     /// A note: its sign here, and its text among the notes.
@@ -2893,6 +2901,31 @@ fn mark(name: &str) -> BTreeMap<String, Value> {
 fn kind_of(marks: &BTreeMap<String, Value>) -> Option<&str> {
     let name = marks.get("kind")?.get("name")?.as_str()?.trim();
     (!name.is_empty() && name != "highlight").then_some(name)
+}
+
+/// The id by which words elsewhere point to some words, where these are made a target.
+fn target_of(marks: &BTreeMap<String, Value>) -> Option<&str> {
+    marks.get("target")?.get("id")?.as_str().filter(|id| !id.is_empty())
+}
+
+/// Keeps where words that are made a target begin: where the first of them do, though some of them have another look.
+pub(super) fn stands_at(ready: &mut Ready, begin: usize, marks: &BTreeMap<String, Value>) {
+    let Some(id) = target_of(marks).filter(|_| begin < ready.text.len()) else { return };
+    let to = To::Thing(id.into());
+    if !ready.stands.iter().any(|(of, _)| *of == to) {
+        ready.stands.push((to, begin));
+    }
+}
+
+/// The targets among the words of a line, a field among them, and of the notes in it.
+fn targets_in<'a>(line: &'a [Inline], out: &mut Vec<&'a str>) {
+    for inline in line {
+        match inline {
+            Inline::Text { marks, .. } | Inline::Field { marks, .. } => out.extend(target_of(marks)),
+            Inline::Footnote { content, .. } => targets_in(content, out),
+            _ => {}
+        }
+    }
 }
 
 /// The language of some words, where it is said: by itself, or with their kind.

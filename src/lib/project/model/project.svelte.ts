@@ -1214,6 +1214,7 @@ export class Project {
       set: facts.set,
       outline: facts.outline,
       asks: facts.asks,
+      targets: facts.targets,
       uses: facts.uses,
       sources: here?.sources
         ? sourcesIn([...sourcesIn(n.get('sources')), ...here.sources])

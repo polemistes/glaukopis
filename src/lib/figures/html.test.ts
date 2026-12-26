@@ -129,6 +129,18 @@ describe('a text as HTML', () => {
     expect(mark.textContent).toBe('marked');
   });
 
+  it('draws words that are made a target as one, though some of them are in italics', () => {
+    const target = { id: 'wrath' };
+    const root = document.createElement('div');
+    root.innerHTML = blocksHtml([
+      paragraph([t('Sing '), t('the ', { target }), t('wrath', { em: {}, target })]),
+    ]);
+    const drawn = [...root.querySelectorAll<HTMLElement>('.crossref-target')];
+    expect(drawn.map((one) => [one.dataset.target, one.innerHTML])).toEqual([
+      ['wrath', 'the <em>wrath</em>'],
+    ]);
+  });
+
   it('cuts a text at a block, a break taking no room', () => {
     const { blocks, cut } = excerpt([pagebreak(), paragraph([t('a'.repeat(50))])], 60);
     expect(blocks).toHaveLength(2);
