@@ -41,7 +41,7 @@ use crate::read::heads::{Mark, headed};
 use crate::read::picture::Framed;
 use crate::read::reading::{Cargo, Carried, What};
 use crate::read::settings::{Align, Begins, Pad, Said};
-use crate::read::shapes::{Around, Outline, Shape, free, in_a_shape, turned};
+use crate::read::shapes::{Around, Outline, Shape, free, in_a_shape, parted, turned};
 use crate::read::sheet::{BASED, BOXES, BoxDesign, By, Carries, Rect, lay_alone};
 
 /// As high as a box is thought to be where nothing is said of it.
@@ -56,6 +56,8 @@ const HOLE: f64 = 6.0;
 const STRIP: f64 = 2.0;
 /// How much less high than by their share columns that are not alike are tried.
 const UNLIKE: f64 = 0.85;
+/// What reaches so far into both of two columns, in points, stands over the line between them.
+const ACROSS: f64 = 1.0;
 /// What reaches into so many lines at the foot of a column is beside its notes.
 const FOOT: f64 = 4.0;
 
@@ -1549,7 +1551,8 @@ impl Maker<'_> {
             return Poured { pieces, next, height, needs: height, lines: Vec::new() };
         }
         let of = |n: usize| self.flow.look(Of::Item(n));
-        let text = std::iter::successors(Some(item), |&n| self.flow.next(n)).find(|&n| !of(n).with_next).unwrap_or(item);
+        let text =
+            std::iter::successors(Some(item), |&n| self.flow.next(n)).find(|&n| !of(n).with_next).unwrap_or(item);
         self.look(item, text);
         let into = Into { measure: Measure::of(of(item)), text: Measure::of(of(text)), ..into };
         let usual = self.poured(sheet, &into, load.state(), &mut Even::default());
@@ -2367,9 +2370,17 @@ impl Maker<'_> {
         let thick = into.of.gap_line;
         if thick > 0.0 {
             let foot = out.pieces.iter().map(Piece::foot).fold(rest.y, f64::max);
-            for (x, _) in &all[1..out.pieces.len().max(1)] {
-                let x = rest.x + x - (into.of.gap + thick) / 2.0;
-                out.lines.push(Rect { x, y: rest.y, width: thick, height: foot - rest.y });
+            for (two, there) in all.windows(2).zip(out.pieces.windows(2)) {
+                let (left, right) = (rest.x + two[0].0 + two[0].1, rest.x + two[1].0);
+                let x = right - (into.of.gap + thick) / 2.0;
+                // From where the text of the higher of the two begins, and not through what stands over them both.
+                let top = f64::min(there[0].corner().1, there[1].corner().1).min(foot);
+                let parts = parted(into.away, (left - ACROSS, right + ACROSS), top, foot);
+                // What is left of it no higher than a line of the text is none.
+                let is_part = |&(from, to): &(f64, f64)| to - from > into.text.line || to - from > foot - top - 0.01;
+                for (top, foot) in parts.into_iter().filter(is_part) {
+                    out.lines.push(Rect { x, y: top, width: thick, height: foot - top });
+                }
             }
         }
         out

@@ -491,7 +491,8 @@ fn a_text_under_a_large_heading_has_room_beside_and_under_what_is_in_its_way_by_
         said
     };
     let style = json!({"size": 8, "lineSpacing": 10});
-    let story = json!({"carries": {"element": "b"}, "heading": true, "columns": 3, "gap": 10, "order": 1, "style": style});
+    let story =
+        json!({"carries": {"element": "b"}, "heading": true, "columns": 3, "gap": 10, "order": 1, "style": style});
     let image = json!({"carries": "nothing", "empty": true, "away": 5, "order": 2});
     for (columns, high) in [(3, 300), (1, 300), (3, 260)] {
         let boxes = json!({
@@ -513,4 +514,36 @@ fn a_text_under_a_large_heading_has_room_beside_and_under_what_is_in_its_way_by_
         let foot = the(page, "story").room.foot();
         assert_eq!(ends.filter(|end| *end > foot - 30.0).count(), columns, "{columns}, {high}: {words}");
     }
+}
+
+/// The lines between the columns, where something is laid over two of them: they stand over it and under it, and beside it
+/// where it is over one of the two columns alone, but not through it, nor in the little room at the top that no text has.
+#[test]
+fn a_line_between_columns_is_parted_by_what_stands_over_both() {
+    let style = json!({"size": 8, "lineSpacing": 10});
+    let story = json!({"carries": {"element": "b"}, "columns": 3, "gap": 10, "gapLine": 0.5, "order": 1, "style": style,
+        "inner": 0, "top": 0, "width": 220, "height": 300});
+    let lines = |top: u32, more: Value| -> Vec<[i32; 3]> {
+        let mut image = json!({"carries": "nothing", "empty": true, "away": 5, "order": 2,
+            "inner": 80, "width": 140, "top": top, "height": 100});
+        image.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
+        let boxes = json!({"text": null, "story": story, "image": image});
+        let d = design(json!({"pages": {"text": {"boxes": boxes}}}));
+        let boxed = vec![Section { level: 0, ..told("b", 1, 600) }];
+        let (_, pages) = made(&Document { boxed, ..doc(vec![]) }, &d);
+        let near = |of: &Rect| [of.x - 20.0, of.y - 20.0, of.foot() - 20.0].map(|n| n.round() as i32);
+        the(&pages[0], "story").lines.iter().map(near).collect()
+    };
+    // Columns of 66.7 with 10 between: the first line is at 71 and the second at 148; the text goes to within a line of the foot.
+    let foot = |all: &[[i32; 3]]| all.iter().map(|of| of[2]).max().unwrap();
+    let amid = lines(100, json!({}));
+    let end = foot(&amid);
+    assert!(end > 280, "{amid:?}");
+    assert_eq!(amid, [[71, 0, end], [148, 0, 95], [148, 205, end]]);
+    // At the top, with so little over it that no line of text stands there.
+    let high = lines(12, json!({}));
+    assert_eq!(high[1..], [[148, 117, foot(&high)]]);
+    // What is round takes no more of the line than it is over it.
+    let round = lines(100, json!({"shape": "round", "inner": 120, "width": 100}));
+    assert!(round.len() == 3 && round[1][2] > 98 && round[2][1] < 202, "{round:?}");
 }

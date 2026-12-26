@@ -615,6 +615,34 @@ pub fn free(away: &[Outline], (x, width): (f64, f64), top: f64, foot: f64) -> (f
     if end - at > best.1 + 0.01 { (at, end - at) } else { best }
 }
 
+/// The parts of a height where nothing reaches all across a stretch of the page, from the top: where each begins and ends.
+pub fn parted(away: &[Outline], (left, right): (f64, f64), top: f64, foot: f64) -> Vec<(f64, f64)> {
+    let is_over = |o: &&Outline| !o.is_about() && o.room.x <= left && o.room.x + o.room.width >= right;
+    let mut there: Vec<(f64, f64)> = Vec::new();
+    for of in away.iter().filter(is_over) {
+        let (from, to) = (of.room.y.max(top), of.room.foot().min(foot));
+        if of.is_square() {
+            there.push((from, to));
+            continue;
+        }
+        let across = |y: &f64| of.takes(*y, y + 1.0).any(|(l, r)| l <= left && r >= right);
+        let rows = (0..).map(|n| from + f64::from(n)).take_while(|y| *y < to);
+        there.extend(rows.filter(across).map(|y| (y, y + 1.0)));
+    }
+    there.sort_by(|a, b| a.0.total_cmp(&b.0));
+    let (mut out, mut at) = (Vec::new(), top);
+    for (from, to) in there.into_iter().filter(|(from, to)| to > from) {
+        if from > at {
+            out.push((at, from));
+        }
+        at = at.max(to);
+    }
+    if foot > at {
+        out.push((at, foot));
+    }
+    out
+}
+
 /// Every part of a stretch of the page that nothing is in between two
 /// heights, from the left: where each begins, and how wide it is.
 pub fn all_free(away: &[Outline], (x, width): (f64, f64), top: f64, foot: f64) -> Vec<(f64, f64)> {
