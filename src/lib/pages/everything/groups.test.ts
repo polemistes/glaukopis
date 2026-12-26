@@ -573,6 +573,27 @@ describe('everything about one thing', () => {
     expect(dial(of({ panel: 4 }, []), 'panel').most).toBe(4);
   });
 
+  it('of a box is as high as its text where nobody says how high it is, and as high as it is now where that goes off', () => {
+    const path = 'pages/text/boxes/head';
+    const of = (look: Record<string, unknown>, more: Partial<MapBox> = {}): Taken => {
+      const head = box([thing()], { name: 'head', path, carries: 'element', said: 'e1', ...more });
+      const all = { ...usual(['box']), ...look };
+      const paths = Object.fromEntries(Object.keys(all).map((name) => [name, `${path}/${name}`]));
+      const map = page({ boxes: [{ ...head, height: 90 }] });
+      return taken({ box: { name: 'head', nth: 0 } }, { look: all, paths }, map);
+    };
+    const [here] = places(of({}));
+    const said = (look: Record<string, unknown>, now: boolean) => [
+      dial(of(look), 'asContent').value,
+      saidAt(of(look), 'asContent', now, here)[1],
+    ];
+    expect(said({ height: 20, top: 5 }, true)).toEqual([false, { height: null }]);
+    expect(said({ top: 5 }, false)).toEqual([true, { height: 90 }]);
+    // From the top to the foot of the page it is no more, and stands where its top does.
+    expect(said({ top: 5, foot: 9 }, true)).toEqual([false, { height: null, foot: null }]);
+    expect(dial(of({}, { carries: 'nothing', said: undefined }), 'asContent').off).toBe(true);
+  });
+
   it('of a box says what is of its text first, and of what comes on more pages than one what is of all of them', () => {
     const path = 'pages/text/boxes/head';
     const of = (more: Partial<MapBox>, taking: Partial<Taken> = {}): Taken => {

@@ -34,6 +34,7 @@ import {
 } from '../adjusting';
 import { hundredths, lengthTold, mmBoth, nameOf, pageName, type About } from '../told';
 import { styleName, textStylesOf } from '../boxes/contained';
+import { isHigh } from '../drawn-boxes';
 import { isElsewhereAtLeft, mirrorSaid, sheetOf } from '../boxes/mirrored';
 import { designOf, withDesign, type InRow } from '../fields/in-row';
 import { panelsOf } from '../fields/panels';
@@ -645,6 +646,20 @@ function special(
     case 'boxHeight': {
       const side = id === 'boxWidth' ? 'width' : 'height';
       return { value: look[side] ?? taken.there?.box?.[side] ?? null };
+    }
+    // So high is a box of which nobody says how high it is: where that is said, it is said no more, and else it is
+    // what it is now. Of one that says its foot as well as its top, the top holds.
+    case 'asContent': {
+      const box = taken.there?.box;
+      const both = typeof look.top === 'number' && typeof look.foot === 'number';
+      const names = both ? ['height', 'foot'] : ['height'];
+      return {
+        value: !isHigh(look),
+        off: box?.carries === 'nothing',
+        here: names,
+        paths: pathsOf(taken.told, names),
+        spread: (is) => [is === true ? null : (box?.height ?? null), null].slice(0, names.length),
+      };
     }
     // Said the other way about: the same on every page, or not.
     case 'same':
