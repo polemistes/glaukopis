@@ -2170,7 +2170,7 @@ changed on that page, and stays so.
 A page can be folded, as a leaflet is. Select the page,
 and under **Folds** in the panel add panels: the parts of the page between its edges and its
 folds, each with its width, counted from the inner edge. The page is as wide as its
-panels together, and the field says how wide that is. The folds show on the pages as
+panels together, and the field says how wide that is. The folds show on the pages, and on the small ones of *All pages*, as
 thin dashed lines, which are never printed.
 
 A box can be put in a panel: under **Place**, **Panel** is the number of it, and the

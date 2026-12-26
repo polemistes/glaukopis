@@ -27,6 +27,7 @@
   import { testHook } from '$lib/shell/testing';
   import { openContextMenu, openMenu, type MenuItem } from '$lib/ui/menu.svelte';
   import { drawn } from '../drawn';
+  import Folds from '../Folds.svelte';
   import { layPage } from '../laying';
   import type { Pages } from '../pages.svelte';
   import { pageName } from '../told';
@@ -577,6 +578,7 @@
                 use:drawn={{ svg: pages.picture(p.n), width: p.width, height: p.height }}
               ></canvas>
             </button>
+            {#if page?.folds?.length}<Folds folds={page.folds} scale={p.width / page.width} />{/if}
             {#if look.has(p.n)}
               <span class="look" title={t('pages-all-look')} data-all-look>
                 <TriangleAlert size={12} />
