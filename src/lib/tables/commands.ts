@@ -26,7 +26,7 @@ import {
   splitCell,
   toggleHeader,
 } from 'prosemirror-tables';
-import { placeForBlock } from '$lib/editor/base/commands';
+import { placeForBlock, placeLetGo } from '$lib/editor/base/commands';
 import {
   captionNode,
   groupAt,
@@ -162,18 +162,9 @@ export function insertTable(given: TableOf, at?: number): Command {
   return (state, dispatch) => {
     const type = state.schema.nodes.tabular;
     if (!type) return false;
-    let from = state;
-    if (at !== undefined) {
-      try {
-        const $at = state.doc.resolve(Math.max(0, Math.min(at, state.doc.content.size)));
-        from = state.apply(state.tr.setSelection(Selection.near($at)));
-      } catch {
-        return false;
-      }
-    }
-    const where = placeForBlock(from, type);
+    const where = at === undefined ? placeForBlock(state, type) : placeLetGo(state, type, at);
     if (!where) return false;
-    const made = captionedTable(from, given);
+    const made = captionedTable(state, given);
     if (!made) return false;
     if (dispatch) {
       const tr = state.tr.replaceWith(where.from, where.to, made);

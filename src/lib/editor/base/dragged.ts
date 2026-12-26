@@ -9,6 +9,9 @@
  * the words stood in both places. Where they stood is therefore kept here,
  * through whatever is changed in the text meanwhile, and the selection is
  * put back before the editor reads the drop.
+ *
+ * Something from beside the text that stands by itself in it, as an image or a
+ * table, is let go of on a paragraph, or in the space between two (`letGoAt`).
  */
 
 import { Plugin, PluginKey, TextSelection } from 'prosemirror-state';
@@ -86,4 +89,18 @@ export function movesDragged(): Plugin<Dragged | null> {
       },
     },
   });
+}
+
+/**
+ * The place in a text where something that stands by itself is let go of: that nearest the pointer, but between two
+ * paragraphs where the pointer is in the space between them, which the web view tells as a place in the one or the other.
+ */
+export function letGoAt(view: EditorView, { x, y }: { x: number; y: number }): number | undefined {
+  const at = view.posAtCoords({ left: x, top: y })?.pos;
+  if (at === undefined) return undefined;
+  const $at = view.state.doc.resolve(at);
+  const paragraph = $at.parent.isTextblock && $at.depth > 0 ? view.nodeDOM($at.before()) : null;
+  if (!(paragraph instanceof Element)) return at;
+  const { top, bottom } = paragraph.getBoundingClientRect();
+  return y < top ? $at.before() : y > bottom ? $at.after() : at;
 }

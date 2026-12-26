@@ -3,7 +3,8 @@ import { Slice } from 'prosemirror-model';
 import { EditorState, TextSelection } from 'prosemirror-state';
 import { EditorView } from 'prosemirror-view';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { draggedIn, movesDragged } from './dragged';
+import { insertFigure } from './commands';
+import { draggedIn, letGoAt, movesDragged } from './dragged';
 import { bodySchema } from '$lib/project/model/schema';
 
 const { paragraph } = bodySchema.nodes;
@@ -105,5 +106,44 @@ describe('words that are dragged', () => {
     const w = editor(text(p('alpha beta gamma')), { pos: 9 }, 9);
     begin(w);
     expect(draggedIn(w)).toBeNull();
+  });
+});
+
+describe('an image that is let go of over a text', () => {
+  /** The editor of a text whose blocks stand under each other, each 20 high with so much between them. */
+  function laid(doc: Node, pos: number): EditorView {
+    const v = editor(doc, { pos });
+    [...v.dom.children].forEach((block, i) => {
+      block.getBoundingClientRect = () => new DOMRect(0, i * 30, 300, 20);
+    });
+    return v;
+  }
+  const letGo = (doc: Node, pos: number, y: number) => {
+    const v = laid(doc, pos);
+    const image = { hash: 'a'.repeat(64), extension: 'png', name: '' };
+    insertFigure(image, letGoAt(v, { x: 10, y }))(v.state, v.dispatch);
+    return Array.from({ length: v.state.doc.childCount }, (_, i) => {
+      const block = v.state.doc.child(i);
+      return block.type.name === 'figure' ? 'IMAGE' : block.textContent;
+    }).join(' | ');
+  };
+  const two = () => text(p('alpha'), p('beta'));
+
+  it('comes between two paragraphs in the space between them, whichever of them the web view tells of', () => {
+    // Alpha ends at 6 and is 20 high, and beta begins at 8, 30 down.
+    expect(letGo(two(), 8, 25)).toBe('alpha | IMAGE | beta');
+    expect(letGo(two(), 6, 25)).toBe('alpha | IMAGE | beta');
+    // Over the first it comes before all, and on a paragraph after that; at the end there is one to go on in.
+    expect(letGo(two(), 1, -4)).toBe('IMAGE | alpha | beta');
+    expect(letGo(two(), 8, 32)).toBe('alpha | beta | IMAGE | ');
+  });
+
+  it('takes the place of an empty paragraph, and parts no image from its caption', () => {
+    expect(letGo(text(p('alpha'), p()), 8, 25)).toBe('alpha | IMAGE | ');
+    const caption = paragraph.create({ kind: 'caption' }, bodySchema.text('beta'));
+    const figure = bodySchema.nodes.figure.create({ id: 'f', file: 'b'.repeat(64) });
+    const with_ = text(p('alpha'), figure, caption, p('gamma'));
+    // Beta begins at 9, under the image that stands before it.
+    expect(letGo(with_, 9, 55)).toBe('alpha | IMAGE | beta | IMAGE | gamma');
   });
 });

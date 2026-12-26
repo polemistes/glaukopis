@@ -11,6 +11,7 @@ import { isDocumentPath, isPlainTextPath } from '$lib/api/imported';
 import { isReadPath } from '$lib/api/ocr';
 import { captionFor } from '$lib/document/captions';
 import { insertFigure } from '$lib/editor/base/commands';
+import { letGoAt } from '$lib/editor/base/dragged';
 import { widthFor } from './model/picture-width';
 import { viewsByDom } from '$lib/editor/base/ui.svelte';
 import { isPicturePath, pictures } from '$lib/files/pictures.svelte';
@@ -54,7 +55,7 @@ export async function filesDropped(event: DropEvent, into: Dropping) {
     if (!view && !(element && p.node(element))) {
       notify(t('project-drop-picture'));
     } else {
-      let where = view?.posAtCoords({ left: event.x, top: event.y })?.pos;
+      let where = view && letGoAt(view, event);
       for (const path of shown) {
         const picture = await pictures.addFile(path);
         if (!picture) continue;
@@ -76,7 +77,7 @@ export async function filesDropped(event: DropEvent, into: Dropping) {
     all.filter((path) => !isPicturePath(path)),
     {
       view: text,
-      at: text?.posAtCoords({ left: event.x, top: event.y })?.pos,
+      at: text && letGoAt(text, event),
       project: p,
       element,
     },

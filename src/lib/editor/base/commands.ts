@@ -513,6 +513,29 @@ export function placeForBlock(
   return null;
 }
 
+/**
+ * The same of something that is let go of at a place in the text (`at`), and not put in where the cursor is: between two
+ * paragraphs it goes there. An empty paragraph after it gives way.
+ */
+export function placeLetGo(
+  state: EditorState,
+  type: NodeType,
+  at: number,
+): { from: number; to: number } | null {
+  const $at = state.doc.resolve(Math.max(0, Math.min(at, state.doc.content.size)));
+  const { parent } = $at;
+  const beside = $at.nodeAfter ?? $at.nodeBefore;
+  const isEmpty = beside?.type.name === 'paragraph' && !beside.content.size;
+  if (!parent.inlineContent && !isEmpty) {
+    const index = $at.index();
+    const outside = placeOutside(state, parent, index);
+    let to = $at.pos;
+    for (let n = index; n < outside; n++) to += parent.child(n).nodeSize;
+    if (parent.canReplaceWith(outside, outside, type)) return { from: to, to };
+  }
+  return placeForBlock(state.apply(state.tr.setSelection(Selection.near($at))), type);
+}
+
 /** Puts the cursor into the text after something, in a paragraph that is made where there is none. */
 export function textAfter(tr: Transaction, at: number): Transaction {
   const $at = tr.doc.resolve(at);
@@ -554,20 +577,11 @@ export function insertFigure(picture: FigureOf, at?: number): Command {
   return (state, dispatch) => {
     const type = state.schema.nodes.figure;
     if (!type) return false;
-    let from = state;
-    if (at !== undefined) {
-      try {
-        const $at = state.doc.resolve(Math.max(0, Math.min(at, state.doc.content.size)));
-        from = state.apply(state.tr.setSelection(Selection.near($at)));
-      } catch {
-        return false;
-      }
-    }
-    const where = placeForBlock(from, type);
+    const where = at === undefined ? placeForBlock(state, type) : placeLetGo(state, type, at);
     if (!where) return false;
     if (dispatch) {
       // As large as it would be in the text: in a cell its width is of that.
-      const share = shareAt(from.doc.resolve(where.from));
+      const share = shareAt(state.doc.resolve(where.from));
       const node = type.create({
         id: newId(),
         file: picture.hash,

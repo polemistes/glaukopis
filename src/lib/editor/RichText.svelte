@@ -82,6 +82,7 @@
   } from '$lib/figures/views.svelte';
   import { fieldsShown, FieldView } from '$lib/figures/field-view.svelte';
   import { insertCrossRef, insertFigure } from './base/commands';
+  import { letGoAt } from './base/dragged';
   import { refForm } from '$lib/project/model/text';
   import { pressedFound } from '$lib/sides/found.svelte';
   import { searchMarks } from '$lib/search/decorations';
@@ -818,8 +819,8 @@
         // An image of the library dropped into the text is a figure where it
         // was dropped, of the file the figure shows: itself, or a copy made of it.
         const v = view;
+        let where = letGoAt(v, event);
         void (async () => {
-          let where = at?.pos;
           for (const hash of hashes) {
             const known = await pictures.forFigure(hash);
             if (!known || v.isDestroyed) continue;
