@@ -138,7 +138,7 @@ describe('two texts kept in step all through', () => {
 });
 
 describe('the texts that a text can be in step with', () => {
-  it('are those other boxes contain and those of the running text on the page, not itself nor what is over or under it', () => {
+  it('are those other boxes contain, printed in the text or not, and those of the running text on the page, not itself nor what is over or under it', () => {
     const { project, speech, translation, commentary, note, out } = document();
     const about = {
       project,
@@ -153,9 +153,14 @@ describe('the texts that a text can be in step with', () => {
     const running = box('text', undefined, {
       things: [{ place: { element: commentary, steps: [] } }] as unknown as MapBox['things'],
     });
-    expect(inStepCandidates(about, translation, map(running))).toEqual([speech, commentary, note]);
-    expect(inStepCandidates(about, note, map(running))).toEqual([speech, translation]);
-    expect(inStepCandidates(about, translation, null)).toEqual([speech, note]);
+    expect(inStepCandidates(about, translation, map(running))).toEqual([
+      speech,
+      commentary,
+      note,
+      out,
+    ]);
+    expect(inStepCandidates(about, note, map(running))).toEqual([speech, translation, out]);
+    expect(inStepCandidates(about, translation, null)).toEqual([speech, note, out]);
   });
 
   it('are those it is in step with, whatever boxes they have', () => {

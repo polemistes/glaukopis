@@ -152,10 +152,8 @@ export function inStepCandidates(
     if (box.carries === 'text')
       for (const thing of box.things) if (thing.place.element) found.add(thing.place.element);
   for (const one of inStepOf(project, at, element)) found.add(one.with);
-  return tree.sequence.filter(
-    (id) =>
-      id !== at && found.has(id) && !project.node(id)?.excluded && !related(project, id, element),
-  );
+  // One that is not printed in the text is there for the box that shows it.
+  return tree.sequence.filter((id) => id !== at && found.has(id) && !related(project, id, element));
 }
 
 // ---- in words ----
