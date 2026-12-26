@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { LettersLine } from '$lib/api/pages';
-import { backwards, between, endsOf, lineOf, placeAt, standIn, xAt } from './lines';
+import type { LettersLine, MapBox } from '$lib/api/pages';
+import { backwards, between, endsOf, heldIn, lineOf, placeAt, standIn, xAt } from './lines';
 
 /** A line of letters of five points from one place in the text to another, at a height of a page. */
 const line = (
@@ -33,6 +33,20 @@ describe('where the cursor stands', () => {
   it('is past the end by the spaces that are written there and are not printed', () => {
     expect(standIn(lines, 27)).toMatchObject({ x: 81, y: 128 });
     expect(xAt(line(0, 4, 0), 4)).toBe(70);
+  });
+
+  it('is no further out than its box, or the column its line is in, whatever comes after its line', () => {
+    const box = { name: 'text', x: 50, width: 100 } as MapBox;
+    const columns: MapBox['columns'] = [
+      [50, 45],
+      [105, 45],
+    ];
+    const at = (n: number, more: Partial<MapBox> = {}) =>
+      heldIn(standIn(lines, n)!, { ...box, ...more }).x;
+    expect([at(27), at(2000), at(2000, { columns })]).toEqual([81, 150, 95]);
+    // What is printed further out than its box is where it is.
+    expect(at(10, { width: 40 })).toBe(100);
+    expect(heldIn(standIn(lines, 27)!, undefined).x).toBe(81);
   });
 
   it('of what is printed on many pages is where one writes', () => {

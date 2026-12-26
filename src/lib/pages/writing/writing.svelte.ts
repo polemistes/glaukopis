@@ -61,7 +61,7 @@ import {
   type PartOf,
   type Row,
 } from './flow';
-import { endsOf, placeAt, standIn, type OnLine, type Stand } from './lines';
+import { endsOf, heldIn, placeAt, standIn, type OnLine, type Stand } from './lines';
 import { copiedFrom } from './copying';
 import type { Printed } from './printed';
 import {
@@ -255,8 +255,17 @@ export class Writing implements Writer, Follows {
     if (this.empty) return standIn([this.empty.line], 0);
     const { head } = this;
     const lines = head && this.#lines?.of === keyOf(head) ? this.#lines.lines : null;
-    return head && lines ? standIn(lines, head.at, this.#on) : null;
+    return head && lines ? this.#standIn(lines, head.at, this.#on) : null;
   });
+
+  /** Where a place in a text is among its lines, and in the box that they are in. */
+  #standIn(lines: readonly LettersLine[], at: number, on: OnLine | null): Stand | null {
+    const stand = standIn(lines, at, on);
+    if (!stand) return null;
+    const boxes = this.#pages.mapNow(stand.page)?.boxes ?? [];
+    const box = boxes.find(({ name }) => name === stand.box);
+    return heldIn(stand, box);
+  }
 
   /** What is marked, the first place first; nothing where the cursor stands alone. */
   readonly mark = $derived.by((): Mark | null => {
@@ -305,9 +314,9 @@ export class Writing implements Writer, Follows {
     const map = spot && this.#pages.mapNow(this.#on?.page ?? 0);
     const lines = !noted && spot && (this.#known.get(keyOf(spot)) ?? this.#fromMap(spot));
     let at: { page: number; x: number; y: number; width: number; height: number } | null = null;
-    const stand = lines && standIn(lines, spot.at, this.#on);
+    const stand = lines && this.#standIn(lines, spot.at, this.#on);
     if (stand) {
-      const end = standIn(lines, spot.at + 1, { ...this.#on!, y: stand.y });
+      const end = this.#standIn(lines, spot.at + 1, { ...this.#on!, y: stand.y });
       const wide = end && end.y === stand.y ? Math.abs(end.x - stand.x) : 0;
       at = { ...stand, width: wide };
     } else if (map && spot) {

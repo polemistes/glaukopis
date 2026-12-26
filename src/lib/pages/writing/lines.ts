@@ -4,7 +4,7 @@
  * cursor can stand. Plain functions over those lines, in points of a page.
  */
 
-import type { LettersLine } from '$lib/api/pages';
+import type { LettersLine, MapBox } from '$lib/api/pages';
 
 /** The line that the cursor is on, where one place in the text is on two: at the end of the one and the beginning of the next. */
 export interface OnLine {
@@ -99,6 +99,25 @@ export function standIn(
   if (!line) return null;
   const { page, box, y, height, turns = [] } = line;
   return { page, box, x: xAt(line, at), y, height, turns, line };
+}
+
+/**
+ * The same no further out than the box or the column that its line is in. What
+ * is past the last letter of a text as the pages have it need not be spaces: it
+ * may have been put in since, or have found no room in its box.
+ */
+export function heldIn(stand: Stand, box: MapBox | undefined): Stand {
+  if (!box) return stand;
+  const [begin] = endsOf(stand.line);
+  const from = xAt(stand.line, begin);
+  const columns = box.columns?.length ? box.columns : [[box.x, box.width] as [number, number]];
+  const [left, width] =
+    columns.find(([x, wide]) => from >= x - 0.5 && from <= x + wide + 0.5) ?? columns[0];
+  const ends = stand.line.stops.map(([, x]) => x);
+  // A letter that is printed further out than its box, as a tab may be, is still where it is.
+  const least = Math.min(left, ...ends);
+  const most = Math.max(left + width, ...ends);
+  return { ...stand, x: Math.min(Math.max(stand.x, least), most) };
 }
 
 /** What of a line is between two places in its text, across the page: more than one stretch where it is read both ways. */

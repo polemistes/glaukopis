@@ -252,6 +252,23 @@ describe('writing on the pages', () => {
     expect(cursor()).toEqual([1, 55, 54]);
   });
 
+  it('does not leave its box where what was written found no room in it', async () => {
+    const { click, cursor, type } = await setUp();
+    await click(1, 75, 116);
+    await click(1, 75, 116);
+    expect(cursor()).toEqual([1, 75, 110]);
+    const all = core.set!;
+    // Of the last line nothing is printed but what was there.
+    core.set = (writes) => {
+      const set = all(writes);
+      set.lines.splice(set.lines.findIndex(({ page, y }) => page === 1 && y === 110) + 1);
+      return set;
+    };
+    await type(' And so it will for as long as there is a sea.');
+    // The box ends at 150.
+    expect(cursor()).toEqual([1, 150, 110]);
+  });
+
   it('goes by the lines of the pages, as far across as it was, and over the end of a page', async () => {
     const { click, cursor, key, at, two } = await setUp();
     await click(1, 88, 60);
