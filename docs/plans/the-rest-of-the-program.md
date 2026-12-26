@@ -30,12 +30,13 @@ way. Three things decide it:
 | 5, done | References and files as two places, and any view in a side | `references-and-files.md`, with a sketch | its sketch with 3 and 4 |
 | 6, built | A cross-reference to a place in the text | `a-place-in-the-text.md` | |
 | 6b | What the pages lacked: eight things that the owner chose | `what-the-pages-lacked.md` | |
+| 6c | More that the owner chose of the doubts about the pages | `chosen-from-the-doubts.md` | 6b |
 | 7, put off | The other kinds of file, and a part printed alone | one that the owner makes later; what is known is below | |
 | 8 | The whole gone through: every test and script, the guide, and the owner's own trial | | |
 
 - **5 is done**: the owner has tried it (2026-12-26). **6 is built** the same day, and goes into `main` when
   the owner has tried it.
-- **6b is being built** (2026-12-26).
+- **6b and 6c are being built** (2026-12-26).
 - **7 is put off to a plan of its own, which the owner makes later** (2026-12-26). Nothing of it is begun before the owner says so,
   and 8 does not wait for it.
 

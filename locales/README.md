@@ -58,8 +58,9 @@ complete: it is then named in `OFFERED` in `crates/base/src/i18n.rs`. What
 English gains after that is said in English until it is translated, and
 does not take the language away. A language that has only `document.ftl`
 has words for documents and not an interface.
-English and Bokmål must be complete; the tests (`pnpm test`, `cargo test`)
-demand that, and that no language has anything wrong. Serbian in Latin
+English must be complete, and the words of documents (`document.ftl`) in Bokmål and
+Nynorsk too; the tests (`pnpm test`, `cargo test`) demand that, and that no language has
+anything wrong. All else is translated at the end. Serbian in Latin
 letters is made from the Cyrillic by `scripts/serbian-latin.mjs`, and is not
 edited by hand. The words of a language are loaded when it is first spoken;
 English and every `document.ftl` are at hand from the start.

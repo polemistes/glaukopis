@@ -23,16 +23,12 @@ without a folder are in `crates/pages/src/`, in the folder of their part (`read/
 
 ## Lines and paragraphs
 
-10. **A large first letter always has a straight edge beside it**, also an *A* or an *L*. The lines could follow its
-    shape. Where: `Initial` in `blocks.rs`.
 11. **A page may in rare cases end with a divided word though that is turned off** (one page of 609 when it was
     counted). How often now: not tried. Where: `DIVIDED_WORD` in `down.rs`.
 12. **A paragraph that was asked for a line more or fewer keeps that when its text has changed** and the reason is gone.
     What is asked of a line or a space is let go of then. Where: `AskedIn` in `adjusting.rs`.
 13. **When one line is asked to be looser, another in the paragraph may come out too open**, and nothing tells. How often:
     not tried. Where: `NOT_AS_ASKED` in `lines.rs`.
-14. **Letters themselves cannot be made a little wider or narrower to fill a line**; only the room between words and
-    between letters gives. Where: `Look` in `settings.rs`.
 15. **A line cannot be ended on the pages, only in the text.** On the pages it can be made tighter or looser.
 
 ## Where pages end
@@ -49,6 +45,8 @@ without a folder are in `crates/pages/src/`, in the folder of their part (`read/
     `told.rs`.
 
 ## Notes and numbers
+
+Of 23 and 24 the owner makes a plan of their own later.
 
 23. **The numbers of printed lines begin from 1 on every page**, and cannot go on through a chapter. Where: `LineNumbers`
     in `design.rs`.
@@ -74,8 +72,6 @@ without a folder are in `crates/pages/src/`, in the folder of their part (`read/
 
 33. **Text in a box touches its edges** unless room within it is said among everything about it. Where: `inset` in
     `sheet.rs`, and the window's `adding/adding.ts`.
-35. **Text cannot follow the outline of a large chapter number**, which is a box. It was left out on purpose. Where:
-    `Around` in `shapes.rs`.
 38. **The lines about a paragraph or a box are all alike**: not thick over it and thin under it. And a line cannot end in
     an arrow. Where: `settings.rs`, `sheet.rs`.
 102. **The words of a box, as a number or a name at the head, may look otherwise in Word than on the pages**, where their
@@ -122,8 +118,6 @@ without a folder are in `crates/pages/src/`, in the folder of their part (`read/
 66. **A shape of one's own is shown among the shapes, but cannot be drawn or changed.** Where: `fields/shapes.ts`.
 69. **Where a document is brought in from a file, its type is chosen from a plain list** of some fifty, not seen on pages.
     Where: `src/lib/documents/TypeField.svelte`.
-70. **Chapters without a name are all *Untitled* in the list and the diagram.** Where:
-    `src/lib/text/Outline.svelte`.
 71. **To be looked at in the running program**: a page that is white for a moment when the wheel is thrown; text beside a
     round picture in narrow pieces; what is taken by a click where two notes, or a heading and its text, stand on one line;
     text a little past the right edge of a box without room at its sides, which may be signs that hang; Greek in the font
@@ -137,6 +131,9 @@ without a folder are in `crates/pages/src/`, in the folder of their part (`read/
     compares every page would show it. Where: `lay_in` in `letters.rs`.
 
 ## Put off until you say so
+
+75 and 76 the program is to have, and so text in any direction and along a curve (77). Which journals and publishers are
+offered (74) the owner takes part in choosing.
 
 74. The pages that each journal and publisher asks for. Now they have the general manuscript's, on A4, the American ones
     too.

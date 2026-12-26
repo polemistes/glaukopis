@@ -20,11 +20,11 @@ const allFiles = import.meta.glob('/locales/*/*.ftl', {
 }) as Record<string, string>;
 
 /**
- * The languages that must have every message: English, the source, and the
- * Norwegian of the application's author. The others may lack messages, which
- * are then said in English, but may have nothing wrong.
+ * The languages that must have every message: English, the source. The others
+ * are translated at the end, and may lack messages, which are then said in
+ * English, but may have nothing wrong.
  */
-const COMPLETE = ['en', 'nb'];
+const COMPLETE = ['en'];
 /** The languages whose words of documents must all be there. */
 const COMPLETE_DOCUMENTS = ['en', 'nb', 'nn'];
 

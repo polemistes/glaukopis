@@ -799,10 +799,10 @@ mod tests {
         }
     }
 
-    /// The languages that must have every message: the Norwegian of the
-    /// application's author. The others may lack messages, which are then
+    /// The languages that must have every message besides English: none before
+    /// they are translated at the end. They may lack messages, which are then
     /// said in English, but may have nothing wrong.
-    const COMPLETE: &[&str] = &["nb"];
+    const COMPLETE: &[&str] = &[];
     /// The languages whose words of documents must all be there.
     const COMPLETE_DOCUMENTS: &[&str] = &["nb", "nn"];
 

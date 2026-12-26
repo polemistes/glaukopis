@@ -17,8 +17,8 @@ is left to do, and its order, is in `docs/plans/the-rest-of-the-program.md`, and
 how one works with the pages in `docs/plans/working-with-the-pages.md`. References and
 files as two places, `docs/plans/references-and-files.md`, is done. A cross-reference to
 a place in the text, `docs/plans/a-place-in-the-text.md`, is built, and waits for the
-owner to try it. What the pages lacked, `docs/plans/what-the-pages-lacked.md`, is
-being built. The work is done on the branch `modular`, which goes into `main` after
+owner to try it. What the pages lacked, `docs/plans/what-the-pages-lacked.md`, and what
+the owner chose after that, `docs/plans/chosen-from-the-doubts.md`, are being built. The work is done on the branch `modular`, which goes into `main` after
 each finished step. The owner says when each step begins, and nothing of it is built
 before. What is not done, not right or not certain about the pages is in
 `docs/plans/page-engine-doubts.md`: the owner decides about each, and nothing of it is
@@ -62,7 +62,7 @@ unchanged.
   are needed. `docs/guide.md` is the user's guide.
 
 **History is not a guide to how things should be.** `docs/old/`, `docs/adr/`,
-`docs/brief.md`, `PLAN.md` and every plan but the eight named above tell how the
+`docs/brief.md`, `PLAN.md` and every plan but the nine named above tell how the
 program came to be; much in them has been replaced since. Look there only for
 the reason of something you are about to change and cannot explain, and then
 only for that. `docs/archive/` is never opened, listed or searched unless the
@@ -81,8 +81,10 @@ written where it holds, in the text of the part, as if it had always been so.
   thing without it. An input field has no example in it: what stands grey in one
   names the field, or says what holds while it is empty. An action on a project
   never requires closing it first.
-- **Words.** Every word the user sees is a Fluent message, written in English
-  and Bokmål together: `t('…')` in the window, `tr!("core-…")` in the core.
+- **Words.** Every word the user sees is a Fluent message, `t('…')` in the window,
+  `tr!("core-…")` in the core, written **in English alone for now**: all translations,
+  Bokmål too, are made at the very end (the owner, 2026-12-26). Only the words that are
+  printed in a document (`document.ftl`) are still written in Bokmål and Nynorsk at once.
   An image is called *image*, never *picture*: in the interface, the guide, the plans
   and what is said to the owner.
 - **Large documents stay quick**: nothing works in proportion to the whole
@@ -129,7 +131,7 @@ after (`cargo fmt --all`, `pnpm format`).
 - Fetch first. One's own commits go on top by rebase, never by force.
 - Stage files by name, never a whole folder: other sessions may be at work.
 - The message says in plain sentences what changed and why. The guide, the
-  words in `en` and `nb` and the contract go in the same commit as the change.
+  words and the contract go in the same commit as the change.
 - An agent in a worktree commits every step. Work is never thrown away
   without the owner's word, also where it turned out wrong.
 
