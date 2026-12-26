@@ -33,8 +33,6 @@ without a folder are in `crates/pages/src/`, in the folder of their part (`read/
 
 ## Where pages end
 
-16. **A chapter may still end with fewer lines on its last page than was asked for**, where no paragraph before it can
-    give a line. A sign beside the page tells it. Where: `end_alone` in `keeping.rs`.
 17. **A page with nothing but notes is not mended.** It comes where the last note of a chapter goes on, and where a note
     is longer than a page. Where: `end_alone` in `keeping.rs`, `notes_alone` in `feet.rs`.
 18. **Two facing pages that are to end at one height do not always**: three cases in ten when it was counted. No

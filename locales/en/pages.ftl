@@ -602,8 +602,8 @@ pages-kept-closer = Page { $page }: a paragraph set very slightly closer, one li
 # The same, a little further apart, so that it has one line more.
 pages-kept-wider = Page { $page }: a paragraph set very slightly wider, one line more
 # The same two, done so that a line or two at the end of a chapter, or of what else ends before a new page, are not left alone at the top of the next page.
-pages-kept-closer-end = Page { $page }: a paragraph set very slightly closer, one line less, so that no line is left alone on the next page
-pages-kept-wider-end = Page { $page }: a paragraph set very slightly wider, one line more, so that no line is left alone on the next page
+pages-kept-closer-end = Page { $page }: a paragraph set very slightly closer, one line less, so that no last page has too few lines
+pages-kept-wider-end = Page { $page }: a paragraph set very slightly wider, one line more, so that no last page has too few lines
 # The pages could not be held where they were: they now begin elsewhere in the text.
 pages-kept-moved = Pages { $first } to { $last } have moved
 pages-kept-moved-one = Page { $page } has moved

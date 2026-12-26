@@ -13,7 +13,8 @@
 //!   than the first of them says may stand alone there (`endLines`), before
 //!   what begins a page: the page before is made again so, to hold them; and
 //!   where it cannot, so that enough of its lines come over to make them as
-//!   many. This is done whether the pages are kept or not.
+//!   many; and where neither can be done, pages further back are asked
+//!   (`ending.rs`). This is done whether the pages are kept or not.
 //!
 //! A paragraph is given a line only where it stands wholly on the page, is
 //! justified, and comes to it without its spaces and letters being further
@@ -56,18 +57,35 @@ pub struct Aim {
 /// where it could not; by its number, the state, what was known of the height of the pages, and the aim.
 pub(super) type Tried = ((usize, State, String, Aim), Option<Vec<(usize, i32)>>);
 
+/// What a page leaves to the next of the division that goes on there.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Left {
+    /// The division ends on the page.
+    Nothing,
+    /// So many lines alone, which are fewer than may stand alone there, before what begins a page: the number of that
+    /// in the row, or as many as are asked of beyond those.
+    Lines {
+        lines: usize,
+        least: usize,
+        end: usize,
+    },
+    More,
+    /// Something else than lines of text, or notes of the page itself: of that nothing is known.
+    Unknown,
+}
+
 /// A paragraph of more lines than so many is not given a line for a division that would end with lines alone.
 const LONGEST: i64 = 24;
 
 /// So many paragraphs of a page are tried at most.
 const TRIES: usize = 8;
 
-fn place(at: &At) -> (usize, usize) {
+pub(super) fn place(at: &At) -> (usize, usize) {
     (at.item, at.at)
 }
 
 /// How many lines of a paragraph stand on a page.
-fn lines_of(page: &Page, item: usize) -> usize {
+pub(super) fn lines_of(page: &Page, item: usize) -> usize {
     let lines = page.text().flat_map(|piece| &piece.filled.things);
     lines.filter(|put| put.of == Of::Item(item) && matches!(put.what, Stands::Line(_))).count()
 }
@@ -114,20 +132,54 @@ impl Maker<'_> {
     /// begin, as the page of the number after it began then. None where that
     /// is not after where it begins now, as where pages have come to be more.
     pub(super) fn kept_after(&self, number: usize, from: &At) -> Option<Aim> {
+        if self.free.get() {
+            return None;
+        }
         let kept = self.flow.read.kept.iter().find(|k| k.page == number + 1)?;
         ((kept.item, kept.at) > place(from)).then_some(Aim { item: kept.item, at: kept.at, why: Why::Kept })
+    }
+
+    /// A page that was made as if the pages were not kept ends where it did when they were: it is to end there. What it
+    /// was given a line for is what it was given it for then.
+    pub(super) fn is_kept(&self, page: &mut Page) {
+        if let Some(kept) = self.kept_after(page.number, &page.from.at) {
+            page.aimed = page.aimed.filter(|aim| (aim.item, aim.at) == (kept.item, kept.at)).or(Some(kept));
+        }
+    }
+
+    /// So many lines more, or fewer, for paragraphs on the pages that are made from now on, whichever they begin on.
+    pub(super) fn ask(&self, all: Vec<(usize, i32, Why)>) {
+        self.asked.replace(all);
+        self.give(&[]);
+    }
+
+    /// So many lines more, or fewer, for paragraphs of the page that is made, beside what is asked for all pages that
+    /// are made now.
+    fn give(&self, all: &[(usize, i32)]) {
+        let asked = self.asked.borrow();
+        let all: Vec<(usize, i32)> =
+            asked.iter().map(|&(item, more, _)| (item, more)).chain(all.iter().copied()).collect();
+        self.flow.give(&all);
+    }
+
+    /// Of the paragraphs that are asked for a line, those that begin on a page are given it there.
+    pub(super) fn tell_asked(&self, page: &mut Page) {
+        let asked = self.asked.borrow();
+        let here: Vec<_> = asked.iter().filter(|(item, ..)| page.has(*item, 0)).copied().collect();
+        page.given.extend(here);
+    }
+
+    /// A page ends where it did when the pages were kept, where that is known of it.
+    pub(super) fn ends_as_kept(&self, page: &Page) -> bool {
+        self.kept_after(page.number, &page.from.at).is_none_or(|aim| place(&page.next.at) == (aim.item, aim.at))
     }
 
     /// How far pages that are kept are from how they were kept: how many of them do not end where they did, and how
     /// many lines were given for it.
     pub(super) fn off_kept(&self, drafts: &[Draft]) -> (usize, usize) {
-        let ends = |page: &Page| match self.kept_after(page.number, &page.from.at) {
-            Some(aim) => place(&page.next.at) == (aim.item, aim.at),
-            None => true,
-        };
         let given = |page: &Page| page.given.iter().filter(|(.., why)| *why == Why::Kept).count();
         let pages = || drafts.iter().map(|draft| &draft.page);
-        (pages().filter(|page| !ends(page)).count(), pages().map(given).sum())
+        (pages().filter(|page| !self.ends_as_kept(page)).count(), pages().map(given).sum())
     }
 
     /// The page that was made from a state, ending where it is to as far as
@@ -181,15 +233,15 @@ impl Maker<'_> {
             Ordering::Greater => 1,
         };
         // Made already within these pages seen together: it comes to what it came to then, at the cost of one page.
-        let key = (number, from.clone(), format!("{start:?}"), aim);
+        let key = (number, from.clone(), format!("{start:?} {:?}", self.asked.borrow()), aim);
         let known = self.tried.borrow().iter().find(|(of, _)| *of == key).map(|(_, came)| came.clone());
         match known {
             Some(None) => return false,
             Some(Some(given)) => {
-                self.flow.give(&given);
+                self.give(&given);
                 *even = start.clone();
                 let mut tried = self.pinned(number, from, even);
-                self.flow.give(&[]);
+                self.give(&[]);
                 tried.page.aimed = Some(aim);
                 tried.page.given = given.into_iter().map(|(item, more)| (item, more, aim.why)).collect();
                 *draft = tried;
@@ -199,10 +251,12 @@ impl Maker<'_> {
         }
         let (was, was_even) = (Draft { page: draft.page.clone(), sheet: draft.sheet.clone() }, even.clone());
         let mut given: Vec<(usize, i32)> = Vec::new();
-        let may = self.may_give(&draft.page).into_iter().filter(|&item| self.gives(&draft.page, item, more, aim.why));
+        let asked = |item: &usize| self.asked.borrow().iter().any(|(of, ..)| of == item);
+        let may = self.may_give(&draft.page).into_iter().filter(|item| !asked(item));
+        let may = may.filter(|&item| self.gives(&draft.page, item, more, aim.why));
         for item in may.take(tries).collect::<Vec<_>>() {
             given.push((item, more));
-            self.flow.give(&given);
+            self.give(&given);
             *even = start.clone();
             let mut tried = self.pinned(number, from, even);
             let now = ends(&tried.page);
@@ -225,7 +279,7 @@ impl Maker<'_> {
                 break;
             }
         }
-        self.flow.give(&[]);
+        self.give(&[]);
         if ends(&draft.page) == Ordering::Equal {
             self.tried.borrow_mut().push((key, Some(given.clone())));
             draft.page.given = given.into_iter().map(|(item, more)| (item, more, aim.why)).collect();
@@ -246,25 +300,27 @@ impl Maker<'_> {
     /// in all of this, and the more so the longer it is: for a division that
     /// would end with lines alone, which is tried wherever a page comes before
     /// one, a paragraph of more than so many lines is not asked (`LONGEST`).
-    fn gives(&self, page: &Page, item: usize, more: i32, why: Why) -> bool {
+    pub(super) fn gives(&self, page: &Page, item: usize, more: i32, why: Why) -> bool {
         let begins = |piece: &&super::paging::Piece| {
             piece.filled.things.iter().any(|put| put.of == Of::Item(item) && matches!(put.what, Stands::Line(_)))
         };
         let Some(piece) = page.text().find(begins) else { return false };
         let count = |given: &[(usize, i32)]| {
-            self.flow.give(given);
+            self.give(given);
             self.flow.lines(Of::Item(item), (0, Carry::default()), piece.space.width, Bounds::default()).len() as i64
         };
         let without = count(&[]);
         if why == Why::End && without > LONGEST {
             return false;
         }
-        count(&[(item, more)]) - without == i64::from(more)
+        let gives = count(&[(item, more)]) - without == i64::from(more);
+        self.give(&[]);
+        gives
     }
 
     /// The paragraphs that begin on a page in its running text and are
     /// justified, from its foot up: the last may go on to the next page.
-    fn may_give(&self, page: &Page) -> Vec<usize> {
+    pub(super) fn may_give(&self, page: &Page) -> Vec<usize> {
         let mut out: Vec<usize> = Vec::new();
         for piece in page.text() {
             for put in &piece.filled.things {
@@ -286,25 +342,41 @@ impl Maker<'_> {
     /// may stand alone there (`end_lines`), before what begins a page: where
     /// it holds them all, and else where it leaves as many to the next. None
     /// where the text that the page leaves for the next comes to as many.
-    /// Each with how many paragraphs are tried for it. What is looked at for
-    /// it is remembered.
+    /// Each with how many paragraphs are tried for it.
     fn end_alone(&self, page: &Page) -> Vec<(Aim, usize)> {
+        let Left::Lines { lines, least, end } = self.left(page, 0) else { return Vec::new() };
+        let holds = Aim { item: end, at: 0, why: Why::End };
+        // As many paragraphs are tried as there are lines to be moved, and two more: a page that cannot
+        // end there is not made again eight times for each way.
+        let tries = |lines: usize| (lines + 2).min(TRIES);
+        // Where a page cannot end so that just as many are left, as a line would stand alone there, one more is left.
+        let sent = [least - lines, least - lines + 1].into_iter();
+        let sent = sent.filter_map(|lines| Some((sent_over(page, lines)?, tries(lines))));
+        std::iter::once((holds, tries(lines))).chain(sent).collect()
+    }
+
+    /// What a page leaves to the next of the division that goes on there: how many lines, where they are fewer than may
+    /// stand alone on its last page, or than so many beyond those. What is looked at for it is remembered.
+    pub(super) fn left(&self, page: &Page, beyond: usize) -> Left {
         let next = &page.next;
-        let simple = next.begins == Begins::Text
-            && next.owed.is_none()
+        let passed = next.owed.is_none()
             && next.put_off.is_empty()
             && next.waits.is_empty()
             && next.beside.is_none()
             && next.held.is_none();
-        let Some(piece) = page.text().last() else { return Vec::new() };
-        if !simple || self.flow.page_begins(&next.at) {
-            return Vec::new();
+        let Some(piece) = page.text().last().filter(|_| passed) else { return Left::Unknown };
+        if self.flow.page_begins(&next.at) {
+            return Left::Nothing;
+        }
+        if next.begins != Begins::Text {
+            return Left::Unknown;
         }
         let least = self.flow.look(Of::Item(next.at.item)).end_lines as usize;
+        let few = least + beyond;
         let last = self.flow.read.items.len().saturating_sub(1);
         // Each paragraph has a line at least: where a page does not begin after as many as may stand alone,
         // nothing is measured, as at the foot of most pages.
-        let near = (next.at.item..next.at.item + least.max(1)).find(|&n| {
+        let near = (next.at.item..next.at.item + few.max(1)).find(|&n| {
             let text = self.flow.read.items.get(n).is_some_and(|there| there.lane == Lane::Text);
             !text
                 || !matches!(self.flow.block(Of::Item(n)).kind, Kind::Text(_))
@@ -312,30 +384,25 @@ impl Maker<'_> {
         });
         // What follows the page has a part in how it is made: all that this looks at, whatever it comes to, so
         // that a page made again after a change is as one made from the start.
-        let reach = near.map_or(next.at.item + least.max(1), |n| n + 1);
+        let reach = near.map_or(next.at.item + few.max(1), |n| n + 1);
         self.look(next.at.item, reach.min(last));
         if least <= 1 || near.is_none() {
-            return Vec::new();
+            return Left::More;
         }
         let width = piece.space.width;
         let (mut item, mut at, mut carry) = (next.at.item, next.at.at, next.at.carry);
         let mut lines = 0;
         loop {
-            let Some(there) = self.flow.read.items.get(item) else { return Vec::new() };
+            let Some(there) = self.flow.read.items.get(item) else { return Left::Unknown };
             if there.lane != Lane::Text || !matches!(self.flow.block(Of::Item(item)).kind, Kind::Text(_)) {
-                return Vec::new();
+                return Left::Unknown;
             }
             lines += self.flow.lines(Of::Item(item), (at, carry), width, Bounds::default()).len();
-            if lines >= least {
-                return Vec::new();
+            if lines >= few {
+                return Left::More;
             }
             if self.flow.page_begins(&At::start(item + 1)) {
-                let holds = Aim { item: item + 1, at: 0, why: Why::End };
-                // As many paragraphs are tried as there are lines to be moved, and two more: a page that cannot
-                // end there is not made again eight times for each way.
-                let tries = |lines: usize| (lines + 2).min(TRIES);
-                let sent = sent_over(page, least - lines).map(|aim| (aim, tries(least - lines)));
-                return std::iter::once((holds, tries(lines))).chain(sent).collect();
+                return Left::Lines { lines, least, end: item + 1 };
             }
             (item, at, carry) = (item + 1, 0, Carry::default());
         }

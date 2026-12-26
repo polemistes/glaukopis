@@ -402,7 +402,7 @@ fn pages_after_a_change_are_as_if_all_were_made_from_the_start() {
         |of| format!("design {}", of.0),
         |&(nth, dice)| {
             let mut dice = Dice(dice);
-            let (mut changes, mut again, mut all) = (0, 0, 0);
+            let (mut changes, mut again, mut all, mut together) = (0, 0, 0, 0);
             let (mut doc, mut design) = by_chapters(nth);
             noted_by_page(&mut design, nth);
             let mut book = made(&doc, &design);
@@ -419,21 +419,24 @@ fn pages_after_a_change_are_as_if_all_were_made_from_the_start() {
                 let from_start = pages(start.as_ref().unwrap_or(&book.flow), &design);
                 for (a, b) in book.pages.iter().zip(&from_start) {
                     let here = format!("{n}: {what}: page {} of {made:?}", a.number);
-                    assert!(a == b, "{here}\n{:?} {:?}\n{:?} {:?}", a.from, a.next, b.from, b.next);
+                    let of =
+                        |p: &Page| format!("{:?}\n{:?}\n{:?} {:?} {:?}", p.from, p.next, p.looked, p.given, p.ending);
+                    assert!(a == b, "{here}\n{}\n{}", of(a), of(b));
                 }
                 assert_eq!(book.pages.len(), from_start.len(), "{n}: {what}");
                 changes += 1;
                 again += made.len();
                 all += book.pages.len();
+                together += book.pages.iter().filter(|p| p.ending.before == 0 && p.ending.after > 0).count();
             }
             sound(&book.flow, &book.pages);
             letters_are_within(&book.flow, &book.pages);
-            (changes, again, all)
+            [changes, again, all, together]
         },
     );
-    let sum = |of: fn(&(usize, usize, usize)) -> usize| made.iter().map(of).sum::<usize>();
-    let (changes, again, all) = (sum(|of| of.0), sum(|of| of.1), sum(|of| of.2));
-    eprintln!("after {changes} changes {again} of {all} pages were made");
+    let [changes, again, all, together] = [0, 1, 2, 3].map(|n| made.iter().map(|of| of[n]).sum::<usize>());
+    eprintln!("after {changes} changes {again} of {all} pages were made; {together} ends mended by pages further back");
+    assert!(together > 0);
     assert!(again * 2 < all);
 }
 

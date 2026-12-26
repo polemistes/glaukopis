@@ -4,7 +4,8 @@
 //! the one must end a line short, so that no line stands alone, the other is
 //! to end there too; and where two places are tied, the text that is ahead of
 //! the other ends before its place and waits (`ties.rs`). So what decides a
-//! page is the state its opening begins in, and nothing further back.
+//! page is the state its opening begins in, and nothing further back; and where
+//! a division would end with too few lines alone, that end (`ending.rs`).
 //!
 //! What stands in the boxes of one page is `filling.rs`.
 
@@ -14,6 +15,7 @@ use std::rc::Rc;
 use std::sync::Arc;
 
 use super::around::LEAST;
+use super::ending::{Ending, Made};
 use super::filling::carries;
 use super::flow::{At, Filled, Flow, Owed, Put, Rest, Space, Stands, State};
 use super::keeping::{Aim, Why};
@@ -70,6 +72,8 @@ pub struct Page {
     /// Paragraphs on it set so many lines longer than they would be, or
     /// shorter, by their things in the row, for that.
     pub given: Vec<(usize, i32, Why)>,
+    /// What it has to do with how the division on it ends (`ending.rs`).
+    pub ending: Ending,
     /// The first thing of the running text that has no box to stand in on this page nor on any that comes after it
     /// for that text, where the design has none: from there it is not printed, up to where other pages begin.
     pub boxless: Option<usize>,
@@ -319,18 +323,19 @@ pub(super) fn text_in(boxes: &[PageBox]) -> impl Iterator<Item = &Piece> + Clone
 /// Makes the pages of a document.
 pub fn pages(flow: &Flow, design: &Design) -> Vec<Page> {
     let maker = Maker::new(flow, design);
-    let mut out = Vec::new();
+    let mut out = Made::default();
     let mut next = maker.start();
-    while !maker.has_all(out.len(), &next) {
-        let before = next;
-        out.extend(maker.opening(out.len() + 1, &before));
-        next = out.last().map_or_else(State::default, |p: &Page| p.next.clone());
-        if next == before && !maker.is_done(&before) && !out.last().is_some_and(Page::is_left_empty) {
+    while !maker.has_all(out.pages.len(), &next) {
+        let (before, from) = (next, out.pages.len());
+        maker.opening(from + 1, &before).into_iter().for_each(|page| out.push(page, None));
+        maker.settle(&mut out, from);
+        next = out.pages.last().map_or_else(State::default, |p| p.next.clone());
+        if next == before && !maker.is_done(&before) && !out.pages.last().is_some_and(Page::is_left_empty) {
             tracing::error!("pages hold nothing at {before:?}");
             break;
         }
     }
-    out
+    out.pages
 }
 
 /// The first thing of a text that is on no page, as there are none for it, before all that is on some; nothing where the
@@ -475,8 +480,13 @@ pub(super) struct Maker<'a> {
     /// The number of the page that is being made.
     pub(super) making: Cell<usize>,
     /// What the pages that are being made looked at.
-    looked: RefCell<Vec<(usize, usize)>>,
+    pub(super) looked: RefCell<Vec<(usize, usize)>>,
     missed: RefCell<Vec<Carries>>,
+    /// The paragraphs that are asked for a line more or fewer on the pages that are being made, whichever of them they
+    /// begin on (`ending.rs`).
+    pub(super) asked: RefCell<Vec<(usize, i32, Why)>>,
+    /// The pages that are being made are made as if none were kept.
+    pub(super) free: Cell<bool>,
     /// What boxes that were drawn name, for which another such box comes after the page that is being made.
     pub(super) drawn_later: RefCell<Vec<String>>,
     /// How wide the narrowest column is of the boxes that carry something.
@@ -516,6 +526,8 @@ impl<'a> Maker<'a> {
             making: Cell::default(),
             looked: RefCell::default(),
             missed: RefCell::default(),
+            asked: RefCell::default(),
+            free: Cell::default(),
             drawn_later: RefCell::default(),
             narrowest: RefCell::default(),
             outsides: RefCell::default(),
@@ -838,10 +850,7 @@ impl<'a> Maker<'a> {
             pages = self.tied(number, from, pages);
         }
         let looked: Arc<[(usize, usize)]> = together(&self.looked.borrow()).into();
-        let mut missed = std::mem::take(&mut *self.missed.borrow_mut());
-        missed.sort_by(|a, b| a.given().cmp(&b.given()));
-        missed.dedup();
-        let missed: Arc<[Carries]> = missed.into();
+        let missed = once(self.missed.take());
         for page in &mut pages {
             (page.looked, page.missed) = (looked.clone(), missed.clone());
         }
@@ -859,7 +868,7 @@ impl<'a> Maker<'a> {
     }
 
     /// Text goes on from a page to the next, so that it is as full as it could be.
-    fn goes_on(&self, page: &Page) -> bool {
+    pub(super) fn goes_on(&self, page: &Page) -> bool {
         page.next.begins == Begins::Text && !self.flow.is_done(&page.next.at)
     }
 
@@ -1001,8 +1010,15 @@ impl<'a> Maker<'a> {
     }
 }
 
+/// What boxes name, each once.
+pub(super) fn once(mut all: Vec<Carries>) -> Arc<[Carries]> {
+    all.sort_by(|a, b| a.given().cmp(&b.given()));
+    all.dedup();
+    all.into()
+}
+
 /// Stretches of the row put together where they meet.
-fn together(looked: &[(usize, usize)]) -> Vec<(usize, usize)> {
+pub(super) fn together(looked: &[(usize, usize)]) -> Vec<(usize, usize)> {
     let mut all = looked.to_vec();
     all.sort_unstable();
     let mut out: Vec<(usize, usize)> = Vec::new();

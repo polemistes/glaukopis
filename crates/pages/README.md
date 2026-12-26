@@ -106,6 +106,9 @@ told.
    - `down.rs` takes a text down one box, line after line until one has no room, and
      then seeks backwards for the best place to end.
    - `lines.rs` chooses where the lines of a paragraph end, all of them together.
+   - `ending.rs` looks back, when the last page but one of a division is there: where the last would have too few
+     lines and that page cannot mend it, up to five pages before it are made again, with paragraphs on them a line
+     longer or shorter.
 7. **What pages say of themselves** (`running.rs`, `numbered.rs`, `leads.rs`):
    numbers, names at the head, the numbers of pages in a contents. Worked out when
    all pages are made.
@@ -196,6 +199,7 @@ begins to ask for something. What the rest of the engine asks for is `pub(crate)
 | `feet.rs`, `margin.rs` | Notes at the foot; the boxes that stand by their line (`by: "line"`) |
 | `filling.rs`, `fitted.rs` | The boxes of one page; a text made smaller to fit |
 | `paging.rs`, `keeping.rs`, `ties.rs` | Page after page; pages that end where they ended before; texts kept beside each other |
+| `ending.rs` | The end of a division mended by pages further back |
 | `book.rs` | A document with its pages, which follow a change |
 | `source.rs` | From what stands on the pages back to the paragraph it is of, and its place in the writer's text |
 | `running.rs`, `numbered.rs`, `leads.rs` | What is known when all pages are made |
@@ -228,6 +232,10 @@ At every change the whole document is read anew: that is quick. Then:
   out as it did. An old page is kept where a page is to begin in the same state, at
   the same side, and nothing that it looked at is another. All others are made
   again, wherever they are (`Book::follow`).
+- Pages that were made again together for the end of their division (`Page::ending`, `ending.rs`) are kept
+  **together or not at all**: where one of them is another, all are made as if nothing came of that end, up to it,
+  and what comes of it is found anew. So what a page was given for what comes after it needs no place in the state,
+  and a change has no page of another division made again.
 - Every page has a **stamp**, made of all that is drawn on it. The window asks for
   the drawing of a page only where the stamp is another.
 
@@ -247,7 +255,8 @@ the old lines stand after a change, or two things that differ are printed alike.
 
 **What decides a later page goes into `State`** (`flow.rs`). Nothing may be
 remembered from page to page in any other way. *Else* a page made again after a
-change differs from one made from the start.
+change differs from one made from the start. What a page further on decides of one before it
+is only for `ending.rs`, which has the pages between kept together.
 
 - It is written where `page.next` is put together, at the end of `filled` in
   `filling.rs`. On the way there states are made anew from a part of the one before

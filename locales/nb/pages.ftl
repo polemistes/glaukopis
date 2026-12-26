@@ -592,8 +592,8 @@ pages-kept-closer = Side { $page }: et avsnitt satt ørlite tettere, én linje m
 # Det samme, litt lenger fra hverandre, så det har én linje mer.
 pages-kept-wider = Side { $page }: et avsnitt satt ørlite løsere, én linje mer
 # De samme to, gjort for at en linje eller to på slutten av et kapittel, eller av noe annet som slutter før en ny side, ikke blir stående alene øverst på neste side.
-pages-kept-closer-end = Side { $page }: et avsnitt satt ørlite tettere, én linje mindre, så ingen linje står alene på neste side
-pages-kept-wider-end = Side { $page }: et avsnitt satt ørlite løsere, én linje mer, så ingen linje står alene på neste side
+pages-kept-closer-end = Side { $page }: et avsnitt satt ørlite tettere, én linje mindre, så ingen siste side har for få linjer
+pages-kept-wider-end = Side { $page }: et avsnitt satt ørlite løsere, én linje mer, så ingen siste side har for få linjer
 # Sidene kunne ikke holdes der de var: nå begynner de et annet sted i teksten.
 pages-kept-moved = Sidene { $first } til { $last } har flyttet seg
 pages-kept-moved-one = Side { $page } har flyttet seg

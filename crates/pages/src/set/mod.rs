@@ -7,6 +7,7 @@ pub(crate) mod book;
 #[cfg(test)]
 pub(crate) mod book_tests;
 mod down;
+mod ending;
 mod feet;
 #[cfg(test)]
 pub(crate) mod feet_tests;

@@ -2310,9 +2310,11 @@ Glaukopis does the same by itself where a chapter, or anything else before a
 new page, would end with too few lines alone at the top of a page: a paragraph
 on the page before is set a little closer, so that the page holds them, or
 where that cannot be done, a little wider, so that enough lines come over to
-stand together. How many lines are enough is **Least lines on a last page**
+stand together. Where no paragraph on that page can, those on the pages before it
+in the same chapter give a line, the nearest page first, and the pages between move by a
+line or two. How many lines are enough is **Least lines on a last page**
 under **Keep together**, three unless you say otherwise; at **1** a line may
-stand alone there. Where neither can be done, a sign beside the lines says so.
+stand alone there. Where it cannot be done, a sign beside the lines says so.
 
 #### Keeping the pages
 

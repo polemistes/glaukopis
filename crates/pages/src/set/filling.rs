@@ -25,6 +25,7 @@ use std::sync::Arc;
 use serde_json::Value;
 
 use super::down::half;
+use super::ending::Ending;
 use super::figure::Wall;
 use super::fitted::{Fitted, fitted};
 use super::flow::{At, Called, Filled, Of, Owed, Put, Rest, ShownHere, Space, Stands, State};
@@ -249,7 +250,9 @@ impl Maker<'_> {
         if !from.between.is_empty() {
             return draft;
         }
-        self.kept(number, from, even, start, draft)
+        let mut draft = self.kept(number, from, even, start, draft);
+        self.tell_asked(&mut draft.page);
+        draft
     }
 
     /// The same, as what is said of single pages has it, before it is made to end where it is to (`keeping.rs`).
@@ -452,6 +455,7 @@ impl Maker<'_> {
             missed: [].into(),
             aimed: None,
             given: Vec::new(),
+            ending: Ending::default(),
             boxless: None,
             follows,
         };

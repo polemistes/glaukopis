@@ -3,10 +3,12 @@
 //! Pages that are seen together are decided by the state the first of them
 //! begins in and by the things they looked at. So after a change the old ones
 //! are right wherever they are to begin in a state in which they began, and
-//! nothing they looked at is another; the rest are made again. They come out
-//! as if all were made from the start, which `book_tests.rs` holds through
-//! hundreds of changes.
+//! nothing they looked at is another; the rest are made again. Pages that were
+//! made together for the end of a division (`ending.rs`) are kept together, or
+//! not at all. They come out as if all were made from the start, which
+//! `book_tests.rs` holds through hundreds of changes.
 
+use super::ending::Made;
 use super::flow::{Aside, At, Called, Flow, Of, Owed, Rest, Stands, State};
 use super::keeping::Why;
 use super::paging::{Maker, Page, PageBox, pages};
@@ -15,6 +17,7 @@ use crate::read::adjusting::{Goes, Pin};
 use crate::read::design::Design;
 use crate::read::reading::{Lane, Read};
 use crate::read::settings::Said;
+use crate::read::sheet::Carries;
 
 /// A document, how it looks, and its pages.
 #[derive(Debug)]
@@ -110,7 +113,9 @@ impl Moved {
         };
         state(&mut page.from);
         state(&mut page.next);
-        page.looked = page.looked.iter().map(|&(a, b)| (self.to(a), self.to(b))).collect();
+        let looked = |all: &[(usize, usize)]| all.iter().map(|&(a, b)| (self.to(a), self.to(b))).collect();
+        page.looked = looked(&page.looked);
+        page.ending.looked = looked(&page.ending.looked);
         if let Some(aim) = &mut page.aimed {
             aim.item = self.to(aim.item);
         }
@@ -201,7 +206,7 @@ impl Book {
         let moved = Moved { first, same: old.len() - last, by: new.len() as isize - old.len() as isize };
         let maker = Maker::new(&self.flow, &self.design);
         if first < old.len() || first < new.len() || kept || anew {
-            let mut pages: Vec<Page> = Vec::new();
+            let mut now = Made::default();
             let mut rest = std::mem::take(&mut self.pages).into_iter().peekable();
             let mut state = maker.start();
             let place = |at: &At| (at.item, at.at);
@@ -211,8 +216,9 @@ impl Book {
             };
             let (had, has) = (&before.read, &self.flow.read);
             let is_said_so = |was: usize, number: usize| by_number(had, was) == by_number(has, number);
-            while !maker.has_all(pages.len(), &state) {
-                let number = pages.len() + 1;
+            loop {
+                let number = now.pages.len() + 1;
+                let is_done = maker.has_all(number - 1, &state);
                 // Those that begin before this are passed, and those that begin in what is gone.
                 while rest.peek().is_some_and(|p| moved.at(&p.from.at).is_none_or(|at| place(&at) < place(&state.at))) {
                     rest.next();
@@ -220,7 +226,7 @@ impl Book {
                 // Of those that begin at this place, the one that begins in this state, at the same side.
                 let mut kept = None;
                 while let Some(page) =
-                    rest.next_if(|p| moved.at(&p.from.at).is_some_and(|at| place(&at) == place(&state.at)))
+                    rest.next_if(|p| !is_done && moved.at(&p.from.at).is_some_and(|at| place(&at) == place(&state.at)))
                 {
                     // A page that was made to end somewhere is to be so still (`keeping.rs`).
                     let aimed = |page: &Page| page.aimed.map(|aim| Some((moved.item(aim.item)?, aim.at, aim.why)));
@@ -231,48 +237,63 @@ impl Book {
                         Some(Some((item, at, Why::End))) => aim.is_none_or(|aim| aim == (item, at)),
                         Some(Some((item, at, Why::Kept))) => aim == Some((item, at)),
                     };
+                    let is_there = |looked: &[(usize, usize)], missed: &[Carries]| {
+                        looked.iter().all(|l| moved.keeps(l)) && missed.iter().all(|of| maker.named_by(of).is_none())
+                    };
+                    // What faces it was made with it.
+                    let facing = rest.peek().filter(|p| self.design.opens(number) && p.number == page.number + 1);
                     let same = !anew
                         && is_said_so(page.number, number)
                         && is_said_so(page.number + 1, number + 1)
                         && (number > 1) == (page.number > 1)
                         && aims(&page)
                         && maker.at_left(page.number) == maker.at_left(number)
-                        && page.looked.iter().all(|l| moved.keeps(l))
-                        && page.missed.iter().all(|of| maker.named_by(of).is_none())
+                        && is_there(&page.looked, &page.missed)
+                        && [Some(&page), facing]
+                            .into_iter()
+                            .flatten()
+                            .all(|p| is_there(&p.ending.looked, &p.ending.missed))
+                        && (page.ending.before == 0 || now.goes_on_with(&page))
                         && moved.state(&page.from).as_ref() == Some(&state);
                     if same {
                         kept = Some(page);
                         break;
                     }
                 }
-                let next = match kept {
+                // Of pages that were made together for the end of a division not all are as they were: none is.
+                if now.is_broken_off(kept.as_ref()) {
+                    state = now.go_back(&maker);
+                    continue;
+                }
+                if is_done {
+                    break;
+                }
+                let from = now.pages.len();
+                match kept {
                     Some(mut page) => {
                         // With the one that faces it, which was made with it.
-                        let facing =
-                            self.design.opens(number).then(|| rest.next_if(|p| p.number == page.number + 1)).flatten();
+                        let was = page.number;
+                        let facing = self.design.opens(number).then(|| rest.next_if(|p| p.number == was + 1)).flatten();
                         moved.page(&mut page, number);
-                        pages.push(page);
+                        now.push(page, Some(was));
                         if let Some(mut page) = facing {
                             moved.page(&mut page, number + 1);
-                            pages.push(page);
+                            now.push(page, Some(was + 1));
                         }
-                        pages.last().map(|p| p.next.clone())
                     }
-                    None => {
-                        let opening = maker.opening(number, &state);
-                        made.extend((0..opening.len()).map(|n| pages.len() + n));
-                        pages.extend(opening);
-                        pages.last().map(|p| p.next.clone())
-                    }
-                };
-                let next = next.unwrap_or_default();
-                if next == state && !maker.is_done(&state) && !pages.last().is_some_and(Page::is_left_empty) {
+                    None => maker.opening(number, &state).into_iter().for_each(|page| now.push(page, None)),
+                }
+                maker.settle(&mut now, from);
+                let last = now.pages.last();
+                let next = last.map(|p| p.next.clone()).unwrap_or_default();
+                if next == state && !maker.is_done(&state) && !last.is_some_and(Page::is_left_empty) {
                     tracing::error!("pages hold nothing at {state:?}");
                     break;
                 }
                 state = next;
             }
-            self.pages = pages;
+            made = now.anew();
+            self.pages = now.pages;
         }
         // The elements may have come to be more or fewer, or another to have the same pages.
         for page in &mut self.pages {

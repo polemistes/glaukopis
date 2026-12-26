@@ -12,6 +12,7 @@ use crate::read::adjusting::{Adjusted, Nearer, On, There};
 use crate::read::design::Design;
 use crate::read::reading::Read;
 use crate::read::reading_tests::read_whole;
+use crate::read::settings::Begins;
 use crate::tell::told::told;
 use glaukopis_base::testing::side_by_side;
 use glaukopis_document::fixtures::text;
@@ -126,13 +127,15 @@ fn a_sentence_put_in_changes_fewer_pages_where_they_are_kept() {
     };
     let (p50, p90, k50, k90) = (at(&mut plain, 50), at(&mut plain, 90), at(&mut held, 50), at(&mut held, 90));
     eprintln!(
-        "a sentence put in, {times} times: pages otherwise, half at most {p50}, nine of ten {p90}, most {}; \
-         kept {k50}, {k90}, {}; no page moved {none_moved} times",
+        "a sentence put in, {times} times: pages otherwise, half at most {p50}, nine of ten {p90}, most {}, {} in all; \
+         kept {k50}, {k90}, {}, {}; no page moved {none_moved} times",
         at(&mut plain, 100),
-        at(&mut held, 100)
+        plain.iter().sum::<usize>(),
+        at(&mut held, 100),
+        held.iter().sum::<usize>()
     );
     assert!(k50 <= p50 && k90 <= p90);
-    assert!(held.iter().sum::<usize>() * 2 < plain.iter().sum::<usize>());
+    assert!(held.iter().sum::<usize>() * 3 < plain.iter().sum::<usize>() * 2);
     assert!(none_moved * 2 > times);
 }
 
@@ -174,17 +177,18 @@ fn lines_on(page: &super::paging::Page) -> usize {
 }
 
 /// A division no longer ends with fewer lines on a page of their own than may stand alone there, where a paragraph
-/// on the page before can give: a line fewer, so that the page before holds them, or a line more, so that enough
-/// come over. Chapters of many lengths, on pages of many heights, with three lines and with five.
+/// on a page before can give: a line fewer, so that the page before holds them, or a line more, so that enough
+/// come over; first on the page before, and else on those before that, each a line at the most. Chapters of many
+/// lengths, on pages of many heights, with three lines and with five.
 #[test]
-fn a_division_does_not_end_with_fewer_lines_alone_than_it_may_where_the_page_before_can_give() {
+fn a_division_does_not_end_with_fewer_lines_alone_than_it_may_where_a_page_before_can_give() {
     for least in [3usize, 5] {
         let sizes: Vec<(i32, i32)> = (0..36).map(|n| (280 + n * 2, 380 + (n * 37) % 140)).collect();
         let made = side_by_side(
             &sizes,
             |size| format!("{least} lines, {size:?}"),
             |&(width, height)| {
-                let (mut alone, mut held, mut sent, mut ends) = (0, 0, 0, 0);
+                let (mut alone, mut held, mut sent, mut further, mut ends) = (0, 0, 0, 0, 0);
                 let styles = json!({"heading-1": {"begins": "page"}, "text": {"endLines": least}});
                 let design = small(f64::from(width), f64::from(height), styles);
                 let doc = chapters(6);
@@ -198,15 +202,37 @@ fn a_division_does_not_end_with_fewer_lines_alone_than_it_may_where_the_page_bef
                     }
                     ends += 1;
                     if lines_on(page) < least {
-                        // It could not be helped: the page before was tried, and nothing on it gave.
+                        // It could not be helped: the page before was tried, and nothing on it gave; and so were
+                        // those before that, where there are some.
                         alone += 1;
                         let before = &pages[n - 1];
                         let here = format!("page {} at {width} by {height}, {least} lines", n + 1);
                         assert!(before.aimed.is_some_and(|aim| aim.why == Why::End), "{here}");
                         assert!(before.given.is_empty(), "{here}");
+                        let begins = book.flow.page_begins(&before.from.at) || before.from.begins == Begins::Page;
+                        assert_eq!(before.ending.asked == 0, begins, "{here}");
                     }
                 }
-                for page in pages.iter().filter(|p| !p.given.is_empty()) {
+                for page in pages.iter().filter(|p| p.ending.before == 0 && p.ending.after > 0) {
+                    // Pages further back gave: as many lines on all of them as were needed, or one more, all the same way.
+                    let all = &pages[page.number - 1..page.number + page.ending.after];
+                    let given: Vec<i32> = all.iter().flat_map(|p| &p.given).map(|&(_, more, _)| more).collect();
+                    let here = format!("page {} at {width} by {height}, {least} lines: {given:?}", page.number);
+                    assert!(!given.is_empty() && given.len() <= least && given.iter().all(|m| m.abs() == 1), "{here}");
+                    let last = &all[all.len() - 1];
+                    let ends = book.flow.page_begins(&last.next.at);
+                    assert!(ends || lines_on(&pages[last.number]) >= least, "{here}");
+                    further += 1;
+                }
+                if further > 0 {
+                    // Kept as they are, nothing is another, nor what it was done for.
+                    let same = Book::new(read(&doc, &design, &kept(&book)), design.clone());
+                    let of = |b: &Book| b.pages.iter().map(|p| p.given.clone()).collect::<Vec<_>>();
+                    let stamps: Vec<u64> = told(&book, &[]).pages.iter().map(|p| p.stamp).collect();
+                    assert_eq!((otherwise(&same, &stamps), of(&same)), (0, of(&book)), "at {width} by {height}");
+                }
+                let alone_on = |p: &&super::paging::Page| p.ending.before == 0 && p.ending.after == 0;
+                for page in pages.iter().filter(alone_on).filter(|p| !p.given.is_empty()) {
                     let aim = page.aimed.expect("a page given lines had somewhere to end");
                     assert_eq!((page.next.at.item, page.next.at.at), (aim.item, aim.at));
                     let more = page.given[0].1;
@@ -220,17 +246,17 @@ fn a_division_does_not_end_with_fewer_lines_alone_than_it_may_where_the_page_bef
                         sent += 1;
                     }
                 }
-                [alone, held, sent, ends]
+                [alone, held, sent, further, ends]
             },
         );
-        let [alone, held, sent, ends] = [0, 1, 2, 3].map(|n| made.iter().map(|of| of[n]).sum::<usize>());
+        let [alone, held, sent, further, ends] = [0, 1, 2, 3, 4].map(|n| made.iter().map(|of| of[n]).sum::<usize>());
         eprintln!(
             "{least} lines: {ends} divisions end on a page they begin on no other: {held} held by the page before, \
-             {sent} with lines sent over, {alone} still with fewer lines alone"
+             {sent} with lines sent over, {further} by pages further back, {alone} still with fewer lines alone"
         );
         // With three, most such pages are mended; with five, sending lines over takes as many paragraphs given a
         // line more on the page before, and is seldom to be had.
-        assert!(held > 0 && sent > 0 && (least > 3 || held + sent > alone));
+        assert!(held > 0 && sent > 0 && further > 0 && (least > 3 || held + sent > alone));
     }
 }
 
