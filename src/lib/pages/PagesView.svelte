@@ -117,6 +117,7 @@
   } from './ways';
   import { followable } from './leading';
   import { nameByWords, writtenInBox } from './writing/made';
+  import { textSaid } from './through/going-on';
   import Pen from './writing/Pen.svelte';
   import { printedBy } from './writing/printed';
   import { Writing } from './writing/writing.svelte';
@@ -707,10 +708,15 @@
     const box = map?.boxes.find((one) => one.name === name);
     let made: string | null = null;
     if (map && box) adjusting.change(() => (made = writtenInBox(project, at, map, box, text)));
+    if (made && map && box && textSaid(project, at, map, box).heading === true) headed.add(made);
     return made;
   };
   writing.printed = printedBy(adjusting);
-  writing.leaves = (element) => project.transact(() => nameByWords(project, element));
+  /** Elements made in a box that prints the name of what it contains, which would have their first words twice. */
+  const headed = new Set<string>();
+  writing.leaves = (element) => {
+    if (!headed.has(element)) project.transact(() => nameByWords(project, element));
+  };
 
   /** Whether a way leads to a text, or to the words that are marked in one. */
   const isWord = (way: Way) => isText(way) || !!way.word;

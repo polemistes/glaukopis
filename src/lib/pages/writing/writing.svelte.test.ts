@@ -600,6 +600,23 @@ describe('a box that has no text', () => {
     expect([project.node(id)?.title, panel().at(-1)]).toEqual(['Oh, the sea, and all', 'Text box']);
   });
 
+  it('has what is written in it once where it prints the name of what it contains: that gets no name', async () => {
+    const { click, target, project, settled, type, key } = await setUp([box]);
+    project.sayDesign(PROJECT, { 'pages/text/boxes/side/heading': true });
+    await settled(3000);
+    await click(1, 170, 60);
+    await click(1, 170, 60);
+    const pen = target.querySelector<HTMLTextAreaElement>('[data-pen="empty"]')!;
+    pen.value = 'O';
+    pen.dispatchEvent(new Event('input', { bubbles: true }));
+    const [id] = project.tree().children.get(project.boxesOf(PROJECT)!)!;
+    core.boxes = [{ ...box, carries: 'element', said: id }];
+    await settled(30);
+    await type('h, the sea');
+    await key('Escape');
+    expect(project.node(id)?.title).toBe('');
+  });
+
   it('takes what is pasted before anything is written with its paragraphs, as any text does', async () => {
     const { click, target, project, text, settled } = await setUp([box]);
     await click(1, 170, 60);

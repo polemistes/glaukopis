@@ -1530,8 +1530,8 @@ beside what it is of.
 
 **A box with nothing in it** is written in too: one you have just drawn at once, another as any text,
 by a click more. With the first letter, or with a **Field** that is put in there, it gets an element of its own in
-*Boxes* (see *What a box contains*), which is named by its first words when you leave it. Where the text of a box ends before
-it, the cursor goes to the end of that text.
+*Boxes* (see *What a box contains*), which is named by its first words when you leave it, but not in a box that prints
+that name, with **Heading**. Where the text of a box ends before it, the cursor goes to the end of that text.
 
 ### What can be done with it
 
