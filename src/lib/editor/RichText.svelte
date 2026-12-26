@@ -81,6 +81,7 @@
     RowView,
   } from '$lib/figures/views.svelte';
   import { fieldsShown, FieldView } from '$lib/figures/field-view.svelte';
+  import { pressedNow, type Pressed } from './pressed';
   import { insertCrossRef, insertFigure } from './base/commands';
   import { letGoAt } from './base/dragged';
   import { refForm } from '$lib/project/model/text';
@@ -157,7 +158,8 @@
     | 'end'
     | 'all'
     | 'keep'
-    | { left: number; top: number }
+    /** Where it was pressed. */
+    | Pressed
     /** The beginning of a block of the text, by its place among them. */
     | { block: number };
 
@@ -768,7 +770,7 @@
       for (let i = 0; i < block; i++) at += state.doc.child(i).nodeSize;
       view.dispatch(state.tr.setSelection(TextSelection.near(state.doc.resolve(at))));
     } else if (typeof where === 'object') {
-      const at = view.posAtCoords(where);
+      const at = view.posAtCoords(pressedNow(where));
       const selection = at
         ? TextSelection.near(state.doc.resolve(Math.min(at.pos, state.doc.content.size)))
         : TextSelection.atEnd(state.doc);

@@ -36,6 +36,7 @@
   import type { TextDepth } from '$lib/api/system';
   import type { Says } from '$lib/document/window/what-they-are.svelte';
   import { commentsUi } from '$lib/comments/ui.svelte';
+  import { pressedOn } from '$lib/editor/pressed';
   import RichText, { type FocusAt } from '$lib/editor/RichText.svelte';
   import { continued } from '$lib/editor/continued';
   import { measuresOf, numbersLayoutOf } from '$lib/editor/numbers';
@@ -271,7 +272,8 @@
       event.preventDefault();
       return;
     }
-    onactivate(node.id, part, { left: event.clientX, top: event.clientY });
+    const point = { left: event.clientX, top: event.clientY };
+    onactivate(node.id, part, pressedOn(event.currentTarget as HTMLElement, point));
   }
 
   /**
@@ -296,10 +298,10 @@
     const within = (el: HTMLElement) => {
       const r = el.getBoundingClientRect();
       const clamp = (n: number, low: number, high: number) => Math.max(low, Math.min(high, n));
-      return {
+      return pressedOn(el, {
         left: clamp(event.clientX, r.left + 1, r.right - 1),
         top: clamp(event.clientY, r.top + 1, r.bottom - 1),
-      };
+      });
     };
     if (text && (!heading || event.clientY >= heading.getBoundingClientRect().bottom))
       onactivate(node.id, 'body', within(text));
