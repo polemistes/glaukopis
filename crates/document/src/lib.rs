@@ -247,6 +247,9 @@ pub enum Block {
         /// A point to tick that is ticked.
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         done: bool,
+        /// Of a caption: what a list of figures or of tables has for it, instead of what it says.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        short: Option<String>,
         content: Vec<Inline>,
     },
     /// A break of the page or of the column: what follows stands at the top
@@ -506,6 +509,7 @@ impl Block {
             from: None,
             new: false,
             done: false,
+            short: None,
             content,
         }
     }
@@ -556,6 +560,14 @@ impl Block {
     pub fn ticked(mut self, ticked: bool) -> Block {
         if let Block::Paragraph { done, .. } = &mut self {
             *done = ticked;
+        }
+        self
+    }
+
+    /// The same paragraph, with what a list has for it as a caption.
+    pub fn shortened(mut self, words: &str) -> Block {
+        if let Block::Paragraph { short, .. } = &mut self {
+            *short = Some(words.to_owned());
         }
         self
     }

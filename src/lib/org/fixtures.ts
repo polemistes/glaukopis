@@ -21,7 +21,10 @@ export function p(
   content: Inline[],
   name = 'text',
   more: Partial<
-    Pick<ParagraphBlock, 'indent' | 'numbering' | 'every' | 'side' | 'only' | 'new' | 'done'>
+    Pick<
+      ParagraphBlock,
+      'indent' | 'numbering' | 'every' | 'side' | 'only' | 'new' | 'done' | 'short'
+    >
   > = {},
 ): ParagraphBlock {
   return {
@@ -34,6 +37,7 @@ export function p(
     ...(more.only ? { only: more.only } : {}),
     ...(more.new ? { new: true as const } : {}),
     ...(more.done ? { done: true as const } : {}),
+    ...(more.short ? { short: more.short } : {}),
     content,
   };
 }
@@ -525,6 +529,7 @@ const blocks: Block[] = [
   p(
     [...counted('Figure', 'hull-count'), t('The hull of the '), t('Argo', { em: true })],
     'caption',
+    { short: 'The hull: [one] of :two' },
   ),
   figurePlain,
   // Two that go with it, and one that begins with what looks like a sign.
@@ -543,7 +548,7 @@ const blocks: Block[] = [
   ),
   simpleTable,
   columnTable,
-  p([...counted('Table'), t('A grid')], 'table-caption', { indent: 1 }),
+  p([...counted('Table'), t('A grid')], 'table-caption', { indent: 1, short: 'Grid ]: "two"' }),
   gridTable,
   p([t('A caption of nothing')], 'caption'),
   {

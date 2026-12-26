@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Block } from '$lib/api/text';
 import { cleanType } from '$lib/project/model/changing/held-types';
 import { Project } from '$lib/project/model/project.svelte';
+import { formOf } from '$lib/project/model/form';
 import { inlineText, paragraph, readBody } from '$lib/project/model/text';
 import { writeBody } from '$lib/project/model/blocks';
 import { PROJECT } from '$lib/project/model/types';
@@ -201,6 +202,36 @@ describe('the captions of a thing in the project', () => {
     p.setCaption(PROJECT, a, null);
     p.setCaption(PROJECT, t, null);
     expect(textOf(p, PROJECT)).toEqual(['text: One', 'row', 'a', 'b', 'caption: B', 't']);
+  });
+});
+
+describe('what a list has for a caption', () => {
+  it('is said on the pages of the image, the table or the caption itself, and one undo takes it back', () => {
+    const p = document();
+    write(
+      p,
+      PROJECT,
+      figure('f'),
+      said('Under it', 'caption'),
+      said('T', 'table-caption'),
+      table('t'),
+      said('One', 'text'),
+    );
+    const short = () => [0, 1, 2, 3, 4].map((block) => p.shortCaption(PROJECT, [{ block }]));
+    expect(short()).toEqual(['', '', '', '', null]);
+    p.checkpoint();
+    p.setShortCaption(PROJECT, [{ block: 0 }], ' Short ');
+    expect(short()).toEqual(['Short', 'Short', '', '', null]);
+    // It is in the text, and the document says that it has what an earlier version does not know.
+    expect(p.blocksOf(PROJECT)[1]).toMatchObject({ kind: 'paragraph', short: 'Short' });
+    expect(formOf(p.doc)).toBe(7);
+    p.undo();
+    expect(short()).toEqual(['', '', '', '', null]);
+    p.setShortCaption(PROJECT, [{ block: 2 }], 'Rows');
+    p.setShortCaption(PROJECT, [{ block: 4 }], 'Nothing');
+    expect(short()).toEqual(['', '', 'Rows', 'Rows', null]);
+    p.setShortCaption(PROJECT, [{ block: 3 }], '');
+    expect(p.blocksOf(PROJECT)[2]).not.toHaveProperty('short');
   });
 });
 

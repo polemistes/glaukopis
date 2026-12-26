@@ -15,6 +15,8 @@ figures-another-picture = Another image…
 figures-remove = Remove the image
 # The switch that gives an image, a table or an equation a caption, and what an empty caption says.
 figures-caption = Caption
+# What a list of figures or of tables has for a caption, instead of what that says.
+figures-short-caption = Short caption
 # The title of the window in which a picture is chosen among the files of the computer.
 figures-choose-picture = Choose an image
 # What the files that can be chosen there are called.

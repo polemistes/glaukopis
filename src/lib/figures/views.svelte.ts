@@ -13,6 +13,8 @@ import {
   hasCaptionAt,
   removeGroup,
   setCaption,
+  setShortCaption,
+  shortCaptionAt,
 } from '$lib/editor/base/captions';
 import { textAfter } from '$lib/editor/base/commands';
 import { figureWidth, flow, stand, tableWidth } from '$lib/project/model/schema';
@@ -580,6 +582,7 @@ export class FigureView implements NodeView {
         alt: String(a.alt ?? ''),
         width: figureWidth(a.width),
         captioned: hasCaptionAt(this.#view.state, this.#getPos()),
+        short: shortCaptionAt(this.#view.state, this.#getPos()),
         align: stand(a.align),
         flow: this.dom.closest('td, th') ? null : flow(a.flow),
         usual: usualIn(this.#view, 'figure'),
@@ -599,6 +602,10 @@ export class FigureView implements NodeView {
           this.#change(change);
         },
         oncaption: (on) => this.#move((pos) => setCaption(pos, on)),
+        onshort: (words) => {
+          const pos = this.#getPos();
+          if (pos !== undefined) setShortCaption(pos, words)(this.#view.state, this.#view.dispatch);
+        },
         onreplace: () => void this.#replace(),
         onversion: (f) => {
           this.#change({ file: f.hash, extension: fileEnding(f.name), name: f.name });

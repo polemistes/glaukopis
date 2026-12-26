@@ -15,7 +15,7 @@ import {
   wordsOf,
   type Kind,
 } from '../everything/groups';
-import type { Taken } from '../adjusting';
+import { shortOf, type Taken } from '../adjusting';
 import { nameOf, type About } from '../told';
 import { offersContains } from '../boxes/contained';
 import { canMove } from '../moving/moving.svelte';
@@ -73,7 +73,7 @@ interface RowOf {
   css: string;
   /** The group that it stands in, which is opened. */
   group?: string;
-  has?: (now: Taken) => boolean;
+  has?: (now: Taken, about: About) => boolean;
 }
 export type RowId =
   | 'contains'
@@ -86,6 +86,7 @@ export type RowId =
   | 'follows'
   | 'ownPages'
   | 'position'
+  | 'shortCaption'
   | 'choices'
   | 'styles'
   | 'kindBegins'
@@ -135,6 +136,12 @@ export const ROWS: Readonly<Record<RowId, RowOf>> = {
     name: 'pages-position',
     of: ['image', 'table', 'equation'],
     css: '[data-position]',
+  },
+  shortCaption: {
+    name: 'figures-short-caption',
+    of: ['image', 'table', 'paragraph'],
+    css: '[data-short-caption]',
+    has: (now, { project }) => !!shortOf(project, now),
   },
   choices: {
     name: 'adjust-group-choices',
@@ -281,7 +288,11 @@ export function found(written: string, asked: Asked, kindOf: (taken: Taken) => K
     const [way, there] = at < 0 ? [] : [each[at].way, on(ways[at])];
     // Of a box that something stands in, only what it contains is known before it is taken.
     const isTold = id === 'contains' && at > 0 && !offersContains(boxOf(at));
-    if ((at < 0 && !of.includes('document')) || isTold || (at === 0 && hasIt && !hasIt(now))) {
+    if (
+      (at < 0 && !of.includes('document')) ||
+      isTold ||
+      (at === 0 && hasIt && !hasIt(now, about))
+    ) {
       const called = of.map((one) => CALLED[one as Exclude<Thing, 'document'>]);
       others.push({ what, name: t(name), of: listed(called), way: null, can: false });
     } else

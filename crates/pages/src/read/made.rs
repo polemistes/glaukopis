@@ -446,14 +446,20 @@ impl<'a> Reader<'a> {
     }
 
     /// What is counted with the word for a figure, or for a table, before the count, or with what the list says that it
-    /// lists: a list of figures has a table that is called one.
+    /// lists: a list of figures has a table that is called one. Of a caption that has a shorter one it has that.
     fn list_of(&mut self, n: usize, style: &'static str, place: &Place, items: &mut Vec<Item>) {
         let (label, kind) = (if style == "list-of-figures" { "figure" } else { "table" }, style);
         for n in self.counts_listed(self.about(n), &format!("@{label}")) {
             let count = &self.out.counts[n];
             let number = format!("{}{}", count.before, count.number);
-            let (first, name) = self.after_count(n);
-            let (count, name, to, style) = (Some(n), Cow::Borrowed(name), To::Count(n), style.to_owned());
+            let (first, name) = match self.counts.short.get(&n) {
+                Some(&short) => (None, Cow::Owned(vec![Inline::Text { text: short.into(), marks: Default::default() }])),
+                None => {
+                    let (first, name) = self.after_count(n);
+                    (first, Cow::Borrowed(name))
+                }
+            };
+            let (count, to, style) = (Some(n), To::Count(n), style.to_owned());
             self.entry(Entry { style, depth: 0, kind, number, count, first, name, authors: None, to }, place, items);
         }
     }

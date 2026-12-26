@@ -755,6 +755,11 @@ The journal article, the paper, the report, the thesis, the academic book and th
 textbook say it, *Figure 1.* in some and *Figure 2.1*, by chapter, in others, as do the
 types that are based on them.
 
+**Short caption** is what a list of figures or of tables has for a caption, instead of all that
+it says. It stands under **Caption** in the panel of the image or the table, and beside the pages when
+the image, the table or the caption is selected. While nothing is written there, the
+list has the whole caption. It is part of the caption, and goes along where that is moved or copied.
+
 **How it looks** is said by its kind of words, as with any other (see *Kinds of paragraph
 and of words*). For images and tables this is **Caption number**, which is bold, and in
 the report and the textbook in the colour of the type. Select *Figure 1.* in one caption

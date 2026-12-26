@@ -117,6 +117,7 @@ function writeBlock(node: Node, pos: number, cursor: number | null): string {
   if (a.from) head += ` from=${a.from}`;
   if (a.new) head += ' new';
   if (a.done) head += ' done';
+  if (a.short) head += ` short=${a.short}`;
   let out = '';
   node.forEach((child, offset) => {
     const at = pos + 1 + offset;

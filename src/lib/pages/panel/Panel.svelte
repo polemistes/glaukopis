@@ -60,6 +60,7 @@
   import Actions from './Actions.svelte';
   import FoundList from './Found.svelte';
   import Layers from './Layers.svelte';
+  import ShortCaption from './ShortCaption.svelte';
   import type { PanelState } from './state.svelte';
 
   interface Props {
@@ -473,6 +474,7 @@
               {#each group.dials as dial (dial.id)}<Row {adjusting} {dial} />{/each}
             </div>
           {/each}
+          <ShortCaption {adjusting} />
           {#if !taking.taken}<NewTextsIn {adjusting} {onkeys} />{/if}
           <div class="groups">
             {#if kind}

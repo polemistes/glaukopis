@@ -45,6 +45,10 @@ export function withCaptions(
   return { from, to };
 }
 
+/** Of the captions of one thing that which a list has it by: the first with a count in it, or else the first. */
+export const listedOf = <T>(captions: readonly T[], hasCount: (caption: T) => boolean) =>
+  captions.find(hasCount) ?? captions[0];
+
 /** What a block is, where it can have a caption. */
 export const captionedOf = (b: Block): Captioned | null =>
   b.kind === 'figure' || b.kind === 'table' || b.kind === 'equation' ? b.kind : null;

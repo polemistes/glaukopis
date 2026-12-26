@@ -14,7 +14,7 @@
 
 import { ySyncPluginKey } from 'y-prosemirror';
 import * as Y from 'yjs';
-import { FORM_OF_IMAGE_IN_CELL, formOfMark, formOfNode, raiseForm } from './form';
+import { FORM_OF_IMAGE_IN_CELL, formOfMark, formOfNode, formOfSaid, raiseForm } from './form';
 import { figureWidth, foundAttrs, GROUND, TARGET, tableWidth } from './schema';
 import { colourOf } from '$lib/util/colours';
 import { newId } from '$lib/util/id';
@@ -123,7 +123,7 @@ function element(
   attrs: Record<string, unknown> = {},
   children: Child[] = [],
 ): Y.XmlElement {
-  needed = Math.max(needed, formOfNode(name));
+  needed = Math.max(needed, formOfNode(name), formOfSaid(attrs));
   const el = new Y.XmlElement(name);
   for (const [key, value] of Object.entries(attrs))
     if (value !== null && value !== undefined) el.setAttribute(key, value as unknown as string);
@@ -223,8 +223,8 @@ function lineMarkElement(m: InlineLineMark): Y.XmlElement {
 /**
  * A paragraph as the editors write one: its kind and indent always; how its
  * stretch is numbered, every how many, the side, the number a count begins
- * from, whether it begins a new run and whether a point to tick is ticked
- * only where said.
+ * from, whether it begins a new run, whether a point to tick is ticked and what stands for a caption in a
+ * list only where said.
  */
 function paragraphElement(p: ParagraphBlock): Y.XmlElement {
   const every = Math.round(Number(p.every));
@@ -240,6 +240,7 @@ function paragraphElement(p: ParagraphBlock): Y.XmlElement {
       from: p.numbering === 'counted' ? p.from?.trim() || null : null,
       new: p.new ? true : null,
       done: p.done ? true : null,
+      short: p.short?.trim() || null,
     },
     inlineChildren(p.content, 'text'),
   );

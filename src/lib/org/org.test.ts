@@ -1089,6 +1089,21 @@ describe('captions in Org', () => {
     );
   });
 
+  it('have what a list has for them in brackets, as Org has it, or where that cannot stand so, as said of a block', () => {
+    const plain = [image, p([t('The hull'), br, t('of it')], 'caption', { short: 'Hull: [a]' })];
+    const text = written(plain);
+    expect(text).toContain('#+CAPTION[Hull: [a]]: The hull');
+    expect(text).toContain('#+CAPTION: of it');
+    expect(readBlocks(text)).toEqual(plain);
+    const other = [image, p([t('The hull')], 'caption', { short: 'A ]: B' })];
+    expect(written(other)).toContain('#+ATTR_GLAUKOPIS: :short');
+    expect(readBlocks(written(other))).toEqual(other);
+    // By hand, with nothing in the brackets.
+    expect(readBlocks('#+CAPTION[ ]: Said of it\n[[file:pictures/3f9ac2.png]]')[1]).toEqual(
+      p([t('Said of it')], 'caption'),
+    );
+  });
+
   it('are blocks where something is said of them, where they stand at the other side, and of a kind of the writer’s own', () => {
     const kinds: PassageKindRecord[] = [
       { id: 'k1', name: 'Plate', family: 'paragraph', basedOn: 'caption', order: 'a' },

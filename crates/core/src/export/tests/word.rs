@@ -120,6 +120,7 @@ fn verse(side: Option<Side>) -> Vec<Block> {
             from: Some("1".into()),
             new: false,
             done: false,
+            short: None,
             content,
         },
         other => other,

@@ -140,7 +140,7 @@ function makeParagraph(
   more: Partial<
     Pick<
       ParagraphBlock,
-      'indent' | 'numbering' | 'every' | 'side' | 'only' | 'from' | 'new' | 'done'
+      'indent' | 'numbering' | 'every' | 'side' | 'only' | 'from' | 'new' | 'done' | 'short'
     >
   > = {},
 ): ParagraphBlock {
@@ -155,6 +155,7 @@ function makeParagraph(
     ...(more.from ? { from: more.from } : {}),
     ...(more.new ? { new: true as const } : {}),
     ...(more.done ? { done: true as const } : {}),
+    ...(more.short ? { short: more.short } : {}),
     content,
   };
 }
@@ -270,8 +271,8 @@ function sdLines(p: ParagraphBlock, ctx: TextContext, langSaid: boolean): string
 
 /**
  * What is said of one paragraph on the line before it: its language, its
- * indent, a new run, and that a point to tick is ticked where its box does
- * not say so, as in a block of its kind.
+ * indent, a new run, that a point to tick is ticked where its box does
+ * not say so, as in a block of its kind, and what a list has for a caption.
  */
 function paragraphSaid(
   p: ParagraphBlock,
@@ -282,6 +283,7 @@ function paragraphSaid(
     ['indent', opts.indent && p.indent ? p.indent : undefined],
     ['new', opts.isNew === null ? undefined : opts.isNew],
     ['done', p.done && !opts.boxed ? true : undefined],
+    ['short', p.short],
   ];
 }
 
@@ -339,7 +341,7 @@ function srcLines(ps: ParagraphBlock[]): string[] | null {
   const out: string[] = [];
   for (const p of ps) {
     if (!holds(p)) continue;
-    if (p.indent) return null;
+    if (p.indent || p.short) return null;
     const content = normalInlines(p.content);
     if (content.length !== 1 || content[0].kind !== 'text') return null;
     const text = content[0].text;
@@ -443,7 +445,7 @@ function glossaryLines(ps: ParagraphBlock[], ctx: TextContext): string[] {
 
 const STAND: readonly string[] = ['left', 'center', 'right'];
 
-/** Whether a paragraph is a caption of the kind that what it stands beside has from the start, of which nothing more is said. */
+/** Whether a paragraph is a caption of the kind that what it stands beside has from the start, of which nothing more is said but what a list has for it, where that can stand in brackets. */
 const isPlainCaption = (b: Block | undefined, of: Captioned): b is ParagraphBlock =>
   b?.kind === 'paragraph' &&
   b.name === captionKind(of) &&
@@ -451,11 +453,16 @@ const isPlainCaption = (b: Block | undefined, of: Captioned): b is ParagraphBloc
   !settingsKey(b) &&
   !b.indent &&
   !b.new &&
-  !b.done;
+  !b.done &&
+  !b.short?.includes(']:');
 
-/** A caption as Org has it, on lines before what it is said of. */
+/** A caption as Org has it, on lines before what it is said of, the first with what a list has for it in brackets. */
 const captionLines = (caption: ParagraphBlock | null, ctx: TextContext): string[] =>
-  caption ? prose(caption.content, ctx).map((l) => `#+CAPTION: ${l}`.trimEnd()) : [];
+  caption
+    ? prose(caption.content, ctx).map((l, n) =>
+        `#+CAPTION${caption.short && !n ? `[${caption.short}]` : ''}: ${l}`.trimEnd(),
+      )
+    : [];
 
 function figureLines(f: FigureBlock): string[] {
   const file = `pictures/${f.file}${f.extension ? `.${f.extension}` : ''}`;
@@ -485,7 +492,8 @@ function simpleCell(cell: TableCell, ctx: TextContext): string | null {
   if (!ps.length) return '';
   if (ps.length !== 1 || ps[0].kind !== 'paragraph') return null;
   const p = ps[0];
-  if (p.name !== 'text' || p.indent || settingsKey(p) || p.new || wholeLang(p)) return null;
+  if (p.name !== 'text' || p.indent || settingsKey(p) || p.new || p.short || wholeLang(p))
+    return null;
   if (p.content.some((i) => i.kind === 'break' || i.kind === 'linemark')) return null;
   const lines = prose(p.content, ctx);
   if (lines.length !== 1 || lines[0].includes('|') || lines[0] !== lines[0].trim()) return null;
@@ -808,6 +816,8 @@ export function bodyLines(blocks: readonly Block[], ctx: TextContext): string[] 
 interface Pending {
   said: Map<string, unknown>;
   captions: string[];
+  /** What a list has for the caption. */
+  short?: string;
   name: string | null;
 }
 
@@ -850,6 +860,8 @@ function sayOn(
       out = { ...out, indent: Math.max(0, Math.min(8, Math.round(indent))) };
   }
   if (bool(said.get('done')) === true) out = { ...out, done: true };
+  const short = str(said.get('short'))?.trim();
+  if (short) out = { ...out, short };
   if (which.isNew) {
     const isNew = bool(said.get('new'));
     if (isNew === true) out = { ...out, new: true };
@@ -931,7 +943,7 @@ function figureOf(path: string, p: Pending): FigureBlock {
 function withCaption(thing: Block & { kind: Captioned }, p: Pending, ctx: TextContext): Block[] {
   const content = p.captions.length ? readContentLines(p.captions, 'prose', ctx.reading) : [];
   return content.length
-    ? captioned(thing, makeParagraph(content, captionKind(thing.kind)))
+    ? captioned(thing, makeParagraph(content, captionKind(thing.kind), { short: p.short }))
     : [thing];
 }
 
@@ -1343,6 +1355,13 @@ export function readBody(lines: readonly string[], ctx: TextContext): Block[] {
           const got = settle(ofKind(inner, kind), said);
           push(got, lastOf(got));
         }
+        continue;
+      }
+      const caption = /^#\+caption\[(.*?)\]:\s?(.*)$/i.exec(t);
+      if (caption) {
+        pending.short ??= caption[1].trim() || undefined;
+        pending.captions.push(caption[2]);
+        i++;
         continue;
       }
       const kw = /^#\+([^:\s]+):\s?(.*)$/.exec(t);

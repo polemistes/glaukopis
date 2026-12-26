@@ -383,7 +383,8 @@ const bodyNodes: Record<string, NodeSpec> = {
    * one kind whose lines are counted, nothing for every kind that is
    * counted. `new` is true where the paragraph begins a
    * new run of its kind beside another of the same kind. `done` is true
-   * where a point to tick is ticked. What is not said
+   * where a point to tick is ticked. `short` is what a list of figures or of tables has for a caption
+   * instead of what it says. What is not said
    * is nothing, never false, so that it is not stored.
    */
   paragraph: {
@@ -399,6 +400,7 @@ const bodyNodes: Record<string, NodeSpec> = {
       from: { default: null },
       new: { default: null },
       done: { default: null },
+      short: { default: null },
     },
     parseDOM: [
       {
@@ -415,6 +417,7 @@ const bodyNodes: Record<string, NodeSpec> = {
             from: onlyAttr(el.getAttribute('data-from')),
             new: el.hasAttribute('data-new') ? true : null,
             done: el.hasAttribute('data-done') ? true : null,
+            short: onlyAttr(el.getAttribute('data-short')),
           };
         },
       },
@@ -436,6 +439,7 @@ const bodyNodes: Record<string, NodeSpec> = {
           'data-from': onlyAttr(node.attrs.from),
           'data-new': node.attrs.new === true ? '' : null,
           'data-done': node.attrs.done === true ? '' : null,
+          'data-short': onlyAttr(node.attrs.short),
         },
         0,
       ];

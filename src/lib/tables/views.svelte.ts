@@ -20,7 +20,7 @@ import { currentProject } from '$lib/editor/base/references.svelte';
 import { tableWidth, type Stand } from '$lib/project/model/schema';
 import { hooksOf, standing } from '$lib/editor/base/ui.svelte';
 import { numbering, topOf } from '$lib/figures/numbering.svelte';
-import { groupAt, setCaption } from '$lib/editor/base/captions';
+import { groupAt, setCaption, setShortCaption } from '$lib/editor/base/captions';
 import { standAlone, standBeside, usualOf, type Usual } from '$lib/figures/placing';
 import { showPlacing } from '$lib/figures/views.svelte';
 import { t } from '$lib/i18n';
@@ -321,6 +321,7 @@ export class TableTools {
           this.#move((pos) => setCaption(pos, on));
           this.view.focus();
         },
+        onshort: (words: string) => this.#move((pos) => setShortCaption(pos, words)),
         onbeside: () => this.#move(standBeside),
         onalone: () => this.#move(standAlone),
         onremove: () => {
@@ -362,6 +363,9 @@ export class TableTools {
   #outside = (event: PointerEvent) => {
     const target = event.target as HTMLElement | null;
     if (!target || !this.#panel || belongs(target, this.#panel.el, this.#bar)) return;
+    // What was being typed in the panel is kept: the field is left, and says so.
+    const typing = document.activeElement as HTMLElement | null;
+    if (typing && this.#panel.el.contains(typing)) typing.blur();
     this.closePanel();
     this.later();
   };

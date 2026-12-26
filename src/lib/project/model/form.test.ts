@@ -121,7 +121,7 @@ describe('the form of the texts', () => {
     expect(formInUpdate(new Uint8Array())).toBe(0);
   });
 
-  it('is the seventh in this version, in which an image can stand in the cell of a table', () => {
+  it('is the seventh in this version, in which an image can stand in the cell of a table and a caption have a shorter one', () => {
     // Raised with what is added to `project/model/schema.ts` that an earlier version does not know, and with
     // the snippets of the new shape, which no block or mark needs.
     expect(FORM).toBe(7);
@@ -195,6 +195,14 @@ describe('the form of the texts', () => {
     const cells = [[{ content: [], colspan: 1, rowspan: 1, header: false }]];
     writeBody(doc.getXmlFragment('text'), [{ kind: 'table', id: 't', rows: cells, width: 0 }]);
     expect(formOf(doc)).toBe(5);
+  });
+
+  it('is that of a shorter caption and of words that go with a field, where some are said', () => {
+    const { paragraph, field } = bodySchema.nodes;
+    const form = (block: Node) => formOfText(bodySchema.node('doc', null, [block]));
+    const caption = (short: string | null) => paragraph.create({ kind: 'caption', short });
+    expect([form(caption(null)), form(caption('Short'))]).toEqual([1, 7]);
+    expect(form(paragraph.create(null, field.create({ says: 'title' })))).toBe(4);
   });
 
   it('is asked of the marks of the words of a text too', () => {

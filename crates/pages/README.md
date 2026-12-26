@@ -479,7 +479,7 @@ how many there have been with the same before it in its paragraph, as that is pr
 what the writer wrote before it, with the count. All
 texts are counted together, but one in a box that is counted `anew`. What a list of
 figures lists is what has the word for a figure before its count, or the word that it
-says (`contents/label`). A picture, a table and a formula have no number of their own: what points to
+says (`contents/label`), by what the caption says, or by its shorter one (`short`). A picture, a table and a formula have no number of their own: what points to
 one says the first count in what is kept with it.
 
 **A box** (`BoxDesign`, `sheet.rs`):

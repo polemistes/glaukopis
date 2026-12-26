@@ -176,6 +176,8 @@ pub(super) struct Counts<'a> {
     /// By where its field stands in memory.
     pub of: HashMap<*const Inline, usize>,
     pub after: Vec<&'a [Inline]>,
+    /// What a list has for the captions that say one, by their counts.
+    pub short: HashMap<usize, &'a str>,
     /// Those that are counted together: by the text, where that is counted by itself, and by what stands before them.
     with: HashMap<(Option<usize>, String), usize>,
     /// How many each of them has, and which texts have some of them.
@@ -367,9 +369,13 @@ impl<'a> Reader<'a> {
 
     fn count_block(&mut self, n: usize, block: &'a Block, place: &Place) {
         match block {
-            Block::Paragraph { name, content, .. } => {
+            Block::Paragraph { name, content, short, .. } => {
                 if !is_draft(name, &self.doc.kinds) {
+                    let first = self.out.counts.len();
                     self.count_line(n, content, &|| place.clone());
+                    if let Some(short) = short.as_deref().map(str::trim).filter(|short| !short.is_empty()) {
+                        self.counts.short.extend((first..self.out.counts.len()).map(|count| (count, short)));
+                    }
                 }
             }
             Block::Table(table) => {

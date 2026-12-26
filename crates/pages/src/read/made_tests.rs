@@ -285,6 +285,23 @@ fn the_figures_and_the_tables_are_listed_by_the_words_that_they_are_counted_with
     assert_eq!(lines(&read, "Here"), lines(&read, "Figures"));
     assert_eq!(lines(&read, "Tables"), ["list-of-tables| Table 1 What it ate.>00"]);
 
+    // A caption that has a shorter one is there by that, with its number; the caption itself is as it was.
+    let captions = doc.sections.iter_mut().flat_map(|section| &mut section.blocks);
+    for caption in captions.filter(|block| matches!(block, Block::Paragraph { .. })) {
+        *caption = caption.clone().shortened("In short ");
+    }
+    let short = self::read(&doc, &Design::plain());
+    assert_eq!(lines(&short, "Figures")[0], "list-of-figures| Figure 1 In short>00");
+    assert_eq!(lines(&short, "Figures")[2], "list-of-figures| Figure 3 In short>00");
+    assert_eq!(lines(&short, "Tables"), ["list-of-tables| Table 1 In short>00"]);
+    let caption = |read: &Read| {
+        let of = read.items.iter().flat_map(|item| &item.kept).find_map(|kept| match &kept.what {
+            What::Text(text) => Some(text.ready.text.clone()),
+            _ => None,
+        });
+        of.unwrap()
+    };
+    assert_eq!(caption(&short), caption(&read));
 }
 
 /// A document with all that is told of it.

@@ -32,6 +32,7 @@ import {
   groupAt,
   captionsAsBegun,
   hasCaptionAt,
+  shortCaptionAt,
   removeGroup,
   withNewCaption,
 } from '$lib/editor/base/captions';
@@ -233,8 +234,9 @@ export interface TableNow {
   headerColumn: boolean;
   /** Where what the cells that are selected hold stands; nothing, where they differ. */
   align: Stand | 'left' | null;
-  /** Whether it has a caption. */
+  /** Whether it has a caption, and what a list has for that, where it is said. */
   captioned: boolean;
+  short: string;
   width: number;
   /** Where the table stands, and whether the text flows around it, where that is said of it. */
   stands: Stand;
@@ -269,6 +271,7 @@ export function tableNow(state: EditorState): TableNow | null {
     headerColumn: columnIsHeader(map, inner.table, 0),
     align,
     captioned: hasCaptionAt(state, around.pos),
+    short: shortCaptionAt(state, around.pos),
     width: tableWidth(around.node.attrs.width),
     stands: stand(around.node.attrs.align),
     flow: flow(around.node.attrs.flow),

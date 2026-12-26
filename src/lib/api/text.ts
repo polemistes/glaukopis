@@ -164,7 +164,7 @@ export type Stand = 'left' | 'center' | 'right';
  * are one stretch, numbered together, whatever their kinds (`lines.ts`).
  * `new` begins a new run of its kind, where two runs of one kind stand
  * together. `done` is said of a point to tick that is ticked, and of no
- * other paragraph. What is not said is left out when written.
+ * other paragraph; `short` of a caption. What is not said is left out when written.
  */
 export interface ParagraphBlock {
   kind: 'paragraph';
@@ -184,6 +184,8 @@ export interface ParagraphBlock {
   new?: true;
   /** A point to tick that is ticked. */
   done?: true;
+  /** What a list of figures or of tables has for a caption, instead of what it says. */
+  short?: string;
   content: Inline[];
 }
 

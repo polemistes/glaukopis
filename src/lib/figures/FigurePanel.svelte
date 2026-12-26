@@ -1,5 +1,5 @@
 <script lang="ts">
-  /** What can be said of an image: how wide it is, where it stands, what it shows, and whether it has a caption. */
+  /** What can be said of an image: how wide it is, where it stands, what it shows, and whether it has a caption and what a list has for that. */
   import ImageUp from '@lucide/svelte/icons/image-up';
   import Layers from '@lucide/svelte/icons/layers';
   import Trash2 from '@lucide/svelte/icons/trash-2';
@@ -23,6 +23,8 @@
     width: number;
     /** Whether it has a caption. */
     captioned: boolean;
+    /** What a list has for the caption, where that is said. */
+    short: string;
     /** Where it stands, and whether the text flows around it, where that is said of it; nothing where none can. */
     align: Stand;
     flow: Flow | null;
@@ -36,6 +38,7 @@
     onchange: (change: { alt?: string; width?: number; align?: Stand; flow?: Flow }) => void;
     /** It is given a caption, or let go of it. */
     oncaption: (on: boolean) => void;
+    onshort: (words: string) => void;
     onreplace: () => void;
     /** Another version of the image chosen: the figure shows it, in this document alone. */
     onversion: (file: FileView) => void;
@@ -49,6 +52,7 @@
     alt,
     width,
     captioned,
+    short,
     align,
     flow,
     usual,
@@ -58,6 +62,7 @@
     ontry,
     onchange,
     oncaption,
+    onshort,
     onreplace,
     onversion,
     onremove,
@@ -169,7 +174,7 @@
     />
   </div>
 
-  <CaptionSwitch on={captioned} onchange={oncaption} />
+  <CaptionSwitch on={captioned} {short} onchange={oncaption} {onshort} />
 
   <div class="actions">
     <button type="button" onclick={onreplace}>

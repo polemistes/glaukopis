@@ -54,7 +54,8 @@ use crate::written::times::now;
 /// said by a project with a field in a text, the fifth by one with a table
 /// or with things beside each other, whose captions are paragraphs, the
 /// sixth by one with words that are made a target, and the seventh by one with
-/// an image in the cell of a table.
+/// an image in the cell of a table, with a shorter caption for a list, or with
+/// words that go with a field.
 pub const FORMAT: u32 = 7;
 /// What the name of a project file ends in.
 pub const ENDING: &str = "glaukopis";

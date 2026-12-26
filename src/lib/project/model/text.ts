@@ -68,7 +68,7 @@ export function paragraph(
   more:
     | Pick<
         ParagraphBlock,
-        'indent' | 'numbering' | 'every' | 'side' | 'only' | 'from' | 'new' | 'done'
+        'indent' | 'numbering' | 'every' | 'side' | 'only' | 'from' | 'new' | 'done' | 'short'
       >
     | number = 0,
 ): ParagraphBlock {
@@ -84,6 +84,7 @@ export function paragraph(
     ...(said.from ? { from: said.from } : {}),
     ...(said.new ? { new: true as const } : {}),
     ...(said.done ? { done: true as const } : {}),
+    ...(said.short ? { short: said.short } : {}),
     content,
   };
 }
@@ -286,6 +287,7 @@ function paragraphOf(el: Y.XmlElement): ParagraphBlock {
     from: text(el.getAttribute('from') as unknown).trim() || undefined,
     new: (el.getAttribute('new') as unknown) === true ? true : undefined,
     done: (el.getAttribute('done') as unknown) === true ? true : undefined,
+    short: text(el.getAttribute('short') as unknown).trim() || undefined,
   });
 }
 

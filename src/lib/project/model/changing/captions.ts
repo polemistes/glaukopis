@@ -10,7 +10,8 @@ import * as Y from 'yjs';
 import type { Block, Inline, ParagraphBlock } from '$lib/api/text';
 import type { Spot } from '$lib/api/pages';
 import { blockElements, sayFormOf } from '../blocks';
-import { withCaptions, type Captioned } from '../captions';
+import { formOfSaid, raiseForm } from '../form';
+import { listedOf, withCaptions, type Captioned } from '../captions';
 import { captionSide } from '../families';
 import type { Project } from '../project.svelte';
 import { blocksOfElement, paragraph } from '../text';
@@ -75,6 +76,28 @@ function placeOf(p: Project, element: string, steps: Spot['steps']) {
   const holder = node instanceof Y.XmlElement ? (node.parent as Holder | null) : null;
   if (!of || !holder) return null;
   return { of, holder, at: (holder.toArray() as unknown[]).indexOf(node) };
+}
+
+/** The caption that a way leads to, or that by which a list has what it leads to. */
+function captionAt(p: Project, element: string, steps: Spot['steps']): Y.XmlElement | null {
+  const there = placeOf(p, element, steps);
+  if (there) {
+    const { from, to } = around(p, there.holder, there.at);
+    const parts = there.holder.toArray().slice(from, to) as Y.XmlElement[];
+    const isCount = (part: unknown) =>
+      part instanceof Y.XmlElement &&
+      part.nodeName === 'field' &&
+      (part.getAttribute('says') as unknown) === 'count';
+    const captions = parts.filter((_, n) => from + n !== there.at);
+    return listedOf(captions, (caption) => caption.toArray().some(isCount)) ?? null;
+  }
+  const body = p.fragment(element, 'body');
+  const node = body && sharedAt(shared, body, steps)?.node;
+  const isCaption =
+    node instanceof Y.XmlElement &&
+    node.nodeName === 'paragraph' &&
+    captionSide(kindOfPart(node), p.passageKinds);
+  return isCaption ? node : null;
 }
 
 /** Which of those beside it a way leads to; nothing where it is to no such place. */
@@ -151,6 +174,28 @@ export const captionChanges = {
         out.push(besideWay(steps, n - at));
       }
     return out;
+  },
+
+  /**
+   * What a list has for a caption: that which a way leads to, or that of what it leads to. Nothing said is no words,
+   * and nothing where there is no caption there.
+   */
+  shortCaption(this: Project, element: string, steps: Spot['steps']): string | null {
+    void this.nodes.get(element);
+    const caption = captionAt(this, element, steps);
+    return caption && String((caption.getAttribute('short') as unknown) ?? '');
+  },
+
+  /** Says it, or with no words that the list has what the caption says. */
+  setShortCaption(this: Project, element: string, steps: Spot['steps'], words: string) {
+    const caption = captionAt(this, element, steps);
+    const short = words.trim();
+    if (!caption || short === String((caption.getAttribute('short') as unknown) ?? '')) return;
+    this.transact(() => {
+      if (!short) return caption.removeAttribute('short');
+      if (caption.doc) raiseForm(caption.doc, formOfSaid({ short }));
+      caption.setAttribute('short', short);
+    });
   },
 
   /** An image, a table or an equation of an element as a text has it, with its captions about it; nothing where there is none such there. */

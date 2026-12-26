@@ -20,7 +20,7 @@ import {
 import { Mapping } from 'prosemirror-transform';
 import { ySyncPluginKey } from 'y-prosemirror';
 import type { Inline } from '$lib/api/text';
-import { captionKind, withCaptions, type Captioned } from '$lib/project/model/captions';
+import { captionKind, listedOf, withCaptions, type Captioned } from '$lib/project/model/captions';
 import { captionSide, type BasedKind } from '$lib/project/model/families';
 import { marksOf, marksSaid } from './field-marks';
 
@@ -86,6 +86,40 @@ export function groupAt(state: EditorState, pos: number): Group | null {
 
 export const hasCaptionAt = (state: EditorState, pos: number | undefined): boolean =>
   pos !== undefined && (groupAt(state, pos)?.nodes.length ?? 0) > 1;
+
+/** The caption of something that a list has it by, and where that stands. */
+function listedIn(state: EditorState, pos: number): { node: Node; pos: number } | undefined {
+  const group = groupAt(state, pos);
+  if (!group) return undefined;
+  let at = group.from;
+  const all = group.nodes.map((node) => ({ node, pos: (at += node.nodeSize) - node.nodeSize }));
+  const isCount = ({ type, attrs }: Node) => type.name === 'field' && attrs.says === 'count';
+  return listedOf(
+    all.filter(({ node }) => node !== group.thing),
+    ({ node }) => node.children.some(isCount),
+  );
+}
+
+/** What a list has for the caption of something, where that is said: nothing where it is not. */
+export const shortCaptionAt = (state: EditorState, pos: number | undefined): string =>
+  String((pos === undefined ? undefined : listedIn(state, pos))?.node.attrs.short ?? '');
+
+/** Says what a list is to have for the caption of something, or with nothing that it has what the caption says. What is selected stays so. */
+export function setShortCaption(pos: number, words: string): Command {
+  return (state, dispatch) => {
+    const caption = listedIn(state, pos);
+    const short = words.trim() || null;
+    if (!caption || (caption.node.attrs.short ?? null) === short) return false;
+    if (dispatch) {
+      const { tr, selection } = state;
+      tr.setNodeMarkup(caption.pos, undefined, { ...caption.node.attrs, short });
+      if (selection instanceof NodeSelection)
+        tr.setSelection(NodeSelection.create(tr.doc, selection.from));
+      dispatch(tr);
+    }
+    return true;
+  };
+}
 
 /** Where the cursor is to write on in a caption: at the end of the last. Nothing where there is none. */
 export function captionEnd(doc: Node, { from, nodes }: Pick<Group, 'from' | 'nodes'>) {

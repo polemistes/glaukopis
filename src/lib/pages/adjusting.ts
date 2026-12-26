@@ -33,6 +33,7 @@ import type { Captioned } from '$lib/project/model/captions';
 import { asStep, fromStep } from '$lib/document/design-paths';
 import { t } from '$lib/i18n';
 import type { Adjusted, Adjustment } from '$lib/project/model/changing/designs';
+import type { Project } from '$lib/project/model/project.svelte';
 import { isMade, sameWay } from '$lib/project/model/spots';
 import { elementName, styleTold, type About } from './told';
 import { hasPages, textOf } from './through/text-of';
@@ -310,6 +311,19 @@ export function captionedOf({
   const element = it?.place.element;
   if (!it || !of || !element || isMade(it.place.steps)) return null;
   return { of, element, steps: it.place.steps };
+}
+
+/** What a list has for the caption that is taken, or for that of the image or the table that is, with the way there: no words where that is not said, and nothing where there is no caption. */
+export function shortOf(
+  project: Project,
+  { way }: Pick<Taken, 'way'>,
+): { element: string; steps: Step[]; short: string } | null {
+  const text = stepOf(way) === 'thing' && way.thing?.kind === 'text' ? way.thing.place : undefined;
+  const thing = captionedOf({ way });
+  const { element, steps } = (thing?.of === 'equation' ? undefined : thing) ?? text ?? {};
+  if (!element || !steps || isMade(steps)) return null;
+  const short = project.shortCaption(element, steps);
+  return short === null ? null : { element, steps, short };
 }
 
 // ---- where it can hold ----

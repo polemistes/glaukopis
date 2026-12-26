@@ -213,6 +213,7 @@ taken and is said otherwise than in the design has rows of its own before them: 
 contains (`boxes/Contains.svelte`), what its text is in step with (`in-step/`), which box of a
 text it is (`through/BoxOf.svelte`), which of its pages it is on (`boxes/OnPages.svelte`), where an image, a table or an equation of a text
 stands (`moving/PlacedRows.svelte`), and the numbers of pages (`numbers/PageNumbersRows.svelte`);
+a caption, and what has one, has its shorter one (`panel/ShortCaption.svelte`), which is said in the text;
 and the document has where new texts go (`boxes/NewTextsIn.svelte`), and *Choices* first among its
 groups (`choosing/Choices.svelte`), and *Styles* last (`styles/StylesRows.svelte`). Such a row is a `panel/Field.svelte`.
 

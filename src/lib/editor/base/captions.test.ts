@@ -6,8 +6,17 @@ import { field } from '$lib/project/model/text';
 import type { Inline } from '$lib/api/text';
 import { bodySchema } from '$lib/project/model/schema';
 import { bodyPlugins } from '../plugins';
-import { captionsAsBegun, groupAt, hasCaptionAt, leaveCaption, setCaption } from './captions';
-import { insertEquation, insertFigure } from './commands';
+import {
+  captionsAsBegun,
+  groupAt,
+  hasCaptionAt,
+  leaveCaption,
+  setCaption,
+  setShortCaption,
+  shortCaptionAt,
+} from './captions';
+import { insertEquation, insertFigure, setKind } from './commands';
+import { enterKey } from './keys';
 import type { Captioned } from '$lib/project/model/captions';
 
 /** Captions in an editor of a text (`captions.ts`), with all that such an editor has. */
@@ -146,6 +155,59 @@ describe('the switch', () => {
     expect(shape(v)).toBe('[a (A) b (Figure #. )]');
     setCaption(at(v, 'a'), false)(v.state, v.dispatch);
     expect(shape(v)).toBe('[a b (Figure #. )]');
+  });
+});
+
+describe('what a list has for a caption', () => {
+  const press = (v: EditorView, pos: number, words: string) =>
+    setShortCaption(pos, words)(v.state, v.dispatch);
+
+  it('is said of the one with a count in it, and the image stays selected', () => {
+    const count = bodySchema.nodes.field.create({ says: 'count' });
+    const caption = paragraph.create({ kind: 'caption' }, [bodySchema.text('Plate '), count]);
+    const v = editor(
+      fig('a'),
+      p('A museum', 'caption'),
+      caption,
+      p('T', 'table-caption'),
+      tab('t'),
+    );
+    select(v, 'a');
+    expect(press(v, 0, ' A vase ')).toBe(true);
+    expect(v.state.doc.content.content.map((n) => n.attrs.short ?? '')).toEqual([
+      '',
+      '',
+      'A vase',
+      '',
+      '',
+    ]);
+    expect((v.state.selection as NodeSelection).node.attrs.id).toBe('a');
+    expect(shortCaptionAt(v.state, 0)).toBe('A vase');
+    // The same again is no change, and with no words it is said no more.
+    expect(press(v, 0, 'A vase')).toBe(false);
+    expect(press(v, 0, '')).toBe(true);
+    expect(shortCaptionAt(v.state, 0)).toBe('');
+    // Of a table with no count, the caption before it; and none where there is no caption.
+    press(v, at(v, 't'), 'Rows');
+    expect(shortCaptionAt(v.state, at(v, 't'))).toBe('Rows');
+    expect(press(editor(fig('a')), 0, 'A vase')).toBe(false);
+  });
+
+  it('goes along where the image is copied, stays with the first part of a caption, and goes with the kind', () => {
+    const v = editor(fig('a'), p('A vase', 'caption'));
+    press(v, 0, 'Vase');
+    select(v, 'a');
+    const { slice } = v.serializeForClipboard(v.state.selection.content());
+    expect(slice.content.child(1).attrs.short).toBe('Vase');
+    v.dispatch(v.state.tr.setSelection(TextSelection.create(v.state.doc, 4)));
+    enterKey(v.state, v.dispatch);
+    const said = () => v.state.doc.content.content.map((n) => n.attrs.short ?? null);
+    expect(said()).toEqual([null, 'Vase', null]);
+    v.dispatch(v.state.tr.setSelection(TextSelection.create(v.state.doc, 2)));
+    setKind('plate-caption', [{ id: 'plate-caption', basedOn: 'caption' }])(v.state, v.dispatch);
+    expect(said()).toEqual([null, 'Vase', null]);
+    setKind('quote')(v.state, v.dispatch);
+    expect(said()).toEqual([null, null, null]);
   });
 });
 

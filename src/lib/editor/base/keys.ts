@@ -103,6 +103,7 @@ export const enterKey: Command = (state, dispatch) => {
             kind: 'text',
             indent: 0,
             done: null,
+            short: null,
             ...leaves,
           })
           .scrollIntoView(),
@@ -127,8 +128,8 @@ export const enterKey: Command = (state, dispatch) => {
   } else if (after?.type.name === 'hard_break' && at === line.end) {
     tr.delete(at, at + 1);
   }
-  // A new point to tick is not ticked.
-  const attrs = { ...found.paragraph.attrs, new: null, done: null };
+  // A new point to tick is not ticked, and what stands for a caption in a list stays with its first part.
+  const attrs = { ...found.paragraph.attrs, new: null, done: null, short: null };
   tr.split(cut, 1, [{ type: found.paragraph.type, attrs }]);
   if (start && found.paragraph.attrs.done === true) {
     tr.setNodeMarkup(found.pos, undefined, { ...found.paragraph.attrs, done: null });

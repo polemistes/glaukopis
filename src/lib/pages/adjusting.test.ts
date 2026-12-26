@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { LookTold, MapBox, MapLine, MapThing, PageMap, TextPlace } from '$lib/api/pages';
+import { writeBody } from '$lib/project/model/blocks';
 import type { Adjusted } from '$lib/project/model/changing/designs';
 import { Project } from '$lib/project/model/project.svelte';
+import { paragraph } from '$lib/project/model/text';
 import { PROJECT } from '$lib/project/model/types';
 import {
   asked,
@@ -15,6 +17,7 @@ import {
   namesAt,
   placeFor,
   placesOf,
+  shortOf,
   targetOf,
   type Dial,
   type Place,
@@ -541,6 +544,32 @@ describe('what is said', () => {
     const look = { look: { top: 60 }, paths: { top: 'pages/text/top' } } as unknown as LookTold;
     const margin = dialOf(onPage({}, page(), look), 'top')!;
     expect([less(3, margin), less(2.8, margin)]).toEqual([true, false]);
+  });
+});
+
+describe('what a list has for a caption', () => {
+  it('is of the caption that is taken, and of the image or the table that has one, but of no equation', () => {
+    const q = new Project(null);
+    q.begin('The sea');
+    const element = q.addChild(PROJECT, { title: 'Waves', body: '' })!;
+    const image = { file: 'a', extension: 'png', name: '', alt: '', width: 100 };
+    writeBody(q.fragment(element, 'body')!, [
+      { kind: 'figure', id: 'f', ...image },
+      paragraph([], 'caption', { indent: 0, short: 'A wave' }),
+      paragraph([]),
+      { kind: 'equation', id: 'e', tex: 'a' },
+      paragraph([], 'caption'),
+      { kind: 'figure', id: 'g', ...image },
+    ]);
+    const at = (kind: MapThing['kind'], block: number) => {
+      const place = { element, steps: [{ block }] };
+      return shortOf(q, { way: { page: 1, thing: { kind, place, style: 'text' } } });
+    };
+    const there = { element, short: 'A wave' };
+    expect(at('picture', 0)).toEqual({ ...there, steps: [{ block: 0 }] });
+    expect(at('text', 1)).toEqual({ ...there, steps: [{ block: 1 }] });
+    expect(at('text', 4)?.short).toBe('');
+    expect([at('text', 2), at('formula', 3), at('picture', 5)]).toEqual([null, null, null]);
   });
 });
 

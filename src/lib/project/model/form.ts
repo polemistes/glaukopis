@@ -37,7 +37,8 @@ import * as Y from 'yjs';
  * fourth came with the fields in a text: the number of the page, the title, a count.
  * The fifth came with captions that are paragraphs: a table without what was said
  * of it in it, and a row that has them among its things. The sixth came with words
- * that are made a target. The seventh came with images in the cells of a table.
+ * that are made a target. The seventh came with images in the cells of a table,
+ * with what a list has for a caption, and with words that go with a field.
  *
  * The core has the same number in two places, `FORMAT` in `projectfile.rs` and
  * `FORM` in `sync/mod.rs`, and both are raised with it.
@@ -60,6 +61,15 @@ export const FORM_OF_IMAGE_IN_CELL = 7;
 
 const isCell = (node: Node | null | undefined): boolean =>
   node?.type.name === 'table_cell' || node?.type.name === 'table_header';
+
+/** So with what is said of such a thing or of a paragraph: an editor of an earlier form takes it away as soon as that is changed. */
+const SINCE_SAID: Readonly<Record<string, number>> = { short: 7, before: 7, after: 7 };
+
+export function formOfSaid(attrs: Readonly<Record<string, unknown>>): number {
+  let form = 1;
+  for (const name in SINCE_SAID) if (attrs[name]) form = Math.max(form, SINCE_SAID[name]);
+  return form;
+}
 
 /** The map of a document that says its form. */
 const NAME = 'form';
@@ -94,7 +104,7 @@ export function raiseForm(doc: Y.Doc, to: number): void {
 function formIn(piece: Node | Fragment, inCell = false): number {
   let form = 1;
   piece.descendants((node, _pos, parent) => {
-    form = Math.max(form, formOfNode(node.type.name));
+    form = Math.max(form, formOfNode(node.type.name), formOfSaid(node.attrs));
     if (node.type.name === 'figure' && (inCell || isCell(parent)))
       form = Math.max(form, FORM_OF_IMAGE_IN_CELL);
     for (const mark of node.marks) form = Math.max(form, formOfMark(mark.type.name));

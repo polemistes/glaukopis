@@ -19,6 +19,8 @@
     onchange: (change: { width?: number; align?: Stand; flow?: Flow }) => void;
     /** It is given a caption, or let go of it. */
     oncaption: (on: boolean) => void;
+    /** What a list has for the caption is said. */
+    onshort: (words: string) => void;
     /** It is put beside what is before it, or stands by itself again. */
     onbeside: () => void;
     onalone: () => void;
@@ -26,7 +28,8 @@
     onclose: () => void;
   }
 
-  let { tools, ontry, onchange, oncaption, onbeside, onalone, onremove, onclose }: Props = $props();
+  let { tools, ontry, onchange, oncaption, onshort, onbeside, onalone, onremove, onclose }: Props =
+    $props();
 
   const now = $derived(tools.now);
   const usual = $derived(tools.usual());
@@ -103,7 +106,12 @@
     </div>
   </div>
 
-  <CaptionSwitch on={now?.captioned ?? false} onchange={oncaption} />
+  <CaptionSwitch
+    on={now?.captioned ?? false}
+    short={now?.short ?? ''}
+    onchange={oncaption}
+    {onshort}
+  />
 
   <Placing
     kind="table"

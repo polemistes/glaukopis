@@ -52,8 +52,6 @@ Of 23 and 24 the owner makes a plan of their own later.
 
 ## Contents, and words that the design puts in
 
-28. **A list of figures always has the whole caption.** An element can have a shorter name for such places, a figure
-    not. Where: `made.rs`.
 29. **The head of the page over the notes at the end cannot say which pages they are to**, *Notes to pages 12–30*. Where:
     the fields in `running.rs`.
 30. **In the words of a box, what stands between two fields is printed though one is empty**: *Anna Berg, , Oslo*. All

@@ -172,7 +172,8 @@ function paragraphAttrs(p: ParagraphBlock): string {
     (p.only ? ` data-only="${escape(p.only)}"` : '') +
     (p.from ? ` data-from="${escape(p.from)}"` : '') +
     (p.new ? ' data-new' : '') +
-    (p.done ? ' data-done' : '')
+    (p.done ? ' data-done' : '') +
+    (p.short ? ` data-short="${escape(p.short)}"` : '')
   );
 }
 
