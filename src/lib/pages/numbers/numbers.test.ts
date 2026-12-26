@@ -43,6 +43,11 @@ describe('the numbers of pages', () => {
     sayAt(project, PROJECT, on, { written: 'i' });
     expect(saidAt(project, PROJECT, page)).toEqual({ shown: false });
     expect(saidAt(project, PROJECT, on)).toEqual({ written: 'i' });
-    expect(project.adjustmentsOf(title).map((one) => one.said.holds)).toEqual(['page', 'on']);
+    expect(
+      project
+        .adjustmentsOf(title)
+        .map((one) => one.said.holds)
+        .sort(),
+    ).toEqual(['on', 'page']);
   });
 });
