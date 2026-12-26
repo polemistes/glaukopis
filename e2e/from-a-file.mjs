@@ -98,8 +98,9 @@ try {
   await drop(book, '[data-start]');
   await app.waitFor('dialog [data-type-choose]', 20000);
   await sleep(500);
-  const now = await app.text('dialog [data-type-choose]');
-  check('the type is asked, the plain document until another is chosen', now.trim() === 'Plain document', now);
+  await app.screenshot('from-a-file-0-asked.png');
+  const now = await app.exec(`return document.querySelector('dialog [data-type-choose]').textContent.trim()`);
+  check('the type is asked, the plain document until another is chosen', now === 'Plain document', JSON.stringify(now));
   check('what the headings become is not asked of a type without levels', (await depths()).length === 0);
   const said = await numbers();
   check(
