@@ -1502,8 +1502,9 @@ fn say_list(design: &Design, run: &Run, list: &[InRow], say: &mut BTreeMap<Strin
     }
 }
 
-/// What says nothing of the pages after the first of an element has those of
-/// the document: where those are another, it is said what it had.
+/// An element that has a first page of its own and says nothing of those after it has those of
+/// the document: where those are another, it is said what it had. One that says only where it begins has none of its own,
+/// and is not to have any for this.
 fn keep_the_others(design: &Design, then: &[InRow], say: &mut BTreeMap<String, Value>) {
     let had = design.pages_of(None)[1..].to_vec();
     if had == then || then.iter().any(|one| one.repeats.is_some()) {
@@ -1511,7 +1512,7 @@ fn keep_the_others(design: &Design, then: &[InRow], say: &mut BTreeMap<String, V
         return;
     }
     for (key, used) in &design.uses {
-        if key != ALL && used.then.is_empty() {
+        if key != ALL && !used.page.is_none() && used.then.is_empty() {
             say.insert(format!("uses/{}/then", step_of(key)), row_said(&had));
         }
     }

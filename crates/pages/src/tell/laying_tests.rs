@@ -111,6 +111,25 @@ fn a_page_that_is_added_is_empty_and_the_text_goes_on_after_it() {
 }
 
 #[test]
+fn a_page_is_put_where_it_is_asked_for_among_chapters_that_begin_on_a_new_page() {
+    let all = doc(["a", "b", "c", "d"].map(|id| told(id, 1, if id == "c" { 900 } else { 30 })).to_vec());
+    let d = design(json!({"uses": {"level-1": {"begins": "page"}}}));
+    let before = names(&book(&all, &d));
+    assert!(before.len() > 5, "{before:?}");
+    for page in 1..=before.len() {
+        let (_, after, laid) = lay_on(&all, &d, page, Laying::After { id: "x".into() });
+        let mut asked = before.clone();
+        asked.insert(page, own("x"));
+        assert_eq!((names(&after), laid.page), (asked, page + 1), "after {page}");
+        // A design made of the page is that of the page, and of no other.
+        let (_, after, _) = lay_on(&all, &d, page, Laying::Make { id: "x".into(), name: "Quiet".into() });
+        let mut asked = before.clone();
+        asked[page - 1] = own("x");
+        assert_eq!(names(&after), asked, "made of {page}");
+    }
+}
+
+#[test]
 fn a_page_is_put_after_text_whose_last_letter_is_of_several_bytes() {
     let words = "οὐκ οἶδα, ὦ ἄνδρες Ἀθηναῖοι, αὐτὸς δ’ οὖν ὀλίγου ἐμαυτοῦ ἐπελαθόμην ὑπὸ";
     let greek = doc(vec![section("a", 1, "Of a", vec![para(vec![text(words)])])]);
