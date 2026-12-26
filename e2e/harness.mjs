@@ -1057,6 +1057,12 @@ export class App {
     await sleep(150);
   }
 
+  /** Shows one of the three lists of the pane at the left, by its name: Documents, References or Files. */
+  async list(name) {
+    await this.click(`[data-list-names] [role="radio"][aria-label="${name}"]`);
+    await sleep(200);
+  }
+
   /** To the start screen, where no document is open: the document open is let go. */
   async home() {
     // A dialog over the view, such as the settings, is closed first, as Ctrl+1 used to close it.

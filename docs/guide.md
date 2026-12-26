@@ -5,11 +5,11 @@ a thesis, a novel, a play, a report, a letter. The work is done in one place:
 working out what you think, collecting what you have read, writing, and
 producing the finished text in the form it is to be published in.
 
-It has two places, reached from the row at the top of the window: the **documents**,
-one for each piece of writing, with the **Inbox** among them, where anything
-that comes from outside is made a document before it has a place; and the
-**library**, which is the same for all documents and holds your references
-and your files.
+It holds three things, each with a list of its own at the left of the window: the
+**documents**, one for each piece of writing, with the **Inbox** among them, where
+anything that comes from outside is made a document before it has a place; the
+**references**; and the **files**. The last two are the same for all documents, and
+together they are called the library.
 
 Every window that opens over the others, such as the settings or the window
 that reads a PDF, can be moved by dragging its title, to see what lies under
@@ -74,7 +74,15 @@ own (see *One tree, entered anywhere*).
 
 Everything is saved as you work. There is nothing to press.
 
-**The list of documents** stands at the left: **Surfaces** at the top (see
+**The pane at the left** has three lists, and shows one of them: **Documents**,
+**References** and **Files**, by their names at its top or by **Ctrl+1**,
+**Ctrl+2** and **Ctrl+4**, which show the pane too where it is hidden. Under
+**References** stand your collections, and under **Files** the types and the
+folders of your files (see *The library*). Choosing a list changes nothing else
+in the window: what is in view stays until you press something in the list, and is
+marked in it. Where the pane is narrow, the two lists that are not shown are icons.
+
+**The list of documents** has **Surfaces** at the top (see
 *Surfaces*), then the **Inbox** (see *The Inbox*), then the folders and the
 documents in them. The chevron before a document unfolds its tree under it, and the
 chevron before an element what is under that; nothing unfolds by itself,
@@ -82,13 +90,13 @@ not when a document is opened either, and what you unfold stays so until you
 fold it. The element in view is marked where it is in sight. A click on a
 document opens it, and a click on an element enters it (see *One tree,
 entered anywhere*).
-**Ctrl+Shift+L**, or the button after the house and the library at the left
-of the row at the top of the window, hides it and shows it again; its edge can be dragged to make it
+**Ctrl+Shift+L**, or the button after the house at the left of the row at the top
+of the window, hides the pane and shows it again; its edge can be dragged to make it
 wider. It stays as you leave it.
 
 ### Many documents
 
-The list is where documents are kept, opened and closed. At its head, the
+The list of documents is where they are kept, opened and closed. At its head, the
 **+** has **New document…**, **New folder**, **Join a shared document…**, **A
 document from a file…**, **Import a Glaukopis file…** and **Import an Org
 file…**; the **⋯** beside it has the deleted documents, with their number,
@@ -189,17 +197,18 @@ Glaukopis runs; in a document they undo what was written.
 
 **New window**, in the **⋯** at the head of the list of documents, or
 **Ctrl+Shift+N**, opens another window with the start screen, a little down
-and to the right of the one you are in. **Open in a new window**, in a
-document's menu, opens the document there. Every window shows the same
+and to the right of the one you are in. **Open in a new window**, in the
+menu of a document, of a collection or of a folder of files, opens it there. Every window shows the same
 documents and the same library. A document may be open in two windows at once,
 and it is one document: what you write in one is in the other at once. Undo
-in a window undoes what was written in that window. The list of documents
+in a window undoes what was written in that window. The pane at the left
 is each window's own, shown or hidden and as wide as you made it there,
 since what room there is differs from window to window; a new window begins
-with the list as the window it came from has it. Closing a window closes
+with the pane as the window it came from has it, and shows the list of what it
+opens with. Closing a window closes
 it alone, saving what it holds; closing the last ends Glaukopis, and the
-next start opens one window, where the last window closed was and with its
-list of documents as that window had it. Starting
+next start opens one window, where the last window closed was and with the
+pane at the left as that window had it. Starting
 Glaukopis again while it runs opens a new window of the one that runs, and
 brings it to the front.
 
@@ -218,7 +227,7 @@ the right button gives the document's menu. With no document
 at all, it welcomes you, with **Begin a document** and the other ways to
 begin. A file dropped on it becomes a document of its own.
 
-The house at the top left and **Ctrl+1** go back to the document you were in, at
+The house at the top left goes back to the document you were in, at
 the element and in the view you left; from there, closing the document comes
 to the start screen.
 
@@ -3750,13 +3759,10 @@ nothing about your references is locked into Glaukopis. Files that belong to
 references, such as the PDF of an article, are copied into the library when
 they are added. Glaukopis does not depend on where they came from.
 
-The library stays as you left it while Glaukopis runs. The book in the row
-at the top and **Ctrl+2** go back to the references or the files, whichever you were in,
-at the collection or the folder you had open and the entry or the file you
-had selected, with the word you searched for, the filters, the order and the
-folders folded in the tree as they were, and the list scrolled to where it
-was; the switch in the row over it goes to each as it was left. Looking at
-a file in a view and coming back costs no finding of the way again.
+The references are reached from their list at the left of the window (**Ctrl+2**):
+**All references** shows them all, and a collection those in it. The word you searched
+for, the filters and the order stay when another collection is chosen, and while
+Glaukopis runs, and so do the collections folded in the list.
 
 **New reference** opens a form with the fields that are usual for the kind of
 publication. Other fields are added from **Add field**. The entry as it
@@ -3880,8 +3886,8 @@ the next section is about.
 
 The library keeps files as well as references: the PDFs of articles and
 books, scans and photographs of pages, papers in Word or OpenDocument,
-ebooks, and anything else you want at hand. **Files**, in the row at the
-top of the library beside *References*, shows them all (Ctrl+4). A file is copied into
+ebooks, and anything else you want at hand. Their list is **Files**, at the left of
+the window (**Ctrl+4**), where **All files** shows them all. A file is copied into
 the library when it is taken in, and Glaukopis does not depend on where it
 came from. A file that is a program or a script is kept as any other, and
 is not opened from Glaukopis, which starts no programs.
@@ -5779,7 +5785,7 @@ glass turns to the text and searches it.
 ### Searching through everything
 
 The field at the top of the list of documents searches all you have written,
-in all documents. **Ctrl+Shift+F** puts the cursor there, and shows the list
+in all documents. **Ctrl+Shift+F** puts the cursor there, wherever you are, and shows the list
 if it was hidden. What is found stands in the list, in the place of the tree:
 by document, and within it by the tree under the document, each with the words
 around it. Choose one, and the document opens beside the list there, with the
@@ -6710,13 +6716,13 @@ finds a command by its name, and does it.
 | --- | --- |
 | **Ctrl+/** | All the keys, by where they hold; also the keyboard in the row at the top |
 | **Ctrl+K** | Commands: anything that has a key, and some that have none, found by its name |
-| **Ctrl+1**, **Ctrl+2**, **Ctrl+4** | The documents; the references of the library; the files of the library |
+| **Ctrl+1**, **Ctrl+2**, **Ctrl+4** | The list at the left: the documents; the references; the files. What is marked there has the focus |
 | **Ctrl+,** | Settings, in a window over what is open; closing it leaves you where you were |
 | **Ctrl+D** | Diagram or text |
 | **Ctrl+T** | The pages, or the text again |
 | **Alt+Shift+Up** | Up to the element over this one, in the diagram and in the text; from the top of a document, to its row in the list of documents |
 | **Ctrl+Shift+O** | The outline beside the text |
-| **Ctrl+Shift+L** | The list of documents at the left: hide it, or show it again; also the button after the house and the library in the row at the top |
+| **Ctrl+Shift+L** | The pane at the left: hide it, or show it again; also the button after the house in the row at the top |
 | **Ctrl+P** | Print: what is typeset in the side you are in, or the file shown in it |
 | **Ctrl+E** | Export: what is typeset in the side you are in, as a file |
 | **Ctrl++**, **Ctrl+-**, **Ctrl+0** | In the pages of a document: larger, smaller, as large as on paper where there is room. In a file: larger pages, smaller pages, pages as wide as the pane |

@@ -102,7 +102,7 @@ try {
   check('a document renamed in one window has its new name in the other’s list', names.includes('Notes, renamed'), names.join(', '));
   const favs = await until(() => favouriteNames(app), (n) => n.includes('Shared notes'));
   check('a favourite made in one window is in the other’s list', favs.includes('Shared notes'), favs.join(', '));
-  await app.keys(['Control', '2']);
+  await app.go('#/library');
   await app.waitFor('.library', 8000);
   const library = await until(
     () => app.exec(`return document.querySelector('.library')?.textContent ?? ''`),
@@ -121,7 +121,7 @@ try {
   await until(shown, (s) => s);
   const before = await width();
   await app.exec(
-    `document.querySelector('[role="separator"][aria-label="Between the list of documents and the document"]').focus(); return null;`,
+    `document.querySelector('[role="separator"][aria-label="Between the list and the view"]').focus(); return null;`,
   );
   await app.keys(['Shift', 'ArrowRight']);
   const wider = await until(width, (w) => w > before);

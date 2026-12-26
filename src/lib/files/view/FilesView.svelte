@@ -2,12 +2,12 @@
   /**
    * The files of the library, in the library's place: the files of the folder
    * in view, and the file selected at the right, its details or the file
-   * itself viewed. The folders stand at the left, and are handed in.
+   * itself viewed. The folders stand in the pane at the left of the window.
    * Files are taken in from the head, or dropped here; any type is taken,
    * and what can be done with one depends on its type (`tool-items.ts`).
    */
   import { open } from '@tauri-apps/plugin-dialog';
-  import { onMount, tick, untrack, type Snippet } from 'svelte';
+  import { onMount, tick, untrack } from 'svelte';
   import ArrowDownUp from '@lucide/svelte/icons/arrow-down-up';
   import ChevronDown from '@lucide/svelte/icons/chevron-down';
   import FileStack from '@lucide/svelte/icons/file-stack';
@@ -60,6 +60,7 @@
   import { ALL_COLUMNS, canTakeOut, firstDescending, toggled } from '$lib/state/file-columns';
   import PanelRight from '@lucide/svelte/icons/panel-right';
   import FileReader from './FileReader.svelte';
+  import { showList } from '$lib/sides/list.svelte';
   import { anyProject, tabsItems } from '$lib/sides/show';
   import { files, storedOf } from '../store.svelte';
   import {
@@ -83,13 +84,9 @@
   interface Props {
     /** All that the view shows: where it is, what is selected, and how it was left. */
     showing: FilesShown;
-    /** What stands at the left of it, with the line between. */
-    tree?: Snippet;
-    /** A new folder is asked for, in the folder given or at the top. */
-    onnewfolder?: (parent: string | null) => void;
   }
 
-  let { showing = $bindable(), tree, onnewfolder }: Props = $props();
+  let { showing = $bindable() }: Props = $props();
 
   let searchField = $state<HTMLInputElement>();
   let list = $state<ReturnType<typeof FileList>>();
@@ -202,14 +199,25 @@
     if (!projects.loaded) void projects.load();
   });
 
-  /** Brings a file into view. */
-  export function scrollTo(hash: string) {
-    list?.scrollTo(hash);
-  }
+  // The file that is asked for is selected and brought into view, once the files are known. What is
+  // selected meanwhile takes its place.
+  $effect(() => {
+    const { wanted } = showing;
+    if (!wanted || !files.loaded) return;
+    untrack(() => {
+      showing.wanted = null;
+      if (files.get(wanted)) showing.selection = [wanted];
+    });
+    void tick().then(() => list?.scrollTo(wanted));
+  });
+  $effect(() => {
+    if (showing.selection.length) untrack(() => (showing.wanted = null));
+  });
 
-  // What is selected must exist.
+  // What is selected must exist, and so must the folder.
   $effect(() => {
     if (!files.loaded) return;
+    if (showing.folder !== folderId) untrack(() => (showing.folder = folderId));
     const present = showing.selection.filter((h) => files.get(h));
     if (present.length !== showing.selection.length) showing.selection = present;
   });
@@ -426,7 +434,11 @@
       {
         label: folder ? t('files-folder-new-in', { name: folder.name }) : t('files-folder-new'),
         icon: FolderPlus,
-        action: () => onnewfolder?.(folderId),
+        // Named in the tree, in the pane at the left.
+        action: () => {
+          showList('files');
+          filesUi.folderAsked = { parent: folderId };
+        },
       },
       { kind: 'separator' },
       ...(filesUi.lastDone
@@ -588,15 +600,12 @@
 
 <div
   class="files-view"
-  style:--side="{columns.side}px"
   style:--detail="{viewed ? columns.viewer : columns.detail}px"
   use:dropTarget={{
     accepts: ['files'],
     ondrop: (e) => void takeIn(e.payload.data as string[], folderId, true).then(taken),
   }}
 >
-  {@render tree?.()}
-
   <section class="middle" bind:this={middle} aria-label={t('files-title')}>
     <header>
       <div class="search">
@@ -861,13 +870,11 @@
 {/if}
 
 <style>
-  /* The columns at the sides are as wide as they were dragged to be, the
-     same as for the references; in a narrow window they give way first. */
+  /* The column at the right is as wide as it was dragged to be, the same
+     as for the references; in a narrow window it gives way first. */
   .files-view {
     display: grid;
-    grid-template-columns:
-      minmax(0, var(--side)) auto minmax(360px, 1fr) auto
-      minmax(0, var(--detail));
+    grid-template-columns: minmax(360px, 1fr) auto minmax(0, var(--detail));
     height: 100%;
     min-height: 0;
   }
@@ -877,7 +884,6 @@
   @media (max-width: 760px) {
     .files-view {
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      grid-template-rows: auto minmax(0, 1fr);
     }
     .files-view > :global(.divider) {
       display: none;

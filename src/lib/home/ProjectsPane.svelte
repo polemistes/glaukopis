@@ -1,16 +1,22 @@
 <script lang="ts">
   /**
-   * The list of projects at the left: the one place where
-   * the folders, the projects and the elements are shown as a tree. One
-   * click opens a project; the project of each side of the window is marked,
-   * with its tree under it down to the element in view there. Its head has
-   * the start of the row at the top of the window, and begins,
+   * The pane at the left, with three lists, of which one is shown: the
+   * documents, the collections of the references, and the folders of the
+   * files. Choosing another list changes nothing else. What each side of the
+   * window shows is marked in its list.
+   *
+   * The list of projects is the one place where the folders, the projects and
+   * the elements are shown as a tree. One click opens a project; under the
+   * project of each side is its tree, down to the element in view there. Its
+   * head has the start of the row at the top of the window, and begins,
    * joins and opens projects, and shows the deleted ones and the project of
-   * all the projects. It stands outside the view of a project, so
-   * that it stays as it was when another is opened; whether it is shown, and
-   * how wide, the settings remember.
+   * all the projects.
+   *
+   * The pane stands outside the views, so that it stays as it was when
+   * another is opened; whether it is shown, and how wide, the settings
+   * remember.
    */
-  import { onMount } from 'svelte';
+  import { onMount, tick, untrack } from 'svelte';
   import Ellipsis from '@lucide/svelte/icons/ellipsis';
   import Plus from '@lucide/svelte/icons/plus';
   import type { ProjectInfo } from '$lib/api/projects';
@@ -21,10 +27,16 @@
   import { projects } from '$lib/projects/projects.svelte';
   import { router } from '$lib/state/router.svelte';
   import type { MapMode } from '$lib/api/arrangement';
+  import CollectionTree from '$lib/library/CollectionTree.svelte';
+  import { library } from '$lib/references/library.svelte';
+  import FolderTree from '$lib/files/view/FolderTree.svelte';
+  import { files } from '$lib/files/store.svelte';
   import Divider from '$lib/ui/Divider.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';
   import Spinner from '$lib/ui/Spinner.svelte';
-  import { listPane, PANE_WIDTH, paneWidth } from '$lib/sides/list.svelte';
+  import { listPane, listUi, PANE_WIDTH, paneWidth } from '$lib/sides/list.svelte';
+  import { viewing } from '$lib/sides/viewing.svelte';
+  import ListNames from './ListNames.svelte';
   import { ProjectActions } from './project-actions.svelte';
   import ProjectActionsHost from './ProjectActionsHost.svelte';
   import ProjectList from './ProjectList.svelte';
@@ -56,6 +68,25 @@
     if (!projects.loaded) void projects.load();
   });
 
+  // The list asked for by its key: the row that is marked takes the focus, else the first, once what
+  // the list shows is read. The list of projects does it itself, since it draws only what is in view.
+  $effect(() => {
+    const { which } = listPane;
+    if (!listUi.markedAsked || which === 'documents') return;
+    if (!(which === 'references' ? library.loaded : files.loaded)) return;
+    untrack(() => {
+      listUi.markedAsked = false;
+      void tick().then(() => {
+        const rows = pane?.querySelector('[data-list]');
+        const row =
+          rows?.querySelector<HTMLElement>('[data-marked]') ??
+          rows?.querySelector<HTMLElement>('[data-place-row]');
+        row?.focus();
+        row?.scrollIntoView({ block: 'nearest' });
+      });
+    });
+  });
+
   // A paste while a row of the list has the focus is a document in the folder that receives.
   let pane = $state<HTMLElement>();
   onMount(() => watchPastes(() => pane));
@@ -64,7 +95,7 @@
 <aside
   class="projects-pane"
   data-projects-pane
-  aria-label={t('home-pane')}
+  aria-label={t('home-lists')}
   style:width="{width}px"
   bind:this={pane}
 >
@@ -72,30 +103,51 @@
   <header>
     <RowStart />
     <div class="spring"></div>
-    <IconButton
-      label={t('home-new-menu')}
-      size="sm"
-      data-projects-new
-      onclick={(e) => actions.newMenu(e.currentTarget)}
-    >
-      <Plus size={15} />
-    </IconButton>
-    <IconButton
-      label={t('home-page-menu')}
-      size="sm"
-      data-projects-more
-      onclick={(e) => actions.moreMenu(e.currentTarget)}
-    >
-      <Ellipsis size={15} />
-    </IconButton>
+    <!-- Of the documents: the other lists have their own +. -->
+    {#if listPane.which === 'documents'}
+      <IconButton
+        label={t('home-new-menu')}
+        size="sm"
+        data-projects-new
+        onclick={(e) => actions.newMenu(e.currentTarget)}
+      >
+        <Plus size={15} />
+      </IconButton>
+      <IconButton
+        label={t('home-page-menu')}
+        size="sm"
+        data-projects-more
+        onclick={(e) => actions.moreMenu(e.currentTarget)}
+      >
+        <Ellipsis size={15} />
+      </IconButton>
+    {/if}
   </header>
-  <div class="body">
+  <ListNames value={listPane.which} {width} onchange={(which) => (listPane.which = which)} />
+  <!-- The documents stay while another list is shown, as they were folded and scrolled. -->
+  <div class="body" hidden={listPane.which !== 'documents'}>
     {#if projects.loaded}
       <ProjectList {actions} {sides} {onenter} search surfaces />
     {:else}
       <div class="centre"><Spinner size={18} /></div>
     {/if}
   </div>
+  {#if listPane.which === 'references'}
+    <nav class="body" data-list="references" aria-label={t('library-collections')}>
+      <CollectionTree
+        shown={viewing.collections}
+        onselect={(id) => router.go({ view: 'library', collection: id ?? undefined })}
+      />
+    </nav>
+  {:else if listPane.which === 'files'}
+    <nav class="body" data-list="files" aria-label={t('files-folders')}>
+      <FolderTree
+        shown={viewing.folders}
+        onselect={(id) => router.go({ view: 'files', folder: id ?? undefined })}
+        ontype={(type) => router.go({ view: 'files', type })}
+      />
+    </nav>
+  {/if}
 </aside>
 <Divider
   label={t('home-pane-between')}
@@ -132,6 +184,9 @@
     min-height: 0;
     overflow-y: auto;
     padding: 8px 6px 0;
+  }
+  .body[hidden] {
+    display: none;
   }
   .centre {
     display: flex;

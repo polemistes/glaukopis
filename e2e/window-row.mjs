@@ -1,15 +1,13 @@
 // The row over the window: no rail; the
-// places of the window in the row at its top, the house, the library
-// and the list's button at its start, Help (where it is offered), the keys and the
-// settings at its end, in that
+// places of the window in the row at its top, the house and the list's button
+// at its start, Help (where it is offered), the keys and the settings at its end, in that
 // order, in every view: the start screen with the list shown (the start in
 // the list's head) and hidden (the start in the row over it), a document with
-// the list shown and hidden, the library and its files. Each place is lit
-// where it should be and goes where it goes; the list's button is disabled
-// where there is no list; the switch References | Files stands in the row
-// over the library and its files. The search through everything is no place
-// of the row: Ctrl+Shift+F from the library goes to the field of the list of
-// documents. Screenshots of each view, and of a document with two sides in the
+// the list shown and hidden, the references and the files. Each place is lit
+// where it should be and goes where it goes. The pane at the left has three
+// lists, chosen by their names or by Ctrl+1, 2 and 4, and choosing one changes
+// nothing else. The search through everything is no place of the row:
+// Ctrl+Shift+F shows the list of documents with the cursor in its field, wherever one is. Screenshots of each view, and of a document with two sides in the
 // light, the dark and the mellow theme.
 
 import { App, helpOffered, sleep } from './harness.mjs';
@@ -38,7 +36,7 @@ const places = (app) =>
   );
 /** The end of the row: with Help where Help is offered (it is not, for now: the harness reads the switch). */
 const END = helpOffered ? ['help', 'keys', 'settings'] : ['keys', 'settings'];
-const ORDER = ['projects', 'library', 'list', ...END].join(' ');
+const ORDER = ['projects', 'list', ...END].join(' ');
 const order = (shown) => shown.map((p) => p.place).join(' ');
 const lit = (shown) => shown.filter((p) => p.lit).map((p) => p.place).join(' ');
 const at = (shown, place) => shown.find((p) => p.place === place);
@@ -47,7 +45,7 @@ const inOneLine = (app) =>
   app.exec(
     `const ps = Array.from(document.querySelectorAll('[data-row-start] .place, [data-row-end] .place')).map((p) => p.getBoundingClientRect());
      const bar = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--bar-h'));
-     return ps.length === ${3 + END.length} && ps.every((r) => r.top >= 0 && r.bottom <= bar + 2 && Math.abs(r.top - ps[0].top) < 2);`,
+     return ps.length === ${2 + END.length} && ps.every((r) => r.top >= 0 && r.bottom <= bar + 2 && Math.abs(r.top - ps[0].top) < 2);`,
   );
 const noRail = (app) => app.exec(`return !document.querySelector('.rail, nav.rail')`);
 
@@ -68,7 +66,7 @@ try {
   check('in one line at the top of the window', await inOneLine(app));
   check(
     'on the start screen with the list shown, the start of the row is in the list\'s head, the end in the row over the start screen',
-    ['projects', 'library', 'list'].every((p) => at(shown, p)?.in === 'list') && END.every((p) => at(shown, p)?.in === 'row'),
+    ['projects', 'list'].every((p) => at(shown, p)?.in === 'list') && END.every((p) => at(shown, p)?.in === 'row'),
     JSON.stringify(shown.map((p) => `${p.place}:${p.in}`)),
   );
   check('the house and the list\'s button are lit', lit(shown) === 'projects list', lit(shown));
@@ -103,7 +101,7 @@ try {
   shown = await places(app);
   check(
     'in a document with the list shown, the start of the row is in the list\'s head, the end at the right of the document\'s top row',
-    order(shown) === ORDER && ['projects', 'library', 'list'].every((p) => at(shown, p).in === 'list') && END.every((p) => at(shown, p).in === 'project'),
+    order(shown) === ORDER && ['projects', 'list'].every((p) => at(shown, p).in === 'list') && END.every((p) => at(shown, p).in === 'project'),
     JSON.stringify(shown.map((p) => `${p.place}:${p.in}`)),
   );
   check('the house and the list\'s button are lit', lit(shown) === 'projects list', lit(shown));
@@ -182,35 +180,48 @@ try {
   await app.waitGone('dialog[open]', 3000);
   await sleep(200);
 
-  // ---- the library ----
-  await app.click('[data-place="library"]');
+  // ---- the three lists, by their names and their keys: the document stays in view ----
+  const names = () => app.exec(`return Array.from(document.querySelectorAll('[data-list-names] [role="radio"]')).map((b) => b.getAttribute('aria-label') + (b.getAttribute('aria-checked') === 'true' ? '*' : '')).join(' ')`);
+  const place = await app.exec('return location.hash');
+  check('the pane has the names of three lists, the documents shown', (await names()) === 'Documents* References Files', await names());
+  await app.list('References');
+  check('the collections in the place of the documents', (await names()) === 'Documents References* Files' && (await app.exists('[data-collections]')) && !(await app.exists('[data-projects-new]')), await names());
+  check('and the document as it was', (await app.exec('return location.hash')) === place && (await app.exists('.project')));
+  await app.screenshot('window-row-7-references-listed');
+  await app.keys(['Control', '4']);
+  await sleep(400);
+  check('Ctrl+4 shows the files, the first row with the focus', (await names()) === 'Documents References Files*' && (await app.exec(`return document.activeElement?.closest('[data-file-folders]') && document.activeElement.classList.contains('all')`)), await names());
+  await app.keys(['Control', 'Shift', 'l']);
+  await app.waitGone('[data-projects-pane]', 3000);
+  await app.keys(['Control', '1']);
+  await app.waitFor('[data-projects-pane]', 3000);
+  await sleep(600);
+  check('Ctrl+1 shows the documents, and the pane where it was hidden, the document in view with the focus', (await names()) === 'Documents* References Files' && (await app.exec(`return !!document.activeElement?.closest('.row.project[data-current]')`)), await names());
+  check('nothing else is changed', (await app.exec('return location.hash')) === place);
+
+  // ---- the references ----
+  await app.keys(['Control', '2']);
+  await sleep(300);
+  await app.press('Enter');
   await app.waitFor('.library', 8000);
   await sleep(400);
   shown = await places(app);
-  check('the book goes to the library', (await app.exec('return location.hash')).startsWith('#/library'), await app.exec('return location.hash'));
+  check('a row pressed opens it', (await app.exec('return location.hash')) === '#/library' && (await app.exists('[data-collections] .item.all.selected')), await app.exec('return location.hash'));
   check(
-    'over the library a row with the same places, the list\'s button disabled, the book lit',
-    order(shown) === ORDER && shown.every((p) => p.in === 'row') && at(shown, 'list').disabled && lit(shown) === 'library',
+    'the pane stands beside the references, the list\'s button lit, the house not',
+    order(shown) === ORDER && ['projects', 'list'].every((p) => at(shown, p).in === 'list') && !at(shown, 'list').disabled && lit(shown) === 'list',
     JSON.stringify(shown),
   );
   check('in one line at the top of the window', await inOneLine(app));
-  check(
-    'the switch References | Files stands in the row, after the start of the row, and not in the library\'s own head',
-    await app.exec(`const row = document.querySelector('[data-top-row]'); const sw = row?.querySelector('[data-library-switch]');
-      return !!sw && sw.getBoundingClientRect().left >= row.querySelector('[data-row-start]').getBoundingClientRect().right - 1 && !document.querySelector('.library [data-library-switch]');`),
-  );
   await app.screenshot('window-row-7-library');
 
-  // ---- its files ----
-  await app.clickText('[data-library-switch] [role="radio"]', 'Files');
+  // ---- the files ----
+  await app.list('Files');
+  await app.clickText('[data-file-folders] .item.all', 'All files');
   await app.waitFor('.files-view', 8000);
   await sleep(400);
   shown = await places(app);
-  check(
-    'over the files the same row, the book still lit, the switch in it',
-    order(shown) === ORDER && at(shown, 'list').disabled && lit(shown) === 'library' && (await app.exists('[data-top-row] [data-library-switch]')) && !(await app.exists('.files-view [data-library-switch]')),
-    JSON.stringify(shown),
-  );
+  check('over the files the same row', order(shown) === ORDER && lit(shown) === 'list', JSON.stringify(shown));
   await app.screenshot('window-row-8-files');
 
   // ---- the house goes back to the document shown last ----
@@ -229,8 +240,8 @@ try {
   await app.waitFor('[data-projects-pane] input[data-list-field="texts"]', 8000);
   await sleep(400);
   check(
-    'Ctrl+Shift+F from the library goes to the document shown last, the cursor in the field of the list',
-    (await app.exec('return location.hash')).includes(homer.id) &&
+    'Ctrl+Shift+F shows the list of documents, the cursor in its field, and the references stay',
+    (await app.exec('return location.hash')) === '#/library' &&
       (await app.exec(`return document.activeElement === document.querySelector('[data-projects-pane] input[data-list-field]')`)),
     await app.exec('return location.hash'),
   );

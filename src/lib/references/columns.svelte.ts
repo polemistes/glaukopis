@@ -1,8 +1,6 @@
 /**
- * How wide the columns of the library are: the collections or folders at the
- * left, and the pane of what is selected at the right. Kept in the settings,
- * and the same for the references and the files, so that switching between
- * them does not move the columns.
+ * How wide the pane of what is selected is, at the right of the references and of the files. Kept in
+ * the settings, and the same for both, so that it does not move where one is shown after the other.
  */
 import { settings } from '$lib/state/settings.svelte';
 
@@ -12,7 +10,6 @@ export interface Limits {
   max: number;
 }
 
-export const SIDE: Limits = { width: 224, min: 150, max: 560 };
 export const DETAIL: Limits = { width: 400, min: 280, max: 820 };
 /** The side of the files while a file is viewed in it: wider, and kept apart. */
 export const VIEWER: Limits = { width: 640, min: 320, max: 1600 };
@@ -24,20 +21,13 @@ export function within(width: number, dx: number, limits: Limits): number {
 }
 
 export const columns = {
-  get side(): number {
-    return within(settings.value.librarySideWidth, 0, SIDE);
-  },
   get detail(): number {
     return within(settings.value.libraryDetailWidth, 0, DETAIL);
   },
   get viewer(): number {
     return within(settings.value.libraryViewerWidth, 0, VIEWER);
   },
-  /** The left column after a drag: rightwards widens it. */
-  moveSide(dx: number) {
-    settings.set('librarySideWidth', within(this.side, dx, SIDE));
-  },
-  /** The right pane after a drag: leftwards widens it. */
+  /** The pane after a drag: leftwards widens it. */
   moveDetail(dx: number) {
     settings.set('libraryDetailWidth', within(this.detail, -dx, DETAIL));
   },
@@ -47,9 +37,6 @@ export const columns = {
   },
   resetViewer() {
     settings.set('libraryViewerWidth', VIEWER.width);
-  },
-  resetSide() {
-    settings.set('librarySideWidth', SIDE.width);
   },
   resetDetail() {
     settings.set('libraryDetailWidth', DETAIL.width);

@@ -129,7 +129,7 @@ try {
     );
   check(
     'the interface is in the language of the system',
-    (await places()).join(' ') === `Dokumenter Bibliotek Dokumentlisten ${helpOffered ? 'Hjelp ' : ''}Hurtigtaster Innstillinger`,
+    (await places()).join(' ') === `Dokumenter Listen ${helpOffered ? 'Hjelp ' : ''}Hurtigtaster Innstillinger`,
     (await places()).join(' '),
   );
   check('and the page says so', (await app.exec(`return document.documentElement.lang`)) === 'nb');
@@ -475,14 +475,14 @@ try {
   await sleep(300);
 
   // ---- the library, the pictures, the settings ----
-  await app.keys(['Control', '2']);
+  await app.go('#/library');
   await app.waitFor('.reference-row, .row', 8000);
   await sleep(300);
   await app.click('.reference-row, .row');
   await sleep(500);
   await english('the library');
   await app.screenshot('languages-5-library');
-  await app.keys(['Control', '4']);
+  await app.go('#/files');
   await sleep(500);
   await english('the files of the library');
   // An image edited: the row, the crop and the question on leaving.
@@ -527,7 +527,7 @@ try {
   await app.screenshot('languages-5a-places');
   await app.press('Escape');
   await sleep(200);
-  await app.keys(['Control', '4']);
+  await app.go('#/files');
   await sleep(500);
   // The search through everything is the field of the list of documents: its menu, and what it finds.
   await app.keys(['Control', 'Shift', 'F']);
@@ -577,7 +577,7 @@ try {
   await sleep(300);
   check(
     'English is chosen, and the interface changes at once',
-    (await places()).join(' ') === `Documents Library The list of documents ${helpOffered ? 'Help ' : ''}Keyboard shortcuts Settings`,
+    (await places()).join(' ') === `Documents The list ${helpOffered ? 'Help ' : ''}Keyboard shortcuts Settings`,
     (await places()).join(' '),
   );
   check('the page says so', (await app.exec(`return document.documentElement.lang`)) === 'en');

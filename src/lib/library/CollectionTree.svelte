@@ -1,5 +1,17 @@
+<script module lang="ts">
+  import { SvelteSet } from 'svelte/reactivity';
+
+  /** The collections folded, kept while the application runs. */
+  const collapsed = new SvelteSet<string>();
+</script>
+
 <script lang="ts">
-  import { tick } from 'svelte';
+  /**
+   * The collections of the references, in the pane at the left of the window: all the references at
+   * the top, then the collections, each with how many it has with those within it. References and
+   * collections are dragged onto the collections, and what is dropped from the desktop is taken in.
+   */
+  import { onMount, tick } from 'svelte';
   import ChevronRight from '@lucide/svelte/icons/chevron-right';
   import Folder from '@lucide/svelte/icons/folder';
   import FolderInput from '@lucide/svelte/icons/folder-input';
@@ -19,6 +31,9 @@
   } from '$lib/api/library';
   import { languages, t } from '$lib/i18n';
   import { library } from '$lib/references/library.svelte';
+  import { importDropped } from '$lib/references/references.svelte';
+  import { openItems } from '$lib/sides/opening';
+  import type { CollectionShown } from '$lib/sides/viewing.svelte';
   import { confirm } from '$lib/ui/confirm.svelte';
   import { dropTarget, startDrag, type DropEvent } from '$lib/ui/drag.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';
@@ -27,14 +42,22 @@
   import { notifyError, notifyOk } from '$lib/ui/toast.svelte';
 
   interface Props {
-    /** The collection shown, or null for the whole library. */
-    selected: string | null;
+    /** The collections that the sides show, which are marked. */
+    shown: readonly CollectionShown[];
+    /** A collection is opened, or all the references. */
     onselect: (id: string | null) => void;
   }
 
-  let { selected, onselect }: Props = $props();
+  let { shown, onselect }: Props = $props();
 
-  let collapsed = $state(new Set<string>());
+  /** The collection in view, of the side that has the focus first; none where no side shows one. */
+  const selected = $derived((shown.find((s) => s.focused) ?? shown[0])?.collection ?? null);
+  const inFocus = (id: string | null) => shown.some((s) => s.focused && s.collection === id);
+  const inOther = (id: string | null) =>
+    !inFocus(id) && shown.some((s) => !s.focused && s.collection === id);
+
+  onMount(() => void library.load());
+
   /** The collection being named: its id, or 'new' with the parent it will lie in. */
   let naming = $state<{ id: string | 'new'; parent: string | null; value: string } | null>(null);
   let input = $state<HTMLInputElement>();
@@ -80,10 +103,7 @@
   }
 
   async function begin(parent: string | null) {
-    if (parent) {
-      collapsed.delete(parent);
-      collapsed = new Set(collapsed);
-    }
+    if (parent) collapsed.delete(parent);
     naming = { id: 'new', parent, value: '' };
     await tick();
     input?.focus();
@@ -105,7 +125,8 @@
       if (n.id === 'new') {
         const created = await collectionCreate(name, n.parent);
         await refresh();
-        onselect(created.id);
+        // Where the references are in view, it is shown at once.
+        if (shown.length) onselect(created.id);
       } else if (library.collection(n.id)?.name !== name) {
         await collectionRename(n.id, name);
         await refresh();
@@ -125,12 +146,9 @@
     });
     if (!ok) return;
     try {
+      // What showed it shows all the references.
       await collectionDelete(c.id);
-      if (selected && (selected === c.id || !library.collections.some((x) => x.id === selected))) {
-        onselect(null);
-      }
       await refresh();
-      if (selected && !library.collection(selected)) onselect(null);
     } catch (error) {
       notifyError(t('library-collection-delete-failed'), error);
     }
@@ -185,8 +203,14 @@
     );
   }
 
+  /** *Open* and what goes with it, of a collection or of all the references. */
+  const opening = (id: string | null) =>
+    openItems({ view: 'library', collection: id ?? undefined }, inFocus(id), () => onselect(id));
+
   function context(event: MouseEvent, c: Collection) {
     openContextMenu(event, [
+      ...opening(c.id),
+      { kind: 'separator' },
       {
         label: t('library-collection-new-inside'),
         icon: FolderPlus,
@@ -240,7 +264,6 @@
   function toggle(id: string) {
     if (collapsed.has(id)) collapsed.delete(id);
     else collapsed.add(id);
-    collapsed = new Set(collapsed);
   }
 
   function onkeydown(event: KeyboardEvent, c: Collection) {
@@ -275,11 +298,22 @@
   </div>
 {/snippet}
 
-<div class="tree">
+<div
+  class="tree"
+  data-collections
+  use:dropTarget={{
+    accepts: ['files'],
+    ondrop: (e) => void importDropped(e.payload.data as string[], selected),
+  }}
+>
   <button
     type="button"
     class="item all"
-    class:selected={selected === null}
+    class:selected={inFocus(null)}
+    class:shown={inOther(null)}
+    data-place-row
+    data-marked={shown.some((s) => !s.collection) || undefined}
+    oncontextmenu={(e) => openContextMenu(e, opening(null))}
     use:dropTarget={{ accepts: ['collection'], ondrop: (e) => drop(e, null) }}
     onclick={() => onselect(null)}
   >
@@ -306,7 +340,11 @@
     {:else}
       <div
         class="item"
-        class:selected={selected === c.id}
+        class:selected={inFocus(c.id)}
+        class:shown={inOther(c.id)}
+        data-collection={c.id}
+        data-place-row
+        data-marked={shown.some((s) => s.collection === c.id) || undefined}
         role="button"
         tabindex="0"
         title={pathOf(c.id)}
@@ -360,7 +398,8 @@
     display: flex;
     flex-direction: column;
     gap: 1px;
-    padding: 10px 8px;
+    min-height: 100%;
+    padding: 0 2px 10px;
   }
   .item {
     display: flex;
@@ -387,6 +426,15 @@
     background: var(--accent-soft);
     color: var(--accent-strong);
     font-weight: 500;
+  }
+  /* What the other side shows: marked, quietly, as a document is. */
+  .item.shown {
+    box-shadow: inset 2px 0 0 var(--accent);
+    font-weight: 500;
+  }
+  .item:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
   }
   .item:global([data-drop-over]) {
     background: var(--accent-soft);

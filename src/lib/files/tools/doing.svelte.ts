@@ -72,6 +72,8 @@ class FilesUi {
   lastToast: number | null = null;
   /** The folders whose bar of unassigned files is hidden for the session; `null` is the top. */
   barHidden = new SvelteSet<string | null>();
+  /** A new folder that is to be named in the tree of the folders, in the one given or at the top. */
+  folderAsked = $state.raw<{ parent: string | null } | null>(null);
   /** The folders folded in the tree. */
   collapsed = new SvelteSet<string>();
 }

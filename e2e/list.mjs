@@ -235,8 +235,8 @@ try {
   check('a click on one opens it', (await app.exec('return location.hash')).includes('/project/'));
 
   // ---- the house goes back to the document shown last ----
-  await app.click('[data-place="library"]');
-  await app.waitFor('.library, [data-library]', 8000).catch(() => {});
+  await app.go('#/library');
+  await app.waitFor('.library', 8000);
   await sleep(300);
   await app.click('[data-place="projects"]');
   await app.waitFor('.project', 8000);

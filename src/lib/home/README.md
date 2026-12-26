@@ -1,12 +1,17 @@
-# The list of documents, and the start screen
+# The pane at the left, and the start screen
 
-The list at the left is the one tree of all there is: the Inbox first, then folders and documents,
-the favourites, the elements unfolded under a document, and the surfaces. Beside it the start
+The pane at the left has three lists, by their names (`ListNames.svelte`), and shows one: the
+documents, the collections of the references (`library/CollectionTree.svelte`) and the folders of the
+files (`files/view/FolderTree.svelte`). Choosing a list changes nothing else of the window. What the
+sides show is marked in each, as `sides/viewing.svelte.ts` tells it.
+
+The list of documents is the one tree of all there is: the Inbox first, then folders and documents,
+the favourites, the elements unfolded under a document, and the surfaces. Beside the pane the start
 screen, shown while nothing is open.
 
 | File | What it does |
 | --- | --- |
-| `ProjectsPane.svelte`, `ProjectList.svelte` | The pane, and the list in it with its menus, keys (`list-keys.ts`) and drags |
+| `ProjectsPane.svelte`, `ProjectList.svelte` | The pane, and the list of documents with its menus, keys (`list-keys.ts`) and drags |
 | `folders.ts`, `list-rows.ts`, `rows-in-view.svelte.ts` | The rows: which there are, where each begins, and which are in view |
 | `SurfacesRows.svelte`, `surfaces-rows.ts` | The rows of the surfaces |
 | `project-actions.svelte.ts`, `ProjectActionsHost.svelte` | What is done with a document from its menu, and the dialogs of it |
@@ -29,6 +34,6 @@ folders and documents, each with its way back, in `projects/changes/`, since oth
 
 ## Tests
 
-Beside the files. Scripts: `list`, `projects`, `favourites`, `inbox`, `inbox-taking`,
+Beside the files. Scripts: `list`, `window-row`, `projects`, `favourites`, `inbox`, `inbox-taking`,
 `into-document`, `surfaces-list`, `many-documents` (which measures thousands), `projects-shaped`,
 `housekeeping`, `org`, `mindmaps`.

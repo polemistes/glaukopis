@@ -4,7 +4,7 @@
   import { getCurrentWindow } from '@tauri-apps/api/window';
   import { inTauri } from '$lib/api/backend';
   import { languageSet, languagesInfo, logPage } from '$lib/api/system';
-  import { listPane, newWindow, toSearch } from '$lib/sides/list.svelte';
+  import { listOf, listPane, newWindow, toMarked, toSearch } from '$lib/sides/list.svelte';
   import { noticesTake, onNotices } from '$lib/api/notices';
   import { setEditorFont } from '$lib/fonts/letters';
   import { languageName, languages, load, t } from '$lib/i18n';
@@ -34,20 +34,20 @@
   import MenuHost from '$lib/ui/MenuHost.svelte';
   import Toaster from '$lib/ui/Toaster.svelte';
   import TopRow from '$lib/frame/TopRow.svelte';
-  import LibrarySwitch from '$lib/files/view/LibrarySwitch.svelte';
   import ProjectsPane from '$lib/home/ProjectsPane.svelte';
   import StartView from '$lib/home/StartView.svelte';
-  import CollectionTree from '$lib/library/CollectionTree.svelte';
   import LibraryView from '$lib/library/LibraryView.svelte';
   import FilesHost from '$lib/files/view/FilesHost.svelte';
   import FilesView from '$lib/files/view/FilesView.svelte';
-  import FolderTree from '$lib/files/view/FolderTree.svelte';
-  import { files } from '$lib/files/store.svelte';
-  import type { FileKind } from '$lib/api/files';
-  import { columns } from '$lib/references/columns.svelte';
-  import { filesAtFirst, referencesAtFirst } from '$lib/sides/lists';
+  import {
+    filesAtFirst,
+    filesPlace,
+    filesTo,
+    referencesAtFirst,
+    referencesPlace,
+    referencesTo,
+  } from '$lib/sides/lists';
   import DocumentHost from '$lib/documents/DocumentHost.svelte';
-  import Divider from '$lib/ui/Divider.svelte';
   import { outwardItems, storeFileAt } from '$lib/files/tools/outward';
   import { smallerItems } from '$lib/files/tools/smaller.svelte';
   import { pagesItems } from '$lib/notebook/pdf-pages.svelte';
@@ -203,6 +203,8 @@
     // And what Snippets holds is made documents before the list is shown.
     if (!(await snippetsFirst())) return false;
     await goToPlaceKept().catch((error) => console.warn('The place kept was not gone to', error));
+    // The window opens with the list of what it shows.
+    listPane.which = listOf(router.route);
     return true;
   }
 
@@ -337,120 +339,44 @@
 
   // ---- the references and the files, each handed all that it shows ----
 
-  // What is searched for, the filters, the order and how far the list is scrolled outlive the view.
-  // The place, and what is selected, are named by the address.
   let references = $state(referencesAtFirst());
   let filesShown = $state(filesAtFirst(untrack(() => settings.value.filesView)));
-  const inReferences = $derived(route.view === 'library');
+
+  // The files come into view as they are set to be shown. Before the view is made.
   const inFiles = $derived(route.view === 'files');
-  let referencesView = $state<ReturnType<typeof LibraryView>>();
-  let filesView = $state<ReturnType<typeof FilesView>>();
-  let folders = $state<ReturnType<typeof FolderTree>>();
-  const collectionId = $derived(library.collection(references.collection)?.id ?? null);
-  const folderId = $derived((!filesShown.type && files.folder(filesShown.folder)?.id) || null);
-
-  /**
-   * What the address named that is selected, and what was selected last that it was made to name:
-   * the address is changed when the selection changes, not when the address does.
-   */
-  let applied: string | undefined;
-  let named: string | undefined;
-
-  // Each comes into view with nothing selected but what the address names, and the files as they are
-  // set to be shown. Before the view is made.
   $effect.pre(() => {
-    if (!ready || !(inReferences || inFiles)) return;
-    untrack(() => {
-      applied = named = undefined;
-      if (inReferences) Object.assign(references, { selection: [], reading: null });
-      else Object.assign(filesShown, { selection: [], viewing: false }, settings.value.filesView);
-    });
+    if (ready && inFiles) untrack(() => Object.assign(filesShown, settings.value.filesView));
   });
+
+  // A place gone to, from the list, by a link, back or forward, is what the view then shows. It
+  // depends on the place alone.
   $effect.pre(() => {
-    if (route.view === 'library') references.collection = route.collection ?? null;
-    if (route.view === 'files') {
-      filesShown.folder = route.folder ?? null;
-      filesShown.type = route.type ?? null;
-    }
-  });
-
-  // The entry the address names is selected, once the library is loaded, and
-  // once only: the effect also reads the entries, which change with every
-  // save, import or change from outside, and without the guard each of them
-  // took the selection back to the entry of the address while another was
-  // being written in. What is selected is named by the address in its
-  // turn, without a step in the history, and so for the files.
-  $effect(() => {
-    if (route.view !== 'library') return;
-    const wanted = route.entry;
-    if (!library.loaded || wanted === applied) return;
-    // An entry the library does not hold yet, as one added a moment before, is
-    // waited for: read here, so that the effect runs again when it comes.
-    if (wanted && !library.get(wanted)) return;
-    applied = wanted;
-    if (wanted) {
-      named = wanted;
-      references.selection = [wanted];
-      queueMicrotask(() => referencesView?.scrollTo(wanted));
-    }
-  });
-  $effect(() => {
-    if (!inReferences) return;
-    const { selection } = references;
-    const entry = selection.length === 1 ? selection[0] : undefined;
-    if (!library.loaded || entry === named || (!entry && selection.length)) return;
-    named = applied = entry;
+    const place = router.route;
     untrack(() => {
-      if (route.view === 'library' && entry !== route.entry)
-        router.replace({ view: 'library', collection: collectionId ?? undefined, entry });
+      const now = formatRoute(place);
+      if (place.view === 'library' && now !== formatRoute(referencesPlace(references)))
+        referencesTo(references, place);
+      if (place.view === 'files' && now !== formatRoute(filesPlace(filesShown)))
+        filesTo(filesShown, place);
     });
   });
+  // And the place follows what the view shows, without a step in the history: the reference or the
+  // file selected. It depends on what is shown, and not on the place.
   $effect(() => {
-    if (route.view !== 'files') return;
-    const wanted = route.file;
-    if (!files.loaded || wanted === applied) return;
-    applied = wanted;
-    if (wanted && files.get(wanted)) {
-      named = wanted;
-      filesShown.selection = [wanted];
-      queueMicrotask(() => filesView?.scrollTo(wanted));
-    }
-  });
-  $effect(() => {
-    if (!inFiles) return;
-    const { selection } = filesShown;
-    const file = selection.length === 1 ? selection[0] : undefined;
-    if (!files.loaded || file === named || (!file && selection.length)) return;
-    named = applied = file;
+    const places = [referencesPlace(references), filesPlace(filesShown)];
     untrack(() => {
-      if (route.view === 'files' && file !== route.file)
-        router.replace({
-          view: 'files',
-          folder: folderId ?? undefined,
-          type: filesShown.type ?? undefined,
-          file,
-        });
+      const place = places.find((p) => p.view === router.route.view);
+      if (place) router.replace(place);
     });
   });
 
-  // The address of a collection, of a folder or of a type names nothing in it;
-  // it comes when the window says that the place has changed.
-  function selectCollection(id: string | null) {
-    named = applied = undefined;
-    references.selection = [];
-    router.go({ view: 'library', collection: id ?? undefined });
-  }
-  function selectFolder(id: string | null) {
-    named = applied = undefined;
-    filesShown.selection = [];
-    router.go({ view: 'files', folder: id ?? undefined });
-  }
-  /** Shows every file of a type, wherever it lies. */
-  function selectType(type: FileKind) {
-    named = applied = undefined;
-    filesShown.selection = [];
-    router.go({ view: 'files', type });
-  }
+  // The lists of the pane at the left mark what is in view.
+  $effect(() => {
+    const { collection } = references;
+    const { folder, type } = filesShown;
+    viewing.collections = route.view === 'library' ? [{ collection, focused: true }] : [];
+    viewing.folders = route.view === 'files' ? [{ folder, type, focused: true }] : [];
+  });
 
   /** The language of the interface: the one chosen, or that of the system. */
   function interfaceTag(): string {
@@ -557,33 +483,24 @@
     router.replace({ view: 'home' });
   });
 
-  // The keys that hold wherever one is. Going to a place closes the settings
+  // The keys that hold wherever one is. Going to a list closes the settings
   // and Help, which would otherwise lie over it.
-  const go = (route: Route) => {
+  const toTheList = (go: () => void) => () => {
     settingsUi.hide();
     helpUi.hide();
-    router.go(route);
+    go();
   };
   onMount(() =>
     shortcuts.bind({
-      // To the projects: the one shown last, where it was; else the start screen.
-      projects: () => go(router.lastProject ?? { view: 'home' }),
-      // To the references of the library as they were left; to its files, at the folder and file they showed.
-      // (The book in the row goes to whichever of the library's three was shown last.)
-      library: () => go(router.lastReferences ?? { view: 'library' }),
-      files: () => go(router.lastFiles ?? { view: 'files' }),
+      // The three lists of the pane at the left: nothing else of the window is changed.
+      projects: toTheList(() => toMarked('documents')),
+      library: toTheList(() => toMarked('references')),
+      files: toTheList(() => toMarked('files')),
       settings: () => settingsUi.toggle(),
       // The user's guide, at the part about where one is.
       help: () => toggleHelp(),
-      // To the field of the list of projects, which searches them: where the
-      // view has no list, to the projects first.
-      'search-everything': () => {
-        const view = router.route.view;
-        if (view === 'library' || view === 'files') go(router.lastProject ?? { view: 'home' });
-        settingsUi.hide();
-        helpUi.hide();
-        toSearch();
-      },
+      // To the field of the list of projects, which searches them, wherever one is.
+      'search-everything': toTheList(toSearch),
       'new-window': () => void newWindow().catch((error) => console.error('No new window', error)),
       palette: () => keysUi.togglePalette(),
       sheet: () => keysUi.toggleSheet(),
@@ -609,79 +526,24 @@
   }}
 />
 
-<!-- What stands at the left of the references and of the files, with the line between: the same width for both. -->
-{#snippet collections()}
-  <nav class="side" aria-label={t('library-collections')}>
-    <CollectionTree selected={collectionId} onselect={selectCollection} />
-  </nav>
-  {@render besideTree()}
-{/snippet}
-{#snippet folderTree()}
-  <nav class="side" aria-label={t('files-folders')}>
-    <FolderTree
-      bind:this={folders}
-      selected={folderId}
-      onselect={selectFolder}
-      type={filesShown.type}
-      ontype={selectType}
-    />
-  </nav>
-  {@render besideTree()}
-{/snippet}
-{#snippet besideTree()}
-  <Divider
-    label={t('library-resize-side')}
-    onmove={(dx) => columns.moveSide(dx)}
-    onreset={() => columns.resetSide()}
-  />
-{/snippet}
-
 {#if ready}
   <!-- The places of the window stand in the row at its top, at both ends: in the
-       project's top row and the head of the list of projects, and over the other views. -->
+       project's top row and the head of the pane at the left, and over the other views. -->
   <div class="app">
     <main>
-      {#if route.view === 'library' || route.view === 'files'}
-        <!-- The switch of the library stays in the row while a file of it is read. -->
-        <TopRow><LibrarySwitch current={route.view === 'files' ? 'files' : 'references'} /></TopRow>
-        <div class="under-row">
-          {#if route.view === 'library'}
-            <LibraryView bind:this={referencesView} bind:showing={references} tree={collections} />
-          {:else}
-            <FilesView
-              bind:this={filesView}
-              bind:showing={filesShown}
-              tree={folderTree}
-              onnewfolder={(parent) => void folders?.begin(parent)}
-            />
-          {/if}
-        </div>
-      {:else if route.view === 'surface'}
-        <!-- A surface stands with the documents: the list at the left, the surface beside it. -->
-        <div class="in-project">
-          {#if listPane.shown}
-            <ProjectsPane />
-          {/if}
-          <div class="project-view">
-            <TopRow start={!listPane.shown} />
-            <div class="under-row">
-              <SurfaceShown id={route.surface} />
-            </div>
-          </div>
-        </div>
-      {:else if route.view === 'project' || route.view === 'file'}
-        <!-- The pane of projects stands outside the view of a project, which is made anew for each. -->
-        <div class="in-project">
-          {#if listPane.shown}
-            <!-- Until the view says what its sides show, the project of the place is the one shown. -->
-            <ProjectsPane
-              sides={viewing.sides.length || route.view === 'file'
-                ? viewing.sides
-                : [{ id: route.project, project: null, at: route.at ?? PROJECT, focused: true }]}
-              onenter={(project, id) => viewing.enter?.(project, id)}
-            />
-          {/if}
-          <div class="project-view">
+      <!-- The pane at the left stands outside the views, and stays as it is while another is shown. -->
+      <div class="in-project">
+        {#if listPane.shown}
+          <!-- Until the view of projects says what its sides show, the project of the place is the one shown. -->
+          <ProjectsPane
+            sides={route.view === 'project' && !viewing.sides.length
+              ? [{ id: route.project, project: null, at: route.at ?? PROJECT, focused: true }]
+              : viewing.sides}
+            onenter={(project, id) => viewing.enter?.(project, id)}
+          />
+        {/if}
+        <div class="project-view">
+          {#if route.view === 'project' || route.view === 'file'}
             <!-- Made once while projects are shown: its sides open and close projects as they change. -->
             <ProjectView />
             <!-- The pictures of a project split together stand over it while it goes on, the view kept under them. -->
@@ -690,19 +552,24 @@
                 <SplitPagesView />
               </div>
             {/if}
-          </div>
-        </div>
-      {:else if route.view === 'home' || route.view === 'settings'}
-        <div class="in-project">
-          {#if listPane.shown}
-            <ProjectsPane />
-          {/if}
-          <div class="project-view">
+          {:else}
             <TopRow start={!listPane.shown} />
-            <StartView />
-          </div>
+            {#if route.view === 'library' || route.view === 'files' || route.view === 'surface'}
+              <div class="under-row">
+                {#if route.view === 'library'}
+                  <LibraryView bind:showing={references} />
+                {:else if route.view === 'files'}
+                  <FilesView bind:showing={filesShown} />
+                {:else}
+                  <SurfaceShown id={route.surface} />
+                {/if}
+              </div>
+            {:else}
+              <StartView />
+            {/if}
+          {/if}
         </div>
-      {/if}
+      </div>
     </main>
   </div>
 
@@ -748,19 +615,6 @@
     min-height: 0;
     display: flex;
     flex-direction: column;
-  }
-  /* The collections and the folders. In a narrow window they lie over the list as a strip. */
-  .side {
-    background: var(--paper-sunken);
-    overflow-y: auto;
-  }
-  @media (max-width: 760px) {
-    .side {
-      grid-column: 1 / -1;
-      max-height: 28vh;
-      border-right: none;
-      border-bottom: 1px solid var(--line);
-    }
   }
   .in-project {
     flex: 1;

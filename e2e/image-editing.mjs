@@ -94,7 +94,7 @@ try {
   await sleep(1500);
   await app.installErrorHook();
 
-  await app.keys(['Control', '1']);
+  await app.go('#/');
   await app.beginProject();
   await app.waitFor('dialog input');
   await app.type('dialog input', 'The arms of Achilles');

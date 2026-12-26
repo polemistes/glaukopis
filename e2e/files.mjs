@@ -154,7 +154,7 @@ try {
   };
   /** Chooses in the menu of the order. */
   const sortBy = async (label) => {
-    await app.click('button[aria-label="Sort"]');
+    await app.click('.files-view button[aria-label="Sort"]');
     await app.waitFor('[role="menu"]', 3000);
     await sleep(250);
     await app.clickText('[role="menuitem"]', label);
@@ -199,15 +199,23 @@ try {
     5000,
   ).catch(() => '');
   check('the message of the import outlives its dialog', !!imported, imported);
-  // The switch in the row over the library leads to the files.
-  check('the library has a switch to its files, in the row at the top', await app.exists('[data-top-row] [data-library-switch]'));
-  await app.clickText('[data-library-switch] [role="radio"]', 'Files');
-  await app.waitForText('h3', 'No files yet', 5000);
-  check('the switch leads to the files', (await app.exec('return location.hash')) === '#/files');
+  // The three lists at the left: choosing one changes nothing else, and a row of it opens what it names.
+  await app.list('Files');
   check(
-    'and the library keeps its place lit in the row at the top, the switch still there',
-    (await app.exists('[data-place="library"].current')) && (await app.exists('[data-top-row] [data-library-switch]')),
+    'the list of the files leaves the references in view, and marks nothing',
+    (await app.exists('.library')) && (await app.exec('return location.hash')).startsWith('#/library') && !(await app.exists('[data-file-folders] .selected')),
+    await app.exec('return location.hash'),
   );
+  check('the list has the types and the folders, and + of its own', (await app.exists('[data-file-folders] [data-file-type="pdf"]')) && (await app.exists('[data-file-folders] .heading button')) && !(await app.exists('[data-projects-new]')));
+  await app.clickText('[data-file-folders] .item.all', 'All files');
+  await app.waitForText('h3', 'No files yet', 5000);
+  check('All files opens the files, and is marked', (await app.exec('return location.hash')) === '#/files' && (await app.exists('[data-file-folders] .item.all.selected')));
+  await app.rightClick('[data-file-folders] [data-file-type="pdf"]');
+  await app.waitFor('.menu [role="menuitem"]', 3000);
+  await sleep(150);
+  const ofType = await app.exec(`return Array.from(document.querySelectorAll('.menu [role="menuitem"] .label')).map((n) => n.textContent.trim())`);
+  check('the menu of a type opens it, here or in a new window', ofType.join(' | ') === 'Open | Open in a new window', ofType.join(' | '));
+  await app.press('Escape');
   await app.screenshot('files-0-empty');
 
   // A folder and a file dropped on the view are taken in, the folder with its structure.
@@ -288,36 +296,23 @@ try {
   await app.screenshot('files-1-view-dark');
   await app.setTheme('light');
 
-  // The columns at the sides are dragged wider, and stay so for the references.
-  const widths = () =>
-    app.exec(
-      `const v = document.querySelector('.files-view, .library');
-       return [v.querySelector('.side').getBoundingClientRect().width,
-               v.querySelector('.detail').getBoundingClientRect().width].map(Math.round)`,
-    );
-  const [side0, detail0] = await widths();
+  // The pane at the right is dragged wider, and stays so for the references.
+  const width = () => app.exec(`return Math.round(document.querySelector('.files-view .detail, .library .detail').getBoundingClientRect().width)`);
+  const width0 = await width();
   const dividers = await app.findAll('.files-view > [role="separator"]');
-  check('the folders and the pane can be dragged wider', dividers.length === 2, String(dividers.length));
-  await app.drag(dividers[0], { dx: 120, dy: 0 });
-  await app.drag(dividers[1], { dx: -90, dy: 0 });
+  check('the pane can be dragged wider', dividers.length === 1, String(dividers.length));
+  await app.drag(dividers[0], { dx: -90, dy: 0 });
   await sleep(200);
-  const [side1, detail1] = await widths();
-  check(
-    'the folders are wider, and so is the pane',
-    side1 >= side0 + 100 && detail1 >= detail0 + 70,
-    `${side0}→${side1}, ${detail0}→${detail1}`,
-  );
+  const width1 = await width();
+  check('the pane is wider', width1 >= width0 + 70, `${width0}→${width1}`);
   await app.screenshot('files-1-wider');
-  await app.clickText('[data-library-switch] button', 'References');
-  await app.waitFor('.library .side', 5000);
-  const [side2, detail2] = await widths();
-  check('the references have the same columns', side2 === side1 && detail2 === detail1, `${side2}, ${detail2}`);
-  await app.drag('.library > [role="separator"]', { dx: -120, dy: 0 });
-  await sleep(200);
-  const [side3] = await widths();
-  check('and narrower again there', side3 <= side1 - 100, `${side1}→${side3}`);
-  await app.clickText('[data-library-switch] button', 'Files');
-  await app.waitFor('.files-view .side', 5000);
+  await app.list('References');
+  await app.clickText('[data-collections] .item.all', 'All references');
+  await app.waitFor('.library .detail', 5000);
+  check('the references have the same width', (await width()) === width1, String(await width()));
+  await app.list('Files');
+  await app.clickText('[data-file-folders] .item.all', 'All files');
+  await app.waitFor('.files-view .detail', 5000);
   check('the filter is as it was left, the view being kept', (await rows()).length === 3); // Not reset with the view.
 
   // The PDF is given to its reference, through the pane and the chooser.
@@ -328,14 +323,13 @@ try {
     'the route names the file',
     (await app.exec('return location.hash')).includes(`file=${pdf.hash}`),
   );
-  // The library is kept as it was left: gone elsewhere and back by the book in
-  // the row at the top, the files are in view, at the file selected, with the filter still on.
+  // Gone elsewhere and back, the files are in view, at the file selected, with the filter still on.
   await app.go('#/');
   await app.waitGone('.files-view', 5000);
-  await app.click('[data-place="library"]');
+  await app.exec('history.back();');
   await app.waitFor(`.file-pane[data-file="${pdf.hash}"]`, 5000);
   check(
-    'back by the book, the library shows its files, at the file selected',
+    'back, the files are at the file selected',
     (await app.exec('return location.hash')) === `#/files?file=${pdf.hash}`,
     await app.exec('return location.hash'),
   );
@@ -410,7 +404,7 @@ try {
   await app.waitGone('dialog', 3000);
   await app.waitGone(`.list [data-id="${id}"]`, 3000);
   check('the reference is gone', true);
-  await app.clickText('[data-library-switch] [role="radio"]', 'Files');
+  await app.go('#/files');
   await app.waitFor('[data-file-list] [data-hash]', 5000);
   await until('the files', async () => (await rows()).length === 3);
   const kept = (await rows()).find((r) => r.hash === pdf.hash);
@@ -727,7 +721,7 @@ try {
   await app.waitFor(`.list .item`, 5000);
 
   // Two files dropped at the top: they are selected, and the bar says how many have no reference.
-  await app.clickText('[data-library-switch] [role="radio"]', 'Files');
+  await app.go('#/files');
   await app.waitFor('[data-file-list] [data-hash]', 5000);
   await app.clickText('[data-file-folders] .item.all', 'All files');
   await sleep(250);

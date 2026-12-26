@@ -500,13 +500,9 @@ library-notes-unsaved = メモを保存できませんでした
 
 ## The switch at the head of the library: its references, Snippets, which stands in the library's place too, and its files.
 
-library-switch = 文献／ファイルの切り替え
-library-switch-references = 文献
-library-switch-files = ファイル
 
 ## ライブラリの列。ドラッグして広くも狭くもできる。
 
-library-resize-side = ドラッグしてコレクションやフォルダーの欄の幅を変える
 library-resize-detail = ドラッグして右のペインの幅を変える
 
 ## 言葉を減らす、第2段階（エージェント「chrome」）

@@ -34,7 +34,7 @@ keys-sheet = Keyboard shortcuts
 keys-diagram-or-text = Diagram or text
 # The view of the document as printed pages, and from there its text.
 keys-pages-or-text = Pages or text
-keys-projects-pane = The list of documents at the left
+keys-projects-pane = The list at the left
 keys-document-settings = Document properties
 keys-what-document = Document type…
 keys-mark-document = Typeset from here

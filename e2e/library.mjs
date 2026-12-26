@@ -237,20 +237,21 @@ try {
     stored.location === 'Cambridge, MA' && stored.date === '1960',
   );
 
-  // --- Collections ---
-  await app.click('.side .heading button');
-  await app.waitFor('.side .naming input');
-  await app.type('.side .naming input', 'Oral poetry');
+  // --- Collections, in the pane at the left ---
+  await app.list('References');
+  await app.click('[data-collections] .heading button');
+  await app.waitFor('[data-collections] .naming input');
+  await app.type('[data-collections] .naming input', 'Oral poetry');
   await app.press('Enter');
-  await app.waitForText('.side .item', 'Oral poetry');
+  await app.waitForText('[data-collections] .item', 'Oral poetry');
   await app.go('#/library');
   await sleep(200);
   await app.drag(
     await app.findByText('.list .item', 'The Singer of Tales'),
-    await app.findByText('.side .item', 'Oral poetry'),
+    await app.findByText('[data-collections] .item', 'Oral poetry'),
   );
   await sleep(500);
-  const count = await app.text(await app.findByText('.side .item', 'Oral poetry'));
+  const count = await app.text(await app.findByText('[data-collections] .item', 'Oral poetry'));
   check(
     'dragging a reference onto a collection adds it',
     /1$/.test(count.trim()),

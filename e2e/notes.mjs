@@ -41,7 +41,7 @@ try {
   const press = (el) => app.cmd('POST', '/execute/sync', { script: 'arguments[0].click()', args: [el] });
 
   // ---- in the library: for all documents ----
-  await app.keys(['Control', '2']);
+  await app.go('#/library');
   await app.waitFor('.list .item', 8000);
   await sleep(300);
   check('nothing is marked where nothing is written', (await app.count('.list .note-button.has')) === 0);
@@ -85,7 +85,7 @@ try {
   await app.screenshot('notes-2-pane');
 
   // ---- in a document: for the document ----
-  await app.keys(['Control', '1']);
+  await app.go('#/');
   await app.beginProject();
   await app.waitFor('dialog input');
   await app.type('dialog input', 'Wrath and the hero');

@@ -15,6 +15,7 @@ import { projects } from '$lib/projects/projects.svelte';
 import {
   FAVOURITES,
   closedOf,
+  listOf,
   listPane,
   listUi,
   newWindow,
@@ -24,6 +25,7 @@ import {
   paneWidth,
   toggleProjectsPane,
   toList,
+  toMarked,
   toSearch,
 } from './list.svelte';
 
@@ -61,6 +63,33 @@ describe('the pane of projects', () => {
     listPane.begin();
     expect(listPane.now).toEqual({ shown: false, width: 200 });
     delete (window as { __glaukopisWindow?: unknown }).__glaukopisWindow;
+  });
+});
+
+describe('the three lists', () => {
+  it('are shown by their keys, with the pane where it was hidden, and the focus asked for', () => {
+    listPane.shown = false;
+    listUi.markedAsked = false;
+    toMarked('files');
+    expect(listPane.shown).toBe(true);
+    expect(listPane.which).toBe('files');
+    expect(listUi.markedAsked).toBe(true);
+  });
+
+  it('give way to the documents where a document or the search is asked for', () => {
+    listPane.which = 'references';
+    toList('p1');
+    expect(listPane.which).toBe('documents');
+    listPane.which = 'files';
+    toSearch();
+    expect(listPane.which).toBe('documents');
+  });
+
+  it('are those of what a place shows', () => {
+    expect(listOf({ view: 'library' })).toBe('references');
+    expect(listOf({ view: 'files' })).toBe('files');
+    expect(listOf({ view: 'project', project: 'p' })).toBe('documents');
+    expect(listOf({ view: 'home' })).toBe('documents');
   });
 });
 

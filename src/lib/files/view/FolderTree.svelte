@@ -1,7 +1,7 @@
 <script lang="ts">
   /**
-   * The folders of the files of the library, at the left of the files view,
-   * as the collections stand at the left of the references: all the files
+   * The folders of the files of the library, in the pane at the left of the
+   * window, as the collections of the references are: all the files
    * at the top, the types of files under it, each showing
    * every file of its type wherever it lies, then the folders, each with how
    * many files are in it and under it. A type is no folder: it is not
@@ -9,7 +9,7 @@
    * folders are dragged onto the folders, and files and folders from the
    * desktop are taken into them.
    */
-  import { tick } from 'svelte';
+  import { onMount, tick, untrack } from 'svelte';
   import ChevronRight from '@lucide/svelte/icons/chevron-right';
   import Files from '@lucide/svelte/icons/files';
   import Folder from '@lucide/svelte/icons/folder';
@@ -39,6 +39,8 @@
   import IconButton from '$lib/ui/IconButton.svelte';
   import { openContextMenu, type MenuItem } from '$lib/ui/menu.svelte';
   import { notifyError, notifyOk } from '$lib/ui/toast.svelte';
+  import { openItems } from '$lib/sides/opening';
+  import type { FolderShown } from '$lib/sides/viewing.svelte';
   import { FILES_DRAGGED, KIND_ICONS, files } from '../store.svelte';
   import {
     exportFiles,
@@ -52,15 +54,26 @@
   import { copyManyItems } from '../tools/copy-many.svelte';
 
   interface Props {
-    /** The folder in view, or null for all the files or a type of them. */
-    selected: string | null;
+    /** The folders and the types that the sides show, which are marked. */
+    shown: readonly FolderShown[];
+    /** A folder is opened, or all the files. */
     onselect: (id: string | null) => void;
-    /** The type of files in view, where a row of a type is chosen. */
-    type?: FileKind | null;
-    ontype?: (type: FileKind) => void;
+    /** Every file of a type is shown. */
+    ontype: (type: FileKind) => void;
   }
 
-  let { selected, onselect, type = null, ontype }: Props = $props();
+  let { shown, onselect, ontype }: Props = $props();
+
+  /** The folder in view, of the side that has the focus first; none where no side shows one. */
+  const selected = $derived((shown.find((s) => s.focused) ?? shown[0])?.folder ?? null);
+  const isAt = (s: FolderShown, folder: string | null, type: FileKind | null) =>
+    s.type === type && (!!type || s.folder === folder);
+  const inFocus = (folder: string | null, type: FileKind | null = null) =>
+    shown.some((s) => s.focused && isAt(s, folder, type));
+  const inOther = (folder: string | null, type: FileKind | null = null) =>
+    !inFocus(folder, type) && shown.some((s) => isAt(s, folder, type));
+
+  onMount(() => void files.load());
 
   /** How many files there are of each type. */
   const ofType = $derived.by(() => {
@@ -132,8 +145,18 @@
     files.setFolders((await filesList()).folders);
   }
 
+  // A new folder asked for from the view of the files is named here, once the tree is drawn.
+  $effect(() => {
+    const asked = filesUi.folderAsked;
+    if (!asked) return;
+    untrack(() => {
+      filesUi.folderAsked = null;
+      void begin(asked.parent);
+    });
+  });
+
   /** Begins naming a new folder, in `parent` or at the top. */
-  export async function begin(parent: string | null) {
+  async function begin(parent: string | null) {
     if (parent) {
       collapsed.delete(parent);
     }
@@ -158,7 +181,8 @@
       if (n.id === 'new') {
         const created = await filesFolderCreate(name, n.parent);
         await refresh();
-        onselect(created.id);
+        // Where the files are in view, it is shown at once.
+        if (shown.length) onselect(created.id);
       } else if (files.folder(n.id)?.name !== name) {
         await filesFolderRename(n.id, name);
         await refresh();
@@ -260,9 +284,19 @@
     ];
   }
 
+  /** *Open* and what goes with it, of a folder, of a type or of all the files. */
+  const opening = (folder: string | null, type: FileKind | null = null) =>
+    openItems(
+      { view: 'files', folder: folder ?? undefined, type: type ?? undefined },
+      inFocus(folder, type),
+      () => (type ? ontype(type) : onselect(folder)),
+    );
+
   /** What can be done with a folder, in its menu. */
   function folderItems(f: FileFolder): MenuItem[] {
     return [
+      ...opening(f.id),
+      { kind: 'separator' },
       { label: t('files-folder-new-inside'), icon: FolderPlus, action: () => begin(f.id) },
       { label: t('common-rename'), icon: Pencil, shortcut: 'F2', action: () => rename(f) },
       {
@@ -351,12 +385,23 @@
   </div>
 {/snippet}
 
-<div class="tree" data-file-folders>
+<div
+  class="tree"
+  data-file-folders
+  use:dropTarget={{
+    accepts: ['files'],
+    ondrop: (e) => void takeIn(e.payload.data as string[], selected, true),
+  }}
+>
   <button
     type="button"
     class="item all"
-    class:selected={selected === null && !type}
+    class:selected={inFocus(null)}
+    class:shown={inOther(null)}
     data-folder=""
+    data-place-row
+    data-marked={shown.some((s) => isAt(s, null, null)) || undefined}
+    oncontextmenu={(e) => openContextMenu(e, opening(null))}
     use:dropTarget={{ accepts: accepts(null), ondrop: (e) => void drop(e, null) }}
     onclick={() => onselect(null)}
   >
@@ -370,9 +415,13 @@
     <button
       type="button"
       class="item type"
-      class:selected={type === kind}
+      class:selected={inFocus(null, kind)}
+      class:shown={inOther(null, kind)}
       data-file-type={kind}
-      onclick={() => ontype?.(kind)}
+      data-place-row
+      data-marked={shown.some((s) => isAt(s, null, kind)) || undefined}
+      onclick={() => ontype(kind)}
+      oncontextmenu={(e) => openContextMenu(e, opening(null, kind))}
     >
       <Icon size={15} strokeWidth={1.6} />
       <span class="name truncate">{typeWords(kind)}</span>
@@ -398,10 +447,13 @@
     {:else}
       <div
         class="item"
-        class:selected={selected === f.id}
+        class:selected={inFocus(f.id)}
+        class:shown={inOther(f.id)}
         role="button"
         tabindex="0"
         data-folder={f.id}
+        data-place-row
+        data-marked={shown.some((s) => isAt(s, f.id, null)) || undefined}
         title={pathOf(files.folders, f.id)}
         style:padding-left="{10 + node.depth * 14}px"
         use:dropTarget={{ accepts: accepts(f), ondrop: (e) => void drop(e, f) }}
@@ -446,7 +498,8 @@
     display: flex;
     flex-direction: column;
     gap: 1px;
-    padding: 10px 8px;
+    min-height: 100%;
+    padding: 0 2px 10px;
   }
   .item {
     display: flex;
@@ -477,6 +530,15 @@
     background: var(--accent-soft);
     color: var(--accent-strong);
     font-weight: 500;
+  }
+  /* What the other side shows: marked, quietly, as a document is. */
+  .item.shown {
+    box-shadow: inset 2px 0 0 var(--accent);
+    font-weight: 500;
+  }
+  .item:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
   }
   .item:global([data-drop-over]) {
     background: var(--accent-soft);

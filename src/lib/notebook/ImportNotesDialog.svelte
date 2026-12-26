@@ -26,7 +26,7 @@
     type NotesLook,
   } from '$lib/api/notebook';
   import { INBOX } from '$lib/projects/changes/inbox';
-  import { listPane, listUi } from '$lib/sides/list.svelte';
+  import { showList, listUi } from '$lib/sides/list.svelte';
   import { t } from '$lib/i18n';
   import { projects } from '$lib/projects/projects.svelte';
   import Button from '$lib/ui/Button.svelte';
@@ -146,7 +146,7 @@
 
   /** Shows a folder in the list at the left: the list shown, the folders it lies in unfolded, its row selected. */
   function showFolder(id: string) {
-    listPane.shown = true;
+    showList('documents');
     listUi.reveal([INBOX, id]);
     listUi.focusRow = `f:${id}`;
   }

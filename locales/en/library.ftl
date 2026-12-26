@@ -530,13 +530,9 @@ library-notes-unsaved = Your note could not be kept
 
 ## The switch at the head of the library: its references, Snippets, which stands in the library's place too, and its files.
 
-library-switch = References or Files
-library-switch-references = References
-library-switch-files = Files
 
 ## The columns of the library, which can be dragged wider or narrower.
 
-library-resize-side = Resize sidebar
 library-resize-detail = Resize pane
 
 ## Fewer words, stage 2 (agent "chrome")

@@ -92,7 +92,7 @@ async function rightClickAt(x, y) {
 }
 
 async function newProject(name) {
-  await app.keys(['Control', '1']);
+  await app.home();
   await app.beginProject();
   await app.type('dialog input', name);
   await app.clickText('dialog footer button', 'Create');

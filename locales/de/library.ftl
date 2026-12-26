@@ -530,13 +530,9 @@ library-notes-unsaved = Ihre Notiz konnte nicht gespeichert werden
 
 ## The switch at the head of the library: its references, Snippets, which stands in the library's place too, and its files.
 
-library-switch = Quellen oder Dateien
-library-switch-references = Quellen
-library-switch-files = Dateien
 
 ## The columns of the library, which can be dragged wider or narrower.
 
-library-resize-side = Ziehen, um die Sammlungen oder Ordner breiter oder schmaler zu machen
 library-resize-detail = Ziehen, um den Bereich rechts breiter oder schmaler zu machen
 
 ## Fewer words, stage 2 (agent "chrome")

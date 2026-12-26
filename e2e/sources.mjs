@@ -154,7 +154,7 @@ try {
   const entries = () =>
     app.execAsync(`return (await window.__TAURI_INTERNALS__.invoke('library_list')).entries`);
 
-  await app.keys(['Control', '2']);
+  await app.go('#/library');
   await app.waitForText('button', 'New reference', 8000);
   await sleep(300);
 
@@ -320,7 +320,7 @@ try {
 
   // ---- a PDF dropped on an element of a map ----
   if (pdfs) {
-    await app.keys(['Control', '1']);
+    await app.go('#/');
       await app.beginProject();
     await app.waitFor('dialog input');
     await app.type('dialog input', 'Networks');

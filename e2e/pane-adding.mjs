@@ -127,7 +127,7 @@ try {
     await app.waitGone('dialog[open]', 15000);
   };
 
-  await app.keys(['Control', '1']);
+  await app.go('#/');
   await app.beginProject();
   await app.waitFor('dialog input');
   await app.type('dialog input', 'Wrath and the hero');

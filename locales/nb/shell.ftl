@@ -1,7 +1,6 @@
 # Rammen rundt programmet: stedene i raden øverst i vinduet.
 
 shell-projects = Dokumenter
-shell-library = Bibliotek
 shell-settings = Innstillinger
 
 # Når vinduet lukkes: det som sies mens lagringen ventes på, og når den mislykkes.

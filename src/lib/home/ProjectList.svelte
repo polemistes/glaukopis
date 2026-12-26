@@ -46,7 +46,8 @@
   import { tick, untrack } from 'svelte';
   import { rowKey, rows as makeRows } from './folders';
   import { ancestors, folderOf } from '$lib/ui/folders';
-  import { FAVOURITES, listUi } from '$lib/sides/list.svelte';
+  import { FAVOURITES, listPane, listUi } from '$lib/sides/list.svelte';
+  import { surfaceKey } from './surfaces-rows';
   import { moveThings, thingsOf, wouldMove } from '$lib/projects/changes/changes';
   import { closedTrees } from '$lib/projects/changes/closed.svelte';
   import { INBOX, receiving } from '$lib/projects/changes/inbox';
@@ -264,6 +265,22 @@
       if (p) reveal(folderOf(projects.folders, p));
       surface.select(key);
       void tick().then(() => surface.bringIntoView(key));
+    });
+  });
+
+  // The list asked for by its key: the project of the side that has the focus is selected and takes
+  // the focus, or the surface that is shown, else the first row.
+  $effect(() => {
+    if (!listUi.markedAsked || listPane.which !== 'documents' || !projects.loaded || choose) return;
+    untrack(() => {
+      listUi.markedAsked = false;
+      const surfaceShown = router.route.view === 'surface' ? router.route.surface : null;
+      const key = current
+        ? `p:${current}`
+        : surfaceShown && listUi.surfacesUnfolded
+          ? surfaceKey(surfaceShown)
+          : surface.rows[0]?.key;
+      if (key) listUi.focusRow = key;
     });
   });
 

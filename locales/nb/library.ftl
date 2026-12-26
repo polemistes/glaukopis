@@ -501,13 +501,9 @@ library-notes-unsaved = Notatet ditt kunne ikke lagres
 
 ## Bryteren øverst i biblioteket.
 
-library-switch = Referanser eller Filer
-library-switch-references = Referanser
-library-switch-files = Filer
 
 ## The columns of the library, which can be dragged wider or narrower.
 
-library-resize-side = Endre størrelse på sidepanelet
 library-resize-detail = Endre størrelse på ruten
 
 ## Fewer words, stage 2 (agent "chrome")

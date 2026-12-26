@@ -31,7 +31,7 @@ keys-sheet = Hurtigtaster
 keys-diagram-or-text = Diagram eller tekst
 # Dokumentet som sider slik det blir på trykk, og derfra teksten.
 keys-pages-or-text = Sider eller tekst
-keys-projects-pane = Dokumentlisten til venstre
+keys-projects-pane = Listen til venstre
 keys-document-settings = Dokumentegenskaper
 keys-what-document = Dokumenttype …
 keys-mark-document = Brekk om herfra

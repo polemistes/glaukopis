@@ -15,7 +15,7 @@ function check(name, ok, detail = '') {
 const app = await App.launch({ width: 1200, height: 1500 });
 try {
   await app.installErrorHook();
-  await app.keys(['Control', '2']);
+  await app.go('#/library');
   await app.waitFor('.library', 8000);
   await sleep(300);
   await app.keys(['Control', ',']);

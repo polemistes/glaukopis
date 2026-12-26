@@ -530,13 +530,9 @@ library-notes-unsaved = Notatet ditt kunne ikkje lagrast
 
 ## The switch at the head of the library: its references, Snippets, which stands in the library's place too, and its files.
 
-library-switch = Referansar eller Filer
-library-switch-references = Referansar
-library-switch-files = Filer
 
 ## The columns of the library, which can be dragged wider or narrower.
 
-library-resize-side = Dra for å gjere samlingane eller mappene breiare eller smalare
 library-resize-detail = Dra for å gjere ruta til høgre breiare eller smalare
 
 ## Fewer words, stage 2 (agent "chrome")

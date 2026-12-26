@@ -1,3 +1,4 @@
+import type { FileKind } from '$lib/api/files';
 import type { Project } from '$lib/project/model/project.svelte';
 
 /** A side of the view, as the list of projects is told of it. */
@@ -12,6 +13,19 @@ export interface ShownSide {
   focused: boolean;
 }
 
+/** A collection that a side shows, or all the references where it is none. */
+export interface CollectionShown {
+  collection: string | null;
+  focused: boolean;
+}
+
+/** A folder or a type of files that a side shows, or all the files where it is neither. */
+export interface FolderShown {
+  folder: string | null;
+  type: FileKind | null;
+  focused: boolean;
+}
+
 /**
  * What the list of projects, which stands outside the view, is told of
  * what is shown: the projects of the sides, each once, with the element in
@@ -23,6 +37,9 @@ export interface ShownSide {
  */
 class Viewing {
   sides = $state.raw<ShownSide[]>([]);
+  /** The same for the other two lists of the pane. */
+  collections = $state.raw<CollectionShown[]>([]);
+  folders = $state.raw<FolderShown[]>([]);
   enter: ((project: string, id: string) => void) | null = null;
   beside: ((projectId: string, at?: string) => void) | null = null;
   close: ((projectId: string) => void) | null = null;

@@ -44,20 +44,20 @@ afterEach(() => {
 });
 
 describe('the row at the top of the window', () => {
-  it('has the places of the window in their order: the house, the library and the list at its start, the keys and the settings at its end, with Help before them where it is offered', () => {
+  it('has the places of the window in their order: the house and the list at its start, the keys and the settings at its end, with Help before them where it is offered', () => {
     router.replace({ view: 'library' });
     const { target, places } = setUp();
-    expect(places().map((p) => p.place)).toEqual(['projects', 'library', 'list', ...END]);
+    expect(places().map((p) => p.place)).toEqual(['projects', 'list', ...END]);
     expect(target.querySelector('[data-row-start] [data-projects-button]')).not.toBeNull();
     expect(target.querySelectorAll('[data-row-end] .place')).toHaveLength(END.length);
   });
 
-  it('shows the list button disabled where there is no list, and lights the place one is at', () => {
+  it('lights the list button over the references too, which have a list beside them, and not the house', () => {
     router.replace({ view: 'library' });
     const { places } = setUp();
     const shown = places();
-    expect(shown.find((p) => p.place === 'list')?.disabled).toBe(true);
-    expect(shown.filter((p) => p.lit).map((p) => p.place)).toEqual(['library']);
+    expect(shown.find((p) => p.place === 'list')?.disabled).toBe(false);
+    expect(shown.filter((p) => p.lit).map((p) => p.place)).toEqual(['list']);
   });
 
   it('lights the list button beside the start screen while the list is shown, and not once it is hidden', () => {

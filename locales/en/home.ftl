@@ -33,11 +33,16 @@ home-moved-to = “{ $name }” was moved to { $folder }
 home-moved-out = “{ $name }” is in no folder now
 home-move-failed = The document could not be moved
 
-## The pane of documents, at the left of a document
+## The pane at the left, which shows one of three lists
 
+home-lists = Documents, references and files
+home-list-documents = Documents
+home-list-references = References
+home-list-files = Files
 home-pane = The list of documents
-home-pane-toggle = The list of documents
-home-pane-between = Between the list of documents and the document
+# On the button that shows the pane at the left, or hides it.
+home-pane-toggle = The list
+home-pane-between = Between the list and the view
 # On the chevron before an element of the open document, in the pane: what is under it is shown, or hidden.
 # Why the document that is open cannot be renamed or deleted from its menu.
 home-open-now = It is open now

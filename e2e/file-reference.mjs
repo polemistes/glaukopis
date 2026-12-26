@@ -97,7 +97,8 @@ try {
   await app.waitForText('dialog h2', 'Import references');
   await app.clickText('dialog footer button', 'Import');
   await app.waitGone('dialog', 10000);
-  await app.clickText('[data-library-switch] [role="radio"]', 'Files');
+  await app.list('Files');
+  await app.clickText('[data-file-folders] .item.all', 'All files');
   await app.waitForText('h3', 'No files yet', 5000);
   const onView = await middleOf('.files-view .middle .body');
   await drop([join(desk, NAGY), join(desk, 'scan0001.pdf')], onView.x, onView.y);

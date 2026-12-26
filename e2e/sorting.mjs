@@ -115,10 +115,8 @@ try {
   check('Oldest first turns it round', same(oldest, reversed), `${oldest.join(' | ')} / ${reversed.join(' | ')}`);
 
   // ---- the references ----
-  await app.keys(['Control', '2']);
+  await app.go('#/library');
   await app.waitFor('.library', 8000);
-  if (!(await app.exists('.library button[aria-label="Sort"]')))
-    await app.clickText('[data-library-switch] [role="radio"]', 'References');
   await app.waitFor('.library button[aria-label="Sort"]', 8000);
   items = await openSort(app, '.library button[aria-label="Sort"]');
   check(
@@ -132,7 +130,7 @@ try {
   await closeMenu(app);
 
   // ---- the files ----
-  await app.clickText('[data-library-switch] [role="radio"]', 'Files');
+  await app.go('#/files');
   await app.waitFor('.files-view button[aria-label="Sort"]', 8000);
   items = await openSort(app, '.files-view button[aria-label="Sort"]');
   check('the menu of the files ends with which way: by name, A to Z', items.at(-3) === '—' && same(items.slice(-2), ['✓ A to Z', 'Z to A']), items.join(' | '));

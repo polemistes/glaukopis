@@ -96,6 +96,8 @@ export interface ReferencesShown {
   collection: string | null;
   /** The references selected, in the order they were selected. */
   selection: string[];
+  /** A reference that is to be selected and brought into view, once it is known. */
+  wanted: string | null;
   /** A file of the reference selected, which is read. */
   reading: string | null;
   query: string;
@@ -137,6 +139,8 @@ export interface FilesShown extends FilesLook {
   type: FileKind | null;
   /** The files selected, by their hashes, in the order they were selected. */
   selection: string[];
+  /** A file that is to be selected and brought into view, once the files are known. */
+  wanted: string | null;
   /** Whether the file selected is read. */
   viewing: boolean;
   query: string;

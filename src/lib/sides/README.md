@@ -6,12 +6,13 @@ be shown without knowing the frame that shows it.
 | File | What it does |
 | --- | --- |
 | `sides.svelte.ts` | **The sides**: which there are, what each shows, which has the focus |
-| `panes.svelte.ts`, `list.svelte.ts` | The document pane, the panel beside the pages, and the list at the left |
-| `lists.ts` | What a view of the references, and one of the files, shows from the start |
+| `panes.svelte.ts`, `list.svelte.ts` | The document pane, the panel beside the pages, and the pane at the left with its three lists |
+| `lists.ts` | What a view of the references, and one of the files, shows from the start, and the address of it |
 | `sources.svelte.ts`, `sources.ts` | The files in tabs beside each project |
 | `show.ts`, `ShowFileButton.svelte` | A file shown in a side |
+| `opening.ts` | *Open* and *Open in a new window*, for the menu of anything that can be shown |
 | `layout.ts` | What a project keeps of how it was looked at, read and written |
-| `viewing.svelte.ts` | What the list is told of what is shown |
+| `viewing.svelte.ts` | What the three lists are told of what is shown |
 | `about-document.svelte.ts`, `found.svelte.ts`, `looks.ts` | *Document properties*, the citations that were found, and the look of a kind, asked for from anywhere |
 | `drafts.svelte.ts`, `unsent.ts` | What is written in a field and not yet sent |
 

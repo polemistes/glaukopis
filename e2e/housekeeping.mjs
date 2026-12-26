@@ -43,7 +43,7 @@ try {
     twice,
   );
 
-  await app.keys(['Control', '2']);
+  await app.go('#/library');
   await app.waitFor('.split-more', 8000);
   await sleep(300);
   await app.click('.split-more');
@@ -78,7 +78,7 @@ try {
   await app.waitGone('dialog[open]');
 
   // ---- deleted documents ----
-  await app.keys(['Control', '1']);
+  await app.go('#/');
   await app.waitForText('h2', 'Welcome to Glaukopis');
   await app.beginProject();
   await app.waitFor('dialog input');

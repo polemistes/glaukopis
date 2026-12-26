@@ -43,7 +43,10 @@ const list = vi.hoisted(() => ({
   listPane: { shown: false },
 }));
 vi.mock('$lib/projects/projects.svelte', () => ({ projects: list.projects }));
-vi.mock('$lib/sides/list.svelte', () => ({ listUi: list.listUi, listPane: list.listPane }));
+vi.mock('$lib/sides/list.svelte', () => ({
+  listUi: list.listUi,
+  showList: () => (list.listPane.shown = true),
+}));
 
 const { flushSync, mount, unmount } = await import('svelte');
 const { default: ImportNotesDialog } = await import('./ImportNotesDialog.svelte');

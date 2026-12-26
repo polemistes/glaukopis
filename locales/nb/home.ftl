@@ -30,11 +30,15 @@ home-moved-to = «{ $name }» ble flyttet til { $folder }
 home-moved-out = «{ $name }» ligger ikke i noen mappe nå
 home-move-failed = Dokumentet kunne ikke flyttes
 
-## Dokumentlisten til venstre i et dokument
+## Ruten til venstre, som viser én av tre lister
 
+home-lists = Dokumenter, referanser og filer
+home-list-documents = Dokumenter
+home-list-references = Referanser
+home-list-files = Filer
 home-pane = Dokumentlisten
-home-pane-toggle = Dokumentlisten
-home-pane-between = Mellom dokumentlisten og dokumentet
+home-pane-toggle = Listen
+home-pane-between = Mellom listen og visningen
 home-open-now = Det er åpent nå
 home-open-beside = Åpne ved siden av
 home-enter-beside = Gå inn ved siden av

@@ -209,8 +209,6 @@ export interface Settings {
   arrangement: Partial<Arrangement> | null;
   /** How wide it is, in pixels. */
   projectsPaneWidth: number;
-  /** How wide the collections or folders of the library are, in pixels; the same for references and files. */
-  librarySideWidth: number;
   /** How wide the pane of what is selected in the library is, in pixels. */
   libraryDetailWidth: number;
 }
@@ -254,7 +252,6 @@ export const defaultSettings: Settings = {
   pagesWindow: null,
   arrangement: null,
   projectsPaneWidth: 240,
-  librarySideWidth: 224,
   libraryDetailWidth: 400,
 };
 

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { save } from '@tauri-apps/plugin-dialog';
-  import { onMount, tick, untrack, type Snippet } from 'svelte';
+  import { onMount, tick, untrack } from 'svelte';
   import { keysFor, shortcuts } from '$lib/shell/keys.svelte';
   import ArrowDownUp from '@lucide/svelte/icons/arrow-down-up';
   import ChevronDown from '@lucide/svelte/icons/chevron-down';
@@ -62,11 +62,9 @@
   interface Props {
     /** All that the view shows: where it is, what is selected, and how it was left. */
     showing: ReferencesShown;
-    /** What stands at the left of it, with the line between. */
-    tree?: Snippet;
   }
 
-  let { showing = $bindable(), tree }: Props = $props();
+  let { showing = $bindable() }: Props = $props();
 
   let findingDuplicates = $state(false);
   /** A map is being made of the library, or of a collection. */
@@ -107,13 +105,25 @@
     else void library.load();
   });
 
-  /** Brings a reference into view. */
-  export function scrollTo(id: string) {
-    list?.scrollTo(id);
-  }
-
-  // What is selected must exist.
+  // The reference that is asked for is selected and brought into view, once the library has it: one
+  // that was added a moment before is waited for. What is selected meanwhile takes its place.
   $effect(() => {
+    const { wanted } = showing;
+    if (!wanted || !library.loaded || !library.get(wanted)) return;
+    untrack(() => {
+      showing.selection = [wanted];
+      showing.wanted = null;
+    });
+    void tick().then(() => list?.scrollTo(wanted));
+  });
+  $effect(() => {
+    if (showing.selection.length) untrack(() => (showing.wanted = null));
+  });
+
+  // What is selected must exist, and so must the collection.
+  $effect(() => {
+    if (!library.loaded) return;
+    if (showing.collection !== collectionId) untrack(() => (showing.collection = collectionId));
     const present = showing.selection.filter((id) => library.get(id));
     if (present.length !== showing.selection.length) showing.selection = present;
   });
@@ -367,15 +377,12 @@
 
 <div
   class="library"
-  style:--side="{columns.side}px"
   style:--detail="{columns.detail}px"
   use:dropTarget={{
     accepts: ['files'],
     ondrop: (e) => void importDropped(e.payload.data as string[], collectionId),
   }}
 >
-  {@render tree?.()}
-
   <section class="middle" bind:this={middle} aria-label={t('library-references')}>
     {#if showing.reading}
       <FileReader
@@ -574,21 +581,17 @@
 />
 
 <style>
-  /* The columns at the sides are as wide as they were dragged to be; in a
-     narrow window they give way before the references do. */
+  /* The column at the right is as wide as it was dragged to be; in a narrow
+     window it gives way before the references do. */
   .library {
     display: grid;
-    grid-template-columns:
-      minmax(0, var(--side)) auto minmax(360px, 1fr) auto
-      minmax(0, var(--detail));
+    grid-template-columns: minmax(360px, 1fr) auto minmax(0, var(--detail));
     height: 100%;
     min-height: 0;
   }
-  /* Narrower still, the collections lie over the references as a strip (`App.svelte`). */
   @media (max-width: 760px) {
     .library {
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      grid-template-rows: auto minmax(0, 1fr);
     }
     .library > :global(.divider) {
       display: none;

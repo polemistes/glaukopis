@@ -1,5 +1,8 @@
 /**
- * What the list of projects at the left keeps while the application runs:
+ * The pane at the left: it has three lists, the documents, the collections of the references and the
+ * folders of the files, and shows one of them.
+ *
+ * What the list of projects there keeps while the application runs:
  * which folders are open, and a row it is to put the
  * focus on. And the list itself: whether it is shown and how wide, which
  * is the window's own, since it is a matter of the room the window has:
@@ -12,6 +15,7 @@ import type { Folder } from '$lib/api/projects';
 import { windowNew, type ListPane } from '$lib/api/system';
 import { projects } from '$lib/projects/projects.svelte';
 import { settings } from '$lib/state/settings.svelte';
+import type { Route } from '$lib/state/router.svelte';
 import { madeAfterTheFirst } from '$lib/state/window-place';
 
 /**
@@ -82,6 +86,9 @@ class ListUi {
   /** Whether the field is to take the cursor once the list is drawn: asked for by `toSearch`. */
   fieldAsked = $state(false);
 
+  /** Whether the row that is marked is to take the focus, else the first: asked for by `toMarked`. */
+  markedAsked = $state(false);
+
   /** Opens the folders given, so that what is in them is seen. */
   reveal(ids: (string | null)[]) {
     if (!ids.some((id) => id && this.collapsed.has(id))) return;
@@ -104,9 +111,14 @@ export function paneWidth(width: number, dx: number): number {
   return Math.round(Math.min(PANE_MAX, Math.max(PANE_MIN, from + dx)));
 }
 
-/** The list of projects of this window: whether it is shown, and how wide. */
+/** The lists of the pane. */
+export type ListName = 'documents' | 'references' | 'files';
+
+/** The pane at the left of this window: whether it is shown, how wide, and which list it shows. */
 class Pane {
   shown = $state(true);
+  /** Not kept: a window opens with the list of what it shows. */
+  which = $state<ListName>('documents');
   width = $state(PANE_WIDTH);
 
   /**
@@ -144,12 +156,29 @@ export function toggleProjectsPane() {
   listPane.shown = !listPane.shown;
 }
 
+/** Shows one of the lists, and the pane where it was hidden. Nothing else of the window is changed. */
+export function showList(which: ListName) {
+  listPane.shown = true;
+  listPane.which = which;
+}
+
+/** To one of the lists, by its key: the row that is marked takes the focus, else the first. */
+export function toMarked(which: ListName) {
+  showList(which);
+  listUi.markedAsked = true;
+}
+
+/** The list of what a place shows. */
+export function listOf(route: Route): ListName {
+  return route.view === 'library' ? 'references' : route.view === 'files' ? 'files' : 'documents';
+}
+
 /**
  * To the search through the projects: the list is shown, its
  * field searches what is written, and it takes the cursor.
  */
 export function toSearch() {
-  listPane.shown = true;
+  showList('documents');
   listUi.field = 'texts';
   listUi.fieldAsked = true;
 }
@@ -160,7 +189,7 @@ export function toSearch() {
  * keys of the tree go on from there.
  */
 export function toList(project: string) {
-  listPane.shown = true;
+  showList('documents');
   listUi.focusRow = `p:${project}`;
 }
 

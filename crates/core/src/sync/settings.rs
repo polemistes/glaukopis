@@ -76,7 +76,6 @@ pub const STAY: &[&str] = &[
     "pagesBetween",
     "arrangement",
     "projectsPaneWidth",
-    "librarySideWidth",
     "libraryDetailWidth",
     "libraryViewerWidth",
     "interfaceSize",
