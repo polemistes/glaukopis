@@ -1613,7 +1613,8 @@ beside its name, and **Fix** where it was asked for.
   counted on the page where it is called. The text has no pages, and goes on counting them
   through the document there; so does a reference style that says *see note 5*.
 - **A small sign** has its font, its size, its weight, its colour and the rest of how letters look:
-  the number of a note, that number in the text, the bullet or the number of a point in a list, and the
+  the number of a note, that number in the text, the bullet or the number of a point in a list, the
+  authors in a contents, and the
   first words of a paragraph that has **First words in small capitals**. What you say holds for all of the
   same kind, and of first words it can be said **Only here** too. All of them are also under **Styles**,
   in the panel when nothing is selected.
@@ -2645,6 +2646,12 @@ the first line of a poem, or as many words as there is room for in one line of
 the entry. Said **In** the contents itself, it holds for that one alone: a book
 of songs can have one register of titles and one of first lines. A poem without
 a title is in the contents of *Poems* by its first line.
+
+**Authors** has the authors of a chapter in its entry, as its own *Document properties* say them:
+**Before the name** or **After the name**, with what you write in **Between authors and name**, a comma from
+the start, or **Under the name**, on a line of their own under the entry. An element that says no authors has none
+there. How they look is said once, as *Authors in the contents*: click them in an entry you
+have selected, or choose it under **Styles**.
 
 A part can stand in as many places as you want: a bibliography under every
 chapter, and one for the book at its end, or two abstracts. Every one of them is

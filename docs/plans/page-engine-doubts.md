@@ -52,8 +52,6 @@ Of 23 and 24 the owner makes a plan of their own later.
 
 ## Contents, and words that the design puts in
 
-27. **An entry of a contents cannot have the authors of a chapter**, as a collection of articles wants. Where: `Entry` in
-    `made.rs`.
 28. **A list of figures always has the whole caption.** An element can have a shorter name for such places, a figure
     not. Where: `made.rs`.
 29. **The head of the page over the notes at the end cannot say which pages they are to**, *Notes to pages 12–30*. Where:

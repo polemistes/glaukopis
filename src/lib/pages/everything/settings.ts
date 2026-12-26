@@ -493,6 +493,17 @@ const DESIGN = [
   // One level or other part of the document, by its id: those the document has are found when it is chosen.
   choice('contentsOf', [], { names: ['contents/of'], none: 'adjust-contents-all' }),
   of('words', 'contentsLabel', { names: ['contents/label'] }),
+  choice(
+    'contentsAuthors',
+    [
+      ['before', 'adjust-contents-authors-before'],
+      ['after', 'adjust-contents-authors-after'],
+      ['under', 'adjust-authors-under'],
+      ['nowhere', 'adjust-authors-nowhere'],
+    ],
+    { names: ['contents/authors'] },
+  ),
+  of('words', 'contentsBetween', { names: ['contents/between'] }),
   count('linesEvery', { names: ['lines/every'], least: 1 }),
   choice(
     'linesSide',

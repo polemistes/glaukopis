@@ -24,7 +24,7 @@ use crate::read::behind;
 use crate::read::cells::{self, Own, Parts};
 use crate::read::colour;
 use crate::read::counting::Sign;
-use crate::read::design::{Design, step_of};
+use crate::read::design::{Design, ENTRY_AUTHORS, step_of};
 use crate::read::made::AUTHORS;
 use crate::read::reading::{Item, Lane, Place, Read, Step, Table, What};
 use crate::read::ready::{Came, Ready, THING, To};
@@ -92,7 +92,7 @@ pub struct MapCell {
 /// [`SmallSign`]: crate::read::ready::SmallSign
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct MapSign {
-    /// The name of its style: `note-sign`, `note-call`, `item-sign`, `lead`.
+    /// The name of its style: `note-sign`, `note-call`, `item-sign`, `lead`, `entry-authors`.
     pub style: String,
     /// The first letter that it came from, and the place after the last; nought for both of one that the program puts
     /// before the text.
@@ -647,7 +647,7 @@ pub fn look(book: &Book, asked: &Asked) -> Option<LookTold> {
 /// the letter that it came from. What is said of it is said of all signs of the style.
 fn look_of_sign(book: &Book, Asked { kind, style, spot, .. }: &Asked) -> Option<LookTold> {
     let flow = &book.flow;
-    if style != "lead" && style != "note-call" && !style.ends_with("-sign") {
+    if !["lead", "note-call", ENTRY_AUTHORS].contains(&style.as_str()) && !style.ends_with("-sign") {
         return None;
     }
     let items = flow.read.elements.iter().filter(|e| e.id == spot.place.element).flat_map(|e| e.items.clone());

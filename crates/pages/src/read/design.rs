@@ -388,7 +388,7 @@ pub struct KindSaid {
 /// What is told of in a contents. Said within the element of one contents, it
 /// holds for that alone (`within.rs`): so a book of songs has one of titles and
 /// one of first lines.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct Contents {
     /// Whether the elements of a level or an other part are in it, by its id;
@@ -406,7 +406,43 @@ pub struct Contents {
     /// the writer writes it before the count; the word for a figure or a table
     /// in the language of the document where it is empty.
     pub label: String,
+    /// Where the authors of an element stand in its entry, as its own Document
+    /// properties say them, in the style [`ENTRY_AUTHORS`].
+    pub authors: AuthorsIn,
+    /// What is printed between them and its name, where both are on one line.
+    pub between: String,
 }
+
+impl Default for Contents {
+    fn default() -> Self {
+        Contents {
+            has: BTreeMap::new(),
+            lists: Lists::default(),
+            order: Order::default(),
+            of: String::new(),
+            label: String::new(),
+            authors: AuthorsIn::default(),
+            between: ", ".into(),
+        }
+    }
+}
+
+/// Where the authors of an element stand in its entry in a contents.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum AuthorsIn {
+    #[default]
+    Nowhere,
+    /// Right before its name.
+    Before,
+    /// Right after it.
+    After,
+    /// On a line of their own under the entry.
+    Under,
+}
+
+/// The style of the authors in an entry of a contents, laid over that of the entry.
+pub const ENTRY_AUTHORS: &str = "entry-authors";
 
 impl Contents {
     /// It asks what a program that makes a contents of the names of a document
@@ -885,9 +921,9 @@ fn put_at(of: &mut Value, path: &str, value: &Value) -> bool {
 /// The styles the engine lays over words it sets or marks, and never over a
 /// paragraph by itself: the marks of words (`MARKS` in `reading.rs`, but for
 /// `code`, which is a kind of paragraph too), and what it puts among words of
-/// its own, the numbers of lines and notes, the words beside a line, a formula
-/// and a mark of where a page of an edition begins.
-pub const OF_WORDS: [&str; 14] = [
+/// its own, the numbers of lines and notes, the words beside a line, a formula,
+/// a mark of where a page of an edition begins and the authors in a contents.
+pub const OF_WORDS: [&str; 15] = [
     "lead",
     "link",
     "smallcaps",
@@ -902,6 +938,7 @@ pub const OF_WORDS: [&str; 14] = [
     "formula",
     "refmark",
     "note-call",
+    ENTRY_AUTHORS,
 ];
 
 /// What one design says otherwise laid over another, name by name, both as

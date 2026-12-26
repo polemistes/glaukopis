@@ -407,6 +407,7 @@ have a meaning:
 | `heading-<id>`, `heading-<id>-sign`, `text-after-heading-<id>` | the name, the number and the first paragraph of a level or another part |
 | `contents-<id>` | its entry in a contents |
 | `lead` | the first words of a paragraph, where that says how many |
+| `entry-authors` | the authors of an element in its entry in a contents, where that has them (`contents/authors`) |
 
 **A page** (`PageDesign`, `sheet.rs`) is based on another, in the end on `text`. It
 has:

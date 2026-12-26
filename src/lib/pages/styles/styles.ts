@@ -20,7 +20,7 @@ export interface Style {
 /** The styles that are laid over words and not over a paragraph (`OF_WORDS` in `crates/pages/src/read/design.rs`). */
 const WORDS = new Set([
   ...['lead', 'link', 'smallcaps', 'underline', 'strike', 'sup', 'sub', 'strong', 'em'],
-  ...['line-number', 'line-margin', 'formula', 'refmark', 'note-call'],
+  ...['line-number', 'line-margin', 'formula', 'refmark', 'note-call', 'entry-authors'],
 ]);
 
 /** Whether a style is of words: by what it is, or of the kinds of words of the writer's own. */

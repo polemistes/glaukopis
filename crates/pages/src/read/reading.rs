@@ -1076,7 +1076,7 @@ impl<'a> Reader<'a> {
     }
 
     /// The look of what one style says by itself over a text: of the sign of a note, of a formula.
-    fn named_look(&mut self, under: &Under, style: &str) -> Arc<Look> {
+    pub(super) fn named_look(&mut self, under: &Under, style: &str) -> Arc<Look> {
         self.look_over(under, format!("@{style}"), |said, reader| reader.design.lay(said, style))
     }
 

@@ -739,22 +739,28 @@ describe('everything about one thing', () => {
       place: { element: register, steps: [{ made: 0 }] },
       style: 'contents-1',
     });
-    const names = ['has', 'lists', 'order', 'of'].map((name) => `contents/${name}`);
+    const names = ['has', 'lists', 'order', 'of', 'authors', 'between'].map((n) => `contents/${n}`);
     const said = {
       'contents/has': { chapter: false },
       'contents/lists': 'names',
       'contents/order': 'document',
       'contents/of': '',
+      'contents/authors': 'nowhere',
+      'contents/between': ', ',
     };
-    const of = taken(
-      textOf(entry),
-      told(said, {
-        path: 'styles/contents-1',
-        paths: Object.fromEntries(names.map((n) => [n, n])),
-      }),
-      page({ boxes: [box([entry])], within: [register, PROJECT], from: undefined }),
-    );
-    const dials = groupsOf(of, at).flatMap((group) => group.dials);
+    const takenOf = (look: Record<string, unknown>) =>
+      taken(
+        textOf(entry),
+        told(look, {
+          path: 'styles/contents-1',
+          paths: Object.fromEntries(names.map((n) => [n, n])),
+        }),
+        page({ boxes: [box([entry])], within: [register, PROJECT], from: undefined }),
+      );
+    const of = takenOf(said);
+    const dialsOf = (look: Record<string, unknown>) =>
+      groupsOf(takenOf(look), at).flatMap((group) => group.dials);
+    const dials = dialsOf(said);
     const one = (id: string) => dials.find((dial) => dial.id === id)!;
     expect(one('contentsLists').choices!.map((choice) => choice.label)).toEqual([
       'Names',
@@ -772,6 +778,21 @@ describe('everything about one thing', () => {
       'preface',
     ]);
     expect(one('contentsOf').none).toBe('All');
+    // What stands between the authors and the name is asked only where both are on one line.
+    expect(one('contentsAuthors').choices!.map((choice) => choice.label)).toEqual([
+      'Before the name',
+      'After the name',
+      'Under the name',
+      'Nowhere',
+    ]);
+    const between = (authors: string) =>
+      dialsOf({ ...said, 'contents/authors': authors }).some(({ id }) => id === 'contentsBetween');
+    expect(['before', 'after', 'under', 'nowhere'].map(between)).toEqual([
+      true,
+      true,
+      false,
+      false,
+    ]);
     // A switch for each, by what it is called: an other part has what the level it is like has.
     const has = dials.filter((dial) => dial.id.startsWith('contentsHas/'));
     expect(has.map((dial) => [dial.name, dial.value])).toEqual([

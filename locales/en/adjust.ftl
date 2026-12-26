@@ -653,6 +653,13 @@ adjust-contents-alphabet = Alphabetical
 adjust-contents-of = Only
     .also = register, poems, songs
 adjust-contents-label = Label
+adjust-contents-authors = Authors
+    .also = byline, writers of a chapter
+adjust-contents-authors-before = Before the name
+adjust-contents-authors-after = After the name
+# What is printed between the authors and the name, as a comma.
+adjust-contents-between = Between authors and name
+    .also = comma, colon
 # All the elements that the contents has, and not those of one level or other part only.
 adjust-contents-all = All
 adjust-lines-every = Every so many lines

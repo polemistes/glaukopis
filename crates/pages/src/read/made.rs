@@ -32,7 +32,7 @@ use serde_json::{Value, json};
 use unicode_segmentation::UnicodeSegmentation;
 
 use super::counting::{Sign, Written};
-use super::design::{AuthorsAt, BYLINE, Lists, Order};
+use super::design::{AuthorsAt, AuthorsIn, BYLINE, ENTRY_AUTHORS, Lists, Order};
 use super::fields::Late;
 use super::letters;
 use super::order::Stretch;
@@ -106,7 +106,17 @@ struct Entry<'a> {
     first: Option<Inline>,
     /// The name of what it tells of, or the first words of that.
     name: Cow<'a, [Inline]>,
+    /// The authors of that, where the contents says that they are in it.
+    authors: Option<InEntry>,
     to: To,
+}
+
+/// The authors of an element as they are printed in its entry.
+struct InEntry {
+    at: AuthorsIn,
+    names: String,
+    /// What stands between them and the name.
+    between: String,
 }
 
 /// An entry of a contents as the kinds of file that have no pages of ours are
@@ -277,6 +287,7 @@ impl<'a> Reader<'a> {
             count: None,
             first: None,
             name: Cow::Owned(title.clone()),
+            authors: None,
             to: To::Element(made),
         };
         // How wide a line of the running text is where it stands, which first words are cut to.
@@ -308,19 +319,22 @@ impl<'a> Reader<'a> {
             }
             let number = number.to_owned();
             let (style, depth) = self.entry_style(stretch);
+            let names = if said.authors == AuthorsIn::Nowhere { String::new() } else { self.own_authors(m) };
+            let authors =
+                (!names.is_empty()).then(|| InEntry { at: said.authors, names, between: said.between.clone() });
             // A part of a kind, as a dedication or the copyright, has no first words to be listed by.
             let words = column.filter(|_| !stretch.is_other() && !stretch.makes);
             let has_name = !plain(name).is_empty() || has_formula(name);
             let name = match (said.lists, words) {
-                (Lists::Words, Some(column)) => Cow::Owned(self.first_words(m, (&style, depth), &number, column)),
                 (Lists::Words, None) => Cow::Owned(Vec::new()),
-                (Lists::Both, Some(column)) if !has_name => {
-                    Cow::Owned(self.first_words(m, (&style, depth), &number, column))
+                (lists, Some(column)) if lists == Lists::Words || !has_name => {
+                    let entry = (style.as_str(), depth, number.as_str(), authors.as_ref());
+                    Cow::Owned(self.first_words(m, entry, column))
                 }
                 _ => Cow::Borrowed(name),
             };
             let (count, first, to) = (None, None, To::Element(m));
-            entries.push((Some(m), Entry { style, depth, kind: CONTENTS, number, count, first, name, to }));
+            entries.push((Some(m), Entry { style, depth, kind: CONTENTS, number, count, first, name, authors, to }));
         }
         for (_, made) in ends {
             entries.push((None, ended(made)));
@@ -372,7 +386,12 @@ impl<'a> Reader<'a> {
     /// with the rest of what that says. They are those of the first paragraph
     /// of its text, or of what stands under it, that has words, passing over
     /// what stands at the head of a part, an epigraph and the words under it.
-    fn first_words(&mut self, m: usize, (style, depth): (&str, u32), number: &str, column: f64) -> Vec<Inline> {
+    fn first_words(
+        &mut self,
+        m: usize,
+        (style, depth, number, authors): (&str, u32, &str, Option<&InEntry>),
+        column: f64,
+    ) -> Vec<Inline> {
         let (row, doc) = (self.row, self.doc);
         let own = &doc.kinds;
         let under = row[m + 1..].iter().take_while(|stretch| stretch.depth > row[m].depth);
@@ -388,15 +407,16 @@ impl<'a> Reader<'a> {
             return trimmed(line.unwrap_or_default().to_vec());
         }
         let look = self.under(stands_deep(style, depth)).look.clone();
-        let room = column - look.indent_start - look.indent_end - self.besides(&look, number);
+        let room = column - look.indent_start - look.indent_end - self.besides(&look, number, authors);
         let key = key_of(&look);
         let fits = |words: &[Inline]| letters::sign(&said_of(words), &look, key).2 <= room;
         trimmed(as_many(&words, fits))
     }
 
     /// How wide what an entry says besides the name is: its number, the
-    /// number of its page and the room before that, and its words.
-    fn besides(&self, look: &Arc<Look>, number: &str) -> f64 {
+    /// number of its page and the room before that, its words, and the authors
+    /// where they stand beside the name.
+    fn besides(&self, look: &Arc<Look>, number: &str, authors: Option<&InEntry>) -> f64 {
         let key = key_of(look);
         let width = |words: &str| if words.is_empty() { 0.0 } else { letters::sign(words, look, key).2 };
         let all = Says::read(&look.entry, self.language);
@@ -406,7 +426,10 @@ impl<'a> Reader<'a> {
             Says::Number => width(number),
             // A tab leaves room before it: as much as the letters are high.
             Says::Page => width(self.noughts) + look.size,
-            Says::Name => 0.0,
+            Says::Name => {
+                let beside = authors.filter(|authors| authors.at != AuthorsIn::Under);
+                beside.map_or(0.0, |authors| width(&authors.between) + width(&authors.names))
+            }
         });
         widths.sum()
     }
@@ -431,7 +454,7 @@ impl<'a> Reader<'a> {
             let number = format!("{}{}", count.before, count.number);
             let (first, name) = self.after_count(n);
             let (count, name, to, style) = (Some(n), Cow::Borrowed(name), To::Count(n), style.to_owned());
-            self.entry(Entry { style, depth: 0, kind, number, count, first, name, to }, place, items);
+            self.entry(Entry { style, depth: 0, kind, number, count, first, name, authors: None, to }, place, items);
         }
     }
 
@@ -470,10 +493,19 @@ impl<'a> Reader<'a> {
                     anything = true;
                 }
                 Says::Name => {
+                    let beside = |at: AuthorsIn| entry.authors.as_ref().filter(|authors| authors.at == at);
+                    if let Some(authors) = beside(AuthorsIn::Before) {
+                        self.authors_in(&mut ready, &under, &authors.names, &mut here);
+                        self.words(&mut ready, &authors.between, &under.look, &mut here);
+                    }
                     if let Some(first) = &entry.first {
                         self.inlines(&mut ready, &under, std::slice::from_ref(first), &mut here);
                     }
                     self.name(&mut ready, &under, &entry.name, &mut here);
+                    if let Some(authors) = beside(AuthorsIn::After) {
+                        self.words(&mut ready, &authors.between, &under.look, &mut here);
+                        self.authors_in(&mut ready, &under, &authors.names, &mut here);
+                    }
                     anything = true;
                 }
                 Says::Page => {
@@ -492,8 +524,23 @@ impl<'a> Reader<'a> {
             return;
         }
         self.words(&mut ready, between.trim_end(), &under.look, &mut here);
+        if let Some(authors) = entry.authors.as_ref().filter(|authors| authors.at == AuthorsIn::Under) {
+            ready.close_up();
+            ready.made("\n", &under.look, here.source);
+            here.source += 1;
+            here.fresh = true;
+            self.authors_in(&mut ready, &under, &authors.names, &mut here);
+        }
         ready.links = vec![(0..ready.text.len(), entry.to)];
         self.one_more(entry.style, entry.kind, text_of(ready), place, items);
+    }
+
+    /// The authors in an entry, in the style that they have there, which can be clicked as a small sign can.
+    fn authors_in(&mut self, ready: &mut Ready, under: &Under, names: &str, here: &mut Here) {
+        let look = self.named_look(under, ENTRY_AUTHORS);
+        let begin = ready.text.len();
+        self.words(ready, names, &look, here);
+        ready.sign(begin..ready.text.len(), ENTRY_AUTHORS, &look);
     }
 
     /// The name of something as it is printed again: with its marks, its
@@ -550,10 +597,14 @@ impl<'a> Reader<'a> {
         if said.authors != Some(at) || stretch.makes || self.titled_under(n) {
             return;
         }
-        let names: Vec<String> =
-            stretch.authors.iter().map(|name| name.trim()).filter(|name| !name.is_empty()).map(str::to_owned).collect();
         let style = said.byline.unwrap_or_else(|| BYLINE.to_owned());
-        self.line_of(&style, AUTHORS, &joined(&names, self.language), place, items);
+        self.line_of(&style, AUTHORS, &self.own_authors(n), place, items);
+    }
+
+    /// The authors that an element, by its number in the row, says of its own, as they are printed; nothing where it says none.
+    fn own_authors(&self, n: usize) -> String {
+        let names = self.row[n].authors.iter().map(|name| name.trim()).filter(|name| !name.is_empty());
+        joined(&names.map(str::to_owned).collect::<Vec<_>>(), self.language)
     }
 
     /// Whether a title block about an element, by its number in the row, stands right under it.
@@ -797,6 +848,7 @@ pub(crate) fn alphabetical(language: &str, all: &[&str]) -> Vec<String> {
         count: None,
         first: None,
         name: Cow::Owned(vec![Inline::Text { text: (*words).into(), marks: Default::default() }]),
+        authors: None,
         to: To::Element(0),
     };
     let mut entries: Vec<((), Entry)> = all.iter().map(|words| ((), entry(words))).collect();

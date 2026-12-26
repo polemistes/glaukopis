@@ -1,6 +1,6 @@
 use serde_json::{Value, json};
 
-use super::design::Design;
+use super::design::{AuthorsIn, Design};
 use super::fields::Late;
 use super::reading::*;
 use super::reading_tests::{IN_PARTS, in_parts, read_in, tree};
@@ -284,6 +284,7 @@ fn the_figures_and_the_tables_are_listed_by_the_words_that_they_are_counted_with
     );
     assert_eq!(lines(&read, "Here"), lines(&read, "Figures"));
     assert_eq!(lines(&read, "Tables"), ["list-of-tables| Table 1 What it ate.>00"]);
+
 }
 
 /// A document with all that is told of it.
@@ -607,7 +608,11 @@ Bibliography : bibliography
 
 #[test]
 fn a_document_with_all_that_is_made_to_look_at() {
-    let doc = with_all_of_it();
+    let mut doc = with_all_of_it();
+    for (id, name) in [("The storm and what came of it", "Ann Owl"), ("Sea", "Bo Wren")] {
+        let by = doc.sections.iter_mut().find(|section| section.element.as_deref() == Some(id)).unwrap();
+        by.authors = vec![name.into()];
+    }
     let tabs = |at: f64, fill: &str| json!([{"at": at}, {"align": "end", "fill": fill, "past": true}]);
     let numbered = json!({
         "heading": {"numbered": true},
@@ -616,12 +621,13 @@ fn a_document_with_all_that_is_made_to_look_at() {
         "contents-2": {"indentStart": 18, "indentHanging": 22, "tabs": tabs(22.0, ".")},
         "contents-3": {"indentStart": 40, "indentHanging": 30, "tabs": tabs(30.0, ".")},
     });
-    for (name, style, styles) in [
-        ("plain", STYLE, json!({})),
-        ("numbered", NUMBERS, numbered),
-        ("notes", "chicago-notes-bibliography", json!({})),
+    for (name, style, styles, authors) in [
+        ("plain", STYLE, json!({}), AuthorsIn::Under),
+        ("numbered", NUMBERS, numbered, AuthorsIn::After),
+        ("notes", "chicago-notes-bibliography", json!({}), AuthorsIn::Before),
     ] {
-        let design = small(330.0, 500.0, styles);
+        let mut design = small(330.0, 500.0, styles);
+        design.contents.authors = authors;
         let (flow, pages) = made_of(read_in(&doc, &design, style), &design);
         look_at(&flow, &pages, &design, &format!("made-{name}"));
         assert!(pages.len() > 12);
@@ -651,10 +657,11 @@ fn a_work_that_the_style_sets_in_lines_of_its_own_is_in_lines() {
 }
 
 /// A book of chapters, three of which say who wrote them: the third has a title block about it under it, which its
-/// writer put there; the second says no one.
+/// writer put there; the second says no one. After them stands a contents.
 fn by_hands() -> Document {
-    let mut doc =
-        tree("One\nTwo\nThree\n  Of three : title-page\nFour", |n| vec![para(vec![text(&format!("Text {n}."))])]);
+    let mut doc = tree("One\nTwo\nThree\n  Of three : title-page\nFour\nContents : contents", |n| {
+        vec![para(vec![text(&format!("Text {n}."))])]
+    });
     let at = |doc: &Document, id: &str| doc.sections.iter().position(|s| s.element.as_deref() == Some(id)).unwrap();
     for (id, names) in [("One", &["Ann Owl"][..]), ("Three", &["Bo Wren"]), ("Four", &[" ", "Cy Rook", "Di Jay"])] {
         let n = at(&doc, id);
@@ -718,6 +725,53 @@ fn the_authors_of_a_chapter_stand_where_its_level_puts_them() {
     assert_eq!((of("One"), of("Two"), of("Three")), (Some(line), None, None));
     let (told, _) = crate::tell::in_files::told(&doc, &design("over".into()), &Default::default());
     assert!(told.iter().find(|t| t.element.as_deref() == Some("Four")).unwrap().authors.as_ref().unwrap().over);
+}
+
+/// A contents has the authors of the chapters where it is asked to: beside the name with what is said to stand between
+/// them, or on a line of their own under the entry, in a style of their own. A chapter that says none is as before.
+#[test]
+fn a_contents_has_the_authors_of_the_chapters_where_it_is_asked_to() {
+    let doc = by_hands();
+    let of = |contents: Value| {
+        let design = with(json!({
+            "levels": ["chapter"],
+            "parts": {"chapter": {"numbered": "always"}},
+            "styles": {"heading-chapter": {"sign": "1"}},
+            "contents": contents
+        }));
+        read(&doc, &design)
+    };
+    let listed = |contents: Value| {
+        let lines = lines(&of(contents), "Contents").into_iter();
+        lines.map(|line| line.trim_start_matches("contents-1| ").to_owned()).collect::<Vec<_>>()
+    };
+    let plain = ["1 One>00", "2 Two>00", "3 Three>00", "4 Four>00"];
+    assert_eq!(listed(json!({})), plain);
+    assert_eq!(listed(json!({"authors": "nowhere"})), plain);
+    assert_eq!(
+        listed(json!({"authors": "after"})),
+        ["1 One, Ann Owl>00", "2 Two>00", "3 Three, Bo Wren>00", "4 Four, Cy Rook and Di Jay>00"]
+    );
+    assert_eq!(
+        listed(json!({"authors": "before", "between": ": "})),
+        ["1 Ann Owl: One>00", "2 Two>00", "3 Bo Wren: Three>00", "4 Cy Rook and Di Jay: Four>00"]
+    );
+    let under = json!({"authors": "under"});
+    assert_eq!(
+        listed(under.clone()),
+        ["1 One>00\nAnn Owl", "2 Two>00", "3 Three>00\nBo Wren", "4 Four>00\nCy Rook and Di Jay"]
+    );
+    // They have a look of their own, and lead where the rest of the entry does.
+    let read = of(under);
+    let one = ready(made(&read, "Contents")[0]);
+    let [sign] = &one.signs[..] else { panic!("{:?}", one.signs) };
+    assert_eq!((&one.text[sign.range.clone()], sign.style.as_str()), ("Ann Owl", "entry-authors"));
+    assert!(sign.look.italic && !one.look.italic);
+    assert_eq!(leads(&read, made(&read, "Contents")[0]), [(one.text.clone(), "One".to_owned())]);
+    // The first words of a chapter that are listed give room for them.
+    let words =
+        |authors: &str| listed(json!({"lists": "words", "authors": authors, "between": " ".repeat(3)}))[0].clone();
+    assert_eq!((words("nowhere"), words("after")), ("1 Text 0.>00".into(), "1 Text 0. Ann Owl>00".into()));
 }
 
 /// Of an anonymized document no chapter names who wrote it.

@@ -139,6 +139,7 @@ const LISTED: Readonly<Record<string, string>> = {
   'note-call': 'pages-style-note-call',
   'todo-done': 'pages-style-todo-done',
   refmark: 'pages-style-refmark',
+  'entry-authors': 'pages-style-entry-authors',
 };
 
 /** Whether the sign before a paragraph of a style is a bullet, and no number: of the kinds of lists, those that count nothing. */

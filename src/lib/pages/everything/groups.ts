@@ -98,7 +98,8 @@ const SETS = {
   language: 'language',
   notes:
     'notesAt notesEnds notesAgain notesTitle notesLines notesTogether notesBefore notesLine notesLineWidth notesLineColour notesAfter notesMost',
-  contents: 'contentsHas contentsLists contentsOrder contentsOf contentsLabel',
+  contents:
+    'contentsHas contentsLists contentsOrder contentsOf contentsLabel contentsAuthors contentsBetween',
   lines: 'linesEvery linesSide linesPages',
   columns: 'columns widths gap gapLine even',
   caption: 'captionAt captionRoom',
@@ -771,6 +772,9 @@ function applies(id: string, taken: Taken): boolean {
   if (['signRoom', 'signApart', 'signOver'].includes(id) || (id === 'number' && !way.over))
     return numbersIt(taken) || !!told?.look.sign;
   if (id.startsWith('lines') && way.thing) return /^line(-|$)/.test(way.thing.style);
+  // Between the authors and the name stands something only where both are on one line.
+  if (id === 'contentsBetween')
+    return ['before', 'after'].includes(String(told?.look['contents/authors']));
   // Where no page faces another none is at the left or the right, and there is no spine.
   if (['firstLeft', 'boundRight'].includes(id)) return !told?.look.single;
   // What says the width of a page says nothing where it is folded.

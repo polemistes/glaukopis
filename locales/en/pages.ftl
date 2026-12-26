@@ -246,6 +246,8 @@ pages-style-continued = Continued
 pages-style-note-call = Note number in the text
 pages-style-todo-done = To do, done
 pages-style-refmark = Inline number
+# The authors of an element as they stand in its entry in a contents.
+pages-style-entry-authors = Authors in the contents
 
 # $length: a number as the language writes it.
 pages-mm = { $length } mm

@@ -219,6 +219,7 @@
     "contents-1": {"weight": 600, "before": 7, "tabs": [{"align": "end", "past": true}]},
     "contents-2": {"indentStart": 14},
     "contents-3": {"indentStart": 28},
+    "entry-authors": {"weight": 400, "italic": true},
     "list-of-figures": {"based": "contents", "entry": "{number} {name}\t{page}"},
     "list-of-tables": {"based": "list-of-figures"},
     "reference": {

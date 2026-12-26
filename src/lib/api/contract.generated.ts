@@ -5050,6 +5050,8 @@ export const designForType: templates.DesignForType = {
     },
     "colours": {},
     "contents": {
+      "authors": "nowhere",
+      "between": ", ",
       "label": "",
       "lists": "names",
       "of": "",
@@ -9744,6 +9746,12 @@ export const pagesKnown: pages.SettingsKnown = {
   },
   "contents": {
     "options": {
+      "authors": [
+        "nowhere",
+        "before",
+        "after",
+        "under"
+      ],
       "lists": [
         "names",
         "words",
@@ -9755,6 +9763,8 @@ export const pagesKnown: pages.SettingsKnown = {
       ]
     },
     "usual": {
+      "authors": "nowhere",
+      "between": ", ",
       "label": "",
       "lists": "names",
       "of": "",
