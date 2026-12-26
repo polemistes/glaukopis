@@ -351,6 +351,8 @@ export interface Place {
   margins?: boolean;
   /** The design is that of a page laid by hand, and so of this page alone. */
   alone?: boolean;
+  /** Of an element: it alone has the box that is taken, and what is of that on all its pages is said there. */
+  has?: boolean;
   /** It cannot be chosen: a page comes again only for a box with a text. */
   off?: boolean;
 }
@@ -590,6 +592,8 @@ export function placeFor(
   chosen: Place | undefined,
 ): Place | undefined {
   const can = (place: Place) => namesAt(dial, place).length > 0;
+  const whole = dial.ofAll && places.find((place) => place.has && can(place));
+  if (whole) return whole;
   const through = dial.ofText && places.find((place) => place.at === 'through');
   if (through) return through;
   // The box that is to be there from here on is not on the pages yet.
@@ -664,7 +668,9 @@ export function namesAt(dial: Dial, place: Place): readonly string[] {
     const part = of.slice(0, of.indexOf('-')) as PartOfTable;
     return at && !at.includes(part) ? [] : here.map((name) => `${of}:${name}`);
   }
-  if (!paths || ((dial.whole || dial.ofAll) && place.at === 'within')) return [];
+  // Whether it is mirrored is worked out from what the document says of the box.
+  const isHad = !!place.has && dial.id !== 'mirror';
+  if (!paths || ((dial.whole || (dial.ofAll && !isHad)) && place.at === 'within')) return [];
   // What is said of the style of the paragraph is said of the one that it has there.
   if (place.at === 'after')
     return paths.every((path) => path.startsWith('styles/'))

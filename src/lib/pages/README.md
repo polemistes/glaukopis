@@ -292,7 +292,8 @@ has alone, being laid by hand. The one is made the other by *Follows the text* a
 (`boxes/mirrored.ts`, `Adjusting`).
 
 **What is of a box on all its pages, or of none**, as whether its text goes on, is marked `ofAll` in
-`everything/settings.ts`: it is said in the design whatever place is shown.
+`everything/settings.ts`: it is said in the design whatever place is shown, or in the element that alone has the box
+(`Place.has`).
 
 **At the left of the spine** a design can say something of a box otherwise, under
 `pages/<design>/left/boxes/<name>`, and the path of a box that it does so of leads there on a left page. What is said of the

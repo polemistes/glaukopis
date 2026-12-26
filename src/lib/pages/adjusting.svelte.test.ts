@@ -4,6 +4,7 @@ import type {
   AllAsked,
   LookAsked,
   LookTold,
+  MapBox,
   MapLine,
   MapThing,
   PageMap,
@@ -39,6 +40,8 @@ const core = {
   asleep: [] as string[],
   /** What stands on the page, where it is not the paragraph. */
   things: null as MapThing[] | null,
+  /** The boxes that lie on it besides that of the text. */
+  more: [] as MapBox[],
   /** Those who wait for the pages, while they are held back. */
   waits: null as (() => void)[] | null,
 };
@@ -107,6 +110,7 @@ const map = (): PageMap => ({
         },
       ],
     },
+    ...core.more,
   ],
 });
 vi.mock('$lib/api/pages', () => ({
@@ -145,7 +149,14 @@ vi.mock('$lib/api/pages', () => ({
   pagesAll: async (_: string, asked: AllAsked) =>
     'page' in asked
       ? {
-          look: { ...margins, inner: map().margins!.inner, width: 400, height: 600 },
+          ...(asked.box ? { path: `pages/text/boxes/${asked.box}` } : {}),
+          look: {
+            ...margins,
+            inner: map().margins!.inner,
+            width: 400,
+            height: 600,
+            ...(asked.box ? { same: false } : {}),
+          },
           paths: map().paths,
         }
       : { look: { colours: { text: '#000000' } } },
@@ -164,6 +175,7 @@ const { flushSync } = await import('svelte');
 const { Project } = await import('$lib/project/model/project.svelte');
 const { PROJECT } = await import('$lib/project/model/types');
 const { writeBody } = await import('$lib/project/model/blocks');
+const { sayDesignIn } = await import('$lib/document/designs');
 const { tableAt } = await import('./fixtures');
 const { Adjusting } = await import('./adjusting.svelte');
 const { Pages } = await import('./pages.svelte');
@@ -268,6 +280,7 @@ beforeEach(() => {
     asleep: [],
     waits: null,
     things: null,
+    more: [],
   });
 });
 afterEach(() => {
@@ -434,5 +447,24 @@ describe('a table', () => {
     await settled();
     await take({ ...of, cell: [0, 1] });
     expect(row.said).toBe(true);
+  });
+});
+
+describe('a box that is on the pages of one element alone', () => {
+  it('has what is of all its pages said in that element, and leaves nothing of it elsewhere when it is deleted', async () => {
+    const { project, part, tides, take, to, adjusting, settled, all } = await setUp();
+    const path = 'pages/text/boxes/head';
+    const head = { name: 'head', carries: 'element' as const, said: tides, path, things: [] };
+    core.more = [{ ...head, x: 50, y: 10, width: 90, height: 12 }];
+    const said = { [`${path}/carries`]: { element: tides }, [`${path}/width`]: 90 };
+    sayDesignIn(project, PROJECT, said, part);
+    await settled();
+    await take({ box: { name: 'head', nth: 0 } });
+    to('In “Part One”');
+    adjusting.fix('same', adjusting.dialOf('same')!);
+    await settled();
+    expect(all()).toEqual({ part: { ...said, [`${path}/same`]: true } });
+    await adjusting.letBoxGo();
+    expect(all()).toEqual({});
   });
 });

@@ -112,7 +112,7 @@ import { optionChanged } from './choosing/changing.svelte';
 import { facedBy } from './sides';
 import { comesAgain, holdOnAll } from './boxes/again';
 import { canFollow, followText, laidByHand, pageToDrawOn, stayOnPage } from './boxes/following';
-import { settingPath } from './boxes/in-design';
+import { boxSaidIn, settingPath } from './boxes/in-design';
 import { keepInPlace, sheetOf } from './boxes/mirrored';
 import {
   aloneFromHereOn,
@@ -312,7 +312,23 @@ export class Adjusting {
   dialOf(id: DialId): Dial | undefined {
     return this.dials.find((dial) => dial.id === id);
   }
-  readonly places = $derived.by((): Place[] => (this.#now ? placesOf(this.#now, this.about) : []));
+  readonly places = $derived.by((): Place[] => {
+    const places = this.#now ? placesOf(this.#now, this.about) : [];
+    const box = this.#now?.there?.box;
+    if (!box || !places.some((place) => place.at === 'within')) return places;
+    // What a box contains is said where it is made: in an element, where it was drawn on a page of that and is to be on all of those.
+    const carries = `/boxes/${asStep(box.name)}/carries`;
+    const makes = (element: string) =>
+      Object.keys(designSaidIn(this.#project, this.#at, element)).some((path) =>
+        path.endsWith(carries),
+      );
+    const design = this.#now?.map?.design ?? 'text';
+    if (makes(this.#at) || boxSaidIn(this.#project, this.#at, design, box.name)?.carries)
+      return places;
+    return places.map((place) =>
+      place.at === 'within' && makes(place.element) ? { ...place, has: true } : place,
+    );
+  });
   /** The place that what is said holds at. */
   readonly place = $derived.by((): Place | undefined => {
     const { place: chosen, said } = this.#mine ?? {};
