@@ -274,8 +274,13 @@ export interface Fact {
 }
 
 const MM_PER_PT = 25.4 / 72;
+/** What is as good as nought has no sign before it. */
 const written = (n: number, digits: number) =>
-  n.toLocaleString(languages.current, { maximumFractionDigits: digits, useGrouping: false });
+  n.toLocaleString(languages.current, {
+    maximumFractionDigits: digits,
+    useGrouping: false,
+    signDisplay: 'negative',
+  });
 const number = (n: number) => written(n, 1);
 /** A number as the language writes it, no more exact than to a hundredth. */
 export const hundredths = (n: number) => written(n, 2);

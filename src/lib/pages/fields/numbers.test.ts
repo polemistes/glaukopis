@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { languages } from '$lib/i18n';
+import { lengthTold } from '../told';
 import { lengthSaid, lengthShown, numberRead, numbersRead, shareTold } from './numbers';
 
 afterEach(() => void (languages.current = 'en'));
@@ -36,6 +37,14 @@ describe('what is shown', () => {
     expect(lengthShown(0.25, 'pt')).toBe('0.25 pt');
     expect(lengthShown(10.28, 'pt')).toBe('10.3 pt');
     expect(lengthShown(72, 'mm')).toBe('25.4 mm');
+  });
+
+  it('has no sign before nought, however little less than that it is', () => {
+    expect(lengthShown(-0.001, 'mm')).toBe('0 mm');
+    expect(lengthShown(-0.001, 'pt')).toBe('0 pt');
+    expect(lengthShown(-0.5, 'mm')).toBe('-0.18 mm');
+    expect(lengthShown(-0.04, 'pt')).toBe('-0.04 pt');
+    expect(lengthTold(-0.04, 'pt')).toBe('0 pt');
   });
 
   it('is in the way of the language', () => {

@@ -56,7 +56,12 @@ export const rounded = (n: number) => Math.round(n * 1e6) / 1e6;
 
 /** A number as the language of the window writes it. */
 export const numberTold = (n: number, decimals = 2) =>
-  n.toLocaleString(languages.current, { maximumFractionDigits: decimals, useGrouping: false });
+  n.toLocaleString(languages.current, {
+    maximumFractionDigits: decimals,
+    useGrouping: false,
+    // What is as good as nought has no sign before it.
+    signDisplay: 'negative',
+  });
 
 /** A share of one, in per cent. */
 export const shareTold = (share: number) =>
