@@ -1060,6 +1060,17 @@ export class Writing implements Writer, Follows {
     this.#pages.written();
   }
 
+  /** Something is pasted there before anything is written: an element is made for it, and takes it as any text does, with its paragraphs. Whether it could be. */
+  pasteFirst(event: ClipboardEvent): boolean {
+    const data = event.clipboardData;
+    if (!data?.types.length || !this.empty) return false;
+    this.first('');
+    const html = data.getData('text/html');
+    return this.with((view) =>
+      html ? view.pasteHTML(html, event) : view.pasteText(data.getData('text/plain'), event),
+    );
+  }
+
   // ---- by the keys that go by lines ----
 
   /** A key that the editor cannot do, since it does not know the lines or what is outside its text. Whether it was one. */

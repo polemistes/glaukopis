@@ -536,6 +536,24 @@ describe('a box that has no text', () => {
     expect([project.node(id)?.title, panel().at(-1)]).toEqual(['Oh, the sea, and all', 'Text box']);
   });
 
+  it('takes what is pasted before anything is written with its paragraphs, as any text does', async () => {
+    const { click, target, project, text, settled } = await setUp([box]);
+    await click(1, 170, 60);
+    await click(1, 170, 60);
+    const pen = target.querySelector<HTMLTextAreaElement>('[data-pen="empty"]')!;
+    const words = 'Saturday\n\nThe hall opens\nat ten\n\nSunday';
+    const paste = new Event('paste', { bubbles: true, cancelable: true });
+    const getData = (type: string) => (type === 'text/plain' ? words : '');
+    Object.assign(paste, { clipboardData: { types: ['text/plain'], getData, files: [] } });
+    pen.dispatchEvent(paste);
+    await settled(30);
+    const [id] = project.tree().children.get(project.boxesOf(PROJECT)!)!;
+    expect([paste.defaultPrevented, text(id)]).toEqual([
+      true,
+      ['Saturday', 'The hall opens#at ten', 'Sunday'],
+    ]);
+  });
+
   it('whose element is there and has nothing in it has the letters put in that', async () => {
     const held = { ...box, carries: 'element' as const };
     const { click, target, project, one, settled, text, type } = await setUp([held]);

@@ -101,6 +101,9 @@
       composing = false;
       written();
     }}
+    onpaste={(event) => {
+      if (writing.pasteFirst(event)) event.preventDefault();
+    }}
     onkeydown={onfieldkey}></textarea>
 {:else if isLine(part)}
   <div class="pen" style={place} bind:this={host} data-pen="line">
