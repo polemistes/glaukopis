@@ -18,7 +18,7 @@ import { SvelteSet } from 'svelte/reactivity';
 import type { LookAsked, MapThing, PageMap } from '$lib/api/pages';
 import type { Adjusted, Adjustment } from '$lib/project/model/changing/designs';
 import type { Project } from '$lib/project/model/project.svelte';
-import { isInStep, letInStepGo } from '../in-step/in-step';
+import { inStepIn, isInStep, letInStepGo, type InStepHere } from '../in-step/in-step';
 import { isKept } from '../keeping/kept';
 import type { Adjusting } from '../adjusting.svelte';
 import type { Pages } from '../pages.svelte';
@@ -117,6 +117,14 @@ export class Telling {
     return this.#pages.untied.get(id) ?? null;
   }
 
+  /** Why two texts in step are not so on a page, by half of that; nothing where they are. */
+  outOfStep(half: string, page: number): 'box' | 'ties' | null {
+    const is = this.#pages.outOfStep.find(
+      ({ halves, pages }) => halves.includes(half) && pages!.includes(page),
+    );
+    return is?.why ?? null;
+  }
+
   /** What has its words shown: that which was opened, or the box that is full where it is taken. */
   readonly shown = $derived.by((): Told | null => {
     if (this.open) return this.told.find((one) => keyOf(one) === this.open) ?? null;
@@ -193,14 +201,33 @@ export class Telling {
     );
   }
 
-  /** Of the whole document: each page that something adjusted by hand acts on, with that; and how many there are. */
+  /** The texts in step all through, each pair at the first page on which it is not so, or else where a box first has one of them. */
+  readonly #inStep = $derived.by(() => {
+    const out = new Map<number, InStepHere[]>();
+    for (const one of inStepIn(this.#project, this.#adjusting.about.at)) {
+      const not = this.#pages.outOfStep.filter(({ halves }) => halves.includes(one.halves[0]));
+      const boxes = [one.element, one.with].flatMap((id) => this.#pages.boxed[id]?.[0] ?? []);
+      const at = not.length ? not.flatMap(({ pages }) => pages!) : boxes;
+      if (!at.length) continue;
+      const page = Math.min(...at);
+      out.set(page, [...(out.get(page) ?? []), one]);
+    }
+    return out;
+  });
+
+  /** Of the whole document: each page that something adjusted by hand acts on, with that and the texts in step told of there; and how many there are. */
   readonly everywhere = $derived.by(() => {
-    const pages = this.#pages.pages.flatMap((page, i) =>
-      page.adjusted?.length ? [{ page: i + 1, all: this.on(i + 1) }] : [],
-    );
+    const pages = this.#pages.pages.flatMap((page, i) => {
+      const inStep = this.#inStep.get(i + 1) ?? [];
+      const all = page.adjusted?.length ? this.on(i + 1) : [];
+      return page.adjusted?.length || inStep.length ? [{ page: i + 1, all, inStep }] : [];
+    });
     // A tie is one, though its words stand on two pages.
     const count = new Set(
-      pages.flatMap(({ all }) => all.map((one) => (isHalf(one) ? tieOf(one) : one.id))),
+      pages.flatMap(({ all, inStep }) => [
+        ...all.map((one) => (isHalf(one) ? tieOf(one) : one.id)),
+        ...inStep.map((one) => one.tie),
+      ]),
     ).size;
     return { pages, count };
   });

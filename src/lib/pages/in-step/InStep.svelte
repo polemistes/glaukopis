@@ -21,6 +21,8 @@
   import Field from '../panel/Field.svelte';
   import { containsNow, pagesTold } from '../boxes/contained';
   import { elementName } from '../told';
+  import { tellingOf } from '../told/telling.svelte';
+  import Unheld from '../told/Unheld.svelte';
   import {
     foundTold,
     inStepCandidates,
@@ -52,6 +54,13 @@
   });
   const now = $derived(element ? inStepOf(about.project, about.at, element) : []);
   const label = $derived(t('pages-in-step'));
+  const telling = tellingOf();
+  /** Why it is not in step on this page with the first of those that it is not so with; nothing where it is. */
+  const unheld = $derived.by(() => {
+    const page = adjusting.now?.way.page;
+    if (page === undefined) return null;
+    return now.map(({ halves }) => telling?.outOfStep(halves[0], page)).find((why) => why) ?? null;
+  });
 
   let open = $state(false);
   /** The other text whose ways are shown; nothing while the texts are listed. */
@@ -183,6 +192,7 @@
         {/if}
       </Opened>
     </Field>
+    {#if unheld}<p class="unheld"><Unheld why={unheld} /></p>{/if}
   </div>
 {/if}
 
@@ -191,6 +201,10 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+  .unheld {
+    margin: 2px 0 6px;
+    line-height: 1.4;
   }
   .head {
     display: flex;

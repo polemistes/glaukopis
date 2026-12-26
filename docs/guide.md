@@ -2232,6 +2232,10 @@ Put the cursor in a word of one of the texts, or mark some, press
 **Tie**, and press the word that belongs with it in the other text.
 Until you do, **Press a word in another text** stands over the pages; a word of the
 same text does nothing, and **×** or **Escape** gives it up. **Untie** takes away the
+On a page where the two cannot be in step, as where the other text has no box, the
+panel and the list of what was adjusted say **Does not hold**, and why, as they do of
+a tie.
+
 tie that a word has.
 
 The two words now stand on the same page, or on two pages that face each
@@ -2362,7 +2366,8 @@ looser in words that have since been changed, or in another size of letters.
 It needs nothing from you; let it go if you like.
 
 Last, **The whole document: 14 on 9 pages** lists all that was adjusted by
-hand, page by page. Press a page to go there.
+hand, page by page. Press a page to go there. Two texts kept in step stand there once: at
+the first page where they are not so, and else at the first that has a box of either.
 
 ### All pages
 

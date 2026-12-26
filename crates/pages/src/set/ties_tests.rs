@@ -6,6 +6,7 @@ use super::book::Book;
 use super::flow::{Flow, Stands};
 use super::flow_tests::prose;
 use super::paging::Page;
+use super::ties::{Unheld, Untied, untied};
 use crate::laid_tests::element;
 use crate::page_tests::{design, nothing_is_lost};
 use crate::read::adjusting::Nearer;
@@ -192,15 +193,41 @@ fn a_tie_of_one_page_brings_two_places_to_the_same_page() {
 /// the other having no box on the page of the one. One that holds, on pages that face each other, is not told.
 #[test]
 fn a_tie_that_does_not_hold_is_told_with_why() {
-    use super::ties::{Unheld, Untied, untied};
     let all = doc(vec![("g", written(30, 10, 1, false)), ("t", written(30, 15, 5, false))]);
     let book = |same: bool| {
         let nearer = adjusted(json!(by_hand("h", ("g", 18), ("t", 18), same)));
         let design = facing(&["g", "t"]);
         Book::new(read_whole(&all, &design, &nearer, "chicago-author-date", None), design)
     };
-    assert_eq!(untied(&book(true)), vec![Untied { halves: ["ha".into(), "hb".into()], why: Unheld::Box }]);
+    let halves = ["ha".into(), "hb".into()];
+    assert_eq!(untied(&book(true)), vec![Untied { halves, why: Unheld::Box, pages: vec![] }]);
     assert!(untied(&book(false)).is_empty());
+}
+
+/// Two texts in step that cannot be so are told of too, with the pages: here the one has no box on the first pages that
+/// the other stands on. Where both have their boxes, nothing is told of them.
+#[test]
+fn two_texts_in_step_are_told_of_on_the_pages_where_they_are_not() {
+    let all = doc(vec![("g", written(30, 10, 1, true)), ("t", written(30, 15, 5, true))]);
+    for ways in [&["numbers"][..], &["paragraphs"], &["evenly"]] {
+        let nearer = adjusted(json!(in_step("s", "g", "t", ways)));
+        let told = |design: Design| {
+            untied(&Book::new(read_whole(&all, &design, &nearer, "chicago-author-date", None), design))
+        };
+        assert_eq!(told(facing(&["g", "t"])), vec![], "{ways:?}");
+        // The first two pages after the cover have a box for the first of them alone.
+        let mut design = facing(&["g", "t"]);
+        let mut alone = design.pages["spread"].clone();
+        alone["boxes"]["t"] = Value::Null;
+        design.pages.insert("alone".into(), alone);
+        let then = &mut design.uses.get_mut("all").unwrap().then;
+        then.splice(0..0, [(); 2].map(|()| "alone".to_owned().into()));
+        let told = told(design);
+        let on: Vec<usize> =
+            told.iter().filter(|one| one.why == Unheld::Box).flat_map(|one| one.pages.clone()).collect();
+        assert!(on.contains(&2), "{ways:?}: {told:?}");
+        assert!(told.iter().all(|one| one.halves == ["sa", "sb"]), "{ways:?}: {told:?}");
+    }
 }
 
 #[test]

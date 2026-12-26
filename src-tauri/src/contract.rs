@@ -685,6 +685,7 @@ fn what_is_sent_is_what_the_interface_declares() {
             untied: vec![glaukopis_core::pages::Untied {
                 halves: ["a1".into(), "a2".into()],
                 why: glaukopis_core::pages::Unheld::Box,
+                pages: vec![4, 5],
             }],
             numbering: vec![
                 NumbersTold {

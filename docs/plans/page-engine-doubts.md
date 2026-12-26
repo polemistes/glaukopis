@@ -82,8 +82,6 @@ Of 23 and 24 the owner makes a plan of their own later.
 
 ## Texts beside each other
 
-46. **Two texts that are kept in step by their numbers, by paragraphs or evenly say nothing where that was not
-    possible**, and are not in the list of adjustments. Ties made by hand are, and do. Where: `untied` in `ties.rs`.
 47. **Words in a note or in a table cannot be tied** to a place in another text. Where: `ties.rs`.
 48. **A text told to end early for a tie, with no box on any later page**: not tried. Where: `tied` in `ties.rs`.
 

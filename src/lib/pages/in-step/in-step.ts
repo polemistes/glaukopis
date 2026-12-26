@@ -195,6 +195,20 @@ export interface InStepHere extends InStep {
   element: string;
 }
 
+/** All texts of a document that are kept in step all through, each pair once, told of the first in its order. */
+export function inStepIn(project: Project, at: string): InStepHere[] {
+  const seen = new Set<string>();
+  const saying = new Set(project.elementsOfPages());
+  const elements = saying.size ? project.tree(at).sequence.filter((id) => saying.has(id)) : [];
+  return elements.flatMap((element) =>
+    inStepOf(project, at, element).flatMap((one) => {
+      if (seen.has(one.tie)) return [];
+      seen.add(one.tie);
+      return [{ ...one, element }];
+    }),
+  );
+}
+
 /**
  * The texts kept in step all through that have a box on a page, each pair
  * once: told of the element whose box comes first on the page, as in step

@@ -14,14 +14,14 @@
 //! that are tied would stand on what is being made and the other not, the
 //! text that is ahead ends before its place there and waits, whichever it is.
 
-use std::collections::HashMap;
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::ops::Range;
 
 use serde::{Deserialize, Serialize};
 
 use super::book::Book;
-use super::flow::{Of, Stands, State};
+use super::flow::{Flow, Of, Put, Stands, State};
 use super::paging::{Holds, Maker, Page};
 use super::rows::{Rows, Way};
 use crate::read::adjusting::{Half, Ways};
@@ -36,8 +36,11 @@ pub struct Tie {
     pub a: At,
     pub b: At,
     pub same: bool,
-    /// The halves that the writer made it by; none where a way of keeping two in step made it.
-    pub halves: Option<[String; 2]>,
+    /// The halves that the writer made it by, by their ids: of a tie at two words, or of the two elements that a way
+    /// keeps in step, which made this one.
+    pub halves: [String; 2],
+    /// It was made by hand, at two words.
+    pub by_hand: bool,
 }
 
 /// Two elements that are kept evenly in step between the ties there are: the things of each, with all under it.
@@ -48,6 +51,8 @@ pub struct Even {
     /// The ties between them counted in letters from the beginning of each, in their order, the beginnings and the
     /// ends of both among them.
     ties: Vec<(usize, usize)>,
+    /// The halves that keep the two in step, by their ids.
+    halves: [String; 2],
 }
 
 /// The things of an element with all under it, and how many letters there are before each: even what is no text is
@@ -208,7 +213,7 @@ impl Ties {
         for [one, other] in pairs.iter().filter(|pair| pair[0].at.is_some()) {
             let (Some(a), Some(b)) = (one.at, other.at) else { continue };
             let (a, b, halves) = if a <= b { (a, b, [&one.id, &other.id]) } else { (b, a, [&other.id, &one.id]) };
-            by_hand.push(Tie { a, b, same: one.same || other.same, halves: Some(halves.map(String::clone)) });
+            by_hand.push(Tie { a, b, same: one.same || other.same, halves: halves.map(String::clone), by_hand: true });
         }
         let mut made: Vec<Tie> = Vec::new();
         for [one, other] in pairs.iter().filter(|pair| pair[0].at.is_none()) {
@@ -227,6 +232,7 @@ impl Ties {
                 evenly: one.ways.evenly || other.ways.evenly,
             };
             let same = one.same || other.same;
+            let halves = [one.id.clone(), other.id.clone()];
             let between = |tie: &Tie| a.contains(&tie.a.0) && b.contains(&tie.b.0);
             let mut ties: Vec<(At, At)> = by_hand.iter().filter(|t| between(t)).map(|t| (t.a, t.b)).collect();
             let hand = ties.clone();
@@ -237,7 +243,8 @@ impl Ties {
                 ties.extend(paragraphs(read, a.clone()).into_iter().zip(paragraphs(read, b.clone())));
             }
             onwards(&mut ties);
-            made.extend(ties.iter().filter(|tie| !hand.contains(tie)).map(|&(a, b)| Tie { a, b, same, halves: None }));
+            let by_way = ties.iter().filter(|tie| !hand.contains(tie));
+            made.extend(by_way.map(|&(a, b)| Tie { a, b, same, halves: halves.clone(), by_hand: false }));
             if ways.evenly {
                 let (a, b) = (Counted::of(read, a.clone()), Counted::of(read, b.clone()));
                 let mut all: Vec<(usize, usize)> = ties.iter().map(|(x, y)| (a.letters(*x), b.letters(*y))).collect();
@@ -245,7 +252,7 @@ impl Ties {
                 all.push((a.all(), b.all()));
                 all.sort_unstable();
                 all.dedup();
-                out.even.push(Even { a, b, ties: all });
+                out.even.push(Even { a, b, ties: all, halves });
             }
         }
         out.hard = by_hand.into_iter().chain(made).collect();
@@ -298,7 +305,7 @@ impl Ties {
         }
         let one_way = |tie: &Tie| a.contains(&tie.a.0) && b.contains(&tie.b.0);
         let other_way = |tie: &Tie| b.contains(&tie.a.0) && a.contains(&tie.b.0);
-        let by_hand = self.hard.iter().filter(|t| t.halves.is_some() && (one_way(t) || other_way(t))).count();
+        let by_hand = self.hard.iter().filter(|t| t.by_hand && (one_way(t) || other_way(t))).count();
         Some(Found {
             numbers: same_numbers(read, a.clone(), b.clone()).len(),
             paragraphs: [paragraphs(read, a).len(), paragraphs(read, b).len()],
@@ -328,8 +335,8 @@ impl Standing {
 /// ahead of the other before it waits.
 const AHEAD: f64 = 1.5;
 
-/// Why a tie made by hand does not hold.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+/// Why a tie does not hold.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Unheld {
     /// The other text has no box on the pages where one of its words stands.
@@ -338,54 +345,155 @@ pub enum Unheld {
     Ties,
 }
 
-/// A tie made by hand whose two words do not stand where it says, by the ids of its two halves, and why.
+/// A tie made by hand whose two words do not stand where it says, or two texts that are not in step on some pages, by
+/// the ids of the two halves, and why. Two texts in step are told of once for each of the two reasons there is.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Untied {
     pub halves: [String; 2],
     pub why: Unheld,
+    /// Of two texts in step: the pages on which they are not, counted from 1.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub pages: Vec<usize>,
 }
 
-/// The ties made by hand whose two words came to stand neither on one page nor, where that is enough, on two that
-/// face each other, read off the pages as they were made; and why: the text of one word has no box on the
-/// pages where the other stands, or it has, and other ties asked for what cannot be at the same time. One whose word
-/// stands on no page has no box for it either.
+/// The ties whose two places came to stand neither on one page nor, where that is enough, on two that face each other,
+/// read off the pages as they were made; and why: the text of one place has no box on the pages where the other stands,
+/// or it has, and other ties asked for what cannot be at the same time. One whose place stands on no page has no box
+/// for it either. Of two texts in step, what the ways that are chosen tie is told so all together, with its pages. A
+/// place that a way would tie on the other side of a tie made by hand is none: that goes before the ways.
 pub fn untied(book: &Book) -> Vec<Untied> {
     let (flow, pages) = (&book.flow, &book.pages);
-    let mut out = Vec::new();
-    let by_hand = flow.ties.hard.iter().filter_map(|tie| Some((tie, tie.halves.as_ref()?)));
-    for (tie, halves) in by_hand {
-        let page_of = |(item, at): At| pages.iter().position(|p| p.has(item, at));
-        let (a, b) = (page_of(tie.a), page_of(tie.b));
-        // The pages that are seen with one: itself, and the page that faces it, where a tie may hold on that.
-        let seen = |n: usize| {
-            let mut out = vec![n];
-            if !tie.same {
-                let other = book.design.faced_by(pages[n].number).map(|number| number - 1);
-                out.extend(other.filter(|&m| m < pages.len()));
+    if flow.ties.is_empty() {
+        return Vec::new();
+    }
+    // What is tied, by where it stands: a text in step has as many ties as it has paragraphs.
+    let mut stands: HashMap<usize, Vec<(usize, &Put)>> = HashMap::new();
+    for (n, page) in pages.iter().enumerate() {
+        for put in page.boxes.iter().flat_map(|b| b.holds.pieces()).flat_map(|piece| &piece.filled.things) {
+            if flow.ties.near.contains_key(&put.of.item()) {
+                stands.entry(put.of.item()).or_default().push((n, put));
             }
-            out
-        };
+        }
+    }
+    let page_of = |(item, at): At| stands.get(&item)?.iter().find(|(_, put)| put.has(item, at)).map(|(n, _)| *n);
+    // The pages that are seen with one: itself, and the page that faces it, where a tie may hold on that.
+    let seen = |n: usize, same: bool| {
+        let mut out = vec![n];
+        if !same {
+            let other = book.design.faced_by(pages[n].number).map(|number| number - 1);
+            out.extend(other.filter(|&m| m < pages.len()));
+        }
+        out
+    };
+    let mut out = Vec::new();
+    let mut in_step: BTreeMap<(&[String; 2], Unheld), BTreeSet<usize>> = BTreeMap::new();
+    for tie in &flow.ties.hard {
+        let (a, b) = (page_of(tie.a), page_of(tie.b));
         let why = match (a, b) {
-            (Some(a), Some(b)) if seen(a).contains(&b) => continue,
+            (Some(a), Some(b)) if seen(a, tie.same).contains(&b) => continue,
             (Some(a), Some(b)) => {
-                // The earlier word stood where it did, and the text of the later did not come to it there.
+                // The earlier place stood where it did, and the text of the later did not come to it there.
                 let (early, late) = if a <= b { (a, tie.b) } else { (b, tie.a) };
                 let text = flow.rows.text_of(late.0);
-                let has_box = seen(early).into_iter().any(|n| {
-                    pages[n].boxes.iter().any(|of| match (&of.holds, &of.named, text) {
-                        (Holds::Text(_), _, Way::Text) => true,
-                        (_, Some(id), Way::Box(m)) => {
-                            flow.read.carried.get(m).and_then(|c| c.cargo.id()) == Some(&**id)
-                        }
-                        _ => false,
-                    })
-                });
-                if has_box { Unheld::Ties } else { Unheld::Box }
+                let has_box = standing(flow, seen(early, tie.same).into_iter().map(|n| &pages[n]));
+                if has_box.texts.contains_key(&text) { Unheld::Ties } else { Unheld::Box }
             }
             (None, None) => continue,
             _ => Unheld::Box,
         };
-        out.push(Untied { halves: halves.clone(), why });
+        if tie.by_hand {
+            out.push(Untied { halves: tie.halves.clone(), why, pages: Vec::new() });
+        } else {
+            in_step.entry((&tie.halves, why)).or_default().extend([a, b].into_iter().flatten().map(|n| n + 1));
+        }
+    }
+    for even in &flow.ties.even {
+        for (why, n) in uneven(book, even) {
+            in_step.entry((&even.halves, why)).or_default().insert(n + 1);
+        }
+    }
+    let told = in_step.into_iter().map(|((halves, why), pages)| Untied {
+        halves: halves.clone(),
+        why,
+        pages: pages.into_iter().collect(),
+    });
+    out.extend(told);
+    out
+}
+
+/// The pages on which two texts that are to come evenly do not, by their places in the row of pages: one has come
+/// further than the other is to be ahead there, and the other has no box on the pages seen with that, or has, and is
+/// tied to a third.
+fn uneven(book: &Book, even: &Even) -> Vec<(Unheld, usize)> {
+    let (flow, pages) = (&book.flow, &book.pages);
+    let (one, other) = (flow.rows.text_of(even.a.things.start), flow.rows.text_of(even.b.things.start));
+    // One of the two is tied to what is in neither.
+    let is_in = |item: usize| even.a.things.contains(&item) || even.b.things.contains(&item);
+    let thirds = flow.ties.hard.iter().any(|tie| is_in(tie.a.0) != is_in(tie.b.0))
+        || flow.ties.even.iter().any(|of| is_in(of.a.things.start) != is_in(of.b.things.start));
+    let mut out = Vec::new();
+    let mut come = (0, 0);
+    let mut n = 0;
+    while n < pages.len() {
+        let faced = book.design.faced_by(pages[n].number) == Some(pages[n].number + 1);
+        let here = n..(n + 1 + usize::from(faced)).min(pages.len());
+        n = here.end;
+        let there = standing(flow, pages[here.clone()].iter());
+        let (a, b) = (there.reach(&even.a.things), there.reach(&even.b.things));
+        if a.is_none() && b.is_none() {
+            continue;
+        }
+        come.0 = a.map_or(come.0, |a| even.a.letters(a).max(come.0));
+        come.1 = b.map_or(come.1, |b| even.b.letters(b).max(come.1));
+        let lines = [one, other].map(|text| there.texts.get(&text).copied().unwrap_or(0));
+        let ahead = lines[0].max(lines[1]) as f64 * AHEAD;
+        let behind = if come.1 as f64 > even.other(come.0, true) as f64 + ahead {
+            one
+        } else if come.0 as f64 > even.other(come.1, false) as f64 + ahead {
+            other
+        } else {
+            continue;
+        };
+        let why = match there.texts.contains_key(&behind) {
+            false => Unheld::Box,
+            true if thirds => Unheld::Ties,
+            true => continue,
+        };
+        let has = |&n: &usize| {
+            let here = standing(flow, [&pages[n]]);
+            here.reach(&even.a.things).is_some() || here.reach(&even.b.things).is_some()
+        };
+        out.extend(here.filter(has).map(|n| (why, n)));
+    }
+    out
+}
+
+/// What stands on some pages, by the things and the texts they are of.
+fn standing<'a>(flow: &Flow, pages: impl IntoIterator<Item = &'a Page> + Clone) -> Standing {
+    let mut out = Standing::default();
+    // A text that has a box there is there, though nothing of it stands in that.
+    let read = &flow.read;
+    for there in pages.clone().into_iter().flat_map(|p| &p.boxes) {
+        let text = match (&there.holds, &there.named) {
+            (Holds::Text(_), _) => Some(Way::Text),
+            (_, Some(id)) => read.carried.iter().position(|c| c.cargo.id() == Some(&**id)).map(Way::Box),
+            _ => None,
+        };
+        if let Some(text) = text {
+            out.texts.entry(text).or_default();
+        }
+    }
+    let things = pages.into_iter().flat_map(|p| &p.boxes).flat_map(|b| b.holds.pieces()).flat_map(|p| &p.filled.things);
+    for put in things {
+        let (item, at, letters) = match (&put.what, put.of) {
+            (_, Of::Note { .. }) => continue,
+            (Stands::Line(line), Of::Item(item)) => (item, line.next, line.next - line.start),
+            (_, of) => (of.item(), usize::MAX, 0),
+        };
+        let far = out.things.entry(item).or_default();
+        *far = (*far).max(at);
+        let text = out.texts.entry(flow.rows.text_of(item)).or_default();
+        *text = (*text).max(letters);
     }
     out
 }
@@ -399,7 +507,7 @@ impl Maker<'_> {
     /// one page whose places stand on two of these, the text on the earlier ends there, where it can stand on the
     /// later too. What cannot be so is left as it comes, and waits for nothing after them.
     pub(super) fn tied(&self, number: usize, from: &State, mut pages: Vec<Page>) -> Vec<Page> {
-        let first = self.standing(&pages);
+        let first = standing(self.flow, &pages);
         for _ in 0..AGAIN_TIED {
             let wanted = self.untied(&pages, &first, from);
             if std::env::var_os("GLAUKOPIS_TELL_TIES").is_some() {
@@ -435,7 +543,7 @@ impl Maker<'_> {
             pages = again;
         }
         // The ties that have come, which nothing is to wait for after these pages.
-        let here = self.standing(&pages);
+        let here = standing(self.flow, &pages);
         let ties = &self.flow.ties;
         let mut tied = from.tied.clone();
         for &n in here.things.keys().filter_map(|item| ties.near.get(item)).flatten() {
@@ -453,36 +561,6 @@ impl Maker<'_> {
         pages
     }
 
-    /// What stands on some pages, by the things and the texts they are of.
-    fn standing(&self, pages: &[Page]) -> Standing {
-        let mut out = Standing::default();
-        // A text that has a box there is there, though nothing of it stands in that.
-        let read = &self.flow.read;
-        for there in pages.iter().flat_map(|p| &p.boxes) {
-            let text = match (&there.holds, &there.named) {
-                (Holds::Text(_), _) => Some(Way::Text),
-                (_, Some(id)) => read.carried.iter().position(|c| c.cargo.id() == Some(&**id)).map(Way::Box),
-                _ => None,
-            };
-            if let Some(text) = text {
-                out.texts.entry(text).or_default();
-            }
-        }
-        let things = pages.iter().flat_map(|p| &p.boxes).flat_map(|b| b.holds.pieces()).flat_map(|p| &p.filled.things);
-        for put in things {
-            let (item, at, letters) = match (&put.what, put.of) {
-                (_, Of::Note { .. }) => continue,
-                (Stands::Line(line), Of::Item(item)) => (item, line.next, line.next - line.start),
-                (_, of) => (of.item(), usize::MAX, 0),
-            };
-            let far = out.things.entry(item).or_default();
-            *far = (*far).max(at);
-            let text = out.texts.entry(self.flow.rows.text_of(item)).or_default();
-            *text = (*text).max(letters);
-        }
-        out
-    }
-
     /// Where texts are to end on which of some pages for the ties there to hold: the numbers of those pages, the
     /// text, and the place it is to end before. Of the texts, those that stood on them before any was told to end
     /// earlier are there: a place is tied to another that has not come only where the text of that is there too.
@@ -490,7 +568,7 @@ impl Maker<'_> {
         let (ties, rows) = (&self.flow.ties, &self.flow.rows);
         let all: Vec<usize> = pages.iter().map(|p| p.number).collect();
         let page_of = |at: At| pages.iter().position(|p| p.has(at.0, at.1));
-        let here = self.standing(pages);
+        let here = standing(self.flow, pages);
         let mut out = Vec::new();
         let mut near: Vec<usize> =
             here.things.keys().filter_map(|item| ties.near.get(item)).flatten().copied().collect();
@@ -515,7 +593,7 @@ impl Maker<'_> {
                 // face each other, which is all there can be.
                 (Some(a), Some(b)) if tie.same && a != b => {
                     let (early, late, text, at) = if a < b { (a, b, one, tie.a) } else { (b, a, other, tie.b) };
-                    if self.standing(&pages[late..=late]).texts.contains_key(&text) {
+                    if standing(self.flow, &pages[late..=late]).texts.contains_key(&text) {
                         out.push((vec![all[early]], text, at));
                     }
                 }

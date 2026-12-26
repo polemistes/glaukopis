@@ -24,6 +24,7 @@
   import { pageName, type About } from '../told';
   import { told } from './said';
   import { tellingOf, type Why } from './telling.svelte';
+  import Unheld from './Unheld.svelte';
 
   interface Props {
     /** The page that is taken, counted from 1. */
@@ -100,13 +101,7 @@
             `pages-told-asleep-${whys[one.id]}`,
           )}{/if}
       </span>
-      {#if unheld}
-        <span class="unheld" data-told-unheld={unheld}>
-          {t('pages-tie-unheld')}: {t(
-            unheld === 'box' ? 'pages-tie-unheld-box' : 'pages-tie-unheld-ties',
-          )}
-        </span>
-      {/if}
+      {#if unheld}<Unheld why={unheld} />{/if}
     </span>
     <button
       type="button"
@@ -134,12 +129,13 @@
         {t('pages-told-this-page')}
       </button>
       <h3>{t('pages-told-adjusted')}</h3>
-      {#each everywhere.pages as { page: n, all } (n)}
+      {#each everywhere.pages as { page: n, all, inStep: pairs } (n)}
         <button type="button" class="page" data-told-page={n} onclick={() => telling.goTo(n)}>
           {t('pages-page', { number: pageName(about.pages, n) })}
         </button>
         <ul>
           {#each all as one (one.id)}{@render item(n, one)}{/each}
+          <InStepHere page={n} {about} all={pairs} />
         </ul>
       {/each}
     {:else}
@@ -214,10 +210,6 @@
   }
   .said {
     color: var(--ink-3);
-    font-size: var(--text-xs);
-  }
-  .unheld {
-    color: var(--warn);
     font-size: var(--text-xs);
   }
   .sleeping .of,

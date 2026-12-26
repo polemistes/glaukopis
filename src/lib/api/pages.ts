@@ -536,13 +536,15 @@ export type RuleBroken = 'heading' | 'foot' | 'head' | 'divided' | 'later' | 'en
 export type PastThing = 'text' | 'picture' | 'table' | 'formula';
 
 /**
- * A tie made by hand whose two words do not stand where it says, by the ids of its two halves: the
- * other text has no box on the pages where one of them stands (`box`), or another tie asks for what
- * cannot be at the same time (`ties`).
+ * A tie made by hand whose two words do not stand where it says, or two texts that are not in step on
+ * some pages, by the ids of the two halves: the other text has no box on the pages where one of them
+ * stands (`box`), or another tie asks for what cannot be at the same time (`ties`).
  */
 export interface Untied {
   halves: [string, string];
   why: 'box' | 'ties';
+  /** Of two texts in step: the pages on which they are not, counted from 1. */
+  pages?: number[];
 }
 
 /** Whose a font is: it comes with Glaukopis on every computer, the document carries its files, or it is installed on this computer. */
@@ -591,7 +593,7 @@ export interface PagesMade {
    * and the last page that each stands on in such a box.
    */
   boxed?: Record<string, [first: number, last: number]>;
-  /** The ties made by hand that do not hold. */
+  /** The ties made by hand that do not hold, and the texts in step that are not so everywhere. */
   untied?: Untied[];
   /** Every place where something is said of the numbers of pages, in the order of the pages. */
   numbering?: NumbersTold[];

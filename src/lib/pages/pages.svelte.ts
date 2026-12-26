@@ -119,6 +119,8 @@ export class Pages {
   readonly runs = $derived(runsOn(this.pages, this.trouble));
   /** The halves of the ties made by hand that do not hold, by their ids, with why. */
   untied = $state.raw<ReadonlyMap<string, Untied['why']>>(new Map());
+  /** The texts in step that are not so on some pages, with those and why. */
+  outOfStep = $state.raw<readonly Untied[]>([]);
   /** Every place where something is said of the numbers of pages, with the first page it holds on. */
   numbering = $state.raw<readonly NumbersTold[]>([]);
   /** What was said of the pages that these were made with, as `Project.pagesChanged` counts it. */
@@ -318,11 +320,13 @@ export class Pages {
       this.called = made.called ?? {};
       this.boxed = made.boxed ?? {};
       this.numbering = made.numbering ?? [];
+      const untied = made.untied ?? [];
       this.untied = new Map(
-        (made.untied ?? []).flatMap(({ halves, why }) =>
-          halves.map((half) => [half, why] as const),
-        ),
+        untied
+          .filter(({ pages }) => !pages?.length)
+          .flatMap(({ halves, why }) => halves.map((half) => [half, why] as const)),
       );
+      this.outOfStep = untied.filter(({ pages }) => pages?.length);
       this.madeWith = madeWith;
       this.readOn = readOn;
       this.pages = made.pages;

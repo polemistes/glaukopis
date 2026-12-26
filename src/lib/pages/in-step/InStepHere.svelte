@@ -2,22 +2,25 @@
   /**
    * Among what was adjusted by hand on a page: the texts kept in step all
    * through that have a box there, each pair once, *In step with The speech*,
-   * with the ways it is in step by. Pointed at, the boxes of both are shown on
+   * with the ways it is in step by; and that it does not hold there, with why,
+   * where that is so. Pointed at, the boxes of both are shown on
    * the page; the arrow lets both halves go, one step of undo.
    */
   import Link from '@lucide/svelte/icons/link';
+  import Link2Off from '@lucide/svelte/icons/link-2-off';
   import RotateCcw from '@lucide/svelte/icons/rotate-ccw';
   import { t } from '$lib/i18n';
   import { tooltip } from '$lib/ui/tooltip';
   import { elementName, type About } from '../told';
   import { tellingOf } from '../told/telling.svelte';
+  import Unheld from '../told/Unheld.svelte';
   import { waysTold, type InStepHere } from './in-step';
 
   interface Props {
-    /** The page that is taken, counted from 1. */
+    /** The page that they are told of, counted from 1. */
     page: number;
     about: About;
-    /** The pairs that have a box on the page (`inStepOn`). */
+    /** The pairs that are told of there. */
     all: readonly InStepHere[];
   }
 
@@ -36,6 +39,7 @@
 </script>
 
 {#each all as one (one.tie)}
+  {@const unheld = telling.outOfStep(one.halves[0], page)}
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
   <li
     class:pointed={telling.pointed?.one.id === one.halves[0]}
@@ -44,7 +48,9 @@
     onpointerenter={() => point(one)}
     onpointerleave={() => point(null)}
   >
-    <span class="icon" aria-hidden="true"><Link size={14} /></span>
+    <span class="icon" aria-hidden="true">
+      {#if unheld}<Link2Off size={14} />{:else}<Link size={14} />{/if}
+    </span>
     <span class="what">
       <span class="of">{t('pages-in-step-with', { name: elementName(about, one.with) })}</span>
       <span class="said">
@@ -53,6 +59,7 @@
           ways: waysTold(one.ways),
         })}
       </span>
+      {#if unheld}<Unheld why={unheld} />{/if}
     </span>
     <button
       type="button"

@@ -5,6 +5,7 @@ import { PROJECT } from '$lib/project/model/types';
 import {
   foundTold,
   inStepCandidates,
+  inStepIn,
   inStepOf,
   inStepOn,
   isInStep,
@@ -190,5 +191,10 @@ describe('what is told of two texts in step', () => {
     ]);
     expect(inStepOn(project, PROJECT, map(box('element', speech)))).toHaveLength(1);
     expect(inStepOn(project, PROJECT, null)).toEqual([]);
+    // Of the whole document, each once too.
+    expect(inStepIn(project, PROJECT).map((one) => [one.element, one.with])).toEqual([
+      [speech, translation],
+      [translation, commentary],
+    ]);
   });
 });
