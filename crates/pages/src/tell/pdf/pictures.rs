@@ -5,9 +5,10 @@
 //! For a press (`Drawing::press`) every picture is dots of its inks, made
 //! here, by the profile that it has or else as the web means its colours
 //! (sRGB), and a grey one is black ink alone; only a JPEG that is in inks
-//! already is put in as it is. A JPEG is not made again in inks, as no
-//! library that the program has writes one: its dots are packed as all
-//! others are, and take more room.
+//! already is put in as it is. A JPEG is written as one again in its inks, so
+//! finely (`FINELY`) that nothing of it is seen to be lost: a photograph has
+//! grain that dots cannot be packed by, and took many times the room. All
+//! others, as drawings and letters on a screen, are kept dot for dot.
 //!
 //! Dots are in the file once, and shown wherever they stand. A drawing is
 //! drawn where it first stands as all else on the page is, and from the second
@@ -19,6 +20,7 @@ use std::hash::{Hash, Hasher};
 use std::sync::{Arc, OnceLock};
 
 use image::{DynamicImage, GenericImageView};
+use jpeg_encoder::{ColorType, SamplingFactor};
 use krilla::geom::{Size as Sized, Transform};
 use krilla::graphic::Graphic;
 use krilla::image::{BitsPerComponent, CustomImage, Image as Dots, ImageColorspace};
@@ -90,7 +92,15 @@ fn made(kind: &ImageKind, anonymous: bool, press: Option<&Arc<Press>>) -> Result
         ImageKind::Raster(picture) => Some(match as_it_is(picture, anonymous, press.is_some()) {
             Some(dots) => Made::Dots(dots, stands(picture.exif_rotation())),
             // Its dots are read as they are to be shown.
-            None => Made::Dots(Dots::from_custom(Read::of(picture, press), false).map_err(failed)?, stands(None)),
+            None => {
+                let read = Read::of(picture, press);
+                let photograph = photograph_in_inks(&read).and_then(|jpeg| Dots::from_jpeg(jpeg.into(), false).ok());
+                let dots = match photograph {
+                    Some(dots) => dots,
+                    None => Dots::from_custom(read, false).map_err(failed)?,
+                };
+                Made::Dots(dots, stands(None))
+            }
         }),
         ImageKind::Svg(drawing) if anonymous => {
             let without = without_details(drawing.data())?;
@@ -122,6 +132,26 @@ fn as_it_is(picture: &RasterImage, anonymous: bool, for_press: bool) -> Option<D
     }
     let bytes = if anonymous { without_details(picture.data()).ok()? } else { picture.data().to_vec() };
     Dots::from_jpeg(bytes.into(), false).ok()
+}
+
+/// How finely a photograph is written again in inks, of 100: as a camera has it at its best.
+const FINELY: u8 = 95;
+
+/// A JPEG that is made the inks of a press, as a JPEG; none of what is no JPEG, or is larger than one can be.
+pub(super) fn photograph_in_inks(read: &Read) -> Option<Vec<u8>> {
+    let is_photograph = read.0.picture.format() == RasterFormat::Exchange(ExchangeFormat::Jpg);
+    if !is_photograph || read.0.press.is_none() || read.0.seen.is_some() {
+        return None;
+    }
+    let (wide, high) = read.size();
+    let mut out = Vec::new();
+    let mut encoder = jpeg_encoder::Encoder::new(&mut out, FINELY);
+    encoder.set_sampling_factor(SamplingFactor::F_1_1);
+    encoder.set_optimized_huffman_tables(true);
+    // Of a grey one each ink is by itself, so that nothing of black comes into the others.
+    let inks = if read.dots().color().has_color() { ColorType::CmykAsYcck } else { ColorType::Cmyk };
+    encoder.encode(read.color_channel(), wide.try_into().ok()?, high.try_into().ok()?, inks).ok()?;
+    Some(out)
 }
 
 /// Whether a JPEG is in four inks, as its frame says (the marks SOF0 to
@@ -164,7 +194,7 @@ fn stands(turned: Option<u32>) -> Transform {
 /// or for a press in its inks; and how much is seen of each where not all of
 /// all is.
 #[derive(Clone)]
-struct Read(Arc<Dotted>);
+pub(super) struct Read(Arc<Dotted>);
 
 struct Dotted {
     picture: RasterImage,
@@ -176,7 +206,7 @@ struct Dotted {
 }
 
 impl Read {
-    fn of(picture: &RasterImage, press: Option<&Arc<Press>>) -> Read {
+    pub(super) fn of(picture: &RasterImage, press: Option<&Arc<Press>>) -> Read {
         let dots = picture.dynamic();
         let seen = dots.color().has_alpha().then(|| dots.pixels().map(|(_, _, dot)| dot.0[3]).collect::<Vec<_>>());
         let seen = seen.filter(|seen| seen.iter().any(|seen| *seen < u8::MAX));

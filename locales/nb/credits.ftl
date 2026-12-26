@@ -50,6 +50,8 @@ credits-what-typst = Gir bokstavene i skriftene sine og setter formlene.
 credits-what-krilla = Skriver PDF-filene.
 credits-what-comemo = Husker det Typst har regnet ut, slik at sidene settes raskt på nytt.
 credits-what-moxcms = Gjør fargene i et dokument om til fargene en trykkpresse trykker med.
+# Lisensen ber om ordene om Independent JPEG Group slik de står.
+credits-what-jpeg-encoder = Skriver fotografier i fargene til en trykkpresse. This software is based in part on the work of the Independent JPEG Group.
 credits-what-hayro = Tegner sidene i PDF-filer, for å lese teksten i dem og vise dem, og leser bildene i en PDF som gjøres mindre.
 credits-what-fax = Skriver svart-hvite bilder som faks, for å gjøre PDF-filer mindre.
 credits-what-lopdf = Leser og skriver PDF-filer, for teksten en PDF har og teksten som legges over en skanning.

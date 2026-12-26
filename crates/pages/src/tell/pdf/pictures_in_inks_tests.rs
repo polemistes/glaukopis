@@ -3,11 +3,13 @@
 //! pictures in the file, each in inks, and a shading whose stops are as near
 //! to what a screen mixes as is said.
 
+use krilla::image::CustomImage;
 use krilla::inks::Inks;
 use lopdf::{Document as File, Object};
 
 use super::inks_tests::{IN_INKS, adobe_rgb, coated, colourful, found};
 use super::paints::{NEAR, inked};
+use super::pictures::{Read, photograph_in_inks};
 use super::press::{Press, Pressed, Profile};
 use super::{About, for_press};
 use crate::read::reading_tests::{of as of_blocks, read_with_pictures};
@@ -173,10 +175,10 @@ fn every_picture_of_a_press_is_in_its_inks_and_in_the_file_once() {
 
     // A JPEG in inks is in the file byte for byte.
     assert!(all.iter().any(|(_, bytes)| bytes == IN_INKS));
-    // No other JPEG is: their dots are made inks.
+    // The other, of the colours of a screen, is written again in inks; and the same as a PNG is dots.
     let jpegs =
         all.iter().filter(|(of, _)| of.get(b"Filter").ok().and_then(|of| of.as_name().ok()) == Some(b"DCTDecode"));
-    assert_eq!(jpegs.count(), 1);
+    assert_eq!(jpegs.count(), 2);
 
     // The grey picture is black ink alone.
     let (_, grey) = all.iter().find(|(of, _)| number(of, b"Width") == 200 && number(of, b"Height") == 200).unwrap();
@@ -196,6 +198,65 @@ fn every_picture_of_a_press_is_in_its_inks_and_in_the_file_once() {
         let screen = super::written(&book, &About::default()).unwrap();
         std::fs::write(std::path::Path::new(&to).join("pictures-for-a-screen.pdf"), screen).unwrap();
     }
+}
+
+/// The inks of each dot of a JPEG, read as whoever prints it reads them.
+fn inks_of(jpeg: &[u8]) -> Vec<u8> {
+    use zune_jpeg::zune_core::{bytestream::ZCursor, colorspace::ColorSpace, options::DecoderOptions};
+    let read = |space: ColorSpace| {
+        let options = DecoderOptions::default().jpeg_set_out_colorspace(space);
+        zune_jpeg::JpegDecoder::new_with_options(ZCursor::new(jpeg), options).decode()
+    };
+    // Each by itself they are turned about: 255 is no ink.
+    if let Ok(dots) = read(ColorSpace::CMYK) {
+        return dots.into_iter().map(|of| 255 - of).collect();
+    }
+    // Else three of them are told as how light they are and how far from grey, as the colours of a screen are.
+    let dots = read(ColorSpace::YCCK).unwrap();
+    let each = dots.chunks(4).flat_map(|dot| {
+        let [light, blue, red] = [f64::from(dot[0]), f64::from(dot[1]) - 128.0, f64::from(dot[2]) - 128.0];
+        let inks = [light + 1.402 * red, light - 0.344_136 * blue - 0.714_136 * red, light + 1.772 * blue];
+        let [cyan, magenta, yellow] = inks.map(|of| of.round().clamp(0.0, 255.0) as u8);
+        [cyan, magenta, yellow, 255 - dot[3]]
+    });
+    each.collect()
+}
+
+/// A photograph in the inks of a press is a JPEG again, near to what its dots are and much smaller than they are.
+#[test]
+fn a_photograph_is_written_as_one_in_its_inks() {
+    use typst::foundations::Bytes;
+    use typst::visualize::{ExchangeFormat, RasterImage};
+    let press = std::sync::Arc::new(press("FOGRA39L_coated"));
+    // Grain, as a camera has, which is the same each time.
+    let grain = |x: u32, y: u32| ((x * 7919 + y * 104_729) ^ (x * y * 31)) % 23;
+    let of = |picture: image::DynamicImage| {
+        let mut bytes = std::io::Cursor::new(Vec::new());
+        picture.write_to(&mut bytes, image::ImageFormat::Jpeg).unwrap();
+        let picture = RasterImage::plain(Bytes::new(bytes.into_inner()), ExchangeFormat::Jpg).unwrap();
+        let read = Read::of(&picture, Some(&press));
+        (read.color_channel().to_vec(), photograph_in_inks(&read).unwrap())
+    };
+    let (dots, jpeg) = of(image::RgbImage::from_fn(400, 300, |x, y| {
+        let more = grain(x, y) as u8;
+        image::Rgb([(x / 2) as u8 + more, (y / 2) as u8 + more, 120 + more])
+    })
+    .into());
+    let made = inks_of(&jpeg);
+    assert_eq!(made.len(), dots.len());
+    let apart: u64 = made.iter().zip(&dots).map(|(a, b)| u64::from(a.abs_diff(*b))).sum();
+    let mean = apart as f64 / dots.len() as f64;
+    assert!(mean < 2.5, "{mean}");
+    // Packed as dots are in a PDF.
+    let mut packed = flate2::write::ZlibEncoder::new(Vec::new(), flate2::Compression::default());
+    std::io::Write::write_all(&mut packed, &dots).unwrap();
+    let packed = packed.finish().unwrap().len();
+    assert!(jpeg.len() * 2 < packed, "{} against {packed}", jpeg.len());
+    // Of a grey one, black ink alone.
+    let (_, grey) =
+        of(image::GrayImage::from_fn(200, 200, |x, y| image::Luma([((x + y) / 2 + grain(x, y)) as u8])).into());
+    let grey = inks_of(&grey);
+    assert!(grey.chunks(4).all(|dot| dot[..3] == [0, 0, 0]) && grey.chunks(4).any(|dot| dot[3] > 150));
 }
 
 #[test]

@@ -226,6 +226,13 @@ export const CREDIT_GROUPS: CreditGroup[] = [
         by: 'Radzivon Bartoshyk',
       },
       {
+        name: 'jpeg-encoder',
+        what: 'credits-what-jpeg-encoder',
+        licence: '(MIT OR Apache-2.0) AND IJG',
+        url: 'https://github.com/vstroebel/jpeg-encoder',
+        by: 'Volker Ströbel',
+      },
+      {
         name: 'comemo',
         what: 'credits-what-comemo',
         licence: 'MIT OR Apache-2.0',

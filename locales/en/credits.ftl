@@ -50,6 +50,8 @@ credits-what-typst = Gives the letters in their fonts and sets the formulas.
 credits-what-krilla = Writes the PDF files.
 credits-what-comemo = Remembers what Typst has worked out, so that pages are set again quickly.
 credits-what-moxcms = Makes the colours of a document the inks of a printing press.
+# The licence asks for the words about the Independent JPEG Group as they stand.
+credits-what-jpeg-encoder = Writes photographs in the inks of a printing press. This software is based in part on the work of the Independent JPEG Group.
 credits-what-hayro = Draws the pages of PDF files, to read their text and to show them, and reads the images of a PDF that is made smaller.
 credits-what-fax = Writes black and white images as fax, to make PDF files smaller.
 credits-what-lopdf = Reads and writes PDF files, for the text a PDF has and for the text laid over a scan.

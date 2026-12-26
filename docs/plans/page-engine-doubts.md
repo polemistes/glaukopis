@@ -109,9 +109,6 @@ without a folder are in `crates/pages/src/`, in the folder of their part (`read/
 
 ## The PDF and print
 
-49. **A PDF for a press is several times larger than one for a screen**, since photographs in inks are written without
-    JPEG (3 MB became 27). A library, `jpeg-encoder`, could write them. It would be a new dependency, so it is for you to
-    say. Where: `pdf/pictures.rs`.
 50. **A printer's own profile may have a way of its own for photographs, which is not used.** Where: `pdf/press.rs`.
 51. **One special ink can be shown in two colours on the screen**, where a design gives its name to two. Where:
     `colour.rs`, `pdf/press.rs`.
@@ -128,7 +125,6 @@ without a folder are in `crates/pages/src/`, in the folder of their part (`read/
 57. **Where poems go on after each other, one without a title has no more room before it than a stanza has**, and a stanza
     that ends at the foot of a page cannot be told from one that goes on. Where: `resources/templates/poems.json`.
 58. ***Blog post* and *News article* have plain pages.**
-59. **The words *(MER)* and *(FORTS.)*** in a Norwegian screenplay: no source was found for them, and you were asked.
 
 ## The window's side
 
