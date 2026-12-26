@@ -48,9 +48,7 @@
   });
   const thin = $derived((THIN * seen.size) / SIZE);
 
-  const cut = $derived(
-    typeof box.shape === 'object' ? pathOf(placed(box.shape, box)) : null,
-  );
+  const cut = $derived(typeof box.shape === 'object' ? pathOf(placed(box.shape, box)) : null);
 
   /** So far apart two strokes are at the least, in pixels. */
   const APART = 1.8;

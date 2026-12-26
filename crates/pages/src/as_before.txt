@@ -520,9 +520,9 @@ type-poems-en: 19 pages, PDF 51b041c5
 3289eb36 22bbbfdb f6d3c7fa ee51d969 5edb1184 ee51d969 0eb21d06 6e031c1e f08f59f7 70a6db26 cc01b436 ee51d969
 01dc5e77 075561bb cd2d5974 76b09232 60c9545c ddd9170e 89b78be1
 
-type-poems-en-same: 15 pages, PDF f6c86910
+type-poems-en-same: 15 pages, PDF 89b014a6
 3289eb36 22bbbfdb f6d3c7fa ee51d969 ebc2bd29 ee51d969 2835d08c b06e0cdb ed4567f2 e5d678a2 404e0732 997c98af
-e22b16e9 f3d362f1 a880eef2
+e22b16e9 99ade597 a880eef2
 
 type-poems-nb: 19 pages, PDF 4adbc82e
 df97b783 1f73b584 df6badfb ee51d969 dc78e001 ee51d969 0eb21d06 d881ef7f 71881f42 7c435a3f 82888c1a ee51d969
