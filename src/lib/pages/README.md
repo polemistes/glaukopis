@@ -154,7 +154,8 @@ text is: what opens beside a place in it asks `seenAt`, a hook of the editor (`e
 - **What is written here is asked for at once** (`Pages.written`), and the next when the pages of the last have come, so
   that they never queue. The page with the cursor is drawn first.
 - **It takes what is written in** (`Taking.take(way, follows)`), so that the panel is of the paragraph, of the words that are marked, or of the
-  line where that was asked for. `Taking.follows` is there while one writes: what is taken is then told by the
+  line where that was asked for. Where what is marked goes over several paragraphs, what is said of the paragraph here alone is said
+  of each of them (`Follows.over`). `Taking.follows` is there while one writes: what is taken is then told by the
   cursor and not found again in the new pages, and one click puts the cursor in any other text of the same box.
 - **The keys that go by lines** are done here, before the editor sees them (`Writing.key`): only the pages know the lines. `writing/flow.ts`
   says which line is under another, through columns, tables, boxes and pages. All other keys are the editor's own.

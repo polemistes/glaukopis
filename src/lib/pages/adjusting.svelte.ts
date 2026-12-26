@@ -34,6 +34,7 @@ import { familyKey } from '$lib/fonts/fonts.svelte';
 import type { Adjusted, Adjustment } from '$lib/project/model/changing/designs';
 import { designReader } from '$lib/document/levels';
 import type { Project } from '$lib/project/model/project.svelte';
+import { sameWay } from '$lib/project/model/spots';
 import {
   asked,
   canFix,
@@ -259,16 +260,17 @@ export class Adjusting {
     const [now, target] = [this.#now, this.#target];
     if (!now || !target) return [];
     if (now.drawn) return [now.drawn];
-    const all = keepersOf(target, now.map, this.#at).flatMap((id) => [
-      ...this.#project.adjustedIn(id),
-    ]);
+    return this.#madeAt(target, now.map);
+  });
+  #madeAt(target: Target, map: PageMap | undefined): Adjusted[] {
+    const all = keepersOf(target, map, this.#at).flatMap((id) => [...this.#project.adjustedIn(id)]);
     return madeOf(
       target,
       // Where a page ends is said by a button of its own, apart from what else is said of its line.
       all.filter((one) => !this.#pages.asleep.has(one.id) && !endsThePage(one)),
-      now.map,
+      map,
     );
-  });
+  }
 
   // ---- what is chosen ----
 
@@ -1152,9 +1154,24 @@ export class Adjusting {
     }
     const target = this.#target;
     if (!target || !all.length) return;
-    const names = all.flatMap(namesOf);
+    this.#writeAt(target, this.#made, all, all.flatMap(namesOf));
+    // Where what is marked goes over more paragraphs than the one that the cursor is in, it is said of each of them.
+    if (target.on !== 'paragraph') return;
+    for (const { element, steps } of this.#taking.follows?.over() ?? []) {
+      if (!element || (element === target.element && sameWay(steps, target.from!.steps))) continue;
+      const other: Target = { on: 'paragraph', element, from: { steps, at: 0 } };
+      this.#writeAt(other, this.#madeAt(other, this.#now?.map), all, all.flatMap(namesOf));
+    }
+  }
+
+  /** The same of one thing, by the names it is said by there, over what was adjusted of that. */
+  #writeAt(
+    target: Target,
+    made: readonly Adjusted[],
+    all: readonly Say[],
+    names: readonly string[],
+  ) {
     const has = (one: Adjusted) => names.some((name) => name in one.said);
-    const made = this.#made;
     const last = made.findLast(has) ?? made.at(-1);
     // Of several made of the same, as where two paragraphs became one, one is left that says it.
     for (const one of made.filter((one) => one !== last && has(one)))

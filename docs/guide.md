@@ -1453,7 +1453,8 @@ is asked for most first.
 
 While you write, the panel is of the paragraph the cursor is in. Press **Line** after its name, and it is
 of the line the cursor is on, until you move it. While words are marked it is of those, and where nothing
-is marked but the space between two words, of that space.
+is marked but the space between two words, of that space. Where what is marked goes over
+several paragraphs it is of the one the cursor is in, and what you say **Only here** is said of each of them.
 
 - **−** and **+** at a setting ask for a little less or a little more. Glaukopis finds
   out how: for a line that is to be tighter or looser the paragraph is divided

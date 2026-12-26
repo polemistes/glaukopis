@@ -34,6 +34,7 @@ import {
   type Spot,
   type TextPlace,
 } from '$lib/api/pages';
+import { paragraphsIn } from '$lib/editor/base/commands';
 import { select, selectedAt, spotAt } from '$lib/editor/base/places';
 import { quietly, type KeyAction } from '$lib/editor/base/ui.svelte';
 import { putWritten } from '$lib/references/copying';
@@ -524,6 +525,17 @@ export class Writing implements Writer, Follows {
     const page = this.stand?.page ?? this.#on?.page;
     const map = page ? await this.#pages.map(page) : null;
     return map && this.#wayOn(map);
+  }
+
+  /** The paragraphs that what is marked goes over in the text that is written in, where they are more than one. */
+  over(): readonly TextPlace[] {
+    const track = this.#track;
+    if (!this.mark || this.across || this.inLine || !track) return [];
+    const spots = paragraphsIn(track.view.state).map(({ pos }) => this.#shown(pos + 1));
+    const all = spots.flatMap((spot) =>
+      spot ? [{ element: spot.element, steps: spot.steps }] : [],
+    );
+    return all.length > 1 ? all : [];
   }
 
   #wayOn(map: PageMap): Way | null {

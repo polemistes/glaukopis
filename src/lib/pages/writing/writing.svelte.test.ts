@@ -1,3 +1,4 @@
+import { TextSelection } from 'prosemirror-state';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type {
   AllAsked,
@@ -117,6 +118,7 @@ const { PROJECT } = await import('$lib/project/model/types');
 const { viewsByDom } = await import('$lib/editor/base/ui.svelte');
 const { Set } = await import('./testing');
 const { default: PagesView } = await import('../PagesView.svelte');
+const { closeMenu, menuState } = await import('$lib/ui/menu.svelte');
 const { wordAround } = await import('./writing.svelte');
 
 let done = () => {};
@@ -500,6 +502,39 @@ describe('the line that a box prints itself', () => {
     // A click with Shift in the text over it marks nothing there.
     await click(1, ...FIRST, { shiftKey: true });
     expect([marks(), at()?.at.element]).toEqual([[[50, 124, 45]], null]);
+  });
+});
+
+describe('several paragraphs that are marked', () => {
+  it('have each what is said of the paragraph only here, and lose it each as it is let go of', async () => {
+    const { click, editor, settled, target, project, one } = await setUp();
+    await click(1, ...FIRST);
+    await click(1, ...FIRST);
+    const v = editor();
+    // From the middle of the first to the middle of the second.
+    const marked = TextSelection.create(v.state.doc, 6, v.state.doc.content.size - 5);
+    v.dispatch(v.state.tr.setSelection(marked));
+    await settled(30);
+    const chosen = (css: string) => target.querySelector<HTMLElement>(css)!;
+    chosen('[data-holds]').click();
+    await settled();
+    const items = menuState.current!.items as { label: string; action(): void }[];
+    items.find((item) => item.label === 'Only here')!.action();
+    closeMenu();
+    await settled();
+    chosen('[data-setting="size"] [data-more]').click();
+    await settled(30);
+    const said = () =>
+      Object.fromEntries(
+        project.adjustmentsOf(one).map(({ from, said }) => [JSON.stringify(from!.steps), said]),
+      );
+    expect(said()).toEqual({
+      '[{"block":0}]': { size: { by: 0.5 } },
+      '[{"block":1}]': { size: { by: 0.5 } },
+    });
+    chosen('[data-setting="size"] [data-let-go]').click();
+    await settled(30);
+    expect(said()).toEqual({});
   });
 });
 

@@ -11,7 +11,7 @@
  */
 
 import { untrack } from 'svelte';
-import type { AllTold, Leads, LookTold, PageMap, PageOf, Spot } from '$lib/api/pages';
+import type { AllTold, Leads, LookTold, PageMap, PageOf, Spot, TextPlace } from '$lib/api/pages';
 import type { Project } from '$lib/project/model/project.svelte';
 import { isMade } from '$lib/project/model/spots';
 import { followed } from './laid';
@@ -47,6 +47,8 @@ export interface Follows {
   readonly head: Spot | null;
   /** The way to where the writer is now, in the pages as they are; nothing where that is on none. */
   now(): Promise<Way | null>;
+  /** The paragraphs that what is marked goes over, where they are more than one. */
+  over(): readonly TextPlace[];
 }
 
 /** So long the writing rests, in milliseconds, before all that is told of what is written in is asked for again. */
