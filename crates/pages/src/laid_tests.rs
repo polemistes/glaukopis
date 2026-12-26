@@ -444,3 +444,27 @@ fn words_across_the_spine_are_printed_on_both_pages() {
     };
     assert!(letters(60.0) > letters(0.0), "{} {}", letters(60.0), letters(0.0));
 }
+
+/// A title page has no name in print that could begin on a page of its own: it does so all the same, where that is said.
+#[test]
+fn a_part_whose_name_is_not_printed_begins_on_the_page_that_is_said() {
+    let mut all = doc(vec![told("a", 1, 30)]);
+    all.title = vec![text("The Sea")];
+    let part = |kind| crate::whole_tests::part(kind, "", vec![]);
+    all.parts = vec![part("half-title"), part("title-page")];
+    let printed = |uses: Value| {
+        let mut uses = uses;
+        uses["half-title"] = json!({"page": "text", "then": ["text"]});
+        let design = design(json!({"uses": uses}));
+        let read = crate::read::reading_tests::read_in(&all, &design, STYLE);
+        let book = crate::set::book::Book::new(read, design);
+        nothing_is_lost(&book.flow, &book.pages);
+        let words = |page: &Page| in_box(&book.flow, page, "text");
+        book.pages.iter().map(words).collect::<Vec<_>>()
+    };
+    let right = printed(json!({"title-page": {"begins": "right"}}));
+    assert_eq!([&right[0], &right[1], &right[2]], ["The Sea", "", "The Sea"], "{right:?}");
+    assert!(right[3].starts_with("Of a"), "{right:?}");
+    let left = printed(json!({"title-page": {"begins": "left"}}));
+    assert_eq!([&left[0], &left[1]], ["The Sea", "The Sea"], "{left:?}");
+}

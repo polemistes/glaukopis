@@ -517,13 +517,14 @@ fn settle_with(
         let by = within.nth(n);
         let holds = within.design(by).unwrap_or(design);
         // What says something of its pages has some of its own: as those that go on where it stands.
-        let own = within.has_pages(n).then(|| {
+        let as_there = || {
             let about = here.on.and_then(|m| out[m].pages.as_ref()).unwrap_or(&whole);
             let page = about.row[about.home].clone();
             // One that is said to come again does so by itself, or with the one that it faces.
             let from = about.home + usize::from(page.is_marked());
             Use { then: about.row[from..about.tail()].to_vec(), page, ..Use::default() }
-        });
+        };
+        let own = within.has_pages(n).then(as_there);
         // A title page or a half title about an element, as one under a chapter that says who wrote it, is none of the
         // document's, and has not the pages that those have.
         let one_of = |part: &str| {
@@ -538,9 +539,11 @@ fn settle_with(
             // What nobody says of them is as where it stands.
             (Some(used), Some(own)) if used.page.is_none() => Some(used.over(&own)),
             // Where its level says where it begins and nothing of its pages, it has none of its own, and its name begins there.
+            // One whose name is not printed, as a title page, has no name that could: it has pages as those where it stands.
             (Some(used), None) if only_begins(&used) => {
                 here.begins = used.begins.filter(|begins| *begins >= Begins::Page);
-                None
+                let is_nameless = here.begins.is_some() && stretch.heading.is_none();
+                is_nameless.then(|| used.over(&as_there()))
             }
             (used, own) => used.or(own),
         };
