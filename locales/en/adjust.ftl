@@ -252,7 +252,7 @@ adjust-drop-colour = Colour
     .also = drop cap
 # So many of the words at the beginning of the paragraph look otherwise, in small capitals as a
 # rule.
-adjust-lead-words = First words in small capitals
+adjust-lead-words = First words
     .also = lead-in
 adjust-number = Sign or number
     .also = bullet, numbering, counter

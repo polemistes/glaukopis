@@ -1629,7 +1629,7 @@ beside its name, and **Fix** where it was asked for.
 - **A small sign** has its font, its size, its weight, its colour and the rest of how letters look:
   the number of a note, that number in the text, the bullet or the number of a point in a list, the
   authors in a contents, and the
-  first words of a paragraph that has **First words in small capitals**. What you say holds for all of the
+  first words of a paragraph that has **First words**. What you say holds for all of the
   same kind, and of first words it can be said **Only here** too. All of them are also under **Styles**,
   in the panel when nothing is selected.
 - **A border** goes about a paragraph, a box or a cell, with one thickness and one colour, at the
