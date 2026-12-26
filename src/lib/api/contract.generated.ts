@@ -8061,19 +8061,28 @@ export const pageMaps: pages.PageMap[] = [
         "path": "pages/text/boxes/text",
         "said": "e3",
         "shape": {
-          "points": [
-            [
-              0.5,
-              0.0
-            ],
-            [
-              1.0,
-              1.0
-            ],
-            [
-              0.0,
-              1.0
-            ]
+          "runs": [
+            {
+              "open": true,
+              "points": [
+                {
+                  "out": {
+                    "x": 0.5,
+                    "y": 0.0
+                  },
+                  "x": 0.0,
+                  "y": 0.0
+                },
+                {
+                  "in": {
+                    "x": 1.0,
+                    "y": 0.5
+                  },
+                  "x": 1.0,
+                  "y": 1.0
+                }
+              ]
+            }
           ]
         },
         "things": [],
@@ -9593,7 +9602,7 @@ export const pagesKnown: pages.SettingsKnown = {
       "shape": [
         "square",
         "round",
-        "points"
+        "runs"
       ],
       "stands": [
         "start",
@@ -9795,7 +9804,7 @@ export const pagesKnown: pages.SettingsKnown = {
       "shape": [
         "square",
         "round",
-        "points"
+        "runs"
       ],
       "tone": [
         "own",

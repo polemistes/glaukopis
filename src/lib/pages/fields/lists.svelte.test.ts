@@ -178,6 +178,10 @@ describe('the widths of columns', () => {
 });
 
 describe('a shape', () => {
+  const drawn = (...all: [number, number][]) => ({
+    runs: [{ points: all.map(([x, y]) => ({ x, y })) }],
+  });
+
   it('is one of a few, gone through by the arrows', () => {
     const { told } = show(ShapeField, { value: 'square' });
     const checked = () => one('[aria-checked="true"]');
@@ -188,38 +192,17 @@ describe('a shape', () => {
     key('ArrowLeft', checked());
     expect(told).toEqual([
       'round',
-      {
-        points: [
-          [0.5, 0],
-          [1, 1],
-          [0, 1],
-        ],
-      },
-      {
-        points: [
-          [0.5, 0],
-          [1, 0.5],
-          [0.5, 1],
-          [0, 0.5],
-        ],
-      },
+      drawn([0.5, 0], [1, 1], [0, 1]),
+      drawn([0.5, 0], [1, 0.5], [0.5, 1], [0, 0.5]),
     ]);
     press(checked());
     expect(told).toHaveLength(3);
   });
 
   it('of other points is its own', () => {
-    show(ShapeField, {
-      value: {
-        points: [
-          [0, 0],
-          [1, 0.5],
-          [0, 1],
-        ],
-      },
-    });
+    show(ShapeField, { value: drawn([0, 0], [1, 0.5], [0, 1]) });
     expect(one('[aria-checked="true"]').getAttribute('aria-label')).toBe('Own shape');
-    expect(one('[aria-checked="true"] polygon').getAttribute('points')).toBe('0,0 1,0.5 0,1');
+    expect(one('[aria-checked="true"] path').getAttribute('d')).toBe('M0 0L1 0.5L0 1L0 0Z');
   });
 });
 

@@ -3,7 +3,7 @@ import { nameSaid, nameTold } from '$lib/fonts/design-names';
 import { dashId, dashOf } from './dashes';
 import { formsOf, formTold } from './forms';
 import { added as panelAdded, panelsOf, spineAt, widened, without } from './panels';
-import { SHAPES, shapeId } from './shapes';
+import { SHAPES, shapeId, type Shape } from './shapes';
 import { added, inOrder, type Tab } from './tabs';
 
 describe('the dashes of a line', () => {
@@ -53,13 +53,22 @@ describe('a shape', () => {
     for (const [id, shape] of SHAPES) expect(shapeId(structuredClone(shape))).toBe(id);
     expect(
       shapeId({
-        points: [
-          [0, 0],
-          [1, 1],
-          [0, 0.5],
+        runs: [
+          {
+            points: [
+              { x: 0, y: 0 },
+              { x: 1, y: 1 },
+              { x: 0, y: 0.5 },
+            ],
+          },
         ],
       }),
     ).toBeNull();
+    // With a curve in it, it is another.
+    const [, triangle] = SHAPES.find(([id]) => id === 'triangle')!;
+    const bent = structuredClone(triangle) as Exclude<Shape, string>;
+    bent.runs[0].points[0].out = { x: 1, y: 0 };
+    expect(shapeId(bent)).toBeNull();
   });
 });
 

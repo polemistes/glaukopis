@@ -94,7 +94,7 @@ vi.mock('$lib/api/pages', () => ({
   pagesBoxes: async (_: string, id: string) =>
     core.boxes.filter((box) => box.said === id).map((box) => ({ ...box, page: 1 })),
   pagesLook: async (_: string, { style }: LookAsked): Promise<LookTold> => ({
-    look: { font: 'Alpha', size: 10, lineSpacing: 14, align: 'justified' },
+    look: { font: 'Alpha', size: 10, lineSpacing: 14, align: 'justified', ...core.looks[style] },
     path: `styles/${style}`,
   }),
   pagesAll: async (_: string, asked: AllAsked): Promise<AllTold> =>
@@ -147,6 +147,7 @@ const { GoingOn } = await import('../through/going-on.svelte');
 const { Tying } = await import('../ties/tying.svelte');
 const { tie } = await import('../ties/ties');
 const { Moving } = await import('../moving/moving.svelte');
+const { EditingPoints } = await import('../shapes/points.svelte');
 const { clip } = await import('./clip.svelte');
 const { ACTIONS, actionOf, ADDS, HAS } = await import('./actions');
 const { Doing } = await import('./doing.svelte');
@@ -363,6 +364,7 @@ async function setUp() {
   let tying!: InstanceType<typeof Tying>;
   let doing!: InstanceType<typeof Doing>;
   let moving!: InstanceType<typeof Moving>;
+  let points!: InstanceType<typeof EditingPoints>;
   const turned: number[] = [];
   close = $effect.root(() => {
     tying = new Tying(pages, taking, adjusting, { pointed: null } as Telling, project);
@@ -377,6 +379,7 @@ async function setUp() {
       hold: () => {},
     };
     moving = new Moving(project, PROJECT, pages, taking, adjusting, across);
+    points = new EditingPoints(project, pages, taking, adjusting, moving);
     doing = new Doing({
       project,
       at: PROJECT,
@@ -387,6 +390,7 @@ async function setUp() {
       tying,
       goingOn,
       moving,
+      points,
       pageNow: () => 2,
       toPage: () => {},
       turn: (way) => void turned.push(way),
@@ -427,6 +431,7 @@ async function setUp() {
     tying,
     doing,
     moving,
+    points,
     turned,
     settled,
     words,
@@ -621,6 +626,29 @@ const twice =
     expect([text.includes(id), text.includes(figure), figure === id]).toEqual([true, true, false]);
   };
 
+/** A point of a shape by its key, dragged so far. */
+const drag = ({ points }: There, run: number, nth: number, [x, y]: [number, number]) => {
+  points.press(
+    new MouseEvent('pointerdown') as PointerEvent,
+    { what: 'point', of: { run, nth } },
+    1,
+  );
+  const at = { clientX: x, clientY: y };
+  window.dispatchEvent(new MouseEvent('pointermove', at));
+  window.dispatchEvent(new MouseEvent('pointerup', at));
+};
+const TRIANGLE = {
+  runs: [
+    {
+      points: [
+        { x: 0.5, y: 0 },
+        { x: 1, y: 1 },
+        { x: 0, y: 1 },
+      ],
+    },
+  ],
+};
+
 const CASES: Partial<Record<`${Thing} ${ActionId}`, Case>> = {
   // Where nothing is taken it is the page in view.
   'document add': { given: () => {}, changes: laid('after', 2) },
@@ -654,6 +682,57 @@ const CASES: Partial<Record<`${Thing} ${ActionId}`, Case>> = {
         bare: { carries: { element: two }, textOrder: 2 },
       });
       expect([doing.lent.goingOn.from, taking.taken?.box?.name]).toEqual([null, 'bare']);
+    },
+  },
+  // A point is then dragged, and the box is as large as the shape has become.
+  'box points': {
+    given: async ({ take, ways }) => {
+      core.boxes[1] = { ...core.boxes[1], ground: '#cccccc' };
+      core.looks.side = { shape: 'square', corners: 0, inner: 150, top: 0, height: 300 };
+      await take(ways.box);
+    },
+    then: async (there) => {
+      expect(there.points.on).toBe(true);
+      drag(there, 0, 1, [100, 0]);
+      await there.settled();
+    },
+    changes: ({ said }) => {
+      const [{ said: of }] = said().adjusted;
+      expect(of).toEqual({
+        inner: 150,
+        width: 200,
+        shape: {
+          runs: [
+            {
+              points: [
+                { x: 0, y: 0 },
+                { x: 1, y: 0 },
+                { x: 0.5, y: 1 },
+                { x: 0, y: 1 },
+              ],
+            },
+          ],
+        },
+      });
+    },
+  },
+  // An image stays where it is, and its points within it.
+  'image points': {
+    given: async ({ take, ways }) => {
+      core.looks.figure = { shape: TRIANGLE };
+      await take(ways.image);
+    },
+    then: async (there) => {
+      drag(there, 0, 0, [90, -40]);
+      await there.settled();
+    },
+    changes: ({ said }) => {
+      const { runs } = said().adjusted[0].said.shape as typeof TRIANGLE;
+      expect(runs[0].points).toEqual([
+        { x: 1, y: 0 },
+        { x: 1, y: 1 },
+        { x: 0, y: 1 },
+      ]);
     },
   },
   'page copy': copied(inBox('page'), 'page'),
@@ -1379,5 +1458,36 @@ describe('what a box contains', () => {
     project.undo();
     expect(said().adjusted).toEqual([]);
     expect([project.node(made), project.boxesOf(PROJECT)]).toEqual([undefined, null]);
+  });
+});
+
+describe('the points of a shape on the page', () => {
+  it('are put, turned over and taken away, each one step of undo, until Escape ends it', async () => {
+    const there = await setUp();
+    const { points, take, ways, project, said, settled } = there;
+    core.boxes[1] = { ...core.boxes[1], ground: '#cccccc' };
+    core.looks.side = { shape: 'square', corners: 0, inner: 150, top: 0, height: 300 };
+    await take(ways.box);
+    expect([points.can, points.on]).toEqual([true, false]);
+    points.edit(true);
+    const before = JSON.stringify(said());
+    const now = () => (said().adjusted.at(-1)?.said.shape as typeof TRIANGLE).runs[0].points;
+    const key = (name: string) => points.key(new KeyboardEvent('keydown', { key: name }));
+    const pressed = new MouseEvent('pointerdown') as PointerEvent;
+    points.put(pressed, { run: 0, nth: 0 }, 0.5, 1);
+    expect(JSON.stringify(said())).toBe(before);
+    window.dispatchEvent(new MouseEvent('pointerup'));
+    expect(now()[1]).toEqual({ x: 0.5, y: 0 });
+    expect([...points.chosen]).toEqual(['0:1']);
+    await settled();
+    // What is shown is what was made of them, though the page that is told of here is as it was.
+    expect(key('Delete')).toBe(true);
+    await settled();
+    project.undo();
+    project.undo();
+    expect(JSON.stringify(said())).toBe(before);
+    // With none chosen the key is for the points all the same, and never for the box.
+    expect([key('Delete'), JSON.stringify(said())]).toEqual([true, before]);
+    expect([key('Escape'), points.on, key('Delete')]).toEqual([true, false, false]);
   });
 });

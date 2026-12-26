@@ -25,6 +25,7 @@ import type {
   TextPlace,
 } from '$lib/api/pages';
 import { sameWay } from '$lib/project/model/spots';
+import { awayFrom, isOpen } from './shapes/runs';
 
 /** A part of a page, in points from its top left corner. */
 interface Rect {
@@ -277,9 +278,14 @@ function beside(box: MapBox, p: Point): Under | null {
 /** A thing of a box at a point, and the point as if the thing were not turned. */
 type At = { thing: MapThing; q: Point };
 
+/** Whether a line that was drawn is at a point: it is where it is seen, and not in all of the room that it has. */
+export const isOnLine = (box: MapBox, [x, y]: Point, near = 0): boolean =>
+  !!box.shape && awayFrom(box.shape, box, { x, y }) <= Math.max(near, THIN);
+
 /** What a box has at a point; nothing where it is not there. */
 function inBox(box: MapBox, point: Point, near: Near): Lies | null {
   const p = straight(point, box);
+  if (isOpen(box.shape)) return isOnLine(box, p, near.by) ? { box, has: 'thing' } : null;
   if (atEdge(p, box, near)) return { box, has: 'thing' };
   if (!inside(p, reach(box))) return null;
   // What is in front is last. A text that goes round a picture has that within what it takes, and

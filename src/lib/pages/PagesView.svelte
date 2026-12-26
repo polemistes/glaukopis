@@ -129,7 +129,10 @@
   import Designing from './designs/Designing.svelte';
   import { holdDesigns } from './designs/designs.svelte';
   import { Drawing } from './adding/drawing.svelte';
-  import type { Added } from './adding/adding';
+  import type { Adds } from './adding/adding';
+  import { EditingPoints } from './shapes/points.svelte';
+  import Points from './shapes/Points.svelte';
+  import { isOpen } from './shapes/runs';
   import AllPages from './all/AllPages.svelte';
   import { AllShown } from './all/shown.svelte';
   import Marks from './told/Marks.svelte';
@@ -665,7 +668,8 @@
     // The maps of the pages in view are had ready once the pointer is over one.
     void pages.maps(near.view);
     // While words are marked, boxes drawn round or something is moved, nothing that a click would take is outlined.
-    if (writing.dragging || round.frame || movesPage || moving.dragging) taking.out();
+    if (writing.dragging || round.frame || movesPage || moving.dragging || points.dragging)
+      taking.out();
     else void taking.over(pointAt(event, n));
   }
 
@@ -770,6 +774,7 @@
 
   /** A press beside the pages draws round boxes where it is dragged; one on the bars they are scrolled by does not. */
   function onpressbeside(event: PointerEvent) {
+    endPoints();
     const el = scroller;
     if (event.button !== 0 || !el || (event.target !== el && event.target !== sheet)) return;
     const box = el.getBoundingClientRect();
@@ -797,6 +802,29 @@
     hold: (n) => (holding = n),
   });
   onDestroy(() => moving.destroy());
+
+  // ---- the points of a shape, changed on the page (`shapes/`) ----
+
+  // svelte-ignore state_referenced_locally
+  const points = new EditingPoints(project, pages, taking, adjusting, moving);
+  onDestroy(() => points.destroy());
+  /** What had its points edited until a press elsewhere on the pages ended it: the click of that does nothing more to it. */
+  let ended: Way | null = null;
+  function endPoints() {
+    ended = points.on ? taking.taken : null;
+    if (points.on) points.edit(false);
+  }
+  // Its keys are heard before those of the pages, which would take the box itself away.
+  onMount(() => {
+    const onkeydown = (event: KeyboardEvent) => {
+      const isWritten = (event.target as Element | null)?.closest?.('input, textarea, select');
+      if (isWritten || !here() || !points.key(event)) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    };
+    window.addEventListener('keydown', onkeydown, true);
+    return () => window.removeEventListener('keydown', onkeydown, true);
+  });
 
   /**
    * A press on a page moves what is there where it is dragged: what is taken, an image in the text, and a box of its
@@ -835,16 +863,16 @@
     pages.mapNow(page)?.boxes.filter((one) => one.name === box?.name)[box?.nth ?? 0];
 
   /** Whether what a way leads to is at a point of a page, turned as it stands. */
-  const holds = (way: Way, { page, x, y }: Point): boolean => {
+  const holds = (way: Way, { page, x, y, near = 0 }: Point): boolean => {
     const [map, size] = [pages.mapNow(page), pages.pages[page - 1]];
-    return !!map && !!size && isOn(way, map, size, x, y);
+    return !!map && !!size && isOn(way, map, size, x, y, near);
   };
 
   // The click that ends a drag that marked is none, wherever the pointer was let go of.
   onMount(() => {
     const onclick = (event: MouseEvent) => {
-      const [words, boxes, moved] = [writing.swallowed(), round.swallowed(), moving.swallowed()];
-      if (!words && !boxes && !moved) return;
+      const all = [writing, round, moving, points].map((one) => one.swallowed());
+      if (!all.some(Boolean)) return;
       event.stopPropagation();
       event.preventDefault();
     };
@@ -854,6 +882,7 @@
 
   function onclick(event: MouseEvent, n: number) {
     const point = pointAt(event, n);
+    if (ended && holds(ended, point)) return;
     if (event.shiftKey) void pressMore(point);
     else if (event.ctrlKey || event.metaKey) void followAt(point);
     else void press(point, event.detail);
@@ -863,6 +892,7 @@
   function isEmptyBox(way: Way): boolean {
     const box = boxOf(way);
     if (!box || box.things.length || Math.min(box.width, box.height) < 4) return false;
+    if (isOpen(box.shape)) return false;
     return ['nothing', 'element', 'text'].includes(box.carries);
   }
 
@@ -1191,7 +1221,7 @@
   /** What is being drawn; nothing where nothing is. */
   export const adding = () => drawing.added;
   /** Something is to be drawn, or nothing. */
-  export const add = (added: Added | null) => {
+  export const add = (added: Adds | null) => {
     goingOn.giveUp();
     if (added) void drawing.choose(added);
     else drawing.giveUp();
@@ -1233,6 +1263,7 @@
     pageNow: () => page,
     lay: (n, what) => allPages.lay(n, what),
     goingOn,
+    points,
     toPage: (n) => toPage(n),
     turn: (way) => toPage(page + way * (paired ? 2 : 1)),
     takeAllOn: () => {
@@ -1467,8 +1498,15 @@
                     written={writtenIn}
                     next={next.filter((way) => way.page === n)}
                   />
-                  {#if heldOn === n}<Edges {adjusting} {scale} />{/if}
-                  {#if heldOn === n}<Dragged {adjusting} {taking} {scale} {moving} />{/if}
+                  {#if heldOn === n && !points.on}
+                    <Edges {adjusting} {scale} />
+                    <Dragged {adjusting} {taking} {scale} {moving} />
+                  {/if}
+                  {#if heldOn === n && !moving.dragging}<Points
+                      editing={points}
+                      {scale}
+                      onkeys={toPages}
+                    />{/if}
                 {/if}
               {/if}
               {#if lit?.page === n}

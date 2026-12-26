@@ -346,6 +346,8 @@ adjust-ground = Background
     .also = background, fill, gradient, tint
 adjust-border = Border
     .also = rule, line, stroke, frame
+# The same of a line that was drawn, which is all there is.
+adjust-drawn-line-border = Colour
 adjust-border-width = Thickness
     .also = border, rule
 adjust-border-sides = Sides

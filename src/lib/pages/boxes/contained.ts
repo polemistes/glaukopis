@@ -15,6 +15,7 @@ import type { Project } from '$lib/project/model/project.svelte';
 import { designSaidIn, sayDesignIn } from '$lib/document/designs';
 import { documents } from '$lib/document/documents.svelte';
 import { carried, elementName, pageName, styleTold, type About } from '../told';
+import { isOpen } from '../shapes/runs';
 import { isPictureBox } from '../ways';
 
 /**
@@ -25,7 +26,8 @@ import { isPictureBox } from '../ways';
  * told.
  */
 export function offersContains(box: MapBox | undefined): box is MapBox {
-  if (!box) return false;
+  // Nothing stands in a line.
+  if (!box || isOpen(box.shape)) return false;
   // One that waits for an image or an element is given one by choosing it as well as by dragging it there.
   if (box.waits || ['element', 'nothing'].includes(box.carries)) return true;
   return !!box.drawn && box.carries === 'text';

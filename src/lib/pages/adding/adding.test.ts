@@ -1,7 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import type { PageMap } from '$lib/api/pages';
 import { edgesOn } from '../snapping';
-import { AWAY, drawnBetween, isDrawn, LINE, saidOf, SHAPE_GROUND, sizeWords } from './adding';
+import {
+  AWAY,
+  drawnBetween,
+  drawnSaid,
+  isDrawn,
+  LINE,
+  saidOf,
+  SHAPE_GROUND,
+  sizeWords,
+} from './adding';
 
 /** A page at the right of 400 by 600 points, with its running text in two columns. */
 const map: PageMap = {
@@ -34,7 +43,7 @@ describe('what is drawn between two points', () => {
     const drawn = drawnBetween('box', { x: 300, y: 300 }, { x: 100, y: 120 }, edges, 0, page);
     expect(drawn.rect).toEqual({ x: 100, y: 120, width: 200, height: 180 });
     expect(drawn.held).toEqual({ xs: [], ys: [] });
-    expect(drawn.upright).toBeUndefined();
+    expect(drawn.ends).toBeUndefined();
   });
 
   it('takes hold of the edges near its sides, and says which', () => {
@@ -49,18 +58,33 @@ describe('what is drawn between two points', () => {
     expect(drawn.rect).toEqual({ x: 380, y: 0, width: 20, height: 580 });
   });
 
-  it('is a line lying where the pointer went farther across, as high as the line', () => {
-    const drawn = drawnBetween('line', { x: 52, y: 300 }, { x: 198, y: 310 }, edges, 5, page);
-    expect(drawn.upright).toBe(false);
-    expect(drawn.rect).toEqual({ x: 50, y: 300, width: 150, height: LINE });
-    expect(drawn.held.xs).toEqual([50, 200]);
+  it('is a line from one point to the other, as large as it reaches with its own thickness', () => {
+    const drawn = drawnBetween('line', { x: 100, y: 300 }, { x: 180, y: 240 }, edges, 5, page);
+    expect(drawn.ends).toEqual([
+      { x: 100, y: 300 },
+      { x: 180, y: 240 },
+    ]);
+    expect(drawn.rect).toEqual({ x: 99.5, y: 239.5, width: 80 + LINE, height: 60 + LINE });
   });
 
-  it('is a line upright where it went farther down, in the room between two columns', () => {
-    const drawn = drawnBetween('line', { x: 205, y: 62 }, { x: 207, y: 400 }, edges, 3, page);
-    expect(drawn.upright).toBe(true);
-    expect(drawn.rect).toEqual({ x: 205, y: 60, width: LINE, height: 340 });
-    expect(drawn.held).toEqual({ xs: [], ys: [60] });
+  it('is a line that lies or stands upright where it nearly does, and holds to edges by its ends', () => {
+    const lying = drawnBetween('line', { x: 52, y: 300 }, { x: 198, y: 304 }, edges, 5, page);
+    expect(lying.rect).toEqual({ x: 49.5, y: 299.5, width: 150 + LINE, height: LINE });
+    expect(lying.held.xs).toEqual([50, 200]);
+    const upright = drawnBetween('line', { x: 205, y: 62 }, { x: 207, y: 400 }, edges, 3, page);
+    expect(upright.ends).toEqual([
+      { x: 205, y: 60 },
+      { x: 205, y: 400 },
+    ]);
+  });
+
+  it('is with Shift a line that lies, stands upright, or goes aslant between the two', () => {
+    const to = (x: number, y: number) =>
+      drawnBetween('line', { x: 100, y: 300 }, { x, y }, edges, 0, page, 1).ends![1];
+    expect(to(200, 280).y).toBe(300);
+    expect(to(110, 400).x).toBe(100);
+    const aslant = to(160, 380);
+    expect(aslant.x - 100).toBeCloseTo(aslant.y - 300);
   });
 
   it('has the form it is given, as large as the pointer went the one way or the other, on its page', () => {
@@ -109,18 +133,48 @@ describe('what a box that is drawn says', () => {
     });
   });
 
-  it('is a line at the top of a box as high as it, or at its start where it stands upright', () => {
-    const lying = drawnBetween('line', { x: 100, y: 300 }, { x: 300, y: 300 }, edges, 0, page);
-    expect(saidOf('line', lying, map, page)).toMatchObject({
+  it('is a line that is an open shape, in the colour of the text', () => {
+    const lying = drawnBetween('line', { x: 300, y: 300 }, { x: 100, y: 300 }, edges, 0, page);
+    const said = saidOf('line', lying, map, page);
+    expect(said).toEqual({
       carries: 'nothing',
+      ...{ inner: 49.5, top: 239.5, width: 200 + LINE, height: LINE },
       empty: true,
-      height: LINE,
+      away: AWAY.line,
       border: '@text',
       borderWidth: LINE,
-      borderSides: 'top',
+      shape: {
+        runs: [
+          {
+            open: true,
+            points: [
+              { x: 1, y: 0 },
+              { x: 0, y: 0 },
+            ],
+          },
+        ],
+      },
     });
-    const upright = drawnBetween('line', { x: 100, y: 100 }, { x: 100, y: 300 }, edges, 0, page);
-    expect(saidOf('line', upright, map, page)).toMatchObject({ width: LINE, borderSides: 'start' });
+  });
+
+  it('is of what is drawn point by point a shape with a ground, where it is closed', () => {
+    const points = [
+      { x: 100, y: 100 },
+      { x: 200, y: 100, out: { x: 240, y: 100 } },
+      { x: 200, y: 200, in: { x: 240, y: 200 } },
+    ];
+    const closed = drawnSaid([{ points }], map, page)!;
+    expect(closed).toMatchObject({
+      inner: 50,
+      top: 40,
+      height: 100,
+      width: 130,
+      ground: SHAPE_GROUND,
+    });
+    expect(closed.border).toBeUndefined();
+    const open = drawnSaid([{ open: true, points }], map, page)!;
+    expect(open).toMatchObject({ width: 130 + LINE, border: '@text' });
+    expect(open.ground).toBeUndefined();
   });
 
   it('is an image that names its figure, as high as that comes to', () => {

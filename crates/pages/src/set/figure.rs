@@ -664,18 +664,18 @@ impl Flow {
     ) -> Vec<Outline> {
         let mut out = Vec::new();
         for put in things {
-            let (room, points) = match &put.what {
+            let (room, sides) = match &put.what {
                 Stands::Picture { width, height, framed } => {
                     let room = Rect { x: x + put.x, y: y + put.y, width: *width, height: *height };
                     let shown = self.picture_of(put.of);
                     let own = around == Around::Shape && !framed.is_square(shown);
                     let turned = Framed { turn: framed.turn, ..Framed::default() };
-                    let points = match () {
-                        () if own => Some(framed.points(shown, &room)),
-                        () if framed.turn != 0.0 => Some(turned.points(None, &room)),
+                    let sides = match () {
+                        () if own => Some(framed.sides(shown, &room)),
+                        () if framed.turn != 0.0 => Some(turned.sides(None, &room)),
                         () => None,
                     };
-                    (room, points)
+                    (room, sides)
                 }
                 Stands::Line(line) => {
                     let reach = self.block(put.of).reach;
@@ -687,12 +687,12 @@ impl Flow {
                 }
                 _ => continue,
             };
-            out.push(match points {
+            out.push(match sides {
                 None if turn == 0.0 => Outline::square(&room, away),
-                points => {
-                    let mut points = points.unwrap_or_else(|| Shape::Square.points(&room));
-                    turned(&mut points, about, turn);
-                    Outline::of(&points, away)
+                sides => {
+                    let mut sides = sides.unwrap_or_else(|| Shape::Square.sides(&room));
+                    turned(sides.as_flattened_mut(), about, turn);
+                    Outline::of(&sides, away)
                 }
             });
         }

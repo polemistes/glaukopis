@@ -4,11 +4,12 @@
 
 import type { Laying, TextPlace } from '$lib/api/pages';
 import type { Project } from '$lib/project/model/project.svelte';
-import type { Added } from '../adding/adding';
+import type { Adds } from '../adding/adding';
 import type { Adjusting } from '../adjusting.svelte';
 import type { Moving } from '../moving/moving.svelte';
 import type { Pages } from '../pages.svelte';
 import type { Point, Taking } from '../taking.svelte';
+import type { EditingPoints } from '../shapes/points.svelte';
 import type { GoingOn } from '../through/going-on.svelte';
 import type { Tying } from '../ties/tying.svelte';
 import type { Writing } from '../writing/writing.svelte';
@@ -36,7 +37,9 @@ export interface Lent {
   /** What moves boxes, as far as it is done by a key or a button (`moving/moving.svelte.ts`). */
   moving: Pick<Moving, 'boxes' | 'nudge' | 'centre' | 'canCentre'>;
   /** Something is to be drawn on a page. */
-  add: (what: Added) => void;
+  add: (what: Adds) => void;
+  /** The points of the shape that is taken, as they are changed on the page. */
+  points: Pick<EditingPoints, 'can' | 'on' | 'edit'>;
   /** Puts the cursor in the text of an element that the box which is taken was just given. */
   write: (element: string) => void;
   /** A point of a page is pressed, as by a click there. */

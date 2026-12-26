@@ -1,7 +1,8 @@
 <script lang="ts">
-  /** What something is cut to: square, round, or from point to point (`shapes.ts`). */
+  /** What something is cut to: square, round, or of its own points (`shapes.ts`). */
   import { t } from '$lib/i18n';
   import { tooltip } from '$lib/ui/tooltip';
+  import { pathOf } from '../shapes/runs';
   import { SHAPES, shapeId, type Shape, type ShapeId } from './shapes';
 
   interface Props {
@@ -67,7 +68,7 @@
         {:else if shape === 'round'}
           <circle cx="0.5" cy="0.5" r="0.5" />
         {:else}
-          <polygon points={shape.points.map((point) => point.join(',')).join(' ')} />
+          <path d={pathOf(shape.runs)} />
         {/if}
       </svg>
     </button>

@@ -132,6 +132,12 @@ only one of its design yet, both are of all pages that come of it (`isOnly`).
 **What stands on its side**, turned a quarter, says the room that it has there, while the map tells of it as it is before
 it is turned: `roomOf` in `drawn-boxes.ts` stands between the two, wherever a place is said.
 
+**The points of a shape** (`EditingPoints` in `shapes/points.svelte.ts`) are changed over what is taken, by *Edit points*: each is
+told where it stands on the page before that is turned, and is said again in parts of the box, which is made as large as the
+shape reaches. Its keys come before all others while it lasts, and a press elsewhere on the pages ends it. The two ends of a straight
+line are there as soon as it is taken, instead of the handles of a box. A line that was drawn is where it is seen, and nowhere else
+in the room of its box (`isOnLine` in `under.ts`).
+
 ## Writing on the pages
 
 What is written goes into **one editor that is not seen** (`writing/Pen.svelte`): that of the text view, with the
@@ -336,6 +342,7 @@ reads; what it must keep up with it does from its `follow()`, called as the view
 | `Adjusting` | What can be said of it, what is said, and the changes |
 | `Doing` | What can be done with it |
 | `PanelState` | What of the panel is open |
+| `EditingPoints` | The points of a shape while they are changed |
 | `Writing` | The cursor, what is marked, and the editor that is written in |
 | `Drawing` | What is being added, from the menu *Add* |
 | `GoingOn` | The box that a text goes on from, while another is asked for. It draws one as `Drawing` does, which it is made of |
@@ -409,7 +416,8 @@ Lengths are in points from the top left corner of the page, pages are counted fr
 | `boxes/` | What a box contains, and which elements are free for it; where new texts go; the style of its text, whether it can be taken away; what is said of one for its page alone; whether pages are added for its text; on which page an element has its box |
 | `moving/` | What is moved, by the pointer, the keys or to the middle of its page: boxes, to another page too, and an image of a text to a place of its own, or by its *Position*; a box made another size; the number of a heading off its name; how near text comes |
 | `through/` | An element or an image dragged onto the pages from beside them; the boxes a text runs through, their order, and another box that it goes on in |
-| `adding/` | Drawing a box, a picture, a line or a shape |
+| `adding/` | Drawing a box, a picture, a line or a shape, and a shape point by point |
+| `shapes/` | The points of a shape, and what is done to them: `runs.ts` as plain functions; *Edit points* on the page |
 | `writing/` | Writing on the pages: the editor that is not seen, the cursor and what is marked, the keys that go by lines, copying, an element made in a box |
 | `designs/` | The design of a page, chosen or made |
 | `all/` | All pages, small; which pages are moved together, and where to |

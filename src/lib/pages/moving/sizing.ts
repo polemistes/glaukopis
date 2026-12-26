@@ -14,6 +14,7 @@
 import type { BoxSaid, MapBox, Margin, PageMap } from '$lib/api/pages';
 import { PT_PER } from '../adjusting';
 import type { Rect } from '../drawn-boxes';
+import { endsOf } from '../shapes/runs';
 import { aroundOf, held, heldWhole, type Edges } from '../snapping';
 
 /** What a box is taken hold of by: its inside, which moves it whole, a side, or a corner. */
@@ -43,8 +44,14 @@ const HANDLES: readonly Exclude<Handle, 'whole'>[] = [
 /** So thin a box is a line, in points: it is only made longer. */
 const THIN = 4;
 
-/** What a box is made larger by: a line by its ends, and an image that was placed, which is as high as it is wide in its form, by its corners. */
-export function handlesOf({ carries, width, height }: MapBox): readonly Exclude<Handle, 'whole'>[] {
+/** What a box is made larger by: a line by its ends, but one that was drawn, whose ends are moved any way (`shapes/`); and an image that was placed, which is as high as it is wide in its form, by its corners. */
+export function handlesOf({
+  carries,
+  width,
+  height,
+  shape,
+}: MapBox): readonly Exclude<Handle, 'whole'>[] {
+  if (endsOf(shape)) return [];
   if (Math.min(width, height) < THIN) return width > height ? ['left', 'right'] : ['top', 'foot'];
   return carries === 'figure' ? HANDLES.filter((one) => one.includes('-')) : HANDLES;
 }

@@ -20,6 +20,7 @@ import type { Project } from '$lib/project/model/project.svelte';
 import type { DragPayload } from '$lib/ui/drag.svelte';
 import { withSame } from '../boxes/contained';
 import { pathFor, placeSaid, sayOfDrawn, drawnOf, type Rect } from '../drawn-boxes';
+import { isOpen } from '../shapes/runs';
 import { isPictureBox } from '../ways';
 
 /** So far the texts of the other boxes keep from a box that is drawn for what is dropped, in points. */
@@ -85,7 +86,9 @@ export function imageFileDragged(payload: DragPayload): string | null {
  * to be filled, or one that contains an image and nothing else.
  */
 export const takesImage = (box: MapBox) =>
-  !!box.waits || (box.carries === 'nothing' && !box.byLine) || isImageOfItsOwn(box);
+  !!box.waits ||
+  (box.carries === 'nothing' && !box.byLine && !isOpen(box.shape)) ||
+  isImageOfItsOwn(box);
 
 /** Whether a box contains an element that is an image and nothing else: another can be given it. */
 const isImageOfItsOwn = (box: MapBox) => box.carries === 'element' && isPictureBox(box);

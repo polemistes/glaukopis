@@ -1,7 +1,7 @@
 <script lang="ts">
   /**
    * **Add**, at the end of the bar of the pages: a menu of what can be drawn
-   * on a page, a text box, a picture, a line, a shape, an image box, or an
+   * on a page, a text box, a picture, a line, a shape, one drawn point by point, an image box, or an
    * element box, which waits for an element (`drawing.svelte.ts`); and last a page.
    * Pressed while something is chosen, it is given up.
    */
@@ -11,11 +11,11 @@
   import { openMenu, type MenuItem } from '$lib/ui/menu.svelte';
   import { tooltip } from '$lib/ui/tooltip';
   import { ADDS } from '../doing/actions';
-  import type { Added } from './adding';
+  import type { Adds } from './adding';
 
   interface Props {
     /** What is being drawn now; nothing where nothing is. */
-    adding: Added | null;
+    adding: Adds | null;
     disabled?: boolean;
     /** There is no page to draw anything on, but one can be added. */
     bare?: boolean;
@@ -23,7 +23,7 @@
     narrow?: boolean;
     /** How a page is added, as entries of the menu. */
     pages: () => MenuItem[];
-    onadd: (added: Added | null) => void;
+    onadd: (added: Adds | null) => void;
   }
 
   let { adding, disabled = false, bare = false, narrow = false, pages, onadd }: Props = $props();

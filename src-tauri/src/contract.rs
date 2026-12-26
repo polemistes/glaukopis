@@ -848,7 +848,7 @@ fn what_is_sent_is_what_the_interface_declares() {
     let pages_drawn = vec![glaukopis_core::pages::PageDrawn { number: 1, stamp: 7, svg: "<svg/>".into() }];
     let page_maps = {
         use glaukopis_core::pages::{
-            EmptyBox, MapBox, MapCell, MapKind, MapLine, MapSign, MapThing, Margins, PageMap, Shape,
+            EmptyBox, Handle, MapBox, MapCell, MapKind, MapLine, MapSign, MapThing, Margins, Node, PageMap, Run, Shape,
         };
         let words = vec![(72.0, 20.5, 0, 4), (95.0, 12.0, 5, 6)];
         let line = MapLine {
@@ -917,7 +917,13 @@ fn what_is_sent_is_what_the_interface_declares() {
             border: (carries == "nothing").then(|| "#1f2528".into()),
             shape: match carries {
                 "nothing" => Some(Shape::Round),
-                "figure" => Some(Shape::Points(vec![(0.5, 0.0), (1.0, 1.0), (0.0, 1.0)])),
+                "figure" => Some(Shape::Runs(vec![Run {
+                    open: true,
+                    points: vec![
+                        Node { x: 0.0, y: 0.0, before: None, after: Some(Handle { x: 0.5, y: 0.0 }) },
+                        Node { x: 1.0, y: 1.0, before: Some(Handle { x: 1.0, y: 0.5 }), after: None },
+                    ],
+                }])),
                 _ => None,
             },
             things: if carries == "text" { things.clone() } else { Vec::new() },

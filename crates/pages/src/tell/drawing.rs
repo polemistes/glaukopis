@@ -108,7 +108,8 @@ fn draw_box(with: Drawn, of: &PageBox, (left, up): (f64, f64), frame: &mut Frame
     let (x, y) = (x - left, y - up);
     let under = |frame: &mut Frame| {
         let room = [x, y, width, height];
-        let is_image = |said: &String| behind(with, said, room, (&of.shape, of.look.corners), frame);
+        let is_image =
+            |said: &String| !of.shape.is_open() && behind(with, said, room, (&of.shape, of.look.corners), frame);
         if of.look.ground.as_ref().is_some_and(is_image) {
             // The line about it is over it.
             return ground(&Look { ground: None, ..Look::clone(&of.look) }, &of.shape, room, (true, true), frame);
@@ -272,7 +273,7 @@ fn picture(with: Drawn, shown: Option<&Shown>, room: &Rect, framed: &Framed, fra
     }
     let Rect { x, y, width, height } = *room;
     let mut place = Frame::hard(size(width, height));
-    let shape = Geometry::Curve(framed.shape.curve(width, height, framed.corners));
+    let shape = Geometry::Curve(framed.cut().curve(width, height, framed.corners));
     let shape = shape.filled(colour::paint("#d9d9d9"));
     place.push(point(0.0, 0.0), FrameItem::Shape(shape, Span::detached()));
     push_turned(frame, (x, y), place, framed.turn);
@@ -337,7 +338,8 @@ fn behind(with: Drawn, said: &str, room: [f64; 4], (shape, corners): (&Shape, f6
 }
 
 /// A ground, and the lines at its sides, which stand within it. Where it is
-/// cut to a shape or has round corners, the line goes all the way about it.
+/// cut to a shape or has round corners, the line goes all the way about it; and
+/// where the shape is open it is that line, and has no ground.
 fn ground(
     look: &Look,
     shape: &Shape,
@@ -346,7 +348,7 @@ fn ground(
     frame: &mut Frame,
 ) {
     let whole = *shape != Shape::Square || (look.corners > 0.0 && begins && ends);
-    if let Some(of) = &look.ground {
+    if let Some(of) = look.ground.as_ref().filter(|_| !shape.is_open()) {
         if !whole {
             laid(frame, [x, y, width, height], of);
         } else if let Some(paint) = colour::ground(of, shape) {
@@ -362,9 +364,9 @@ fn ground(
     });
     let stroke = FixedStroke { dash, ..FixedStroke::from_pair(colour::paint(of), Abs::pt(line)) };
     let has = |side: &str| has_side(look, side);
-    if whole && ["top", "bottom", "start", "end"].into_iter().all(has) {
+    if shape.is_open() || (whole && ["top", "bottom", "start", "end"].into_iter().all(has)) {
         let mut curve = shape.curve((width - line).max(0.0), (height - line).max(0.0), look.corners - line / 2.0);
-        if !matches!(curve.0.last(), Some(CurveItem::Close)) {
+        if !shape.is_open() && !matches!(curve.0.last(), Some(CurveItem::Close)) {
             curve.close();
         }
         let shape = Geometry::Curve(curve).stroked(stroke);

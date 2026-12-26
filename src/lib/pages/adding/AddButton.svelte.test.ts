@@ -47,6 +47,7 @@ describe('Add, in the bar of the pages', () => {
       'Image',
       'Line',
       'Shape',
+      'Freeform',
       '',
       'Image box',
       'Element box',
@@ -54,7 +55,7 @@ describe('Add, in the bar of the pages', () => {
     const line = items[2];
     if (line.kind === undefined || line.kind === 'item') line.action();
     expect(onadd).toHaveBeenCalledWith('line');
-    const frame = items[6];
+    const frame = items[7];
     if (frame.kind === undefined || frame.kind === 'item') frame.action();
     expect(onadd).toHaveBeenCalledWith('element-frame');
   });

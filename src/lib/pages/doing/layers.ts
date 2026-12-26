@@ -12,7 +12,9 @@ import { isMade } from '$lib/project/model/spots';
 import { lettersAt, shortened } from '../told/said';
 import { boxName, elementName, nameOf, type About } from '../told';
 import type { TakenOut } from '../boxes/on-pages';
-import { thereOn, wayOf, type PageSize, type Way } from '../ways';
+import { isOpen } from '../shapes/runs';
+import { isOnLine } from '../under';
+import { stepOf, thereOn, wayOf, type PageSize, type Way } from '../ways';
 
 export interface Layer {
   /** The way to it, by which it is taken. */
@@ -104,9 +106,16 @@ export function layersAt(
   return out;
 }
 
-/** Whether a point of a page is on what a way leads to; of what is turned, as it stands turned. */
-export function isOn(way: Way, map: PageMap, page: PageSize, x: number, y: number): boolean {
-  return thereOn(way, map, page).some(({ area }) => {
+/** Whether a point of a page is on what a way leads to, or so near it where that is a line; of what is turned, as it stands turned. */
+export function isOn(
+  way: Way,
+  map: PageMap,
+  page: PageSize,
+  x: number,
+  y: number,
+  near = 0,
+): boolean {
+  return thereOn(way, map, page).some(({ area, box }) => {
     let at = { x, y };
     for (const turn of area.turns ?? []) {
       const a = (-turn.by * Math.PI) / 180;
@@ -116,6 +125,8 @@ export function isOn(way: Way, map: PageMap, page: PageSize, x: number, y: numbe
         y: turn.y + dx * Math.sin(a) + dy * Math.cos(a),
       };
     }
+    // A line is no more than where it is seen.
+    if (box && stepOf(way) === 'box' && isOpen(box.shape)) return isOnLine(box, [at.x, at.y], near);
     return (
       at.x >= area.x &&
       at.x <= area.x + area.width &&

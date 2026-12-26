@@ -568,7 +568,7 @@ impl Rect {
     }
 
     /// The same, so much larger at every side.
-    pub(super) fn grown(&self, by: f64) -> Rect {
+    pub(crate) fn grown(&self, by: f64) -> Rect {
         let Rect { x, y, width, height } = *self;
         Rect { x: x - by, y: y - by, width: (width + 2.0 * by).max(0.0), height: (height + 2.0 * by).max(0.0) }
     }

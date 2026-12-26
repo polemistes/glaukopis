@@ -190,8 +190,8 @@ try {
   // ==== a line, lying, to the edge of the text ====
   b = await draw('Line', n, { x: text.x + 150, y: text.y + 300 }, { x: text.x + text.width - 3, y: text.y + 302 }, 'line');
   check('the length of a line is shown while it is drawn', /^\d+ mm$/.test(b.shown?.size ?? ''), JSON.stringify(b.shown));
-  check('a line is a box with a line at its top, as high as that', b.made.said.borderSides === 'top' && b.made.said.height === 1 && b.made.said.border === '@text', JSON.stringify(b.made.said));
-  check('it lies where it was drawn, to the edge of the text', b.box && near(b.box.x, text.x + 150) && near(b.box.y, text.y + 300) && near(b.box.x + b.box.width, text.x + text.width, 0.05), JSON.stringify(b.box && { x: b.box.x, w: b.box.width, end: text.x + text.width }));
+  check('a line is an open shape of two points, as high as it is thick', b.made.said.shape?.runs?.[0]?.open === true && b.made.said.shape.runs[0].points.length === 2 && b.made.said.height === 1 && b.made.said.border === '@text', JSON.stringify(b.made.said));
+  check('it lies where it was drawn, to the edge of the text', b.box && near(b.box.x, text.x + 150) && near(b.box.y, text.y + 300) && near(b.box.x + b.box.width - 0.5, text.x + text.width, 0.05), JSON.stringify(b.box && { x: b.box.x, w: b.box.width, end: text.x + text.width }));
   check('it is taken', !!b.taken, says(b.taken));
   const line = b.made;
 
@@ -250,7 +250,7 @@ try {
   check('the text stands in two columns', !!second, JSON.stringify(text.columns));
   const gap = first[0] + first[1] + (second[0] - first[0] - first[1]) / 2;
   b = await draw('Line', n, { x: gap, y: text.y + 2 }, { x: gap + 1, y: text.y + 260 }, 'columns-line');
-  check('a line drawn down the room between the columns stands upright, at its start', b.made.said.borderSides === 'start' && b.made.said.width === 1 && b.box && near(b.box.x, gap, 1.5) && near(b.box.y, text.y, 0.05), JSON.stringify({ said: b.made.said, box: b.box && [b.box.x, b.box.y, b.box.width, b.box.height] }));
+  check('a line drawn down the room between the columns stands upright', b.made.said.width === 1 && b.box && near(b.box.x, gap, 1.5) && near(b.box.y + 0.5, text.y, 0.05), JSON.stringify({ said: b.made.said, box: b.box && [b.box.x, b.box.y, b.box.width, b.box.height] }));
   b = await draw('Text box', n, { x: second[0] + 3, y: text.y + 300 }, { x: second[0] + 90, y: text.y + 380 }, 'columns-box');
   check('a box takes hold of the start of the second column', b.box && near(b.box.x, second[0], 0.05), JSON.stringify(b.box && { x: b.box.x, column: second[0] }));
   check('it is taken', !!b.taken, says(b.taken));

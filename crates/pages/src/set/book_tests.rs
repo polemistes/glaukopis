@@ -13,7 +13,7 @@ use super::flow_tests::{look_at, prose, say, small, sound, with};
 use super::paging::{Page, pages};
 use super::running;
 use super::source;
-use crate::page_tests::nothing_is_lost;
+use crate::page_tests::{corners, nothing_is_lost};
 use crate::read::adjusting::Nearer;
 use crate::read::design::Design;
 use crate::read::order::Is;
@@ -896,7 +896,7 @@ fn with_boxes(which: usize) -> Design {
             // high as it must be, as the notes are where they have a box.
             let small = json!({"size": 8, "lineSpacing": 10});
             let aside = json!({"carries": {"element": "Aside"}, "foot": 0, "height": 110, "inner": 40, "width": 140,
-                "shape": {"points": [[0.5, 0], [1, 0.5], [0.5, 1], [0, 0.5]]}, "stands": "middle", "inset": 4,
+                "shape": corners(&json!([[0.5, 0], [1, 0.5], [0.5, 1], [0, 0.5]])), "stands": "middle", "inset": 4,
                 "away": 8, "style": small});
             let terms = json!({"carries": {"element": "Terms"}, "outer": -88, "width": 86, "top": 0, "shape": "round",
                 "inset": 5, "border": "#000000", "style": small});
@@ -908,7 +908,7 @@ fn with_boxes(which: usize) -> Design {
             say(&mut design, json!({"boxes": boxes}));
             let legs = json!([[0, 0], [1, 0], [1, 1], [0.6, 1], [0.6, 0.5], [0.4, 0.5], [0.4, 1], [0, 1]]);
             let notes = json!({"carries": "notes", "foot": 0, "shape": "round", "inset": 6, "away": 4, "order": 1});
-            let text = json!({"shape": {"points": legs}, "asContent": true, "away": 6});
+            let text = json!({"shape": corners(&legs), "asContent": true, "away": 6});
             let opening = json!({"top": 40, "boxes": {"text": text, "notes": notes, "aside": null}});
             design.pages.insert("opening".into(), page(opening));
         }

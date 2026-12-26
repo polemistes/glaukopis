@@ -1024,6 +1024,12 @@ pub(super) fn gallery() -> (tempfile::TempDir, [(String, &'static str); 4]) {
     (folder, all)
 }
 
+/// A shape from corner to corner, as a design says it.
+pub(super) fn corners(points: &Value) -> Value {
+    let node = |point: &Value| json!({"x": point[0], "y": point[1]});
+    json!({"runs": [{"points": points.as_array().unwrap().iter().map(node).collect::<Vec<_>>()}]})
+}
+
 /// Words of another, in a paragraph.
 pub(super) fn quoted(words: &str) -> Block {
     kind("quote", vec![text(words)])

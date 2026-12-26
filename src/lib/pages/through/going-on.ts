@@ -15,6 +15,7 @@ import type { Project } from '$lib/project/model/project.svelte';
 import { adjustedHere, sayOfBoxHere, type AsMade } from '../boxes/here';
 import { boxSaidIn } from '../boxes/in-design';
 import { drawBox, drawnOf } from '../drawn-boxes';
+import { isOpen } from '../shapes/runs';
 import { isPictureBox } from '../ways';
 import { eachOnce, sayOfAll, type Kept } from './all-boxes';
 
@@ -80,7 +81,8 @@ export function openOn(
   return map.boxes.filter((box) => {
     if (box.byLine || box.same || (same && box.name === from.name)) return false;
     if (box.waits) return true;
-    if (box.carries === 'nothing') return box.width >= LEAST && box.height >= LEAST;
+    if (box.carries === 'nothing')
+      return !isOpen(box.shape) && box.width >= LEAST && box.height >= LEAST;
     if (hasText(box, from.carries)) return same;
     const other = box.carries === 'element' && goesOn(box) && box.said ? first(box.said) : null;
     return !!other && other.page === map.number && other.name === box.name;

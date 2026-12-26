@@ -358,10 +358,12 @@ pages-changed-others = Other changes
 pages-add = Add
 pages-add-box = Text box
 pages-add-picture = Image
-# A line drawn on a page, lying or upright.
+# A line drawn on a page, whichever way.
 pages-add-line = Line
 # A box with a ground, square at first, which can be made round or cut to another shape.
 pages-add-shape = Shape
+# A shape or a curved line of the writer's own, drawn point by point.
+pages-add-freeform = Freeform
 # A box that waits for an image, or for an element, to be dragged into it; it prints nothing until then.
 pages-add-image-frame = Image box
 pages-add-element-frame = Element box

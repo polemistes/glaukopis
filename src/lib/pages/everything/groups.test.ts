@@ -262,6 +262,13 @@ describe('everything about one thing', () => {
     });
     expect(kinds({ box: { name: 'mark', nth: 0 } }, boxed)).toBe('picture-box');
     expect(kinds({ box: { name: 'text', nth: 0 } }, boxed)).toBe('box');
+    // One that is cut to an open shape is a line.
+    const points = [
+      { x: 0, y: 0 },
+      { x: 1, y: 1 },
+    ];
+    const line = box([], { carries: 'nothing', shape: { runs: [{ open: true, points }] } });
+    expect(kinds({ box: { name: 'text', nth: 0 } }, page({ boxes: [line] }))).toBe('drawn-line');
     const none = { way: { over: 'document', page: 1 }, told: whole, whole } as Taken;
     expect(groupsOf(none, about).map((group) => group.name)).toEqual([
       '',

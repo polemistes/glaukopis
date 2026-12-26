@@ -8,6 +8,7 @@
   import { pictures } from '$lib/files/pictures.svelte';
   import type { Project } from '$lib/project/model/project.svelte';
   import { at as sharedAt, shared } from '$lib/project/model/spots';
+  import { isOpen, pathOf, placed } from '../shapes/runs';
 
   interface Props {
     project: Project;
@@ -47,12 +48,8 @@
   });
   const thin = $derived((THIN * seen.size) / SIZE);
 
-  const points = $derived(
-    typeof box.shape === 'object'
-      ? box.shape.points
-          .map(([x, y]) => `${box.x + x * box.width},${box.y + y * box.height}`)
-          .join(' ')
-      : null,
+  const cut = $derived(
+    typeof box.shape === 'object' ? pathOf(placed(box.shape, box)) : null,
   );
 
   /** So far apart two strokes are at the least, in pixels. */
@@ -89,8 +86,8 @@
       class={paint}
       stroke-width={stroke}
     />
-  {:else if points}
-    <polygon {points} class={paint} stroke-width={stroke} />
+  {:else if cut}
+    <path d={cut} class={paint} stroke-width={stroke} />
   {:else}
     <rect
       x={box.x}
@@ -114,7 +111,7 @@
   style:--border={box.border}
 >
   <g transform={box.turn ? `rotate(${box.turn} ${middle.x} ${middle.y})` : undefined}>
-    {#if box.ground}{@render outline('ground', 0)}{/if}
+    {#if box.ground && !isOpen(box.shape)}{@render outline('ground', 0)}{/if}
     {#each box.things as thing, i (i)}
       {#if thing.kind === 'picture'}
         {@const url = imageOf(thing)}

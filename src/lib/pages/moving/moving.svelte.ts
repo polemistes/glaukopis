@@ -15,7 +15,7 @@
  * said of their pages alone. Each is one step of undo.
  */
 
-import type { MapBox, PageMap, PageOf } from '$lib/api/pages';
+import type { BoxSaid, MapBox, PageMap, PageOf } from '$lib/api/pages';
 import { t } from '$lib/i18n';
 import type { Project } from '$lib/project/model/project.svelte';
 import type { Adjusting } from '../adjusting.svelte';
@@ -366,9 +366,10 @@ export class Moving {
 
   /**
    * Says that boxes stand elsewhere, or are another size: of the one that is taken at the place that is shown, of
-   * several of their pages alone. One step of undo; with `joins` one with what was done so just before it.
+   * several of their pages alone. One step of undo; with `joins` one with what was done so just before it. What is said
+   * `besides` is said of one box with that, as the shape that it is as large as.
    */
-  async stand(all: readonly { thing: Thing; to: Rect }[], joins?: string) {
+  async stand(all: readonly { thing: Thing; to: Rect }[], joins?: string, besides: BoxSaid = {}) {
     const [one, ...more] = all;
     const { taken } = this.#taking;
     const say = (change: () => void) =>
@@ -376,7 +377,7 @@ export class Moving {
     if (!more.length && one && taken && same(one.thing.way, taken)) {
       const now = this.#adjusting.now;
       const said = this.#placeSaid(one.thing, one.to, now?.drawn?.said ?? now?.told?.look ?? {});
-      say(() => this.#adjusting.sayOfBox(said));
+      say(() => this.#adjusting.sayOfBox({ ...said, ...besides }));
       return;
     }
     const looks = await Promise.all(all.map(({ thing }) => this.#lookOf(thing)));

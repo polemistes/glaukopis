@@ -4,13 +4,13 @@
  * let go. A picture is chosen first, and then drawn. One thing is drawn, and
  * then the pointer is as it was; Escape gives it up. What is drawn is one step
  * of undo, and is taken as soon as the pages have been made with it, so that
- * the panel is of it; a box is then written in at once. What each thing says is in `adding.ts`, and how a
+ * the panel is of it; a box is then written in at once. What is drawn point by point is kept by `freeform.svelte.ts` until it is ended. What each thing says is in `adding.ts`, and how a
  * picture goes into the text in `picture.ts`; the overlay that shows it is
  * `Coming.svelte`.
  */
 
 import { untrack } from 'svelte';
-import type { CarriesSaid, PageMap } from '$lib/api/pages';
+import type { BoxSaid, CarriesSaid, PageMap, ShapeRun } from '$lib/api/pages';
 import { pictures } from '$lib/files/pictures.svelte';
 import { t } from '$lib/i18n';
 import type { Project } from '$lib/project/model/project.svelte';
@@ -20,8 +20,18 @@ import { drawBox } from '../drawn-boxes';
 import type { Pages } from '../pages.svelte';
 import { edgesOn, type Edges } from '../snapping';
 import type { Taking } from '../taking.svelte';
-import { drawnBetween, isDrawn, saidOf, type Added, type At, type Drawn } from './adding';
+import {
+  drawnBetween,
+  drawnSaid,
+  isDrawn,
+  saidOf,
+  type Added,
+  type Adds,
+  type At,
+  type Drawn,
+} from './adding';
 import { pictureFileChosen } from './chosen';
+import { Freeform } from './freeform.svelte';
 import { figureInto, placeFor, type PictureOf } from './picture';
 
 /** So near an edge, in pixels of the window, what is drawn takes hold of it. */
@@ -51,7 +61,9 @@ const NONE: Edges = { xs: [], ys: [] };
 
 export class Drawing {
   /** What is to be drawn, as it was chosen in the menu Add; nothing where nothing is. */
-  added = $state<Added | null>(null);
+  added = $state<Adds | null>(null);
+  /** What is drawn point by point, as far as it has come. */
+  readonly freeform = new Freeform();
   /** Of a picture, which: chosen before it is drawn. */
   picture = $state.raw<PictureOf | null>(null);
   /** What the pointer draws while it is pressed. */
@@ -92,7 +104,7 @@ export class Drawing {
    * Something is chosen to be drawn; what is taken is let go of. A picture is
    * asked for first, among the files of this computer.
    */
-  async choose(added: Added) {
+  async choose(added: Adds) {
     const choice = ++this.#choice;
     this.giveUp();
     this.#taking.letGo();
@@ -121,20 +133,45 @@ export class Drawing {
     this.picture = null;
     this.underway = null;
     this.carries = null;
+    this.freeform.clear();
+  }
+
+  /** What was drawn point by point is there, on that page alone. */
+  async drawn(page: number, run: ShapeRun) {
+    this.giveUp();
+    const map = await this.#pages.map(page);
+    const size = this.#pages.pages[page - 1];
+    const said = map && size && drawnSaid([run], map, size);
+    if (!said) return;
+    this.#made(page, map, said);
+  }
+
+  /** A box is drawn, one step of undo, and taken once the pages have it. */
+  #made(page: number, map: PageMap, said: BoxSaid, bare = false) {
+    const made: { name?: string | null } = {};
+    this.#adjusting.change(() => (made.name = drawBox(this.#project, this.#at, map, said)));
+    const { name } = made;
+    if (name) this.#drawn = { name, page, said: this.#project.pagesChanged, bare };
   }
 
   // ---- by the pointer ----
 
+  /** What is drawn from one point to another; nothing where something else is, or nothing. */
+  get #between(): Added | null {
+    return this.added === 'freeform' ? null : this.added;
+  }
+
   /** The pointer is pressed at a point of a page, in points: the drawing begins there. */
   begin(page: number, at: At) {
-    if (!this.added) return;
+    const added = this.#between;
+    if (!added) return;
     const size = this.#pages.pages[page - 1];
     const map = this.#pages.mapNow(page);
     if (!size) return;
     // A map that is not there yet is had while it is drawn: until then nothing is taken hold of.
     if (!map) void this.#pages.map(page);
     const edges = map ? edgesOn(map, size) : NONE;
-    const drawn = drawnBetween(this.added, at, at, edges, 0, size);
+    const drawn = drawnBetween(added, at, at, edges, 0, size);
     this.underway = { page, from: at, to: at, drawn, edges };
   }
 
@@ -146,13 +183,13 @@ export class Drawing {
 
   /** The pointer is moved to a point of the page that is drawn on; `near` is how near an edge is taken hold of, in points, and `even` whether it is to be as wide as it is high. */
   move(to: At, near: number, even = false) {
-    const now = this.underway;
-    if (!now || !this.added) return;
+    const [now, added] = [this.underway, this.#between];
+    if (!now || !added) return;
     const size = this.#pages.pages[now.page - 1];
     if (!size) return;
     const map = this.#pages.mapNow(now.page);
     const edges = now.edges === NONE && map ? edgesOn(map, size) : now.edges;
-    const drawn = drawnBetween(this.added, now.from, to, edges, near, size, this.#form(even));
+    const drawn = drawnBetween(added, now.from, to, edges, near, size, this.#form(even));
     this.underway = { ...now, to, drawn, edges };
   }
 
@@ -161,7 +198,12 @@ export class Drawing {
    * A press that drew nothing leaves the pointer drawing.
    */
   async end() {
-    const [now, added, picture, carries] = [this.underway, this.added, this.picture, this.carries];
+    const [now, added, picture, carries] = [
+      this.underway,
+      this.#between,
+      this.picture,
+      this.carries,
+    ];
     this.underway = null;
     if (!now || !added || !isDrawn(now.drawn)) return;
     this.giveUp();
@@ -172,14 +214,8 @@ export class Drawing {
       if (picture) await this.#picture(now, map, size, picture);
       return;
     }
-    const made: { name?: string | null } = {};
-    this.#adjusting.change(() => {
-      const said = saidOf(added, now.drawn, map, size);
-      made.name = drawBox(this.#project, this.#at, map, carries ? { ...said, carries } : said);
-    });
-    const { name } = made;
-    const bare = added === 'box' && !carries;
-    if (name) this.#drawn = { name, page: now.page, said: this.#project.pagesChanged, bare };
+    const said = saidOf(added, now.drawn, map, size);
+    this.#made(now.page, map, carries ? { ...said, carries } : said, added === 'box' && !carries);
   }
 
   /** A picture is put into the text nearest to where it was drawn, and placed there; where there is no text, it is said. */

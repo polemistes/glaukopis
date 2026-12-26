@@ -1,6 +1,6 @@
 /**
  * What is added to a page by drawing it: a box, a picture, a line or a
- * shape. Plain functions, tested on their own: where what is drawn between
+ * shape; and what is drawn point by point (`freeform.svelte.ts`). Plain functions, tested on their own: where what is drawn between
  * two points comes to stand, holding on to the edges of what is there
  * (`snapping.ts`), what a box of each kind says (`BoxSaid`), and its size in
  * words.
@@ -12,10 +12,10 @@
  * - A **box** carries nothing until it is said what it contains.
  * - A **shape** carries nothing and has a ground, square at first: what it is
  *   cut to is chosen afterwards (`shape`).
- * - A **line** is a box with a line at one side, as high as the line where it
- *   lies and as wide where it stands upright: so the box is where the line
- *   is, can be taken where it is seen, and keeps the weight of its line when
- *   it is dragged larger.
+ * - A **line** goes from one point to another, whichever way that is: a shape
+ *   that is open, of two points, in a box that is as large as the line reaches.
+ * - A **freeform** shape is what its points say: closed it has a ground as a
+ *   shape has, and open it is a line.
  * - A **picture** is a box that names a figure of the document, which is put
  *   into the text first (`picture.ts`).
  * - An **image box** and an **element box** are boxes that wait for
@@ -25,9 +25,13 @@
 import type { BoxSaid, PageMap } from '$lib/api/pages';
 import { t } from '$lib/i18n';
 import { placeSaid, type Rect } from '../drawn-boxes';
+import { boxed, inSteps, isOpen, type Runs } from '../shapes/runs';
 import { held, type Edges } from '../snapping';
 
+/** What is drawn from one point to another. */
 export type Added = 'box' | 'picture' | 'line' | 'shape' | 'image-frame' | 'element-frame';
+/** What can be chosen in the menu *Add*, to be drawn. */
+export type Adds = Added | 'freeform';
 
 /** A point of a page, in points from its top left corner. */
 export interface At {
@@ -49,12 +53,12 @@ export const LINE = 1;
 /** The ground of a shape, until another is chosen. */
 export const SHAPE_GROUND = '#cccccc';
 
-/** What comes of drawing: where it stands, which edges it holds on to, and of a line whether it stands upright. */
+/** What comes of drawing: where it stands, which edges it holds on to, and of a line the points it goes between. */
 export interface Drawn {
   rect: Rect;
   /** The edges that its sides hold on to, those upright by how far from the left and those lying by how far down. */
   held: Edges;
-  upright?: boolean;
+  ends?: [At, At];
 }
 
 interface Size {
@@ -93,11 +97,24 @@ function formed(from: At, to: At, form: number, edges: Edges, near: number, page
   return { x: from.x + right * w, y: from.y + down * w * form };
 }
 
+/** With Shift a line lies, stands upright, or goes aslant between the two: in steps of so many degrees. */
+export const STEPS_OF_LINE = 45;
+
+/** A line from one point to another, each brought to the edges near it, and the last to where the first is across or down: so it lies or stands upright where it nearly does. */
+function lineBetween(a: At, b: At, edges: Edges, near: number, straight: boolean): Drawn {
+  const from = { x: held(a.x, edges.xs, near), y: held(a.y, edges.ys, near) };
+  const to = straight
+    ? inSteps(from, b, STEPS_OF_LINE)
+    : { x: held(b.x, [from.x, ...edges.xs], near), y: held(b.y, [from.y, ...edges.ys], near) };
+  const { rect } = boxed([{ open: true, points: [from, to] }], LINE)!;
+  const ends = { xs: at(edges.xs, from.x, to.x), ys: at(edges.ys, from.y, to.y) };
+  return { rect, held: ends, ends: [from, to] };
+}
+
 /**
  * What is drawn from one point to another: a box from corner to corner, or
- * a line along the way the pointer went the farther, lying or upright; each
- * side brought to an edge no farther than `near` points from it. What has a
- * `form` is so many times as high as it is wide.
+ * a line; each side brought to an edge no farther than `near` points from it.
+ * What has a `form` is so many times as high as it is wide.
  */
 export function drawnBetween(
   added: Added,
@@ -109,19 +126,7 @@ export function drawnBetween(
   form?: number | null,
 ): Drawn {
   const [a, b] = [onPage(from, page), onPage(to, page)];
-  if (added === 'line') {
-    const upright = Math.abs(b.y - a.y) > Math.abs(b.x - a.x);
-    if (upright) {
-      const x = held(a.x, edges.xs, near);
-      const [y0, y1] = [held(a.y, edges.ys, near), held(b.y, edges.ys, near)];
-      const rect = { x, y: Math.min(y0, y1), width: LINE, height: Math.abs(y1 - y0) };
-      return { rect, held: { xs: at(edges.xs, x), ys: at(edges.ys, y0, y1) }, upright };
-    }
-    const y = held(a.y, edges.ys, near);
-    const [x0, x1] = [held(a.x, edges.xs, near), held(b.x, edges.xs, near)];
-    const rect = { x: Math.min(x0, x1), y, width: Math.abs(x1 - x0), height: LINE };
-    return { rect, held: { xs: at(edges.xs, x0, x1), ys: at(edges.ys, y) }, upright };
-  }
+  if (added === 'line') return lineBetween(a, b, edges, near, !!form);
   const [x0, y0] = [held(a.x, edges.xs, near), held(a.y, edges.ys, near)];
   const { x: x1, y: y1 } = form
     ? formed({ x: x0, y: y0 }, b, form, edges, near, page)
@@ -139,15 +144,16 @@ export function drawnBetween(
 export const LEAST = 2;
 
 /** Whether something was drawn, and not only clicked. */
-export const isDrawn = ({ rect, upright }: Drawn) =>
-  upright === undefined
-    ? rect.width >= LEAST && rect.height >= LEAST
-    : (upright ? rect.height : rect.width) >= LEAST;
+export const isDrawn = ({ rect, ends }: Drawn) =>
+  ends ? longOf(ends) >= LEAST : rect.width >= LEAST && rect.height >= LEAST;
+
+/** How long a line is. */
+const longOf = ([a, b]: [At, At]) => Math.hypot(b.x - a.x, b.y - a.y);
 
 /** What a box of a kind says, drawn where `rect` is on a page, with what it carries where it carries something. */
 export function saidOf(
   added: Added,
-  { rect, upright }: Pick<Drawn, 'rect' | 'upright'>,
+  { rect, ends }: Pick<Drawn, 'rect' | 'ends'>,
   map: Pick<PageMap, 'left' | 'margins'>,
   page: { width: number },
   figure?: string,
@@ -169,15 +175,7 @@ export function saidOf(
         shape: 'square',
       };
     case 'line':
-      return {
-        carries: 'nothing',
-        ...place,
-        empty: true,
-        away: AWAY.line,
-        border: '@text',
-        borderWidth: LINE,
-        borderSides: upright ? 'start' : 'top',
-      };
+      return drawnSaid([{ open: true, points: ends ?? [] }], map, page) ?? {};
     case 'image-frame':
       return {
         carries: { figure: '' },
@@ -192,12 +190,29 @@ export function saidOf(
   }
 }
 
+/**
+ * What a box says that is a shape drawn point by point, where its points stand on a page: a closed one has a ground, and
+ * an open one is a line. Nothing where there is no point.
+ */
+export function drawnSaid(
+  runs: Runs,
+  map: Pick<PageMap, 'left' | 'margins'>,
+  page: { width: number },
+): BoxSaid | null {
+  const drawn = boxed(runs, LINE);
+  if (!drawn) return null;
+  const { rect, shape } = drawn;
+  const said = { carries: 'nothing' as const, ...placeSaid(map, page, rect), empty: true, shape };
+  return isOpen(shape)
+    ? { ...said, away: AWAY.line, border: '@text', borderWidth: LINE }
+    : { ...said, away: AWAY.shape, ground: SHAPE_GROUND };
+}
+
 const MM_PER_PT = 25.4 / 72;
 const mm = (points: number) => String(Math.round(points * MM_PER_PT));
 
 /** The size of what is drawn as it is shown while it is drawn, in whole millimetres: of a line its length. */
-export function sizeWords({ rect, upright }: Drawn): string {
-  if (upright !== undefined)
-    return t('pages-mm', { length: mm(upright ? rect.height : rect.width) });
+export function sizeWords({ rect, ends }: Drawn): string {
+  if (ends) return t('pages-mm', { length: mm(longOf(ends)) });
   return t('pages-mm-both', { width: mm(rect.width), height: mm(rect.height) });
 }

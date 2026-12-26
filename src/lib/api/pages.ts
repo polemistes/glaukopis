@@ -695,6 +695,24 @@ export interface MapThing {
   cells?: MapCell[];
 }
 
+/** A place in the room of what is cut to a shape, in parts of its width and its height. */
+export interface ShapeAt {
+  x: number;
+  y: number;
+}
+/** A point of a shape that is drawn, with the handles of the curves that come to it and leave it. */
+export interface ShapePoint extends ShapeAt {
+  in?: ShapeAt;
+  out?: ShapeAt;
+}
+/** Points with a line or a curve from each to the next, and from the last to the first where it is not open. */
+export interface ShapeRun {
+  open?: boolean;
+  points: ShapePoint[];
+}
+/** What a box or an image is cut to; one whose runs are all open is a line, and nothing is within it. */
+export type Shape = 'square' | 'round' | { runs: ShapeRun[] };
+
 export interface MapBox {
   /** Its name in the design of its page. */
   name: string;
@@ -732,11 +750,11 @@ export interface MapBox {
   order?: number;
   /**
    * The colour of its ground, of one that shades the first, and that of the line about it, as `#rrggbb`; and what it is
-   * cut to where that is not the whole of its room, the points of it in parts of its width and its height.
+   * cut to where that is not the whole of its room.
    */
   ground?: string;
   border?: string;
-  shape?: 'round' | { points: [number, number][] };
+  shape?: Exclude<Shape, 'square'>;
   things: MapThing[];
 }
 

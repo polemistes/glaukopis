@@ -16,6 +16,7 @@ import { partSpec } from '$lib/project/model/parts';
 import type { Project } from '$lib/project/model/project.svelte';
 import { inlineText } from '$lib/project/model/text';
 import { isPictureBox, stepOf, type There, type Way } from './ways';
+import { isOpen } from './shapes/runs';
 
 /** What is read to say what something is. */
 export interface About {
@@ -197,7 +198,7 @@ const AS_LINE = 4;
 /**
  * What a box is called: any with a text in it is a text box, whoever that text is of; one that waits is called by
  * what it waits for, and one that holds an image or a table by itself is that. One with nothing in it is a line or a
- * shape where it is seen on paper, by its ground or its border.
+ * shape where it is seen on paper, by its ground or its border: a line where it is open, or as thin as one.
  */
 export function boxName(box: MapBox | undefined): string {
   if (!box) return t('pages-box');
@@ -208,7 +209,8 @@ export function boxName(box: MapBox | undefined): string {
   if (isPictureBox(box)) return t('pages-box-image');
   if (['text', 'element', 'name'].includes(box.carries)) return t('pages-box-text');
   if (box.carries !== 'nothing' || !(box.ground || box.border)) return t('pages-box');
-  return t(Math.min(box.width, box.height) <= AS_LINE ? 'pages-add-line' : 'pages-add-shape');
+  const isLine = isOpen(box.shape) || Math.min(box.width, box.height) <= AS_LINE;
+  return t(isLine ? 'pages-add-line' : 'pages-add-shape');
 }
 
 /** What a step of the path is called. */

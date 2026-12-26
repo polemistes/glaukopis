@@ -37,7 +37,7 @@ pub(super) type Stood = (Shape, Rect, Pad);
 
 /// What is outside the shape of a box that stands so, and so in the way of its text.
 fn outside(of: &BoxDesign, whole: &Rect) -> Outline {
-    Outline::about(&of.shape.points(whole), whole, &of.pad())
+    Outline::about(&of.shape, whole, &of.pad())
 }
 
 /// What stands in a shape, put as far down as it is to stand there: in the middle, with as much free over it as under

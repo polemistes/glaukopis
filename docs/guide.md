@@ -1750,7 +1750,7 @@ with the window it belongs to, and the next time it opens as large as it was.
 ### Things added, drawn and moved
 
 At the end of the bar of the pages is **Add**, with **Text box**, **Image**, **Line**,
-**Shape**, **Image box** and **Element box**. Choose one, then press on a page where it is to begin and drag to where it
+**Shape**, **Freeform**, **Image box** and **Element box**. Choose one, then press on a page where it is to begin and drag to where it
 is to end. While you drag, its size is shown under it, such as *36 × 58 mm*,
 and of a line its length. With **Shift** it is as wide as it is high. Near the edge of something that is there already, a
 margin, a column, the room between two columns, a box or an image, it takes hold of
@@ -1760,10 +1760,12 @@ drawn each time: choose again in **Add** for the next.
 
 - A **text box** is written in at once. A dashed frame shows where it is while it is empty, on the
   screen alone, and the text goes round it.
-- A **line** lies or stands upright, as you drag it across or down.
+- A **line** goes from where you press to where you let go. Where it nearly lies or stands upright it does so, and with
+  **Shift** it lies, stands upright, or goes aslant between the two. Its ends can be dragged while it is selected.
 - A **shape** is a box with a grey ground, square at first. What shape it has, and
   its ground, are chosen in the panel, under *Shape* and *Background and border*. A text that
   you put in it follows the shape (see *Text in a shape*).
+- **Freeform** is a shape that you draw point by point (see *Shapes of your own*).
 - An **image** is chosen first among the files of your computer, and then drawn, and
   keeps its form. It is put into the text that stands nearest to where you drew it, after the
   paragraph there, and placed where you drew it. It goes with that text if the
@@ -1840,6 +1842,27 @@ Words stand where their box puts them, also in a box that reaches to the edge of
 or past it: give it **Room inside** to keep them from where the
 page is cut. A PDF exported for a printing press says where words stand past that edge, or
 near it.
+
+#### Shapes of your own
+
+Choose **Freeform** in **Add**. A click puts a corner, and where you press and drag there is a point that a curve goes
+through, along the way you drag. **Shift** keeps the line from the last point to steps of 15 degrees. A click on the first
+point closes the shape, which then has a grey ground as any other. A click on the last point, a double click, or
+**Enter** ends it open, and it is a curved line: it has no ground, nothing stands in it, and the text goes round it as it
+is seen. **Backspace** takes the last point back, and **Escape** gives it up.
+
+**Edit points**, among the actions of a box that has a shape, a ground or a border, and of an image that is cut to a
+shape, shows the points on the page. So a rectangle, an ellipse and the other shapes can be changed as well.
+
+- **Drag** a point to move it. Hold **Shift** and click to choose several, which are then moved together.
+- The curves of a chosen point have **handles**, small circles at the end of a line. Drag one to bend the curve; the other
+  turns with it, unless you hold **Alt**.
+- **Double-click** a point to make a corner of a curve, or a curve of a corner.
+- **Click the outline** to put a point there. The outline stays as it is.
+- **Delete** takes away the chosen points.
+
+Press **Escape**, or anywhere else on the pages, when you are done. The box is always as large as its shape. An image stays
+where it is, and its points stay within it. **Ctrl+Z** takes back one thing at a time.
 
 #### Text in a shape
 

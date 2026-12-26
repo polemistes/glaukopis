@@ -31,9 +31,41 @@ pub enum Shape {
     Square,
     /// Round, as wide and as high as its room.
     Round,
-    /// From point to point, each said in parts of its width and its height.
-    Points(Vec<(f64, f64)>),
+    /// Drawn from point to point, in one run of them or in several.
+    Runs(Vec<Run>),
 }
+
+/// Points after one another, with a line or a curve from each to the next, and from the last to the first where it is
+/// not open. What lies within one that is closed is the shape; an open one is a line and nothing else.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Run {
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub open: bool,
+    pub points: Vec<Node>,
+}
+
+/// A point of a shape, said in parts of the width and the height of its room, with the handles of the curves that end
+/// and begin there. Where neither end of a stretch has one, it is straight.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+pub struct Node {
+    pub x: f64,
+    pub y: f64,
+    #[serde(default, rename = "in", skip_serializing_if = "Option::is_none")]
+    pub before: Option<Handle>,
+    #[serde(default, rename = "out", skip_serializing_if = "Option::is_none")]
+    pub after: Option<Handle>,
+}
+
+/// Which way a curve leaves a point, or comes to it, and how far it goes on so.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+pub struct Handle {
+    pub x: f64,
+    pub y: f64,
+}
+
+/// A straight line from one point to another: what is drawn is followed by such.
+pub type Side = [(f64, f64); 2];
 
 /// How text goes about something that is in its way.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -48,8 +80,9 @@ pub enum Around {
     Shape,
 }
 
-/// The points of an ellipse as it is followed by lines.
+/// The points of an ellipse as it is followed by lines, and those of one curve.
 const ROUND: usize = 96;
+const CURVE: usize = 24;
 /// An outline is known at this many heights at most.
 const HEIGHTS: f64 = 400.0;
 /// As wide as something that nothing is to stand beside.
@@ -64,26 +97,78 @@ const FURTHER: f64 = 1.0;
 /// The largest room within a shape is sought from so many heights to as many others.
 const TRIED: usize = 48;
 
+impl Run {
+    /// Each stretch of it, by the points that it goes between.
+    fn stretches(&self) -> impl Iterator<Item = (&Node, &Node)> {
+        let next = self.points.iter().cycle().skip(1);
+        let count = if self.open { self.points.len().saturating_sub(1) } else { self.points.len() };
+        self.points.iter().zip(next).take(if self.points.len() < 2 { 0 } else { count })
+    }
+
+    /// Something lies within it.
+    fn has_room(&self) -> bool {
+        let bends = || self.points.iter().any(|of| of.before.is_some() || of.after.is_some());
+        !self.open && (self.points.len() > 2 || self.points.len() == 2 && bends())
+    }
+}
+
+/// The lines that go through some points, and from the last to the first.
+pub fn sides_through(points: &[(f64, f64)]) -> Vec<Side> {
+    let next = points.iter().cycle().skip(1);
+    points.iter().zip(next).map(|(a, b)| [*a, *b]).collect()
+}
+
 impl Shape {
-    /// It takes all of its room: so does one that has too few points to have anything within it.
+    /// From corner to corner, and back to the first.
+    pub fn corners(points: &[(f64, f64)]) -> Shape {
+        let node = |&(x, y): &(f64, f64)| Node { x, y, before: None, after: None };
+        Shape::Runs(vec![Run { open: false, points: points.iter().map(node).collect() }])
+    }
+
+    /// What is in it has all of its room: so has what is in one that has nothing within it.
     pub fn is_square(&self) -> bool {
         match self {
             Shape::Square => true,
             Shape::Round => false,
-            Shape::Points(all) => all.len() < 3,
+            Shape::Runs(all) => !all.iter().any(Run::has_room),
         }
     }
 
-    /// The points it goes through in a room.
-    pub fn points(&self, room: &Rect) -> Vec<(f64, f64)> {
-        let at = |&(x, y): &(f64, f64)| (room.x + x * room.width, room.y + y * room.height);
+    /// It is a line, and has no ground and nothing within it.
+    pub fn is_open(&self) -> bool {
+        matches!(self, Shape::Runs(_)) && self.is_square()
+    }
+
+    /// The lines it goes along in a room: a curve is followed by many.
+    pub fn sides(&self, room: &Rect) -> Vec<Side> {
+        self.sides_of(room, |_| true)
+    }
+
+    fn sides_of(&self, room: &Rect, which: impl Fn(&Run) -> bool) -> Vec<Side> {
+        let at = |(x, y): (f64, f64)| (room.x + x * room.width, room.y + y * room.height);
         match self {
-            Shape::Square => [(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)].iter().map(at).collect(),
-            Shape::Round => (0..ROUND)
-                .map(|n| (n as f64 / ROUND as f64 * TAU).sin_cos())
-                .map(|(sin, cos)| at(&(0.5 + cos / 2.0, 0.5 + sin / 2.0)))
-                .collect(),
-            Shape::Points(all) => all.iter().map(at).collect(),
+            Shape::Square => sides_through(&[(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)].map(at)),
+            Shape::Round => {
+                let points = (0..ROUND).map(|n| (n as f64 / ROUND as f64 * TAU).sin_cos());
+                let points = points.map(|(sin, cos)| at((0.5 + cos / 2.0, 0.5 + sin / 2.0)));
+                sides_through(&points.collect::<Vec<_>>())
+            }
+            Shape::Runs(all) => {
+                let mut out = Vec::new();
+                for (a, b) in all.iter().filter(|run| which(run)).flat_map(Run::stretches) {
+                    if a.after.is_none() && b.before.is_none() {
+                        out.push([at((a.x, a.y)), at((b.x, b.y))]);
+                        continue;
+                    }
+                    let mut from = (a.x, a.y);
+                    for n in 1..=CURVE {
+                        let to = along(a, b, n as f64 / CURVE as f64);
+                        out.push([at(from), at(to)]);
+                        from = to;
+                    }
+                }
+                out
+            }
         }
     }
 
@@ -92,16 +177,17 @@ impl Shape {
         match self {
             Shape::Square => std::f64::consts::FRAC_1_SQRT_2,
             Shape::Round => 0.5,
-            Shape::Points(all) => {
+            Shape::Runs(_) => {
+                let all = self.sides(&Rect { x: 0.0, y: 0.0, width: 1.0, height: 1.0 });
                 // A part of the room it is in may be all that it takes.
-                let least = |of: fn(&(f64, f64)) -> f64| all.iter().map(of).fold(f64::INFINITY, f64::min);
-                let most = |of: fn(&(f64, f64)) -> f64| all.iter().map(of).fold(f64::NEG_INFINITY, f64::max);
+                let least = |of: fn(&(f64, f64)) -> f64| all.iter().flatten().map(of).fold(f64::INFINITY, f64::min);
+                let most = |of: fn(&(f64, f64)) -> f64| all.iter().flatten().map(of).fold(f64::NEG_INFINITY, f64::max);
                 let (left, top) = (least(|p| p.0), least(|p| p.1));
                 let (wide, high) = (most(|p| p.0) - left, most(|p| p.1) - top);
                 let from_middle =
                     |at: f64, from: f64, long: f64| if long > 0.0 { (at - from) / long - 0.5 } else { 0.0 };
                 let of = |&(x, y): &(f64, f64)| from_middle(x, left, wide).hypot(from_middle(y, top, high));
-                all.iter().map(of).fold(0.5, f64::max)
+                all.iter().flatten().map(of).fold(0.5, f64::max)
             }
         }
     }
@@ -135,26 +221,50 @@ impl Shape {
                 curve.close();
                 curve
             }
-            Shape::Points(_) => {
+            Shape::Runs(all) => {
                 let mut curve = Curve::new();
-                for (n, (x, y)) in self.points(&Rect { x: 0.0, y: 0.0, width, height }).into_iter().enumerate() {
-                    if n == 0 { curve.move_(point(x, y)) } else { curve.line(point(x, y)) }
+                let at = |x: f64, y: f64| point(x * width, y * height);
+                for run in all.iter().filter(|run| run.points.len() > 1) {
+                    curve.move_(at(run.points[0].x, run.points[0].y));
+                    let count = run.points.len();
+                    for (n, (a, b)) in run.stretches().enumerate() {
+                        match (a.after, b.before) {
+                            // Where it is closed it goes back to the first by that.
+                            (None, None) if n + 1 == count => {}
+                            (None, None) => curve.line(at(b.x, b.y)),
+                            (after, before) => {
+                                let after = after.unwrap_or(Handle { x: a.x, y: a.y });
+                                let before = before.unwrap_or(Handle { x: b.x, y: b.y });
+                                curve.cubic(at(after.x, after.y), at(before.x, before.y), at(b.x, b.y));
+                            }
+                        }
+                    }
+                    if !run.open {
+                        curve.close();
+                    }
                 }
-                curve.close();
                 curve
             }
         }
     }
 }
 
-/// The rooms within lines from point to point in the middle of so many stretches, from the top of the first down: where
+/// Where the curve from a point to the next has come so far on its way.
+fn along(a: &Node, b: &Node, t: f64) -> (f64, f64) {
+    let after = a.after.unwrap_or(Handle { x: a.x, y: a.y });
+    let before = b.before.unwrap_or(Handle { x: b.x, y: b.y });
+    let u = 1.0 - t;
+    let of = |p: f64, q: f64, r: f64, s: f64| u * u * u * p + 3.0 * u * u * t * q + 3.0 * u * t * t * r + t * t * t * s;
+    (of(a.x, after.x, before.x, b.x), of(a.y, after.y, before.y, b.y))
+}
+
+/// The rooms within the lines about a shape in the middle of so many stretches, from the top of the first down: where
 /// each begins and ends, from the left. What the lines go round twice, as the middle of a star drawn in one stroke, is
 /// within them, as it is drawn.
-fn rooms(points: &[(f64, f64)], (top, step, count): (f64, f64, usize)) -> Vec<Vec<(f64, f64)>> {
+fn rooms(sides: &[Side], (top, step, count): (f64, f64, usize)) -> Vec<Vec<(f64, f64)>> {
     // Where the lines are met at each height, and whether they go down there or up.
     let mut met: Vec<Vec<(f64, i32)>> = vec![Vec::new(); count];
-    for (n, &a) in points.iter().enumerate() {
-        let b = points[(n + 1) % points.len()];
+    for &[a, b] in sides {
         let (high, low, down) = if a.1 <= b.1 { (a, b, 1) } else { (b, a, -1) };
         let first = ((high.1 - top) / step - 1.0).max(0.0) as usize;
         for (n, met) in met.iter_mut().enumerate().skip(first) {
@@ -300,14 +410,14 @@ impl Outline {
         Outline::square(&Rect { x: room.x - WIDE, width: room.width + 2.0 * WIDE, ..*room }, away)
     }
 
-    /// What lies within the lines from point to point, and so much about it.
-    pub fn of(points: &[(f64, f64)], away: f64) -> Outline {
+    /// What lies between some lines, and so much about it.
+    pub fn of(sides: &[Side], away: f64) -> Outline {
         let away = away.max(0.0);
-        let least = |of: fn(&(f64, f64)) -> f64| points.iter().map(of).fold(f64::INFINITY, f64::min);
-        let most = |of: fn(&(f64, f64)) -> f64| points.iter().map(of).fold(f64::NEG_INFINITY, f64::max);
+        let least = |of: fn(&(f64, f64)) -> f64| sides.iter().flatten().map(of).fold(f64::INFINITY, f64::min);
+        let most = |of: fn(&(f64, f64)) -> f64| sides.iter().flatten().map(of).fold(f64::NEG_INFINITY, f64::max);
         let (left, right, top, foot) = (least(|p| p.0), most(|p| p.0), least(|p| p.1), most(|p| p.1));
-        if points.len() < 2 || foot - top < 0.01 {
-            let room = if points.is_empty() {
+        if foot - top < 0.01 || sides.is_empty() {
+            let room = if sides.is_empty() {
                 Rect::default()
             } else {
                 Rect { x: left, y: top, width: right - left, height: 0.0 }
@@ -319,8 +429,7 @@ impl Outline {
         // What the lines reach in each stretch, without the room about them.
         let count = ((foot - top) / step).ceil() as usize;
         let mut bare: Vec<Option<(f64, f64)>> = vec![None; count];
-        for (n, &a) in points.iter().enumerate() {
-            let b = points[(n + 1) % points.len()];
+        for &[a, b] in sides {
             let (a, b) = if a.1 <= b.1 { (a, b) } else { (b, a) };
             let at = |y: f64| if b.1 - a.1 < 1e-9 { b.0 } else { a.0 + (b.0 - a.0) * (y - a.1) / (b.1 - a.1) };
             let from = ((a.1 - top) / step).floor().max(0.0) as usize;
@@ -355,14 +464,13 @@ impl Outline {
         Outline { room, step, spans, within: None }
     }
 
-    /// What is outside the lines from point to point in the room that they are drawn in: what is in the way of a text
-    /// that stands within them. It keeps as far from them at every side as is said of that, all the way round: from
+    /// What is outside a shape in the room that it is drawn in: what is in the way of a text that stands in it. It keeps as far from them at every side as is said of that, all the way round: from
     /// what is over it as from the top, from what is at its left as from the start.
-    pub fn about(points: &[(f64, f64)], room: &Rect, pad: &Pad) -> Outline {
+    pub fn about(shape: &Shape, room: &Rect, pad: &Pad) -> Outline {
         let step = (room.height / HEIGHTS_WITHIN).max(NEAR);
         let count = (room.height / step).ceil().max(1.0) as usize;
         let middle = |n: usize| (n as f64 + 0.5) * step;
-        let bare = rooms(points, (room.y, step, count));
+        let bare = rooms(&shape.sides_of(room, |run| !run.open), (room.y, step, count));
         let [over, under, start, end] = [pad.top, pad.foot, pad.start, pad.end].map(|side| side.max(0.0));
         // So much of what is kept at the sides is kept from what is so many stretches over a height, or under it: the
         // less the further away that is, as a circle has it.
@@ -610,7 +718,7 @@ mod tests {
     const ROOM: Rect = Rect { x: 100.0, y: 50.0, width: 80.0, height: 80.0 };
 
     fn round(away: f64) -> Outline {
-        Outline::of(&Shape::Round.points(&ROOM), away)
+        Outline::of(&Shape::Round.sides(&ROOM), away)
     }
 
     #[test]
@@ -620,7 +728,7 @@ mod tests {
         assert!(width(51.0) < 32.0 && (width(90.0) - 80.0).abs() < 0.5, "{} {}", width(51.0), width(90.0));
         assert_eq!((o.between(40.0, 50.0), o.between(131.0, 140.0)), (None, None));
         // With the room about it, it is as a larger one.
-        let (near, large) = (round(10.0), Outline::of(&Shape::Round.points(&ROOM.grown(10.0)), 0.0));
+        let (near, large) = (round(10.0), Outline::of(&Shape::Round.sides(&ROOM.grown(10.0)), 0.0));
         for y in [42.0, 50.0, 60.0, 90.0, 125.0, 138.0] {
             let (a, b) = (near.between(y, y + 1.0).unwrap(), large.between(y, y + 1.0).unwrap());
             assert!((a.0 - b.0).abs() < 3.0 && (a.1 - b.1).abs() < 3.0, "{y}: {a:?} {b:?}");
@@ -631,22 +739,22 @@ mod tests {
     #[test]
     fn a_thing_that_is_cut_or_turned_takes_what_it_reaches() {
         // Standing on its point.
-        let three = Shape::Points(vec![(0.0, 0.0), (1.0, 0.0), (0.5, 1.0)]);
-        let o = Outline::of(&three.points(&ROOM), 0.0);
+        let three = Shape::corners(&[(0.0, 0.0), (1.0, 0.0), (0.5, 1.0)]);
+        let o = Outline::of(&three.sides(&ROOM), 0.0);
         let (top, foot) = (o.between(50.0, 51.0).unwrap(), o.between(128.0, 129.0).unwrap());
         assert!(top.1 - top.0 > 78.0 && foot.1 - foot.0 < 4.0, "{top:?} {foot:?}");
         // A square turned by half of a right angle stands on its corner.
-        let mut points = Shape::Square.points(&ROOM);
-        turned(&mut points, (140.0, 90.0), 45.0);
-        let o = Outline::of(&points, 0.0);
+        let mut sides = Shape::Square.sides(&ROOM);
+        turned(sides.as_flattened_mut(), (140.0, 90.0), 45.0);
+        let o = Outline::of(&sides, 0.0);
         let (wide, high) = turned_size(80.0, 80.0, 45.0);
         assert!((o.room.width - wide).abs() < 0.01 && (wide - 113.14).abs() < 0.01 && wide == high);
         assert!(o.between(90.0, 91.0).unwrap().0 < 85.0 && o.between(34.0, 35.0).unwrap().0 > 135.0);
         // Its points are what is furthest from its middle, however much of its room it takes.
-        let (half, small) = (0.5, Shape::Points(vec![(0.2, 0.2), (0.6, 0.2), (0.4, 0.6)]));
+        let (half, small) = (0.5, Shape::corners(&[(0.2, 0.2), (0.6, 0.2), (0.4, 0.6)]));
         assert!((three.furthest() - half * 2f64.sqrt()).abs() < 1e-9 && three.furthest() == small.furthest());
         // A line has an outline too.
-        let flat = Outline::of(&[(10.0, 5.0), (60.0, 5.0)], 4.0);
+        let flat = Outline::of(&[[(10.0, 5.0), (60.0, 5.0)]], 4.0);
         assert_eq!(flat.between(2.0, 4.0), Some((6.0, 64.0)));
     }
 
@@ -664,7 +772,7 @@ mod tests {
 
     /// What is outside a shape in the room of the tests, with so much kept from it.
     fn about(shape: &Shape, away: f64) -> [Outline; 1] {
-        [Outline::about(&shape.points(&ROOM), &ROOM, &Pad { top: away, foot: away, start: away, end: away })]
+        [Outline::about(shape, &ROOM, &Pad { top: away, foot: away, start: away, end: away })]
     }
 
     #[test]
@@ -696,9 +804,9 @@ mod tests {
 
     #[test]
     fn a_shape_that_is_a_square_has_all_that_the_square_has() {
-        let square = Shape::Points(vec![(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)]);
+        let square = Shape::corners(&[(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)]);
         let pad = Pad { top: 7.3, foot: 3.1, start: 12.0, end: 5.0 };
-        let o = [Outline::about(&square.points(&ROOM), &ROOM, &pad)];
+        let o = [Outline::about(&square, &ROOM, &pad)];
         let there = ROOM.less(&pad);
         assert_eq!(free(&o, (there.x, there.width), there.y, there.foot()), (there.x, there.width));
         assert_eq!(free(&o, (100.0, 80.0), there.y, there.foot()), (there.x, there.width));
@@ -713,7 +821,7 @@ mod tests {
     fn a_shape_that_is_hollow_has_a_room_at_either_side() {
         // Two legs, and what is over both.
         let legs = [(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.7, 1.0), (0.7, 0.4), (0.4, 0.4), (0.4, 1.0), (0.0, 1.0)];
-        let o = about(&Shape::Points(legs.to_vec()), 0.0);
+        let o = about(&Shape::corners(&legs), 0.0);
         let near = |all: &[(f64, f64)]| all.iter().map(|(x, w)| (x.round(), w.round())).collect::<Vec<_>>();
         assert_eq!(near(&all_free(&o, (100.0, 80.0), 90.0, 100.0)), [(100.0, 32.0), (156.0, 24.0)]);
         assert_eq!(near(&all_free(&o, (100.0, 80.0), 55.0, 65.0)), [(100.0, 80.0)]);
@@ -733,5 +841,55 @@ mod tests {
         assert_eq!(at(50.0, Align::Middle), (25.0, 30.0));
         let all = [Outline::across(&Rect { x: 40.0, y: 10.0, width: 1.0, height: 20.0 }, 2.0)];
         assert_eq!(place(&all, (0.0, 100.0), 5.0, (10.0, 12.0), Align::Start), (0.0, 32.0));
+    }
+
+    /// A circle, as four curves.
+    fn drawn() -> Shape {
+        let by = 0.551_784 / 2.0;
+        let node = |(x, y): (f64, f64), (dx, dy): (f64, f64)| Node {
+            x,
+            y,
+            before: Some(Handle { x: x - dx * by, y: y - dy * by }),
+            after: Some(Handle { x: x + dx * by, y: y + dy * by }),
+        };
+        let points = vec![
+            node((0.5, 0.0), (1.0, 0.0)),
+            node((1.0, 0.5), (0.0, 1.0)),
+            node((0.5, 1.0), (-1.0, 0.0)),
+            node((0.0, 0.5), (0.0, -1.0)),
+        ];
+        Shape::Runs(vec![Run { open: false, points }])
+    }
+
+    #[test]
+    fn what_is_drawn_with_curves_is_followed_as_what_is_round() {
+        let (near, round) = (Outline::of(&drawn().sides(&ROOM), 6.0), round(6.0));
+        let (within, circle) = (about(&drawn(), 5.0), about(&Shape::Round, 5.0));
+        for y in [52.0, 60.0, 75.0, 90.0, 110.0, 125.0] {
+            let (a, b) = (near.between(y, y + 1.0).unwrap(), round.between(y, y + 1.0).unwrap());
+            assert!((a.0 - b.0).abs() < 0.5 && (a.1 - b.1).abs() < 0.5, "{y}: {a:?} {b:?}");
+            let [a, b] = [&within, &circle].map(|of| free(of, (100.0, 80.0), y, y + 1.0));
+            assert!((a.0 - b.0).abs() < 0.5 && (a.1 - b.1).abs() < 0.5, "{y}: {a:?} {b:?}");
+        }
+        assert!((drawn().furthest() - 0.5).abs() < 0.001 && !drawn().is_square() && !drawn().is_open());
+        let said = serde_json::to_value(drawn()).unwrap();
+        assert_eq!(serde_json::from_value::<Shape>(said).unwrap(), drawn());
+    }
+
+    #[test]
+    fn what_is_open_is_a_line_with_nothing_within_it() {
+        let node = |x: f64, y: f64| Node { x, y, before: None, after: None };
+        let of =
+            |open: bool| Shape::Runs(vec![Run { open, points: vec![node(0.0, 0.0), node(1.0, 0.5), node(0.0, 1.0)] }]);
+        assert!(of(true).is_open() && of(true).is_square() && !of(false).is_open() && !of(false).is_square());
+        assert_eq!((of(true).sides(&ROOM).len(), of(false).sides(&ROOM).len()), (2, 3));
+        // What is hollow at its open side is filled no more than what it reaches.
+        let o = Outline::of(&of(true).sides(&ROOM), 0.0);
+        let (left, right) = o.between(69.0, 70.0).unwrap();
+        assert!(left > 136.0 && right < 143.0, "{left} {right}");
+        assert!(o.between(50.0, 130.0).unwrap().0 < 101.0);
+        let closed =
+            |shape: &Shape| matches!(shape.curve(10.0, 10.0, 0.0).0.last(), Some(typst::visualize::CurveItem::Close));
+        assert!(!closed(&of(true)) && closed(&of(false)));
     }
 }

@@ -16,7 +16,7 @@ use typst::utils::PicoStr;
 use typst::visualize::{ExchangeFormat, Image, ImageKind, RasterFormat, RasterImage};
 
 use super::letters;
-use super::shapes::{Shape, turned};
+use super::shapes::{Shape, Side, sides_through, turned};
 use super::sheet::{Fit, Rect};
 use super::toned::Toned;
 
@@ -221,32 +221,37 @@ impl Framed {
         if self.enlarged.is_finite() { self.enlarged.clamp(1.0, LARGEST) } else { 1.0 }
     }
 
-    /// Some of a picture may be too much for its room, or its room is another than square.
-    fn is_cut(&self) -> bool {
-        self.fit == Fit::Fill || self.shape != Shape::Square || self.corners > 0.0 || self.larger() > 1.0
+    /// What it is cut to: nothing of a line, which has nothing within it.
+    pub fn cut(&self) -> &Shape {
+        if self.shape.is_square() { &Shape::Square } else { &self.shape }
     }
 
-    /// The points a picture goes through in a room: those of what it is cut
-    /// to, or of what is seen of it.
-    pub fn points(&self, shown: Option<&Shown>, room: &Rect) -> Vec<(f64, f64)> {
-        let seen = shown.filter(|_| self.shape == Shape::Square).and_then(|shown| {
+    /// Some of a picture may be too much for its room, or its room is another than square.
+    fn is_cut(&self) -> bool {
+        self.fit == Fit::Fill || !self.shape.is_square() || self.corners > 0.0 || self.larger() > 1.0
+    }
+
+    /// The lines about a picture in a room: those of what it is cut to, or of
+    /// what is seen of it.
+    pub fn sides(&self, shown: Option<&Shown>, room: &Rect) -> Vec<Side> {
+        let seen = shown.filter(|_| self.shape.is_square()).and_then(|shown| {
             let seen = shown.seen.get_or_init(|| seen(shown.own.kind())).as_ref()?;
             let Rect { x, y, width, height } = self.within(shown.tall, room);
             let at = |(a, b): &(f64, f64)| {
                 let (a, b) = (x + a * width, y + b * height);
                 (a.clamp(room.x, room.x + room.width), b.clamp(room.y, room.foot()))
             };
-            Some(seen.iter().map(at).collect())
+            Some(sides_through(&seen.iter().map(at).collect::<Vec<_>>()))
         });
-        let mut points = seen.unwrap_or_else(|| self.shape.points(room));
-        turned(&mut points, (room.x + room.width / 2.0, room.y + room.height / 2.0), self.turn);
-        points
+        let mut sides = seen.unwrap_or_else(|| self.cut().sides(room));
+        turned(sides.as_flattened_mut(), (room.x + room.width / 2.0, room.y + room.height / 2.0), self.turn);
+        sides
     }
 
     /// It takes all of its room, and nothing beside it.
     pub fn is_square(&self, shown: Option<&Shown>) -> bool {
         let seen = || shown.and_then(|shown| shown.seen.get_or_init(|| seen(shown.own.kind())).as_ref());
-        self.shape == Shape::Square && self.turn == 0.0 && seen().is_none()
+        self.shape.is_square() && self.turn == 0.0 && seen().is_none()
     }
 }
 
@@ -260,7 +265,7 @@ impl Framed {
     pub fn is_whole(&self, shown: &Shown, room: &Rect) -> bool {
         let whole = self.within(shown.tall, room);
         let same = (whole.width - room.width).abs() < 0.5 && (whole.height - room.height).abs() < 0.5;
-        same && self.shape == Shape::Square && self.corners <= 0.0 && self.turn == 0.0 && self.shows() == 100
+        same && self.shape.is_square() && self.corners <= 0.0 && self.turn == 0.0 && self.shows() == 100
     }
 }
 
@@ -324,7 +329,7 @@ impl Shown {
         let item = FrameItem::Image(image, size(whole.width, whole.height), Span::detached());
         within.push(point(whole.x, whole.y), item);
         if framed.is_cut() {
-            within.clip(framed.shape.curve(width, height, framed.corners));
+            within.clip(framed.cut().curve(width, height, framed.corners));
         }
         if framed.shows() < 100 {
             thinned(&mut within, framed.shows());
@@ -409,7 +414,7 @@ mod tests {
         let framed = Framed::default();
         let sun_alone = sun("");
         assert!(!framed.is_square(Some(&sun_alone)));
-        let o = Outline::of(&framed.points(Some(&sun_alone), &ROOM), 0.0);
+        let o = Outline::of(&framed.sides(Some(&sun_alone), &ROOM), 0.0);
         // Sixty wide in the middle of the hundred, and nothing over it.
         assert!((o.room.width - 60.0).abs() < 2.0 && (o.room.y - 40.0).abs() < 1.5, "{:?}", o.room);
         let (left, right) = o.between(69.0, 71.0).unwrap();
@@ -417,7 +422,7 @@ mod tests {
         // One that nothing is seen through is as its room.
         let whole = sun(r##"<rect width="300" height="300" fill="#f3ead8"/>"##);
         assert!(framed.is_square(Some(&whole)) && framed.is_square(None));
-        assert_eq!(framed.points(Some(&whole), &ROOM), Shape::Square.points(&ROOM));
+        assert_eq!(framed.sides(Some(&whole), &ROOM), Shape::Square.sides(&ROOM));
         let round = Framed { shape: Shape::Round, ..Framed::default() };
         assert!(!round.is_square(Some(&whole)));
     }
@@ -432,7 +437,7 @@ mod tests {
         image.write_to(&mut bytes, image::ImageFormat::Png).unwrap();
         let shown = shown(kind_of(bytes.into_inner(), "png").unwrap(), 0.5);
         let room = Rect { height: 50.0, ..ROOM };
-        let o = Outline::of(&Framed::default().points(Some(&shown), &room), 0.0);
+        let o = Outline::of(&Framed::default().sides(Some(&shown), &room), 0.0);
         assert!((o.room.width - 25.0).abs() < 1.0 && (o.room.height - 50.0).abs() < 0.01, "{:?}", o.room);
     }
 

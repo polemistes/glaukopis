@@ -507,7 +507,9 @@ one says the first count in what is kept with it.
   in it, as others are of which no height is said (`asContent`);
 - *how it is to others*: `order` says what is in front, and with `away` the texts of
   other boxes give room for it, along its shape;
-- *how it looks*: ground, border, round corners, shape, turned. **The text in a box that has a shape goes along
+- *how it looks*: ground, border, round corners, shape, turned. A shape (`Shape`, `shapes.rs`) is square, round, or runs of
+  points with the handles of their curves, in parts of the room. One whose runs are all open is a line: it has its border alone,
+  drawn along the middle of it, and is never something that an image is cut to or a text stands in. **The text in a box that has a shape goes along
   that**, always, and what is said of the room within the box is kept from the outline. What has straight sides, as
   a paragraph on a ground, a table and the notes, has the part of the shape where all of it has room; an image that is
   all there is in the box is cut to the shape.

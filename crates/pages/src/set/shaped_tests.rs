@@ -9,10 +9,10 @@ use super::flow_tests::{look_at, prose};
 use super::paging::{Page, PageBox, pages};
 use super::table_tests::table;
 use crate::laid_tests::{doc, element, nothing_reaches, stands_in, the};
-use crate::page_tests::{STYLE, design, figure, gallery, in_box, nothing_is_lost, shown_in};
+use crate::page_tests::{STYLE, corners, design, figure, gallery, in_box, nothing_is_lost, shown_in};
 use crate::read::design::Design;
 use crate::read::reading_tests::{read_in, read_with_pictures, section, shows, with_boxed};
-use crate::read::shapes::Shape;
+use crate::read::shapes::{Shape, Side};
 use crate::read::sheet::{BoxDesign, Rect};
 use crate::set::book_tests::letters_are_within;
 use crate::tell::letters::first_in;
@@ -29,8 +29,23 @@ fn round(more: Value) -> Value {
     and(json!({"shape": "round", "ground": "#e6dcc8"}), &more)
 }
 
+/// The points that the lines of a shape go between.
+fn starts(sides: &[Side]) -> Vec<(f64, f64)> {
+    sides.iter().map(|side| side[0]).collect()
+}
+
 fn points(points: Value) -> Value {
-    json!({"shape": {"points": points}, "ground": "#d3e0dc"})
+    json!({"shape": corners(&points), "ground": "#d3e0dc"})
+}
+
+/// What is drawn with curves: pointed over, and round under that.
+fn drop_shape() -> Value {
+    json!({"runs": [{"points": [
+        {"x": 0.5, "y": 0, "out": {"x": 0.6, "y": 0.3}},
+        {"x": 1, "y": 0.65, "in": {"x": 1, "y": 0.4}, "out": {"x": 1, "y": 0.85}},
+        {"x": 0.5, "y": 1, "in": {"x": 0.78, "y": 1}, "out": {"x": 0.22, "y": 1}},
+        {"x": 0, "y": 0.65, "in": {"x": 0, "y": 0.85}, "out": {"x": 0, "y": 0.4}}
+    ]}]})
 }
 
 /// The shapes that the window offers besides the circle, one with two legs, a star drawn in one stroke, and one that is
@@ -43,6 +58,7 @@ fn shapes() -> Vec<(&'static str, Value)> {
         ("legs", points(json!([[0, 0], [1, 0], [1, 1], [0.65, 1], [0.65, 0.4], [0.35, 0.4], [0.35, 1], [0, 1]]))),
         ("star", points(json!([[0.5, 0], [0.8, 1], [0, 0.38], [1, 0.38], [0.2, 1]]))),
         ("glass", points(json!([[0, 0], [1, 0], [0.6, 0.5], [1, 1], [0, 1], [0.4, 0.5]]))),
+        ("drop", json!({"shape": drop_shape(), "ground": "#d3e0dc"})),
     ]
 }
 
@@ -118,7 +134,7 @@ fn rooms(flow: &Flow, of: &PageBox) -> Vec<Rect> {
 /// every side.
 fn stands_within(flow: &Flow, page: &Page, name: &str, away: f64) {
     let of = the(page, name);
-    let outline = of.shape.points(&of.room);
+    let outline = starts(&of.shape.sides(&of.room));
     let away = (away - 1.0).max(0.0);
     let all = rooms(flow, of);
     assert!(!all.is_empty(), "nothing stands in {name}");
@@ -572,7 +588,7 @@ fn a_line_that_a_box_prints_itself_stands_within_its_shape() {
             let count = usize::from(n > 0) + usize::from(n + 1 < book.pages.len());
             assert_eq!(of.onward.len(), count, "on {n}");
             stands_within(&book.flow, page, "one", 8.0);
-            let outline = of.shape.points(&of.room);
+            let outline = starts(&of.shape.sides(&of.room));
             for line in &of.onward {
                 let Rect { x, y, width, height } = line.room;
                 let corners = [
@@ -598,7 +614,7 @@ fn the_first_letter_of_an_empty_circle_stands_where_it_has_room() {
         let book = Book::new(read_in(&doc(vec![told("a", vec![]), told("b", vec![prose(9, 1)])]), &d, STYLE), d);
         let line = first_in(&book, 1, "one").unwrap();
         let of = the(&book.pages[0], "one");
-        let outline = Shape::Round.points(&of.room);
+        let outline = starts(&Shape::Round.sides(&of.room));
         let corners = [(line.x, line.y), (line.x + line.width, line.y), (line.x, line.y + line.height)];
         assert!(corners.into_iter().all(|at| is_within(&outline, at)), "{stands}: {line:?}");
     }
@@ -691,5 +707,72 @@ fn shapes_with_text_to_look_at() {
 #[test]
 fn no_setting_says_that_a_text_goes_along_a_shape() {
     let of: BoxDesign = serde_json::from_value(json!({"shape": "round"})).unwrap();
-    assert!(!of.shape.is_square() && Shape::Points(vec![(0.0, 0.0), (1.0, 1.0)]).is_square());
+    assert!(!of.shape.is_square() && Shape::corners(&[(0.0, 0.0), (1.0, 1.0)]).is_square());
+}
+
+#[test]
+fn what_is_drawn_with_curves_and_a_line_are_as_they_are_seen_everywhere() {
+    use typst::layout::FrameItem;
+    use typst::visualize::{CurveItem, Geometry};
+    let (folder, all) = gallery();
+    let bent = json!({"runs": [{"open": true, "points": [
+        {"x": 0, "y": 1, "out": {"x": 0.1, "y": 0}}, {"x": 0.5, "y": 0.5, "in": {"x": 0.3, "y": 0}, "out": {"x": 0.7, "y": 1}},
+        {"x": 1, "y": 0, "in": {"x": 0.9, "y": 1}}
+    ]}]});
+    let line = |shape: Value, more: Value| {
+        and(
+            json!({"carries": "nothing", "empty": true, "shape": shape, "border": "#aa3322", "borderWidth": 2, "away": 5, "ground": "#00ff00", "order": 3}),
+            &more,
+        )
+    };
+    let straight = json!({"runs": [{"open": true, "points": [{"x": 0, "y": 0}, {"x": 1, "y": 1}]}]});
+    let boxes = json!({
+        "text": {"width": 300},
+        "drop": and(json!({"shape": drop_shape(), "ground": "linear(90, #d3e0dc, #f3e0b0)", "border": "#336655", "borderWidth": 1.5}),
+            &json!({"carries": {"element": "one"}, "top": 10, "inner": 100, "width": 150, "height": 170, "inset": 8, "away": 8, "order": 2, "stands": "middle"})),
+        "bent": line(bent, json!({"top": 200, "inner": 40, "width": 160, "height": 60})),
+        "aslant": line(straight.clone(), json!({"top": 270, "inner": 200, "width": 60, "height": 90, "turn": 10})),
+        "flat": line(json!({"runs": [{"open": true, "points": [{"x": 0, "y": 0}, {"x": 1, "y": 0}]}]}), json!({"top": 380, "inner": 0, "width": 200, "height": 2})),
+        "cut": {"carries": {"element": "seen"}, "shape": drop_shape(), "top": 270, "inner": 0, "width": 90, "height": 90, "away": 6, "order": 1},
+    });
+    let page = json!({"width": 420, "height": 520, "outer": 20, "boxes": boxes});
+    let d = design(json!({"pages": {"first": page}, "uses": {"all": {"page": "first", "then": ["text"]}}}));
+    let sections =
+        [told("main", vec![prose(420, 1)]), told("one", vec![prose(28, 3)]), told("seen", vec![figure(&all[0], "")])];
+    let doc = doc(sections.into());
+    let book = book_of(&doc, d, Some(folder.path()));
+    let page = &book.pages[0];
+    stands_within(&book.flow, page, "drop", 8.0);
+    for (name, away) in [("drop", 8.0), ("bent", 5.0), ("aslant", 5.0), ("cut", 6.0)] {
+        let of = the(page, name);
+        let half = if of.shape.is_open() { 1.0 } else { 0.0 };
+        let mut sides = of.shape.sides(&of.room.grown(-half));
+        let middle = (of.room.x + of.room.width / 2.0, of.room.y + of.room.height / 2.0);
+        crate::read::shapes::turned(sides.as_flattened_mut(), middle, of.turn);
+        // Every letter of the running text is so far from what is seen of it, and some come near.
+        let mut nearest = f64::INFINITY;
+        for Rect { x, y, width, height } in rooms(&book.flow, the(page, "text")) {
+            for [a, b] in &sides {
+                let long = ((b.0 - a.0).powi(2) + (b.1 - a.1).powi(2)).max(1e-9);
+                for n in 0..=20 {
+                    let at = (x + width * f64::from(n) / 20.0, y + height * 0.6);
+                    let t = (((at.0 - a.0) * (b.0 - a.0) + (at.1 - a.1) * (b.1 - a.1)) / long).clamp(0.0, 1.0);
+                    let from = (at.0 - a.0 - t * (b.0 - a.0)).hypot(at.1 - a.1 - t * (b.1 - a.1));
+                    nearest = nearest.min(from);
+                }
+            }
+        }
+        assert!(nearest > away * 0.8 && nearest < away + 14.0, "{name}: {nearest}");
+    }
+    // What is open has its line alone, though a ground is said of it.
+    let frame = crate::tell::drawing::draw(&book.flow, page, &book.running[0]);
+    let shapes: Vec<_> = frame
+        .items()
+        .filter_map(|(_, item)| if let FrameItem::Shape(of, _) = item { Some(of) } else { None })
+        .collect();
+    let open = |of: &&typst::visualize::Shape| matches!(&of.geometry, Geometry::Curve(curve) if !matches!(curve.0.last(), Some(CurveItem::Close)));
+    let lines: Vec<_> = shapes.iter().copied().filter(|of| open(of)).collect();
+    assert_eq!(lines.len(), 2);
+    assert!(lines.iter().all(|of| of.fill.is_none() && of.stroke.is_some()));
+    look_at(&book.flow, &book.pages, &book.design, "shapes-drawn");
 }

@@ -21,6 +21,7 @@
   import { draggedTo, edgeAt, type Edge } from '../dragging';
   import type { Rect } from '../drawn-boxes';
   import { aroundOf, bounds, edgesOn } from '../snapping';
+  import { isOpen } from '../shapes/runs';
   import type { Taking } from '../taking.svelte';
   import { lengthTold, mmBoth } from '../told';
   import { isPictureBox, stepOf } from '../ways';
@@ -57,7 +58,8 @@
     const there = now?.there;
     if (!now?.page || !now.map || !there?.box || !now.told) return null;
     if (box) {
-      if (turn) return null;
+      // About a line that was drawn it would be no such line: how near text comes is said in the panel.
+      if (turn || isOpen(box.shape)) return null;
       const going = goingOfBox(look, now.map, box.name);
       const dial = adjusting.dialOf('boxAway');
       if (typeof look.away !== 'number' || !dial) return null;

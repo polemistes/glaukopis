@@ -55,6 +55,9 @@ doing-front = Bring to front
 doing-back = Send to back
     .also = behind, under, below, layer, order, backward
 # The text of the box goes on in another box.
+# The points and the curves that a shape is made of, which are then changed on the page.
+doing-points = Edit points
+    .also = shape, curve, corner, node, crop
 doing-go-on = Go on in another box
     .also = continue, link, thread, next, full, room
 # A switch: gives the image, the table or the equation a caption, or takes it away.
@@ -89,6 +92,8 @@ doing-add-line = Add line
     .also = new, insert, rule, stroke
 doing-add-shape = Add shape
     .also = new, insert, circle, square, rectangle
+doing-add-freeform = Add freeform shape
+    .also = new, insert, draw, pen, curve, polygon
 doing-add-image-frame = Add image box
     .also = new, insert, placeholder, picture, frame
 doing-add-element-frame = Add element box

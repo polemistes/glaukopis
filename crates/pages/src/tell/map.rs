@@ -1556,7 +1556,8 @@ fn found_at(book: &Book, at: &At, letter: Option<u32>) -> Option<Found> {
         (None, None) => there.room?,
     };
     // What is turned takes what it is seen to take.
-    let mut points = Shape::Square.points(&room);
+    let mut points =
+        [(room.x, room.y), (room.x + room.width, room.y), (room.x + room.width, room.foot()), (room.x, room.foot())];
     for (about, turn) in [(there.room.unwrap_or(room), there.turn), (at.of.room, at.of.turn)] {
         turned(&mut points, (about.x + about.width / 2.0, about.y + about.height / 2.0), turn);
     }

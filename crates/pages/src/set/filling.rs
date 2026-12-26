@@ -1883,9 +1883,11 @@ impl Maker<'_> {
         let whole = if shape == Shape::Square && of.turn == 0.0 {
             Outline::square(room, away)
         } else {
-            let mut points = shape.points(room);
-            turned(&mut points, about.0, about.1);
-            Outline::of(&points, away)
+            // A line is drawn along the middle of itself, within the room.
+            let half = if shape.is_open() { there.look.border_width / 2.0 } else { 0.0 };
+            let mut sides = shape.sides(&room.grown(-half));
+            turned(sides.as_flattened_mut(), about.0, about.1);
+            Outline::of(&sides, away + half)
         };
         vec![match of.around {
             Around::Shape => whole,

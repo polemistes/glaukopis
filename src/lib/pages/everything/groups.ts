@@ -38,6 +38,7 @@ import { isElsewhereAtLeft, mirrorSaid, sheetOf } from '../boxes/mirrored';
 import { designOf, withDesign, type InRow } from '../fields/in-row';
 import { panelsOf } from '../fields/panels';
 import { levelsAt } from '$lib/document/levels';
+import { isOpen } from '../shapes/runs';
 import { isPictureBox, stepOf, type Way } from '../ways';
 import { kebab, namesOf, SETTINGS, type Setting } from './settings';
 
@@ -66,6 +67,7 @@ export type Kind =
   | 'formula'
   | 'text-box'
   | 'picture-box'
+  | 'drawn-line'
   | 'box'
   | 'page'
   | 'element'
@@ -214,6 +216,12 @@ export const GROUPS: Readonly<Record<Kind, readonly In[]>> = {
     group('shapes', 'shape corners'),
     group('ground', SETS.ground.replace(' corners', '')),
   ],
+  // A shape that is open: nothing stands in it, and it has no ground.
+  'drawn-line': [
+    group('', 'border borderWidth borderDash'),
+    group('', 'boxWidth boxHeight around boxAway'),
+    group('places', 'mirror from panel fromInner fromOuter fromTop fromFoot order turn'),
+  ],
   page: [
     group('', 'paper lying pageWidth pageHeight inner outer top foot single'),
     group('sizes', 'pageWidth pageHeight past'),
@@ -272,7 +280,9 @@ const boxKind = (box: MapBox | undefined): Kind =>
     ? 'text-box'
     : isPictureBox(box) || box?.waits === 'image'
       ? 'picture-box'
-      : 'box';
+      : isOpen(box?.shape)
+        ? 'drawn-line'
+        : 'box';
 
 // ---- a setting as a dial ----
 

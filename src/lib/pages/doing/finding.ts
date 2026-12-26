@@ -24,7 +24,7 @@ import { hasPages } from '../through/text-of';
 import { pathOf, same, stepOf, type There, type Way } from '../ways';
 import { actionOf, ACTIONS, ADDS, HAS, type ActionId } from './actions';
 import { THINGS, thingOf, type On, type Thing } from './things';
-import type { Added } from '../adding/adding';
+import type { Adds } from '../adding/adding';
 
 /** What a kind of thing is called, as what a setting or an action is of. */
 const CALLED: Readonly<Record<Exclude<Thing, 'document'>, string>> = {
@@ -57,6 +57,7 @@ const OF: Readonly<Record<Exclude<Kind, 'document'>, string>> = {
   formula: 'pages-thing-formula',
   'text-box': 'pages-box-text',
   'picture-box': 'pages-box-image',
+  'drawn-line': 'pages-add-line',
   box: 'pages-box',
   page: 'pages-told-page',
   element: 'doing-element',
@@ -160,7 +161,7 @@ export const ROWS: Readonly<Record<RowId, RowOf>> = {
 export type What =
   | { is: 'action'; id: ActionId }
   | { is: 'row'; id: RowId }
-  | { is: 'add'; id: Added }
+  | { is: 'add'; id: Adds }
   | { is: 'setting'; id: string; group: string };
 
 export interface Hit {

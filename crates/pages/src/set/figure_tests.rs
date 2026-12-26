@@ -5,7 +5,7 @@ use super::feet_tests::noted;
 use super::flow::*;
 use super::flow_tests::{chapter, prose, small};
 use super::paging::{Holds, Page, Piece};
-use crate::page_tests::{STYLE, design, figure, figure_with, gallery, in_box, made, made_of, pieces, quoted};
+use crate::page_tests::{STYLE, corners, design, figure, figure_with, gallery, in_box, made, made_of, pieces, quoted};
 use crate::read::adjusting::Nearer;
 use crate::read::adjusting_tests::{adjusted, made as made_with};
 use crate::read::design::Design;
@@ -452,9 +452,9 @@ fn a_box_in_the_way_has_the_text_go_round_it() {
             let mut beside = 0;
             for page in &pages {
                 for of in page.boxes.iter().filter(|b| matches!(&*b.name, "round" | "low")) {
-                    let points = of.shape.points(&of.room);
+                    let sides = of.shape.sides(&of.room);
                     for piece in page.text() {
-                        let about = Outline::of(&points, 5.5).moved(-piece.corner().0, -piece.corner().1);
+                        let about = Outline::of(&sides, 5.5).moved(-piece.corner().0, -piece.corner().1);
                         stands_clear(&flow, piece, &[about], page.number, None);
                         let full = piece.space.width;
                         let narrow = |p: &&Put| matches!(p.what, Stands::Line(line) if line.room.width < full - 20.0);
@@ -501,8 +501,8 @@ fn a_box_in_the_middle_of_the_text_has_it_go_on_at_both_sides_where_there_is_roo
         }
     }
     assert!(pairs >= 3, "{pairs} lines with another beside them");
-    let points = there.shape.points(&there.room);
-    let about = Outline::of(&points, 5.5).moved(-piece.corner().0, -piece.corner().1);
+    let sides = there.shape.sides(&there.room);
+    let about = Outline::of(&sides, 5.5).moved(-piece.corner().0, -piece.corner().1);
     stands_clear(&flow, piece, &[about], page.number, None);
 }
 
@@ -700,7 +700,7 @@ fn what_is_turned_and_cut_is_drawn_so() {
     let d = design(json!({
         "pages": {"text": {"boxes": {
             "turned": shows("look", json!({"outer": -90, "width": 60, "top": 20, "turn": 30, "ground": "#eeeeee", "corners": 4})),
-            "cut": {"carries": "nothing", "shape": {"points": [[0, 0], [1, 0.5], [0, 1]]}, "ground": "#333333", "outer": -60, "width": 20, "top": 120, "height": 20},
+            "cut": {"carries": "nothing", "shape": corners(&json!([[0, 0], [1, 0.5], [0, 1]])), "ground": "#333333", "outer": -60, "width": 20, "top": 120, "height": 20},
             "line": {"carries": "nothing", "border": "#333333", "borderSides": "top", "borderDash": [3, 2], "outer": -90, "width": 80, "top": 200, "height": 0}
         }}}
     }));
@@ -762,7 +762,7 @@ fn pictures_to_look_at() {
         json!({}),
         json!({"captionAt": "beside", "ground": "#f2efe8", "border": "#8a7a5a", "inset": 6, "corners": 5}),
         json!({"captionAt": "on", "shape": "round", "turn": 8}),
-        json!({"captionAt": "over", "shape": {"points": [[0, 0.1], [0.9, 0], [1, 0.9], [0.1, 1]]}, "border": "#8a7a5a", "borderDash": [4, 2], "inset": 5}),
+        json!({"captionAt": "over", "shape": corners(&json!([[0, 0.1], [0.9, 0], [1, 0.9], [0.1, 1]])), "border": "#8a7a5a", "borderDash": [4, 2], "inset": 5}),
         json!({"across": true}),
     ];
     for (n, figure) in figure.into_iter().enumerate() {

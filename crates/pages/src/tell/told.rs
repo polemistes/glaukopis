@@ -28,7 +28,7 @@ use crate::read::picture::Framed;
 use crate::read::reading::{Element, Item, Place, Step, Text, What};
 use crate::read::ready::InFonts;
 use crate::read::settings::key_of;
-use crate::read::shapes::Shape;
+use crate::read::shapes::{Node, Run, Shape};
 use crate::read::sheet::{ALL, BoxDesign, Fit, Rect, Waits};
 use crate::set::book::Book;
 use crate::set::flow::{Flow, Of, Put, Stands};
@@ -866,9 +866,18 @@ fn shape_of(of: &Shape, h: &mut DefaultHasher) {
     match of {
         Shape::Square => 0u8.hash(h),
         Shape::Round => 1u8.hash(h),
-        Shape::Points(points) => {
-            (2u8, points.len()).hash(h);
-            points.iter().for_each(|(x, y)| numbers(&[*x, *y], h));
+        Shape::Runs(runs) => {
+            (2u8, runs.len()).hash(h);
+            for Run { open, points } in runs {
+                (*open, points.len()).hash(h);
+                for Node { x, y, before, after } in points {
+                    numbers(&[*x, *y], h);
+                    for handle in [before, after] {
+                        handle.is_some().hash(h);
+                        handle.iter().for_each(|of| numbers(&[of.x, of.y], h));
+                    }
+                }
+            }
         }
     }
 }

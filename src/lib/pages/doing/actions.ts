@@ -26,6 +26,8 @@ import Scissors from '@lucide/svelte/icons/scissors';
 import SendToBack from '@lucide/svelte/icons/send-to-back';
 import SeparatorHorizontal from '@lucide/svelte/icons/separator-horizontal';
 import Shapes from '@lucide/svelte/icons/shapes';
+import SplinePointer from '@lucide/svelte/icons/spline-pointer';
+import Spline from '@lucide/svelte/icons/spline';
 import Square from '@lucide/svelte/icons/square';
 import Text from '@lucide/svelte/icons/text';
 import SquareDashed from '@lucide/svelte/icons/square-dashed';
@@ -37,7 +39,7 @@ import { addCaptions, canAddCaptions, newCaption } from '$lib/document/captions'
 import { t } from '$lib/i18n';
 import type { Project } from '$lib/project/model/project.svelte';
 import type { KeyId } from '$lib/shell/keys.svelte';
-import type { Added } from '../adding/adding';
+import type { Adds } from '../adding/adding';
 import { captionedOf, targetOf } from '../adjusting';
 import { boxToLetGo } from '../boxes/letting-go';
 import { samePlace } from '../under';
@@ -349,6 +351,14 @@ export const ACTIONS = {
   },
   front: { name: 'doing-front', icon: BringToFront, ...toEnd(true) },
   back: { name: 'doing-back', icon: SendToBack, ...toEnd(false) },
+  // A switch: the points of its shape are shown on the page, and can be changed there.
+  points: {
+    name: 'doing-points',
+    icon: SplinePointer,
+    can: (lent, on) => isTaken(lent, on) && lent.points.can,
+    run: ({ points }) => points.edit(!points.on),
+    on: ({ points }) => points.on,
+  },
   goOn: {
     name: 'doing-go-on',
     icon: CornerDownRight,
@@ -472,8 +482,8 @@ export const actionOf = (id: ActionId): Action => ACTIONS[id];
 export const HAS: Readonly<Record<Thing, readonly ActionId[]>> = {
   document: ['add', 'paste', 'captions'],
   page: ['add', 'addBefore', 'duplicate', 'copy', 'paste', 'delete', 'earlier', 'later'],
-  box: ['cut', 'copy', 'paste', 'delete', 'front', 'back', 'goOn', 'field'],
-  image: ['caption', 'cut', 'copy', 'paste', 'delete', 'goToText'],
+  box: ['cut', 'copy', 'paste', 'delete', 'front', 'back', 'points', 'goOn', 'field'],
+  image: ['caption', 'cut', 'copy', 'paste', 'delete', 'points', 'goToText'],
   table: ['caption', 'cut', 'copy', 'paste', 'delete', 'goToText'],
   equation: ['caption', 'cut', 'copy', 'paste', 'delete', 'goToText'],
   cell: ['goToText'],
@@ -490,7 +500,7 @@ export const HAS: Readonly<Record<Thing, readonly ActionId[]>> = {
  * search, where nothing over it says that it is added. It is done wherever there is a page.
  */
 export const ADDS: readonly {
-  what: Added;
+  what: Adds;
   name: string;
   found: string;
   icon: Action['icon'];
@@ -499,6 +509,7 @@ export const ADDS: readonly {
   { what: 'picture', name: 'pages-add-picture', found: 'doing-add-picture', icon: Image },
   { what: 'line', name: 'pages-add-line', found: 'doing-add-line', icon: Minus },
   { what: 'shape', name: 'pages-add-shape', found: 'doing-add-shape', icon: Shapes },
+  { what: 'freeform', name: 'pages-add-freeform', found: 'doing-add-freeform', icon: Spline },
   {
     what: 'image-frame',
     name: 'pages-add-image-frame',
