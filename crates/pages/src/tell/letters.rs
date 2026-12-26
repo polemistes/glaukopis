@@ -28,6 +28,7 @@ use crate::set::flow::{Flow, Of, Put, Stands};
 use crate::set::lines::Placed;
 use crate::set::paging::{Holds, PageBox, Piece};
 use crate::set::running::Running;
+use crate::set::shaped::first_line;
 use crate::set::source::{Spot, source_of, texts_of};
 
 /// A line of a text, with the places in it where the cursor can stand.
@@ -320,8 +321,12 @@ pub fn first_in(book: &Book, page: usize, name: &str) -> Option<LettersLine> {
     let (up, down) = reach(&look);
     let room = of.room.less(&said.pad());
     let (x, width) = said.columns_in(room.width).first().copied()?;
-    let y = room.y + part_of(said.stands) * (room.height - up - down).max(0.0);
-    let x = room.x + x;
+    let (y, x) = (room.y + part_of(said.stands) * (room.height - up - down).max(0.0), room.x + x);
+    // In a shape it stands where that has room for it.
+    let (y, (x, width)) = match said.shape.is_square() {
+        true => (y, (x, width)),
+        false => first_line(said, &of.room, (x, width), &look, up + down),
+    };
     let stops = vec![(0, x)];
     let turns = turned_about(of.turn, &of.room).into_iter().collect();
     let (of, space) = (name.to_owned(), look.size * SPACE);

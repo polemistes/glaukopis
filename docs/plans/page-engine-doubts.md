@@ -74,8 +74,6 @@ without a folder are in `crates/pages/src/`, in the folder of their part (`read/
 
 33. **Text in a box touches its edges** unless room within it is said among everything about it. Where: `inset` in
     `sheet.rs`, and the window's `adding/adding.ts`.
-34. **Text cannot be set within a circle or another shape.** The shape cuts the ground or the picture, and the text
-    stands in the square about it. Where: `sheet.rs`.
 35. **Text cannot follow the outline of a large chapter number**, which is a box. It was left out on purpose. Where:
     `Around` in `shapes.rs`.
 38. **The lines about a paragraph or a box are all alike**: not thick over it and thin under it. And a line cannot end in

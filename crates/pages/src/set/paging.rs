@@ -26,7 +26,7 @@ use crate::read::carried::{Pages, Unit};
 use crate::read::design::{Design, Notes, TEXT};
 use crate::read::letters;
 use crate::read::settings::{Begins, Look, Said};
-use crate::read::shapes::Shape;
+use crate::read::shapes::{Outline, Shape};
 use crate::read::sheet::{BoxDesign, By, Carries, PageDesign, Rect, Waits, in_order};
 
 /// How many lines shorter than they may be two pages are made at most, to end at one height.
@@ -481,6 +481,9 @@ pub(super) struct Maker<'a> {
     pub(super) drawn_later: RefCell<Vec<String>>,
     /// How wide the narrowest column is of the boxes that carry something.
     pub narrowest: RefCell<Vec<(Carries, f64)>>,
+    /// What is outside the shapes of the boxes that were filled last, each with where that stands and what its text
+    /// keeps from it: every page is filled several times over (`shaped.rs`).
+    pub(super) outsides: RefCell<Vec<(super::shaped::Stood, Outline)>>,
     /// The pages seen together are made several times over: what each page that was to end somewhere came to
     /// the first time (`keeping.rs`).
     pub(super) tried: RefCell<Vec<super::keeping::Tried>>,
@@ -515,6 +518,7 @@ impl<'a> Maker<'a> {
             missed: RefCell::default(),
             drawn_later: RefCell::default(),
             narrowest: RefCell::default(),
+            outsides: RefCell::default(),
             tried: RefCell::default(),
             small: OnceCell::new(),
             notes_apart: Cell::default(),

@@ -438,7 +438,7 @@ fn pages_after_a_change_are_as_if_all_were_made_from_the_start() {
 }
 
 /// So many designs there are.
-const DESIGNS: usize = 24;
+const DESIGNS: usize = 25;
 
 /// The images that the boxes of a design may have, and the folder they are in.
 fn own_pictures() -> &'static (tempfile::TempDir, [(String, &'static str); 4]) {
@@ -887,6 +887,28 @@ fn with_boxes(which: usize) -> Design {
             design.pages.insert("opening".into(), page(slide));
             design.pages.insert("more".into(), page(json!({"boxes": {"text": null}})));
         }
+        24 => {
+            // The texts stand in shapes: the running text in a round one, and in one with two legs that is as high as
+            // it, which others give room for; one goes on from page to page in the middle of its own, and one is as
+            // high as it must be, as the notes are where they have a box.
+            let small = json!({"size": 8, "lineSpacing": 10});
+            let aside = json!({"carries": {"element": "Aside"}, "foot": 0, "height": 110, "inner": 40, "width": 140,
+                "shape": {"points": [[0.5, 0], [1, 0.5], [0.5, 1], [0, 0.5]]}, "stands": "middle", "inset": 4,
+                "away": 8, "style": small});
+            let terms = json!({"carries": {"element": "Terms"}, "outer": -88, "width": 86, "top": 0, "shape": "round",
+                "inset": 5, "border": "#000000", "style": small});
+            let other = json!({"carries": {"element": "Other"}, "outer": -88, "width": 86, "foot": 0, "height": 130,
+                "shape": "round", "stands": "end", "style": small, "continuedOn": true, "continuedFrom": true});
+            let boxes = json!({
+                "text": {"shape": "round", "inset": 6, "ground": "#eeeeee"}, "aside": aside, "terms": terms, "other": other
+            });
+            say(&mut design, json!({"boxes": boxes}));
+            let legs = json!([[0, 0], [1, 0], [1, 1], [0.6, 1], [0.6, 0.5], [0.4, 0.5], [0.4, 1], [0, 1]]);
+            let notes = json!({"carries": "notes", "foot": 0, "shape": "round", "inset": 6, "away": 4, "order": 1});
+            let text = json!({"shape": {"points": legs}, "asContent": true, "away": 6});
+            let opening = json!({"top": 40, "boxes": {"text": text, "notes": notes, "aside": null}});
+            design.pages.insert("opening".into(), page(opening));
+        }
         _ => {
             // An element has a box beside the columns, and so have the notes, under both.
             let notes = json!({"carries": "notes", "foot": 0, "away": 10});
@@ -909,7 +931,7 @@ fn with_boxes(which: usize) -> Design {
     };
     let begins = [
         "page", "right", "left", "left", "page", "page", "page", "right", "page", "page", "right", "page", "right",
-        "page", "page", "left", "right", "page", "right", "page", "page", "page", "page", "page",
+        "page", "page", "left", "right", "page", "right", "page", "page", "page", "page", "page", "page",
     ][which];
     let used = serde_json::from_value(json!({"page": "opening", "then": then, "begins": begins})).unwrap();
     // Of the pages laid by hand all are the document's own, and the text goes through them.

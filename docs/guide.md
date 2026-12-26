@@ -1754,7 +1754,8 @@ drawn each time: choose again in **Add** for the next.
   screen alone, and the text goes round it.
 - A **line** lies or stands upright, as you drag it across or down.
 - A **shape** is a box with a grey ground, square at first. What shape it has, and
-  its ground, are chosen in the panel, under *Shape* and *Background and border*.
+  its ground, are chosen in the panel, under *Shape* and *Background and border*. A text that
+  you put in it follows the shape (see *Text in a shape*).
 - An **image** is chosen first among the files of your computer, and then drawn, and
   keeps its form. It is put into the text that stands nearest to where you drew it, after the
   paragraph there, and placed where you drew it. It goes with that text if the
@@ -1831,6 +1832,20 @@ Words stand where their box puts them, also in a box that reaches to the edge of
 or past it: give it **Room inside** to keep them from where the
 page is cut. A PDF exported for a printing press says where words stand past that edge, or
 near it.
+
+#### Text in a shape
+
+The text in a box that has a shape follows it, in any box, the one with the text of the document
+too: in a circle the lines are short at the top and at the foot, and longest in the middle. Where
+there is no room for a line, as at the very top of a circle, the text begins further down; and
+where a shape has room at two sides, a line goes on from the one to the other. **Room inside** is
+kept from the outline, all the way round. What stands in the middle of its box, or at the foot of
+it, does so in the shape, and a box that is as high as its text is as high as the shape must be for
+that.
+
+An image or a table in the text stands where the shape has room for it, and is made narrower where
+it has none so wide. A paragraph on a ground, and the notes at the foot, have straight sides, and
+stand where they have room. An image that fills a box is cut to the shape.
 
 #### What a box contains
 

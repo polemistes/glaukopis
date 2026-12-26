@@ -101,7 +101,8 @@ told.
    other are made together.
    - `filling.rs` fills the boxes of one page: first what is known to stand there,
      then the running text; and once more where something came to be in the way. A text goes round what others give room for,
-     but not what lies behind its box: it stands on that (`in_its_way`).
+     but not what lies behind its box: it stands on that (`in_its_way`). Where its own box has a shape, what is outside
+     that is in its way too, so it goes along the shape by the same code (`shaped.rs`).
    - `down.rs` takes a text down one box, line after line until one has no room, and
      then seeks backwards for the best place to end.
    - `lines.rs` chooses where the lines of a paragraph end, all of them together.
@@ -162,7 +163,7 @@ begins to ask for something. What the rest of the engine asks for is `pub(crate)
 | `design.rs`, `plain.json` | The design: colours, fonts, styles, levels, notes, numbering; how a style is laid over what it is based on. The plain design lies under every other |
 | `settings.rs` | `Said` and `Look`: all that can be said of a paragraph and of words, and how one set is laid over another |
 | `sheet.rs` | The designs of pages, and of the boxes on them |
-| `colour.rs`, `shapes.rs` | Colours, inks, and grounds that shade; the outlines of what text goes round, and what is free beside them |
+| `colour.rs`, `shapes.rs` | Colours, inks, and grounds that shade; the outlines of what text goes round and of the shape that it stands in, and what is free beside them and within that |
 | `behind.rs` | An image as the ground of a page or a box, as it is said where a colour would stand |
 | `fonts.rs`, `letters.rs` | The fonts there are; Typst asked for letters |
 | `order.rs`, `counting.rs` | The elements in order and their levels; how a number is written |
@@ -188,7 +189,8 @@ begins to ask for something. What the rest of the engine asks for is `pub(crate)
 | `rows.rs` | The ways of the texts through the row |
 | `flow.rs` | The whole document measured (`Flow`), and `State`, `Space`, `Put` |
 | `down.rs`, `putting.rs` | A text down a box; its rows put where they stand, with what is beside a line, as its number |
-| `around.rs` | Text round what is in its way |
+| `around.rs` | Text round what is in its way, and along the shape it stands in |
+| `shaped.rs` | What more there is to a text in a shape, whose room is another at every height: where it begins that is to stand in the middle or at the foot, how high its box is, where its notes stand |
 | `runs.rs` | A text that begins on the line where another ends |
 | `figure.rs`, `table.rs`, `quarter.rs` | Pictures and tables in the text; a table divided; what stands turned on a page by itself |
 | `feet.rs`, `margin.rs` | Notes at the foot; the boxes that stand by their line (`by: "line"`) |
@@ -494,7 +496,10 @@ one says the first count in what is kept with it.
   in it, as others are of which no height is said (`asContent`);
 - *how it is to others*: `order` says what is in front, and with `away` the texts of
   other boxes give room for it, along its shape;
-- *how it looks*: ground, border, round corners, shape, turned.
+- *how it looks*: ground, border, round corners, shape, turned. **The text in a box that has a shape goes along
+  that**, always, and what is said of the room within the box is kept from the outline. What has straight sides, as
+  a paragraph on a ground, a table and the notes, has the part of the shape where all of it has room; an image that is
+  all there is in the box is cut to the shape.
 
 One that has nothing to carry is not seen, unless it is said to be there though
 `empty`.

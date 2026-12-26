@@ -6,15 +6,21 @@
 //! what is free there, whatever the shape is, and nothing else has to know of
 //! circles and corners. What is hollow at a side is filled: a line goes past
 //! a thing on one side of it, and not into it.
+//!
+//! A text that stands in a shape is told the same turned about
+//! ([`Outline::about`]): what is outside the shape is in its way, and so what
+//! is free at a height is the room within it there, or the rooms, where it is
+//! hollow in the middle.
 
 use std::f64::consts::TAU;
+use std::ops::Range;
 use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
 use typst::layout::{Abs, Point, Size};
 use typst::visualize::Curve;
 
-use super::settings::Align;
+use super::settings::{Align, Pad};
 use super::sheet::Rect;
 
 /// What a box or a picture is cut to.
@@ -48,8 +54,26 @@ const ROUND: usize = 96;
 const HEIGHTS: f64 = 400.0;
 /// As wide as something that nothing is to stand beside.
 const WIDE: f64 = 1.0e6;
+/// The room within a shape is known at so many heights at most, and so near each other at the nearest.
+const HEIGHTS_WITHIN: f64 = 1600.0;
+const NEAR: f64 = 0.5;
+/// So many of those heights are looked at as one, where something as high as they are together is to have room.
+const TOGETHER: usize = 16;
+/// How far down what has no room at a height is tried again, where the room there is that within a shape.
+const FURTHER: f64 = 1.0;
+/// The largest room within a shape is sought from so many heights to as many others.
+const TRIED: usize = 48;
 
 impl Shape {
+    /// It takes all of its room: so does one that has too few points to have anything within it.
+    pub fn is_square(&self) -> bool {
+        match self {
+            Shape::Square => true,
+            Shape::Round => false,
+            Shape::Points(all) => all.len() < 3,
+        }
+    }
+
     /// The points it goes through in a room.
     pub fn points(&self, room: &Rect) -> Vec<(f64, f64)> {
         let at = |&(x, y): &(f64, f64)| (room.x + x * room.width, room.y + y * room.height);
@@ -123,6 +147,46 @@ impl Shape {
     }
 }
 
+/// The rooms within lines from point to point in the middle of so many stretches, from the top of the first down: where
+/// each begins and ends, from the left. What the lines go round twice, as the middle of a star drawn in one stroke, is
+/// within them, as it is drawn.
+fn rooms(points: &[(f64, f64)], (top, step, count): (f64, f64, usize)) -> Vec<Vec<(f64, f64)>> {
+    // Where the lines are met at each height, and whether they go down there or up.
+    let mut met: Vec<Vec<(f64, i32)>> = vec![Vec::new(); count];
+    for (n, &a) in points.iter().enumerate() {
+        let b = points[(n + 1) % points.len()];
+        let (high, low, down) = if a.1 <= b.1 { (a, b, 1) } else { (b, a, -1) };
+        let first = ((high.1 - top) / step - 1.0).max(0.0) as usize;
+        for (n, met) in met.iter_mut().enumerate().skip(first) {
+            let y = top + (n as f64 + 0.5) * step;
+            if y >= low.1 {
+                break;
+            }
+            if y >= high.1 {
+                met.push((high.0 + (low.0 - high.0) * (y - high.1) / (low.1 - high.1), down));
+            }
+        }
+    }
+    let within = |mut met: Vec<(f64, i32)>| {
+        met.sort_by(|a, b| a.0.total_cmp(&b.0));
+        let (mut out, mut round, mut from): (Vec<(f64, f64)>, i32, f64) = (Vec::new(), 0, 0.0);
+        for (x, by) in met {
+            if round == 0 {
+                from = x;
+            }
+            round += by;
+            if round == 0 {
+                match out.last_mut().filter(|last| from - last.1 < 0.01) {
+                    Some(last) => last.1 = x,
+                    None => out.push((from, x)),
+                }
+            }
+        }
+        out
+    };
+    met.into_iter().map(within).collect()
+}
+
 fn size(width: f64, height: f64) -> Size {
     Size::new(Abs::pt(width), Abs::pt(height))
 }
@@ -156,6 +220,64 @@ pub struct Outline {
     /// all of its room.
     step: f64,
     spans: Arc<[Option<(f64, f64)>]>,
+    /// Of what is outside a shape that a text stands in: the rooms within it.
+    within: Option<Arc<Within>>,
+}
+
+/// The rooms within a shape, each row of them from the left: where each begins and ends, from the left of the shape.
+#[derive(Debug, PartialEq)]
+struct Within {
+    /// In the middle of each of the stretches that an outline is known in.
+    rows: Vec<Vec<(f64, f64)>>,
+    /// What is common to so many of them after one another ([`TOGETHER`]).
+    together: Vec<Vec<(f64, f64)>>,
+}
+
+impl Within {
+    fn new(rows: Vec<Vec<(f64, f64)>>) -> Within {
+        let together = rows.chunks(TOGETHER).map(|rows| {
+            let mut all = vec![(-WIDE, WIDE)];
+            rows.iter().for_each(|row| keep_common(&mut all, row));
+            all
+        });
+        Within { together: together.collect(), rows }
+    }
+
+    /// The rooms that are free at all of these heights.
+    fn free(&self, heights: Range<usize>) -> Vec<(f64, f64)> {
+        let mut free = vec![(-WIDE, WIDE)];
+        let mut n = heights.start;
+        while n < heights.end && !free.is_empty() {
+            let (row, next) = match n.is_multiple_of(TOGETHER) && n + TOGETHER <= heights.end {
+                true => (&self.together[n / TOGETHER], n + TOGETHER),
+                false => (&self.rows[n], n + 1),
+            };
+            keep_common(&mut free, row);
+            n = next;
+        }
+        free
+    }
+
+    fn times(&self, by: f64) -> Within {
+        let times = |rows: &[Vec<(f64, f64)>]| {
+            rows.iter().map(|row| row.iter().map(|(l, r)| (l * by, r * by)).collect()).collect()
+        };
+        Within { rows: times(&self.rows), together: times(&self.together) }
+    }
+}
+
+/// Leaves of some rooms what is common to them and to others.
+fn keep_common(all: &mut Vec<(f64, f64)>, others: &[(f64, f64)]) {
+    match (&mut all[..], others) {
+        // Nearly every shape has one room at every height.
+        ([one], [(from, to)]) if from < to && *from < one.1 && one.0 < *to => {
+            *one = (one.0.max(*from), one.1.min(*to));
+        }
+        _ => {
+            let both = all.iter().flat_map(|a| others.iter().map(|b| (a.0.max(b.0), a.1.min(b.1))));
+            *all = both.filter(|(from, to)| to > from).collect();
+        }
+    }
 }
 
 impl Outline {
@@ -170,7 +292,7 @@ impl Outline {
 
     /// All of a room, and so much at every side of it.
     pub fn square(room: &Rect, away: f64) -> Outline {
-        Outline { room: room.grown(away), step: 0.0, spans: Arc::default() }
+        Outline { room: room.grown(away), step: 0.0, spans: Arc::default(), within: None }
     }
 
     /// A room, and all that is at the sides of it.
@@ -230,12 +352,56 @@ impl Outline {
             span.map(|(l, r)| (l - room.x, r - room.x))
         });
         let spans = spans.collect();
-        Outline { room, step, spans }
+        Outline { room, step, spans, within: None }
+    }
+
+    /// What is outside the lines from point to point in the room that they are drawn in: what is in the way of a text
+    /// that stands within them. It keeps as far from them at every side as is said of that, all the way round: from
+    /// what is over it as from the top, from what is at its left as from the start.
+    pub fn about(points: &[(f64, f64)], room: &Rect, pad: &Pad) -> Outline {
+        let step = (room.height / HEIGHTS_WITHIN).max(NEAR);
+        let count = (room.height / step).ceil().max(1.0) as usize;
+        let middle = |n: usize| (n as f64 + 0.5) * step;
+        let bare = rooms(points, (room.y, step, count));
+        let [over, under, start, end] = [pad.top, pad.foot, pad.start, pad.end].map(|side| side.max(0.0));
+        // So much of what is kept at the sides is kept from what is so many stretches over a height, or under it: the
+        // less the further away that is, as a circle has it.
+        let parts = |away: f64| -> Vec<f64> {
+            let part = |n: usize| (1.0 - (n as f64 * step / away).powi(2)).sqrt();
+            let count = (0..count).take_while(|n| *n == 0 || *n as f64 * step < away).count();
+            (0..count).map(|n| if n == 0 { 1.0 } else { part(n) }).collect()
+        };
+        let (parts_over, parts_under) = (parts(over), parts(under));
+        let within = (0..count).map(|n| {
+            let y = middle(n);
+            if y < over || room.height - y < under {
+                return Vec::new();
+            }
+            let mut free: Vec<(f64, f64)> = vec![(-WIDE, WIDE)];
+            let mut less: Vec<(f64, f64)> = Vec::new();
+            let above = parts_over.iter().enumerate().take(n + 1).map(|(by, part)| (n - by, part));
+            let below = parts_under.iter().enumerate().take(count - n).skip(1).map(|(by, part)| (n + by, part));
+            for (n, part) in above.chain(below) {
+                less.clear();
+                less.extend(bare[n].iter().map(|(l, r)| (l + start * part, r - end * part)));
+                keep_common(&mut free, &less);
+                if free.is_empty() {
+                    break;
+                }
+            }
+            free.into_iter().map(|(l, r)| (l - room.x, r - room.x)).collect()
+        });
+        Outline { room: *room, step, spans: Arc::default(), within: Some(Within::new(within.collect()).into()) }
     }
 
     /// It takes all of its room.
     pub fn is_square(&self) -> bool {
-        self.spans.is_empty()
+        self.spans.is_empty() && self.within.is_none()
+    }
+
+    /// It is what is outside a shape that the text stands in.
+    pub fn is_about(&self) -> bool {
+        self.within.is_some()
     }
 
     /// The same, so much further to the right and down.
@@ -246,10 +412,46 @@ impl Outline {
     /// The same, so many times as large about a point.
     pub fn times(&self, by: f64, about: (f64, f64)) -> Outline {
         let spans = self.spans.iter().map(|span| span.map(|(l, r)| (l * by, r * by)));
-        Outline { room: self.room.times(by, about), step: self.step * by, spans: spans.collect() }
+        let within = self.within.as_ref().map(|within| within.times(by).into());
+        Outline { room: self.room.times(by, about), step: self.step * by, spans: spans.collect(), within }
     }
 
-    /// What it takes of the width between two heights; none where it is not there.
+    /// Each part of the width that it takes between two heights; none where it is not there.
+    pub fn takes(&self, top: f64, foot: f64) -> impl Iterator<Item = (f64, f64)> + use<> {
+        let (one, about) = match &self.within {
+            None => (self.between(top, foot), Vec::new()),
+            Some(within) => (None, self.outside(within, top, foot)),
+        };
+        one.into_iter().chain(about)
+    }
+
+    /// The same of what is outside a shape: what is at the left of the rooms within it, between them and at the right.
+    fn outside(&self, within: &Within, top: f64, foot: f64) -> Vec<(f64, f64)> {
+        let room = &self.room;
+        if foot <= room.y + 0.01 || top >= room.foot() - 0.01 {
+            return Vec::new();
+        }
+        // The heights that the room is known at between the two, or the nearest where they are nearer each other.
+        let (from, to) = (((top - room.y) / self.step).max(0.0), ((foot - room.y) / self.step).max(0.0));
+        let last = within.rows.len() - 1;
+        let (mut first, mut end) = ((from - 0.5 - 1e-6).ceil().max(0.0) as usize, (to + 0.5 + 1e-6).floor() as usize);
+        first = first.min(last);
+        if first >= end {
+            first = (f64::midpoint(from, to) as usize).min(last);
+            end = first + 1;
+        }
+        let free = within.free(first..end.min(last + 1));
+        let mut at = -WIDE;
+        let mut out: Vec<(f64, f64)> = Vec::with_capacity(free.len() + 1);
+        for (l, r) in free {
+            out.push((room.x + at, room.x + l));
+            at = r;
+        }
+        out.push((room.x + at, room.x + WIDE));
+        out
+    }
+
+    /// What something takes of the width between two heights, all together; none where it is not there.
     pub fn between(&self, top: f64, foot: f64) -> Option<(f64, f64)> {
         let room = &self.room;
         if foot <= room.y + 0.01 || top >= room.foot() - 0.01 {
@@ -269,7 +471,7 @@ impl Outline {
 /// The widest part of a stretch of the page that nothing is in between two
 /// heights: where it begins, and how wide it is.
 pub fn free(away: &[Outline], (x, width): (f64, f64), top: f64, foot: f64) -> (f64, f64) {
-    let mut there: Vec<(f64, f64)> = away.iter().filter_map(|o| o.between(top, foot)).collect();
+    let mut there: Vec<(f64, f64)> = away.iter().flat_map(|o| o.takes(top, foot)).collect();
     if there.is_empty() {
         return (x, width);
     }
@@ -288,7 +490,7 @@ pub fn free(away: &[Outline], (x, width): (f64, f64), top: f64, foot: f64) -> (f
 /// Every part of a stretch of the page that nothing is in between two
 /// heights, from the left: where each begins, and how wide it is.
 pub fn all_free(away: &[Outline], (x, width): (f64, f64), top: f64, foot: f64) -> Vec<(f64, f64)> {
-    let mut there: Vec<(f64, f64)> = away.iter().filter_map(|o| o.between(top, foot)).collect();
+    let mut there: Vec<(f64, f64)> = away.iter().flat_map(|o| o.takes(top, foot)).collect();
     there.sort_by(|a, b| a.0.total_cmp(&b.0));
     let (mut out, mut at) = (Vec::new(), x);
     let end = x + width;
@@ -304,9 +506,74 @@ pub fn all_free(away: &[Outline], (x, width): (f64, f64), top: f64, foot: f64) -
     out
 }
 
-/// The next height at which something in the way ends, under another.
+/// The next height at which something in the way ends, under another; or a little under that, where the text stands in a
+/// shape, which has another room there.
 pub fn next_foot(away: &[Outline], under: f64) -> Option<f64> {
-    away.iter().map(|o| o.room.foot()).filter(|foot| *foot > under + 0.01).min_by(f64::total_cmp)
+    let foot = |o: &Outline| if o.is_about() { o.room.foot().min(under + FURTHER) } else { o.room.foot() };
+    away.iter().map(foot).filter(|foot| *foot > under + 0.01).min_by(f64::total_cmp)
+}
+
+/// The text stands in a shape.
+pub fn in_a_shape(away: &[Outline]) -> bool {
+    away.iter().any(Outline::is_about)
+}
+
+/// The largest part of a stretch of the page between two heights that nothing is in the way of, no narrower than is
+/// said: none where there is none.
+pub fn largest(away: &[Outline], within: (f64, f64), (top, foot): (f64, f64), least: f64) -> Option<Rect> {
+    let step = (foot - top) / TRIED as f64;
+    let mut best: Option<Rect> = None;
+    for n in 0..TRIED {
+        let y = top + n as f64 * step;
+        for m in n + 1..=TRIED {
+            let height = (m - n) as f64 * step;
+            let (x, width) = free(away, within, y, y + height);
+            // The further down, the less there is.
+            if step <= 0.0 || width < least.max(0.01) {
+                break;
+            }
+            if best.is_none_or(|best| width * height > best.width * best.height + 0.01) {
+                best = Some(Rect { x, y, width, height });
+            }
+        }
+    }
+    best
+}
+
+/// Where in a stretch of the page between two heights something so high has the widest room, the highest up of those
+/// that are as wide: how far down, and the room there.
+pub fn widest(away: &[Outline], within: (f64, f64), (top, foot): (f64, f64), high: f64) -> (f64, (f64, f64)) {
+    let count = ((foot - high - top) / FURTHER).max(0.0) as usize;
+    let mut best = (top, (within.0, 0.0));
+    for y in (0..=count).map(|n| top + n as f64 * FURTHER) {
+        let room = free(away, within, y, y + high);
+        if room.1 > best.1.1 + 0.01 {
+            best = (y, room);
+        }
+    }
+    best
+}
+
+/// The first height from one down at which something so high has so much room in a stretch of the page as it asks for,
+/// and that room; or, where it has that nowhere, the widest there is down to another height.
+pub fn first_as_wide(
+    away: &[Outline],
+    within: (f64, f64),
+    (top, foot): (f64, f64),
+    high: f64,
+    wide: f64,
+) -> (f64, (f64, f64)) {
+    let mut y = top;
+    loop {
+        let room = free(away, within, y, y + high);
+        if room.1 + 0.01 >= wide.min(within.1) {
+            return (y, room);
+        }
+        match next_foot(away, y).filter(|next| next + high <= foot + 0.01) {
+            Some(next) => y = next,
+            None => return widest(away, within, (top, foot), high),
+        }
+    }
 }
 
 /// Where something so large has room in a stretch of the page, from a height
@@ -393,6 +660,68 @@ mod tests {
         assert_eq!(free(&[at(70.0, 20.0), at(0.0, 10.0)], room, 5.0, 14.0), (10.0, 60.0));
         assert_eq!(free(&[at(-5.0, 200.0)], room, 12.0, 14.0).1, 0.0);
         assert_eq!(free(&[at(0.0, 30.0)], room, 30.0, 40.0), room);
+    }
+
+    /// What is outside a shape in the room of the tests, with so much kept from it.
+    fn about(shape: &Shape, away: f64) -> [Outline; 1] {
+        [Outline::about(&shape.points(&ROOM), &ROOM, &Pad { top: away, foot: away, start: away, end: away })]
+    }
+
+    #[test]
+    fn what_is_within_a_shape_is_what_is_free_at_every_height() {
+        let column = (100.0, 80.0);
+        let at = |away: &[Outline], y: f64| free(away, column, y, y + 0.5);
+        // At the very foot of one it is as little as there is of it.
+        assert!(free(&about(&Shape::Round, 0.0), column, 129.9, 140.0).1 < 20.0);
+        // Within a circle as much is free as a circle with that away from it is wide.
+        for away in [0.0, 10.0] {
+            let round = about(&Shape::Round, away);
+            let r = 40.0 - away;
+            for y in [52.0, 62.0, 75.0, 90.0, 110.0, 117.0, 127.0] {
+                let wide = 2.0 * (r * r - (y + 0.25 - 90.0_f64).powi(2)).max(0.0).sqrt();
+                let (x, width) = at(&round, y);
+                assert!((width - wide).abs() < 2.5, "{y} with {away}: {width} and not {wide}");
+                assert!(wide < 5.0 || (x + width / 2.0 - 140.0).abs() < 0.2, "{y}: {x} {width}");
+            }
+        }
+        // A line has what is free at all of its height, and nothing stands over it or under it in what is kept clear.
+        let round = about(&Shape::Round, 10.0);
+        assert!(free(&round, column, 62.0, 90.0).1 < at(&round, 62.0).1 + 0.01);
+        assert_eq!((at(&round, 55.0).1, at(&round, 121.0).1), (0.0, 0.0));
+        // So large as it is drawn, it is the same.
+        let larger = [round[0].times(2.0, (0.0, 0.0))];
+        let (x, width) = free(&larger, (200.0, 160.0), 150.0, 151.0);
+        assert!((x - 2.0 * at(&round, 75.0).0).abs() < 0.01 && (width - 2.0 * at(&round, 75.0).1).abs() < 0.01);
+    }
+
+    #[test]
+    fn a_shape_that_is_a_square_has_all_that_the_square_has() {
+        let square = Shape::Points(vec![(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)]);
+        let pad = Pad { top: 7.3, foot: 3.1, start: 12.0, end: 5.0 };
+        let o = [Outline::about(&square.points(&ROOM), &ROOM, &pad)];
+        let there = ROOM.less(&pad);
+        assert_eq!(free(&o, (there.x, there.width), there.y, there.foot()), (there.x, there.width));
+        assert_eq!(free(&o, (100.0, 80.0), there.y, there.foot()), (there.x, there.width));
+        assert_eq!(free(&o, (100.0, 80.0), there.y - 1.0, there.foot()).1, 0.0);
+        let all = largest(&o, (100.0, 80.0), (there.y, there.foot()), 10.0).unwrap();
+        assert!(
+            (all.x, all.y, all.width) == (there.x, there.y, there.width) && (all.foot() - there.foot()).abs() < 0.01
+        );
+    }
+
+    #[test]
+    fn a_shape_that_is_hollow_has_a_room_at_either_side() {
+        // Two legs, and what is over both.
+        let legs = [(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.7, 1.0), (0.7, 0.4), (0.4, 0.4), (0.4, 1.0), (0.0, 1.0)];
+        let o = about(&Shape::Points(legs.to_vec()), 0.0);
+        let near = |all: &[(f64, f64)]| all.iter().map(|(x, w)| (x.round(), w.round())).collect::<Vec<_>>();
+        assert_eq!(near(&all_free(&o, (100.0, 80.0), 90.0, 100.0)), [(100.0, 32.0), (156.0, 24.0)]);
+        assert_eq!(near(&all_free(&o, (100.0, 80.0), 55.0, 65.0)), [(100.0, 80.0)]);
+        assert_eq!(near(&[free(&o, (100.0, 80.0), 60.0, 100.0)]), [(100.0, 32.0)]);
+        assert_eq!(widest(&o, (100.0, 80.0), (60.0, 130.0), 10.0).0, 60.0);
+        // What has no room at a height is tried a little further down.
+        assert_eq!((next_foot(&o, 60.0), next_foot(&o, 129.5), next_foot(&o, 130.0)), (Some(61.0), Some(130.0), None));
+        assert_eq!(place(&about(&Shape::Round, 0.0), (100.0, 80.0), 50.0, (60.0, 10.0), Align::Start).1, 64.0);
     }
 
     #[test]

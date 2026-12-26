@@ -13,7 +13,7 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use super::flow::{At, Flow, Space, State};
+use super::flow::{At, Flow, Of, Space, State};
 use super::paging::{Holds, Page, PageBox, Piece};
 use super::running::Running;
 use super::same;
@@ -106,6 +106,11 @@ impl Words {
         let flow = Flow::after(read, None);
         let mark = flow.keys.iter().fold(u64::from(nth), |mark, key| mark.rotate_left(7) ^ key);
         Words { flow: Arc::new(flow), mark }
+    }
+
+    /// How wide it is on one line.
+    pub(super) fn width(&self) -> f64 {
+        if self.flow.read.items.is_empty() { 0.0 } else { self.flow.width_of(Of::Item(0)) }
     }
 
     /// How high it is in a box so wide, and how much room there is between it and the text.

@@ -23,7 +23,7 @@ use super::lines::Carry;
 use super::table::{Cut, Part};
 use crate::read::reading::Lane;
 use crate::read::settings::Align;
-use crate::read::shapes::{Outline, free};
+use crate::read::shapes::{Outline, free, in_a_shape, largest};
 use crate::read::sheet::Rect;
 
 /// By so many degrees.
@@ -43,6 +43,9 @@ pub fn upright((x, y): (f64, f64)) -> (f64, f64) {
 
 /// The largest part of a box, from its top left corner, that nothing is in the way of.
 fn clear(away: &[Outline], width: f64, height: f64) -> Rect {
+    if in_a_shape(away) {
+        return largest(away, (0.0, width), (0.0, height), 0.0).unwrap_or(Rect { x: 0.0, y: 0.0, width, height });
+    }
     let ends = away.iter().flat_map(|o| [o.room.y, o.room.foot()]).filter(|y| *y > 0.0 && *y < height);
     let heights: Vec<f64> = [0.0, height].into_iter().chain(ends).collect();
     let mut best = Rect::default();

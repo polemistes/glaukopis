@@ -100,8 +100,8 @@ impl Same {
         };
         let sheet = Sheet { name: "".into(), page, left: self.left, boxes: Vec::new(), insets: Arc::default() };
         let loads = [Rest::start(0)];
-        let (of, _) =
-            maker.carried(&sheet, &there_, &loads, Pouring { on: GoesOn::Not, pass: false, lines: None }, &self.away);
+        let how = Pouring { on: GoesOn::Not, pass: false, lines: None, apart: [0.0; 2] };
+        let (of, _) = maker.carried(&sheet, &there_, &loads, how, &self.away);
         let of = of.with_scaled();
         drop(maker);
         Some(Set { flow, of })

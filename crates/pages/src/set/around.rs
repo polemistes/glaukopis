@@ -9,6 +9,12 @@
 //!
 //! What stands on a ground has one room for all of it, or its ground would
 //! have the shape of its lines.
+//!
+//! A text that stands in a shape goes along that in the same way: what is
+//! outside the shape is in its way (`Outline::about`). There it has no whole
+//! width to go on in under that, so a line may be shorter there than beside a
+//! thing, and one that has a word too wide for its room goes further down, to
+//! where there is room for it.
 
 use std::sync::Arc;
 
@@ -18,12 +24,16 @@ use super::lines::{Bounds, Carry, Line};
 use super::runs::Run;
 use crate::read::letters;
 use crate::read::settings::Look;
-use crate::read::shapes::{Outline, all_free, free, next_foot};
+use crate::read::shapes::{Outline, all_free, free, in_a_shape, largest, next_foot, widest};
 
 /// The least a line is given beside something, in parts of the size of its letters.
 pub(super) const LEAST: f64 = 6.0;
-/// How many times lines are chosen again.
+/// The most of the width that is asked for so beside something, and within a shape.
+const PART: f64 = 0.9;
+pub(super) const PART_WITHIN: f64 = 0.5;
+/// How many times lines are chosen again, and within a shape, where one after another may have to go further down.
 const AGAIN: usize = 5;
+const AGAIN_WITHIN: usize = 12;
 
 /// Where a paragraph comes to stand on its way down a box: the part of the
 /// width it has, how far down, and whether its first line is the first of the box.
@@ -127,9 +137,15 @@ impl Flow {
             let rooms: Vec<(f64, f64)> = on.into_iter().chain([(0.0, way.width)]).collect();
             return Round { lines: self.lines_in(of, from, &rooms, whole, first), ..Round::default() };
         }
-        let least = (block.look.size * LEAST).min((way.width - sides(block)) * 0.9) + sides(block);
+        let within = in_a_shape(away);
+        let part = if within { PART_WITHIN } else { PART };
+        let least = (block.look.size * LEAST).min((way.width - sides(block)) * part) + sides(block);
         if block.on_ground() {
-            return self.in_one_room(of, from, way, away, space, whole, least);
+            return if within {
+                self.in_a_part(of, from, way, away, space, whole, least)
+            } else {
+                self.in_one_room(of, from, way, away, space, whole, least)
+            };
         }
         let lowest = away.iter().map(|o| o.room.foot()).fold(0.0, f64::max).min(space.height);
         // The lines beside a large first letter stand as far in as each other.
@@ -139,7 +155,8 @@ impl Flow {
             Kind::Text(p) => p.text.ready.text.chars().find(|c| c.is_alphabetic()).is_some_and(letters::runs_backwards),
             _ => false,
         };
-        let slots = |lines: &[Line]| {
+        // The least that each line is given, where it is more than any other.
+        let slots = |lines: &[Line], more_wide: &[f64]| {
             let on = way.run.map(|run| Slot { down: 0.0, room: (run.x, run.width), level: false });
             let mut out: Vec<Slot> = on.into_iter().collect();
             let mut y = way.y;
@@ -149,6 +166,7 @@ impl Flow {
                 let more = if nth == 0 { (beside - 1) as f64 * block.look.line_spacing } else { 0.0 };
                 // Lines beside a large first letter have one room each, as far in as each other.
                 let sides = beside == 1;
+                let least = more_wide.get(nth).map_or(least, |wide| wide.max(least));
                 let (mut here, base) =
                     self.slot(of, line, (y, way.top && nth == 0, more), way, away, (space, least, sides, backwards));
                 if nth > 0 && nth < beside {
@@ -162,14 +180,32 @@ impl Flow {
             }
             out
         };
-        let mut there = slots(&[]);
-        let mut lines = Arc::default();
+        let mut there = slots(&[], &[]);
+        let mut lines: Arc<Vec<Line>> = Arc::default();
         let usual = (way.x, way.width);
-        for _ in 0..AGAIN {
+        // Within a shape a line with a word that is too wide for it goes further down, to where that has room, if it has any.
+        let word = || match &block.kind {
+            Kind::Text(p) if within => p.text.wants().0 + sides(block) + 0.1,
+            _ => f64::INFINITY,
+        };
+        let has_room = |wide: f64| {
+            let high = block.reach.0 + block.reach.1;
+            wide <= widest(away, usual, (way.y, space.height), high).1.1
+        };
+        let mut more_wide: Vec<f64> = Vec::new();
+        for _ in 0..if within { AGAIN_WITHIN } else { AGAIN } {
             let rooms: Vec<(f64, f64)> =
                 there.iter().map(|s| s.room).chain([usual]).map(|(x, width)| (x - way.x, width)).collect();
             lines = self.lines_in(of, from, &rooms, whole, first);
-            let now = slots(&lines);
+            let narrow = |n: &usize| lines[*n].too_wide() && there.get(*n).is_some_and(|s| s.room.1 < word());
+            if within
+                && let Some(n) = (0..lines.len()).find(narrow)
+                && has_room(word())
+            {
+                more_wide.resize(more_wide.len().max(n + 1), 0.0);
+                more_wide[n] = word();
+            }
+            let now = slots(&lines, &more_wide);
             let at = |slots: &[Slot], n: usize| slots.get(n).map_or((usual, false), |s| (s.room, s.level));
             let alike = |(a, l): ((f64, f64), bool), (b, m): ((f64, f64), bool)| {
                 (a.0 - b.0).abs() < 0.01 && (a.1 - b.1).abs() < 0.01 && l == m
@@ -230,6 +266,74 @@ impl Flow {
             }
             down += next_foot(away, over).map_or(1.0, |foot| (foot - over).clamp(0.05, 1.0));
         }
+    }
+
+    /// The lines of a paragraph that stands on a ground within a shape. It has the part of that where all of it has room
+    /// and ends the furthest up; and where it has room in none, the largest there is from there down, and what is too
+    /// much for that goes on in the next box.
+    #[allow(clippy::too_many_arguments)]
+    fn in_a_part(
+        &self,
+        of: Of,
+        from: (usize, Carry),
+        way: &Way,
+        away: &[Outline],
+        space: &Space,
+        whole: Bounds,
+        least: f64,
+    ) -> Round {
+        let block = self.block(of);
+        let (pad, column) = (&block.pad, (way.x, way.width));
+        let high = |lines: &[Line]| -> f64 {
+            lines.iter().map(|l| block.takes(Some(l))).map(|(up, down, _)| up + down).sum::<f64>()
+        };
+        let top = way.y - pad.top;
+        let step = (block.look.line_spacing / 2.0).max(1.0);
+        let mut best: Option<(f64, f64, (f64, f64))> = None;
+        for down in (0..).map(|n| f64::from(n) * step).take_while(|down| top + down < space.height) {
+            if best.is_some_and(|best| top + down >= best.0) {
+                break;
+            }
+            let mut room = column;
+            for _ in 0..AGAIN_WITHIN {
+                let foot = top + down + high(&self.lines(of, from, room.1, whole)) + pad.top + pad.foot;
+                let now = free(away, column, top + down, foot);
+                if now.1 < least || foot > space.height + 0.01 {
+                    break;
+                }
+                if now.1 >= room.1 - 0.01 {
+                    if best.is_none_or(|best| foot < best.0 - 0.01) {
+                        best = Some((foot, down, (now.0, room.1)));
+                    }
+                    break;
+                }
+                room = now;
+            }
+        }
+        if let Some((_, down, room)) = best {
+            let lines = self.lines(of, from, room.1, whole);
+            return Round { lines, down: vec![down], shift: 0.0, whole: Some(room), level: Vec::new() };
+        }
+        // Past the foot nothing has room.
+        let past = space.height.max(way.y) - way.y + 1.0;
+        let Some(there) = largest(away, column, (top, space.height), least) else {
+            let lines = self.lines(of, from, way.width, whole);
+            return Round { lines, down: vec![past], shift: 0.0, whole: Some(column), level: Vec::new() };
+        };
+        let lines = self.lines(of, from, there.width, whole);
+        let mut foot = there.y + pad.top;
+        let down = lines.iter().enumerate().map(|(n, line)| {
+            let (up, under, _) = block.takes(Some(line));
+            foot += up + under;
+            match n {
+                _ if foot + pad.foot > there.foot() + 0.01 => past,
+                0 => there.y - top,
+                _ => 0.0,
+            }
+        });
+        let down = down.collect();
+        let room = Some((there.x, there.width));
+        Round { lines, down, shift: 0.0, whole: room, level: Vec::new() }
     }
 
     /// The lines of a paragraph that stands on a ground.

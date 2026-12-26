@@ -41,6 +41,9 @@ mod runs;
 #[cfg(test)]
 mod runs_tests;
 pub(crate) mod same;
+pub(crate) mod shaped;
+#[cfg(test)]
+mod shaped_tests;
 pub(crate) mod source;
 mod table;
 #[cfg(test)]

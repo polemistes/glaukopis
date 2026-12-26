@@ -196,7 +196,7 @@ impl Maker<'_> {
                     sheet,
                     &alone,
                     std::slice::from_ref(rest),
-                    Pouring { on: goes_on, pass: false, lines: None },
+                    Pouring { on: goes_on, pass: false, lines: None, apart: [0.0; 2] },
                     &[],
                 );
                 (there, rest.into_iter().next().map(Load::Carried))

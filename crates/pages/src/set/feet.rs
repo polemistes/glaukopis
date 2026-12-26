@@ -288,6 +288,13 @@ impl Flow {
         self.room(foot, foot.notes.len(), notes.most * space.height, true, notes).used
     }
 
+    /// How much notes take at the foot of a box, all of them, with what stands between them and the text.
+    pub(super) fn takes_at_foot(&self, owed: &Owed, space: &Space, notes: &Notes) -> f64 {
+        let foot = self.left_over(&State { owed: Some(owed.clone()), ..State::default() }, space, notes);
+        let last = foot.notes.last().and_then(|note| Some(note.rows.last()?.y + self.block(note.of()).pad.foot));
+        last.map_or(0.0, |last| head(notes) + last)
+    }
+
     /// Adds the notes that a line calls, where the line reaches so far down.
     /// False where they, or those before it, then have no room to begin in.
     pub(super) fn hold(&self, foot: &mut Foot, row: &Row, called: &[usize], space: &Space, notes: &Notes) -> bool {

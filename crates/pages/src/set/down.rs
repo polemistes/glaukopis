@@ -11,7 +11,7 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use super::around::{Base, Round, Way};
+use super::around::{Base, LEAST, PART_WITHIN, Round, Way};
 use super::blocks::Kind;
 use super::feet::Foot;
 use super::figure::Wall;
@@ -23,7 +23,7 @@ use crate::read::design::Notes;
 use crate::read::letters;
 use crate::read::reading::{Broken, Lane, What};
 use crate::read::settings::{Align, Begins, Look, Parted};
-use crate::read::shapes::{Outline, free, next_foot, place};
+use crate::read::shapes::{Outline, first_as_wide, free, in_a_shape, largest, next_foot, place, widest};
 
 /// So many empty lines it is worth that no line of a paragraph stands alone.
 const LINE_ALONE: f64 = 12.0;
@@ -36,6 +36,13 @@ const DIVIDED_WORD: f64 = 3.0;
 const NOTHING_BESIDE: f64 = 8.0;
 /// A picture is made no lower than this to have room.
 const LOW: f64 = 60.0;
+/// Within a shape something is made narrower than it is to be, to have room there, but no narrower than such a part of
+/// what it could be in the whole of it: else it waits for the next box, as what has no room does.
+const NARROWER: f64 = 0.5;
+/// So many widths of a table are tried for that, which is the higher the narrower it is; and how many times the one
+/// between a width that is too much and one that is not is tried after them.
+const WIDTHS: usize = 12;
+const NEARER: usize = 6;
 
 /// What a box would hold if it held as much as it can.
 #[derive(Debug, Default)]
@@ -425,8 +432,17 @@ impl Flow {
             let number = self.beside_formula(of);
             let wide = frame.width().to_pt() + number + look.indent_start + look.indent_end;
             let (up, down, _) = block.takes(None);
+            let over = y;
             y = place(&laid.away, column, y, (wide, up + down), Align::Start).1;
             (x, width) = free(&laid.away, column, y, y + up + down);
+            // One that is wider than a shape is anywhere stands where that is widest.
+            if in_a_shape(&laid.away) && y + up + down > space.limit + 0.01 {
+                let widest = |top: f64| widest(&laid.away, column, (top, space.limit), up + down);
+                let there = widest(over);
+                if there.1.1 > 0.0 && there.1.1 >= widest(0.0).1.1 * NARROWER {
+                    (y, (x, width)) = there;
+                }
+            }
         }
         let top = c.top && !open.begun;
         let on = open.on.filter(|_| open.nth == 0);
@@ -547,8 +563,17 @@ impl Flow {
         // What is left of a row keeps the width that it was divided in, and is to have room for that.
         let needs = kept.map_or(least + sides, |kept| kept.min(column.1));
         let mut high = space.height - top;
+        // How far down it may go: within a shape to where the part of that ends which it stands in.
+        let mut ends = space.height;
+        let within = in_a_shape(&laid.away);
+        if within {
+            match largest(&laid.away, column, (top, space.height), needs) {
+                Some(there) => (room, top, ends) = ((there.x, there.width), there.y, there.foot()),
+                None => ends = top,
+            }
+        }
         // A narrower one is higher, and may meet more that is in the way.
-        for _ in 0..40 {
+        for _ in 0..if within { 0 } else { 40 } {
             let there = free(&laid.away, column, top, (top + high).min(space.height).max(top + 1.0));
             if there.1 + 0.01 >= needs {
                 room = there;
@@ -567,9 +592,12 @@ impl Flow {
             unreachable!("only a table is divided");
         };
         let over = pad_top + if from == Cut::default() { over } else { 0.0 };
-        let left = space.height - top - pad_foot;
+        let left = ends - top - pad_foot;
         let mut all = self.strips(grid, &set, from, (over, under, left));
         all.iter_mut().for_each(|strip| strip.high += pad_foot);
+        // What has no room there has none further down either.
+        let past = |strip: &&mut Strip| within && strip.high > ends - top + 0.01;
+        all.iter_mut().filter(past).for_each(|strip| strip.high += space.height - ends + 1.0);
         let end = set.end();
         let to = all.last().map_or(end, |strip| strip.to);
         let wall = Wall { width: room.1, part: Some((from, to)), only: c.shot, ..Wall::default() };
@@ -617,17 +645,38 @@ impl Flow {
     fn pictures(&self, c: &Cursor, laid: &Laid, item: usize, y: f64, space: &Space) -> Row {
         let of = Of::Item(item);
         let look = self.look(of);
-        let column = self.room_of(c, item, space);
+        let mut column = self.room_of(c, item, space);
         let within = (column.0 + look.indent_start, (column.1 - look.indent_start - look.indent_end).max(1.0));
-        let at = |most: f64| {
-            let hung = self.hung(item, &Wall { width: column.1, most, only: c.shot, ..Wall::default() });
+        let from = |y: f64, wide: f64, most: f64| {
+            let hung = self.hung(item, &Wall { width: wide, most, only: c.shot, ..Wall::default() });
             let (x, y) = place(&laid.away, within, y, (hung.width, hung.height), look.align);
             (x, y, hung.width, hung.height)
         };
         let mut most = space.height.max(space.whole).min(space.pictures.unwrap_or(f64::INFINITY));
+        let has_room = |(_, top, _, height): (f64, f64, f64, f64)| top + height <= space.limit + 0.01;
+        let table = self.grid_in(item, c.shot);
+        if in_a_shape(&laid.away) && !has_room(from(y, column.1, most)) {
+            // As wide as it can be somewhere in the shape from here down.
+            let least = table.map_or(look.size * LEAST, |grid| grid.least() + look.indent_start + look.indent_end);
+            let least = least.min(column.1 * PART_WITHIN);
+            let fits = |y: f64, wide: f64| has_room(from(y, wide, most));
+            let part = |n: usize| least + (column.1 - least) * n as f64 / WIDTHS as f64;
+            let tried = if table.is_some() { WIDTHS } else { 1 };
+            if let Some(n) = (0..tried).rev().find(|&n| fits(y, part(n))) {
+                let (mut wide, mut more) = (part(n), if tried == 1 { column.1 } else { part(n + 1) });
+                for _ in 0..NEARER {
+                    let between = f64::midpoint(wide, more);
+                    if fits(y, between) { wide = between } else { more = between }
+                }
+                let whole = wide / NARROWER;
+                if y < 0.01 || whole >= column.1 || !fits(0.0, whole) {
+                    column.1 = wide;
+                }
+            }
+        }
+        let at = |most: f64| from(y, column.1, most);
         let (mut x, mut top, mut width, mut height) = at(most);
-        let table = self.grid_in(item, c.shot).is_some();
-        if laid.rows.is_empty() && !space.pass && top + height > space.height + 0.01 && !table {
+        if laid.rows.is_empty() && !space.pass && top + height > space.height + 0.01 && table.is_none() {
             // Over what is in the way, or where it ended up.
             let over = laid.away.iter().map(|o| o.room.y - y).filter(|room| *room > LOW).fold(f64::INFINITY, f64::min);
             for room in [over.min(space.height - y), space.height - top] {
@@ -1049,7 +1098,7 @@ impl Flow {
         let Some(loose) = c.loose.as_ref().filter(|l| over > 0.01 && !l.is_empty()) else { return };
         let (first, last) = (&laid.rows[loose[0]], &laid.rows[loose[loose.len() - 1]]);
         let (top, foot) = (first.y - first.up, last.bottom + over);
-        if laid.away.iter().any(|o| o.between(top, foot).is_some_and(|(l, r)| l < c.x + c.width && r > c.x)) {
+        if laid.away.iter().any(|o| o.takes(top, foot).any(|(l, r)| l < c.x + c.width && r > c.x)) {
             return;
         }
         let by = if self.look(first.of).with_next { over } else { over / 2.0 };
@@ -1162,7 +1211,7 @@ impl Flow {
         // The words at a break: over what goes on from the box before, and under what goes on in the next.
         let over = self.over_at(&from.at, space).filter(|_| !rows.is_empty());
         let under = rows.last().filter(|_| !self.is_done(&at)).and_then(|row| Some((row, self.broken_under(row)?)));
-        let under = under.map(|(row, under)| self.words_under(under, row));
+        let under = under.map(|(row, under)| self.words_under(under, row, space));
         let words = over.iter().chain(&under).map(|(_, bottom)| *bottom).fold(0.0, f64::max);
         things.extend(over.into_iter().chain(under).map(|(put, _)| put));
         let (foot, rule, owed) = if space.later {
@@ -1346,14 +1395,31 @@ impl Flow {
         (x + look.indent_start, room, lines)
     }
 
+    /// How far down such words stand that would stand at a height, and the room they have there: all that the text has,
+    /// and in a shape what is free where they have room on a line, from there down.
+    fn words_beside(
+        &self,
+        (look, item, words): (&Look, usize, &str),
+        top: f64,
+        column: (f64, f64),
+        space: &Space,
+    ) -> (f64, (f64, f64)) {
+        if !in_a_shape(&space.away) {
+            return (top, column);
+        }
+        let wide = self.aside(words, Aside::Broken(item)).width + look.indent_start + look.indent_end + 0.1;
+        first_as_wide(&space.away, column, (top, space.limit), look.line_spacing, wide)
+    }
+
     /// The words over what goes on after a break, at the top of a box, and how far down they take its room, as a
     /// line takes it.
     fn words_over(&self, broken: &Broken, item: usize, space: &Space) -> (Put, f64) {
         let look = &broken.look;
-        let (x, width, lines) = self.words_in(broken, item, &broken.over, (0.0, space.width));
+        let (top, room) = self.words_beside((look, item, &broken.over), 0.0, (0.0, space.width), space);
+        let (x, width, lines) = self.words_in(broken, item, &broken.over, room);
         let (reach, up) = band(look);
         // Their letters reach the top of the box, where nothing stands over it.
-        let y = if space.under { up } else { reach.0 };
+        let y = top + if space.under { up } else { reach.0 };
         let last = y + (lines - 1) as f64 * look.line_spacing;
         let words = broken.over.clone();
         let what = Stands::Aside { words, what: Aside::Broken(item), width: Some(width), align: look.align };
@@ -1368,12 +1434,13 @@ impl Flow {
     }
 
     /// The words under the last row of a box, on the line after it, and how far down their letters reach.
-    pub(super) fn words_under(&self, broken: &Broken, row: &Row) -> (Put, f64) {
+    pub(super) fn words_under(&self, broken: &Broken, row: &Row, space: &Space) -> (Put, f64) {
         let look = &broken.look;
         let item = row.of.item();
-        let (x, width, lines) = self.words_in(broken, item, &broken.under, row.column);
+        let (top, room) = self.words_beside((look, item, &broken.under), row.y + row.down, row.column, space);
+        let (x, width, lines) = self.words_in(broken, item, &broken.under, room);
         let (reach, up) = band(look);
-        let y = row.y + row.down + up;
+        let y = top + up;
         let words = broken.under.clone();
         let what = Stands::Aside { words, what: Aside::Broken(item), width: Some(width), align: look.align };
         (Put { of: row.of, x, y, what }, y + (lines - 1) as f64 * look.line_spacing + reach.1)
@@ -1381,7 +1448,7 @@ impl Flow {
 
     /// There is room in a box for the words under a row.
     fn words_fit(&self, broken: &Broken, row: &Row, space: &Space) -> bool {
-        self.words_under(broken, row).1 <= space.limit + 0.01
+        self.words_under(broken, row, space).1 <= space.limit + 0.01
     }
 
     /// A sentence ends in the line of a row, where the box may end.
