@@ -49,10 +49,11 @@ function counted<N>(r: Reading<N>, node: N): boolean {
   }
 }
 
-/** The blocks that a part of a text holds, each as the core counts them. */
-function blocks<N>(r: Reading<N>, parent: N): N[] {
+/** The blocks that a part of a text holds, each as the core counts them; or the first so many of what it holds. */
+function blocks<N>(r: Reading<N>, parent: N, first = Infinity): N[] {
   return r
     .within(parent)
+    .slice(0, first)
     .filter((n) => r.name(n) !== 'text')
     .flatMap((node): N[] => {
       switch (r.name(node)) {
@@ -306,6 +307,10 @@ export function spotOf(
     : lengthOf(shared, line, now.index);
   return so === null ? null : { place: one.steps, at: so };
 }
+
+/** The blocks of a text in the shared document, as the core counts them; or the first so many of what it holds. */
+export const sharedBlocks = (text: Y.XmlFragment, first = Infinity): Part[] =>
+  blocks<Part>(shared, text, first);
 
 /** The text a spot is in, in the shared document. */
 export function sharedAt(parts: Parts, spot: Pick<Spot, 'steps'>): Standing<Part> | null {

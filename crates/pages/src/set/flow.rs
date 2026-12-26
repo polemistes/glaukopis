@@ -919,13 +919,14 @@ impl Flow {
             Some(broken) => (Cow::Owned(broken), Some(width)),
             None => (Cow::Borrowed(frame), None),
         };
-        // Made smaller only where it is said to be (*Make smaller to fit*): else what is past its room is not printed.
+        // Made smaller only where it is said to be (*Make smaller to fit*): else it stands past its room, which is told
+        // of (`past` in `on_pages.rs`).
         let scale = if look.fits { (room / frame.width().to_pt().max(0.01)).clamp(LEAST_FORMULA, 1.0) } else { 1.0 };
         Some((frame, at, scale))
     }
 
     /// How much of the width what stands beside a formula takes, with the room between the two.
-    pub(super) fn beside_formula(&self, of: Of) -> f64 {
+    pub(crate) fn beside_formula(&self, of: Of) -> f64 {
         let Kind::Whole { caption: (_, room), .. } = self.block(of).kind else { return 0.0 };
         self.kept_beside(of).map_or(0.0, |kept| self.width_of(kept) + room)
     }

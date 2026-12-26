@@ -125,6 +125,9 @@ export-short-past-nameless = Side { $page }: { $kind ->
 } står nedenfor bunnen av siden.
 export-short-past-turned = Side { $page }: en tabell snudd på siden i «{ $name }» står utenfor siden.
 export-short-past-turned-nameless = Side { $page }: en tabell snudd på siden står utenfor siden.
+# Om en ligning som er bredere enn boksen den står i, og ikke skal gjøres mindre.
+export-short-past-wide = Side { $page }: en ligning i «{ $name }» er bredere enn boksen sin, og står utenfor siden av den.
+export-short-past-wide-nameless = Side { $page }: en ligning er bredere enn boksen sin, og står utenfor siden av den.
 # Spurt før et dokument skrives ut der bokser ikke viser alt som er i dem; det som er utelatt, skrives ikke ut.
 export-short-title = Ikke alt skrives ut
 export-short-print = Skriv ut likevel

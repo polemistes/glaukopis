@@ -154,6 +154,8 @@ export interface MoreSettings {
    * Shift+Enter makes the other.
    */
   enterBreaks: 'paragraph' | 'line';
+  /** Whether the printer of this computer prints on both sides of a sheet, or on the front alone, as was said last of a booklet. */
+  printerSides: 'both' | 'fronts';
   /**
    * Whether spelling holds a word to the case the dictionary has it in: on,
    * unless turned off, and then a word is right where the dictionary has it
@@ -269,6 +271,7 @@ const more = (kept: Partial<AllSettings> = {}): MoreSettings => ({
   recentEmojis: recentEmojisOf(kept.recentEmojis),
   chatReadShown: typeof kept.chatReadShown === 'boolean' ? kept.chatReadShown : true,
   enterBreaks: kept.enterBreaks === 'line' ? 'line' : 'paragraph',
+  printerSides: kept.printerSides === 'fronts' ? 'fronts' : 'both',
   spellingCaseSensitive: kept.spellingCaseSensitive !== false,
   snippetImages: snippetImagesOf(kept.snippetImages),
   phonePhotographs: phonePhotographsOf(kept.phonePhotographs),

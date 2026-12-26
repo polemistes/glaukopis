@@ -271,20 +271,33 @@ pub fn over(flow: &Flow, page: &Page, of: &PageBox) -> Trouble {
 const PAST: f64 = 0.6;
 
 /// What of the running text stands past the foot of its box all the same, since nothing can hold it, and a table
-/// turned a quarter whose head and first row are higher than the page is wide, which stands past its side. Each is
+/// turned a quarter whose head and first row are higher than the page is wide, which stands past its side. In any box,
+/// a formula that is wider than its room, where it is not to be made smaller to fit. Each is
 /// told once, by the first page it stands so on. A box that is full is told of by itself (`over`), and what another
 /// box carries has what it has no room for left out.
 pub fn past(flow: &Flow, pages: &[Page]) -> Vec<Trouble> {
     let mut out = Vec::new();
     let mut told: HashSet<Place> = HashSet::new();
-    let running = |of: &&PageBox| matches!(of.holds, Holds::Text(_)) && !of.over && of.left == Left::default();
+    let running = |of: &PageBox| matches!(of.holds, Holds::Text(_)) && !of.over && of.left == Left::default();
+    // How wide a formula is, with what stands beside it, against the room it stands in.
+    let is_wide = |put: &Put, room: f64| {
+        let Stands::Whole { scale, broken } = put.what else { return false };
+        let look = flow.look(put.of);
+        let frame = flow.whole_as(put.of, broken);
+        let width = frame.map_or(0.0, |frame| frame.width().to_pt() * scale);
+        width + flow.beside_formula(put.of) + look.indent_start + look.indent_end > room + PAST
+    };
     for page in pages {
-        for of in page.boxes.iter().filter(running) {
+        for of in &page.boxes {
+            let running = running(of);
             let foot = of.room.foot() + PAST;
             for piece in of.holds.pieces() {
                 for put in &piece.filled.things {
                     let turned = piece.filled.is_turned(put);
+                    let wide = is_wide(put, piece.space.width);
                     let beyond = match &put.what {
+                        _ if wide => true,
+                        _ if !running => false,
                         Stands::Table { height, .. } if turned => *height > piece.space.width + 0.01,
                         _ if turned => false,
                         Stands::Picture { height, .. } | Stands::Table { height, .. } => {
@@ -295,7 +308,7 @@ pub fn past(flow: &Flow, pages: &[Page]) -> Vec<Trouble> {
                     };
                     let Some((thing, place)) = beyond.then(|| thing_of(flow, put)).flatten() else { continue };
                     if told.insert(place.clone()) {
-                        out.push(Trouble::Past { page: page.number, thing, place, turned });
+                        out.push(Trouble::Past { page: page.number, thing, place, turned, wide });
                     }
                 }
             }

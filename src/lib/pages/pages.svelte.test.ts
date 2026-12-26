@@ -88,6 +88,7 @@ const { Project } = await import('$lib/project/model/project.svelte');
 const { fillBody } = await import('$lib/project/model/text');
 const { PROJECT } = await import('$lib/project/model/types');
 const { AFTER, Pages } = await import('./pages.svelte');
+const { files } = await import('$lib/files/store.svelte');
 
 /** A project of two parts with a paragraph each. */
 function book() {
@@ -288,6 +289,35 @@ describe('the pages of a document', () => {
     close();
     expect(core.stopped).toEqual(['side']);
     expect(let_go).toEqual(made_);
+  });
+});
+
+describe('an image in the text that is not on this computer', () => {
+  it('is seen on the pages when it has come from another, though nothing else is changed', async () => {
+    const { project, first } = book();
+    const file = 'c'.repeat(64);
+    project.addFigure(first, { hash: file, extension: 'png', name: 'map' });
+    files.files = [];
+    files.loaded = true;
+    const place = { element: first, steps: [{ block: 1 }] };
+    const usual = core.make;
+    core.make = async () => ({
+      ...made(),
+      trouble: files.get(file)?.exists ? [] : [{ kind: 'picture', page: 1, name: 'map', place }],
+    });
+    const pages = shown(project);
+    await settled();
+    const before = core.made.length;
+    expect(pages.trouble).toHaveLength(1);
+    files.put({ hash: file, exists: true } as never);
+    flushSync();
+    await vi.advanceTimersByTimeAsync(AFTER.most);
+    expect([core.made.length, pages.trouble]).toEqual([before + 1, []]);
+    // And the pages are not made once more for it.
+    pages.later();
+    await vi.advanceTimersByTimeAsync(AFTER.most);
+    expect(core.made.length).toBe(before + 1);
+    core.make = usual;
   });
 });
 

@@ -15,35 +15,14 @@ without a folder are in `crates/pages/src/`, in the folder of their part (`read/
 
 ## What I would look at first
 
-1. **A formula wider than its box runs out over the margin and off the page, and nothing tells**, where *Make smaller to
-   fit* is off. Tried: one of 712 points in a box of 200. (A picture and a table give way by themselves.) Two remarks in
-   the code say that what is past the box is not printed, but only what is past its *foot* is taken away.
-   Where: `cut` in `filling.rs`; the remarks are in `formula_in` in `flow.rs`, and in `figure.rs`.
-2. **Words in a box that lies across the spine are printed on one of the two pages only.** On the page that faces it
-   the part that reaches over is not there: a page with only words reaching over is taken for one with nothing on it. A
-   picture across the spine comes right. Tried: it is so. Where: `facing` in `running.rs`, and `drawn` in `drawing.rs`,
-   which asks `Page::shows_no_words` of a page that has only the boxes that reach over.
-3. **Keeping the pages does nothing in a document where two texts are tied to each other**, nor on a page that is made
-   shorter to end at the height of the one that faces it. The writer is not told.
-   Where: `Maker::kept` in `keeping.rs`.
-4. **What was adjusted on the pages within a text is lost** when elements are joined, with *Delete, keep the text*, and
-   when an element is made of a part of a text. Where: `src/lib/project/model/changing/texts.ts`.
 5. **When another type is chosen, most of what goes is told as *other things***: levels, other parts, page numbers,
    labels and the spine. A word is still there for the divisions, which are gone.
    Where: `told` in the window's `changes-told.ts`.
-6. **The folder that a font or a printing press's profile was fetched from is written in the library's record**, and is
-   synchronized to your other computers. It has the name of your user in it. (Of the library and not of the pages, but
-   it is personal.) Where: `take_in_one` in `crates/core/src/library/fonts.rs`, `library/profiles.rs`, and
-   `names_of_record` in `sync/library.rs`.
 7. **No printer, and nobody with Acrobat, has looked at a file for a press or an archive.** Until then it is not to be
    promised that they are of the standards. Where: `pdf/standard.rs`.
 
 ## Lines and paragraphs
 
-8. **A paragraph set in one step under a numbered point does not stand under the words of the point**: the step is 14
-   points and the point's own indent 18. Where: `indentStep` and the style `numbered` in `plain.json`.
-9. **A numbered list right within a list with dots begins with *a.* and not *1.***, since both lists are counted as
-   steps. Where: `blocks` in `reading.rs`.
 10. **A large first letter always has a straight edge beside it**, also an *A* or an *L*. The lines could follow its
     shape. Where: `Initial` in `blocks.rs`.
 11. **A page may in rare cases end with a divided word though that is turned off** (one page of 609 when it was
@@ -92,13 +71,9 @@ without a folder are in `crates/pages/src/`, in the folder of their part (`read/
     the fields in `running.rs`.
 30. **In the words of a box, what stands between two fields is printed though one is empty**: *Anna Berg, , Oslo*. All
     lines of such a box have one look, and it takes no text style. Where: `Words` in `running.rs`.
-31. **The title over the notes at the end is made larger twice** where a design bases it on the style of a chapter's
-    name. Where: `over_notes` in `ends.rs`.
 
 ## Boxes
 
-32. **A box cannot be told to stand in the middle of the page**; its place must be measured. Where: `BoxDesign::place` in
-    `sheet.rs`.
 33. **Text in a box touches its edges** unless room within it is said among everything about it. Where: `inset` in
     `sheet.rs`, and the window's `adding/adding.ts`.
 34. **Text cannot be set within a circle or another shape.** The shape cuts the ground or the picture, and the text
@@ -145,11 +120,6 @@ without a folder are in `crates/pages/src/`, in the folder of their part (`read/
 
 ## The types of document
 
-53. **The types were made before you could say a size as a part of the text's, and none says it so.** Whoever makes the
-    text of the novel larger must make its names, quotations, notes and captions larger by hand. The plain document does
-    follow. Where: `resources/templates/`.
-54. **A chapter at the top of a book without parts is listed in a contents in the bold that is meant for a part**, since
-    the types say it by depth. Where: the styles `contents-1` to `contents-3` there.
 55. **The look of small signs has no place in the window**: the number of a note, *Figure 1.1* before a caption, the sign
     of a list, the first words of a paragraph. The textbook, the report and the magazine use them, so they have looks
     that a writer can neither make nor change. Where: `note-sign`, `caption-sign` and `lead` in the designs.
@@ -164,19 +134,9 @@ without a folder are in `crates/pages/src/`, in the folder of their part (`read/
 
 60. **Where a page cannot be laid by hand, nothing says why.** It is so for the pages of an element whose page design was
     changed for that element alone: the menu and *Page design* are just not there. Where: `run_of` in `laying.rs`.
-61. **The remark that a box is too full calls a drawn box by a name like `b1a2b3c4`.** The message before printing names
-    it by what is in it. Where: `remarks.ts`.
-62. ***Not placed yet* in *All pages* passes over an element with text of its own** when something under it has a box.
-    Where: `all/grouped.ts`.
 63. **The small pages in *All pages* show no folds.** Where: `PagesView.svelte` alone has them.
 64. **Shift and a click do not make a selection of words longer.** Where: `PagesView.svelte`.
-65. **Whether the printer prints on both sides is forgotten** when the program is closed. Where:
-    `src/lib/print/booklet.svelte.ts`.
 66. **A shape of one's own is shown among the shapes, but cannot be drawn or changed.** Where: `fields/shapes.ts`.
-67. **A picture in the text that comes from another computer is seen only when something else is changed.** Where:
-    `follow` in `pages.svelte.ts`.
-68. **An element set as a part and then *Not printed* does not count as there**: *Add* makes another. Where:
-    `src/lib/document/stands.ts`.
 69. **Where a document is brought in from a file, its type is chosen from a plain list** of some fifty, not seen on pages.
     Where: `src/lib/documents/TypeField.svelte`.
 70. **Chapters without a name are all *Untitled* in the list and the diagram.** Where:

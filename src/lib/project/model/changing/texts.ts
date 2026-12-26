@@ -3,7 +3,7 @@
  * element is joined to the one before it, is deleted and its text kept, or
  * where the text of an element is made an element of its own under it.
  * What stands in the text stands in it there, the comments on its passages
- * too. These are methods of `Project`, which takes them in (see there).
+ * and what was adjusted in it on the pages too. These are methods of `Project`, which takes them in (see there).
  */
 
 import * as Y from 'yjs';
@@ -11,6 +11,8 @@ import { str } from '../origins';
 import type { Project } from '../project.svelte';
 import { PROJECT, type Thread } from '../types';
 import type { Tree } from '../tree';
+import { moveSaid, saidInText } from '../things-said';
+import { sharedBlocks } from '../spots';
 
 type Part = Y.XmlElement | Y.XmlText;
 
@@ -127,6 +129,8 @@ export const textChanges = {
           };
         });
 
+      const said = moved ? saidInText(this, from) : null;
+
       if (parts.length) {
         if (holdsNothing(target)) target.delete(0, target.length);
         const at = target.length;
@@ -137,6 +141,7 @@ export const textChanges = {
           if (passage && first && last)
             thread.set('passage', { ...passage, from: first, to: last });
         }
+        if (said) moveSaid(this, from, into, said, sharedBlocks(target, at + before).length);
       }
       for (const { thread } of threads) {
         thread.set('element', into);

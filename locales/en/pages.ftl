@@ -50,8 +50,10 @@ pages-trouble = { $count ->
 pages-picture-gone = Page { $page }: the image “{ $name }” is not there
 # The same, of a picture that has no name.
 pages-picture-gone-nameless = Page { $page }: the file of an image is not there
-# A box on a page has more text than it has room for. The box is called by its name in the design of the page.
+# A box on a page has more text than it has room for. The box is called by what it contains, or else by its name in the design of the page.
 pages-too-much = Page { $page }: more than there is room for in “{ $box }”
+# The same, of a box that has no name.
+pages-too-much-nameless = Page { $page }: more than there is room for in a box
 # Before the pages are printed: from this page on the running text has no box on any page, and is not printed.
 pages-no-box = Page { $page }: the text has no box from here on, and the rest is not printed
 # A font that the document is set in is neither on the computer nor in the document; $instead is the font the pages have in its place.
@@ -573,6 +575,8 @@ pages-told-past = { $what ->
 } has no room on any page, and stands past the foot of the page.
 # Of a table turned on its side whose head and first row are higher than the page is wide.
 pages-told-past-turned = The head and the first row of this table, turned on its side, are higher than the page is wide, and stand past its side.
+# Of an equation that is wider than the box it stands in, and is not to be made smaller.
+pages-told-past-wide = This equation is wider than its box, and stands past its side.
 # The ways to mend what no longer fits.
 pages-told-heading-too = Move the heading too
 pages-told-line-too = Move the line too

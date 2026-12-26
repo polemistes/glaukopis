@@ -90,6 +90,7 @@
   import { Moving } from './moving/moving.svelte';
   import { Pages } from './pages.svelte';
   import { remarksOf, type Remark } from './remarks';
+  import { elementName } from './told';
   import { chooseFont, fontsTold } from '$lib/document/carrying-fonts';
   import { numbersUi, tellNumbers } from './numbers/asked.svelte';
   import PageNumbersPopover from './numbers/PageNumbersPopover.svelte';
@@ -1335,8 +1336,15 @@
   export { setKept };
   /** What the writer is to know of the pages. */
   export const remarks = (): Remark[] =>
-    remarksOf(pages.pages, pages.trouble, fontsTold(project, pages.fonts), (family, carried) =>
-      chooseFont(project, family, carried),
+    remarksOf(
+      pages.pages,
+      pages.trouble,
+      fontsTold(project, pages.fonts),
+      (family, carried) => chooseFont(project, family, carried),
+      (id) =>
+        project.node(id)
+          ? elementName({ project, called: pages.called }, id)
+          : t('pages-thing-picture'),
     );
   /** Gives the pages the keys. */
   export const focus = () => {

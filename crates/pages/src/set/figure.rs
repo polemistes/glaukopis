@@ -563,7 +563,7 @@ impl Flow {
         let least = self.least_beside(&with, room).min(most);
         let look = self.look(Of::Item(item));
         // Made smaller to the room where it stands only where it is said to be (*Make smaller to fit*): else it has its
-        // own size, and what is past its box is not printed.
+        // own size, also where that is past its box.
         let (right, fits) = (look.align == Align::End, look.fits);
         let share = if is_beside { share.min(most) } else { share };
         let tall = tall(shot);

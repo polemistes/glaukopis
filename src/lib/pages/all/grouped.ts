@@ -67,7 +67,7 @@ function outermost(project: Project, at: string, id: string, owning: ReadonlySet
 
 /**
  * The elements of the document that no box names and nothing in them either,
- * the outermost of them, in the order of the tree; not those that have pages
+ * the outermost of them, and those with a text of their own where something in them has a box, in the order of the tree; not those that have pages
  * of their own, and not what is left out of the document. What has no box
  * stands after the pages laid by hand: these are what stands there.
  */
@@ -88,8 +88,11 @@ export function unplaced(
   const walk = (id: string) => {
     for (const child of tree.children.get(id) ?? []) {
       if (project.node(child)?.excluded || owning.has(child) || boxed[child]) continue;
-      if (holds(child)) walk(child);
-      else out.push(elementName({ project, called }, child));
+      const held = holds(child);
+      // The text of its own that one has has no box, whatever stands under it.
+      if (!held || project.node(child)?.empty === false)
+        out.push(elementName({ project, called }, child));
+      if (held) walk(child);
     }
   };
   walk(at);

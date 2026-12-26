@@ -748,6 +748,52 @@ The owls : appendix
     assert_eq!(names, ["1_Come and see", "1.1_Where", "1.2_Who", "A_The owls"]);
 }
 
+/// How far in the words of each paragraph stand, by its first words.
+fn set_in(read: &Read) -> Vec<(&str, f64)> {
+    let texts = read.items.iter().filter_map(|item| match &item.what {
+        What::Text(text) => Some((text.ready.text.as_str(), text.ready.look.indent_start)),
+        _ => None,
+    });
+    texts.collect()
+}
+
+#[test]
+fn what_is_set_in_under_a_point_stands_under_its_words() {
+    let more = |words: &str, steps: u32| para(vec![text(words)]).indented(steps);
+    let doc = of(vec![
+        kind("numbered", vec![text("one")]),
+        more("under one", 1),
+        more("further in", 2),
+        kind("item", vec![text("a point")]),
+        more("under a point", 1),
+        kind("numbered", vec![text("deeper")]).indented(1),
+        more("under deeper", 2),
+        more("no more of a list", 0),
+        more("nor this", 1),
+    ]);
+    let read = read_plain(&doc);
+    let all = set_in(&read);
+    let of = |words: &str| all.iter().find(|(there, _)| *there == words).unwrap().1;
+    assert_eq!((of("one"), of("under one"), of("further in")), (18.0, 18.0, 32.0));
+    assert_eq!((of("a point"), of("under a point")), (14.0, 14.0));
+    assert_eq!((of("deeper"), of("under deeper")), (32.0, 32.0));
+    assert_eq!((of("no more of a list"), of("nor this")), (0.0, 14.0));
+}
+
+#[test]
+fn a_list_with_numbers_in_one_with_dots_begins_as_the_first_of_its_kind() {
+    let numbered = |words: &str, steps: u32| kind("numbered", vec![text(words)]).indented(steps);
+    let doc = of(vec![
+        kind("item", vec![text("a point")]),
+        numbered("one", 1),
+        numbered("two", 1),
+        numbered("under two", 2),
+        kind("item", vec![text("in it")]).indented(1),
+    ]);
+    let all = ["[•] a point", "[1.] one", "[2.] two", "[a.] under two", "[–] in it"];
+    assert_eq!(printed(&read_plain(&doc))[1..], all);
+}
+
 #[test]
 fn lists_count_by_their_depths() {
     let doc = of(vec![

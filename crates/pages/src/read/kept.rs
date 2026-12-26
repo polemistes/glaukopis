@@ -19,7 +19,7 @@
 use super::adjusting::On;
 use super::cells::TABLE;
 use super::fields::is_draft;
-use super::reading::{Item, Place, Reader, Stands, Step};
+use super::reading::{Item, Place, Reader, Set, Stands, Step};
 use super::shapes::Around;
 use super::standing::FIGURE;
 use glaukopis_document::kinds;
@@ -177,7 +177,7 @@ impl Reader<'_> {
         let read = |n: usize| {
             let place = within.to(step(n as u32));
             let style = equation.then(|| self.after_equation(&list[n])).flatten();
-            self.one_paragraph(&list[n], place, &shown[n], None, (style, String::new()))
+            self.one_paragraph(&list[n], place, &shown[n], Set::default(), (style, String::new()))
         };
         which.filter_map(read).collect()
     }

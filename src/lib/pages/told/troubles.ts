@@ -56,6 +56,7 @@ export function wordsOf(about: Pick<About, 'project' | 'called'>, one: Told): st
     return t('pages-told-full');
   }
   if (one.kind === 'past') {
+    if (one.wide) return t('pages-told-past-wide');
     return one.turned ? t('pages-told-past-turned') : t('pages-told-past', { what: one.thing });
   }
   switch (one.rule) {

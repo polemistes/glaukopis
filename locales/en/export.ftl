@@ -126,6 +126,9 @@ export-short-past-nameless = Page { $page }: { $kind ->
 } stands past the foot of the page.
 export-short-past-turned = Page { $page }: a table turned on its side in “{ $name }” stands past the side of the page.
 export-short-past-turned-nameless = Page { $page }: a table turned on its side stands past the side of the page.
+# Of an equation that is wider than the box it stands in, and is not to be made smaller.
+export-short-past-wide = Page { $page }: an equation in “{ $name }” is wider than its box, and stands past its side.
+export-short-past-wide-nameless = Page { $page }: an equation is wider than its box, and stands past its side.
 # Asked before a document is printed where boxes do not show all that is in them; what is left out is not printed.
 export-short-title = Not all of it is printed
 export-short-print = Print all the same

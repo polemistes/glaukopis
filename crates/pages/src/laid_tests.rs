@@ -418,3 +418,29 @@ fn a_magazine_that_is_laid_page_by_page() {
     assert_eq!(stands_in(&flow, &pages, "Not placed yet"), ["5.text"]);
     assert!(pages.iter().all(|page| page.boxes.iter().all(|of| !of.over)));
 }
+
+/// Words that every page has in a box across the spine are printed on the page that faces theirs too.
+#[test]
+fn words_across_the_spine_are_printed_on_both_pages() {
+    let written = |id: &str| section(id, 1, "", vec![crate::set::flow_tests::prose(1500, 1)]);
+    let mut doc = doc(vec![written("e")]);
+    doc.boxed.push(glaukopis_document::fixtures::boxed("w", "Read across"));
+    // How many letters are drawn on a page at the right, whose own boxes have none of them.
+    let letters = |over: f64| {
+        let across = element("w", json!({"inner": -over, "width": 100, "top": 5, "height": 20, "heading": false}));
+        let design = design(json!({
+            "pages": {"text": {
+                "width": 300, "height": 300, "top": 40, "foot": 30, "inner": 30, "outer": 30,
+                "left": {"boxes": {"w": across}}
+            }},
+            "uses": {"all": {"page": "text"}}
+        }));
+        let read = crate::read::reading_tests::read_in(&doc, &design, STYLE);
+        let book = crate::set::book::Book::new(read, design.clone());
+        assert!(book.pages.len() > 3);
+        assert!(book.pages[1].boxes.iter().any(|of| &*of.name == "w"));
+        assert!(book.pages[2].boxes.iter().all(|of| &*of.name != "w"));
+        crate::tell::drawing::svg(&book.flow, &book.pages[2], &book.running[2]).matches("<use").count()
+    };
+    assert!(letters(60.0) > letters(0.0), "{} {}", letters(60.0), letters(0.0));
+}

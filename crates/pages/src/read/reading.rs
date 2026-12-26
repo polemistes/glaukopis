@@ -673,8 +673,9 @@ fn about(doc: &Document) -> About {
 pub(super) struct Under {
     said: Said,
     pub(super) look: Arc<Look>,
-    /// In how many steps it is set.
+    /// In how many steps it is set, and the point of a list that it is set in under (`Stands::point`).
     steps: u32,
+    point: Option<(u64, u32)>,
     /// Told apart by this from every other.
     id: usize,
 }
@@ -758,8 +759,21 @@ pub(super) struct Stands<'a> {
     pub(super) style: &'a str,
     pub(super) depth: u32,
     pub(super) steps: u32,
+    /// Of a paragraph that is set in under a point of a list: how far in the words of that stand, in so many bits
+    /// (`f64::to_bits`), and in how many steps it is set.
+    pub(super) point: Option<(u64, u32)>,
     /// The name of a style; empty where nothing is said.
     pub(super) after: &'a str,
+}
+
+/// How a paragraph of a text is set by what stands before it: its number where it is of a list, how deep it is, and the
+/// point that it is set in under ([`Stands::point`]).
+#[derive(Debug, Clone, Copy, Default)]
+pub(super) struct Set {
+    pub(super) number: Option<u32>,
+    /// As deep as it is set in, where nothing is said.
+    pub(super) depth: Option<u32>,
+    pub(super) point: Option<(u64, u32)>,
 }
 
 impl<'a> Stands<'a> {
@@ -775,7 +789,7 @@ impl<'a> Stands<'a> {
 
 /// What a paragraph stands in: the design that holds there, its style, how
 /// deep it is and in how many steps, what it stands after, and its box.
-type UnderKey = (usize, String, u32, u32, String, (usize, bool));
+type UnderKey = (usize, String, u32, u32, Option<(u64, u32)>, String, (usize, bool));
 
 pub(super) struct Reader<'a> {
     pub(super) doc: &'a Document,
@@ -792,7 +806,7 @@ pub(super) struct Reader<'a> {
     writes: Option<&'a Place>,
     /// How many looks of whole paragraphs there are, by which they are told apart.
     marks: usize,
-    own: &'a [OwnKind],
+    pub(super) own: &'a [OwnKind],
     pub(super) language: Option<&'a str>,
     pub(super) asked: Answers,
     /// Where the files of pictures are.
@@ -858,8 +872,8 @@ impl<'a> Reader<'a> {
 
     /// All that is said of a paragraph that stands so.
     pub(super) fn under(&mut self, stands: Stands) -> Rc<Under> {
-        let Stands { style, depth, steps, after } = stands;
-        let key = (self.by, style.to_owned(), depth, steps, after.to_owned(), (self.box_, self.is_same()));
+        let Stands { style, depth, steps, point, after } = stands;
+        let key = (self.by, style.to_owned(), depth, steps, point, after.to_owned(), (self.box_, self.is_same()));
         if let Some(under) = self.unders.get(&key) {
             return under.clone();
         }
@@ -872,7 +886,7 @@ impl<'a> Reader<'a> {
         if let Some(language) = self.language {
             said.entry("language").or_insert_with(|| language.into());
         }
-        let under = self.come_to(said, steps);
+        let under = self.come_to(said, steps, point);
         self.unders.insert(key, under.clone());
         under
     }
@@ -883,12 +897,14 @@ impl<'a> Reader<'a> {
     }
 
     /// What all that is said of a paragraph comes to.
-    fn come_to(&mut self, said: Said, steps: u32) -> Rc<Under> {
+    fn come_to(&mut self, said: Said, steps: u32, point: Option<(u64, u32)>) -> Rc<Under> {
         let mut look = self.design.look(&said);
-        look.indent_start += f64::from(steps) * look.indent_step;
+        // Under a point it begins where the words of that do, and goes on in from there.
+        let (from, of) = point.map_or((0.0, 0), |(words, of)| (f64::from_bits(words), of + 1));
+        look.indent_start += from + f64::from(steps.saturating_sub(of)) * look.indent_step;
         look.closer = self.is_same();
         self.marks += 1;
-        Rc::new(Under { said, look: Arc::new(look), steps, id: self.marks })
+        Rc::new(Under { said, look: Arc::new(look), steps, point, id: self.marks })
     }
 
     /// The same with what was said of it by hand laid over the rest.
@@ -899,7 +915,7 @@ impl<'a> Reader<'a> {
         }
         let mut all = under.said.clone();
         said.iter().for_each(|said| over(&mut all, said));
-        let laid = self.come_to(all, under.steps);
+        let laid = self.come_to(all, under.steps, under.point);
         self.adjusted.insert(key, laid.clone());
         laid
     }
@@ -1161,7 +1177,7 @@ impl<'a> Reader<'a> {
         for by_hand in self.adjusting.whole(On::Paragraph, &place) {
             over(&mut said, by_hand);
         }
-        let look = self.come_to(said, under.steps).look.clone();
+        let look = self.come_to(said, under.steps, under.point).look.clone();
         let mut ready = Ready::new(look.clone());
         ready.given(&written.whole, &look, 0);
         let text = Text { ready: Arc::new(ready.done()), sign: None, beside: Vec::new(), broken: None };
@@ -1567,6 +1583,8 @@ impl<'a> Reader<'a> {
         let kept = self.all_kept(list, within);
         // How far each depth of a list has been counted, and for which kind.
         let mut counted: Vec<(u32, &str, u32)> = Vec::new();
+        // The points that what comes next may be set in under: in how many steps each is, and how far in its words stand.
+        let mut points: Vec<(u32, f64)> = Vec::new();
         for (n, block) in list.iter().enumerate() {
             let place = within.to(Step::Block(n as u32));
             // It is read with what it goes along with.
@@ -1575,6 +1593,7 @@ impl<'a> Reader<'a> {
             }
             let Block::Paragraph { name, indent, new, done, content, .. } = block else {
                 counted.clear();
+                points.clear();
                 let (before, after) = kept.of(n);
                 let with = |reader: &mut Self| {
                     let of = (within, Step::Block as fn(u32) -> Step);
@@ -1613,6 +1632,8 @@ impl<'a> Reader<'a> {
                 continue;
             }
             let mut number = None;
+            let mut within_others = 0;
+            points.retain(|point| point.0 < *indent);
             let listed = facts.group == "list";
             if listed {
                 // A number given by hand to the line it begins with, where its lines are not numbered.
@@ -1622,6 +1643,10 @@ impl<'a> Reader<'a> {
                 let before = counted.iter().position(|c| c.0 == *indent);
                 let goes_on = before.map(|b| counted.remove(b)).filter(|c| !new && c.1 == facts.base).map(|c| c.2 + 1);
                 let here = given.parse().ok().or(goes_on).unwrap_or(1).max(1);
+                // A list with numbers is as deep as there are lists with numbers over it: one in a list with dots is the first.
+                if facts.base == "numbered" {
+                    within_others = counted.iter().filter(|c| c.0 < *indent && c.1 != facts.base).count() as u32;
+                }
                 counted.push((*indent, facts.base, here));
                 number = Some(here);
             } else {
@@ -1634,7 +1659,15 @@ impl<'a> Reader<'a> {
                 before => before.filter(|i| !matches!(i.what, What::Opening(_))),
             };
             let after = self.after(&style, before);
-            let Some(mut item) = self.one_paragraph(block, place, &shown[n], number, (None, after)) else { continue };
+            let depth = Some(*indent + 1 - within_others);
+            let point = points.last().filter(|_| !listed).map(|&(steps, words)| (words.to_bits(), steps));
+            let set = Set { number, depth, point };
+            let Some(mut item) = self.one_paragraph(block, place, &shown[n], set, (None, after)) else { continue };
+            if let What::Text(text) = &item.what
+                && listed
+            {
+                points.push((*indent, text.ready.look.indent_start));
+            }
             if let What::Text(text) = &mut item.what {
                 text.broken = self.broken(&style, &text.ready.look.clone(), out);
             }
@@ -1654,14 +1687,14 @@ impl<'a> Reader<'a> {
         }
     }
 
-    /// One paragraph of a text, with its number where it is of a list, and the style that is said of it for what it
+    /// One paragraph of a text, with how it is set where it stands, and the style that is said of it for what it
     /// stands after; nothing of one with nothing in it. It is set in the style that is given, or else in that of its kind.
     pub(super) fn one_paragraph(
         &mut self,
         block: &Block,
         place: Place,
         (shown, side): &(Vec<Option<Shown>>, Side),
-        number: Option<u32>,
+        Set { number, depth, point }: Set,
         (style, after): (Option<String>, String),
     ) -> Option<Item> {
         let Block::Paragraph { name, indent, done, content, .. } = block else { return None };
@@ -1671,8 +1704,8 @@ impl<'a> Reader<'a> {
         }
         let listed = facts.group == "list";
         let style = style.unwrap_or_else(|| self.style_of_kind(kinds::renamed(name), *done));
-        let depth = *indent + 1;
-        let stands = Stands { style: &style, depth, steps: *indent, after: &after };
+        let depth = depth.unwrap_or(*indent + 1);
+        let stands = Stands { style: &style, depth, steps: *indent, point, after: &after };
         let look = self.under(stands).look.clone();
         let sign = (listed || content.is_empty()).then(|| {
             let sign = Sign::read(&look.sign, self.language);

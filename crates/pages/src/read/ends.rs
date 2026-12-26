@@ -186,7 +186,9 @@ impl Reader<'_> {
             Arc::new(Pages::of(whole, 0, Some(&used)))
         });
         let words = Sign::words(&self.whole.notes.title, self.language);
-        let deep = u32::from(level.min(9));
+        // One that is as the name of a level has the size of that, and is not made larger for how deep it stands besides.
+        let as_name = self.design.chain(TITLE, self.own).iter().any(|style| style.starts_with("heading-"));
+        let deep = if as_name { 0 } else { u32::from(level.min(9)) };
         let mut made = 0;
         if !words.trim().is_empty() {
             let title = [Inline::Text { text: words.clone(), marks: Default::default() }];

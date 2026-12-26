@@ -651,6 +651,7 @@ fn what_is_sent_is_what_the_interface_declares() {
                     thing: glaukopis_core::pages::Thing::Table,
                     place: text_place.clone(),
                     turned: true,
+                    wide: false,
                 },
                 Trouble::Font { family: "Brill".into(), instead: "Libertinus Serif".into() },
                 Trouble::Letters {

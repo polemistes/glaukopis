@@ -30,6 +30,7 @@ use super::blocks::Kind;
 use super::flow::{At, Of, Stands, State};
 use super::lines::{Bounds, Carry};
 use super::paging::{Draft, Even, Maker, Page};
+use super::rows::Way;
 use crate::read::reading::Lane;
 use crate::read::settings::{Align, Begins};
 
@@ -117,12 +118,25 @@ impl Maker<'_> {
         ((kept.item, kept.at) > place(from)).then_some(Aim { item: kept.item, at: kept.at, why: Why::Kept })
     }
 
+    /// How far pages that are kept are from how they were kept: how many of them do not end where they did, and how
+    /// many lines were given for it.
+    pub(super) fn off_kept(&self, drafts: &[Draft]) -> (usize, usize) {
+        let ends = |page: &Page| match self.kept_after(page.number, &page.from.at) {
+            Some(aim) => place(&page.next.at) == (aim.item, aim.at),
+            None => true,
+        };
+        let given = |page: &Page| page.given.iter().filter(|(.., why)| *why == Why::Kept).count();
+        let pages = || drafts.iter().map(|draft| &draft.page);
+        (pages().filter(|page| !ends(page)).count(), pages().map(given).sum())
+    }
+
     /// The page that was made from a state, ending where it is to as far as
     /// paragraphs on it can give a line; `start` is what was known of the
-    /// height of the pages before it was made. Only at the full height that it
-    /// may have: two pages made shorter to end at one height are as they are.
+    /// height of the pages before it was made. Where the text is to wait on the page for one that it is tied to, it
+    /// ends where that has it. For a division that would end with lines alone it is done at the full height that the
+    /// page may have only: two pages made shorter to end at one height are else as they are.
     pub(super) fn kept(&self, number: usize, from: &State, even: &mut Even, start: Even, mut draft: Draft) -> Draft {
-        if start.less > 0 || !self.flow.ties.is_empty() {
+        if self.limits.borrow().contains_key(&(number, Way::Text)) {
             return draft;
         }
         let aims = match self.kept_after(number, &from.at) {
@@ -133,6 +147,7 @@ impl Maker<'_> {
                 let end = self.end_alone(&draft.page).into_iter().find_map(|(aim, _)| same(&aim).then_some(aim));
                 vec![(end.unwrap_or(kept), TRIES)]
             }
+            None if start.less > 0 => return draft,
             None => self.end_alone(&draft.page),
         };
         // Each where it is to end is tried in its order, until one can be come to.

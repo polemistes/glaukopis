@@ -280,6 +280,26 @@ describe('the bar while the pages are shown', () => {
     expect(find('[data-pages-told]')).toBeNull();
   });
 
+  it('calls a full box by what it contains, and never by the name that the program gave it', () => {
+    const labels = [{ stamp: 1, width: 1, height: 1, label: '1' }];
+    const over = (box: string, contains?: string) => ({
+      kind: 'over' as const,
+      page: 1,
+      box,
+      ...(contains ? { contains } : {}),
+      lines: 1,
+      others: 0,
+      wide: false,
+    });
+    const all = [over('b1a2B3c4d', 'x'), over('b1a2B3c4d'), over('backcover')];
+    const named = (id: string) => (id === 'x' ? 'The bear' : '');
+    expect(remarksOf(labels, all, [], undefined, named).map((one) => one.words)).toEqual([
+      'Page 1: more than there is room for in “The bear”',
+      'Page 1: more than there is room for in a box',
+      'Page 1: more than there is room for in “backcover”',
+    ]);
+  });
+
   it('tells which fonts are not there, or have not all letters, and what is used instead', () => {
     const { press } = setUp({
       trouble: [

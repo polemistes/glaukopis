@@ -894,3 +894,17 @@ fn the_number_of_an_equation_is_as_large_as_the_text_and_that_of_an_image_is_bol
     assert_eq!(look(&of_image, 3), (7.0, 600, "#aa0000".to_owned()));
     assert_eq!((look(&of_image, 12).0, look(&of_image, 12).1), (7.0, 400));
 }
+
+#[test]
+fn a_formula_that_is_wider_than_its_box_is_told_of_where_it_is_not_made_smaller() {
+    use crate::tell::told::Trouble;
+    let formula = Block::Equation { id: "q".into(), tex: "a^2 + b^2 = c^2".into(), align: None };
+    let doc = of(vec![prose(20, 1), formula, prose(20, 2)]);
+    let told = |fits: bool| {
+        let (flow, pages) = made(&doc, &small(48.0, 900.0, json!({"equation": {"fits": fits}})));
+        crate::tell::on_pages::past(&flow, &pages)
+    };
+    assert!(told(true).is_empty(), "{:?}", told(true));
+    let all = told(false);
+    assert!(matches!(&all[..], [Trouble::Past { wide: true, turned: false, page: 1, .. }]), "{all:?}");
+}

@@ -88,6 +88,8 @@ pub const STAY: &[&str] = &[
     "ocrLanguages",
     // The programs chosen to open the files of each type in.
     "openWith",
+    // Whether its printer prints on both sides of a sheet.
+    "printerSides",
     // What a phone does with its photographs before they go into the store.
     "phonePhotographs",
     // Where things were left.

@@ -34,7 +34,7 @@ export interface Short {
   /** The box as the map of its page has it; nothing where it is not there. */
   shown?: MapBox;
   /** Of what stands past its page, which has no box of its own: what it is, its place, and where it stands on the page as the map has it. */
-  past?: { thing: PastThing; turned: boolean; place: TextPlace; area?: Area };
+  past?: { thing: PastThing; turned: boolean; wide: boolean; place: TextPlace; area?: Area };
 }
 
 /** The boxes that do not show all that is in them, in the order of their pages. */
@@ -76,7 +76,7 @@ export function shortOfPast(past: readonly Past[], maps: readonly PageMap[]): Sh
       page: one.page,
       box: '',
       lines: thing === 'text',
-      past: { thing, turned: !!one.turned, place, ...(area ? { area } : {}) },
+      past: { thing, turned: !!one.turned, wide: !!one.wide, place, ...(area ? { area } : {}) },
     };
   });
 }
@@ -119,6 +119,10 @@ export function shortWords(naming: Naming, short: Short): string {
   if (past) {
     const element = past.place.element;
     const name = element && naming.project.node(element) ? elementName(naming, element) : null;
+    if (past.wide)
+      return name
+        ? t('export-short-past-wide', { page, name })
+        : t('export-short-past-wide-nameless', { page });
     if (past.turned)
       return name
         ? t('export-short-past-turned', { page, name })

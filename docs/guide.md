@@ -385,7 +385,7 @@ others follow its own, in the order of the tree. The name of each of the
 others stands as a paragraph before its text, so that no heading is lost; a
 name that is only the time it came, as what comes without a name is named,
 goes. The one that stands keeps the sources and the associations of all of
-them. A message says so, with **Undo**.
+them, and what you adjusted in their texts on the pages. A message says so, with **Undo**.
 
 ## The text
 
@@ -1373,8 +1373,8 @@ columns are as wide as what is in them needs.
 makes it smaller where it is larger than the room where it stands, and no more
 than it must; said **Only here** it is of that one, and of **All images**, **All
 tables** or **All equations** for all of them. It is on from the start for images
-and equations, and off for tables. Off, the thing has its own size, what is past
-its box is not printed, and the sign at its corner says so. A table that is too
+and equations, and off for tables. Off, the thing has its own size, also where that is
+more than its box has room for, and a sign beside it says so of an equation that is wider than its box. A table that is too
 wide has its letters made smaller with it where it is on; where it is off, its
 columns give way, as narrow as their words allow.
 
@@ -2016,7 +2016,8 @@ What nothing can hold all the same, as an equation higher than a page, or a
 table turned on its side whose head and first row are higher than the page is
 wide, stands past the foot of the page, or past its side, and has the sign
 beside it: **This equation has no room on any page, and stands past the foot of
-the page.** It is printed so, and said before the pages are printed.
+the page.** So has an equation that is wider than its box where **Make smaller to fit** is off.
+It is printed so, and said before the pages are printed.
 
 ### Pages laid one by one
 
@@ -5216,7 +5217,8 @@ keeps them, one level up. **Delete, keep the text**, where the element has a
 text, takes away the element and its name and keeps the text: it goes to the
 end of what stands before the element, or, where nothing is before it at its
 level, to the end of the text of the element over it, which may be the
-document itself. Comments on the text stay on their words. With sub-elements
+document itself. Comments on the text stay on their words, and what you adjusted
+in it on the pages stays with it. With sub-elements
 too it is **Delete, keep the text and the sub-elements**. In the text,
 **Backspace** in a name you have emptied does the same, where nothing is
 under the element.

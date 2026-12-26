@@ -48,8 +48,10 @@ pages-trouble = { $count ->
 # Filen til et bilde finnes ikke; plassen på siden er grå. Trykkes det på, går det til siden.
 pages-picture-gone = Side { $page }: bildet «{ $name }» finnes ikke
 pages-picture-gone-nameless = Side { $page }: filen til et bilde finnes ikke
-# En boks på en side har mer tekst enn den har plass til. Boksen kalles med navnet den har i utformingen av siden.
+# En boks på en side har mer tekst enn den har plass til. Boksen kalles med det den inneholder, eller ellers med navnet den har i utformingen av siden.
 pages-too-much = Side { $page }: mer enn det er plass til i «{ $box }»
+# Det samme om en boks uten navn.
+pages-too-much-nameless = Side { $page }: mer enn det er plass til i en boks
 pages-no-box = Side { $page }: teksten har ingen boks herfra, og resten skrives ikke ut
 # En skrift dokumentet er satt i, finnes verken på datamaskinen eller i dokumentet; $instead er skriften sidene har i stedet.
 pages-font-gone = Skriften «{ $font }» finnes ikke: { $instead } brukes i stedet
@@ -565,6 +567,8 @@ pages-told-past = { $what ->
 } har ikke plass på noen side, og står nedenfor bunnen av siden.
 # Om en tabell som er snudd på siden, der hodet og den første raden er høyere enn siden er bred.
 pages-told-past-turned = Hodet og den første raden i denne tabellen, som er snudd på siden, er høyere enn siden er bred, og står utenfor siden.
+# Om en ligning som er bredere enn boksen den står i, og ikke skal gjøres mindre.
+pages-told-past-wide = Denne ligningen er bredere enn boksen sin, og står utenfor siden av den.
 # Måtene å bøte på det som ikke lenger passer.
 pages-told-heading-too = Flytt overskriften også
 pages-told-line-too = Flytt linjen også

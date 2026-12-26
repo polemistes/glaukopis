@@ -56,8 +56,8 @@ describe('the pages in groups', () => {
       ['laid', [2, 3, 4]],
       ['rest', [5, 6]],
     ]);
-    // The Fram itself is passed over, since something in it has a box: what is under it is said by itself.
-    expect(groups[2].of).toEqual({ kind: 'rest', names: ['The long night'] });
+    // The Fram has a text of its own, which has no box though what stands under it has one.
+    expect(groups[2].of).toEqual({ kind: 'rest', names: ['The long night', 'The Fram'] });
     expect(unplaced({ project, at: PROJECT, boxed: {}, called: {} }, new Set([fram]))).toEqual([
       'The aurora',
       'The bear',

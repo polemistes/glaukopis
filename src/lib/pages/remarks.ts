@@ -6,6 +6,7 @@
 import type { PageOf, Trouble } from '$lib/api/pages';
 import { fontWords, type FontTold } from '$lib/document/carrying-fonts';
 import { languages, t } from '$lib/i18n';
+import { isNameOfDrawn } from './told';
 
 /** Something that can be done of what there is to know: a word, and what it does. */
 export interface Choice {
@@ -68,13 +69,18 @@ function ofFont(x: Trouble): string | null {
  * What there is to know: of the pages first, in their order, then of all of
  * them, the fonts first, with those that are carried only as the writer says
  * (`fonts`, and how that is said, `choose`). The works that were not found are one.
+ * `contains` gives the name of what a box contains, by its id.
  */
 export function remarksOf(
   pages: readonly PageOf[],
   trouble: readonly Trouble[],
   fonts: readonly FontTold[] = [],
   choose?: (family: string, carried: boolean) => void,
+  contains: (id: string) => string = () => '',
 ): Remark[] {
+  /** What a box is called: by what it contains, or by its name, but where that is one the program gave a box that was drawn. */
+  const boxOf = (x: Extract<Trouble, { kind: 'over' }>) =>
+    (x.contains && contains(x.contains)) || (isNameOfDrawn(x.box) ? '' : x.box);
   const called = (page: number) => pages[page - 1]?.label || String(page);
   const ofPages = trouble
     .filter((x) => x.kind === 'picture' || x.kind === 'over')
@@ -84,7 +90,11 @@ export function remarksOf(
       if (x.kind === 'over')
         return {
           page: x.page,
-          words: x.box ? t('pages-too-much', { page, box: x.box }) : t('pages-no-box', { page }),
+          words: !x.box
+            ? t('pages-no-box', { page })
+            : boxOf(x)
+              ? t('pages-too-much', { page, box: boxOf(x) })
+              : t('pages-too-much-nameless', { page }),
         };
       return {
         page: x.page,

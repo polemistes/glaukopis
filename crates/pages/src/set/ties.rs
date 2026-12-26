@@ -425,6 +425,8 @@ impl Maker<'_> {
             if !changed {
                 break;
             }
+            // What could be done for a page to end where it is to was found without these.
+            self.tried.borrow_mut().clear();
             let again = self.evened(number, from);
             // Where nothing comes further all would wait for ever.
             if !again.last().is_some_and(|page| comes(&page.next, from)) {

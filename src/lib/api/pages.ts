@@ -504,9 +504,16 @@ export type Trouble =
   /**
    * Something of the running text that nothing can hold stands past the foot of its page all the
    * same, or a table turned on its side whose head and first row are higher than the page is wide
-   * past its side (`turned`): what it is, and its place (`Past` in `crates/pages/src/tell/on_pages.rs`).
+   * past its side (`turned`), or a formula is wider than its box (`wide`): what it is, and its place (`Past` in `crates/pages/src/tell/on_pages.rs`).
    */
-  | { kind: 'past'; page: number; thing: PastThing; place: TextPlace; turned?: boolean }
+  | {
+      kind: 'past';
+      page: number;
+      thing: PastThing;
+      place: TextPlace;
+      turned?: boolean;
+      wide?: boolean;
+    }
   /** A font that is not there, and what is set in its place. */
   | { kind: 'font'; family: string; instead: string }
   /** Letters that a font has not, the first of them, and the fonts they are set in. */

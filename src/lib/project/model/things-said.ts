@@ -20,7 +20,7 @@ import type { Spot } from '$lib/api/pages';
 import { besideWay, placeIn } from './changing/captions';
 import { ADJUSTED, type Adjustment } from './changing/designs';
 import type { Project } from './project.svelte';
-import { sameWay, standingsOf, type Parts } from './spots';
+import { lengthOf, sameWay, shared, sharedBlocks, standingsOf, type Parts } from './spots';
 
 /** What stands in a text by itself and is moved whole: an image, a table, a formula. */
 export const THINGS: readonly string[] = ['figure', 'tabular', 'equation'];
@@ -163,4 +163,94 @@ export function putWithin(
     }
   });
   return true;
+}
+
+// ---- a text, or the rest of one, that is moved to another element ----
+
+/** What was said within a text that is moved: the adjustments by their ids, and the same with their blocks counted from the first that is. */
+export interface SaidInText {
+  ids: string[];
+  said: Adjustment[];
+}
+
+type Step = Spot['steps'][number];
+
+const blockOf = (step: Step | undefined): number | null =>
+  typeof step === 'object' && 'block' in step ? step.block : null;
+
+/**
+ * What is said within the text of an element from one of its blocks on, that is
+ * to stand in another. Of that block itself, where it is parted, only what is said of its letters
+ * from `letters` on: they are counted from there.
+ */
+export function saidInText(p: Project, element: string, block = 0, letters = 0): SaidInText {
+  const out: SaidInText = { ids: [], said: [] };
+  for (const one of p.adjustmentsOf(element)) {
+    const { id, element: _of, from, to, ...rest } = one;
+    const first = blockOf(from?.steps[0]);
+    if (!from || first === null || first < block) continue;
+    const isParted = letters > 0 && first === block;
+    if (isParted && (from.steps.length > 1 || from.at < letters)) continue;
+    const at = (spot: Omit<Spot, 'element'>) => {
+      const n = blockOf(spot.steps[0]) ?? block;
+      const less = letters > 0 && n === block ? letters : 0;
+      return { steps: [{ block: n - block }, ...spot.steps.slice(1)], at: spot.at - less };
+    };
+    out.ids.push(id);
+    out.said.push({ ...rest, from: at(from), ...(to ? { to: at(to) } : {}) });
+  }
+  return out;
+}
+
+/**
+ * Has the text of an element said of it what was said of it where it stood, once it stands in this one from a block
+ * on, and lets go of it there. What it was tied to is tied to this.
+ */
+export function moveSaid(
+  p: Project,
+  from: string,
+  into: string,
+  { ids, said }: SaidInText,
+  block = 0,
+) {
+  if (!ids.length) return;
+  p.transact(() => {
+    letGo(p, from, ids);
+    const at = (spot: Omit<Spot, 'element'>) => ({
+      steps: [{ block: blockOf(spot.steps[0])! + block }, ...spot.steps.slice(1)],
+      at: spot.at,
+    });
+    said.forEach((one, n) =>
+      p.adjust(
+        into,
+        {
+          ...one,
+          ...(one.from ? { from: at(one.from) } : {}),
+          ...(one.to ? { to: at(one.to) } : {}),
+        },
+        ids[n],
+      ),
+    );
+    const ties = new Set(said.flatMap((one) => (one.on === 'tie' ? [one.said.tie] : [])));
+    if (!ties.size) return;
+    for (const node of p.nodes.keys())
+      for (const { id, element: _of, ...one } of p.adjustmentsOf(node))
+        if (one.on === 'tie' && one.said.with === from && ties.has(one.said.tie))
+          p.adjust(node, { ...one, said: { ...one.said, with: into } }, id);
+  });
+}
+
+/**
+ * The same of the rest of a text, which is to be an element of its own and has been written there, before it is
+ * taken out of the one it was in: which of its blocks it begins at, and at which letter of that, is told by what is
+ * left of it in the other, since it is the same from there to the end.
+ */
+export function moveSaidOfRest(p: Project, from: string, into: string) {
+  const [source, target] = [p.fragment(from, 'body'), p.fragment(into, 'body')];
+  if (!source || !target) return;
+  const [all, rest] = [sharedBlocks(source), sharedBlocks(target)];
+  const first = all.length - rest.length;
+  if (!rest.length || first < 0) return;
+  const letters = lengthOf(shared, all[first]) - lengthOf(shared, rest[0]);
+  moveSaid(p, from, into, saidInText(p, from, first, Math.max(0, letters)));
 }

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
 import { Project } from './project.svelte';
-import { blocksText } from './text';
+import { moveSaidOfRest } from './things-said';
+import { blocksText, fillBody } from './text';
 import { PROJECT } from './types';
 
 /** A document with a text at its top and two chapters, the first with a section in it. */
@@ -99,5 +100,72 @@ describe('a text moved', () => {
     expect(under(p, one)[0]).toBe(made);
     expect(lines(p, made)).toEqual(['First.']);
     expect(under(p, PROJECT)).toEqual([one, two]);
+  });
+});
+
+/** What is said on the pages of an element's text: at which block, from which letter to which, and what. */
+const adjusted = (p: Project, id: string) =>
+  p
+    .adjustmentsOf(id)
+    .map(({ from, to, said }) => [JSON.stringify(from?.steps), from?.at, to?.at, said])
+    .sort();
+
+describe('what is adjusted on the pages within a text', () => {
+  const at = (block: number, letter: number) => ({ steps: [{ block }], at: letter });
+
+  it('goes with the text where the element is joined to the one before it, and one undo brings it back', () => {
+    const { p, scene, two } = aDocument();
+    p.adjust(two, { on: 'paragraph', from: at(0, 0), said: { size: 12 } });
+    p.adjust(two, { on: 'words', from: at(1, 0), to: at(1, 4), said: { italic: true } });
+    p.adjust(two, { on: 'paragraph', from: { steps: ['name'], at: 0 }, said: { size: 30 } });
+    p.undoManager.stopCapturing();
+    p.removeKeeping(two);
+    // After the one paragraph that was there; what was said of the name goes with the name.
+    expect(adjusted(p, scene)).toEqual([
+      ['[{"block":1}]', 0, undefined, { size: 12 }],
+      ['[{"block":2}]', 0, 4, { italic: true }],
+    ]);
+    p.undo();
+    expect(adjusted(p, scene)).toEqual([]);
+    expect(adjusted(p, two)).toHaveLength(3);
+  });
+
+  it('stands under the name that becomes a paragraph, and is tied to what it was tied to', () => {
+    const { p, one, scene, two } = aDocument();
+    const half = (of: string) => ({ tie: 't', with: of });
+    p.adjust(two, { on: 'tie', from: at(1, 0), to: at(1, 4), said: half(one) });
+    p.adjust(one, { on: 'tie', from: at(0, 0), to: at(0, 5), said: half(two) });
+    p.moveText(two, scene, { named: true });
+    expect(adjusted(p, two)).toEqual([]);
+    expect(adjusted(p, scene)).toEqual([['[{"block":3}]', 0, 4, half(one)]]);
+    expect(adjusted(p, one)).toEqual([['[{"block":0}]', 0, 5, half(scene)]]);
+  });
+
+  it('goes with each of the texts that several elements are joined of', () => {
+    const { p, scene, two } = aDocument();
+    p.adjust(two, { on: 'paragraph', from: at(1, 0), said: { size: 9 } });
+    p.adjust(scene, { on: 'paragraph', from: at(0, 0), said: { size: 12 } });
+    expect(p.joinElements([scene, two])).toBe(scene);
+    // Under the one paragraph of the first stands the name of the other, and then its text.
+    expect(adjusted(p, scene)).toEqual([
+      ['[{"block":0}]', 0, undefined, { size: 12 }],
+      ['[{"block":3}]', 0, undefined, { size: 9 }],
+    ]);
+  });
+
+  it('goes with the rest of a text that is made an element, from the letter it is divided at', () => {
+    const { p, two } = aDocument();
+    p.adjust(two, { on: 'paragraph', from: at(0, 0), said: { size: 12 } });
+    p.adjust(two, { on: 'words', from: at(0, 3), to: at(0, 5), said: { italic: true } });
+    p.adjust(two, { on: 'paragraph', from: at(1, 0), said: { size: 9 } });
+    const made = p.addChild(two, { title: 'Sec' })!;
+    // Divided after the third letter of its first paragraph: what comes after that is there as well now.
+    fillBody(p.fragment(made, 'body')!, 'ond.\n\nMore of it.');
+    moveSaidOfRest(p, two, made);
+    expect(adjusted(p, two)).toEqual([['[{"block":0}]', 0, undefined, { size: 12 }]]);
+    expect(adjusted(p, made)).toEqual([
+      ['[{"block":0}]', 0, 2, { italic: true }],
+      ['[{"block":1}]', 0, undefined, { size: 9 }],
+    ]);
   });
 });

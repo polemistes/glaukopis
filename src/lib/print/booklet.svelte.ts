@@ -6,6 +6,7 @@
 
 import type { Project } from '$lib/project/model/project.svelte';
 import { testHook } from '$lib/shell/testing';
+import { settings } from '$lib/state/settings.svelte';
 import type { Printing } from './booklet';
 
 export interface BookletRequest {
@@ -26,7 +27,13 @@ class BookletUi {
    * Whether the printer prints on both sides of a sheet or on one, as it was
    * said last on this computer: it is the printer's, not the document's.
    */
-  printer = $state<Exclude<Printing, 'backs'>>('both');
+  get printer(): Exclude<Printing, 'backs'> {
+    return settings.value.printerSides;
+  }
+
+  set printer(sides: Exclude<Printing, 'backs'>) {
+    settings.set('printerSides', sides);
+  }
 
   open(request: BookletRequest) {
     this.request = request;

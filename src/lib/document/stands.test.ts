@@ -27,10 +27,10 @@ describe('what a document is made of, as it stands', () => {
     expect(partsStanding(p, book)).toEqual(['body', 'abstract', 'appendix']);
   });
 
-  it('is without an element that is left out', () => {
+  it('has a part that is not printed, so that no other is made beside it', () => {
     const { p, book } = project();
     const abstract = part(p, book, 'Abstract', 'abstract');
     p.setExcluded(abstract, true);
-    expect(partsStanding(p, book)).toEqual(['body']);
+    expect(partsStanding(p, book)).toEqual(['body', 'abstract']);
   });
 });

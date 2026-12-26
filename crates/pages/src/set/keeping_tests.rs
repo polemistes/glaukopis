@@ -312,3 +312,73 @@ fn a_sentence_put_in_is_made_up_for_on_its_page() {
     eprintln!("of {tried} paragraphs a sentence was made up for in {made_up}");
     assert!(made_up * 4 > tried);
 }
+
+/// Two pages that are made as high as each other are kept as they are, and a sentence put in is made up for on them too.
+#[test]
+fn pages_of_one_height_are_kept_as_they_were() {
+    let mut design = small(240.0, 300.0, json!({}));
+    super::flow_tests::say(&mut design, json!({"even": true}));
+    let doc = crate::read::reading_tests::of((0..4).flat_map(super::flow_tests::chapter).collect());
+    let before = Book::new(read(&doc, &design, &Nearer::default()), design.clone());
+    let stamps: Vec<u64> = told(&before, &[]).pages.iter().map(|p| p.stamp).collect();
+    let keep = kept(&before);
+    let same = Book::new(read(&doc, &design, &keep), design.clone());
+    assert_eq!(otherwise(&same, &stamps), 0, "nothing was changed");
+    assert_eq!(made_up(&doc, &design, &keep, &stamps, 24), (true, true));
+}
+
+/// Of a sentence put in here and there: whether fewer pages are other than they were where they are kept, and whether
+/// lines were given for it.
+fn made_up(doc: &Document, design: &Design, keep: &Nearer, stamps: &[u64], times: usize) -> (bool, bool) {
+    let mut dice = Dice(0x00ab_5e11_0c71);
+    let nearer = |keep: bool, all: &Nearer| {
+        let adjusted = all.adjusted.iter().filter(|one| keep || one.on != On::Kept).cloned().collect();
+        Nearer { adjusted, ..all.clone() }
+    };
+    let (free, held) = (nearer(false, keep), nearer(true, keep));
+    let mut all: Vec<(usize, Document)> = Vec::new();
+    for n in 0..times {
+        let mut doc = doc.clone();
+        sentence_in(&mut doc, &mut dice);
+        all.push((n, doc));
+    }
+    let made = side_by_side(
+        &all,
+        |(n, _)| format!("sentence {n}"),
+        |(_, doc)| {
+            let plain = otherwise(&Book::new(read(doc, design, &free), design.clone()), stamps);
+            let held = Book::new(read(doc, design, &held), design.clone());
+            let given = told(&held, &[]).pages.iter().flat_map(|p| &p.given).any(|g| g.why == Why::Kept);
+            (plain, otherwise(&held, stamps), given)
+        },
+    );
+    let (plain, held): (usize, usize) = made.iter().fold((0, 0), |sum, of| (sum.0 + of.0, sum.1 + of.1));
+    eprintln!("{times} sentences: {plain} pages otherwise, {held} where they are kept");
+    (held < plain, made.iter().any(|of| of.2))
+}
+
+/// The pages are kept in a document where the text is tied to another beside it, too.
+#[test]
+fn pages_are_kept_where_two_texts_are_tied() {
+    let mut design = design();
+    let beside = crate::laid_tests::element("c", json!({"top": 380, "height": 90}));
+    super::flow_tests::say(&mut design, json!({"boxes": {"text": {"height": 360}, "c": beside}}));
+    let mut doc = chapters(2);
+    let comments = (0..12).map(|n| super::flow_tests::prose(20 + n * 7 % 40, n)).collect();
+    doc.sections.push(crate::read::reading_tests::section("c", 1, "", comments));
+    let first = doc.sections[0].element.clone().unwrap();
+    let half = |id: &str, of: &str, with: &str, block: u32| {
+        let at = |at: u32| json!({"steps": [{"block": block}], "at": at});
+        json!({"id": id, "element": of, "on": "tie", "from": at(0), "to": at(3), "said": {"tie": "t", "with": with}})
+    };
+    let ties = json!([half("a", &first, "c", 8), half("b", "c", &first, 5)]);
+    let tied = crate::read::adjusting_tests::adjusted(ties);
+    let before = Book::new(read(&doc, &design, &tied), design.clone());
+    assert!(!before.flow.ties.is_empty() && before.pages.len() > 6);
+    let stamps: Vec<u64> = told(&before, &[]).pages.iter().map(|p| p.stamp).collect();
+    let mut keep = kept(&before);
+    keep.adjusted.extend(tied.adjusted);
+    let same = Book::new(read(&doc, &design, &keep), design.clone());
+    assert_eq!(otherwise(&same, &stamps), 0, "nothing was changed");
+    assert_eq!(made_up(&doc, &design, &keep, &stamps, 24), (true, true));
+}

@@ -889,7 +889,11 @@ impl<'a> Maker<'a> {
             let right = self.page(number + 1, &next, &mut even);
             (lefts.into_iter().chain([right]).collect(), even.apart)
         };
-        self.best(&facing).iter().map(|draft| self.after(draft)).collect()
+        // Where the pages are kept, those are taken that end where they did, and by themselves before any that lines were
+        // given for.
+        let kept = self.flow.read.kept.iter().any(|kept| kept.page == number + 1 || kept.page == number + 2);
+        let best = if kept { self.best_kept(&facing) } else { self.best(&facing) };
+        best.iter().map(|draft| self.after(draft)).collect()
     }
 
     /// A page as it was made.
@@ -911,6 +915,23 @@ impl<'a> Maker<'a> {
             }
         }
         best.map_or_else(Vec::new, |b| b.1)
+    }
+
+    /// Of two pages that are kept, those that are nearest to how they were, and then to one height.
+    fn best_kept(&self, make: &dyn Fn(usize) -> (Vec<Draft>, f64)) -> Vec<Draft> {
+        let mut best: Option<((usize, usize), f64, Vec<Draft>)> = None;
+        for less in 0..=SHORTER {
+            let (drafts, apart) = make(less);
+            let off = self.off_kept(&drafts);
+            let nearer = |b: &((usize, usize), f64, Vec<Draft>)| off < b.0 || off == b.0 && apart < b.1 - 0.5;
+            if best.as_ref().is_none_or(nearer) {
+                best = Some((off, apart, drafts));
+            }
+            if off == (0, 0) && apart < self.text.line / 2.0 {
+                break;
+            }
+        }
+        best.map_or_else(Vec::new, |b| b.2)
     }
 
     /// Which of the pages of its element the one is that begins so, where the one before it was the `nth` of another.

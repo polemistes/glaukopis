@@ -25,6 +25,8 @@ import { aboutOf, sourcesIn, type About } from '../sources';
 import { nameFor } from '../names';
 import { makeNode } from './elements';
 import { holdsNothing, isEmptyParagraph } from './texts';
+import { sharedBlocks } from '../spots';
+import { moveSaid, saidInText, type SaidInText } from '../things-said';
 
 /** The picture an element's text is. */
 export interface ElementPicture {
@@ -298,6 +300,8 @@ export const thingChanges = {
     this.transact(() => {
       const into = this.fragment(first, 'body')!;
       const parts: (Y.XmlElement | Y.XmlText)[] = [];
+      // What was adjusted in each text on the pages, and where among the parts that text begins.
+      const adjusted: { id: string; at: number; said: SaidInText }[] = [];
       for (const id of others) {
         const node = this.node(id)!;
         if (node.title && id !== taken && !isNameOfTime(node.title, node.made)) {
@@ -308,12 +312,17 @@ export const thingChanges = {
           parts.push(name);
         }
         const text = this.fragment(id, 'body');
-        if (text && !holdsNothing(text))
+        if (text && !holdsNothing(text)) {
+          adjusted.push({ id, at: parts.length, said: saidInText(this, id) });
           parts.push(...text.toArray().map((c) => (c as Y.XmlElement | Y.XmlText).clone()));
+        }
       }
       if (parts.length) {
         if (holdsNothing(into)) into.delete(0, into.length);
-        into.insert(into.length, parts);
+        const before = into.length;
+        into.insert(before, parts);
+        for (const { id, at, said } of adjusted)
+          moveSaid(this, id, first, said, sharedBlocks(into, before + at).length);
       }
       const tags = [...new Set(nodes.flatMap((n) => n.tags))].sort((a, b) => a.localeCompare(b));
       if (tags.length) keep.set('tags', tags);

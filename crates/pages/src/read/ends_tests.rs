@@ -376,3 +376,16 @@ fn the_note_of_a_citation_stands_at_the_end_as_one_that_was_written() {
     assert_eq!((made.place, made.made, made.style), (place, Some(11), "endnote"));
     assert!(source::all_put(&book.pages).all(|at| !matches!(at.put.of, Of::Note { .. })));
 }
+
+#[test]
+fn the_title_over_the_notes_is_as_large_as_the_name_it_is_like() {
+    let size = |styles: Value| {
+        let read = read_in(&book(), &at_end(json!({"styles": styles})), STYLE);
+        let title = read.items.iter().find(|item| item.style.starts_with("notes-title")).unwrap();
+        let What::Text(text) = &title.what else { panic!() };
+        text.ready.look.size
+    };
+    // As a heading as deep as it stands, and as the name of the first level where it is said to be as that.
+    let first = json!({"notes-title": {"based": "heading-1", "numbered": false}});
+    assert_eq!(size(first), size(json!({})));
+}

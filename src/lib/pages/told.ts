@@ -51,6 +51,10 @@ export const elementName = (
 ): string =>
   project.node(id)?.title.trim() || called[id] || fieldsNamed(project, id) || t('project-untitled');
 
+/** Whether the name of a box is one that the program gave it when it was drawn (`drawBox` in `drawn-boxes.ts`), and says nothing to the writer. */
+export const isNameOfDrawn = (name: string): boolean =>
+  /^b(?=.*[0-9A-Z])[0-9A-Za-z]{8}$/.test(name);
+
 /**
  * What is called otherwise than by a kind of the writer's, by the styles that
  * the design has for it, and for what is nearer said of it (`contents-2`):

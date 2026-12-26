@@ -14,13 +14,14 @@ import { partOf } from '$lib/project/model/parts';
 /**
  * What each of the elements directly under `at` is in its document, in the
  * order they stand: the part of the catalogue it is set as, `body` where it is
- * set as none and so of the text, and nothing where it is left out of the document.
+ * set as none and so of the text. One that is not printed is the part it is set as all the same, so that no other
+ * is made beside it, and nothing where it is set as none.
  */
 export function childrenStanding(project: Project, at: string): (string | null)[] {
   return (project.tree(at).children.get(at) ?? []).map((child) => {
     const node = project.node(child);
-    if (!node || node.excluded) return null;
-    return partOf(project, child)?.id ?? 'body';
+    if (!node) return null;
+    return partOf(project, child)?.id ?? (node.excluded ? null : 'body');
   });
 }
 
@@ -32,7 +33,7 @@ export const standsText = (project: Project, at: string): boolean =>
  * The kinds of the catalogue the elements directly under `at` are, in the
  * order they stand, each once, with `body` where the text begins: in the
  * element's own text, or at the first element that is of no part kind.
- * Elements left out of the document are passed over.
+ * Elements left out of the document that are set as no part are passed over.
  */
 export function partsStanding(project: Project, at: string): string[] {
   const stands = new Set<string>(standsText(project, at) ? ['body'] : []);

@@ -188,14 +188,18 @@ pub enum Trouble {
         room: Option<f64>,
     },
     /// Something of the running text that nothing can hold stands past the foot of its page all the same, or a table
-    /// turned a quarter whose head and first row are higher than the page is wide stands past its side: what it is,
-    /// and its place (`on_pages.rs`).
+    /// turned a quarter whose head and first row are higher than the page is wide stands past its side, or a formula
+    /// that is not to be made smaller is wider than its box, whichever that is: what it is, and its place
+    /// (`on_pages.rs`).
     Past {
         page: usize,
         thing: super::on_pages::Thing,
         place: Place,
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         turned: bool,
+        /// It is a formula that is wider than its box, and stands past the side of that.
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        wide: bool,
     },
     /// A font that is not there, and what is set in its place.
     Font { family: String, instead: String },

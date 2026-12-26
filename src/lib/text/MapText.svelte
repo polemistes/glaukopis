@@ -54,6 +54,7 @@
   import { kindColour } from '$lib/project/model/kinds';
   import { endsWritten } from '$lib/project/model/changing/links';
   import { holdsNothing } from '$lib/project/model/changing/texts';
+  import { moveSaidOfRest } from '$lib/project/model/things-said';
   import {
     elementMenu,
     indent as indentElement,
@@ -558,6 +559,8 @@
       if (name && title) prosemirrorToYXmlFragment(nameDoc(name), title);
       const target = body ? project.fragment(newId, 'body') : null;
       if (body && target) prosemirrorToYXmlFragment(body, target);
+      // What was adjusted in it on the pages goes with it.
+      if (body && target) moveSaidOfRest(project, id, newId);
       return newId;
     });
     if (made && heading.cutFrom < TextSelection.atEnd(state.doc).from) {

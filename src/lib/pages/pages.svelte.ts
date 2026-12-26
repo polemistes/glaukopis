@@ -49,6 +49,7 @@ import {
 } from '$lib/api/pages';
 import { carriedHere, carriedLooked, carryFonts } from '$lib/document/carrying-fonts';
 import { documents } from '$lib/document/documents.svelte';
+import { files } from '$lib/files/store.svelte';
 import { documentMark } from '$lib/project/model/document';
 import type { Project } from '$lib/project/model/project.svelte';
 import { describeError } from '$lib/ui/toast.svelte';
@@ -152,6 +153,9 @@ export class Pages {
   #timer: ReturnType<typeof setTimeout> | undefined;
   /** What was changed last was written here, and is sent already. */
   #written = false;
+  /** The images in the text that were not on this computer when the pages were made, by their files; and those that have come since. */
+  #imagesLacking = $state.raw<readonly string[]>([]);
+  readonly #came = new Set<string>();
   /** How long the window itself was at work to read the document the last time, in milliseconds. */
   #reading = 0;
   #lost = -LOST_AGAIN;
@@ -195,6 +199,16 @@ export class Pages {
     $effect(() => {
       void carriedHere(this.#project);
       this.later();
+    });
+    // An image in the text that was not here when the pages were made, as one from another computer, has arrived.
+    $effect(() => {
+      const came = this.#imagesLacking.filter((hash) => files.get(hash)?.exists);
+      if (!came.length) return;
+      untrack(() => {
+        came.forEach((hash) => this.#came.add(hash));
+        this.#imagesLacking = this.#imagesLacking.filter((hash) => !this.#came.has(hash));
+        this.later();
+      });
     });
     // What is said of the pages, or taken back, is seen on them at once: only writing is waited for.
     let said = untrack(() => this.#project.pagesChanged);
@@ -261,7 +275,7 @@ export class Pages {
       const ask = () => pagesAsked(this.#key, project, at, style, this.#sent, writes);
       let asked = ask();
       const { document, ...said } = asked;
-      const from = `${JSON.stringify(said)}\n${untrack(() => carriedHere(project))}\n${documentMark(document)}`;
+      const from = `${JSON.stringify(said)}\n${untrack(() => carriedHere(project))}\n${[...this.#came].join(' ')}\n${documentMark(document)}`;
       this.#reading = performance.now() - began;
       // Much that changes in a project changes nothing in the document.
       if (from === this.#from) {
@@ -298,6 +312,7 @@ export class Pages {
       const { single, firstLeft = false, boundRight = false } = made;
       this.sides = { single, firstLeft, boundRight };
       this.trouble = made.trouble;
+      this.#imagesLacking = this.#lackingImages(made.trouble);
       this.fonts = made.fonts ?? [];
       this.asleep = new Set(made.asleep);
       this.called = made.called ?? {};
@@ -326,6 +341,18 @@ export class Pages {
     } finally {
       this.working = false;
     }
+  }
+
+  /** The files of the images that the pages lack, of the elements they are written in. */
+  #lackingImages(trouble: readonly Trouble[]): string[] {
+    const elements = trouble.flatMap((one) =>
+      one.kind === 'picture' && one.place?.element ? [one.place.element] : [],
+    );
+    if (!elements.length) return [];
+    if (!files.loaded) void files.load();
+    const shown = [...new Set(elements)].flatMap((id) => this.#project.node(id)?.set ?? []);
+    const all = shown.flatMap((one) => (one.kind === 'figure' && one.file ? [one.file] : []));
+    return [...new Set(all)].filter((hash) => !files.get(hash)?.exists);
   }
 
   /**
