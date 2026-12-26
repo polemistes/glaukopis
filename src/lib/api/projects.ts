@@ -44,7 +44,7 @@ export interface ProjectInfo {
   /** The folder the project is in on this computer. Not there for one in no folder. */
   folder?: string;
   view?: unknown;
-  /** The sources of the project: the tabs of its file side, as `sides/sources.ts` reads them. */
+  /** The sources of the project: the tabs beside its text, as `sides/sources.ts` reads them. */
   sources?: unknown;
 }
 

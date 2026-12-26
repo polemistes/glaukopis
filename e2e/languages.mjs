@@ -493,8 +493,8 @@ try {
     )
   ).files[0];
   await app.execAsync(`window.__glaukopisViewer.show(arguments[0]);`, owl.hash);
-  await app.waitFor('[data-file-side] [data-viewer-edit]', 10000);
-  await app.click('[data-file-side] [data-viewer-edit]');
+  await app.waitFor('[data-tabs-side] [data-viewer-edit]', 10000);
+  await app.click('[data-tabs-side] [data-viewer-edit]');
   await app.waitFor('[data-edit-row]', 8000);
   await app.click('[data-edit-crop]');
   await app.execAsync(`window.__glaukopisImageEditing.set({ brightness: 120 });`);
@@ -514,13 +514,13 @@ try {
     )
   ).files[0];
   await app.execAsync(`window.__glaukopisViewer.show(arguments[0]);`, pdf.hash);
-  await app.waitFor('[data-file-side] [data-viewer-places]:not(:disabled)', 10000);
-  await app.click('[data-file-side] [data-tab-menu]');
+  await app.waitFor('[data-tabs-side] [data-viewer-places]:not(:disabled)', 10000);
+  await app.click('[data-tabs-side] [data-tab-menu]');
   await sleep(300);
   await english('the menu of a tab');
   await app.press('Escape');
   await sleep(200);
-  await app.click('[data-file-side] [data-viewer-places]');
+  await app.click('[data-tabs-side] [data-viewer-places]');
   await app.waitFor('[data-viewer-places-list]', 3000);
   await sleep(300);
   await english('the bookmarks and contents');

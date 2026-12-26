@@ -80,9 +80,9 @@ try {
   const listing = async () => (await invoke('files_list')).files;
   const called = async (name) => (await listing()).find((f) => f.name === name);
   const editing = (body, ...args) => app.execAsync(`return await window.__glaukopisImageEditing.${body};`, ...args);
-  const sideFile = () => app.exec(`return document.querySelector('[data-file-side]')?.dataset.fileSide ?? null`);
+  const sideFile = () => app.exec(`return document.querySelector('[data-tabs-side]')?.dataset.tabsSide ?? null`);
   const imageStyle = () =>
-    app.exec(`const i = document.querySelector('[data-file-side] [data-viewer-image] .box canvas, [data-file-side] [data-viewer-image] .box img');
+    app.exec(`const i = document.querySelector('[data-tabs-side] [data-viewer-image] .box canvas, [data-tabs-side] [data-viewer-image] .box img');
       const b = i?.parentElement.getBoundingClientRect();
       return i ? { transform: i.style.transform, filter: i.parentElement.style.filter, src: i.dataset.drawn ?? i.src ?? '', w: b.width, h: b.height } : null;`);
 
@@ -126,17 +126,17 @@ try {
   await app.keys(['Control', 'Shift', 'p']);
   await app.waitGone('.panel[aria-label="Images"]', 5000);
   await app.execAsync(`window.__glaukopisViewer.beside(arguments[0]);`, shield.hash);
-  await until('the image beside', () => app.exec(`const c = document.querySelector('[data-file-side] [data-viewer-image] canvas'); return c?.dataset.drawn ? c.width : 0`), 10000);
-  check('the bar of an image has Edit', await app.exists('[data-file-side] [data-viewer-edit]'));
+  await until('the image beside', () => app.exec(`const c = document.querySelector('[data-tabs-side] [data-viewer-image] canvas'); return c?.dataset.drawn ? c.width : 0`), 10000);
+  check('the bar of an image has Edit', await app.exists('[data-tabs-side] [data-viewer-edit]'));
   const reachable = await app.exec(
-    `const b = document.querySelector('[data-file-side] [data-viewer-edit]').getBoundingClientRect(), s = document.querySelector('[data-file-side]').getBoundingClientRect();
+    `const b = document.querySelector('[data-tabs-side] [data-viewer-edit]').getBoundingClientRect(), s = document.querySelector('[data-tabs-side]').getBoundingClientRect();
      return b.right <= s.right + 1 && b.bottom <= s.bottom;`,
   );
   check('and it is within the side, however narrow', reachable);
-  await app.click('[data-file-side] [data-viewer-edit]');
+  await app.click('[data-tabs-side] [data-viewer-edit]');
   await app.waitFor('[data-edit-row]', 5000);
   await until('the lighter copy', async () => (await imageStyle())?.src.startsWith('blob:'), 8000);
-  check('editing opens a row under the bar, and says so of the image', await app.exists('[data-file-side] [data-viewer-editing]'));
+  check('editing opens a row under the bar, and says so of the image', await app.exists('[data-tabs-side] [data-viewer-editing]'));
   check('nothing can be kept before something is changed', await app.exec(`return document.querySelector('[data-edit-keep]').disabled`));
   await app.screenshot('image-editing-1-row');
 
@@ -174,11 +174,11 @@ try {
   check('the one edited is as it was', before.hash === shield.hash && before.width === W && before.height === H && before.added === shield.added);
   await until('the copy in the side', async () => (await sideFile()) === copy.hash, 8000);
   check('the side shows the copy, and the row is gone', !(await app.exists('[data-edit-row]')));
-  await until('the copy drawn', () => app.exec(`const c = document.querySelector('[data-file-side] [data-viewer-image] canvas'); return c?.dataset.drawn ? c.width : 0`), 10000);
+  await until('the copy drawn', () => app.exec(`const c = document.querySelector('[data-tabs-side] [data-viewer-image] canvas'); return c?.dataset.drawn ? c.width : 0`), 10000);
   await app.screenshot('image-editing-3-kept');
 
   // ---- the copy edited: made from the copy ----
-  await app.click('[data-file-side] [data-viewer-edit]');
+  await app.click('[data-tabs-side] [data-viewer-edit]');
   await app.waitFor('[data-edit-row]', 5000);
   await app.click('[data-edit-flip="y"]');
   await sleep(150);
@@ -188,7 +188,7 @@ try {
   check('an edit of a copy is made from the copy', second.madeFrom === copy.hash, second.madeFrom);
 
   // ---- an edit left ----
-  await app.click('[data-file-side] [data-viewer-edit]');
+  await app.click('[data-tabs-side] [data-viewer-edit]');
   await app.waitFor('[data-edit-row]', 5000);
   await editing('set(arguments[0])', { contrast: 120 });
   await sleep(150);
@@ -200,7 +200,7 @@ try {
   await app.clickText('dialog footer button', 'Leave');
   await app.waitGone('[data-edit-row]', 3000);
   check('left, nothing is kept', (await listing()).length === files);
-  await app.click('[data-file-side] [data-viewer-edit]');
+  await app.click('[data-tabs-side] [data-viewer-edit]');
   await app.waitFor('[data-edit-row]', 5000);
   await app.press('Escape');
   await app.waitGone('[data-edit-row]', 3000);

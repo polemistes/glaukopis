@@ -132,12 +132,12 @@
     "chat": ["ChatHost.svelte", "ChatPanel.svelte", "chat.svelte.ts"],
     "pages": ["before.ts", "index.ts"],
     "viewer": [
-      "FileSide.svelte",
       "ImageView.svelte",
       "LibraryTrees.svelte",
       "MarkPart.svelte",
       "PdfView.svelte",
       "PrintRangeDialog.svelte",
+      "TabsSide.svelte",
       "ViewerBar.svelte",
       "to-notebook.svelte.ts",
       "viewers.svelte.ts"

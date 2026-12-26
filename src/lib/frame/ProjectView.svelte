@@ -75,7 +75,7 @@
   import SideBySideButton from './SideBySideButton.svelte';
   import SideTabs from './SideTabs.svelte';
   import SideView from './SideView.svelte';
-  import FileSide from '$lib/viewer/FileSide.svelte';
+  import TabsSide from '$lib/viewer/TabsSide.svelte';
   import FilePath from './FilePath.svelte';
   import PanelRight from '@lucide/svelte/icons/panel-right';
   import type { Target } from '$lib/api/documents';
@@ -93,7 +93,7 @@
   import { openProjects, type OpenProject } from '$lib/opened/open-projects.svelte';
   import { panes } from '$lib/sides/panes.svelte';
   import { sideApis } from '$lib/opened/side-api.svelte';
-  import { besideOnArrival, isFile, isMap, sides } from '$lib/sides/sides.svelte';
+  import { besideOnArrival, isMap, isTabs, sides } from '$lib/sides/sides.svelte';
   import type { MapSide, SideSpec } from '$lib/api/arrangement';
 
   // ---- the arrangement, as it was kept and as it changes ----
@@ -137,13 +137,13 @@
     });
   });
 
-  // A file side of a project that is gone, deleted or in the trash, closes,
+  // A side with tabs of a project that is gone, deleted or in the trash, closes,
   // so that its sources are not kept for a project that is not there. It
   // depends on the list of projects and the sides.
   $effect(() => {
     if (!projects.loaded) return;
     const ids = new Set(projects.list.map((p) => p.id));
-    const gone = sides.sides.filter((s) => isFile(s) && s.project && !ids.has(s.project));
+    const gone = sides.sides.filter((s) => isTabs(s) && s.project && !ids.has(s.project));
     if (gone.length) untrack(() => gone.forEach((s) => closeSideOf(s.key)));
   });
 
@@ -152,7 +152,7 @@
   // depends on those alone; scrolling a tab does not change it.
   $effect(() => {
     const side = sides.active;
-    if (isFile(side)) {
+    if (isTabs(side)) {
       const tab = sides.activeTab(side.key);
       if (!tab) return;
       const place = {
@@ -190,7 +190,7 @@
     if (route.view === 'file') {
       untrack(() => {
         const side = sides.active;
-        if (isFile(side) && sides.activeTab(side.key)?.file === route.file) {
+        if (isTabs(side) && sides.activeTab(side.key)?.file === route.file) {
           // Among the tabs of the project named, where one is: else it is shown there.
           if (!route.project || side.project === route.project) return;
         }
@@ -257,7 +257,7 @@
       // Beside a project that has just come, what stands here may be about to go with it: wait.
       if (isMap(other) && other.arriving) continue;
       const beside: Beside | null =
-        isFile(other) && other.project === spec.project
+        isTabs(other) && other.project === spec.project
           ? { kind: 'tabs' }
           : isMap(other) && other.project === spec.project && other.at
             ? { kind: 'map', at: other.at, mode: other.mode }
@@ -408,11 +408,11 @@
 
   /**
    * Prints what the side that has the focus shows: a
-   * file side its file; else the document of the side.
+   * side with tabs its file; else the document of the side.
    */
   async function printActive() {
     const shown = sides.active;
-    if (isFile(shown)) return fileSideViews[shown.key]?.print();
+    if (isTabs(shown)) return tabsSideViews[shown.key]?.print();
     if (active && project)
       await printDocument(project, active.project, activeDocument, { side: active.key });
   }
@@ -641,7 +641,7 @@
     for (const spec of sides.maps.filter((s) => s.project === id)) closeSideOf(spec.key);
   }
 
-  /** Every side of a project closes, its file sides too: before it goes to the trash. */
+  /** Every side of a project closes, its sides with tabs too: before it goes to the trash. */
   function closeAllOf(id: string) {
     for (const spec of sides.sides.filter((s) => s.project === id)) closeSideOf(spec.key);
   }
@@ -723,10 +723,10 @@
     sides.open(id, at ?? PROJECT);
   }
 
-  /** The file sides as they are drawn, by their keys: Ctrl+W closes the tab one shows. */
-  const fileSideViews: Record<string, FileSide | undefined> = {};
+  /** The sides with tabs as they are drawn, by their keys: Ctrl+W closes the tab one shows. */
+  const tabsSideViews: Record<string, TabsSide | undefined> = {};
 
-  /** Shows a file of the library in a side, as its tree chooses it: as a tab, or the side made a file side. */
+  /** Shows a file of the library in a side, as its tree chooses it: as a tab, or the side made one with tabs. */
   function fileIn(spec: SideSpec, hash: string) {
     sides.showFileIn(spec.key, hash);
   }
@@ -1001,12 +1001,12 @@
       'side-changes': () => documentPane.toggleReview(),
       'side-panel': () => panes.toggleDocument(),
       'side-by-side': () => sideBySideMenu(),
-      // On a file side, the tab shown closes first, and the side with its last.
+      // On a side with tabs, the tab shown closes first, and the side with its last.
       'close-side': {
         run: () => {
           const side = sides.active;
           if (!side) return;
-          const shown = isFile(side) ? fileSideViews[side.key] : undefined;
+          const shown = isTabs(side) ? tabsSideViews[side.key] : undefined;
           if (shown) shown.closeShown();
           else closeSideOf(side.key);
         },
@@ -1155,8 +1155,8 @@
             onclose={() => closeSideOf(spec.key)}
           />
         {:else}
-          <FileSide
-            bind:this={fileSideViews[spec.key]}
+          <TabsSide
+            bind:this={tabsSideViews[spec.key]}
             {spec}
             count={sides.sides.length}
             active={i === sides.index}

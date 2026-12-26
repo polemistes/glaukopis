@@ -20,7 +20,7 @@ export const FILE: Range = { least: 0.05, most: 8, grain: 1000 };
 
 /** The steps offered for the pages of a document, beside fitting the width. */
 export const ZOOMS = [0.5, 0.75, 1, 1.25, 1.5, 2] as const;
-/** The steps the menu of a file side offers, each twice the one before. */
+/** The steps the menu of a side with tabs offers, each twice the one before. */
 export const FILE_ZOOMS = [0.125, 0.25, 0.5, 1, 2, 4] as const;
 /** How much one key zooms the pages of a document. */
 export const STEP = 0.1;

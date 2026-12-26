@@ -603,7 +603,7 @@ try {
         inDetails: !!r.closest('.files-view .detail'),
         pane: document.querySelector('.file-pane')?.dataset.file ?? null,
         width: Math.round(document.querySelector('.files-view .detail').getBoundingClientRect().width),
-        sides: document.querySelectorAll('[data-file-side], [data-side-key]').length,
+        sides: document.querySelectorAll('[data-tabs-side], [data-side-key]').length,
         place: location.hash,
       } : null;`);
   const detailsWidth = await app.exec(`return Math.round(document.querySelector('.files-view .detail').getBoundingClientRect().width)`);

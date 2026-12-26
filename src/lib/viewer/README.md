@@ -5,7 +5,7 @@ library.
 
 | File | What it does |
 | --- | --- |
-| `FileSide.svelte`, `TabRow.svelte` | The side, and its tabs |
+| `TabsSide.svelte`, `TabRow.svelte` | The side, and its tabs |
 | `PdfView.svelte`, `PageText.svelte`, `ImageView.svelte`, `picture.ts` | The pages of a PDF with their text over them, an image, and how a picture is drawn |
 | `ViewerBar.svelte`, `PlacesPopover.svelte`, `bookmarks.ts`, `LibraryTrees.svelte` | The bar, bookmarks and contents, and the files to choose from |
 | `to-notebook.svelte.ts`, `MarkPart.svelte` | *To the Inbox*: words or a part of a page |

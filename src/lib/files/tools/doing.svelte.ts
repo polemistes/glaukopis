@@ -312,7 +312,7 @@ export function profileIn(hash: string, name?: string): ProjectInfo[] {
   return projects.list.filter((p) => (p.profiles ?? []).includes(hash));
 }
 
-/** Whether the tabs of a project's file side, as they were kept, hold the file. */
+/** Whether the tabs beside a project's text, as they were kept, hold the file. */
 function inTabs(sources: unknown, hash: string): boolean {
   const tabs = (sources as { tabs?: unknown } | null | undefined)?.tabs;
   return Array.isArray(tabs) && tabs.some((tab) => (tab as { file?: unknown })?.file === hash);
@@ -320,7 +320,7 @@ function inTabs(sources: unknown, hash: string): boolean {
 
 /**
  * The projects that use a file: those in which it is a
- * figure, a font they are set in or the profile of a press they carry, and those that have it in the tabs of their file side, by what
+ * figure, a font they are set in or the profile of a press they carry, and those that have it in the tabs beside their text, by what
  * each said when it was last saved, without opening any.
  */
 export function usedIn(hash: string): ProjectInfo[] {

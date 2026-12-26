@@ -1,5 +1,5 @@
 // Sources in tabs (docs/plans/sources-in-tabs-bookmarks-and-the-scrolling-of-pages.md): the
-// files read beside a text are the tabs of a file side, each at a place of its own, the sources
+// files read beside a text are the tabs of a side with tabs, each at a place of its own, the sources
 // of the document beside it; they follow the document beside, stay when its map closes, and come
 // back with the window. Bookmarks are of the file, the same in every document; the file's own
 // contents beside them.
@@ -31,18 +31,18 @@ const until = async (what, test, ms = 10000) => {
     await sleep(120);
   }
 };
-/** What the window shows: the kinds of its sides, the tabs of the file side, the page its bar says, the document its cell names. */
+/** What the window shows: the kinds of its sides, the tabs of the side with tabs, the page its bar says, the document its cell names. */
 const shown = (app) =>
   app.exec(`
-    const side = document.querySelector('[data-file-side]');
+    const side = document.querySelector('[data-tabs-side]');
     const tabs = side ? Array.from(side.querySelectorAll('[data-tab]')) : [];
     const pages = side?.querySelector('[data-viewer-pages]');
     return {
-      kinds: Array.from(document.querySelectorAll('[data-side-key]')).map((s) => (s.matches('[data-file-side]') ? 'file' : 'map')),
+      kinds: Array.from(document.querySelectorAll('[data-side-key]')).map((s) => (s.matches('[data-tabs-side]') ? 'tabs' : 'map')),
       tabs: tabs.map((t) => t.dataset.tabFile),
       ids: tabs.map((t) => t.dataset.tab),
       active: tabs.find((t) => t.getAttribute('aria-selected') === 'true')?.dataset.tab ?? null,
-      file: side?.dataset.fileSide ?? null,
+      file: side?.dataset.tabsSide ?? null,
       page: Number(side?.querySelector('[data-viewer-page]')?.dataset.viewerPage ?? 0),
       scrolled: pages ? Math.round(pages.scrollTop) : null,
       drawn: side ? side.querySelectorAll('.page[data-page] canvas[data-drawn]').length : 0,
@@ -51,7 +51,7 @@ const shown = (app) =>
       focused: !!side?.classList.contains('focused') || document.querySelectorAll('[data-side-key]').length === 1,
       empty: side?.textContent.includes('No files here yet') ?? false,
     };`);
-const clickTab = (app, id) => app.click(`[data-file-side] [data-tab="${id}"]`);
+const clickTab = (app, id) => app.click(`[data-tabs-side] [data-tab="${id}"]`);
 const anotherProject = async (app, name) => {
   await app.click('.top button[data-side-by-side]');
   await sleep(300);
@@ -85,8 +85,8 @@ try {
     const got = await shown(app);
     return got.tabs.length === 1 && got.drawn ? got : null;
   }, 20000);
-  check('a file comes beside the map, as the one tab of a file side', s.kinds.join() === 'map,file' && s.tabs.join() === hashes.structure, s.kinds.join());
-  check('the file side has the focus, and its cell names the document', s.focused && s.project === 'Wrath', String(s.project));
+  check('a file comes beside the map, as the one tab of a side with tabs', s.kinds.join() === 'map,tabs' && s.tabs.join() === hashes.structure, s.kinds.join());
+  check('the side with tabs has the focus, and its cell names the document', s.focused && s.project === 'Wrath', String(s.project));
 
   await app.exec(`window.__glaukopisViewer.show(arguments[0])`, hashes.porson);
   s = await until('a second tab', async () => ((await shown(app)).tabs.length === 2 ? shown(app) : null));
@@ -102,7 +102,7 @@ try {
   const [first, second, third] = s.ids;
   check('the same file again in a tab of its own, after the one shown', s.tabs.join() === [hashes.structure, hashes.structure, hashes.porson].join() && s.active === second);
   await until('its pages', async () => (await shown(app)).drawn > 0, 15000);
-  await app.click('[data-file-side] [data-viewer-pages]');
+  await app.click('[data-tabs-side] [data-viewer-pages]');
   await app.press('PageDown');
   await until('page 2 in the second tab', async () => (await shown(app)).page === 2);
   await sleep(600);
@@ -120,7 +120,7 @@ try {
   check('the second tab of the same file is at its own place, page 2', s.page === 2 && s.scrolled > 0, `page ${s.page}, scrolled ${s.scrolled}`);
 
   // ---- the keys of the tabs ----
-  await app.click('[data-file-side] [data-viewer-pages]');
+  await app.click('[data-tabs-side] [data-viewer-pages]');
   await app.keys(['Control', 'PageDown']);
   await sleep(400);
   check('Ctrl+PageDown shows the next tab', (await shown(app)).active === third);
@@ -129,7 +129,7 @@ try {
   check('Ctrl+PageUp the one before', (await shown(app)).active === second);
 
   // ---- the plus adds a file from the library ----
-  await app.click('[data-file-side] [data-tab-add]');
+  await app.click('[data-tabs-side] [data-tab-add]');
   await app.waitFor('[data-file-chooser]', 5000);
   const chooserWords = await app.exec(`return document.querySelector('[data-file-chooser]')?.closest('dialog')?.textContent ?? ''`);
   check('the plus asks for files to add to the tabs', chooserWords.includes('Add files to the tabs'));
@@ -146,17 +146,17 @@ try {
   check('the plus adds a file, an image here, in a tab', s.tabs.includes(hashes.owl) && s.file === hashes.owl);
   await app.screenshot('sources-1-tabs');
 
-  // ---- the map closes: the file side keeps its document ----
+  // ---- the map closes: the side with tabs keeps its document ----
   await app.click('.top .cell:not(:has([data-file])) [data-close-side]');
   s = await until('one side', async () => ((await shown(app)).kinds.length === 1 ? shown(app) : null));
-  check('with the map closed, the file side stays and still names the document', s.kinds.join() === 'file' && s.project === 'Wrath' && s.tabs.length === 4, String(s.project));
+  check('with the map closed, the side with tabs stays and still names the document', s.kinds.join() === 'tabs' && s.project === 'Wrath' && s.tabs.length === 4, String(s.project));
 
   // ---- another document beside: the tabs follow it ----
   await anotherProject(app, 'Odyssey');
   s = await until('Odyssey beside', async () => ((await shown(app)).project === 'Odyssey' ? shown(app) : null));
-  check('another document beside, the file side shows its sources, none yet', s.kinds.length === 2 && s.tabs.length === 0 && s.empty, `${s.kinds.join()}, ${s.tabs.length} tabs`);
+  check('another document beside, the side with tabs shows its sources, none yet', s.kinds.length === 2 && s.tabs.length === 0 && s.empty, `${s.kinds.join()}, ${s.tabs.length} tabs`);
   await app.screenshot('sources-2-after-switch');
-  await app.click('[data-file-side]');
+  await app.click('[data-tabs-side]');
   await anotherProject(app, 'Wrath');
   s = await until('Wrath beside again', async () => {
     const got = await shown(app);
@@ -170,7 +170,7 @@ try {
     const got = await shown(app);
     return got.active === second && got.page === 2 && got.drawn ? got : null;
   });
-  await app.click('[data-file-side] [data-viewer-pages]');
+  await app.click('[data-tabs-side] [data-viewer-pages]');
   await app.keys(['Control', 'Shift', 'b']);
   await app.waitFor('[data-viewer-places-list] [data-bookmark-name]', 3000);
   const offered = await app.exec(`return document.querySelector('[data-bookmark-name]').value`);
@@ -182,15 +182,15 @@ try {
   check('the file’s own contents are listed under the bookmarks', contents.length === 4 && /Beginnings/.test(contents[0]), contents.join(' | '));
   await app.press('Escape');
   await sleep(300);
-  await app.click('[data-file-side] [data-viewer-pages]');
+  await app.click('[data-tabs-side] [data-viewer-pages]');
   await app.press('Home');
   await until('page 1', async () => (await shown(app)).page === 1);
-  await app.click('[data-file-side] [data-viewer-places]');
+  await app.click('[data-tabs-side] [data-viewer-places]');
   await app.waitFor('[data-viewer-places-list] [data-bookmark-go]', 3000);
   await app.click('[data-viewer-places-list] [data-bookmark-go]');
   s = await until('the bookmark’s place', async () => ((await shown(app)).page === 2 ? shown(app) : null));
   check('a bookmark goes to its place', s.page === 2 && s.scrolled > 0, `page ${s.page}`);
-  await app.click('[data-file-side] [data-viewer-places]');
+  await app.click('[data-tabs-side] [data-viewer-places]');
   await app.waitFor('[data-viewer-places-list] [data-bookmark-menu]', 3000);
   await app.click('[data-viewer-places-list] [data-bookmark-menu]');
   await app.clickText('.menu [role="menuitem"]', 'Rename');
@@ -202,7 +202,7 @@ try {
   await app.press('Escape');
   await sleep(300);
   // In another document, the same file has the same bookmark.
-  await app.click('[data-file-side]');
+  await app.click('[data-tabs-side]');
   await anotherProject(app, 'Odyssey');
   await until('Odyssey beside', async () => (await shown(app)).project === 'Odyssey');
   await app.exec(`window.__glaukopisViewer.show(arguments[0])`, hashes.structure);
@@ -210,7 +210,7 @@ try {
     const got = await shown(app);
     return got.file === hashes.structure && got.drawn ? got : null;
   }, 15000);
-  await app.click('[data-file-side] [data-viewer-places]');
+  await app.click('[data-tabs-side] [data-viewer-places]');
   await app.waitFor('[data-viewer-places-list]', 3000);
   const there = await app.exec(`return Array.from(document.querySelectorAll('[data-bookmark] .name')).map((n) => n.textContent.trim())`);
   check('the bookmark is there from another document', there.join() === 'The second section', there.join());
@@ -219,7 +219,7 @@ try {
   await until('the heading’s page', async () => (await shown(app)).page === 2);
   check('a heading of the contents goes to its page', true);
   // Removed, it is gone everywhere.
-  await app.click('[data-file-side] [data-viewer-places]');
+  await app.click('[data-tabs-side] [data-viewer-places]');
   await app.waitFor('[data-viewer-places-list] [data-bookmark-menu]', 3000);
   await app.click('[data-viewer-places-list] [data-bookmark-menu]');
   await app.clickText('.menu [role="menuitem"]', 'Remove');
@@ -227,7 +227,7 @@ try {
   check('a bookmark removed from its menu is gone', (await app.exec(`return document.querySelector('[data-viewer-places-list]')?.textContent.includes('No bookmarks yet')`)) === true);
   await app.press('Escape');
   await sleep(300);
-  await app.click('[data-file-side]');
+  await app.click('[data-tabs-side]');
   await anotherProject(app, 'Wrath');
   await until('Wrath beside, once more', async () => {
     const got = await shown(app);
@@ -261,7 +261,7 @@ try {
   check('the window comes back with the map and its sources in four tabs', s.tabs.length === 4 && s.project === 'Wrath', `${s.kinds.join()}, ${s.tabs.length} tabs`);
   check('the tab shown last is shown, at its place', s.active === s.ids[1] && s.page === 2, `page ${s.page}`);
   await app.screenshot('sources-3-as-left');
-  check('the row of tabs is called Tabs', (await app.exec(`return document.querySelector('[data-file-side] [role="tablist"]')?.getAttribute('aria-label')`)) === 'Tabs');
+  check('the row of tabs is called Tabs', (await app.exec(`return document.querySelector('[data-tabs-side] [role="tablist"]')?.getAttribute('aria-label')`)) === 'Tabs');
 
   // ---- the document's tabs, from Split view, as they were ----
   await app.click('.top .cell:has([data-file]) [data-close-side]');
@@ -273,16 +273,16 @@ try {
     const got = await shown(app);
     return got.tabs.length === 4 && got.drawn ? got : null;
   }, 15000);
-  check("Split view's The document's tabs opens them as they were", s.kinds.join() === 'map,file' && s.project === 'Wrath' && s.active === s.ids[1] && s.page === 2, `${s.kinds.join()}, page ${s.page}`);
+  check("Split view's The document's tabs opens them as they were", s.kinds.join() === 'map,tabs' && s.project === 'Wrath' && s.active === s.ids[1] && s.page === 2, `${s.kinds.join()}, page ${s.page}`);
 
   // ---- Ctrl+W closes a tab, and the side with its last ----
-  await app.click('[data-file-side] [data-viewer-pages]');
+  await app.click('[data-tabs-side] [data-viewer-pages]');
   await app.keys(['Control', 'w']);
   await sleep(500);
   s = await shown(app);
-  check('Ctrl+W on a file side closes the tab shown', s.tabs.length === 3 && s.kinds.length === 2, `${s.tabs.length} tabs`);
+  check('Ctrl+W on a side with tabs closes the tab shown', s.tabs.length === 3 && s.kinds.length === 2, `${s.tabs.length} tabs`);
   for (let i = 0; i < 3; i++) {
-    await app.click('[data-file-side] [data-tab][aria-selected="true"] ~ [data-tab-close], [data-file-side] [data-tab-cell].shown [data-tab-close]');
+    await app.click('[data-tabs-side] [data-tab][aria-selected="true"] ~ [data-tab-close], [data-tabs-side] [data-tab-cell].shown [data-tab-close]');
     await sleep(400);
   }
   s = await shown(app);
@@ -292,13 +292,13 @@ try {
   const layout = () =>
     app.exec(`return Array.from(document.querySelectorAll('[data-side-key]')).map((p, i) => {
       const cell = document.querySelector('.top .cell[data-side="' + i + '"]');
-      return p.matches('[data-file-side]')
+      return p.matches('[data-tabs-side]')
         ? 'file:' + (cell?.querySelector('[data-path][data-file]')?.dataset.projectName ?? '')
         : (p.querySelector('.diagram') ? 'diagram' : p.querySelector('.text-view') ? 'text' : '?') + ':' + (cell?.querySelector('[data-crumb-last] .name')?.textContent.trim() ?? '');
     })`);
   /** Opens a document from the start screen, the map of the window having the focus, so that the window is let go first. */
   const fromStart = async (name) => {
-    await app.click('[data-side-key]:not([data-file-side])');
+    await app.click('[data-side-key]:not([data-tabs-side])');
     await until('the place of the map', async () => (await app.exec('return location.hash')).startsWith('#/project/'), 5000);
     await app.openProject(name);
     await sleep(1500);
@@ -342,7 +342,7 @@ try {
   const odyssey = await app.execAsync(`return (await window.__TAURI_INTERNALS__.invoke('project_list')).find((p) => p.name === 'Odyssey').id`);
   const wrath = await app.execAsync(`return (await window.__TAURI_INTERNALS__.invoke('project_list')).find((p) => p.name === 'Wrath').id`);
   const straight = async (id, name, count) => {
-    await app.click('[data-side-key]:not([data-file-side])');
+    await app.click('[data-side-key]:not([data-tabs-side])');
     await app.go(`#/project/${encodeURIComponent(id)}`);
     await until(`${name} in the side`, async () => (await layout()).some((x) => x.endsWith(`:${name}`)), 10000).catch(() => {});
     await until(`${name} as it was left`, async () => (await layout()).length === count, 6000).catch(() => {});

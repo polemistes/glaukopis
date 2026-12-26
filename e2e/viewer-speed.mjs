@@ -42,10 +42,10 @@ try {
 const invoke = (app, command, args = {}) =>
   app.execAsync(`return await window.__TAURI_INTERNALS__.invoke(arguments[0], arguments[1]);`, command, args);
 
-/** Waits in the page until a page of the file side has its picture, and gives the milliseconds since `since`. */
+/** Waits in the page until a page of the side with tabs has its picture, and gives the milliseconds since `since`. */
 const PICTURED = `
   const pictured = (n) => {
-    const img = document.querySelector('[data-file-side] .page[data-page="' + n + '"] canvas');
+    const img = document.querySelector('[data-tabs-side] .page[data-page="' + n + '"] canvas');
     return !!img && !!img.dataset.drawn;
   };
   const until = (test, ms = 60000) => new Promise((done, failed) => {
@@ -62,7 +62,7 @@ const PICTURED = `
 const jump = (app, page) =>
   app.execAsync(
     `${PICTURED}
-    const input = document.querySelector('[data-file-side] [data-viewer-go]');
+    const input = document.querySelector('[data-tabs-side] [data-viewer-go]');
     const start = performance.now();
     input.value = String(arguments[0]);
     input.dispatchEvent(new Event('input', { bubbles: true }));
@@ -131,13 +131,13 @@ try {
     hash,
   );
   check('the time to the first page', numbers.first > 0, `${numbers.first} ms`);
-  numbers.pages = await app.exec(`return Number(/of (\\d+)/.exec(document.querySelector('[data-file-side] [data-viewer-bar] .page')?.textContent ?? '')?.[1] ?? 0)`);
+  numbers.pages = await app.exec(`return Number(/of (\\d+)/.exec(document.querySelector('[data-tabs-side] [data-viewer-bar] .page')?.textContent ?? '')?.[1] ?? 0)`);
   await sleep(1500);
 
   // ---- scrolling: a tenth of a page every 50 ms until page 60 is passed ----
   await app.exec(`
-    const scroller = document.querySelector('[data-file-side] [data-viewer-pages]');
-    const step = document.querySelector('[data-file-side] .page[data-page="1"]').getBoundingClientRect().height / 10;
+    const scroller = document.querySelector('[data-tabs-side] [data-viewer-pages]');
+    const step = document.querySelector('[data-tabs-side] .page[data-page="1"]').getBoundingClientRect().height / 10;
     const speed = (window.__speed = { gaps: [], samples: 0, blank: 0, done: false });
     let last = 0;
     const frame = (t) => {
@@ -155,7 +155,7 @@ try {
     }, 300);
     const mover = setInterval(() => {
       scroller.scrollTop += step;
-      const page = Number(document.querySelector('[data-file-side] [data-viewer-page]')?.dataset.viewerPage ?? 0);
+      const page = Number(document.querySelector('[data-tabs-side] [data-viewer-page]')?.dataset.viewerPage ?? 0);
       if (page > 60 || scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 1) {
         clearInterval(mover);
         clearInterval(sampler);
@@ -188,15 +188,15 @@ try {
 
   // ---- a tab switched to, where there are tabs ----
   if (await app.exec(`return typeof window.__glaukopisViewer?.again === 'function'`)) {
-    const first = await app.exec(`return document.querySelector('[data-file-side] [data-tab][aria-selected="true"]')?.dataset.tab ?? ''`);
+    const first = await app.exec(`return document.querySelector('[data-tabs-side] [data-tab][aria-selected="true"]')?.dataset.tab ?? ''`);
     await app.exec(`window.__glaukopisViewer.again(arguments[0])`, hash);
     await sleep(800);
-    const second = await app.exec(`return document.querySelector('[data-file-side] [data-tab][aria-selected="true"]')?.dataset.tab ?? ''`);
+    const second = await app.exec(`return document.querySelector('[data-tabs-side] [data-tab][aria-selected="true"]')?.dataset.tab ?? ''`);
     await jump(app, 150);
     await sleep(800);
     await app.execAsync(
       `${PICTURED}
-      document.querySelector('[data-file-side] [data-tab="' + arguments[0] + '"]').click();
+      document.querySelector('[data-tabs-side] [data-tab="' + arguments[0] + '"]').click();
       await until(() => pictured(1));`,
       first,
     );
@@ -204,7 +204,7 @@ try {
     numbers.switch = await app.execAsync(
       `${PICTURED}
       const start = performance.now();
-      document.querySelector('[data-file-side] [data-tab="' + arguments[0] + '"]').click();
+      document.querySelector('[data-tabs-side] [data-tab="' + arguments[0] + '"]').click();
       await until(() => pictured(150));
       return Math.round(performance.now() - start);`,
       second,

@@ -291,7 +291,7 @@ const ENTRIES = [
   { id: 'viewer-previous', keys: 'PageUp', place: 'viewer', bound: true, notInFields: true },
   { id: 'viewer-first', keys: 'Home', place: 'viewer', bound: true, notInFields: true },
   { id: 'viewer-last', keys: 'End', place: 'viewer', bound: true, notInFields: true },
-  // The tabs of a file side, and a bookmark at the place in view.
+  // The tabs of a side with tabs, and a bookmark at the place in view.
   { id: 'viewer-tab-next', keys: 'Ctrl+PageDown', place: 'viewer', bound: true },
   { id: 'viewer-tab-previous', keys: 'Ctrl+PageUp', place: 'viewer', bound: true },
   { id: 'viewer-bookmark', keys: 'Ctrl+Shift+B', place: 'viewer', bound: true },

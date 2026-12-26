@@ -1,6 +1,6 @@
 <script lang="ts">
   /**
-   * The path over a file side: the chevron of all projects,
+   * The path over a side with tabs: the chevron of all projects,
    * as over a map side, a project chosen there opening in this side; the
    * menu of the files of the library, as over a map side, a file chosen
    * there shown in this side; then the name of the file shown, and nothing
@@ -15,7 +15,7 @@
   import { files } from '$lib/files/store.svelte';
   import { t } from '$lib/i18n';
   import { viewing } from '$lib/sides/viewing.svelte';
-  import type { FileSide } from '$lib/api/arrangement';
+  import type { TabsSide } from '$lib/api/arrangement';
   import { projects } from '$lib/projects/projects.svelte';
   import Popover from '$lib/ui/Popover.svelte';
   import { tooltip } from '$lib/ui/tooltip';
@@ -24,7 +24,7 @@
   import { viewers } from '$lib/viewer/viewers.svelte';
 
   interface Props {
-    spec: FileSide;
+    spec: TabsSide;
     /** Shows a project in this side, at its top or at an element of it. */
     onproject: (id: string, at?: string) => void;
     /** Shows a file of the library in this side. */

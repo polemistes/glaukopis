@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import source from '/docs/guide.md?raw';
-import type { FileSide, MapSide } from '$lib/api/arrangement';
+import type { TabsSide, MapSide } from '$lib/api/arrangement';
 import { partByTitle, readGuide } from './guide';
 import { HEADINGS, headingFor } from './where';
 
@@ -12,7 +12,7 @@ const map = (mode: MapSide['mode']): MapSide => ({
   mode,
   outline: false,
 });
-const file: FileSide = { kind: 'file', key: 'f', project: 'p', own: null };
+const file: TabsSide = { kind: 'tabs', key: 'f', project: 'p', own: null };
 
 describe('where Help opens', () => {
   it('opens at the part about the view the router names', () => {

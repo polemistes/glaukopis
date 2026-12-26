@@ -111,7 +111,7 @@ const shape = join(root, 'e2e/fixtures/shape.pdf');
 const grainDir = mkdtempSync(join(tmpdir(), 'glaukopis-e2e-grain-'));
 const grain = join(grainDir, 'grain.png');
 writeFileSync(grain, grainPng(400, 300));
-const side = '[data-file-side]';
+const side = '[data-tabs-side]';
 const ADDED = 'Added to the Inbox';
 
 /** The first page of the file in the side drawn, with its text over it. */
@@ -392,7 +392,7 @@ try {
   await app.waitFor(side, 10000);
   await quiet(app);
   await app.execAsync(`window.__glaukopisViewer.show(arguments[0]);`, shapeHash);
-  await until('the file of no reference shown', () => app.exec(`return document.querySelector('${side}')?.dataset.fileSide === arguments[0]`, shapeHash), 10000);
+  await until('the file of no reference shown', () => app.exec(`return document.querySelector('${side}')?.dataset.tabsSide === arguments[0]`, shapeHash), 10000);
   await pageReady(app, 1);
   await selectLines(app, 1, 'Every page has a shape');
   await app.click(`${side} [data-viewer-notebook]`);

@@ -22,7 +22,7 @@
   import { snippetImageEdit } from '$lib/pictures/edit-image.svelte';
   import { shortcuts } from '$lib/shell/keys.svelte';
   import { t } from '$lib/i18n';
-  import type { FileSide } from '$lib/api/arrangement';
+  import type { TabsSide } from '$lib/api/arrangement';
   import { sides } from '$lib/sides/sides.svelte';
   import Button from '$lib/ui/Button.svelte';
   import EmptyState from '$lib/ui/EmptyState.svelte';
@@ -44,7 +44,7 @@
   import { viewers } from './viewers.svelte';
 
   interface Props {
-    spec: FileSide;
+    spec: TabsSide;
     /** How many sides there are. */
     count: number;
     /** Whether it has the focus. */
@@ -161,7 +161,7 @@
     if (view && 'goToPlace' in view) view.goToPlace(place);
   }
 
-  /** Closes the tab shown, as Ctrl+W does on a file side; the side with its last. */
+  /** Closes the tab shown, as Ctrl+W does on a side with tabs; the side with its last. */
   export function closeShown() {
     if (tab) void closeTab(tab.id);
     else onclose();
@@ -333,7 +333,7 @@
   bind:this={pane}
   class="pane file-side"
   data-side-key={spec.key}
-  data-file-side={file}
+  data-tabs-side={file}
   style:flex-grow={grow}
   class:focused={count > 1 && active}
   onpointerdowncapture={() => sides.focus(spec.key)}

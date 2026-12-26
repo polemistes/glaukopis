@@ -1,7 +1,7 @@
 /**
  * Where a file is shown from: from the library, a
  * reference, the images, a citation or the references of a document, it
- * goes among the sources beside the text: to the file side there is, as a
+ * goes among the sources beside the text: to the side with tabs there is, as a
  * tab, or to its tab where it has one; else the other side becomes a file
  * side of the project beside it. The text one writes never gives way to the
  * source one reads.

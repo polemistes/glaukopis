@@ -265,13 +265,13 @@ try {
   const pdfHash = taken.files.find((f) => f.name.endsWith('.pdf'))?.hash;
   const owlHash = taken.files.find((f) => f.name.endsWith('.png'))?.hash;
   await app.execAsync('window.__glaukopisViewer.show(arguments[0]);', pdfHash);
-  await app.waitFor('[data-file-side] [data-viewer-print]', 20000);
+  await app.waitFor('[data-tabs-side] [data-viewer-print]', 20000);
   check(
     'the bar of a file has Print…',
-    (await app.exec(`return document.querySelector('[data-file-side] [data-viewer-print]').getAttribute('aria-label')`)) ===
+    (await app.exec(`return document.querySelector('[data-tabs-side] [data-viewer-print]').getAttribute('aria-label')`)) ===
       'Print…',
   );
-  await app.click('[data-file-side] [data-viewer-print]');
+  await app.click('[data-tabs-side] [data-viewer-print]');
   await app.waitForText('dialog[open] h2', 'Pages to print', 3000);
   await sleep(300);
   const range = await app.exec(
@@ -323,7 +323,7 @@ try {
   check('Ctrl+E does nothing on a file', !(await app.exists('dialog[open]')));
 
   await app.execAsync('window.__glaukopisViewer.show(arguments[0]);', owlHash);
-  await app.waitFor('[data-file-side] .bar', 10000);
+  await app.waitFor('[data-tabs-side] .bar', 10000);
   await sleep(1500);
   const imagePdf = join(outputDir, 'print-image.pdf');
   rmSync(imagePdf, { force: true });

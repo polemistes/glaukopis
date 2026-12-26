@@ -110,7 +110,13 @@ describe('the sides of the window', () => {
   });
 
   it('are one side at the place where it names another project, or a project kept is gone', () => {
-    const kept = { sides: [{ project: 'a', at: 'x' }, { project: 'b' }], focused: 0 } as never;
+    const kept = {
+      sides: [
+        { kind: 'map', project: 'a', at: 'x' },
+        { kind: 'map', project: 'b' },
+      ],
+      focused: 0,
+    } as never;
     const s = new Sides(new FakeSources());
     s.arrange(kept, route('c', 'e'));
     expect(maps(s.sides).map((x) => [x.project, x.at])).toEqual([['c', 'e']]);
@@ -142,9 +148,9 @@ describe('the sides of the window', () => {
     const { s, store } = withSources();
     s.open('a', 'x');
     s.showFile('f', { page: 3, at: 0 });
-    expect(s.sides.map((x) => x.kind)).toEqual(['map', 'file']);
+    expect(s.sides.map((x) => x.kind)).toEqual(['map', 'tabs']);
     expect(s.index).toBe(1);
-    expect(s.active).toMatchObject({ kind: 'file', project: 'a', own: null });
+    expect(s.active).toMatchObject({ kind: 'tabs', project: 'a', own: null });
     // The panes follow the map of the other side while the file has the focus.
     expect(s.map).toMatchObject({ project: 'a' });
     expect(s.across).toBe(false);
@@ -156,14 +162,14 @@ describe('the sides of the window', () => {
     expect(s.sides).toHaveLength(2);
   });
 
-  it('take the other of two maps for the file side, of the project that has the focus', () => {
+  it('take the other of two maps for the side with tabs, of the project that has the focus', () => {
     const { s } = withSources();
     s.open('a', 'x');
     s.beside('b', 'y');
     s.focus(s.sides[0].key);
     s.showFile('f');
-    expect(s.sides.map((x) => x.kind)).toEqual(['map', 'file']);
-    expect(s.active).toMatchObject({ kind: 'file', project: 'a' });
+    expect(s.sides.map((x) => x.kind)).toEqual(['map', 'tabs']);
+    expect(s.active).toMatchObject({ kind: 'tabs', project: 'a' });
   });
 
   it('follow the project beside, keep it when the map closes, and take the one the window was last in', () => {
@@ -181,16 +187,16 @@ describe('the sides of the window', () => {
     expect(s.lastProject).toBe('b');
     s.clear();
     s.showFile('g');
-    expect(s.active).toMatchObject({ kind: 'file', project: 'b' });
+    expect(s.active).toMatchObject({ kind: 'tabs', project: 'b' });
   });
 
   it('give a side of no project its own tabs, and give them to the first project beside it', () => {
     const { s, store } = withSources();
     s.showFile('f', { page: 4, at: 0.5 });
-    expect(s.active).toMatchObject({ kind: 'file', project: null });
+    expect(s.active).toMatchObject({ kind: 'tabs', project: null });
     expect(s.activeTab(s.active!.key)?.file).toBe('f');
     s.beside('a', 'x');
-    const file = s.sides.find((x) => x.kind === 'file')!;
+    const file = s.sides.find((x) => x.kind === 'tabs')!;
     expect(file).toMatchObject({ project: 'a', own: null });
     expect(store.of('a').tabs).toMatchObject([{ file: 'f', place: { page: 4, at: 0.5 } }]);
   });
@@ -200,13 +206,13 @@ describe('the sides of the window', () => {
     s.open('a', 'x');
     s.beside('b', 'y');
     s.showFileIn(s.sides[0].key, 'f');
-    expect(s.sides.map((x) => x.kind)).toEqual(['file', 'map']);
+    expect(s.sides.map((x) => x.kind)).toEqual(['tabs', 'map']);
     expect(s.sides[0]).toMatchObject({ project: 'b' });
     expect(store.of('b').tabs.map((t) => t.file)).toEqual(['f']);
     const one = withSources();
     one.s.open('c', 'z');
     one.s.showFileIn(one.s.sides[0].key, 'g');
-    expect(one.s.sides).toMatchObject([{ kind: 'file', project: 'c' }]);
+    expect(one.s.sides).toMatchObject([{ kind: 'tabs', project: 'c' }]);
   });
 
   it('close a tab, the side with its last, and the other tabs; open one again; step round them', () => {
@@ -248,7 +254,7 @@ describe('the sides of the window', () => {
     });
   });
 
-  it('keep a file side with the window by its project, and the project the window was last in', () => {
+  it('keep a side with tabs with the window by its project, and the project the window was last in', () => {
     const { s } = withSources();
     s.open('a', 'x');
     s.showFile('f');
@@ -259,7 +265,7 @@ describe('the sides of the window', () => {
     expect(again.sides.map((x) => x.kind)).toEqual(['map']);
     const asLeft = withSources().s;
     asLeft.arrange({ ...kept, focused: 0 }, route('a', 'x'));
-    expect(asLeft.sides).toMatchObject([{ kind: 'map' }, { kind: 'file', project: 'a' }]);
+    expect(asLeft.sides).toMatchObject([{ kind: 'map' }, { kind: 'tabs', project: 'a' }]);
     expect(asLeft.lastProject).toBe('a');
     const gone = withSources().s;
     gone.arrange({ ...kept, focused: 0 }, route('b'), (id) => id !== 'a');
@@ -274,7 +280,7 @@ describe('the sides of the window', () => {
     s.arrange(kept, { view: 'file', file: 'f', page: 2 });
     expect(s.sides).toMatchObject([
       { kind: 'map', project: 'a' },
-      { kind: 'file', project: 'a' },
+      { kind: 'tabs', project: 'a' },
     ]);
     expect(store.of('a').tabs).toMatchObject([{ file: 'f', place: { page: 2, at: 0 } }]);
   });
@@ -288,7 +294,7 @@ describe('the sides of the window', () => {
     s.arrange(kept, { view: 'file', file: 'f', project: 'b' });
     expect(s.sides).toMatchObject([
       { kind: 'map', project: 'b' },
-      { kind: 'file', project: 'b' },
+      { kind: 'tabs', project: 'b' },
     ]);
     expect(maps(s.sides)[0].arriving).toBeUndefined();
     expect(store.of('b').tabs.map((t) => t.file)).toEqual(['f']);
@@ -298,7 +304,7 @@ describe('the sides of the window', () => {
     same.s.arrange(kept, { view: 'file', file: 'f', project: 'a' });
     expect(same.s.sides).toMatchObject([
       { kind: 'map', project: 'a', at: 'x' },
-      { kind: 'file', project: 'a' },
+      { kind: 'tabs', project: 'a' },
     ]);
     expect(same.store.of('a').tabs.map((t) => t.file)).toEqual(['f']);
   });
@@ -310,34 +316,19 @@ describe('the sides of the window', () => {
     s.showFileOf('a', 'f');
     expect(s.sides).toMatchObject([
       { kind: 'map', project: 'a' },
-      { kind: 'file', project: 'a' },
+      { kind: 'tabs', project: 'a' },
     ]);
     expect(store.of('a').tabs.map((t) => t.file)).toEqual(['f']);
-  });
-
-  it('read a file side kept before it had tabs as one of no project, with its file at its page', () => {
-    const { s } = withSources();
-    s.arrange(
-      { sides: [{ kind: 'file', file: 'f', page: 7, zoom: 1.25 } as never], focused: 0 },
-      { view: 'file', file: 'f' },
-    );
-    expect(s.active).toMatchObject({ kind: 'file', project: null });
-    expect(s.activeTab(s.active!.key)).toMatchObject({
-      file: 'f',
-      place: { page: 7, at: 0 },
-      zoom: 1.25,
-    });
-    expect(s.tabs(s.active!.key).tabs).toHaveLength(1);
   });
 
   it('open the tabs of the project beside as they were, adding none', () => {
     const { s, store } = withSources();
     s.open('a', 'x');
     s.showTabs();
-    expect(s.sides).toMatchObject([{ kind: 'map' }, { kind: 'file', project: 'a' }]);
+    expect(s.sides).toMatchObject([{ kind: 'map' }, { kind: 'tabs', project: 'a' }]);
     expect(s.index).toBe(1);
     expect(store.of('a').tabs).toEqual([]);
-    // With a file side there, it gets the focus, and nothing more.
+    // With a side with tabs there, it gets the focus, and nothing more.
     s.focus(s.sides[0].key);
     s.showTabs();
     expect(s.sides).toHaveLength(2);
@@ -350,12 +341,12 @@ describe('the sides of the window', () => {
     two.showTabs();
     expect(two.sides).toMatchObject([
       { kind: 'map', project: 'a' },
-      { kind: 'file', project: 'a' },
+      { kind: 'tabs', project: 'a' },
     ]);
     // With nothing, a side of no project, or of the one the window was last in.
     const none = withSources().s;
     none.showTabs();
-    expect(none.sides).toMatchObject([{ kind: 'file', project: null }]);
+    expect(none.sides).toMatchObject([{ kind: 'tabs', project: null }]);
   });
 
   it('mark a project come from the list as arriving, and not one of the window as it was left', () => {
@@ -381,7 +372,7 @@ describe('the sides of the window', () => {
       mode: 'text',
       outline: false,
     });
-    const file: SideSpec = { kind: 'file', key: 'f', project: 'a', own: null };
+    const file: SideSpec = { kind: 'tabs', key: 'f', project: 'a', own: null };
     const tabs = { kind: 'tabs' } as const;
     const both = { kind: 'map', at: 'x', mode: 'diagram' } as const;
     expect(besideOnArrival(tabs, undefined)).toBe('tabs');
@@ -402,7 +393,7 @@ describe('the sides of the window', () => {
       mode: 'text',
       outline: false,
     };
-    const file: SideSpec = { kind: 'file', key: 'f', project: 'a', own: null };
+    const file: SideSpec = { kind: 'tabs', key: 'f', project: 'a', own: null };
     const tabs = { kind: 'tabs' } as const;
     const both = { kind: 'map', at: 'x', mode: 'diagram' } as const;
     // The tabs and the second view of the project before it went with that project.
@@ -441,7 +432,7 @@ describe('the sides of the window', () => {
     expect(twice.active).toMatchObject({ project: 'b', freed: true });
   });
 
-  it('close the sides of a project that is gone, its file side too, and forget its sources', () => {
+  it('close the sides of a project that is gone, its side with tabs too, and forget its sources', () => {
     const { s, store } = withSources();
     s.open('a', 'x');
     s.showFile('f');

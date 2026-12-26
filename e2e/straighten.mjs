@@ -42,7 +42,7 @@ async function until(probe, ok, ms = 10000) {
 const slider = (app) => app.exec(`return Number(document.querySelector('[data-edit-slider="angle"] input')?.value ?? NaN)`);
 const shown = (app) => app.exec(`return document.querySelector('[data-edit-slider="angle"] [data-amount]')?.textContent.trim() ?? null`);
 const turnOfImage = (app) =>
-  app.exec(`return document.querySelector('[data-file-side] [data-viewer-image] .box canvas')?.style.transform ?? null`);
+  app.exec(`return document.querySelector('[data-tabs-side] [data-viewer-image] .box canvas')?.style.transform ?? null`);
 
 const desk = mkdtempSync(join(tmpdir(), 'glaukopis-e2e-straighten-desk-'));
 const dataDir = mkdtempSync(join(tmpdir(), 'glaukopis-e2e-straighten-'));

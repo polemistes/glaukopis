@@ -12,11 +12,10 @@
 import { modeOf, type Route } from '$lib/state/router.svelte';
 import type { MapMode, SourceTab, Sources } from '$lib/api/arrangement';
 import type { Beside } from './layout';
-import { FILE, keptZoom } from '$lib/ui/zoom';
 import type {
   Place,
   MapSide,
-  FileSide,
+  TabsSide,
   SideSpec,
   DocumentTab,
   Arrangement,
@@ -41,13 +40,13 @@ import { sourcesStore, type SourcesOf } from './sources.svelte';
 /** Whether a side shows a project. */
 export const isMap = (side: SideSpec | null | undefined): side is MapSide => side?.kind === 'map';
 /** Whether a side shows a file. */
-export const isFile = (side: SideSpec | null | undefined): side is FileSide =>
-  side?.kind === 'file';
+export const isTabs = (side: SideSpec | null | undefined): side is TabsSide =>
+  side?.kind === 'tabs';
 
 /**
  * What comes beside a project arriving in a side, of what stood beside it
  * when it was left: its tabs, or itself the other way, where the
- * other side is free: none, a file side, or what the project it took the
+ * other side is free: none, a side with tabs, or what the project it took the
  * place of left there (`freed`). A project remembers what was not there too
  * (addendum of 2026-12-01): left with nothing beside it, it comes with
  * `nothing`, and what the other project left there is closed. Null where
@@ -62,7 +61,7 @@ export function besideOnArrival(
   if (!other) return beside?.kind ?? null;
   if (isMap(other) && !freed) return null;
   if (!beside) return freed ? 'nothing' : null;
-  if (beside.kind === 'tabs' && isFile(other)) return null;
+  if (beside.kind === 'tabs' && isTabs(other)) return null;
   return beside.kind;
 }
 
@@ -82,38 +81,24 @@ let made = 0;
 /** A key of a side, new each time: two sides of one project are told apart by it. */
 const newKey = () => `s${Date.now().toString(36)}${(made++).toString(36)}`;
 
-/** A file side of a project, or of none with tabs of its own. */
-const fileSide = (project: string | null, own: Sources | null = null): FileSide => ({
-  kind: 'file',
+/** A side with tabs of a project, or of none with tabs of its own. */
+const tabsSide = (project: string | null, own: Sources | null = null): TabsSide => ({
+  kind: 'tabs',
   key: newKey(),
   project,
   own: project ? null : (own ?? emptySources()),
 });
 
-/**
- * A side as it is kept, read with care: what is not a side is none. A side
- * kept before files were shown is a map; a file side kept before it had
- * tabs is one of no project, with one tab at its page.
- */
+/** A side as it is kept, read with care: what is not a side is none. */
 function readSide(kept: unknown): SideSpec | null {
   if (!kept || typeof kept !== 'object') return null;
-  const f = kept as Partial<FileSide> & { file?: unknown; page?: unknown; zoom?: unknown };
-  if (f.kind === 'file') {
-    if (typeof f.project === 'string' && f.project) return fileSide(f.project);
-    if (typeof f.file === 'string' && f.file) {
-      const page = Number.isInteger(f.page) && (f.page as number) > 0 ? (f.page as number) : 1;
-      const tab = {
-        id: newKey(),
-        file: f.file,
-        place: { page, at: 0 },
-        zoom: keptZoom(f.zoom, FILE),
-      };
-      return fileSide(null, { tabs: [tab], active: tab.id });
-    }
-    return fileSide(null, readSources(f.own));
-  }
+  const t = kept as Partial<TabsSide>;
+  if (t.kind === 'tabs')
+    return typeof t.project === 'string' && t.project
+      ? tabsSide(t.project)
+      : tabsSide(null, readSources(t.own));
   const k = kept as Partial<MapSide>;
-  if (typeof k.project !== 'string' || !k.project) return null;
+  if (k.kind !== 'map' || typeof k.project !== 'string' || !k.project) return null;
   return {
     kind: 'map',
     key: newKey(),
@@ -145,7 +130,7 @@ export class Sides {
   split = $state(0.5);
   /** The project the window was last in. */
   lastProject = $state<string | null>(null);
-  /** Whether a project is there still: one deleted is not given a file side. */
+  /** Whether a project is there still: one deleted is not given a side with tabs. */
   exists: (project: string) => boolean = () => true;
   #sources: SourcesOf;
 
@@ -350,33 +335,33 @@ export class Sides {
 
   // ---- files in tabs ----
 
-  /** The sources a file side shows: its project's, or its own. */
-  sourcesOf(side: FileSide): Sources {
+  /** The sources a side with tabs shows: its project's, or its own. */
+  sourcesOf(side: TabsSide): Sources {
     return side.project ? this.#sources.of(side.project) : (side.own ?? emptySources());
   }
 
   /** The tabs of a side, and the one shown; none for a map side. */
   tabs(key: string): Sources {
     const side = this.byKey(key);
-    return isFile(side) ? this.sourcesOf(side) : emptySources();
+    return isTabs(side) ? this.sourcesOf(side) : emptySources();
   }
 
-  /** The tab a file side shows. */
+  /** The tab a side with tabs shows. */
   activeTab(key: string): SourceTab | undefined {
     return activeTab(this.tabs(key));
   }
 
-  #change(side: FileSide, change: (s: Sources) => Sources) {
+  #change(side: TabsSide, change: (s: Sources) => Sources) {
     if (side.project) this.#sources.change(side.project, change);
     else side.own = change(side.own ?? emptySources());
   }
 
   #changeOf(key: string, change: (s: Sources) => Sources) {
     const side = this.byKey(key);
-    if (isFile(side)) this.#change(side, change);
+    if (isTabs(side)) this.#change(side, change);
   }
 
-  /** The project a new file side shows the sources of: the map beside it, else the one the window was last in. */
+  /** The project a new side with tabs shows the sources of: the map beside it, else the one the window was last in. */
   #projectFor(beside: SideSpec | undefined): string | null {
     if (isMap(beside)) return beside.project;
     const last = this.lastProject;
@@ -384,14 +369,14 @@ export class Sides {
   }
 
   /**
-   * Shows a file of the library: in the file side there is,
+   * Shows a file of the library: in the side with tabs there is,
    * the active one first, as a new tab or in its tab where it has one; else
-   * the other side becomes a file side of the project beside it, in the
+   * the other side becomes a side with tabs of the project beside it, in the
    * place of what it showed, or one is made beside the one there is; with
-   * no side at all, the first. The file side gets the focus. Gives its key.
+   * no side at all, the first. The side with tabs gets the focus. Gives its key.
    */
   showFile(file: string, place?: Place): string {
-    const side = this.#fileSide();
+    const side = this.#tabsSide();
     this.#change(side, (s) => withFile(s, file, place).sources);
     this.#follow();
     return side.key;
@@ -404,7 +389,7 @@ export class Sides {
    * focus; else the active side shows the project, as it was left, with
    * nothing beside it but its tabs: what stood beside it when it was left
    * does not come, since the file is what was asked for. Gives the key of
-   * the file side.
+   * the side with tabs.
    */
   showFileOf(project: string, file: string, place?: Place): string {
     const own = this.sides.find((s) => isMap(s) && s.project === project);
@@ -423,29 +408,29 @@ export class Sides {
 
   /**
    * Opens the tabs of the project beside the text as they were:
-   * the file side there is gets the focus; else one is made where
+   * the side with tabs there is gets the focus; else one is made where
    * `showFile` would make it, with no tab added. Gives its key.
    */
   showTabs(): string {
-    const side = this.#fileSide();
+    const side = this.#tabsSide();
     this.#follow();
     return side.key;
   }
 
   /**
-   * The file side files go to, focused: the one there is, the active one
+   * The side with tabs that files go to, focused: the one there is, the active one
    * first; else the other side made one, of the project beside it, in the
    * place of what it showed, or one made beside the side there is; with no
    * side at all, the first.
    */
-  #fileSide(): FileSide {
+  #tabsSide(): TabsSide {
     const active = this.active;
-    const there = isFile(active) ? active : this.sides.find(isFile);
+    const there = isTabs(active) ? active : this.sides.find(isTabs);
     if (there) {
       this.focus(there.key);
       return there;
     }
-    const spec = fileSide(this.#projectFor(active));
+    const spec = tabsSide(this.#projectFor(active));
     if (!active) {
       this.sides = [spec];
       this.focused = 0;
@@ -458,19 +443,19 @@ export class Sides {
       this.focused = other;
     }
     // The side as the window holds it, so that what changes it is seen.
-    return this.sides.find((s) => s.key === spec.key) as FileSide;
+    return this.sides.find((s) => s.key === spec.key) as TabsSide;
   }
 
   /**
-   * Shows a file in a side, as the trees under its chevron do: a file side
-   * takes it as a tab; a map side becomes a file side of the project the
+   * Shows a file in a side, as the trees under its chevron do: a side with tabs
+   * takes it as a tab; a map side becomes one with tabs of the project the
    * map beside it shows, else of its own. Where that project has
-   * a file side already, the file goes there.
+   * a side with tabs already, the file goes there.
    */
   showFileIn(key: string, file: string) {
     const side = this.byKey(key);
     if (!side) return;
-    if (isFile(side)) {
+    if (isTabs(side)) {
       this.#change(side, (s) => withFile(s, file).sources);
       this.focus(key);
       return;
@@ -478,13 +463,13 @@ export class Sides {
     const i = this.indexOf(key);
     const beside = this.sides[1 - i];
     const project = isMap(beside) ? beside.project : side.project;
-    const there = this.sides.find((s) => isFile(s) && s.project === project);
-    if (isFile(there)) {
+    const there = this.sides.find((s) => isTabs(s) && s.project === project);
+    if (isTabs(there)) {
       this.#change(there, (s) => withFile(s, file).sources);
       this.focus(there.key);
       return;
     }
-    const spec = fileSide(project);
+    const spec = tabsSide(project);
     this.#change(spec, (s) => withFile(s, file).sources);
     this.sides[i] = spec;
     this.focused = i;
@@ -499,7 +484,7 @@ export class Sides {
   /** Closes a tab; the side closes with its last. */
   closeTab(key: string, id: string) {
     const side = this.byKey(key);
-    if (!isFile(side)) return;
+    if (!isTabs(side)) return;
     const before = this.sourcesOf(side);
     this.#change(side, (s) => without(s, id));
     if (before.tabs.length <= 1 && before.tabs.some((t) => t.id === id)) this.close(key);
@@ -529,7 +514,7 @@ export class Sides {
   /** Where a tab's pages were left: kept without telling what shows the tabs. */
   setPlace(key: string, id: string, place: Place) {
     const side = this.byKey(key);
-    if (!isFile(side)) return;
+    if (!isTabs(side)) return;
     if (side.project) this.#sources.place(side.project, id, place);
     else side.own = placed(side.own ?? emptySources(), id, place);
   }
@@ -546,14 +531,14 @@ export class Sides {
   }
 
   /**
-   * What follows a change of the sides: a file side beside a map
+   * What follows a change of the sides: a side with tabs beside a map
    * shows that map's project, and gives it the tabs it had of its own; the
    * project the window was last in is that of the active map, else of the
    * other side.
    */
   #follow() {
     this.sides.forEach((side, i) => {
-      if (!isFile(side)) return;
+      if (!isTabs(side)) return;
       const beside = this.sides[1 - i];
       if (!isMap(beside) || side.project === beside.project) return;
       const own = side.own;
@@ -567,7 +552,7 @@ export class Sides {
   #remember() {
     const active = this.active;
     const map = isMap(active) ? active : this.sides.find(isMap);
-    const project = map?.project ?? (isFile(active) ? active.project : null);
+    const project = map?.project ?? (isTabs(active) ? active.project : null);
     if (project && project !== this.lastProject) this.lastProject = project;
   }
 
@@ -581,7 +566,7 @@ export class Sides {
 
   /**
    * Closes a side. With none left, nothing is shown, and the window goes to
-   * the start screen. A file side whose map closes keeps its project.
+   * the start screen. A side with tabs whose map closes keeps its project.
    */
   close(key: string) {
     const i = this.indexOf(key);
@@ -592,7 +577,7 @@ export class Sides {
     this.#remember();
   }
 
-  /** Closes every side of a project that is gone, its file sides too, and forgets its sources. */
+  /** Closes every side of a project that is gone, its sides with tabs too, and forgets its sources. */
   closeProject(project: string) {
     for (const side of this.sides.filter((s) => s.project === project)) this.close(side.key);
     this.#sources.forget(project);
@@ -676,7 +661,7 @@ export class Sides {
       return;
     }
     const side = this.active;
-    if (isFile(side) && activeTab(this.sourcesOf(side))?.file === route.file) return;
+    if (isTabs(side) && activeTab(this.sourcesOf(side))?.file === route.file) return;
     this.showFile(route.file, place);
   }
 

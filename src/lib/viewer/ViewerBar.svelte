@@ -1,6 +1,6 @@
 <script lang="ts">
   /**
-   * The bar of a file side: the page in view, with the number it
+   * The bar of a side with tabs: the page in view, with the number it
    * has in print where that differs from its count; a field to go to a page
    * by either; and the zoom, in a field that takes any percent and a menu
    * of steps. Nothing of a map: no views, no writing tools. An image that

@@ -1,7 +1,7 @@
 <script lang="ts">
   /**
    * The bookmarks of a file and its own contents, in one list
-   * from the bar of a file side: *Mark this place* at the top, then the
+   * from the bar of a side with tabs: *Mark this place* at the top, then the
    * bookmarks in the order their places stand, each going to its place,
    * renamed or removed from its menu; then the contents the file carries of
    * its own headings, indented by depth, each going to the top of its page.

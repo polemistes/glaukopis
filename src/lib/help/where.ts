@@ -40,7 +40,7 @@ export function headingFor(route: Route, side: SideSpec | undefined): string | n
       return HEADINGS.surface;
     case 'file':
     case 'project': {
-      if (side?.kind === 'file') return HEADINGS.file;
+      if (side?.kind === 'tabs') return HEADINGS.file;
       if (side?.kind === 'map') return HEADINGS[side.mode];
       if (route.view === 'file') return HEADINGS.file;
       return route.mode ? HEADINGS[route.mode] : null;

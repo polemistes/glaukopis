@@ -62,8 +62,8 @@ export interface MapSide {
  * the sources of a project, the one beside it or the one the window
  * was last in; or, where there is no project at all, tabs of its own.
  */
-export interface FileSide {
-  kind: 'file';
+export interface TabsSide {
+  kind: 'tabs';
   key: string;
   /** The project whose sources it shows; none where there was none to show. */
   project: string | null;
@@ -72,7 +72,7 @@ export interface FileSide {
 }
 
 /** A side of the window: a project at an element, or a file. */
-export type SideSpec = MapSide | FileSide;
+export type SideSpec = MapSide | TabsSide;
 
 /** What the document pane shows. */
 export type DocumentTab =

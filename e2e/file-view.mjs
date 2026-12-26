@@ -33,19 +33,19 @@ const until = async (what, test, ms = 8000) => {
     await sleep(120);
   }
 };
-/** What the file side shows: its file, the page its bar says, the pages drawn. */
-const fileSide = (app) =>
+/** What the side with tabs shows: its file, the page its bar says, the pages drawn. */
+const tabsSide = (app) =>
   app.exec(`
-    const side = document.querySelector('[data-file-side]');
+    const side = document.querySelector('[data-tabs-side]');
     if (!side) return null;
     return {
-      file: side.dataset.fileSide,
+      file: side.dataset.tabsSide,
       page: Number(side.querySelector('[data-viewer-page]')?.dataset.viewerPage ?? 0),
       bar: side.querySelector('[data-viewer-bar] .page')?.textContent.trim() ?? '',
       drawn: Array.from(side.querySelectorAll('.page[data-page] canvas[data-drawn]')).filter((i) => i.dataset.drawn.startsWith('blob:')).map((i) => Number(i.closest('.page').dataset.page)),
       width: side.querySelector('.page[data-page="1"]')?.getBoundingClientRect().width ?? 0,
       lines: side.querySelectorAll('[data-page-text] .line').length,
-      kinds: Array.from(document.querySelectorAll('[data-side-key]')).map((s) => (s.matches('[data-file-side]') ? 'file' : 'map')),
+      kinds: Array.from(document.querySelectorAll('[data-side-key]')).map((s) => (s.matches('[data-tabs-side]') ? 'tabs' : 'map')),
     };
   `);
 
@@ -80,10 +80,10 @@ try {
 
   await app.execAsync(`window.__glaukopisViewer.show(arguments[0]);`, pdfHash);
   const first = await until('the first page drawn', async () => {
-    const s = await fileSide(app);
+    const s = await tabsSide(app);
     return s?.drawn.includes(1) ? s : null;
   }, 20000);
-  check('the file comes beside the map, among the sources of its document', first.kinds.join() === 'map,file', first.kinds.join());
+  check('the file comes beside the map, among the sources of its document', first.kinds.join() === 'map,tabs', first.kinds.join());
   check('the bar says the page and how many', /^Page 1 of \d+/.test(first.bar), first.bar);
   check('the first page is drawn by the core, in colour', first.drawn.includes(1));
   const cell = await app.exec(`return document.querySelector('.top .cell [data-path][data-file] [data-crumb-last] .name')?.textContent.trim()`);
@@ -91,9 +91,9 @@ try {
   const named = await app.exec(`return document.querySelector('.top .cell [data-path][data-file]')?.dataset.projectName`);
   check('and knows the document whose tabs these are, without naming it', named === 'Wrath and the hero' && !(await app.exists('.top .cell [data-path][data-file] [data-crumb="project"]')), named);
   const tabWords = await until('the tab named by its reference', async () => {
-    const tab = await app.exec(`const t = document.querySelector('[data-file-side] [data-tab][aria-selected="true"]'); return t ? { name: t.querySelector('.name').textContent.trim(), title: t.title } : null`);
+    const tab = await app.exec(`const t = document.querySelector('[data-tabs-side] [data-tab][aria-selected="true"]'); return t ? { name: t.querySelector('.name').textContent.trim(), title: t.title } : null`);
     return tab?.name === 'Lord 1960' ? tab : null;
-  }, 5000).catch(async () => app.exec(`const t = document.querySelector('[data-file-side] [data-tab][aria-selected="true"]'); return t ? { name: t.querySelector('.name').textContent.trim(), title: t.title } : null`));
+  }, 5000).catch(async () => app.exec(`const t = document.querySelector('[data-tabs-side] [data-tab][aria-selected="true"]'); return t ? { name: t.querySelector('.name').textContent.trim(), title: t.title } : null`));
   check('the tab of a file of a reference is named by it, its title and the file in the tooltip', tabWords?.name === 'Lord 1960' && /Singer of Tales/.test(tabWords?.title ?? '') && /structure\.pdf/.test(tabWords?.title ?? ''), JSON.stringify(tabWords));
   // The text of a document just made takes the focus a moment later; the place follows the side that has it.
   await app.click('[data-viewer-pages]');
@@ -109,7 +109,7 @@ try {
   await app.click('[data-viewer-pages]');
   await app.press('PageDown');
   const second = await until('page 2', async () => {
-    const s = await fileSide(app);
+    const s = await tabsSide(app);
     return s?.page === 2 ? s : null;
   });
   check('PageDown turns to the next page', second.page === 2);
@@ -117,19 +117,19 @@ try {
   const before = second.width;
   await app.keys(['Control', '-']);
   await sleep(500);
-  const smaller = await fileSide(app);
+  const smaller = await tabsSide(app);
   check('Ctrl+- makes the pages smaller', smaller.width > 0 && smaller.width < before, `${Math.round(before)} → ${Math.round(smaller.width)}`);
   await app.keys(['Control', '0']);
   await sleep(300);
   await app.press('End');
   const last = await until('the last page', async () => {
-    const s = await fileSide(app);
+    const s = await tabsSide(app);
     const count = Number(/of (\d+)/.exec(s?.bar ?? '')?.[1] ?? 0);
     return s && count && s.page === count ? s : null;
   });
   check('End goes to the last page', !!last);
   await app.press('Home');
-  await until('the first page again', async () => (await fileSide(app))?.page === 1);
+  await until('the first page again', async () => (await tabsSide(app))?.page === 1);
 
   // ---- zooming about the pointer: the wheel, the field, the menu ----
   /** What lies under a point of the view: the page, and where on it, as fractions of its size. */
@@ -187,19 +187,19 @@ try {
   const pdfOut = await under('[data-viewer-pages]', 0.3, 0.6);
   check('turned the other way, the pages zoom out', pdfOut?.width < pdfAfter?.width, `${Math.round(pdfAfter?.width)} → ${Math.round(pdfOut?.width)}`);
   await sleep(400);
-  const widthAtRest = await fileSide(app);
+  const widthAtRest = await tabsSide(app);
   check('the pages are drawn again once the zoom rests', widthAtRest.drawn.includes(1));
   // The field takes any percent.
   await app.click('[data-viewer-zoom-field]');
   await app.keys('100');
   await app.press('Enter');
   await sleep(300);
-  const hundred = (await fileSide(app)).width;
+  const hundred = (await tabsSide(app)).width;
   await app.click('[data-viewer-zoom-field]');
   await app.keys('250');
   await app.press('Enter');
   await sleep(300);
-  const twoFifty = (await fileSide(app)).width;
+  const twoFifty = (await tabsSide(app)).width;
   check('a percent written in the field zooms to it', Math.abs(twoFifty / hundred - 2.5) < 0.02, `${Math.round(hundred)} → ${Math.round(twoFifty)}`);
   const field = await app.exec(`return document.querySelector('[data-viewer-zoom-field]').value`);
   check('the field shows the percent', field === '250', field);
@@ -207,7 +207,7 @@ try {
   await app.keys('12,5');
   await app.press('Enter');
   await sleep(300);
-  const eighth = (await fileSide(app)).width;
+  const eighth = (await tabsSide(app)).width;
   check('an eighth, written with a comma', Math.abs(eighth / hundred - 0.125) < 0.01, `${Math.round(eighth)}`);
   // The menu offers the steps, and fitting to the width.
   await app.click('[data-viewer-zoom]');
@@ -216,21 +216,21 @@ try {
   check('the menu offers steps from an eighth to four times', ['12.5%', '25%', '50%', '100%', '200%', '400%'].every((p) => items.some((i) => i.startsWith(p))), items.join(' | '));
   await app.clickText('[role="menuitem"]', 'Fit width');
   await sleep(300);
-  const fitted = await fileSide(app);
+  const fitted = await tabsSide(app);
   check('fitted again from the menu', fitted.width > eighth && (await app.exec(`return document.querySelector('[data-viewer-zoom]').textContent.trim()`)) === 'Fit width');
 
   // ---- the field goes to a page ----
   await app.click('[data-viewer-go]');
   await app.keys('2');
   await app.press('Enter');
-  await until('page 2 from the field', async () => (await fileSide(app))?.page === 2);
+  await until('page 2 from the field', async () => (await tabsSide(app))?.page === 2);
   check('the field goes to a page', true);
   await app.press('Home');
   await sleep(300);
 
   // ---- the text over the page ----
   const text = await until('the text of the first page', async () => {
-    const s = await fileSide(app);
+    const s = await tabsSide(app);
     return s?.lines ? s : null;
   }, 15000);
   check('the text of the page lies over it', text.lines > 3, `${text.lines} lines`);
@@ -247,22 +247,22 @@ try {
   await app.screenshot('file-view-2-text');
   await app.exec('getSelection().removeAllRanges()');
 
-  // ---- closing the file side: the map stays ----
+  // ---- closing the side with tabs: the map stays ----
   await app.click('.top .cell:has([data-file]) [data-close-side]');
   await until('one side', async () => (await app.count('[data-side-key]')) === 1);
-  check('closing the file side leaves the map as it was', !(await app.exists('[data-file-side]')) && (await app.exists('.text-view .section')));
+  check('closing the side with tabs leaves the map as it was', !(await app.exists('[data-tabs-side]')) && (await app.exists('.text-view .section')));
 
   // ---- the document from the list, and the file beside it ----
   await app.openProject('Wrath and the hero');
   await app.waitFor('.text-view .section', 8000);
   await app.execAsync(`window.__glaukopisViewer.beside(arguments[0]);`, pdfHash);
   const beside = await until('the file beside', async () => {
-    const s = await fileSide(app);
+    const s = await tabsSide(app);
     return s?.drawn.includes(1) ? s : null;
   }, 20000);
-  check('beside, the file is in a second side, the map in the first', beside.kinds.join() === 'map,file', beside.kinds.join());
+  check('beside, the file is in a second side, the map in the first', beside.kinds.join() === 'map,tabs', beside.kinds.join());
   // The document pane, opened from the map's bar, is of the map while the file has the focus.
-  await app.click('[data-side-key]:not([data-file-side]) [data-bar] button[aria-label="Document"]').catch(() => {});
+  await app.click('[data-side-key]:not([data-tabs-side]) [data-bar] button[aria-label="Document"]').catch(() => {});
   await app.click('[data-viewer-pages]');
   await sleep(400);
   const other = await app.exec(`return document.querySelector('[data-document-of-other]')?.textContent.trim() ?? null`);
@@ -309,10 +309,10 @@ try {
   check('what is written in the field leaves the files that answer to it', sought.length === 1 && /structure/.test(sought[0]), sought.join(' | '));
   await app.press('Enter');
   const fromTree = await until('the PDF from the menu', async () => {
-    const s = await fileSide(app);
+    const s = await tabsSide(app);
     return s?.file === pdfHash && s.drawn.length ? s : null;
   }, 20000);
-  check('Enter shows the file found in that side, and the menu closes', fromTree.kinds.join() === 'map,file' && !(await app.exists('[data-files-menu]')));
+  check('Enter shows the file found in that side, and the menu closes', fromTree.kinds.join() === 'map,tabs' && !(await app.exists('[data-files-menu]')));
   // The chevron of a side has the documents alone; the menu of files stands over a map side too.
   await app.click('.top [data-path]:not([data-file]) [data-path-all]');
   await app.waitFor('[data-path-tree]', 3000);
@@ -321,10 +321,10 @@ try {
   await sleep(200);
   await app.click('[data-viewer-pages]');
   await app.execAsync(`window.__glaukopisViewer.show(arguments[0]);`, pdfHash);
-  await until('the PDF again', async () => (await fileSide(app))?.drawn.length > 0, 20000);
+  await until('the PDF again', async () => (await tabsSide(app))?.drawn.length > 0, 20000);
   await app.click('[data-viewer-pages]');
   await app.press('PageDown');
-  await until('page 2 again', async () => (await fileSide(app))?.page === 2);
+  await until('page 2 again', async () => (await tabsSide(app))?.page === 2);
   await sleep(1500);
   await app.quit();
 } catch (error) {
@@ -340,10 +340,10 @@ app = await App.launch({ dataDir, keepData: true });
 try {
   await app.installErrorHook();
   const again = await until('the two sides again', async () => {
-    const s = await fileSide(app);
+    const s = await tabsSide(app);
     return s?.kinds.length === 2 && s.drawn.length ? s : null;
   }, 20000);
-  check('the window comes back with the map and the file', again.kinds.join() === 'map,file', again.kinds.join());
+  check('the window comes back with the map and the file', again.kinds.join() === 'map,tabs', again.kinds.join());
   check('the file at the page it was left at', again.page === 2, `page ${again.page}`);
   await app.screenshot('file-view-5-as-left');
 
@@ -367,7 +367,7 @@ try {
   };
   await toProject(shapeHash);
   check('a PDF is added to the tabs of the document chosen', !!(await notice(/^Added to the tabs of Wrath and the hero$/)));
-  const stayed = await app.exec(`return { place: location.hash, sides: document.querySelectorAll('[data-file-side], [data-side-key]').length }`);
+  const stayed = await app.exec(`return { place: location.hash, sides: document.querySelectorAll('[data-tabs-side], [data-side-key]').length }`);
   check('and the library stays as it was, nothing of the window shown', stayed.place.startsWith('#/files') && stayed.sides === 0, JSON.stringify(stayed));
   const keptTabs = await until('the tabs to be kept', async () => {
     const kept = await invoke(app, 'project_sources', { id: projectId });
@@ -380,7 +380,7 @@ try {
   await app.screenshot('file-view-6-added-to-tabs');
   await app.clickText('.toast button.action', 'Show');
   const fromFiles = await until('the window with the file', async () => {
-    const s = await fileSide(app);
+    const s = await tabsSide(app);
     return s?.file === pdfHash && (await app.exec('return location.hash')).startsWith('#/file/') ? s : null;
   }, 10000).catch(() => null);
   check('Show in the notice opens the document with the file among its tabs', !!fromFiles, JSON.stringify(fromFiles));
@@ -390,8 +390,8 @@ try {
   // ---- from a citation: the file beside the text ----
   await app.openProject('Wrath and the hero');
   await app.waitFor('.text-view .section', 8000);
-  // One side, the map's: the file side closes first where the window kept two.
-  for (const key of await app.exec(`return Array.from(document.querySelectorAll('[data-file-side]')).map((s) => s.dataset.sideKey)`)) {
+  // One side, the map's: the side with tabs closes first where the window kept two.
+  for (const key of await app.exec(`return Array.from(document.querySelectorAll('[data-tabs-side]')).map((s) => s.dataset.sideKey)`)) {
     void key;
     await app.click('.top .cell:has([data-file]) [data-close-side]').catch(() => {});
     await sleep(300);
@@ -414,14 +414,14 @@ try {
   if (showButton) {
     await app.click(showButton);
     const fromCitation = await until('the file beside the text', async () => {
-      const s = await fileSide(app);
+      const s = await tabsSide(app);
       return s?.kinds.length === 2 ? s : null;
     }, 15000).catch(() => null);
     // The other side is whichever the text is not in: here the first, which the window kept from before.
-    const textStays = await app.exec(`return !!document.querySelector('[data-side-key]:not([data-file-side]) .box .text .prose, [data-side-key]:not([data-file-side]) .diagram')`);
+    const textStays = await app.exec(`return !!document.querySelector('[data-side-key]:not([data-tabs-side]) .box .text .prose, [data-side-key]:not([data-tabs-side]) .diagram')`);
     check(
       'from a citation the file comes in the other side, and the map stays',
-      [...(fromCitation?.kinds ?? [])].sort().join() === 'file,map' && textStays,
+      [...(fromCitation?.kinds ?? [])].sort().join() === 'map,tabs' && textStays,
       fromCitation?.kinds.join(),
     );
     await app.screenshot('file-view-6-from-citation');
@@ -436,7 +436,7 @@ try {
   check("Split view offers the document's tabs, and no files", offered.some((o) => /The document's tabs/.test(o)) && !offered.some((o) => /files/i.test(o)), offered.join(' | '));
   await app.press('Escape');
   await sleep(200);
-  await app.click('[data-file-side] [data-tab-add]');
+  await app.click('[data-tabs-side] [data-tab-add]');
   await app.waitFor('[data-file-chooser]', 5000);
   const choosable = () => app.exec(`return Array.from(document.querySelectorAll('[data-file-chooser] [data-choose-file]')).map((e) => e.dataset.chooseFile)`);
   const offeredFiles = await choosable();
@@ -453,7 +453,7 @@ try {
   await app.screenshot('file-view-7-chooser');
   await app.click('[data-choose-add]');
   await until('the image beside', () => app.exec(`const c = document.querySelector('[data-viewer-image] canvas'); return c?.dataset.drawn ? c.width : 0`), 10000);
-  const tabsNow = await app.exec(`return Array.from(document.querySelectorAll('[data-file-side] [data-tab]')).map((t) => t.dataset.tabFile)`);
+  const tabsNow = await app.exec(`return Array.from(document.querySelectorAll('[data-tabs-side] [data-tab]')).map((t) => t.dataset.tabFile)`);
   check('both come among the tabs in the order chosen, the last shown', tabsNow.indexOf(porsonHash) >= 0 && tabsNow.indexOf(dotHash) === tabsNow.indexOf(porsonHash) + 1, JSON.stringify(tabsNow));
 
   const errors = await app.exec('return window.__glaukopisErrors ?? []');
