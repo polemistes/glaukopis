@@ -32,8 +32,8 @@ way. Three things decide it:
 | 7 | The other kinds of file, and a part printed alone | below | |
 | 8 | The whole gone through: every test and script, the guide, and the owner's own trial | | |
 
-- **5 is next.** Its plan and its sketch are made (2026-12-25), and wait for the owner to try them. Nothing of it is built
-  before the owner's word.
+- **5 is next.** Its plan and its sketch are settled with the owner (2026-12-26). It is built by a session of its own, when the
+  owner gives it the plan.
 - **7 waits until the pages and the PDF are as they should be** (the owner, 2026-12-24).
 
 Each goes into `main` when it is finished.
@@ -73,7 +73,7 @@ In the core they are saved together, by `library/`.
 **In the code** the two are parted now, in the window (`files/`, `references/`) and in the core (`files/`,
 `references/`, with `library/` over both), with nothing changed for the writer.
 
-**Its plan is `references-and-files.md`**, with a sketch beside it. The owner tries that and decides what is not settled.
+**Its plan is `references-and-files.md`**, with a sketch beside it, settled with the owner 2026-12-26.
 
 ## A cross-reference to a place in the text
 

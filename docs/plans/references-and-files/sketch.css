@@ -20,10 +20,6 @@ button:disabled { color: var(--ink-4); opacity: .55; cursor: default; }
 /* What is of the sketch and not of the program is dark. */
 #outside { grid-column: 1 / 3; display: flex; align-items: center; gap: 6px 10px; padding: 8px 14px; color: #dfe4e2; font-size: 12.5px; flex-wrap: wrap; }
 #outside strong { font-weight: 600; margin-right: 2px; }
-#outside .label { margin-left: 10px; color: #a8b2b3; } #outside .label i { color: #dfe4e2; }
-#outside .group { display: inline-flex; background: #232a2d; border-radius: 7px; padding: 2px; }
-#outside .group button { padding: 4px 11px; border-radius: 5px; color: #c2cac9; }
-#outside .group button.on { background: #59686b; color: #fff; }
 #again { margin-left: auto; padding: 5px 11px; border: 1px solid #56646a; border-radius: 7px; }
 #wishes { width: 232px; padding: 4px 10px 12px 14px; color: #dfe4e2; overflow: auto; }
 #wishes.folded { width: 76px; } #wishes.folded ol { display: none; }

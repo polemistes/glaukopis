@@ -1,4 +1,5 @@
-// References and files as two places, and any view in a side: a sketch to try. Nothing here is of the program.
+// References and files as two places, and any view in a side: a sketch, as the owner decided it on 2026-12-26. Nothing here
+// is of the program.
 //
 // A side is told by a small object: `{ kind: 'doc', id, part }`, `{ kind: 'refs', at, sel, view }`, `{ kind: 'files', at, sel,
 // view }`, `{ kind: 'tabs', tab }` or `{ kind: 'surface', id }`. `open` has the one rule for where a thing opens. What is
@@ -23,8 +24,6 @@ function keep(what, v) {
   } catch {}
 }
 
-/** The choices of the sketch: where references and files open, how a file opens, and whether the document pane has All. */
-const opt = read('choices', { opens: 'beside', file: 'place', all: 'yes' });
 let M, S;
 
 function begin() {
@@ -46,6 +45,8 @@ function begin() {
     files: { kind: 'files', at: null, sel: null, view: null, q: '', small: false },
     naming: null,
     lastDoc: 'bread',
+    /** What the sides showed as the start screen came. */
+    left: null,
   };
 }
 
@@ -81,8 +82,9 @@ const pictureOf = (f) => (M.files[f].look ? drawn(M.files[f].look, +f.slice(1)) 
 
 // ---- where a thing opens ----
 
-/** What a side is for: something one works in, the references, or the files. */
-const group = (s) => (s.kind === 'refs' ? 'refs' : s.kind === 'files' || s.kind === 'tabs' ? 'files' : 'work');
+/** What a side is for: something one works in, the references, the files, or the files of a document in tabs. */
+const group = (s) => (['refs', 'files', 'tabs'].includes(s.kind) ? s.kind : 'work');
+const isList = (s) => s.kind === 'refs' || s.kind === 'files';
 const docNow = () => {
   const s = [S.sides[S.focus], ...S.sides].find((x) => x?.kind === 'doc');
   return s?.id ?? null;
@@ -91,22 +93,33 @@ const docNow = () => {
 /** A document that goes from its side remembers where it was, and what stood beside it. */
 function leave(i) {
   const s = S.sides[i];
-  if (s?.kind === 'doc') M.docs[s.id].was = { part: s.part, beside: S.sides[1 - i] ?? null };
+  const other = S.sides[1 - i];
+  if (s?.kind === 'doc') M.docs[s.id].was = { part: s.part, beside: other && group(other) !== 'work' ? other : null };
+}
+/** A list that has come beside something one works in stands at the left of it, and has the focus. */
+function toLeft(i) {
+  if (S.sides.length < 2 || !i || !isList(S.sides[i]) || group(S.sides[0]) !== 'work') return i;
+  S.sides.reverse();
+  S.split = 1 - S.split;
+  return 0;
 }
 
 /**
  * The one rule. A thing opens in the side that has its kind, the one with the focus first. Where none has: a document takes the
- * side with the focus; references and files leave the text, and take the other side, which is made where there is one side.
+ * side with the focus; references and files leave the text, and take the other side, which is made where there is one side, and
+ * is the one at the left. `here` is a side that was asked for.
  */
-function open(spec, { beside = false } = {}) {
+function open(spec, { beside = false, here } = {}) {
   let i;
+  let come = false;
+  S.left = null;
   // A document that is opened again comes as it was left, with what stood beside it, where no other text is in view.
   const was = spec.kind === 'doc' && !S.sides.some((s) => s.kind === 'doc' && s.id === spec.id) && M.docs[spec.id].was;
   if (was && !spec.part) spec.part = was.part;
-  if (was?.beside && !beside && !S.sides.some((s) => group(s) === 'work')) {
-    const here = S.sides.find((s) => group(s) === group(was.beside));
-    S.sides = [spec, here ?? was.beside];
-    S.focus = 0;
+  if (was?.beside && !beside && here === undefined && !S.sides.some((s) => group(s) === 'work')) {
+    const there = S.sides.find((s) => group(s) === group(was.beside)) ?? was.beside;
+    S.sides = isList(there) ? [there, spec] : [spec, there];
+    S.focus = S.sides.indexOf(spec);
     S.lastDoc = spec.id;
     return draw();
   }
@@ -115,21 +128,30 @@ function open(spec, { beside = false } = {}) {
     return 1 - S.focus;
   };
   if (!S.sides.length) i = 0;
-  else if (beside) i = other();
-  else if (opt.opens === 'active') i = S.focus;
-  else {
+  else if (here !== undefined) i = here;
+  else if (beside) {
+    i = other();
+    come = true;
+  } else {
     const g = group(spec);
     i = group(S.sides[S.focus]) === g ? S.focus : S.sides.findIndex((s) => group(s) === g);
-    if (i < 0) i = g === 'work' || group(S.sides[S.focus]) !== 'work' ? S.focus : other();
+    if (i < 0) {
+      i = g === 'work' || group(S.sides[S.focus]) !== 'work' ? S.focus : other();
+      come = true;
+    }
   }
   if (S.sides[i]?.id !== spec.id) leave(i);
+  // References and files take each other's place where that stands: the writer may have switched the sides.
+  if (S.sides[i] && isList(S.sides[i])) come = false;
   S.sides[i] = spec;
-  S.focus = i;
+  S.focus = come ? toLeft(i) : i;
   if (spec.kind === 'doc') S.lastDoc = spec.id;
   if (spec.kind === 'refs' || spec.kind === 'files') S[spec.kind] = spec;
   draw();
 }
-const openPlace = (kind, at, how) => open({ ...S[kind], at, sel: null, view: null, q: '' }, how);
+/** The references or the files as they are to be shown at a place: with the search and the look of the side that has them. */
+const atPlace = (kind, at, side) => ({ ...(side ?? [S.sides[S.focus], ...S.sides].find((s) => s?.kind === kind) ?? S[kind]), at, sel: null, view: null });
+const openPlace = (kind, at, how) => open(atPlace(kind, at, how?.beside ? S[kind] : null), how);
 const openDoc = (id, part = null, how) => open({ kind: 'doc', id, part }, how);
 
 /** The files in tabs that stand beside the document in view; with none, those of the document one was last in. */
@@ -138,17 +160,12 @@ function toTabs(f) {
   if (!tabsNow().includes(f)) tabsNow().push(f);
 }
 
-/** A file read from a list: in the list's place, or, where the side is wide, in that of what is said of it; or in a tab. */
+/** A file read from a list: in the list's place, or, where the side is wide, in that of what is said of it. */
 function readFile(i, f) {
   if (!['pdf', 'image'].includes(M.files[f].kind)) return say('Opens in another program');
   const s = S.sides[i];
-  if (opt.file === 'tab') {
-    toTabs(f);
-    S.sides[i] = { kind: 'tabs', tab: f };
-  } else {
-    s.view = f;
-    if (s.kind === 'files') s.sel = f;
-  }
+  s.view = f;
+  if (s.kind === 'files') s.sel = f;
   S.focus = i;
   draw();
 }
@@ -201,7 +218,7 @@ function drawList() {
   el.nextElementSibling.hidden = !S.listShown;
   if (!S.listShown) return;
   el.style.width = S.listWidth + 'px';
-  el.innerHTML = `<div class="head">${sign('home', 'house', 'Start screen')}${sign('list', 'panel-left', 'List', '|on')}<span class="grow"></span>${sign('new', 'plus', 'New')}</div>${threeHtml(S.list, 'which')}<div class="rows" data-scroll="list-${S.list}">${rowsHtml(S.list)}</div>`;
+  el.innerHTML = `<div class="head">${sign('home', 'house', 'Start screen')}${sign('list', 'panel-left', 'List', '|on')}<span class="grow"></span>${S.list === 'docs' ? sign('nothing', 'plus', 'New') : ''}</div>${threeHtml(S.list, 'which')}<div class="rows" data-scroll="list-${S.list}">${rowsHtml(S.list)}</div>`;
   const naming = $('.item input', el);
   if (naming) {
     naming.focus();
@@ -270,7 +287,7 @@ function sideHtml(s, i) {
   if (s.kind === 'doc') return docHtml(s, i);
   if (s.kind === 'surface') return `<div class="bar"><button class="main" data-act="nothing">${icon('plus')}<span>Card</span></button></div><div class="ground">${M.surfaces[s.id].cards.map(([t, x, y]) => `<div class="card" style="left:${x}px;top:${y}px">${t}</div>`).join('')}</div>`;
   if (s.kind === 'tabs') return tabsHtml(s) + (s.tab ? readerHtml(s.tab, false) : '');
-  return (opt.file === 'tab' && s.kind === 'files' && tabsNow().length ? tabsHtml(s) : '') + libHtml(s, i);
+  return libHtml(s, i);
 }
 
 function docHtml(s) {
@@ -285,9 +302,9 @@ function docHtml(s) {
 }
 
 const tabsHtml = (s) =>
-  `<div class="tabs">${opt.file === 'tab' ? `<button class="${s.kind === 'files' ? 'on' : ''}" data-act="place-here" data-kind="files" data-at="${S.files.at ?? ''}">${icon('file-stack')}<span class="cut">${nameOfPlace('files', S.files.at)}</span></button>` : ''}${tabsNow()
+  `<div class="tabs">${tabsNow()
     .map((f) => `<button class="${s.kind === 'tabs' && s.tab === f ? 'on' : ''}" data-act="tab" data-id="${f}"><span class="cut">${clean(fileName(f))}</span><span class="x" data-act="close-tab" data-id="${f}" title="Close">${icon('x')}</span></button>`)
-    .join('')}${opt.file === 'tab' ? '' : sign('place-here', 'plus', 'Files', `data-kind="files" data-at="${S.files.at ?? ''}"`)}</div>`;
+    .join('')}${sign('nothing', 'plus', 'Add a file')}</div>`;
 
 function readerHtml(f, inList) {
   const file = M.files[f];
@@ -303,15 +320,15 @@ function libHtml(s, i) {
   const chosen = s.sel && (refs ? M.refs : M.files)[s.sel];
   const name = nameOfPlace(s.kind, s.at);
   const rows = ids.length
-    ? ids.map((id) => (refs ? refRow(id, s.sel) : fileRow(id, s))).join('')
+    ? ids.map((id) => (refs ? refRow(id, s.sel, `data-drop="file" data-give="${id}"`) : fileRow(id, s))).join('')
     : `<div class="nothing">${s.q ? 'Nothing found' : refs ? 'Nothing in this collection yet' : 'Nothing in this folder yet'}</div>`;
   return `<div class="bar"><label class="find">${icon('search')}<input data-key="q${i}" data-in="q" data-i="${i}" placeholder="${s.at ? `Search in ${clean(name)}` : 'Search'}" value="${clean(s.q)}"></label>${sign('nothing', 'list-filter', 'Filter')}${sign('nothing', 'arrow-down-up', 'Sort')}${refs ? '' : sign('small', s.small ? 'list' : 'layout-grid', s.small ? 'List' : 'Thumbnails')}<button class="main" data-act="nothing">${icon('plus')}<span>${refs ? 'New reference' : 'Add files…'}</span></button></div>
-    <div class="lib ${chosen ? 'chosen' : ''} ${s.view ? 'reading' : ''}"><div class="entries ${s.small && !refs ? 'small' : ''}" tabindex="0" data-key="entries${i}" data-scroll="entries-${s.kind}-${s.at}">${rows}</div>${s.view ? readerHtml(s.view, true) : chosen ? `<div class="about" data-scroll="about-${s.sel}">${refs ? aboutRef(s.sel) : aboutFile(s.sel)}</div>` : ''}</div>`;
+    <div class="lib ${chosen ? 'chosen' : ''} ${s.view ? 'reading' : ''}"><div class="entries ${s.small && !refs ? 'small' : ''}" tabindex="0" data-key="entries${i}" data-scroll="entries-${s.kind}-${s.at}">${rows}</div>${s.view ? readerHtml(s.view, true) : chosen ? `<div class="about" data-scroll="about-${s.sel}" ${refs ? `data-drop="file" data-give="${s.sel}"` : ''}>${refs ? aboutRef(s.sel) : aboutFile(s.sel)}</div>` : ''}</div>`;
 }
 
-const refRow = (id, sel) => {
+const refRow = (id, sel, more = '') => {
   const r = M.refs[id];
-  return `<div class="entry ${sel === id ? 'on' : ''}" data-act="pick" data-id="${id}" data-drag="ref" data-menu="ref"><b class="cut">${clean(r.title)}</b>${r.files.length ? icon('paperclip') : '<span></span>'}<small class="cut">${clean(r.who)} · ${r.year}</small></div>`;
+  return `<div class="entry ${sel === id ? 'on' : ''}" data-act="pick" data-id="${id}" data-drag="ref" data-menu="ref" ${more}><b class="cut">${clean(r.title)}</b>${r.files.length ? icon('paperclip') : '<span></span>'}<small class="cut">${clean(r.who)} · ${r.year}</small></div>`;
 };
 const fileRow = (id, s) => {
   const f = M.files[id];
@@ -351,12 +368,12 @@ function drawPane() {
   el.hidden = !S.pane || !doc;
   if (el.hidden) return;
   const refs = S.pane === 'refs';
-  const all = opt.all === 'yes' && S.scope === 'all';
+  const all = S.scope === 'all';
   const text = JSON.stringify(M.docs[doc].parts);
   const ids = (refs ? Object.keys(M.refs) : filesIn('type:image')).filter((id) => (all || text.includes(`\\"${id}\\"`)) && has(refs ? M.refs[id].who + M.refs[id].title + M.refs[id].year : M.files[id].name, S.paneQ));
   el.innerHTML = `<div class="bar"><button class="kind ${refs ? 'on' : ''}" data-act="kind" data-v="refs" title="References">${icon('quote')}${refs ? 'References' : ''}</button><button class="kind ${refs ? '' : 'on'}" data-act="kind" data-v="images" title="Images">${icon('image')}${refs ? '' : 'Images'}</button><button class="kind" disabled>${icon('message-square')}</button><button class="kind" disabled>${icon('history')}</button><span class="grow"></span>${sign('pane', 'x', 'Close')}</div>
     <div class="of">Document <strong>${clean(M.docs[doc].name)}</strong></div>
-    <div class="tools">${opt.all === 'yes' ? `<div class="modes"><button class="${all ? '' : 'on'}" data-act="scope" data-v="used">${refs ? 'Cited' : 'Used'}</button><button class="${all ? 'on' : ''}" data-act="scope" data-v="all">All</button></div>` : ''}<label class="find">${icon('search')}<input data-key="pane" data-in="paneQ" placeholder="Search" value="${clean(S.paneQ)}"></label></div>
+    <div class="tools"><div class="modes"><button class="${all ? '' : 'on'}" data-act="scope" data-v="used">${refs ? 'Cited' : 'Used'}</button><button class="${all ? 'on' : ''}" data-act="scope" data-v="all">All</button></div><label class="find">${icon('search')}<input data-key="pane" data-in="paneQ" placeholder="Search" value="${clean(S.paneQ)}"></label></div>
     <div class="entries" data-scroll="pane-${S.pane}">${ids.map((id) => (refs ? refRow(id, S.paneSel).replace('data-act="pick"', 'data-act="pane-pick"') : `<div class="entry image ${S.paneSel === id ? 'on' : ''}" data-act="pane-pick" data-id="${id}" data-drag="file" data-menu="file"><div class="thumb">${pictureOf(id)}</div><b class="cut">${clean(M.files[id].name)}</b></div>`)).join('') || '<div class="nothing">None</div>'}</div>`;
 }
 
@@ -484,12 +501,14 @@ let menuAt = [200, 200];
 const chooseCollection = (ref) => menu(...menuAt, treeLines(M.collections, null, 0, (c) => () => toCollection(ref, c.id)));
 const chooseFolder = (f) => menu(...menuAt, treeLines(M.fileFolders, null, 0, (c) => () => toFolder(f, c.id)));
 const assign = (f) =>
-  menu(...menuAt, Object.entries(M.refs).map(([id, r]) => ['library-big', `${short(r)} · ${r.title}`, () => {
-    for (const x of Object.values(M.refs)) x.files = x.files.filter((y) => y !== f);
-    M.refs[id].files.push(f);
-    say(`Belongs to ${short(r)}`);
-    draw();
-  }]));
+  menu(...menuAt, Object.entries(M.refs).map(([id, r]) => ['library-big', `${short(r)} · ${r.title}`, () => give(f, id)]));
+/** A file is given to a reference; one that it belongs to already keeps it too. */
+function give(f, id) {
+  const r = M.refs[id];
+  if (!r.files.includes(f)) r.files.push(f);
+  say(`Belongs to ${short(r)}`);
+  draw();
+}
 function showIn(f) {
   const i = S.sides.findIndex((s) => s.kind === 'files' || (s.kind === 'refs' && s.sel && M.refs[s.sel].files.includes(f)));
   if (i < 0) return showInTab(f);
@@ -498,7 +517,7 @@ function showIn(f) {
 /** A file shown from a text or from the document pane: in a tab beside the text, as today. */
 function showInTab(f) {
   toTabs(f);
-  const i = S.sides.findIndex((s) => group(s) === 'files');
+  const i = S.sides.findIndex((s) => group(s) !== 'work');
   if (i >= 0) {
     S.sides[i] = { kind: 'tabs', tab: f };
     S.focus = i;
@@ -548,9 +567,16 @@ function removePlace(which, id) {
 
 const ACTS = {
   nothing: () => {},
+  /** The start screen, and from there back to what was in view. */
   home: () => {
-    S.sides.forEach((_, i) => leave(i));
-    S.sides = [];
+    if (S.sides.length) {
+      S.sides.forEach((_, i) => leave(i));
+      S.left = { sides: S.sides, focus: S.focus };
+      S.sides = [];
+    } else if (S.left) {
+      S.sides = S.left.sides;
+      S.focus = S.left.focus;
+    }
     draw();
   },
   list: () => {
@@ -568,17 +594,14 @@ const ACTS = {
     if (e.target.closest('#over')) drawOver(S.overFor.which);
     else draw();
   },
-  new: () => {
-    if (S.list === 'docs') return;
-    name({ which: S.list, up: null });
-  },
   'new-place': ({ kind }) => name({ which: kind, up: null }),
-  doc: ({ id, part }, e) => fromList(e, () => openDoc(id, part ?? null)),
-  surface: ({ id }, e) => fromList(e, () => open({ kind: 'surface', id })),
-  place: ({ kind, at }, e) => fromList(e, () => openPlace(kind, at || null)),
+  doc: ({ id, part }) => fromList((how) => openDoc(id, part ?? null, how)),
+  surface: ({ id }) => fromList((how) => open({ kind: 'surface', id }, how)),
+  place: ({ kind, at }) => fromList((how) => openPlace(kind, at || null, how)),
   'place-here': ({ kind, at }, e) => {
     const i = sideAt(e.target);
-    const s = { ...S[kind], at: at || null, view: null, sel: at === (S[kind].at ?? '') ? S[kind].sel : null, q: '' };
+    const was = S.sides[i];
+    const s = { ...atPlace(kind, at || null, was.kind === kind ? was : null), sel: was.kind === kind && at === (was.at ?? '') ? was.sel : null };
     S.sides[i] = S[kind] = s;
     S.focus = i;
     draw();
@@ -634,7 +657,6 @@ const ACTS = {
     tabs.splice(tabs.indexOf(id), 1);
     if (S.sides[i].tab === id) {
       if (tabs.length) S.sides[i] = { kind: 'tabs', tab: tabs[0] };
-      else if (opt.file === 'tab') S.sides[i] = S.files;
       else return closeSide(i);
     }
     draw();
@@ -650,15 +672,11 @@ const ACTS = {
 const sideAt = (el) => +(el.closest('[data-side]')?.dataset.side ?? S.focus);
 
 /** What is pressed in the list under the chevron of a path opens in that side; at the left, by the rule. */
-function fromList(e, go) {
+function fromList(go) {
   if (!S.overFor) return go();
   const { i } = S.overFor;
   shut();
-  const was = opt.opens;
-  S.focus = i;
-  opt.opens = 'active';
-  go();
-  opt.opens = was;
+  go({ here: i });
 }
 
 function drawOver(which) {
@@ -686,14 +704,6 @@ function unread(i) {
 
 document.addEventListener('click', (e) => {
   if (dragged) return;
-  const opts = e.target.closest('[data-opt] button');
-  if (opts) {
-    opt[opts.parentElement.dataset.opt] = opts.dataset.v;
-    keep('choices', opt);
-    if (opt.all === 'no') S.scope = 'used';
-    drawChoices();
-    return draw();
-  }
   const el = e.target.closest('[data-act]');
   if (!el) return;
   const { left, bottom } = el.getBoundingClientRect();
@@ -846,7 +856,7 @@ document.addEventListener('pointermove', (e) => {
   }
   if (held.kind === 'place' && under(held.d.kind === 'refs' ? M.collections : M.fileFolders, held.d.at).includes(over.dataset.at)) return;
   over.classList.add('drop');
-  held.over = { place: over.dataset.at };
+  held.over = over.dataset.give ? { give: over.dataset.give } : { place: over.dataset.at };
 });
 document.addEventListener('pointerup', () => {
   const was = held;
@@ -860,6 +870,7 @@ document.addEventListener('pointerup', () => {
   // The press that ends a drag is no click.
   setTimeout(() => (dragged = false));
   if (!was.over) return;
+  if (was.over.give) return give(was.d.id, was.over.give);
   if (was.over.place) {
     if (was.kind === 'ref') return toCollection(was.d.id, was.over.place);
     if (was.kind === 'file') return toFolder(was.d.id, was.over.place);
@@ -892,9 +903,6 @@ function caretAt(x, y) {
 
 // ---- the sketch round the program ----
 
-function drawChoices() {
-  for (const g of $$('[data-opt]')) for (const b of $$('button', g)) b.classList.toggle('on', opt[g.dataset.opt] === b.dataset.v);
-}
 const ticked = read('wishes', {});
 $('#wishes ol').innerHTML = WISHES.map((w, n) => `<li><label><input type="checkbox" data-wish="${n}" ${ticked[n] ? 'checked' : ''}><b>${n + 1}</b><span>${clean(w)}</span></label></li>`).join('');
 $('#wishes').addEventListener('change', (e) => {
@@ -908,5 +916,4 @@ $('#again').onclick = () => {
   draw();
 };
 begin();
-drawChoices();
 draw();
