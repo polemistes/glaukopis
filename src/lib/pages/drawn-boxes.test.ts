@@ -195,6 +195,16 @@ describe('what a box that is drawn is kept by', () => {
     });
   });
 
+  it('is no letter of what the program made, as the lines of a title page, which nothing can be kept by', () => {
+    const { project, a, b } = document();
+    const made: MapThing = { ...text(a, 0, 60), place: { element: a, steps: [{ made: 0 }] } };
+    expect(keptBy(project, PROJECT, page([made]), 'nothing')).toEqual({ element: PROJECT });
+    expect(keptBy(project, PROJECT, page([made, text(b, 2, 90, 4)]), 'nothing')).toEqual({
+      element: b,
+      from: { steps: [{ block: 2 }], at: 4 },
+    });
+  });
+
   it('is where a picture stands that it names, and the document on a page with nothing on it', () => {
     const { project, a, c } = document();
     const map = page([text(a, 4, 60)]);

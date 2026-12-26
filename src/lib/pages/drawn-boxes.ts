@@ -55,6 +55,7 @@ import { heldAt } from '$lib/document/documents.svelte';
 import { valueAt } from '$lib/document/laid';
 import type { Adjusted, Adjustment } from '$lib/project/model/changing/designs';
 import type { Project } from '$lib/project/model/project.svelte';
+import { isMade } from '$lib/project/model/spots';
 import { newId } from '$lib/util/id';
 import { isInText } from './boxes/contained';
 import { optionChanged } from './choosing/changing.svelte';
@@ -137,6 +138,10 @@ const isIn = (project: Project, id: string | null, over: string) =>
   !!id && (id === over || project.pathTo(id).includes(over));
 
 const things = (map: PageMap) => map.boxes.flatMap((box) => box.things);
+/** Whether something is a text of the writer's, with letters that a box can go with: not a line of a title page or of a contents, nor a number that stands by itself, which the program makes. */
+const isWritten = ({ place: { steps } }: Pick<MapThing, 'place'>) =>
+  !isMade(steps) &&
+  steps.every((step) => step !== 'number' && !(typeof step === 'object' && 'onward' in step));
 const firstLetter = (thing: MapThing) => thing.lines?.[0]?.words[0]?.[2] ?? 0;
 
 /** Whether a box has the same on every page that has it, as the design of the document says it: its letters are of no one page. */
@@ -219,13 +224,14 @@ export function letterBeside(
 ): { element: string; from: NonNullable<Adjustment['from']> } | null {
   const outside = (id: string | null) => !element || !isIn(project, id, element);
   const isSame = (box: MapBox) => isTheSame(project, at, box);
-  const middle = letterOf(map, outside, isSame);
+  const boxes = map.boxes.map((box) => ({ ...box, things: box.things.filter(isWritten) }));
+  const middle = letterOf({ ...map, boxes }, outside, isSame);
   if (middle) return { element: middle.element, from: { steps: middle.steps, at: middle.at } };
   const ofPage = things({
     ...map,
-    boxes: map.boxes.filter((box) => !isSame(box) && !box.drawn),
+    boxes: boxes.filter((box) => !isSame(box) && !box.drawn),
   });
-  const { from } = map;
+  const from = map.from && isWritten({ place: map.from }) ? map.from : undefined;
   const isDrawn =
     things(map).some((thing) => thing.place.element === from?.element) &&
     !ofPage.some((thing) => thing.place.element === from?.element);
