@@ -980,10 +980,11 @@ fn last_before(book: &Book, n: usize) -> Option<(usize, Following)> {
     all.into_iter().rev().find_map(|put| {
         let Of::Item(n) = put.of else { return None };
         let item = Some(&read.items[n]).filter(|item| item.place.element.is_some() && item.note.is_none())?;
-        // The last letter of its last line, or else the first.
+        // The last letter of its last line, which may be of more than one byte, or else the first.
         let letters = match (&put.what, &item.what) {
             (Stands::Line(line), What::Text(text)) => {
-                [line.end.saturating_sub(1).max(line.start), line.start].map(|at| text.ready.source(at))
+                let last = text.ready.text[line.start..line.end].char_indices().next_back().map_or(0, |(n, _)| n);
+                [line.start + last, line.start].map(|at| text.ready.source(at))
             }
             _ => [0; 2],
         };

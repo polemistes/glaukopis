@@ -16,7 +16,7 @@ use crate::set::book::Book;
 use crate::set::source::Spot;
 use crate::tell::map_tests::maps_are_right;
 use glaukopis_document::Document;
-use glaukopis_document::fixtures::para;
+use glaukopis_document::fixtures::{para, text};
 
 fn book(doc: &Document, design: &Design) -> Book {
     let book = Book::new(read_whole(doc, design, &Nearer::default(), STYLE, None), design.clone());
@@ -108,6 +108,18 @@ fn a_page_that_is_added_is_empty_and_the_text_goes_on_after_it() {
     assert_eq!(names(&again), names(&before));
     // Pages that are all alike stand as they are: they are not moved.
     assert!(lay(&before, 2, &Laying::Move { count: 1, to: 1 }).is_none());
+}
+
+#[test]
+fn a_page_is_put_after_text_whose_last_letter_is_of_several_bytes() {
+    let words = "οὐκ οἶδα, ὦ ἄνδρες Ἀθηναῖοι, αὐτὸς δ’ οὖν ὀλίγου ἐμαυτοῦ ἐπελαθόμην ὑπὸ";
+    let greek = doc(vec![section("a", 1, "Of a", vec![para(vec![text(words)])])]);
+    let (d, after, _) = lay_on(&greek, &design(json!({})), 1, Laying::After { id: "x".into() });
+    assert_eq!(names(&after), ["text".to_owned(), own("x")]);
+    // It can follow the text before it, and does so from the last letter there.
+    assert!(laid_of(&after, 1).unwrap().can_follow);
+    let (.., laid) = follow_on(&greek, (&d, &[]), 2, Laying::Follow { id: "n".into() });
+    assert_eq!(laid.follows.unwrap().from.at as usize, words.chars().count() - 1);
 }
 
 #[test]
