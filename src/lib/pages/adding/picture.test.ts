@@ -72,6 +72,20 @@ describe('where a picture that is drawn goes into the text', () => {
     });
   });
 
+  it('is never in what is the same on every page, as its number, however near that is', () => {
+    const { project, a, b } = document();
+    const map = page([text(a, ['name'], 60)]);
+    const number = { ...map.boxes[0], name: 'number', carries: 'element' as const, y: 500 };
+    const things = [text(b, [{ block: 0 }], 500)];
+    const drawn = { x: 60, y: 480, width: 100, height: 60 };
+    const with_ = (same: boolean) => ({
+      ...map,
+      boxes: [...map.boxes, { ...number, same, things }],
+    });
+    expect(placeFor(project, with_(false), null, drawn)?.element).toBe(b);
+    expect(placeFor(project, with_(true), null, drawn)?.element).toBe(a);
+  });
+
   it('is nowhere where the page has no text of the writer’s', () => {
     const { project } = document();
     const made = text(null, [{ made: 0 }], 100);

@@ -56,13 +56,16 @@ const away = (x: number, y: number, at: Rect) =>
     Math.max(0, at.y - y, y - (at.y + at.height)),
   );
 
-/** Of the texts that the writer wrote on a page, the one nearest to the middle of what was drawn; nothing where there is none. */
+/**
+ * Of the texts that the writer wrote on a page, the one nearest to the middle of what was drawn; nothing where there is
+ * none. Not one that is the same on every page, as its number, which would have the picture on all of them.
+ */
 export function nearestText(map: PageMap, rect: Rect): MapThing | null {
   const [x, y] = [rect.x + rect.width / 2, rect.y + rect.height / 2];
   let found: MapThing | null = null;
   let least = Infinity;
   for (const box of map.boxes)
-    for (const thing of box.things) {
+    for (const thing of box.same ? [] : box.things) {
       if (!isWriters(thing)) continue;
       const far = away(x, y, thing);
       if (far < least) [found, least] = [thing, far];
