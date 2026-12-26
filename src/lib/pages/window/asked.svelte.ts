@@ -12,6 +12,7 @@ import type { PagesLeft } from '$lib/api/pages';
 import { PROJECT } from '$lib/project/model/types';
 import { sideApis } from '$lib/opened/side-api.svelte';
 import { sides } from '$lib/sides/sides.svelte';
+import { viewing } from '$lib/sides/viewing.svelte';
 import type { MapSide } from '$lib/api/arrangement';
 import { router } from '$lib/state/router.svelte';
 import { showInTextOf } from '../going.svelte';
@@ -64,8 +65,7 @@ export function hearPagesWindow() {
     const what = asked;
     if (!what) return;
     const { project, at, text, left } = what;
-    const view = router.route.view;
-    if (view !== 'project' && view !== 'file')
+    if (!viewing.there)
       return openFor(what, (mode) => router.go({ view: 'project', project, at, mode }));
     const side = sideOf(what);
     if (!side) return openFor(what, (mode) => sides.beside(project, at, mode));

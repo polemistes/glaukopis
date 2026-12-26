@@ -287,7 +287,6 @@ status-progress = Wie weit die Karte ist
 
 ## The path over each side, and the sides (stage 4 of the list, the path and the window as it was left)
 # The chevron at the start of a path, which opens the menu of all projects.
-project-all-projects-menu = Alle Projekte
 # The crumb … in a path too long for its cell, whose menu has the crumbs hidden behind it.
 project-path-hidden = Mehr vom Pfad
 project-switch-sides = Seiten tauschen

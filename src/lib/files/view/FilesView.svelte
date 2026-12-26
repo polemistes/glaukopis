@@ -83,9 +83,11 @@
   interface Props {
     /** All that the view shows: where it is, what is selected, and how it was left. */
     showing: FilesShown;
+    /** Whether the side it stands in has the focus: its keys hold only then. */
+    focused?: boolean;
   }
 
-  let { showing = $bindable() }: Props = $props();
+  let { showing = $bindable(), focused = true }: Props = $props();
 
   let searchField = $state<HTMLInputElement>();
   let list = $state<ReturnType<typeof FileList>>();
@@ -589,12 +591,15 @@
     showing.unassignedOnly = false;
   }
 
-  // The keys of the files, while they are shown: see `shell/keys`.
+  // The keys of the files, while their side has the focus: see `shell/keys`.
   onMount(() =>
     shortcuts.bind({
-      'files-find': () => {
-        searchField?.focus();
-        searchField?.select();
+      'files-find': {
+        run: () => {
+          searchField?.focus();
+          searchField?.select();
+        },
+        when: () => focused,
       },
     }),
   );

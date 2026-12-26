@@ -452,9 +452,9 @@ try {
   check('the first side closed, the other document is the document of the view', (await app.exec('return location.hash')).includes(ids.notes) && JSON.stringify(await crumbs(app, 0)) === JSON.stringify(['project:Notes']), await app.exec('return location.hash'));
   await until(async () => (await app.exec(`return document.querySelector('[data-projects-pane] .row.project[data-current] .name')?.textContent.trim() ?? null`)) === 'Notes', 5000);
   check('the list marks it', (await app.exec(`return document.querySelector('[data-projects-pane] .row.project[data-current] .name')?.textContent.trim() ?? null`)) === 'Notes');
-  await app.go('#/library');
-  await sleep(400);
-  await app.click('[data-place="projects"]');
+  await app.click('[data-place="start"]');
+  await app.waitFor('[data-start]', 5000);
+  await app.click('[data-place="start"]');
   await sleep(600);
   check('and the house goes back to it', (await app.exec('return location.hash')).includes(ids.notes), await app.exec('return location.hash'));
 
@@ -479,7 +479,7 @@ try {
   const left = await app.exec(`return document.querySelectorAll('[data-projects-pane] .row[data-shown], [data-projects-pane] .row[data-current]').length`);
   check('the × of the one side closes the document: the start screen, and no row marked', (await app.exists('[data-start]')) && left === 0, `${left} marked`);
   await app.screenshot('path-8-closed');
-  await app.click('[data-place="projects"]');
+  await app.click('[data-place="start"]');
   await sleep(500);
   check('and the house stays at the start screen', await app.exists('[data-start]'));
 

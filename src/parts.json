@@ -70,6 +70,7 @@
     "sync/apart": ["ApartHost.svelte"],
     "home": [
       "HistoryDialog.svelte",
+      "ListsMenu.svelte",
       "ProjectBadge.svelte",
       "ProjectList.svelte",
       "ProjectsPane.svelte",
@@ -400,6 +401,7 @@
     ],
     "files": [
       "Thumb.svelte",
+      "dragged.ts",
       "pictures.svelte.ts",
       "print-pages.ts",
       "printing.ts",

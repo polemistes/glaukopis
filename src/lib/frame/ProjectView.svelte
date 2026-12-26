@@ -2,7 +2,8 @@
   /**
    * The window while projects are shown: the top row with the
    * places of the window, the path of each side and Split view;
-   * the sides, each a project of its own (`SideView`); the
+   * the sides, each a project of its own (`SideView`), its tabs, or a list,
+   * the references or the files (`ListSide`); the
    * document pane, of the active side's
    * document. What is of the window (the
    * keys, the dialogs, the title, the pictures, the editor's dialogs) reads
@@ -43,7 +44,8 @@
   import { projects } from '$lib/projects/projects.svelte';
   import { jumpFor } from '$lib/search/everything.svelte';
   import { takeCitations } from '$lib/library/citing.svelte';
-  import { router } from '$lib/state/router.svelte';
+  import { formatRoute, router } from '$lib/state/router.svelte';
+  import { madeAfterTheFirst } from '$lib/state/window-place';
   import { listPane, toggleProjectsPane } from '$lib/sides/list.svelte';
   import RowEnd from './RowEnd.svelte';
   import RowStart from '$lib/home/RowStart.svelte';
@@ -76,6 +78,10 @@
   import SideView from './SideView.svelte';
   import TabsSide from '$lib/viewer/TabsSide.svelte';
   import FilePath from './FilePath.svelte';
+  import ListPath from './ListPath.svelte';
+  import ListSide from './ListSide.svelte';
+  import FileStack from '@lucide/svelte/icons/file-stack';
+  import LibraryBig from '@lucide/svelte/icons/library-big';
   import PanelRight from '@lucide/svelte/icons/panel-right';
   import type { Target } from '$lib/api/documents';
   import { bookletUi } from '$lib/print/booklet.svelte';
@@ -92,21 +98,24 @@
   import { openProjects, type OpenProject } from '$lib/opened/open-projects.svelte';
   import { panes } from '$lib/sides/panes.svelte';
   import { sideApis } from '$lib/opened/side-api.svelte';
-  import { besideOnArrival, isMap, isTabs, sides } from '$lib/sides/sides.svelte';
+  import { isList, isListPlace, isMap, isTabs, listPlace, sides } from '$lib/sides/sides.svelte';
   import type { MapSide, SideSpec } from '$lib/api/arrangement';
 
   // ---- the arrangement, as it was kept and as it changes ----
 
   {
     const route = router.route;
-    if (route.view === 'project' || route.view === 'file') {
-      const kept = settings.value.arrangement;
-      sides.arrange(
-        kept,
-        route,
-        (id) => !projects.loaded || projects.list.some((p) => p.id === id),
-      );
-      panes.take(kept);
+    if (route.view === 'project' || route.view === 'file' || isListPlace(route)) {
+      const exists = (id: string) => !projects.loaded || projects.list.some((p) => p.id === id);
+      sides.exists = exists;
+      // Back from the start screen, what was in view is as it was.
+      if (!sides.still(route)) {
+        const kept = settings.value.arrangement;
+        // A window that was made for a list has it alone, and not what the other was at.
+        const alone = isListPlace(route) && !!madeAfterTheFirst()?.open && !sides.sides.length;
+        sides.arrange(alone ? null : kept, route, exists);
+        panes.take(kept);
+      }
     }
   }
 
@@ -126,12 +135,12 @@
   });
 
   // With no side left, the window goes to the start screen, and the house no
-  // longer goes back to a project. It depends on how many sides there are.
+  // longer goes back to what was in view. It depends on how many sides there are.
   $effect(() => {
     if (sides.sides.length) return;
     untrack(() => {
       settings.set('arrangement', sides.toKeep(panes.parts()));
-      router.forgetProject();
+      router.forgetShown();
       router.go({ view: 'home' });
     });
   });
@@ -146,9 +155,10 @@
     if (gone.length) untrack(() => gone.forEach((s) => closeSideOf(s.key)));
   });
 
-  // The place follows the active side: its project, element and view, or
-  // the file of its tab and the page it was at when the tab was shown. It
-  // depends on those alone; scrolling a tab does not change it.
+  // The place follows the active side: its project, element and view, the
+  // file of its tab and the page it was at when the tab was shown, or the
+  // collection or the folder and what is selected in it. It depends on those
+  // alone; scrolling a tab does not change it.
   $effect(() => {
     const side = sides.active;
     if (isTabs(side)) {
@@ -164,6 +174,11 @@
         if (now.view === 'file' && now.file === place.file) return;
         router.replace(place);
       });
+      return;
+    }
+    if (isList(side)) {
+      const place = listPlace(side);
+      untrack(() => router.replace(place));
       return;
     }
     if (!side?.at) return;
@@ -182,10 +197,19 @@
   });
 
   // A place gone to from elsewhere (the list, a link, back and forward) is
-  // shown in the active side: another project opens there, the other side
-  // stays as it was. It depends on the place alone.
+  // shown where the rule of the sides has it: another project opens in the
+  // side that shows one, the other side stays as it was. It depends on the
+  // place alone.
   $effect(() => {
     const route = router.route;
+    if (isListPlace(route)) {
+      untrack(() => {
+        const side = sides.active;
+        if (isList(side) && formatRoute(listPlace(side)) === formatRoute(route)) return;
+        sides.openList(route);
+      });
+      return;
+    }
     if (route.view === 'file') {
       untrack(() => {
         const side = sides.active;
@@ -236,9 +260,9 @@
 
   // ---- a project comes back as it was shown ----
 
-  // Each project shown keeps what stands beside it where that is its own:
-  // its tabs, or itself at another element or the other way; else nothing,
-  // as beside another project. Of a project in both sides, as the active one
+  // Each project shown keeps what stands beside it: its tabs, itself at
+  // another element or the other way, or the references or the files at their
+  // place; else nothing, as beside another project. Of a project in both sides, as the active one
   // sees it, which is where the project was left. It depends on the sides,
   // their elements and the focus.
   $effect(() => {
@@ -260,7 +284,11 @@
           ? { kind: 'tabs' }
           : isMap(other) && other.project === spec.project && other.at
             ? { kind: 'map', at: other.at, mode: other.mode }
-            : null;
+            : other?.kind === 'references'
+              ? { kind: 'references', collection: other.shown.collection }
+              : other?.kind === 'files'
+                ? { kind: 'files', folder: other.shown.folder, type: other.shown.type }
+                : null;
       untrack(() => {
         if (sameBeside(open.beside, beside)) return;
         open.beside = beside;
@@ -270,37 +298,20 @@
   });
 
   // A project that has just come into a side, from the list, a link or the
-  // start screen, brings what stood beside it when it was left, where the
-  // other side is free, and closes what the project before it left there
-  // where nothing stood beside it; the focus stays where it came. Once for
-  // each coming.
+  // start screen, brings what stood beside it when it was left (see
+  // `sides.arrived`). Once for each coming.
   $effect(() => {
     for (const spec of sides.maps) {
       if (!spec.arriving) continue;
       const open = openOf(spec);
       if (open?.state !== 'open' || !open.project?.node(PROJECT)) continue;
-      const beside = open.beside;
-      untrack(() => {
-        delete spec.arriving;
-        const freed = spec.freed;
-        delete spec.freed;
-        const other = sides.sides[1 - sides.indexOf(spec.key)];
-        const what = besideOnArrival(beside, other, freed);
-        if (!what) return;
-        if (what === 'nothing') {
-          // It was left with nothing beside it: what the project before it left there goes.
-          if (other) sides.close(other.key);
-          sides.focus(spec.key);
-          return;
-        }
-        sides.focus(spec.key);
-        if (beside?.kind === 'tabs') sides.showTabs();
-        else if (beside) {
-          const at = open.project?.node(beside.at) ? beside.at : PROJECT;
-          sides.beside(spec.project, at, beside.mode);
-        }
-        sides.focus(spec.key);
-      });
+      const { beside, project } = open;
+      untrack(() =>
+        sides.arrived(
+          spec.key,
+          beside?.kind === 'map' && !project.node(beside.at) ? { ...beside, at: PROJECT } : beside,
+        ),
+      );
     }
   });
 
@@ -319,8 +330,9 @@
     if (found && open.project?.node(found)) goThrough(found);
   };
 
-  // The list of projects, outside the view, shows the projects of the sides
-  // and where one is in each. It depends on the sides, their projects and
+  // The lists at the left, outside the view, mark the collections and the
+  // folders of the sides, and that of the projects shows the projects of the
+  // sides and where one is in each. It depends on the sides, their projects and
   // which has the focus. Two sides of one project are one project to the
   // list, at the element of the one with the focus.
   $effect(() => {
@@ -342,6 +354,16 @@
       });
     });
     viewing.sides = shown;
+    viewing.collections = sides.sides.flatMap((s, i) =>
+      s.kind === 'references'
+        ? [{ collection: s.shown.collection, focused: i === sides.index }]
+        : [],
+    );
+    viewing.folders = sides.sides.flatMap((s, i) =>
+      s.kind === 'files'
+        ? [{ folder: s.shown.folder, type: s.shown.type, focused: i === sides.index }]
+        : [],
+    );
     viewing.enter = (id, element) => {
       const spec =
         (active?.project === id ? active : undefined) ?? sides.maps.find((s) => s.project === id);
@@ -352,6 +374,12 @@
     viewing.share = shareProject;
     closesHere(closeAllOf);
   });
+
+  // What asks for the project in view is told it also while a list or a file has the focus.
+  $effect(() => {
+    router.inView = active ? { project: active.project, at: active.at } : null;
+  });
+  viewing.there = true;
 
   // ---- the document pane, of the active side's document ----
 
@@ -407,12 +435,13 @@
 
   /**
    * Prints what the side that has the focus shows: a
-   * side with tabs its file; else the document of the side.
+   * side with tabs its file; else the document of the side. A list is not
+   * printed.
    */
   async function printActive() {
     const shown = sides.active;
     if (isTabs(shown)) return tabsSideViews[shown.key]?.print();
-    if (active && project)
+    if (mapFocused && active && project)
       await printDocument(project, active.project, activeDocument, { side: active.key });
   }
 
@@ -582,6 +611,19 @@
     if (pictureSync.wanted(usedPictureSet, synced)) untrack(() => void pictures.sync());
   });
 
+  // Where a work is cited, and what a file is used in, is known by what each project said when it was
+  // last written whole. Beside a list the project is open and says it at once: as the list comes, and
+  // as the project comes to cite or show something else; not at every word that is written.
+  const uses = $derived.by(() => {
+    if (!project || !sides.sides.some(isList)) return null;
+    const cited = new Set<string>();
+    for (const node of project.nodes.values()) for (const id of node.cited) cited.add(id);
+    return `${usedPictureSet} ${[...cited].sort().join(' ')}`;
+  });
+  $effect(() => {
+    if (uses !== null) untrack(() => void project?.snapshot());
+  });
+
   onMount(() => {
     library.load();
   });
@@ -597,7 +639,11 @@
     documentPane.review?.close();
     comparing.copy = null;
     openProjects.onopened = null;
+    viewing.there = false;
     viewing.sides = [];
+    viewing.collections = [];
+    viewing.folders = [];
+    router.inView = null;
     viewing.enter = null;
     viewing.beside = null;
     viewing.close = null;
@@ -698,6 +744,14 @@
         icon: PanelRight,
         action: () => sides.showTabs(),
       },
+      { kind: 'separator' },
+      // As they were last left.
+      {
+        label: t('home-list-references'),
+        icon: LibraryBig,
+        action: () => sides.showList('references'),
+      },
+      { label: t('home-list-files'), icon: FileStack, action: () => sides.showList('files') },
     ];
     if (sides.sides.length > 1)
       items.push(
@@ -712,14 +766,13 @@
     openMenu(at, items, { align: 'start' });
   }
 
-  /** Shows a project in a side, at its top or at an element of it, as it is chosen in the tree of all projects of the side's path. */
+  /** Shows a project in a side, at its top or at an element of it, as it is chosen in the lists of the side's path. */
   function projectIn(spec: SideSpec, id: string, at?: string) {
     if (isMap(spec) && spec.project === id) {
       sideApis.get(spec.key)?.show(at ?? PROJECT);
       return;
     }
-    sides.focus(spec.key);
-    sides.open(id, at ?? PROJECT);
+    sides.openIn(spec.key, id, at ?? PROJECT);
   }
 
   /** The sides with tabs as they are drawn, by their keys: Ctrl+W closes the tab one shows. */
@@ -944,7 +997,10 @@
         },
         when: onMap,
       },
-      print: { run: () => void printActive(), when: () => !!sides.active },
+      print: {
+        run: () => void printActive(),
+        when: () => mapFocused || isTabs(sides.active),
+      },
       'print-booklet': {
         run: () => {
           if (active && project)
@@ -1072,10 +1128,17 @@
           onpointerdowncapture={() => sides.focus(spec.key)}
           onfocusin={() => sides.focus(spec.key)}
         >
-          {#if !isMap(spec)}
+          {#if isList(spec)}
+            <ListPath
+              {spec}
+              onproject={(id, element) => projectIn(spec, id, element)}
+              onlist={(place) => sides.listIn(spec.key, place)}
+            />
+          {:else if isTabs(spec)}
             <FilePath
               {spec}
               onproject={(id, element) => projectIn(spec, id, element)}
+              onlist={(place) => sides.listIn(spec.key, place)}
               onfile={(hash) => fileIn(spec, hash)}
             />
           {:else if of && of.node(PROJECT) && spec.at}
@@ -1088,6 +1151,7 @@
               fault={of.saveError ?? undefined}
               onselect={(id) => sideApis.get(spec.key)?.show(id)}
               onproject={(id, element) => projectIn(spec, id, element)}
+              onlist={(place) => sides.listIn(spec.key, place)}
               onfile={(hash) => fileIn(spec, hash)}
               side={spec.key}
               menuInView={(anchor) => {
@@ -1153,6 +1217,17 @@
             onlooked={() => (documentPane.looking = null)}
             onclose={() => closeSideOf(spec.key)}
           />
+        {:else if isList(spec)}
+          <ListSide
+            bind:spec={
+              () => spec,
+              // The side changes what it shows, and is never another side.
+              () => {}
+            }
+            count={sides.sides.length}
+            active={i === sides.index}
+            {grow}
+          />
         {:else}
           <TabsSide
             bind:this={tabsSideViews[spec.key]}
@@ -1203,7 +1278,7 @@
         {#if sideElement || (shared?.connection && project?.others.length)}
           <div class="side-map" class:split={sides.sides.length > 1}>
             {#if sideElement}
-              <!-- While a file has the focus, the pane is of the map in the other side, and says so. -->
+              <!-- While a file or a list has the focus, the pane is of the map in the other side, and says so. -->
               <span class="overline" data-document-of-other={!mapFocused || undefined}
                 >{mapFocused ? t('project-side-map') : t('project-document-of-other')}</span
               >

@@ -208,6 +208,7 @@ try {
 
   // ---- 1. the folder's menu ----
   await app.go('#/files');
+  await app.list('Files');
   const folderRow = `[data-folder="${folder.id}"]`;
   await app.waitFor(folderRow, 8000);
   await app.rightClick(await app.find(folderRow));

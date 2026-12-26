@@ -2,7 +2,7 @@
 // server, and the application with a data directory of its own, run twice.
 // A message begun in the chat of a shared document, of two lines, is there
 // when another tab of the document pane has been shown, when the pane has
-// been closed, and when the library has been gone to and the document come
+// been closed, and when the start screen has been gone to and the document come
 // back to; so are an answer under a comment, a comment that is being begun
 // and a note that is being changed. All of it is there when the application
 // has been closed and opened again. A message sent leaves the field empty,
@@ -184,14 +184,14 @@ try {
   await showChat(app);
   check('and when the pane has been closed and opened', (await valueOf(app, field)) === MESSAGE);
 
-  await app.go('#/library');
-  await app.waitGone('.project', 5000);
+  await app.home();
+  await app.waitGone('.project > .top', 5000);
   await sleep(500);
   await app.go(`#/project/${encodeURIComponent(projectId)}`);
   await app.waitFor('.diagram .node.root, .text-view .section', 10000);
   await showChat(app);
-  check('and when the library has been gone to, and the document come back to', (await valueOf(app, field)) === MESSAGE, JSON.stringify(await valueOf(app, field)));
-  await app.screenshot('drafts-2-back-from-library');
+  check('and when the start screen has been gone to, and the document come back to', (await valueOf(app, field)) === MESSAGE, JSON.stringify(await valueOf(app, field)));
+  await app.screenshot('drafts-2-back');
 
   // ---- in the comments: a thread, an answer begun, a comment begun, a note being changed ----
   await app.view('diagram');
@@ -234,15 +234,15 @@ try {
   u = await unsent(app);
   check('all three are there when the comments are shown again', allThere(u), JSON.stringify(u));
 
-  await app.go('#/library');
-  await app.waitGone('.project', 5000);
+  await app.home();
+  await app.waitGone('.project > .top', 5000);
   await sleep(500);
   await app.go(`#/project/${encodeURIComponent(projectId)}`);
   await app.waitFor('.diagram .node.root, .text-view .section', 10000);
   await showComments(app);
   await app.waitFor('.thread', 5000);
   u = await unsent(app);
-  check('and when the library has been gone to, and the document come back to', allThere(u), JSON.stringify(u));
+  check('and when the start screen has been gone to, and the document come back to', allThere(u), JSON.stringify(u));
 
   // ---- Run 2: the application closed and opened again ----
   await app.quit();

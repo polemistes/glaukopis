@@ -13,7 +13,8 @@
   import type { KeyAction } from '$lib/editor/base/ui.svelte';
   import { numbering } from '$lib/figures/numbering.svelte';
   import { settings as writerSettings } from '$lib/state/settings.svelte';
-  import { pictures, PICTURES_DRAGGED } from '$lib/files/pictures.svelte';
+  import { imagesDragged } from '$lib/files/dragged';
+  import { pictures } from '$lib/files/pictures.svelte';
   import { t } from '$lib/i18n';
   import { keyLabel, keysFor } from '$lib/shell/keys.svelte';
   import { drag, dropTarget, startDrag, type DropEvent } from '$lib/ui/drag.svelte';
@@ -249,8 +250,7 @@
   const dropOn = $derived.by(() => {
     const p = drag.payload;
     if (!p || !drag.welcome || drag.copy === undefined) return null;
-    if (p.kind !== 'elements' && p.kind !== 'references' && p.kind !== PICTURES_DRAGGED)
-      return null;
+    if (p.kind !== 'elements' && p.kind !== 'references' && !imagesDragged(p).length) return null;
     if (!panZoom.pointerInside(drag.x, drag.y)) return null;
     const world = toWorld(drag.x, drag.y);
     const target = hit(world, p.kind === 'elements' ? lifted : new Set());
@@ -571,12 +571,12 @@
       return;
     }
 
-    if (payload.kind === PICTURES_DRAGGED) {
+    const hashes = imagesDragged(payload);
+    if (hashes.length) {
       const target = hit(world);
       if (!target) return;
       // A picture dropped on an element is a figure at the end of its text,
       // of the file a figure shows: itself, or a copy made of it.
-      const hashes = payload.data as string[];
       void (async () => {
         const chosen = [];
         for (const hash of hashes) {
@@ -1245,7 +1245,7 @@
         takes(p.data as ElementsPayload) &&
         !holdsThis(p.data as ElementsPayload)) ||
       p.kind === 'references' ||
-      p.kind === PICTURES_DRAGGED,
+      imagesDragged(p).length > 0,
     ondrop,
     // What stands on this map is shown held where the pointer is: no label is wanted beside it.
     quiet: (p) =>

@@ -1,3 +1,30 @@
+<script module lang="ts">
+  import { testHook } from '$lib/shell/testing';
+  import { projects } from '$lib/projects/projects.svelte';
+  import type { ProjectActions } from './project-actions.svelte';
+
+  /** What the hosts that stand now do it for: the pane at the left, and the start screen while it is there. */
+  const standing: ProjectActions[] = [];
+  const last = () => standing[standing.length - 1];
+
+  // For the tests of the running application, which cannot answer the dialog
+  // that chooses a file; only when the harness asks for it.
+  testHook('__glaukopisOrg', { open: (path: string) => last().openOrgAt(path) });
+  // The window of Import notes…, opened at a folder or a file of notes as if it had been chosen there.
+  testHook('__glaukopisNotes', {
+    import: (path: string) => (last().importingNotes = { path }),
+  });
+  testHook('__glaukopisMindMaps', {
+    open: (path: string) => last().openMindMapAt(path),
+    /** Saves the project of that name, which may be the one open, as a mind map at `path`. */
+    save: (name: string, path: string) => {
+      const p = projects.list.find((x) => x.name === name);
+      return p ? last().saveMindMapAt(p, path, true) : Promise.reject(new Error(`no ${name}`));
+    },
+    fromDocument: (path: string) => last().fromDocument(path),
+  });
+</script>
+
 <script lang="ts">
   /**
    * The dialogs of what is done with projects from the list and the start
@@ -5,11 +32,10 @@
    * be done with the works of a project file, the trash, joining a shared
    * project, and the project of all the projects. See `project-actions`.
    */
+  import { onMount } from 'svelte';
   import { t } from '$lib/i18n';
   import ImportNotesDialog from '$lib/notebook/ImportNotesDialog.svelte';
   import JoinDialog from '$lib/sharing/JoinDialog.svelte';
-  import { testHook } from '$lib/shell/testing';
-  import { projects } from '$lib/projects/projects.svelte';
   import { router } from '$lib/state/router.svelte';
   import { settings } from '$lib/state/settings.svelte';
   import Button from '$lib/ui/Button.svelte';
@@ -21,12 +47,7 @@
   import ProjectFileDialog from './ProjectFileDialog.svelte';
   import ProjectsMapDialog from './ProjectsMapDialog.svelte';
   import TrashDialog from './TrashDialog.svelte';
-  import {
-    namingAction,
-    namingTitle,
-    ofFolder,
-    type ProjectActions,
-  } from './project-actions.svelte';
+  import { namingAction, namingTitle, ofFolder } from './project-actions.svelte';
 
   let { actions }: { actions: ProjectActions } = $props();
 
@@ -36,21 +57,9 @@
     void actions.readTrash();
   });
 
-  // For the tests of the running application, which cannot answer the dialog
-  // that chooses a file; only when the harness asks for it.
-  testHook('__glaukopisOrg', { open: (path: string) => actions.openOrgAt(path) });
-  // The window of Import notes…, opened at a folder or a file of notes as if it had been chosen there.
-  testHook('__glaukopisNotes', {
-    import: (path: string) => (actions.importingNotes = { path }),
-  });
-  testHook('__glaukopisMindMaps', {
-    open: (path: string) => actions.openMindMapAt(path),
-    /** Saves the project of that name, which may be the one open, as a mind map at `path`. */
-    save: (name: string, path: string) => {
-      const p = projects.list.find((x) => x.name === name);
-      return p ? actions.saveMindMapAt(p, path, true) : Promise.reject(new Error(`no ${name}`));
-    },
-    fromDocument: (path: string) => actions.fromDocument(path),
+  onMount(() => {
+    standing.push(actions);
+    return () => standing.splice(standing.indexOf(actions), 1);
   });
 </script>
 

@@ -1,6 +1,5 @@
 # The frame of the application: the places in the row at the top of the window.
 
-shell-projects = Projets
 shell-settings = Réglages
 
 # Closing the window: what is said while saving is waited for, and when it fails.

@@ -47,7 +47,7 @@ describe('the row at the top of the window', () => {
   it('has the places of the window in their order: the house and the list at its start, the keys and the settings at its end, with Help before them where it is offered', () => {
     router.replace({ view: 'library' });
     const { target, places } = setUp();
-    expect(places().map((p) => p.place)).toEqual(['projects', 'list', ...END]);
+    expect(places().map((p) => p.place)).toEqual(['start', 'list', ...END]);
     expect(target.querySelector('[data-row-start] [data-projects-button]')).not.toBeNull();
     expect(target.querySelectorAll('[data-row-end] .place')).toHaveLength(END.length);
   });
@@ -65,11 +65,11 @@ describe('the row at the top of the window', () => {
     const { places } = setUp();
     let shown = places();
     expect(shown.find((p) => p.place === 'list')?.disabled).toBe(false);
-    expect(shown.filter((p) => p.lit).map((p) => p.place)).toEqual(['projects', 'list']);
+    expect(shown.filter((p) => p.lit).map((p) => p.place)).toEqual(['start', 'list']);
     listPane.shown = false;
     flushSync();
     shown = places();
-    expect(shown.filter((p) => p.lit).map((p) => p.place)).toEqual(['projects']);
+    expect(shown.filter((p) => p.lit).map((p) => p.place)).toEqual(['start']);
   });
 
   it('leaves the start of the row out where the list beside has it in its head', () => {

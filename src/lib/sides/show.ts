@@ -2,8 +2,8 @@
  * Where a file is shown from: from the library, a
  * reference, the images, a citation or the references of a document, it
  * goes among the sources beside the text: to the side with tabs there is, as a
- * tab, or to its tab where it has one; else the other side becomes a file
- * side of the project beside it. The text one writes never gives way to the
+ * tab, or to its tab where it has one; else the other side becomes one
+ * with the tabs of the project beside it. The text one writes never gives way to the
  * source one reads.
  *
  * From the library, a file is added to the tabs of a project chosen from a
@@ -14,6 +14,7 @@
 import type { ProjectInfo } from '$lib/api/projects';
 import { t } from '$lib/i18n';
 import { sides } from './sides.svelte';
+import { viewing } from './viewing.svelte';
 import { testHook } from '$lib/shell/testing';
 import { projects } from '$lib/projects/projects.svelte';
 import { router } from '$lib/state/router.svelte';
@@ -25,7 +26,7 @@ import { sourcesStore } from './sources.svelte';
 /** Shows a file of the library among the sources; the window comes back for it. */
 export function showFile(hash: string, page?: number) {
   const place = page ? { page, at: 0 } : undefined;
-  if (router.route.view === 'project' || router.route.view === 'file') {
+  if (viewing.there) {
     sides.showFile(hash, place);
     return;
   }
@@ -61,7 +62,7 @@ export function addToTabs(project: string, hashes: string[]) {
 
 /** The project the window was last in, where it is still there. */
 function lastProject(): string | null {
-  const last = router.lastProject;
+  const last = router.lastShown;
   return sides.lastProject ?? (last?.view === 'project' ? last.project : null);
 }
 

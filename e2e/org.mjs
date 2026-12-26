@@ -248,6 +248,7 @@ try {
   // --- Opened as an Org file: a new document with the same Org form ---
   // As Import an Org file… does once the folder of the first is chosen: the
   // dialog that chooses a file cannot be answered from here.
+  await app.list('Documents');
   await app.click('[data-projects-new]');
   await sleep(200);
   check('the home offers to import an Org file', (await app.findByText('[role="menuitem"]', 'Import an Org file…').catch(() => null)) !== null);

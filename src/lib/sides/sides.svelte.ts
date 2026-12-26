@@ -1,7 +1,17 @@
 /**
  * The sides of the window: one or two, each showing a project of
- * its own at an element, as diagram, text or timeline, or the sources of a
- * project in tabs, each a place in a file of the library.
+ * its own at an element, as diagram, text or timeline; the sources of a
+ * project in tabs, each a place in a file of the library; or a list, the
+ * references or the files.
+ *
+ * Where a thing opens is one rule. It opens in the side that has its kind
+ * already, the one with the focus first. Where no side has, a project never
+ * gives way to a list or to tabs: they take the other side, which is made
+ * where there is one side alone. A list that comes beside a project stands at
+ * its left, and what takes the place of a list stands where the list stood.
+ * *At the left* is said by `mirrored`: the order of the sides is never
+ * changed, since a side that is moved in the page loses its place in it.
+ *
  * Nothing is the project of the view: what is of the window reads the
  * active side, the one that has the focus. The window keeps its arrangement
  * (the sides, the focus, whether they are switched, how the room is shared,
@@ -9,13 +19,17 @@
  * the tabs of a project are kept with the project.
  */
 
-import { modeOf, type Route } from '$lib/state/router.svelte';
+import { formatRoute, modeOf, type Route } from '$lib/state/router.svelte';
 import type { MapMode, SourceTab, Sources } from '$lib/api/arrangement';
 import type { Beside } from './layout';
 import type {
   Place,
   MapSide,
   TabsSide,
+  ListSide,
+  FilesLook,
+  FilesShown,
+  ReferencesShown,
   SideSpec,
   DocumentTab,
   Arrangement,
@@ -36,6 +50,23 @@ import {
   zoomed,
 } from './sources';
 import { sourcesStore, type SourcesOf } from './sources.svelte';
+import {
+  filesAtFirst,
+  filesKept,
+  filesLike,
+  filesPlace,
+  filesTo,
+  readFiles,
+  readReferences,
+  referencesAtFirst,
+  referencesKept,
+  referencesLike,
+  referencesPlace,
+  referencesTo,
+  type FilesRoute,
+  type ReferencesRoute,
+} from './lists';
+import { filesViewOf, settings } from '$lib/state/settings.svelte';
 
 /** Whether a side shows a project. */
 export const isMap = (side: SideSpec | null | undefined): side is MapSide => side?.kind === 'map';
@@ -43,11 +74,37 @@ export const isMap = (side: SideSpec | null | undefined): side is MapSide => sid
 export const isTabs = (side: SideSpec | null | undefined): side is TabsSide =>
   side?.kind === 'tabs';
 
+/** Whether a side shows a list, the references or the files. */
+export const isList = (side: SideSpec | null | undefined): side is ListSide =>
+  side?.kind === 'references' || side?.kind === 'files';
+/** Whether a side shows what one works in, which gives way to no list and no tabs. */
+export const isWork = isMap;
+
+/** The address of a list, at a place in it. */
+export type ListPlace = ReferencesRoute | FilesRoute;
+
+/** The address of what a side shows, where it shows a list. */
+export const listPlace = (side: ListSide): ListPlace =>
+  side.kind === 'references' ? referencesPlace(side.shown) : filesPlace(side.shown);
+
+/** Whether an address is that of a list. */
+export const isListPlace = (route: Route): route is ListPlace =>
+  route.view === 'library' || route.view === 'files';
+
+/** The kind of side that shows an address of a list. */
+const kindOf = (place: ListPlace) => (place.view === 'library' ? 'references' : 'files');
+
+/** A list goes to a place in it: its search, its filters and its order stay. */
+function listTo(side: ListSide, place: ListPlace) {
+  if (side.kind === 'references' && place.view === 'library') referencesTo(side.shown, place);
+  if (side.kind === 'files' && place.view === 'files') filesTo(side.shown, place);
+}
+
 /**
  * What comes beside a project arriving in a side, of what stood beside it
- * when it was left: its tabs, or itself the other way, where the
+ * when it was left: its tabs, itself the other way, or a list, where the
  * other side is free: none, a side with tabs, or what the project it took the
- * place of left there (`freed`). A project remembers what was not there too
+ * place of left there (`freed`). A list that stands there stays. A project remembers what was not there too
  * (addendum of 2026-12-01): left with nothing beside it, it comes with
  * `nothing`, and what the other project left there is closed. Null where
  * the other side stays as it is: another project's map put there on
@@ -59,7 +116,7 @@ export function besideOnArrival(
   freed = false,
 ): Beside['kind'] | 'nothing' | null {
   if (!other) return beside?.kind ?? null;
-  if (isMap(other) && !freed) return null;
+  if (isList(other) || (isWork(other) && !freed)) return null;
   if (!beside) return freed ? 'nothing' : null;
   if (beside.kind === 'tabs' && isTabs(other)) return null;
   return beside.kind;
@@ -97,6 +154,16 @@ function readSide(kept: unknown): SideSpec | null {
     return typeof t.project === 'string' && t.project
       ? tabsSide(t.project)
       : tabsSide(null, readSources(t.own));
+  const list = kept as { kind?: unknown; shown?: unknown };
+  if (list.kind === 'references')
+    return {
+      kind: 'references',
+      key: newKey(),
+      project: null,
+      shown: readReferences(list.shown),
+    };
+  if (list.kind === 'files')
+    return { kind: 'files', key: newKey(), project: null, shown: readFiles(list.shown) };
   const k = kept as Partial<MapSide>;
   if (k.kind !== 'map' || typeof k.project !== 'string' || !k.project) return null;
   return {
@@ -133,9 +200,34 @@ export class Sides {
   /** Whether a project is there still: one deleted is not given a side with tabs. */
   exists: (project: string) => boolean = () => true;
   #sources: SourcesOf;
+  #look: () => FilesLook;
+  /** The lists as the last side of each was left: one that is made new begins so. */
+  #left: { references?: ReferencesShown; files?: FilesShown } = {};
 
-  constructor(sources: SourcesOf) {
+  constructor(sources: SourcesOf, look: () => FilesLook = () => filesViewOf(undefined)) {
     this.#sources = sources;
+    this.#look = look;
+  }
+
+  /**
+   * Whether the sides are still those the window had, at an address: what was
+   * in view is then shown as it was. Those of projects that are gone since are
+   * closed first.
+   */
+  still(route: Extract<Route, { view: 'project' } | { view: 'file' }> | ListPlace): boolean {
+    for (const side of this.sides.filter((s) => s.project && !this.exists(s.project)))
+      this.close(side.key);
+    const side = this.active;
+    if (route.view === 'project')
+      return (
+        isMap(side) &&
+        side.project === route.project &&
+        (!route.at || route.at === side.at) &&
+        (!route.mode || route.mode === side.mode)
+      );
+    if (route.view === 'file')
+      return !route.project && isTabs(side) && this.activeTab(side.key)?.file === route.file;
+    return isList(side) && formatRoute(listPlace(side)) === formatRoute(route);
   }
 
   /** The place of the active side among the sides. */
@@ -179,66 +271,65 @@ export class Sides {
   }
 
   /**
-   * Opens a project in the active side, in the place of what was there; the
-   * first side, where there is none. Without an element, where the project
-   * was left.
+   * Opens a project by the rule: in the side that shows one, the active first,
+   * in the place of what was there; else in the active side; the first side,
+   * where there is none. It gets the focus. Without an element, where the
+   * project was left.
    */
   open(project: string, at: string | null = null, mode?: MapMode) {
-    this.#open(project, at, mode);
+    const i = isWork(this.active) ? this.index : this.sides.findIndex(isWork);
+    this.#openAt(i < 0 ? this.index : i, project, at, mode);
     this.#follow();
   }
 
-  #open(project: string, at: string | null, mode?: MapMode) {
-    const side = this.active;
-    if (!side) {
-      this.sides = [
-        {
-          kind: 'map',
-          key: newKey(),
-          project,
-          at,
-          mode: mode ?? 'diagram',
-          outline: false,
-          fresh: !mode,
-          arriving: true,
-        },
-      ];
-      this.focused = 0;
-      return;
-    }
-    if (!isMap(side)) {
-      // A file in this side: the project takes its place.
-      this.sides[this.index] = {
-        kind: 'map',
-        key: newKey(),
-        project,
-        at,
-        mode: mode ?? 'diagram',
-        outline: false,
-        fresh: !mode,
-        arriving: true,
-      };
-      return;
-    }
-    if (side.project === project) {
+  /** Opens a project in a side, whatever that holds, as it is chosen over it. */
+  openIn(key: string, project: string, at: string | null = null, mode?: MapMode) {
+    const i = this.indexOf(key);
+    if (i < 0) return;
+    this.#openAt(i, project, at, mode);
+    this.#follow();
+  }
+
+  #openAt(i: number, project: string, at: string | null, mode?: MapMode) {
+    const side = this.sides[i];
+    this.focused = i;
+    if (isMap(side) && side.project === project) {
       if (at) side.at = at;
       if (mode) side.mode = mode;
       return;
     }
-    // Another project in this side: a side of its own, so that what showed the old one is let go.
-    // What the old one had beside it, its tabs or its second view, goes with it.
-    const other = this.sides[1 - this.index];
-    this.sides[this.index] = {
+    const spec: MapSide = {
       kind: 'map',
       key: newKey(),
       project,
       at,
-      mode: mode ?? side.mode,
-      outline: side.outline,
+      mode: mode ?? (isMap(side) ? side.mode : 'diagram'),
+      outline: isMap(side) && side.outline,
       fresh: !mode,
       arriving: true,
-      ...(other && other.project === side.project ? { freed: true } : {}),
     };
+    if (!side) {
+      this.sides = [spec];
+      return;
+    }
+    const other = this.sides[1 - i];
+    // Another project in this side: a side of its own, so that what showed the old one is let go.
+    // What the old one had beside it, its tabs or its second view, goes with it.
+    if (isMap(side) && other?.project === side.project) spec.freed = true;
+    // A list that stood alone comes back beside the project, where it was left with one.
+    if (isList(side) && !other) spec.took = side;
+    this.#replace(i, spec);
+  }
+
+  /** Puts a side in the place of another. What a list showed is what the next of its kind begins with. */
+  #replace(i: number, spec: SideSpec) {
+    this.#leave(this.sides[i]);
+    this.sides[i] = spec;
+  }
+
+  #leave(side: SideSpec | undefined) {
+    if (side?.kind === 'references') this.#left.references = side.shown;
+    if (side?.kind === 'files') this.#left.files = side.shown;
   }
 
   /** Opens a project in the other side, making one where there is one; the other side gets the focus. */
@@ -250,7 +341,7 @@ export class Sides {
   #beside(project: string, at: string | null, mode?: MapMode) {
     const side = this.active;
     if (!side) {
-      this.#open(project, at, mode);
+      this.#openAt(0, project, at, mode);
       return;
     }
     const spec: MapSide = {
@@ -274,9 +365,155 @@ export class Sides {
       if (at) there.at = at;
       if (mode) there.mode = mode;
     } else {
-      this.sides[other] = spec;
+      this.#replace(other, spec);
     }
     this.focused = other;
+  }
+
+  // ---- the lists: the references and the files ----
+
+  /** The side that has the list of a place, the one with the focus first. */
+  #listOf(kind: ListSide['kind']): ListSide | undefined {
+    const active = this.active;
+    if (isList(active) && active.kind === kind) return active;
+    return this.sides.find((s): s is ListSide => s.kind === kind);
+  }
+
+  /** A side for a list, as the last of its kind was left or is now, at the place given where one is. */
+  #newList(kind: ListSide['kind'], place?: ListPlace): ListSide {
+    const there = this.#listOf(kind);
+    const key = newKey();
+    let side: ListSide;
+    if (kind === 'references') {
+      const like = there?.kind === kind ? there.shown : this.#left.references;
+      side = {
+        kind,
+        key,
+        project: null,
+        shown: like ? referencesLike(like) : referencesAtFirst(),
+      };
+    } else {
+      const like = there?.kind === kind ? there.shown : this.#left.files;
+      side = {
+        kind,
+        key,
+        project: null,
+        shown: like ? filesLike(like) : filesAtFirst(this.#look()),
+      };
+    }
+    if (place) listTo(side, place);
+    return side;
+  }
+
+  /** Shows the references or the files at a place, by the rule; the side gets the focus. */
+  openList(place: ListPlace) {
+    const there = this.#listOf(kindOf(place));
+    if (there) {
+      listTo(there, place);
+      this.focus(there.key);
+    } else this.#putList(this.#newList(kindOf(place), place));
+  }
+
+  /** Puts a new side with a list where the rule has it, with the focus. */
+  #putList(spec: ListSide) {
+    const works = this.sides.filter(isWork).length;
+    if (!this.sides.length) {
+      this.sides = [spec];
+      this.focused = 0;
+    } else if (this.sides.length < 2 && works) this.#addList(spec);
+    else {
+      // The side that is worked in stays, of two the one with the focus; where neither is, the list
+      // takes the place of what had the focus.
+      const i =
+        works === 1 ? this.sides.findIndex((s) => !isWork(s)) : works ? 1 - this.index : this.index;
+      this.#putAt(i, spec);
+    }
+    this.#follow();
+  }
+
+  /** A second side, with a list: at the left of what is worked in, else at the right of the other. */
+  #addList(spec: ListSide) {
+    this.mirrored = isWork(this.sides[0]);
+    this.sides = [this.sides[0], spec];
+    this.focused = 1;
+  }
+
+  /** A list in the place of what a side showed: where a list stood, else at the left of what is worked in. */
+  #putAt(i: number, spec: ListSide) {
+    if (!isList(this.sides[i]) && isWork(this.sides[1 - i])) this.mirrored = i === 1;
+    this.#replace(i, spec);
+    this.focused = i;
+  }
+
+  /**
+   * Shows the references or the files at a place in the side without the
+   * focus, whatever stands there, as it is asked for; a side is made where
+   * there is one alone. So two collections are seen side by side.
+   */
+  listBeside(place: ListPlace) {
+    const spec = this.#newList(kindOf(place), place);
+    if (!this.sides.length) this.#putList(spec);
+    else if (this.sides.length < 2) this.#addList(spec);
+    else this.#putAt(1 - this.index, spec);
+    this.#follow();
+  }
+
+  /** Shows the references or the files at a place in a side, whatever that holds, as it is chosen over it. */
+  listIn(key: string, place: ListPlace) {
+    const i = this.indexOf(key);
+    const side = this.sides[i];
+    if (!side) return;
+    if (isList(side) && side.kind === kindOf(place)) listTo(side, place);
+    else this.#replace(i, this.#newList(kindOf(place), place));
+    this.focused = i;
+    this.#follow();
+  }
+
+  /**
+   * The references or the files as they were last left, beside what is shown:
+   * the side that has them gets the focus; else they come beside one that
+   * stands alone, or where the rule has them. Gives the key of the side.
+   */
+  showList(kind: ListSide['kind']): string {
+    const there = this.#listOf(kind);
+    if (there) this.focus(there.key);
+    else if (this.sides.length === 1) {
+      this.#addList(this.#newList(kind));
+      this.#follow();
+    } else this.#putList(this.#newList(kind));
+    return this.active!.key;
+  }
+
+  /**
+   * A project that came into a side is open, and what stood beside it when it
+   * was left is known: that comes, where the other side is free, and what the
+   * project before it left there goes. A list that stood alone where it came is
+   * the one that comes back, as it is. The project keeps the focus.
+   */
+  arrived(key: string, beside: Beside | null) {
+    const side = this.byKey(key);
+    if (!isMap(side)) return;
+    const { freed, took } = side;
+    delete side.arriving;
+    delete side.freed;
+    delete side.took;
+    const other = this.sides[1 - this.indexOf(key)];
+    const what = besideOnArrival(beside, other, freed);
+    if (!what) return;
+    this.focus(key);
+    if (what === 'nothing' || !beside) {
+      // It was left with nothing beside it: what the project before it left there goes.
+      if (other) this.close(other.key);
+    } else if (beside.kind === 'tabs') this.showTabs();
+    else if (beside.kind === 'map') this.beside(side.project, beside.at, beside.mode);
+    else if (took?.kind === beside.kind && !other) this.#addList(took);
+    else
+      this.openList(
+        beside.kind === 'references'
+          ? { view: 'library', collection: beside.collection ?? undefined }
+          : { view: 'files', folder: beside.folder ?? undefined, type: beside.type ?? undefined },
+      );
+    this.focus(key);
   }
 
   /** The element in view of the active side shown the other way in a second side. */
@@ -363,7 +600,8 @@ export class Sides {
 
   /** The project a new side with tabs shows the sources of: the map beside it, else the one the window was last in. */
   #projectFor(beside: SideSpec | undefined): string | null {
-    if (isMap(beside)) return beside.project;
+    const map = isMap(beside) ? beside : this.sides.find(isMap);
+    if (map) return map.project;
     const last = this.lastProject;
     return last && this.exists(last) ? last : null;
   }
@@ -396,12 +634,9 @@ export class Sides {
     if (own) this.focus(own.key);
     else {
       // In the place of a map where there is one, so that the text stays where the text was.
-      const map = this.sides.find(isMap);
-      if (map) this.focus(map.key);
-      this.#open(project, null);
+      this.open(project);
       const opened = this.active;
       if (isMap(opened)) delete opened.arriving;
-      this.#follow();
     }
     return this.showFile(file, place);
   }
@@ -421,7 +656,8 @@ export class Sides {
    * The side with tabs that files go to, focused: the one there is, the active one
    * first; else the other side made one, of the project beside it, in the
    * place of what it showed, or one made beside the side there is; with no
-   * side at all, the first.
+   * side at all, the first. A project that stands beside a list stays, and
+   * the list gives way.
    */
   #tabsSide(): TabsSide {
     const active = this.active;
@@ -438,8 +674,9 @@ export class Sides {
       this.sides = [active, spec];
       this.focused = 1;
     } else {
-      const other = 1 - this.index;
-      this.sides[other] = spec;
+      const listed = isList(active) && isWork(this.sides[1 - this.index]);
+      const other = listed ? this.index : 1 - this.index;
+      this.#replace(other, spec);
       this.focused = other;
     }
     // The side as the window holds it, so that what changes it is seen.
@@ -471,7 +708,7 @@ export class Sides {
     }
     const spec = tabsSide(project);
     this.#change(spec, (s) => withFile(s, file).sources);
-    this.sides[i] = spec;
+    this.#replace(i, spec);
     this.focused = i;
     this.#follow();
   }
@@ -571,6 +808,7 @@ export class Sides {
   close(key: string) {
     const i = this.indexOf(key);
     if (i < 0) return;
+    this.#leave(this.sides[i]);
     this.sides = this.sides.filter((_, j) => j !== i);
     this.focused = 0;
     if (this.sides.length < 2) this.mirrored = false;
@@ -591,6 +829,7 @@ export class Sides {
 
   /** Nothing is shown. */
   clear() {
+    this.sides.forEach((side) => this.#leave(side));
     this.sides = [];
     this.focused = 0;
     this.mirrored = false;
@@ -601,12 +840,14 @@ export class Sides {
    * active side that was kept showed (as it does when the window opens, or
    * the house goes back to the projects); else one side, at the project,
    * element and view the place names. A file the place names is shown where
-   * files are shown, the window otherwise as it was kept. Sides
+   * files are shown, the window otherwise as it was kept. The references
+   * and the files are as a project is: at the place the address names, with
+   * the window as it was kept where they had the focus in it, else alone. Sides
    * of projects that are gone are left out.
    */
   arrange(
     kept: Partial<Arrangement> | null | undefined,
-    route: Extract<Route, { view: 'project' } | { view: 'file' }>,
+    route: Extract<Route, { view: 'project' } | { view: 'file' }> | ListPlace,
     exists: (project: string) => boolean = () => true,
   ) {
     this.exists = exists;
@@ -627,6 +868,19 @@ export class Sides {
           ? clamp(kept.split, 0.2, 0.8)
           : 0.5;
     };
+    // What the window showed is let go: a list begins again as it was.
+    this.sides.forEach((side) => this.#leave(side));
+    if (isListPlace(route)) {
+      if (isList(keptActive) && keptActive.kind === kindOf(route)) {
+        if (formatRoute(listPlace(keptActive)) !== formatRoute(route)) listTo(keptActive, route);
+        lay();
+      } else {
+        this.clear();
+        this.openList(route);
+      }
+      this.#follow();
+      return;
+    }
     if (route.view === 'project') {
       if (isMap(keptActive) && keptActive.project === route.project) {
         if (route.at) keptActive.at = route.at;
@@ -669,8 +923,10 @@ export class Sides {
   toKeep(panes: PaneParts): Arrangement {
     return {
       sides: this.sides.map((s) => {
-        if (!isMap(s)) return s;
-        const { fresh: _, arriving: __, freed: ___, ...kept } = s;
+        if (s.kind === 'tabs') return s;
+        if (s.kind === 'references') return { ...s, shown: referencesKept(s.shown) };
+        if (s.kind === 'files') return { ...s, shown: filesKept(s.shown) };
+        const { fresh: _, arriving: __, freed: ___, took: ____, ...kept } = s;
         return kept;
       }),
       focused: this.index,
@@ -702,4 +958,4 @@ export function paneParts(kept: Partial<Arrangement> | null | undefined): PanePa
   };
 }
 
-export const sides = new Sides(sourcesStore);
+export const sides = new Sides(sourcesStore, () => settings.value.filesView);

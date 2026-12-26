@@ -163,7 +163,7 @@ favourites are kept on this computer alone, and a document deleted is no
 longer one, nor when it is brought back.
 
 A document and a folder have one menu each. A document's begins with
-**Open**; **Open beside**, while another document is open, which shows it in
+**Open**; **Open beside**, while something else is in view, which shows it in
 the second side (see *Another document beside*); **Close**, for a document
 that is shown, which closes its side; and **Fold** or **Unfold**, which
 shows its tree under it, read from the disk for a document that is not open.
@@ -217,6 +217,40 @@ few tens of megabytes. Should that process fail, every window goes with it
 at once; nothing written is lost, since every change is saved as it is
 made.
 
+### References and files beside the text
+
+The window shows one thing, or two beside one another: two documents, a document
+and its tabs (see *A file in a view*), or a document with the **references** or the
+**files** at its left. Two collections, or the references and the files, can stand
+beside one another too.
+
+**Where a thing opens** is the same wherever you press it. It opens where its kind is
+shown already: a document where the document is, a collection where the references
+are, a folder where the files are, and what stands beside it stays. Where its kind is
+not shown, the text never gives way to a list or to a file: a collection pressed while
+you write opens at the left of the text, in the place of the files or of the tabs if
+those stood there. Of two documents, the one you are in stays. A document opened while
+the references stand alone takes their place, or comes at their right where you left it
+with the references beside it.
+
+**Open**, **Open beside** and **Open in a new window** stand in the menu of a document,
+of a collection, of a folder and of a type of files, and of **All references** and
+**All files**. **Open beside** shows it in the other side, whatever stands there. **Split
+view** has **References** and **Files**, as you last left them, and **Switch sides**
+puts the left at the right.
+
+**Over the references and the files** stands the way to what is in view,
+*References › Bread › Ovens*, each part of which can be pressed. While a file is read its
+name stands last, and the part before it leads back to the list. The chevron before it, as
+that over a document, opens the three lists, and what you choose in them opens in that
+side.
+
+Each side has its own search, selection, filters and order. A reference dragged into the
+text is a citation there, and an image dragged from the files is an image in the text;
+the same holds for an element in the diagram. What is dragged to a collection or a folder
+in the list at the left is put there. The document pane is of the document while you are
+in the list beside it.
+
 ### The start screen
 
 While no document is open, the start screen stands beside the list: the owl,
@@ -227,15 +261,14 @@ the right button gives the document's menu. With no document
 at all, it welcomes you, with **Begin a document** and the other ways to
 begin. A file dropped on it becomes a document of its own.
 
-The house at the top left goes back to the document you were in, at
-the element and in the view you left; from there, closing the document comes
-to the start screen.
+The house at the top left goes to the start screen, and from there back to what was in
+view, as it was. Closing the last thing in view comes to the start screen too.
 
 **Glaukopis opens as you left it**: in the document you were in, with the
 same sides, each at the element and in the view it showed, the text at the
 heading that stood at its top and the diagram where it was looked at, the
-side you were in, and the sides switched if they were; or in the library or
-its files, if that is where you were. The window has
+side you were in, and the sides switched if they were; with the references or
+the files where they stood, but for what you had searched for. The window has
 the size and the place it had, where your screen allows. A document that has
 been deleted since gives the start screen. So does a start after one that
 never got to where you were, as when Glaukopis had to be ended while a
@@ -4751,7 +4784,7 @@ A file is added to the document's tabs from:
 
 - **Add to a document's tabs…** in the pane of a PDF or an image among the
   files of the library, or in its menu: this asks which document, and
-  leaves you in the library, and **Show** in the message after opens that
+  leaves you where you are, and **Show** in the message after opens that
   document with the file (see *The files of the library*);
 - **Show the file** in the editor of a citation, beside each work that has a
   file, and in the menu of a work among the references of a document;
@@ -4764,11 +4797,11 @@ shown.
 The file goes to the view of tabs there is, as a new tab, or to its tab
 where it has one already. Where there is none, the other view becomes one,
 or one is made beside the text. Your text never gives way to the file you
-read. A file chosen in the menu of files over a view, the button beside the
+read; references or files that stand beside it do. A file chosen in the menu of files over a view, the button beside the
 chevron, comes in that view. **The document's tabs**, in the menu of Split
 view, opens the tabs as they were, without adding a file.
 
-A file read only to make its reference is read in the library itself: see
+A file read only to make its reference is read among the files themselves: see
 *Viewing a file*, under *The files of the library*.
 
 ### Whose tabs
@@ -4794,7 +4827,9 @@ tabs stood beside it when you left it, or the document itself the other way,
 diagram and text, each at its element, or that nothing stood beside it.
 Opened again from the list, a link or the start screen, it comes back so,
 where the other view is free: left alone, it comes alone, and the tabs or the
-second view of the document it takes the place of go with that document.
+second view of the document it takes the place of go with that document. So it is
+with the references and the files, at the collection or the folder they showed; but
+where they stand in the window already, they stay as they are.
 Beside another document's map, it comes alone, and that map stays; the tabs
 or the second view are one press away in Split view. When Glaukopis starts, the window is laid out
 as you left it, two documents side by side as well.
@@ -5151,10 +5186,10 @@ name, **Esc** or a press elsewhere leaves it as it was. At the top of a
 document that is the document's name, the same as in the list of documents.
 **F2** in the text of the element in view does the same. A right-click on it
 opens the menu of the element in view. The chevron at the
-start of the path opens the tree of all documents, unfolded down to the
-element in view, which is marked, with a field that finds a document by its
+start of the path opens the three lists, first the tree of all documents, unfolded down
+to the element in view, which is marked, with a field that finds a document by its
 name: a document chosen opens at its top in that side, an element is
-entered. Beside the chevron stands the button of the **files of the
+entered, and a collection or a folder chosen in the other two lists opens there. Beside the chevron stands the button of the **files of the
 library**, with a menu of its own: the PDFs and images of the library in
 their folders, folded until opened, under a field that finds a file by its
 name or by the work it belongs to; one chosen is shown in that side, in the
@@ -5180,9 +5215,8 @@ under the element.
 
 The top row holds, over each side, its path and at its right end the
 **×** that closes the side, **Close view**, with the button of **Split view**
-just before it. At the left end of the row stand the house, the library
-and the button of the list of documents, in the head of the list while it is
-shown; at the right end the keys and the settings. The search through all
+just before it. At the left end of the row stand the house and the button of
+the pane at the left, in the head of that pane while it is shown; at the right end the keys and the settings. The search through all
 the documents is the field at the top of the list (see *Searching through
 everything*). Under the path, each side
 has its bar (see *The text*).
@@ -5273,8 +5307,9 @@ consumed by the writing:
   document do; undo takes a move back in both. Dragged onto a document's row in
   the list at the left, or onto the row of one of its elements, they are
   moved to the end of what stands there in the same way.
-- **A document opened** from the list, from the path or from a link goes into
-  the side you are in, where it was left; the other side stays as it was.
+- **A document opened** from the list or from a link goes into the side that
+  shows a document, the one you are in first, where it was left; the other side
+  stays as it was. Opened from the path, it goes into that side.
 
 The line between the two sides can be dragged, as can those beside the
 document pane and the outline. A double click on a line puts it back.
@@ -6743,7 +6778,7 @@ finds a command by its name, and does it.
 | **Ctrl+Shift+J** | In a file: to the Inbox, the words selected, or a part of the page that you then mark |
 | **Ctrl+J** | In the diagram: join what is chosen |
 | **Ctrl+G** | On a surface: gather what is chosen under a new element |
-| **Ctrl+Shift+S** | Split view: this element as diagram and text, another element or another document beside it, switch sides, or one at a time |
+| **Ctrl+Shift+S** | Split view: this element as diagram and text, another element or another document beside it, the references or the files, switch sides, or one at a time |
 | **Ctrl+W** | Close the side you are in; with one side, the document. In the tabs of files, the tab shown, and the side with its last |
 | **Ctrl+Shift+D** | Document properties: the details, the document type, the reference style, the language and the checklist of what is typeset in the side you are in |
 | **Ctrl+Shift+Space** | In the text: a hard space |

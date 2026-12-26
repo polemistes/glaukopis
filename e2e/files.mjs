@@ -214,7 +214,7 @@ try {
   await app.waitFor('.menu [role="menuitem"]', 3000);
   await sleep(150);
   const ofType = await app.exec(`return Array.from(document.querySelectorAll('.menu [role="menuitem"] .label')).map((n) => n.textContent.trim())`);
-  check('the menu of a type opens it, here or in a new window', ofType.join(' | ') === 'Open | Open in a new window', ofType.join(' | '));
+  check('the menu of a type opens it, here, beside or in a new window', ofType.join(' | ') === 'Open | Open beside | Open in a new window', ofType.join(' | '));
   await app.press('Escape');
   await app.screenshot('files-0-empty');
 
@@ -608,7 +608,7 @@ try {
   }, 20000).catch(() => null);
   check('a double-click on a PDF shows it on the side of the details, the list staying', read?.file === kept.hash && read.inDetails && read.list && !read.pane, JSON.stringify(read));
   check('the side as wide as a file was last shown in, apart from the details', read?.width > detailsWidth, `${read?.width} against ${detailsWidth}`);
-  check('and nothing of the window touched', read?.sides === 0 && read.place.startsWith('#/files'), read?.place);
+  check('and nothing else of the window touched', read?.sides === 1 && read.place.startsWith('#/files'), read?.place);
   check('its head says Back', (await app.text('[data-reader-back]')).trim() === 'Back', await app.text('[data-reader-back]'));
   await app.screenshot('files-2f-viewed');
   await app.click('[data-reader] [data-viewer-pages]');

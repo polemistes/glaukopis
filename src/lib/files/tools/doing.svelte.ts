@@ -33,7 +33,6 @@ import { shortLabel } from '$lib/references/format';
 import { dialogs } from '$lib/references/references.svelte';
 import { fold, library } from '$lib/references/library.svelte';
 import { projects } from '$lib/projects/projects.svelte';
-import { router } from '$lib/state/router.svelte';
 import { ask } from '$lib/ui/confirm.svelte';
 import { describeError, notify, notifyError, notifyOk, toasts } from '$lib/ui/toast.svelte';
 import { newId } from '$lib/util/id';
@@ -80,16 +79,14 @@ class FilesUi {
 
 export const filesUi = new FilesUi();
 
-/** Opens the going-through over these files, in the files view. */
+/** Opens the going-through over these files, where one is. */
 export function goThrough(hashes: string[]) {
   if (!hashes.length) return;
-  if (router.route.view !== 'files') router.go({ view: 'files' });
   filesUi.going = hashes;
 }
 
-/** Opens the finding of one file's reference, in the files view. */
+/** Opens the finding of one file's reference, where one is. */
 export function findReference(hash: string) {
-  if (router.route.view !== 'files') router.go({ view: 'files' });
   filesUi.finding = hash;
 }
 

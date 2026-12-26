@@ -33,7 +33,8 @@
   import { editorUi, hooksOf, viewsByDom } from '$lib/editor/base/ui.svelte';
   import { citationLabel } from '$lib/editor/base/references.svelte';
   import { numbering, pointerText } from '$lib/figures/numbering.svelte';
-  import { pictures, PICTURES_DRAGGED } from '$lib/files/pictures.svelte';
+  import { imagesDragged } from '$lib/files/dragged';
+  import { pictures } from '$lib/files/pictures.svelte';
   import { jumpAsked, takeJump, type Jump } from '$lib/search/everything.svelte';
   import SearchBar from '$lib/search/SearchBar.svelte';
   import { remembered, TextSearch, type Surface } from '$lib/search/text.svelte';
@@ -1423,10 +1424,10 @@
     const target = drop ?? targetAt(event);
     drop = null;
     if (!target) return;
-    if (event.payload.kind === PICTURES_DRAGGED) {
+    const hashes = imagesDragged(event.payload);
+    if (hashes.length) {
       // Where a text is being written, the text itself takes the picture,
       // of the file a figure shows: itself, or a copy made of it.
-      const hashes = event.payload.data as string[];
       const into = target.id;
       void (async () => {
         const chosen = [];
@@ -1587,7 +1588,7 @@
     use:dropTarget={{
       accepts: (p) =>
         (p.kind === 'elements' && takes(p.data as ElementsPayload)) ||
-        p.kind === PICTURES_DRAGGED ||
+        imagesDragged(p).length > 0 ||
         p.kind === 'references',
       ondrop,
       onover: (e) => {

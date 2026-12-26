@@ -154,14 +154,27 @@ export function formatRoute(route: Route): string {
   }
 }
 
+/** The addresses of what the sides of the window show. */
+export type Shown = Extract<
+  Route,
+  { view: 'project' } | { view: 'file' } | { view: 'library' } | { view: 'files' }
+>;
+
 class Router {
   route = $state<Route>(parseRoute(typeof location === 'undefined' ? '' : location.hash));
   /**
-   * The project shown last while the application has run, at its element and
-   * in its view, or the file shown last in a side of the window: where the
-   * house in the row at the top goes back to. None once it is closed.
+   * What the sides of the window showed last while the application has run, by
+   * the address of the one with the focus: where the house goes back to from
+   * the start screen. None once they are closed.
    */
-  lastProject = $state<Extract<Route, { view: 'project' } | { view: 'file' }> | null>(null);
+  lastShown = $state<Shown | null>(null);
+  /**
+   * The project in view and the element in view of it, also while a list or a
+   * file beside it has the focus, and the address is of that. Said by the view
+   * of the sides; none where no side shows a project.
+   */
+  inView: { project: string; at: string | null } | null = null;
+
   constructor() {
     this.#follow(this.route);
     if (typeof window !== 'undefined') {
@@ -173,13 +186,18 @@ class Router {
   }
 
   #follow(route: Route) {
-    if (route.view === 'project' || route.view === 'file') this.lastProject = route;
+    if (
+      route.view === 'project' ||
+      route.view === 'file' ||
+      route.view === 'library' ||
+      route.view === 'files'
+    )
+      this.lastShown = route;
   }
 
-  /** The project shown last was closed: the house goes to the start screen. */
-  forgetProject(id?: string) {
-    const last = this.lastProject;
-    if (!id || (last?.view === 'project' && last.project === id)) this.lastProject = null;
+  /** The sides are closed: the house has nothing to go back to. */
+  forgetShown() {
+    this.lastShown = null;
   }
 
   go(route: Route) {

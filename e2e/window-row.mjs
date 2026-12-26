@@ -36,7 +36,7 @@ const places = (app) =>
   );
 /** The end of the row: with Help where Help is offered (it is not, for now: the harness reads the switch). */
 const END = helpOffered ? ['help', 'keys', 'settings'] : ['keys', 'settings'];
-const ORDER = ['projects', 'list', ...END].join(' ');
+const ORDER = ['start', 'list', ...END].join(' ');
 const order = (shown) => shown.map((p) => p.place).join(' ');
 const lit = (shown) => shown.filter((p) => p.lit).map((p) => p.place).join(' ');
 const at = (shown, place) => shown.find((p) => p.place === place);
@@ -66,10 +66,10 @@ try {
   check('in one line at the top of the window', await inOneLine(app));
   check(
     'on the start screen with the list shown, the start of the row is in the list\'s head, the end in the row over the start screen',
-    ['projects', 'list'].every((p) => at(shown, p)?.in === 'list') && END.every((p) => at(shown, p)?.in === 'row'),
+    ['start', 'list'].every((p) => at(shown, p)?.in === 'list') && END.every((p) => at(shown, p)?.in === 'row'),
     JSON.stringify(shown.map((p) => `${p.place}:${p.in}`)),
   );
-  check('the house and the list\'s button are lit', lit(shown) === 'projects list', lit(shown));
+  check('the house and the list\'s button are lit', lit(shown) === 'start list', lit(shown));
   check(
     'the list\'s head has no word Documents and no ×, but its + and ⋯',
     await app.exec(`const h = document.querySelector('[data-projects-pane] header');
@@ -85,7 +85,7 @@ try {
   shown = await places(app);
   check(
     'the list hidden, the whole row stands over the start screen, the list\'s button no longer lit',
-    order(shown) === ORDER && shown.every((p) => p.in === 'row') && lit(shown) === 'projects' && !at(shown, 'list').disabled,
+    order(shown) === ORDER && shown.every((p) => p.in === 'row') && lit(shown) === 'start' && !at(shown, 'list').disabled,
     JSON.stringify(shown),
   );
   await app.screenshot('window-row-2-start-no-list');
@@ -101,10 +101,10 @@ try {
   shown = await places(app);
   check(
     'in a document with the list shown, the start of the row is in the list\'s head, the end at the right of the document\'s top row',
-    order(shown) === ORDER && ['projects', 'list'].every((p) => at(shown, p).in === 'list') && END.every((p) => at(shown, p).in === 'project'),
+    order(shown) === ORDER && ['start', 'list'].every((p) => at(shown, p).in === 'list') && END.every((p) => at(shown, p).in === 'project'),
     JSON.stringify(shown.map((p) => `${p.place}:${p.in}`)),
   );
-  check('the house and the list\'s button are lit', lit(shown) === 'projects list', lit(shown));
+  check('the list\'s button is lit, and the house not', lit(shown) === 'list', lit(shown));
   check('in one line at the top of the window', await inOneLine(app));
   check(
     'the list\'s head and the document\'s top row are as high, their lines meeting',
@@ -130,7 +130,7 @@ try {
   shown = await places(app);
   check(
     'in a document with the list hidden, the whole row is the document\'s top row, the list\'s button no longer lit',
-    order(shown) === ORDER && shown.every((p) => p.in === 'project') && lit(shown) === 'projects',
+    order(shown) === ORDER && shown.every((p) => p.in === 'project') && lit(shown) === '',
     JSON.stringify(shown),
   );
   const leftEdge = await app.exec(`const s = document.querySelector('.project > .top [data-row-start]').getBoundingClientRect(), p = document.querySelector('.pane').getBoundingClientRect(), c = document.querySelector('.top .cell').getBoundingClientRect(), e = document.querySelector('.project > .top [data-row-end]').getBoundingClientRect();
@@ -208,8 +208,8 @@ try {
   shown = await places(app);
   check('a row pressed opens it', (await app.exec('return location.hash')) === '#/library' && (await app.exists('[data-collections] .item.all.selected')), await app.exec('return location.hash'));
   check(
-    'the pane stands beside the references, the list\'s button lit, the house not',
-    order(shown) === ORDER && ['projects', 'list'].every((p) => at(shown, p).in === 'list') && !at(shown, 'list').disabled && lit(shown) === 'list',
+    'the references stand at the left of the document, which stays, the list\'s button lit',
+    order(shown) === ORDER && ['start', 'list'].every((p) => at(shown, p).in === 'list') && !at(shown, 'list').disabled && lit(shown) === 'list',
     JSON.stringify(shown),
   );
   check('in one line at the top of the window', await inOneLine(app));
@@ -224,11 +224,16 @@ try {
   check('over the files the same row', order(shown) === ORDER && lit(shown) === 'list', JSON.stringify(shown));
   await app.screenshot('window-row-8-files');
 
-  // ---- the house goes back to the document shown last ----
-  await app.click('[data-place="projects"]');
-  await app.waitFor('.project', 8000);
+  // ---- the house goes to the start screen, and from there back to what was in view ----
+  const inView = await app.exec('return location.hash');
+  await app.click('[data-place="start"]');
+  await app.waitFor('[data-start]', 8000);
   await sleep(300);
-  check('the house goes back to the document shown last', (await app.exec('return location.hash')).includes(homer.id), await app.exec('return location.hash'));
+  check('the house goes to the start screen, and is lit there', lit(await places(app)) === 'start list' && (await app.exec('return location.hash')) === '#/', await app.exec('return location.hash'));
+  await app.click('[data-place="start"]');
+  await app.waitFor('.files-view', 8000);
+  await sleep(300);
+  check('and from there back to what was in view', (await app.exec('return location.hash')) === inView, await app.exec('return location.hash'));
   check('no rail anywhere', await noRail(app));
 
   // ---- the search is the field of the list of documents ----
@@ -241,7 +246,7 @@ try {
   await sleep(400);
   check(
     'Ctrl+Shift+F shows the list of documents, the cursor in its field, and the references stay',
-    (await app.exec('return location.hash')) === '#/library' &&
+    (await app.exec('return location.hash')) === '#/library' && (await app.exists('.library')) &&
       (await app.exec(`return document.activeElement === document.querySelector('[data-projects-pane] input[data-list-field]')`)),
     await app.exec('return location.hash'),
   );

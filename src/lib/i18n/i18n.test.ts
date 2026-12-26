@@ -126,13 +126,13 @@ describe('the words of the interface', () => {
 describe('the language of the interface', () => {
   it('is said in, once loaded, and English where a translation lacks', async () => {
     languages.current = 'en';
-    const english = t('shell-projects');
+    const english = t('shell-start');
     await load('nb');
     languages.current = 'nb';
-    const norwegian = t('shell-projects');
+    const norwegian = t('shell-start');
     languages.current = 'en';
-    expect(english).toBe('Documents');
-    expect(norwegian).toBe('Dokumenter');
+    expect(english).toBe('Start screen');
+    expect(norwegian).toBe('Startskjermen');
     expect(t('no-such-message')).toBe('no-such-message');
   });
 

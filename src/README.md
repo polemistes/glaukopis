@@ -7,8 +7,8 @@ for the project. It calls the core through `lib/api/`, and nothing else does.
 application (`App.svelte`), the window *Quick document* (`lib/notebook/window/`), the phone
 (`lib/phone/`), a window that marks a part of the screen (`lib/cut/`), or one that shows the pages
 of a document (`lib/pages/window/`). Each is loaded only where it is shown. `App.svelte` has the
-list at the left, the view that the route names (`lib/state/router.svelte.ts`), and once each the
-hosts of menus, dialogs, messages and drags. `app.css`, `placing.css` and `settings.css` are the
+pane at the left; beside it the sides of the window (`lib/frame/`), a surface or the start screen;
+and once each the hosts of menus, dialogs, messages and drags. `app.css`, `placing.css` and `settings.css` are the
 styles that are of no single component.
 
 The rest is parts: the folders under `lib/`, and some folders in them. Each has a `README.md`. Each

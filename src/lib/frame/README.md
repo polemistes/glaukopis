@@ -1,7 +1,7 @@
 # The frame of the window
 
-What stands round the views while a document is shown: the row at the top, one or two sides with
-their paths and bars, the document pane, and the dialogs that belong to no single view. It lies over
+What stands round the views while the window has sides, whatever they show: the row at the top, one
+or two sides with their paths and bars, the document pane, and the dialogs that belong to no single view. It lies over
 every view and knows them all. **No view knows it.** What a view asks of the window goes through
 `sides/` and `opened/`.
 
@@ -11,7 +11,8 @@ every view and knows them all. **No view knows it.** What a view asks of the win
 | `SideView.svelte` | One side: opens its project, shows the element in view as diagram, text, pages or timeline, and answers for the side (`SideApi` in `opened/side-api.svelte.ts`) |
 | `SideBar.svelte`, `bar-fit.ts` | The bar of a side, on one line: what has no room goes into *More* |
 | `Path.svelte`, `path.ts`, `path-rename.svelte.ts` | The path over a side. Its last crumb names the element in view, and is where that is renamed |
-| `FilePath.svelte`, `FilesMenu.svelte` | The same over a side that shows files |
+| `FilePath.svelte`, `FilesMenu.svelte` | The same over a side with files in tabs |
+| `ListSide.svelte`, `ListPath.svelte` | A side with the references or the files, and the path over it |
 | `SideTabs.svelte`, `document-pane.svelte.ts` | The document pane: its tabs, and which of them follows what |
 | `TopRow.svelte`, `RowEnd.svelte` | The row over the other views, and the end of the row |
 | `KeySheet.svelte`, `Palette.svelte` | The sheet of keys, and the palette |
@@ -26,5 +27,5 @@ every view and knows them all. **No view knows it.** What a view asks of the win
 
 ## Tests
 
-Beside the files. Scripts: `as-left`, `bars`, `path`, `window-row`, `windows`, `keys`, `drafts`,
+Beside the files. Scripts: `lists-beside`, `as-left`, `bars`, `path`, `window-row`, `windows`, `keys`, `drafts`,
 `page-in-place`, `review-sides`.

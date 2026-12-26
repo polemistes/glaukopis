@@ -78,6 +78,8 @@ export const TOGETHER: Readonly<Record<Place, readonly Place[]>> = {
     'list',
     'text',
     'writing',
+    'library',
+    'files',
     'pages',
     'viewer',
   ],
@@ -87,8 +89,9 @@ export const TOGETHER: Readonly<Record<Place, readonly Place[]>> = {
   list: ['everywhere', 'project', 'tree', 'list'],
   text: ['everywhere', 'project', 'review', 'tree', 'text', 'writing'],
   writing: ['everywhere', 'project', 'review', 'tree', 'text', 'writing'],
-  library: ['everywhere', 'library'],
-  files: ['everywhere', 'files'],
+  // The references and the files, while the side that shows them has the focus.
+  library: ['everywhere', 'project', 'library'],
+  files: ['everywhere', 'project', 'files'],
   // The pages of a document, while the side that shows them has the focus.
   pages: ['everywhere', 'project', 'pages'],
   // A file in a side: its pages, and how large they are, while it has the focus or the pointer.
@@ -242,13 +245,13 @@ const ENTRIES = [
   { id: 'writing-kind-8', keys: 'Ctrl+Alt+8', place: 'writing' },
   { id: 'writing-kind-9', keys: 'Ctrl+Alt+9', place: 'writing' },
 
-  // In the library.
-  { id: 'library-find', keys: 'Ctrl+F', place: 'library', bound: true },
+  // Among the references.
+  { id: 'library-find', keys: 'Ctrl+F', place: 'library', bound: true, over: ['find'] },
   { id: 'library-new', keys: 'Ctrl+N', place: 'library', bound: true },
   { id: 'library-copy', keys: 'Ctrl+C', place: 'library' },
 
-  // Among the files of the library.
-  { id: 'files-find', keys: 'Ctrl+F', place: 'files', bound: true },
+  // Among the files.
+  { id: 'files-find', keys: 'Ctrl+F', place: 'files', bound: true, over: ['find'] },
 
   // In the window Quick document, a window of its own, done by the window: S sends, as it saves elsewhere.
   { id: 'notebook-note-window-send', keys: 'Ctrl+S', place: 'everywhere' },

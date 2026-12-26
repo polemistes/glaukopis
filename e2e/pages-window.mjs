@@ -172,11 +172,11 @@ try {
   await app.switchTo(first);
   check('and the side keeps its text', (await side(app)).mode === 'text');
 
-  await app.go('#/library');
+  await app.home();
   await app.waitGone('.text-view', 8000);
   await app.switchTo(second);
-  const fromLibrary = await toWord('Paragraph1x4');
-  check('from the library it goes to the text too', fromLibrary.words.startsWith('Paragraph1x4'), JSON.stringify(fromLibrary));
+  const fromStart = await toWord('Paragraph1x4');
+  check('from the start screen it goes to the text too', fromStart.words.startsWith('Paragraph1x4'), JSON.stringify(fromStart));
 
   // --- the side is followed ---
   await app.switchTo(first);

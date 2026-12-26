@@ -57,6 +57,12 @@ export interface MapSide {
    * beside it. Not kept.
    */
   freed?: boolean;
+  /**
+   * The references or the files that stood alone in the window when the project
+   * came in their place: they come back beside it, as they are, where it was
+   * left with their kind beside it. Not kept.
+   */
+  took?: ListSide;
 }
 
 /**
@@ -73,8 +79,27 @@ export interface TabsSide {
   own: Sources | null;
 }
 
-/** A side of the window: a project at an element, or a file. */
-export type SideSpec = MapSide | TabsSide;
+/** A side of the window that shows the references. */
+export interface ReferencesSide {
+  kind: 'references';
+  key: string;
+  project: null;
+  shown: ReferencesShown;
+}
+
+/** And one that shows the files. */
+export interface FilesSide {
+  kind: 'files';
+  key: string;
+  project: null;
+  shown: FilesShown;
+}
+
+/** A side that shows a list, beside which one works. */
+export type ListSide = ReferencesSide | FilesSide;
+
+/** A side of the window: a project at an element, files in tabs, or a list. */
+export type SideSpec = MapSide | TabsSide | ListSide;
 
 /** What the references are sorted by. */
 export type SortKey = 'authors' | 'year' | 'title' | 'added' | 'modified';
@@ -156,9 +181,14 @@ export interface FilesShown extends FilesLook {
 export type DocumentTab =
   'references' | 'images' | 'comments' | 'found' | 'history' | 'changes' | 'chat';
 
+/** What is kept of a side with a list: what it showed, but for what was searched for. */
+export interface KeptList extends Omit<ListSide, 'shown'> {
+  shown: Partial<ReferencesShown> | Partial<FilesShown>;
+}
+
 /** What the window keeps of its sides and its panes, with the settings. */
 export interface Arrangement {
-  sides: SideSpec[];
+  sides: (MapSide | TabsSide | KeptList)[];
   focused: number;
   mirrored: boolean;
   /** The part of the width the first of two sides has. */

@@ -273,6 +273,8 @@ try {
   check('it opens at the library', (await app.exec('return location.hash')) === '#/library');
 
   await app.home();
+  // The window opened with the list of what it showed, the references.
+  await app.list('Documents');
   await app.waitFor('[data-projects-pane] .row.project', 8000);
   await app.rightClick(await app.findByText('[data-projects-pane] .row.project', 'long book'));
   await app.clickText('[role="menuitem"]', 'Delete');

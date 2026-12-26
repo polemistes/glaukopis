@@ -95,7 +95,7 @@ try {
       JSON.stringify(['0:project:Alpha', '0:project:Beta', '0:project:Gamma']),
     JSON.stringify(await rowsOf(app)),
   );
-  check('there is no owl row above them, and no second form of the list', !(await app.exists('[data-projects-pane] [data-owl]')) && !(await app.exists('[data-projects-pane] [role="radio"]')));
+  check('there is no owl row above them, and no second form of the list', !(await app.exists('[data-projects-pane] [data-owl]')) && !(await app.exists('[data-projects-pane] .list [role="radio"]')));
 
   // A folder.
   await app.click('[data-projects-pane] .list .tools button[aria-label="New folder"]');

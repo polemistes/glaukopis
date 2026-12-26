@@ -12,6 +12,7 @@ import { projects } from '$lib/projects/projects.svelte';
 import { surfaces } from '$lib/projects/surfaces.svelte';
 import { settings } from '$lib/state/settings.svelte';
 import { documents } from '$lib/document/documents.svelte';
+import { viewing } from '$lib/sides/viewing.svelte';
 
 /** Reads again what every window holds of an area. */
 export async function readAgain(area: Area) {
@@ -24,7 +25,12 @@ export async function readAgain(area: Area) {
       // Which there are and what they are called; and those deleted, which are read where they are shown.
       return surfaces.loaded ? surfaces.reload() : undefined;
     case 'library':
-      return library.loaded ? library.reload() : undefined;
+      // Which reference a file belongs to is written with the references: the files say it while they
+      // are in view, and are read again anyway as they come into view.
+      return Promise.all([
+        library.loaded ? library.reload() : undefined,
+        viewing.folders.length ? files.reload() : undefined,
+      ]);
     case 'files':
       return files.loaded ? files.reload() : undefined;
     case 'settings':

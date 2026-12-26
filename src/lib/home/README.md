@@ -3,7 +3,8 @@
 The pane at the left has three lists, by their names (`ListNames.svelte`), and shows one: the
 documents, the collections of the references (`library/CollectionTree.svelte`) and the folders of the
 files (`files/view/FolderTree.svelte`). Choosing a list changes nothing else of the window. What the
-sides show is marked in each, as `sides/viewing.svelte.ts` tells it.
+sides show is marked in each, as `sides/viewing.svelte.ts` tells it. The same three lists stand under
+the chevron over a side (`ListsMenu.svelte`), where they only choose.
 
 The list of documents is the one tree of all there is: the Inbox first, then folders and documents,
 the favourites, the elements unfolded under a document, and the surfaces. Beside the pane the start

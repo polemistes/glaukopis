@@ -46,9 +46,13 @@
     shown: readonly CollectionShown[];
     /** A collection is opened, or all the references. */
     onselect: (id: string | null) => void;
+    /** It is opened beside what is shown, where there is something to stand beside. */
+    onbeside?: (id: string | null) => void;
+    /** Whether the tree only chooses, as over a side: without menus, dragging and the making of things. */
+    choosing?: boolean;
   }
 
-  let { shown, onselect }: Props = $props();
+  let { shown, onselect, onbeside, choosing = false }: Props = $props();
 
   /** The collection in view, of the side that has the focus first; none where no side shows one. */
   const selected = $derived((shown.find((s) => s.focused) ?? shown[0])?.collection ?? null);
@@ -205,9 +209,15 @@
 
   /** *Open* and what goes with it, of a collection or of all the references. */
   const opening = (id: string | null) =>
-    openItems({ view: 'library', collection: id ?? undefined }, inFocus(id), () => onselect(id));
+    openItems(
+      { view: 'library', collection: id ?? undefined },
+      inFocus(id),
+      () => onselect(id),
+      onbeside && (() => onbeside(id)),
+    );
 
   function context(event: MouseEvent, c: Collection) {
+    if (choosing) return event.preventDefault();
     openContextMenu(event, [
       ...opening(c.id),
       { kind: 'separator' },
@@ -267,10 +277,10 @@
   }
 
   function onkeydown(event: KeyboardEvent, c: Collection) {
-    if (event.key === 'F2') {
+    if (event.key === 'F2' && !choosing) {
       event.preventDefault();
       rename(c);
-    } else if (event.key === 'Delete') {
+    } else if (event.key === 'Delete' && !choosing) {
       event.preventDefault();
       remove(c);
     } else if (event.key === 'Enter' || event.key === ' ') {
@@ -313,7 +323,7 @@
     class:shown={inOther(null)}
     data-place-row
     data-marked={shown.some((s) => !s.collection) || undefined}
-    oncontextmenu={(e) => openContextMenu(e, opening(null))}
+    oncontextmenu={(e) => (choosing ? e.preventDefault() : openContextMenu(e, opening(null)))}
     use:dropTarget={{ accepts: ['collection'], ondrop: (e) => drop(e, null) }}
     onclick={() => onselect(null)}
   >
@@ -324,9 +334,11 @@
 
   <div class="heading">
     <span class="overline">{t('library-collections')}</span>
-    <IconButton label={t('library-collection-new')} size="sm" onclick={add}
-      ><Plus size={14} /></IconButton
-    >
+    {#if !choosing}
+      <IconButton label={t('library-collection-new')} size="sm" onclick={add}
+        ><Plus size={14} /></IconButton
+      >
+    {/if}
   </div>
 
   {#if naming?.id === 'new' && naming.parent === null}
@@ -350,17 +362,18 @@
         title={pathOf(c.id)}
         style:padding-left="{10 + node.depth * 14}px"
         use:dropTarget={{
+          disabled: choosing,
           accepts: (p) =>
             p.kind === 'references' ||
             (p.kind === 'collection' && p.data !== c.id && !within(c.id, p.data as string)),
           ondrop: (e) => drop(e, c),
         }}
         onclick={() => onselect(c.id)}
-        ondblclick={() => rename(c)}
+        ondblclick={() => !choosing && rename(c)}
         oncontextmenu={(e) => context(e, c)}
         onkeydown={(e) => onkeydown(e, c)}
         onpointerdown={(e) =>
-          startDrag(e, () => ({ kind: 'collection', data: c.id, label: c.name }))}
+          !choosing && startDrag(e, () => ({ kind: 'collection', data: c.id, label: c.name }))}
       >
         <button
           type="button"

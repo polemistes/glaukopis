@@ -68,7 +68,8 @@
   import { CitationView, FootnoteView, noteNumbers, PageBreakView } from './views.svelte';
   import { saysForm } from '$lib/project/model/form';
   import { RefMarkView } from './refmarks';
-  import { pictures, PICTURES_DRAGGED } from '$lib/files/pictures.svelte';
+  import { imagesDragged } from '$lib/files/dragged';
+  import { pictures } from '$lib/files/pictures.svelte';
   import { HeldFileView } from '$lib/figures/file-view';
   import { pastedPage, pastedPaths } from '$lib/shell/paste';
   import {
@@ -821,7 +822,10 @@
   style:--annotations-gap-across={gaps.across}
   style:--annotations-gap-beside={gaps.beside}
   use:dropTarget={{
-    accepts: ['references', PICTURES_DRAGGED, ...(holder.drops?.accepts ?? [])],
+    accepts: (p) =>
+      p.kind === 'references' ||
+      imagesDragged(p).length > 0 ||
+      !!holder.drops?.accepts.includes(p.kind),
     disabled: kind !== 'body' || !!seenAt,
     ondrop: (event) => {
       if (!view) return;
@@ -831,10 +835,10 @@
         holder.drops.ondrop(view, at?.pos ?? null, event.payload);
         return;
       }
-      if (event.payload.kind === PICTURES_DRAGGED) {
+      const hashes = imagesDragged(event.payload);
+      if (hashes.length) {
         // An image of the library dropped into the text is a figure where it
         // was dropped, of the file the figure shows: itself, or a copy made of it.
-        const hashes = event.payload.data as string[];
         const v = view;
         void (async () => {
           let where = at?.pos;

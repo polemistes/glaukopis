@@ -442,3 +442,271 @@ describe('the sides of the window', () => {
     expect(s.lastProject).toBe(null);
   });
 });
+
+/** The window as it is drawn, from the left: `Ovens` for a collection, a project by its id, and the one with the focus marked. */
+const drawn = (s: Sides) => {
+  const said = s.sides.map((side, i) => {
+    const name =
+      side.kind === 'map'
+        ? side.project
+        : side.kind === 'tabs'
+          ? 'tabs'
+          : side.kind === 'references'
+            ? `references ${side.shown.collection ?? 'all'}`
+            : `files ${side.shown.type ?? side.shown.folder ?? 'all'}`;
+    return i === s.index ? `[${name}]` : name;
+  });
+  return (s.mirrored ? said.reverse() : said).join(' | ');
+};
+const ovens = { view: 'library', collection: 'ovens' } as const;
+const mills = { view: 'files', folder: 'mills' } as const;
+
+describe('a collection pressed under References', () => {
+  it('is alone, where nothing is in the window', () => {
+    const s = new Sides(new FakeSources());
+    s.openList(ovens);
+    expect(drawn(s)).toBe('[references ovens]');
+  });
+
+  it('stands at the left of the text', () => {
+    const s = new Sides(new FakeSources());
+    s.open('a');
+    s.openList(ovens);
+    expect(drawn(s)).toBe('[references ovens] | a');
+    // The text has not been moved among the sides, which would draw it anew.
+    expect(s.sides[0]).toMatchObject({ kind: 'map', project: 'a' });
+  });
+
+  it('stands at the left of the text whose tabs were at the right, which give way', () => {
+    const { s } = withSources();
+    s.open('a');
+    s.showFile('f');
+    expect(drawn(s)).toBe('a | [tabs]');
+    s.openList(ovens);
+    expect(drawn(s)).toBe('[references ovens] | a');
+    // And so where the text has the focus.
+    const other = withSources().s;
+    other.open('a');
+    other.showFile('f');
+    other.focus(other.sides[0].key);
+    other.openList(ovens);
+    expect(drawn(other)).toBe('[references ovens] | a');
+  });
+
+  it('stands where the files stood beside the text, also where the sides are switched', () => {
+    const s = new Sides(new FakeSources());
+    s.open('a');
+    s.openList(mills);
+    s.focus(s.sides[0].key);
+    s.openList(ovens);
+    expect(drawn(s)).toBe('[references ovens] | a');
+    s.openList(mills);
+    s.switchSides();
+    s.openList(ovens);
+    expect(drawn(s)).toBe('a | [references ovens]');
+  });
+
+  it('takes the place of the files that stand alone', () => {
+    const s = new Sides(new FakeSources());
+    s.openList(mills);
+    s.openList(ovens);
+    expect(drawn(s)).toBe('[references ovens]');
+  });
+
+  it('stands at the left of the document that had the focus, of two', () => {
+    for (const had of [0, 1]) {
+      const s = new Sides(new FakeSources());
+      s.open('a');
+      s.beside('b');
+      s.focus(s.sides[had].key);
+      s.openList(ovens);
+      expect(drawn(s)).toBe(`[references ovens] | ${had ? 'b' : 'a'}`);
+    }
+  });
+
+  it('is shown where the references are already, and nothing else is changed', () => {
+    const s = new Sides(new FakeSources());
+    s.open('a');
+    s.openList({ view: 'library' });
+    s.switchSides();
+    s.focus(s.sides[0].key);
+    const keys = s.sides.map((x) => x.key);
+    s.openList(ovens);
+    expect(drawn(s)).toBe('a | [references ovens]');
+    expect(s.sides.map((x) => x.key)).toEqual(keys);
+  });
+
+  it('is shown in the one with the focus, of two sides with references', () => {
+    const s = new Sides(new FakeSources());
+    s.openList({ view: 'library', collection: 'bread' });
+    s.listBeside(ovens);
+    expect(drawn(s)).toBe('references bread | [references ovens]');
+    s.openList({ view: 'library' });
+    expect(drawn(s)).toBe('references bread | [references all]');
+  });
+});
+
+describe('a document pressed under Documents', () => {
+  it('takes the place of the document, and the references beside it stay, also with the focus', () => {
+    const s = new Sides(new FakeSources());
+    s.open('a');
+    s.openList(ovens);
+    const list = s.active!.key;
+    s.open('b');
+    s.arrived(s.active!.key, null);
+    expect(drawn(s)).toBe('references ovens | [b]');
+    expect(s.byKey(list)).toBeDefined();
+    // Also where the one that comes was left with its tabs.
+    s.open('c');
+    s.arrived(s.active!.key, { kind: 'tabs' });
+    expect(drawn(s)).toBe('references ovens | [c]');
+  });
+
+  it('comes at the right of the references that stand alone, where it was left with them, and they stay as they are', () => {
+    const s = new Sides(new FakeSources());
+    s.openList(ovens);
+    const list = s.active as Extract<SideSpec, { kind: 'references' }>;
+    list.shown.query = 'clay';
+    s.open('a');
+    expect(drawn(s)).toBe('[a]');
+    s.arrived(s.active!.key, { kind: 'references', collection: 'bread' });
+    expect(drawn(s)).toBe('references ovens | [a]');
+    expect(s.sides[1]).toMatchObject({ key: list.key, shown: { query: 'clay' } });
+  });
+
+  it('takes the place of the references that stand alone, where it was left with something else, which comes', () => {
+    const { s } = withSources();
+    s.openList(ovens);
+    s.open('a');
+    s.arrived(s.active!.key, { kind: 'tabs' });
+    expect(drawn(s)).toBe('[a] | tabs');
+    const files = new Sides(new FakeSources());
+    files.openList(ovens);
+    files.open('a');
+    files.arrived(files.active!.key, { kind: 'files', folder: 'mills', type: null });
+    expect(drawn(files)).toBe('files mills | [a]');
+  });
+
+  it('takes the place of the references that stand alone, where it is new or was left alone', () => {
+    const s = new Sides(new FakeSources());
+    s.openList(ovens);
+    s.open('a');
+    s.arrived(s.active!.key, null);
+    expect(drawn(s)).toBe('[a]');
+    // What the references showed is what they begin with again.
+    s.showList('references');
+    expect(drawn(s)).toBe('[references ovens] | a');
+  });
+
+  it('brings the references it was left with, in the place of the tabs of the document before it', () => {
+    const { s } = withSources();
+    s.open('a');
+    s.showFile('f');
+    s.focus(s.sides[0].key);
+    s.open('b');
+    s.arrived(s.active!.key, { kind: 'references', collection: 'ovens' });
+    expect(drawn(s)).toBe('references ovens | [b]');
+  });
+
+  it('takes the place of the document while the tabs have the focus', () => {
+    const { s } = withSources();
+    s.open('a');
+    s.showFile('f');
+    s.open('b');
+    expect(drawn(s)).toBe('[b] | tabs');
+  });
+});
+
+describe('a list in a side', () => {
+  it('stands at the left where it is opened beside a document, and beside another list at the right', () => {
+    const s = new Sides(new FakeSources());
+    s.open('a');
+    s.listBeside(ovens);
+    expect(drawn(s)).toBe('[references ovens] | a');
+    s.listBeside(mills);
+    // Of the two sides, the one without the focus gives way, whatever stands there: it was asked for.
+    expect(drawn(s)).toBe('references ovens | [files mills]');
+  });
+
+  it('has a search, a selection and an order of its own, and begins as the last of its kind', () => {
+    const s = new Sides(new FakeSources());
+    s.openList(ovens);
+    const one = s.active as Extract<SideSpec, { kind: 'references' }>;
+    one.shown.query = 'clay';
+    one.shown.descending = true;
+    s.listBeside({ view: 'library', collection: 'bread' });
+    const two = s.active as typeof one;
+    expect(two.shown).toMatchObject({ query: 'clay', descending: true, collection: 'bread' });
+    two.shown.query = 'rye';
+    two.shown.filters.kinds.push('book');
+    expect(one.shown).toMatchObject({ query: 'clay', filters: { kinds: [] } });
+  });
+
+  it('is what is chosen over a side, whatever that holds, and a document so', () => {
+    const { s } = withSources();
+    s.open('a');
+    s.showFile('f');
+    s.listIn(s.sides[0].key, ovens);
+    expect(drawn(s)).toBe('[references ovens] | tabs');
+    s.openIn(s.sides[0].key, 'b');
+    expect(drawn(s)).toBe('[b] | tabs');
+    s.openList(ovens);
+    s.openIn(s.active!.key, 'c');
+    expect(drawn(s)).toBe('[c] | b');
+  });
+
+  it('leaves the other alone in the window as either is closed', () => {
+    const s = new Sides(new FakeSources());
+    s.open('a');
+    s.openList(ovens);
+    s.close(s.sides[0].key);
+    expect(drawn(s)).toBe('[references ovens]');
+    s.open('a');
+    s.arrived(s.active!.key, { kind: 'references', collection: null });
+    s.close(s.sides[1].key);
+    expect(drawn(s)).toBe('[a]');
+  });
+
+  it('gives way to the tabs of a document, which stand where it stood, and the document stays', () => {
+    const { s } = withSources();
+    s.open('a');
+    s.openList(ovens);
+    s.showFile('f');
+    expect(drawn(s)).toBe('[tabs] | a');
+    expect(s.sides[1]).toMatchObject({ kind: 'tabs', project: 'a' });
+  });
+
+  it('is kept but for what was searched for, which changes nothing of what is kept', () => {
+    const s = new Sides(new FakeSources());
+    s.open('a', 'x');
+    s.openList({ ...ovens, entry: 'e' });
+    const side = s.active as Extract<SideSpec, { kind: 'references' }>;
+    side.shown.selection = ['e'];
+    side.shown.wanted = null;
+    side.shown.filters.publisher = 'Brill';
+    const before = JSON.stringify(s.toKeep(panes));
+    side.shown.query = 'clay';
+    side.shown.scroll.top = 300;
+    expect(JSON.stringify(s.toKeep(panes))).toBe(before);
+    const again = new Sides(new FakeSources());
+    again.arrange(JSON.parse(before), { ...ovens, entry: 'e' });
+    expect(drawn(again)).toBe('[references ovens] | a');
+    expect(again.active).toMatchObject({
+      shown: { selection: ['e'], query: '', filters: { publisher: 'Brill' } },
+    });
+  });
+
+  it('is alone where its address is opened in a window that was at something else', () => {
+    const s = new Sides(new FakeSources());
+    s.open('a', 'x');
+    const kept = JSON.parse(JSON.stringify(s.toKeep(panes)));
+    const again = new Sides(new FakeSources());
+    again.arrange(kept, mills);
+    expect(drawn(again)).toBe('[files mills]');
+    // What was kept wrong is passed over.
+    again.arrange({ sides: [{ kind: 'files', shown: { type: 'none', selection: 3 } }] } as never, {
+      view: 'files',
+    });
+    expect(drawn(again)).toBe('[files all]');
+  });
+});

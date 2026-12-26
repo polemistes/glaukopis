@@ -110,10 +110,10 @@ export function idOf(project: Project): string | null {
   return null;
 }
 
-/** The id of the project the route names, where the view is a project. */
+/** The id of the project in view, also while a list beside it has the focus; else the one the route names. */
 export function routeProjectId(): string | null {
   const route = router.route;
-  return route.view === 'project' ? route.project : null;
+  return route.view === 'project' ? route.project : (router.inView?.project ?? null);
 }
 
 /**

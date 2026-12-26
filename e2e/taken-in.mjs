@@ -87,6 +87,7 @@ try {
   await app.waitFor('[data-file-list]', 8000);
   check('the way to the images leads to the files', await app.exists('[data-file-list]'));
   // Found under Images, the row of their type over the folders.
+  await app.list('Files');
   await app.click('[data-file-folders] [data-file-type="picture"]');
   await sleep(600);
   const names = await app.exec(`return Array.from(document.querySelectorAll('[data-file-list] [data-hash] .name')).map((r) => r.textContent.trim())`);

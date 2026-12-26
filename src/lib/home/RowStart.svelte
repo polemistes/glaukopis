@@ -13,16 +13,14 @@
   import { tooltip } from '$lib/ui/tooltip';
   import { keysFor } from '$lib/shell/keys.svelte';
 
-  const view = $derived(router.route.view);
-  /** The house is of the documents, the surfaces and the start screen. */
-  const atHome = $derived(view !== 'library' && view !== 'files' && view !== 'settings');
+  const atHome = $derived(router.route.view === 'home');
 
-  /** The house goes back to the project shown last, where it was; else to the start screen. */
-  function toProjects(event: MouseEvent) {
+  /** The house goes to the start screen, and from there back to what was in view. */
+  function toStart(event: MouseEvent) {
     if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey) return;
     event.preventDefault();
     settingsUi.hide();
-    router.go(router.lastProject ?? { view: 'home' });
+    router.go((atHome && router.lastShown) || { view: 'home' });
   }
 </script>
 
@@ -31,10 +29,10 @@
     href="#/"
     class="place"
     class:current={atHome}
-    aria-label={t('shell-projects')}
-    data-place="projects"
-    onclick={toProjects}
-    use:tooltip={{ text: t('shell-projects') }}
+    aria-label={t('shell-start')}
+    data-place="start"
+    onclick={toStart}
+    use:tooltip={{ text: t('shell-start') }}
   >
     <House size={17} strokeWidth={1.7} />
   </a>

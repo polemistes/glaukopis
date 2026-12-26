@@ -3,7 +3,8 @@
 The files of the library in the library's place: the list (`FileList.svelte`), one file with what is
 known of it (`FilePane.svelte`), and a file read there (`FileReader.svelte`, with the parts of
 `viewer/`). `FilesView.svelte` is the view. All that it shows is in one object that it is handed
-(`FilesShown` in `api/arrangement.ts`), and it does not know the address. The folders
+(`FilesShown` in `api/arrangement.ts`), and it does not know the address. It stands in a side of the
+window (`frame/ListSide.svelte`), and there may be two of it. The folders
 (`FolderTree.svelte`) stand in the pane at the left (`home/`). `ListRoom.svelte` is the
 room of a list, for the files and the references alike: what stands beside it, under it or in its
 place, by the width of the view. `FilesHost.svelte` stands once in

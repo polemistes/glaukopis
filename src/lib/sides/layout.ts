@@ -13,7 +13,8 @@
 
 import { readMark, type ReadMark } from '$lib/project/model/chat-read';
 import { keptBeginning, readBeginning, type Beginning, type StoredBeginning } from './unsent';
-import { modeOf } from '$lib/state/router.svelte';
+import type { FileKind } from '$lib/api/files';
+import { FILE_TYPES, modeOf } from '$lib/state/router.svelte';
 import type { MapMode } from '$lib/api/arrangement';
 import type { Camera } from '$lib/ui/camera';
 import { keptZoom } from '$lib/ui/zoom';
@@ -32,11 +33,16 @@ export interface Left {
 }
 
 /**
- * What stood beside a project when it was left, where it was its own: its
- * tabs, or the project itself at another element or the other way. A
- * project opened again brings it, where the other side is free.
+ * What stood beside a project when it was left: its tabs, the project itself
+ * at another element or the other way, or the references or the files, at the
+ * collection, the folder or the type they showed. A project opened again
+ * brings it, where the other side is free. Another project is not remembered.
  */
-export type Beside = { kind: 'tabs' } | { kind: 'map'; at: string; mode: MapMode };
+export type Beside =
+  | { kind: 'tabs' }
+  | { kind: 'map'; at: string; mode: MapMode }
+  | { kind: 'references'; collection: string | null }
+  | { kind: 'files'; folder: string | null; type: FileKind | null };
 
 /** What a project keeps of how it was looked at, as it is written with it. */
 export interface StoredView {
@@ -149,12 +155,16 @@ export function readDrafts(kept: unknown): Record<string, string> {
 
 /** What stood beside, read with care: what is neither is none. */
 export function readBeside(kept: unknown): Beside | null {
-  const b = (kept && typeof kept === 'object' ? kept : {}) as Partial<{
-    kind: string;
-    at: string;
-    mode: string;
-  }>;
+  const b = (kept && typeof kept === 'object' ? kept : {}) as Partial<
+    Record<'kind' | 'at' | 'mode' | 'collection' | 'folder' | 'type', unknown>
+  >;
+  const id = (kept: unknown) => (typeof kept === 'string' && kept ? kept : null);
   if (b.kind === 'tabs') return { kind: 'tabs' };
+  if (b.kind === 'references') return { kind: 'references', collection: id(b.collection) };
+  if (b.kind === 'files') {
+    const type = FILE_TYPES.find((t) => t === b.type) ?? null;
+    return { kind: 'files', folder: type ? null : id(b.folder), type };
+  }
   if (b.kind !== 'map') return null;
   return {
     kind: 'map',
@@ -163,13 +173,9 @@ export function readBeside(kept: unknown): Beside | null {
   };
 }
 
-/** Whether two of what stood beside are the same. */
+/** Whether two of what stood beside are the same: they are made of words alone, each in one order. */
 export const sameBeside = (a: Beside | null, b: Beside | null): boolean =>
-  a === b ||
-  (!!a &&
-    !!b &&
-    a.kind === b.kind &&
-    (a.kind === 'tabs' || (b.kind === 'map' && a.at === b.at && a.mode === b.mode)));
+  JSON.stringify(a) === JSON.stringify(b);
 
 /** Where the project is to be shown, of what was kept: the element it was left at, where it is still there. */
 export function leftAt(memory: Memory, elements: Elements): Left {

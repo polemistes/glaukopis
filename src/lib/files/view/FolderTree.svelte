@@ -60,9 +60,13 @@
     onselect: (id: string | null) => void;
     /** Every file of a type is shown. */
     ontype: (type: FileKind) => void;
+    /** A folder, a type or all the files are opened beside what is shown, where there is something to stand beside. */
+    onbeside?: (place: { folder?: string; type?: FileKind }) => void;
+    /** Whether the tree only chooses, as over a side: without menus, dragging and the making of things. */
+    choosing?: boolean;
   }
 
-  let { shown, onselect, ontype }: Props = $props();
+  let { shown, onselect, ontype, onbeside, choosing = false }: Props = $props();
 
   /** The folder in view, of the side that has the focus first; none where no side shows one. */
   const selected = $derived((shown.find((s) => s.focused) ?? shown[0])?.folder ?? null);
@@ -148,7 +152,7 @@
   // A new folder asked for from the view of the files is named here, once the tree is drawn.
   $effect(() => {
     const asked = filesUi.folderAsked;
-    if (!asked) return;
+    if (!asked || choosing) return;
     untrack(() => {
       filesUi.folderAsked = null;
       void begin(asked.parent);
@@ -290,7 +294,11 @@
       { view: 'files', folder: folder ?? undefined, type: type ?? undefined },
       inFocus(folder, type),
       () => (type ? ontype(type) : onselect(folder)),
+      onbeside && (() => onbeside({ folder: folder ?? undefined, type: type ?? undefined })),
     );
+  /** The menu of a row, where the tree does more than choose. */
+  const menu = (event: MouseEvent, items: () => MenuItem[]) =>
+    choosing ? event.preventDefault() : openContextMenu(event, items());
 
   /** What can be done with a folder, in its menu. */
   function folderItems(f: FileFolder): MenuItem[] {
@@ -354,10 +362,10 @@
   }
 
   function onkeydown(event: KeyboardEvent, f: FileFolder) {
-    if (event.key === 'F2') {
+    if (event.key === 'F2' && !choosing) {
       event.preventDefault();
       rename(f);
-    } else if (event.key === 'Delete') {
+    } else if (event.key === 'Delete' && !choosing) {
       event.preventDefault();
       remove(f);
     } else if (event.key === 'Enter' || event.key === ' ') {
@@ -401,7 +409,7 @@
     data-folder=""
     data-place-row
     data-marked={shown.some((s) => isAt(s, null, null)) || undefined}
-    oncontextmenu={(e) => openContextMenu(e, opening(null))}
+    oncontextmenu={(e) => menu(e, () => opening(null))}
     use:dropTarget={{ accepts: accepts(null), ondrop: (e) => void drop(e, null) }}
     onclick={() => onselect(null)}
   >
@@ -421,7 +429,7 @@
       data-place-row
       data-marked={shown.some((s) => isAt(s, null, kind)) || undefined}
       onclick={() => ontype(kind)}
-      oncontextmenu={(e) => openContextMenu(e, opening(null, kind))}
+      oncontextmenu={(e) => menu(e, () => opening(null, kind))}
     >
       <Icon size={15} strokeWidth={1.6} />
       <span class="name truncate">{typeWords(kind)}</span>
@@ -431,9 +439,11 @@
 
   <div class="heading">
     <span class="overline">{t('files-folders')}</span>
-    <IconButton label={t('files-folder-new')} size="sm" onclick={() => begin(null)}
-      ><Plus size={14} /></IconButton
-    >
+    {#if !choosing}
+      <IconButton label={t('files-folder-new')} size="sm" onclick={() => begin(null)}
+        ><Plus size={14} /></IconButton
+      >
+    {/if}
   </div>
 
   {#if naming?.id === 'new' && naming.parent === null}
@@ -456,13 +466,17 @@
         data-marked={shown.some((s) => isAt(s, f.id, null)) || undefined}
         title={pathOf(files.folders, f.id)}
         style:padding-left="{10 + node.depth * 14}px"
-        use:dropTarget={{ accepts: accepts(f), ondrop: (e) => void drop(e, f) }}
+        use:dropTarget={{
+          disabled: choosing,
+          accepts: accepts(f),
+          ondrop: (e) => void drop(e, f),
+        }}
         onclick={() => onselect(f.id)}
-        ondblclick={() => rename(f)}
-        oncontextmenu={(e) => openContextMenu(e, folderItems(f))}
+        ondblclick={() => !choosing && rename(f)}
+        oncontextmenu={(e) => menu(e, () => folderItems(f))}
         onkeydown={(e) => onkeydown(e, f)}
         onpointerdown={(e) =>
-          startDrag(e, () => ({ kind: FOLDER_DRAGGED, data: f.id, label: f.name }))}
+          !choosing && startDrag(e, () => ({ kind: FOLDER_DRAGGED, data: f.id, label: f.name }))}
       >
         <button
           type="button"

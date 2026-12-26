@@ -1,7 +1,7 @@
 <script lang="ts">
   /**
    * The path over a side: where one is, from the top down. First
-   * a chevron, which opens the menu of all projects; then the crumbs: the
+   * a chevron, which opens the three lists, that of all projects first; then the crumbs: the
    * folders the project lies in, small; the project, in bold with its badge;
    * the elements from the top of the project down to the element in view,
    * the last in the strongest type. A folder opens the menu of all projects
@@ -27,17 +27,15 @@
   import type { ProjectInfo } from '$lib/api/projects';
   import ProjectBadge from '$lib/home/ProjectBadge.svelte';
   import { renameProject } from '$lib/projects/changes/changes';
-  import { ProjectActions } from '$lib/home/project-actions.svelte';
-  import ProjectList from '$lib/home/ProjectList.svelte';
+  import ListsMenu from '$lib/home/ListsMenu.svelte';
+  import type { ListPlace } from '$lib/sides/sides.svelte';
   import { isTypeset } from '$lib/document/documents.svelte';
   import { t } from '$lib/i18n';
   import { projects } from '$lib/projects/projects.svelte';
   import { openContextMenu, openMenu, type MenuItem } from '$lib/ui/menu.svelte';
-  import Popover from '$lib/ui/Popover.svelte';
   import { tooltip } from '$lib/ui/tooltip';
   import type { Project } from '$lib/project/model/project.svelte';
   import { PROJECT } from '$lib/project/model/types';
-  import { viewing } from '$lib/sides/viewing.svelte';
   import FilesMenu from './FilesMenu.svelte';
   import { crumbsOf, fitCrumbs, type Crumb } from './path';
   import { pathRenaming } from './path-rename.svelte';
@@ -57,6 +55,8 @@
     onselect: (id: string) => void;
     /** Shows another project in this side, at its top or at an element of it. */
     onproject: (id: string, at?: string) => void;
+    /** Shows the references or the files in this side, at a place in them. */
+    onlist: (place: ListPlace) => void;
     /** Shows a file of the library in this side, chosen in the menu of files. */
     onfile: (hash: string) => void;
     /** The side the path is over: where its text asks for the name of where one is to be written (`pathRenaming`). */
@@ -74,6 +74,7 @@
     fault,
     onselect,
     onproject,
+    onlist,
     onfile,
     side,
     menuInView,
@@ -154,16 +155,14 @@
   // ---- what the crumbs do ----
 
   /**
-   * The tree of all projects, which the chevron opens: the list
-   * of projects as the list at the left has it, with its field, unfolded
+   * The tree of all projects, which the chevron opens, first of the three
+   * lists: as the list at the left has it, with its field, unfolded
    * along the path to the element in view, which is marked; a folder's crumb
    * opens it unfolded at that folder. A project chosen opens at its top, an
    * element chosen is entered, in this side. The files of the library have a
    * menu of their own, beside the chevron (`FilesMenu`).
    */
   let treeAt = $state<{ anchor: HTMLElement; folder: string | null } | null>(null);
-  // The list asks for the actions of its place; where it chooses, none of them is offered.
-  const listActions = new ProjectActions({ open: () => {} });
 
   function allProjects(anchor: HTMLElement, folder: string | null = null) {
     if (!projects.loaded) void projects.load();
@@ -351,8 +350,8 @@
     data-path-all
     aria-haspopup="dialog"
     aria-expanded={!!treeAt}
-    aria-label={t('project-all-projects-menu')}
-    use:tooltip={{ text: t('project-all-projects-menu'), side: 'bottom' }}
+    aria-label={t('home-lists')}
+    use:tooltip={{ text: t('home-lists'), side: 'bottom' }}
     onclick={(e) => allProjects(e.currentTarget)}
   >
     <ChevronDown size={14} />
@@ -379,25 +378,14 @@
       {@render crumb(crumbs[i], i, false)}
     {/each}
   </div>
-  <Popover
-    open={!!treeAt}
-    anchor={treeAt?.anchor}
-    width={340}
-    label={t('project-all-projects-menu')}
+  <ListsMenu
+    anchor={treeAt?.anchor ?? null}
+    first="documents"
+    revealAt={treeAt?.folder ? { folder: treeAt.folder } : { project: info.id, element: at }}
+    onproject={choose}
+    {onlist}
     onclose={() => (treeAt = null)}
-  >
-    <div class="tree" data-path-tree>
-      {#if projects.loaded}
-        <ProjectList
-          actions={listActions}
-          sides={viewing.sides}
-          {choose}
-          revealAt={treeAt?.folder ? { folder: treeAt.folder } : { project: info.id, element: at }}
-          focusField
-        />
-      {/if}
-    </div>
-  </Popover>
+  />
   <!-- Every crumb drawn whole, out of sight, to be measured; and the crumb … last. -->
   <div class="measuring" bind:this={measuring} aria-hidden="true">
     {#each crumbs as c, i (c.kind + c.id)}
@@ -529,11 +517,6 @@
     outline: none;
   }
   /* The tree of all projects, under the chevron. */
-  .tree {
-    max-height: min(480px, 70vh);
-    overflow-y: auto;
-    padding: 8px 6px 0;
-  }
   /* The project's changes could not be written. */
   .unsaved {
     display: inline-flex;

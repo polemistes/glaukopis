@@ -49,6 +49,7 @@ const { PROJECT } = await import('$lib/project/model/types');
 const { sides } = await import('$lib/sides/sides.svelte');
 const { sideApis } = await import('$lib/opened/side-api.svelte');
 const { router } = await import('$lib/state/router.svelte');
+const { viewing } = await import('$lib/sides/viewing.svelte');
 const { takeForText, showOnPage, wantedOnPages } = await import('../going.svelte');
 const { pagesApart } = await import('./apart.svelte');
 const { hearPagesWindow } = await import('./asked.svelte');
@@ -95,6 +96,7 @@ beforeEach(() => {
   Object.assign(shell, { told: [], shown: 0, fails: false });
   open.clear();
   sides.clear();
+  viewing.there = true;
   router.replace({ view: 'project', project: 'p' });
   done = $effect.root(() => hearPagesWindow());
   flushSync();
@@ -213,7 +215,8 @@ describe('what the window of the pages asks', () => {
     sides.open('p', PROJECT, 'text');
     await take(sides.active!.key, { project: 'p', at: PROJECT });
     sides.clear();
-    router.replace({ view: 'library' });
+    viewing.there = false;
+    router.replace({ view: 'home' });
     flushSync();
     said(TEXT, word('p', one));
     // The place follows the address, which is told of in its own time.
@@ -221,6 +224,7 @@ describe('what the window of the pages asks', () => {
     expect(router.route).toMatchObject({ view: 'project', project: 'p', mode: 'text' });
     expect(takeForText(project, PROJECT)).toBeNull();
     // The sides are laid out as the place says, and the document is opened in one.
+    viewing.there = true;
     sides.open('p', PROJECT, 'text');
     drawn();
     flushSync();

@@ -36,17 +36,7 @@
   import TopRow from '$lib/frame/TopRow.svelte';
   import ProjectsPane from '$lib/home/ProjectsPane.svelte';
   import StartView from '$lib/home/StartView.svelte';
-  import LibraryView from '$lib/library/LibraryView.svelte';
   import FilesHost from '$lib/files/view/FilesHost.svelte';
-  import FilesView from '$lib/files/view/FilesView.svelte';
-  import {
-    filesAtFirst,
-    filesPlace,
-    filesTo,
-    referencesAtFirst,
-    referencesPlace,
-    referencesTo,
-  } from '$lib/sides/lists';
   import DocumentHost from '$lib/documents/DocumentHost.svelte';
   import { outwardItems, storeFileAt } from '$lib/files/tools/outward';
   import { smallerItems } from '$lib/files/tools/smaller.svelte';
@@ -248,14 +238,13 @@
   }
 
   /**
-   * Whether the place has been arrived at: a project, when every project
-   * shown is there, open with what it holds or known not to open; any other
-   * place at once.
+   * Whether the place has been arrived at: when every project shown is there,
+   * open with what it holds or known not to open.
    */
   const arrived = $derived(
     route.view === 'project'
       ? openProjects.there(route.project) && sides.maps.every((s) => openProjects.there(s.project))
-      : route.view !== 'file' || sides.maps.every((s) => openProjects.there(s.project)),
+      : sides.maps.every((s) => openProjects.there(s.project)),
   );
 
   // The place is kept once it is arrived at and the page has been drawn with
@@ -336,47 +325,6 @@
       if (route.view !== 'settings') settings.set('lastPlace', formatRoute(route));
     }),
   );
-
-  // ---- the references and the files, each handed all that it shows ----
-
-  let references = $state(referencesAtFirst());
-  let filesShown = $state(filesAtFirst(untrack(() => settings.value.filesView)));
-
-  // The files come into view as they are set to be shown. Before the view is made.
-  const inFiles = $derived(route.view === 'files');
-  $effect.pre(() => {
-    if (ready && inFiles) untrack(() => Object.assign(filesShown, settings.value.filesView));
-  });
-
-  // A place gone to, from the list, by a link, back or forward, is what the view then shows. It
-  // depends on the place alone.
-  $effect.pre(() => {
-    const place = router.route;
-    untrack(() => {
-      const now = formatRoute(place);
-      if (place.view === 'library' && now !== formatRoute(referencesPlace(references)))
-        referencesTo(references, place);
-      if (place.view === 'files' && now !== formatRoute(filesPlace(filesShown)))
-        filesTo(filesShown, place);
-    });
-  });
-  // And the place follows what the view shows, without a step in the history: the reference or the
-  // file selected. It depends on what is shown, and not on the place.
-  $effect(() => {
-    const places = [referencesPlace(references), filesPlace(filesShown)];
-    untrack(() => {
-      const place = places.find((p) => p.view === router.route.view);
-      if (place) router.replace(place);
-    });
-  });
-
-  // The lists of the pane at the left mark what is in view.
-  $effect(() => {
-    const { collection } = references;
-    const { folder, type } = filesShown;
-    viewing.collections = route.view === 'library' ? [{ collection, focused: true }] : [];
-    viewing.folders = route.view === 'files' ? [{ folder, type, focused: true }] : [];
-  });
 
   /** The language of the interface: the one chosen, or that of the system. */
   function interfaceTag(): string {
@@ -543,29 +491,23 @@
           />
         {/if}
         <div class="project-view">
-          {#if route.view === 'project' || route.view === 'file'}
-            <!-- Made once while projects are shown: its sides open and close projects as they change. -->
+          {#if route.view === 'home' || route.view === 'settings' || route.view === 'surface'}
+            <TopRow start={!listPane.shown} />
+            {#if route.view === 'surface'}
+              <div class="under-row">
+                <SurfaceShown id={route.surface} />
+              </div>
+            {:else}
+              <StartView />
+            {/if}
+          {:else}
+            <!-- Made once while the window has sides: what they show opens and closes as they change. -->
             <ProjectView />
             <!-- The pictures of a project split together stand over it while it goes on, the view kept under them. -->
             {#if splitPages.now && !isUnlisted(splitPages.now.project)}
               <div class="over">
                 <SplitPagesView />
               </div>
-            {/if}
-          {:else}
-            <TopRow start={!listPane.shown} />
-            {#if route.view === 'library' || route.view === 'files' || route.view === 'surface'}
-              <div class="under-row">
-                {#if route.view === 'library'}
-                  <LibraryView bind:showing={references} />
-                {:else if route.view === 'files'}
-                  <FilesView bind:showing={filesShown} />
-                {:else}
-                  <SurfaceShown id={route.surface} />
-                {/if}
-              </div>
-            {:else}
-              <StartView />
             {/if}
           {/if}
         </div>

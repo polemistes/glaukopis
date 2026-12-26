@@ -307,7 +307,6 @@ status-progress = Progress
 
 ## The path over each side, and the sides (stage 4 of the list, the path and the window as it was left)
 # The chevron at the start of a path, which opens the menu of all documents.
-project-all-projects-menu = All documents
 # The crumb … in a path too long for its cell, whose menu has the crumbs hidden behind it.
 project-path-hidden = More of the path
 project-switch-sides = Switch sides

@@ -313,10 +313,10 @@ try {
     return s?.file === pdfHash && s.drawn.length ? s : null;
   }, 20000);
   check('Enter shows the file found in that side, and the menu closes', fromTree.kinds.join() === 'map,tabs' && !(await app.exists('[data-files-menu]')));
-  // The chevron of a side has the documents alone; the menu of files stands over a map side too.
+  // The chevron of a side has the three lists, the documents first; the menu of files stands over a map side too.
   await app.click('.top [data-path]:not([data-file]) [data-path-all]');
   await app.waitFor('[data-path-tree]', 3000);
-  check('the chevron has the documents alone', !(await app.exists('[data-path-tree] [data-library-trees]')) && (await app.exists('.top [data-path]:not([data-file]) [data-path-files]')));
+  check('the chevron has the three lists, the documents first', (await app.exists('[data-path-tree] .row.project')) && (await app.count('[data-path-tree] [data-list-names] [role="radio"]')) === 3 && (await app.exists('.top [data-path]:not([data-file]) [data-path-files]')));
   await app.press('Escape');
   await sleep(200);
   await app.click('[data-viewer-pages]');
@@ -367,8 +367,8 @@ try {
   };
   await toProject(shapeHash);
   check('a PDF is added to the tabs of the document chosen', !!(await notice(/^Added to the tabs of Wrath and the hero$/)));
-  const stayed = await app.exec(`return { place: location.hash, sides: document.querySelectorAll('[data-tabs-side], [data-side-key]').length }`);
-  check('and the library stays as it was, nothing of the window shown', stayed.place.startsWith('#/files') && stayed.sides === 0, JSON.stringify(stayed));
+  const stayed = await app.exec(`return { place: location.hash, sides: Array.from(document.querySelectorAll('[data-side-key]')).map((s) => s.dataset.listSide ?? 'other').join() }`);
+  check('and the files stay as they were, and what is beside them', stayed.place.startsWith('#/files') && stayed.sides.includes('files') && !(await app.exists('[data-tabs-side]')), JSON.stringify(stayed));
   const keptTabs = await until('the tabs to be kept', async () => {
     const kept = await invoke(app, 'project_sources', { id: projectId });
     return kept?.tabs?.some((t) => t.file === shapeHash) ? kept : null;
@@ -433,7 +433,7 @@ try {
   await app.click('.top button[data-side-by-side]');
   await app.waitFor('.menu [role="menuitem"]', 3000);
   const offered = await app.exec(`return Array.from(document.querySelectorAll('.menu [role="menuitem"]')).map((m) => m.textContent.trim())`);
-  check("Split view offers the document's tabs, and no files", offered.some((o) => /The document's tabs/.test(o)) && !offered.some((o) => /files/i.test(o)), offered.join(' | '));
+  check("Split view offers the document's tabs, the references and the files", ["The document's tabs", 'References', 'Files'].every((name) => offered.includes(name)), offered.join(' | '));
   await app.press('Escape');
   await sleep(200);
   await app.click('[data-tabs-side] [data-tab-add]');

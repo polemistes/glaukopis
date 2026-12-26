@@ -305,10 +305,10 @@ function remove(project: Project, tree: Tree, tops: string[], keeping: boolean):
 
 // ---- elements to another project ----
 
-/** The element in view, as the place says. */
+/** The element in view, as the place says, or as the side that shows the project does. */
 function routeAt(): string | undefined {
   const route = router.route;
-  return route.view === 'project' ? route.at : undefined;
+  return route.view === 'project' ? route.at : (router.inView?.at ?? undefined);
 }
 
 /** The projects other than this one, as the list of projects has them: this one may be the one beside. */

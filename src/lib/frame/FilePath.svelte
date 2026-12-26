@@ -1,7 +1,7 @@
 <script lang="ts">
   /**
-   * The path over a side with tabs: the chevron of all projects,
-   * as over a map side, a project chosen there opening in this side; the
+   * The path over a side with tabs: the chevron of the three lists, the
+   * files first, what is chosen there opening in this side; the
    * menu of the files of the library, as over a map side, a file chosen
    * there shown in this side; then the name of the file shown, and nothing
    * else. The page is said by the bar of the side; the project whose tabs
@@ -10,16 +10,13 @@
   import ChevronDown from '@lucide/svelte/icons/chevron-down';
   import FileText from '@lucide/svelte/icons/file-text';
   import ImageIcon from '@lucide/svelte/icons/image';
-  import { ProjectActions } from '$lib/home/project-actions.svelte';
-  import ProjectList from '$lib/home/ProjectList.svelte';
+  import ListsMenu from '$lib/home/ListsMenu.svelte';
   import { files } from '$lib/files/store.svelte';
   import { t } from '$lib/i18n';
-  import { viewing } from '$lib/sides/viewing.svelte';
   import type { TabsSide } from '$lib/api/arrangement';
   import { projects } from '$lib/projects/projects.svelte';
-  import Popover from '$lib/ui/Popover.svelte';
   import { tooltip } from '$lib/ui/tooltip';
-  import { sides } from '$lib/sides/sides.svelte';
+  import { sides, type ListPlace } from '$lib/sides/sides.svelte';
   import FilesMenu from './FilesMenu.svelte';
   import { viewers } from '$lib/viewer/viewers.svelte';
 
@@ -27,11 +24,13 @@
     spec: TabsSide;
     /** Shows a project in this side, at its top or at an element of it. */
     onproject: (id: string, at?: string) => void;
+    /** Shows the references or the files in this side, at a place in them. */
+    onlist: (place: ListPlace) => void;
     /** Shows a file of the library in this side. */
     onfile: (hash: string) => void;
   }
 
-  let { spec, onproject, onfile }: Props = $props();
+  let { spec, onproject, onlist, onfile }: Props = $props();
 
   $effect(() => {
     if (!files.loaded) void files.load();
@@ -56,17 +55,6 @@
   );
 
   let treeAt = $state<HTMLElement | null>(null);
-  const listActions = new ProjectActions({ open: () => {} });
-
-  function allProjects(anchor: HTMLElement) {
-    if (!projects.loaded) void projects.load();
-    treeAt = anchor;
-  }
-
-  function choose(id: string, element?: string) {
-    treeAt = null;
-    onproject(id, element);
-  }
 
   function chooseFile(hash: string) {
     onfile(hash);
@@ -87,9 +75,9 @@
     data-path-all
     aria-haspopup="dialog"
     aria-expanded={!!treeAt}
-    aria-label={t('project-all-projects-menu')}
-    use:tooltip={{ text: t('project-all-projects-menu'), side: 'bottom' }}
-    onclick={(e) => allProjects(e.currentTarget)}
+    aria-label={t('home-lists')}
+    use:tooltip={{ text: t('home-lists'), side: 'bottom' }}
+    onclick={(e) => (treeAt = e.currentTarget)}
   >
     <ChevronDown size={14} />
   </button>
@@ -98,19 +86,7 @@
     {#if viewed?.facts?.picture}<ImageIcon size={14} />{:else}<FileText size={14} />{/if}
     <span class="name">{name || t('viewer-file')}</span>
   </span>
-  <Popover
-    open={!!treeAt}
-    anchor={treeAt ?? undefined}
-    width={340}
-    label={t('project-all-projects-menu')}
-    onclose={() => (treeAt = null)}
-  >
-    <div class="tree" data-path-tree>
-      {#if projects.loaded}
-        <ProjectList actions={listActions} sides={viewing.sides} {choose} focusField />
-      {/if}
-    </div>
-  </Popover>
+  <ListsMenu anchor={treeAt} first="files" {onproject} {onlist} onclose={() => (treeAt = null)} />
 </nav>
 
 <style>
@@ -166,10 +142,5 @@
     font-family: var(--font-text);
     font-size: 15px;
     font-weight: 600;
-  }
-  .tree {
-    max-height: min(480px, 70vh);
-    overflow-y: auto;
-    padding: 8px 6px 0;
   }
 </style>

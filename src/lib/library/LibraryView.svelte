@@ -61,9 +61,11 @@
   interface Props {
     /** All that the view shows: where it is, what is selected, and how it was left. */
     showing: ReferencesShown;
+    /** Whether the side it stands in has the focus: its keys hold only then. */
+    focused?: boolean;
   }
 
-  let { showing = $bindable() }: Props = $props();
+  let { showing = $bindable(), focused = true }: Props = $props();
 
   let findingDuplicates = $state(false);
   /** A map is being made of the library, or of a collection. */
@@ -92,10 +94,13 @@
   );
   const single = $derived(showing.selection.length === 1 ? showing.selection[0] : null);
 
-  // Another reference, or another collection, ends the reading. It depends on those alone.
+  // Another reference, or another collection, ends the reading. It depends on those alone, and what
+  // was read as the view was left is read as it comes back.
+  const readFrom = $derived(`${showing.collection} ${single}`);
+  let was = untrack(() => readFrom);
   $effect(() => {
-    void single;
-    void collectionId;
+    if (readFrom === was) return;
+    was = readFrom;
     untrack(() => (showing.reading = null));
   });
 
@@ -371,14 +376,17 @@
     );
   }
 
-  // The keys of the library, while it is shown: see `shell/keys`.
+  // The keys of the references, while their side has the focus: see `shell/keys`.
   onMount(() =>
     shortcuts.bind({
-      'library-find': () => {
-        searchField?.focus();
-        searchField?.select();
+      'library-find': {
+        run: () => {
+          searchField?.focus();
+          searchField?.select();
+        },
+        when: () => focused,
       },
-      'library-new': () => void add(),
+      'library-new': { run: () => void add(), when: () => focused },
     }),
   );
 </script>

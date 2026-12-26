@@ -235,10 +235,10 @@ try {
   check('a click on one opens it', (await app.exec('return location.hash')).includes('/project/'));
 
   // ---- the house goes back to the document shown last ----
-  await app.go('#/library');
-  await app.waitFor('.library', 8000);
+  await app.click('[data-place="start"]');
+  await app.waitFor('[data-start]', 8000);
   await sleep(300);
-  await app.click('[data-place="projects"]');
+  await app.click('[data-place="start"]');
   await app.waitFor('.project', 8000);
   check('the house goes back to the document shown last', (await app.exec('return location.hash')).includes('/project/'));
 

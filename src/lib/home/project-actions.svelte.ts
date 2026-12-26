@@ -827,7 +827,7 @@ export class ProjectActions {
         disabled: here,
         action: () => this.open(p),
       },
-      ...(beside && shown.length && !here
+      ...(beside && !here
         ? [
             {
               label: t('home-open-beside'),

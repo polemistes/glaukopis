@@ -6,8 +6,14 @@
 import type { Folder, ProjectInfo } from '$lib/api/projects';
 import { inTreeOrder } from './tree-menu';
 
+/** What lies in another of its kind, or at the top: a folder, or a collection. */
+export interface Lying {
+  id: string;
+  parent?: string | null;
+}
+
 /** The parent of a folder, where that is a folder that exists; else the top. */
-export function parentOf(folders: Folder[], folder: Folder): string | null {
+export function parentOf(folders: readonly Lying[], folder: Lying): string | null {
   const parent = folder.parent ?? null;
   return parent && folders.some((f) => f.id === parent) ? parent : null;
 }
@@ -70,7 +76,7 @@ export function descendants(folders: Folder[], id: string): Set<string> {
  * must be open for what is in it to be seen. None for the top, or a folder
  * that is gone.
  */
-export function ancestors(folders: Folder[], id: string | null): string[] {
+export function ancestors(folders: readonly Lying[], id: string | null): string[] {
   const out: string[] = [];
   let at = id ? folders.find((f) => f.id === id) : undefined;
   while (at && !out.includes(at.id)) {

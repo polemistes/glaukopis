@@ -308,7 +308,6 @@ status-progress = A che punto è la mappa
 
 ## The path over each side, and the sides (stage 4 of the list, the path and the window as it was left)
 # The chevron at the start of a path, which opens the menu of all projects.
-project-all-projects-menu = Tutti i progetti
 # The crumb … in a path too long for its cell, whose menu has the crumbs hidden behind it.
 project-path-hidden = Il resto del percorso
 project-switch-sides = Scambia i lati

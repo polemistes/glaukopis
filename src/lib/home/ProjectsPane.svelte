@@ -35,6 +35,7 @@
   import IconButton from '$lib/ui/IconButton.svelte';
   import Spinner from '$lib/ui/Spinner.svelte';
   import { listPane, listUi, PANE_WIDTH, paneWidth } from '$lib/sides/list.svelte';
+  import { sides as windowSides } from '$lib/sides/sides.svelte';
   import { viewing } from '$lib/sides/viewing.svelte';
   import ListNames from './ListNames.svelte';
   import { ProjectActions } from './project-actions.svelte';
@@ -137,6 +138,9 @@
       <CollectionTree
         shown={viewing.collections}
         onselect={(id) => router.go({ view: 'library', collection: id ?? undefined })}
+        onbeside={viewing.there
+          ? (id) => windowSides.listBeside({ view: 'library', collection: id ?? undefined })
+          : undefined}
       />
     </nav>
   {:else if listPane.which === 'files'}
@@ -145,6 +149,9 @@
         shown={viewing.folders}
         onselect={(id) => router.go({ view: 'files', folder: id ?? undefined })}
         ontype={(type) => router.go({ view: 'files', type })}
+        onbeside={viewing.there
+          ? (place) => windowSides.listBeside({ view: 'files', ...place })
+          : undefined}
       />
     </nav>
   {/if}
