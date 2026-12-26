@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { ColumnSetting } from '$lib/api/arrangement';
 import {
   canTakeOut,
   columnsOf,
@@ -8,7 +9,6 @@ import {
   resized,
   toggled,
   WIDTHS,
-  type ColumnSetting,
 } from './file-columns';
 
 const ids = (columns: ColumnSetting[]) => columns.map((c) => c.id);

@@ -3,6 +3,8 @@
  * pane beside them does.
  */
 
+import type { FileKind } from './files';
+
 /** A place in a file: a page, counted from one, and how far down it, from 0 at its top to 1 at its foot. */
 export interface Place {
   page: number;
@@ -73,6 +75,78 @@ export interface TabsSide {
 
 /** A side of the window: a project at an element, or a file. */
 export type SideSpec = MapSide | TabsSide;
+
+/** What the references are sorted by. */
+export type SortKey = 'authors' | 'year' | 'title' | 'added' | 'modified';
+
+/** The filters of the references: what they are, who published them, and when. */
+export interface Filters {
+  /** The entry types that are let through; none means all. */
+  kinds: string[];
+  /** Words of the publisher; empty means any. */
+  publisher: string;
+  /** The first and the last year let through, either or both. */
+  from: number | null;
+  to: number | null;
+}
+
+/** All that a view of the references shows. */
+export interface ReferencesShown {
+  /** The collection in view; none for all the references. */
+  collection: string | null;
+  /** The references selected, in the order they were selected. */
+  selection: string[];
+  /** A file of the reference selected, which is read. */
+  reading: string | null;
+  query: string;
+  filters: Filters;
+  sortKey: SortKey;
+  descending: boolean;
+  /** How far the list is scrolled, read and written by the list itself. */
+  scroll: { top: number };
+}
+
+export type FileColumn = 'folder' | 'name' | 'size' | 'reference' | 'added' | 'kind';
+
+/** A column of the list of files that is shown, and how wide it is, in pixels. */
+export interface ColumnSetting {
+  id: FileColumn;
+  width: number;
+}
+
+/** How files are shown: for every folder, not one by one. */
+export interface FilesLook {
+  /** One line each, or their thumbnails. */
+  mode: 'list' | 'grid';
+  /** How large the thumbnails are. */
+  size: 'small' | 'medium' | 'large';
+  /** What the files are sorted by: a column. */
+  sort: FileColumn;
+  descending: boolean;
+  /** Whether a folder shows the files of the folders under it as well. */
+  below: boolean;
+  /** The columns of the list, in their order, with their widths. */
+  columns: ColumnSetting[];
+}
+
+/** All that a view of the files shows. */
+export interface FilesShown extends FilesLook {
+  /** The folder in view; none for all the files, or those of a type. */
+  folder: string | null;
+  /** The type of the files in view, where one is chosen. */
+  type: FileKind | null;
+  /** The files selected, by their hashes, in the order they were selected. */
+  selection: string[];
+  /** Whether the file selected is read. */
+  viewing: boolean;
+  query: string;
+  /** The filters: one type of file, those of no reference, and whether the search is through them all. */
+  kind: FileKind | 'all';
+  unassignedOnly: boolean;
+  searchAll: boolean;
+  /** How far the list is scrolled, read and written by the list itself. */
+  scroll: { top: number };
+}
 
 /** What the document pane shows. */
 export type DocumentTab =

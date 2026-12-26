@@ -17,7 +17,6 @@
   import Plus from '@lucide/svelte/icons/plus';
   import Users from '@lucide/svelte/icons/users';
   import type { ProjectInfo } from '$lib/api/projects';
-  import DocumentHost from '$lib/documents/DocumentHost.svelte';
   import { t } from '$lib/i18n';
   import Mark from '$lib/shell/Mark.svelte';
   import { projects } from '$lib/projects/projects.svelte';
@@ -179,7 +178,6 @@
 {/snippet}
 
 <ProjectActionsHost {actions} />
-<DocumentHost />
 
 <style>
   .start {

@@ -1,7 +1,7 @@
 /**
  * What is done to the files of the library, wherever it is asked for: taken in, exported, moved, named, given
- * to references and taken from them, removed; and what the list of files is asked to show. The files and the
- * references are brought up to date together.
+ * to references and taken from them, removed. The files and the references are brought up to
+ * date together.
  */
 
 import { SvelteSet } from 'svelte/reactivity';
@@ -18,7 +18,6 @@ import {
   filesRemove,
   filesUnassign,
   onFilesProgress,
-  type FileKind,
   type FileView,
   type ExportSelection,
   type Exported,
@@ -60,7 +59,7 @@ export interface ExportRequest {
   resolve: (withBib: boolean | null) => void;
 }
 
-/** The dialogs of the files, which the files view shows. */
+/** The dialogs of the files, which `view/FilesHost.svelte` shows. */
 class FilesUi {
   /** The files being gone through (`view/GoThroughDialog.svelte`). */
   going = $state.raw<string[] | null>(null);
@@ -73,18 +72,8 @@ class FilesUi {
   lastToast: number | null = null;
   /** The folders whose bar of unassigned files is hidden for the session; `null` is the top. */
   barHidden = new SvelteSet<string | null>();
-  /**
-   * The view as it was left, kept while the application runs, so that one
-   * comes back from a file to the library as it was: the word searched for,
-   * the filters, the folders folded in the tree, and how far the list was
-   * scrolled. The folder and the file are in the place (`router`).
-   */
-  query = $state('');
-  kind = $state<FileKind | 'all'>('all');
-  unassignedOnly = $state(false);
-  searchAll = $state(false);
+  /** The folders folded in the tree. */
   collapsed = new SvelteSet<string>();
-  scrollTop = 0;
 }
 
 export const filesUi = new FilesUi();

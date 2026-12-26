@@ -5,7 +5,7 @@ shows one, the pane of a reference, the menu of an image.
 
 | File | What it does |
 | --- | --- |
-| `doing.svelte.ts` | Taken in, exported, named, moved, removed, given to a reference or taken from it, with what a file is called by its reference. And what the list of files is asked to show (`filesUi`) |
+| `doing.svelte.ts` | Taken in, exported, named, moved, removed, given to a reference or taken from it, with what a file is called by its reference. And what the windows of the files are asked for (`filesUi`) |
 | `outward.ts`, `open-with.svelte.ts` | A file out of Glaukopis: opened in another program, copied, shown in its folder |
 | `smaller.svelte.ts`, `copy-without.svelte.ts` | A PDF made smaller, and *Unclutter file…*, each with its window |
 | `smaller-many.svelte.ts`, `copy-many.svelte.ts`, `many-pdfs.ts`, `many-made.ts` | The same for many |

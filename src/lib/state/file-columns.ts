@@ -7,7 +7,7 @@
  * several folders.
  */
 
-export type FileColumn = 'folder' | 'name' | 'size' | 'reference' | 'added' | 'kind';
+import type { ColumnSetting, FileColumn } from '$lib/api/arrangement';
 
 /** Every column, in the order the menu of columns offers them. */
 export const ALL_COLUMNS: readonly FileColumn[] = [
@@ -18,12 +18,6 @@ export const ALL_COLUMNS: readonly FileColumn[] = [
   'added',
   'kind',
 ];
-
-/** A column shown, and how wide it is, in pixels. */
-export interface ColumnSetting {
-  id: FileColumn;
-  width: number;
-}
 
 /** How wide each column is from the start, and how narrow and wide it may be dragged. */
 export const WIDTHS: Record<FileColumn, { width: number; min: number; max: number }> = {

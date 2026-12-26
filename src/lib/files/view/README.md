@@ -1,8 +1,11 @@
 # The view of the files
 
-The files of the library in the library's place: folders at the left (`FolderTree.svelte`), the list
-(`FileList.svelte`), one file with what is known of it (`FilePane.svelte`), and a file read there
-(`FileReader.svelte`, with the parts of `viewer/`). `FilesView.svelte` is the view.
+The files of the library in the library's place: the list (`FileList.svelte`), one file with what is
+known of it (`FilePane.svelte`), and a file read there (`FileReader.svelte`, with the parts of
+`viewer/`). `FilesView.svelte` is the view. All that it shows is in one object that it is handed
+(`FilesShown` in `api/arrangement.ts`), and it does not know the address. The folders
+(`FolderTree.svelte`) stand beside it, put there by `App.svelte`. `FilesHost.svelte` stands once in
+the window and holds the windows that belong to the files.
 `LibrarySwitch.svelte` goes between references and files.
 
 Files are given to their references here: many gone through (`GoThroughDialog.svelte`), or one

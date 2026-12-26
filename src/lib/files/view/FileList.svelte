@@ -22,19 +22,13 @@
   import { fileSize } from '$lib/references/format';
   import { startDrag } from '$lib/ui/drag.svelte';
   import { fileEnding } from '$lib/util/file-name';
-  import { filesUi, fileLabel, fontIn, profileIn, referenceWords } from '../tools/doing.svelte';
+  import { fileLabel, fontIn, profileIn, referenceWords } from '../tools/doing.svelte';
   import { FILES_DRAGGED, KIND_ICONS, kindWords, files as store } from '../store.svelte';
   import { keyOf } from '$lib/shell/keys.svelte';
   import ArrowDown from '@lucide/svelte/icons/arrow-down';
   import ArrowUp from '@lucide/svelte/icons/arrow-up';
-  import {
-    drawn,
-    moved,
-    resized,
-    WIDTHS,
-    type ColumnSetting,
-    type FileColumn,
-  } from '$lib/state/file-columns';
+  import type { ColumnSetting, FileColumn } from '$lib/api/arrangement';
+  import { drawn, moved, resized, WIDTHS } from '$lib/state/file-columns';
   import { entries } from './entries.svelte';
   import Thumb from '../Thumb.svelte';
 
@@ -42,6 +36,8 @@
     files: FileView[];
     /** Hashes of the selected files, in the order they were selected. */
     selection: string[];
+    /** Where the list keeps how far it was scrolled, to be scrolled so again when it is made anew. */
+    scroll?: { top: number };
     onopen?: (file: FileView) => void;
     oncontext?: (event: MouseEvent, chosen: FileView[]) => void;
     ondelete?: (chosen: FileView[]) => void;
@@ -71,6 +67,7 @@
   let {
     files,
     selection = $bindable(),
+    scroll,
     onopen,
     oncontext,
     ondelete,
@@ -178,8 +175,8 @@
   // The list is scrolled as it was left when it is made again.
   $effect(() => {
     if (!viewport) return;
-    if (filesUi.scrollTop) {
-      viewport.scrollTop = filesUi.scrollTop;
+    if (scroll?.top) {
+      viewport.scrollTop = scroll.top;
       scrollTop = viewport.scrollTop; // as far as the list reaches
     }
     const observer = new ResizeObserver(() => {
@@ -468,7 +465,10 @@
   style:--pad="{PAD}px"
   style:--template={template}
   style:--table="{tableWidth}px"
-  onscroll={() => (scrollTop = filesUi.scrollTop = viewport!.scrollTop)}
+  onscroll={() => {
+    scrollTop = viewport!.scrollTop;
+    if (scroll) scroll.top = scrollTop;
+  }}
   {onkeydown}
 >
   {#if !grid}

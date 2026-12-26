@@ -22,6 +22,8 @@ const { library } = await import('$lib/references/library.svelte');
 const { default: FileChooser } = await import('../tools/FileChooser.svelte');
 const { default: ReferenceChooser } = await import('./ReferenceChooser.svelte');
 const { default: FilesView } = await import('./FilesView.svelte');
+const { filesAtFirst } = await import('$lib/sides/lists');
+const { filesViewOf } = await import('$lib/state/settings.svelte');
 
 HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
   this.open = true;
@@ -131,7 +133,8 @@ describe('a list searched in', () => {
     files.loaded = true;
     library.load = vi.fn(async () => {});
     files.files = Array.from({ length: 100 }, (_, i) => file(i));
-    const { sorted, text } = typeInto(FilesView, {}, ['F', 'Fi', 'Fil', 'File', 'File 1']);
+    const showing = $state(filesAtFirst(filesViewOf(undefined)));
+    const { sorted, text } = typeInto(FilesView, { showing }, ['F', 'Fi', 'Fil', 'File', 'File 1']);
     expect(sorted).toBe(0);
     // The rows are drawn as they are scrolled to, which they are not here: File 1 and 10 to 19.
     expect(text).toMatch(/\b11 of 100\b/);

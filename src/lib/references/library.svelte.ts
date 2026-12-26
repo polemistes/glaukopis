@@ -1,5 +1,6 @@
 /** The library as the interface holds it: summaries of all entries, and the collections. */
 
+import type { SortKey } from '$lib/api/arrangement';
 import {
   libraryList,
   libraryRefresh,
@@ -10,8 +11,6 @@ import {
 } from '$lib/api/library';
 import { t } from '$lib/i18n';
 import { notifyError } from '$lib/ui/toast.svelte';
-
-export type SortKey = 'authors' | 'year' | 'title' | 'added' | 'modified';
 
 class LibraryState {
   entries = $state.raw<Summary[]>([]);

@@ -88,8 +88,19 @@
       "export.svelte.ts",
       "short.svelte.ts"
     ],
-    "library": ["LibraryView.svelte", "ReferenceHost.svelte", "citing.svelte.ts"],
-    "files/view": ["FileReader.svelte", "FilesView.svelte", "LibrarySwitch.svelte"],
+    "library": [
+      "CollectionTree.svelte",
+      "LibraryView.svelte",
+      "ReferenceHost.svelte",
+      "citing.svelte.ts"
+    ],
+    "files/view": [
+      "FileReader.svelte",
+      "FilesHost.svelte",
+      "FilesView.svelte",
+      "FolderTree.svelte",
+      "LibrarySwitch.svelte"
+    ],
     "surfaces": ["SurfaceShown.svelte", "changes.ts", "dragged.ts", "leaving.ts", "taking.ts"],
     "mindmaps": ["crossing.ts", "freeplane.ts", "html.ts", "map.ts", "opml.ts", "xmind.ts"],
     "diagram": ["MapDiagram.svelte", "layout.ts", "measuring.ts"],
@@ -335,6 +346,7 @@
       "found.svelte.ts",
       "layout.ts",
       "list.svelte.ts",
+      "lists.ts",
       "looks.ts",
       "panes.svelte.ts",
       "show.ts",

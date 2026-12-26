@@ -1,18 +1,12 @@
 <script lang="ts">
+  import type { Filters } from '$lib/api/arrangement';
   import type { Summary } from '$lib/api/library';
+  import { noFilters } from '$lib/sides/lists';
   import { languages, t } from '$lib/i18n';
   import Button from '$lib/ui/Button.svelte';
   import Popover from '$lib/ui/Popover.svelte';
   import TextField from '$lib/ui/TextField.svelte';
-  import {
-    activeFilters,
-    kindsOf,
-    noFilters,
-    parseYear,
-    publishersOf,
-    yearSpan,
-    type Filters,
-  } from './filters';
+  import { activeFilters, kindsOf, parseYear, publishersOf, yearSpan } from './filters';
   import { typeLabel } from '$lib/references/schema';
   import TypeIcon from '$lib/references/TypeIcon.svelte';
 

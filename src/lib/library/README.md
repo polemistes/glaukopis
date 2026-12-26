@@ -1,8 +1,9 @@
 # The view of the references
 
-The view *References*: the list, the collections at its left, the filters, the pane of one
-reference, and the windows in which one is written, looked up, imported or found twice.
-`LibraryView.svelte` is the view. `ReferenceHost.svelte` stands once in the window and holds the
+The view *References*: the list, the filters, the pane of one reference, and the windows in which
+one is written, looked up, imported or found twice; and the collections that stand beside it.
+`LibraryView.svelte` is the view. All that it shows is in one object that it is handed
+(`ReferencesShown` in `api/arrangement.ts`), and it does not know the address. `ReferenceHost.svelte` stands once in the window and holds the
 dialogs, so that a reference can be added from anywhere.
 
 What a reference is, and how it is brought in, is `references/`. The view of the files is
@@ -10,7 +11,8 @@ What a reference is, and how it is brought in, is `references/`. The view of the
 
 | File | What it does |
 | --- | --- |
-| `CollectionTree.svelte`, `FilterPopover.svelte`, `filters.ts`, `view.svelte.ts` | What the list shows, and how it was left |
+| `CollectionTree.svelte` | The collections, which `App.svelte` puts beside the view |
+| `FilterPopover.svelte`, `filters.ts` | What of them the list shows |
 | `ReferencePane.svelte` | One reference, with its files and its notes |
 | `ReferenceForm.svelte`, `NamesField.svelte`, `Lookup.svelte`, `filling.ts` | A reference written, or filled from a lookup without writing over what the writer wrote meanwhile |
 | `ImportDialog.svelte`, `PasteDialog.svelte`, `ZoteroDialog.svelte`, `DuplicatesDialog.svelte` | Brought in, and found twice |

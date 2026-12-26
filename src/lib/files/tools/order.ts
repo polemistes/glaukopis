@@ -6,7 +6,7 @@
  */
 
 import type { FileView } from '$lib/api/files';
-import type { FileColumn } from '$lib/state/file-columns';
+import type { FileColumn } from '$lib/api/arrangement';
 import { referenceWords } from './doing.svelte';
 
 /** What the files are sorted by: a column of the list. */

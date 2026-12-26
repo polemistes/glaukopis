@@ -1,6 +1,6 @@
 <script lang="ts">
   import { save } from '@tauri-apps/plugin-dialog';
-  import { onMount, tick, untrack } from 'svelte';
+  import { onMount, tick, untrack, type Snippet } from 'svelte';
   import { keysFor, shortcuts } from '$lib/shell/keys.svelte';
   import ArrowDownUp from '@lucide/svelte/icons/arrow-down-up';
   import ChevronDown from '@lucide/svelte/icons/chevron-down';
@@ -33,11 +33,11 @@
   } from '$lib/api/library';
   import { t } from '$lib/i18n';
   import { dropTarget } from '$lib/ui/drag.svelte';
-  import DocumentHost from '$lib/documents/DocumentHost.svelte';
   import FileReader from '$lib/files/view/FileReader.svelte';
   import { files as filesState } from '$lib/files/store.svelte';
-  import { library, search, sortEntries, type SortKey } from '$lib/references/library.svelte';
-  import { router } from '$lib/state/router.svelte';
+  import type { ReferencesShown, SortKey } from '$lib/api/arrangement';
+  import { library, search, sortEntries } from '$lib/references/library.svelte';
+  import { noFilters } from '$lib/sides/lists';
   import Button from '$lib/ui/Button.svelte';
   import { ask } from '$lib/ui/confirm.svelte';
   import EmptyState from '$lib/ui/EmptyState.svelte';
@@ -49,34 +49,35 @@
   import { copyOut, copyReferences } from '$lib/references/copying';
   import { safeFileName } from '$lib/util/file-name';
   import { citing } from './citing.svelte';
-  import CollectionTree from './CollectionTree.svelte';
   import { columns } from '$lib/references/columns.svelte';
   import Divider from '$lib/ui/Divider.svelte';
   import FilterPopover from './FilterPopover.svelte';
-  import { activeFilters, applyFilters, noFilters } from './filters';
-  import { libraryUi } from './view.svelte';
+  import { activeFilters, applyFilters } from './filters';
   import MapDialog from './MapDialog.svelte';
   import ReferenceList from '$lib/references/shown/ReferenceList.svelte';
   import ReferencePane from './ReferencePane.svelte';
   import { addingItems } from '$lib/references/adding';
   import { importDropped, importFile, newReference } from '$lib/references/references.svelte';
 
+  interface Props {
+    /** All that the view shows: where it is, what is selected, and how it was left. */
+    showing: ReferencesShown;
+    /** What stands at the left of it, with the line between. */
+    tree?: Snippet;
+  }
+
+  let { showing = $bindable(), tree }: Props = $props();
+
   let findingDuplicates = $state(false);
   /** A map is being made of the library, or of a collection. */
   let mapping = $state<{ collection: Collection | null } | null>(null);
-  // What is searched for, the filters and the order outlive the view (`view.svelte.ts`).
   let filtering = $state(false);
   let filterButton = $state<HTMLElement>();
-  let selection = $state<string[]>([]);
   let searchField = $state<HTMLInputElement>();
   let list = $state<ReturnType<typeof ReferenceList>>();
+  let middle = $state<HTMLElement>();
 
-  const route = $derived(
-    router.route.view === 'library' ? router.route : { view: 'library' as const },
-  );
-  const collectionId = $derived(
-    route.collection && library.collection(route.collection) ? route.collection : null,
-  );
+  const collectionId = $derived(library.collection(showing.collection)?.id ?? null);
   const collection = $derived(library.collection(collectionId));
 
   const scoped = $derived.by(() => {
@@ -84,23 +85,21 @@
     const ids = library.idsIn(collectionId);
     return library.entries.filter((e) => ids.has(e.id));
   });
-  const active = $derived(activeFilters(libraryUi.filters));
+  const active = $derived(activeFilters(showing.filters));
   const shown = $derived(
     sortEntries(
-      applyFilters(search(scoped, libraryUi.query), libraryUi.filters),
-      libraryUi.sortKey,
-      libraryUi.descending,
+      applyFilters(search(scoped, showing.query), showing.filters),
+      showing.sortKey,
+      showing.descending,
     ),
   );
-  const single = $derived(selection.length === 1 ? selection[0] : null);
+  const single = $derived(showing.selection.length === 1 ? showing.selection[0] : null);
 
-  /** A file of the reference selected, read in the place of the list. */
-  let reading = $state<string | null>(null);
   // Another reference, or another collection, ends the reading. It depends on those alone.
   $effect(() => {
     void single;
     void collectionId;
-    untrack(() => (reading = null));
+    untrack(() => (showing.reading = null));
   });
 
   onMount(() => {
@@ -108,58 +107,22 @@
     else void library.load();
   });
 
-  // The entry the route names is selected, once the library is loaded, and
-  // once only: the effect also reads the entries, which change with every
-  // save, import or change from outside, and without the guard each of them
-  // took the selection back to the entry of the route while another was
-  // being written in. What is selected here is named by the route in its
-  // turn, without a step in the history, as the view of the files does.
-  let applied: string | undefined;
-  /** The entry this view last had the route name: the route is changed when the selection changes, not when the route does. */
-  let named: string | undefined;
-  $effect(() => {
-    const wanted = route.entry;
-    if (!library.loaded || wanted === applied) return;
-    // An entry the library does not hold yet, as one added a moment before, is
-    // waited for: read here, so that the effect runs again when it comes.
-    if (wanted && !library.get(wanted)) return;
-    applied = wanted;
-    if (wanted) {
-      named = wanted;
-      selection = [wanted];
-      queueMicrotask(() => list?.scrollTo(wanted));
-    }
-  });
-  $effect(() => {
-    const entry = single ?? undefined;
-    if (!library.loaded || entry === named || (!entry && selection.length)) return;
-    named = entry;
-    applied = entry;
-    untrack(() => {
-      if (entry !== route.entry)
-        router.replace({ view: 'library', collection: collectionId ?? undefined, entry });
-    });
-  });
+  /** Brings a reference into view. */
+  export function scrollTo(id: string) {
+    list?.scrollTo(id);
+  }
 
   // What is selected must exist.
   $effect(() => {
-    const present = selection.filter((id) => library.get(id));
-    if (present.length !== selection.length) selection = present;
+    const present = showing.selection.filter((id) => library.get(id));
+    if (present.length !== showing.selection.length) showing.selection = present;
   });
-
-  function selectCollection(id: string | null) {
-    // The route of the collection names no entry.
-    named = undefined;
-    applied = undefined;
-    selection = [];
-    router.go({ view: 'library', collection: id ?? undefined });
-  }
 
   async function add() {
     const added = await newReference({ collection: collectionId });
     if (added) {
-      libraryUi.query = '';
-      selection = [added.id];
+      showing.query = '';
+      showing.selection = [added.id];
       queueMicrotask(() => list?.scrollTo(added.id));
     }
   }
@@ -188,7 +151,7 @@
       const ids = entries.map((e) => e.id);
       await libraryRemove(ids, answer === 'alternative');
       library.forget(ids);
-      selection = [];
+      showing.selection = [];
       // The files that were theirs are unassigned now, or gone.
       if (files) void filesState.reload();
     } catch (error) {
@@ -215,7 +178,7 @@
     try {
       await collectionRemove(collection, ids);
       library.setCollections(await collectionList());
-      selection = [];
+      showing.selection = [];
     } catch (error) {
       notifyError(t('library-not-done'), error);
     }
@@ -358,17 +321,17 @@
   function sortMenu(event: MouseEvent) {
     const way = (label: string, down: boolean): MenuItem => ({
       label,
-      checked: libraryUi.descending === down,
-      action: () => (libraryUi.descending = down),
+      checked: showing.descending === down,
+      action: () => (showing.descending = down),
     });
     const option = (key: SortKey, label: string): MenuItem => ({
       label,
-      checked: libraryUi.sortKey === key,
+      checked: showing.sortKey === key,
       action: () => {
         // Which way is chosen under the line; what is chosen already stays as it is.
-        if (libraryUi.sortKey !== key) {
-          libraryUi.sortKey = key;
-          libraryUi.descending = key === 'added' || key === 'modified';
+        if (showing.sortKey !== key) {
+          showing.sortKey = key;
+          showing.descending = key === 'added' || key === 'modified';
         }
       },
     });
@@ -382,7 +345,7 @@
         option('modified', t('library-sort-modified')),
         { kind: 'separator' },
         // Which way, in words that fit what it is sorted by.
-        ...(libraryUi.sortKey === 'authors' || libraryUi.sortKey === 'title'
+        ...(showing.sortKey === 'authors' || showing.sortKey === 'title'
           ? [way(t('library-sort-a-z'), false), way(t('library-sort-z-a'), true)]
           : [way(t('library-sort-newest'), true), way(t('library-sort-oldest'), false)]),
       ],
@@ -411,26 +374,19 @@
     ondrop: (e) => void importDropped(e.payload.data as string[], collectionId),
   }}
 >
-  <nav class="side" aria-label={t('library-collections')}>
-    <CollectionTree selected={collectionId} onselect={selectCollection} />
-  </nav>
-  <Divider
-    label={t('library-resize-side')}
-    onmove={(dx) => columns.moveSide(dx)}
-    onreset={() => columns.resetSide()}
-  />
+  {@render tree?.()}
 
-  <section class="middle" aria-label={t('library-references')}>
-    {#if reading}
+  <section class="middle" bind:this={middle} aria-label={t('library-references')}>
+    {#if showing.reading}
       <FileReader
-        hash={reading}
+        hash={showing.reading}
         backLabel={t('library-back-to-references')}
         onback={() => {
           const was = single;
-          reading = null;
+          showing.reading = null;
           void tick().then(() => {
             if (was) list?.scrollTo(was);
-            document.querySelector<HTMLElement>('.library .middle [role="listbox"]')?.focus();
+            middle?.querySelector<HTMLElement>('[role="listbox"]')?.focus();
           });
         }}
       />
@@ -440,7 +396,7 @@
           <Search size={15} />
           <input
             bind:this={searchField}
-            bind:value={libraryUi.query}
+            bind:value={showing.query}
             type="search"
             placeholder={collection
               ? t('library-search-in', { name: collection.name })
@@ -448,18 +404,18 @@
             aria-label={t('common-search')}
             spellcheck="false"
             onkeydown={(e) => {
-              if (e.key === 'Escape' && libraryUi.query) {
-                libraryUi.query = '';
+              if (e.key === 'Escape' && showing.query) {
+                showing.query = '';
                 e.stopPropagation();
               }
             }}
           />
-          {#if libraryUi.query}
+          {#if showing.query}
             <button
               type="button"
               class="clear"
               aria-label={t('library-search-clear')}
-              onclick={() => (libraryUi.query = '')}
+              onclick={() => (showing.query = '')}
             >
               <X size={13} />
             </button>
@@ -517,11 +473,11 @@
             title={t('library-nothing-found')}
             text={active ? t('library-nothing-passes') : t('library-nothing-found.text')}
           >
-            {#if libraryUi.query}
-              <Button onclick={() => (libraryUi.query = '')}>{t('library-search-clear')}</Button>
+            {#if showing.query}
+              <Button onclick={() => (showing.query = '')}>{t('library-search-clear')}</Button>
             {/if}
             {#if active}
-              <Button onclick={() => (libraryUi.filters = { ...noFilters })}
+              <Button onclick={() => (showing.filters = { ...noFilters })}
                 >{t('library-filter-clear')}</Button
               >
             {/if}
@@ -530,8 +486,8 @@
           <ReferenceList
             bind:this={list}
             entries={shown}
-            scroll={libraryUi.scroll}
-            bind:selection
+            scroll={showing.scroll}
+            bind:selection={showing.selection}
             oncontext={context}
             ondelete={remove}
             label={collection?.name ?? t('library-all-references')}
@@ -541,9 +497,9 @@
 
       {#if library.loaded && library.entries.length}
         <footer>
-          {#if selection.length > 1}
-            {t('library-selected-of', { selected: selection.length, count: shown.length })}
-          {:else if libraryUi.query || collection || active}
+          {#if showing.selection.length > 1}
+            {t('library-selected-of', { selected: showing.selection.length, count: shown.length })}
+          {:else if showing.query || collection || active}
             {t('library-count', { count: shown.length })}
           {:else}
             {t('library-count', { count: library.entries.length })}
@@ -562,22 +518,22 @@
     {#if single}
       <ReferencePane
         id={single}
-        onshow={(hash) => (reading = hash)}
+        onshow={(hash) => (showing.reading = hash)}
         ondelete={(id) => {
           const entry = library.get(id);
           if (entry) remove([entry]);
         }}
         onduplicate={async (draft) => {
           const added = await newReference({ draft, collection: collectionId });
-          if (added) selection = [added.id];
+          if (added) showing.selection = [added.id];
         }}
       />
-    {:else if selection.length > 1}
+    {:else if showing.selection.length > 1}
       <div class="several">
-        <EmptyState title={t('library-selected', { count: selection.length })} compact>
+        <EmptyState title={t('library-selected', { count: showing.selection.length })} compact>
           <Button
             onclick={(e) =>
-              openMenu(e.currentTarget as HTMLElement, collectionItems(selection), {
+              openMenu(e.currentTarget as HTMLElement, collectionItems(showing.selection), {
                 align: 'start',
               })}
           >
@@ -585,7 +541,7 @@
           </Button>
           <Button
             variant="danger"
-            onclick={() => remove(library.entries.filter((e) => selection.includes(e.id)))}
+            onclick={() => remove(library.entries.filter((e) => showing.selection.includes(e.id)))}
           >
             {t('common-delete')}
           </Button>
@@ -597,9 +553,6 @@
   </div>
 </div>
 
-<!-- A document among the files of a reference is brought in as elements from here. -->
-<DocumentHost />
-
 {#if findingDuplicates}
   <DuplicatesDialog onclose={() => (findingDuplicates = false)} />
 {/if}
@@ -607,7 +560,7 @@
 {#if mapping}
   <MapDialog
     collection={mapping.collection}
-    sort={{ key: libraryUi.sortKey, descending: libraryUi.descending }}
+    sort={{ key: showing.sortKey, descending: showing.descending }}
     onclose={() => (mapping = null)}
   />
 {/if}
@@ -616,7 +569,7 @@
   open={filtering}
   anchor={filterButton}
   entries={scoped}
-  bind:filters={libraryUi.filters}
+  bind:filters={showing.filters}
   onclose={() => (filtering = false)}
 />
 
@@ -631,11 +584,7 @@
     height: 100%;
     min-height: 0;
   }
-  .side {
-    background: var(--paper-sunken);
-    overflow-y: auto;
-  }
-  /* Narrower still, the collections lie over the references as a strip. */
+  /* Narrower still, the collections lie over the references as a strip (`App.svelte`). */
   @media (max-width: 760px) {
     .library {
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -643,12 +592,6 @@
     }
     .library > :global(.divider) {
       display: none;
-    }
-    .side {
-      grid-column: 1 / -1;
-      max-height: 28vh;
-      border-right: none;
-      border-bottom: 1px solid var(--line);
     }
     .middle header {
       flex-wrap: wrap;

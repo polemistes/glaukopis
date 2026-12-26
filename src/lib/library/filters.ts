@@ -4,20 +4,9 @@
  * summaries the listing carries, so nothing is asked of the Rust side.
  */
 
+import type { Filters } from '$lib/api/arrangement';
 import type { Summary } from '$lib/api/library';
 import { fold } from '$lib/references/library.svelte';
-
-export interface Filters {
-  /** The entry types that are let through; none means all. */
-  kinds: string[];
-  /** Words of the publisher; empty means any. */
-  publisher: string;
-  /** The first and the last year let through, either or both. */
-  from: number | null;
-  to: number | null;
-}
-
-export const noFilters: Filters = { kinds: [], publisher: '', from: null, to: null };
 
 /** How many of the filters are on: the kinds count as one. */
 export function activeFilters(f: Filters): number {

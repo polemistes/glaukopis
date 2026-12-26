@@ -1,14 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Summary } from '$lib/api/library';
-import {
-  activeFilters,
-  applyFilters,
-  kindsOf,
-  noFilters,
-  parseYear,
-  publishersOf,
-  yearSpan,
-} from './filters';
+import { noFilters } from '$lib/sides/lists';
+import { activeFilters, applyFilters, kindsOf, parseYear, publishersOf, yearSpan } from './filters';
 
 function entry(partial: Partial<Summary>): Summary {
   return {

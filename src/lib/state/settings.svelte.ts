@@ -5,7 +5,8 @@ import {
   type FoundSettings,
   type Settings,
 } from '$lib/api/system';
-import { ALL_COLUMNS, columnsOf, type ColumnSetting, type FileColumn } from './file-columns';
+import type { FilesLook } from '$lib/api/arrangement';
+import { ALL_COLUMNS, columnsOf } from './file-columns';
 import type { SnippetImages } from '$lib/api/notebook';
 import type { Person } from '$lib/api/people';
 import { recentEmojisOf } from './emojis';
@@ -13,22 +14,7 @@ import { t } from '$lib/i18n';
 import { notifyError } from '$lib/ui/toast.svelte';
 import { beforeClose } from '$lib/ui/closing';
 
-/** How the files of the library are shown: kept for every folder, not one by one. */
-export interface FilesViewSettings {
-  /** One line each, or their thumbnails. */
-  mode: 'list' | 'grid';
-  /** How large the thumbnails are. */
-  size: 'small' | 'medium' | 'large';
-  /** What the files are sorted by: a column. */
-  sort: FileColumn;
-  descending: boolean;
-  /** Whether a folder shows the files of the folders under it as well. */
-  below: boolean;
-  /** The columns of the list, in their order, with their widths. */
-  columns: ColumnSetting[];
-}
-
-const FILES_VIEW: FilesViewSettings = {
+const FILES_VIEW: FilesLook = {
   mode: 'list',
   size: 'medium',
   sort: 'name',
@@ -38,9 +24,9 @@ const FILES_VIEW: FilesViewSettings = {
 };
 
 /** The way the files are shown, as it was kept, read with care: what is not one of the choices is the default. */
-export function filesViewOf(kept: unknown): FilesViewSettings {
+export function filesViewOf(kept: unknown): FilesLook {
   const k = (kept && typeof kept === 'object' ? kept : {}) as Partial<
-    Record<keyof FilesViewSettings, unknown>
+    Record<keyof FilesLook, unknown>
   >;
   const one = <T extends string>(value: unknown, choices: readonly T[], otherwise: T): T =>
     choices.includes(value as T) ? (value as T) : otherwise;
@@ -111,7 +97,7 @@ export interface MoreSettings {
    */
   headingNumbersDiagram: DiagramNumbers;
   /** How the files of the library are shown. */
-  filesView: FilesViewSettings;
+  filesView: FilesLook;
   /**
    * Whether a thin line is shown round every box on the pages, also round
    * one with nothing in it (`pages/borders/Borders.svelte`): on the screen alone,

@@ -20,7 +20,6 @@
   import SharePanel from '$lib/sharing/SharePanel.svelte';
   import type { ProjectSharing } from '$lib/sharing/sharing.svelte';
   import { goThrough, takeWaiting } from '$lib/sides/found.svelte';
-  import DocumentHost from '$lib/documents/DocumentHost.svelte';
   import FoundPanel from '$lib/found/FoundPanel.svelte';
   import { countFound } from '$lib/found/gather';
   import { PictureSync, pictureSet } from '$lib/project/shared-pictures';
@@ -1311,7 +1310,6 @@
     <EditorHost bind:this={host} {project} />
   {/key}
 {/if}
-<DocumentHost />
 <ChatHost />
 
 <!-- What is asked from the menu of an element is done in the project of the active side. -->

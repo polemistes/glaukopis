@@ -37,8 +37,17 @@
   import LibrarySwitch from '$lib/files/view/LibrarySwitch.svelte';
   import ProjectsPane from '$lib/home/ProjectsPane.svelte';
   import StartView from '$lib/home/StartView.svelte';
+  import CollectionTree from '$lib/library/CollectionTree.svelte';
   import LibraryView from '$lib/library/LibraryView.svelte';
+  import FilesHost from '$lib/files/view/FilesHost.svelte';
   import FilesView from '$lib/files/view/FilesView.svelte';
+  import FolderTree from '$lib/files/view/FolderTree.svelte';
+  import { files } from '$lib/files/store.svelte';
+  import type { FileKind } from '$lib/api/files';
+  import { columns } from '$lib/references/columns.svelte';
+  import { filesAtFirst, referencesAtFirst } from '$lib/sides/lists';
+  import DocumentHost from '$lib/documents/DocumentHost.svelte';
+  import Divider from '$lib/ui/Divider.svelte';
   import { outwardItems, storeFileAt } from '$lib/files/tools/outward';
   import { smallerItems } from '$lib/files/tools/smaller.svelte';
   import { pagesItems } from '$lib/notebook/pdf-pages.svelte';
@@ -326,6 +335,123 @@
     }),
   );
 
+  // ---- the references and the files, each handed all that it shows ----
+
+  // What is searched for, the filters, the order and how far the list is scrolled outlive the view.
+  // The place, and what is selected, are named by the address.
+  let references = $state(referencesAtFirst());
+  let filesShown = $state(filesAtFirst(untrack(() => settings.value.filesView)));
+  const inReferences = $derived(route.view === 'library');
+  const inFiles = $derived(route.view === 'files');
+  let referencesView = $state<ReturnType<typeof LibraryView>>();
+  let filesView = $state<ReturnType<typeof FilesView>>();
+  let folders = $state<ReturnType<typeof FolderTree>>();
+  const collectionId = $derived(library.collection(references.collection)?.id ?? null);
+  const folderId = $derived((!filesShown.type && files.folder(filesShown.folder)?.id) || null);
+
+  /**
+   * What the address named that is selected, and what was selected last that it was made to name:
+   * the address is changed when the selection changes, not when the address does.
+   */
+  let applied: string | undefined;
+  let named: string | undefined;
+
+  // Each comes into view with nothing selected but what the address names, and the files as they are
+  // set to be shown. Before the view is made.
+  $effect.pre(() => {
+    if (!ready || !(inReferences || inFiles)) return;
+    untrack(() => {
+      applied = named = undefined;
+      if (inReferences) Object.assign(references, { selection: [], reading: null });
+      else Object.assign(filesShown, { selection: [], viewing: false }, settings.value.filesView);
+    });
+  });
+  $effect.pre(() => {
+    if (route.view === 'library') references.collection = route.collection ?? null;
+    if (route.view === 'files') {
+      filesShown.folder = route.folder ?? null;
+      filesShown.type = route.type ?? null;
+    }
+  });
+
+  // The entry the address names is selected, once the library is loaded, and
+  // once only: the effect also reads the entries, which change with every
+  // save, import or change from outside, and without the guard each of them
+  // took the selection back to the entry of the address while another was
+  // being written in. What is selected is named by the address in its
+  // turn, without a step in the history, and so for the files.
+  $effect(() => {
+    if (route.view !== 'library') return;
+    const wanted = route.entry;
+    if (!library.loaded || wanted === applied) return;
+    // An entry the library does not hold yet, as one added a moment before, is
+    // waited for: read here, so that the effect runs again when it comes.
+    if (wanted && !library.get(wanted)) return;
+    applied = wanted;
+    if (wanted) {
+      named = wanted;
+      references.selection = [wanted];
+      queueMicrotask(() => referencesView?.scrollTo(wanted));
+    }
+  });
+  $effect(() => {
+    if (!inReferences) return;
+    const { selection } = references;
+    const entry = selection.length === 1 ? selection[0] : undefined;
+    if (!library.loaded || entry === named || (!entry && selection.length)) return;
+    named = applied = entry;
+    untrack(() => {
+      if (route.view === 'library' && entry !== route.entry)
+        router.replace({ view: 'library', collection: collectionId ?? undefined, entry });
+    });
+  });
+  $effect(() => {
+    if (route.view !== 'files') return;
+    const wanted = route.file;
+    if (!files.loaded || wanted === applied) return;
+    applied = wanted;
+    if (wanted && files.get(wanted)) {
+      named = wanted;
+      filesShown.selection = [wanted];
+      queueMicrotask(() => filesView?.scrollTo(wanted));
+    }
+  });
+  $effect(() => {
+    if (!inFiles) return;
+    const { selection } = filesShown;
+    const file = selection.length === 1 ? selection[0] : undefined;
+    if (!files.loaded || file === named || (!file && selection.length)) return;
+    named = applied = file;
+    untrack(() => {
+      if (route.view === 'files' && file !== route.file)
+        router.replace({
+          view: 'files',
+          folder: folderId ?? undefined,
+          type: filesShown.type ?? undefined,
+          file,
+        });
+    });
+  });
+
+  // The address of a collection, of a folder or of a type names nothing in it;
+  // it comes when the window says that the place has changed.
+  function selectCollection(id: string | null) {
+    named = applied = undefined;
+    references.selection = [];
+    router.go({ view: 'library', collection: id ?? undefined });
+  }
+  function selectFolder(id: string | null) {
+    named = applied = undefined;
+    filesShown.selection = [];
+    router.go({ view: 'files', folder: id ?? undefined });
+  }
+  /** Shows every file of a type, wherever it lies. */
+  function selectType(type: FileKind) {
+    named = applied = undefined;
+    filesShown.selection = [];
+    router.go({ view: 'files', type });
+  }
+
   /** The language of the interface: the one chosen, or that of the system. */
   function interfaceTag(): string {
     const chosen = settings.value.language;
@@ -483,6 +609,33 @@
   }}
 />
 
+<!-- What stands at the left of the references and of the files, with the line between: the same width for both. -->
+{#snippet collections()}
+  <nav class="side" aria-label={t('library-collections')}>
+    <CollectionTree selected={collectionId} onselect={selectCollection} />
+  </nav>
+  {@render besideTree()}
+{/snippet}
+{#snippet folderTree()}
+  <nav class="side" aria-label={t('files-folders')}>
+    <FolderTree
+      bind:this={folders}
+      selected={folderId}
+      onselect={selectFolder}
+      type={filesShown.type}
+      ontype={selectType}
+    />
+  </nav>
+  {@render besideTree()}
+{/snippet}
+{#snippet besideTree()}
+  <Divider
+    label={t('library-resize-side')}
+    onmove={(dx) => columns.moveSide(dx)}
+    onreset={() => columns.resetSide()}
+  />
+{/snippet}
+
 {#if ready}
   <!-- The places of the window stand in the row at its top, at both ends: in the
        project's top row and the head of the list of projects, and over the other views. -->
@@ -493,9 +646,14 @@
         <TopRow><LibrarySwitch current={route.view === 'files' ? 'files' : 'references'} /></TopRow>
         <div class="under-row">
           {#if route.view === 'library'}
-            <LibraryView />
+            <LibraryView bind:this={referencesView} bind:showing={references} tree={collections} />
           {:else}
-            <FilesView />
+            <FilesView
+              bind:this={filesView}
+              bind:showing={filesShown}
+              tree={folderTree}
+              onnewfolder={(parent) => void folders?.begin(parent)}
+            />
           {/if}
         </div>
       {:else if route.view === 'surface'}
@@ -549,6 +707,9 @@
   </div>
 
   <ReferenceHost />
+  <FilesHost />
+  <!-- A document among the files, or from the disk, is brought in as elements from here. -->
+  <DocumentHost />
   <ConfirmHost />
   <PickerHost />
   <ElementFrom />
@@ -587,6 +748,19 @@
     min-height: 0;
     display: flex;
     flex-direction: column;
+  }
+  /* The collections and the folders. In a narrow window they lie over the list as a strip. */
+  .side {
+    background: var(--paper-sunken);
+    overflow-y: auto;
+  }
+  @media (max-width: 760px) {
+    .side {
+      grid-column: 1 / -1;
+      max-height: 28vh;
+      border-right: none;
+      border-bottom: 1px solid var(--line);
+    }
   }
   .in-project {
     flex: 1;
