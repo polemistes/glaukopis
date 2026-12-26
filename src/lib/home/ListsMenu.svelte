@@ -25,12 +25,13 @@
     /** Where the list of documents is opened: at an element, or at a folder. */
     revealAt?: { project: string; element: string } | { folder: string };
     onproject: (id: string, at?: string) => void;
+    onsurface: (id: string) => void;
     /** A collection, a folder or a type, or all of either. */
     onlist: (place: ListPlace) => void;
     onclose: () => void;
   }
 
-  let { anchor, first, revealAt, onproject, onlist, onclose }: Props = $props();
+  let { anchor, first, revealAt, onproject, onsurface, onlist, onclose }: Props = $props();
 
   /** The list chosen since it was opened; none yet shows the first. */
   let chosen = $state<ListName | null>(null);
@@ -84,6 +85,11 @@
             close();
             onproject(id, at);
           }}
+          onsurface={(id) => {
+            close();
+            onsurface(id);
+          }}
+          surfaces
           {revealAt}
           focusField
         />

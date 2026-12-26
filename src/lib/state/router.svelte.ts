@@ -40,7 +40,7 @@ export type Route =
    * else of the window's.
    */
   | { view: 'file'; file: string; page?: number; project?: string }
-  /** A surface, a thing of its own that is no document, shown in the window by its id. */
+  /** A surface, a thing of its own that is no document, shown in a side of the window, by its id. */
   | { view: 'surface'; surface: string }
   | { view: 'settings'; section?: string };
 
@@ -157,7 +157,11 @@ export function formatRoute(route: Route): string {
 /** The addresses of what the sides of the window show. */
 export type Shown = Extract<
   Route,
-  { view: 'project' } | { view: 'file' } | { view: 'library' } | { view: 'files' }
+  | { view: 'project' }
+  | { view: 'file' }
+  | { view: 'library' }
+  | { view: 'files' }
+  | { view: 'surface' }
 >;
 
 class Router {
@@ -186,13 +190,7 @@ class Router {
   }
 
   #follow(route: Route) {
-    if (
-      route.view === 'project' ||
-      route.view === 'file' ||
-      route.view === 'library' ||
-      route.view === 'files'
-    )
-      this.lastShown = route;
+    if (route.view !== 'home' && route.view !== 'settings') this.lastShown = route;
   }
 
   /** The sides are closed: the house has nothing to go back to. */

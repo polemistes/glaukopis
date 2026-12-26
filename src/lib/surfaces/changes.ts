@@ -10,7 +10,7 @@
 import { surfaceTrash, type SurfaceInfo } from '$lib/api/surfaces';
 import { homeUndo } from '$lib/projects/changes/undo.svelte';
 import { t } from '$lib/i18n';
-import { router } from '$lib/state/router.svelte';
+import { sides } from '$lib/sides/sides.svelte';
 import { confirm } from '$lib/ui/confirm.svelte';
 import { notifyError } from '$lib/ui/toast.svelte';
 import { tick } from 'svelte';
@@ -18,17 +18,13 @@ import { surfaces } from '$lib/projects/surfaces.svelte';
 import { closeSurface, nameSurface } from './open.svelte';
 
 /**
- * Puts a surface in the trash. Where it is shown, the view is left first,
- * for the start screen; it goes to the trash once it is closed and what was
- * written in it is on disk.
+ * Puts a surface in the trash. Where it is shown, its side is closed first; it
+ * goes to the trash once it is closed and what was written in it is on disk.
  */
 async function trash(id: string) {
-  const route = router.route;
-  if (route.view === 'surface' && route.surface === id) {
-    router.replace({ view: 'home' });
-    // The view that held it lets it go before it is closed under it.
-    await tick();
-  }
+  sides.closeSurface(id);
+  // The view that held it lets it go before it is closed under it.
+  await tick();
   await closeSurface(id);
   await surfaces.remove(id);
 }

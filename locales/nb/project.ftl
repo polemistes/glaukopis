@@ -310,6 +310,7 @@ project-library-no-images-hint = Legg til bilder fra filer, eller slipp dem på 
 
 # Fanene åpnet (docs/plans/the-tabs-opened-files-by-their-references-and-a-file-read-in-the-library.md).
 project-beside-tabs = Dokumentets faner
+project-beside-surface = En flate
 
 # An element that is typeset by itself, with pages of its own.
 # In the menu of an element; checked on one that is, where choosing it turns it off, and grey at the top, which always is.

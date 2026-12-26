@@ -360,6 +360,7 @@ project-library-no-images-hint = Add images from files, or drop them on a text.
 
 # The tabs opened (docs/plans/the-tabs-opened-files-by-their-references-and-a-file-read-in-the-library.md).
 project-beside-tabs = The document's tabs
+project-beside-surface = A surface
 
 # An element that is typeset by itself, with pages of its own.
 # In the menu of an element; checked on one that is, where choosing it turns it off, and grey at the top, which always is.

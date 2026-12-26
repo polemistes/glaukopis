@@ -14,7 +14,6 @@
   import { formatRoute, parseRoute, router, type Route } from '$lib/state/router.svelte';
   import { projects } from '$lib/projects/projects.svelte';
   import { surfaces } from '$lib/projects/surfaces.svelte';
-  import SurfaceShown from '$lib/surfaces/SurfaceShown.svelte';
   import { asItCloses } from '$lib/ui/closing';
   import { followChanges } from '$lib/state/changes.svelte';
   import { readAgain } from '$lib/opened/read-again';
@@ -491,15 +490,9 @@
           />
         {/if}
         <div class="project-view">
-          {#if route.view === 'home' || route.view === 'settings' || route.view === 'surface'}
+          {#if route.view === 'home' || route.view === 'settings'}
             <TopRow start={!listPane.shown} />
-            {#if route.view === 'surface'}
-              <div class="under-row">
-                <SurfaceShown id={route.surface} />
-              </div>
-            {:else}
-              <StartView />
-            {/if}
+            <StartView />
           {:else}
             <!-- Made once while the window has sides: what they show opens and closes as they change. -->
             <ProjectView />
@@ -550,13 +543,6 @@
     display: flex;
     flex-direction: column;
     background: var(--paper);
-  }
-  /* The view under the row, as high as is left of the window. */
-  .under-row {
-    flex: 1;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
   }
   .in-project {
     flex: 1;

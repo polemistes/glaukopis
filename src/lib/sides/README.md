@@ -18,11 +18,12 @@ be shown without knowing the frame that shows it.
 
 ## Where a thing opens
 
-A side holds a project (`map`), the files of a project in tabs (`tabs`), or a list: `references` or
-`files`. A thing opens in the side that has its kind already, the one with the focus first. Where no
-side has, a project never gives way to a list or to tabs: they take the other side, which is made
-where there is one alone. A list that comes beside a project stands at its left, and what takes the
-place of a list stands where the list stood. What is chosen over a side (`openIn`, `listIn`) opens in
+A side holds what one works in, a project (`map`) or a surface (`surface`), which are one kind; the
+files of a project in tabs (`tabs`); or a list: `references` or `files`. A thing opens in the side
+that has its kind already, the one with the focus first. Where no side has, what one works in never
+gives way to a list or to tabs: they take the other side, which is made
+where there is one alone. A list that comes beside it stands at its left, and what takes the
+place of a list stands where the list stood. What is chosen over a side (`openIn`, `listIn`, `surfaceIn`) opens in
 that side, and what is opened beside, in the one without the focus. The tables are in the tests.
 
 - **At the left is `mirrored`**, never another order in `sides`: a side that is moved in the page

@@ -98,8 +98,20 @@ export interface FilesSide {
 /** A side that shows a list, beside which one works. */
 export type ListSide = ReferencesSide | FilesSide;
 
-/** A side of the window: a project at an element, files in tabs, or a list. */
-export type SideSpec = MapSide | TabsSide | ListSide;
+/** A side of the window that shows a surface: one works in it, as in a project. */
+export interface SurfaceSide {
+  kind: 'surface';
+  key: string;
+  project: null;
+  /** The surface, by its id. */
+  surface: string;
+}
+
+/** What a side shows that one works in, and which gives way to no list and no tabs. */
+export type WorkSide = MapSide | SurfaceSide;
+
+/** A side of the window: a project at an element, a surface, files in tabs, or a list. */
+export type SideSpec = WorkSide | TabsSide | ListSide;
 
 /** What the references are sorted by. */
 export type SortKey = 'authors' | 'year' | 'title' | 'added' | 'modified';
@@ -188,7 +200,7 @@ export interface KeptList extends Omit<ListSide, 'shown'> {
 
 /** What the window keeps of its sides and its panes, with the settings. */
 export interface Arrangement {
-  sides: (MapSide | TabsSide | KeptList)[];
+  sides: (WorkSide | TabsSide | KeptList)[];
   focused: number;
   mirrored: boolean;
   /** The part of the width the first of two sides has. */

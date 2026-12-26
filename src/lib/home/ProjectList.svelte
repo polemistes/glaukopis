@@ -98,6 +98,8 @@
      * folding stay.
      */
     choose?: (project: string, at?: string) => void;
+    /** What a surface that is chosen is told to, where the list chooses among those too. */
+    onsurface?: (surface: string) => void;
     /** What cannot be chosen, where the list chooses: greyed, said to be open. */
     unavailable?: readonly string[];
     /**
@@ -126,6 +128,7 @@
     sides = [],
     onenter,
     choose,
+    onsurface,
     unavailable = [],
     revealAt,
     focusField = false,
@@ -137,6 +140,8 @@
   const shownIds = $derived(sides.map((side) => side.id));
   /** The project of the side that has the focus: the keys of the tree act in it. */
   const current = $derived(sides.find((side) => side.focused)?.id ?? sides[0]?.id ?? null);
+  /** Whether a surface has the focus, which stands in this list too: the project beside it is marked quietly. */
+  const onSurface = $derived(viewing.surfaces.some((side) => side.focused));
   /** The element in view in the side that has the focus. */
   const at = $derived(sides.find((side) => side.id === current)?.at ?? null);
 
@@ -274,12 +279,14 @@
     if (!listUi.markedAsked || listPane.which !== 'documents' || !projects.loaded || choose) return;
     untrack(() => {
       listUi.markedAsked = false;
-      const surfaceShown = router.route.view === 'surface' ? router.route.surface : null;
-      const key = current
-        ? `p:${current}`
-        : surfaceShown && listUi.surfacesUnfolded
-          ? surfaceKey(surfaceShown)
-          : surface.rows[0]?.key;
+      const shown =
+        viewing.surfaces.find((s) => s.focused) ?? (current ? null : viewing.surfaces[0]);
+      const key =
+        shown && listUi.surfacesUnfolded
+          ? surfaceKey(shown.id)
+          : current
+            ? `p:${current}`
+            : surface.rows[0]?.key;
       if (key) listUi.focusRow = key;
     });
   });
@@ -934,7 +941,7 @@
     {/if}
   </div>
 
-  {#if surfaces && !choose && !finding}
+  {#if surfaces && (!choose || onsurface) && !finding}
     <!-- The surfaces, first in the list: their row, and under it the surfaces by name. -->
     <SurfacesRows
       bind:this={surfacesRows}
@@ -943,7 +950,8 @@
       {left}
       {step}
       onselect={selectRow}
-      takes={(payload) => !!broughtBy(payload)}
+      choose={choose ? onsurface : undefined}
+      takes={(payload) => !choose && !!broughtBy(payload)}
       ondrop={(event, surface) => void takeOntoRow(surface, event.payload)}
     />
   {/if}
@@ -1103,9 +1111,9 @@
         <!-- svelte-ignore a11y_click_events_have_key_events -->
         <div
           class="row project"
-          class:current={(p.id === current && !choose) ||
+          class:current={(p.id === current && !choose && !onSurface) ||
             (revealed?.project === p.id && revealed.element === PROJECT)}
-          class:shown={isShown && p.id !== current && !choose}
+          class:shown={isShown && (p.id !== current || onSurface) && !choose}
           class:unavailable={!!choose && unavailable.includes(p.id)}
           aria-disabled={choose && unavailable.includes(p.id) ? true : undefined}
           role="treeitem"

@@ -29,7 +29,6 @@ const { flushSync, mount, tick, unmount } = await import('svelte');
 const { theDisk: disk } = await import('./fixtures');
 const { t } = await import('$lib/i18n');
 const { PROJECT } = await import('$lib/project/model/types');
-const { router } = await import('$lib/state/router.svelte');
 const { surfaces } = await import('$lib/projects/surfaces.svelte');
 const { closeSurface, LET_GO_AFTER, openedSurface } = await import('./open.svelte');
 const { default: SurfaceShown } = await import('./SurfaceShown.svelte');
@@ -38,7 +37,6 @@ let done = () => {};
 
 beforeEach(async () => {
   disk.clear();
-  router.replace({ view: 'home' });
 });
 
 afterEach(async () => {
@@ -70,6 +68,7 @@ async function setUp(id: string, drawn = settle) {
   await surfaces.load();
   const target = document.createElement('div');
   document.body.append(target);
+  let gone = false;
   const state = $state({ id });
   const view = mount(SurfaceShown, {
     target,
@@ -77,6 +76,7 @@ async function setUp(id: string, drawn = settle) {
       get id() {
         return state.id;
       },
+      ongone: () => (gone = true),
     },
   });
   await drawn();
@@ -90,10 +90,10 @@ async function setUp(id: string, drawn = settle) {
   const name = () =>
     target.querySelector('[data-surface-cards]')?.getAttribute('aria-label') ?? null;
   const empty = () => !!target.querySelector('[data-surface-empty]');
-  return { target, state, name, empty };
+  return { target, state, name, empty, gone: () => gone };
 }
 
-describe('what the route of a surface shows', () => {
+describe('a surface in a side', () => {
   it('opens the surface named and gives it to its page, which follows what is laid on it', async () => {
     disk.put('a', 'Letters to sort');
     const { name, empty } = await setUp('a');
@@ -138,15 +138,15 @@ describe('what the route of a surface shows', () => {
     expect(target.textContent).toContain('not found: the surface');
   });
 
-  it('leaves the view for the start screen when the surface shown is deleted elsewhere', async () => {
+  it('asks for its side to be closed when the surface shown is deleted elsewhere', async () => {
     disk.put('a', 'Letters');
-    router.replace({ view: 'surface', surface: 'a' });
-    const { name } = await setUp('a');
+    const { name, gone } = await setUp('a');
     expect(name()).toBe('Letters');
+    expect(gone()).toBe(false);
     // Deleted on another computer: a round moved it to the trash, and the list was read again.
     disk.stored.delete('a');
     await surfaces.reload();
     await settle();
-    expect(router.route).toEqual({ view: 'home' });
+    expect(gone()).toBe(true);
   });
 });

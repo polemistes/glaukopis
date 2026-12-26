@@ -1,13 +1,14 @@
 /**
  * The sides of the window: one or two, each showing a project of
  * its own at an element, as diagram, text or timeline; the sources of a
- * project in tabs, each a place in a file of the library; or a list, the
- * references or the files.
+ * project in tabs, each a place in a file of the library; a list, the
+ * references or the files; or a surface.
  *
  * Where a thing opens is one rule. It opens in the side that has its kind
- * already, the one with the focus first. Where no side has, a project never
+ * already, the one with the focus first; a project and a surface are one kind,
+ * that of what one works in. Where no side has, what one works in never
  * gives way to a list or to tabs: they take the other side, which is made
- * where there is one side alone. A list that comes beside a project stands at
+ * where there is one side alone. A list that comes beside it stands at
  * its left, and what takes the place of a list stands where the list stood.
  * *At the left* is said by `mirrored`: the order of the sides is never
  * changed, since a side that is moved in the page loses its place in it.
@@ -19,7 +20,7 @@
  * the tabs of a project are kept with the project.
  */
 
-import { formatRoute, modeOf, type Route } from '$lib/state/router.svelte';
+import { formatRoute, modeOf, type Route, type Shown } from '$lib/state/router.svelte';
 import type { MapMode, SourceTab, Sources } from '$lib/api/arrangement';
 import type { Beside } from './layout';
 import type {
@@ -27,6 +28,8 @@ import type {
   MapSide,
   TabsSide,
   ListSide,
+  SurfaceSide,
+  WorkSide,
   FilesLook,
   FilesShown,
   ReferencesShown,
@@ -77,8 +80,12 @@ export const isTabs = (side: SideSpec | null | undefined): side is TabsSide =>
 /** Whether a side shows a list, the references or the files. */
 export const isList = (side: SideSpec | null | undefined): side is ListSide =>
   side?.kind === 'references' || side?.kind === 'files';
-/** Whether a side shows what one works in, which gives way to no list and no tabs. */
-export const isWork = isMap;
+/** Whether a side shows a surface. */
+export const isSurface = (side: SideSpec | null | undefined): side is SurfaceSide =>
+  side?.kind === 'surface';
+/** Whether a side shows what one works in, a project or a surface, which gives way to no list and no tabs. */
+export const isWork = (side: SideSpec | null | undefined): side is WorkSide =>
+  isMap(side) || isSurface(side);
 
 /** The address of a list, at a place in it. */
 export type ListPlace = ReferencesRoute | FilesRoute;
@@ -146,6 +153,13 @@ const tabsSide = (project: string | null, own: Sources | null = null): TabsSide 
   own: project ? null : (own ?? emptySources()),
 });
 
+const surfaceSide = (surface: string): SurfaceSide => ({
+  kind: 'surface',
+  key: newKey(),
+  project: null,
+  surface,
+});
+
 /** A side as it is kept, read with care: what is not a side is none. */
 function readSide(kept: unknown): SideSpec | null {
   if (!kept || typeof kept !== 'object') return null;
@@ -164,6 +178,9 @@ function readSide(kept: unknown): SideSpec | null {
     };
   if (list.kind === 'files')
     return { kind: 'files', key: newKey(), project: null, shown: readFiles(list.shown) };
+  const s = kept as Partial<SurfaceSide>;
+  if (s.kind === 'surface')
+    return typeof s.surface === 'string' && s.surface ? surfaceSide(s.surface) : null;
   const k = kept as Partial<MapSide>;
   if (k.kind !== 'map' || typeof k.project !== 'string' || !k.project) return null;
   return {
@@ -214,7 +231,7 @@ export class Sides {
    * in view is then shown as it was. Those of projects that are gone since are
    * closed first.
    */
-  still(route: Extract<Route, { view: 'project' } | { view: 'file' }> | ListPlace): boolean {
+  still(route: Shown): boolean {
     for (const side of this.sides.filter((s) => s.project && !this.exists(s.project)))
       this.close(side.key);
     const side = this.active;
@@ -225,6 +242,7 @@ export class Sides {
         (!route.at || route.at === side.at) &&
         (!route.mode || route.mode === side.mode)
       );
+    if (route.view === 'surface') return isSurface(side) && side.surface === route.surface;
     if (route.view === 'file')
       return !route.project && isTabs(side) && this.activeTab(side.key)?.file === route.file;
     return isList(side) && formatRoute(listPlace(side)) === formatRoute(route);
@@ -271,15 +289,20 @@ export class Sides {
   }
 
   /**
-   * Opens a project by the rule: in the side that shows one, the active first,
-   * in the place of what was there; else in the active side; the first side,
-   * where there is none. It gets the focus. Without an element, where the
+   * Opens a project by the rule: in the side that shows one or a surface, the
+   * active first, in the place of what was there; else in the active side; the
+   * first side, where there is none. It gets the focus. Without an element, where the
    * project was left.
    */
   open(project: string, at: string | null = null, mode?: MapMode) {
-    const i = isWork(this.active) ? this.index : this.sides.findIndex(isWork);
-    this.#openAt(i < 0 ? this.index : i, project, at, mode);
+    this.#openAt(this.#workIndex, project, at, mode);
     this.#follow();
+  }
+
+  /** The side that something one works in opens in: that which has such already, the active first; else the active. */
+  get #workIndex(): number {
+    const i = isWork(this.active) ? this.index : this.sides.findIndex(isWork);
+    return i < 0 ? this.index : i;
   }
 
   /** Opens a project in a side, whatever that holds, as it is chosen over it. */
@@ -368,6 +391,59 @@ export class Sides {
       this.#replace(other, spec);
     }
     this.focused = other;
+  }
+
+  // ---- the surfaces ----
+
+  /** The side that shows a surface: it is shown in one at a time. */
+  #sideOf(surface: string): SurfaceSide | undefined {
+    return this.sides.find((s): s is SurfaceSide => isSurface(s) && s.surface === surface);
+  }
+
+  /** Shows a surface by the rule, as a project is opened; the side gets the focus. */
+  openSurface(surface: string) {
+    const there = this.#sideOf(surface);
+    if (there) this.focus(there.key);
+    else this.#surfaceAt(this.#workIndex, surface);
+  }
+
+  /** Shows a surface in the other side, making one where there is one; one that is shown already is gone to. */
+  surfaceBeside(surface: string) {
+    const there = this.#sideOf(surface);
+    if (there) this.focus(there.key);
+    else if (this.sides.length === 1) {
+      this.sides = [this.sides[0], surfaceSide(surface)];
+      this.focused = 1;
+      this.#follow();
+    } else this.#surfaceAt(this.sides.length ? 1 - this.index : 0, surface);
+  }
+
+  /** Shows a surface in a side, whatever that holds, as it is chosen over it; one that is shown already is gone to. */
+  surfaceIn(key: string, surface: string) {
+    const there = this.#sideOf(surface);
+    const i = this.indexOf(key);
+    if (there) this.focus(there.key);
+    else if (i >= 0) this.#surfaceAt(i, surface);
+  }
+
+  /** A surface in the place of what a side showed. What a project there had beside it of its own goes with it. */
+  #surfaceAt(i: number, surface: string) {
+    const was = this.sides[i];
+    const other = this.sides[1 - i];
+    const spec = surfaceSide(surface);
+    if (!was) this.sides = [spec];
+    else {
+      this.#replace(i, spec);
+      if (isMap(was) && other?.project === was.project) this.close(other.key);
+    }
+    this.focused = this.indexOf(spec.key);
+    this.#follow();
+  }
+
+  /** The side of a surface closes, before the surface is deleted. */
+  closeSurface(surface: string) {
+    const there = this.#sideOf(surface);
+    if (there) this.close(there.key);
   }
 
   // ---- the lists: the references and the files ----
@@ -841,13 +917,14 @@ export class Sides {
    * the house goes back to the projects); else one side, at the project,
    * element and view the place names. A file the place names is shown where
    * files are shown, the window otherwise as it was kept. The references
-   * and the files are as a project is: at the place the address names, with
-   * the window as it was kept where they had the focus in it, else alone. Sides
+   * and the files, and a surface, are as a project is: at the place the address
+   * names, with the window as it was kept where they had the focus in it, else
+   * alone. Sides
    * of projects that are gone are left out.
    */
   arrange(
     kept: Partial<Arrangement> | null | undefined,
-    route: Extract<Route, { view: 'project' } | { view: 'file' }> | ListPlace,
+    route: Shown,
     exists: (project: string) => boolean = () => true,
   ) {
     this.exists = exists;
@@ -870,6 +947,15 @@ export class Sides {
     };
     // What the window showed is let go: a list begins again as it was.
     this.sides.forEach((side) => this.#leave(side));
+    if (route.view === 'surface') {
+      if (isSurface(keptActive) && keptActive.surface === route.surface) lay();
+      else {
+        this.clear();
+        this.openSurface(route.surface);
+      }
+      this.#follow();
+      return;
+    }
     if (isListPlace(route)) {
       if (isList(keptActive) && keptActive.kind === kindOf(route)) {
         if (formatRoute(listPlace(keptActive)) !== formatRoute(route)) listTo(keptActive, route);
@@ -923,7 +1009,7 @@ export class Sides {
   toKeep(panes: PaneParts): Arrangement {
     return {
       sides: this.sides.map((s) => {
-        if (s.kind === 'tabs') return s;
+        if (s.kind === 'tabs' || s.kind === 'surface') return s;
         if (s.kind === 'references') return { ...s, shown: referencesKept(s.shown) };
         if (s.kind === 'files') return { ...s, shown: filesKept(s.shown) };
         const { fresh: _, arriving: __, freed: ___, took: ____, ...kept } = s;

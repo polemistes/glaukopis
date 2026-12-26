@@ -13,6 +13,7 @@ every view and knows them all. **No view knows it.** What a view asks of the win
 | `Path.svelte`, `path.ts`, `path-rename.svelte.ts` | The path over a side. Its last crumb names the element in view, and is where that is renamed |
 | `FilePath.svelte`, `FilesMenu.svelte` | The same over a side with files in tabs |
 | `ListSide.svelte`, `ListPath.svelte` | A side with the references or the files, and the path over it |
+| `SurfacePath.svelte` | The path over a side with a surface, which is `surfaces/SurfaceShown.svelte` |
 | `SideTabs.svelte`, `document-pane.svelte.ts` | The document pane: its tabs, and which of them follows what |
 | `TopRow.svelte`, `RowEnd.svelte` | The row over the other views, and the end of the row |
 | `KeySheet.svelte`, `Palette.svelte` | The sheet of keys, and the palette |

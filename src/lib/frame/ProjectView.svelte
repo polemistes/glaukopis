@@ -2,8 +2,8 @@
   /**
    * The window while projects are shown: the top row with the
    * places of the window, the path of each side and Split view;
-   * the sides, each a project of its own (`SideView`), its tabs, or a list,
-   * the references or the files (`ListSide`); the
+   * the sides, each a project of its own (`SideView`), its tabs, a surface, or a
+   * list, the references or the files (`ListSide`); the
    * document pane, of the active side's
    * document. What is of the window (the
    * keys, the dialogs, the title, the pictures, the editor's dialogs) reads
@@ -42,6 +42,8 @@
   import { editorUi, hooksOf } from '$lib/editor/base/ui.svelte';
   import { library } from '$lib/references/library.svelte';
   import { projects } from '$lib/projects/projects.svelte';
+  import { surfaces } from '$lib/projects/surfaces.svelte';
+  import SurfaceShown from '$lib/surfaces/SurfaceShown.svelte';
   import { jumpFor } from '$lib/search/everything.svelte';
   import { takeCitations } from '$lib/library/citing.svelte';
   import { formatRoute, router } from '$lib/state/router.svelte';
@@ -79,8 +81,10 @@
   import TabsSide from '$lib/viewer/TabsSide.svelte';
   import FilePath from './FilePath.svelte';
   import ListPath from './ListPath.svelte';
+  import SurfacePath from './SurfacePath.svelte';
   import ListSide from './ListSide.svelte';
   import FileStack from '@lucide/svelte/icons/file-stack';
+  import LayoutDashboard from '@lucide/svelte/icons/layout-dashboard';
   import LibraryBig from '@lucide/svelte/icons/library-big';
   import PanelRight from '@lucide/svelte/icons/panel-right';
   import type { Target } from '$lib/api/documents';
@@ -98,21 +102,32 @@
   import { openProjects, type OpenProject } from '$lib/opened/open-projects.svelte';
   import { panes } from '$lib/sides/panes.svelte';
   import { sideApis } from '$lib/opened/side-api.svelte';
-  import { isList, isListPlace, isMap, isTabs, listPlace, sides } from '$lib/sides/sides.svelte';
+  import {
+    isList,
+    isListPlace,
+    isMap,
+    isSurface,
+    isTabs,
+    listPlace,
+    sides,
+  } from '$lib/sides/sides.svelte';
   import type { MapSide, SideSpec } from '$lib/api/arrangement';
 
   // ---- the arrangement, as it was kept and as it changes ----
 
   {
     const route = router.route;
-    if (route.view === 'project' || route.view === 'file' || isListPlace(route)) {
+    if (route.view !== 'home' && route.view !== 'settings') {
       const exists = (id: string) => !projects.loaded || projects.list.some((p) => p.id === id);
       sides.exists = exists;
       // Back from the start screen, what was in view is as it was.
       if (!sides.still(route)) {
         const kept = settings.value.arrangement;
-        // A window that was made for a list has it alone, and not what the other was at.
-        const alone = isListPlace(route) && !!madeAfterTheFirst()?.open && !sides.sides.length;
+        // A window that was made for a list or a surface has it alone, and not what the other was at.
+        const alone =
+          (isListPlace(route) || route.view === 'surface') &&
+          !!madeAfterTheFirst()?.open &&
+          !sides.sides.length;
         sides.arrange(alone ? null : kept, route, exists);
         panes.take(kept);
       }
@@ -147,11 +162,19 @@
 
   // A side with tabs of a project that is gone, deleted or in the trash, closes,
   // so that its sources are not kept for a project that is not there. It
-  // depends on the list of projects and the sides.
+  // depends on the list of projects and the sides. A side of a surface that is
+  // gone as the window opens closes too.
   $effect(() => {
     if (!projects.loaded) return;
     const ids = new Set(projects.list.map((p) => p.id));
     const gone = sides.sides.filter((s) => isTabs(s) && s.project && !ids.has(s.project));
+    if (gone.length) untrack(() => gone.forEach((s) => closeSideOf(s.key)));
+  });
+  $effect(() => {
+    const shown = sides.sides.filter(isSurface);
+    if (!shown.length) return;
+    if (!surfaces.loaded) return void surfaces.load();
+    const gone = shown.filter((s) => !surfaces.of(s.surface));
     if (gone.length) untrack(() => gone.forEach((s) => closeSideOf(s.key)));
   });
 
@@ -176,8 +199,10 @@
       });
       return;
     }
-    if (isList(side)) {
-      const place = listPlace(side);
+    if (isList(side) || isSurface(side)) {
+      const place = isList(side)
+        ? listPlace(side)
+        : { view: 'surface' as const, surface: side.surface };
       untrack(() => router.replace(place));
       return;
     }
@@ -202,6 +227,10 @@
   // place alone.
   $effect(() => {
     const route = router.route;
+    if (route.view === 'surface') {
+      untrack(() => sides.openSurface(route.surface));
+      return;
+    }
     if (isListPlace(route)) {
       untrack(() => {
         const side = sides.active;
@@ -363,6 +392,9 @@
       s.kind === 'files'
         ? [{ folder: s.shown.folder, type: s.shown.type, focused: i === sides.index }]
         : [],
+    );
+    viewing.surfaces = sides.sides.flatMap((s, i) =>
+      isSurface(s) ? [{ id: s.surface, focused: i === sides.index }] : [],
     );
     viewing.enter = (id, element) => {
       const spec =
@@ -643,6 +675,7 @@
     viewing.sides = [];
     viewing.collections = [];
     viewing.folders = [];
+    viewing.surfaces = [];
     router.inView = null;
     viewing.enter = null;
     viewing.beside = null;
@@ -752,6 +785,16 @@
         action: () => sides.showList('references'),
       },
       { label: t('home-list-files'), icon: FileStack, action: () => sides.showList('files') },
+      {
+        kind: 'submenu',
+        label: t('project-beside-surface'),
+        icon: LayoutDashboard,
+        disabled: !surfaces.list.length,
+        items: surfaces.list.map((s) => ({
+          label: s.name,
+          action: () => sides.surfaceBeside(s.id),
+        })),
+      },
     ];
     if (sides.sides.length > 1)
       items.push(
@@ -1128,15 +1171,24 @@
           onpointerdowncapture={() => sides.focus(spec.key)}
           onfocusin={() => sides.focus(spec.key)}
         >
-          {#if isList(spec)}
+          {#if isSurface(spec)}
+            <SurfacePath
+              {spec}
+              onproject={(id, element) => projectIn(spec, id, element)}
+              onsurface={(id) => sides.surfaceIn(spec.key, id)}
+              onlist={(place) => sides.listIn(spec.key, place)}
+            />
+          {:else if isList(spec)}
             <ListPath
               {spec}
+              onsurface={(id) => sides.surfaceIn(spec.key, id)}
               onproject={(id, element) => projectIn(spec, id, element)}
               onlist={(place) => sides.listIn(spec.key, place)}
             />
           {:else if isTabs(spec)}
             <FilePath
               {spec}
+              onsurface={(id) => sides.surfaceIn(spec.key, id)}
               onproject={(id, element) => projectIn(spec, id, element)}
               onlist={(place) => sides.listIn(spec.key, place)}
               onfile={(hash) => fileIn(spec, hash)}
@@ -1151,6 +1203,7 @@
               fault={of.saveError ?? undefined}
               onselect={(id) => sideApis.get(spec.key)?.show(id)}
               onproject={(id, element) => projectIn(spec, id, element)}
+              onsurface={(id) => sides.surfaceIn(spec.key, id)}
               onlist={(place) => sides.listIn(spec.key, place)}
               onfile={(hash) => fileIn(spec, hash)}
               side={spec.key}
@@ -1228,6 +1281,18 @@
             active={i === sides.index}
             {grow}
           />
+        {:else if isSurface(spec)}
+          <!-- svelte-ignore a11y_no_static_element_interactions -->
+          <div
+            class="surface-side"
+            data-side-key={spec.key}
+            data-surface-side={spec.surface}
+            style:flex-grow={grow}
+            onpointerdowncapture={() => sides.focus(spec.key)}
+            onfocusin={() => sides.focus(spec.key)}
+          >
+            <SurfaceShown id={spec.surface} ongone={() => closeSideOf(spec.key)} />
+          </div>
         {:else}
           <TabsSide
             bind:this={tabsSideViews[spec.key]}
@@ -1503,6 +1568,12 @@
     flex: 1;
     min-width: 240px;
     display: flex;
+  }
+  .surface-side {
+    display: flex;
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 0;
   }
   /* Two projects side by side: the line between them is doubled. */
   .panes.across > :global(.divider) {

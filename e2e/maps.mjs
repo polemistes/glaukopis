@@ -727,8 +727,8 @@ try {
   await app.click('.top button[data-side-by-side]');
   const one = await offered();
   check(
-    'Split view is a menu: this element, another element, another document, the document’s tabs, the references and the files',
-    JSON.stringify(one) === JSON.stringify(['This element, as diagram and text', 'Another element…', 'Another document…', "The document's tabs", 'References', 'Files']),
+    'Split view is a menu: this element, another element, another document, the document’s tabs, the references, the files and a surface',
+    JSON.stringify(one) === JSON.stringify(['This element, as diagram and text', 'Another element…', 'Another document…', "The document's tabs", 'References', 'Files', 'A surface']),
     one.join(' | '),
   );
   check('and the button stands in the cell of the one side', !(await onJoin()) && (await app.exists('.top .cell button[data-side-by-side]')));

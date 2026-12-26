@@ -221,7 +221,7 @@ made.
 
 The window shows one thing, or two beside one another: two documents, a document
 and its tabs (see *A file in a view*), or a document with the **references** or the
-**files** at its left. Two collections, or the references and the files, can stand
+**files** at its left. A surface stands as a document does (see *Surfaces*). Two collections, or the references and the files, can stand
 beside one another too.
 
 **Where a thing opens** is the same wherever you press it. It opens where its kind is
@@ -234,10 +234,10 @@ the references stand alone takes their place, or comes at their right where you 
 with the references beside it.
 
 **Open**, **Open beside** and **Open in a new window** stand in the menu of a document,
-of a collection, of a folder and of a type of files, and of **All references** and
-**All files**. **Open beside** shows it in the other side, whatever stands there. **Split
-view** has **References** and **Files**, as you last left them, and **Switch sides**
-puts the left at the right.
+of a surface, of a collection, of a folder and of a type of files, and of **All
+references** and **All files**. **Open beside** shows it in the other side, whatever stands there. **Split
+view** has **References** and **Files**, as you last left them, and **A surface** with
+the surfaces under it, and **Switch sides** puts the left at the right.
 
 **Over the references and the files** stands the way to what is in view,
 *References › Bread › Ovens*, each part of which can be pressed. While a file is read its
@@ -4344,7 +4344,9 @@ document.
 The surfaces stand first in the list at the left, under the row
 **Surfaces**, by name. **New surface**, in the + at the head of the list
 and in the menu of the row, makes one: write its name in its row, and it is
-shown. A press on a surface shows it. **F2**, or its menu, renames it;
+shown. A press on a surface shows it, where a document would be: beside a text, with
+**Open beside** in its menu, or with the references at its left. It is shown in one side
+at a time. **F2**, or its menu, renames it;
 **Delete**, or its menu, deletes it, after asking, and **Ctrl+Z** in the
 list takes that back. The menu of the row *Surfaces* says how many
 surfaces are deleted, and lists them, to be brought back or removed for
@@ -6778,7 +6780,7 @@ finds a command by its name, and does it.
 | **Ctrl+Shift+J** | In a file: to the Inbox, the words selected, or a part of the page that you then mark |
 | **Ctrl+J** | In the diagram: join what is chosen |
 | **Ctrl+G** | On a surface: gather what is chosen under a new element |
-| **Ctrl+Shift+S** | Split view: this element as diagram and text, another element or another document beside it, the references or the files, switch sides, or one at a time |
+| **Ctrl+Shift+S** | Split view: this element as diagram and text, another element or another document beside it, the references, the files or a surface, switch sides, or one at a time |
 | **Ctrl+W** | Close the side you are in; with one side, the document. In the tabs of files, the tab shown, and the side with its last |
 | **Ctrl+Shift+D** | Document properties: the details, the document type, the reference style, the language and the checklist of what is typeset in the side you are in |
 | **Ctrl+Shift+Space** | In the text: a hard space |

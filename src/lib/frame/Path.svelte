@@ -55,6 +55,8 @@
     onselect: (id: string) => void;
     /** Shows another project in this side, at its top or at an element of it. */
     onproject: (id: string, at?: string) => void;
+    /** Shows a surface in this side. */
+    onsurface: (id: string) => void;
     /** Shows the references or the files in this side, at a place in them. */
     onlist: (place: ListPlace) => void;
     /** Shows a file of the library in this side, chosen in the menu of files. */
@@ -74,6 +76,7 @@
     fault,
     onselect,
     onproject,
+    onsurface,
     onlist,
     onfile,
     side,
@@ -383,6 +386,7 @@
     first="documents"
     revealAt={treeAt?.folder ? { folder: treeAt.folder } : { project: info.id, element: at }}
     onproject={choose}
+    {onsurface}
     {onlist}
     onclose={() => (treeAt = null)}
   />

@@ -82,6 +82,7 @@ export const TOGETHER: Readonly<Record<Place, readonly Place[]>> = {
     'files',
     'pages',
     'viewer',
+    'surface',
   ],
   review: ['everywhere', 'project', 'review', 'tree', 'text', 'writing'],
   tree: ['everywhere', 'project', 'review', 'tree', 'diagram', 'list', 'text', 'writing'],
@@ -96,8 +97,8 @@ export const TOGETHER: Readonly<Record<Place, readonly Place[]>> = {
   pages: ['everywhere', 'project', 'pages'],
   // A file in a side: its pages, and how large they are, while it has the focus or the pointer.
   viewer: ['everywhere', 'project', 'viewer'],
-  // A surface is a thing of its own, shown where no document is: only what holds everywhere holds there besides.
-  surface: ['everywhere', 'surface'],
+  // A surface, while the side that shows it has the focus.
+  surface: ['everywhere', 'project', 'surface'],
 };
 
 const ENTRIES = [
@@ -261,8 +262,8 @@ const ENTRIES = [
   { id: 'surface-gather', keys: 'Ctrl+G', place: 'surface' },
   { id: 'surface-rename', keys: 'F2', place: 'surface' },
   { id: 'surface-shift', keys: 'Alt+↑↓', place: 'surface' },
-  { id: 'surface-undo', keys: 'Ctrl+Z', place: 'surface' },
-  { id: 'surface-redo', keys: 'Ctrl+Shift+Z', place: 'surface' },
+  { id: 'surface-undo', keys: 'Ctrl+Z', place: 'surface', over: ['undo'] },
+  { id: 'surface-redo', keys: 'Ctrl+Shift+Z', place: 'surface', over: ['redo'] },
 
   // The pages of a document in a side: how large they are, and the first and the last; the arrows and the rest scroll them.
   // Before those of a file, whose keys are also its own where only the pointer is over it.

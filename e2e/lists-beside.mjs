@@ -1,10 +1,10 @@
-// References and files in a side of the window: the two tables of the plan
+// References, files and surfaces in a side of the window: the two tables of the plan
 // (docs/plans/references-and-files.md), each line of them done as the writer
 // does it, by the lists at the left. Then what a side with a list has: its
 // path, the lists under its chevron, Split view, Open beside, a file read in
 // the place of the list, the keys, what is dragged from one side to the other,
 // what stands beside a document as it comes back, the house, the window opened
-// again, and a window of its own.
+// again, a surface beside a text, and a window of its own.
 
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -42,6 +42,7 @@ const drawn = () =>
       const name = list
         ? Array.from(path.querySelectorAll('[data-crumb] .name')).map((n) => n.textContent.trim()).join(' › ')
         : path?.hasAttribute('data-file') ? 'tabs of ' + path.dataset.projectName
+        : path?.hasAttribute('data-surface-path') ? path.querySelector('.name').textContent.trim()
         : Array.from(path?.querySelectorAll('.room [data-crumb="project"] .name') ?? []).map((n) => n.textContent.trim()).join('') || '?';
       return cell.classList.contains('active') ? '[' + name + ']' : name;
     }).join(' | ')`);
@@ -325,6 +326,51 @@ try {
     return said.length === 1 && said;
   }).catch(() => []);
   check('an image from the files dropped on an element is an image in its text', used[0] === owl, used.join());
+
+  // ---- a surface, which one works in as in a document ----
+  const table = await invoke('surface_create', { name: 'The table', id: null });
+  await until('the surface in the list', async () => {
+    await app.list('Documents');
+    if (!(await app.exists('[data-surface-row]'))) await app.click('[data-surfaces-row]').catch(() => {});
+    return app.exists(`[data-surface-row="${table.id}"]`);
+  });
+  await app.click(`[data-surface-row="${table.id}"]`);
+  await stands('a surface takes the place of the document, and the files stay', 'Files › The mills | [The table]');
+  await press('References', 'Ovens');
+  await stands('and does not give way to a list', '[References › Loaves › Ovens] | The table');
+  await press('Documents', 'Mills');
+  await stands('a document takes its place in its turn', 'References › Loaves › Ovens | [Mills]');
+  await app.rightClick(`[data-surface-row="${table.id}"]`);
+  await app.waitFor('.menu [role="menuitem"]', 3000);
+  await sleep(200);
+  await app.clickText('.menu [role="menuitem"]', 'Open beside');
+  await stands('a surface opened beside a document', '[The table] | Mills');
+  check('its row is marked, and that of the document quietly', (await app.exists(`[data-surface-row="${table.id}"].current`)) && (await app.exists('[data-projects-pane] .row.project[data-shown].shown:not(.current)')));
+  await app.drag('[data-projects-pane] .row.project[data-shown]', '[data-surface-side]');
+  await app.waitFor('[data-surface-side] [data-card]', 8000).catch(() => {});
+  check('a document dragged onto it lies there as a card', (await app.count('[data-surface-side] [data-card]')) === 1);
+  await app.screenshot('lists-beside-6-surface');
+  await app.click('[data-surface-side] [data-card]');
+  await app.keys(['Control', 'z']);
+  await sleep(500);
+  check('Ctrl+Z on it takes back what was done there', (await app.count('[data-surface-side] [data-card]')) === 0);
+  await into('text');
+  await split('A surface');
+  await app.waitForText('.menu [role="menuitem"]', 'The table', 3000);
+  await app.clickText('.menu [role="menuitem"]', 'The table');
+  await stands('Split view has the surfaces, and one that is shown is gone to', '[The table] | Mills');
+  await app.click('[data-surface-path] [data-path-all]');
+  await app.waitFor('[data-path-tree] [data-surfaces-row]', 3000);
+  check('the chevron over it has the documents and the surfaces', (await app.exists('[data-path-tree] .row.project')) && !(await app.exists('[data-path-tree] [data-new-surface]')));
+  await app.press('Escape');
+  await sleep(200);
+  await app.click(`[data-projects-pane] [data-surface-row="${table.id}"]`);
+  await app.press('Delete');
+  await app.waitFor('dialog[open] footer button', 4000);
+  await sleep(300);
+  await app.clickText('dialog[open] footer button', 'Delete surface');
+  await stands('a surface that is deleted closes its side, and not the window', 'Mills');
+  await press('Files', 'The mills');
 
   // ---- a collection in a window of its own, alone ----
   const windows = await app.windows();

@@ -2,11 +2,12 @@
 
 A surface is a thing of its own, made and named in the list. Cards lie on it where they are put.
 What lies on it are copies: it is no view of a document. It is kept as a document is, in a folder of
-its own, and opened as a `Project` (`open.svelte.ts`) that is in no list of documents.
+its own, and opened as a `Project` (`open.svelte.ts`) that is in no list of documents. It is shown in
+a side of the window, in one at a time (`sides/`), and does not know the address.
 
 | File | What it does |
 | --- | --- |
-| `SurfaceShown.svelte`, `SurfacePage.svelte` | What the route shows; the ground, which is panned and zoomed, with the drags, the menu (`menu.ts`) and the keys (`keys.ts`) |
+| `SurfaceShown.svelte`, `SurfacePage.svelte` | A surface held open while a side shows it; the ground, which is panned and zoomed, with the drags, the menu (`menu.ts`) and the keys (`keys.ts`) |
 | `GroundCard.svelte`, `InnerCard.svelte`, `CardHead.svelte`, `CardText.svelte`, `CardPieces.svelte`, `CardPicture.svelte` | The cards |
 | `dropping.ts`, `arranging.ts`, `sizing.ts` | What a drag will do, and the changes |
 | `taking.ts`, `leaving.ts`, `dragged.ts` | Onto a surface, and off it |
@@ -26,4 +27,4 @@ Where a card lies and how large it is, is reckoned in `surfaces/model/`.
 
 ## Tests
 
-Beside the files. Scripts: `surface-cards`, `surface-pictures`, `surfaces-list`.
+Beside the files. Scripts: `lists-beside`, `surface-cards`, `surface-pictures`, `surfaces-list`.

@@ -25,11 +25,13 @@
     spec: ListSide;
     /** Shows a project in this side, at its top or at an element of it. */
     onproject: (id: string, at?: string) => void;
+    /** Shows a surface in this side. */
+    onsurface: (id: string) => void;
     /** Shows the references or the files in this side, at a place in them. */
     onlist: (place: ListPlace) => void;
   }
 
-  let { spec, onproject, onlist }: Props = $props();
+  let { spec, onproject, onsurface, onlist }: Props = $props();
 
   interface Crumb {
     name: string;
@@ -142,6 +144,7 @@
     anchor={listsAt}
     first={spec.kind}
     {onproject}
+    {onsurface}
     {onlist}
     onclose={() => (listsAt = null)}
   />

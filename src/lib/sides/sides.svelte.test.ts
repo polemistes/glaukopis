@@ -453,7 +453,9 @@ const drawn = (s: Sides) => {
           ? 'tabs'
           : side.kind === 'references'
             ? `references ${side.shown.collection ?? 'all'}`
-            : `files ${side.shown.type ?? side.shown.folder ?? 'all'}`;
+            : side.kind === 'surface'
+              ? `surface ${side.surface}`
+              : `files ${side.shown.type ?? side.shown.folder ?? 'all'}`;
     return i === s.index ? `[${name}]` : name;
   });
   return (s.mirrored ? said.reverse() : said).join(' | ');
@@ -708,5 +710,78 @@ describe('a list in a side', () => {
       view: 'files',
     });
     expect(drawn(again)).toBe('[files all]');
+  });
+});
+
+describe('a surface', () => {
+  it('is what one works in, as a project is: it takes the place of the text, and the references stay', () => {
+    const s = new Sides(new FakeSources());
+    s.open('a');
+    s.openList(ovens);
+    s.openSurface('t');
+    expect(drawn(s)).toBe('references ovens | [surface t]');
+    s.openList(mills);
+    expect(drawn(s)).toBe('[files mills] | surface t');
+    s.open('b');
+    s.arrived(s.active!.key, null);
+    expect(drawn(s)).toBe('files mills | [b]');
+  });
+
+  it('does not give way to a list, which stands at its left', () => {
+    const s = new Sides(new FakeSources());
+    s.openSurface('t');
+    s.openList(ovens);
+    expect(drawn(s)).toBe('[references ovens] | surface t');
+  });
+
+  it('is shown in one side at a time: opened again, or beside, it is gone to', () => {
+    const s = new Sides(new FakeSources());
+    s.open('a');
+    s.surfaceBeside('t');
+    expect(drawn(s)).toBe('a | [surface t]');
+    s.focus(s.sides[0].key);
+    s.surfaceBeside('t');
+    expect(drawn(s)).toBe('a | [surface t]');
+    s.focus(s.sides[0].key);
+    s.openSurface('t');
+    expect(drawn(s)).toBe('a | [surface t]');
+    s.surfaceIn(s.sides[0].key, 't');
+    expect(drawn(s)).toBe('a | [surface t]');
+    s.surfaceIn(s.sides[0].key, 'u');
+    expect(drawn(s)).toBe('[surface u] | surface t');
+  });
+
+  it('takes the tabs of a document along as it takes its place, and stands beside another that comes', () => {
+    const { s } = withSources();
+    s.open('a');
+    s.showFile('f');
+    s.openSurface('t');
+    expect(drawn(s)).toBe('[surface t]');
+    s.beside('b');
+    s.arrived(s.active!.key, { kind: 'tabs' });
+    expect(drawn(s)).toBe('surface t | [b]');
+  });
+
+  it('closes its side as it is deleted, and not the other', () => {
+    const s = new Sides(new FakeSources());
+    s.open('a');
+    s.surfaceBeside('t');
+    s.closeSurface('t');
+    expect(drawn(s)).toBe('[a]');
+    s.closeSurface('never-there');
+    expect(drawn(s)).toBe('[a]');
+  });
+
+  it('is kept with the window, and alone where its address is opened in one that was at something else', () => {
+    const s = new Sides(new FakeSources());
+    s.open('a', 'x');
+    s.surfaceBeside('t');
+    const kept = JSON.parse(JSON.stringify(s.toKeep(panes)));
+    const again = new Sides(new FakeSources());
+    again.arrange(kept, { view: 'surface', surface: 't' });
+    expect(drawn(again)).toBe('a | [surface t]');
+    expect(again.still({ view: 'surface', surface: 't' })).toBe(true);
+    again.arrange(kept, { view: 'surface', surface: 'u' });
+    expect(drawn(again)).toBe('[surface u]');
   });
 });

@@ -42,6 +42,8 @@ class Viewing {
   /** The same for the other two lists of the pane. */
   collections = $state.raw<CollectionShown[]>([]);
   folders = $state.raw<FolderShown[]>([]);
+  /** The surfaces that the sides show, which are marked in the list of projects. */
+  surfaces = $state.raw<{ id: string; focused: boolean }[]>([]);
   enter: ((project: string, id: string) => void) | null = null;
   beside: ((projectId: string, at?: string) => void) | null = null;
   close: ((projectId: string) => void) | null = null;

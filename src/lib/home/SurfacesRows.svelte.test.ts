@@ -52,6 +52,8 @@ const { flushSync, mount, tick, unmount } = await import('svelte');
 const { theDisk: disk } = await import('$lib/surfaces/fixtures');
 const { settings } = await import('$lib/state/settings.svelte');
 const { router } = await import('$lib/state/router.svelte');
+const { sides } = await import('$lib/sides/sides.svelte');
+const { viewing } = await import('$lib/sides/viewing.svelte');
 const { surfaces } = await import('$lib/projects/surfaces.svelte');
 const { closeSurface, holdSurface } = await import('$lib/surfaces/open.svelte');
 const { t } = await import('$lib/i18n');
@@ -233,6 +235,9 @@ describe('the surfaces in the list at the left', () => {
     expect(state.selected).toBe(surfaceKey('b'));
     await settle();
     expect(router.route).toEqual({ view: 'surface', surface: 'b' });
+    // As the view of the sides says what they show.
+    viewing.surfaces = [{ id: 'b', focused: true }];
+    flushSync();
     expect(row(surfaceKey('b'))!.dataset.current).toBe('');
     expect(row(surfaceKey('b'))!.getAttribute('aria-current')).toBe('page');
     expect(row(surfaceKey('a'))!.dataset.current).toBeUndefined();
@@ -240,6 +245,7 @@ describe('the surfaces in the list at the left', () => {
     row(SURFACES_KEY)!.click();
     flushSync();
     expect(row(SURFACES_KEY)!.classList.contains('shown')).toBe(true);
+    viewing.surfaces = [];
   });
 
   it('renames a surface in its row, in the list and in its top element, and the change is undone', async () => {
@@ -272,7 +278,7 @@ describe('the surfaces in the list at the left', () => {
     expect(names()).toEqual(['Part two']);
   });
 
-  it('deletes a surface when that is confirmed, leaves the view where it was shown, and brings it back by undo', async () => {
+  it('deletes a surface when that is confirmed, closes the side where it was shown, and brings it back by undo', async () => {
     disk.put('a', 'Letters');
     disk.put('b', 'Part two');
     const { rows, names } = await setUp();
@@ -284,13 +290,13 @@ describe('the surfaces in the list at the left', () => {
     expect(asked.questions).toHaveLength(1);
 
     asked.answer = true;
-    router.replace({ view: 'surface', surface: 'a' });
+    sides.openSurface('a');
     rows.remove(surfaceKey('a'));
     await settle();
     expect(names()).toEqual(['Part two']);
     expect(disk.stored.has('a')).toBe(false);
     expect(disk.trash.size).toBe(1);
-    expect(router.route).toEqual({ view: 'home' });
+    expect(sides.sides).toEqual([]);
 
     await homeUndo.undo();
     await settle();
@@ -354,7 +360,12 @@ describe('the surfaces in the list at the left', () => {
     disk.put('a', 'Letters');
     const { rows, row, offered } = await setUp();
     row(surfaceKey('a'))!.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true }));
-    expect(offered().map((i) => i.label)).toEqual([t('common-rename'), t('common-delete')]);
+    expect(offered().map((i) => i.label)).toEqual([
+      t('home-open'),
+      t('home-open-window'),
+      t('common-rename'),
+      t('common-delete'),
+    ]);
     // And the keys of the list are given these rows, the row first.
     expect(rows.keyRows().map((r) => r.key)).toEqual([SURFACES_KEY, surfaceKey('a')]);
     expect(rows.owns(surfaceKey('a')) && rows.owns(SURFACES_KEY)).toBe(true);

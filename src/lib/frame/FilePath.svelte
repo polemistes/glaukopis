@@ -24,13 +24,15 @@
     spec: TabsSide;
     /** Shows a project in this side, at its top or at an element of it. */
     onproject: (id: string, at?: string) => void;
+    /** Shows a surface in this side. */
+    onsurface: (id: string) => void;
     /** Shows the references or the files in this side, at a place in them. */
     onlist: (place: ListPlace) => void;
     /** Shows a file of the library in this side. */
     onfile: (hash: string) => void;
   }
 
-  let { spec, onproject, onlist, onfile }: Props = $props();
+  let { spec, onproject, onsurface, onlist, onfile }: Props = $props();
 
   $effect(() => {
     if (!files.loaded) void files.load();
@@ -86,7 +88,14 @@
     {#if viewed?.facts?.picture}<ImageIcon size={14} />{:else}<FileText size={14} />{/if}
     <span class="name">{name || t('viewer-file')}</span>
   </span>
-  <ListsMenu anchor={treeAt} first="files" {onproject} {onlist} onclose={() => (treeAt = null)} />
+  <ListsMenu
+    anchor={treeAt}
+    first="files"
+    {onproject}
+    {onsurface}
+    {onlist}
+    onclose={() => (treeAt = null)}
+  />
 </nav>
 
 <style>

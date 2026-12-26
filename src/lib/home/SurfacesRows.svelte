@@ -5,7 +5,7 @@
    * first in the list, and under it, where it is unfolded (by hand, or at
    * the start where its menu says *Unfolded at start*, as a folder's does),
    * the surfaces by name. A press on a surface shows it in the window, as a
-   * press on a document shows the document; the one shown is marked.
+   * press on a document shows the document; those the sides show are marked.
    *
    * *New surface*, from the menu of the row, its +, and the menu at the head
    * of the list, names the new surface at once, in its row, and shows it. A
@@ -43,6 +43,9 @@
   import { openContextMenu, openMenu, type MenuItem } from '$lib/ui/menu.svelte';
   import { notifyError } from '$lib/ui/toast.svelte';
   import { listUi } from '$lib/sides/list.svelte';
+  import { openItems } from '$lib/sides/opening';
+  import { sides } from '$lib/sides/sides.svelte';
+  import { viewing } from '$lib/sides/viewing.svelte';
   import type { ListRow } from './list-keys';
   import { SURFACES_KEY, surfaceKey, surfacesKeyRows, surfacesThing } from './surfaces-rows';
   import TrashDialog from './TrashDialog.svelte';
@@ -61,13 +64,16 @@
     takes?: (payload: DragPayload, surface: string) => boolean;
     /** What a drop on the row of a surface does. */
     ondrop?: (event: DropEvent, surface: string) => void;
+    /** Where the list only chooses, as over a side: what a surface that is chosen is told to. Without menus and the making of things. */
+    choose?: (surface: string) => void;
   }
 
-  let { selected, tabOf, left, step, onselect, takes, ondrop }: Props = $props();
+  let { selected, tabOf, left, step, onselect, takes, ondrop, choose }: Props = $props();
 
   const unfolded = $derived(listUi.surfacesUnfolded);
-  /** The surface the window shows; none where it shows something else. */
-  const shown = $derived(router.route.view === 'surface' ? router.route.surface : null);
+  /** Whether a side shows a surface: that with the focus, or the other. */
+  const inFocus = (id: string) => viewing.surfaces.some((s) => s.id === id && s.focused);
+  const inOther = (id: string) => viewing.surfaces.some((s) => s.id === id && !s.focused);
 
   onMount(() => {
     if (!surfaces.loaded) void surfaces.load();
@@ -79,7 +85,8 @@
 
   /** Shows a surface in the window. */
   function show(id: string) {
-    router.go({ view: 'surface', surface: id });
+    if (choose) choose(id);
+    else router.go({ view: 'surface', surface: id });
   }
 
   // ---- naming in place ----
@@ -109,7 +116,7 @@
   let asked = surfaces.newAsked;
   $effect(() => {
     const now = surfaces.newAsked;
-    if (now === asked) return;
+    if (now === asked || choose) return;
     asked = now;
     untrack(newSurface);
   });
@@ -186,6 +193,13 @@
 
   function surfaceItems(s: SurfaceInfo): MenuItem[] {
     return [
+      ...openItems(
+        { view: 'surface', surface: s.id },
+        inFocus(s.id) || inOther(s.id),
+        () => show(s.id),
+        viewing.there ? () => sides.surfaceBeside(s.id) : undefined,
+      ),
+      { kind: 'separator' },
       {
         label: t('common-rename'),
         icon: Pencil,
@@ -235,17 +249,18 @@
   }
 
   export function rename(key: string, startingWith?: string) {
-    const s = surfaceOf(key);
+    const s = choose ? undefined : surfaceOf(key);
     if (s) void nameInPlace(s.id, startingWith ?? s.name, startingWith === undefined);
   }
 
   export function remove(key: string) {
-    const s = surfaceOf(key);
+    const s = choose ? undefined : surfaceOf(key);
     if (s) void deleteSurface(s);
   }
 
   /** The menu of a row, opened at it. */
   export function menu(key: string, at: HTMLElement) {
+    if (choose) return;
     const s = surfaceOf(key);
     const items = s ? surfaceItems(s) : key === SURFACES_KEY ? surfacesItems() : null;
     if (items) openMenu(at, items, { align: 'start' });
@@ -283,7 +298,7 @@
 <!-- svelte-ignore a11y_click_events_have_key_events -->
 <div
   class="row surfaces"
-  class:shown={shown !== null && !unfolded}
+  class:shown={viewing.surfaces.length > 0 && !unfolded}
   role="treeitem"
   tabindex={tabOf(SURFACES_KEY)}
   aria-selected={selected === SURFACES_KEY}
@@ -296,7 +311,7 @@
     onselect(SURFACES_KEY);
     toggleSurfaces();
   }}
-  oncontextmenu={(e) => openContextMenu(e, surfacesItems())}
+  oncontextmenu={(e) => (choose ? e.preventDefault() : openContextMenu(e, surfacesItems()))}
 >
   <!-- As a folder: no arrow where there is nothing to unfold. -->
   <span class="twisty" class:open={unfolded} class:hidden={!surfaces.list.length && !naming}>
@@ -304,20 +319,22 @@
   </span>
   <LayoutDashboard size={15} strokeWidth={1.6} />
   <span class="name truncate">{t('surfaces-title')}</span>
-  <button
-    type="button"
-    class="row-menu"
-    aria-label={t('surfaces-new')}
-    title={t('surfaces-new')}
-    data-new-surface
-    onclick={(e) => {
-      e.stopPropagation();
-      newSurface();
-    }}
-    onpointerdown={(e) => e.stopPropagation()}
-  >
-    <Plus size={15} />
-  </button>
+  {#if !choose}
+    <button
+      type="button"
+      class="row-menu"
+      aria-label={t('surfaces-new')}
+      title={t('surfaces-new')}
+      data-new-surface
+      onclick={(e) => {
+        e.stopPropagation();
+        newSurface();
+      }}
+      onpointerdown={(e) => e.stopPropagation()}
+    >
+      <Plus size={15} />
+    </button>
+  {/if}
 </div>
 
 {#if unfolded}
@@ -330,22 +347,24 @@
         <!-- svelte-ignore a11y_click_events_have_key_events -->
         <div
           class="row surface"
-          class:current={shown === s.id}
+          class:current={inFocus(s.id)}
+          class:other={inOther(s.id)}
           role="treeitem"
           tabindex={tabOf(key)}
           aria-selected={selected === key}
-          aria-current={shown === s.id ? 'page' : undefined}
+          aria-current={inFocus(s.id) ? 'page' : undefined}
           data-row={key}
           data-depth={1}
           data-surface-row={s.id}
-          data-current={shown === s.id ? '' : undefined}
+          data-current={inFocus(s.id) ? '' : undefined}
+          data-shown={inOther(s.id) ? '' : undefined}
           title={s.name}
           style:padding-left="{left + step}px"
           onclick={() => {
             onselect(key);
             show(s.id);
           }}
-          oncontextmenu={(e) => openContextMenu(e, surfaceItems(s))}
+          oncontextmenu={(e) => (choose ? e.preventDefault() : openContextMenu(e, surfaceItems(s)))}
           use:dropTarget={{
             accepts: (payload) => takes?.(payload, s.id) ?? false,
             ondrop: (event) => ondrop?.(event, s.id),
@@ -354,18 +373,20 @@
           <span class="fold"></span>
           <LayoutDashboard size={14} strokeWidth={1.6} />
           <span class="name serif truncate">{s.name}</span>
-          <button
-            type="button"
-            class="row-menu"
-            aria-label={t('home-more-for', { name: s.name })}
-            onclick={(e) => {
-              e.stopPropagation();
-              openMenu(e.currentTarget, surfaceItems(s), { align: 'end' });
-            }}
-            onpointerdown={(e) => e.stopPropagation()}
-          >
-            <Ellipsis size={15} />
-          </button>
+          {#if !choose}
+            <button
+              type="button"
+              class="row-menu"
+              aria-label={t('home-more-for', { name: s.name })}
+              onclick={(e) => {
+                e.stopPropagation();
+                openMenu(e.currentTarget, surfaceItems(s), { align: 'end' });
+              }}
+              onpointerdown={(e) => e.stopPropagation()}
+            >
+              <Ellipsis size={15} />
+            </button>
+          {/if}
         </div>
       {/if}
     {/each}
@@ -445,7 +466,8 @@
     color: var(--accent-strong);
     font-weight: 550;
   }
-  /* A surface is shown, and the row is folded over it: marked quietly, as the document of the other side is. */
+  /* That of the other side, and the row that is folded over one that is shown: marked quietly, as the document of the other side is. */
+  .row.surface.other,
   .row.surfaces.shown {
     box-shadow: inset 2px 0 0 var(--accent);
   }
