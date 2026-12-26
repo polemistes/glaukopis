@@ -197,6 +197,16 @@ fn smaller(look: &Look) -> Look {
     Look { size: look.size * 0.8, caps: Caps::None, ..look.clone() }
 }
 
+/// A small sign in a paragraph that has a style of its own: the number of a note, before it and where it is called, the
+/// sign or the number of a point in a list, and the first words of a paragraph.
+#[derive(Debug, Clone)]
+pub struct SmallSign {
+    /// Where it stands; nothing of one that stands apart before the text.
+    pub range: Range<usize>,
+    pub style: String,
+    pub look: Arc<Look>,
+}
+
 #[derive(Debug, Clone)]
 pub struct Ready {
     pub look: Arc<Look>,
@@ -220,6 +230,8 @@ pub struct Ready {
     pub fields: Vec<Field>,
     /// The styles of words that have one of their own.
     pub styles: Vec<(Range<usize>, String)>,
+    /// The small signs in it, told to the window. In no key, as their look is in that of the letters.
+    pub signs: Vec<SmallSign>,
     /// Whether any of the fields in it says something, of those that were known as it was read: none where it has none.
     /// What the pages say besides is not among it.
     pub says: Option<bool>,
@@ -242,9 +254,18 @@ impl Ready {
             links: Vec::new(),
             fields: Vec::new(),
             styles: Vec::new(),
+            signs: Vec::new(),
             says: None,
             places: Places::default(),
             key: 0,
+        }
+    }
+
+    /// Says that a stretch of it is a small sign; the first words of a paragraph are one, whatever stands among them.
+    pub fn sign(&mut self, range: Range<usize>, style: &str, look: &Arc<Look>) {
+        match self.signs.iter_mut().find(|sign| style == super::reading::LEAD && sign.style == style) {
+            Some(lead) => lead.range.end = range.end,
+            None => self.signs.push(SmallSign { range, style: style.to_owned(), look: look.clone() }),
         }
     }
 
@@ -525,6 +546,7 @@ impl Ready {
             links: self.links.iter().map(|(range, of)| (moved(range), of.clone())).collect(),
             fields: Vec::new(),
             styles: Vec::new(),
+            signs: self.signs.iter().map(|of| SmallSign { range: moved(&of.range), ..of.clone() }).collect(),
             says: None,
             places: Places { gaps: gaps(of_a_width), wider: gaps(wider), ..Places::default() },
             key: 0,

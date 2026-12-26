@@ -8,6 +8,7 @@ import type { KindOf } from '$lib/api/pages';
 import { isRecord } from '$lib/document/laid';
 import { designReader } from '$lib/document/levels';
 import { CATALOGUE, specOf } from '$lib/editor/base/kinds';
+import { groupingOf } from '$lib/project/model/families';
 import type { Project } from '$lib/project/model/project.svelte';
 import { styleTold } from '../told';
 
@@ -29,13 +30,22 @@ function isOfWords(project: Project, name: string): boolean {
   return kind?.family === 'words';
 }
 
-/** Every style of the design of a document and every kind that has none there yet, by what they are called. */
+/** The styles of the signs and the numbers of lists, of each kind of them, those of a ticked point among them. */
+const signsOfLists = ({ passageKinds: own }: Project): string[] => [
+  ...[...CATALOGUE, ...own].flatMap(({ id }) =>
+    groupingOf(id, own) === 'list' ? [`${id}-sign`] : [],
+  ),
+  'todo-done-sign',
+];
+
+/** Every style of the design of a document, and every kind and every sign of a list that has none there yet, by what they are called. */
 export function stylesOf(project: Project, at: string): Style[] {
   const said = designReader(project, at)('styles');
   const names = new Set([
     ...Object.keys(isRecord(said) ? said : {}),
     ...CATALOGUE.map(({ id }) => id),
     ...project.passageKinds.map(({ id }) => id),
+    ...signsOfLists(project),
   ]);
   const all = [...names].map((id): Style => ({
     kind: { id, family: isOfWords(project, id) ? 'words' : 'paragraph' },

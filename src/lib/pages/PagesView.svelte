@@ -103,7 +103,17 @@
   import { GoingOn } from './through/going-on.svelte';
   import Through from './through/Through.svelte';
   import { lettersAt, wordsOn, written } from './testing';
-  import { holderOf, inwards, isText, same, stepOf, wayOf, type LevelOf, type Way } from './ways';
+  import {
+    holderOf,
+    inwards,
+    isText,
+    outOfSign,
+    same,
+    stepOf,
+    wayOf,
+    type LevelOf,
+    type Way,
+  } from './ways';
   import { followable } from './leading';
   import { nameByWords, writtenInBox } from './writing/made';
   import Pen from './writing/Pen.svelte';
@@ -859,11 +869,12 @@
   /**
    * A point of a page is pressed: what is there is taken, and in a text the cursor put; `count` is the
    * how many-eth click it is of those that follow each other at once. In a box that is taken a press where
-   * none of its text is puts the cursor at the nearest, or, where it has none, before the first letter.
+   * none of its text is puts the cursor at the nearest, or, where it has none, before the first letter. Only
+   * the first click takes a small sign of a text (`signs`): the second marks the word.
    */
-  async function press(point: Point, count = 1) {
+  async function press(point: Point, count = 1, signs = count === 1) {
     const was = taking.taken;
-    const into = await taking.press(point);
+    const into = await taking.press(point, signs);
     if (into) {
       if (!(await writing.press(into.point, { count }))) await taking.take(into.way);
       return;
@@ -890,7 +901,8 @@
 
   /** With Shift: in the text that is written in, what is from the cursor to there is marked; else the box is taken together with those that are. */
   async function pressMore(point: Point) {
-    const [to] = writing.part ? await taking.at(point) : [];
+    const [there] = writing.part ? await taking.at(point) : [];
+    const to = there && outOfSign(there);
     if (to && (taking.goesOn(to) || isText(inwards(taking.taken, to))))
       await writing.press(point, { more: true });
     else await taking.pressMore(point);
@@ -1232,7 +1244,8 @@
     },
     add,
     write: (element) => void writeIn(element),
-    press: (point) => press(point),
+    // The menu is that of the text also where a small sign of it is.
+    press: (point) => press(point, 1, false),
     toText: (place, from, to) => void toText(place, from, to),
   });
   onMount(() => shortcuts.bind(doing.keys(() => here() && !allPages.shown && !choosing.shown)));

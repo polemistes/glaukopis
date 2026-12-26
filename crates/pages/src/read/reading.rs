@@ -2088,6 +2088,14 @@ impl<'a> Reader<'a> {
         Some(Text { ready: Arc::new(ready.done()), sign: apart, beside: here.beside, broken: None })
     }
 
+    /// The sign before a paragraph of a style is one that the window is told of by itself: the number of a note, and the
+    /// sign or the number of a point in a list.
+    fn has_small_sign(&self, style: &str) -> bool {
+        let kind = style.strip_suffix("-done").unwrap_or(style);
+        ["note", "note-apart", "endnote", "endnote-apart"].contains(&style)
+            || kinds::facts(kind, self.own).group == "list"
+    }
+
     /// Puts the sign of a paragraph first in it, or gives it back where it stands apart.
     pub(super) fn signed(
         &mut self,
@@ -2097,14 +2105,22 @@ impl<'a> Reader<'a> {
         sign: &Written,
         more: bool,
     ) -> Option<Arc<Ready>> {
+        let is_small = self.has_small_sign(style);
         if under.look.sign_apart {
-            return Some(self.apart(under, style, &sign.whole));
+            let apart = self.apart(under, style, &sign.whole);
+            if is_small {
+                ready.sign(0..0, &format!("{style}-sign"), &apart.look);
+            }
+            return Some(apart);
         }
         let look = match name {
             Some(name) => self.number_look(under, style, name),
             None => self.sign_look(under, style),
         };
         ready.given(&sign.whole, &look, 0);
+        if is_small {
+            ready.sign(0..ready.text.len(), &format!("{style}-sign"), &look);
+        }
         // “Figure 5” is on one line, however narrow the caption.
         ready.places.whole.push(0..ready.text.len());
         // Of a name, whether the number stands over it was worked out already (`together`).
@@ -2178,7 +2194,10 @@ impl<'a> Reader<'a> {
                     if lead > 0 {
                         let mut marks = marks.clone();
                         marks.insert(LEAD.into(), true.into());
+                        let from = ready.text.len();
                         self.marked(ready, under, &text[..lead], &marks, here);
+                        let look = self.words_look(under, &marks);
+                        ready.sign(from..ready.text.len(), LEAD, &look);
                     }
                     self.marked(ready, under, &text[lead..], marks, here);
                     link(ready, begin, marks);
@@ -2744,6 +2763,7 @@ impl<'a> Reader<'a> {
             } else {
                 self.made(ready, &written.number, &call, here);
             }
+            ready.sign(begin..ready.text.len(), "note-call", &call);
             ready.links.push((begin..ready.text.len(), To::Note(n)));
             // The sign is on the line of what it stands after.
             if let Some(before) = before {
@@ -2956,7 +2976,7 @@ fn leads_back(text: &mut Text, sign: usize, to: To, waits: Option<Late>) {
 }
 
 /// The style of the words a paragraph begins with, where they have a look of their own.
-const LEAD: &str = "lead";
+pub(super) const LEAD: &str = "lead";
 /// The marks of words that have a look, each laid over those before it.
 pub(super) const MARKS: [&str; 10] =
     [LEAD, "link", "code", "smallcaps", "underline", "strike", "sup", "sub", "strong", "em"];

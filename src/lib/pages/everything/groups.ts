@@ -258,6 +258,7 @@ export function kindOf({ way, there }: Taken): Kind {
     return ENTRIES.test(way.kind!.id) ? 'entry' : 'paragraph';
   }
   if (step === 'level') return LEVEL_KINDS[way.level?.look ?? 'name'];
+  if (step === 'sign') return 'word';
   if (step === 'box') return boxKind(there?.box);
   if (step !== 'thing') return step;
   const { kind, style, place } = way.thing!;
@@ -796,8 +797,8 @@ function dialFrom(setting: Setting, taken: Taken, about: About): Dial | null {
   );
   const look = (from?.look ?? {}) as Record<string, unknown>;
   if (!names.some((name) => name in look) || !applies(id, taken)) return null;
-  // A kind is in no one place, nor a level: what is said at one alone is nothing to it.
-  if ((step === 'kind' || step === 'level') && only === 'here') return null;
+  // A kind is in no one place, nor a level, and a sign has the look of its kind: what is said at one alone is nothing to it.
+  if (['kind', 'level', 'sign'].includes(step) && only === 'here') return null;
   const per = bySize ? (lookOf(taken)?.size ?? 10) : undefined;
   const value = look[names[0]];
   // What is said of the design is said of one thing alone only where that is an element.

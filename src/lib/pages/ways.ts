@@ -1,7 +1,7 @@
 /**
  * What is taken of a page, and the way to it from outside in: the page, a box
- * on it, a paragraph or another thing in that; and of a paragraph that is written
- * in, the words that are marked, the space between two, or the line that the
+ * on it, a paragraph or another thing in that, and a small sign of that, as the number of a note; and of a
+ * paragraph that is written in, the words that are marked, the space between two, or the line that the
  * cursor is on. What stands in a table has the table and the cell before
  * it on its way. The first click takes the box that is in front, whatever it
  * is, the next goes a step further in (`inwards`), and in a text puts the cursor
@@ -18,6 +18,7 @@ import type {
   MapBox,
   MapCell,
   MapLine,
+  MapSign,
   MapThing,
   MapWord,
   PageMap,
@@ -33,6 +34,8 @@ import {
   numberOf,
   pileAt,
   samePlace,
+  signAt,
+  signOn,
   type Near,
   type Under,
 } from './under';
@@ -94,6 +97,8 @@ export interface Way {
   /** A cell of the table, by its row and its number there: the same wherever the table has it printed. */
   cell?: MapCell['at'];
   thing?: ThingOf;
+  /** A small sign of a text, as the number of a note, by its style and the letters it came from: none of one that stands before it. */
+  sign?: MapSign;
   line?: Letters;
   /** The words that are marked, however many, of one text. */
   word?: Stretch;
@@ -110,6 +115,7 @@ export type Step =
   | 'table'
   | 'cell'
   | 'thing'
+  | 'sign'
   | 'line'
   | 'word'
   | 'space';
@@ -117,7 +123,7 @@ export type Step =
 /** What of a way is taken: the innermost there is. */
 export function stepOf(way: Way): Step {
   if (way.over) return way.over;
-  const inmost = ['space', 'word', 'line', 'thing', 'cell', 'table', 'box'] as const;
+  const inmost = ['space', 'word', 'line', 'sign', 'thing', 'cell', 'table', 'box'] as const;
   return inmost.find((step) => way[step]) ?? 'page';
 }
 
@@ -131,7 +137,7 @@ export const isPictureBox = (box: MapBox | undefined): boolean =>
 
 /** A way and all that it leads through, from the page inwards. */
 function through(way: Way): Way[] {
-  const { page, box, table, cell, thing, line, word, space } = way;
+  const { page, box, table, cell, thing, sign, line, word, space } = way;
   const out: Way[] = [{ page }];
   if (!box) return out;
   let last: Way = { page, box };
@@ -140,6 +146,7 @@ function through(way: Way): Way[] {
   if (table) further({ table });
   if (table && cell) further({ cell });
   if (thing) further({ thing });
+  if (thing && sign) further({ sign });
   if (thing && word) further({ word });
   if (thing && line) further({ line });
   if (thing && line && space) further({ space });
@@ -173,6 +180,9 @@ const sameCell = (a?: MapCell['at'], b?: MapCell['at']) =>
 const sameLetters = (a?: Stretch & { nth?: number }, b?: Stretch & { nth?: number }) =>
   a === b || (!!a && !!b && a.from === b.from && a.to === b.to && a.nth === b.nth);
 
+const sameSign = (a?: MapSign, b?: MapSign) =>
+  a === b || (!!a && !!b && a.style === b.style && a.from === b.from);
+
 /** Whether two ways lead to the same. A thing is the same on every page it stands on, with its lines and its words, and a table with its cells. */
 export function same(a: Way | null, b: Way | null): boolean {
   if (!a || !b) return a === b;
@@ -190,6 +200,7 @@ export function same(a: Way | null, b: Way | null): boolean {
       sameThing(a.thing, b.thing) &&
       // Each box prints a line of its own.
       (onwardAt(a.thing.place) === null || sameBox) &&
+      sameSign(a.sign, b.sign) &&
       sameLetters(a.line, b.line) &&
       sameLetters(a.word, b.word) &&
       sameLetters(a.space, b.space)
@@ -203,7 +214,7 @@ export function same(a: Way | null, b: Way | null): boolean {
  * whatever it holds, or the page where no box is; and where something of that
  * way is taken already, what stands a step further in. So with a box taken a
  * click goes on to what is in it, and from one paragraph to another of the same
- * box at once. The innermost stays taken; no click takes less than a paragraph.
+ * box at once. The innermost stays taken; no click takes less than a paragraph, but for a small sign in one.
  */
 export function inwards(taken: Way | null, to: Way): Way {
   const ways = through(to);
@@ -229,6 +240,15 @@ export const isText = (way: Way | null): boolean =>
   (!!way.thing.place.element || onwardAt(way.thing.place) !== null) &&
   !isMade(way.thing.place.steps) &&
   !isNumber(way.thing.place);
+
+/** Whether a small sign is the first words of a paragraph, which are the writer's own. */
+export const isLead = ({ style }: MapSign): boolean => style === 'lead';
+
+/** The same way, to a text itself where it leads to a small sign of that. */
+export function outOfSign(way: Way): Way {
+  const { sign: _, ...rest } = way;
+  return rest;
+}
 
 /** What is left taken where what is within is let go of: of a text the cell or the box that it stands in; nothing of what is no text. */
 export function holderOf(way: Way): Way | null {
@@ -330,9 +350,9 @@ function wayTo(map: PageMap, { box, table, cell, thing, word, x = 0, y = 0 }: Un
   way.thing = thingOf(thing);
   // The number of a name, where it stands with that, is taken by itself.
   const number = word && given(word) && isName(thing.place) ? numberOf(thing) : null;
-  if (number && inside([x, y], number)) {
-    way.thing = numberThing(thing);
-  }
+  if (number && inside([x, y], number)) way.thing = numberThing(thing);
+  const sign = signAt(thing, [x, y]);
+  if (sign) way.sign = sign;
   return way;
 }
 
@@ -473,6 +493,12 @@ function thereOnOwn(way: Way, map: PageMap, page: PageSize): There[] {
         }
         continue;
       }
+      if (way.sign) {
+        const sign = thing.signs?.find((one) => sameSign(one, way.sign));
+        for (const area of sign ? signOn(thing, sign) : [])
+          out.push({ area: { ...area, ...turns }, box, thing });
+        continue;
+      }
       if (!way.line) {
         out.push({ area: { ...plain(thing), ...turns }, box, thing });
         continue;
@@ -545,6 +571,7 @@ export function renewed(way: Way, map: PageMap, page: PageSize): Way | null {
     if (there) {
       if (there.box) at.box = boxOf(map, there.box);
       if (at.line && there.thing && there.line) at.line = lineOf(there.thing, there.line);
+      if (at.sign) at.sign = there.thing?.signs?.find((one) => sameSign(one, at.sign));
       return at;
     }
     if (stepOf(one) === least) break;

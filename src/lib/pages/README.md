@@ -77,7 +77,7 @@ design), `editor/base/places.ts` (a place in the text, in an editor), `ui/FontFi
    told by the names of boxes and by places in the writer's text. The last is that to the page.
 5. `inwards` (`ways.ts`) is **the one rule of what a click takes**: of the first of the list the
    box, whatever it is; and where something of its way is taken already, what is a step further in, as the
-   image or the table, the cell, the paragraph. No click takes less than a paragraph. Where that is
+   image or the table, the cell, the paragraph, and a small sign in that. No click takes less than a paragraph but for such a sign. Where that is
    a text the writer writes in (`isText`) nothing is taken by the click: `Taking.press` gives the way back, and
    the cursor is put there (below), which takes it.
 6. `Taking.take` holds the way as `taken`, asks for the maps of the pages in view, and for
@@ -87,6 +87,13 @@ design), `editor/base/places.ts` (a place in the text, in an editor), `ui/FontFi
 taken, be it one or several. They are taken with Shift (`pressMore`), or by drawing round them
 (`drawn-round.svelte.ts`), which begins where a press could be for nothing else. What the other boxes
 stand on, as the running text and the header (`isGround`), is not taken so.
+
+**A small sign** of a text, as the number of a note or the bullet of a list, is told by the map (`MapSign`), with its
+style and which words of which lines it is, and is a step further in than its text (`Way.sign`). A click goes into it where
+the cursor is in that text, or the text is taken (`Taking.#into`); but not the second of a double click, which marks
+the word, nor a right click. The first words of a paragraph (`lead`) are written in: a click takes them only where the
+cursor is in them already, and the next puts it there again. What is said of a sign is said of its style, and of
+first words also of them alone, as of any words. The number of a name is no such sign: it is taken in place of the name.
 
 What can be taken is a page, a box, an image, a table, an equation, a cell, several boxes, and what is
 in a text. A margin is a setting of its page, and is dragged by its edge while that is taken.
@@ -162,7 +169,7 @@ search all read the same table, so that they never say different things.
 
 - **The kinds of things** (`things.ts`): document, page, box, image, table, equation, cell,
   paragraph, words that are marked, several together, and besides these the number of an element that stands by
-  itself, a tie, and the line that a box prints itself while it is written in. `thingOf` tells what is taken as one of them: a line is of its paragraph.
+  itself, a tie, and the line that a box prints itself while it is written in. `thingOf` tells what is taken as one of them: a line and a small sign are of their paragraph.
 - **The actions** (`actions.ts`): `ACTIONS` has each once, with its name (a message, whose `.also`
   has other words it is found by), its icon, its keys (an entry in the table of keys,
   `shell/keys.svelte.ts`), whether it can be done now, and what does it, which is a call into the

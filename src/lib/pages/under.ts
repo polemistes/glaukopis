@@ -17,6 +17,7 @@ import type {
   MapBox,
   MapCell,
   MapLine,
+  MapSign,
   MapThing,
   MapWord,
   PageMap,
@@ -56,6 +57,23 @@ export function numberOf(thing: Pick<MapThing, 'lines'>): Rect | null {
   const foot = Math.max(...words.map((w) => w.y + w.height));
   return { x: left, y: top, width: right - left, height: foot - top };
 }
+
+/** Where a small sign of a text stands on its page: in one place for each line that has some of it. */
+export const signOn = ({ lines }: Pick<MapThing, 'lines'>, { on }: MapSign): Rect[] =>
+  on.flatMap(([nth, from, to]) => {
+    const line = lines?.[nth];
+    const words = line?.words.slice(from, to) ?? [];
+    if (!line || !words.length) return [];
+    const left = Math.min(...words.map((word) => word[0]));
+    const right = Math.max(...words.map((word) => word[0] + word[1]));
+    return [{ x: left, y: line.y, width: right - left, height: line.height }];
+  });
+
+/** The small sign of a text that is right at a point; where a note is called among the first words of a paragraph, the number of that. */
+export const signAt = (thing: MapThing, point: Point): MapSign | undefined =>
+  thing.signs
+    ?.filter((sign) => signOn(thing, sign).some((room) => inside(point, room)))
+    .sort((a, b) => a.to - a.from - (b.to - b.from))[0];
 
 /** The way inwards to what stands under a point, as far as there is anything. */
 export interface Under {

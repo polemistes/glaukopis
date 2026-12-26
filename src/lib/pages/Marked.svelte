@@ -1,7 +1,7 @@
 <script lang="ts">
   /**
    * What is taken of a page and what a click would take, marked out over
-   * its picture: one thing, or several boxes. A line or a word that is taken has
+   * its picture: one thing, or several boxes. A line, a small sign or a word that is taken has
    * its paragraph about it in dots, and a cell its table, so that one sees what
    * it is of.
    */
@@ -27,8 +27,8 @@
   const within = $derived([
     ...(written ? [written] : []),
     ...taken.flatMap((way): Way[] =>
-      way.line
-        ? [{ ...way, line: undefined, word: undefined, space: undefined }]
+      way.line || way.sign
+        ? [{ ...way, line: undefined, word: undefined, space: undefined, sign: undefined }]
         : way.cell && !way.thing
           ? [{ ...way, cell: undefined }]
           : [],
@@ -36,7 +36,14 @@
   ]);
 
   /** A little room about words and what else stands free; what is as large as the page, or a cell between its lines, has none. */
-  const ROOM: Partial<Record<Step, number>> = { word: 1, space: 1, line: 2, thing: 4, table: 4 };
+  const ROOM: Partial<Record<Step, number>> = {
+    word: 1,
+    space: 1,
+    sign: 1,
+    line: 2,
+    thing: 4,
+    table: 4,
+  };
   const room = (way: Way) => ROOM[stepOf(way)] ?? 0;
 
   /** What is as large as a page is only outlined, taken or pointed at: its colours are to be seen while they are chosen, and its words while they are read. */

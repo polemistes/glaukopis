@@ -4,9 +4,9 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import type { MapBox, MapLine, MapThing, MapWord, PageMap } from '$lib/api/pages';
+import type { MapBox, MapLine, MapSign, MapThing, MapWord, PageMap } from '$lib/api/pages';
 import { lineOf, tableAt } from './fixtures';
-import { inwards, same, wayAt, type Way } from './ways';
+import { holderOf, inwards, renewed, same, thereOn, wayAt, type Way } from './ways';
 
 const text = (lines: MapLine[], more: Partial<MapThing> = {}): MapThing => ({
   kind: 'text',
@@ -124,6 +124,43 @@ describe('a click takes', () => {
     expect(last(map, 160, 105)).toMatchObject({
       thing: { place: { element: 'a', steps: ['name'] } },
     });
+  });
+
+  it('a note or a point of a list, and then its number or its sign, and of a text the number of a note in it', () => {
+    const line = lineOf(100, 100, 0, 4);
+    // The program wrote the first word, and the third is of the letter that a note stands at.
+    const words = line.words.map(([x, wide, from, to], i): MapWord =>
+      i === 0 ? [x, wide, 0, 0] : i === 2 ? [x, wide, 30, 31] : [x, wide, from, to],
+    );
+    const signs: MapSign[] = [
+      { style: 'item-sign', from: 0, to: 0, on: [[0, 0, 1]] },
+      { style: 'note-call', from: 30, to: 31, on: [[0, 2, 3]] },
+    ];
+    const map = page(running(text([{ ...line, words }], { style: 'item-2', signs })));
+    const size = { width: 500, height: 600 };
+    for (const [x, sign, at] of [
+      [110, signs[0], 100],
+      [220, signs[1], 200],
+    ] as const) {
+      const [one, two, three, ...more] = clicks(map, x, 105);
+      expect([one.thing, two.thing?.style, two.sign, three.sign]).toEqual([
+        undefined,
+        'item-2',
+        undefined,
+        sign,
+      ]);
+      expect(more).toEqual([]);
+      expect(thereOn(three, map, size).map(({ area }) => area)).toEqual([
+        { x: at, y: 100, width: 40, height: 12 },
+      ]);
+      // It is found again where the pages have been made anew, and else what it was in.
+      expect(renewed(three, map, size)).toEqual(three);
+      const without = page(running(text([{ ...line, words }], { style: 'item-2' })));
+      expect(renewed(three, without, size)).toEqual(two);
+      expect(holderOf(three)).toEqual(one);
+    }
+    // Beside them the text and no more.
+    expect(last(map, 160, 105).sign).toBeUndefined();
   });
 
   it('the words behind an empty box, which are seen through it', () => {

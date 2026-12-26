@@ -845,7 +845,9 @@ fn what_is_sent_is_what_the_interface_declares() {
     };
     let pages_drawn = vec![glaukopis_core::pages::PageDrawn { number: 1, stamp: 7, svg: "<svg/>".into() }];
     let page_maps = {
-        use glaukopis_core::pages::{EmptyBox, MapBox, MapCell, MapKind, MapLine, MapThing, Margins, PageMap, Shape};
+        use glaukopis_core::pages::{
+            EmptyBox, MapBox, MapCell, MapKind, MapLine, MapSign, MapThing, Margins, PageMap, Shape,
+        };
         let words = vec![(72.0, 20.5, 0, 4), (95.0, 12.0, 5, 6)];
         let line = MapLine {
             x: 72.0,
@@ -869,6 +871,10 @@ fn what_is_sent_is_what_the_interface_declares() {
             turn,
             scale: if kind == MapKind::Note { 0.75 } else { 1.0 },
             lines,
+            signs: match kind {
+                MapKind::Note => vec![MapSign { style: "note-sign".into(), from: 0, to: 0, on: vec![(0, 0, 1)] }],
+                _ => Vec::new(),
+            },
             cells: (kind == MapKind::Table).then(|| {
                 let cell = |columns: u32| MapCell {
                     at: (0, 1),

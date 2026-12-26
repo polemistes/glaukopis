@@ -1,6 +1,6 @@
 /**
  * The kinds of things on the pages, as far as what can be done with them goes: what is taken
- * (`ways.ts`), told as one of a few. A line is of its paragraph, and the space between two words of the
+ * (`ways.ts`), told as one of a few. A line and a small sign are of their paragraph, and the space between two words of the
  * words. What each has is in `actions.ts`.
  */
 
@@ -62,6 +62,7 @@ export function thingOf(way: Way | null, there?: There): Thing | null {
       return place.steps.length === 1 && place.steps[0] === 'number' ? 'number' : 'paragraph';
     }
     case 'line':
+    case 'sign':
       return 'paragraph';
     case 'word':
     case 'space':

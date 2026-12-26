@@ -387,6 +387,7 @@ have a meaning:
 | --- | --- |
 | `item-2` | the same at the second depth |
 | `note-sign` | the sign or the number before it |
+| `note-call` | the number of a note where it is called |
 | `text-after-quote` | a paragraph that stands right after another |
 | `caption-after-equation` | a caption that goes along with a formula, which is set in this style instead of its own: as large as the text |
 | `heading-<id>`, `heading-<id>-sign`, `text-after-heading-<id>` | the name, the number and the first paragraph of a level or another part |
@@ -558,6 +559,9 @@ line is counted.
   known as the document is read; else `Late`, with what stands in its stead, and
   `Running::says` in `running.rs`, worked out when all pages are made. It decides no page,
   whatever it says.
+- **A small sign that can be clicked**, as the number of a note: `Ready::sign` where it is put into its paragraph
+  (`reading.rs`), with the style and the look that it has. The map tells where it stands (`MapSign`), and `look_of_sign`
+  in `map.rs` how it looks. It is in no key, since its look is in that of the letters.
 - **What costs what where lines end**: the constants at the head of `lines.rs`. Where a
   box ends: those at the head of `down.rs`. The rules themselves: `Flow::badly`.
 - **A new kind of thing in the text**: `What` (`reading.rs`), then its key and how it is

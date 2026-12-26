@@ -11,6 +11,7 @@ import type { MapBox, PageOf, TextLook } from '$lib/api/pages';
 import { levelsAt } from '$lib/document/levels';
 import { kindName, specOf } from '$lib/editor/base/kinds';
 import { fieldName } from '$lib/figures/fields';
+import { baseOf, groupingOf } from '$lib/project/model/families';
 import { partSpec } from '$lib/project/model/parts';
 import type { Project } from '$lib/project/model/project.svelte';
 import { inlineText } from '$lib/project/model/text';
@@ -135,8 +136,15 @@ const LISTED: Readonly<Record<string, string>> = {
   'line-number': 'pages-style-line-number',
   running: 'pages-style-running',
   'note-call': 'pages-style-note-call',
+  'todo-done': 'pages-style-todo-done',
   refmark: 'pages-style-refmark',
 };
+
+/** Whether the sign before a paragraph of a style is a bullet, and no number: of the kinds of lists, those that count nothing. */
+function hasBullet(style: string, own: Project['passageKinds']): boolean {
+  const kind = style.replace(/-done$/, '');
+  return groupingOf(kind, own) === 'list' && baseOf(kind, own) !== 'numbered';
+}
 
 /** The style of a level's name, or of its entry in a contents, with the id of the level: `heading-chapter`. */
 const OF_LEVEL = /^(heading|contents)-(.*[^\d].*)$/;
@@ -152,7 +160,10 @@ export function styleTold(about: Pick<About, 'project' | 'at'>, style: string): 
   const told = (name: string) => styleTold(about, name);
   const own = project.passageKinds;
   if (specOf(style) || own.some((kind) => kind.id === style)) return kindName(style, own);
-  if (style.endsWith('-sign')) return t('pages-style-sign', { style: told(style.slice(0, -5)) });
+  if (style.endsWith('-sign')) {
+    const of = style.slice(0, -5);
+    return t(hasBullet(of, own) ? 'pages-style-bullet' : 'pages-style-sign', { style: told(of) });
+  }
   const [, first, after] = /^(.+?)-after-(.+)$/.exec(style) ?? [];
   if (first) return t('pages-style-after', { style: told(first), after: told(after) });
   if (style === 'heading') return t('pages-all-names');
@@ -229,6 +240,8 @@ export function nameOf(way: Way, about: About, there?: There): string {
       if (kind === 'note') return t('pages-thing-note');
       return t(kind === 'picture' ? 'pages-thing-picture' : 'pages-thing-formula');
     }
+    case 'sign':
+      return styleTold(about, way.sign!.style);
     case 'line':
       return t('pages-line');
     case 'word':
@@ -358,6 +371,7 @@ export function factsOf(way: Way, about: About, there?: There, look?: TextLook |
       if (!there?.line) return [];
       return [fact('spaces', t('pages-spaces'), t(spacesTold(there.line.spaces ?? 0)))];
     }
+    case 'sign':
     case 'word':
       return [...letters(), ...shrunk()];
     case 'space':

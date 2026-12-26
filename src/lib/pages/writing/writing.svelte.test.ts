@@ -3,6 +3,7 @@ import type {
   AllAsked,
   LookAsked,
   MapBox,
+  MapSign,
   PagesMade,
   PagesRequest,
   TextPlace,
@@ -34,6 +35,8 @@ const core = {
   boxes: [] as MapBox[],
   /** What is said of the line that the box of the running text prints itself, where it prints one. */
   onward: () => undefined as Inline[] | undefined,
+  /** The small signs in the first paragraph of each element. */
+  signs: [] as Omit<MapSign, 'on'>[],
 };
 vi.mock('$lib/api/pages', () => ({
   LACKING: 'lacking',
@@ -119,7 +122,7 @@ const { wordAround } = await import('./writing.svelte');
 let done = () => {};
 beforeEach(() => {
   vi.useFakeTimers();
-  Object.assign(core, { made: 0, boxes: [], onward: () => undefined });
+  Object.assign(core, { made: 0, boxes: [], signs: [], onward: () => undefined });
 });
 afterEach(() => {
   done();
@@ -138,7 +141,7 @@ async function setUp(boxes: MapBox[] = []) {
   const two = add('Winds', 'They come from the west.');
   project.checkpoint();
   core.boxes = boxes;
-  core.set = (writes) => new Set(project, PROJECT, core.boxes, writes, core.onward());
+  core.set = (writes) => new Set(project, PROJECT, core.boxes, writes, core.onward(), core.signs);
   const view = mount(PagesView, {
     target,
     props: { project, projectId: 'p', side: 'left', at: PROJECT, ontext: () => {}, focused: true },
@@ -369,6 +372,35 @@ describe('writing on the pages', () => {
     expect([cursor()?.[0], at()?.at.element]).toEqual([2, two]);
     await click(2, 52, 118);
     expect(cursor()).toEqual([2, 50, 68]);
+  });
+
+  it('gives way to a small sign of its paragraph, which is taken by the next click on it', async () => {
+    core.signs = [
+      { style: 'lead', from: 0, to: 11 },
+      { style: 'note-call', from: 16, to: 19 },
+    ];
+    const { click, cursor, panel, marks, target } = await setUp();
+    const holds = () => target.querySelector('[data-holds]')?.getAttribute('data-holds');
+    // The word "sea" stands for the number of a note. The first two clicks are as anywhere in a text.
+    const call = [137, 60] as const;
+    await click(1, ...call);
+    await click(1, ...call);
+    expect([cursor()?.[0], panel().at(-1)]).toEqual([1, 'Paragraph']);
+    await click(1, ...call);
+    expect(panel()).toEqual(['Page 1', 'Text box', 'Paragraph', 'Note number in the text']);
+    // What is said of it is said of all like it, and nothing is written there.
+    expect([cursor(), holds()]).toEqual([null, 'everywhere']);
+    // The second of two clicks after each other marks the word, as it does anywhere.
+    await click(1, ...call, { detail: 2 });
+    expect([panel().at(-1), marks()]).toEqual(['Words', [[130, 54, 15]]]);
+    // The first words are written in as the rest is, and are taken where the cursor is in them already.
+    await click(1, ...call);
+    await click(1, ...FIRST);
+    expect([cursor()?.[1], panel().at(-1)]).toEqual([55, 'Paragraph']);
+    await click(1, ...FIRST);
+    expect([cursor(), panel().at(-1), holds()]).toEqual([null, 'First words', 'everywhere']);
+    await click(1, ...FIRST);
+    expect([cursor()?.[1], panel().at(-1)]).toEqual([55, 'Paragraph']);
   });
 
   it('is left by Escape, for the box, and by a click on something else', async () => {

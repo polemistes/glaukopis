@@ -24,6 +24,7 @@ describe('the styles of a document', () => {
     p.begin('The sea');
     await chooseType(p, PROJECT, 'play');
     const cry = p.createPassageKind({ name: 'Cry', family: 'words', basedOn: '' })!;
+    const steps = p.createPassageKind({ name: 'Steps', family: 'paragraph', basedOn: 'numbered' })!;
     p.sayDesign(PROJECT, { 'styles/Pull quote/based': 'text' });
     const all = stylesOf(p, PROJECT);
     const styles = Object.keys(designOfType('play').styles as object);
@@ -33,6 +34,11 @@ describe('the styles of a document', () => {
       return [found.length, found[0]?.kind.family, found[0]?.label];
     };
     expect(of('endnote-sign')).toEqual([1, 'words', 'Endnote, number']);
+    // Those of lists are there though nothing is said of them.
+    expect(of('item-sign')).toEqual([1, 'words', 'List, bullet']);
+    expect(of('numbered-sign')).toEqual([1, 'words', 'Numbered list, number']);
+    expect(of('todo-done-sign')).toEqual([1, 'words', 'To do, done, bullet']);
+    expect(of(`${steps}-sign`)).toEqual([1, 'words', 'Steps, number']);
     expect(of('line-after-speaker')).toEqual([1, 'paragraph', 'Verse after Speaker']);
     expect(of('item-2')).toEqual([1, 'paragraph', 'List, level 2']);
     expect(of('heading')).toEqual([1, 'paragraph', 'All names']);

@@ -86,6 +86,21 @@ pub struct MapCell {
     pub height: f64,
 }
 
+/// A small sign in a text that has a style of its own ([`SmallSign`]), as much of it as stands here.
+///
+/// [`SmallSign`]: crate::read::ready::SmallSign
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct MapSign {
+    /// The name of its style: `note-sign`, `note-call`, `item-sign`, `lead`.
+    pub style: String,
+    /// The first letter that it came from, and the place after the last; nought for both of one that the program puts
+    /// before the text.
+    pub from: u32,
+    pub to: u32,
+    /// Where it stands: the number of a line here, the first word of that which is of it, and the place after the last.
+    pub on: Vec<(u32, u32, u32)>,
+}
+
 fn one() -> u32 {
     1
 }
@@ -124,6 +139,9 @@ pub struct MapThing {
     pub scale: f64,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub lines: Option<Vec<MapLine>>,
+    /// Of a text: the small signs in it that stand here.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub signs: Vec<MapSign>,
     /// Of a table: those of its cells that stand here, what is printed again
     /// at the head of a page among them. What is in them comes after the
     /// table, as things of their own.
@@ -579,6 +597,9 @@ fn first_on(flow: &Flow, page: &Page) -> Option<Spot> {
 /// picture that is how it stands. Nothing of what is not there, but that of
 /// the name of an element though neither that nor its number is printed.
 pub fn look(book: &Book, asked: &Asked) -> Option<LookTold> {
+    if let Some(told) = look_of_sign(book, asked) {
+        return Some(told);
+    }
     let told = look_there(book, asked);
     // The number of an element where it stands with its name, which is no thing of its own: as its name has it.
     if asked.spot.place.steps == [Step::Number] && told.is_none() {
@@ -613,6 +634,35 @@ pub fn look(book: &Book, asked: &Asked) -> Option<LookTold> {
         of_element(&mut told, element, &book.design);
     }
     Some(told)
+}
+
+/// How a small sign of a text looks, where that is asked about by the name of its style, with the place of the text and
+/// the letter that it came from. What is said of it is said of all signs of the style.
+fn look_of_sign(book: &Book, Asked { kind, style, spot, .. }: &Asked) -> Option<LookTold> {
+    let flow = &book.flow;
+    if style != "lead" && style != "note-call" && !style.ends_with("-sign") {
+        return None;
+    }
+    let items = flow.read.elements.iter().filter(|e| e.id == spot.place.element).flat_map(|e| e.items.clone());
+    items.flat_map(|item| texts_of(flow, item)).find_map(|of| {
+        let source = source_of(flow, of).filter(|source| source.kind == *kind && source.place == spot.place)?;
+        if source.made.is_some_and(|at| at != spot.at) {
+            return None;
+        }
+        let ready = &source.text.ready;
+        let is_it = |range: &Range<usize>| {
+            let (from, _, came) = ready.came(range.clone());
+            came == Came::Nothing || from == spot.at
+        };
+        let sign = ready.signs.iter().find(|sign| sign.style == *style && is_it(&sign.range));
+        // The number of the line that a note is to is none of its text.
+        let by_line = || (*kind == Kind::Note && style == "note-sign").then_some(&flow.read.asides.note);
+        let look = sign.map(|sign| &sign.look).or_else(by_line)?;
+        let path = Some(format!("styles/{}", step_of(style)));
+        let mut told = LookTold { look: said_of(&**look), path, ..LookTold::default() };
+        tell_names(book, of, &mut told);
+        Some(told)
+    })
 }
 
 fn look_there(book: &Book, asked: &Asked) -> Option<LookTold> {
@@ -968,6 +1018,7 @@ pub(super) struct Standing<'a> {
     turn: f64,
     scale: f64,
     lines: Vec<MapLine>,
+    signs: Vec<MapSign>,
     /// What stands before its first line, and is put on the page before that.
     sign: Option<MapWord>,
     initial: Vec<Placed>,
@@ -978,7 +1029,17 @@ impl<'a> Standing<'a> {
     fn new(of: Of, kind: Kind, place: Place, style: &'a str) -> Standing<'a> {
         let (lines, initial) = (Vec::new(), Vec::new());
         let (rooms, turn, scale) = (Vec::new(), 0.0, 1.0);
-        Standing { of, kind, place, style, room: None, rooms, turn, scale, lines, sign: None, initial, cells: None }
+        let (room, signs, sign, cells) = (None, Vec::new(), None, None);
+        Standing { of, kind, place, style, room, rooms, turn, scale, lines, signs, sign, initial, cells }
+    }
+
+    /// Some words of a line, by their numbers there, are a small sign of it.
+    fn signed(&mut self, style: &str, (from, to): (u32, u32), on: (usize, Range<usize>)) {
+        let on = (on.0 as u32, on.1.start as u32, on.1.end as u32);
+        match self.signs.iter_mut().find(|sign| sign.style == style && sign.from == from) {
+            Some(sign) => sign.on.push(on),
+            None => self.signs.push(MapSign { style: style.to_owned(), from, to, on: vec![on] }),
+        }
     }
 
     fn takes(&mut self, room: Rect) {
@@ -1025,11 +1086,12 @@ impl<'a> Standing<'a> {
     }
 
     pub(super) fn told(self) -> Option<MapThing> {
-        let Standing { kind, place, style, room, turn, scale, lines, cells, .. } = self;
+        let Standing { kind, place, style, room, turn, scale, lines, signs, cells, .. } = self;
         let Rect { x, y, width, height } = room?;
         let lines = matches!(kind, Kind::Text | Kind::Note).then_some(lines);
         let (x, y, width, height) = (near(x), near(y), near(width), near(height));
-        Some(MapThing { kind, place, style: style.to_owned(), x, y, width, height, turn, scale, lines, cells })
+        let style = style.to_owned();
+        Some(MapThing { kind, place, style, x, y, width, height, turn, scale, lines, signs, cells })
     }
 }
 
@@ -1051,7 +1113,7 @@ fn thing<'a>(
             let standing = text(of, &source, out);
             let initial = std::mem::take(&mut standing.initial);
             let sign = standing.sign.take();
-            let mut told = match running.put_in(flow, of, line, name) {
+            let (mut told, signs) = match running.put_in(flow, of, line, name) {
                 Some((set, line)) => of_line((&set.ready, each), &set, &line, (x, y), initial, sign),
                 None => of_line((&source.text.ready, each), measured, line, (x, y), initial, sign),
             };
@@ -1060,6 +1122,12 @@ fn thing<'a>(
                 told.words.iter_mut().for_each(|word| (word.2, word.3) = (at, at + 1));
             }
             let room = room.with(&Rect { x: told.x, y: room.y, width: told.width, height: room.height });
+            let ready = &source.text.ready;
+            for (nth, words) in signs {
+                let sign = &ready.signs[nth];
+                let (from, to, _) = ready.came(sign.range.clone());
+                standing.signed(&sign.style, (from, to), (standing.lines.len(), words));
+            }
             standing.rooms.push((standing.lines.len(), room));
             standing.lines.push(told);
         }
@@ -1109,8 +1177,15 @@ fn thing<'a>(
                 Aside::Note => {
                     let wide = flow.aside(words, *what).width;
                     let standing = text(of, &source, out);
-                    let there = standing.lines.iter_mut().find(|line| (line.base - y).abs() < 0.02);
-                    let Some(line) = there else { return };
+                    let there = standing.lines.iter().position(|line| (line.base - y).abs() < 0.02);
+                    let Some(nth) = there else { return };
+                    // It comes before all other words of the line.
+                    for (line, from, to) in standing.signs.iter_mut().flat_map(|sign| &mut sign.on) {
+                        let by = u32::from(*line == nth as u32);
+                        (*from, *to) = (*from + by, *to + by);
+                    }
+                    standing.signed("note-sign", (0, 0), (nth, 0..1));
+                    let line = &mut standing.lines[nth];
                     line.words.insert(0, (near(x), near(wide), 0, 0));
                     let right = (line.x + line.width).max(x + wide);
                     line.x = near(line.x.min(x));
@@ -1135,7 +1210,7 @@ fn thing<'a>(
                     };
                     for (n, line) in lines.iter().enumerate() {
                         let base = y + n as f64 * set.ready.look.line_spacing;
-                        let mut told = of_line((&set.ready, false), &set, line, (x, base), Vec::new(), None);
+                        let (mut told, _) = of_line((&set.ready, false), &set, line, (x, base), Vec::new(), None);
                         told.words.iter_mut().for_each(|word| (word.2, word.3) = (at, at));
                         standing.takes(Rect { x: told.x, y: told.y, width: told.width, height: told.height });
                         standing.lines.push(told);
@@ -1181,6 +1256,7 @@ fn text<'a, 'b>(of: Of, source: &Source<'a>, out: &'b mut Vec<Standing<'a>>) -> 
 
 /// A line whose room begins at a place and whose letters stand there, with
 /// the large letters and the sign that stand before it. Where that is asked, `each` letter is told as a word is else.
+/// With the small signs that are on it, each by its number among those of the paragraph, and which of the words it is.
 fn of_line(
     (ready, each): (&Ready, bool),
     measured: &Measured,
@@ -1188,22 +1264,37 @@ fn of_line(
     (x, base): (f64, f64),
     initial: Vec<Placed>,
     sign: Option<MapWord>,
-) -> MapLine {
+) -> (MapLine, Vec<(usize, Range<usize>)>) {
     let set = measured.set(line);
     let (up, down) = measured.reach(line);
     let (mut from, mut to) = (x + set.start, x + set.start + set.width);
     let last = set.places.iter().map(|of| of.x + of.width).fold(set.start, f64::max);
     let letters = set.places.iter().map(|of| Placed { x: x + of.x, ..*of });
     let all = initial.into_iter().chain(letters).collect();
-    let mut words = if each { letters::each(ready, all) } else { words(ready, all) };
+    let mut words = match each {
+        true => letters::each(ready, all).into_iter().map(|word| (word, 0..0)).collect(),
+        false => words(ready, all),
+    };
     // The hyphen belongs to the word that is divided.
     let hyphen = set.start + set.width - last;
     if line.hyphen && hyphen > 0.0 && !each {
-        let ends = words.iter_mut().max_by(|a, b| (a.0 + a.1).total_cmp(&(b.0 + b.1)));
-        ends.into_iter().for_each(|word| word.1 += hyphen);
+        let ends = words.iter_mut().max_by(|(a, _), (b, _)| (a.0 + a.1).total_cmp(&(b.0 + b.1)));
+        ends.into_iter().for_each(|(word, _)| word.1 += hyphen);
     }
-    words.extend(sign);
-    words.sort_by(|a, b| a.0.total_cmp(&b.0));
+    // What stands apart before the text is of no letters of it.
+    words.extend(sign.map(|sign| (sign, 0..0)));
+    words.sort_by(|(a, _), (b, _)| a.0.total_cmp(&b.0));
+    let is_of = |sign: &Range<usize>, of: &Range<usize>| match sign.is_empty() {
+        true => of.is_empty(),
+        false => sign.start < of.end && of.start < sign.end,
+    };
+    let signs = ready.signs.iter().enumerate().filter(|_| !each).filter_map(|(nth, sign)| {
+        let first = words.iter().position(|(_, of)| is_of(&sign.range, of))?;
+        let last = words.iter().rposition(|(_, of)| is_of(&sign.range, of))?;
+        Some((nth, first..last + 1))
+    });
+    let signs = signs.collect();
+    let mut words: Vec<MapWord> = words.into_iter().map(|(word, _)| word).collect();
     for word in &mut words {
         (from, to) = (from.min(word.0), to.max(word.0 + word.1));
         (word.0, word.1) = (near(word.0), near(word.1));
@@ -1211,7 +1302,7 @@ fn of_line(
     let (y, width, height) = (near(base - up), near(to - from), near(up + down));
     let (spaces, room) = (spaces(&ready.look, line), near(line.wide));
     let room = (room != width).then_some(room);
-    MapLine { x: near(from), base: near(base), y, width, height, spaces, room, over: None, words }
+    (MapLine { x: near(from), base: near(base), y, width, height, spaces, room, over: None, words }, signs)
 }
 
 /// How far the spaces of a line are from their best, where they were made wider or closer at all.
@@ -1223,8 +1314,8 @@ fn spaces(look: &Look, line: &Line) -> f64 {
     if align == Align::Justified || line.ratio < 0.0 { near(line.ratio) } else { 0.0 }
 }
 
-/// The words that some letters of a paragraph are, each where it stands.
-fn words(ready: &Ready, mut letters: Vec<Placed>) -> Vec<MapWord> {
+/// The words that some letters of a paragraph are, each where it stands, and from which of its letters to which.
+fn words(ready: &Ready, mut letters: Vec<Placed>) -> Vec<(MapWord, Range<usize>)> {
     // A text that runs from right to left has its words in the order it is read in.
     letters.sort_by_key(|of| of.start);
     let Some((first, last)) = letters.first().zip(letters.last()) else { return Vec::new() };
@@ -1242,8 +1333,11 @@ fn words(ready: &Ready, mut letters: Vec<Placed>) -> Vec<MapWord> {
         thing: Option<u32>,
         /// There are letters in it, and not signs alone.
         is_word: bool,
+        start: usize,
         end: usize,
     }
+    // The number of a note is a word by itself, also after words that were made of the same citation.
+    let begins_sign = |at: usize| ready.signs.iter().any(|sign| !sign.range.is_empty() && sign.range.start == at);
     // Where the things printed in the line were written: a word never reaches over one, as a full stop that a note
     // style moved before the sign of a note would reach from the word before it.
     let things: Vec<u32> = letters
@@ -1266,6 +1360,7 @@ fn words(ready: &Ready, mut letters: Vec<Placed>) -> Vec<MapWord> {
         let goes_on = out.last_mut().filter(|word| {
             !ready.text[word.end.min(of.start)..of.start].contains(char::is_whitespace)
                 && (word.thing == thing || (came == Came::Nothing && word.thing.is_none()))
+                && (thing.is_none() || !begins_sign(of.start))
                 && !(word.is_word && begins.binary_search(&of.start).is_ok())
                 && (thing.is_some() || !things.iter().any(|&at| at < word.from.max(from) && at >= word.to.min(to)))
         });
@@ -1275,10 +1370,14 @@ fn words(ready: &Ready, mut letters: Vec<Placed>) -> Vec<MapWord> {
                 (word.from, word.to) = (word.from.min(from), word.to.max(to));
                 (word.is_word, word.end) = (word.is_word || is_word(text), of.end);
             }
-            None => out.push(Word { left, right, from, to, thing, is_word: is_word(text), end: of.end }),
+            None => {
+                let (is_word, start, end) = (is_word(text), of.start, of.end);
+                out.push(Word { left, right, from, to, thing, is_word, start, end });
+            }
         }
     }
-    out.into_iter().map(|word| (word.left, word.right - word.left, word.from, word.to)).collect()
+    let told = |word: Word| ((word.left, word.right - word.left, word.from, word.to), word.start..word.end);
+    out.into_iter().map(told).collect()
 }
 
 // ---------------------------------------------------------------------------

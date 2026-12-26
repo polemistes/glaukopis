@@ -223,10 +223,23 @@ pub(crate) fn look_at_maps(book: &Book, name: &str) {
     }
 }
 
-/// Every text that stands on the pages says how it is set, and every word of it.
+/// Every text that stands on the pages says how it is set, and every word and every small sign of it.
 pub(crate) fn looks_are_told(book: &Book) {
     for of in (0..book.pages.len()).flat_map(|n| map(book, n).boxes) {
-        for MapThing { kind, place, style, lines, .. } in of.things {
+        for MapThing { kind, place, style, lines, signs, .. } in of.things {
+            for sign in &signs {
+                // A note that was made of a citation is known by where that stands.
+                let cited = kind == Kind::Note && !matches!(place.steps.last(), Some(Step::Note(_)));
+                let at = if cited { lines.as_ref().unwrap()[0].words[0].2 } else { sign.from };
+                let spot = Spot { place: place.clone(), at };
+                let asked = Asked { kind, style: sign.style.clone(), spot, letter: false, to: None, cell: None };
+                let told = look(book, &asked).unwrap_or_else(|| panic!("{sign:?} of {place:?} is not told of"));
+                assert_eq!(told.path, Some(format!("styles/{}", sign.style)));
+                for &(line, from, to) in &sign.on {
+                    let words = &lines.as_ref().unwrap()[line as usize].words;
+                    assert!(from < to && to as usize <= words.len(), "{sign:?} {words:?}");
+                }
+            }
             let ask = |at: u32, letter: bool| {
                 let spot = Spot { place: place.clone(), at };
                 look(book, &Asked { kind, style: style.clone(), spot, letter, to: None, cell: None })
@@ -413,6 +426,10 @@ fn a_citation_is_one_thing_in_all_its_words_and_its_note_is_of_it() {
     maps_are_right(&doc, &in_note);
     assert_eq!(cited(&in_note, Kind::Text), 1, "the sign of the note");
     assert!(cited(&in_note, Kind::Note) > 5, "all of the note");
+    // Its number is a sign of it all the same, and is told of by where the citation stands.
+    looks_are_told(&in_note);
+    let signs = things(&in_note, 1, Kind::Note).remove(0).signs;
+    assert_eq!(signs, [MapSign { style: "note-sign".into(), from: 0, to: 0, on: vec![(0, 0, 1)] }]);
     // And the letter is found in the text, not in the note.
     let found = find(&in_note, &Spot { place: place.clone(), at: 12 }, 1).unwrap();
     assert!(found.y < 200.0 && found.height < 30.0, "{found:?}");
@@ -529,6 +546,61 @@ fn a_text_says_how_it_is_set_and_so_does_a_word_of_it() {
     assert_eq!(size(Kind::Picture, "figure", &first, 0, false), None);
     assert_eq!(size(Kind::Text, "text", &[Step::Block(7)], 0, false), None);
     looks_are_told(&book);
+}
+
+#[test]
+fn a_map_tells_of_the_small_signs_of_a_text_and_how_each_looks() {
+    let call = para(vec![text("As was once said of it"), note(4, 1), text(", and so it was.")]);
+    let ticked = kind("todo", vec![text("It is done.")]).ticked(true);
+    let doc = of(vec![call, kind("numbered", vec![text("The first.")]), ticked, kind("quote", vec![text("Others.")])]);
+    let styles = json!({
+        "text-after-heading-1": {"leadWords": 3},
+        "item-sign": {"colour": "#112233"},
+        "todo-done-sign": {"size": 5},
+        "note-sign": {"size": 6},
+        "note-call": {"size": 4}
+    });
+    let design = small(300.0, 400.0, styles);
+    let book = book(&doc, &design);
+    maps_are_right(&doc, &book);
+    looks_are_told(&book);
+    let all: Vec<MapThing> = map(&book, 0).boxes.into_iter().flat_map(|of| of.things).collect();
+    // What each has, with the words that it is, and how large it is told to be.
+    let of = |place: &Place| {
+        let there = all.iter().find(|thing| thing.place == *place && !thing.signs.is_empty()).unwrap();
+        let words = |sign: &MapSign| {
+            let on = |&(line, from, to): &(u32, u32, u32)| {
+                &there.lines.as_ref().unwrap()[line as usize].words[from as usize..to as usize]
+            };
+            sign.on.iter().flat_map(on).map(|word| (word.2, word.3)).collect::<Vec<_>>()
+        };
+        there.signs.iter().map(|sign| (sign.style.clone(), sign.from, sign.to, words(sign))).collect::<Vec<_>>()
+    };
+    let block = |n: u32| at("e1", &[Step::Block(n)]);
+    let first = of(&block(0));
+    assert_eq!(first[0], ("lead".into(), 0, 11, vec![(0, 2), (3, 6), (7, 11)]));
+    assert_eq!(first[1], ("note-call".into(), 22, 23, vec![(22, 23)]));
+    let noted = of(&at("e1", &[Step::Block(0), Step::Note(22)]));
+    assert_eq!(noted, [("note-sign".into(), 0, 0, vec![(0, 0)])]);
+    assert_eq!(of(&block(1)), [("numbered-sign".into(), 0, 0, vec![(0, 0)])]);
+    assert_eq!(of(&block(2)), [("todo-done-sign".into(), 0, 0, vec![(0, 0)])]);
+    assert!(all.iter().any(|thing| thing.place == block(3) && thing.signs.is_empty()));
+    let told = |kind: Kind, style: &str, place: Place, at: u32| {
+        look(&book, &Asked { kind, style: style.into(), spot: Spot { place, at }, letter: false, to: None, cell: None })
+    };
+    assert_eq!(told(Kind::Text, "note-call", block(0), 22).unwrap().look().size, 4.0);
+    let called = at("e1", &[Step::Block(0), Step::Note(22)]);
+    assert_eq!(told(Kind::Note, "note-sign", called, 0).unwrap().look().size, 6.0);
+    assert_eq!(told(Kind::Text, "numbered-sign", block(1), 0).unwrap().look().colour, "#112233");
+    assert_eq!(told(Kind::Text, "todo-done-sign", block(2), 0).unwrap().look().size, 5.0);
+    // Where notes are called by their lines there is no number in the text, and that of the line stands before the note.
+    let mut by_line = small(300.0, 400.0, json!({}));
+    by_line.notes.lines = true;
+    let book = Book::new(read_in(&doc, &by_line, STYLE), by_line.clone());
+    looks_are_told(&book);
+    let signs = |kind: Kind| things(&book, 1, kind).remove(0).signs;
+    assert_eq!(signs(Kind::Text), []);
+    assert_eq!(signs(Kind::Note), [MapSign { style: "note-sign".into(), from: 0, to: 0, on: vec![(0, 0, 1)] }]);
 }
 
 #[test]

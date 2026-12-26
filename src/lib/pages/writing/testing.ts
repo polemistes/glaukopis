@@ -2,13 +2,15 @@
  * A page engine for the tests of writing on the pages: it sets the names and the paragraphs of a
  * project in letters that are all as wide, on pages of a few lines, and tells of them as the real one
  * does. Each element under the document stands in the running text, but for those that a box is given.
- * Under the text of the first page stands the line that its box prints itself, where one is given.
+ * Under the text of the first page stands the line that its box prints itself, where one is given. The first
+ * paragraph of an element has the small signs that are given.
  */
 
 import type {
   LettersLine,
   MapBox,
   MapLine,
+  MapSign,
   MapThing,
   Nearest,
   PageMap,
@@ -49,6 +51,7 @@ export class Set {
     boxes: readonly MapBox[] = [],
     writes?: TextPlace,
     onward?: readonly Inline[],
+    signs: readonly Omit<MapSign, 'on'>[] = [],
   ) {
     const own = new globalThis.Set(boxes.map((box) => box.said));
     let y = Infinity;
@@ -85,6 +88,8 @@ export class Set {
           into.things.push(thing);
         }
         thing.lines!.push(line);
+        if (JSON.stringify(place.steps) === JSON.stringify([{ block: 0 }]))
+          signed(thing, signs, line);
         thing.height = down + LINE - thing.y;
         this.lines.push({
           ...{
@@ -152,6 +157,19 @@ export class Set {
       best = { ...place, at, line };
     }
     return best;
+  }
+}
+
+/** Puts what of the signs is on the last line of a text among those that stand there. */
+function signed(thing: MapThing, signs: readonly Omit<MapSign, 'on'>[], { words }: MapLine) {
+  for (const sign of signs) {
+    const is = ([, , from, to]: MapLine['words'][number]) => from < sign.to && to > sign.from;
+    const first = words.findIndex(is);
+    if (first < 0) continue;
+    const all = (thing.signs ??= []);
+    let there = all.find(({ style }) => style === sign.style);
+    if (!there) all.push((there = { ...sign, on: [] }));
+    there.on.push([thing.lines!.length - 1, first, words.findLastIndex(is) + 1]);
   }
 }
 

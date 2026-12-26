@@ -95,7 +95,7 @@ pub use served::serving;
 pub use glaukopis_pages::{
     Adjusted, Asked, AskedOf, Booklet, BookletTold, BoxOn, BoxShown, By, Design, DesignShown, EmptyBox, FacingMap,
     Following, FontFamily, FontHas, FontUsed, ForType, Found, Given, InStep, Lack, Lacking, Laid, Laying, Leads,
-    LettersLine, Look, LookTold, Made, MapBox, MapCell, MapKind, MapLine, MapThing, Margins, Nearer, Nearest,
+    LettersLine, Look, LookTold, Made, MapBox, MapCell, MapKind, MapLine, MapSign, MapThing, Margins, Nearer, Nearest,
     NumbersHold, NumbersOf, NumbersTold, On, PageEdge, PageLaid, PageMap, PageNumbers, PageOf, PagesMade, Place,
     Repeats, Rule, Shape, Spot, Step, There, Thing, Trouble, Unheld, Untied, Whose, Why, font_families, font_file,
     font_has, known, said_of, settle_fonts,

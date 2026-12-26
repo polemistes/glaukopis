@@ -217,6 +217,7 @@ pages-style-new = Ny stil …
 pages-style-new-name = Navnet på den nye stilen
 pages-style-of-type = Stiler fra dokumenttypen
 pages-style-sign = { $style }, nummer
+pages-style-bullet = { $style }, punkt
 pages-style-after = { $style } etter { $after }
 pages-style-depth = { $style }, nivå { $depth }
 pages-style-lead = Første ord
@@ -227,6 +228,7 @@ pages-style-line-number = Linjenummer
 pages-style-running = Topp- og bunntekst
 pages-style-continued = Fortsettelse
 pages-style-note-call = Notenummer i teksten
+pages-style-todo-done = Gjøremål, ferdig
 pages-style-refmark = Tall i linjen
 
 # $length: et tall slik språket skriver det.

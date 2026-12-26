@@ -110,9 +110,6 @@ without a folder are in `crates/pages/src/`, in the folder of their part (`read/
 
 ## The types of document
 
-55. **The look of small signs has no place in the window**: the number of a note, *Figure 1.1* before a caption, the sign
-    of a list, the first words of a paragraph. The textbook, the report and the magazine use them, so they have looks
-    that a writer can neither make nor change. Where: `note-sign`, `caption-sign` and `lead` in the designs.
 56. **How a paragraph looks after one of a certain kind cannot be said in the window**, so the magazine has no large first
     letter after its standfirst. You were asked, and have not answered. Where: `after` in `reading.rs` does it.
 57. **Where poems go on after each other, one without a title has no more room before it than a stanza has**, and a stanza

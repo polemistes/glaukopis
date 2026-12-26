@@ -229,9 +229,10 @@ pages-waits-element = Drag an element here
 pages-style-new = New style…
 pages-style-new-name = Name of the new style
 pages-style-of-type = Document type styles
-# In the list of all styles of a document: the number or the sign before something ("Note, number"), a paragraph that
+# In the list of all styles of a document: the number or the sign before something ("Note, number", "List, bullet"), a paragraph that
 # stands right after another ("Verse after Speaker"), and something so deep ("List, level 2"); and what words are set in.
 pages-style-sign = { $style }, number
+pages-style-bullet = { $style }, bullet
 pages-style-after = { $style } after { $after }
 pages-style-depth = { $style }, level { $depth }
 pages-style-lead = First words
@@ -243,6 +244,7 @@ pages-style-running = Header and footer
 # The line that a box prints itself where its text goes on on another page, or comes from one: "Continued on page 5".
 pages-style-continued = Continued
 pages-style-note-call = Note number in the text
+pages-style-todo-done = To do, done
 pages-style-refmark = Inline number
 
 # $length: a number as the language writes it.

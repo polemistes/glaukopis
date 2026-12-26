@@ -21,8 +21,10 @@ import { cameFrom, facingAt, under } from './under';
 import {
   heldBy,
   inwards,
+  isLead,
   isPictureBox,
   isText,
+  outOfSign,
   renewed,
   same,
   stepOf,
@@ -41,6 +43,8 @@ export interface Point {
 
 /** What keeps what is taken to where the writer is, who writes on the pages: a text that changes all the time. */
 export interface Follows {
+  /** Where the cursor is, in the text as the pages have it. */
+  readonly head: Spot | null;
   /** The way to where the writer is now, in the pages as they are; nothing where that is on none. */
   now(): Promise<Way | null>;
 }
@@ -174,7 +178,20 @@ export class Taking {
   /** What a click at a point would take, where its map is there. */
   wouldTake(point: Point): Way | null {
     const [to] = this.#at(this.#ownNow(point));
-    return to ? inwards(this.taken, to) : null;
+    return to ? inwards(this.taken, this.#into(to)) : null;
+  }
+
+  /**
+   * The way to what is at a point, as far in as a click goes there: to a small sign of the text that is taken, or that
+   * the cursor is in, and of any other to the text. The first words of a paragraph are written in as the rest of it is,
+   * and are such a sign only where the cursor is in them already.
+   */
+  #into(to: Way): Way {
+    if (!to.sign || stepOf(inwards(this.taken, to)) !== 'sign') return outOfSign(to);
+    if (!isLead(to.sign)) return to;
+    const { from, to: end } = to.sign;
+    const head = this.follows?.head;
+    return head && from <= head.at && head.at <= end ? to : outOfSign(to);
   }
 
   /** The image that is in front at a point, where it stands in a text and is not all that its box has. */
@@ -191,7 +208,8 @@ export class Taking {
     const turn = this.#turn;
     const point = await this.#own(over);
     if (!point || turn !== this.#turn) return;
-    const [to] = this.#at(point);
+    const [there] = this.#at(point);
+    const to = there && this.#into(there);
     const goes = to ? inwards(this.taken, to) : null;
     // Into a text one goes with the cursor, which says so itself.
     this.inText = isText(goes) || (!!to && this.goesOn(to));
@@ -219,14 +237,16 @@ export class Taking {
   /**
    * A point of a page was clicked: what is in front there is taken, or what is a step further in. Over
    * when it is known. Where that is a text to write in, or the cursor goes on to it from another, nothing
-   * is taken by it: it gives the way to it, with the point on the page that it is of.
+   * is taken by it: it gives the way to it, with the point on the page that it is of. Without `signs` that is the
+   * text also where a small sign of it is, as of a click that marks a word.
    */
-  async press(pressed: Point): Promise<{ way: Way; point: Point } | null> {
+  async press(pressed: Point, signs = true): Promise<{ way: Way; point: Point } | null> {
     const turn = ++this.#turn;
     const point = await this.#own(pressed);
     if (!point || turn !== this.#turn) return null;
-    const [to] = this.#at(point);
-    if (!to) return null;
+    const [there] = this.#at(point);
+    if (!there) return null;
+    const to = signs ? this.#into(there) : outOfSign(there);
     this.point = point;
     if (this.goesOn(to)) return { way: to, point };
     const way = inwards(this.taken, to);
@@ -362,7 +382,7 @@ export class Taking {
 
   /** How what is taken is, with the words of a line or of a space, in which something is asked for; of an element how its name is. */
   async #told(way: Way): Promise<LookTold | AllTold | null> {
-    const { line, word, space, page, box } = way;
+    const { line, word, space, sign, page, box } = way;
     if (way.over === 'document') return this.#pages.all({ document: true });
     if (way.over === 'kind' && way.kind) return this.#pages.all({ style: way.kind.id });
     if (way.over === 'level' && way.level)
@@ -382,6 +402,7 @@ export class Taking {
     const letters = word ?? space ?? line;
     const cell = stepOf(way) === 'cell' ? { cell: way.cell } : {};
     const of = { ...place, kind, style, ...cell };
+    if (sign) return this.#pages.setting({ ...of, style: sign.style, at: cited ?? sign.from });
     const told = await this.#pages.setting({
       ...of,
       at: cited ?? letters?.from ?? 0,
@@ -474,7 +495,7 @@ export class Taking {
     const here = await on(still);
     if (here || !held) return here;
     // It has come to another page: to that of its line, or its first letter; a cell to that of what is in it.
-    const at = way.word?.from ?? way.line?.from ?? held.cited ?? 0;
+    const at = way.word?.from ?? way.line?.from ?? held.cited ?? way.sign?.from ?? 0;
     const { element: of, steps } = held.place;
     const into = way.cell && !way.thing ? [{ cell: way.cell }, { block: 0 }] : [];
     const spot = { element: of, steps: [...steps, ...into], at };

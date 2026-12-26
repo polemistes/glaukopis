@@ -36,7 +36,7 @@ import type { Adjusted, Adjustment } from '$lib/project/model/changing/designs';
 import { isMade, sameWay } from '$lib/project/model/spots';
 import { elementName, type About } from './told';
 import { hasPages, textOf } from './through/text-of';
-import { heldBy, stepOf, type There, type ThingOf, type Way } from './ways';
+import { heldBy, isLead, stepOf, type There, type ThingOf, type Way } from './ways';
 
 export type DialId = string;
 
@@ -398,6 +398,9 @@ export function targetOf({ way, map, there, drawn }: Taken): Target | null {
       return stretch('line', there?.line ? written(there.line) : null);
     case 'word':
       return stretch('words', way.word!);
+    // Of a sign that the program writes nothing is said alone; the first words of a paragraph are words.
+    case 'sign':
+      return isLead(way.sign!) ? stretch('words', way.sign!) : null;
     case 'space':
       return stretch('space', way.space!);
     default:

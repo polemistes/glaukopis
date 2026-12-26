@@ -186,6 +186,9 @@ pub use set::source::Kind as MapKind;
 /// A line of it.
 pub use tell::map::MapLine;
 
+/// A small sign in it that has a style of its own, as the number of a note.
+pub use tell::map::MapSign;
+
 /// A line of a text with the places in it where the cursor can stand.
 pub use tell::letters::LettersLine;
 

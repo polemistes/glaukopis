@@ -1118,7 +1118,7 @@ italic, bold, in capitals or in a colour, as the pages set it.
 words kinds, opens the same for any kind, of Glaukopis or your own: the look of
 a quotation can be said before there is a quotation in the document. **Styles**, in the
 panel beside the pages when nothing is selected, has these and everything else that
-has a look of its own, as the number of a note, the date of a title page or verse that
+has a look of its own, as the number of a note, the bullets of a list, the date of a title page or verse that
 stands after a speaker, by what it is called; press one, and it opens. **New style…** makes
 one, for the text of a box.
 
@@ -1391,7 +1391,10 @@ text is as small as it may be and the word still has no room.
 **Click** something on a page to select it. The first click selects the box that is
 there: the box of the text, one you have drawn, an image, a header. Click again to go
 further in: to the image or the table there, and in a table to the cell; and in a text the
-cursor is put where you click, and you write (see *Writing on the pages*). Where several things
+cursor is put where you click, and you write (see *Writing on the pages*). When the cursor is in a text,
+a click on a small sign of it selects that: the number of a note, before the note or in the text, or the
+bullet or the number of a point in a list. First words that look otherwise than the rest of
+their paragraph are selected by a click on them when the cursor is in them already. Where several things
 lie over each other, what is in front is selected, and words
 are reached through a box that has nothing in it; at the edge of a box it is that box. What a
 click would select is outlined under the pointer. Beside the boxes the page itself is selected.
@@ -1588,6 +1591,11 @@ beside its name, and **Fix** where it was asked for.
   *Chapter*, and **Page** for notes at the foot of the page or in the margin: each is then
   counted on the page where it is called. The text has no pages, and goes on counting them
   through the document there; so does a reference style that says *see note 5*.
+- **A small sign** has its font, its size, its weight, its colour and the rest of how letters look:
+  the number of a note, that number in the text, the bullet or the number of a point in a list, and the
+  first words of a paragraph that has **First words in small capitals**. What you say holds for all of the
+  same kind, and of first words it can be said **Only here** too. All of them are also under **Styles**,
+  in the panel when nothing is selected.
 - **A page** has its size and its margins, its columns, its ground and the grid its lines
   stand on. Where its design is another than that of the other pages, as of those that
   a chapter opens with, you choose between **Every page like this** and **All pages**.

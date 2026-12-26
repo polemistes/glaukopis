@@ -649,6 +649,19 @@ export interface MapCell {
 }
 
 /**
+ * A small sign in a text that has a style of its own: the number of a note, before it (`note-sign`) and where it is
+ * called (`note-call`), the sign or the number of a point in a list (`item-sign`), or the first words of a paragraph
+ * (`lead`). With the letters that it came from: one that stands before the text came from none, and has nought for both.
+ */
+export interface MapSign {
+  style: string;
+  from: number;
+  to: number;
+  /** Where it stands: the number of a line here, the first word of that which is of it, and the place after the last. */
+  on: [line: number, from: number, to: number][];
+}
+
+/**
  * What stands in a box. A table comes before what is in it: the paragraphs of
  * its cells are things of their own, each with its place, in which the steps
  * of the table come first and then that of its cell. A caption is a text as
@@ -673,6 +686,8 @@ export interface MapThing {
   scale?: number;
   /** Of a text: those of its lines that stand here. */
   lines?: MapLine[];
+  /** Of a text: the small signs in it that stand here. */
+  signs?: MapSign[];
   /** Of a table: those of its cells that stand here, what is printed again at the head of a page among them. */
   cells?: MapCell[];
 }
@@ -783,7 +798,7 @@ export interface EmptyBox {
 
 export type Margin = 'inner' | 'outer' | 'top' | 'foot';
 
-/** A text on a page whose look is asked for, as its map tells of it. */
+/** A text on a page whose look is asked for, as its map tells of it; or a small sign in it, by the style and the first letter of that (`MapSign`). */
 export interface LookAsked extends Spot {
   kind: MapThing['kind'];
   style: string;

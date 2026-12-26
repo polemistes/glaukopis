@@ -333,8 +333,16 @@ fn one_of_two_beside_each_other_that_is_drawn_in_a_box_of_its_own_leaves_the_oth
     let doc = of(vec![prose(10, 1), two, prose(10, 2)]);
     let said = json!({"carries": {"figure": "f"}, "outer": 0, "top": 300, "width": 100, "away": 6});
     let drawn = json!([{"id": "1", "element": "e1", "on": "box", "box": "x", "drawn": true, "said": said}]);
-    let there = book(&doc, &plain(json!({})), drawn, folder.path());
+    let d = plain(json!({}));
+    let there = book(&doc, &d, drawn.clone(), folder.path());
     maps_are_right(&doc, &there);
+    // Pages that follow it are as those made from the start, also where the box is let go of again.
+    let mut followed = book(&doc, &d, json!([]), folder.path());
+    for adjusted in [drawn, json!([])] {
+        let nearer: Nearer = serde_json::from_value(json!({ "adjusted": adjusted })).unwrap();
+        followed.follow(read_whole(&doc, &d, &nearer, STYLE, Some(folder.path().into())));
+        assert!(followed.pages == book(&doc, &d, adjusted, folder.path()).pages);
+    }
     let map = map::map(&there, 0);
     let seen = |name: &str| {
         let of = map.boxes.iter().find(|of| of.name == name).unwrap();
