@@ -341,6 +341,12 @@ describe('where one reads', () => {
       box([paragraph], own),
     );
     expect(firstUnder(texts, 0)).toEqual({ element: 'a', steps: [{ block: 0 }], at: 0 });
+    // A footer is the same on every page, and what stands beside the text is not.
+    const things = [text(2, 600, [line(100, 600, 4, 2)])];
+    const with_ = (more: Partial<MapBox>) =>
+      page(...map.boxes, box(things, { name: 'foot', carries: 'element', y: 600, ...more }));
+    expect(firstUnder(with_({}), 600)).toEqual({ element: 'a', steps: [{ block: 2 }], at: 4 });
+    expect(firstUnder(with_({ same: true }), 600)).toBeNull();
   });
 });
 

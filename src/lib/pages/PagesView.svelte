@@ -518,10 +518,8 @@
     const n = place.page;
     if (!standing || pages.read?.page === n) return;
     pages.read = null;
-    const told = await pages.map(n);
-    if (gone || !told || place.page !== n) return;
-    // What is the same on many pages, as the number of the page, does not tell which of them is read.
-    const map = { ...told, boxes: told.boxes.filter(({ same }) => !same) };
+    const map = await pages.map(n);
+    if (gone || !map || place.page !== n) return;
     // Of a page that ends before its middle, the first.
     const spot = firstUnder(map, (pages.pages[n - 1]?.height ?? 0) / 2) ?? firstUnder(map, 0);
     const text = spot?.element && project.stampOf(spot.element);

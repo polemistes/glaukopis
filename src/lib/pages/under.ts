@@ -376,13 +376,15 @@ export function cameFrom(way: Under | null): { spot: Spot; to: number } | null {
   return thing.lines ? null : { spot: { ...thing.place, at: 0 }, to: 0 };
 }
 
-/** The first letter that stands at or under a height of a page, in the order the page is read; nothing where none does. */
+/**
+ * The first letter that stands at or under a height of a page, in the order the page is read; nothing where none does. None
+ * of what is the same on every page, as a footer, which says of no page which it is.
+ */
 export function firstUnder(map: PageMap, y: number): Spot | null {
   // The running text before what stands beside it: a box that only carries something for the page is not what is read.
-  // And last what is the same on many pages, as the number of the page.
-  const after = (box: MapBox) => (box.carries === 'text' ? 0 : box.same ? 2 : 1);
-  for (const n of [0, 1, 2])
-    for (const box of map.boxes.filter((one) => after(one) === n))
+  const read = (box: MapBox) => box.carries === 'text';
+  for (const boxes of [map.boxes.filter(read), map.boxes.filter((b) => !read(b) && !b.same)])
+    for (const box of boxes)
       for (const thing of box.things) {
         // What is read of a table is what is in it.
         if (thing.y + thing.height <= y || thing.kind === 'table') continue;
