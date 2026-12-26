@@ -730,7 +730,8 @@ impl Part {
     }
 }
 
-/// What a person did for a document: wrote it, edited it, or translated it.
+/// What a person did for a document: wrote it, edited it, translated it, made
+/// its images, or what the writer calls it ([`Contributor::called`]).
 /// Stored as a word, so that other roles can come without changing the shape.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(rename_all = "lowercase")]
@@ -739,15 +740,20 @@ pub enum Role {
     Author,
     Editor,
     Translator,
+    Illustrator,
+    Other,
 }
 
-/// A person who had a part in a document, and which: the authors, the
-/// editors and the translators of a document are one list. An imported
-/// document's persons are its authors.
+/// A person who had a part in a document, and which: all of them are one
+/// list. An imported document's persons are its authors.
 #[derive(Debug, Clone, Default, PartialEq, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct Contributor {
     pub role: Role,
+    /// Of [`Role::Other`]: what it is in the writer's own words, *Photographer*,
+    /// *foreword by*, which are printed as they are before the name.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub called: Option<String>,
     pub name: String,
     pub affiliation: Option<String>,
     pub email: Option<String>,
@@ -857,6 +863,16 @@ impl Document {
     /// The translators who have a name, in their order.
     pub fn translators(&self) -> impl Iterator<Item = &Contributor> {
         self.in_role(Role::Translator)
+    }
+
+    /// The illustrators who have a name, in their order.
+    pub fn illustrators(&self) -> impl Iterator<Item = &Contributor> {
+        self.in_role(Role::Illustrator)
+    }
+
+    /// Those with a name whose role is in the writer's own words, in their order.
+    pub fn others(&self) -> impl Iterator<Item = &Contributor> {
+        self.in_role(Role::Other)
     }
 }
 
@@ -1059,6 +1075,9 @@ mod tests {
         let before: Document = serde_json::from_str(r#"{"authors": [{"name":"A. Scholar"}]}"#).unwrap();
         assert_eq!(before.contributors, vec![Contributor { name: "A. Scholar".into(), ..Default::default() }]);
         assert_eq!(serde_json::to_value(Role::Translator).unwrap(), "translator");
+        let other: Contributor =
+            serde_json::from_str(r#"{"role":"other","called":"Foreword by","name":"D. One"}"#).unwrap();
+        assert_eq!((other.role, other.called.as_deref()), (Role::Other, Some("Foreword by")));
     }
 
     #[test]

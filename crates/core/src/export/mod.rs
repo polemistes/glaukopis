@@ -412,6 +412,9 @@ pub struct Particulars {
     pub language: Option<String>,
     pub editors: Vec<String>,
     pub translators: Vec<String>,
+    pub illustrators: Vec<String>,
+    /// Those whose role is in the writer's own words, each with these before the name.
+    pub others: Vec<String>,
     /// The notes at the foot are those that were set against the rest, which
     /// stand at the end: they are lettered, to be told from the numbered ones.
     pub lettered_footnotes: bool,
@@ -432,6 +435,8 @@ fn particulars(doc: &Document, f: &Form) -> Particulars {
         language: doc.language.clone(),
         editors: doc.editors().map(|a| a.name.trim().to_owned()).collect(),
         translators: doc.translators().map(|a| a.name.trim().to_owned()).collect(),
+        illustrators: doc.illustrators().map(|a| a.name.trim().to_owned()).collect(),
+        others: doc.others().map(|a| format!("{} {}", a.called(), a.name.trim()).trim().to_owned()).collect(),
         lettered_footnotes: f.notes.at_end && doc.placed_notes().contains(&NotePlace::Foot),
         flows,
         tables,
@@ -474,21 +479,21 @@ fn styled(style: &str, blocks: Vec<Value>) -> Value {
 
 /// A title page, as it is on the pages (`crates/pages/src/read/made.rs`): the title, the
 /// subtitle, the authors in one line, the lines of their affiliations, the
-/// lines of the editors and the translators, and the date; nothing where
+/// lines of all others who had a part in it, and the date; nothing where
 /// there is nothing to say. For Word and Writer each is a paragraph in a style of its own.
 fn title_page(target: Target, converter: &Converter, of: made::Details) -> Vec<Value> {
     let language = converter.language;
     let title = converter.inlines(of.title);
     let authors = of.in_role(Role::Author);
-    let names = |role: Role| of.in_role(role).iter().map(|c| c.name.trim().to_owned()).collect::<Vec<_>>();
+    let names: Vec<String> = authors.iter().map(|c| c.name.trim().to_owned()).collect();
     let line = |words: Option<&str>| {
         words.map(str::trim).filter(|words| !words.is_empty()).map(|words| vec![words.to_owned()]).unwrap_or_default()
     };
     let lines = [
         ("Subtitle", line(of.subtitle)),
-        ("Author", line(Some(&joined(&names(Role::Author), language)))),
+        ("Author", line(Some(&joined(&names, language)))),
         ("Affiliation", affiliation_lines(&authors)),
-        ("Role", role_lines(&names(Role::Editor), &names(Role::Translator), language)),
+        ("Role", role_lines(of.contributors, language)),
         ("Date", line(of.date)),
     ];
     if title.is_empty() && lines.iter().all(|(_, lines)| lines.is_empty()) {
@@ -1092,11 +1097,13 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
         if !names.is_empty() {
             meta.insert("author".into(), meta_list(names.iter().map(|n| meta_text(n)).collect()));
         }
-        // The editors and the translators: the e-book's in its package, each
-        // with the role the package names them by; those at
-        // the head of Markdown as the page shows them.
+        // All others: the e-book's in its package, each with the role the
+        // package names them by, that of one who took part where the role is
+        // in the writer's own words; those at the head of Markdown as the
+        // page shows them.
         if target == Target::Epub {
             let roles = doc.editors().map(|c| (c, "edt")).chain(doc.translators().map(|c| (c, "trl")));
+            let roles = roles.chain(doc.illustrators().map(|c| (c, "ill"))).chain(doc.others().map(|c| (c, "ctb")));
             let list: Vec<Value> = roles
                 .map(|(c, role)| {
                     json!({"t": "MetaMap", "c": {"text": meta_text(c.name.trim()), "role": meta_string(role)}})
@@ -1106,7 +1113,13 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
                 meta.insert("contributor".into(), meta_list(list));
             }
         } else {
-            for (key, list) in [("editor", named(Role::Editor)), ("translator", named(Role::Translator))] {
+            let lists = [
+                ("editor", &about.editors),
+                ("translator", &about.translators),
+                ("illustrator", &about.illustrators),
+                ("contributor", &about.others),
+            ];
+            for (key, list) in lists {
                 if !list.is_empty() {
                     meta.insert(key.into(), meta_list(list.iter().map(|n| meta_text(n)).collect()));
                 }
@@ -1116,12 +1129,18 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
             meta.insert("date".into(), meta_text(d));
         }
     }
-    // The editors and the translators of a file of Word or Writer, in its
+    // All others than the authors of a file of Word or Writer, in its
     // properties: Pandoc writes what it is given and does
     // not know of as properties of the file's own, custom properties in
     // Word and user-defined ones in Writer, and sets nothing of it on a page.
     if matches!(target, Target::Docx | Target::Odt) {
-        for (key, list) in [("editor", &about.editors), ("translator", &about.translators)] {
+        let lists = [
+            ("editor", &about.editors),
+            ("translator", &about.translators),
+            ("illustrator", &about.illustrators),
+            ("contributor", &about.others),
+        ];
+        for (key, list) in lists {
             if !list.is_empty() {
                 meta.insert(key.into(), meta_text(&list.join("; ")));
             }

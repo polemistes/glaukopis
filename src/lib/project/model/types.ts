@@ -23,7 +23,7 @@ export interface Position {
 export type Side = 'left' | 'right';
 
 /** The roles, in the order their persons are printed and written. */
-export const ROLES: readonly Role[] = ['author', 'editor', 'translator'];
+export const ROLES: readonly Role[] = ['author', 'editor', 'translator', 'illustrator', 'other'];
 
 /**
  * What belongs to an element as a document. Shown only with
@@ -35,7 +35,7 @@ export interface DocumentSettings {
   /** When empty, the name of the element is the title. */
   title?: string;
   subtitle?: string;
-  /** The authors, the editors and the translators, in their order. */
+  /** The authors and all others who had a part in it, in their order. */
   contributors?: Contributor[];
   keywords?: string[];
   date?: string;

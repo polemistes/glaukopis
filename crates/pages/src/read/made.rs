@@ -514,14 +514,12 @@ impl<'a> Reader<'a> {
         }
         let language = self.language;
         let authors = of.in_role(Role::Author);
-        let names = |role: Role| of.in_role(role).iter().map(|c| c.name.trim().to_owned()).collect::<Vec<_>>();
+        let names: Vec<String> = authors.iter().map(|c| c.name.trim().to_owned()).collect();
         let mut line = |what: &str, words: &str| self.line(&format!("{TITLE_PAGE}-{what}"), words, place, items);
         line("subtitle", of.subtitle.unwrap_or_default());
-        line("authors", &joined(&names(Role::Author), language));
+        line("authors", &joined(&names, language));
         affiliation_lines(&authors).iter().for_each(|words| line("affiliation", words));
-        role_lines(&names(Role::Editor), &names(Role::Translator), language)
-            .iter()
-            .for_each(|words| line("roles", words));
+        role_lines(of.contributors, language).iter().for_each(|words| line("roles", words));
         line("date", of.date.unwrap_or_default());
     }
 

@@ -160,6 +160,7 @@
         email: c.email?.trim() || undefined,
         orcid: c.orcid?.trim() || undefined,
         role: c.role,
+        ...(c.role === 'other' ? { called: c.called?.trim() || undefined } : {}),
       }))
       .filter((c) => c.name);
 
@@ -322,6 +323,14 @@
                   options={roles}
                   ariaLabel={t('about-contributor-role', { number: i + 1 })}
                 />
+                {#if contributor.role === 'other'}
+                  <input
+                    class="called"
+                    bind:value={contributor.called}
+                    placeholder={t('about-role')}
+                    aria-label={t('about-contributor-called', { number: i + 1 })}
+                  />
+                {/if}
                 <input
                   bind:value={contributor.name}
                   placeholder={i === 0 && contributorsFrom
@@ -658,6 +667,13 @@
     grid-template-columns: max-content 1.2fr 1.2fr 1fr 0.8fr auto;
     gap: 5px;
     align-items: center;
+  }
+  /* What a contributor did in the writer's own words stands under *Other*, no wider than that. */
+  .contributor .called {
+    grid-row: 2;
+    grid-column: 1;
+    width: 0;
+    min-width: 100%;
   }
   .add {
     display: inline-flex;

@@ -238,14 +238,18 @@ const ROLE_PROPERTIES: Record<Role, string> = {
   author: 'AUTHORS',
   editor: 'EDITORS',
   translator: 'TRANSLATORS',
+  illustrator: 'ILLUSTRATORS',
+  other: 'CONTRIBUTORS',
 };
 
 /** The persons of a role, as a property says them; nothing where there are none. */
 function roleText(contributors: Contributor[] | undefined, role: Role): string | undefined {
   const people = (contributors ?? [])
     .filter((c) => c.role === role)
-    .map(({ role: _role, ...person }) => person);
-  return people.length ? authorsText(people) : undefined;
+    .map(({ role: _, ...person }) => person);
+  if (!people.length) return undefined;
+  // What each did is in the writer's own words, which nothing of the plain form is kept for.
+  return role === 'other' ? JSON.stringify(people) : authorsText(people);
 }
 
 /** The persons of a role, as a property says them: names, an affiliation after a `/`, an address in `<…>`, an ORCID after `orcid=`; JSON where that would not read back. */
@@ -269,7 +273,7 @@ function authorsText(people: Person[]): string {
     .join('; ');
 }
 
-function readAuthors(v: string): Person[] {
+function readAuthors(v: string): Omit<Contributor, 'role'>[] {
   if (v.startsWith('[')) {
     const got = jsonOf(v);
     if (Array.isArray(got))
@@ -277,6 +281,7 @@ function readAuthors(v: string): Person[] {
         .filter((p) => p && typeof p.name === 'string')
         .map((p) => ({
           name: p.name,
+          ...(typeof p.called === 'string' ? { called: p.called } : {}),
           ...(typeof p.affiliation === 'string' ? { affiliation: p.affiliation } : {}),
           ...(typeof p.email === 'string' ? { email: p.email } : {}),
           ...(typeof p.orcid === 'string' ? { orcid: p.orcid } : {}),
@@ -453,7 +458,7 @@ export function readProperties(lines: string[]): ReadProperties {
   };
   const d = out.document;
   /** The persons of each role, which are one list after, in the order of the roles. */
-  const persons: Partial<Record<Role, Person[]>> = {};
+  const persons: Partial<Record<Role, Omit<Contributor, 'role'>[]>> = {};
   for (const line of lines) {
     const m = /^\s*:([^:\s]+):(?:\s+(.*))?$/.exec(line);
     if (!m) {
@@ -535,6 +540,12 @@ export function readProperties(lines: string[]): ReadProperties {
         break;
       case 'TRANSLATORS':
         persons.translator = readAuthors(raw);
+        break;
+      case 'ILLUSTRATORS':
+        persons.illustrator = readAuthors(raw);
+        break;
+      case 'CONTRIBUTORS':
+        persons.other = readAuthors(raw);
         break;
       case 'DATE':
         d.date = v;

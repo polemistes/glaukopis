@@ -3125,8 +3125,9 @@ chosen, each a step of undo; the details are kept with **Save**.
 **Details** is what a title block prints, and what the files carry as
 metadata: the **title**, which is the element's name until one is written, and
 shows the name in its place meanwhile; the **subtitle**; the **contributors**,
-each with a role, **Author**, **Editor** or **Translator**, chosen before the
-name, and an affiliation, e-mail and ORCID; the **date**, as it is to be
+each with a role chosen before the name, **Author**, **Editor**, **Translator**, **Illustrator**, or
+**Other**, which you write yourself (*Photographer*, *Foreword by*) and which is printed before the
+name as you wrote it, and an affiliation, e-mail and ORCID; the **date**, as it is to be
 printed; the **keywords**, separated by commas, counted against what the
 document type allows; and the **identifiers**, ISBN, edition, publisher, place
 and DOI, and any other you name, such as an ISSN. **Add a contributor** adds a
@@ -3288,17 +3289,19 @@ elements stand in the tree, in Word, Writer, LaTeX and the web page as in the
 PDF, and what has no element is left out of them all. In the title block the
 authors stand under the title, with their affiliations; then a line for the
 editors, *Edited by …*, and one for the translators, *Translated by …*, or one
-line, *Edited and translated by …*, where the same persons did both; where
-there is no author, these lines stand in the authors' place. The words are
+line, *Edited and translated by …*, where the same persons did both; one for the
+illustrators, *Illustrated by …*; and one for each role that you wrote yourself, with
+your words before the names, as they are. Where
+there is no author, these lines stand in the authors' place. The other words are
 those of the language of the document: *Oversatt av …* in a Norwegian one. The
 title and the authors are in the file's own properties all the same, where a
 word processor, a browser or a reader of PDFs shows them: every author, also
 where the title block shows none, unless the document is anonymized; Word and
-Writer name the editors and the translators among the file's own properties
-too. The e-book has them all in its package, the editors and the translators
-with their roles, and a Markdown file at its head, which has no page to place
-a title block on. In Word and Writer the lines of the editors and the
-translators are in the paragraph style *Role*, beside *Author*.
+Writer name the others among the file's own properties
+too. The e-book has them all in its package, each
+with a role, and a Markdown file at its head, which has no page to place
+a title block on. In Word and Writer the lines of all but the
+authors are in the paragraph style *Role*, beside *Author*.
 
 #### A PDF for a printing press, an archive or a booklet
 

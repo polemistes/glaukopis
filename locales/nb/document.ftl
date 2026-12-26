@@ -41,6 +41,7 @@ document-sample-argues = hevder noe annet.
 document-edited-by = Redigert av {"{}"}
 document-translated-by = Oversatt av {"{}"}
 document-edited-and-translated-by = Redigert og oversatt av {"{}"}
+document-illustrated-by = Illustrert av {"{}"}
 document-names-between = ,{" "}
 document-names-last = {" "}og{" "}
 document-poem = Dikt

@@ -304,6 +304,8 @@ fn told() -> Document {
         person("Bo Wren", Role::Author, "Bergen"),
         person("Cy Rook", Role::Author, "Oslo"),
         person("Di Jay", Role::Translator, ""),
+        person("Eli Tern", Role::Illustrator, ""),
+        Contributor { called: Some("foreword by".into()), ..person("Fay Rail", Role::Other, "") },
     ];
     doc.date = Some("1979".into());
     doc.keywords = vec!["wrath".into(), " ".into(), "heroes".into()];
@@ -343,6 +345,8 @@ fn a_title_page_tells_what_the_details_have_each_in_its_style() {
             "title-page-affiliation| Bergen",
             "title-page-affiliation| Oslo",
             "title-page-roles| Translated by Di Jay",
+            "title-page-roles| Illustrated by Eli Tern",
+            "title-page-roles| foreword by Fay Rail",
             "title-page-date| 1979",
         ]
     );

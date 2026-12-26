@@ -3,6 +3,7 @@
 import type { Block, Inline } from './text';
 import { call } from './backend';
 import type { FontFamily, PagesRequest } from './pages';
+import type { Contributor } from './people';
 import type { Template } from './templates';
 
 export interface Tool {
@@ -143,15 +144,8 @@ export interface ExportPart {
  */
 export type ExportPlaced = { part: number } | { sections: [number, number] };
 
-export interface ExportAuthor {
-  name: string;
-  affiliation?: string;
-  email?: string;
-  orcid?: string;
-}
-
 /** A person of the document, with what they did for it. */
-export type ExportContributor = ExportAuthor & { role: 'author' | 'editor' | 'translator' };
+export type ExportContributor = Contributor;
 
 export interface ExportReference {
   id: string;
@@ -164,7 +158,7 @@ export interface ExportReference {
 export interface ExportDocument {
   title: Inline[];
   subtitle?: string;
-  /** The authors, the editors and the translators, in their order. */
+  /** The authors and all others who had a part in it, in their order. */
   contributors: ExportContributor[];
   /** Whether nothing made of it names a contributor. */
   anonymous?: boolean;

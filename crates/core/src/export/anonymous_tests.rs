@@ -16,6 +16,7 @@ use glaukopis_pages::laid_over;
 fn person(role: Role, name: &str) -> Contributor {
     Contributor {
         role,
+        called: (role == Role::Other).then(|| format!("{name} by")),
         name: name.into(),
         affiliation: Some(format!("The House of {name}")),
         email: Some(format!("{}@example.org", name.to_lowercase())),
@@ -24,7 +25,8 @@ fn person(role: Role, name: &str) -> Contributor {
 }
 
 /// The names there are, of the document and of its chapter, and who the photograph says took it.
-const NAMES: [&str; 5] = ["Zzauthor", "Zzeditor", "Zztranslator", "Zzchapter", "Someone"];
+const NAMES: [&str; 7] =
+    ["Zzauthor", "Zzeditor", "Zztranslator", "Zzillustrator", "Zzforeword", "Zzchapter", "Someone"];
 
 /// A document with a title block at its head and one of a chapter, the
 /// names in its header and its footer, and a photograph that says who took it.
@@ -34,6 +36,8 @@ fn document(photo: &str) -> Request {
         person(Role::Author, "Zzauthor"),
         person(Role::Editor, "Zzeditor"),
         person(Role::Translator, "Zztranslator"),
+        person(Role::Illustrator, "Zzillustrator"),
+        person(Role::Other, "Zzforeword"),
     ];
     document.sections[1].blocks.push(Block::Figure {
         id: String::new(),
@@ -153,5 +157,5 @@ fn what_is_for_readers_is_the_document_itself_unless_it_is_anonymized() {
     assert!(given.document.contributors.is_empty());
     let about = given.document.sections.iter().find_map(|s| s.made.as_ref()?.about.as_ref()).unwrap();
     assert!(about.contributors.is_empty() && !about.title.is_empty());
-    assert_eq!(r.document.contributors.len(), 3, "the document keeps its contributors");
+    assert_eq!(r.document.contributors.len(), 5, "the document keeps its contributors");
 }

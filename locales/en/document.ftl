@@ -53,12 +53,13 @@ document-appendix = Appendix
 document-sample-see = see
 document-sample-argues = argues otherwise.
 
-## The contributors: the lines of the editors and the translators on the title
+## The contributors: the lines of the editors, the translators and the illustrators on the title
 ## page; the braces stand for their names.
 
 document-edited-by = Edited by {"{}"}
 document-translated-by = Translated by {"{}"}
 document-edited-and-translated-by = Edited and translated by {"{}"}
+document-illustrated-by = Illustrated by {"{}"}
 # Between the names of the editors or the translators in the title block,
 # and before the last of them: "A, B and C". A space is written {" "}.
 document-names-between = ,{" "}

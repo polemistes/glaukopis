@@ -151,7 +151,7 @@ try {
      s.dispatchEvent(new Event('change', { bubbles: true }));
      return was + ' ' + Array.from(s.options).map((o) => o.textContent.trim()).join(',');`,
   );
-  check('a new contributor is an author until told otherwise, among three roles', roles === 'author Author,Editor,Translator', roles);
+  check('a new contributor is an author until told otherwise, among all roles', roles === 'author Author,Editor,Translator,Illustrator,Other', roles);
   await app.type('dialog[open] input[aria-label="Name of contributor 2"]', 'T. Translator');
   await app.screenshot('export-1-details');
   await app.closeAbout(true);

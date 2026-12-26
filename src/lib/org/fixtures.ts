@@ -627,6 +627,8 @@ export function everything(): OrgProject {
             { name: 'Ben Hall', role: 'editor' },
             { name: 'Cleo Dale', affiliation: 'Bergen', role: 'translator' },
             { name: 'Ann Smith', role: 'translator' },
+            { name: 'Dag Lie', affiliation: 'Oslo', role: 'illustrator' },
+            { name: 'Eva Moe', role: 'other', called: 'Foreword by' },
           ],
           keywords: ['tragedy', 'the Argo'],
           date: '431 BC',

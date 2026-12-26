@@ -70,6 +70,13 @@ about-contributor-role = Role of contributor { $number }
 about-role-author = Author
 about-role-editor = Editor
 about-role-translator = Translator
+about-role-illustrator = Illustrator
+# Any other role, which is then written in a field under it.
+about-role-other = Other
+# Grey in that field: what the contributor did, in the writer's own words.
+about-role = Role
+# The same field, told to those who cannot see it.
+about-contributor-called = Role of contributor { $number } in your own words
 about-contributor-name = Name of contributor { $number }
 about-contributor-affiliation = Affiliation of contributor { $number }
 about-contributor-email = E-mail of contributor { $number }

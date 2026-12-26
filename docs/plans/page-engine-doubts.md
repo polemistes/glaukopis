@@ -157,8 +157,6 @@ Found in the same notes. They are here only so as not to be lost.
 94. **Several elements can be chosen in the diagram, not in the list.**
 95. **A reference style that comes alone from another computer is not seen in open windows.** Where:
     `crates/core/src/sync/engine.rs`.
-96. **An illustrator cannot be named** among those who made a document. Where: `Role` in
-    `crates/document/src/lib.rs`.
 97. **Danish, German, French, Italian, Japanese and Swedish each lack some 1,340 of the window's 5,710 words**, and the
     other languages more.
 99. **The guide**: Help is turned off, and its script asks for a chapter that is gone. Where: `e2e/help.mjs`.

@@ -548,7 +548,7 @@ export function searchProject(
       const details = [
         d.title,
         d.subtitle,
-        ...(d.contributors ?? []).flatMap((c) => [c.name, c.affiliation, c.email]),
+        ...(d.contributors ?? []).flatMap((c) => [c.called, c.name, c.affiliation, c.email]),
         (d.keywords ?? []).join(', '),
         d.date,
       ].filter((x): x is string => typeof x === 'string' && !!x.trim());
