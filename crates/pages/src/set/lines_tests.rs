@@ -320,6 +320,34 @@ fn tabs_go_to_their_places() {
 }
 
 #[test]
+fn what_finds_no_room_at_a_tab_ends_at_its_place_on_the_next_line() {
+    let end = Tab { at: 200.0, align: Align::End, ..Tab::default() };
+    let start = Tab { at: 30.0, ..Tab::default() };
+    // Where the last line begins, what stands on it, and where that ends.
+    let last = |text: &str, tabs: Vec<Tab>, hanging: f64| {
+        let more = Look { align: Align::Start, hang: 0.0, hyphenate: false, indent_hanging: hanging, tabs, ..look() };
+        let m = measured(text, more);
+        let lines = whole(&m, 200.0);
+        assert_eq!(lines.len(), 2, "{text:?}");
+        let set = m.set(&lines[1]);
+        let word = set.places.iter().find(|p| p.start > text.rfind('\t').unwrap()).unwrap().x;
+        (word, lines[1].room.x + set.start + set.width)
+    };
+    let verse = "Love-thoughts lie rich when canopied with";
+    for hanging in [0.0, 21.0] {
+        for between in ["\t", " \t", "\t\t"] {
+            for tabs in [vec![end.clone()], vec![start.clone(), end.clone()]] {
+                let (word, ends) = last(&format!("{verse}{between}Exeunt"), tabs, hanging);
+                assert!(word > 100.0 && (ends - 200.0).abs() < 0.02, "{between:?} {hanging} {word} {ends}");
+            }
+        }
+        // What only begins at its place begins its line, as every other word.
+        let (word, _) = last(&format!("{verse}\tExeunt"), vec![start.clone()], hanging);
+        assert!(word.abs() < 0.02, "{word}");
+    }
+}
+
+#[test]
 fn the_dots_of_all_lines_stand_under_each_other() {
     let tab = Tab { align: Align::End, fill: ".".into(), past: true, ..Tab::default() };
     let look = Look { align: Align::Start, hang: 0.0, indent_end: 30.0, tabs: vec![tab], ..look() };

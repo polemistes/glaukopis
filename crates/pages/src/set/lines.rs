@@ -931,7 +931,7 @@ impl Measured {
             if c.kind == Kind::Tab {
                 // What comes after it stands by itself, and not right after the letters before it.
                 out.last = None;
-                width = self.tab(x, begin + hung.0, &clusters[n + 1..], line.room.width, &mut out, look);
+                width = self.tab(x, begin + hung.0, &clusters[n..], line, &mut out, look);
             }
             match c.kind {
                 Kind::Thing => {
@@ -962,12 +962,14 @@ impl Measured {
 
     /// Where a tab leads that stands so far into its line, with so much after
     /// it up to the next: what it goes to, if that is said, where from the
-    /// start of the line that is, and how wide the tab is.
-    fn stop(&self, x: f64, rest: f64, room: f64, look: &Look) -> (Option<&Tab>, f64, f64) {
+    /// start of the line that is, and how wide the tab is. One that came down
+    /// from the line before with what stands at it (`ends`) goes on to where
+    /// that ends or has its middle, as it did there.
+    fn stop(&self, x: f64, rest: f64, room: f64, look: &Look, down: bool) -> (Option<&Tab>, f64, f64) {
         // A tab at nought from the start, or past the room, is at the end of the line.
         let end = |t: &Tab| room + if t.past { self.ready.look.indent_end } else { 0.0 };
         let at = |t: &Tab| if t.at <= 0.0 || t.at > end(t) { end(t) } else { t.at };
-        let tab = self.ready.look.tabs.iter().find(|t| at(t) > x + 0.5);
+        let tab = self.ready.look.tabs.iter().find(|t| at(t) > x + 0.5 && (!down || takes_before(t)));
         let at = tab.map_or_else(|| (x / 36.0).floor() * 36.0 + 36.0, at);
         let until = match tab.map(|t| t.align) {
             Some(Align::End) => at - rest,
@@ -988,17 +990,25 @@ impl Measured {
             x += width(at, n);
             left = left.min(room - x);
             let rest = width(n + 1, tabs.peek().copied().unwrap_or(to));
-            let (tab, _, wide) = self.stop(x, rest, room, self.look(self.cluster(n)));
+            let tab = self.cluster(n);
+            let (tab, _, wide) = self.stop(x, rest, room, self.look(tab), n == from && self.came_down(tab));
             end = room + if tab.is_some_and(|t| t.past) { self.ready.look.indent_end } else { 0.0 };
             (x, at) = (x + wide, n + 1);
         }
         left.min(end - x - width(at, to))
     }
 
-    /// How wide a tab is that begins at `x`, with what fills it.
-    fn tab(&self, x: f64, from: f64, after: &[&Cluster], room: f64, out: &mut SetLine, look: &Arc<Look>) -> f64 {
+    /// Whether a tab that a line begins with stands after something in the line before.
+    fn came_down(&self, tab: &Cluster) -> bool {
+        self.ready.text[..tab.start].trim_end_matches(' ').chars().next_back().is_some_and(|c| c != '\n')
+    }
+
+    /// How wide a tab is that begins at `x`, the first of so many clusters, with what fills it.
+    fn tab(&self, x: f64, from: f64, all: &[&Cluster], line: &Line, out: &mut SetLine, look: &Arc<Look>) -> f64 {
+        let (tab, after) = (all[0], &all[1..]);
+        let down = tab.start == line.start && self.came_down(tab);
         let rest: f64 = after.iter().take_while(|c| c.kind != Kind::Tab).map(|c| c.width).sum();
-        let (tab, at, width) = self.stop(x - from, rest, room, look);
+        let (tab, at, width) = self.stop(x - from, rest, line.room.width, look, down);
         let Some(fill) = tab.map(|t| &t.fill).filter(|fill| !fill.is_empty()) else { return width };
         let sign = letters::sign(fill, look, key_of(look));
         let step = sign.2.max(1.0) * if fill.trim() == "." { 2.0 } else { 1.0 };
@@ -1313,11 +1323,17 @@ fn hyphen(ready: &Ready, at: usize) -> Arc<(Ready, Shaped, f64)> {
     }
 }
 
+/// Whether something of what stands at a tab stands before the place that it leads to.
+fn takes_before(tab: &Tab) -> bool {
+    matches!(tab.align, Align::End | Align::Middle)
+}
+
 /// The places where the lines of a paragraph may end.
 fn ends(ready: &Ready) -> Vec<End> {
     let text = &ready.text;
     let mut out: Vec<End> = Vec::new();
     let whole = |at: usize| ready.places.whole.iter().any(|w| w.start < at && at < w.end);
+    let takes_down = ready.look.tabs.iter().any(takes_before);
     let plain = |at: usize, next: usize| End {
         at,
         next,
@@ -1345,8 +1361,10 @@ fn ends(ready: &Ready) -> Vec<End> {
             continue;
         }
         let at = text[..next].trim_end_matches([' ', '\t', '\u{200b}']).len();
+        // What ends at a place, or has its middle there, goes down to the next line with the tab that leads to it.
+        let tab = if takes_down { text[at..next].rfind('\t') } else { None };
         if at > 0 {
-            out.push(plain(at, next));
+            out.push(plain(at, tab.map_or(next, |tab| at + tab)));
         }
     }
     for (begin, word) in text.split_word_bound_indices() {
