@@ -7,22 +7,27 @@
   const standing: ProjectActions[] = [];
   const last = () => standing[standing.length - 1];
 
-  // For the tests of the running application, which cannot answer the dialog
-  // that chooses a file; only when the harness asks for it.
-  testHook('__glaukopisOrg', { open: (path: string) => last().openOrgAt(path) });
-  // The window of Import notes…, opened at a folder or a file of notes as if it had been chosen there.
-  testHook('__glaukopisNotes', {
-    import: (path: string) => (last().importingNotes = { path }),
-  });
-  testHook('__glaukopisMindMaps', {
-    open: (path: string) => last().openMindMapAt(path),
-    /** Saves the project of that name, which may be the one open, as a mind map at `path`. */
-    save: (name: string, path: string) => {
-      const p = projects.list.find((x) => x.name === name);
-      return p ? last().saveMindMapAt(p, path, true) : Promise.reject(new Error(`no ${name}`));
-    },
-    fromDocument: (path: string) => last().fromDocument(path),
-  });
+  /**
+   * For the tests of the running application, which cannot answer the dialog
+   * that chooses a file; only when the harness asks for it. Set as a host
+   * comes, so that what they ask for is there to be done.
+   */
+  function hooks() {
+    testHook('__glaukopisOrg', { open: (path: string) => last().openOrgAt(path) });
+    // The window of Import notes…, opened at a folder or a file of notes as if it had been chosen there.
+    testHook('__glaukopisNotes', {
+      import: (path: string) => (last().importingNotes = { path }),
+    });
+    testHook('__glaukopisMindMaps', {
+      open: (path: string) => last().openMindMapAt(path),
+      /** Saves the project of that name, which may be the one open, as a mind map at `path`. */
+      save: (name: string, path: string) => {
+        const p = projects.list.find((x) => x.name === name);
+        return p ? last().saveMindMapAt(p, path, true) : Promise.reject(new Error(`no ${name}`));
+      },
+      fromDocument: (path: string) => last().fromDocument(path),
+    });
+  }
 </script>
 
 <script lang="ts">
@@ -59,6 +64,7 @@
 
   onMount(() => {
     standing.push(actions);
+    hooks();
     return () => standing.splice(standing.indexOf(actions), 1);
   });
 </script>

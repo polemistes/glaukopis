@@ -339,8 +339,10 @@ export class Sides {
     // Another project in this side: a side of its own, so that what showed the old one is let go.
     // What the old one had beside it, its tabs or its second view, goes with it.
     if (isMap(side) && other?.project === side.project) spec.freed = true;
-    // A list that stood alone comes back beside the project, where it was left with one.
+    // A list that stood alone comes back beside the project, where it was left with one; and so it does
+    // where another is pressed before the first has come.
     if (isList(side) && !other) spec.took = side;
+    if (isMap(side) && side.took && !other) spec.took = side.took;
     this.#replace(i, spec);
   }
 
@@ -592,7 +594,7 @@ export class Sides {
     this.focus(key);
   }
 
-  /** The element in view of the active side shown the other way in a second side. */
+  /** The element in view of the active side shown the other way in a second side, where the other stood; the first keeps its place and the focus. */
   bothWays() {
     const side = this.active;
     if (!isMap(side)) return;
@@ -605,8 +607,8 @@ export class Sides {
       mode: side.mode === 'diagram' || side.mode === 'pages' ? 'text' : 'diagram',
       outline: false,
     };
-    this.sides = [side, spec];
-    this.focused = 0;
+    if (this.sides.length < 2) this.sides = [side, spec];
+    else this.#replace(1 - this.index, spec);
     this.#follow();
   }
 

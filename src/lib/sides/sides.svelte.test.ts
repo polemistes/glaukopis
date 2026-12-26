@@ -657,6 +657,30 @@ describe('a list in a side', () => {
     expect(drawn(s)).toBe('[c] | b');
   });
 
+  it('gives way to the second view of the text, which keeps its place, and is remembered as it was', () => {
+    const s = new Sides(new FakeSources());
+    s.openList(ovens);
+    s.beside('a', 'x', 'text');
+    const text = s.active!.key;
+    s.bothWays();
+    expect(drawn(s)).toBe('a | [a]');
+    expect(s.sides[1].key).toBe(text);
+    s.openList({ view: 'files' });
+    s.showList('references');
+    expect(drawn(s)).toBe('[references ovens] | a');
+  });
+
+  it('comes back beside the document that is pressed after another that had not come yet', () => {
+    const s = new Sides(new FakeSources());
+    s.openList(ovens);
+    const list = s.active!.key;
+    s.open('a');
+    s.open('b');
+    s.arrived(s.active!.key, { kind: 'references', collection: null });
+    expect(drawn(s)).toBe('references ovens | [b]');
+    expect(s.byKey(list)).toBeDefined();
+  });
+
   it('leaves the other alone in the window as either is closed', () => {
     const s = new Sides(new FakeSources());
     s.open('a');

@@ -20,9 +20,9 @@ keys-place-files = Blant filene
 
 ## Hva de gjør
 
-keys-projects = Dokumentene
-keys-library = Referansene
-keys-files = Filene
+keys-projects = Listen over dokumenter
+keys-library = Listen over referanser
+keys-files = Listen over filer
 keys-settings = Innstillinger
 keys-help = Hjelp
 keys-search-everything = Søk gjennom alt

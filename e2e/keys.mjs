@@ -45,8 +45,9 @@ try {
   await app.keys('refer');
   await sleep(150);
   await app.screenshot('keys-2-palette');
-  const first = await app.exec(`return document.querySelector('dialog[open] li.active .label')?.textContent.trim()`);
-  check('Ctrl+K finds what is to be done by its name', first === 'References', first);
+  const found = await app.exec(`return Array.from(document.querySelectorAll('dialog[open] li .label')).map((l) => l.textContent.trim())`);
+  check('Ctrl+K finds what is to be done by its name, the list and the tab of the pane told apart', found[0] === 'The list of references' && found.includes('References'), found.join(' | '));
+  for (let i = 0; i < found.indexOf('References'); i++) await app.press('ArrowDown');
   await app.press('Enter');
   await app.waitGone('dialog[open]');
   await app.waitFor('.panel[aria-label="References"]', 3000);

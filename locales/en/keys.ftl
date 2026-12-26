@@ -23,9 +23,9 @@ keys-place-files = Among the files
 
 ## What they do
 
-keys-projects = The documents
-keys-library = The references
-keys-files = The files
+keys-projects = The list of documents
+keys-library = The list of references
+keys-files = The list of files
 keys-settings = Settings
 keys-help = Help
 keys-search-everything = Search through everything
