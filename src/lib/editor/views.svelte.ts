@@ -245,6 +245,11 @@ export class FootnoteView implements NodeView {
     noteViews.set(this.dom, this);
     this.dom.addEventListener(OPEN, this.#asked);
     this.dom.addEventListener(SHOW, this.#shown);
+    // Pressed with Shift, its words here would be selected together with those in the panel, from where the cursor is
+    // there: what is written then would take the place of the whole note, and of it alone.
+    this.dom.addEventListener('mousedown', (event) => {
+      if (event.shiftKey && this.#inner) event.preventDefault();
+    });
     this.#number();
   }
 
