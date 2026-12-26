@@ -27,12 +27,12 @@ way. Three things decide it:
 | 1, done | The sketch of how one works with the pages, tried and judged by the owner | `working-with-the-pages.md`, step 2 | |
 | 3, done | What the page engine is to be able to do | `working-with-the-pages.md`, step 3 | |
 | 4, done | The window with the pages | `working-with-the-pages.md`, step 4 | |
-| 5, built | References and files as two places, and any view in a side | `references-and-files.md`, with a sketch | its sketch with 3 and 4 |
-| 6 | A cross-reference to a place in the text | below | with 5 |
+| 5, done | References and files as two places, and any view in a side | `references-and-files.md`, with a sketch | its sketch with 3 and 4 |
+| 6 | A cross-reference to a place in the text | `a-place-in-the-text.md` | |
 | 7 | The other kinds of file, and a part printed alone | below | |
 | 8 | The whole gone through: every test and script, the guide, and the owner's own trial | | |
 
-- **5 is built** (2026-12-26), and goes into `main` when the owner has tried it. **6 is next.**
+- **5 is done**: the owner has tried it (2026-12-26). **6 is being built.**
 - **7 waits until the pages and the PDF are as they should be** (the owner, 2026-12-24).
 
 Each goes into `main` when it is finished.
@@ -68,13 +68,8 @@ On the disk they stand as they did: `library.bib` and `collections.json` for the
 
 ## A cross-reference to a place in the text
 
-The owner's wish, 2026-12-23. Today a cross-reference points to an image, a table, an equation or an
-element, and to nothing within a text.
-
-- **Words can be selected and made a target.** The cross-reference then shows the number of the page
-  they stand on, as they have neither a number nor a name of their own.
-- **The place follows the words** when the text is changed, as that of a comment does.
-- **Where the words are deleted**, it is shown as **?** in red, as for other things that are gone.
+The owner's wish, 2026-12-23: that words can be selected and made a target, which a cross-reference then shows the number
+of the page of. **Its plan is `a-place-in-the-text.md`**, settled with the owner 2026-12-26.
 
 ## The other kinds of file, and a part printed alone
 

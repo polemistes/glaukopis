@@ -1,7 +1,7 @@
 # References and files as two places
 
-A plan, written 2026-12-25 and settled with the owner 2026-12-26. **All seven steps are built, 2026-12-26, on the
-branch `modular`.** What is left is that the owner tries it; then it goes into `main`. Its place among all that is to be
+A plan, written 2026-12-25 and settled with the owner 2026-12-26. **All seven steps are built, and
+the owner has tried it, 2026-12-26.** Its place among all that is to be
 done is step 5 of `the-rest-of-the-program.md`. How it is now is said by the `README.md` of each part and by the guide,
 and where they differ from this file, they hold.
 

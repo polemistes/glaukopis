@@ -15,9 +15,9 @@ the others (the owner, 2026-12-22): the page engine, the window and the core
 (`docs/plans/page-engine-by-itself.md`, `docs/plans/dividing-the-rest.md`). What
 is left to do, and its order, is in `docs/plans/the-rest-of-the-program.md`, and
 how one works with the pages in `docs/plans/working-with-the-pages.md`. References and
-files as two places, `docs/plans/references-and-files.md`, is built, and waits for the owner to
-try it. The work is done on the branch `modular`, which goes into `main` after each finished step.
-The owner says when each step begins, and nothing of it is built before. What is not done, not right or not certain about
+files as two places, `docs/plans/references-and-files.md`, is done. A cross-reference to
+a place in the text, `docs/plans/a-place-in-the-text.md`, is being built. The work is
+done on the branch `modular`, which goes into `main` after each finished step. The owner says when each step begins, and nothing of it is built before. What is not done, not right or not certain about
 the pages is in `docs/plans/page-engine-doubts.md`: the owner decides about each,
 and nothing of it is mended before.
 
@@ -59,7 +59,7 @@ unchanged.
   are needed. `docs/guide.md` is the user's guide.
 
 **History is not a guide to how things should be.** `docs/old/`, `docs/adr/`,
-`docs/brief.md`, `PLAN.md` and every plan but the six named above tell how the
+`docs/brief.md`, `PLAN.md` and every plan but the seven named above tell how the
 program came to be; much in them has been replaced since. Look there only for
 the reason of something you are about to change and cannot explain, and then
 only for that. `docs/archive/` is never opened, listed or searched unless the
@@ -75,7 +75,9 @@ written where it holds, in the text of the part, as if it had always been so.
 - **The plain, conventional interface first.** Things are named, not
   described: *Caption*, *Zoom in*. Few words, no hints, no tooltip that
   repeats its button. A help text is there only where one could not use the
-  thing without it. An action on a project never requires closing it first.
+  thing without it. An input field has no example in it: what stands grey in one
+  names the field, or says what holds while it is empty. An action on a project
+  never requires closing it first.
 - **Words.** Every word the user sees is a Fluent message, written in English
   and Bokmål together: `t('…')` in the window, `tr!("core-…")` in the core.
   An image is called *image*, never *picture*: in the interface, the guide, the plans
