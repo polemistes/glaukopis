@@ -1,8 +1,9 @@
 <script lang="ts">
   /**
    * The cursor and what is marked, drawn over the picture of a page where the
-   * letters stand on it, turned as their line is. Only on the screen: the pages
-   * themselves have nothing of it.
+   * letters stand on it, turned as their line is. Both are seen on any ground: under what
+   * marks lies a veil of white, and round the cursor a line of it, of which nothing is seen on a
+   * white page. Only on the screen: the pages themselves have nothing of it.
    */
   import type { PageMap } from '$lib/api/pages';
   import type { Writing } from './writing.svelte';
@@ -39,14 +40,10 @@
     data-marked={lit.length || undefined}
   >
     {#each lit as one, i (i)}
-      <rect
-        class="lit"
-        x={one.x}
-        y={one.y}
-        width={one.width}
-        height={one.height}
-        transform={turned(one.turns)}
-      />
+      {@const { x, y, width, height } = one}
+      {@const transform = turned(one.turns)}
+      <rect class="veil" {x} {y} {width} {height} {transform} />
+      <rect class="lit" {x} {y} {width} {height} {transform} />
     {/each}
     {#if stand && !lit.length}
       {#key writing.moves}
@@ -73,12 +70,19 @@
     overflow: visible;
     pointer-events: none;
   }
+  .veil {
+    fill: rgb(255 255 255 / 0.35);
+  }
   .lit {
     fill: var(--selection);
   }
   /* The page is white in every colour of the window. */
   .cursor {
     fill: #17201f;
+    stroke: rgb(255 255 255 / 0.85);
+    stroke-width: 2px;
+    vector-effect: non-scaling-stroke;
+    paint-order: stroke;
     animation: blink 1.06s step-end 530ms infinite;
   }
   @keyframes blink {

@@ -321,6 +321,8 @@ describe('writing on the pages', () => {
     await click(1, 50, 60);
     await key('ArrowDown', { shiftKey: true });
     expect(marks()).toEqual([[50, 54, 95]]);
+    // On a dark ground it is seen by the white that lies under it.
+    expect(document.querySelectorAll('.veil + .lit').length).toBe(1);
     await click(1, 65, 75, { shiftKey: true });
     expect((await selected()).text).toBe('Twice a day the sea ris');
     await click(2, 62, 58, { shiftKey: true });
