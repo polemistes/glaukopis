@@ -138,6 +138,8 @@ struct Strips {
     width: f64,
     /// Where its room begins, and how wide that is.
     column: (f64, f64),
+    /// The most that an image in it may be high.
+    most: f64,
     end: Cut,
     /// Where in the row the table begins: of one of several set under each other, where that one does.
     apart: usize,
@@ -146,9 +148,14 @@ struct Strips {
 impl Strips {
     /// A place in the table as the row says it.
     fn at(&self, to: Cut) -> (usize, Carry) {
-        let (at, carry) = to.written(self.column.1);
+        let (at, carry) = to.written(self.column.1, self.most);
         (self.apart + at, carry)
     }
+}
+
+/// The most that what is hung may be high in a box: as high as a whole column is.
+fn highest(space: &Space) -> f64 {
+    space.height.max(space.whole).min(space.pictures.unwrap_or(f64::INFINITY))
 }
 
 /// A thing whose lines are being put in.
@@ -549,6 +556,7 @@ impl Flow {
         let look = self.look(Of::Item(item));
         let sides = look.indent_start + look.indent_end;
         let apart = c.shot.map_or(0, |shot| shot * APART);
+        let held = from.1.most;
         let (from, kept) = Cut::read((from.0.saturating_sub(apart), from.1));
         let column = self.room_of(c, item, space);
         // A row divided in a room wider than this column cannot go on in it as its lines began: it begins again,
@@ -588,7 +596,9 @@ impl Flow {
         let most =
             space.tables.map_or(f64::INFINITY, |most| if c.pair.is_some() { half(most, space.gap) } else { most });
         let room = (room.0, kept.unwrap_or(room.1.min(most)));
-        let Some((grid, set, [over, under, pad_top, pad_foot])) = self.divided_in(item, c.shot, room.1) else {
+        // What is left of a row keeps its images as they were too.
+        let most = if kept.is_some() { held } else { highest(space) };
+        let Some((grid, set, [over, under, pad_top, pad_foot])) = self.divided_in(item, c.shot, (room.1, most)) else {
             unreachable!("only a table is divided");
         };
         let over = pad_top + if from == Cut::default() { over } else { 0.0 };
@@ -600,7 +610,7 @@ impl Flow {
         all.iter_mut().filter(past).for_each(|strip| strip.high += space.height - ends + 1.0);
         let end = set.end();
         let to = all.last().map_or(end, |strip| strip.to);
-        let wall = Wall { width: room.1, part: Some((from, to)), only: c.shot, ..Wall::default() };
+        let wall = Wall { width: room.1, most, part: Some((from, to)), only: c.shot, ..Wall::default() };
         let width = self.hung(item, &wall).width;
         let free = (room.1 - sides - width).max(0.0);
         let by = match look.align {
@@ -608,12 +618,12 @@ impl Flow {
             Align::End => free,
             Align::Start | Align::Justified => 0.0,
         };
-        Strips { from, all, top, x: room.0 + look.indent_start + by, width, column: room, end, apart }
+        Strips { from, all, top, x: room.0 + look.indent_start + by, width, column: room, most, end, apart }
     }
 
     /// One strip of a table that is divided.
     fn strip(&self, c: &Cursor, item: usize, strips: &Strips, nth: usize) -> Row {
-        let Strips { from, all, top, x, width, column, end, .. } = strips;
+        let Strips { from, all, top, x, width, column, most, end, .. } = strips;
         let before = nth.checked_sub(1).map(|n| all[n]);
         let Strip { to, high, cost } = all[nth];
         let last = to == *end;
@@ -631,6 +641,7 @@ impl Flow {
             then: (then, None),
             right: c.right,
             column: *column,
+            most: *most,
             part: Some(Part { from: *from, after: before.map_or(*from, |strip| strip.to), to, cost }),
             shot: c.shot,
             ..Row::of(Of::Item(item))
@@ -652,7 +663,7 @@ impl Flow {
             let (x, y) = place(&laid.away, within, y, (hung.width, hung.height), look.align);
             (x, y, hung.width, hung.height)
         };
-        let mut most = space.height.max(space.whole).min(space.pictures.unwrap_or(f64::INFINITY));
+        let mut most = highest(space);
         let has_room = |(_, top, _, height): (f64, f64, f64, f64)| top + height <= space.limit + 0.01;
         let table = self.grid_in(item, c.shot);
         if in_a_shape(&laid.away) && !has_room(from(y, column.1, most)) {
@@ -826,7 +837,9 @@ impl Flow {
         let called = match (&row.line, row.part) {
             (Some(line), _) => self.called(item, line, row.from_start && row.nth == 0).collect(),
             (None, Some(part)) if !self.calls(item).is_empty() => {
-                let Some((grid, set, _)) = self.divided_in(item, row.shot, row.column.1) else { return Vec::new() };
+                let Some((grid, set, _)) = self.divided_in(item, row.shot, (row.column.1, row.most)) else {
+                    return Vec::new();
+                };
                 self.called_between(item, grid, &set, (part.after, part.to))
             }
             (None, Some(_)) => Vec::new(),

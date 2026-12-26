@@ -1,7 +1,14 @@
 /** What can be done to the text, as ProseMirror commands. */
 
 import { toggleMark } from 'prosemirror-commands';
-import { Fragment, type Mark, type MarkType, type Node, type NodeType } from 'prosemirror-model';
+import {
+  Fragment,
+  type Mark,
+  type MarkType,
+  type Node,
+  type NodeType,
+  type ResolvedPos,
+} from 'prosemirror-model';
 import {
   NodeSelection,
   Selection,
@@ -10,6 +17,7 @@ import {
   type EditorState,
   type Transaction,
 } from 'prosemirror-state';
+import { TableMap } from 'prosemirror-tables';
 import { renamed, type BasedKind } from '$lib/project/model/families';
 import type { InlineField, RefForm } from '$lib/api/text';
 import { newId } from '$lib/util/id';
@@ -453,8 +461,9 @@ export const insertMath: Command = (state, dispatch) => {
 
 /**
  * Where something that stands by itself goes: in place of the paragraph the
- * cursor is in when that is empty, and after it otherwise. Within a table,
- * after the table; and never between a thing and its caption.
+ * cursor is in when that is empty, and after it otherwise. An image goes into the
+ * cell of a table so; anything else goes after the table. Never between a thing
+ * and its caption.
  */
 export function placeForBlock(
   state: EditorState,
@@ -468,22 +477,30 @@ export function placeForBlock(
     for (let n = index + 1; n < outside; n++) to += parent.child(n).nodeSize;
     return parent.canReplaceWith(outside, outside, type) ? { from: to, to } : null;
   };
-  if (selection instanceof NodeSelection && selection.node.isBlock) {
-    const { $from } = selection;
-    return after($from.parent, $from.index(), selection.to);
-  }
   const { $from } = selection;
+  /** After the table that the selection is in. */
+  const afterTable = () => {
+    for (let d = $from.depth; d > 0; d--)
+      if ($from.node(d).type.name === 'tabular')
+        return after($from.node(d - 1), $from.index(d - 1), $from.after(d));
+    return null;
+  };
+  if (selection instanceof NodeSelection && selection.node.isBlock)
+    return after($from.parent, $from.index(), selection.to) ?? afterTable();
+  // Between two things that have no text, as where an image is all there is in a cell.
+  if (
+    !$from.parent.inlineContent &&
+    $from.parent.canReplaceWith($from.index(), $from.index(), type)
+  )
+    return { from: $from.pos, to: $from.pos };
   for (let d = $from.depth; d > 0; d--) {
-    let node = $from.node(d);
+    const node = $from.node(d);
     if (!node.isTextblock) continue;
-    // A table holds no tables, nor anything else that stands by itself.
-    for (let up = d - 1; up > 0; up--) {
-      if ($from.node(up).type.name !== 'tabular') continue;
-      d = up;
-      node = $from.node(up);
-    }
     const parent = $from.node(d - 1);
     const index = $from.index(d - 1);
+    // A cell holds no tables, nor anything else that stands by itself but images.
+    if (parent.type.spec.tableRole && !parent.canReplaceWith(index, index, type))
+      return afterTable();
     const empty = node.type.name === 'paragraph' && node.content.size === 0;
     // An empty caption is still that of what it stands at.
     if (empty && !isCaption(state, node) && parent.canReplaceWith(index, index + 1, type))
@@ -517,6 +534,13 @@ export const insertEquation: Command = (state, dispatch) => {
   return true;
 };
 
+/** How much of the width of the text a place has, in parts of one: in the cell of a table its columns, as if all were alike. */
+function shareAt($at: ResolvedPos): number {
+  const cell = $at.parent;
+  if (!String(cell.type.spec.tableRole ?? '').endsWith('cell')) return 1;
+  return Number(cell.attrs.colspan) / TableMap.get($at.node(-2)).width;
+}
+
 /**
  * A figure with this picture, and with a caption where the document says what
  * one begins with. `at` is where in the text, when that is not where the
@@ -539,18 +563,24 @@ export function insertFigure(picture: FigureOf, at?: number): Command {
     const where = placeForBlock(from, type);
     if (!where) return false;
     if (dispatch) {
+      // As large as it would be in the text: in a cell its width is of that.
+      const share = shareAt(from.doc.resolve(where.from));
       const node = type.create({
         id: newId(),
         file: picture.hash,
         extension: picture.extension,
         name: picture.name,
         alt: picture.alt ?? '',
-        width: widthFor(picture),
+        width: Math.min(100, Math.round(widthFor(picture) / share)),
       });
       const made = withNewCaption(state, node);
       const tr = state.tr.replaceWith(where.from, where.to, made);
       const caption = captionEnd(tr.doc, { from: where.from, nodes: made });
+      // No empty line is made in a cell under what is the last there.
+      const { parent } = tr.doc.resolve(where.from);
+      const isLast = parent.type.spec.tableRole && parent.lastChild === node;
       if (caption) tr.setSelection(caption);
+      else if (isLast) tr.setSelection(NodeSelection.create(tr.doc, where.from));
       else textAfter(tr, where.from + node.nodeSize);
       dispatch(tr.scrollIntoView());
     }

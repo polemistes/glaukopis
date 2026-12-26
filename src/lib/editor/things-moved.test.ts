@@ -335,6 +335,45 @@ describe('what was said of an image, its caption and a formula on the pages', ()
     expect(said(p)).toEqual(saidAt(1, 3));
   });
 
+  it('goes with them into the cell of a table and out again, and with the table that it is in', async () => {
+    const p = project([para('One'), figure, caption, table('t')]);
+    p.adjust(PROJECT, { on: 'picture', from: at(1), said: { width: 90 } });
+    p.adjust(PROJECT, { on: 'paragraph', from: at(2), said: { size: 8 } });
+    p.adjust(PROJECT, { on: 'table', from: at(3), said: OF_TABLE });
+    const v = editor(p);
+    const move = (to: number) => {
+      const from = where(v, 'figure');
+      v.dispatch(v.state.tr.setSelection(NodeSelection.create(v.state.doc, from)));
+      const { nodes, thing } = groupAt(v.state, from)!;
+      const tr = v.state.tr.delete(from, from + thing.nodeSize);
+      v.dispatch(tr.insert(tr.mapping.map(to), nodes).setMeta('uiEvent', 'drop'));
+    };
+    // Into the first cell, before what is written there.
+    move(where(v, 'table_header') + 1);
+    await settled();
+    const within = (block: number, n: number) => at(block, { cell: [0, 0] }, { block: n });
+    const inCell = (block: number) =>
+      [
+        { on: 'picture', from: within(block, 0), said: { width: 90 } },
+        { on: 'paragraph', from: within(block, 1), said: { size: 8 } },
+        { on: 'table', from: at(block), said: OF_TABLE },
+      ].sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)));
+    expect(said(p)).toEqual(inCell(1));
+    drag(v, 'tabular', 0);
+    await settled();
+    expect(said(p)).toEqual(inCell(0));
+    move(0);
+    await settled();
+    expect(v.state.doc.child(0).type.name).toBe('figure');
+    expect(said(p)).toEqual(
+      [
+        { on: 'picture', from: at(0), said: { width: 90 } },
+        { on: 'paragraph', from: at(1), said: { size: 8 } },
+        { on: 'table', from: at(2), said: OF_TABLE },
+      ].sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b))),
+    );
+  });
+
   it('goes with them where they are cut and pasted into another document', async () => {
     const p = things();
     const q = project([para('Elsewhere')]);

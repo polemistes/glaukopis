@@ -1369,6 +1369,60 @@ mod tests {
         assert_eq!((&blocks[0]["c"][2][1]["t"], &blocks[1]["c"][2][1]["t"]), (&json!("LineBreak"), &json!("Space")));
     }
 
+    #[test]
+    fn an_image_in_a_cell_stands_in_it_in_every_kind_of_file() {
+        use crate::document::{Cell, Table};
+        let keys = HashMap::new();
+        let image = |id: &str| Block::Figure {
+            id: id.into(),
+            file: String::new(),
+            extension: "png".into(),
+            name: "owl.png".into(),
+            alt: String::new(),
+            width: 50,
+            align: None,
+            wrap: Some(true),
+        };
+        let cell = |content: Vec<Block>| Cell { content, ..Default::default() };
+        let said = Block::of_kind("caption", counted("Figure", "A bird"));
+        let words =
+            |words: &str| Block::paragraph(vec![Inline::Text { text: words.into(), marks: Default::default() }]);
+        let rows = vec![
+            vec![cell(vec![words("Seen"), image("f"), said]), cell(vec![words("An owl")])],
+            vec![cell(vec![image("g")]), cell(vec![words("Another")])],
+        ];
+        let table = Block::Table(Table { id: "t".into(), rows, ..Default::default() });
+        for flavour in [Flavour::Docx, Flavour::Odt, Flavour::Latex, Flavour::Plain] {
+            let blocks = vec![table.clone(), words("After it.")];
+            let mut doc =
+                Document { sections: vec![Section { blocks, ..section(1, "One", "") }], ..Default::default() };
+            let mut extras = formed(&mut doc, json!({}));
+            extras.flavour = flavour;
+            let c = Converter { extras, ..converter(&keys) };
+            let out = c.document(&doc, &[1, 23, 1], serde_json::Map::new());
+            fn table_in(v: &Value) -> Option<&Value> {
+                match v {
+                    Value::Object(of) if of.get("t").is_some_and(|t| t == "Table") => Some(v),
+                    Value::Object(of) => of.values().find_map(table_in),
+                    Value::Array(of) => of.iter().find_map(table_in),
+                    _ => None,
+                }
+            }
+            let table = table_in(&out).unwrap();
+            let cell = |row: usize| table["c"][4][0][3][row][1][0][4].to_string();
+            // The file is not here, and what stands in its stead says so; the caption comes after it, in its cell.
+            assert_eq!(out.to_string().matches("owl.png").count(), 2, "{flavour:?}");
+            let first = cell(0);
+            assert!(
+                first.find("Seen") < first.find("owl.png") && first.find("owl.png") < first.find("bird"),
+                "{first}"
+            );
+            assert!(cell(1).contains("owl.png") && c.extras.held().is_empty(), "{flavour:?}");
+            // And the columns are told how wide they are, that of the images as wide as if both were alike.
+            assert!(table["c"][2][0][1]["c"].as_f64().is_some_and(|wide| wide > 0.3), "{flavour:?}: {}", table["c"][2]);
+        }
+    }
+
     /// No design asks for it yet, as the pages cannot have it: it is kept for when they can.
     #[test]
     #[ignore = "waits for the other kinds of file: docs/plans/the-rest-of-the-program.md"]

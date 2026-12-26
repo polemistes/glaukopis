@@ -23,9 +23,9 @@
     width: number;
     /** Whether it has a caption. */
     captioned: boolean;
-    /** Where it stands, and whether the text flows around it, where that is said of it. */
+    /** Where it stands, and whether the text flows around it, where that is said of it; nothing where none can. */
     align: Stand;
-    flow: Flow;
+    flow: Flow | null;
     /** What the format says of figures. */
     usual: Usual;
     beside: 'in' | 'can' | 'no';

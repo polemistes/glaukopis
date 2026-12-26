@@ -340,12 +340,13 @@ impl Table {
     /// columns are given widths: when the table has been given one, when it
     /// holds more than fits in the room it has, or when `told` says that
     /// they must be. Nothing, where each column is as wide as what it
-    /// holds. `room` is the share of the width of the text the table may take,
+    /// holds. A column with an image is as wide as it would be were all alike.
+    /// `room` is the share of the width of the text the table may take,
     /// `letters` how many of the letters in its cells go on a line of that, and
     /// `beside` how many would go in the room beside what is in a cell.
     pub fn widths(&self, room: f64, letters: f64, beside: f64, told: bool) -> Vec<f64> {
-        fn length(blocks: &[Block]) -> usize {
-            let mut longest = 0usize;
+        fn length(blocks: &[Block], image: usize) -> usize {
+            let mut longest = if blocks.iter().any(|b| matches!(b, Block::Figure { .. })) { image } else { 0 };
             walk(blocks, &mut |_| {}, &mut |line| {
                 let here: usize = line
                     .iter()
@@ -366,12 +367,13 @@ impl Table {
             return Vec::new();
         }
         let mut longest = vec![0usize; columns];
+        let image = (letters * room / columns as f64 - beside - 1.0).max(1.0) as usize;
         for row in &self.rows {
             let mut at = 0usize;
             for cell in row {
                 let span = cell.colspan.max(1) as usize;
                 if span == 1 && at < columns {
-                    longest[at] = longest[at].max(length(&cell.content));
+                    longest[at] = longest[at].max(length(&cell.content, image));
                 }
                 at += span;
             }
@@ -388,6 +390,12 @@ impl Table {
         let shares: Vec<f64> = longest.iter().map(|l| (*l).clamp(4, 60) as f64 + 1.0 + beside).collect();
         let sum: f64 = shares.iter().sum();
         shares.iter().map(|s| (s / sum * whole * 1000.0).round() / 1000.0).collect()
+    }
+
+    /// Whether an image stands in any of its cells.
+    pub fn has_images(&self) -> bool {
+        let is_image = |b: &Block| matches!(b, Block::Figure { .. });
+        self.rows.iter().flatten().any(|cell| cell.content.iter().any(is_image))
     }
 
     /// How many rows at the top are headings: those whose cells all are.

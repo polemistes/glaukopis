@@ -136,6 +136,18 @@ function edgesOnPage({ way, page, map, there }: Taken, dials: readonly Dial[]): 
     case 'thing': {
       if (way.thing && way.thing.kind !== 'picture') return [];
       if (!has('hungWidth')) return [];
+      // In a cell its column becomes as wide as it asks to be: it grows to the right, as the column does.
+      if (way.cell)
+        return [
+          {
+            dial: 'hungWidth',
+            ...upright,
+            side: 'right',
+            at: x + width,
+            by: 1,
+            most: there.box!.width,
+          },
+        ];
       const column = columnOf(there.box!, there.thing!);
       const before = x - column.x;
       const after = column.x + column.width - (x + width);

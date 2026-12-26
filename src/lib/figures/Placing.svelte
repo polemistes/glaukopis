@@ -13,7 +13,8 @@
   interface Props {
     kind: 'figure' | 'table' | 'equation';
     align: Stand;
-    flow?: Flow;
+    /** Nothing, where no text can flow around it, as in the cell of a table. */
+    flow?: Flow | null;
     /** What the format says of things of this kind. */
     usual: Usual;
     /** Whether it stands in a row, or could stand beside what is before it. */
@@ -26,18 +27,19 @@
   let { kind, align, flow = '', usual, beside, onchange, onbeside, onalone }: Props = $props();
 
   let to = $state<Stand>(untrack(() => align));
-  let text = $state<Flow>(untrack(() => flow));
+  let text = $state<Flow>(untrack(() => flow ?? ''));
   $effect(() => {
     to = align;
   });
   $effect(() => {
-    text = flow;
+    text = flow ?? '';
   });
 
   const now = $derived(placed({ align: to, flow: text }, usual));
   /** Whether the format has the text flow around things of the kind; nothing for what cannot have it. */
+  const canFlow = $derived(kind !== 'equation' && flow !== null);
   const flowing = $derived(
-    kind !== 'equation' && usual.align !== 'center' ? (usual.wrap ? 'around' : 'apart') : 'none',
+    canFlow && usual.align !== 'center' ? (usual.wrap ? 'around' : 'apart') : 'none',
   );
 </script>
 
@@ -73,7 +75,7 @@
     {t('figures-usual', { kind, side: usual.align, flow: flowing })}
   </div>
 
-  {#if kind !== 'equation'}
+  {#if canFlow}
     <div class="row">
       <span class="label">{t('figures-text')}</span>
       <div class="choices" role="radiogroup" aria-label={t('figures-flows-where', { kind })}>

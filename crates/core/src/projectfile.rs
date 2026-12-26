@@ -52,9 +52,10 @@ use crate::written::times::now;
 /// is the notebook's reshaped into snippets, which no project says: a file
 /// is never written in it, and is read in it as in the second. The fourth is
 /// said by a project with a field in a text, the fifth by one with a table
-/// or with things beside each other, whose captions are paragraphs, and the
-/// sixth by one with words that are made a target.
-pub const FORMAT: u32 = 6;
+/// or with things beside each other, whose captions are paragraphs, the
+/// sixth by one with words that are made a target, and the seventh by one with
+/// an image in the cell of a table.
+pub const FORMAT: u32 = 7;
 /// What the name of a project file ends in.
 pub const ENDING: &str = "glaukopis";
 

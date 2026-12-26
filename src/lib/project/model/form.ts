@@ -37,12 +37,12 @@ import * as Y from 'yjs';
  * fourth came with the fields in a text: the number of the page, the title, a count.
  * The fifth came with captions that are paragraphs: a table without what was said
  * of it in it, and a row that has them among its things. The sixth came with words
- * that are made a target.
+ * that are made a target. The seventh came with images in the cells of a table.
  *
  * The core has the same number in two places, `FORMAT` in `projectfile.rs` and
  * `FORM` in `sync/mod.rs`, and both are raised with it.
  */
-export const FORM = 6;
+export const FORM = 7;
 
 /** The marks of words that an earlier form does not know, by their names in the schema, each with the form it came with. */
 const SINCE_MARKS: Readonly<Record<string, number>> = { ground: 2, target: 6 };
@@ -54,6 +54,12 @@ export const formOfMark = (name: string): number => SINCE_MARKS[name] ?? 1;
 const SINCE_NODES: Readonly<Record<string, number>> = { field: 4, tabular: 5, row: 5 };
 
 export const formOfNode = (name: string): number => SINCE_NODES[name] ?? 1;
+
+/** That of an image in a cell of a table, which held paragraphs alone. */
+export const FORM_OF_IMAGE_IN_CELL = 7;
+
+const isCell = (node: Node | null | undefined): boolean =>
+  node?.type.name === 'table_cell' || node?.type.name === 'table_header';
 
 /** The map of a document that says its form. */
 const NAME = 'form';
@@ -84,11 +90,13 @@ export function raiseForm(doc: Y.Doc, to: number): void {
   doc.transact(() => said.set(String(to), true));
 }
 
-/** The form that what stands in a piece of a text needs, and the marks of its words. */
-function formIn(piece: Node | Fragment): number {
+/** The form that what stands in a piece of a text needs, and the marks of its words; `inCell`, where the piece itself stands in a cell. */
+function formIn(piece: Node | Fragment, inCell = false): number {
   let form = 1;
-  piece.descendants((node) => {
+  piece.descendants((node, _pos, parent) => {
     form = Math.max(form, formOfNode(node.type.name));
+    if (node.type.name === 'figure' && (inCell || isCell(parent)))
+      form = Math.max(form, FORM_OF_IMAGE_IN_CELL);
     for (const mark of node.marks) form = Math.max(form, formOfMark(mark.type.name));
     return form < FORM;
   });
@@ -106,11 +114,16 @@ export const formOfText = (text: Node): number => formIn(text);
  */
 function formOfChange(tr: Transaction): number {
   let form = 1;
-  for (const step of tr.steps) {
+  for (const [n, step] of tr.steps.entries()) {
     if (form >= FORM) break;
     if (step instanceof AddMarkStep) form = Math.max(form, formOfMark(step.mark.type.name));
-    else if (step instanceof ReplaceStep || step instanceof ReplaceAroundStep)
-      form = Math.max(form, formIn(step.slice.content));
+    else if (step instanceof ReplaceStep || step instanceof ReplaceAroundStep) {
+      const { from, slice } = step as ReplaceStep & { from: number };
+      const $at = slice.size ? tr.docs[n].resolve(from) : null;
+      const inCell =
+        !!$at && Array.from({ length: $at.depth }, (_, d) => $at.node(d + 1)).some(isCell);
+      form = Math.max(form, formIn(slice.content, inCell));
+    }
   }
   return form;
 }

@@ -997,6 +997,22 @@ span.math.selected {
 .figure .picture img:not([src]) {
   display: none;
 }
+/* In the cell of a table an image is as wide as that, whatever the size of its file: it asks for the room of some
+   words that can stand under each other, which is what stands in its stead as the columns are laid. */
+:is(td, th) > .figure {
+  margin: 0.25em 0;
+}
+:is(td, th) > .figure::before {
+  content: 'mmmmmm mmmmmm';
+  display: block;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+:is(td, th) > .figure .picture img {
+  width: 0;
+  min-width: 100%;
+}
 .figure .picture[data-state] {
   display: flex;
   align-items: center;

@@ -261,7 +261,11 @@ impl Flow {
         let Kind::Hung { all, stands, .. } = &block.kind else { return Hung::default() };
         let look = &block.look;
         if wall.boxed.is_some() {
-            return all.first().map_or_else(Hung::default, |shot| self.one(item, 0, shot, stands, wall, wall.width));
+            let one = |shot: &Shot| {
+                let with = self.standing_with(item, 0, stands);
+                self.one(Of::Picture { item, nth: 0 }, shot, stands, with, wall, wall.width)
+            };
+            return all.first().map_or_else(Hung::default, one);
         }
         let pad = Pad::of(look);
         let sides = pad.start + pad.end;
@@ -298,11 +302,18 @@ impl Flow {
             let room = if alone { within.width } else { share };
             let one = match &shot.what {
                 Hanging::Picture(_) => {
-                    self.one(item, nth, shot, stands, &Wall { width: room, ..within.clone() }, share)
+                    let with = self.standing_with(item, nth, stands);
+                    let wall = Wall { width: room, ..within.clone() };
+                    self.one(Of::Picture { item, nth }, shot, stands, with, &wall, share)
                 }
                 Hanging::Table(grid) => {
                     let said = (!alone && (shot.wide.is_some() || shot.own.is_some())).then_some(share);
-                    let width = if alone { table_width(shot, stands, room) } else { Width { room, said, more: 0.0 } };
+                    let most = within.most;
+                    let width = if alone {
+                        table_width(shot, stands, (room, most))
+                    } else {
+                        Width { room, said, more: 0.0, most }
+                    };
                     let part = within.part.filter(|_| alone);
                     // Made smaller to fit only where it is said to be, and stands whole and by itself.
                     let fits = (alone && part.is_none() && self.look(Of::Item(item)).fits).then_some(within.most);
@@ -330,7 +341,7 @@ impl Flow {
             let begins = within.part.is_none_or(|(from, _)| from == Cut::default());
             let ends = |shot: &Shot| match (&shot.what, within.part) {
                 (Hanging::Table(grid), Some((_, to))) => {
-                    to == self.set_table(item, grid, &table_width(shot, stands, within.width)).end()
+                    to == self.set_table(item, grid, &table_width(shot, stands, (within.width, f64::INFINITY))).end()
                 }
                 _ => true,
             };
@@ -354,14 +365,60 @@ impl Flow {
                 }
             }
         }
+        self.on_its_ground(Of::Item(item), pictures)
+    }
+
+    /// What is hung on the ground of its own that it has, or within the lines about it, with the room that is there.
+    fn on_its_ground(&self, of: Of, hung: Hung) -> Hung {
+        let look = self.look(of);
+        let pad = Pad::of(look);
         let mut out = Hung::default();
-        let (width, height) = (pictures.width + sides, pictures.height + pad.top + pad.foot);
+        let (width, height) = (hung.width + pad.start + pad.end, hung.height + pad.top + pad.foot);
         if look.ground.is_some() || look.border.is_some() {
-            let what = Stands::Ground { width, height, begins: true, ends: true };
-            out.things.push(Put { of: Of::Item(item), x: 0.0, y: 0.0, what });
+            let (begins, ends) = (true, true);
+            // In a cell it is over what is behind that.
+            let what = match of {
+                Of::Cell { .. } => Stands::Panel { width, height, look: self.block(of).look.clone(), begins, ends },
+                _ => Stands::Ground { width, height, begins, ends },
+            };
+            out.things.push(Put { of, x: 0.0, y: 0.0, what });
         }
-        out.add(pictures, pad.start, pad.top);
+        out.add(hung, pad.start, pad.top);
         (out.width, out.height) = (width, height);
+        out
+    }
+
+    /// An image in a cell of a table in a room so wide and at the most so high, no wider than that, with the paragraphs
+    /// there that go along with it: so many right before it, and so many right after it.
+    pub(super) fn in_its_cell(&self, of: Of, (before, after): (usize, usize), (width, most): (f64, f64)) -> Hung {
+        let (Of::Cell { item, nth }, Kind::Hung { all, stands, .. }) = (of, &self.block(of).kind) else {
+            return Hung::default();
+        };
+        let Some(shot) = all.first() else { return Hung::default() };
+        let look = self.look(of);
+        let pad = Pad::of(look);
+        let (indents, sides) = (look.indent_start + look.indent_end, pad.start + pad.end);
+        let room = (width - indents - sides).max(1.0);
+        let kept = |of: std::ops::Range<usize>| of.map(|nth| Of::Cell { item, nth }).collect::<Vec<_>>();
+        let (before, after) = (kept(nth - before..nth), kept(nth + 1..nth + 1 + after));
+        let with = match stands.caption_at {
+            CaptionAt::Over => With { over: [before, after].concat(), ..With::default() },
+            CaptionAt::On => With { over: before, aside: after, on: true, ..With::default() },
+            // A cell is too narrow for it beside the image.
+            _ => With { over: before, under: after, ..With::default() },
+        };
+        let share = shares(all, stands, room, &|_| 0.0)[0];
+        let framed = Framed { corners: look.corners, ..Framed::default() };
+        let wall = Wall { width: room, most: most - pad.top - pad.foot, framed, ..Wall::default() };
+        let mut out = self.on_its_ground(of, self.one(of, shot, stands, with, &wall, share));
+        let free = (width - indents - out.width).max(0.0);
+        let x = look.indent_start
+            + match look.align {
+                Align::Middle => free / 2.0,
+                Align::End => free,
+                Align::Start | Align::Justified => 0.0,
+            };
+        out.things.iter_mut().for_each(|put| put.x += x);
         out
     }
 
@@ -437,9 +494,11 @@ impl Flow {
             Some(_) if least > width.room + 0.01 => (width.room / least).max(LEAST_TABLE),
             _ => 1.0,
         };
-        let width =
-            Width { room: width.room / scale, said: width.said.map(|said| said / scale), more: width.more / scale };
-        let set = self.set_table(item, grid, &width);
+        // One that is made smaller to fit is that with the images in it.
+        let most = if fits.is_some() { f64::INFINITY } else { width.most };
+        let said = width.said.map(|said| said / scale);
+        let width = Width { room: width.room / scale, said, more: width.more / scale, most };
+        let set = self.set_to_fit(item, grid, &width, self.about_table((item, nth), stands, width.room));
         let (from, to) = part.unwrap_or((Cut::default(), set.end()));
         // What is said over it stands where it begins, and what is said under it where it ends.
         let (begins, ends) = (from == Cut::default(), to == set.end());
@@ -503,14 +562,24 @@ impl Flow {
         (self.stack(&with.over, wide), self.stack(&with.under, wide), wide)
     }
 
-    /// How a table stands that is divided, in a room so wide: the table in
+    /// How much of the height is taken by what is said over a table and under it, in a room so wide, where the table is so
+    /// wide.
+    fn about_table(&self, of: (usize, usize), stands: &Standing, room: f64) -> impl Fn(f64) -> f64 {
+        move |table: f64| {
+            let (over, under, _) = self.said_of_table(of, stands, table, room);
+            let takes = |(rows, high): Said| if rows.is_empty() { 0.0 } else { high + stands.caption_room };
+            takes(over) + takes(under)
+        }
+    }
+
+    /// How a table stands that is divided, in a room so wide, where a page has so much of the height: the table in
     /// its width, and what stands over it where it begins, under it where it
     /// ends, and about any part of it.
     pub(super) fn divided_in(
         &self,
         item: usize,
         shot: Option<usize>,
-        room: f64,
+        (room, most): (f64, f64),
     ) -> Option<(&Grid, std::sync::Arc<Set>, [f64; 4])> {
         let grid = self.grid_in(item, shot)?;
         let Kind::Hung { all, stands, .. } = &self.block(Of::Item(item)).kind else { return None };
@@ -518,7 +587,8 @@ impl Flow {
         let look = self.look(Of::Item(item));
         let pad = Pad::of(look);
         let room = (room - look.indent_start - look.indent_end - pad.start - pad.end).max(1.0);
-        let set = self.set_table(item, grid, &table_width(&all[nth], stands, room));
+        let width = table_width(&all[nth], stands, (room, (most - pad.top - pad.foot).max(1.0)));
+        let set = self.set_to_fit(item, grid, &width, self.about_table((item, nth), stands, room));
         let (over, under, wide) = self.said_of_table((item, nth), stands, set.width, room);
         let takes = |(rows, high): Said| if rows.is_empty() { 0.0 } else { high + stands.caption_room };
         let (mut over, mut under) = (takes(over), takes(under));
@@ -549,19 +619,18 @@ impl Flow {
     }
 
     /// One picture with what is said of it: `share` is how wide it is to be, in a room that may be wider.
-    fn one(&self, item: usize, nth: usize, shot: &Shot, stands: &Standing, wall: &Wall, share: f64) -> Hung {
+    fn one(&self, of: Of, shot: &Shot, stands: &Standing, with: With, wall: &Wall, share: f64) -> Hung {
         // What is seen of it, and in what it is cut to, is said of each by itself.
         let its = shot.stands.as_deref().unwrap_or(stands);
         let high = wall.boxed.flatten();
         let turn = if wall.boxed.is_some() { 0.0 } else { its.turn };
-        let with = self.standing_with(item, nth, stands);
         let gap = if with.is_none() { 0.0 } else { stands.caption_room };
         let is_beside = !with.on && !with.aside.is_empty();
         let room = wall.width;
         // The column of the picture with what stands over it and under it leaves room for what stands beside it.
         let most = if is_beside { room * WITH_CAPTION } else { room };
         let least = self.least_beside(&with, room).min(most);
-        let look = self.look(Of::Item(item));
+        let look = self.look(of);
         // Made smaller to the room where it stands only where it is said to be (*Make smaller to fit*): else it has its
         // own size, also where that is past its box.
         let (right, fits) = (look.align == Align::End, look.fits);
@@ -603,7 +672,7 @@ impl Flow {
         let own = if turn == 0.0 { (wide, down) } else { (width, width * tall) };
         let [over, aside, under] = rows;
         let all = wide.max(all_of(width));
-        let x = match self.look(Of::Item(item)).align {
+        let x = match look.align {
             Align::Middle => (all - wide) / 2.0,
             Align::End => all - wide,
             Align::Start | Align::Justified => 0.0,
@@ -628,7 +697,7 @@ impl Flow {
         let framed = Framed { turn, shape, show, enlarged, opacity: its.opacity, ..wall.framed.clone() };
         let what = Stands::Picture { width: own.0, height: own.1, framed };
         let (x, y) = (px + (wide - own.0) / 2.0, py + (down - own.1) / 2.0);
-        let mut things = vec![Put { of: Of::Picture { item, nth }, x, y, what }];
+        let mut things = vec![Put { of, x, y, what }];
         let space = Space { width: all_wide, height: all_down, ..Space::default() };
         for (mut rows, x, y) in said_at.into_iter().filter(|(rows, ..)| !rows.is_empty()) {
             rows.iter_mut().for_each(|row| (row.x, row.y) = (row.x + x, row.y + y));
@@ -716,10 +785,10 @@ fn tall(shot: &Shot) -> f64 {
     }
 }
 
-/// How wide a table is to be in a room: as the writer said, or the style; else as it needs.
-fn table_width(shot: &Shot, stands: &Standing, room: f64) -> Width {
-    let said = stands.width.or(shot.wide.map(|wide| wide * room));
-    Width { room, said: said.map(|width| width.min(room)), more: stands.more.get("width").copied().unwrap_or(0.0) }
+/// How wide a table is to be in a room, so wide and so high: as the writer said, or the style; else as it needs.
+fn table_width(shot: &Shot, stands: &Standing, (room, most): (f64, f64)) -> Width {
+    let said = stands.width.or(shot.wide.map(|wide| wide * room)).map(|width| width.min(room));
+    Width { room, said, more: stands.more.get("width").copied().unwrap_or(0.0), most }
 }
 
 /// How wide each of some pictures is: as the writer said, or else as high as
@@ -741,7 +810,7 @@ fn shares(all: &[Shot], stands: &Standing, width: f64, beside: &dyn Fn(usize) ->
 fn as_written(all: &[Shot], width: f64, beside: &dyn Fn(usize) -> f64) -> Vec<f64> {
     let needs = |(nth, shot): (usize, &Shot)| match &shot.what {
         Hanging::Picture(_) | Hanging::Words => None,
-        Hanging::Table(grid) => Some(grid.most()),
+        Hanging::Table(grid) => Some(grid.most(width)),
         Hanging::Formula { frame, .. } => Some(frame.width().to_pt() + beside(nth)),
     };
     let needs: Vec<Option<f64>> = all.iter().enumerate().map(needs).collect();

@@ -499,6 +499,14 @@ const gridTable: Block = {
       cell([p([t('a | bar')])], { align: 'right' }),
       cell([p([mark({ indent: 1 }), t('verse')], 'line')], { header: true }),
     ],
+    [
+      cell([
+        p([t('Seen from the shore')]),
+        { ...figurePlain, id: 'bow', width: 80 },
+        p([t('The bow')], 'caption'),
+      ]),
+      cell([{ ...figurePlain, id: 'stern' }]),
+    ],
   ],
   width: 80,
 };

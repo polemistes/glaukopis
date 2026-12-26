@@ -121,10 +121,10 @@ describe('the form of the texts', () => {
     expect(formInUpdate(new Uint8Array())).toBe(0);
   });
 
-  it('is the sixth in this version, in which words can be made a target', () => {
+  it('is the seventh in this version, in which an image can stand in the cell of a table', () => {
     // Raised with what is added to `project/model/schema.ts` that an earlier version does not know, and with
     // the snippets of the new shape, which no block or mark needs.
-    expect(FORM).toBe(6);
+    expect(FORM).toBe(7);
   });
 
   it('is said by the document before the first ground of words is put into one of its texts', () => {

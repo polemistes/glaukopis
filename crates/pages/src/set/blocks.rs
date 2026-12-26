@@ -24,6 +24,9 @@ use crate::read::standing::{CaptionAt, OwnWidth, Standing};
 use crate::read::{formula, letters};
 use glaukopis_document::{BreakKind, Side, Stand};
 
+/// An image in a cell is made no narrower than this for the words in other columns.
+const IMAGE: f64 = 24.0;
+
 /// A thing of the row or a note, with what is known of it.
 #[derive(Debug)]
 pub struct Block {
@@ -111,10 +114,28 @@ pub struct Inner {
     pub block: Arc<Block>,
     /// It is the first in its cell, or comes after something that text begins anew after.
     pub first: bool,
+    pub with: With,
+}
+
+/// How something in a cell stands to what is about it there.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum With {
+    /// By itself.
+    Alone,
+    /// An image: so many paragraphs right before it go along with it, and so many right after it.
+    Image(usize, usize),
+    /// One of those.
+    Kept,
 }
 
 impl Inner {
-    /// How narrow it can be, and how wide it would be with nothing broken in it.
+    /// It is an image of which no width is said, and so is as wide as its cell.
+    pub fn fills_its_cell(&self) -> bool {
+        matches!(&self.block.kind, Kind::Hung { stands, .. } if stands.width.is_none())
+    }
+
+    /// How narrow it can be, and how wide it would be with nothing broken in it; of an image that is as wide as its cell
+    /// nothing more than the least.
     pub fn wants(&self) -> (f64, f64) {
         let Block { look, pad, kind, .. } = &*self.block;
         let sides = look.indent_start + look.indent_end + pad.start + pad.end;
@@ -129,8 +150,16 @@ impl Inner {
                 let least = parts.iter().enumerate().map(part).reduce(f64::max);
                 (least.unwrap_or(frame.width().to_pt()), frame.width().to_pt())
             }
+            Kind::Hung { stands, .. } => {
+                let pad = Pad::of(look);
+                let own = stands.width.map_or(IMAGE, |width| width + stands.more.get("width").unwrap_or(&0.0));
+                let own = own.max(0.0) + pad.start + pad.end;
+                (own.min(IMAGE), own)
+            }
             _ => (0.0, 0.0),
         };
+        // What goes along with an image is no wider than that, as long as its words have room.
+        let most = if self.with == With::Kept { least } else { most };
         // A hair more, or a line that just has room has none.
         (least + sides + 0.1, most + sides + look.indent_first.max(0.0) + 0.1)
     }
@@ -235,8 +264,8 @@ impl Job<'_> {
                     row.len().hash(&mut h);
                     for cell in row {
                         (cell.columns, cell.rows, cell.head, cell.own.as_ref().map(|own| own.key)).hash(&mut h);
-                        for item in cell.items.iter().filter(|item| stands_in_a_cell(item)) {
-                            (Job::alone(&item.what).key(), &item.kind, item.opens, item.paired).hash(&mut h);
+                        for (item, with) in in_cell(cell) {
+                            (Job::alone(&item.what).key(), &item.kind, item.opens, item.paired, with).hash(&mut h);
                         }
                         u8::MAX.hash(&mut h);
                     }
@@ -288,16 +317,30 @@ pub(super) fn hung_in(what: &What) -> Vec<&What> {
     }
 }
 
-/// What is set of all that may be read in a cell.
-pub(super) fn stands_in_a_cell(item: &Item) -> bool {
-    matches!(item.what, What::Text(_) | What::Formula(_))
+/// What is set of all that may be read in a cell, one after another: paragraphs, formulas and images, and the paragraphs
+/// that go along with an image where they stand in the text, each as a thing in the cell by itself.
+pub(super) fn in_cell(cell: &reading::Cell) -> impl Iterator<Item = (&Item, With)> {
+    cell.items.iter().filter(|item| matches!(item.what, What::Text(_) | What::Formula(_) | What::Picture(_))).flat_map(
+        |item| {
+            let (before, after) = item.kept.split_at(item.kept_before.min(item.kept.len()));
+            let with = match item.what {
+                What::Picture(_) => With::Image(before.len(), after.len()),
+                _ => With::Alone,
+            };
+            before
+                .iter()
+                .map(|item| (item, With::Kept))
+                .chain(std::iter::once((item, with)))
+                .chain(after.iter().map(|item| (item, With::Kept)))
+        },
+    )
 }
 
 /// What is in the cells of a thing that is a table or has some, in the order of its rows.
 pub(super) fn in_cells(what: &What) -> impl Iterator<Item = &Item> {
     let tables =
         hung_in(what).into_iter().filter_map(|what| if let What::Table(table) = what { Some(table) } else { None });
-    tables.flat_map(|table| &table.rows).flatten().flat_map(|cell| &cell.items).filter(|item| stands_in_a_cell(item))
+    tables.flat_map(|table| &table.rows).flatten().flat_map(in_cell).map(|(item, _)| item)
 }
 
 /// Measures all of these, on all processors, but those that are known. One
@@ -514,10 +557,11 @@ fn formula_stands(said: Option<Stand>, look: &Look) -> Align {
 impl Inner {
     fn of_cell(cell: &reading::Cell, kept: &Kept) -> Vec<Inner> {
         let mut first = true;
-        let items = cell.items.iter().filter(|item| stands_in_a_cell(item));
-        let of = items.map(|item| {
-            let here = std::mem::replace(&mut first, item.opens || !matches!(item.what, What::Text(_)));
-            Inner { block: Arc::new(Block::of(&item.what, kept)), first: here }
+        let of = in_cell(cell).map(|(item, with)| {
+            // What goes along with an image stands apart from the text, which begins anew after it.
+            let opens = item.opens || !matches!(item.what, What::Text(_)) || with == With::Kept;
+            let here = std::mem::replace(&mut first, opens);
+            Inner { block: Arc::new(Block::of(&item.what, kept)), first: here || with == With::Kept, with }
         });
         of.collect()
     }

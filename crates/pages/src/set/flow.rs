@@ -264,7 +264,7 @@ pub struct Space {
 /// What a thing in a box is of: one of the row, by its number in
 /// [`Read::items`]; the `nth` of the pictures and other things that one is,
 /// and what is said of it; the `nth` of the paragraphs that go along with one; the `nth` of what is in the cells of those that are
-/// tables; or the `nth` of the notes that one calls.
+/// tables, an image there and each paragraph that goes along with that among them; or the `nth` of the notes that one calls.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Of {
     Item(usize),
@@ -771,7 +771,7 @@ impl Flow {
         }
     }
 
-    /// How many paragraphs there are in those.
+    /// How many things there are in those.
     pub(crate) fn cells(&self, item: usize) -> usize {
         match self.blocks.get(item).map(|block| &block.kind) {
             Some(Kind::Hung { cells, .. }) => cells.len(),
@@ -838,7 +838,9 @@ impl Flow {
 
     /// The picture, the table or what else is hung that something in a box is, or is said of, as it was read.
     pub fn shown(&self, of: Of) -> Option<&Item> {
-        let (Of::Picture { item, nth } | Of::Caption { item, nth }) = of else { return None };
+        let (Of::Picture { item, nth } | Of::Caption { item, nth }) = of else {
+            return self.in_cell_of(of).filter(|item| !matches!(item.what, What::Text(_)));
+        };
         let there = self.read.items.get(item)?;
         match &there.what {
             What::Row(all) => all.iter().filter(|of| blocks::is_hung(&of.what)).nth(nth),
@@ -952,11 +954,17 @@ impl Flow {
 
     /// The picture a thing is, where it could be read.
     pub fn picture_of(&self, of: Of) -> Option<&Shown> {
-        match of {
-            Of::Picture { item, nth } => match &self.shot(item, nth)?.what {
-                Hanging::Picture(seen) => seen.as_ref(),
-                _ => None,
+        let shot = match of {
+            Of::Picture { item, nth } => self.shot(item, nth)?,
+            // One in a cell is all there is to what it is of.
+            Of::Cell { item, nth } => match &self.inner(item, nth)?.block.kind {
+                Kind::Hung { all, .. } => all.first()?,
+                _ => return None,
             },
+            _ => return None,
+        };
+        match &shot.what {
+            Hanging::Picture(seen) => seen.as_ref(),
             _ => None,
         }
     }

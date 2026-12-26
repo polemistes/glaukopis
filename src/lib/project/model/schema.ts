@@ -845,11 +845,11 @@ const figureNodes: Record<string, NodeSpec> = {
 /**
  * Tables. A table stands in the text as a `tabular`: what is said of all of it, and
  * in it the table itself, whose rows and cells are those of prosemirror-tables. A
- * cell holds paragraphs. A cell of the kind `table_header` is a heading of
+ * cell holds paragraphs, and images with their captions. A cell of the kind `table_header` is a heading of
  * its column or its row.
  */
 const cells = tableNodes({
-  cellContent: 'paragraph+',
+  cellContent: '(paragraph | figure)+',
   cellAttributes: {
     /** What something said of it on the pages finds it by; not written where a text is copied (`project/model/table-parts.ts`). */
     part: { default: null },

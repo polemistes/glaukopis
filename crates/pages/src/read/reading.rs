@@ -108,6 +108,11 @@ impl Place {
         steps.push(step);
         Place { element: self.element.clone(), steps }
     }
+
+    /// It is in a cell of a table.
+    pub(super) fn is_in_cell(&self) -> bool {
+        self.steps.iter().any(|step| matches!(step, Step::Cell(..)))
+    }
 }
 
 /// An element of the document, as far as its pages must know it.
@@ -1861,7 +1866,9 @@ impl<'a> Reader<'a> {
                 // The whole width is what a picture has of which nothing was said.
                 let mut wide = (1..100).contains(width).then(|| f64::from(*width) / 100.0);
                 let by_hand = self.adjusting.whole(On::Picture, place);
-                let (look, stands, _) = self.standing(FIGURE, (*align, *wrap, &mut wide), &by_hand);
+                // In a cell no text goes round it.
+                let wrap = if place.is_in_cell() { Some(false) } else { *wrap };
+                let (look, stands, _) = self.standing(FIGURE, (*align, wrap, &mut wide), &by_hand);
                 let made = (Cleared::of(&stands), Toned::of(&stands));
                 let own = OwnWidth::of(&by_hand, &stands);
                 let picture = Picture {

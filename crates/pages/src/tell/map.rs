@@ -585,6 +585,8 @@ fn first_on(flow: &Flow, page: &Page) -> Option<Spot> {
                 return None;
             }
             (Stands::Line(line), Of::Item(_)) => flow.text(put.of)?.ready.source(line.start),
+            // What stands in a cell is of a table that may have begun before.
+            (Stands::Picture { .. }, Of::Cell { .. }) => return None,
             (Stands::Whole { .. }, Of::Item(_)) | (Stands::Picture { .. } | Stands::Table { begins: true, .. }, _) => 0,
             _ => return None,
         };
@@ -715,6 +717,11 @@ fn look_there(book: &Book, asked: &Asked) -> Option<LookTold> {
                 let Some((nth, one)) = all.find(|(_, one)| one.place == spot.place) else { continue };
                 let Some(told) = hung(&one.what, &one.style) else { continue };
                 return Some(LookTold { dots: dots(book, Of::Picture { item, nth }), ..told });
+            }
+            (Of::Cell { .. }, Kind::Picture, _) => {
+                let Some(one) = flow.shown(of).filter(|one| one.place == spot.place) else { continue };
+                let Some(told) = hung(&one.what, &one.style) else { continue };
+                return Some(LookTold { dots: dots(book, of), ..told });
             }
             _ => {}
         }
@@ -1427,6 +1434,12 @@ pub fn find(book: &Book, spot: &Spot, from: usize) -> Option<Found> {
     let own: Vec<usize> = (0..elements.len()).filter(is_own).collect();
     let mut found = Vec::new();
     for of in own.iter().flat_map(|n| elements[*n].items.clone()).flat_map(|item| texts_of(flow, item)) {
+        // An image in a cell is on the page that has its row.
+        if flow.shown(of).is_some_and(|item| item.place == spot.place) && matches!(of, Of::Cell { .. }) {
+            let there = all_put(&book.pages).find(|at| at.put.of == of);
+            found.extend(there.and_then(|at| found_at(book, &at, None)));
+            continue;
+        }
         let is_there = |source: &Source| source.place == spot.place && source.made.is_none();
         let Some(source) = source_of(flow, of).filter(is_there) else { continue };
         let letter = source.text.ready.place(spot.at);

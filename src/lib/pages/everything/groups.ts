@@ -761,8 +761,12 @@ function applies(id: string, taken: Taken): boolean {
   if (taken.there?.box && OF_TEXTS.has(id)) return hasIt(id, taken);
   // A box is in a panel only on a page that has more than one, or where it is said to be.
   if (id === 'panel') return panelsOn(taken) > 1 || !!told?.look.panel;
+  if (way.cell && way.thing?.kind === 'picture') return !OF_THE_TEXT.has(id);
   return true;
 }
+
+/** What is said of how an image stands in the text, and is nothing to one in the cell of a table. */
+const OF_THE_TEXT = new Set(['around', 'away', 'apart', 'across', 'putOff', 'sideways']);
 
 /** What is said of the text in a box, and of a box that comes on more pages than one. */
 const OF_TEXTS = new Set([

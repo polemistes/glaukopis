@@ -77,7 +77,7 @@ pub(crate) fn maps_are_right(doc: &Document, book: &Book) {
                 }
                 // What is in a cell comes after its table, and stands in that cell.
                 if let Some(at) = thing.place.steps.iter().rposition(|step| matches!(step, Step::Cell(..)))
-                    && thing.kind == Kind::Text
+                    && (thing.kind == Kind::Text || (thing.kind == Kind::Picture && thing.turn == 0.0))
                 {
                     let parts = of.things.iter().filter(|of| of.place.steps == thing.place.steps[..at]);
                     let Step::Cell(row, nth) = thing.place.steps[at] else { unreachable!() };
@@ -90,9 +90,14 @@ pub(crate) fn maps_are_right(doc: &Document, book: &Book) {
                         let (about, own) = (of_table(table), of_table(thing));
                         let y =
                             if thing.turn == 0.0 { thing.y } else { about.1 + own.0 - about.0 - thing.height / 2.0 };
-                        y > cell.y - 0.1 && y + thing.height < cell.y + cell.height + 0.1
+                        // An image is no wider than its cell; what is written may have a word that is.
+                        let across = thing.x > cell.x - 0.1 && thing.x + thing.width < cell.x + cell.width + 0.1;
+                        let across = across || thing.kind == Kind::Text;
+                        across && y > cell.y - 0.1 && y + thing.height < cell.y + cell.height + 0.1
                     };
-                    assert!(cells.clone().any(has), "{here}: {thing:?} in {:?}", cells.collect::<Vec<_>>());
+                    // An image that was taken out of its cell stands in a box of its own, with its caption.
+                    let is_out = of.carries == "figure";
+                    assert!(is_out || cells.clone().any(has), "{here}: {thing:?} in {:?}", cells.collect::<Vec<_>>());
                 }
                 let Some(lines) = &thing.lines else { continue };
                 assert!(!lines.is_empty(), "{here}");

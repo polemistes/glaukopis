@@ -21,8 +21,17 @@ const THINGS: Readonly<Record<string, Captioned>> = {
   tabular: 'table',
   equation: 'equation',
 };
-/** What holds blocks as the text itself does. */
-const WITHIN = new Set(['row', 'parallel', 'parallel_side']);
+/** What holds blocks as the text itself does, or something that does. */
+const WITHIN = new Set([
+  'row',
+  'parallel',
+  'parallel_side',
+  'tabular',
+  'table',
+  'table_row',
+  'table_cell',
+  'table_header',
+]);
 type Holder = Y.XmlFragment | Y.XmlElement;
 /** What a caption begins with, for a sort of thing: nothing where it is to have none. */
 export type Begins = (of: Captioned) => ParagraphBlock | null;
@@ -47,14 +56,14 @@ function around(p: Project, holder: Holder, at: number) {
   return withCaptions(parts.length, at, kindOf, p.passageKinds);
 }
 
-/** Everything in a text that can have a caption, with what holds it and its place there; what stands in the cells of a table is of the table. */
+/** Everything in a text that can have a caption, with what holds it and its place there, a table before the images in its cells. */
 function* thingsIn(holder: Holder): Generator<{ holder: Holder; at: number; of: Captioned }> {
   const parts = holder.toArray();
   for (let at = 0; at < parts.length; at++) {
     const part = parts[at];
     const of = thingOf(part);
     if (of) yield { holder, at, of };
-    else if (part instanceof Y.XmlElement && WITHIN.has(part.nodeName)) yield* thingsIn(part);
+    if (part instanceof Y.XmlElement && WITHIN.has(part.nodeName)) yield* thingsIn(part);
   }
 }
 

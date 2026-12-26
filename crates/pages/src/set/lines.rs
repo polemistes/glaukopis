@@ -138,9 +138,10 @@ pub struct Carry {
     pub hyphens: u32,
     /// Of a row of a table that is divided: how many of the heights at which
     /// its lines end are before this, and how wide the room of the table was
-    /// there (`table.rs`).
+    /// there and how high an image in it might be (`table.rs`).
     pub heights: u32,
     pub width: f64,
+    pub most: f64,
 }
 
 /// From where a paragraph is divided into lines, and what they are to keep to.

@@ -239,8 +239,13 @@ fn has_caption(blocks: &[Block], at: usize) -> bool {
 /// Gives the figures and tables of a text their captions, where such a one
 /// stands as a paragraph directly beside them. Of a table it is looked for
 /// over it first, of a figure under it; one that is known by its style
-/// before one that is known by its shape.
+/// before one that is known by its shape. So are the images in the cells of a table.
 pub(super) fn attach(blocks: &mut Vec<Block>, taken: &mut Taken) {
+    for block in blocks.iter_mut() {
+        if let Block::Table(table) = block {
+            table.rows.iter_mut().flatten().for_each(|cell| attach(&mut cell.content, taken));
+        }
+    }
     let mut at = 0;
     while at < blocks.len() {
         let over_first = match &blocks[at] {

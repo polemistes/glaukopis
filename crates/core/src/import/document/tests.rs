@@ -632,6 +632,39 @@ fn tables_with_headings_and_spans() {
 }
 
 #[test]
+fn an_image_in_a_cell_stays_there_with_its_caption() {
+    let read = read_json(
+        &doc(
+            "{}",
+            &[format!(
+                r#"{{"t":"Table","c":[["",[],[]],[null,[]],
+                [[{{"t":"AlignDefault"}},{{"t":"ColWidth","c":0.4}}],[{{"t":"AlignDefault"}},{{"t":"ColWidth","c":0.4}}]],
+                [["",[],[]],[]],
+                [[["",[],[]],0,[],[[["",[],[]],[
+                    [["",[],[]],{{"t":"AlignDefault"}},1,1,[
+                        {{"t":"Para","c":[{{"t":"Image","c":[["",[],[["width","20%"]]],[],["a.png",""]]}}]}},
+                        {}, {}]],
+                    [["",[],[]],{{"t":"AlignDefault"}},1,1,[{}]]]]]]],
+                [["",[],[]],[]]]}}"#,
+                para("Figure 1: The shield"),
+                para("Seen from the shore."),
+                para("An owl")
+            )],
+        ),
+        &none,
+    );
+    let [Block::Table(table)] = &read.sections[0].blocks[..] else { panic!("{:?}", read.sections[0].blocks) };
+    let [Block::Figure { width, .. }, Block::Paragraph { name, content, .. }, Block::Paragraph { name: after, .. }] =
+        &table.rows[0][0].content[..]
+    else {
+        panic!("{:?}", table.rows[0][0].content)
+    };
+    // It took a fifth of the text, which is half of a cell that takes two fifths.
+    assert_eq!((*width, name.as_str(), after.as_str()), (50, "caption", "text"));
+    assert_eq!(document::plain(content), "Figure 1: The shield");
+}
+
+#[test]
 fn citations_by_key() {
     let citation = |key: &str, prefix: &str, suffix: &str, mode: &str| {
         format!(

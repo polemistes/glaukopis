@@ -119,13 +119,14 @@ impl Reader<'_> {
         if next { under.look.with_next } else { under.look.with_before }
     }
 
-    /// Which paragraphs of a text go along with what. In a cell of a table none do, but with what has a box of its own.
+    /// Which paragraphs of a text go along with what. In a cell of a table they do with an image, and with what has a box
+    /// of its own.
     pub(super) fn all_kept(&mut self, list: &[Block], within: &Place) -> Kept {
         let mut out = Kept::default();
-        let in_cell = within.steps.iter().any(|step| matches!(step, Step::Cell(..)));
         let mut taken = 0;
         for i in (0..list.len()).filter(|&i| is_thing(&list[i])) {
-            if in_cell && !id_of(&list[i]).is_some_and(|id| self.is_boxed(id)) {
+            let is_image = matches!(list[i], Block::Figure { .. });
+            if within.is_in_cell() && !is_image && !id_of(&list[i]).is_some_and(|id| self.is_boxed(id)) {
                 continue;
             }
             let (from, to) = self.keeping_with(list, i, within);
@@ -149,6 +150,8 @@ impl Reader<'_> {
             return false;
         }
         let (style, align, wrap) = match block {
+            // In a cell no text goes round it.
+            Block::Figure { .. } if place.is_in_cell() => return true,
             Block::Figure { align, wrap, .. } => (FIGURE, *align, *wrap),
             Block::Table(table) => (TABLE, table.align, table.wrap),
             _ => return true,

@@ -114,14 +114,16 @@ function pictureOf(parent: PMNode, at: number): PicturePart {
  * A document of the body schema parted into what snippets of one kind are
  * made of, in the order it holds them: each run of text between pictures a
  * text, each picture (one of a row too) a picture, each file a file. A text
- * that holds no words is left out.
+ * that holds no words is left out, but for a table with images in its cells.
  */
 export function partsOfDoc(doc: PMNode): DocPart[] {
   const parts: DocPart[] = [];
   let run: PMNode[] = [];
   const endRun = () => {
     const text = bodySchema.topNodeType.create(null, Fragment.from(run));
-    if (run.length && text.textContent.trim()) parts.push({ kind: 'text', doc: text });
+    let holds = !!text.textContent.trim();
+    text.descendants((node) => !(holds ||= node.type.name === 'figure'));
+    if (run.length && holds) parts.push({ kind: 'text', doc: text });
     run = [];
   };
   /** Takes the pictures among some parts, and gives how far the captions of the last of them go. */

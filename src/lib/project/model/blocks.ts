@@ -9,18 +9,19 @@
  * settings, line marks at the start of lines, and page and column breaks.
  *
  * What the schema has no place for is not written: a note within a note,
- * anything but paragraphs in a cell.
+ * anything but paragraphs and images in a cell.
  */
 
 import { ySyncPluginKey } from 'y-prosemirror';
 import * as Y from 'yjs';
-import { formOfMark, formOfNode, raiseForm } from './form';
+import { FORM_OF_IMAGE_IN_CELL, formOfMark, formOfNode, raiseForm } from './form';
 import { figureWidth, foundAttrs, GROUND, TARGET, tableWidth } from './schema';
 import { colourOf } from '$lib/util/colours';
 import { newId } from '$lib/util/id';
 import { blocksText, indentOf } from './text';
 import type {
   Block,
+  FigureBlock,
   Inline,
   InlineField,
   InlineText,
@@ -249,11 +250,14 @@ const flowOf = (wrap: boolean | undefined) => (wrap === undefined ? '' : wrap ? 
 const emptyParagraph = () => element('paragraph', { kind: 'text', indent: 0 });
 
 function cellElement(cell: TableCell): Y.XmlElement {
-  // A cell holds paragraphs, of whatever kind; what else stands in it is written as the text it has.
+  // A cell holds paragraphs, of whatever kind, and images; what else stands in it is written as the text it has.
   const content: Y.XmlElement[] = [];
   for (const block of cell.content) {
     if (block.kind === 'paragraph') content.push(paragraphElement(block));
-    else if (block.kind === 'break') continue;
+    else if (block.kind === 'figure') {
+      content.push(figureElement(block));
+      needed = Math.max(needed, FORM_OF_IMAGE_IN_CELL);
+    } else if (block.kind === 'break') continue;
     else {
       for (const line of blocksText([block]).split('\n')) {
         if (line.trim())
@@ -280,6 +284,18 @@ function cellElement(cell: TableCell): Y.XmlElement {
   );
 }
 
+const figureElement = (block: FigureBlock): Y.XmlElement =>
+  element('figure', {
+    id: block.id || newId(),
+    file: block.file,
+    extension: block.extension,
+    name: block.name,
+    alt: block.alt,
+    width: figureWidth(block.width),
+    align: block.align ?? '',
+    flow: flowOf(block.wrap),
+  });
+
 /** What stands by itself: an equation, a figure, a table; and, in a row of them, a caption. Nothing of one that holds nothing. */
 function setOff(block: Block): Y.XmlElement | null {
   switch (block.kind) {
@@ -293,16 +309,7 @@ function setOff(block: Block): Y.XmlElement | null {
         align: block.align ?? '',
       });
     case 'figure':
-      return element('figure', {
-        id: block.id || newId(),
-        file: block.file,
-        extension: block.extension,
-        name: block.name,
-        alt: block.alt,
-        width: figureWidth(block.width),
-        align: block.align ?? '',
-        flow: flowOf(block.wrap),
-      });
+      return figureElement(block);
     case 'table': {
       const rows = block.rows
         .filter((row) => row.length)

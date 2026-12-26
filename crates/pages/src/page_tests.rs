@@ -5,7 +5,7 @@ use serde_json::{Value, json};
 use super::as_before_tests;
 use crate::read::adjusting::{NumbersAt, NumbersHold, NumbersSaid};
 use crate::read::design::{Design, PageNumbers};
-use crate::read::reading::{Read, Step};
+use crate::read::reading::{Read, Step, What};
 use crate::read::reading_tests::{
     IN_PARTS, book, in_parts, of, read_in, read_with_pictures, section, shows, tree, with_boxed,
 };
@@ -113,14 +113,19 @@ pub(super) fn nothing_is_lost(flow: &Flow, pages: &[Page]) {
     let mut shown: Vec<Of> = put.filter(|put| matches!(put.what, Stands::Picture { .. })).map(|put| put.of).collect();
     shown.sort_by_key(|of| (of.item(), format!("{of:?}")));
     let is_picture = |shot: &crate::set::blocks::Shot| matches!(shot.what, crate::set::blocks::Hanging::Picture(_));
+    // Those in the head of a table stand again with that, and so does one in a row that is begun again.
+    shown.dedup_by(|a, b| a == b && matches!(a, Of::Cell { .. }));
     let shots = |item: usize| {
         let all = flow.shots(item).iter().enumerate().filter(|(_, shot)| is_picture(shot));
-        all.map(move |(nth, _)| Of::Picture { item, nth }).collect::<Vec<_>>()
+        let in_cells = (0..flow.cells(item)).map(move |nth| Of::Cell { item, nth });
+        let in_cells = in_cells.filter(|of| flow.shown(*of).is_some_and(|item| matches!(item.what, What::Picture(_))));
+        all.map(move |(nth, _)| Of::Picture { item, nth }).chain(in_cells).collect::<Vec<_>>()
     };
     // What a box had no room for is left out, which it says.
     let may_be_left = |item: usize| may_be_left_out(flow, pages, flow.read.items[item].element);
     let mut all: Vec<Of> = (0..flow.read.items.len()).flat_map(shots).collect();
     all.retain(|of| shown.contains(of) || !may_be_left(of.item()));
+    all.sort_by_key(|of| (of.item(), format!("{of:?}")));
     if shown != all {
         tell(flow, pages);
         panic!("of the pictures {all:?} there are {shown:?}");

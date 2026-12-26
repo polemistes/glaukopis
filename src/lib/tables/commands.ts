@@ -355,11 +355,11 @@ export const removeTable: Command = (state, dispatch) => {
   return true;
 };
 
-/** Whether nothing is written in the table. */
+/** Whether nothing is written in the table, and no image stands in it. */
 export function isBlank(tabular: Node): boolean {
   let blank = true;
   tabular.descendants((node) => {
-    if (node.isInline) blank = false;
+    if (node.isInline || node.isAtom) blank = false;
     return blank;
   });
   return blank;

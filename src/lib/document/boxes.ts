@@ -51,9 +51,14 @@ const anew = (blocks: readonly Block[]): Block[] =>
   blocks.map((block): Block => {
     switch (block.kind) {
       case 'figure':
-      case 'table':
       case 'equation':
         return { ...block, id: '' };
+      case 'table': {
+        const rows = block.rows.map((row) =>
+          row.map((cell) => ({ ...cell, content: anew(cell.content) })),
+        );
+        return { ...block, id: '', rows };
+      }
       case 'row':
         return { ...block, items: anew(block.items) as typeof block.items };
       case 'parallel':

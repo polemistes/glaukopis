@@ -1180,6 +1180,16 @@ fn change_tables(doc: &mut Document, dice: &mut Dice) -> &'static str {
         if dice.next(6) == 0 {
             content = vec![para(vec![text(LONG[dice.next(LONG.len())])])];
         }
+        // An image, by itself or with words before it, and now and then with a caption.
+        if dice.next(7) == 0 {
+            let caption = if dice.next(2) == 0 { "What stands in a cell." } else { "" };
+            let image = shot([100, 100, 60][dice.next(3)], None, [None, Some(true)][dice.next(2)], caption);
+            content = if dice.next(2) == 0 {
+                loose(vec![image])
+            } else {
+                loose(content.into_iter().chain([image]).collect())
+            };
+        }
         Cell { content, align: [None, Some(Stand::Right)][dice.next(2)], ..Cell::default() }
     };
     let mut table = |rows: usize, columns: usize, long: usize| {

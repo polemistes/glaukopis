@@ -29,7 +29,7 @@ fn seen(book: &Book) -> String {
 
 /// Puts the pages somewhere to be looked at: `GLAUKOPIS_PAGES=<folder>`. Typst writes nothing that is seen through, so that
 /// they are not held to its.
-fn kept(book: &Book, name: &str) {
+pub(super) fn kept(book: &Book, name: &str) {
     let Some(to) = std::env::var_os("GLAUKOPIS_PAGES").filter(|to| !to.is_empty()) else { return };
     let to = Path::new(&to);
     std::fs::write(to.join(format!("{name}.pdf")), pdf::written(book, &Default::default()).unwrap()).unwrap();

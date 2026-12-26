@@ -103,8 +103,12 @@ const childrenOf = (node: Node): Node[] =>
 
 /** Whether what stands at a position could stand beside what is before it. */
 export function canStandBeside(state: EditorState, pos: number): boolean {
-  if (!standing(state, pos) || !state.schema.nodes.row) return false;
-  if (state.doc.resolve(pos).parent.type.name === 'row') return false;
+  const { row } = state.schema.nodes;
+  if (!standing(state, pos) || !row) return false;
+  const $at = state.doc.resolve(pos);
+  // Nor in the cell of a table, which holds no rows.
+  if ($at.parent.type === row || !$at.parent.canReplaceWith($at.index(), $at.index(), row))
+    return false;
   const group = groupAt(state, pos);
   const before = group && groupBefore(state, group);
   if (!before) return false;

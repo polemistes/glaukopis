@@ -25,12 +25,21 @@ import { lengthOf, sameWay, shared, sharedBlocks, standingsOf, type Parts } from
 /** What stands in a text by itself and is moved whole: an image, a table, a formula. */
 export const THINGS: readonly string[] = ['figure', 'tabular', 'equation'];
 
-/** What holds things beside the text: a row of them, two texts side by side and their sides. */
-const HOLDERS: readonly string[] = ['row', 'parallel', 'parallel_side'];
+/** What holds things beside the text: a row of them, two texts side by side and their sides, a table and its cells. */
+const HOLDERS: readonly string[] = [
+  'row',
+  'parallel',
+  'parallel_side',
+  'tabular',
+  'table',
+  'table_row',
+  'table_cell',
+  'table_header',
+];
 
 /**
- * The things of a text in the shared document by their ids, those in a row and
- * beside another text too. The first of two that have the same id, as two that
+ * The things of a text in the shared document by their ids, those in a row,
+ * beside another text and in the cells of a table too. The first of two that have the same id, as two that
  * someone else made at once: the editor gives the other another.
  */
 export function thingsOf(text: Y.XmlFragment | Y.XmlElement): Map<string, Y.XmlElement> {
@@ -38,11 +47,11 @@ export function thingsOf(text: Y.XmlFragment | Y.XmlElement): Map<string, Y.XmlE
   const within = (part: Y.XmlFragment | Y.XmlElement) => {
     for (const child of part.toArray()) {
       if (!(child instanceof Y.XmlElement)) continue;
-      if (HOLDERS.includes(child.nodeName)) within(child);
-      else if (THINGS.includes(child.nodeName)) {
+      if (THINGS.includes(child.nodeName)) {
         const id = child.getAttribute('id') as unknown;
         if (typeof id === 'string' && id && !out.has(id)) out.set(id, child);
       }
+      if (HOLDERS.includes(child.nodeName)) within(child);
     }
   };
   within(text);
@@ -71,7 +80,7 @@ const partsOf = (p: Project, element: string): Parts => ({
  * What is said within each of some things of the text of an element, by the
  * things' ids, and of its captions; nothing of those within which nothing is
  * said. Only what is all within one: a stretch from it into the text after it
- * stays.
+ * stays. What is said of an image in a cell is that image's, and not the table's.
  */
 export function saidWithin(
   p: Project,
@@ -94,6 +103,7 @@ export function saidWithin(
     return [{ id, steps, by: 0 }, ...captions];
   });
   if (!ways.length) return out;
+  ways.sort((a, b) => b.steps.length - a.steps.length);
   for (const one of p.adjustmentsOf(element)) {
     const { id: adjustment, element: _of, from, to, ...rest } = one;
     if (!from) continue;

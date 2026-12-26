@@ -552,6 +552,12 @@ one column, row or cell anything that can be said of a text can be said, and wha
 only cells have (`Celled`, `cells.rs`): `column-2:width`, `row-1:weight`,
 `cell-2-3:ground`.
 
+**In a cell** there are paragraphs, formulas and images (`in_cell`, `blocks.rs`), one after another in the row of
+all that is in the cells (`Of::Cell`). The paragraphs that go along with an image are in that row too, and are set
+with it as one thing (`in_its_cell`, `figure.rs`), which no page parts. It is as wide as the cell where nothing is
+said, and its columns then have as much of the room as if all were alike (`wants_in`, `table.rs`). No text goes
+round it.
+
 **What holds where.** Over the design lies what is said within an element, the
 innermost last; over that what the writer said in the text, as the width of a
 picture; and over all what is said on the page of that one place. The same names and

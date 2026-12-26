@@ -43,6 +43,8 @@ enum Named {
     Element(usize),
     /// A thing of the row, or one of those that stand beside each other there.
     Item(usize, Option<usize>),
+    /// An image in a cell of a table: by the thing of the row, and which it is of what is in its cells.
+    Cell(usize, usize),
     /// What has a count.
     Count(usize),
 }
@@ -88,6 +90,10 @@ impl<'a> Where<'a> {
             To::Thing(id) => match self.named(id) {
                 Some(Named::Element(n)) => self.element(n),
                 Some(Named::Item(item, nth)) => self.item(item, nth),
+                Some(Named::Cell(item, nth)) => {
+                    let mut all = source::all_put(self.pages);
+                    all.find(|at| at.put.of == Of::Cell { item, nth }).or_else(|| self.item(item, None))
+                }
                 Some(Named::Count(n)) => self.find(&To::Count(n)),
                 None => self.within(to)?.line,
             },
@@ -110,7 +116,7 @@ impl<'a> Where<'a> {
                 To::Element(n) => *n,
                 To::Thing(id) => match self.named(id)? {
                     Named::Element(n) => n,
-                    Named::Item(..) | Named::Count(_) => return None,
+                    Named::Item(..) | Named::Cell(..) | Named::Count(_) => return None,
                 },
                 _ => return None,
             };
@@ -151,6 +157,9 @@ impl<'a> Where<'a> {
                 Some(Named::Item(item, None)) => start(read.items[item].place.clone()),
                 Some(Named::Item(item, Some(nth))) => {
                     start(self.flow.shown(Of::Picture { item, nth }).unwrap_or(&read.items[item]).place.clone())
+                }
+                Some(Named::Cell(item, nth)) => {
+                    start(self.flow.shown(Of::Cell { item, nth }).unwrap_or(&read.items[item]).place.clone())
                 }
             },
             To::Note(_) => spot_of(of, 0),
@@ -216,6 +225,11 @@ impl<'a> Where<'a> {
                 if let What::Row(all) = &item.what {
                     for (nth, one) in all.iter().filter(|one| is_hung(&one.what)).enumerate() {
                         ids_in(one, &mut |id| _ = out.entry(id).or_insert(Named::Item(n, Some(nth))));
+                    }
+                }
+                for nth in 0..self.flow.cells(n) {
+                    if let Some(What::Picture(of)) = self.flow.shown(Of::Cell { item: n, nth }).map(|one| &one.what) {
+                        out.entry(&*of.id).or_insert(Named::Cell(n, nth));
                     }
                 }
                 ids_in(item, &mut |id| _ = out.entry(id).or_insert(Named::Item(n, None)));

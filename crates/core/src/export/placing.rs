@@ -481,9 +481,31 @@ impl Converter<'_> {
         // Where a style of the cells of a head says it, their words do not.
         let latex = self.extras.flavour == Flavour::Latex;
         let bold = self.extras.form.ruled.head_cell.bold && !self.extras.classes && !latex;
-        let cell = |c: &crate::document::Cell| -> Value {
+        // A word processor makes a table as wide as the page unless it is
+        // told how wide the columns are; and an image is as wide as its column.
+        let told = matches!(self.extras.flavour, Flavour::Docx | Flavour::Odt) || table.has_images();
+        let form = &self.extras.form;
+        // A letter is some half of its size wide.
+        let letter = form.ruled.cell.size.max(1.0) * 0.48;
+        let (letters, beside) = (form.page.text_width() / letter, 2.0 * form.ruled.cell_sides / letter);
+        let mut widths = table.widths(room, letters, beside, told);
+        let shares = widths.clone();
+        // Where a width is a share of what the table stands in, and not of
+        // the text, it is that share which is said.
+        if room < 1.0 {
+            for w in widths.iter_mut() {
+                *w = ((*w / room) * 1000.0).round() / 1000.0;
+            }
+        }
+        let cell = |c: &crate::document::Cell, at: usize| -> Value {
             let mut inner = Vec::new();
-            self.blocks(&c.content, &mut inner);
+            let is_image = |b: &Block| matches!(b, Block::Figure { .. });
+            for run in c.content.chunk_by(|a, b| !is_image(a) && !is_image(b)) {
+                match self.in_cell(&run[0], || shares.iter().skip(at).take(c.colspan.max(1).into()).sum()) {
+                    Some(image) => inner.extend(image.all()),
+                    None => self.blocks(run, &mut inner),
+                }
+            }
             // One paragraph alone is a line, and takes no room around it.
             if inner.len() == 1 && inner[0]["t"] == "Para" {
                 inner[0]["t"] = json!("Plain");
@@ -508,7 +530,13 @@ impl Converter<'_> {
             json!([attr(), {"t": align}, c.rowspan.max(1), c.colspan.max(1), inner])
         };
         let row = |cells: &Vec<crate::document::Cell>| -> Value {
-            json!([attr(), cells.iter().map(cell).collect::<Vec<_>>()])
+            let mut at = 0;
+            let cells = cells.iter().map(|c| {
+                let begins = at;
+                at += usize::from(c.colspan.max(1));
+                cell(c, begins)
+            });
+            json!([attr(), cells.collect::<Vec<_>>()])
         };
         let head = table.heading_rows();
         let body = &table.rows[head..];
@@ -526,21 +554,6 @@ impl Converter<'_> {
             })
         {
             stub += 1;
-        }
-        // A word processor makes a table as wide as the page unless it is
-        // told how wide the columns are.
-        let told = matches!(self.extras.flavour, Flavour::Docx | Flavour::Odt);
-        let form = &self.extras.form;
-        // A letter is some half of its size wide.
-        let letter = form.ruled.cell.size.max(1.0) * 0.48;
-        let (letters, beside) = (form.page.text_width() / letter, 2.0 * form.ruled.cell_sides / letter);
-        let mut widths = table.widths(room, letters, beside, told);
-        // Where a width is a share of what the table stands in, and not of
-        // the text, it is that share which is said.
-        if room < 1.0 {
-            for w in widths.iter_mut() {
-                *w = ((*w / room) * 1000.0).round() / 1000.0;
-            }
         }
         // Where the columns stand is said of each: what is left to the
         // document would follow where the table stands.
@@ -562,6 +575,14 @@ impl Converter<'_> {
             [[attr(), stub.min(columns.saturating_sub(1)), [], body.iter().map(row).collect::<Vec<_>>()]],
             [attr(), []],
         ]})
+    }
+
+    /// An image in a cell that has so much of the width of the text: it stands there, whatever is said of the others.
+    fn in_cell(&self, block: &Block, share: impl FnOnce() -> f64) -> Option<Parts> {
+        if !matches!(block, Block::Figure { .. }) {
+            return None;
+        }
+        self.item(block, Some(share())).map(|(_, parts, ..)| parts)
     }
 
     /// Mathematics on a line of its own.

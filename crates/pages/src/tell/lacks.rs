@@ -119,6 +119,7 @@ fn names(book: &Book) -> Names {
                     }
                 }
                 What::Row(row) => items(row, out),
+                What::Table(table) => table.rows.iter().flatten().for_each(|cell| items(&cell.items, out)),
                 _ => {}
             }
         }

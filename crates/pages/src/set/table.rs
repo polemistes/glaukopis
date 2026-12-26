@@ -20,7 +20,8 @@ use std::collections::HashMap;
 use std::ops::Range;
 use std::sync::{Arc, Mutex};
 
-use super::blocks::{Inner, Kind};
+use super::blocks::{Inner, Kind, With};
+use super::figure::Hung;
 use super::flow::{CellAt, Flow, Of, Put, Stands};
 use super::lines::{Bounds, Carry, Line, Measured, Room};
 use crate::read::cells::{self, NARROW, Own, Ruled, Spread, point_in};
@@ -28,6 +29,8 @@ use crate::read::reading;
 use crate::read::settings::{Align, Look};
 use crate::read::sheet::Rect;
 
+/// No image in a cell is made lower than this for the page to have room for its row.
+const LEAST_IMAGE: f64 = 24.0;
 /// Two lines that end so near each other end at one height.
 const SAME: f64 = 0.6;
 /// So many lines high a head is at most that stands again.
@@ -137,6 +140,8 @@ pub struct Grid {
     empty: f64,
     /// How narrow each column can be, and how wide it would be with nothing broken in it, with the room at its sides.
     wants: Vec<(f64, f64)>,
+    /// Which columns each cell goes over that has an image in it of which no width is said.
+    images: Vec<Range<usize>>,
     /// Whether some cell at its start, or at its end, has a ground or a line there of its own.
     closed: (bool, bool),
     /// The numbers that are lined up, by which of what is in all cells each is, and how wide those of each column are.
@@ -146,25 +151,42 @@ pub struct Grid {
     known: Mutex<Vec<(Width, Arc<Set>)>>,
 }
 
-/// How wide a table is to be: in a room so wide; and so wide, where that is said, with how much more.
-#[derive(Debug, Clone, Copy, Default, PartialEq)]
+/// How wide a table is to be: in a room so wide; and so wide, where that is said, with how much more. And the most that
+/// an image in it may be high, with its row and what goes along with that.
+#[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Width {
     pub room: f64,
     pub said: Option<f64>,
     pub more: f64,
+    pub most: f64,
 }
 
-/// A line in a cell, or a formula: where it stands from the top of what is in the cell.
-#[derive(Debug, Clone, Copy)]
+/// A line in a cell, a formula or an image: where it stands from the top of what is in the cell.
+#[derive(Debug, Clone)]
 struct At {
-    /// Which of what is in all cells it is of.
-    inner: usize,
-    line: Option<Line>,
-    /// The first of its paragraph.
-    first: bool,
+    /// Which of what is in all cells it is of; an image with all that goes along with it.
+    inner: Range<usize>,
+    what: Stood,
     top: f64,
     base: f64,
     foot: f64,
+}
+
+#[derive(Debug, Clone)]
+enum Stood {
+    /// Whether it is the first of its paragraph.
+    Line(Line, bool),
+    Formula,
+    /// An image with the paragraphs that go along with it, which nothing parts from it.
+    Image(Arc<Hung>),
+}
+
+impl At {
+    /// It has a letter of one of what is in all cells, or is a thing without letters.
+    fn has(&self, nth: usize, at: usize) -> bool {
+        let is_there = |line: &Line| at < line.next || line.end_of_paragraph;
+        self.inner.contains(&nth) && if let Stood::Line(line, _) = &self.what { is_there(line) } else { true }
+    }
 }
 
 /// A table in a width.
@@ -223,12 +245,13 @@ impl Cut {
         (Cut { row, heights: carry.heights as usize }, (carry.heights > 0).then_some(carry.width))
     }
 
-    pub fn written(self, width: f64) -> (usize, Carry) {
+    /// The same with how high an image might be there.
+    pub fn written(self, width: f64, most: f64) -> (usize, Carry) {
         if self == Cut::default() {
             return Default::default();
         }
-        let width = if self.heights > 0 { width } else { 0.0 };
-        (self.row + 1, Carry { heights: self.heights as u32, width, ..Carry::default() })
+        let (width, most) = if self.heights > 0 { (width, most) } else { (0.0, 0.0) };
+        (self.row + 1, Carry { heights: self.heights as u32, width, most, ..Carry::default() })
     }
 }
 
@@ -248,7 +271,7 @@ impl Grid {
         let columns = places.iter().flatten().map(|of| of.columns.end).max().unwrap_or(0);
         for (r, (row, places)) in table.rows.iter().zip(places).enumerate() {
             for (c, (cell, Spread { rows, columns })) in row.iter().zip(places).enumerate() {
-                let count = cell.items.iter().filter(|item| super::blocks::stands_in_a_cell(item)).count();
+                let count = super::blocks::in_cell(cell).count();
                 let (inner, own) = (at..at + count, cell.own.clone());
                 cells.push(Cell { at: (r as u32, c as u32), rows, columns, inner, own });
                 at += count;
@@ -260,13 +283,15 @@ impl Grid {
         let heads = if heads == rows { 0 } else { heads };
         let (numbers, lined) = (HashMap::new(), vec![Numbers::default(); columns]);
         let (ruled, known, wants) = (table.ruled.clone(), Mutex::default(), Vec::new());
+        let has_image = |cell: &&Cell| inner[cell.inner.clone()].iter().any(Inner::fills_its_cell);
+        let images = cells.iter().filter(has_image).map(|cell| cell.columns.clone()).collect();
         let own = |cell: &Cell, side: &str| cell.own.as_ref().is_some_and(|own| own.is_closed(side));
         let closed = (
             cells.iter().any(|cell| cell.columns.start == 0 && own(cell, "start")),
             cells.iter().any(|cell| cell.columns.end == columns && own(cell, "end")),
         );
         let empty = table.empty;
-        let mut out = Grid { ruled, cells, rows, columns, heads, empty, wants, closed, numbers, lined, known };
+        let mut out = Grid { ruled, cells, rows, columns, heads, empty, wants, images, closed, numbers, lined, known };
         out.line_up(inner);
         out.want(inner);
         out
@@ -278,6 +303,9 @@ impl Grid {
             let Some(sign) = cell.own.as_ref().and_then(|own| own.point()) else { continue };
             for n in cell.inner.clone() {
                 let Kind::Text(text) = &inner[n].block.kind else { continue };
+                if inner[n].with == With::Kept {
+                    continue;
+                }
                 let Some(number) = Number::of(&text.text, sign).filter(|_| text.sign.is_none()) else { continue };
                 let column = &mut self.lined[cell.columns.start];
                 *column = column.with(number);
@@ -343,15 +371,30 @@ impl Grid {
         self.wants.iter().map(|want| want.0).sum()
     }
 
-    /// How wide it would be with nothing broken in it.
-    pub fn most(&self) -> f64 {
-        self.wants.iter().map(|want| want.1).sum()
+    /// How wide it would be with nothing broken in it, in a room so wide.
+    pub fn most(&self, room: f64) -> f64 {
+        self.wants_in(room).1.iter().sum()
+    }
+
+    /// How narrow each column can be, and how wide it would be with nothing broken in it, in a room so wide. An image of
+    /// which no width is said is as wide as its cell, and that has as much of the room as if all columns were alike, but
+    /// for what the longest words of the others need.
+    fn wants_in(&self, room: f64) -> (Vec<f64>, Vec<f64>) {
+        let (least, mut most): (Vec<f64>, Vec<f64>) = self.wants.iter().copied().unzip();
+        for columns in &self.images {
+            let count = columns.len() as f64;
+            let others: f64 = (0..self.columns).filter(|n| !columns.contains(n)).map(|n| least[n]).sum();
+            let wanted = (room * count / self.columns as f64).min(room - others);
+            let more = ((wanted - most[columns.clone()].iter().sum::<f64>()) / count).max(0.0);
+            most[columns.clone()].iter_mut().for_each(|most| *most += more);
+        }
+        (least, most)
     }
 
     /// How wide each column is, with the room at its sides.
     fn widths(&self, width: &Width) -> Vec<f64> {
         let room = width.room.max(1.0);
-        let (least, most): (Vec<f64>, Vec<f64>) = self.wants.iter().copied().unzip();
+        let (least, most) = self.wants_in(room);
         let fixed = |n: usize| self.ruled.columns.iter().rev().find(|(of, _)| *of == n + 1).map(|of| of.1);
         // As wide as it needs to be, where nothing is said: so it is wider where a column is made so.
         let needs: f64 = (0..self.columns).map(|n| fixed(n).unwrap_or(most[n])).sum();
@@ -458,8 +501,18 @@ impl Flow {
         for width in &widths {
             at.push(at[at.len() - 1] + width);
         }
-        let lines: Vec<Vec<At>> = grid.cells.iter().map(|cell| self.in_cell(item, grid, cell, &at)).collect();
         let rooms: Vec<[f64; 4]> = grid.cells.iter().map(|cell| grid.room(cell)).collect();
+        // The rows at its head are never parted from the next, and leave so much less for an image there.
+        let mut heads = vec![0.0f64; grid.heads];
+        let mut lines: Vec<Vec<At>> = Vec::with_capacity(grid.cells.len());
+        for (cell, room) in grid.cells.iter().zip(&rooms) {
+            let over = if cell.rows.start < grid.heads { 0.0 } else { heads.iter().sum() };
+            let all = self.in_cell(item, grid, cell, &at, width.most - over - room[0] - room[1]);
+            if let Some(head) = heads.get_mut(cell.rows.start) {
+                *head = head.max(all.last().map_or(grid.empty, |last| last.foot) + room[0] + room[1]);
+            }
+            lines.push(all);
+        }
         let takes = |n: usize| lines[n].last().map_or(grid.empty, |last| last.foot);
         let needs = |n: usize| takes(n) + rooms[n][0] + rooms[n][1];
         let least = |row: usize| grid.ruled.rows.iter().rev().find(|of| of.0 == row).map_or(0.0, |of| of.1);
@@ -503,20 +556,51 @@ impl Flow {
         set
     }
 
-    /// What is in a cell, line by line.
-    fn in_cell(&self, item: usize, grid: &Grid, cell: &Cell, at: &[f64]) -> Vec<At> {
+    /// The same where no image in it is higher than there is room for with its row, and with what is said over the table
+    /// and under it, where images are made smaller to fit: so much more than the table itself is `about` it in a width.
+    pub(super) fn set_to_fit(&self, item: usize, grid: &Grid, width: &Width, about: impl Fn(f64) -> f64) -> Arc<Set> {
+        let whole = self.set_table(item, grid, &Width { most: f64::INFINITY, ..*width });
+        let is_image = |line: &At| matches!(line.what, Stood::Image(_));
+        if !whole.lines.iter().flatten().any(is_image) {
+            return whole;
+        }
+        let most = width.most - about(whole.width);
+        let heads: f64 = whole.high[..grid.heads].iter().sum();
+        let is_high = |(cell, lines): (&Cell, &Vec<At>)| {
+            let [over, under, ..] = grid.room(cell);
+            lines.iter().any(|line| is_image(line) && line.foot - line.top + over + under + heads > most + 0.01)
+        };
+        if !grid.cells.iter().zip(&whole.lines).any(is_high) {
+            return whole;
+        }
+        self.set_table(item, grid, &Width { most, ..*width })
+    }
+
+    /// What is in a cell, line by line, where no image is to be higher than there is room for.
+    fn in_cell(&self, item: usize, grid: &Grid, cell: &Cell, at: &[f64], most: f64) -> Vec<At> {
         let [_, _, start, end] = grid.room(cell);
         let width = (at[cell.columns.end] - at[cell.columns.start] - start - end).max(1.0);
         let mut out: Vec<At> = Vec::new();
+        let mut before: Option<Of> = None;
         for inner in cell.inner.clone() {
             let of = Of::Cell { item, nth: inner };
+            let with = self.inner(item, inner).map_or(With::Alone, |inner| inner.with);
+            // It stands with the image that it goes along with.
+            if with == With::Kept {
+                continue;
+            }
             let block = self.block(of);
             let mut y = out.last().map_or(0.0, |last| last.foot);
-            if inner > cell.inner.start {
-                y += self.between(Of::Cell { item, nth: inner - 1 }, of)
-                    + self.block(Of::Cell { item, nth: inner - 1 }).pad.foot;
+            if let Some(before) = before.replace(of) {
+                y += self.between(before, of) + self.block(before).pad.foot;
             }
             y += block.pad.top;
+            if let With::Image(over, under) = with {
+                let hung = self.in_its_cell(of, (over, under), (width, most.max(LEAST_IMAGE)));
+                let (inner, foot) = (inner - over..inner + under + 1, y + hung.height);
+                out.push(At { inner, what: Stood::Image(hung.into()), top: y, base: y, foot });
+                continue;
+            }
             let lines = match block.kind {
                 Kind::Text(_) => self.lines(of, (0, Carry::default()), width, Bounds::default()),
                 _ => Arc::default(),
@@ -532,7 +616,8 @@ impl Flow {
             let all = lines.iter().copied().map(lined).map(Some).chain((lines.is_empty()).then_some(None));
             for (n, line) in all.enumerate() {
                 let (up, down, _) = block.takes(line.as_ref());
-                out.push(At { inner, line, first: n == 0, top: y, base: y + up, foot: y + up + down });
+                let what = line.map_or(Stood::Formula, |line| Stood::Line(line, n == 0));
+                out.push(At { inner: inner..inner + 1, what, top: y, base: y + up, foot: y + up + down });
                 y += up + down;
             }
             if let Some(last) = out.last_mut() {
@@ -684,9 +769,7 @@ impl Flow {
                 };
                 let shift = top_of + room_over + if stack.between.is_some() { 0.0 } else { by } - begin.top;
                 let x = x + start;
-                for line in &all[here] {
-                    texts.push((line.inner, line.line, line.first, x, line.base + shift));
-                }
+                texts.extend(all[here].iter().map(|line| (line, x, line.base + shift)));
             }
             y += stack.high;
         }
@@ -726,28 +809,32 @@ impl Flow {
             let what = Stands::Panel { width, height, look, begins, ends };
             out.push(Put { of, x: put.x - left, y: put.y - top, what });
         }
-        for (nth, line, first, x, y) in texts {
-            self.put_in_cell(Of::Cell { item, nth }, line, first, (x, y), out);
+        for (line, x, y) in texts {
+            self.put_in_cell(Of::Cell { item, nth: line.inner.start }, &line.what, (x, y), out);
         }
         y
     }
 
-    /// Puts a line of a cell where it stands, with the sign before its paragraph.
-    fn put_in_cell(&self, of: Of, line: Option<Line>, first: bool, (x, y): (f64, f64), out: &mut Vec<Put>) {
+    /// Puts a line of a cell where it stands, with the sign before its paragraph; or a formula, or an image with all that
+    /// goes along with it.
+    fn put_in_cell(&self, of: Of, what: &Stood, (x, y): (f64, f64), out: &mut Vec<Put>) {
         let block = self.block(of);
-        let look = &block.look;
-        if let Some(sign) = self.sign(of).filter(|_| first && line.is_some()) {
-            let x = x + look.indent_start + block.pad.start - look.sign_room - sign.width;
-            out.push(Put { of, x, y, what: Stands::Sign });
-        }
-        match line {
-            Some(line) => out.push(Put { of, x: x + line.room.x, y, what: Stands::Line(line) }),
-            None => out.push(Put {
-                of,
-                x: x + look.indent_start + block.pad.start,
-                y,
-                what: Stands::Whole { scale: 1.0, broken: None },
-            }),
+        let begins = x + block.look.indent_start + block.pad.start;
+        match what {
+            Stood::Line(line, first) => {
+                if let Some(sign) = self.sign(of).filter(|_| *first) {
+                    let x = begins - block.look.sign_room - sign.width;
+                    out.push(Put { of, x, y, what: Stands::Sign });
+                }
+                out.push(Put { of, x: x + line.room.x, y, what: Stands::Line(*line) });
+            }
+            Stood::Formula => out.push(Put { of, x: begins, y, what: Stands::Whole { scale: 1.0, broken: None } }),
+            // It may have been set for another table that is printed alike, or before a change that moved this one: what
+            // is in it is of the cells of the thing that it is put for.
+            Stood::Image(hung) => out.extend(hung.things.iter().map(|put| {
+                let its = if let Of::Cell { nth, .. } = put.of { Of::Cell { item: of.item(), nth } } else { put.of };
+                Put { of: its, x: x + put.x, y: y + put.y, what: put.what.clone() }
+            })),
         }
     }
 
@@ -757,8 +844,7 @@ impl Flow {
         let place = |nth: usize, at: usize| -> Option<Cut> {
             let n = grid.cells.iter().position(|cell| cell.inner.contains(&nth))?;
             let (cell, all) = (&grid.cells[n], &set.lines[n]);
-            let is = |line: &&At| line.inner == nth && line.line.is_none_or(|l| at < l.next || l.end_of_paragraph);
-            let line = all.iter().find(is)?;
+            let line = all.iter().find(|line| line.has(nth, at))?;
             let (rows, ends) = &set.groups[set.group(cell.rows.start)];
             let top = set.high[rows.start..cell.rows.start].iter().sum::<f64>() + grid.room(cell)[0];
             let heights = ends.partition_point(|end| *end + SAME < top + line.foot);

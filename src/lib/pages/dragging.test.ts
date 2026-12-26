@@ -91,6 +91,18 @@ describe('the edges that something is dragged by', () => {
       ['left', 150, -2],
       ['right', 250, 2],
     ]);
+    // In a cell the end of its column, which grows with it.
+    const [table] = tableAt(60);
+    const cell: [number, number] = [1, 1];
+    const place = { ...table.place, steps: [...table.place.steps, { cell }, { block: 0 }] };
+    const picture = thing({ kind: 'picture', style: 'figure', x: 160, width: 80, place });
+    const way = {
+      box: { name: 'text', nth: 0 },
+      table: { kind: table.kind, place: table.place, style: table.style },
+      cell,
+      thing: { kind: picture.kind, place, style: picture.style },
+    };
+    expect(edges(way, page({ boxes: [box([table, picture])] }))).toEqual([['right', 240, 1]]);
     // In the first of two columns, at its right side.
     const columns = [thing({ width: 140 }), thing({ x: 210, width: 140 })];
     expect(at(90, 100, columns)).toEqual([['left', 90, -1]]);

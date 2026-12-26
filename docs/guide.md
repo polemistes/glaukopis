@@ -795,6 +795,13 @@ headings. The cursor then stands in the first cell.
 - **Backspace** at the beginning of a table in which nothing is written
   takes the table away, and its caption, where nothing is written in that either.
 
+**An image can stand in a cell**, with words before it and after it, and with a caption
+of its own. It is put in there as anywhere in the text (see *Images in the text* above): with the
+cursor in the cell, or dropped or pasted there. It is never wider than its cell, and its **Width** is a
+share of that. On the pages its column has as much room as if all the columns were alike, or what you make
+it, and the row is as high as the image needs, with its caption. The text does not flow around it, and it
+stands beside no other; all else that can be said of an image holds for it there.
+
 Whether the caption is printed over the table or under it, the lines of the table and
 the size of its type are said by the document type: most have a line over the table,
 one under its headings and one under the table, and no lines between the
@@ -1823,7 +1830,8 @@ There it has a box of its own, as wide as it was, and the text closes up where i
 keeps that place on the page, and if the text it was in comes to another page, it goes along.
 It keeps its form when it is made larger. A table and an equation are selected first, and then dragged out
 in the same way. One that stands beside others is dragged out too, with its own caption, and the others
-stay: where one is left, it stands alone.
+stay: where one is left, it stands alone. So is an image in the cell of a table, and the cell stays, with what
+else is in it.
 
 **Position** in the panel says the same without dragging: **In line**, where it was written;
 **Top** or **Bottom** of the text on its page; or **Free**, wherever you drag it. One that is not in
@@ -5534,7 +5542,7 @@ What becomes of what is in the file:
   under the point as text, set in, and the count of the points goes on past
   them.
 - **Tables** become tables, with their headings, cells that span, and their
-  captions.
+  captions. An image in a cell stays in it.
 - **Captions** are found where the file has them: with the figure or
   the table, or as a paragraph beside it, as Word and LibreOffice write
   them, also where the image stands in a frame. Each becomes a paragraph of the kind

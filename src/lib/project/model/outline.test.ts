@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Block, Inline } from '$lib/api/text';
-import { outlineAsked } from './outline';
+import { outlineAsked, outlineOf } from './outline';
 import { bodyFacts, joinedFacts, paragraph } from './text';
 
 const t = (text: string): Inline => ({ kind: 'text', text, marks: { em: true } });
@@ -116,6 +116,22 @@ describe('the outline of a text', () => {
     ]);
     // Where nothing is counted by a field, an image is all there is.
     expect(told([image(), paragraph([t('One.')])])).toEqual(['image #0']);
+  });
+
+  it('has the images in the cells of a table, each with what stands in the same cell', () => {
+    const cell = (content: Block[]) => ({ content, colspan: 1, rowspan: 1, header: false });
+    const caption = paragraph([t('Figure '), count()], 'caption');
+    const row = [
+      cell([paragraph([t('Seen')]), image(), caption]),
+      cell([image()]),
+      cell([paragraph([t('x')])]),
+      cell([caption]),
+    ];
+    const [table] = outlineOf([{ kind: 'table', id: 't', rows: [row], width: 0 }]);
+    if (table.kind !== 'table') throw new Error(table.kind);
+    expect(table.rows.map((cells) => cells.map((one) => one.content.map((b) => b.kind)))).toEqual([
+      [['figure', 'paragraph'], ['figure'], ['paragraph']],
+    ]);
   });
 
   it('gives each thing its place among those that the facts of the text have', () => {

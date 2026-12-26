@@ -246,6 +246,31 @@ describe('everything about one thing', () => {
     ]);
   });
 
+  it('has nothing of how it stands in the text of an image in the cell of a table', () => {
+    const picture = thing({ kind: 'picture', style: 'figure' });
+    const way = textOf(picture);
+    const cell = {
+      table: { ...picture, kind: 'table' as const },
+      cell: [0, 0] as [number, number],
+    };
+    const look = {
+      around: 'none',
+      away: 12,
+      putOff: true,
+      sideways: false,
+      opacity: 1,
+      height: 90,
+    };
+    const ids = (of: Partial<Way>) =>
+      groupsOf(taken(of, { ...told(), look }), about).flatMap(({ dials }) =>
+        dials.map(({ id }) => id),
+      );
+    expect(ids(way)).toEqual(expect.arrayContaining(['around', 'putOff', 'sideways', 'opacity']));
+    const inCell = ids({ ...way, ...cell });
+    expect(inCell).toEqual(expect.arrayContaining(['opacity', 'hungHeight']));
+    for (const id of ['around', 'away', 'putOff', 'sideways']) expect(inCell).not.toContain(id);
+  });
+
   it('is what it is of each thing, and of the document where nothing is taken', () => {
     const name = thing({ place: { element: tides, steps: ['name'] }, style: 'heading-1' });
     const kinds = (of: Partial<Way>, map = page()) => kindOf(taken(of, told(), map));

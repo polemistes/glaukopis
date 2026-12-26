@@ -144,7 +144,8 @@ impl Flow {
         if cut == Cut::default() && (self.grid_in(item, shot).is_none() || has_room() <= room.width + 0.01) {
             return whole;
         }
-        let Some((grid, set, [over, under, pad_top, pad_foot])) = self.divided_in(item, shot, wide) else {
+        let highest = if kept.is_some() { from.1.most } else { room.width };
+        let Some((grid, set, [over, under, pad_top, pad_foot])) = self.divided_in(item, shot, (wide, highest)) else {
             return whole;
         };
         let over = pad_top + if cut == Cut::default() { over } else { 0.0 };
@@ -157,12 +158,13 @@ impl Flow {
             return whole;
         };
         let last = strip.to == set.end();
-        let (at, carry) = strip.to.written(wide);
+        let (at, carry) = strip.to.written(wide, highest);
         let (at, carry) = (apart + at, Carry { width: wide, ..carry });
         Row {
             count: if last && !goes_on { 1 } else { 2 },
             then: if last { whole.then } else { (At { item, at, carry }, None) },
             part: Some(Part { from: cut, after: cut, to: strip.to, cost: 0.0 }),
+            most: highest,
             ..whole
         }
     }

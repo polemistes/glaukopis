@@ -335,13 +335,21 @@ fn is_caption_of(block: &Block, aside: &[Block]) -> bool {
         && matches!(aside.last(), Some(Block::Figure { .. }))
 }
 
-/// What a cell of a table can hold: paragraphs of text.
+/// A column of a table: where what its cells hold stands, and how much of the width of the text it has.
+struct Column {
+    stands: Option<Stand>,
+    share: f64,
+}
+
+/// What a cell of a table can hold: paragraphs of text, and images with their captions.
 fn paragraphs_of(blocks: Vec<Block>, aside: &mut Vec<Block>) -> Vec<Block> {
     let mut out = Vec::new();
     for b in blocks {
         match b {
             b if is_caption_of(&b, aside) => aside.push(b),
+            b if is_caption_of(&b, &out) => out.push(b),
             Block::Paragraph { content, .. } => out.push(Block::paragraph(content)),
+            figure @ Block::Figure { .. } => out.push(figure),
             Block::Break { .. } => {}
             Block::Parallel { left, right } => {
                 out.extend(paragraphs_of(left, aside));
@@ -972,8 +980,13 @@ impl Reading<'_, '_> {
 
     fn table(&mut self, c: &Value, out: &mut Vec<Block>) {
         let caption = self.said(list(&c[1][1]));
-        let columns: Vec<Option<Stand>> = list(&c[2]).iter().map(|spec| stand_of(&spec[0])).collect();
         let shares: f64 = list(&c[2]).iter().filter_map(|spec| inner(&spec[1]).as_f64()).sum();
+        let even = 1.0 / list(&c[2]).len().max(1) as f64;
+        let column = |spec: &Value| Column {
+            stands: stand_of(&spec[0]),
+            share: inner(&spec[1]).as_f64().filter(|share| *share > 0.0).unwrap_or(even),
+        };
+        let columns: Vec<Column> = list(&c[2]).iter().map(column).collect();
         let mut rows: Vec<Vec<Cell>> = Vec::new();
         self.rows(list(&c[3][1]), true, 0, &columns, &mut rows);
         for body in list(&c[4]) {
@@ -1000,14 +1013,7 @@ impl Reading<'_, '_> {
 
     /// Rows of one part of a table. `heads` are the columns at the left
     /// whose cells are headings of their rows.
-    fn rows(
-        &mut self,
-        rows: &[Value],
-        header: bool,
-        heads: usize,
-        columns: &[Option<Stand>],
-        out: &mut Vec<Vec<Cell>>,
-    ) {
+    fn rows(&mut self, rows: &[Value], header: bool, heads: usize, columns: &[Column], out: &mut Vec<Vec<Cell>>) {
         // For every column, how many rows a cell from above still takes.
         let mut taken: Vec<usize> = Vec::new();
         for row in rows {
@@ -1024,12 +1030,19 @@ impl Reading<'_, '_> {
                 if content.is_empty() {
                     content.push(Block::paragraph(Vec::new()));
                 }
+                // How much an image takes of the width of the text is told; in a cell it is of that.
+                let share: f64 = columns.iter().skip(at).take(colspan.into()).map(|column| column.share).sum();
+                for block in &mut content {
+                    if let Block::Figure { width, .. } = block {
+                        *width = (f64::from(*width) / share.max(0.01)).round().clamp(10.0, 100.0) as u8;
+                    }
+                }
                 cells.push(Cell {
                     content,
                     colspan,
                     rowspan,
                     header: header || at < heads,
-                    align: stand_of(&cell[1]).or_else(|| columns.get(at).copied().flatten()),
+                    align: stand_of(&cell[1]).or_else(|| columns.get(at)?.stands),
                 });
                 for column in at..at + usize::from(colspan) {
                     if taken.len() <= column {

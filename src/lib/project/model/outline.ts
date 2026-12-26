@@ -122,17 +122,14 @@ export function outlineOf(blocks: readonly Block[]): Block[] {
           width: 0,
         };
       case 'table': {
-        // What is counted in its cells, one after another.
-        const content = b.rows.flatMap((row) =>
-          row.flatMap((cell) => outlineOf(cell.content).filter((one) => !isBetween(one))),
-        );
-        const cell: TableCell = { content, colspan: 1, rowspan: 1, header: false };
-        return {
-          kind: 'table',
-          id: '',
-          rows: content.length ? [[cell]] : [],
-          width: 0,
-        };
+        // What is counted in its cells and the images there, a cell for each that has any.
+        const cells = b.rows.flat().flatMap((cell): TableCell[] => {
+          const outline = outlineOf(cell.content);
+          const counts = outline.some((one) => one.kind === 'paragraph' && one.content.length > 0);
+          const content = joinedOutline([{ outline, counts }]);
+          return content.length ? [{ content, colspan: 1, rowspan: 1, header: false }] : [];
+        });
+        return { kind: 'table', id: '', rows: cells.length ? [cells] : [], width: 0 };
       }
       case 'equation':
         return { kind: 'equation', id: '', tex: 'x' };

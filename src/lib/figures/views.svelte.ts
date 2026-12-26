@@ -96,14 +96,18 @@ export function showPlacing(
   usual: Usual,
   kind: 'figure' | 'table' | 'equation',
 ) {
-  const now = placed(attrs, usual);
+  // In a cell it stands as the cell says, where nothing is said of it itself.
+  const cell = el.parentElement?.closest<HTMLElement>('td, th');
+  const align = stand(attrs.align) || stand(cell?.style.textAlign);
+  const now = placed({ ...attrs, align }, usual);
   const beside = el.parentElement?.classList.contains('row-of') ?? false;
   const set = (name: string, value: string | null) => {
     if (value === null) el.removeAttribute(name);
     else if (el.getAttribute(name) !== value) el.setAttribute(name, value);
   };
   set('data-stand', beside ? null : now.stand);
-  const around = now.around && !beside && kind !== 'equation';
+  // Nothing goes round what stands beside others, nor what is in a cell.
+  const around = now.around && !beside && !cell && kind !== 'equation';
   set('data-around', around ? '' : null);
   // With the text flowing around it, it is as wide as it was said to be, and leaves room for the text.
   const share =
@@ -577,7 +581,7 @@ export class FigureView implements NodeView {
         width: figureWidth(a.width),
         captioned: hasCaptionAt(this.#view.state, this.#getPos()),
         align: stand(a.align),
-        flow: flow(a.flow),
+        flow: this.dom.closest('td, th') ? null : flow(a.flow),
         usual: usualIn(this.#view, 'figure'),
         beside: besideAt(this.#view, this.#getPos()),
         onbeside: () => this.#move(standBeside),
