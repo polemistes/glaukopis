@@ -846,7 +846,7 @@ fn look_of_cell(
     for setting in cells::of_cell() {
         // What the design says nothing of it would say of the column, the row or the cell, as that is said of.
         let usual = || match setting {
-            "width" => cells::At::Column(at.columns.start),
+            "columnWidth" => cells::At::Column(at.columns.start),
             "height" => cells::At::Row(at.rows.start),
             _ => cells::At::Cell(at.rows.start, nth),
         };

@@ -137,6 +137,9 @@ fn what_is_said_of_an_image_in_a_cell_holds_there_and_no_width_is_past_the_cell(
     // Wider than there is room for, it takes what there is beside the words of the other.
     let (_, wide, _) = one(&made(json!({"width": 900})));
     assert!(wide.width > 180.0 && wide.foot() < 420.0 && wide.x + wide.width < 280.0, "{wide:?}");
+    // How wide the letters of its cell are is nothing to it.
+    let wide = json!([{"id": "1", "element": "e1", "on": "table", "from": {"steps": [{"block": 0}]}, "said": {"row-1:width": 0.8}}]);
+    assert_eq!(one(&book(&doc, &plain(json!({})), wide, folder.path())).1.height, room.height);
     // And what is said of all images holds for it too.
     let d = plain(json!({"figure": {"wide": 0.5, "align": "end"}}));
     let (_, half, _) = one(&book(&doc, &d, json!([]), folder.path()));

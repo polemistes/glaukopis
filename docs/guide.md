@@ -1597,7 +1597,8 @@ beside its name, and **Fix** where it was asked for.
 - **A table, or an image that is too wide**, can be turned on its side on a page of its
   own.
 - **In a table**, select a cell, and what you say holds for it, or for its
-  row or its column, as you choose under **Applies to**. It stays with that cell, row or
+  row or its column, as you choose under **Applies to**. All that can be said of letters can be said of
+  those in it, their width too, which is another thing than **Column width**. It stays with that cell, row or
   column when you put others in before it, and goes when you take it out. Figures in a
   column can be lined up by the point or the comma.
 - **What you say of a table, an image or an equation goes with it** where you move it:

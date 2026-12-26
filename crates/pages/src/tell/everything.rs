@@ -463,7 +463,10 @@ mod tests {
         assert_eq!(known["box"]["options"]["carries"].as_array().unwrap().len(), 7);
         assert_eq!(known["picture"]["options"]["tone"], json!(["own", "grey", "ink"]));
         assert!(known["text"]["options"].get("size").is_none());
-        assert_eq!(known["cell"]["usual"], json!({"width": null, "height": null, "stands": "start", "point": ""}));
+        assert_eq!(
+            known["cell"]["usual"],
+            json!({"columnWidth": null, "height": null, "stands": "start", "point": ""})
+        );
         assert_eq!(known["cell"]["options"]["stands"], json!(["start", "middle", "end", "justified"]));
         assert_eq!(known["notes"]["options"]["at"], json!(["foot", "end"]));
     }

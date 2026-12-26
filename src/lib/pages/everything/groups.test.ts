@@ -791,10 +791,19 @@ describe('everything about one thing', () => {
     });
   });
 
+  it('of letters is all there for those in a cell too, at the cell, its row and its column', () => {
+    const letters = (kind: Kind) => GROUPS[kind].find(([id]) => id === 'letters')!.slice(1);
+    expect(letters('cell')).toEqual(['font', 'size', ...letters('paragraph')]);
+    // How wide they are is said by another name than how wide the column is.
+    expect(letters('cell')).toContain('width');
+    expect(namesOf(SETTINGS.columnWidth)).toEqual(['columnWidth']);
+    for (const id of letters('cell')) expect([id, SETTINGS[id].at]).toEqual([id, undefined]);
+  });
+
   it('of a cell holds for that, for its row or for its column, and how wide it is for the last alone', () => {
     const things = tableAt(60).map((one) => ({ ...one, place: { ...one.place, element: tides } }));
     const table = { kind: 'table' as const, place: things[0].place, style: 'table' };
-    const look = { ...usual(['text']), width: 100, height: 24, stands: 'start', point: '' };
+    const look = { ...usual(['text'], ['cell']), columnWidth: 100, height: 24 };
     const of = taken(
       { box: { name: 'text', nth: 0 }, table, cell: [1, 2] },
       { look },
@@ -804,8 +813,12 @@ describe('everything about one thing', () => {
     const [cell, row, column] = places(of);
     expect(saidAt(of, 'ground', '#eee', cell)[1]).toEqual({ 'cell-2-3:ground': '#eee' });
     expect(saidAt(of, 'ground', '#eee', row)[1]).toEqual({ 'row-2:ground': '#eee' });
-    expect(saidAt(of, 'columnWidth', 60, cell)).toEqual(['The column', { 'column-3:width': 60 }]);
+    expect(saidAt(of, 'columnWidth', 60, cell)).toEqual([
+      'The column',
+      { 'column-3:columnWidth': 60 },
+    ]);
     expect(saidAt(of, 'rowHeight', 60, column)).toEqual(['The row', { 'row-2:height': 60 }]);
+    expect(saidAt(of, 'width', 0.8, row)).toEqual(['The row', { 'row-2:width': 0.8 }]);
   });
 });
 

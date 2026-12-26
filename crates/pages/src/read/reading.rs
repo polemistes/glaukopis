@@ -1868,7 +1868,15 @@ impl<'a> Reader<'a> {
                 let by_hand = self.adjusting.whole(On::Picture, place);
                 // In a cell no text goes round it.
                 let wrap = if place.is_in_cell() { Some(false) } else { *wrap };
+                // How wide the letters of a cell are says nothing of how wide it is.
+                let before = self.box_;
+                if place.is_in_cell() && self.given[before].contains_key("width") {
+                    let mut said = self.given[before].clone();
+                    said.remove("width");
+                    self.box_ = self.given_as(said);
+                }
                 let (look, stands, _) = self.standing(FIGURE, (*align, wrap, &mut wide), &by_hand);
+                self.box_ = before;
                 let made = (Cleared::of(&stands), Toned::of(&stands));
                 let own = OwnWidth::of(&by_hand, &stands);
                 let picture = Picture {

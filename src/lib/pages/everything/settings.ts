@@ -337,7 +337,7 @@ const TABLE = [
 ] as const;
 
 const CELL = [
-  length('columnWidth', { names: ['width'], step: MM, least: 2, at: ['column'] }),
+  length('columnWidth', { step: MM, least: 2, at: ['column'] }),
   length('rowHeight', {
     names: ['height'],
     step: MM,

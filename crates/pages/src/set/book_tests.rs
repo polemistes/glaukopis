@@ -669,7 +669,7 @@ fn with_boxes(which: usize) -> Design {
         10 => {
             // Tables stand sideways over both columns, with something said of their parts, and pictures are cut.
             let table = json!({
-                "sideways": true, "column-2:width": 50, "row-2:ground": "#eeeeee", "column-3:point": ".",
+                "sideways": true, "column-2:columnWidth": 50, "row-2:ground": "#eeeeee", "column-3:point": ".",
                 "row-3:height": {"by": 6}
             });
             design.styles.entry("table".into()).or_default().extend(page(table));
@@ -1659,8 +1659,8 @@ fn of_table(dice: &mut Dice) -> serde_json::Value {
     match dice.next(12) {
         0 => json!({"sideways": dice.next(3) > 0}),
         1 => json!({"together": true, "putOff": dice.next(2) == 0}),
-        2 => json!({format!("column-{}:width", 1 + dice.next(3)): 30 + dice.next(60)}),
-        3 => json!({format!("column-{}:width", 1 + dice.next(3)): {"by": dice.next(40) as f64 - 20.0}}),
+        2 => json!({format!("column-{}:columnWidth", 1 + dice.next(3)): 30 + dice.next(60)}),
+        3 => json!({format!("column-{}:columnWidth", 1 + dice.next(3)): {"by": dice.next(40) as f64 - 20.0}}),
         4 => json!({format!("row-{}:height", 1 + dice.next(8)): 10 + dice.next(60)}),
         5 => json!({format!("row-{}:height", 1 + dice.next(8)): {"by": dice.next(20)}}),
         6 => of_part("ground", "#eeeeee".into()),

@@ -10,7 +10,7 @@
  * along with it: with them it is told how far from the thing they stand.
  *
  * What is said of the columns, the rows and the cells of a table is said by
- * what they are called (`column-2:width`) while it is taken, and marked anew on
+ * what they are called (`column-2:columnWidth`) while it is taken, and marked anew on
  * the table it is put at (`table-parts.ts`), so that the marks need not go
  * with its cells through the clipboard.
  */

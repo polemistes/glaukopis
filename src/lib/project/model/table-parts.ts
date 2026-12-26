@@ -1,7 +1,7 @@
 /**
  * The columns, the rows and the cells of a table, and what is said of one of
  * them alone on the pages. It is told and shown by their numbers, as the core
- * counts them (`column-2:width`, `cells.rs`), and kept by their place, so that
+ * counts them (`column-2:columnWidth`, `cells.rs`), and kept by their place, so that
  * it follows its column through every change of the table and does nothing
  * where that is gone.
  *

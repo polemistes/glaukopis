@@ -176,7 +176,11 @@ fn figures_are_lined_up_by_their_sign() {
     let of_all = table(6, 2, |r, c| vec![text(if c == 0 { "An owl" } else { figures[r] })]);
     let doc = of(vec![Block::Table(of_all)]);
     let of_table = |align: &str| {
-        book(&doc, &design(json!({})), json!({"column-2:point": ".", "column-2:align": align, "column-2:width": 90}))
+        book(
+            &doc,
+            &design(json!({})),
+            json!({"column-2:point": ".", "column-2:align": align, "column-2:columnWidth": 90}),
+        )
     };
     let mut before = 0.0;
     for align in ["start", "middle", "end"] {
@@ -211,8 +215,11 @@ fn all_of_a_cell_is_told() {
     of_all.rows[2][3].content.clear();
     let doc = of(vec![Block::Table(of_all)]);
     let d = design(json!({"column-2:ground": "@accent", "row-3:weight": 700, "cellRoom": 4}));
-    let book =
-        book(&doc, &d, json!({"column-2:width": 80, "row-3:height": 30, "cell-3-2:point": ",", "cell-3-2:size": 7}));
+    let book = book(
+        &doc,
+        &d,
+        json!({"column-2:columnWidth": 80, "row-3:height": 30, "cell-3-2:point": ",", "cell-3-2:size": 7}),
+    );
     let look = |cell: Option<(u32, u32)>| -> Option<LookTold> {
         let spot = Spot { place: Place { element: Some("e1".into()), steps: vec![Step::Block(0)] }, at: 0 };
         map::look(&book, &Asked { kind: Kind::Table, style: "table".into(), spot, letter: false, to: None, cell })
@@ -221,7 +228,8 @@ fn all_of_a_cell_is_told() {
     let is = |name: &str, value: Value| assert_eq!(told.look[name], value, "{name}");
     is("size", json!(7.0));
     is("weight", json!(700));
-    is("width", json!(80.0));
+    is("columnWidth", json!(80.0));
+    is("width", json!(1.0));
     is("height", json!(30.0));
     is("stands", json!("start"));
     is("point", json!(","));
@@ -234,8 +242,8 @@ fn all_of_a_cell_is_told() {
     assert_eq!(path("weight"), Some("styles/table/row-3:weight"));
     assert_eq!(path("ground"), Some("styles/table/column-2:ground"));
     assert_eq!(
-        (path("width"), path("height")),
-        (Some("styles/table/column-2:width"), Some("styles/table/row-3:height"))
+        (path("columnWidth"), path("height")),
+        (Some("styles/table/column-2:columnWidth"), Some("styles/table/row-3:height"))
     );
     assert_eq!((path("border"), path("size")), (Some("styles/table/cell-3-2:border"), None));
     // One that nothing is written in has the look that a text there would have.
@@ -358,6 +366,72 @@ fn the_number_of_a_formula_stands_where_the_line_begins_where_that_is_said() {
     }
 }
 
+/// What there is to say of letters, by the group of them in the window, with something of each that is seen in the font
+/// that the tests set these cells in.
+fn of_letters() -> Vec<(&'static str, Value)> {
+    let window = include_str!("../../../../src/lib/pages/everything/groups.ts");
+    let written = window.split("const LETTERS =").nth(1).and_then(|rest| rest.split('\'').nth(1));
+    let all = ["font", "size"].into_iter().chain(written.expect("the window says its letters").split(' '));
+    let said = |name: &str| match name {
+        "font" => json!("Liberation Sans"),
+        "size" => json!(11),
+        "weight" => json!(700),
+        "width" => json!(1.2),
+        "colour" => json!("#aa0000"),
+        "behind" => json!("#ffee88"),
+        "caps" => json!("small"),
+        "figures" => json!("oldstyle"),
+        "forms" => json!(["zero"]),
+        "tracking" => json!(0.1),
+        "raise" => json!(0.3),
+        // The figures in a cell are of one width where nothing is said.
+        "ligatures" | "kerning" | "tabular" => json!(false),
+        "italic" | "rareLigatures" | "oldLigatures" | "underline" | "strike" => json!(true),
+        name => panic!("say what is to be seen of {name} in a cell, a row and a column"),
+    };
+    all.map(|name| (name, said(name))).collect()
+}
+
+#[test]
+fn all_that_is_said_of_letters_is_said_of_those_in_a_cell_a_row_and_a_column_and_is_seen() {
+    let words = |_: usize, _: usize| vec![text("AV fi 1019 act back To")];
+    let doc = of(vec![Block::Table(table(2, 3, words))]);
+    let in_font = |font: &str| {
+        let mut d = design(json!({"width": 280}));
+        d.styles.entry("cell".into()).or_default().insert("font".into(), font.into());
+        d
+    };
+    let drawn = |said: Value, font: &str| {
+        let book = book(&doc, &in_font(font), said);
+        let of = |row: u32, nth: u32| set(&book, row, nth).0;
+        let looks = [of(1, 1), of(1, 2), of(2, 1), of(2, 2)];
+        (crate::tell::drawing::svg(&book.flow, &book.pages[0], &book.running[0]), looks)
+    };
+    for (name, value) in of_letters() {
+        // The other has figures of one width alone, but by a form of its own.
+        let font = if name == "tabular" { "Literata" } else { "Libertinus Serif" };
+        let (usual, before) = drawn(json!({}), font);
+        // Which of the four are said something of: the cell itself, its row, its column.
+        for (part, these) in [("cell-2-2", [0].as_slice()), ("row-2", &[0, 1]), ("column-2", &[0, 2])] {
+            let (seen, looks) = drawn(json!({ format!("{part}:{name}"): value }), font);
+            // None of the fonts that come with Glaukopis has its letters in other widths.
+            assert!(seen != usual || name == "width", "{part}:{name} is not seen");
+            for n in 0..4 {
+                assert_eq!(looks[n] != before[n], these.contains(&n), "{part}:{name} at {n}");
+            }
+        }
+    }
+    // A column that is wide and has wide letters is told of both.
+    let said = json!({"column-2:columnWidth": 90, "column-2:width": 0.8});
+    let book = book(&doc, &in_font("Libertinus Serif"), said);
+    assert!((cells(&book)[1].width - 90.0).abs() < 0.1);
+    let spot = Spot { place: Place { element: Some("e1".into()), steps: vec![Step::Block(0)] }, at: 0 };
+    let asked = Asked { kind: Kind::Table, style: "table".into(), spot, letter: false, to: None, cell: Some((1, 1)) };
+    let told = map::look(&book, &asked).unwrap();
+    assert_eq!((&told.look["columnWidth"], &told.look["width"]), (&json!(90.0), &json!(0.8)));
+    assert_eq!(told.paths["columnWidth"], "styles/table/column-2:columnWidth");
+}
+
 /// Tables with all of it, to be looked at: `GLAUKOPIS_PAGES=<folder>` says where they are put.
 #[test]
 fn cells_to_look_at() {
@@ -383,7 +457,7 @@ fn cells_to_look_at() {
         json!({"column-2:point": ".", "column-3:point": ",", "column-3:align": "end", "column-4:align": "end", "row-6:weight": 700}),
         json!({
             "column-2:ground": "#f0e6d2", "row-3:ground": "#dfe8ee", "cell-4-3:ground": "@accent", "cell-4-3:colour": "#ffffff",
-            "cell-4-3:corners": 4, "column-5:italic": true, "row-5:height": 36, "row-5:stands": "middle", "column-5:width": 90
+            "cell-4-3:corners": 4, "column-5:italic": true, "row-5:height": 36, "row-5:stands": "middle", "column-5:columnWidth": 90
         }),
         json!({
             "cell-3-2:border": "#8a1c1c", "cell-3-2:borderWidth": 1.5, "row-6:border": "#000000", "row-6:borderSides": "top bottom",

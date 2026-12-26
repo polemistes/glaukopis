@@ -6,7 +6,8 @@
 //! After the colon stands any setting of a text, which then is that of the
 //! text in those cells; but a ground, a border and the room within them are
 //! of the cell as a whole. Besides there are what only cells have
-//! ([`Celled`]): how wide a column is, how high a row is at the least, where
+//! ([`Celled`]): how wide a column is (`columnWidth`, since `width` is that of
+//! the letters), how high a row is at the least, where
 //! what is in a cell stands, and the sign that its figures are lined up by.
 //!
 //! What is said of a column is said of the cells that stand in it alone, and
@@ -90,7 +91,7 @@ impl Ruled {
     pub fn read(said: &Said, parts: &Parts) -> Ruled {
         let mut out: Ruled = read(said);
         let of = |value: &serde_json::Value| (value.as_f64(), asked(value));
-        for (at, value) in parts.each("width") {
+        for (at, value) in parts.each("columnWidth") {
             match (at, of(value)) {
                 (At::Column(n), (Some(width), _)) => out.columns.push((n + 1, width.max(NARROW))),
                 (At::Column(n), (_, Some(by))) => out.wider.push((n + 1, by)),
@@ -141,7 +142,7 @@ impl Design {
 #[serde(rename_all = "camelCase", default)]
 pub struct Celled {
     /// How wide a column is; said of a column alone.
-    pub width: Option<f64>,
+    pub column_width: Option<f64>,
     /// How high a row is at the least; said of a row alone.
     pub height: Option<f64>,
     /// Where what is in it stands that is higher than it needs: at its top, in the middle or at its foot.
@@ -174,7 +175,7 @@ const WHOLE: [&str; 19] = [
     "insetEnd",
 ];
 /// And those of [`Celled`].
-const OWN: [&str; 4] = ["width", "height", "stands", "point"];
+const OWN: [&str; 4] = ["columnWidth", "height", "stands", "point"];
 
 /// Whether a setting is of a cell, and not of the text in it.
 pub fn is_of_cell(name: &str) -> bool {
@@ -290,7 +291,7 @@ impl Parts {
             let Some(said) = self.0.get(&at) else { continue };
             // How wide a column is and how high a row is no other than that.
             let is_its = |name: &str| match name {
-                "width" => matches!(at, At::Column(_)),
+                "columnWidth" => matches!(at, At::Column(_)),
                 "height" => matches!(at, At::Row(_)),
                 _ => true,
             };
@@ -432,16 +433,16 @@ mod tests {
     #[test]
     fn what_is_said_of_a_cell_is_laid_over_what_is_said_of_its_row_and_that_over_its_column() {
         let parts = Parts::read(&said(json!({
-            "column-2:weight": 700, "column-2:size": {"by": 1}, "column-2:width": 80, "row-3:size": {"by": 2},
-            "row-3:weight": 500, "row-3:width": 9, "row-3:height": 40, "cell-3-2:size": 8, "cell-3-2:ground": "#ffeeee",
+            "column-2:weight": 700, "column-2:size": {"by": 1}, "column-2:columnWidth": 80, "row-3:size": {"by": 2},
+            "row-3:weight": 500, "row-3:columnWidth": 9, "row-3:height": 40, "cell-3-2:size": 8, "cell-3-2:ground": "#ffeeee",
             "column-0:weight": 1, "columns": 3, "cell-3:weight": 2, "row-:size": 4
         })));
         let at = |row: usize, columns: Range<usize>| Spread { rows: row..row + 1, columns };
-        assert_eq!(parts.of(&at(1, 1..2), 1), said(json!({"weight": 700, "size": {"by": 1.0}, "width": 80})));
+        assert_eq!(parts.of(&at(1, 1..2), 1), said(json!({"weight": 700, "size": {"by": 1.0}, "columnWidth": 80})));
         assert_eq!(parts.of(&at(2, 0..1), 0), said(json!({"weight": 500, "size": {"by": 2.0}, "height": 40})));
         assert_eq!(
             parts.of(&at(2, 1..2), 1),
-            said(json!({"weight": 500, "size": 8, "width": 80, "height": 40, "ground": "#ffeeee"}))
+            said(json!({"weight": 500, "size": 8, "columnWidth": 80, "height": 40, "ground": "#ffeeee"}))
         );
         // Asked of both, it is so much more as they ask together. One that goes over two columns is of neither.
         assert_eq!(parts.of(&at(2, 1..2), 5)["size"], json!({"by": 3.0}));

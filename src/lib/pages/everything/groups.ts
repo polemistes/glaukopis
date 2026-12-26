@@ -185,8 +185,7 @@ export const GROUPS: Readonly<Record<Kind, readonly In[]>> = {
   ],
   cell: [
     group('', 'columnWidth rowHeight align standsInCell ground'),
-    // How wide it is said to be is how wide its column is, and not its letters.
-    group('letters', `font size ${LETTERS.replace(' width', '')}`),
+    group('letters', `font size ${LETTERS}`),
     group('ground', `${SETS.ground.replace('ground ', '')} ${SETS.inside}`),
     group('point', 'point'),
   ],
@@ -651,7 +650,7 @@ function special(
     case 'mirror':
       return mirrored(taken, about);
     case 'columnWidth':
-      return { value: look.width ?? widthSaid(taken, taken.there?.cell) };
+      return { value: look.columnWidth ?? widthSaid(taken, taken.there?.cell) };
     case 'notesTitle': {
       const title = String(look['notes/title'] ?? '');
       const own = wordOf(title, about);

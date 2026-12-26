@@ -149,7 +149,7 @@ const at = (n: number, ...more: Spot['steps']): Omit<Spot, 'element'> => ({
 });
 
 /** A wide column, a coloured cell and a narrower table. */
-const OF_TABLE = { width: 300, 'column-2:width': 120, 'cell-2-1:ground': '#ffcc00' };
+const OF_TABLE = { width: 300, 'column-2:columnWidth': 120, 'cell-2-1:ground': '#ffcc00' };
 
 /** A table with a wide column and a coloured cell, between two paragraphs, and a third after them. */
 function withTable(): Project {

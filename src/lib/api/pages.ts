@@ -102,11 +102,11 @@ export interface AskedIn {
  * - `picture`, its place: its `width`.
  * - `table`, its place: what the style `table` says, its `width` among it. The
  *   same of a column, a row or a cell of it alone, counted from 1, a cell by
- *   its row and its number there: `column-1:width`, `row-2:weight`,
+ *   its row and its number there: `column-1:columnWidth`, `row-2:weight`,
  *   `cell-2-3:align`, each laid over the one before it in that order. After
  *   the colon stands any setting of a text, of which a ground, a border and
  *   the room within them are of the cell as a whole; or one of those that only
- *   cells have (`SettingsKnown.cell`): `width` of a column, the least `height`
+ *   cells have (`SettingsKnown.cell`): `columnWidth`, the least `height`
  *   of a row, where what is in it `stands`, and the `point` its figures are
  *   lined up by. What is said of a column is of the cells that stand in it
  *   alone, and what is said of a row of those that are written in it.

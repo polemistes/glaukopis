@@ -551,8 +551,8 @@ among them there.
 (`Ruled`, `cells.rs`) its lines, the room in its cells, its grounds, and whether its
 head is printed again. What is in its cells has the styles `cell` and `cell-head`. Of
 one column, row or cell anything that can be said of a text can be said, and what
-only cells have (`Celled`, `cells.rs`): `column-2:width`, `row-1:weight`,
-`cell-2-3:ground`.
+only cells have (`Celled`, `cells.rs`): `column-2:columnWidth`, `row-1:weight`,
+`cell-2-3:ground`. (`column-2:width` is how wide its letters are.)
 
 **In a cell** there are paragraphs, formulas and images (`in_cell`, `blocks.rs`), one after another in the row of
 all that is in the cells (`Of::Cell`). The paragraphs that go along with an image are in that row too, and are set

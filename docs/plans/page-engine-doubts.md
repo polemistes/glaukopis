@@ -73,8 +73,6 @@ Of 23 and 24 the owner makes a plan of their own later.
 
 41. **A drawing (SVG) on a white ground has that ground for its outline**, and no colour of it can be made transparent, since
     that is done dot by dot. Where: `cleared.rs`.
-43. **The width of letters cannot be said of a cell**, since *Width* is the column's there. Where: `Celled` in
-    `cells.rs`.
 45. **A text that goes on into a narrower box, with a table made for the wider one**, might stand past the narrower.
     The code seems written for it, but no test has boxes of two widths. Not tried. Where: `narrowest` in `filling.rs`.
 

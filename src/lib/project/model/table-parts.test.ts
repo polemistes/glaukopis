@@ -114,13 +114,13 @@ describe('what is said of a part of a table', () => {
   it('follows its column, its row and its cell when others are put in before them, also where they hold nothing', () => {
     const p = sparse();
     const v = editor(p);
-    const of = { 'column-2:width': 90, 'row-3:ground': '#eeeeee', 'cell-3-2:weight': 700 };
+    const of = { 'column-2:columnWidth': 90, 'row-3:ground': '#eeeeee', 'cell-3-2:weight': 700 };
     says(p, { width: 300, ...of });
     expect(said(p)).toEqual({ width: 300, ...of });
     does(v, addColumnBefore, [1, 1]);
     expect(said(p)).toEqual({
       width: 300,
-      'column-3:width': 90,
+      'column-3:columnWidth': 90,
       'row-3:ground': '#eeeeee',
       'cell-3-3:weight': 700,
     });
@@ -134,7 +134,7 @@ describe('what is said of a part of a table', () => {
     does(v, deleteRow, [1, 0]);
     expect(said(p)).toEqual({
       width: 300,
-      'column-2:width': 90,
+      'column-2:columnWidth': 90,
       'row-4:ground': '#eeeeee',
       'cell-4-2:weight': 700,
     });
@@ -143,7 +143,7 @@ describe('what is said of a part of a table', () => {
   it('does nothing once that is gone, and is there when it is brought back', () => {
     const p = sparse();
     const v = editor(p);
-    says(p, { 'column-2:width': 90, 'column-4:ground': '#eeeeee', 'row-2:weight': 700 });
+    says(p, { 'column-2:columnWidth': 90, 'column-4:ground': '#eeeeee', 'row-2:weight': 700 });
     p.checkpoint();
     does(v, deleteColumn, [1, 1]);
     p.checkpoint();
@@ -153,10 +153,10 @@ describe('what is said of a part of a table', () => {
     expect(said(p)).toEqual({ 'column-3:ground': '#eeeeee' });
     p.undo();
     p.undo();
-    const all = { 'column-2:width': 90, 'column-4:ground': '#eeeeee', 'row-2:weight': 700 };
+    const all = { 'column-2:columnWidth': 90, 'column-4:ground': '#eeeeee', 'row-2:weight': 700 };
     expect(said(p)).toEqual(all);
     does(v, addColumnBefore, [1, 0]);
-    expect(said(p)).toMatchObject({ 'column-3:width': 90, 'column-5:ground': '#eeeeee' });
+    expect(said(p)).toMatchObject({ 'column-3:columnWidth': 90, 'column-5:ground': '#eeeeee' });
     p.undo();
     // What was said is undone too, and done again.
     p.undo();
@@ -168,7 +168,7 @@ describe('what is said of a part of a table', () => {
   it('is nothing at all where all that it was said of is gone', () => {
     const p = sparse();
     const v = editor(p);
-    says(p, { 'column-2:width': 90 });
+    says(p, { 'column-2:columnWidth': 90 });
     does(v, deleteColumn, [1, 1]);
     expect(p.adjustmentsOf(PROJECT)).toEqual([]);
   });
@@ -176,7 +176,7 @@ describe('what is said of a part of a table', () => {
   it('follows through cells that are made headings, joined, parted, aligned and pasted over', () => {
     const p = sparse();
     const v = editor(p);
-    const of = { 'column-1:width': 90, 'row-1:ground': '#eeeeee', 'cell-1-1:weight': 700 };
+    const of = { 'column-1:columnWidth': 90, 'row-1:ground': '#eeeeee', 'cell-1-1:weight': 700 };
     says(p, of);
     // A heading made a cell, and a cell a heading, is another in the document.
     does(v, headingColumn, [1, 1]);
@@ -193,15 +193,15 @@ describe('what is said of a part of a table', () => {
     expect(said(p)).toEqual({ ...of, 'cell-1-2:weight': 500 });
     does(v, addColumnBefore, [2, 0]);
     expect(said(p)).toEqual({
-      'column-2:width': 90,
+      'column-2:columnWidth': 90,
       'row-1:ground': '#eeeeee',
       'cell-1-2:weight': 700,
       'cell-1-3:weight': 500,
     });
     does(v, pasteText('a\tb\tc\nd\te\tf\ng\th\ti\nj\tk\tl'), [0, 0]);
-    expect(said(p)).toMatchObject({ 'column-2:width': 90, 'cell-1-2:weight': 700 });
+    expect(said(p)).toMatchObject({ 'column-2:columnWidth': 90, 'cell-1-2:weight': 700 });
     does(v, addColumnBefore, [2, 0]);
-    expect(said(p)).toMatchObject({ 'column-3:width': 90, 'cell-1-3:weight': 700 });
+    expect(said(p)).toMatchObject({ 'column-3:columnWidth': 90, 'cell-1-3:weight': 700 });
   });
 
   it('is of the column that is seen, where cells go over several', () => {
@@ -211,15 +211,19 @@ describe('what is said of a part of a table', () => {
     does(v, mergeCells, [0, 0], [1, 0]);
     does(v, mergeCells, [2, 1], [2, 2]);
     // The second row begins in the second column.
-    says(p, { 'column-2:width': 90, 'column-4:width': 40, 'cell-2-1:weight': 700 });
+    says(p, { 'column-2:columnWidth': 90, 'column-4:columnWidth': 40, 'cell-2-1:weight': 700 });
     does(v, addColumnBefore, [3, 1]);
-    expect(said(p)).toEqual({ 'column-3:width': 90, 'column-5:width': 40, 'cell-2-2:weight': 700 });
+    expect(said(p)).toEqual({
+      'column-3:columnWidth': 90,
+      'column-5:columnWidth': 40,
+      'cell-2-2:weight': 700,
+    });
     // A cell that goes over the row that is taken out goes on in the next, and the row does not.
     says(p, { 'row-1:ground': '#eeeeee', 'row-2:ground': '#dddddd', 'cell-1-1:size': 9 }, 'two');
     does(v, deleteRow, [0, 2]);
     expect(said(p)).toEqual({
-      'column-3:width': 90,
-      'column-5:width': 40,
+      'column-3:columnWidth': 90,
+      'column-5:columnWidth': 40,
       'cell-1-3:weight': 700,
       'row-1:ground': '#dddddd',
       'cell-1-1:size': 9,
@@ -237,10 +241,10 @@ describe('what is said of a part of a table', () => {
     editor(a);
     const w = editor(b);
     does(w, addColumnBefore, [1, 1]);
-    says(a, { 'column-2:width': 90, 'row-3:ground': '#eeeeee' });
+    says(a, { 'column-2:columnWidth': 90, 'row-3:ground': '#eeeeee' });
     meet();
     for (const p of [a, b])
-      expect(said(p)).toEqual({ 'column-3:width': 90, 'row-3:ground': '#eeeeee' });
+      expect(said(p)).toEqual({ 'column-3:columnWidth': 90, 'row-3:ground': '#eeeeee' });
     // Both say something of the same at once, and of the cell of it.
     says(a, { 'cell-2-2:weight': 700 }, 'a');
     says(b, { 'cell-2-2:ground': '#eeeeee' }, 'b');
@@ -258,24 +262,24 @@ describe('what is said of a part of a table', () => {
     meet();
     says(a, { 'row-3:ground': '#dddddd' }, id);
     meet();
-    expect(said(b)).not.toHaveProperty('column-2:width');
+    expect(said(b)).not.toHaveProperty('column-2:columnWidth');
     b.undo();
     meet();
     for (const p of [a, b])
-      expect(said(p)).toMatchObject({ 'column-2:width': 90, 'row-3:ground': '#dddddd' });
+      expect(said(p)).toMatchObject({ 'column-2:columnWidth': 90, 'row-3:ground': '#dddddd' });
     does(w, deleteColumn, [1, 1]);
     meet();
     a.letAdjustmentGo(PROJECT, id);
     b.undo();
     meet();
-    expect(said(a)).toMatchObject({ 'column-2:width': 90 });
+    expect(said(a)).toMatchObject({ 'column-2:columnWidth': 90 });
     expect(said(a)).not.toHaveProperty('row-3:ground');
   });
 
   it('goes with the table to another document, and is there of the same', () => {
     const p = sparse();
     const v = editor(p);
-    const of = { width: { by: -20 }, 'column-2:width': 40, 'row-2:ground': '#eeeeee' };
+    const of = { width: { by: -20 }, 'column-2:columnWidth': 40, 'row-2:ground': '#eeeeee' };
     says(p, of);
     does(v, addColumnBefore, [1, 0]);
     const q = new Project(null);
@@ -284,15 +288,20 @@ describe('what is said of a part of a table', () => {
     const there = () => q.adjustmentsOf(whole)[0].said;
     expect(there()).toEqual({
       width: { by: -20 },
-      'column-3:width': 40,
+      'column-3:columnWidth': 40,
       'row-2:ground': '#eeeeee',
     });
     const table = (q.fragment(whole, 'body')!.get(1) as Y.XmlElement).get(0) as Y.XmlElement;
     q.transact(() => table.delete(0, 1));
-    expect(there()).toMatchObject({ 'column-3:width': 40, 'row-1:ground': '#eeeeee' });
+    expect(there()).toMatchObject({ 'column-3:columnWidth': 40, 'row-1:ground': '#eeeeee' });
     // What was said of a part that is not there is not taken.
-    says(p, { 'column-9:width': 40, 'cell-2-7:size': 9, 'row-0:size': 9, 'column-1:size': 9 });
-    expect(p.adjustmentsOf(PROJECT).some((one) => 'column-9:width' in one.said)).toBe(false);
+    says(p, {
+      'column-9:columnWidth': 40,
+      'cell-2-7:size': 9,
+      'row-0:size': 9,
+      'column-1:size': 9,
+    });
+    expect(p.adjustmentsOf(PROJECT).some((one) => 'column-9:columnWidth' in one.said)).toBe(false);
     expect(said(p)).toHaveProperty('column-1:size', 9);
   });
 
@@ -304,17 +313,17 @@ describe('what is said of a part of a table', () => {
     expect(p.fragment(PROJECT, 'body')!.toString()).toBe(before);
     // Nor is the text another where something is: what is taken on the pages stays taken.
     const [stamp, read] = [p.stampOf(PROJECT), p.blocksOf(PROJECT)];
-    says(p, { 'column-2:width': 90, 'row-1:size': 9 });
+    says(p, { 'column-2:columnWidth': 90, 'row-1:size': 9 });
     expect(p.stampOf(PROJECT)).toBe(stamp);
     expect(p.blocksOf(PROJECT)).toBe(read);
     // Of a long table, a column is known by some of its cells, and lives through the loss of most.
     const long = sparse(500, 3);
-    says(long, { 'column-2:width': 90 });
+    says(long, { 'column-2:columnWidth': 90 });
     const text = long.fragment(PROJECT, 'body')!.toString();
     expect(text.match(/ part="/g)).toHaveLength(64);
     const table = (long.fragment(PROJECT, 'body')!.get(1) as Y.XmlElement).get(0) as Y.XmlElement;
     long.transact(() => table.delete(0, 490));
-    expect(said(long)).toEqual({ 'column-2:width': 90 });
+    expect(said(long)).toEqual({ 'column-2:columnWidth': 90 });
   });
 
   it.each([

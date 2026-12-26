@@ -9736,10 +9736,10 @@ export const pagesKnown: pages.SettingsKnown = {
       ]
     },
     "usual": {
+      "columnWidth": null,
       "height": null,
       "point": "",
-      "stands": "start",
-      "width": null
+      "stands": "start"
     }
   },
   "contents": {
