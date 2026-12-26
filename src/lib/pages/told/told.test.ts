@@ -4,7 +4,7 @@ import type { Adjusted } from '$lib/project/model/changing/designs';
 import { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
 import { lineOf } from '../fixtures';
-import { adjustedArea, troubleArea } from './areas';
+import { adjustedArea, troubleArea, WIDE, wordsAt } from './areas';
 import { linesIn, pictureSaid, shrinkFor, toTheNext } from './mending';
 import { lettersAt, shortened, told } from './said';
 import { keyOf, leftOver, mendsOf, pictureMend, toldOf, wordsOf, type Told } from './troubles';
@@ -378,5 +378,17 @@ describe('what is told beside a place, and the ways that mend it', () => {
       element: 'a',
       adjustment: { on: 'paragraph', from: { steps: ['name'], at: 0 }, said: { begins: 'page' } },
     });
+  });
+});
+
+describe('the words that are told beside a place', () => {
+  it('stand where there is room for them: at the right, at the left, or under it', () => {
+    const at = (width: number, x: number) =>
+      wordsAt({ lefts: [50], tops: [20], width }, 0, { x, y: 100, width: 150, height: 14 }, 1);
+    expect(at(900, 100)).toEqual({ left: 50 + 100 + 150 + 26, top: 120 });
+    expect(at(620, 300)).toEqual({ left: 350 - 26 - WIDE, top: 120 });
+    // With a narrow view about it they are not cut off at its side.
+    expect(at(560, 200)).toEqual({ left: 250, top: 120 + 14 + 6 });
+    expect(at(500, 200)).toEqual({ left: 500 - WIDE, top: 120 + 14 + 6 });
   });
 });

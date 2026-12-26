@@ -9,6 +9,7 @@ import type { MapBox, MapLine, MapThing, PageMap, Step, TextPlace, Trouble } fro
 import type { Adjusted } from '$lib/project/model/changing/designs';
 import { sameWay } from '$lib/project/model/spots';
 import { isInStep } from '../in-step/in-step';
+import type { Laid } from '../laid';
 import { samePlace } from '../under';
 import type { Area } from '../ways';
 
@@ -173,4 +174,27 @@ export function troubleArea(map: PageMap, trouble: Trouble): Area | null {
       return { x: box.x, y: foot - 2, width: box.width, height: 2 };
     }
   }
+}
+
+/** So wide the words are that are told beside a place, in pixels; and so far from what they are beside, or under. */
+export const WIDE = 280;
+const APART = 26;
+const UNDER = 6;
+
+/**
+ * Where the words stand that are told of an area of a page (from nought), as the pages are laid: beside it at the right
+ * where there is room, else at the left; and under it where there is room at neither.
+ */
+export function wordsAt(
+  { lefts, tops, width }: Pick<Laid, 'lefts' | 'tops' | 'width'>,
+  page: number,
+  area: Area,
+  scale: number,
+): { left: number; top: number } {
+  const [from, top] = [lefts[page] + area.x * scale, tops[page] + area.y * scale];
+  const [right, left] = [from + area.width * scale + APART, from - APART - WIDE];
+  if (right + WIDE <= width) return { left: right, top };
+  if (left >= 0) return { left, top };
+  const under = Math.max(0, Math.min(from, width - WIDE));
+  return { left: under, top: top + area.height * scale + UNDER };
 }

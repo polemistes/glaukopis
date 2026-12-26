@@ -1,7 +1,7 @@
 <script lang="ts">
   /**
    * The words of what is told beside a place on the pages, with the ways that
-   * mend it: beside it, at the right where there is room and else at the left.
+   * mend it: beside it, or under it where there is no room for them (`wordsAt`).
    * One at a time, that which `Telling.shown` says. Over the pages and not in
    * one, so that a page does not cut it off; it goes with them as they are
    * scrolled.
@@ -19,7 +19,7 @@
   import type { Laid } from '../laid';
   import type { Pages } from '../pages.svelte';
   import type { About } from '../told';
-  import { troubleArea } from './areas';
+  import { troubleArea, WIDE, wordsAt } from './areas';
   import type { Telling } from './telling.svelte';
   import { keyOf, MEND_WORDS, mendsOf, wordsOf, type Mend } from './troubles';
 
@@ -46,19 +46,12 @@
     return () => (gone = true);
   });
 
-  /** So wide the words are, in pixels; and so far from what they are beside. */
-  const WIDE = 280;
-  const APART = 26;
-
   const place = $derived.by(() => {
     if (!shown || !map || map.number !== shown.page) return null;
     const area = troubleArea(map, shown);
     const i = shown.page - 1;
     if (!area || laid.lefts[i] === undefined) return null;
-    const right = laid.lefts[i] + (area.x + area.width) * scale + APART;
-    const left = laid.lefts[i] + area.x * scale - APART - WIDE;
-    const atRight = right + WIDE <= laid.width || left < 0;
-    return { left: atRight ? right : left, top: laid.tops[i] + area.y * scale };
+    return wordsAt(laid, i, area, scale);
   });
   const mends = $derived(
     shown && map ? mendsOf(shown, map, pages.pages[shown.page - 1] ?? { height: 0 }) : [],
