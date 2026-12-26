@@ -43,6 +43,7 @@ import { pictures } from '$lib/files/pictures.svelte';
 import {
   boxUnder,
   elementDragged,
+  giveImage,
   giveToBox,
   imageDragged,
   imageFileDragged,
@@ -373,7 +374,7 @@ export class Through implements BoxesOfText {
     this.#adjusting.change(() => {
       if (there) return anotherImage(project, there, picture);
       const id = newForBox(project, this.#at, elementWith(picture));
-      this.#give(map, box.name, id);
+      this.#give(map, box.name, id, giveImage);
     });
     this.#taking.take({ page: point.page, box: { name: box.name, nth: 0 } });
   }
@@ -456,14 +457,14 @@ export class Through implements BoxesOfText {
   }
 
   /** Has a box that is there contain an element: the one that is taken as anything is said of it. */
-  #give(map: PageMap, name: string, id: string): string | null {
+  #give(map: PageMap, name: string, id: string, give: typeof giveImage = giveToBox) {
     const taken = this.#taking.taken;
     const box = map.boxes.find((one) => one.name === name);
     if (!box) return null;
     const isTaken =
       !!taken && stepOf(taken) === 'box' && taken.page === map.number && taken.box?.name === name;
     if (isTaken) this.#adjusting.sayOfBox({ carries: { element: id } });
-    else this.#adjusting.change(() => giveToBox(this.#project, this.#at, map, box, id));
+    else this.#adjusting.change(() => give(this.#project, this.#at, map, box, id, this.#pages));
     return name;
   }
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { MapBox, MapThing, PageMap } from '$lib/api/pages';
+import type { MapBox, MapThing, PageMap, PageOf } from '$lib/api/pages';
 import { ELEMENTS_OF } from '$lib/projects/elements-of';
 import { PROJECT } from '$lib/project/model/types';
 import { Project } from '$lib/project/model/project.svelte';
@@ -11,6 +11,7 @@ import {
   boxUnder,
   columnAt,
   elementDragged,
+  giveImage,
   giveToBox,
   imageDragged,
   imageFileDragged,
@@ -174,6 +175,45 @@ describe('an element given to a box that is there', () => {
     expect(project.designSaid(PROJECT)).toEqual({
       'pages/opening/boxes/aside/carries': { element: dogs },
     });
+  });
+});
+
+describe('an image dropped on a box of a design', () => {
+  const laid = { design: 'opening', once: false };
+  const size = { stamp: 1, width: 400, height: 600, label: '1', laid } as unknown as PageOf;
+  const as = (count: number) => ({
+    pages: Array.from({ length: count }, () => size),
+    asleep: new Set<string>(),
+  });
+  const owlIn = (project: Project) => {
+    const owl = project.addChild(PROJECT, { title: 'Owl' })!;
+    const { blocks } = elementWith({ hash: 'a1', name: 'owl.png', extension: 'png' });
+    project.transact(() => writeBody(project.fragment(owl, 'body')!, blocks));
+    return owl;
+  };
+  const path = 'pages/opening/boxes/cover';
+  const opening = (aurora: string): PageMap => ({
+    ...page(),
+    design: 'opening',
+    from: { element: aurora, steps: ['name'], at: 0 },
+  });
+
+  it('is for that page alone where others have the box too, each with an image of its own', () => {
+    const { project, aurora } = document();
+    const owl = owlIn(project);
+    giveImage(project, PROJECT, opening(aurora), box('cover', { path }), owl, as(2));
+    expect(project.designSaid(PROJECT)).toEqual({});
+    expect(project.adjustmentsOf(aurora)).toMatchObject([
+      { on: 'box', box: 'cover', said: { carries: { element: owl } } },
+    ]);
+  });
+
+  it('is for all that come to be where its page is the only one of that design yet', () => {
+    const { project, aurora } = document();
+    const owl = owlIn(project);
+    giveImage(project, PROJECT, opening(aurora), box('cover', { path }), owl, as(1));
+    expect(project.designSaid(PROJECT)).toMatchObject({ [`${path}/carries`]: { element: owl } });
+    expect(project.adjustmentsOf(aurora)).toEqual([]);
   });
 });
 

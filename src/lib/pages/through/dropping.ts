@@ -19,6 +19,7 @@ import type { ElementsPayload } from '$lib/projects/elements-of';
 import type { Project } from '$lib/project/model/project.svelte';
 import type { DragPayload } from '$lib/ui/drag.svelte';
 import { withSame } from '../boxes/contained';
+import { isOnly, sayOfBoxHere, type AsMade } from '../boxes/here';
 import { pathFor, placeSaid, sayOfDrawn, drawnOf, type Rect } from '../drawn-boxes';
 import { isOpen } from '../shapes/runs';
 import { isPictureBox } from '../ways';
@@ -188,5 +189,22 @@ export function giveToBox(project: Project, at: string, map: PageMap, box: MapBo
   const path = pathFor(box.path, map.design);
   const all = Object.entries(withSame(project, said, box));
   sayDesignIn(project, at, Object.fromEntries(all.map(([of, value]) => [`${path}/${of}`, value])));
+  return true;
+}
+
+/**
+ * The same of an element that is an image, dropped on a box of a design that comes on several pages, as the opening of
+ * each article has one: it is for that page alone, as anything that is said of a box that is not taken.
+ */
+export function giveImage(
+  project: Project,
+  at: string,
+  map: PageMap,
+  box: MapBox,
+  id: string,
+  pages: AsMade,
+) {
+  if (box.drawn || map.own || isOnly(pages.pages, map)) return giveToBox(project, at, map, box, id);
+  sayOfBoxHere(project, at, map, box, { carries: { element: id } }, pages);
   return true;
 }
