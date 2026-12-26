@@ -505,7 +505,7 @@ impl Maker<'_> {
         };
         let mut placed = from.placed.clone();
         if alone.is_some() {
-            self.begin_drawn(&sheet, &mut loads, &mut placed);
+            self.begin_drawn(&sheet, &mut loads, (run, pages.nth(nth)), &mut placed);
         }
         if pages.once_from(nth, is_carrier) {
             // Its name and its number are among the things of the element.
@@ -782,8 +782,15 @@ impl Maker<'_> {
     /// Adds what the boxes name that were drawn on this page to what is to
     /// stand in them, where it has not begun in such a box before: what is
     /// left of it then is among what waits.
-    fn begin_drawn(&self, sheet: &Sheet, loads: &mut Vec<Rest>, placed: &mut Vec<String>) {
+    fn begin_drawn(
+        &self,
+        sheet: &Sheet,
+        loads: &mut Vec<Rest>,
+        (run, nth): (Option<usize>, usize),
+        placed: &mut Vec<String>,
+    ) {
         let (rows, read) = (&self.flow.rows, &self.flow.read);
+        let later = |stop: Stop| run.is_some_and(|run| (stop.run, stop.nth) > (run, nth));
         for there in &sheet.boxes {
             let carries = &there.of.carries;
             // One that shows the same on every page takes nothing of it away from the others.
@@ -795,8 +802,9 @@ impl Maker<'_> {
             }
             let of = rows.given().iter().copied().find(|&of| read.carried[of].cargo.is_named_by(carries));
             let Some((of, item)) = of.and_then(|of| Some((of, rows.carried(of)?))) else { continue };
-            // Where a design has a box for it too, it begins where that says, and this has what is left.
-            if rows.has_stops(of) {
+            // Where a design has a box for it too, on this page or on one before it, it begins where that says, and this
+            // has what is left.
+            if rows.first_stop(of).is_some_and(|stop| !later(stop)) {
                 continue;
             }
             placed.push(id.to_owned());
@@ -896,7 +904,7 @@ impl Maker<'_> {
                 let waits = || next.waits.iter().any(|rest| self.named(rest) == Some(of));
                 // One of two pages that come again together may have had it before.
                 let id = self.flow.read.carried[of].cargo.id();
-                let has_begun = || id.is_some_and(|id| next.begun.iter().any(|begun| begun == id));
+                let has_begun = || id.is_some_and(|id| next.begun.iter().chain(&next.placed).any(|begun| begun == id));
                 let later = |stop: Stop| stop.run == stretch && from.is_none_or(|nth| stop.nth > nth);
                 if rows.first_stop(of).is_some_and(later) && !waits() && !has_begun() {
                     next.waits.push(Rest::start(item));

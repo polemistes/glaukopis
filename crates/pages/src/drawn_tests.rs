@@ -209,6 +209,41 @@ fn what_has_no_room_goes_on_in_the_next_box_that_is_drawn_for_it() {
 }
 
 #[test]
+fn a_text_that_begins_in_a_box_drawn_on_one_page_goes_on_in_one_of_a_page_laid_by_hand_after_it() {
+    let pages = json!({
+        "own-a": {"own": true, "based": "text", "boxes": {"text": null}},
+        "own-b": {"own": true, "based": "text", "boxes": {
+            "text": null, "two": {"carries": {"element": "b"}, "heading": true, "top": 0, "height": 250,
+                "style": {"size": 8, "lineSpacing": 10}},
+        }},
+    });
+    let again = json!({"design": "text", "repeats": "one"});
+    let d = design(json!({"pages": pages, "uses": {"all": {"page": again, "then": ["own-a", "own-b"]}}}));
+    let one = |by: &str, block: Option<u32>| {
+        adjusted(json!([drawn("one", by, block, beside(json!({"element": "b"}), 0.0, 60.0))]))
+    };
+    let with = |text: Vec<glaukopis_document::Section>, words: usize| Document {
+        boxed: vec![glaukopis_document::Section { level: 0, ..told("b", 1, words) }],
+        ..doc(text)
+    };
+    // As the first page of a paper, whose texts all stand in boxes: the page has no letter.
+    let book = made(&with(vec![], 150), &d, &one("whole", None));
+    assert_eq!(book.pages.len(), 3);
+    assert_eq!(stands_in(&book.flow, &book.pages, "b0 "), ["1.one"]);
+    assert_eq!(stands_in(&book.flow, &book.pages, "b149"), ["3.two"]);
+    // What has all of its room in the first is not printed once more in the other.
+    let short = made(&with(vec![], 5), &d, &one("whole", None));
+    assert_eq!(stands_in(&short.flow, &short.pages, "b4"), ["1.one"]);
+    // So also beside a text, on the page of its letter, before the pages that stand after that.
+    let book = made(&with(vec![told("a", 1, 600)], 150), &d, &one("a", Some(8)));
+    let begins = page_of(&book, "a480 ");
+    let last = book.pages.len();
+    assert!(1 < begins && begins < last - 1);
+    assert_eq!(stands_in(&book.flow, &book.pages, "b0 "), [format!("{begins}.one")]);
+    assert_eq!(stands_in(&book.flow, &book.pages, "b149"), [format!("{last}.two")]);
+}
+
+#[test]
 fn what_the_last_box_drawn_for_it_has_no_room_for_is_left_out_and_never_comes_after_all_text() {
     let d = design(json!({}));
     let all = doc(vec![told("a", 1, 600), told("b", 1, 200), told("c", 1, 50)]);
