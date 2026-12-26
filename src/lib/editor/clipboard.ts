@@ -446,6 +446,10 @@ export function copiedHtml(
     const plain = nodes.field;
     nodes.field = (node) => [...(plain(node) as [string, object]), field(node)] as DOMOutputSpec;
   }
+  // What has no letter is nothing to the web view, which puts no HTML on the clipboard where all of it is so: an image
+  // that was copied or cut by itself was then gone. A space in it is read back as nothing.
+  const { figure } = nodes;
+  if (figure) nodes.figure = (node) => [...(figure(node) as [string, object]), '\u00a0'];
   return new (class extends DOMSerializer {
     // The content of every node is written through here too: the lists of a cell are made in it.
     override serializeFragment(

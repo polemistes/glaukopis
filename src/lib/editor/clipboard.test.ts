@@ -198,6 +198,19 @@ describe('what is copied', () => {
   it('pasted back from the HTML that the pages copy, it is the text it was', () => {
     expect(back(copiedOf(new Slice(doc().content, 0, 0), 'en').html)).toEqual(doc().toJSON());
   });
+
+  it('has something in an image that is copied by itself, since the web view puts no HTML on the clipboard that has no letter', () => {
+    const image = bodySchema.nodes.figure.create({
+      ...{ id: 'f', file: 'a'.repeat(64), extension: 'svg' },
+      ...{ name: 'moon.svg', width: 60 },
+    });
+    const alone = bodySchema.node('doc', null, [image]);
+    const { html } = copiedOf(new Slice(alone.content, 0, 0), 'en');
+    const holder = document.createElement('div');
+    holder.innerHTML = html;
+    expect(holder.textContent).toBe('\u00a0');
+    expect(back(html).content).toEqual(alone.toJSON().content);
+  });
 });
 
 describe('text pasted as Org', () => {
