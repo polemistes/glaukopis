@@ -20,6 +20,7 @@ import { heldAt } from '$lib/document/documents.svelte';
 import { t } from '$lib/i18n';
 import type { Adjusted } from '$lib/project/model/changing/designs';
 import type { Project } from '$lib/project/model/project.svelte';
+import { isMade, sameWay } from '$lib/project/model/spots';
 
 /** Where what is said holds, as it is chosen. */
 export type Hold = 'page' | 'on' | 'in' | 'every' | 'levels' | 'all';
@@ -33,7 +34,7 @@ export interface NumbersPlace {
   hold: Hold;
   /** Of a page or an element: the element that keeps it. */
   element?: string;
-  /** Of a page: its first letter. */
+  /** Of a page: its first letter; none of one that begins with what the program made of the element (`keptOnPage`). */
   from?: Omit<Spot, 'element'>;
   /** Of every element of a level or an other part: its id. */
   key?: string;
@@ -60,7 +61,21 @@ function designKey(place: NumbersPlace): string | null {
   return place.hold === 'every' && place.key ? place.key : null;
 }
 
-/** What is kept as an adjustment holds so: of a page `page` or `on`, of an element `on` or `in`. */
+/**
+ * What keeps what is said of a page, by the first letter on it (`PageMap.from`): the letter, or, where that is of what
+ * the program made, as on a title page, and nothing can be kept by it, the element that begins there. Nothing where
+ * neither can, as on a later page of a long contents.
+ */
+export function keptOnPage(
+  letter: Spot | undefined,
+): (Required<Pick<NumbersPlace, 'element'>> & Pick<NumbersPlace, 'from'>) | null {
+  if (!letter?.element) return null;
+  const { element, ...from } = letter;
+  if (!isMade(from.steps)) return { element, from };
+  return sameWay(from.steps, [{ made: 0 }]) && !from.at ? { element } : null;
+}
+
+/** What is kept as an adjustment holds so: `page` and `on` of a page or an element, `in` of an element. */
 const holdsOf = (place: NumbersPlace): NumbersHold | null =>
   place.hold === 'page' || place.hold === 'on' || place.hold === 'in' ? place.hold : null;
 
@@ -84,10 +99,10 @@ export function adjustmentAt(project: Project, place: NumbersPlace): Adjusted | 
       : !one.from;
   return project
     .adjustmentsOf(place.element)
-    .find((one) => one.on === 'numbers' && same(one) && (!place.from || holdsLike(one, place)));
+    .find((one) => one.on === 'numbers' && same(one) && holdsLike(one, place));
 }
 
-/** Of a page, what is said of it alone and what from it on are two things at the same letter. */
+/** What is said of a page alone and what from it on are two things at the same place. */
 const holdsLike = (one: Adjusted, place: NumbersPlace) =>
   (one.said.holds === 'page') === (place.hold === 'page');
 

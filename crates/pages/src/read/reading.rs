@@ -2517,10 +2517,7 @@ impl<'a> Reader<'a> {
                     NumbersAt::Letter(item, at)
                 }
                 None => match self.out.elements.iter().position(is_own) {
-                    Some(element) => {
-                        holds = holds.max(NumbersHold::On);
-                        NumbersAt::Element(element)
-                    }
+                    Some(element) => NumbersAt::Element(element),
                     None => continue,
                 },
             };

@@ -275,7 +275,8 @@ export interface PageOf {
 /**
  * What is said of the numbers of pages (`PageNumbers` in `crates/pages/src/read/design.rs`): what is not said goes on
  * as before it. As the design says it under `numbering/<all | levels | id>`, and as an adjustment `on: 'numbers'` says
- * it, with `holds` besides: of a page (with its first letter) `page` or `on`, of an element (with no place) `on` or `in`.
+ * it, with `holds` besides: of a page (with its first letter) `page` or `on`, of an element (with no place) `on` or `in`,
+ * or `page`, of the one that it begins on alone.
  */
 export interface PageNumbers {
   shown?: boolean;

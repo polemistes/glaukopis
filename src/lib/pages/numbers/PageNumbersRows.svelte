@@ -22,6 +22,7 @@
     adjustmentAt,
     FORMS,
     isUsual,
+    keptOnPage,
     moveTo,
     saidAt,
     samePlace,
@@ -46,16 +47,15 @@
   const numbers = $derived<NumbersOf>(
     about.pages[page - 1]?.numbers ?? { shown: true, counted: true, number: page, written: '1' },
   );
-  /** The first letter of the page, which what is said of it alone, or from it on, goes with. */
-  const letter = $derived(adjusting.now?.map?.from);
+  /** What keeps what is said of the page alone, or from it on. */
+  const kept = $derived(keptOnPage(adjusting.now?.map?.from));
 
   /** Every place it can hold, in the order of the menu. */
   const places = $derived.by((): (NumbersPlace & { name: string })[] => {
     const out: (NumbersPlace & { name: string })[] = [];
-    if (letter?.element) {
-      const { element, ...from } = letter;
-      out.push({ hold: 'page', element, from, name: t('pages-numbers-hold-page') });
-      out.push({ hold: 'on', element, from, name: t('pages-numbers-hold-on') });
+    if (kept) {
+      out.push({ hold: 'page', ...kept, name: t('pages-numbers-hold-page') });
+      out.push({ hold: 'on', ...kept, name: t('pages-numbers-hold-on') });
     }
     if (numbers.within)
       out.push({
@@ -82,8 +82,7 @@
       if (told.by.by === 'design') {
         const key = told.by.key;
         out.push(key === 'all' || key === 'levels' ? { hold: key } : { hold: 'every', key });
-      } else if (told.element && told.holds !== 'page')
-        out.push({ hold: told.holds === 'in' ? 'in' : 'on', element: told.element });
+      } else if (told.element) out.push({ hold: told.holds ?? 'on', element: told.element });
     }
     return out;
   });
@@ -96,9 +95,12 @@
   });
   const place = $derived.by((): NumbersPlace => {
     if (chosen) return chosen;
-    const ofLetter = places.filter((one) => one.from && adjustmentAt(project, one));
+    const isOfPage = (one: NumbersPlace) => one.hold === 'page' || one.hold === 'on';
+    const ofLetter = places.filter(
+      (one) => one.from && isOfPage(one) && adjustmentAt(project, one),
+    );
     const first = ofLetter[0] ?? begun[0];
-    return first ?? places.find((one) => one.hold === 'on' && one.from) ?? places.at(-1)!;
+    return first ?? places.find((one) => one.hold === 'on') ?? places.at(-1)!;
   });
   const named = $derived(places.find((one) => samePlace(one, place))?.name ?? '');
   const said = $derived(saidAt(project, at, place));

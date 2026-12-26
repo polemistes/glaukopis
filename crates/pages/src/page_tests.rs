@@ -596,6 +596,9 @@ fn the_pages_are_numbered_where_it_is_said() {
     let chapter = read.elements.iter().position(|e| e.name == "Chapter 1").unwrap();
     let own = json!({"from": 1, "written": "A-1"});
     read.numbering.push(numbers_at("b", NumbersAt::Element(chapter), own, NumbersHold::In));
+    // The first page of the third shows none, and no other does so for that.
+    let last = read.elements.iter().position(|e| e.name == "Chapter 2").unwrap();
+    read.numbering.push(numbers_at("c", NumbersAt::Element(last), json!({"shown": false}), NumbersHold::Page));
     let (flow, pages) = made_of(read, &d);
     let says = running(&flow, &pages, &d);
     let label = |n: usize| says[n].page.clone();
@@ -603,6 +606,7 @@ fn the_pages_are_numbered_where_it_is_said() {
     assert_eq!((label(second), label(second + 1)), ("A-1".to_owned(), "A-2".to_owned()));
     // After it, as if it had said nothing: every page counted since the first chapter, but the one.
     assert_eq!(label(third), (third - first).to_string());
+    assert_eq!([third - 1, third, third + 1].map(|n| says[n].numbered.shown), [true, false, true]);
 }
 
 #[test]

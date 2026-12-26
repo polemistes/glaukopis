@@ -204,13 +204,14 @@ pub(crate) fn first_level(read: &Read) -> Option<usize> {
 }
 
 /// What is said where an element begins, of the design and then of the element itself, each with until when it holds:
-/// none for from there on.
+/// none for from there on. What is said of the page that it begins on alone is left out where that is not told.
 fn at_element(
     design: &Design,
     read: &Read,
     n: usize,
     ends: &[usize],
     levels: Option<usize>,
+    page: Option<usize>,
 ) -> Vec<(PageNumbers, By, Option<Until>)> {
     let mut out = Vec::new();
     let design_said = |key: &str| design.numbering.get(key).cloned();
@@ -224,7 +225,12 @@ fn at_element(
         out.push((said, By::Design { key: id }, Some(Until::Item(ends[n]))));
     }
     for one in read.numbering.iter().filter(|one| one.at == NumbersAt::Element(n)) {
-        let until = (one.holds == NumbersHold::In).then_some(Until::Item(ends[n]));
+        let until = match (one.holds, page) {
+            (NumbersHold::Page, None) => continue,
+            (NumbersHold::Page, Some(page)) => Some(Until::Page(page)),
+            (NumbersHold::On, _) => None,
+            (NumbersHold::In, _) => Some(Until::Item(ends[n])),
+        };
         out.push((one.said.clone(), By::Adjusted { id: one.id.clone() }, until));
     }
     out
@@ -272,7 +278,7 @@ pub fn of(read: &Read, pages: &[Page], design: &Design) -> Vec<Numbered> {
         // A page left empty so that an element begins at the other side is still of what came before.
         if !page.is_left_empty() {
             while let Some(element) = coming.next_if(|&e| read.elements[e].items.start < page.next.at.item) {
-                for (said, by, until) in at_element(design, read, element, &ends, levels) {
+                for (said, by, until) in at_element(design, read, element, &ends, levels, Some(n)) {
                     lay(&said, by, until);
                 }
             }
@@ -315,7 +321,7 @@ pub fn in_files(read: &Read, design: &Design) -> Vec<Option<InFiles>> {
     let mut out = vec![None; read.elements.len()];
     for n in in_text(read) {
         counting.ends(None, read.elements[n].items.start);
-        let said = at_element(design, read, n, &ends, levels);
+        let said = at_element(design, read, n, &ends, levels, None);
         let from = said.iter().rev().find_map(|(said, ..)| said.from);
         for (said, by, until) in said {
             counting.lay(&said, by, until);
