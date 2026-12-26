@@ -173,6 +173,8 @@ export class Pages {
   #drawing = false;
 
   readonly #maps = new Map<number, PageMap>();
+  /** Rises as maps come, for what is drawn by them (`mapNow` tells nobody that another is there). */
+  mapped = $state(0);
   readonly #mapping = new Map<number, Promise<void>>();
 
   /** What the pages are made under, which what is asked of them goes by. */
@@ -484,7 +486,9 @@ export class Pages {
       const made = this.#made;
       const asking = pagesMaps(this.#key, lacking)
         .then((came) => {
-          if (made === this.#made) for (const map of came) this.#maps.set(map.number, map);
+          if (made !== this.#made) return;
+          for (const map of came) this.#maps.set(map.number, map);
+          this.mapped++;
         })
         .catch((error) => {
           if (!this.#gone && !this.#lack(error)) console.warn('a page could not be read', error);

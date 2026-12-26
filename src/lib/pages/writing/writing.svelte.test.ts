@@ -347,6 +347,16 @@ describe('writing on the pages', () => {
     expect(target.querySelector('[data-action="copy"]')).not.toBeNull();
   });
 
+  it('marks what was just written, where it stands now', async () => {
+    const { click, key, type, marks } = await setUp();
+    // After the last word of a line that has room for more.
+    await click(1, 75, 116);
+    await click(1, 75, 116);
+    await type(' Always');
+    await key('Home', { shiftKey: true });
+    expect(marks()).toEqual([[50, 110, 60]]);
+  });
+
   it('marks over several elements, which can be copied', async () => {
     const { click, key, marks, selected, panel, at, one, two } = await setUp();
     await click(1, 65, 116);

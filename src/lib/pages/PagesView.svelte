@@ -745,6 +745,11 @@
       ? taking.all.filter((way) => way.line || (!isWord(way) && !writing.inLine))
       : taking.all,
   );
+  /** What stands where on a page, by which what is written and marked there is drawn: anew as it has come anew. */
+  const mapOf = (n: number) => {
+    void pages.mapped;
+    return pages.mapNow(n) ?? taking.maps.get(n);
+  };
   /** The page of what is taken, where that can be dragged there: a box is not while a line that it prints itself is written in. */
   const heldOn = $derived(writing.inLine ? null : taking.taken?.page);
 
@@ -1507,7 +1512,7 @@
                 <Borders map={bordered.maps.get(n)!} {scale} />
               {/if}
               {#if writing.on}
-                {@const map = pages.mapNow(n) ?? taking.maps.get(n)}
+                {@const map = mapOf(n)}
                 {#if map}<Written {writing} {map} size={pages.pages[i]} {scale} />{/if}
               {/if}
               {#if taking.all.length || taking.next || round.boxes.length}
