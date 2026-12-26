@@ -80,6 +80,21 @@ describe('the text beside an image', () => {
     expect(textBeside(project, element, [{ block: 0 }]).before).toBeNull();
   });
 
+  it('is of one beside another that before their row and that after what is said of them both', () => {
+    const { id: _, ...other } = figure as Extract<Block, { kind: 'figure' }>;
+    const row: Block = { kind: 'row', items: [figure, { ...other, id: 'h' }] };
+    const beside = project.addChild(PROJECT, { title: 'Two of them' })!;
+    writeBody(project.fragment(beside, 'body')!, [
+      paragraph('It is seen at night.'),
+      row,
+      paragraph('Both from the ice.', 'caption'),
+      paragraph('It is green.'),
+    ]);
+    const way = stepsOf(project, beside, 'h')!;
+    expect(way).toEqual([{ block: 1 }, { of: 1 }]);
+    expect(textBeside(project, beside, way)).toEqual({ before: 0, after: 3 });
+  });
+
   it('says of which of the two a page is that it is carried to', () => {
     const text = (block: number, from = 0): MapThing => ({
       kind: 'text',

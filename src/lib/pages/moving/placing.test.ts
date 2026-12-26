@@ -44,9 +44,26 @@ describe('what can be placed', () => {
     });
   });
 
-  it('is not one in a cell or beside another, nor one placed already', () => {
+  it('is one beside another too, but not one of two texts beside each other, nor one placed already', () => {
     const { project, element } = document();
-    expect(placeableOf(project, picture(element, [{ block: 1 }, { of: 0 }]))).toBeNull();
+    const row = (id: string): Block => ({
+      kind: 'row',
+      items: [figure(`${id}-1`), figure(`${id}-2`)],
+    });
+    writeBody(project.fragment(element, 'body')!, [
+      paragraph([]),
+      figure('fig-1'),
+      row('row'),
+      { kind: 'parallel', left: [figure('left')], right: [paragraph([])] },
+    ]);
+    const other = [{ block: 2 }, { of: 1 }];
+    expect(placeableOf(project, picture(element, other))).toEqual({
+      id: 'row-2',
+      home: { element, steps: other },
+      kind: 'picture',
+    });
+    const beside = [{ block: 3 }, { side: 0 }, { block: 0 }];
+    expect(placeableOf(project, picture(element, beside))).toBeNull();
     const placed = { area: { x: 0, y: 0, width: 1, height: 1 }, box: { carries: 'figure' } };
     expect(placeableOf(project, picture(element, [{ block: 1 }]), placed as never)).toBeNull();
   });

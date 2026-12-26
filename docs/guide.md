@@ -1796,7 +1796,8 @@ there. Where several are moved, it is said of their pages alone. **Escape** whil
 There it has a box of its own, as wide as it was, and the text closes up where it stood. It
 keeps that place on the page, and if the text it was in comes to another page, it goes along.
 It keeps its form when it is made larger. A table and an equation are selected first, and then dragged out
-in the same way. One in a table, or beside another image, is not.
+in the same way. One that stands beside others is dragged out too, with its own caption, and the others
+stay: where one is left, it stands alone.
 
 **Position** in the panel says the same without dragging: **In line**, where it was written;
 **Top** or **Bottom** of the text on its page; or **Free**, wherever you drag it. One that is not in

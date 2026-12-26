@@ -60,6 +60,15 @@ fn is_thing(block: &Block) -> bool {
     }
 }
 
+/// The id by which a box names what can have one of its own.
+pub(super) fn id_of(block: &Block) -> Option<&str> {
+    match block {
+        Block::Figure { id, .. } | Block::Equation { id, .. } => Some(id),
+        Block::Table(table) => Some(&table.id),
+        _ => None,
+    }
+}
+
 impl Reader<'_> {
     /// The paragraphs that keep with a thing: right after it those that keep with what is before them, right before it
     /// those that keep with what comes next. From the first of them, or the thing itself, up to the place after the last.
@@ -110,14 +119,15 @@ impl Reader<'_> {
         if next { under.look.with_next } else { under.look.with_before }
     }
 
-    /// Which paragraphs of a text go along with what. In a cell of a table none do.
+    /// Which paragraphs of a text go along with what. In a cell of a table none do, but with what has a box of its own.
     pub(super) fn all_kept(&mut self, list: &[Block], within: &Place) -> Kept {
         let mut out = Kept::default();
-        if within.steps.iter().any(|step| matches!(step, Step::Cell(..))) || !list.iter().any(is_thing) {
-            return out;
-        }
+        let in_cell = within.steps.iter().any(|step| matches!(step, Step::Cell(..)));
         let mut taken = 0;
         for i in (0..list.len()).filter(|&i| is_thing(&list[i])) {
+            if in_cell && !id_of(&list[i]).is_some_and(|id| self.is_boxed(id)) {
+                continue;
+            }
             let (from, to) = self.keeping_with(list, i, within);
             let from = from.max(taken);
             // In line with the text, one before it goes along only where it is a caption, and all between them are.
@@ -135,15 +145,14 @@ impl Reader<'_> {
 
     /// A thing stands in line with the text, which goes on under it, and in no box of its own.
     fn stands_in_line(&mut self, block: &Block, place: &Place) -> bool {
-        let (style, id, align, wrap) = match block {
-            Block::Figure { id, align, wrap, .. } => (FIGURE, id, *align, *wrap),
-            Block::Table(table) => (TABLE, &table.id, table.align, table.wrap),
-            Block::Equation { id, .. } => return !self.is_boxed(id),
-            _ => return true,
-        };
-        if self.is_boxed(id) {
+        if id_of(block).is_some_and(|id| self.is_boxed(id)) {
             return false;
         }
+        let (style, align, wrap) = match block {
+            Block::Figure { align, wrap, .. } => (FIGURE, *align, *wrap),
+            Block::Table(table) => (TABLE, table.align, table.wrap),
+            _ => return true,
+        };
         let on = if style == TABLE { On::Table } else { On::Picture };
         let by_hand = self.adjusting.whole(on, place);
         self.standing(style, (align, wrap, &mut None), &by_hand).1.around == Around::None

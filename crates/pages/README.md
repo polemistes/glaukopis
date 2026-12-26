@@ -440,7 +440,9 @@ them all along.
 
 **A picture or a table that was taken out of its line** stands in a box drawn on the page (`Goes::Named`):
 on that where the text comes to where it was written, or, where it says `"with": "after"`, on that
-which has the first letter of the text after it.
+which has the first letter of the text after it. What stood beside others, or in a cell, comes in the row
+of things right after what it stood in (`Reader::loose`), and leaves that there: a cell with nothing in it, and
+one of a row that is left alone as if it had been written so. One of two texts beside each other keeps what is in it.
 
 **A page of the writer's own can follow the text** instead (`On::After`): it stands right after
 the page that has its letter, and is no part of a row (`State::between`, `Page::follows`). `design`

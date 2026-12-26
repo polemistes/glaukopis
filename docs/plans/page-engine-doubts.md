@@ -86,8 +86,6 @@ without a folder are in `crates/pages/src/`, in the folder of their part (`read/
 
 ## Pictures, tables and formulas
 
-40. **A picture in a cell, or in a row beside others, cannot be taken out into a box of its own.** Where: `blocks` in
-    `reading.rs`.
 41. **A picture on a white ground has that ground for its outline**, so that text goes round the whole square. Only a
     picture that can be seen through has an outline of its own. Where: `picture.rs`.
 43. **The width of letters cannot be said of a cell**, since *Width* is the column's there. Where: `Celled` in

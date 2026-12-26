@@ -30,6 +30,7 @@ use super::design::{After, AuthorsAt, Design, DownTo, Shown as NumberShown, Toge
 use super::ends::{End, Ending};
 use super::fields::{Count, Counts, Late};
 use super::formula;
+use super::kept::id_of;
 use super::letters::Shaped;
 use super::made::AUTHORS;
 pub use super::made::Listed;
@@ -572,6 +573,7 @@ pub(crate) fn read_counted(
         pictures,
         settled,
         figures,
+        loose: Vec::new(),
         homes: HashMap::new(),
         given: vec![Said::new()],
         box_: 0,
@@ -824,8 +826,10 @@ pub(super) struct Reader<'a> {
     pictures: Option<&'a std::path::Path>,
     /// What became of each element.
     pub(super) settled: Vec<Settled>,
-    /// The pictures and tables that boxes name, with what those say of them, until they are come to.
+    /// The images, tables and formulas that boxes name, with what those say of them, until they are come to.
     figures: HashMap<String, Said>,
+    /// Those of them that stood in a cell or beside others: they come in the row after what they were in.
+    loose: Vec<Item>,
     /// The text that each element goes on in which a box carries, with what that says.
     homes: HashMap<usize, (usize, Lane)>,
     /// What boxes say of the text in them, and which of these holds here: the first is nothing.
@@ -1107,6 +1111,16 @@ impl<'a> Reader<'a> {
     /// A box names an image, a table or a formula, by its id.
     pub(super) fn is_boxed(&self, id: &str) -> bool {
         self.figures.contains_key(id)
+    }
+
+    /// The box that names what stands at a place and has it out of its text, also out of a cell or from beside others,
+    /// but not out of one of two texts that stand beside each other.
+    fn box_of(&mut self, block: &Block, place: &Place) -> Option<(Taken, Cargo)> {
+        if place.steps.iter().any(|step| matches!(step, Step::Side(_))) {
+            return None;
+        }
+        let (id, style) = self.figures.remove_entry(id_of(block)?)?;
+        Some((Taken { on: None, how: How { style, ..How::default() } }, Cargo::Figure(id)))
     }
 
     /// From here on what is read stands in a box that says this of its
@@ -1617,6 +1631,13 @@ impl<'a> Reader<'a> {
                     let thing = reader.thing(block, &place);
                     all.extend(reader.read_kept(list, after, of, &shown));
                     match thing {
+                        // What is left alone of several beside each other stands as any that was written so.
+                        Some((_, What::Row(mut row))) if row.len() == 1 => {
+                            let one = row.remove(0);
+                            let own = one.kept_before;
+                            all.splice(kept_before..kept_before, one.kept);
+                            vec![Item { kept: all, kept_before: kept_before + own, ..one }]
+                        }
                         Some((style, what)) => {
                             vec![Item { kept: all, kept_before, ..reader.item(place.clone(), style, what) }]
                         }
@@ -1624,20 +1645,16 @@ impl<'a> Reader<'a> {
                         None => all,
                     }
                 };
-                let named = match block {
-                    Block::Figure { id, .. } | Block::Equation { id, .. } => Some(id),
-                    Block::Table(table) => Some(&table.id),
-                    _ => None,
-                };
-                let named = named.filter(|_| within.steps.is_empty()).and_then(|id| self.figures.remove_entry(id));
-                if let Some((id, style)) = named {
-                    let taken = Taken { on: None, how: How { style, ..How::default() } };
-                    out.extend(self.carry(&taken, Cargo::Figure(id), None, with));
-                    continue;
+                match (self.box_of(block, &place), block) {
+                    (Some((taken, cargo)), _) => {
+                        let items = self.carry(&taken, cargo, None, with);
+                        if within.steps.is_empty() { out.extend(items) } else { self.loose.extend(items) }
+                    }
+                    (None, Block::Parallel { left, right }) => self.beside_each_other(left, right, &place, out),
+                    (None, _) => out.extend(with(self)),
                 }
-                match block {
-                    Block::Parallel { left, right } => self.beside_each_other(left, right, &place, out),
-                    _ => out.extend(with(self)),
+                if within.steps.is_empty() {
+                    out.append(&mut self.loose);
                 }
                 continue;
             };
@@ -1791,15 +1808,27 @@ impl<'a> Reader<'a> {
                 let shown = self.line_numbers(items);
                 let within = (place, Step::Of as fn(u32) -> Step);
                 let mut all = Vec::new();
+                let mut gone = false;
                 for (n, from, to) in self.beside_in_row(items, place) {
-                    let mut kept = self.read_kept(items, from..n, within, &shown);
-                    let kept_before = kept.len();
                     let place = place.to(Step::Of(n as u32));
-                    let thing = self.thing(&items[n], &place);
-                    kept.extend(self.read_kept(items, n + 1..to, within, &shown));
-                    if let Some((style, what)) = thing {
-                        all.push(Item { kept, kept_before, ..self.item(place, style, what) });
+                    let read = |reader: &mut Self| {
+                        let mut kept = reader.read_kept(items, from..n, within, &shown);
+                        let kept_before = kept.len();
+                        let thing = reader.thing(&items[n], &place);
+                        kept.extend(reader.read_kept(items, n + 1..to, within, &shown));
+                        thing.map(|(style, what)| Item { kept, kept_before, ..reader.item(place.clone(), style, what) })
+                    };
+                    match self.box_of(&items[n], &place) {
+                        Some((taken, cargo)) => {
+                            let item = self.carry(&taken, cargo, None, read);
+                            self.loose.extend(item);
+                            gone = true;
+                        }
+                        None => all.extend(read(self)),
                     }
+                }
+                if gone && all.is_empty() {
+                    return None;
                 }
                 ("text".into(), What::Row(all))
             }

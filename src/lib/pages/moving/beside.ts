@@ -4,20 +4,26 @@
  * has. Plain functions, tested on their own.
  */
 
+import * as Y from 'yjs';
 import type { PageMap, Spot } from '$lib/api/pages';
 import type { Block } from '$lib/api/text';
 import type { Project } from '$lib/project/model/project.svelte';
-import { sameWay } from '$lib/project/model/spots';
+import { sameWay, shared, texts } from '$lib/project/model/spots';
 
-/** Where a figure stands among the blocks of the element it was written in, by its id. */
+/** Where a figure stands in the element it was written in, by its id. */
 export function stepsOf(project: Project, element: string, id: string): Spot['steps'] | null {
-  const at = project.blocksOf(element).findIndex((block) => 'id' in block && block.id === id);
-  return at < 0 ? null : [{ block: at }];
+  const body = project.fragment(element, 'body');
+  for (const { node, steps, text } of body ? texts(shared, body) : [])
+    if (!text && node instanceof Y.XmlElement && node.getAttribute('id') === id) return steps;
+  return null;
 }
 
 const isText = (block: Block) => block.kind === 'paragraph' && block.content.length > 0;
 
-/** The nearest paragraph of the same text before something in it, and the nearest after it: not its captions, which go along with it. */
+/**
+ * The nearest paragraph of the same text before something in it, and the nearest after it: not its captions, which go
+ * along with it, nor those of the row or the table that it stands in.
+ */
 export function textBeside(
   project: Project,
   element: string,
@@ -26,7 +32,7 @@ export function textBeside(
   const [step] = steps;
   const at = typeof step === 'object' && 'block' in step ? step.block : null;
   if (at === null) return { before: null, after: null };
-  const captions = project.captionsAt(element, steps);
+  const captions = project.captionsAt(element, steps.slice(0, 1));
   const blocks = project.blocksOf(element);
   const is = (_: unknown, i: number) =>
     isText(blocks[i]) && !captions.some((caption) => sameWay(caption, [{ block: i }]));

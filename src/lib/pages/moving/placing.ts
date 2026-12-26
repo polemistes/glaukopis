@@ -37,16 +37,20 @@ function heldThing(way: Way): (TextPlace & { kind: Placeable['kind'] }) | null {
 /** Whether a box has its place of its own already: it names one picture, table or formula. */
 const isPlaced = (box: MapBox | undefined) => box?.carries === 'figure';
 
+/** Whether a way leads to what the pages have out of its text where a box names it (`box_of` in the engine): also out of a cell, or from beside others, but not out of one of two texts beside each other. */
+const canGo = ({ steps }: TextPlace) =>
+  steps.every(
+    (step) => typeof step === 'object' && ('block' in step || 'of' in step || 'cell' in step),
+  );
+
 /**
- * What is taken, where it can be placed: one that stands by itself in a text,
- * not in a cell of a table nor beside another in a row, and is not in a box of
- * its own already. Nothing of what has no id.
+ * What is taken, where it can be placed: one in a text, by itself, beside
+ * others in a row or in a cell of a table, that is not in a box of its own
+ * already. Nothing of what has no id.
  */
 export function placeableOf(project: Project, way: Way, there?: There): Placeable | null {
   const held = heldThing(way);
-  if (!held?.element || isPlaced(there?.box)) return null;
-  const [step] = held.steps;
-  if (held.steps.length !== 1 || typeof step !== 'object' || !('block' in step)) return null;
+  if (!held?.element || isPlaced(there?.box) || !canGo(held)) return null;
   const parts = {
     title: project.fragment(held.element, 'title'),
     body: project.fragment(held.element, 'body'),

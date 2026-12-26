@@ -1,6 +1,6 @@
 use serde_json::{Value, json};
 
-use super::reading::{Item, Read, What};
+use super::reading::{Item, Lane, Read, Step, What};
 use super::reading_tests::{of, printed, read_in};
 use crate::set::flow_tests::with;
 use glaukopis_document::fixtures::{count, kind, para, text};
@@ -62,7 +62,7 @@ fn what_keeps_with_an_image_goes_along_with_it_and_is_no_thing_of_the_row() {
     );
     // All of it is read, each once, in its place.
     assert_eq!(printed(&there)[1..], ["Before.", "An owl.", "By one who saw it.", "After.", "Of nothing."]);
-    assert_eq!(there.items[2].kept[1].place.steps, [super::reading::Step::Block(3)]);
+    assert_eq!(there.items[2].kept[1].place.steps, [Step::Block(3)]);
     // Where the kind keeps with nothing, it is a paragraph like any other.
     let apart = read(blocks(), json!({"caption": {"withBefore": false}}));
     assert_eq!(row(&apart)[1..4], ["figure:", "caption:An owl.", "source:By one who saw it."]);
@@ -92,6 +92,46 @@ fn a_note_to_oneself_parts_nothing_and_what_is_in_a_cell_stands_by_itself() {
     assert_eq!(table.rows[0][0].items.len(), 1);
     // What cannot be shown leaves its caption to stand by itself.
     assert_eq!(row(&read(vec![equation, says("caption", "(1)")], json!({}))), ["caption:(1)"]);
+}
+
+#[test]
+fn what_a_box_names_is_out_of_a_row_and_out_of_a_cell_with_what_goes_along_with_it() {
+    let read = |blocks: Vec<Block>, ids: &[&str]| {
+        let boxes: Value = ids.iter().map(|id| (*id, json!({"carries": {"figure": id}}))).collect();
+        let design = with(json!({"pages": {"text": {"boxes": boxes}}}));
+        read_in(&of(blocks), &design, "chicago-author-date")
+    };
+    // Which text each is of, with its steps.
+    let steps = |read: &Read| {
+        let of = |item: &Item| (matches!(item.lane, Lane::Box(_)), item.place.steps.clone());
+        read.items.iter().skip(1).map(of).collect::<Vec<_>>()
+    };
+    let images = || {
+        let items = vec![
+            image(json!({"id": "a"})),
+            says("caption", "One."),
+            image(json!({"id": "b"})),
+            says("caption", "Other."),
+        ];
+        vec![Block::Row { items }, says("caption", "Both."), para(vec![text("After.")])]
+    };
+    // The one that is left stands as it would alone, with what was said of both.
+    let one = read(images(), &["b"]);
+    assert_eq!(row(&one), ["figure:[|One.+Both.]", "figure:[|Other.]", "text:After."]);
+    let (block, of) = (Step::Block, Step::Of);
+    assert_eq!(steps(&one), [(false, vec![block(0), of(0)]), (true, vec![block(0), of(2)]), (false, vec![block(2)])]);
+    // Without both there is nothing beside what was said of them, which stays in the text.
+    let none = read(images(), &["a", "b"]);
+    assert_eq!(row(&none), ["caption:Both.", "figure:[|One.]", "figure:[|Other.]", "text:After."]);
+    // Of one in a cell the cell is left with nothing in it, and is there all the same.
+    let cell = |content: Vec<Block>| Cell { content, ..Default::default() };
+    let first = cell(vec![image(json!({"id": "a"})), says("caption", "One.")]);
+    let rows = vec![vec![first, cell(vec![para(vec![text("Beside.")])])]];
+    let there = read(vec![Block::Table(Table { rows, ..Default::default() })], &["a"]);
+    assert_eq!(row(&there), ["table:", "figure:[|One.]"]);
+    assert_eq!(steps(&there)[1], (true, vec![block(0), Step::Cell(0, 0), block(0)]));
+    let What::Table(table) = &there.items[1].what else { panic!() };
+    assert_eq!(table.rows[0].iter().map(|cell| cell.items.len()).collect::<Vec<_>>(), [0, 1]);
 }
 
 #[test]

@@ -327,6 +327,32 @@ fn a_table_that_is_too_high_sideways_goes_on_so_on_the_next_page_with_its_notes(
 }
 
 #[test]
+fn one_of_two_beside_each_other_that_is_drawn_in_a_box_of_its_own_leaves_the_other_alone() {
+    let (folder, all) = gallery();
+    let two = given(Block::Row { items: vec![figure(&all[0], "One."), figure(&all[0], "Other.")] });
+    let doc = of(vec![prose(10, 1), two, prose(10, 2)]);
+    let said = json!({"carries": {"figure": "f"}, "outer": 0, "top": 300, "width": 100, "away": 6});
+    let drawn = json!([{"id": "1", "element": "e1", "on": "box", "box": "x", "drawn": true, "said": said}]);
+    let there = book(&doc, &plain(json!({})), drawn, folder.path());
+    maps_are_right(&doc, &there);
+    let map = map::map(&there, 0);
+    let seen = |name: &str| {
+        let of = map.boxes.iter().find(|of| of.name == name).unwrap();
+        of.things.iter().find(|thing| thing.kind == Kind::Picture).cloned().unwrap()
+    };
+    let (alone, apart) = (seen("text"), seen("x"));
+    assert_eq!((alone.place, apart.place), (at(&[Step::Block(1), Step::Of(2)]), at(&[Step::Block(1), Step::Of(0)])));
+    // It is as wide as the text now, as one that was written alone, and the other as wide as its box.
+    assert_eq!((alone.width, apart.width, apart.x), (260.0, 100.0, 180.0));
+    assert_eq!(in_box(&there.flow, &there.pages[0], "x"), "One.");
+    // Each is told of by its place, as it was.
+    for of in [0, 2] {
+        assert!(look(&there, Kind::Picture, &[Step::Block(1), Step::Of(of)]).dots.is_some());
+    }
+    assert_eq!(told(&there, &[]).asleep, Vec::<String>::new());
+}
+
+#[test]
 fn what_a_box_carries_stands_upright_whatever_is_said_of_it() {
     let (folder, all) = gallery();
     let boxed = json!({"picture": {"carries": {"figure": "f"}, "outer": -90, "width": 80, "top": 0}});
