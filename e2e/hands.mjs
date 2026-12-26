@@ -191,6 +191,8 @@ async function serve(name, [width = '1440', height = '900']) {
       try {
         if (!does[what]) throw new Error(`there is no ${what}: see the top of e2e/hands.mjs`);
         const came = await does[what](of, from);
+        // What moved the pointer remembers what was done before, and after the wheel draws nothing more: it is let go of.
+        await app.cmd('DELETE', '/actions').catch(() => {});
         if (what !== 'look' && what !== 'close') await sleep(250);
         asked.end(`${typeof came === 'string' ? came : 'done'}\n`);
       } catch (error) {
