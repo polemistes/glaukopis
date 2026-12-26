@@ -63,7 +63,7 @@ In the real program, off-screen, as the scripts of `e2e/` drive it. No long rand
 - **Every action and every setting once, on every kind of thing** that has it: does it do what its name says, is it seen at once, is it one
   step of undo, does undo bring back what was, is it there after closing and opening again?
 - **Every window, panel, menu and dialog is looked at**, as an image: in a small and a large window, light and dark, with long names, with
-  nothing in it and with very much. Look for what is cut off, on top of something else, unreadable, called by two names, or in the way.
+  nothing in it and with very much: a whole long book too (`crates/pages/tests/books/`), since the trials are short. Look for what is cut off, on top of something else, unreadable, called by two names, or in the way.
 - **By the keyboard alone**: can each thing be reached, is it seen where one is, and does Escape lead out?
 - **The guide is followed**, step by step: does the program do what it says? Where it does not, the guide is mended if the program is
   right, and the program if it has a fault.
@@ -78,12 +78,22 @@ work.
 
 ### What is made
 
-1. A novel, whole.
-2. A play by Shakespeare: at least two acts, with the persons of the play, stage directions, verse and prose.
+1. A novel.
+2. A play by Shakespeare.
 3. A book with ancient Greek on one side and English on the other, page against page.
 4. Two posters unlike each other: one mostly image, one mostly text, as of a conference or a festival.
 5. A magazine: a cover, contents, three or four articles that are not laid alike, a page that is mostly image.
 6. A newspaper: a front page with several stories, stories that go on on another page, columns, small notices.
+
+**For each the agent chooses a real publication to go by**, one that is well made and that it knows well: an edition of a novel from a
+certain publisher, a certain series of plays or of texts in two languages, a certain magazine or newspaper. It strives to set it
+rightly, as that one is set.
+
+**It is not made whole.** As much is made as is needed for every type of element in it to be there and to be seen to look as it should, and
+to try how the interface is used to get it so: of a novel perhaps the title page, the contents, the opening of a part and of two chapters
+and some pages between, with a letter or a poem quoted in the text; of a play the persons, the opening of an act and of a scene, verse, prose,
+a line shared by two speakers, a song and stage directions of each kind. What is only more of the same is left out. The agent lists the
+elements first, and holds the finished pages against that list.
 
 **These are examples, chosen to be unlike each other. They are in no way the only kinds of publication that the program is to be
 able to make.** Nobody is to make the program better at posters, or at newspapers.
@@ -96,9 +106,9 @@ Each is made twice, by an agent that has not made one of the others in the same 
 - **then from one of the document types** that come with the program, the one that fits best. Where none fits, as may be so of a newspaper or
   of two languages side by side, that is said, the nearest is taken, and none is made for it.
 
-**Before the program is opened** the agent writes down, in half a page, what such a publication looks like when it is well made: its size, its
-margins, its type, what stands at the head and foot of its pages, how it is divided. The wish comes first, so that the program does not
-shape it.
+**Before the program is opened** the agent writes down, in half a page, which publication it goes by and what that looks like: its size, its
+margins, its type, what stands at the head and foot of its pages, how it is divided, and every type of element that it has. The wish comes
+first, so that the program does not shape it.
 
 **It then works as a person does**: it looks at the screen, as an image, and presses what is seen, writes, drags, uses the keys and the menus.
 It does not read the code, the `README.md` files, the plans or the other scripts to find out how something is done. `e2e/harness.mjs` is its
@@ -109,7 +119,7 @@ as a person would: the menus, the panel, the search for actions and settings, an
 **The words and the images:** the texts in `crates/pages/tests/books/` (Austen and Hamsun for the novel, Plato's *Apology* in Greek and
 English for the two languages), Shakespeare as one remembers him, and plain articles written for the purpose. For images
 `e2e/fixtures/photograph.jpg` and simple drawings of circles and lines, made by hand as SVG. No art is generated, and nothing is fetched
-from the net. Long texts come in by pasting, or as a plain text file.
+from the net. Texts come in by pasting, or as a plain text file.
 
 **It is finished** when it is exported as a PDF, every page has been looked at as an image, and it has been held against what was written down
 first. What could not be had is said.
