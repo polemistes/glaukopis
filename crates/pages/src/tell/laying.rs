@@ -679,8 +679,16 @@ pub fn lay(book: &Book, number: usize, laying: &Laying) -> Option<Laid> {
             }
             Repeats::Two => {
                 let other = facing(book, &run, n)?;
-                let (reached, places) = run.reached(&[(other.nth, other.copy)]);
+                let (reached, places, said) = run.placed(&[(run.nth, run.copy), (other.nth, other.copy)]);
                 list = reached;
+                // One of them that came again alone does so no more after the two, where no text would be left for it.
+                let mut alone = [run.nth, other.nth].map(|nth| said[nth]);
+                alone.sort_unstable();
+                for at in alone.into_iter().rev().filter(|at| !places.contains(at)) {
+                    if list[at].is_marked() {
+                        list.remove(at);
+                    }
+                }
                 let faced = design.faced_by(number)?;
                 let mut boxes = BTreeMap::new();
                 for (number, run, there) in [(number, &run, places[0]), (faced, &other, places[1])] {

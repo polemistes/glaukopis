@@ -548,6 +548,17 @@ fn a_page_comes_again_alone_or_with_the_one_that_faces_it_and_no_longer() {
 }
 
 #[test]
+fn two_pages_come_again_together_as_they_would_where_one_of_them_came_again_alone_before() {
+    let (all, d) = with_two(900, 900);
+    // The first page stands alone at the right, so that they face each other when they are moved one on.
+    let (d, _, _) = lay_on(&all, &d, 1, Laying::Before { id: "z".into() });
+    let (_, at_once, _) = lay_on(&all, &d, 3, repeat(Repeats::Two));
+    let (alone, _, _) = lay_on(&all, &d, 3, repeat(Repeats::One));
+    let (_, after, _) = lay_on(&all, &alone, 3, repeat(Repeats::Two));
+    assert_eq!(names(&after), names(&at_once));
+}
+
+#[test]
 fn a_page_comes_again_for_the_boxes_that_have_it_do_so_and_the_text_of_another_ends_with_it() {
     let all = doc(vec![told("a", 1, 500), told("b", 1, 1200), told("c", 1, 300)]);
     let (d, _, _) = lay_on(&all, &design(json!({})), 1, Laying::Before { id: "x".into() });
