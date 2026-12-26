@@ -331,6 +331,8 @@ impl Flow {
                 }
                 _ => {}
             }
+            // What begins a page as it was said to has its room over it; at the top of any other, nothing has.
+            let begun = self.begun(&At { item, at: c.from.0, carry: c.from.1 }) && c.pair.is_none();
             if other_band(self.is_across(item)) {
                 if space.passing && c.from.0 == 0 && self.standing(item).is_some_and(|s| s.put_off) {
                     laid.off.push(At::start(item));
@@ -338,10 +340,11 @@ impl Flow {
                     c.item = self.further(c, item);
                     continue;
                 }
-                return ended(item, c.from.0, c.from.1);
+                // What goes over all columns and begins a page is not in the next band of this one.
+                if !(begun && !laid.rows.is_empty()) {
+                    return ended(item, c.from.0, c.from.1);
+                }
             }
-            // What begins a page as it was said to has its room over it; at the top of any other, nothing has.
-            let begun = self.begun(&At { item, at: c.from.0, carry: c.from.1 }) && c.pair.is_none();
             if begun && !laid.rows.is_empty() {
                 let (at, begins) = self.settled(Some(item), Begins::Text);
                 return Next::End(at, begins);

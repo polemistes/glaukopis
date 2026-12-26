@@ -445,6 +445,23 @@ fn words_across_the_spine_are_printed_on_both_pages() {
     assert!(letters(60.0) > letters(0.0), "{} {}", letters(60.0), letters(0.0));
 }
 
+/// A name that goes over all columns begins on a page of its own where that is said, as one that stands in a column does.
+#[test]
+fn a_name_over_all_columns_begins_on_a_new_page() {
+    let all = doc(["a", "b", "c"].map(|id| told(id, 1, 90)).to_vec());
+    let begins = |across: bool| {
+        let design = design(json!({
+            "pages": {"text": {"boxes": {"text": {"columns": 2, "gap": 12}}}},
+            "styles": {"heading-1": {"across": across}},
+            "uses": {"level-1": {"begins": "page"}}
+        }));
+        let (flow, pages) = made(&all, &design);
+        pages.iter().map(|page| in_box(&flow, page, "text").chars().take(4).collect::<String>()).collect::<Vec<_>>()
+    };
+    assert_eq!(begins(true), ["Of a", "Of b", "Of c"]);
+    assert_eq!(begins(false), begins(true));
+}
+
 /// A title page has no name in print that could begin on a page of its own: it does so all the same, where that is said.
 #[test]
 fn a_part_whose_name_is_not_printed_begins_on_the_page_that_is_said() {
