@@ -7044,6 +7044,38 @@ export const pagesMade: pages.PagesMade = {
           },
           "lines": 1,
           "why": "end"
+        },
+        {
+          "at": {
+            "at": 0,
+            "element": "e1",
+            "steps": [
+              "name",
+              {
+                "block": 2
+              },
+              {
+                "cell": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "side": 1
+              },
+              {
+                "of": 0
+              },
+              {
+                "note": 7
+              },
+              {
+                "made": 3
+              }
+            ]
+          },
+          "lines": 1,
+          "why": "even"
         }
       ],
       "height": 663.5,
@@ -7178,6 +7210,38 @@ export const pagesMade: pages.PagesMade = {
           },
           "lines": 1,
           "why": "end"
+        },
+        {
+          "at": {
+            "at": 0,
+            "element": "e1",
+            "steps": [
+              "name",
+              {
+                "block": 2
+              },
+              {
+                "cell": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "side": 1
+              },
+              {
+                "of": 0
+              },
+              {
+                "note": 7
+              },
+              {
+                "made": 3
+              }
+            ]
+          },
+          "lines": 1,
+          "why": "even"
         }
       ],
       "height": 663.5,
@@ -8369,6 +8433,7 @@ export const textLook: pages.TextLook = {
 };
 
 export const lookTold: pages.LookTold = {
+  "after": "styles/text-after-quote",
   "division": "Chapter",
   "dots": 212.0,
   "idle": [
@@ -8517,6 +8582,7 @@ export const lookTold: pages.LookTold = {
 };
 
 export const lookLeading: pages.LookTold = {
+  "after": "styles/text-after-quote",
   "division": "Chapter",
   "dots": 212.0,
   "idle": [

@@ -989,6 +989,7 @@ fn what_is_sent_is_what_the_interface_declares() {
         named: [("colour".into(), "@accent".into())].into(),
         words: Some("Owls 00".into()),
         printed: Some("Owls 12".into()),
+        after: Some("styles/text-after-quote".into()),
         division: Some("Chapter".into()),
         idle: vec!["runIn".into()],
         leads: Some(glaukopis_core::pages::Leads::There {
