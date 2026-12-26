@@ -15,7 +15,7 @@ import { designSaidIn, sayDesignIn } from '$lib/document/designs';
 import { typeAtCached } from '$lib/document/documents.svelte';
 import { term } from '$lib/i18n';
 import { addPartOfType, firstName } from '$lib/document/adding-parts';
-import { designReader } from '$lib/document/levels';
+import { designReader, isList } from '$lib/document/levels';
 import type { Project } from '$lib/project/model/project.svelte';
 import { newId } from '$lib/util/id';
 import { newStyle } from '../boxes/contained';
@@ -126,6 +126,7 @@ export class LinesOf {
   value(id: string, line: Line): unknown {
     const own = this.own(id, line);
     if (own !== undefined && own !== null) return own;
+    if (line === 'contents' && isList(id)) return false;
     const like = line === 'called' || line === 'like' ? undefined : this.like(id);
     if (like) return this.value(like, line);
     switch (line) {

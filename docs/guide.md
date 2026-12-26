@@ -2801,7 +2801,8 @@ type of your own that is saved from it.
 - **Room before, without a name**: the room before an element whose name is not printed, where
   it goes on on the page that the one before it ends on, as a poem without a title. One with a name has
   the room of that.
-- **In the contents**: whether a contents lists its elements.
+- **In the contents**: whether a contents lists its elements. It is off for a contents itself and for
+  a list of figures or of tables, until you turn it on.
 - **Look**: **Number**, **Name**, **First paragraph** and **Entry**, which is that in a contents, each opening the panel
   with all that can be said of it, as for anything selected on the pages (see
   *Everything that can be said of it*).

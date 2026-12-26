@@ -17,6 +17,10 @@ import { newId } from '$lib/util/id';
 import type { Project } from '$lib/project/model/project.svelte';
 import { partSpec } from '$lib/project/model/parts';
 
+/** What lists something else, by its id, as a contents does: it is in a contents only where that is said of itself. */
+const LISTS: ReadonlySet<string> = new Set(['contents', 'list-of-figures', 'list-of-tables']);
+export const isList = (id: string): boolean => LISTS.has(id);
+
 /** A level or an other part of a document, by its id, with what it is called. */
 export interface Level {
   id: string;

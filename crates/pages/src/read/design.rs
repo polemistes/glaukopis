@@ -395,7 +395,8 @@ pub struct KindSaid {
 #[serde(rename_all = "camelCase", default)]
 pub struct Contents {
     /// Whether the elements of a level or an other part are in it, by its id;
-    /// what is not said is, and an other part as the level it is like.
+    /// what is not said is, and an other part as the level it is like. A contents
+    /// itself, and a list of figures or of tables, is in it only where that is said.
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub has: BTreeMap<String, bool>,
     /// What it says of each.
@@ -454,13 +455,19 @@ impl Contents {
     pub fn is_own(&self, levels: &[String]) -> bool {
         let depth = self.depth(levels);
         let deeper = levels.iter().skip(depth).any(|level| self.has(level));
-        let others = self.has.iter().any(|(id, has)| !has && !levels.contains(id));
+        let others = self.has.iter().any(|(id, has)| *has == Contents::is_list(id) && !levels.contains(id));
         self.lists != Lists::Names || self.order != Order::Document || !self.of.trim().is_empty() || deeper || others
     }
 
     /// Whether it has the elements of a level or an other part, by its id, where nothing else is said of it.
     pub fn has(&self, id: &str) -> bool {
-        self.has.get(id).copied().unwrap_or(true)
+        self.has.get(id).copied().unwrap_or(!Contents::is_list(id))
+    }
+
+    /// Whether what an id stands for lists something else: a contents, or the figures or the tables.
+    pub fn is_list(id: &str) -> bool {
+        use GeneratedPart::{Contents, ListOfFigures, ListOfTables};
+        matches!(GeneratedPart::of_kind(id), Some(Contents | ListOfFigures | ListOfTables))
     }
 
     /// How many of the levels it has, one after another from the first.

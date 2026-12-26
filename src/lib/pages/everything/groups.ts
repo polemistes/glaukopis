@@ -38,7 +38,7 @@ import { isElsewhereAtLeft, mirrorSaid, sheetOf } from '../boxes/mirrored';
 import { designOf, withDesign, type InRow } from '../fields/in-row';
 import { panelsOf } from '../fields/panels';
 import { edgeOf, edgeSaid, type Edge, type EdgeSaid } from '../fields/sides';
-import { levelsAt } from '$lib/document/levels';
+import { isList, levelsAt } from '$lib/document/levels';
 import { rasterOf } from '../images/raster';
 import { isOpen } from '../shapes/runs';
 import { isPictureBox, stepOf, type Way } from '../ways';
@@ -355,7 +355,7 @@ function levelsAndOthers({ project, at }: About): Choice[] {
  * Whether a contents has the elements of each level and other part (`contents/has/<id>`),
  * a switch each, said where the rest of what it is said of the contents is: within one
  * contents for that alone, or for all. What is not said is yes, and an other part as the
- * level it is like.
+ * level it is like; but no of a contents itself and of a list.
  */
 function contentsHas(taken: Taken, about: About): Dial[] {
   const lists = dialFrom(SETTINGS.contentsLists, taken, about);
@@ -368,6 +368,7 @@ function contentsHas(taken: Taken, about: About): Dial[] {
   const of = (id: string): boolean => {
     const own = has[id];
     if (typeof own === 'boolean') return own;
+    if (isList(id)) return false;
     const like = levels.like(id);
     return like ? of(like) : true;
   };

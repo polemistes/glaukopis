@@ -47,6 +47,16 @@ describe('a line of a level', () => {
     expect(lines.value('section', 'room')).toBe(0);
   });
 
+  it('has a contents itself and the lists in the contents only where it says so of them, whatever they are like', () => {
+    const p = book();
+    sayLine(p, PROJECT, 'list-of-figures', 'like', 'chapter');
+    sayLine(p, PROJECT, 'chapter', 'contents', true);
+    const inIt = (id: string) => new LinesOf(p, PROJECT).value(id, 'contents');
+    expect(['contents', 'list-of-figures', 'bibliography'].map(inIt)).toEqual([false, false, true]);
+    sayLine(p, PROJECT, 'list-of-figures', 'contents', true);
+    expect(inIt('list-of-figures')).toBe(true);
+  });
+
   it('is said, one step of undo, and made as it was in the type again', () => {
     const p = book();
     sayLine(p, PROJECT, 'chapter', 'together', 'over');

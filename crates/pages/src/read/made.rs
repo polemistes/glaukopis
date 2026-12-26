@@ -32,7 +32,7 @@ use serde_json::{Value, json};
 use unicode_segmentation::UnicodeSegmentation;
 
 use super::counting::{Sign, Written};
-use super::design::{AuthorsAt, AuthorsIn, BYLINE, ENTRY_AUTHORS, Lists, Order};
+use super::design::{AuthorsAt, AuthorsIn, BYLINE, Contents, ENTRY_AUTHORS, Lists, Order};
 use super::fields::Late;
 use super::letters;
 use super::order::Stretch;
@@ -218,16 +218,15 @@ impl<'a> Reader<'a> {
     // ---- a contents, and the lists
 
     /// What a contents says of an element, by its number in the row: how that
-    /// is numbered, and its name where it is printed. None of what lists
-    /// something else, the contents itself among it; but a bibliography is in one.
-    fn listed(&self, m: usize) -> Option<(&str, &'a [Inline])> {
-        let stretch = &self.row[m];
-        let lists = matches!(
-            GeneratedPart::of_kind(stretch.as_.unwrap_or_default()),
-            Some(GeneratedPart::Contents | GeneratedPart::ListOfFigures | GeneratedPart::ListOfTables)
-        );
+    /// is numbered, and its name where it is printed.
+    fn listed(&self, m: usize) -> (&str, &'a [Inline]) {
         let number = self.headings[m].as_ref().map_or("", |written| written.called.as_str());
-        (!lists).then(|| (number, stretch.heading.unwrap_or_default()))
+        (number, self.row[m].heading.unwrap_or_default())
+    }
+
+    /// Whether an element lists something else, as a contents does; a bibliography does not.
+    fn is_list(&self, m: usize) -> bool {
+        self.row[m].as_.is_some_and(Contents::is_list)
     }
 
     /// The same in plain words, as the bookmarks of a PDF have it. One with no
@@ -235,7 +234,7 @@ impl<'a> Reader<'a> {
     /// it, with its number: `Chapter 3`. Of one that is none and has no number
     /// either there is nothing to say, as in a contents.
     pub(super) fn listed_plain(&self, m: usize) -> Option<String> {
-        let (number, name) = self.listed(m).filter(|_| !self.row[m].apart)?;
+        let (number, name) = (!self.row[m].apart && !self.is_list(m)).then(|| self.listed(m))?;
         let mut said = String::new();
         for inline in name {
             match inline {
@@ -262,9 +261,12 @@ impl<'a> Reader<'a> {
         let said = self.design.contents.clone();
         let only = Some(said.of.trim()).filter(|of| !of.is_empty());
         // What is said of the level that an other part is like holds for it where nothing is said of it; what is said
-        // of nothing, is in it.
+        // of nothing, is in it; but what lists something else is only where that is said of itself.
         let design = self.design;
         let has = |stretch: &Stretch| {
+            if let Some(list) = stretch.as_.filter(|id| Contents::is_list(id)) {
+                return said.has(list);
+            }
             let ids = stretch.is.iter().flat_map(|is| design.with_like(&is.id));
             ids.into_iter().find_map(|id| said.has.get(id).copied()).unwrap_or(true)
         };
@@ -307,9 +309,9 @@ impl<'a> Reader<'a> {
             while let Some((_, made)) = ends.next_if(|(end, _)| *end <= m) {
                 entries.push((None, ended(made)));
             }
-            let Some((number, name)) = self.listed(m) else { continue };
+            let (number, name) = self.listed(m);
             let wanted = match only {
-                Some(of) => stretch.names().any(|id| id == of),
+                Some(of) => stretch.names().any(|id| id == of) && !self.is_list(m),
                 None => has(stretch),
             };
             // What only boxes show is in the contents of itself alone.

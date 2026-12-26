@@ -180,6 +180,28 @@ Calm
 }
 
 #[test]
+fn a_contents_has_the_lists_and_itself_only_where_that_is_said_of_them() {
+    let doc = tree(
+        "Contents : contents\nFigures : list-of-figures\nTables : list-of-tables\nOne\nWorks : bibliography",
+        |_| vec![],
+    );
+    let names = |has: Value| -> Vec<String> {
+        // Each of them is like a chapter, which is said to be in it.
+        let like: serde_json::Map<String, Value> = ["contents", "list-of-figures", "list-of-tables"]
+            .map(|id| (id.to_owned(), json!({"like": "chapter"})))
+            .into_iter()
+            .collect();
+        let mut design = with(json!({"levels": ["chapter"], "parts": like, "contents": {"has": {"chapter": true}}}));
+        super::reading_tests::over(&mut design, json!({"contents": {"has": has}}));
+        let read = read(&doc, &design);
+        lines(&read, "Contents").iter().map(|line| line.split("| ").nth(1).unwrap().replace(">00", "")).collect()
+    };
+    assert_eq!(names(json!({})), ["One", "Works"]);
+    assert_eq!(names(json!({"list-of-figures": true})), ["Figures", "One", "Works"]);
+    assert_eq!(names(json!({"contents": true, "list-of-tables": true})), ["Contents", "Tables", "One", "Works"]);
+}
+
+#[test]
 fn a_name_in_a_contents_has_its_marks_and_no_notes() {
     let mut doc = tree("Contents : contents\nOne\nTwo\n-", |_| vec![]);
     let name = |doc: &mut Document, n: usize, name: Vec<Inline>| doc.sections[n].heading = Some(name);
