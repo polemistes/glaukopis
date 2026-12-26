@@ -250,12 +250,27 @@ impl Shape {
 }
 
 /// Where the curve from a point to the next has come so far on its way.
-fn along(a: &Node, b: &Node, t: f64) -> (f64, f64) {
+pub(super) fn along(a: &Node, b: &Node, t: f64) -> (f64, f64) {
     let after = a.after.unwrap_or(Handle { x: a.x, y: a.y });
     let before = b.before.unwrap_or(Handle { x: b.x, y: b.y });
     let u = 1.0 - t;
     let of = |p: f64, q: f64, r: f64, s: f64| u * u * u * p + 3.0 * u * u * t * q + 3.0 * u * t * t * r + t * t * t * s;
     (of(a.x, after.x, before.x, b.x), of(a.y, after.y, before.y, b.y))
+}
+
+/// What is left of the way from a point to the next, from so far on it.
+pub(super) fn from_on(a: &Node, b: &Node, t: f64) -> [Node; 2] {
+    if a.after.is_none() && b.before.is_none() {
+        let (x, y) = (a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t);
+        return [Node { x, y, before: None, after: None }, *b];
+    }
+    let (x, y) = along(a, b, t);
+    let to = |p: Handle, q: Handle| Handle { x: p.x + (q.x - p.x) * t, y: p.y + (q.y - p.y) * t };
+    let (from, end) = (Handle { x: a.x, y: a.y }, Handle { x: b.x, y: b.y });
+    let (after, before) = (a.after.unwrap_or(from), b.before.unwrap_or(end));
+    let last = to(before, end);
+    let next = to(to(after, before), last);
+    [Node { x, y, before: None, after: Some(next) }, Node { before: Some(last), ..*b }]
 }
 
 /// The rooms within the lines about a shape in the middle of so many stretches, from the top of the first down: where

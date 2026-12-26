@@ -725,6 +725,7 @@ fn box_stamp(flow: &Flow, running: &Running, of: &PageBox, empty: bool, h: &mut 
         look,
         shape,
         turn,
+        heads,
         holds,
         lines,
         over: _,
@@ -738,7 +739,7 @@ fn box_stamp(flow: &Flow, running: &Running, of: &PageBox, empty: bool, h: &mut 
     key_of(look).hash(h);
     is_here(flow, look.ground.as_deref()).hash(h);
     shape_of(shape, h);
-    (turn.to_bits(), stays, waits).hash(h);
+    (turn.to_bits(), stays, waits, heads).hash(h);
     lines.len().hash(h);
     lines.iter().for_each(|line| room_of(line, h));
     match holds {

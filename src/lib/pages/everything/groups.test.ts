@@ -32,7 +32,7 @@ const WHERE: Record<string, { kinds: Kind[]; as?: (name: string) => string }> = 
   table: { kinds: ['table'] },
   cell: { kinds: ['cell'] },
   page: { kinds: ['page'] },
-  box: { kinds: ['box', 'picture-box', 'text-box'] },
+  box: { kinds: ['box', 'picture-box', 'text-box', 'drawn-line'] },
   notes: { kinds: ['note', 'document'], as: (name) => `notes/${name}` },
   contents: { kinds: ['entry', 'document'], as: (name) => `contents/${name}` },
   lines: { kinds: ['document'], as: (name) => `lines/${name}` },

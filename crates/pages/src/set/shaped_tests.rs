@@ -776,3 +776,47 @@ fn what_is_drawn_with_curves_and_a_line_are_as_they_are_seen_everywhere() {
     assert!(lines.iter().all(|of| of.fill.is_none() && of.stroke.is_some()));
     look_at(&book.flow, &book.pages, &book.design, "shapes-drawn");
 }
+
+#[test]
+fn a_line_has_what_is_said_at_its_ends_and_the_text_keeps_clear_of_that() {
+    let straight = |a: (f64, f64), b: (f64, f64)| json!({"runs": [{"open": true, "points": [{"x": a.0, "y": a.1}, {"x": b.0, "y": b.1}]}]});
+    let bent = json!({"runs": [{"open": true, "points": [
+        {"x": 0, "y": 1, "out": {"x": 0, "y": 0.3}}, {"x": 1, "y": 0, "in": {"x": 0.3, "y": 0}}
+    ]}]});
+    let of = |thick: f64, heads: [&str; 2], shape: Value, more: Value| {
+        and(
+            json!({"carries": "nothing", "empty": true, "shape": shape, "border": "#224466", "borderWidth": thick, "away": 4,
+            "arrowStart": heads[0], "arrowEnd": heads[1]}),
+            &more,
+        )
+    };
+    let lying = |thick: f64, top: f64, heads: [&str; 2]| {
+        of(
+            thick,
+            heads,
+            straight((0.0, 0.0), (1.0, 0.0)),
+            json!({"top": top, "inner": 20, "width": 160, "height": thick}),
+        )
+    };
+    let boxes = json!({
+        "thin": lying(0.5, 20.0, ["none", "arrow"]),
+        "one": lying(1.0, 60.0, ["dot", "triangle"]),
+        "two": lying(2.0, 100.0, ["triangle", "arrow"]),
+        "four": lying(4.0, 150.0, ["arrow", "dot"]),
+        "bent": of(1.5, ["dot", "arrow"], bent.clone(), json!({"top": 200, "inner": 20, "width": 120, "height": 80})),
+        "round": of(3.0, ["none", "triangle"], bent, json!({"top": 300, "inner": 20, "width": 120, "height": 80, "borderDash": [6, 4]})),
+        "aslant": of(1.0, ["triangle", "triangle"], straight((0.0, 1.0), (1.0, 0.0)), json!({"top": 220, "inner": 200, "width": 90, "height": 60})),
+        "short": of(3.0, ["triangle", "triangle"], straight((0.0, 0.0), (1.0, 0.0)), json!({"top": 340, "inner": 200, "width": 20, "height": 3})),
+    });
+    let page = json!({"width": 420, "height": 480, "outer": 20, "boxes": boxes});
+    let d = design(json!({"pages": {"first": page}, "uses": {"all": {"page": "first", "then": ["text"]}}}));
+    let book = book_of(&doc(vec![told("main", vec![prose(420, 1)])]), d, None);
+    // Of the thickest the arrowhead is twenty points wide, and nothing of the text stands on it or right by it.
+    let there = the(&book.pages[0], "four").room;
+    let head = Rect { x: there.x, y: there.y - 8.0, width: 24.0, height: 20.0 };
+    for of in rooms(&book.flow, the(&book.pages[0], "text")) {
+        let beside = of.x + of.width < head.x || of.x > head.x + head.width || of.foot() < head.y || of.y > head.foot();
+        assert!(beside, "{of:?}");
+    }
+    look_at(&book.flow, &book.pages, &book.design, "arrowheads");
+}

@@ -1833,11 +1833,23 @@ fn adjust(nearer: &mut Nearer, book: &Book, dice: &mut Dice, n: usize) -> String
                     1 => json!("text"),
                     _ => json!({"element": id}),
                 };
-                let said = json!({
+                let is_line = carries == "nothing";
+                let mut said = json!({
                     "carries": carries, "outer": -(dice.next(40) as f64), "width": 40 + dice.next(60),
                     "top": dice.next(120), "height": 30 + dice.next(100), "away": dice.next(3) * 4,
                     "ground": "#eef2f4", "style": {"size": 7, "lineSpacing": 9}
                 });
+                if is_line {
+                    // What carries nothing is a line across its room, straight or bent, with what stands at its ends.
+                    let mut end = json!({"x": 1, "y": 1});
+                    if n.is_multiple_of(2) {
+                        end["in"] = json!({"x": 1, "y": 0});
+                    }
+                    said["shape"] = json!({"runs": [{"open": true, "points": [{"x": 0, "y": 0}, end]}]});
+                    said["border"] = "#334455".into();
+                    said["borderWidth"] = 2.into();
+                    said["arrowEnd"] = ["none", "arrow", "triangle", "dot"][n % 4].into();
+                }
                 say(json!({"on": "box", "box": format!("drawn-{n}"), "drawn": true, "said": said}));
                 // It goes with the letter of the page; or with what it names, or the element that keeps it.
                 if dice.next(3) == 0 {

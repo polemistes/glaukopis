@@ -354,6 +354,14 @@ adjust-border-sides = Sides
     .also = border, rule
 adjust-border-dash = Line
     .also = dashed, dotted
+# What stands at each end of a line.
+adjust-arrow-start = Start
+    .also = arrow, arrowhead, line end
+adjust-arrow-end = End
+    .also = arrow, arrowhead, line end
+adjust-arrow-arrow = Arrow
+adjust-arrow-triangle = Triangle
+adjust-arrow-dot = Dot
 adjust-corners = Round corners
     .also = radius
 adjust-inset = Room inside

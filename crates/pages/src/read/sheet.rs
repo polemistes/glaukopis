@@ -22,6 +22,7 @@ use serde_json::{Value, json};
 use super::adjusting::{DESIGN, DRAWN, ORDER};
 use super::behind::Behind;
 use super::design::{Design, TEXT, step_of};
+use super::heads::Head;
 use super::settings::{Align, Begins, Look, Pad, Said, asked, more, over, read};
 use super::shapes::{Around, Shape};
 use glaukopis_document::kinds::OwnKind;
@@ -253,6 +254,9 @@ pub struct BoxDesign {
     pub corners: f64,
     /// What its ground, or the picture in it, is cut to.
     pub shape: Shape,
+    /// What the line has at its ends, where that is an open one.
+    pub arrow_start: Head,
+    pub arrow_end: Head,
     /// It is turned about its middle, by so many degrees to the right, with all that is in it.
     pub turn: f64,
 }
@@ -308,6 +312,8 @@ impl Default for BoxDesign {
             border_dash: Vec::new(),
             corners: 0.0,
             shape: Shape::Square,
+            arrow_start: Head::None,
+            arrow_end: Head::None,
             turn: 0.0,
         }
     }

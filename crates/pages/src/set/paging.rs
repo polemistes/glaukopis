@@ -27,6 +27,7 @@ use crate::read::adjusting::Follows;
 use crate::read::adjusting::Kept;
 use crate::read::carried::{Pages, Unit};
 use crate::read::design::{Design, Notes, TEXT};
+use crate::read::heads::Head;
 use crate::read::letters;
 use crate::read::settings::{Begins, Look, Said};
 use crate::read::shapes::{Outline, Shape};
@@ -100,6 +101,8 @@ pub struct PageBox {
     /// What that is cut to, and by how many degrees it is turned with all that is in it.
     pub shape: Shape,
     pub turn: f64,
+    /// What a line that it is has at its ends.
+    pub heads: [Head; 2],
     pub holds: Holds,
     /// The lines between its columns.
     pub lines: Vec<Rect>,
@@ -391,6 +394,7 @@ impl SheetBox {
             look,
             shape,
             turn: self.of.turn,
+            heads: [self.of.arrow_start, self.of.arrow_end],
             holds,
             lines: Vec::new(),
             over: false,

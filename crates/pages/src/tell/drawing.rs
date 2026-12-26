@@ -14,6 +14,7 @@ use typst::visualize::{CurveItem, DashPattern, FixedStroke, Geometry, Paint};
 
 use crate::read::behind::Behind;
 use crate::read::colour;
+use crate::read::heads::{self, Mark};
 use crate::read::picture::{self, Framed, Shown, push_turned};
 use crate::read::ready::{Ready, To};
 use crate::read::settings::{Look, has_side};
@@ -108,8 +109,10 @@ fn draw_box(with: Drawn, of: &PageBox, (left, up): (f64, f64), frame: &mut Frame
     let (x, y) = (x - left, y - up);
     let under = |frame: &mut Frame| {
         let room = [x, y, width, height];
-        let is_image =
-            |said: &String| !of.shape.is_open() && behind(with, said, room, (&of.shape, of.look.corners), frame);
+        if of.shape.is_open() {
+            return line(of, (x, y), frame);
+        }
+        let is_image = |said: &String| behind(with, said, room, (&of.shape, of.look.corners), frame);
         if of.look.ground.as_ref().is_some_and(is_image) {
             // The line about it is over it.
             return ground(&Look { ground: None, ..Look::clone(&of.look) }, &of.shape, room, (true, true), frame);
@@ -337,9 +340,36 @@ fn behind(with: Drawn, said: &str, room: [f64; 4], (shape, corners): (&Shape, f6
     true
 }
 
+/// The line that a box is whose shape is open, along the middle of itself within the box, with what stands at its ends.
+fn line(of: &PageBox, (x, y): (f64, f64), frame: &mut Frame) {
+    let look = &of.look;
+    let Some(colour) = &look.border else { return };
+    let thick = look.border_width;
+    let (width, height) = ((of.room.width - thick).max(0.0), (of.room.height - thick).max(0.0));
+    let (shape, marks) = heads::headed(&of.shape, (width, height), thick, of.heads);
+    let mut put =
+        |shape| frame.push(point(x + thick / 2.0, y + thick / 2.0), FrameItem::Shape(shape, Span::detached()));
+    put(Geometry::Curve(shape.curve(width, height, 0.0)).stroked(stroke(look, colour)));
+    for mark in &marks {
+        let curve = Geometry::Curve(mark.curve());
+        put(match mark {
+            Mark::Open(_) => curve.stroked(FixedStroke { dash: None, ..stroke(look, colour) }),
+            _ => curve.filled(colour::paint(colour)),
+        });
+    }
+}
+
+/// How the lines about something are drawn, in their colour.
+fn stroke(look: &Look, colour: &str) -> FixedStroke {
+    let dash = (!look.border_dash.is_empty()).then(|| DashPattern {
+        array: look.border_dash.iter().map(|of| Abs::pt(of.max(0.0))).collect(),
+        phase: Abs::zero(),
+    });
+    FixedStroke { dash, ..FixedStroke::from_pair(colour::paint(colour), Abs::pt(look.border_width)) }
+}
+
 /// A ground, and the lines at its sides, which stand within it. Where it is
-/// cut to a shape or has round corners, the line goes all the way about it; and
-/// where the shape is open it is that line, and has no ground.
+/// cut to a shape or has round corners, the line goes all the way about it.
 fn ground(
     look: &Look,
     shape: &Shape,
@@ -348,7 +378,7 @@ fn ground(
     frame: &mut Frame,
 ) {
     let whole = *shape != Shape::Square || (look.corners > 0.0 && begins && ends);
-    if let Some(of) = look.ground.as_ref().filter(|_| !shape.is_open()) {
+    if let Some(of) = &look.ground {
         if !whole {
             laid(frame, [x, y, width, height], of);
         } else if let Some(paint) = colour::ground(of, shape) {
@@ -358,15 +388,11 @@ fn ground(
     }
     let Some(of) = &look.border else { return };
     let line = look.border_width;
-    let dash = (!look.border_dash.is_empty()).then(|| DashPattern {
-        array: look.border_dash.iter().map(|of| Abs::pt(of.max(0.0))).collect(),
-        phase: Abs::zero(),
-    });
-    let stroke = FixedStroke { dash, ..FixedStroke::from_pair(colour::paint(of), Abs::pt(line)) };
+    let stroke = stroke(look, of);
     let has = |side: &str| has_side(look, side);
-    if shape.is_open() || (whole && ["top", "bottom", "start", "end"].into_iter().all(has)) {
+    if whole && ["top", "bottom", "start", "end"].into_iter().all(has) {
         let mut curve = shape.curve((width - line).max(0.0), (height - line).max(0.0), look.corners - line / 2.0);
-        if !shape.is_open() && !matches!(curve.0.last(), Some(CurveItem::Close)) {
+        if !matches!(curve.0.last(), Some(CurveItem::Close)) {
             curve.close();
         }
         let shape = Geometry::Curve(curve).stroked(stroke);

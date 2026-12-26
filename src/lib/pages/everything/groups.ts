@@ -218,7 +218,7 @@ export const GROUPS: Readonly<Record<Kind, readonly In[]>> = {
   ],
   // A shape that is open: nothing stands in it, and it has no ground.
   'drawn-line': [
-    group('', 'border borderWidth borderDash'),
+    group('', 'border borderWidth borderDash arrowStart arrowEnd'),
     group('', 'boxWidth boxHeight around boxAway'),
     group('places', 'mirror from panel fromInner fromOuter fromTop fromFoot order turn'),
   ],

@@ -120,6 +120,14 @@ const AT_LEFT = [
 
 const NONE = 'adjust-none';
 
+/** What a line has at one end. */
+const HEADS = [
+  ['none', NONE],
+  ['arrow', 'adjust-arrow-arrow'],
+  ['triangle', 'adjust-arrow-triangle'],
+  ['dot', 'adjust-arrow-dot'],
+] as const;
+
 // ---- of letters ----
 
 const LETTERS = [
@@ -237,6 +245,9 @@ const GROUND = [
   points('borderWidth', { step: 0.25, least: 0.05 }),
   of('sides', 'borderSides'),
   of('dash', 'borderDash'),
+  // What stands at the ends of a line that was drawn.
+  choice('arrowStart', HEADS),
+  choice('arrowEnd', HEADS),
   length('corners'),
   length('inset'),
   own('insetTop'),

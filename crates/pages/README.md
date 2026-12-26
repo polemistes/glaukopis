@@ -169,6 +169,7 @@ begins to ask for something. What the rest of the engine asks for is `pub(crate)
 | `settings.rs` | `Said` and `Look`: all that can be said of a paragraph and of words, and how one set is laid over another |
 | `sheet.rs` | The designs of pages, and of the boxes on them |
 | `colour.rs`, `shapes.rs` | Colours, inks, and grounds that shade; the outlines of what text goes round and of the shape that it stands in, and what is free beside them and within that |
+| `heads.rs` | What stands at the ends of a line: an arrowhead or a dot |
 | `behind.rs` | An image as the ground of a page or a box, as it is said where a colour would stand |
 | `fonts.rs`, `letters.rs` | The fonts there are; Typst asked for letters |
 | `order.rs`, `counting.rs` | The elements in order and their levels; how a number is written |
@@ -509,7 +510,7 @@ one says the first count in what is kept with it.
   other boxes give room for it, along its shape;
 - *how it looks*: ground, border, round corners, shape, turned. A shape (`Shape`, `shapes.rs`) is square, round, or runs of
   points with the handles of their curves, in parts of the room. One whose runs are all open is a line: it has its border alone,
-  drawn along the middle of it, and is never something that an image is cut to or a text stands in. **The text in a box that has a shape goes along
+  drawn along the middle of it, with what is said to stand at its ends (`heads.rs`), and is never something that an image is cut to or a text stands in. **The text in a box that has a shape goes along
   that**, always, and what is said of the room within the box is kept from the outline. What has straight sides, as
   a paragraph on a ground, a table and the notes, has the part of the shape where all of it has room; an image that is
   all there is in the box is cut to the shape.

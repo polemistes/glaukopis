@@ -20,6 +20,7 @@ pub(crate) mod fields;
 mod fields_tests;
 pub(crate) mod fonts;
 pub(crate) mod formula;
+pub(crate) mod heads;
 mod kept;
 #[cfg(test)]
 mod kept_tests;

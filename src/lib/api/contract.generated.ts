@@ -9578,6 +9578,18 @@ export const pagesKnown: pages.SettingsKnown = {
         "square",
         "shape"
       ],
+      "arrowEnd": [
+        "none",
+        "arrow",
+        "triangle",
+        "dot"
+      ],
+      "arrowStart": [
+        "none",
+        "arrow",
+        "triangle",
+        "dot"
+      ],
       "by": [
         "page",
         "line"
@@ -9615,6 +9627,8 @@ export const pagesKnown: pages.SettingsKnown = {
       "adds": true,
       "anew": true,
       "around": "shape",
+      "arrowEnd": "none",
+      "arrowStart": "none",
       "asContent": false,
       "away": null,
       "border": null,

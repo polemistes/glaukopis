@@ -37,6 +37,7 @@ use super::shaped::{as_high, notes_of, stood};
 use crate::read::adjusting::{Follows, Goes, Pin, boxes_drawn};
 use crate::read::carried::{Pages, Unit};
 use crate::read::design::{Design, TEXT};
+use crate::read::heads::{Mark, headed};
 use crate::read::picture::Framed;
 use crate::read::reading::{Cargo, Carried, What};
 use crate::read::settings::{Align, Begins, Pad, Said};
@@ -1885,7 +1886,13 @@ impl Maker<'_> {
         } else {
             // A line is drawn along the middle of itself, within the room.
             let half = if shape.is_open() { there.look.border_width / 2.0 } else { 0.0 };
-            let mut sides = shape.sides(&room.grown(-half));
+            let along = room.grown(-half);
+            let mut sides = shape.sides(&along);
+            if half > 0.0 {
+                let (_, marks) = headed(&shape, (along.width, along.height), 2.0 * half, there.heads);
+                let by = |(x, y): (f64, f64)| (x + along.x, y + along.y);
+                sides.extend(marks.iter().flat_map(Mark::sides).map(|[a, b]| [by(a), by(b)]));
+            }
             turned(sides.as_flattened_mut(), about.0, about.1);
             Outline::of(&sides, away + half)
         };

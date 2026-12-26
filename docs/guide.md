@@ -1762,6 +1762,8 @@ drawn each time: choose again in **Add** for the next.
   screen alone, and the text goes round it.
 - A **line** goes from where you press to where you let go. Where it nearly lies or stands upright it does so, and with
   **Shift** it lies, stands upright, or goes aslant between the two. Its ends can be dragged while it is selected.
+  In the panel **Start** and **End** say what it has at each of them: nothing, an arrow, a triangle or a dot, in its colour
+  and as large as it is thick. A curved line has them too.
 - A **shape** is a box with a grey ground, square at first. What shape it has, and
   its ground, are chosen in the panel, under *Shape* and *Background and border*. A text that
   you put in it follows the shape (see *Text in a shape*).
