@@ -52,6 +52,8 @@ const core = {
   none: false,
   /** A text goes on from page to page on them. */
   runs: false,
+  /** On which pages what boxes name stands, by its id. */
+  boxed: {} as Record<string, [number, number]>,
   /** How often something was put on the clipboard of the system. */
   written: 0,
   /** The pages are being made until this is over. */
@@ -86,7 +88,7 @@ vi.mock('$lib/api/pages', () => ({
     const laid = { ...page.laid!, ...(core.runs ? { runs: true } : {}) };
     const first = { ...page, laid, adjusted: core.adjusted };
     const pages = core.none ? [] : core.only ? [first] : [first, page];
-    return { pages, single: false, trouble: [] };
+    return { pages, single: false, trouble: [], boxed: core.boxed };
   },
   pagesDrawn: async () => [],
   pagesMaps: async (_: string, numbers: number[]) => numbers.map(map),
@@ -267,6 +269,7 @@ async function setUp() {
   Object.assign(core, {
     laid: [],
     runs: false,
+    boxed: {},
     only: false,
     none: false,
     adjusted: [],
@@ -1262,6 +1265,23 @@ describe('what is held', () => {
     expect(elements()).toHaveLength(2);
     expect(new Set(elements()).size).toBe(2);
     expect(made(there)).toEqual([wordsOf(project, two)]);
+  });
+
+  it('is the same text also where that had none of it in the box, which another box has', async () => {
+    const there = await setUp();
+    const { take, ways, doing, settled, two } = there;
+    const [, side] = core.boxes;
+    core.boxes[1] = { ...side, things: [], empty: true } as MapBox;
+    core.boxes.push({ ...side, name: 'more', x: 320 });
+    core.boxed = { [two]: [1, 1] };
+    await doing.lent.pages.refresh(true);
+    await take(ways.box);
+    doing.run('cut');
+    await settled();
+    await take(ways.page);
+    await again(there);
+    expect(drawn(there)).toMatchObject([{ carries: { element: two } }]);
+    expect(made(there)).toEqual([]);
   });
 
   it('has a text that goes through more boxes come last in the copy, where they say their order', async () => {

@@ -16,6 +16,7 @@ import * as Y from 'yjs';
 import {
   pagesBoxes,
   pagesLay,
+  type BoxOn,
   type BoxSaid,
   type MapBox,
   type PageMap,
@@ -80,7 +81,10 @@ async function boxHeld(on: On, map: PageMap, box: MapBox): Promise<BoxHeld | Thi
   const full = pages.trouble.some(
     (one) => one.kind === 'over' && !one.wide && one.box === box.name && one.page === map.number,
   );
-  const whole = !!box.same || (boxes.filter((one) => !one.empty).length < 2 && !full);
+  // One that its text does not come to has none of it, though another box alone has it all.
+  const isIt = (one: BoxOn) => one.name === box.name && one.page === map.number;
+  const others = boxes.filter((one) => !one.empty && !isIt(one));
+  const whole = !!box.same || (!others.length && !full);
   const text = { id, portable: portable(project, [id]), whole };
   return { is: 'box', said, rect, high, carries: { element: id }, text };
 }
