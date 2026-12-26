@@ -206,6 +206,8 @@ export class FootnoteView implements NodeView {
   #getPos: () => number | undefined;
   #panel: HTMLElement | null = null;
   #inner: EditorView | null = null;
+  /** Keeps the panel in the window as it grows. */
+  #watch: ResizeObserver | null = null;
   /** What the note says, as it is drawn in the text: an editor that is only read. */
   #shownText: EditorView;
 
@@ -463,11 +465,18 @@ export class FootnoteView implements NodeView {
     viewsByDom.set(this.#inner.dom, this.#inner);
 
     this.#number();
-    place(panel, anchorOf(outer, this.dom, this.#getPos()), {
-      side: 'bottom',
-      align: 'start',
-      gap: 8,
-    });
+    const stand = () =>
+      place(panel, anchorOf(outer, this.dom, this.#getPos()), {
+        side: 'bottom',
+        align: 'start',
+        gap: 8,
+      });
+    stand();
+    // As what is written in it grows it is within the window still.
+    if (typeof ResizeObserver !== 'undefined') {
+      this.#watch = new ResizeObserver(stand);
+      this.#watch.observe(panel);
+    }
     const inner = this.#inner;
     inner.dispatch(
       inner.state.tr
@@ -505,6 +514,8 @@ export class FootnoteView implements NodeView {
 
   #close() {
     window.removeEventListener('pointerdown', this.#outside, true);
+    this.#watch?.disconnect();
+    this.#watch = null;
     this.#inner?.destroy();
     this.#inner = null;
     this.#panel?.remove();

@@ -1340,6 +1340,9 @@ span.math.selected {
   font-size: calc(var(--text-size, 17px) * 0.9);
   line-height: 1.55;
   min-height: 1.55em;
+  /* A long note is scrolled within the window: what stands over it and about it takes the rest. */
+  max-height: calc(100vh - 80px);
+  overflow-y: auto;
 }
 
 /* A passage that is commented on, drawn by the editor over the text: see comments/marks.ts. */

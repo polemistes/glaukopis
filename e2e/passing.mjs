@@ -214,6 +214,20 @@ try {
   await app.keys(['Control', 'Alt', 'f']);
   await sleep(300);
   check('a note that is made is open to be written in', (await open()) === '.note-panel', await open());
+  // A long one is scrolled within the window, with the cursor in sight.
+  await app.exec(`document.execCommand('insertText', false, 'The matter has been argued for more than a century. '.repeat(70))`);
+  await app.keys('Enough.');
+  await sleep(300);
+  const long = await app.exec(
+    `const [panel, words] = ['.note-panel', '.note-panel .prose'].map((s) => document.querySelector(s));
+     const [at, caret] = [panel.getBoundingClientRect(), getSelection().getRangeAt(0).getBoundingClientRect()];
+     return { top: at.top, foot: at.bottom, high: innerHeight, scrolls: words.scrollHeight > words.clientHeight + 20, caret: caret.bottom };`,
+  );
+  check(
+    'a long note is within the window, and is scrolled to where one writes',
+    long.top >= 0 && long.foot <= long.high && long.scrolls && long.caret > 0 && long.caret <= long.foot,
+    JSON.stringify(long),
+  );
   await app.press('Escape');
   await app.waitGone('.note-panel');
 
