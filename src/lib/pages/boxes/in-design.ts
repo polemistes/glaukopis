@@ -23,15 +23,20 @@ const saidAt = (of: unknown, ...steps: string[]): unknown =>
 
 /**
  * The designs of pages of the document, by their names: what its type gave, with what was changed laid over
- * that, in the order the core lays it. Worked out once where several things are asked of them.
+ * that, in the order the core lays it, but for changes that are to be `without`. Worked out once where several things are
+ * asked of them.
  */
-export function pagesSaid(project: Project, at: string): Said {
+export function pagesSaid(
+  project: Project,
+  at: string,
+  without: (path: string) => boolean = () => false,
+): Said {
   const { design = {}, changes = [] } = designOf(project, at);
   const root: Said = { pages: structuredClone((design as Said).pages ?? {}) };
   for (const said of changes)
     for (const path of Object.keys(said).sort()) {
       const steps = path.split('/').map(fromStep);
-      if (steps[0] !== 'pages') continue;
+      if (steps[0] !== 'pages' || without(path)) continue;
       let there = root;
       for (const step of steps.slice(0, -1)) {
         if (!isRecord(there[step])) there[step] = {};
@@ -133,7 +138,7 @@ const renamed = (path: string, name: string) => {
 };
 
 /** The elements that say something of these pages: the document, and those that it is said within. */
-const sayers = (project: Project, at: string) => [
+const sayers = (project: Project, at: string): string[] => [
   ...new Set([at, ...project.elementsOfPages().filter((id) => project.pathTo(id).includes(at))]),
 ];
 

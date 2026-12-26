@@ -49,15 +49,14 @@
  */
 
 import type { BoxSaid, CarriesSaid, MapBox, MapThing, PageMap, Spot } from '$lib/api/pages';
-import { asStep, saidIn } from '$lib/document/design-paths';
+import { asStep, fromStep, saidIn } from '$lib/document/design-paths';
 import { designOf, designSaidIn, sayDesignIn } from '$lib/document/designs';
-import { heldAt } from '$lib/document/documents.svelte';
-import { valueAt } from '$lib/document/laid';
 import type { Adjusted, Adjustment } from '$lib/project/model/changing/designs';
 import type { Project } from '$lib/project/model/project.svelte';
 import { isMade } from '$lib/project/model/spots';
 import { newId } from '$lib/util/id';
 import { isInText } from './boxes/contained';
+import { boxSaidIn, pagesSaid } from './boxes/in-design';
 import { optionChanged } from './choosing/changing.svelte';
 import { designPath } from './laying';
 import { sideOn, stepsOf } from './moving/beside';
@@ -380,15 +379,19 @@ export function holdElsewhere(
 /**
  * Takes a box of the design away, for all the pages of `at` that have it, or
  * for those of one element on them: what was said of it there is said no more,
- * and where it is the type's own, it is said to be gone.
+ * and where it is there without that, as the type's own, that of the running
+ * text and one of the design that this is based on are, it is said to be gone.
  */
 export function letBoxGo(project: Project, at: string, path: string, element = at) {
-  const own = Object.keys(designSaidIn(project, at, element)).filter(
-    (said) => said === path || said.startsWith(`${path}/`),
-  );
+  const isOf = (said: string) => said === path || said.startsWith(`${path}/`);
+  const ownOf = (one: string) => Object.keys(designSaidIn(project, at, one)).filter(isOf);
+  const own = ownOf(element);
+  const steps = path.split('/').map(fromStep);
+  const [design, name] = [steps[1], steps[steps.length - 1]];
+  // What is said within an element lies over what the document says.
+  const pages = pagesSaid(project, at, element === at ? isOf : undefined);
   const changes: Record<string, unknown> = Object.fromEntries(own.map((said) => [said, undefined]));
-  const isOfType = element === at && !!valueAt(heldAt(project, at)?.design, path);
-  if (!own.length || isOfType) changes[path] = null;
+  if (!own.length || boxSaidIn(project, at, design, name, false, pages)) changes[path] = null;
   sayDesignIn(project, at, changes, element);
 }
 

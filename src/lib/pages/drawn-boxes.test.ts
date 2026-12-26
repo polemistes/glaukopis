@@ -355,6 +355,25 @@ describe('a box that is drawn', () => {
     });
   });
 
+  it('is said to be gone where it is there without a word, as the box of the running text, also when something was said of it', () => {
+    const { project, b } = document();
+    const [text, side] = ['pages/text/boxes/text', 'pages/opening/boxes/side'];
+    project.sayDesign(PROJECT, { [`${text}/columns`]: 5, [`${text}/gap`]: 12 });
+    letBoxGo(project, PROJECT, text);
+    expect(project.designSaid(PROJECT)).toEqual({ [text]: null });
+    // So is one of the design that the design of its pages is based on, and one of the document within an element.
+    project.sayDesign(PROJECT, { [text]: undefined, 'pages/text/boxes/side': { top: 3 } });
+    project.sayDesign(PROJECT, { [`${side}/top`]: 9 });
+    letBoxGo(project, PROJECT, side);
+    expect(project.designSaid(PROJECT)).toEqual({
+      'pages/text/boxes/side': { top: 3 },
+      [side]: null,
+    });
+    project.sayWithin(b, { 'pages/text/boxes/side/top': 9 });
+    letBoxGo(project, PROJECT, 'pages/text/boxes/side', b);
+    expect(project.withinSaid(b)).toEqual({ 'pages/text/boxes/side': null });
+  });
+
   it('is said there too where a page laid by hand has it alone, whose own design then says nothing of it', () => {
     const { project } = document();
     const box = { name: 'b1', carries: 'nothing' as const, path: 'pages/own/boxes/b1' };
