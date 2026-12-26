@@ -1,7 +1,7 @@
 # Chosen from the doubts
 
 A plan, settled with the owner 2026-12-26: what the owner chose of what was on the list of doubts
-(`page-engine-doubts.md`), after `what-the-pages-lacked.md`. **It is being built.** Each point is taken off that list
+(`page-engine-doubts.md`), after `what-the-pages-lacked.md`. **It is built.** Each point is taken off that list
 when it is built. How it is then is said by the `README.md` of each part and by the guide, and where they differ from
 this file, they hold.
 

@@ -36,7 +36,8 @@ PDF (Word, LibreOffice, LaTeX, web, e-books) and the numbers of lines are not lo
 ## 1. All tests and scripts
 
 All tests of the workspace and of the window, and all scripts of `e2e/`, are run once, but for those of what matters less. What fails is mended
-before anything else is begun. Then the program is built that the trials are made with.
+before anything else is begun. Then the program is built that the trials are made with, and copied to `target/copies/trials/`, so that
+what is mended meanwhile does not change it under those who work (`GLAUKOPIS_E2E_BINARY` says which program is opened).
 
 ## 2. The trials
 
@@ -83,10 +84,11 @@ margins, its type, what stands at the head and foot of its pages, how it is divi
 first, so that the program does not shape it.
 
 **It then works as a person does**: it looks at the screen, as an image, and presses what is seen, writes, drags, uses the keys and the menus.
-It does not read the code, the `README.md` files, the plans or the other scripts to find out how something is done. `e2e/harness.mjs` is its
-hands and eyes: it may open the program, press, type, drag and take screenshots, and read back what stands on the pages to check it. It does
-nothing through the ways in that the scripts have (`window.__glaukopis…`) that a person could not do. When it does not find something it tries
-as a person would: the menus, the panel, the search for actions and settings, and only then the guide.
+It does not read the code, the `README.md` files, the plans or the scripts to find out how something is done. `e2e/hands.mjs` is its
+hands and eyes, and all it has: the program stays open, and each call makes one movement in it, a press, a drag, some words, a file that is
+dropped or chosen, and shows the window as an image. **It looks after every movement or two**, as a person does; what is pressed without
+looking is pressed beside. When it does not find something it tries as a person would: the menus, the panel, the search for actions and
+settings, and only then the guide. *Open* and *Show in folder*, after an export, are not pressed. The finished PDF is looked at with `pdftoppm`.
 
 **The words and the images:** the texts in `crates/pages/tests/books/` (Austen and Hamsun for the novel, Plato's *Apology* in Greek and
 English for the two languages), Shakespeare as one remembers him, and plain articles and chapters written for the purpose.

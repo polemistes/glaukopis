@@ -37,7 +37,7 @@ way. Three things decide it:
 
 - **5 is done**: the owner has tried it (2026-12-26). **6 is built** the same day, and goes into `main` when
   the owner has tried it.
-- **6b is built** (2026-12-26), and **6c is being built**.
+- **6b and 6c are built** (2026-12-26), and wait for the owner to try them. **8 is going on.**
 - **7 is put off to a plan of its own, which the owner makes later** (2026-12-26). Nothing of it is begun before the owner says so,
   and 8 does not wait for it.
 
