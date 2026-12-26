@@ -346,6 +346,17 @@ describe('a box taken out of one page', () => {
     expect(project.adjustmentsOf(element!).map((adjusted) => adjusted.said)).toEqual([{ top: 9 }]);
   });
 
+  it('is said by the number of the page where nothing but its own text is there, which goes on elsewhere without it', () => {
+    const { project, texts, map, box } = setUp();
+    const things = map(3).boxes[0].things;
+    const alone = { ...map(3), boxes: [box('words', { said: texts[2], things })] };
+    expect(takeOut(project, PROJECT, alone, alone.boxes[0])).toBe(true);
+    expect(project.adjustmentsOf(texts[2])).toEqual([]);
+    expect(project.adjustmentsOf(PROJECT)).toMatchObject([
+      { box: 'words', said: { here: 'out', onPage: 3 } },
+    ]);
+  });
+
   it('is so too where the page is laid by hand, whose own design says it', () => {
     const { project, map } = setUp();
     project.sayDesign(PROJECT, {

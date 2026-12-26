@@ -362,13 +362,22 @@ export function letCopyGo(project: Project, at: string, name: string) {
 
 // ---- taken out of one page ----
 
-/** Whether it can be said of a page that a box of a design is not on it: it has a letter to say it with. */
+/**
+ * What says of a page that a box is not on it. Never a letter in the box itself: that goes on in the next one as the
+ * box is gone, and what is said with it would be of the page of that, while the box stood where it was.
+ */
+const markWithout = (project: Project, at: string, map: PageMap, box: MapBox): Mark | null =>
+  map.own
+    ? null
+    : (letterBeside(project, at, map, textOf(box)) ?? { element: at, onPage: map.number });
+
+/** Whether it can be said of a page that a box of a design is not on it. */
 export const canTakeOut = (project: Project, at: string, map: PageMap, box: MapBox): boolean =>
-  !!markOn(project, at, map, box);
+  !!markWithout(project, at, map, box);
 
 /** Takes a box of a design out of one page alone. Whether it could be said. */
 export function takeOut(project: Project, at: string, map: PageMap, box: MapBox): boolean {
-  const mark = markOn(project, at, map, box);
+  const mark = markWithout(project, at, map, box);
   return !!mark && say(project, box.name, mark, 'out') !== null;
 }
 
