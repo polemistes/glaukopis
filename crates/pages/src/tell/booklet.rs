@@ -31,6 +31,7 @@ use typst::layout::{Abs, Frame, FrameItem, GroupItem, Point, Ratio, Sides, Size,
 use typst::visualize::Curve;
 
 use super::drawing;
+use crate::read::picture::drawn;
 use crate::set::book::Book;
 
 /// A millimetre in points.
@@ -225,5 +226,5 @@ pub(super) fn svg(book: &Book, imposed: &Imposed, nth: usize) -> Option<String> 
         supplement: Default::default(),
         number: nth as u64 + 1,
     };
-    Some(typst_svg::svg(&page, &typst_svg::SvgOptions::default()))
+    Some(drawn(&page))
 }

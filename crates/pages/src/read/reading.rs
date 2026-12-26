@@ -11,6 +11,7 @@
 
 use std::borrow::Cow;
 use std::collections::{BTreeMap, HashMap};
+use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::Arc;
 
@@ -464,6 +465,8 @@ pub struct Read {
     pub asked: Vec<AskedLine>,
     /// What the fields in its texts count, in the order they are written in (`fields.rs`).
     pub counts: Vec<Count>,
+    /// The folder that the files of pictures are in, for those that a design has behind pages and boxes.
+    pub pictures: Option<PathBuf>,
     /// What its other fields say, where that is known without the pages, of those that have an id: by that.
     pub fields: HashMap<String, String>,
     /// Where each work of a bibliography stands in the row: by the number of
@@ -515,13 +518,7 @@ impl Read {
 
 /// Reads a document, with what is said of less than the whole of it, and what was answered to all that was asked of it
 /// ([`super::asked::questions`]). `pictures` is the folder that the files of pictures are in.
-pub fn read(
-    doc: &Document,
-    design: &Design,
-    nearer: &Nearer,
-    answers: Answers,
-    pictures: Option<&std::path::Path>,
-) -> Read {
+pub fn read(doc: &Document, design: &Design, nearer: &Nearer, answers: Answers, pictures: Option<&Path>) -> Read {
     read_counted(doc, design, nearer, &in_order(doc, design), answers, pictures).0
 }
 
@@ -539,7 +536,7 @@ pub(crate) fn read_counted(
     nearer: &Nearer,
     row: &[Stretch],
     asked: Answers,
-    pictures: Option<&std::path::Path>,
+    pictures: Option<&Path>,
 ) -> (Read, Vec<Option<Written>>, HashMap<String, Written>) {
     let mut within = Within::of(row, design, &nearer.within);
     // The boxes that were drawn on single pages: all that is sent is of this document, also what the document itself keeps.
@@ -602,6 +599,7 @@ pub(crate) fn read_counted(
                 all
             }),
             own: doc.kinds.clone(),
+            pictures: pictures.map(Path::to_path_buf),
             ..Read::default()
         },
     };

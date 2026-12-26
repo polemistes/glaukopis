@@ -270,8 +270,8 @@ export async function carryFonts(project: Project, used: readonly FontUsed[] = [
 }
 
 /**
- * The files that pages are made with beside the text: the fonts a project carries, and the images in what the boxes on
- * them show, as a mark that is on every page. Follows what is said of the pages, and not the texts.
+ * The files that pages are made with beside the text: the fonts a project carries, the images in what the boxes on
+ * them show, as a mark that is on every page, and those behind the pages and the boxes. Follows what is said of the pages, and not the texts.
  */
 function madeWith(project: Project): string[] {
   const fonts = project.fonts.map((font) => font.hash);
@@ -284,7 +284,8 @@ function madeWith(project: Project): string[] {
       .flatMap((id) => project.node(id)?.set ?? [])
       .flatMap((one) => (one.kind === 'figure' && one.file ? [one.file] : [])),
   );
-  return [...new Set([...fonts, ...images])];
+  const behind = untrack(() => project.groundImages().map((image) => image.file));
+  return [...new Set([...fonts, ...images, ...behind])];
 }
 
 /**

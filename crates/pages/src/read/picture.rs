@@ -9,9 +9,10 @@ use std::sync::{Arc, Mutex, OnceLock};
 
 use image::ImageEncoder;
 use resvg::tiny_skia;
-use typst::foundations::{Bytes, Smart};
+use typst::foundations::{Bytes, Label, Smart};
 use typst::layout::{Abs, Angle, Frame, FrameItem, GroupItem, Point, Size, Transform};
 use typst::syntax::Span;
+use typst::utils::PicoStr;
 use typst::visualize::{ExchangeFormat, Image, ImageKind, RasterFormat, RasterImage};
 
 use super::letters;
@@ -61,11 +62,21 @@ pub struct Framed {
     pub show: (f64, f64),
     /// So much larger than it is to fill its room, or to be seen whole in it.
     pub enlarged: f64,
+    /// How much of it shows, 1 for all.
+    pub opacity: f64,
 }
 
 impl Default for Framed {
     fn default() -> Self {
-        Framed { fit: Fit::Fill, shape: Shape::Square, corners: 0.0, turn: 0.0, show: (0.5, 0.5), enlarged: 1.0 }
+        Framed {
+            fit: Fit::Fill,
+            shape: Shape::Square,
+            corners: 0.0,
+            turn: 0.0,
+            show: (0.5, 0.5),
+            enlarged: 1.0,
+            opacity: 1.0,
+        }
     }
 }
 
@@ -240,11 +251,16 @@ impl Framed {
 }
 
 impl Framed {
-    /// All of a picture is seen in a room, and nothing but that.
+    /// How much of it shows, in hundredths.
+    fn shows(&self) -> u32 {
+        if self.opacity.is_finite() { (self.opacity.clamp(0.0, 1.0) * 100.0).round() as u32 } else { 100 }
+    }
+
+    /// All of a picture is seen in a room, as it is, and nothing but that.
     pub fn is_whole(&self, shown: &Shown, room: &Rect) -> bool {
         let whole = self.within(shown.tall, room);
         let same = (whole.width - room.width).abs() < 0.5 && (whole.height - room.height).abs() < 0.5;
-        same && self.shape == Shape::Square && self.corners <= 0.0 && self.turn == 0.0
+        same && self.shape == Shape::Square && self.corners <= 0.0 && self.turn == 0.0 && self.shows() == 100
     }
 }
 
@@ -310,8 +326,35 @@ impl Shown {
         if framed.is_cut() {
             within.clip(framed.shape.curve(width, height, framed.corners));
         }
+        if framed.shows() < 100 {
+            thinned(&mut within, framed.shows());
+        }
         push_turned(frame, (x, y), within, framed.turn);
     }
+}
+
+/// What the name of a group begins with of which only so much shows, before how much that is, in parts of one. Typst
+/// has no word for it: what writes a page out reads it there (`shows`, `drawn`).
+const SHOWS: &str = "glaukopis-shows-";
+
+/// Has so many hundredths of what is in a frame show, all of it as one.
+fn thinned(frame: &mut Frame, hundredths: u32) {
+    let name = format!("{SHOWS}{}", f64::from(hundredths) / 100.0);
+    if let Some(label) = Label::new(PicoStr::intern(&name)) {
+        frame.label(label);
+    }
+}
+
+/// How much of a group shows, where that is not all of it.
+pub fn shows(group: &GroupItem) -> Option<f32> {
+    group.label?.resolve().strip_prefix(SHOWS)?.parse().ok()
+}
+
+/// A page as a drawing, with as much of each thing on it as shows.
+pub fn drawn(page: &typst_layout::Page) -> String {
+    let svg = typst_svg::svg(page, &typst_svg::SvgOptions::default());
+    let named = format!("data-typst-label=\"{SHOWS}");
+    if svg.contains(&named) { svg.replace(&named, "opacity=\"") } else { svg }
 }
 
 /// Puts a frame onto another, turned about its middle by so many degrees.

@@ -151,6 +151,7 @@ fn a_page_has_another_stamp_where_anything_is_said_of_its_picture() {
         json!({"height": 100, "showY": 0}),
         json!({"height": 100, "showX": 0, "enlarged": 1.5}),
         json!({"height": 100, "enlarged": 1.5}),
+        json!({"height": 100, "opacity": 0.4}),
         json!({"height": 100, "tone": "grey"}),
         json!({"height": 100, "tone": "ink"}),
         json!({"height": 100, "tone": "ink", "ink": "#aa0000"}),

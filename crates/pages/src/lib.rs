@@ -271,6 +271,9 @@ pub use read::sheet::Rect;
 /// A number before something, by its example: `@figure 1.1.`.
 pub use read::counting::Sign;
 
+/// An image as the ground of a page or a box, as a design says it.
+pub use read::behind::Behind;
+
 /// A colour as the web writes it, for what knows no inks.
 pub use read::colour::hex as hex_colour;
 
@@ -371,6 +374,8 @@ mod breaks_tests;
 mod drawn_tests;
 #[cfg(test)]
 mod edge_tests;
+#[cfg(test)]
+mod grounds_tests;
 #[cfg(test)]
 mod laid_tests;
 #[cfg(test)]

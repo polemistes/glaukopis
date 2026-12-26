@@ -65,6 +65,14 @@ dials-shade-none = One colour
 dials-shade-linear = Linear
 # and one that goes from the middle outwards.
 dials-shade-round = Radial
+# A ground may be an image too, which is asked for as this is chosen.
+dials-image = Image…
+# One whose file has no name.
+dials-image-unnamed = Image
+# How it fits what it is behind: it fills that and is cut, or all of it is seen.
+dials-image-fit = Fit
+dials-image-fill = Fill
+dials-image-whole = Whole image
 # The colours of a shading, in a row.
 dials-shade-colours = Gradient colours
 dials-shade-add = Add a colour to the shading

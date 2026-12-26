@@ -41,6 +41,7 @@ import { cleanFont, fontChanges } from './changing/fonts';
 import type { CarriedFont, CarriedProfile } from '$lib/api/pages';
 import { cleanProfile, profileChanges } from './changing/profiles';
 import { designChanges, isOfPages } from './changing/designs';
+import { groundImagesIn, type GroundImage } from './changing/grounds';
 import { inBoxesChanges } from './changing/in-boxes';
 import { HELD_TYPE, heldTypeChanges, heldTypeOf, type HeldType } from './changing/held-types';
 import {
@@ -1473,7 +1474,7 @@ export class Project {
 
   /**
    * The pictures of the figures of the project, or within one of its
-   * elements, each once, as the project names them.
+   * elements, and those behind its pages and their boxes, each once, as the project names them.
    */
   usedPictures(within: string = PROJECT): { hash: string; extension: string; name: string }[] {
     const out = new Map<string, { hash: string; extension: string; name: string }>();
@@ -1486,7 +1487,25 @@ export class Project {
         out.set(s.file, { hash: s.file, extension: s.extension ?? '', name: s.name ?? '' });
       }
     }
+    for (const { file: hash, extension, name } of this.groundImages(within))
+      if (!out.has(hash)) out.set(hash, { hash, extension, name });
     return [...out.values()];
+  }
+
+  /**
+   * The images behind the pages of the project, or of one of its elements, and behind the boxes on them, as they are
+   * said there and in the types that are held. Follows what is said of pages, and not the texts.
+   */
+  groundImages(within: string = PROJECT): GroundImage[] {
+    void this.pagesChanged;
+    const { depth } = this.tree(within);
+    const out: GroundImage[] = [];
+    for (const id of new Set([...this.documentElements(), ...this.elementsOfPages()])) {
+      if (!depth.has(id)) continue;
+      for (const [key, value] of this.yNodes.get(id) ?? [])
+        if (key === HELD_TYPE || isOfPages(key)) out.push(...groundImagesIn(value));
+    }
+    return out;
   }
 
   /**

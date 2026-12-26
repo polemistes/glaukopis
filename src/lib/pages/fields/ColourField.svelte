@@ -5,7 +5,7 @@
    * shows. Any of these may be the look of a special ink, which is named and
    * has how much of it is laid; and a colour may be printed over what is
    * under it, or cut out of it. Where `shades`, it may be a shading from one
-   * colour to another too.
+   * colour to another too; and where `image` asks for one, an image.
    */
   import ArrowRight from '@lucide/svelte/icons/arrow-right';
   import Palette from '@lucide/svelte/icons/palette';
@@ -13,7 +13,13 @@
   import Trash2 from '@lucide/svelte/icons/trash-2';
   import { nameTold } from '$lib/fonts/design-names';
   import { t } from '$lib/i18n';
+  import Button from '$lib/ui/Button.svelte';
   import Opened from '$lib/ui/Opened.svelte';
+  import {
+    groundImageRead,
+    groundImageWritten,
+    type GroundImage,
+  } from '$lib/project/model/changing/grounds';
   import { PLAIN_COLOURS } from '$lib/util/colours';
   import IconButton from '$lib/ui/IconButton.svelte';
   import Segmented from '$lib/ui/Segmented.svelte';
@@ -52,15 +58,18 @@
     colours: Colours;
     /** It may be a shading. */
     shades?: boolean;
+    /** It may be an image, which this asks for; nothing comes of it where none is chosen. */
+    image?: () => Promise<Pick<GroundImage, 'file' | 'extension' | 'name'> | null>;
     /** The word for no colour; without it there is always one. */
     none?: string;
   }
 
-  let { label, value, named, onchange, colours, shades = false, none }: Props = $props();
+  let { label, value, named, onchange, colours, shades = false, image, none }: Props = $props();
 
   /** As it is said, and as it was just said to be until that comes back. */
   let now = $derived((named ?? value) || null);
   const shading = $derived(now === null ? null : shadingRead(now));
+  const shown = $derived(now === null ? null : groundImageRead(now));
 
   let chosen = $state(0);
   const at = $derived(shading ? Math.min(chosen, shading.stops.length - 1) : 0);
@@ -99,6 +108,8 @@
   /** A colour in words. */
   function toldOf(said: string | null): string {
     if (said === null) return none ?? '–';
+    const image = groundImageRead(said);
+    if (image) return image.name || t('dials-image-unnamed');
     const round = shadingRead(said);
     if (round) return t(round.of === 'linear' ? 'dials-shade-linear' : 'dials-shade-round');
     const colour = colourRead(said);
@@ -119,9 +130,10 @@
 
   // ---- a shading ----
 
-  type Kind = 'one' | 'linear' | 'round';
+  type Kind = 'one' | 'linear' | 'round' | 'image';
   function kind(next: Kind) {
-    if (next === 'one') say(shading!.stops[0].colour);
+    if (next === 'image') void chooseImage();
+    else if (next === 'one') say(shading?.stops[0].colour ?? null);
     else if (shading) shade({ of: next });
     else {
       // How it is printed is of no account in a shading.
@@ -141,6 +153,18 @@
       );
     }
   }
+  // ---- an image ----
+
+  /** Rises where an image was asked for and none was chosen: what is said to be chosen is then what it was. */
+  let left = $state(0);
+  async function chooseImage() {
+    const chosen = await image?.();
+    if (chosen) say(groundImageWritten({ fit: 'fill', opacity: 1, ...shown, ...chosen }));
+    else left++;
+  }
+  const ofImage = (changed: Partial<GroundImage>) =>
+    shown && say(groundImageWritten({ ...shown, ...changed }));
+
   function addStop() {
     const { stops } = shading!;
     const after = at === stops.length - 1 ? at - 1 : at;
@@ -210,20 +234,23 @@
   <span class="words">{toldOf(now)}</span>
 {/snippet}
 
-<Opened {label} {face} width={272}>
+<Opened {label} {face} width={image ? 304 : 272}>
   <div class="colour">
     {#if shades}
-      <Segmented
-        value={(shading?.of ?? 'one') as Kind}
-        options={[
-          { value: 'one', label: t('dials-shade-none') },
-          { value: 'linear', label: t('dials-shade-linear') },
-          { value: 'round', label: t('dials-shade-round') },
-        ]}
-        {label}
-        size="sm"
-        onchange={kind}
-      />
+      {#key left}
+        <Segmented
+          value={(shown ? 'image' : (shading?.of ?? 'one')) as Kind}
+          options={[
+            { value: 'one', label: t('dials-shade-none') },
+            { value: 'linear', label: t('dials-shade-linear') },
+            { value: 'round', label: t('dials-shade-round') },
+            ...(image ? [{ value: 'image' as const, label: t('dials-image') }] : []),
+          ]}
+          {label}
+          size="sm"
+          onchange={kind}
+        />
+      {/key}
     {/if}
     {#if shading}
       <div class="stops" role="radiogroup" aria-label={t('dials-shade-colours')}>
@@ -275,133 +302,166 @@
         />
       </div>
     {/if}
-    <div class="names" hidden={!Object.keys(colours).length && (none === undefined || !!shading)}>
-      {#if none !== undefined && !shading}
-        <button type="button" aria-pressed={now === null} onclick={() => say(null)}>
-          <Swatch said={null} {colours} />
-          <span class="words">{none}</span>
-        </button>
-      {/if}
-      {#each Object.keys(colours) as name (name)}
-        <button
-          type="button"
-          aria-pressed={read?.of === 'name' && read.name === name}
-          data-colour="@{name}"
-          onclick={() => choose(colourWritten(colourKept(read, { of: 'name', name })))}
-        >
-          <Swatch said="@{name}" {colours} />
-          <span class="words">{nameTold(name)}</span>
-        </button>
-      {/each}
-    </div>
-    <div class="plain">
-      {#each PLAIN as [name, hex] (hex)}
-        <button
-          type="button"
-          aria-label={plainTold(name)}
-          aria-pressed={lookSaid?.of === 'screen' && lookSaid.hex === hex}
-          data-colour={hex}
-          use:tooltip={plainTold(name)}
-          onclick={() => pick(hex)}
-        >
-          <Swatch said={hex} {colours} size={20} />
-        </button>
-      {/each}
-    </div>
-    <div class="row">
-      <span>{t('dials-colour-number')}</span>
-      <span class="number">
-        <Written
-          label={t('dials-colour-number')}
-          told={lookSaid?.of === 'screen' ? colourWritten(lookSaid) : ''}
-          placeholder={look?.of === 'screen' ? colourWritten(look) : '#'}
-          align="start"
-          wide
-          onsay={numberSaid}
+    {#if shown}
+      <div class="image">
+        <Swatch said={now} {colours} size={36} />
+        <span class="words" title={toldOf(now)}>{toldOf(now)}</span>
+        {#if image}
+          <Button size="sm" onclick={() => void chooseImage()}>{t('common-choose')}</Button>
+        {/if}
+      </div>
+      <div class="row">
+        <span>{t('dials-image-fit')}</span>
+        <Segmented
+          value={shown.fit}
+          options={[
+            { value: 'fill', label: t('dials-image-fill') },
+            { value: 'whole', label: t('dials-image-whole') },
+          ]}
+          label={t('dials-image-fit')}
+          size="sm"
+          onchange={(fit) => ofImage({ fit })}
         />
-      </span>
-      <span class="system">
-        <IconButton label={t('dials-colour-other')} size="sm" onclick={() => picker?.click()}>
-          <Palette size={14} />
-        </IconButton>
-        <input
-          bind:this={picker}
-          type="color"
-          tabindex="-1"
-          aria-hidden="true"
-          value={look?.of === 'screen' ? look.hex : '#000000'}
-          onchange={(event) => pick(event.currentTarget.value.toLowerCase())}
-        />
-      </span>
-    </div>
-    <div class="inks" role="group" aria-label={t('dials-inks')}>
-      {#each ['cyan', 'magenta', 'yellow', 'black'] as ink, i (ink)}
-        <label>
-          <span aria-hidden="true">{'CMYK'[i]}</span>
-          <Written
-            label={t(`dials-ink-${ink}`)}
-            told={look?.of === 'inks' ? numberTold(look.inks[i]) : ''}
-            align="middle"
-            wide
-            onsay={(written) => inkSaid(i, written)}
-          />
-        </label>
-      {/each}
-    </div>
-    {#if look?.of === 'screen' && meant?.of !== 'special'}
-      {@const { hex, shows } = look}
+      </div>
       <div class="row">
         <span>{t('dials-shows')}</span>
         <ShareField
           label={t('dials-shows')}
-          value={Math.round(shows * 100) / 100}
+          value={shown.opacity}
           most={1}
           step={0.1}
-          onchange={(share) => chooseKept({ of: 'screen', hex, shows: share ?? 1 })}
+          onchange={(share) => ofImage({ opacity: share ?? 1 })}
         />
       </div>
-    {/if}
-    <div class="row">
-      <span>{t('dials-special')}</span>
-      <span class="number">
-        <Written
-          label={t('dials-special')}
-          told={read?.of === 'special' ? read.name : ''}
-          placeholder={t('dials-special-none')}
-          align="start"
-          wide
-          onsay={specialSaid}
-        />
-      </span>
-    </div>
-    {#if read?.of === 'special'}
-      {@const special = read}
+    {:else}
+      <div class="names" hidden={!Object.keys(colours).length && (none === undefined || !!shading)}>
+        {#if none !== undefined && !shading}
+          <button type="button" aria-pressed={now === null} onclick={() => say(null)}>
+            <Swatch said={null} {colours} />
+            <span class="words">{none}</span>
+          </button>
+        {/if}
+        {#each Object.keys(colours) as name (name)}
+          <button
+            type="button"
+            aria-pressed={read?.of === 'name' && read.name === name}
+            data-colour="@{name}"
+            onclick={() => choose(colourWritten(colourKept(read, { of: 'name', name })))}
+          >
+            <Swatch said="@{name}" {colours} />
+            <span class="words">{nameTold(name)}</span>
+          </button>
+        {/each}
+      </div>
+      <div class="plain">
+        {#each PLAIN as [name, hex] (hex)}
+          <button
+            type="button"
+            aria-label={plainTold(name)}
+            aria-pressed={lookSaid?.of === 'screen' && lookSaid.hex === hex}
+            data-colour={hex}
+            use:tooltip={plainTold(name)}
+            onclick={() => pick(hex)}
+          >
+            <Swatch said={hex} {colours} size={20} />
+          </button>
+        {/each}
+      </div>
       <div class="row">
-        <span>{t('dials-special-amount')}</span>
-        <ShareField
-          label={t('dials-special-amount')}
-          value={Math.round(special.tint * 100) / 100}
-          most={1}
-          step={0.1}
-          onchange={(tint) => choose(colourWritten({ ...special, tint: tint ?? 1 }))}
-        />
+        <span>{t('dials-colour-number')}</span>
+        <span class="number">
+          <Written
+            label={t('dials-colour-number')}
+            told={lookSaid?.of === 'screen' ? colourWritten(lookSaid) : ''}
+            placeholder={look?.of === 'screen' ? colourWritten(look) : '#'}
+            align="start"
+            wide
+            onsay={numberSaid}
+          />
+        </span>
+        <span class="system">
+          <IconButton label={t('dials-colour-other')} size="sm" onclick={() => picker?.click()}>
+            <Palette size={14} />
+          </IconButton>
+          <input
+            bind:this={picker}
+            type="color"
+            tabindex="-1"
+            aria-hidden="true"
+            value={look?.of === 'screen' ? look.hex : '#000000'}
+            onchange={(event) => pick(event.currentTarget.value.toLowerCase())}
+          />
+        </span>
       </div>
-    {/if}
-    {#if read && !shading}
-      <div class="printed">
-        <span use:tooltip={t('dials-printed-about')}>{t('dials-printed')}</span>
-        <Segmented
-          value={read.printed ?? 'usual'}
-          options={[
-            { value: 'usual', label: t('dials-printed-usual') },
-            { value: 'over', label: t('dials-printed-over') },
-            { value: 'out', label: t('dials-printed-out') },
-          ]}
-          label={t('dials-printed')}
-          size="sm"
-          onchange={printedSaid}
-        />
+      <div class="inks" role="group" aria-label={t('dials-inks')}>
+        {#each ['cyan', 'magenta', 'yellow', 'black'] as ink, i (ink)}
+          <label>
+            <span aria-hidden="true">{'CMYK'[i]}</span>
+            <Written
+              label={t(`dials-ink-${ink}`)}
+              told={look?.of === 'inks' ? numberTold(look.inks[i]) : ''}
+              align="middle"
+              wide
+              onsay={(written) => inkSaid(i, written)}
+            />
+          </label>
+        {/each}
       </div>
+      {#if look?.of === 'screen' && meant?.of !== 'special'}
+        {@const { hex, shows } = look}
+        <div class="row">
+          <span>{t('dials-shows')}</span>
+          <ShareField
+            label={t('dials-shows')}
+            value={Math.round(shows * 100) / 100}
+            most={1}
+            step={0.1}
+            onchange={(share) => chooseKept({ of: 'screen', hex, shows: share ?? 1 })}
+          />
+        </div>
+      {/if}
+      <div class="row">
+        <span>{t('dials-special')}</span>
+        <span class="number">
+          <Written
+            label={t('dials-special')}
+            told={read?.of === 'special' ? read.name : ''}
+            placeholder={t('dials-special-none')}
+            align="start"
+            wide
+            onsay={specialSaid}
+          />
+        </span>
+      </div>
+      {#if read?.of === 'special'}
+        {@const special = read}
+        <div class="row">
+          <span>{t('dials-special-amount')}</span>
+          <ShareField
+            label={t('dials-special-amount')}
+            value={Math.round(special.tint * 100) / 100}
+            most={1}
+            step={0.1}
+            onchange={(tint) => choose(colourWritten({ ...special, tint: tint ?? 1 }))}
+          />
+        </div>
+      {/if}
+      {#if read && !shading}
+        <div class="printed">
+          <span use:tooltip={t('dials-printed-about')}>{t('dials-printed')}</span>
+          <Segmented
+            value={read.printed ?? 'usual'}
+            options={[
+              { value: 'usual', label: t('dials-printed-usual') },
+              { value: 'over', label: t('dials-printed-over') },
+              { value: 'out', label: t('dials-printed-out') },
+            ]}
+            label={t('dials-printed')}
+            size="sm"
+            onchange={printedSaid}
+          />
+        </div>
+      {/if}
     {/if}
   </div>
 </Opened>
@@ -489,6 +549,14 @@
     flex: 1;
     min-width: 0;
     color: var(--ink-2);
+  }
+  .image {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .image .words {
+    flex: 1;
   }
   .angle {
     display: inline-flex;

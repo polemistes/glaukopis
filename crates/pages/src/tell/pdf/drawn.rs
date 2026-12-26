@@ -14,6 +14,7 @@ use std::sync::Arc;
 use krilla::action::{Action, LinkAction};
 use krilla::annotation::{Annotation, LinkAnnotation, Target};
 use krilla::geom::{self, Path, PathBuilder, Quadrilateral, Rect};
+use krilla::num::NormalizedF32;
 use krilla::paint::FillRule;
 use krilla::surface::{Location, Surface};
 use krilla::text::{self, GlyphId, Tag};
@@ -25,6 +26,7 @@ use typst::visualize::{Curve, CurveItem, FillRule as Rule, Geometry, Paint, Shap
 use super::paints::{self, Over, Specials};
 use super::press::Press;
 use super::{failed, pictures};
+use crate::read::picture::shows;
 use glaukopis_base::error::Result;
 
 /// What is there once in a file, however often it is drawn.
@@ -100,6 +102,17 @@ impl Drawing {
 
     fn group(&mut self, group: &GroupItem, at: At, on: &mut Surface, pressed: &mut Vec<Annotation>) -> Result<()> {
         let at = at.then(group.transform);
+        // All that is in it shows as one, so much of it.
+        if let Some(shows) = shows(group).and_then(NormalizedF32::new) {
+            on.push_opacity(shows);
+            let drawn = self.within(group, at, on, pressed);
+            on.pop();
+            return drawn;
+        }
+        self.within(group, at, on, pressed)
+    }
+
+    fn within(&mut self, group: &GroupItem, at: At, on: &mut Surface, pressed: &mut Vec<Annotation>) -> Result<()> {
         let Some(clip) = &group.clip else { return self.frame(&group.frame, at, on, pressed) };
         // Of what is cut to nothing, nothing is seen.
         let Some(clip) = path(clip).and_then(|clip| clip.transform(matrix(&at.by))) else { return Ok(()) };

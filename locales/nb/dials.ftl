@@ -64,6 +64,14 @@ dials-shade-none = Én farge
 dials-shade-linear = Lineær
 # og en som går fra midten og utover.
 dials-shade-round = Radiell
+# En bakgrunn kan være et bilde også, som en blir spurt om når dette velges.
+dials-image = Bilde…
+# Et som filen ikke har noe navn på.
+dials-image-unnamed = Bilde
+# Hvordan det passer til det som det er bak: det fyller det og beskjæres, eller vises helt.
+dials-image-fit = Tilpasning
+dials-image-fill = Fyll
+dials-image-whole = Hele bildet
 # Fargene i en fargeovergang, på rad.
 dials-shade-colours = Overgangsfarger
 dials-shade-add = Legg en farge til overgangen

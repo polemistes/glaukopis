@@ -625,7 +625,7 @@ impl Flow {
         said_at.push((under.0, left, above + high_as + gap));
         let shape = if wall.boxed.is_some() { wall.framed.shape.clone() } else { its.shape.clone() };
         let (show, enlarged) = ((its.show_x, its.show_y), its.enlarged);
-        let framed = Framed { turn, shape, show, enlarged, ..wall.framed.clone() };
+        let framed = Framed { turn, shape, show, enlarged, opacity: its.opacity, ..wall.framed.clone() };
         let what = Stands::Picture { width: own.0, height: own.1, framed };
         let (x, y) = (px + (wide - own.0) / 2.0, py + (down - own.1) / 2.0);
         let mut things = vec![Put { of: Of::Picture { item, nth }, x, y, what }];

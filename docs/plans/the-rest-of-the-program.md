@@ -35,7 +35,7 @@ way. Three things decide it:
 
 - **5 is done**: the owner has tried it (2026-12-26). **6 is built** the same day, and goes into `main` when
   the owner has tried it.
-- **6b is settled** (2026-12-26), and is built when the owner says so.
+- **6b is being built** (2026-12-26).
 - **7 waits until the pages and the PDF are as they should be** (the owner, 2026-12-24).
 
 Each goes into `main` when it is finished.

@@ -225,6 +225,9 @@ fn the_pictures_in_the_elements_of_a_type_are_found_wherever_they_stand() {
         {"id": "mark", "blocks": [image(h('a')), {"kind": "row", "items": [image(h('b')), image(h('a'))]}]},
         {"id": "text", "under": [{"blocks": [image(h('c')), image("../x".into())]}]},
     ]);
-    let template = Template { elements: serde_json::from_value(elements).unwrap(), ..Default::default() };
-    assert_eq!(pictures_in(&template).unwrap(), vec![h('a'), h('b'), h('c')]);
+    let ground = format!("image({}.jpg A%20sea.jpg, 40%)", h('d'));
+    let design = json!({"pages": {"text": {"ground": ground, "boxes": {"a": {"ground": "#ffffff"}}}}});
+    let elements = serde_json::from_value(elements).unwrap();
+    let template = Template { elements, design: Some(design), ..Default::default() };
+    assert_eq!(pictures_in(&template).unwrap(), vec![h('a'), h('b'), h('c'), h('d')]);
 }

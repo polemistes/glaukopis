@@ -12,8 +12,9 @@ use typst::model::{Destination, Url};
 use typst::syntax::Span;
 use typst::visualize::{CurveItem, DashPattern, FixedStroke, Geometry, Paint};
 
+use crate::read::behind::Behind;
 use crate::read::colour;
-use crate::read::picture::{Framed, Shown, push_turned};
+use crate::read::picture::{self, Framed, Shown, push_turned};
 use crate::read::ready::{Ready, To};
 use crate::read::settings::{Look, has_side};
 use crate::read::shapes::{Shape, turned};
@@ -62,7 +63,9 @@ fn drawn(with: Drawn) -> Frame {
     if let Some(of) = &page.ground {
         let past = page.past;
         let whole = [-past, -past, page.width + 2.0 * past, page.height + 2.0 * past];
-        laid(&mut frame, whole, of);
+        if !behind(with, of, whole, (&Shape::Square, 0.0), &mut frame) {
+            laid(&mut frame, whole, of);
+        }
     }
     // What the page that faces it has past the spine is on this one too, under all of its own.
     if let Some(facing) = &with.running.facing {
@@ -103,7 +106,15 @@ fn put_box(with: Drawn, of: &PageBox, empty: bool, left: f64, frame: &mut Frame)
 fn draw_box(with: Drawn, of: &PageBox, (left, up): (f64, f64), frame: &mut Frame) {
     let Rect { x, y, width, height } = of.room;
     let (x, y) = (x - left, y - up);
-    let behind = |frame: &mut Frame| ground(&of.look, &of.shape, [x, y, width, height], (true, true), frame);
+    let under = |frame: &mut Frame| {
+        let room = [x, y, width, height];
+        let is_image = |said: &String| behind(with, said, room, (&of.shape, of.look.corners), frame);
+        if of.look.ground.as_ref().is_some_and(is_image) {
+            // The line about it is over it.
+            return ground(&Look { ground: None, ..Look::clone(&of.look) }, &of.shape, room, (true, true), frame);
+        }
+        ground(&of.look, &of.shape, room, (true, true), frame);
+    };
     // A box that waits for an image or an element is a frame in the window alone.
     if of.waits.is_some() {
         return;
@@ -112,7 +123,7 @@ fn draw_box(with: Drawn, of: &PageBox, (left, up): (f64, f64), frame: &mut Frame
         Holds::Carried(pieces) if pieces.is_empty() && !of.stays => return,
         // Nothing of it is printed here.
         Holds::Same(_) if !of.stays => return,
-        _ => behind(frame),
+        _ => under(frame),
     }
     for line in &of.lines {
         let colour = of.look.border.as_deref().unwrap_or("#000000");
@@ -311,6 +322,17 @@ fn corner(leads: &Where, at: &At) -> (f64, f64) {
     points[0]
 }
 
+/// An image as the ground of a page or a box, cut to a shape; whether what is said is one. One that is not there leaves
+/// nothing, and is told of.
+fn behind(with: Drawn, said: &str, room: [f64; 4], (shape, corners): (&Shape, f64), frame: &mut Frame) -> bool {
+    let Some(of) = Behind::read(said) else { return false };
+    if let Some(shown) = of.shown(with.flow.read.pictures.as_deref()) {
+        let [x, y, width, height] = room;
+        shown.onto(frame, &Rect { x, y, width, height }, &of.framed(shape, corners), with.light);
+    }
+    true
+}
+
 /// A ground, and the lines at its sides, which stand within it. Where it is
 /// cut to a shape or has round corners, the line goes all the way about it.
 fn ground(
@@ -405,10 +427,7 @@ fn sheet(with: Drawn) -> typst_layout::Page {
 
 /// A page as a picture for the window, as it is when it is cut.
 pub fn svg(flow: &Flow, page: &Page, running: &Running) -> String {
-    typst_svg::svg(
-        &sheet(Drawn { flow, page, running, leads: None, name: "", light: true }),
-        &typst_svg::SvgOptions::default(),
-    )
+    picture::drawn(&sheet(Drawn { flow, page, running, leads: None, name: "", light: true }))
 }
 
 /// The pages as Typst writes them as a PDF, for what we write to be held to.

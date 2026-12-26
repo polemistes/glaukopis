@@ -8,7 +8,8 @@
 // and done again.
 //
 //     node e2e/everything.mjs
-import { copyFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, root, sleep } from './harness.mjs';
@@ -248,7 +249,35 @@ try {
   check('it is printed in grey, and cut to a height', (await row('tone')).raw === 'grey' && (await row('hungHeight')).value === '20 mm');
   await remade(app, () => app.keys(['Control', 'z']));
   await remade(app, () => app.keys(['Control', 'z']));
+  await say('opacity', '40 %');
+  await drawn(app);
+  await app.screenshot('everything-8e-opacity.png');
+  check('it is seen through', (await row('opacity')).said && (await row('opacity')).value === '40 %', (await row('opacity')).value);
+  await remade(app, () => app.keys(['Control', 'z']));
   for (const group of ['tones', 'sizes']) await close(group);
+
+  // ---- an image behind the page: said here, since its file is chosen in a window of the system ----
+  const hash = createHash('sha256').update(readFileSync(join(desk, 'Harbour.jpg'))).digest('hex');
+  await remade(app, () =>
+    app.exec(`window.__glaukopisPages.design({ 'pages/text/ground': arguments[0] })`, `image(${hash}.jpg Harbour.jpg, 30%)`),
+  );
+  await app.panel.step('page');
+  await sleep(300);
+  await open('ground');
+  await app.click(`${await app.panel.to('ground')} .field button`);
+  await sleep(500);
+  const field = () => app.exec(`return document.querySelector('.colour')?.textContent.replace(/\\s+/g, ' ').trim() ?? ''`);
+  check('an image is behind the page, by its name, and nothing of a colour is asked of it', /Harbour\.jpg/.test(await field()) && !/Hex/.test(await field()), await field());
+  await remade(app, () => app.clickText('.colour [role="radio"]', 'Whole image'));
+  await drawn(app);
+  await app.screenshot('everything-8f-image-behind.png');
+  const chosen = () => app.exec(`return [...document.querySelectorAll('.colour [role="radio"][aria-checked="true"]')].map((el) => el.textContent.trim()).join(', ')`);
+  check('all of it is seen where that is said', (await chosen()) === 'Image…, Whole image' && (await row('ground')).said, await chosen());
+  await remade(app, () => app.clickText('.colour [role="radio"]', 'One colour'));
+  check('and there is none where one colour is chosen again', (await chosen()).startsWith('One colour') && /None/.test((await row('ground')).raw), (await row('ground')).raw);
+  await app.press('Escape');
+  await sleep(200);
+  await close('ground');
 
   // ---- a table and a cell ----
   now = await take('Shoreline');

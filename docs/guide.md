@@ -1568,8 +1568,9 @@ beside its name, and **Fix** where it was asked for.
   the heading or the text after it has a ground, the text has a large first letter,
   or the heading goes over several columns.
 - **An image** can be cut to a height or a shape, with the part of it shown that you
-  choose, and be printed in grey or in one colour. It says how many dots to the inch
-  it has at its size: for print some three hundred are wanted.
+  choose, and be printed in grey or in one colour. **Opacity**, among its colours, is how
+  much of it shows: at less than *100 %* what is behind it is seen through it. It says how
+  many dots to the inch it has at its size: for print some three hundred are wanted.
 - **A table, or an image that is too wide**, can be turned on its side on a page of its
   own.
 - **In a table**, select a cell, and what you say holds for it, or for its
@@ -1614,6 +1615,11 @@ as a Pantone colour or gold, by its name as the printer has it, with **Amount**,
 of it is laid. Elsewhere, on the screen and where the ink is not printed, it looks like the
 colour chosen with it; one name has one look in a file, the first that is used. A shading
 from a spot colour to white, or between amounts of one, is printed with that ink alone.
+
+The background of a page or of a box can be an image: **Image…** in its *Background* asks
+for the file. With **Fit** it fills the page or the box and is cut to it, or all of it is
+seen, and **Opacity** is how much of it shows. In a shape it is cut to the shape. The
+project keeps the image as it keeps those in your text.
 **Overprint** says how a colour is printed on a press: **Printed over**
 what is under it, so that both are seen where they meet; **Knockout**, so that what is under
 it is not printed where it stands; or **As usual**, which prints black over and cuts out all

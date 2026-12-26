@@ -163,6 +163,7 @@ begins to ask for something. What the rest of the engine asks for is `pub(crate)
 | `settings.rs` | `Said` and `Look`: all that can be said of a paragraph and of words, and how one set is laid over another |
 | `sheet.rs` | The designs of pages, and of the boxes on them |
 | `colour.rs`, `shapes.rs` | Colours, inks, and grounds that shade; the outlines of what text goes round, and what is free beside them |
+| `behind.rs` | An image as the ground of a page or a box, as it is said where a colour would stand |
 | `fonts.rs`, `letters.rs` | The fonts there are; Typst asked for letters |
 | `order.rs`, `counting.rs` | The elements in order and their levels; how a number is written |
 | `own.rs` | A text of its own in a box: which design holds in it, and what its elements are there |
@@ -175,7 +176,7 @@ begins to ask for something. What the rest of the engine asks for is `pub(crate)
 | `standing.rs`, `kept.rs` | How a picture or a table is to stand; the paragraphs that go along with it |
 | `cells.rs` | How a table is ruled; what is said of columns, rows and cells |
 | `fields.rs` | What fields say, and what they count: what is known as the document is read, and what waits for the pages |
-| `picture.rs`, `toned.rs` | A picture read and cut to its room; made grey or of one ink |
+| `picture.rs`, `toned.rs` | A picture read and cut to its room, and how much of it shows, which the drawing and the PDF read from the name of the group it is in; made grey or of one ink |
 | `formula.rs` | Formulas, set by Typst each as one whole thing |
 
 **Setting**, `set/`: pages of it.
@@ -395,7 +396,7 @@ have a meaning:
 has:
 
 - its size and its margins, *inner* being at the spine; how far *past* the edge it
-  is printed; a ground;
+  is printed; a ground, which may be an image, as that of a box may;
 - a *grid* that lines stand on, and whether two that face each other end at one
   height (*even*);
 - *panels*, the parts between its folds, one of which may be the spine;

@@ -82,7 +82,6 @@ without a folder are in `crates/pages/src/`, in the folder of their part (`read/
     `Around` in `shapes.rs`.
 38. **The lines about a paragraph or a box are all alike**: not thick over it and thin under it. And a line cannot end in
     an arrow. Where: `settings.rs`, `sheet.rs`.
-39. **A ground is a colour or a shading, never an image** (which another box behind can give). Where: `colour.rs`.
 102. **The words of a box, as a number or a name at the head, may look otherwise in Word than on the pages**, where their
      style is based on a kind of paragraph of your own that is itself based on another: the pages do not see what that
      other says. Not tried. Where: `Words::new` in `running.rs`, which gives no kinds to `Design::words_in`.
@@ -93,7 +92,6 @@ without a folder are in `crates/pages/src/`, in the folder of their part (`read/
     `reading.rs`.
 41. **A picture on a white ground has that ground for its outline**, so that text goes round the whole square. Only a
     picture that can be seen through has an outline of its own. Where: `picture.rs`.
-42. **A picture cannot be made partly see-through.** Where: `Standing` in `figure.rs`.
 43. **The width of letters cannot be said of a cell**, since *Width* is the column's there. Where: `Celled` in
     `cells.rs`.
 44. **The font of formulas cannot be chosen**, and they are not bold in a heading. Where: `formula.rs`.

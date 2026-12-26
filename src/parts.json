@@ -427,6 +427,7 @@
       "changing/elements.ts",
       "changing/files.ts",
       "changing/fonts.ts",
+      "changing/grounds.ts",
       "changing/held-types.ts",
       "changing/in-boxes.ts",
       "changing/links.ts",

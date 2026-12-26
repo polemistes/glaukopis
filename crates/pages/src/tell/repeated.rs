@@ -13,7 +13,7 @@ use crate::read::adjusting::Nearer;
 use crate::read::asked::Answers;
 use crate::read::design::Design;
 use crate::read::letters;
-use crate::read::picture::{Framed, Shown};
+use crate::read::picture::{Framed, Shown, drawn};
 use crate::read::reading::{Cargo, Carried, Lane, Picture, What, read};
 use crate::read::settings::{Pad, Said};
 use crate::read::shapes::turned_size;
@@ -108,6 +108,7 @@ impl Repeated {
             turn,
             show: (stands.show_x, stands.show_y),
             enlarged: stands.enlarged,
+            opacity: stands.opacity,
         };
         if let Some((bytes, extension)) = seen.file().filter(|_| framed.is_whole(seen, &room)) {
             return Some(Flat { room, bytes: bytes.into(), extension, alt });
@@ -125,7 +126,7 @@ impl Repeated {
             supplement: Default::default(),
             number: 1,
         };
-        let drawn = typst_svg::svg(&page, &typst_svg::SvgOptions::default());
+        let drawn = drawn(&page);
         let drawn = letters::drawing(drawn.into_bytes()).ok()?;
         let dots = |points: f64| ((points * DOTS / 72.0).round() as u32).max(1);
         let mut all = tiny_skia::Pixmap::new(dots(width), dots(height))?;

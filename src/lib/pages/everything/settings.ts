@@ -280,6 +280,7 @@ const HUNG = [
     ['ink', 'adjust-tone-ink'],
   ]),
   colour('ink'),
+  share('opacity', { most: 1, step: 0.1 }),
   choice('captionAt', [
     ['under', 'adjust-caption-under'],
     ['over', 'adjust-caption-over'],

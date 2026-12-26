@@ -51,7 +51,8 @@
   import { keyOf, lookOf, type Dial } from '../adjusting';
   import type { Adjusting } from '../adjusting.svelte';
   import { spacesTold } from '../told';
-  import { stepOf } from '../ways';
+  import { pictureChosen } from '../adding/chosen';
+  import { same, stepOf } from '../ways';
   import { designsOf, divisionsOf, laidNumbers, namesIn, shareTold } from './groups';
   import { fieldsOf, shareRead, UNDER } from './rows';
 
@@ -87,6 +88,19 @@
   const under = $derived(UNDER.has(dial.of) || dial.id === 'lines');
   const fix = (value: unknown) => adjusting.fix(value, dial);
   const label = $derived(dial.name);
+
+  /** What is behind a page or a box may be an image; what is behind a paragraph or a cell may not. */
+  const hasImage = $derived(
+    dial.id === 'ground' && !!adjusting.now && ['page', 'box'].includes(stepOf(adjusting.now.way)),
+  );
+  async function groundImage() {
+    const taken = adjusting.now?.way;
+    const picture = await pictureChosen();
+    // Another thing may be taken since it was asked for.
+    const now = adjusting.now?.way;
+    if (!picture || !taken || !now || !same(now, taken)) return null;
+    return { file: picture.hash, extension: picture.extension, name: picture.name };
+  }
 
   const ALIGNS = {
     start: AlignLeft,
@@ -287,6 +301,7 @@
         value={dial.value as string | null}
         named={dial.named}
         shades={/ground$/i.test(dial.id)}
+        image={hasImage ? groundImage : undefined}
         none={dial.none}
         onchange={fix}
       />

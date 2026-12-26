@@ -33,6 +33,7 @@ import { lookOf, makeLink } from '$lib/project/model/changing/links';
 import type { HeldFile } from '$lib/project/model/files';
 import { heldPointed, type HeldType } from '$lib/project/model/changing/held-types';
 import { called, chosenOf, isNamed, textsIn } from '$lib/project/model/changing/fonts';
+import { groundImagesIn } from '$lib/project/model/changing/grounds';
 import type { CarriedFont } from '$lib/api/pages';
 import type { CarriedProfile } from '$lib/api/pages';
 import {
@@ -261,6 +262,8 @@ function carry(p: Project, tops: string[], from?: string | null): Portable {
   const look = (list: PortableElement[]) => {
     for (const e of list) {
       filesShown(e.text, shown);
+      for (const said of [e.facts.heldType, e.pages])
+        for (const { file } of groundImagesIn(said)) shown.add(file);
       look(e.children);
     }
   };

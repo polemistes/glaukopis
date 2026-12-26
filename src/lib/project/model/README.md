@@ -42,6 +42,8 @@ reads it.
   each have a test that holds the two alike.
 - What boxes on the pages show and is not printed is handed over beside the text (`boxed` in `document.ts`), and
   only what some box names (`changing/in-boxes.ts`).
+- An image behind a page or a box is found where it is said, and is used by the project as one in a text is
+  (`changing/grounds.ts`).
 - *Boxes* (`NodeRecord.boxes`) stands last under what is typeset: what is added at the end goes before it.
 - Nothing here knows the interface but for words (`i18n`), and nothing knows an editor.
 

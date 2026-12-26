@@ -20,6 +20,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
 use super::adjusting::{DESIGN, DRAWN, ORDER};
+use super::behind::Behind;
 use super::design::{Design, TEXT, step_of};
 use super::settings::{Align, Begins, Look, Pad, Said, asked, more, over, read};
 use super::shapes::{Around, Shape};
@@ -884,12 +885,19 @@ impl Design {
         (page.width, page.height) = (page.width.max(LEAST), page.height.max(LEAST));
         let of = |said: &Value| read::<BoxDesign>(said.as_object().unwrap_or(&Said::new()));
         page.boxes = boxes.iter().map(|(name, said)| (name.clone(), of(said))).collect();
-        self.name_ground(&mut page.ground);
+        self.name_behind(&mut page.ground);
         for of in page.boxes.values_mut() {
-            self.name_ground(&mut of.ground);
+            self.name_behind(&mut of.ground);
             self.name_colours(&mut of.border);
         }
         page
+    }
+
+    /// The ground of a page or a box, which may be an image.
+    fn name_behind(&self, ground: &mut Option<String>) {
+        if ground.as_deref().and_then(Behind::read).is_none() {
+            self.name_ground(ground);
+        }
     }
 
     /// The design that is the own of a page that follows the text, by what is said of that page alone.

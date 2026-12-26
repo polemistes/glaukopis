@@ -262,7 +262,8 @@ pub(super) fn alone<'a>(read: &'a Read, own: &dyn Fn(&Item) -> bool, says: &'a d
     });
     let carried = carried.into_iter().collect();
     let asides = crate::read::reading::Asides { lines: None, notes: false, ..read.asides.clone() };
-    Read { asides, about: read.about.clone(), elements, items, carried, notes: filled.out, ..Read::default() }
+    let (about, pictures) = (read.about.clone(), read.pictures.clone());
+    Read { asides, about, pictures, elements, items, carried, notes: filled.out, ..Read::default() }
 }
 
 /// The elements that boxes show and that say the number of the page, by their ids.

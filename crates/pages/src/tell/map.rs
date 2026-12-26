@@ -20,6 +20,7 @@ use unicode_segmentation::UnicodeSegmentation;
 use super::everything::{of_design, of_element, said_by_name, said_of};
 use super::{letters, told};
 use crate::read::adjusting::{DRAWN, words_of};
+use crate::read::behind;
 use crate::read::cells::{self, Own, Parts};
 use crate::read::colour;
 use crate::read::counting::Sign;
@@ -898,7 +899,7 @@ fn of_box(flow: &Flow, of: &PageBox, running: &Running) -> MapBox {
         height: near(height),
         turn: of.turn,
         order: 0.0,
-        ground: of.look.ground.as_deref().and_then(colour::hex),
+        ground: of.look.ground.as_deref().and_then(behind::hex),
         border: of.look.border.as_deref().filter(|_| of.look.border_width > 0.0).and_then(colour::hex),
         shape: Some(of.shape.clone()).filter(|shape| *shape != Shape::Square),
         things,

@@ -144,6 +144,10 @@ describe('the fonts a document carries', () => {
     expect(carriedHere(p)).toBe(hash('a'));
     files.put({ ...file(true), hash: hash('b') } as unknown as FileView);
     expect(carriedHere(p)).toBe(`${hash('a')} ${hash('b')}`);
+    // And one behind the pages.
+    p.sayDesign(PROJECT, { 'pages/text/ground': `image(${hash('c')}.jpg)` });
+    files.put({ ...file(true), hash: hash('c') } as unknown as FileView);
+    expect(carriedHere(p)).toBe(`${hash('a')} ${hash('b')} ${hash('c')}`);
   });
 
   it('are carried only after a yes where their maker does not let them be handed on, asked once', async () => {

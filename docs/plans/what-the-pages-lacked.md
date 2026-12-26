@@ -1,7 +1,7 @@
 # What the pages lacked
 
 A plan, settled with the owner 2026-12-26: what the owner chose to have, of what was on the list of doubts
-(`page-engine-doubts.md`). **It is not built before the owner says so.** Each of the eight is a step of its own, in this
+(`page-engine-doubts.md`). **It is being built.** Each of the eight is a step of its own, in this
 order, and is taken off that list when it is built. How it is then is said by the `README.md` of each part and by the
 guide, and where they differ from this file, they hold.
 

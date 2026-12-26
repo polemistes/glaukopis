@@ -60,6 +60,8 @@ pub struct Standing {
     pub tone: Tone,
     /// The colour it is printed in, where that is one.
     pub ink: String,
+    /// How much of it shows, 1 for all; through the rest what is behind it is seen.
+    pub opacity: f64,
     /// It is turned a quarter, and stands by itself on a page: a table or a picture that is wider
     /// than the text is.
     pub sideways: bool,
@@ -92,6 +94,7 @@ impl Default for Standing {
             enlarged: 1.0,
             tone: Tone::Own,
             ink: INK.into(),
+            opacity: 1.0,
             sideways: false,
             around: Around::None,
             away: 12.0,

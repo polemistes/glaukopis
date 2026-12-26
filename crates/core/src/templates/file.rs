@@ -45,17 +45,25 @@ const STYLE: &str = "style.csl";
 /// The most a style may hold: far more than one does.
 const MOST_STYLE: u64 = 4 << 20;
 
-/// The files of the pictures in the elements that a type brings for its boxes,
-/// each once, in the order they are found.
+/// The files of the pictures in the elements that a type brings for its boxes, and of those that its design has behind
+/// pages and boxes, each once, in the order they are found.
 pub fn pictures_in(template: &Template) -> Result<Vec<String>> {
+    fn add(file: &str, out: &mut Vec<String>) {
+        if !out.iter().any(|known| known == file) {
+            out.push(file.to_owned());
+        }
+    }
     fn search(value: &Value, out: &mut Vec<String>) {
         match value {
+            Value::String(said) => {
+                if let Some(behind) = glaukopis_pages::Behind::read(said) {
+                    add(&behind.file, out);
+                }
+            }
             Value::Object(names) => {
                 let is_one = names.get("kind").and_then(Value::as_str) == Some("figure");
-                if let Some(file) = names.get("file").and_then(Value::as_str).filter(|file| is_one && is_hash(file))
-                    && !out.iter().any(|known| known == file)
-                {
-                    out.push(file.to_owned());
+                if let Some(file) = names.get("file").and_then(Value::as_str).filter(|file| is_one && is_hash(file)) {
+                    add(file, out);
                 }
                 names.values().for_each(|one| search(one, out));
             }
@@ -65,6 +73,7 @@ pub fn pictures_in(template: &Template) -> Result<Vec<String>> {
     }
     let mut out = Vec::new();
     search(&serde_json::to_value(&template.elements)?, &mut out);
+    template.design.iter().for_each(|design| search(design, &mut out));
     Ok(out)
 }
 

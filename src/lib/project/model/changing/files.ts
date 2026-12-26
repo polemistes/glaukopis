@@ -10,6 +10,9 @@ import type { Project } from '../project.svelte';
 import { plain } from '../sources';
 import type { HeldFile, StoredFile } from '../files';
 import type { ElementPicture } from './things';
+import { isOfPages } from './designs';
+import { groundImagesSwapped } from './grounds';
+import { HELD_TYPE } from './held-types';
 
 /** What a file is held with: a file held already keeps when it was taken, and what it says where nothing new is given. */
 export interface FileToHold {
@@ -81,10 +84,10 @@ export const fileChanges = {
   },
 
   /**
-   * Every figure of the project that shows the picture `from` shows `to`
+   * Every figure of the project that shows the picture `from`, and every page and box that has it behind it, shows `to`
    * in its place, by a change that is not undone: a copy of it without what
    * it says of itself, where that does not go to the others. What is known of
-   * the file follows it. Gives how many figures changed.
+   * the file follows it. Gives how many places changed.
    */
   swapPicture(this: Project, from: string, to: ElementPicture): number {
     if (!from || !to.hash || from === to.hash) return 0;
@@ -98,7 +101,15 @@ export const fileChanges = {
       ))
         figures.push(found as Y.XmlElement);
     }
-    if (!figures.length) return 0;
+    const grounds: [Y.Map<unknown>, string, unknown][] = [];
+    const file = { file: to.hash, extension: to.extension, name: to.name };
+    for (const n of this.yNodes.values())
+      for (const [key, value] of n) {
+        if (key !== HELD_TYPE && !isOfPages(key)) continue;
+        const swapped = groundImagesSwapped(value, from, file);
+        if (swapped !== value) grounds.push([n, key, swapped]);
+      }
+    if (!figures.length && !grounds.length) return 0;
     const was = this.fileNow(from);
     this.transact(() => {
       if (was)
@@ -117,8 +128,9 @@ export const fileChanges = {
         figure.setAttribute('extension', to.extension);
         figure.setAttribute('name', to.name);
       }
+      for (const [n, key, value] of grounds) n.set(key, value);
     }, WHENCE);
-    return figures.length;
+    return figures.length + grounds.length;
   },
 
   /** Enters files the texts hold that the project does not know of: with no source, saved and not undone. Gives those entered. */

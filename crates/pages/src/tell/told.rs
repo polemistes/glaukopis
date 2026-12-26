@@ -11,7 +11,7 @@
 //! [`stamp`]**; what is said of a box or of a thing is taken apart there name
 //! by name, so that something new there cannot be forgotten.
 
-use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::path::PathBuf;
 
@@ -20,6 +20,7 @@ use typst::text::Font;
 
 use super::laying::{PageLaid, laid_of};
 use crate::read::adjusting::{NumbersAt, NumbersHold};
+use crate::read::behind::Behind;
 use crate::read::design::PageNumbers;
 use crate::read::fonts::{Carrying, Whose, fonts};
 use crate::read::order::Is;
@@ -589,6 +590,7 @@ fn trouble(book: &Book, of_fonts: Vec<Trouble>, said: &[String]) -> Vec<Trouble>
     let mut out = Vec::new();
     // What is the same on every page is told of once, by the first page that has it.
     let mut same: BTreeSet<&str> = BTreeSet::new();
+    let mut gone: HashSet<String> = HashSet::new();
     for (page, running) in book.pages.iter().zip(&book.running) {
         for of in &page.boxes {
             if let Holds::Same(there) = &of.holds
@@ -614,6 +616,7 @@ fn trouble(book: &Book, of_fonts: Vec<Trouble>, said: &[String]) -> Vec<Trouble>
             out.push(Trouble::Over { page: page.number, name, contains, lines, others, wide });
         }
         out.extend(page.boxes.iter().flat_map(|of| pictures_gone(&book.flow, page, of)));
+        out.extend(grounds_gone(&book.flow, page, &mut gone));
     }
     out.extend(super::on_pages::past(&book.flow, &book.pages));
     out.extend(of_fonts);
@@ -644,6 +647,20 @@ fn pictures_gone(flow: &Flow, page: &Page, of: &PageBox) -> Vec<Trouble> {
     gone.map(told).collect()
 }
 
+/// Whether the image of a ground is there; true of any other ground.
+fn is_here(flow: &Flow, ground: Option<&str>) -> bool {
+    let Some(of) = ground.and_then(Behind::read) else { return true };
+    of.shown(flow.read.pictures.as_deref()).is_some()
+}
+
+/// The images behind a page and its boxes whose files are not there, or cannot be shown, each once.
+fn grounds_gone(flow: &Flow, page: &Page, known: &mut HashSet<String>) -> Vec<Trouble> {
+    let grounds = page.boxes.iter().filter_map(|of| of.look.ground.as_deref()).chain(page.ground.as_deref());
+    let gone = grounds.filter(|ground| !is_here(flow, Some(ground))).filter_map(Behind::read);
+    let new = gone.filter(|of| known.insert(of.file.clone()));
+    new.map(|of| Trouble::Picture { page: page.number, name: of.name, place: None }).collect()
+}
+
 /// As many whole numbers as JavaScript can tell apart.
 const WHOLE: u64 = (1 << 53) - 1;
 
@@ -653,6 +670,7 @@ fn stamp(flow: &Flow, page: &Page, running: &Running) -> u64 {
     numbers(&[page.width, page.height, page.past], &mut h);
     numbers(&page.folds, &mut h);
     page.ground.hash(&mut h);
+    is_here(flow, page.ground.as_deref()).hash(&mut h);
     // What the page that faces it has past the spine, and so is drawn on this one too, under its own.
     if let Some(facing) = &running.facing {
         numbers(&[facing.left], &mut h);
@@ -687,6 +705,7 @@ fn box_stamp(flow: &Flow, running: &Running, of: &PageBox, empty: bool, h: &mut 
     named.hash(h);
     room_of(room, h);
     key_of(look).hash(h);
+    is_here(flow, look.ground.as_deref()).hash(h);
     shape_of(shape, h);
     (turn.to_bits(), stays, waits).hash(h);
     lines.len().hash(h);
@@ -803,9 +822,9 @@ fn room_of(of: &Rect, h: &mut DefaultHasher) {
 }
 
 fn framed_of(of: &Framed, h: &mut DefaultHasher) {
-    let Framed { fit, shape, corners, turn, show, enlarged } = of;
+    let Framed { fit, shape, corners, turn, show, enlarged, opacity } = of;
     (*fit == Fit::Fill).hash(h);
-    numbers(&[*corners, *turn, show.0, show.1, *enlarged], h);
+    numbers(&[*corners, *turn, show.0, show.1, *enlarged, *opacity], h);
     shape_of(shape, h);
 }
 

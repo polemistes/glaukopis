@@ -19,6 +19,48 @@ const colours = { text: '#000000', accent: '#1d5c7c' };
 const face = () => one('.face').textContent!.replace(/\s+/g, ' ').trim();
 const colour = (said: string) => one(`[data-colour="${said}"]`);
 
+describe('an image as a ground', () => {
+  const file = 'a1'.repeat(32);
+  const said = `image(${file}.jpg Sea.jpg)`;
+  const kind = (name: string) =>
+    all('[role="radio"]').find((el) => el.textContent!.trim() === name)!;
+
+  it('is asked for, and is as before where none is chosen', async () => {
+    const answers = [null, { file, extension: 'jpg', name: 'Sea.jpg' }];
+    const image = vi.fn(async () => answers.shift() ?? null);
+    const { told } = show(ColourField, { value: '#ffffff', colours, shades: true, image });
+    await open();
+    press(kind('Image…'));
+    await settled();
+    expect([told, kind('One colour').getAttribute('aria-checked')]).toEqual([[], 'true']);
+    press(kind('Image…'));
+    await settled();
+    expect(told).toEqual([said]);
+    expect(face()).toBe('Field Sea.jpg');
+  });
+
+  it('has how it fits and how much of it shows, and none of what is of a colour', async () => {
+    const image = async () => null;
+    const { told } = show(ColourField, { value: said, colours, none: 'None', shades: true, image });
+    await open();
+    expect(all('.plain, .inks, .names')).toEqual([]);
+    press(kind('Whole image'));
+    say(named('Opacity'), '40');
+    press(kind('One colour'));
+    expect(told).toEqual([
+      `image(${file}.jpg Sea.jpg, whole)`,
+      `image(${file}.jpg Sea.jpg, whole, 40%)`,
+      null,
+    ]);
+  });
+
+  it('is not offered where there can be none', async () => {
+    show(ColourField, { value: '#ffffff', colours, shades: true });
+    await open();
+    expect(kind('Image…')).toBeUndefined();
+  });
+});
+
 describe('a colour', () => {
   it('is told by its name in the document, its plain name, its number or its inks', () => {
     show(ColourField, { value: '#1d5c7c', named: '@accent', colours });

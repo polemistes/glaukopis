@@ -9728,6 +9728,7 @@ export const pagesKnown: pages.SettingsKnown = {
       "height": null,
       "ink": "@text",
       "more": {},
+      "opacity": 1.0,
       "putOff": true,
       "shape": "square",
       "showX": 0.5,

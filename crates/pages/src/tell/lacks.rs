@@ -16,6 +16,7 @@ use typst::layout::{Frame, FrameItem, Point, Size, Transform};
 use typst::visualize::{Color, Image, ImageKind, Paint, Shape};
 
 use super::drawing;
+use crate::read::behind::Behind;
 use crate::read::colour;
 use crate::read::reading::{Item, What};
 use crate::read::shapes::turned;
@@ -124,6 +125,16 @@ fn names(book: &Book) -> Names {
     }
     let mut out = Names::new();
     items(&book.flow.read.items, &mut out);
+    let grounds = book
+        .pages
+        .iter()
+        .flat_map(|page| page.boxes.iter().filter_map(|of| of.look.ground.as_deref()).chain(page.ground.as_deref()));
+    for of in grounds.filter_map(Behind::read) {
+        if let Some(seen) = of.shown(book.flow.read.pictures.as_deref()) {
+            let name = Some(of.name).filter(|name| !name.is_empty());
+            out.entry(typst::utils::hash128(&seen.image)).or_insert((of.file, name));
+        }
+    }
     out
 }
 

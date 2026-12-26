@@ -18,7 +18,7 @@ how one works with the pages in `docs/plans/working-with-the-pages.md`. Referenc
 files as two places, `docs/plans/references-and-files.md`, is done. A cross-reference to
 a place in the text, `docs/plans/a-place-in-the-text.md`, is built, and waits for the
 owner to try it. What the pages lacked, `docs/plans/what-the-pages-lacked.md`, is
-settled and not begun. The work is done on the branch `modular`, which goes into `main` after
+being built. The work is done on the branch `modular`, which goes into `main` after
 each finished step. The owner says when each step begins, and nothing of it is built
 before. What is not done, not right or not certain about the pages is in
 `docs/plans/page-engine-doubts.md`: the owner decides about each, and nothing of it is

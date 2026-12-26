@@ -13,7 +13,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::read::colour;
+use crate::read::behind;
 use crate::read::design::{Design, TEXT};
 use crate::read::sheet::{BoxDesign, By, Carries, NAME, PageDesign};
 
@@ -88,7 +88,7 @@ fn shown(design: &Design, name: &str, called: Option<&str>) -> DesignShown {
         called: called.map(str::to_owned),
         width: page.width,
         height: page.height,
-        ground: page.ground.as_deref().and_then(colour::hex),
+        ground: page.ground.as_deref().and_then(behind::hex),
         boxes: boxes.map(|(name, of)| box_shown(&page, &name, &of)).collect(),
     }
 }
@@ -110,7 +110,7 @@ fn box_shown(page: &PageDesign, name: &str, of: &BoxDesign) -> BoxShown {
         width: rect.width,
         height: rect.height,
         columns,
-        ground: of.ground.as_deref().and_then(colour::hex),
+        ground: of.ground.as_deref().and_then(behind::hex),
         border: of.border.is_some() && of.border_width > 0.0,
         empty: of.empty,
     }
