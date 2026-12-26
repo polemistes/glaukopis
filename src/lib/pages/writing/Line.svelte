@@ -9,6 +9,7 @@
   import { EditorState } from 'prosemirror-state';
   import { EditorView } from 'prosemirror-view';
   import { onMount, untrack } from 'svelte';
+  import { keysOfItsOwn } from '$lib/editor/base/keys';
   import { viewsByDom } from '$lib/editor/base/ui.svelte';
   import type { Project } from '$lib/project/model/project.svelte';
   import { showWords, wordsMoved, wordsRead } from '../fields/fields-text';
@@ -47,7 +48,7 @@
     view = new EditorView(el, {
       state: EditorState.create({
         doc: wordsRead(words ?? '', fields),
-        plugins: [keys, keymap(baseKeymap)],
+        plugins: [keysOfItsOwn(), keys, keymap(baseKeymap)],
       }),
       dispatchTransaction(tr) {
         view!.updateState(view!.state.apply(tr));

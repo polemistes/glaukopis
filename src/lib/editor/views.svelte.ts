@@ -4,6 +4,7 @@ import { baseKeymap } from 'prosemirror-commands';
 import { inputRules, InputRule } from 'prosemirror-inputrules';
 import { keymap } from 'prosemirror-keymap';
 import { movesDragged } from './base/dragged';
+import { keysOfItsOwn } from './base/keys';
 import type { Node } from 'prosemirror-model';
 import { EditorState, NodeSelection, Plugin, TextSelection, type Command } from 'prosemirror-state';
 import { StepMap } from 'prosemirror-transform';
@@ -389,6 +390,7 @@ export class FootnoteView implements NodeView {
       state: EditorState.create({
         doc: this.#node,
         plugins: [
+          keysOfItsOwn(),
           passes(),
           noteRules,
           cite,

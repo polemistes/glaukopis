@@ -9,6 +9,7 @@
 import { baseKeymap, splitBlock, toggleMark } from 'prosemirror-commands';
 import { keymap } from 'prosemirror-keymap';
 import { movesDragged } from '$lib/editor/base/dragged';
+import { keysOfItsOwn } from '$lib/editor/base/keys';
 import type { Command, EditorState, Plugin } from 'prosemirror-state';
 import { chatSchema } from '$lib/project/model/schema';
 import type { ChatMarkKind } from '$lib/project/model/types';
@@ -35,6 +36,7 @@ export const toggle = (kind: ChatMarkKind): Command => toggleMark(chatSchema.mar
  */
 export function fieldPlugins(hooks: FieldHooks): Plugin[] {
   return [
+    keysOfItsOwn(),
     keymap({
       Enter: (_state, _dispatch, view) => {
         if (view?.composing) return false;

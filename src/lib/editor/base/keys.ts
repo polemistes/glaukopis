@@ -16,6 +16,8 @@
  *
  * And the line marks kept where they belong: at the start of a line, with
  * the cursor after them, never before.
+ *
+ * And no key at all but where the text has the keys (`keysOfItsOwn`).
  */
 
 import { joinBackward } from 'prosemirror-commands';
@@ -368,6 +370,31 @@ export function lineMarks(): Plugin {
         }
       }
       return tr;
+    },
+  });
+}
+
+/** What a key writes or deletes, and not what is pasted, dropped or dragged away. */
+const BY_A_KEY =
+  /^(insert(Text|LineBreak|Paragraph)|delete(Content|Word|SoftLine|HardLine|EntireSoftLine))/;
+
+/**
+ * Lets a key write or delete in a text only where that has the keys. Where a button beside it was pressed, as a name in
+ * the outline, the cursor is still in the text, and the web view of Linux deletes there by Delete and Backspace, which the
+ * text itself never sees, at a place that may be out of sight.
+ */
+export function keysOfItsOwn(): Plugin {
+  return new Plugin({
+    props: {
+      handleDOMEvents: {
+        beforeinput(view, event) {
+          // One that comes from a text within this, as a note, is for that.
+          if (event.target !== view.dom || view.hasFocus()) return false;
+          if (!BY_A_KEY.test(event.inputType)) return false;
+          event.preventDefault();
+          return true;
+        },
+      },
     },
   });
 }

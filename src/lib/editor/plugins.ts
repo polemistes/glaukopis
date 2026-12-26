@@ -47,7 +47,15 @@ import {
 import { boxRule, ticking } from './ticking';
 import { runBrackets } from './brackets';
 import { beginAs } from './base/begins';
-import { breakKey, enterKey, indentKey, joinLineKey, lineEnterKey, lineMarks } from './base/keys';
+import {
+  breakKey,
+  enterKey,
+  indentKey,
+  joinLineKey,
+  keysOfItsOwn,
+  lineEnterKey,
+  lineMarks,
+} from './base/keys';
 import { kindName } from './base/kinds';
 import { kindKeyOf } from '$lib/shell/keys.svelte';
 import { settings } from '$lib/state/settings.svelte';
@@ -438,6 +446,7 @@ export function bodyPlugins(schema: Schema, hooks: EditorHooks): Plugin[] {
 
   return [
     noControls(),
+    keysOfItsOwn(),
     besideSelected(),
     passes(),
     inputRules({ rules: [...dashes, ...blockRules(schema)] }),
@@ -510,6 +519,7 @@ export function titlePlugins(hooks: EditorHooks): Plugin[] {
     ),
   };
   return [
+    keysOfItsOwn(),
     passes(),
     inputRules({ rules: dashes }),
     hardSpaces(),

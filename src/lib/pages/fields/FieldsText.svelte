@@ -10,6 +10,7 @@
   import { EditorState, Selection } from 'prosemirror-state';
   import { EditorView } from 'prosemirror-view';
   import { onMount, untrack } from 'svelte';
+  import { keysOfItsOwn } from '$lib/editor/base/keys';
   import { putField, wordsMoved, wordsRead, wordsWritten, type FieldOf } from './fields-text';
 
   interface Props {
@@ -47,6 +48,7 @@
       // What is put in before anyone has been in it comes last.
       selection: Selection.atEnd(doc),
       plugins: [
+        keysOfItsOwn(),
         keymap({
           'Mod-z': () => {
             const state = before.pop();

@@ -96,6 +96,30 @@ describe('an image that is selected', () => {
   });
 });
 
+describe('a key', () => {
+  it('writes and deletes only where the text has the keys, and not where a button beside it was pressed', () => {
+    const v = editor();
+    type(v, 'One');
+    const button = document.body.appendChild(document.createElement('button'));
+    /** Whether the web view may do what a key asks of the text. */
+    const may = (inputType: string) =>
+      v.dom.dispatchEvent(
+        new InputEvent('beforeinput', { inputType, bubbles: true, cancelable: true }),
+      );
+    const all = ['deleteContentForward', 'deleteWordBackward', 'insertText', 'insertParagraph'];
+    v.focus();
+    expect(all.map(may)).toEqual([true, true, true, true]);
+    button.focus();
+    expect(all.map(may)).toEqual([false, false, false, false]);
+    // What is dropped or pasted comes as before.
+    expect(['insertFromDrop', 'deleteByDrag', 'insertFromPaste'].map(may)).toEqual([
+      true,
+      true,
+      true,
+    ]);
+  });
+});
+
 describe('links', () => {
   it('lead to the web, to an address or within the document, and nowhere that runs', () => {
     for (const href of [
