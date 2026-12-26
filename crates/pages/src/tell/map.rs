@@ -25,6 +25,7 @@ use crate::read::cells::{self, Own, Parts};
 use crate::read::colour;
 use crate::read::counting::Sign;
 use crate::read::design::{Design, step_of};
+use crate::read::made::AUTHORS;
 use crate::read::reading::{Item, Lane, Place, Read, Step, Table, What};
 use crate::read::ready::{Came, Ready, THING, To};
 use crate::read::settings::{Align, Look, OF_A_WHOLE, Said};
@@ -331,6 +332,10 @@ pub struct LookTold {
     /// copied of them.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub printed: Option<String>,
+    /// Of a paragraph that stands right after something of another kind: where it is said how all such look that stand
+    /// after that, `styles/text-after-quote`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub after: Option<String>,
     /// Of the name of an element: which division of the document that is, by its name.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub division: Option<String>,
@@ -734,7 +739,12 @@ fn look_there(book: &Book, asked: &Asked) -> Option<LookTold> {
         if !letter || made.is_some() {
             let mut told = told(&ready.look, path(style));
             told.paths.extend(nearer(book, of, there));
-            return Some(LookTold { words, printed, leads, ..told });
+            let after = match of {
+                Of::Item(item) if *kind == Kind::Text && there.place == spot.place => after_what(&flow.read, item),
+                _ => None,
+            };
+            let after = after.and_then(|style| path(&style));
+            return Some(LookTold { words, printed, leads, after, ..told });
         }
         let at = ready.place(spot.at);
         let piece = ready.pieces.iter().find(|piece| piece.range.contains(&at));
@@ -749,6 +759,25 @@ fn look_there(book: &Book, asked: &Asked) -> Option<LookTold> {
         return Some(LookTold { words, printed, leads, ..told });
     }
     None
+}
+
+/// The name of the style of a paragraph for what it stands right after, whether anything is said of that or not
+/// (`Reader::after`): none where that is of the same kind, or where nothing stands before it.
+fn after_what(read: &Read, item: usize) -> Option<String> {
+    let one = &read.items[item];
+    if !matches!(one.what, What::Text(_)) || one.note.is_some() {
+        return None;
+    }
+    if !one.after.is_empty() {
+        return Some(one.after.clone());
+    }
+    let before = read.items[..item].iter().rev().find(|of| of.lane == one.lane && of.kind != AUTHORS)?;
+    if matches!(before.what, What::Opening(_)) || before.kind == one.kind {
+        return None;
+    }
+    let is = read.elements[before.element].is.as_ref().filter(|_| before.place.steps == [Step::Name]);
+    let after = is.map_or_else(|| before.kind.clone(), |is| format!("heading-{}", is.id));
+    Some(format!("{}-after-{after}", one.style))
 }
 
 /// The words of a stretch of a text with what the pages say in it as they do where it first stands, in place of what

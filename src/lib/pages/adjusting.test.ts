@@ -318,6 +318,18 @@ describe('where it can hold', () => {
     expect(placesOf(taken, about(part)).at(-1)).toMatchObject({ at: 'everywhere', element: part });
   });
 
+  it('is all that stand after such as it stands after, where that is of another kind', () => {
+    const taken = onPage(textOf(), page(), { ...told, after: 'styles/text-after-quote' });
+    expect(names(taken).slice(-2)).toEqual(['After Quotation', 'Everywhere like this']);
+    const place = placesOf(taken, about()).find(({ at }) => at === 'after')!;
+    const size = dialOf(taken, 'size')!;
+    expect(namesAt(size, place)).toEqual(['styles/text-after-quote/size']);
+    // A list is one kind to what stands after it, and a level is told by its name.
+    const last = (after: string) => names(onPage(textOf(), page(), { ...told, after })).at(-2);
+    expect(last('styles/text-after-list')).toBe('After List');
+    expect(last('styles/text-after-heading-1')).toMatch(/^After /);
+  });
+
   it('of a heading begins with what is over its element', () => {
     const place: TextPlace = { element: tides, steps: ['name'] };
     const heading = thing({ place, style: 'heading-1' });

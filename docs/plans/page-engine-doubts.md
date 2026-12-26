@@ -104,8 +104,6 @@ Of 23 and 24 the owner makes a plan of their own later.
 
 ## The types of document
 
-56. **How a paragraph looks after one of a certain kind cannot be said in the window**, so the magazine has no large first
-    letter after its standfirst. You were asked, and have not answered. Where: `after` in `reading.rs` does it.
 57. **Where poems go on after each other, one without a title has no more room before it than a stanza has**, and a stanza
     that ends at the foot of a page cannot be told from one that goes on. Where: `resources/templates/poems.json`.
 58. ***Blog post* and *News article* have plain pages.**

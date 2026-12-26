@@ -313,6 +313,8 @@ pages-from-here-on = From here on
 pages-in = In “{ $name }”
 # Of a paragraph, a heading, a line, a word, an image or a table: for all of the same kind in the document.
 pages-everywhere = Everywhere like this
+# Of a paragraph: all of its kind that stand right after such as it stands after; $style is what those are called: After Quotation.
+pages-after = After { $style }
 # Of an image, a table and a formula: all of them in the document.
 pages-all-images = All images
 pages-all-tables = All tables

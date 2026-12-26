@@ -886,6 +886,11 @@ export interface LookTold extends AllTold {
   words?: string;
   /** The same words with the numbers of pages in them as the page shows them, where some stand in them: what is copied of them. */
   printed?: string;
+  /**
+   * Of a paragraph that stands right after something of another kind: where it is said how all such look that stand
+   * after that, `styles/text-after-quote`.
+   */
+  after?: string;
   /** Of the name of an element: which division of the document that is, by its name. */
   division?: string;
   /** Where the letter that is asked about leads when it is pressed. */

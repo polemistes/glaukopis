@@ -167,6 +167,8 @@ export function styleTold(about: Pick<About, 'project' | 'at'>, style: string): 
   const [, first, after] = /^(.+?)-after-(.+)$/.exec(style) ?? [];
   if (first) return t('pages-style-after', { style: told(first), after: told(after) });
   if (style === 'heading') return t('pages-all-names');
+  // All lists are one kind to what stands after them.
+  if (style === 'list') return told('item');
   const [, of, id] = OF_LEVEL.exec(style) ?? [];
   if (of) {
     const level = levelsAt(project, at).called(id);

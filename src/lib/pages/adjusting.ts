@@ -34,7 +34,7 @@ import { asStep, fromStep } from '$lib/document/design-paths';
 import { t } from '$lib/i18n';
 import type { Adjusted, Adjustment } from '$lib/project/model/changing/designs';
 import { isMade, sameWay } from '$lib/project/model/spots';
-import { elementName, type About } from './told';
+import { elementName, styleTold, type About } from './told';
 import { hasPages, textOf } from './through/text-of';
 import { heldBy, isLead, stepOf, type There, type ThingOf, type Way } from './ways';
 
@@ -319,8 +319,9 @@ export interface Place {
    * `on`: of a box, from this page on, on the pages of its design (`boxes/on-pages.ts`). `again`: of one that its page
    * alone has, every page like that, of which there are none yet: it comes again from then on (`boxes/again.ts`).
    * `through`: all boxes that the text of an element runs through, each where it is kept (`through/all-boxes.ts`).
+   * `after`: of a paragraph, all of its kind that stand right after such as it stands after; `of` is where that is said.
    */
-  at: 'here' | 'on' | 'again' | 'through' | 'within' | 'everywhere';
+  at: 'here' | 'on' | 'again' | 'through' | 'within' | 'after' | 'everywhere';
   /** Of `on`: the box that is taken is that which is there from here on, as no page before has it; else another is made. */
   begun?: boolean;
   /**
@@ -541,8 +542,18 @@ export function placesOf(taken: Taken, about: About): Place[] {
       name: t('pages-in', { name: elementName(about, id) }),
       ...(ofPage && !within.includes(id) ? { margins: true } : {}),
     });
-  if (!ofPage) out.push(everywhere(EVERYWHERE[thingOf(way)] ?? 'pages-everywhere'));
-  else {
+  if (!ofPage) {
+    const after = told && 'after' in told ? told.after : undefined;
+    const [, what] = /-after-(.+)$/.exec(fromStep(after?.slice('styles/'.length) ?? '')) ?? [];
+    if (step === 'thing' && after && what)
+      out.push({
+        at: 'after',
+        of: after,
+        element: about.at,
+        name: t('pages-after', { style: styleTold(about, what) }),
+      });
+    out.push(everywhere(EVERYWHERE[thingOf(way)] ?? 'pages-everywhere'));
+  } else {
     // The pages that are made as this one, where not all are; and all, where something is said of those.
     const design = own
       ? (taken.page?.laid?.based ?? TEXT)
@@ -640,6 +651,11 @@ export function namesAt(dial: Dial, place: Place): readonly string[] {
     return at && !at.includes(part) ? [] : here.map((name) => `${of}:${name}`);
   }
   if (!paths || ((dial.whole || dial.ofAll) && place.at === 'within')) return [];
+  // What is said of the style of the paragraph is said of the one that it has there.
+  if (place.at === 'after')
+    return paths.every((path) => path.startsWith('styles/'))
+      ? paths.map((path) => path.replace(/^styles\/[^/]+/, of!))
+      : [];
   if (place.at === 'within' || !paths.every((path) => path.startsWith('pages/'))) return paths;
   // Of these pages alone it can always be said; of all, only where no nearer design says it.
   if (of) return paths.map((path) => path.replace(/^pages\/[^/]+\//, `pages/${asStep(of)}/`));

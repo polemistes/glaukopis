@@ -1438,7 +1438,9 @@ is marked but the space between two words, of that space.
 - The arrow back beside the name, **Reset**, takes away what you said there.
 - **Applies to** is where it holds: **Only here**, or of a page and a box **This page**; an
   element it stands in, as **In “The tides”**, and then it
-  holds in that and in all under it; or **Everywhere like this**, which is
+  holds in that and in all under it; of a paragraph that stands right after one of
+  another kind, **After Quotation**, or whatever that is, and then it holds for all
+  that stand after such; or **Everywhere like this**, which is
   **All images**, **All tables** or **All equations** of those, and
   **All pages** of a page. A box has more to choose from (see *A box on many pages*).
   What you have just adjusted goes along when you choose

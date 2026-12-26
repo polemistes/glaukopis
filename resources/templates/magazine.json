@@ -218,6 +218,7 @@
         "after": 0
       },
       "text-after-heading-article": {"dropLines": 3, "dropColour": "@accent", "dropFont": "@heading", "leadWords": 3},
+      "text-after-standfirst": {"dropLines": 3, "dropColour": "@accent", "dropFont": "@heading", "leadWords": 3},
       "standfirst": {
         "font": "@sans",
         "scale": 1.3,

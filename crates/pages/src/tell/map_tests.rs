@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use serde_json::json;
+use serde_json::{Value, json};
 
 use super::map::*;
 use crate::page_tests::STYLE;
@@ -656,4 +656,47 @@ fn a_map_tells_where_the_boxes_are_that_show_nothing() {
     };
     assert_eq!(seen("round"), (Some("#3f7174"), Some("#1f2528"), Some(Shape::Round)));
     assert_eq!(seen("plain"), (None, None, None));
+}
+
+#[test]
+fn a_paragraph_after_one_of_another_kind_tells_where_that_is_said() {
+    let doc = of(vec![
+        para(vec![text("The first.")]),
+        para(vec![text("The second.")]),
+        kind("quote", vec![text("As was said.")]),
+        para(vec![text("After it.")]),
+        kind("item", vec![text("A point.")]),
+        kind("numbered", vec![text("Another.")]),
+        para(vec![text("After those.")]),
+    ]);
+    let after = |styles: Value| {
+        let design = small(300.0, 400.0, styles);
+        let book = book(&doc, &design);
+        let told = |n: u32| {
+            let spot = Spot { place: at("e1", &[Step::Block(n)]), at: 0 };
+            let style = if n == 2 { "quote" } else { "text" };
+            let told = look(
+                &book,
+                &Asked { kind: Kind::Text, style: style.into(), spot, letter: false, to: None, cell: None },
+            );
+            let told = told.unwrap();
+            (told.after.clone(), told.look().drop_lines)
+        };
+        (0..7).map(told).collect::<Vec<_>>()
+    };
+    let some = |style: &str| Some(format!("styles/{style}"));
+    let places = [
+        some("text-after-heading"),
+        None,
+        some("quote-after-text"),
+        some("text-after-quote"),
+        some("text-after-list"),
+        None,
+        some("text-after-list"),
+    ];
+    assert_eq!(after(json!({})).into_iter().map(|of| of.0).collect::<Vec<_>>()[..4], places[..4]);
+    // Said there it holds there, and is told of as before.
+    let said = after(json!({"text-after-quote": {"dropLines": 3}}));
+    assert_eq!((&said[3], said[1].1, said[6].1), (&(places[3].clone(), 3), 0, 0));
+    assert_eq!(said[6].0, places[6]);
 }
