@@ -180,6 +180,18 @@ function filesShown(blocks: Block[], into: Set<string>) {
   }
 }
 
+/** The images, the equations and the tables of a text, each by the id that it is pointed to by. */
+function thingsIn(blocks: Block[]): string[] {
+  return blocks.flatMap((b) => {
+    if (b.kind === 'figure' || b.kind === 'equation') return b.id ? [b.id] : [];
+    if (b.kind === 'parallel') return [...thingsIn(b.left), ...thingsIn(b.right)];
+    if (b.kind === 'row') return thingsIn(b.items);
+    if (b.kind !== 'table') return [];
+    const within = b.rows.flatMap((row) => row.flatMap((cell) => thingsIn(cell.content)));
+    return b.id ? [b.id, ...within] : within;
+  });
+}
+
 /** Names alike, whatever their case and spaces. */
 const alike = (a: string, b: string) =>
   a.replace(/\s+/g, ' ').trim().toLocaleLowerCase() ===
@@ -472,8 +484,12 @@ function retold(
       case 'table':
         return {
           ...b,
+          id: b.id && point(b.id),
           rows: b.rows.map((row) => row.map((cell) => ({ ...cell, content: list(cell.content) }))),
         };
+      case 'figure':
+      case 'equation':
+        return { ...b, id: b.id && point(b.id) };
       case 'row':
         return { ...b, items: list(b.items) };
       default:
@@ -525,6 +541,8 @@ export function makePortable(
   const name = (list: PortableElement[]) => {
     for (const e of list) {
       ids.set(e.id, how.keepIds && !p.yNodes.has(e.id) && !ids.has(e.id) ? e.id : newId());
+      // Two of one id could not be told apart where a box or a cross-reference points to one of them.
+      if (!how.keepIds) for (const id of thingsIn(e.text)) ids.set(id, newId());
       name(e.children);
     }
   };

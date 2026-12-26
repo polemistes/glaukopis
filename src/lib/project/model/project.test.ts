@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import * as Y from 'yjs';
 import type { Template } from '$lib/api/templates';
+import { writeBody } from './blocks';
 import type { HeldType } from './changing/held-types';
 import { Project, type Persistence, type Summary } from './project.svelte';
 import { fillBody, paragraph } from './text';
@@ -231,6 +232,29 @@ describe('working across the trees of the project', () => {
       'A, revised',
       'A1',
     ]);
+  });
+
+  it('a copy has images of its own, and a box that shows one of them shows that of the copy', () => {
+    const { p, root } = project();
+    const a = p.addChild(root, { title: 'A' })!;
+    const image = { extension: 'png', name: '', alt: '', width: 50 };
+    p.transact(() =>
+      writeBody(p.fragment(a, 'body')!, [
+        { kind: 'figure', id: 'f1', file: 'b'.repeat(64), ...image },
+      ]),
+    );
+    p.adjust(a, { on: 'box', box: 'b1', drawn: true, said: { carries: { figure: 'f1' } } });
+    const imageOf = (id: string) => (p.blocksOf(id)[0] as { id: string }).id;
+
+    const [copy] = p.copy([a], root);
+    expect(imageOf(a)).toBe('f1');
+    expect(imageOf(copy)).not.toBe('f1');
+    expect(p.adjustedIn(copy)[0].said).toEqual({ carries: { figure: imageOf(copy) } });
+    // So also where it takes the text of its original again.
+    p.setTitle(a, 'A, revised');
+    p.takeOriginal(copy);
+    expect(p.node(copy)!.title).toBe('A, revised');
+    expect(imageOf(copy)).not.toBe('f1');
   });
 
   it('a move to another tree under the project takes the branch along', () => {

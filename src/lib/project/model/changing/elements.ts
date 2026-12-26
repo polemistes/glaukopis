@@ -113,6 +113,26 @@ export function cloneNode(
   return n;
 }
 
+/** What a text has that is pointed to by an id of its own: an image, an equation, a table. */
+const THINGS = new Set(['figure', 'equation', 'tabular']);
+
+/**
+ * Gives what stands in a text that was copied ids of its own, since two of one id could not be told apart where a box or
+ * a cross-reference points to one of them. Each is put in `ids`, by the id it had.
+ */
+function renewThings(within: Y.XmlFragment | null, ids = new Map<string, string>()) {
+  for (const one of within?.toArray() ?? []) {
+    if (!(one instanceof Y.XmlElement)) continue;
+    const had = THINGS.has(one.nodeName) && one.getAttribute('id');
+    if (had) {
+      const id = newId();
+      ids.set(had, id);
+      one.setAttribute('id', id);
+    }
+    renewThings(one, ids);
+  }
+}
+
 /** Copies the links among a set of copied elements. */
 export function cloneLinks(p: Project, ids: Map<string, string>) {
   for (const l of p.links) {
@@ -510,9 +530,11 @@ export const elementChanges = {
         }
       }
       cloneLinks(this, map);
-      // The boxes of what was copied show the copies of the elements that they showed; and what a document type gave is
+      const things = new Map<string, string>();
+      for (const id of map.values()) renewThings(this.fragment(id, 'body'), things);
+      // The boxes of what was copied show the copies of the elements and images that they showed; and what a document type gave is
       // of the one that has the type, and is the writer's own where that was not copied with it.
-      const point = (id: string) => map.get(id) ?? id;
+      const point = (id: string) => map.get(id) ?? things.get(id) ?? id;
       for (const [old, id] of map) {
         const n = this.yNodes.get(id);
         const over = pathTo(tree, old).slice(0, -1);
@@ -607,6 +629,7 @@ export const elementChanges = {
           0,
           from.toArray().map((part) => (part as Y.XmlElement | Y.XmlText).clone()),
         );
+        renewThings(to);
       }
     });
     // Then it is no longer behind its original.

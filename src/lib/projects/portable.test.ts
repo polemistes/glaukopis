@@ -30,6 +30,12 @@ function write(p: Project, id: string, blocks: Block[]) {
   p.transact(() => writeBody(p.fragment(id, 'body')!, blocks));
 }
 
+/** The equations, the images and the tables of a text, by their ids. */
+const things = (blocks: Block[]) =>
+  blocks.flatMap((one) =>
+    one.kind === 'figure' || one.kind === 'equation' || one.kind === 'table' ? [one.id] : [],
+  );
+
 /** A text with much in it: notes, citations, formulas, figures, tables, verse, kinds. */
 function text(own: { passage: string; words: string }, pointsTo: string): Block[] {
   return [
@@ -228,11 +234,20 @@ describe('elements to another project', () => {
     // The text reads back as it was, the kinds being of the same ids.
     const [a1, a2] = d.p.tree().children.get(a)!;
     const text = d.p.blocksOf(a);
-    const point = (b: Block[]) => JSON.stringify(b).replaceAll(s.a1, 'A1').replaceAll(a1, 'A1');
+    const point = (b: Block[]) =>
+      things(b).reduce(
+        (all, id, i) => all.replaceAll(`"${id}"`, `"thing ${i}"`),
+        JSON.stringify(b).replaceAll(s.a1, 'A1').replaceAll(a1, 'A1'),
+      );
     expect(point(text)).toEqual(point(s.p.blocksOf(s.a)));
     // Words that point to what came with them point to it there, and to what did not as before.
     expect(JSON.stringify(text)).toContain(`"target":"${a1}"`);
     expect(JSON.stringify(d.p.blocksOf(a1))).toContain(`"target":"${s.outside}"`);
+    // An image, an equation and a table are others than those that they were copied from, and are pointed to as those were.
+    const [equation, image, table] = things(text);
+    expect(things(s.p.blocksOf(s.a))).toEqual(['e1', 'f1', 't1']);
+    expect(new Set([equation, image, table, 'e1', 'f1', 't1']).size).toBe(6);
+    expect(JSON.stringify(text)).toContain(`"target":"${image}"`);
     // So with a time.
     expect(d.p.node(a2)!.when).toEqual({ start: { after: a1 } });
 

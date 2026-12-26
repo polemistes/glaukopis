@@ -204,13 +204,13 @@ const plain = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
 const record = (value: unknown): value is Record<string, unknown> =>
   !!value && typeof value === 'object' && !Array.isArray(value);
 
-/** The same, where the elements that boxes carry are called what they are here: `is` where it is said itself what one carries. */
+/** The same, where the elements and the images that boxes carry are called what they are here: `is` where it is said itself what one carries. */
 export function pointed<T>(value: T, point: (id: string) => string, is = false): T {
   if (Array.isArray(value)) return value.map((of: unknown) => pointed(of, point)) as T;
   if (!record(value)) return value;
   const of = Object.entries(value).map(([name, one]): [string, unknown] => [
     name,
-    is && name === 'element' && typeof one === 'string'
+    is && (name === 'element' || name === 'figure') && typeof one === 'string'
       ? point(one)
       : pointed(one, point, name === 'carries'),
   ]);
