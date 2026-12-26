@@ -27,8 +27,8 @@ reads it.
 
 - **The names of nodes, marks and maps are what is stored.** They are not changed.
 - **A new block, mark or attribute raises `FORM`.** Else an earlier version takes it out of the
-  document for everyone. The number stands in the core and in the server as well, and tests hold
-  them alike. What came with a form is named in `form.ts` (`SINCE_MARKS`, `SINCE_NODES`).
+  document for everyone. The number stands in two places of the core as well
+  (`projectfile.rs`, `sync/mod.rs`), and tests hold them alike. What came with a form is named in `form.ts` (`SINCE_MARKS`, `SINCE_NODES`).
 - **A document that holds something of an earlier form that this schema has not** is not opened, and nothing is written in it
   (`holdsOldShape`): the editor would take it out for everyone.
 - The shared document keeps marks of words alone. A field, which has marks too, says them itself (`marks`).

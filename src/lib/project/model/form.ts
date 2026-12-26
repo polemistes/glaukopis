@@ -38,6 +38,9 @@ import * as Y from 'yjs';
  * The fifth came with captions that are paragraphs: a table without what was said
  * of it in it, and a row that has them among its things. The sixth came with words
  * that are made a target.
+ *
+ * The core has the same number in two places, `FORMAT` in `projectfile.rs` and
+ * `FORM` in `sync/mod.rs`, and both are raised with it.
  */
 export const FORM = 6;
 

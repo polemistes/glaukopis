@@ -53,9 +53,10 @@ pub fn notebook_refused(data: &DataDir) -> bool {
 /// exchange, and sends nothing of a project in a later form. The third is
 /// the notebook reshaped into snippets: a device of an earlier version stops
 /// when it meets the notebook of a device that has reshaped it. The fourth is
-/// the fields in a text, and the fifth the captions that are paragraphs, where
-/// a text has a table or things beside each other.
-pub const FORM: u32 = 5;
+/// the fields in a text, the fifth the captions that are paragraphs, where
+/// a text has a table or things beside each other, and the sixth the words that
+/// are made a target.
+pub const FORM: u32 = 6;
 
 /// What the system calls this device: offered as its name among the
 /// writer's devices, which the writer may change before it is sent
