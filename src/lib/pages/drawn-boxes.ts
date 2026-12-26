@@ -150,7 +150,8 @@ function isTheSame(project: Project, at: string, box: MapBox): boolean {
  * The letter in the middle of the text of a page, of what is `outside` what a
  * box names: of the running text where there is some, else of all that stands
  * on the page and not on others too; but not of what is there only since a box
- * was drawn for it, which is on this page whatever becomes of its text. A box that goes with it stands on the page
+ * was drawn for it, which is on this page whatever becomes of its text, while the running text
+ * in it is on another as soon as the box contains something else. A box that goes with it stands on the page
  * that has the greater part of that text, whatever comes before it. Nothing
  * where no word is there.
  */
@@ -166,10 +167,15 @@ function letterOf(
       .flatMap((thing) =>
         (thing.lines ?? []).flatMap((line) => line.words.map((word) => ({ thing, word }))),
       );
-  const running = words(map.boxes.filter((box) => box.carries === 'text'));
-  const all = running.length
-    ? running
-    : words(map.boxes.filter((box) => !isSame(box) && !box.drawn));
+  const running = map.boxes.filter((box) => box.carries === 'text');
+  const all = [
+    running.filter((box) => !box.drawn),
+    running,
+    map.boxes.filter((box) => !isSame(box) && !box.drawn),
+  ]
+    .map(words)
+    .find((some) => some.length);
+  if (!all) return null;
   const middle = all[Math.floor(all.length / 2)];
   if (!middle?.thing.place.element) return null;
   const { element, steps } = middle.thing.place;

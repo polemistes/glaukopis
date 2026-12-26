@@ -174,6 +174,27 @@ describe('what a box that is drawn is kept by', () => {
     expect(keptBy(project, PROJECT, both, 'nothing')).toMatchObject({ element: b });
   });
 
+  it('is no letter of the running text in a box that was drawn, which goes on elsewhere once that contains something else', () => {
+    const { project, a, b } = document();
+    const map = page([text(a, 0, 60, 3)]);
+    const drawn = {
+      ...map.boxes[0],
+      name: 'b1',
+      drawn: true,
+      things: [text(b, 1, 60), text(b, 2, 80), text(b, 3, 100)],
+    };
+    const both = { ...map, boxes: [...map.boxes, drawn] };
+    expect(keptBy(project, PROJECT, both, 'nothing')).toEqual({
+      element: a,
+      from: { steps: [{ block: 0 }], at: 3 },
+    });
+    // Where no other box has the text it is all there is to go by.
+    expect(keptBy(project, PROJECT, { ...both, boxes: [drawn] }, 'nothing')).toMatchObject({
+      element: b,
+      from: { steps: [{ block: 2 }] },
+    });
+  });
+
   it('is where a picture stands that it names, and the document on a page with nothing on it', () => {
     const { project, a, c } = document();
     const map = page([text(a, 4, 60)]);
