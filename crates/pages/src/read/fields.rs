@@ -129,6 +129,8 @@ pub struct Count {
     pub id: String,
     /// What stands before it in its paragraph, with one space where several or other ones were written.
     pub before: String,
+    /// As much of that as stands before the first number that a field says, which may be a letter, as that of an appendix.
+    pub words: String,
     /// How it is written, by an example.
     pub written: String,
     /// What it comes to in the order that the texts are written in, which is what it is where that is known.
@@ -147,8 +149,8 @@ impl Count {
     /// What it counts, as the writer calls that: what stands before the first number there, or before the stop where the
     /// number of a chapter would be.
     pub fn label(&self) -> &str {
-        let first = self.before.find(|c: char| c.is_numeric()).unwrap_or(self.before.len());
-        self.before[..first].trim_end_matches(|c: char| c.is_whitespace() || matches!(c, '.' | ':' | '-' | '–')).trim()
+        let first = self.words.find(|c: char| c.is_numeric()).unwrap_or(self.words.len());
+        self.words[..first].trim_end_matches(|c: char| c.is_whitespace() || matches!(c, '.' | ':' | '-' | '–')).trim()
     }
 
     /// How a number is written by it.
@@ -426,6 +428,8 @@ impl<'a> Reader<'a> {
             return;
         }
         let mut before = String::new();
+        // How much of that stands before the first number that a field says.
+        let mut words: Option<usize> = None;
         let mut at = 0;
         for (i, inline) in line.iter().enumerate() {
             match inline {
@@ -440,12 +444,14 @@ impl<'a> Reader<'a> {
                 }
                 Inline::Field { says: Says::Count, id, written, before: own, after, .. } => {
                     before.push_str(own);
+                    let words = *words.get_or_insert(before.len());
                     let written = written.as_deref().map(str::trim).filter(|w| !w.is_empty()).unwrap_or("1");
                     let count = Count {
                         place: place(),
                         at,
                         id: id.clone(),
                         before: single_spaced(&before),
+                        words: single_spaced(&before[..words]),
                         written: written.to_owned(),
                         text: self.settled[n].within,
                         element: n,
@@ -459,7 +465,11 @@ impl<'a> Reader<'a> {
                     if let Some(Ok(said)) = self.said(n, *says, of.as_deref())
                         && !said.trim().is_empty()
                     {
-                        [own, &said, after].iter().for_each(|words| before.push_str(words));
+                        before.push_str(own);
+                        if *says == Says::Number {
+                            words.get_or_insert(before.len());
+                        }
+                        [&said, after].iter().for_each(|words| before.push_str(words));
                     }
                 }
                 _ => {}

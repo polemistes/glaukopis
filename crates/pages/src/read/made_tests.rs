@@ -9,7 +9,9 @@ use crate::page_tests::made_of;
 use crate::set::flow_tests::{look_at, prose, small, with};
 use crate::tell::in_files::Byline;
 use glaukopis_document::fixtures::{captioned, cite, count, counted, loose, marked, para, reference, text};
-use glaukopis_document::{About, Block, Cell as Written, Contributor, Document, Inline, Made, Role, Table as Rows};
+use glaukopis_document::{
+    About, Block, Cell as Written, Contributor, Document, Inline, Made, Role, Says, Table as Rows,
+};
 
 const STYLE: &str = "chicago-author-date";
 const NUMBERS: &str = "ieee";
@@ -232,6 +234,34 @@ fn what_has_a_number_and_no_name_is_in_the_contents_by_its_number() {
         lines(&read, "Contents"),
         // What stands in one without a name stands as deep as in any other: here a section.
         ["contents-1| Figure I>00", "contents-2| Within>00", "contents-1| Figure II>00"]
+    );
+}
+
+#[test]
+fn a_list_has_what_is_counted_with_the_letter_of_an_appendix_too() {
+    let table = |words: &str| {
+        let mut number = Inline::field(Says::Number);
+        if let Inline::Field { of, .. } = &mut number {
+            *of = Some("chapter".into());
+        }
+        let caption = vec![text("Table "), number, text("."), count("", "1"), text(&format!(" {words}"))];
+        let cell = Written { content: vec![para(vec![text("It was so.")])], ..Default::default() };
+        captioned(Block::Table(Rows { rows: vec![vec![cell]], ..Default::default() }), caption)
+    };
+    let doc = tree("Tables : list-of-tables\nOne\nMore : appendix", |n| match n {
+        1 => loose(vec![table("What it ate.")]),
+        2 => loose(vec![table("Where it slept."), table("When.")]),
+        _ => vec![],
+    });
+    let design = in_parts(json!({"levels": ["chapter"], "styles": {"heading-appendix": {"sign": "A."}}}));
+    let read = read(&doc, &design);
+    assert_eq!(
+        lines(&read, "Tables"),
+        [
+            "list-of-tables| Table 1.1 What it ate.>00",
+            "list-of-tables| Table A.1 Where it slept.>00",
+            "list-of-tables| Table A.2 When.>00",
+        ]
     );
 }
 
