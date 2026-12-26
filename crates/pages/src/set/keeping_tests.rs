@@ -5,13 +5,14 @@ use serde_json::json;
 
 use super::book::Book;
 use super::book_tests::chapters;
-use super::flow::{Of, Stands};
-use super::flow_tests::small;
+use super::flow::{Of, Put, Stands};
+use super::flow_tests::{prose, say, small};
 use super::keeping::Why;
+use super::paging::Page;
 use crate::read::adjusting::{Adjusted, Nearer, On, There};
 use crate::read::design::Design;
 use crate::read::reading::Read;
-use crate::read::reading_tests::read_whole;
+use crate::read::reading_tests::{read_whole, section};
 use crate::read::settings::Begins;
 use crate::tell::told::told;
 use glaukopis_base::testing::side_by_side;
@@ -171,7 +172,7 @@ fn kept_pages_after_a_change_are_as_if_all_were_made_from_the_start() {
 }
 
 /// Lines of the running text on a page.
-fn lines_on(page: &super::paging::Page) -> usize {
+fn lines_on(page: &Page) -> usize {
     let things = page.text().flat_map(|piece| &piece.filled.things);
     things.filter(|put| matches!(put.of, Of::Item(_)) && matches!(put.what, Stands::Line(_))).count()
 }
@@ -231,7 +232,7 @@ fn a_division_does_not_end_with_fewer_lines_alone_than_it_may_where_a_page_befor
                     let stamps: Vec<u64> = told(&book, &[]).pages.iter().map(|p| p.stamp).collect();
                     assert_eq!((otherwise(&same, &stamps), of(&same)), (0, of(&book)), "at {width} by {height}");
                 }
-                let alone_on = |p: &&super::paging::Page| p.ending.before == 0 && p.ending.after == 0;
+                let alone_on = |p: &&Page| p.ending.before == 0 && p.ending.after == 0;
                 for page in pages.iter().filter(alone_on).filter(|p| !p.given.is_empty()) {
                     let aim = page.aimed.expect("a page given lines had somewhere to end");
                     assert_eq!((page.next.at.item, page.next.at.at), (aim.item, aim.at));
@@ -343,7 +344,7 @@ fn a_sentence_put_in_is_made_up_for_on_its_page() {
 #[test]
 fn pages_of_one_height_are_kept_as_they_were() {
     let mut design = small(240.0, 300.0, json!({}));
-    super::flow_tests::say(&mut design, json!({"even": true}));
+    say(&mut design, json!({"even": true}));
     let doc = crate::read::reading_tests::of((0..4).flat_map(super::flow_tests::chapter).collect());
     let before = Book::new(read(&doc, &design, &Nearer::default()), design.clone());
     let stamps: Vec<u64> = told(&before, &[]).pages.iter().map(|p| p.stamp).collect();
@@ -388,10 +389,10 @@ fn made_up(doc: &Document, design: &Design, keep: &Nearer, stamps: &[u64], times
 fn pages_are_kept_where_two_texts_are_tied() {
     let mut design = design();
     let beside = crate::laid_tests::element("c", json!({"top": 380, "height": 90}));
-    super::flow_tests::say(&mut design, json!({"boxes": {"text": {"height": 360}, "c": beside}}));
+    say(&mut design, json!({"boxes": {"text": {"height": 360}, "c": beside}}));
     let mut doc = chapters(2);
-    let comments = (0..12).map(|n| super::flow_tests::prose(20 + n * 7 % 40, n)).collect();
-    doc.sections.push(crate::read::reading_tests::section("c", 1, "", comments));
+    let comments = (0..12).map(|n| prose(20 + n * 7 % 40, n)).collect();
+    doc.sections.push(section("c", 1, "", comments));
     let first = doc.sections[0].element.clone().unwrap();
     let half = |id: &str, of: &str, with: &str, block: u32| {
         let at = |at: u32| json!({"steps": [{"block": block}], "at": at});
@@ -407,4 +408,74 @@ fn pages_are_kept_where_two_texts_are_tied() {
     let same = Book::new(read(&doc, &design, &keep), design.clone());
     assert_eq!(otherwise(&same, &stamps), 0, "nothing was changed");
     assert_eq!(made_up(&doc, &design, &keep, &stamps, 24), (true, true));
+}
+
+/// Two pages that face each other and do not end at one height by their lines have a paragraph a line longer or
+/// shorter, or more room about what stands between the paragraphs on the shorter: as much in each place, half a line at
+/// the most, and none where the lines stand on a grid. Kept so they are as they were.
+#[test]
+fn facing_pages_end_at_one_height_by_a_line_given_or_by_the_room_about_headings_and_equations() {
+    let sections = (0..80).map(|n| {
+        let mut blocks: Vec<Block> = (0..3 + n % 5).map(|k| prose(6 + (n * 31 + k * 47) % 120, n + k)).collect();
+        if n % 3 == 0 {
+            blocks.insert(2, Block::Equation { id: format!("q{n}"), tex: "\\sum_{i=1}^n i".into(), align: None });
+        }
+        section(&format!("e{n}"), if n % 9 == 0 { 1 } else { 2 }, "A name", blocks)
+    });
+    let doc = Document { language: Some("en".into()), sections: sections.collect(), ..Default::default() };
+    let design = |more: serde_json::Value, grid: bool| {
+        let styles = json!({
+            "heading-1": {"begins": "page"}, "heading-2": {"begins": "text", "before": 17, "after": 6},
+            "text": {"grid": grid},
+        });
+        let mut design = small(300.0, 420.0, styles);
+        say(&mut design, more);
+        design
+    };
+    let made = |design: &Design, nearer: &Nearer| Book::new(read(&doc, design, nearer), design.clone());
+    // Of the pairs of pages that the text goes on after, how many do not end at one height.
+    let uneven = |book: &Book| {
+        let goes_on = |p: &Page| p.next.begins == Begins::Text && !book.flow.is_done(&p.next.at);
+        let last = |p: &Page| p.text().flat_map(|piece| &piece.filled.things).map(|put| put.y).fold(0.0, f64::max);
+        let pairs = book.pages.windows(2).filter(|two| book.design.opens(two[0].number) && two.iter().all(goes_on));
+        pairs.fold((0, 0), |(all, apart), two| {
+            (all + 1, apart + usize::from((last(&two[0]) - last(&two[1])).abs() > 1.0))
+        })
+    };
+    // How far the first line after each name stands from it, and by how much that grew on its page.
+    let rooms = |book: &Book| {
+        let mut out = Vec::new();
+        for piece in book.pages.iter().flat_map(Page::text) {
+            for two in piece.filled.things.windows(2) {
+                let is_name = |put: &Put| matches!(put.of, Of::Item(item) if book.flow.read.items[item].opens);
+                if is_name(&two[0]) && !is_name(&two[1]) && book.flow.look(two[0].of).size < 16.0 {
+                    out.push((two[1].y - two[0].y, piece.space.grows));
+                }
+            }
+        }
+        out
+    };
+    let as_they_come = made(&design(json!({"even": false}), false), &Nearer::default());
+    let level = made(&design(json!({"even": true}), false), &Nearer::default());
+    let ((all, apart), (_, left)) = (uneven(&as_they_come), uneven(&level));
+    let given: Vec<(i32, Why)> = level.pages.iter().flat_map(|p| &p.given).map(|&(_, more, why)| (more, why)).collect();
+    let usual = rooms(&as_they_come)[0].0;
+    let grown = rooms(&level).into_iter().filter(|(_, grows)| *grows > 0.0).count();
+    eprintln!("of {all} pairs {apart} do not end at one height, and {left}: {given:?}, more room about {grown} names");
+    assert!(left * 5 < apart && grown > 0);
+    assert!(
+        given.contains(&(1, Why::Even)) && given.contains(&(-1, Why::Even)) && given.iter().all(|g| g.1 == Why::Even)
+    );
+    assert!(as_they_come.pages.iter().all(|p| p.given.is_empty()));
+    for (room, grows) in rooms(&as_they_come).into_iter().chain(rooms(&level)) {
+        assert!((room - usual - grows).abs() < 0.01 && (0.0..7.02).contains(&grows), "{room} for {usual} and {grows}");
+    }
+    let on_grid = made(&design(json!({"even": true, "grid": 14}), true), &Nearer::default());
+    assert!(on_grid.pages.iter().flat_map(Page::text).all(|piece| piece.space.grows == 0.0));
+    for book in [&level, &on_grid] {
+        let same = made(&book.design, &kept(book));
+        let stamps: Vec<u64> = told(book, &[]).pages.iter().map(|p| p.stamp).collect();
+        assert_eq!(otherwise(&same, &stamps), 0, "nothing was changed");
+        assert!(same.pages.iter().zip(&book.pages).all(|(a, b)| a.given == b.given));
+    }
 }

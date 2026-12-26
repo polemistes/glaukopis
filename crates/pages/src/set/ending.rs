@@ -255,7 +255,7 @@ impl Maker<'_> {
     }
 
     /// A paragraph was given no line on its page, and was not asked for one by the writer.
-    fn is_free(&self, page: &Page, item: usize) -> bool {
+    pub(super) fn is_free(&self, page: &Page, item: usize) -> bool {
         self.flow.look(Of::Item(item)).more_lines == 0 && !page.given.iter().any(|(given, ..)| *given == item)
     }
 

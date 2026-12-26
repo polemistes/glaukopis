@@ -594,6 +594,9 @@ pages-kept-wider = Side { $page }: et avsnitt satt ørlite løsere, én linje me
 # De samme to, gjort for at en linje eller to på slutten av et kapittel, eller av noe annet som slutter før en ny side, ikke blir stående alene øverst på neste side.
 pages-kept-closer-end = Side { $page }: et avsnitt satt ørlite tettere, én linje mindre, så ingen siste side har for få linjer
 pages-kept-wider-end = Side { $page }: et avsnitt satt ørlite løsere, én linje mer, så ingen siste side har for få linjer
+# De samme to, gjort for at teksten på to motstående sider skal slutte i samme høyde.
+pages-kept-closer-even = Side { $page }: et avsnitt satt ørlite tettere, én linje mindre, så de motstående sidene slutter i samme høyde
+pages-kept-wider-even = Side { $page }: et avsnitt satt ørlite løsere, én linje mer, så de motstående sidene slutter i samme høyde
 # Sidene kunne ikke holdes der de var: nå begynner de et annet sted i teksten.
 pages-kept-moved = Sidene { $first } til { $last } har flyttet seg
 pages-kept-moved-one = Side { $page } har flyttet seg

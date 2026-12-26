@@ -499,6 +499,21 @@ impl Measured {
         let close = self.close(rooms);
         // Where all the rooms that come are alike, it is of no account which line it is: unless so many are wanted.
         let last = if count.is_some() { usize::MAX } else { rooms.len() - 1 };
+        // Where so many lines are wanted, how much the first of them hold, with what may hang outside each: a line that
+        // leaves more to those after it than they can hold is on no way to that. Else every number of lines that there
+        // are words for would be looked at up to every place, which took fifty times as long.
+        let outside = look.size - want.first.unwrap_or(0.0).min(look.indent_hanging).min(0.0);
+        let mut held = vec![want.beside.1];
+        for line in 0..count.unwrap_or(0) {
+            held.push(held[line] + room(line).width + outside);
+        }
+        let all = self.sums[want.stop.map_or(self.sums.len() - 1, |stop| self.first_at(stop))];
+        let leads_on = |line: usize, from: usize| {
+            let Some(count) = count else { return true };
+            let from = self.sums[from];
+            let closer = all.closer - from.closer + gives[gives.len() - 1].0 * (all.letters - from.letters);
+            line <= count && (all.tabs > 0 || all.width - from.width - closer <= held[count] - held[line] + 0.01)
+        };
         struct Node {
             at: usize,
             line: usize,
@@ -515,12 +530,13 @@ impl Measured {
         for (n, end) in ends.iter().enumerate() {
             let to = self.first_at(end.at);
             let hyphen = end.hyphen.then_some(end.width);
+            let begins_next = self.first_at(end.next);
             // The best for each number of lines so far.
             let mut best: Vec<(usize, f64, usize, Line)> = Vec::new();
             let mut gone = Vec::new();
             for (k, &from) in live.iter().enumerate() {
                 let node = &nodes[from];
-                if node.at >= end.next && !(end.must && node.at == end.at) {
+                if node.at >= end.next && !(end.must && node.at == end.at) || !leads_on(node.line + 1, begins_next) {
                     continue;
                 }
                 let begin = firsts[from];
@@ -657,7 +673,7 @@ impl Measured {
             }
             for (line, cost, from, made) in best {
                 live.push(nodes.len());
-                firsts.push(self.first_at(end.next));
+                firsts.push(begins_next);
                 nodes.push(Node { at: end.next, line, cost, from, carry: made.carry, made: Some(made) });
             }
         }

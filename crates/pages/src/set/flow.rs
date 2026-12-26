@@ -256,6 +256,9 @@ pub struct Space {
     /// No picture is higher than this, where it is said: as high as the room was where text is set in a larger one to
     /// be made smaller.
     pub pictures: Option<f64>,
+    /// The room over and under each heading, and each image, table and equation between the lines, is so much more than
+    /// it would be, for the page to end where the one that it faces does (`Maker::levelled`).
+    pub grows: f64,
 }
 
 /// What a thing in a box is of: one of the row, by its number in
@@ -427,6 +430,8 @@ pub struct Filled {
     pub lines: usize,
     /// The thing that stands turned a quarter here, by itself (`quarter.rs`).
     pub turned: Option<usize>,
+    /// In how many places the room about headings and what is hung could grow ([`Space::grows`]).
+    pub places: usize,
 }
 
 impl Filled {
@@ -1155,6 +1160,20 @@ impl Flow {
             Some(between) if paired || self.kind(a) == self.kind(b) => between,
             _ => over.after.max(under.before),
         }
+    }
+
+    /// The same in a box where that about headings and what is hung is more than it would be ([`Space::grows`]).
+    pub(super) fn between_in(&self, a: Of, b: Of, space: &Space) -> f64 {
+        self.between(a, b) + if space.grows > 0.0 && self.grows_between(a, b) { space.grows } else { 0.0 }
+    }
+
+    /// One of two things after one another is the name of an element, or an image, a table or an equation.
+    pub(super) fn grows_between(&self, a: Of, b: Of) -> bool {
+        let grows = |n: usize| {
+            self.read.items[n].place.steps == [Step::Name]
+                || matches!(self.blocks[n].kind, Kind::Hung { .. } | Kind::Whole { .. })
+        };
+        a.item() != b.item() && (grows(a.item()) || grows(b.item()))
     }
 
     /// Two things after one another stand on one ground, which goes on between them.

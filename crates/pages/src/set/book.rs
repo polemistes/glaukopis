@@ -230,12 +230,15 @@ impl Book {
                 {
                     // A page that was made to end somewhere is to be so still (`keeping.rs`).
                     let aimed = |page: &Page| page.aimed.map(|aim| Some((moved.item(aim.item)?, aim.at, aim.why)));
-                    let aim = maker.kept_after(number, &state.at).map(|k| (k.item, k.at));
-                    let aims = |page: &Page| match aimed(page) {
-                        None => aim.is_none(),
-                        Some(None) => false,
-                        Some(Some((item, at, Why::End))) => aim.is_none_or(|aim| aim == (item, at)),
-                        Some(Some((item, at, Why::Kept))) => aim == Some((item, at)),
+                    let aims = |page: &Page, number: usize| {
+                        let Some(from) = moved.at(&page.from.at) else { return false };
+                        let aim = maker.kept_after(number, &from).map(|k| (k.item, k.at));
+                        match aimed(page) {
+                            None => aim.is_none(),
+                            Some(None) => false,
+                            Some(Some((item, at, Why::End | Why::Even))) => aim.is_none_or(|aim| aim == (item, at)),
+                            Some(Some((item, at, Why::Kept))) => aim == Some((item, at)),
+                        }
                     };
                     let is_there = |looked: &[(usize, usize)], missed: &[Carries]| {
                         looked.iter().all(|l| moved.keeps(l)) && missed.iter().all(|of| maker.named_by(of).is_none())
@@ -246,7 +249,8 @@ impl Book {
                         && is_said_so(page.number, number)
                         && is_said_so(page.number + 1, number + 1)
                         && (number > 1) == (page.number > 1)
-                        && aims(&page)
+                        && aims(&page, number)
+                        && facing.is_none_or(|page| aims(page, number + 1))
                         && maker.at_left(page.number) == maker.at_left(number)
                         && is_there(&page.looked, &page.missed)
                         && [Some(&page), facing]

@@ -611,6 +611,7 @@ fn what_is_sent_is_what_the_interface_declares() {
                     given: vec![
                         Given { at: Spot { place: text_place.clone(), at: 0 }, lines: -1, why: Why::Kept },
                         Given { at: Spot { place: text_place.clone(), at: 0 }, lines: 1, why: Why::End },
+                        Given { at: Spot { place: text_place.clone(), at: 0 }, lines: 1, why: Why::Even },
                     ],
                     moved: true,
                     waits: Vec::new(),

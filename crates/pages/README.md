@@ -98,7 +98,9 @@ told.
    work, and what was measured before a change is kept.
 6. **Pages, one after another** (`paging.rs`, `pages` and `Maker::opening`): a page
    is made from the *state* that the one before it left. Two pages that face each
-   other are made together.
+   other are made together, several times over where they are to end at one height and do not (`Maker::levelled`): a
+   line or two shorter, then with a paragraph on one of them a line longer or shorter, then with more room about
+   headings and what is hung (`Space::grows`).
    - `filling.rs` fills the boxes of one page: first what is known to stand there,
      then the running text; and once more where something came to be in the way. A text goes round what others give room for,
      but not what lies behind its box: it stands on that (`in_its_way`). Where its own box has a shape, what is outside

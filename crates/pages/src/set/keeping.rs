@@ -43,6 +43,8 @@ pub enum Why {
     Kept,
     /// A division would else end with a line or two on a page of their own.
     End,
+    /// Two pages that face each other would else not end at one height.
+    Even,
 }
 
 /// Where a page is to end: the place in the row where the next is to begin, and why.
@@ -74,7 +76,7 @@ pub(super) enum Left {
     Unknown,
 }
 
-/// A paragraph of more lines than so many is not given a line for a division that would end with lines alone.
+/// A paragraph of more lines than so many is given a line only for a page that is kept.
 const LONGEST: i64 = 24;
 
 /// So many paragraphs of a page are tried at most.
@@ -91,7 +93,7 @@ pub(super) fn lines_of(page: &Page, item: usize) -> usize {
 }
 
 /// The last line of a paragraph stands on a page.
-fn ends_on(page: &Page, item: usize) -> bool {
+pub(super) fn ends_on(page: &Page, item: usize) -> bool {
     let lines = page.text().flat_map(|piece| &piece.filled.things);
     lines
         .into_iter()
@@ -299,7 +301,8 @@ impl Maker<'_> {
     /// Its lines chosen anew to come to one more or fewer is what costs most
     /// in all of this, and the more so the longer it is: for a division that
     /// would end with lines alone, which is tried wherever a page comes before
-    /// one, a paragraph of more than so many lines is not asked (`LONGEST`).
+    /// one, and for two pages that do not end at one height, a paragraph of more
+    /// than so many lines is not asked (`LONGEST`).
     pub(super) fn gives(&self, page: &Page, item: usize, more: i32, why: Why) -> bool {
         let begins = |piece: &&super::paging::Piece| {
             piece.filled.things.iter().any(|put| put.of == Of::Item(item) && matches!(put.what, Stands::Line(_)))
@@ -310,7 +313,7 @@ impl Maker<'_> {
             self.flow.lines(Of::Item(item), (0, Carry::default()), piece.space.width, Bounds::default()).len() as i64
         };
         let without = count(&[]);
-        if why == Why::End && without > LONGEST {
+        if why != Why::Kept && without > LONGEST {
             return false;
         }
         let gives = count(&[(item, more)]) - without == i64::from(more);

@@ -18,12 +18,13 @@ use super::around::LEAST;
 use super::ending::{Ending, Made};
 use super::filling::carries;
 use super::flow::{At, Filled, Flow, Owed, Put, Rest, Space, Stands, State};
-use super::keeping::{Aim, Why};
+use super::keeping::{self, Aim, Why};
 use super::onward::{self, Onward, Words};
 use super::rows::Way;
 use super::same::{self, Same};
 use crate::read::adjusting::DRAWN;
 use crate::read::adjusting::Follows;
+use crate::read::adjusting::Kept;
 use crate::read::carried::{Pages, Unit};
 use crate::read::design::{Design, Notes, TEXT};
 use crate::read::letters;
@@ -33,6 +34,8 @@ use crate::read::sheet::{BoxDesign, By, Carries, PageDesign, Rect, Waits, in_ord
 
 /// How many lines shorter than they may be two pages are made at most, to end at one height.
 const SHORTER: usize = 2;
+/// Two heights that are no further from each other than this are seen as one.
+pub(super) const SEEN: f64 = 0.5;
 
 /// A page: what stands on it, and the state it begins in.
 #[derive(Debug, Clone, PartialEq)]
@@ -446,6 +449,44 @@ pub(super) struct Even {
     pub lead: Option<Lead>,
     /// How much another that goes on came out otherwise.
     pub apart: f64,
+    /// How much shorter that of the others came out that goes the furthest down.
+    pub least: f64,
+    /// The room about headings and what is hung may grow for one that is shorter to go as far down as the first, and
+    /// for the first to go so far as is said.
+    pub grows: bool,
+    pub first: Option<f64>,
+}
+
+/// How two pages that face each other are made, for them to end at one height.
+#[derive(Debug, Clone, Copy, Default)]
+struct How {
+    /// So many lines shorter than they may be.
+    less: usize,
+    /// A paragraph on one of them is set so many lines longer, or shorter.
+    given: Option<(usize, i32)>,
+    /// The room about headings and what is hung grows, and on the first of them for it to be so much shorter.
+    grows: bool,
+    first: Option<f64>,
+}
+
+/// What they came to.
+struct Came {
+    how: How,
+    drafts: Vec<Draft>,
+    /// Both are to end at one height, and end so far from each other.
+    both: bool,
+    apart: f64,
+    /// How much shorter the second is than it may be, where the first is shorter still.
+    least: Option<f64>,
+    /// How many of them have a division end after them with fewer lines than may stand alone.
+    alone: usize,
+}
+
+impl Came {
+    /// Nearer to one height than others, and with no more divisions that end with too few lines.
+    fn is_better(&self, than: &Came) -> bool {
+        self.alone < than.alone || self.alone == than.alone && self.apart < than.apart - SEEN
+    }
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -874,44 +915,146 @@ impl<'a> Maker<'a> {
 
     /// The pages seen together, at one height where they are to be.
     pub(super) fn evened(&self, number: usize, from: &State) -> Vec<Page> {
-        let alone = |number: usize, from: &State| {
-            let make = |less: usize| {
-                let mut even = Even { less, ..Even::default() };
-                let draft = self.page(number, from, &mut even);
-                (vec![draft], even.apart)
-            };
-            self.best(&make)
-        };
         if !self.design.opens(number) {
-            return vec![self.after(&alone(number, from)[0])];
+            return vec![self.after(&self.alone(number, from)[0])];
         }
-        let facing = |less: usize| {
+        // Where the pages are kept, those are taken that end where they did: as they would come out if they were not
+        // kept, and else by themselves before any that lines were given for.
+        let kept = |kept: &Kept| kept.page == number + 1 || kept.page == number + 2;
+        if self.free.get() || !self.flow.read.kept.iter().any(kept) {
+            return self.levelled(number, from).iter().map(|draft| self.after(draft)).collect();
+        }
+        self.free.set(true);
+        let free = self.levelled(number, from);
+        self.free.set(false);
+        if self.off_kept(&free).0 == 0 {
+            let mut pages: Vec<Page> = free.iter().map(|draft| self.after(draft)).collect();
+            pages.iter_mut().for_each(|page| self.is_kept(page));
+            return pages;
+        }
+        self.best_kept(number, from).iter().map(|draft| self.after(draft)).collect()
+    }
+
+    /// A page by itself, or one of two that are not made as high as each other.
+    fn alone(&self, number: usize, from: &State) -> Vec<Draft> {
+        self.best(&|less: usize| {
             let mut even = Even { less, ..Even::default() };
-            let left = self.page(number, from, &mut even);
-            // Only where each has one box for the text are the two alike.
-            let both = left.sheet.page.even && left.sheet.texts() == 1 && self.goes_on(&left.page);
-            let both = both && left.page.next.between.is_empty();
-            let lefts = if both || even.apart < self.text.line / 2.0 { vec![left] } else { alone(number, from) };
-            let next = self.after(&lefts[0]).next;
-            if self.is_done(&next) {
-                return (lefts, 0.0);
-            }
-            if !both {
-                return (lefts.into_iter().chain(alone(number + 1, &next)).collect(), 0.0);
-            }
-            let right = self.page(number + 1, &next, &mut even);
-            (lefts.into_iter().chain([right]).collect(), even.apart)
-        };
-        // Where the pages are kept, those are taken that end where they did, and by themselves before any that lines were
-        // given for.
-        let kept = self.flow.read.kept.iter().any(|kept| kept.page == number + 1 || kept.page == number + 2);
-        let best = if kept { self.best_kept(&facing) } else { self.best(&facing) };
-        best.iter().map(|draft| self.after(draft)).collect()
+            let draft = self.page(number, from, &mut even);
+            (vec![draft], even.apart)
+        })
+    }
+
+    /// Two pages that face each other, made in some way.
+    fn facing(&self, number: usize, from: &State, how: How) -> Came {
+        let asked = self.asked.borrow().clone();
+        if let Some((item, more)) = how.given {
+            self.ask(asked.iter().copied().chain([(item, more, Why::Even)]).collect());
+        }
+        let mut came = self.facing_so(number, from, how);
+        if how.given.is_some() {
+            self.ask(asked);
+        }
+        if came.both {
+            let ends_alone = |draft: &&Draft| matches!(self.left(&draft.page, 0), keeping::Left::Lines { .. });
+            came.alone = came.drafts.iter().filter(ends_alone).count();
+        }
+        came
+    }
+
+    fn facing_so(&self, number: usize, from: &State, how: How) -> Came {
+        let How { less, grows, first, .. } = how;
+        let mut even = Even { less, grows, first, least: f64::INFINITY, ..Even::default() };
+        let left = self.page(number, from, &mut even);
+        // Only where each has one box for the text are the two alike.
+        let both = left.sheet.page.even && left.sheet.texts() == 1 && self.goes_on(&left.page);
+        let both = both && left.page.next.between.is_empty();
+        let mut came = Came { how, drafts: Vec::new(), both, apart: 0.0, least: None, alone: 0 };
+        came.drafts = if both || even.apart < self.text.line / 2.0 { vec![left] } else { self.alone(number, from) };
+        let next = self.after(&came.drafts[0]).next;
+        if self.is_done(&next) {
+            came.both = false;
+            return came;
+        }
+        if !both {
+            came.drafts.extend(self.alone(number + 1, &next));
+            return came;
+        }
+        came.drafts.push(self.page(number + 1, &next, &mut even));
+        came.apart = even.apart;
+        came.least = even.lead.map(|lead| lead.short).filter(|short| even.least < *short).map(|_| even.least);
+        came
     }
 
     /// A page as it was made.
     fn after(&self, draft: &Draft) -> Page {
         draft.page.clone()
+    }
+
+    /// Two pages that face each other, at one height where they are to be and can: as high as they may be, or a line or
+    /// two less; else with a paragraph on one of them set a line longer or shorter; else with more room about what
+    /// stands between the paragraphs on the shorter. Where nothing of that brings them there, they are those that come
+    /// nearest.
+    fn levelled(&self, number: usize, from: &State) -> Vec<Draft> {
+        let near = self.text.line / 2.0;
+        let mut made: Vec<Came> = Vec::new();
+        for less in 0..=SHORTER {
+            made.push(self.facing(number, from, How { less, ..How::default() }));
+            if made[less].apart < near && made[less].alone == 0 {
+                break;
+            }
+        }
+        let best = (1..made.len()).fold(0, |best, n| if made[n].is_better(&made[best]) { n } else { best });
+        if !made[best].both || made[best].apart <= SEEN || !self.flow.ties.is_empty() {
+            return made.swap_remove(best).drafts;
+        }
+        let mut given: Option<Came> = None;
+        if made[best].apart >= near {
+            let ways =
+                made.iter().flat_map(|came| self.may_level(&came.drafts).map(move |paragraph| (came, paragraph)));
+            for (came, paragraph) in ways {
+                let now = self.facing(number, from, How { given: Some(paragraph), ..came.how });
+                let better = now.both && now.is_better(given.as_ref().unwrap_or(&made[best]));
+                if better && gave_a_line(&came.drafts, &now.drafts, paragraph) {
+                    let is_level = now.apart < near;
+                    given = Some(now);
+                    if is_level {
+                        break;
+                    }
+                }
+            }
+        }
+        let best = given.unwrap_or_else(|| made.swap_remove(best));
+        if best.apart <= SEEN {
+            return best.drafts;
+        }
+        self.grown_to_one_height(number, from, &best, &made).unwrap_or(best).drafts
+    }
+
+    /// Two pages that end at one height by more room about headings and about images, tables and equations on the
+    /// shorter: so as they came nearest to it, or where that is not near, in one of the other ways.
+    fn grown_to_one_height(&self, number: usize, from: &State, best: &Came, others: &[Came]) -> Option<Came> {
+        let near = best.apart < self.text.line / 2.0;
+        let others = others.iter().filter(|_| !near).map(|came| came.how);
+        [best.how].into_iter().chain(others).find_map(|how| {
+            let mut came = self.facing(number, from, How { grows: true, ..how });
+            if let Some(least) = came.least.filter(|_| came.apart > SEEN) {
+                came = self.facing(number, from, How { grows: true, first: Some(least), ..how });
+            }
+            (came.both && came.apart <= SEEN && came.alone <= best.alone).then_some(came)
+        })
+    }
+
+    /// The paragraphs that may be set a line longer or shorter for two pages to end at one height, and by how much: on
+    /// the second of them, which leaves the first as it is, and then on the first; of each page one that stands wholly
+    /// on it each way, as all others of it have its foot come to the same.
+    fn may_level<'b>(&'b self, drafts: &'b [Draft]) -> impl Iterator<Item = (usize, i32)> + 'b {
+        let ways = drafts.iter().rev().flat_map(|draft| [(&draft.page, 1), (&draft.page, -1)]);
+        ways.filter_map(|(page, more)| {
+            let asked = |item: &usize| self.asked.borrow().iter().any(|(of, ..)| of == item);
+            let may = |item: &usize| keeping::ends_on(page, *item) && !asked(item) && self.is_free(page, *item);
+            let gives = |item: &usize| may(item) && self.gives(page, *item, more, Why::Even);
+            self.may_give(page).into_iter().find(gives).map(|item| (item, more))
+        })
     }
 
     /// The pages that come nearest to one height: as high as they may be, or
@@ -931,20 +1074,24 @@ impl<'a> Maker<'a> {
     }
 
     /// Of two pages that are kept, those that are nearest to how they were, and then to one height.
-    fn best_kept(&self, make: &dyn Fn(usize) -> (Vec<Draft>, f64)) -> Vec<Draft> {
-        let mut best: Option<((usize, usize), f64, Vec<Draft>)> = None;
+    fn best_kept(&self, number: usize, from: &State) -> Vec<Draft> {
+        let mut best: Option<((usize, usize), Came)> = None;
         for less in 0..=SHORTER {
-            let (drafts, apart) = make(less);
-            let off = self.off_kept(&drafts);
-            let nearer = |b: &((usize, usize), f64, Vec<Draft>)| off < b.0 || off == b.0 && apart < b.1 - 0.5;
+            let came = self.facing(number, from, How { less, ..How::default() });
+            let off = self.off_kept(&came.drafts);
+            let nearer = |b: &((usize, usize), Came)| off < b.0 || off == b.0 && came.apart < b.1.apart - SEEN;
+            let level = came.apart < self.text.line / 2.0;
             if best.as_ref().is_none_or(nearer) {
-                best = Some((off, apart, drafts));
+                best = Some((off, came));
             }
-            if off == (0, 0) && apart < self.text.line / 2.0 {
+            if off == (0, 0) && level {
                 break;
             }
         }
-        best.map_or_else(Vec::new, |b| b.2)
+        let Some((off, best)) = best else { return Vec::new() };
+        let grown = Some(&best).filter(|best| best.both && best.apart > SEEN && self.flow.ties.is_empty());
+        let grown = grown.and_then(|best| self.grown_to_one_height(number, from, best, &[]));
+        grown.filter(|grown| self.off_kept(&grown.drafts) == off).unwrap_or(best).drafts
     }
 
     /// Which of the pages of its element the one is that begins so, where the one before it was the `nth` of another.
@@ -1008,6 +1155,13 @@ impl<'a> Maker<'a> {
         }
         next.first
     }
+}
+
+/// A paragraph came to so many lines more, or fewer, on two pages than on those before.
+fn gave_a_line(was: &[Draft], now: &[Draft], (item, more): (usize, i32)) -> bool {
+    let lines =
+        |drafts: &[Draft]| drafts.iter().map(|draft| keeping::lines_of(&draft.page, item)).sum::<usize>() as i64;
+    lines(now) - lines(was) == i64::from(more)
 }
 
 /// What boxes name, each once.

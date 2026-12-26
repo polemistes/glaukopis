@@ -30,7 +30,7 @@ use super::figure::Wall;
 use super::fitted::{Fitted, fitted};
 use super::flow::{At, Called, Filled, Of, Owed, Put, Rest, ShownHere, Space, Stands, State};
 use super::onward;
-use super::paging::{Draft, Even, Holds, Lead, Left, Maker, Measure, Page, PageBox, Piece, Sheet, SheetBox};
+use super::paging::{Draft, Even, Holds, Lead, Left, Maker, Measure, Page, PageBox, Piece, SEEN, Sheet, SheetBox};
 use super::rows::{Stop, Way};
 use super::same::Same;
 use super::shaped::{as_high, notes_of, stood};
@@ -1592,7 +1592,7 @@ impl Maker<'_> {
         }
         let next = State { at: self.flow.end(), ..State::default() };
         let (end, needs, last) = (height, height, Some(item));
-        Filled { things, next, height, end, needs, seen: item + 1, last, lines: 0, turned: None }
+        Filled { things, next, height, end, needs, seen: item + 1, last, lines: 0, turned: None, places: 0 }
     }
 
     /// The box for the notes with as many of them as have room, and the rest.
@@ -2053,20 +2053,28 @@ impl Maker<'_> {
         let usual = even.less as f64 * line;
         let (height, foot) = even.lead.map_or((usual, usual), |lead| (lead.height, lead.foot));
         let room = space.height;
-        let shorter = Space {
+        let mut shorter = Space {
             height: (room - height).max(1.0),
             limit: (room - height).max(1.0),
             foot: space.foot - foot,
             ..space.clone()
         };
-        let filled = self.fill(from, &shorter);
+        let mut filled = self.fill(from, &shorter);
         // A text that ends where it is to wait for another is no shorter than those beside it for that.
         let waits = space.goal.is_some_and(|goal| filled.next.at.item >= goal.0);
         let goes_on = filled.next.begins == Begins::Text && !self.flow.is_done(&filled.next.at) && !waits;
         if goes_on {
-            let short = room - filled.height;
+            let mut short = room - filled.height;
+            let to = even.lead.map(|lead| lead.short).or(even.first).filter(|_| even.grows);
+            if let Some(grown) = to.and_then(|to| self.grown(from, &shorter, &filled, short - to)) {
+                (shorter, filled) = grown;
+                short = room - filled.height;
+            }
             match even.lead {
-                Some(lead) => even.apart = even.apart.max((lead.short - short).abs()),
+                Some(lead) => {
+                    even.apart = even.apart.max((lead.short - short).abs());
+                    even.least = even.least.min(short);
+                }
                 None => {
                     // One that is shorter than that is so for another reason, and the others need not be.
                     let height = short.min(SHORTER * line);
@@ -2076,6 +2084,23 @@ impl Maker<'_> {
             }
         }
         (shorter, filled)
+    }
+
+    /// The same column, going so much further down by more room about its headings, and about its images, tables and
+    /// equations: as much in each place, and half a line at the most. None where that is not enough, where its lines
+    /// stand on the grid of the page, or where it would not end at the same place.
+    fn grown(&self, from: &State, space: &Space, filled: &Filled, by: f64) -> Option<(Space, Filled)> {
+        let each = by / filled.places as f64;
+        let on_grid = |put: &Put| matches!(put.what, Stands::Line(_)) && self.flow.look(put.of).grid;
+        if by <= SEEN || filled.places == 0 || each > self.text.line / 2.0 + 0.01 {
+            return None;
+        }
+        if space.grid.is_some() && filled.things.iter().any(on_grid) {
+            return None;
+        }
+        let space = Space { grows: each, ..space.clone() };
+        let again = self.fill(from, &space);
+        (again.next == filled.next && (again.height - filled.height - by).abs() < SEEN / 2.0).then_some((space, again))
     }
 
     /// Puts text into a room, in as many columns as are said.

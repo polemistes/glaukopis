@@ -16,6 +16,7 @@ use crate::read::reading_tests::section;
 use crate::set::book::Book;
 use crate::set::flow::{Of, Stands};
 use crate::set::flow_tests::{chapter, small};
+use crate::set::keeping::Why;
 use glaukopis_document::Document;
 
 /// What is told of the pages of a book, with what acts on each.
@@ -309,7 +310,7 @@ fn in_a_long_book_the_rules_broken_are_counted_and_told_at_once() {
             let telling = begun.elapsed();
             let ([foot, head, end], fewer) =
                 ([Rule::Foot, Rule::Head, Rule::End].map(|rule| broken_by(&made, rule).len()), alone(&book, 3).len());
-            let mended = book.pages.iter().filter(|p| !p.given.is_empty()).count();
+            let mended = book.pages.iter().filter(|p| p.given.iter().any(|(.., why)| *why == Why::End)).count();
             let tried = book.pages.iter().filter(|p| p.aimed.is_some()).count();
             eprintln!(
                 "{name}, {least} lines alone at the end: {} pages made in {making:?}, told in {telling:?}; \

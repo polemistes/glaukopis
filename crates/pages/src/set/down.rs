@@ -364,7 +364,7 @@ impl Flow {
             let joined = match c.last {
                 Some(_) if run.is_some() => true,
                 Some(last) => {
-                    c.y += self.between(last, of);
+                    c.y += self.between_in(last, of, space);
                     self.joined(last, of)
                 }
                 None => {
@@ -749,7 +749,7 @@ impl Flow {
                 let next = (!self.is_done(&from.at)).then_some(from.at.item);
                 self.at_side(c, laid, item, next, space)
             } else {
-                let y = c.y + c.last.map_or(0.0, |last| self.between(last, Of::Item(item)));
+                let y = c.y + c.last.map_or(0.0, |last| self.between_in(last, Of::Item(item), space));
                 self.pictures(c, laid, item, y, space)
             };
             let row = Row { late: true, then: (from.at, from.beside), ..row };
@@ -788,7 +788,7 @@ impl Flow {
         space: &Space,
         notes: &Notes,
     ) -> bool {
-        c.y += c.last.map_or(0.0, |last| self.between(last, Of::Item(item)));
+        c.y += c.last.map_or(0.0, |last| self.between_in(last, Of::Item(item), space));
         let strips = self.strips_in(c, laid, item, at, space);
         for nth in 0..strips.all.len() {
             let row = self.strip(c, item, &strips, nth);
@@ -1253,7 +1253,15 @@ impl Flow {
         let last = rows.last().map(|r| r.of.item());
         let lines = rows.iter().filter(|r| r.number.is_some() && !r.again).count();
         let turned = last.filter(|_| rows.last().is_some_and(|r| r.quarter.is_some()));
-        Filled { things, next, height, end, needs, seen: seen.unwrap_or(self.end().item), last, lines, turned }
+        let (seen, places) = (seen.unwrap_or(self.end().item), self.places(rows));
+        Filled { things, next, height, end, needs, seen, last, lines, turned, places }
+    }
+
+    /// How many places there are among some rows where the room may grow ([`Space::grows`]).
+    fn places(&self, rows: &[Row]) -> usize {
+        let own = |row: &&Row| !row.beside && !row.on && !row.right && row.other.is_none();
+        let own: Vec<Of> = rows.iter().filter(own).map(|row| row.of).collect();
+        own.windows(2).filter(|two| self.grows_between(two[0], two[1])).count()
     }
 
     /// Where a box is to end within a line of a paragraph that is parted only where a sentence ends, it is laid

@@ -550,7 +550,7 @@ fn pages_that_face_each_other_end_at_one_height() {
         apart
     };
     let (without, with) = (uneven(false), uneven(true));
-    assert!(with * 2 < without, "{with} of {without}");
+    assert!(with * 10 < without, "{with} of {without}");
 }
 
 #[test]

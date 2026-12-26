@@ -337,14 +337,15 @@ export interface Waiting {
  * A paragraph set a line shorter or longer than it would be: for the pages
  * that are kept (`kept`), so that a page ends where it ended when they were;
  * or so that a division does not end with a line or two on a page of their
- * own (`end`), which is done whether the pages are kept or not.
+ * own (`end`), or so that two pages that face each other end at one height
+ * (`even`), which are done whether the pages are kept or not.
  */
 export interface Given {
   /** Its first letter. */
   at: Spot;
   /** So many lines more, or fewer. */
   lines: number;
-  why: 'kept' | 'end';
+  why: 'kept' | 'end' | 'even';
 }
 
 /**

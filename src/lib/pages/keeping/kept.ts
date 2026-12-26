@@ -67,6 +67,8 @@ function givenWords(given: Given, page: string): string {
   const more = given.lines > 0;
   if (given.why === 'end')
     return t(more ? 'pages-kept-wider-end' : 'pages-kept-closer-end', { page });
+  if (given.why === 'even')
+    return t(more ? 'pages-kept-wider-even' : 'pages-kept-closer-even', { page });
   return t(more ? 'pages-kept-wider' : 'pages-kept-closer', { page });
 }
 

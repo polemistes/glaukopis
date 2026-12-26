@@ -87,14 +87,16 @@ describe('what is told since the pages were kept', () => {
     const told = keptTold([
       page({ label: 'iii', given: [{ at: spot(one, 1), lines: -1, why: 'kept' }] }),
       page({ given: [{ at: spot(one, 2), lines: 1, why: 'end' }] }),
+      page({ given: [{ at: spot(one, 2), lines: 1, why: 'even' }] }),
     ]);
-    expect(told.map((line) => line.kind)).toEqual(['given', 'given', 'still']);
+    expect(told.map((line) => line.kind)).toEqual(['given', 'given', 'given', 'still']);
     expect(told[0]).toMatchObject({ page: 1, at: spot(one, 1) });
     expect(told[0].words).toContain('iii');
     expect(told[0].words).toContain('closer');
     expect(told[1].words).toContain('2');
     expect(told[1].words).toContain('wider');
-    expect(told[1].words).not.toBe(told[0].words);
+    expect(told[2].words).toContain('facing pages');
+    expect(new Set(told.map((line) => line.words)).size).toBe(4);
   });
 
   it('says the pages that moved, each run of them once', () => {

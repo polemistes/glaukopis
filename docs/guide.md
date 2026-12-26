@@ -2316,6 +2316,14 @@ line or two. How many lines are enough is **Least lines on a last page**
 under **Keep together**, three unless you say otherwise; at **1** a line may
 stand alone there. Where it cannot be done, a sign beside the lines says so.
 
+It does it too where two facing pages are to end at one height: **Balance facing
+pages**, under **Grid** among the settings of a page. Where one of them must end higher up
+than the other, as a line would stand alone at its foot, both are made a line or
+two shorter. Where that does not bring them level, a paragraph on one of them is set a line longer or
+shorter; and where that is not enough, the room over and under the headings, images,
+tables and equations on the shorter page grows, by half a line in each place at the
+most, and not where the lines stand on a baseline grid.
+
 #### Keeping the pages
 
 When a text is finished and its pages are as they are to be, turn on **Keep page
