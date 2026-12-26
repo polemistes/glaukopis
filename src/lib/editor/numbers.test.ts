@@ -1,4 +1,4 @@
-import { TextSelection } from 'prosemirror-state';
+import { AllSelection, TextSelection } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
@@ -131,6 +131,13 @@ describe('what a numbering is set on from here', () => {
     const v = at(['text: One', 'line: a', 'quote: Q', 'text: Two']);
     v.dispatch(v.state.tr.setSelection(TextSelection.create(v.state.doc, 6, 10)));
     expect(paragraphsFromHere(v.state).map((p) => p.node.textContent)).toEqual(['a', 'Q']);
+  });
+
+  it('are all of them where the whole text is selected', () => {
+    const v = at(['text: One', 'line: a', 'quote: Q', 'text: Two']);
+    v.dispatch(v.state.tr.setSelection(new AllSelection(v.state.doc)));
+    expect(paragraphsFromHere(v.state).length).toBe(v.state.doc.childCount);
+    expect(numberingAsked(v.state)).toMatchObject({ numbered: false, from: '1' });
   });
 
   it('is numbered by setting the settings on every paragraph, and numbered no more by none', () => {

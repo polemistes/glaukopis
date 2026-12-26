@@ -102,7 +102,7 @@ export function stretchesIn(parent: Node, start: number): StretchAt[] {
   }));
 }
 
-/** The paragraph the selection begins in, with the node that holds it and where its content begins. */
+/** The paragraph the selection begins in, or the first in it where it begins in none, as that of the whole text; with the node that holds it and where its content begins. */
 function holderAt(state: EditorState): { parent: Node; start: number; paragraph: Placed } | null {
   const { $from } = state.selection;
   for (let d = $from.depth; d > 0; d--) {
@@ -113,7 +113,10 @@ function holderAt(state: EditorState): { parent: Node; start: number; paragraph:
       paragraph: { node: $from.node(d), pos: $from.before(d) },
     };
   }
-  return null;
+  const [first] = paragraphsIn(state);
+  if (!first) return null;
+  const $first = state.doc.resolve(first.pos);
+  return { parent: $first.parent, start: $first.start(), paragraph: first };
 }
 
 /** The stretch the cursor is in: its paragraphs with where they begin, and its settings; nothing in a paragraph that is not numbered. */
