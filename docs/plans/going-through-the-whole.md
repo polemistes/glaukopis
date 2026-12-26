@@ -84,6 +84,10 @@ work.
 4. Two posters unlike each other: one mostly image, one mostly text, as of a conference or a festival.
 5. A magazine: a cover, contents, three or four articles that are not laid alike, a page that is mostly image.
 6. A newspaper: a front page with several stories, stories that go on on another page, columns, small notices.
+7. An academic monograph by one author: what stands before and after the text, parts and chapters, headings of several depths, notes, long
+   quotations, tables, images with captions and the lists of them, citations and a bibliography, the heads of its pages.
+8. An academic book whose chapters have different authors: an introduction by the editors, each chapter with its author or authors under its
+   name and in the contents, with its own notes and its own bibliography, and at the end a list of those who wrote it.
 
 **For each the agent chooses a real publication to go by**, one that is well made and that it knows well: an edition of a novel from a
 certain publisher, a certain series of plays or of texts in two languages, a certain magazine or newspaper. It strives to set it
@@ -117,7 +121,9 @@ nothing through the ways in that the scripts have (`window.__glaukopis…`) that
 as a person would: the menus, the panel, the search for actions and settings, and only then the guide.
 
 **The words and the images:** the texts in `crates/pages/tests/books/` (Austen and Hamsun for the novel, Plato's *Apology* in Greek and
-English for the two languages), Shakespeare as one remembers him, and plain articles written for the purpose. For images
+English for the two languages), Shakespeare as one remembers him, and plain articles and chapters written for the purpose.
+The works that the academic books cite are put into the program's own references by hand or from `e2e/fixtures/sample.bib`, and are cited from
+there. For images
 `e2e/fixtures/photograph.jpg` and simple drawings of circles and lines, made by hand as SVG. No art is generated, and nothing is fetched
 from the net. Texts come in by pasting, or as a plain text file.
 
@@ -167,6 +173,8 @@ And each proposal is tried against these:
 - **Does the program have fewer things in it afterwards, or no more?** Taking away and putting together is better than adding.
 - **Does it keep to what the owner has decided?** The program never guesses what the writer means, prints nothing that they did not place,
   names things and does not describe them, and has no hints. `CLAUDE.md` has it.
+- **Is it on the way already?** The owner has decided on an index, a PDF that can be read aloud, text from top to bottom and text along a curve, and makes
+  plans for the numbers of lines and the other kinds of file. That they are missing is no finding.
 - **Do the proposals go together?** Look at them all at once. Do several come from one cause? Would one change make three others needless?
 
 **What is handed over** is `docs/plans/what-the-trials-showed.md`, short enough to be read in a quarter of an hour, in plain words, with no name
