@@ -335,7 +335,9 @@ export class Adjusting {
     const found = chosen && this.places.find((place) => keyOf(place) === chosen);
     if (!this.#now) return found || undefined;
     // What is said of the design of the whole, as of all notes, is not said of this.
-    const own = this.dials.filter((dial) => !dial.here.some((name) => name.includes('/')));
+    const own = this.dials.filter(
+      (dial) => dial.own || !dial.here.some((name) => name.includes('/')),
+    );
     const says = (place: Place) => own.some((dial) => isSaid(this.#saying(place, dial)));
     // Where something was chosen and nothing is said of it there after something was undone, it is
     // shown where something is said, if anywhere.
@@ -346,6 +348,13 @@ export class Adjusting {
 
   // ---- what is said ----
 
+  /**
+   * The element that keeps what is said of the design at a place. Which pages an element has is said for it alone by its
+   * id, `uses/#<id>/…`, in the design of the document, as its *Pages of its own* are (`row/`): said within the element
+   * it would make a design of pages that holds there alone, and no page of that can be laid by hand.
+   */
+  readonly #keeps = (place: Place) => (place.at === 'here' ? this.#at : place.element);
+
   /** What is said of a dial at a place, and nowhere else. */
   #saying(place: Place, dial: Dial): Saying {
     // A length said as a part of what it would be is said of it too.
@@ -355,7 +364,7 @@ export class Adjusting {
       return { said: taken ? saidOf(this.#project, this.#at, taken, names) : {} };
     }
     if (isOfDesign(dial, place))
-      return { said: only(designSaidIn(this.#project, this.#at, place.element), names) };
+      return { said: only(designSaidIn(this.#project, this.#at, this.#keeps(place)), names) };
     const one = this.#made.findLast((a) => names.some((name) => name in a.said));
     if (!one) return NOTHING;
     const { on, from, to } = one;
@@ -1137,7 +1146,7 @@ export class Adjusting {
       const changes: Record<string, unknown> = {};
       for (const say of ofDesign)
         for (const name of namesOf(say)) changes[name] = say.saying.said[name];
-      sayDesignIn(project, this.#at, changes, place.element);
+      sayDesignIn(project, this.#at, changes, this.#keeps(place));
       // Whether it is mirrored is said there itself.
       if (!says.some(({ dial }) => dial.id === 'mirror')) this.#keepInPlace(changes, place);
     }

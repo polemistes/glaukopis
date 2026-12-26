@@ -40,6 +40,8 @@ const core = {
   asleep: [] as string[],
   /** What stands on the page, where it is not the paragraph. */
   things: null as MapThing[] | null,
+  /** By which paths the design says more of a text than its style does, as where its element begins. */
+  paths: {} as Record<string, string>,
   /** The boxes that lie on it besides that of the text. */
   more: [] as MapBox[],
   /** Those who wait for the pages, while they are held back. */
@@ -141,7 +143,9 @@ vi.mock('$lib/api/pages', () => ({
         align: 'justified',
         // Of a table and of a cell that nobody has said how wide it is.
         ...(asked.kind === 'table' ? { width: null, columnWidth: null } : {}),
+        ...(core.paths['uses/begins'] ? { 'uses/begins': 'text' } : {}),
       },
+      paths: core.paths,
       path: `styles/${asked.style}`,
       ...(asked.to ? { words: `${asked.at} to ${asked.to}` } : {}),
     };
@@ -281,6 +285,7 @@ beforeEach(() => {
     waits: null,
     things: null,
     more: [],
+    paths: {},
   });
 });
 afterEach(() => {
@@ -466,5 +471,21 @@ describe('a box that is on the pages of one element alone', () => {
     expect(all()).toEqual({ part: { ...said, [`${path}/same`]: true } });
     await adjusting.letBoxGo();
     expect(all()).toEqual({});
+  });
+});
+
+describe('the pages of an element', () => {
+  it('are said of it alone in the design of the document, as its own pages are', async () => {
+    const { tides, take, to, adjusting, settled, all } = await setUp();
+    core.paths = { 'uses/begins': 'uses/chapter/begins' };
+    await take({ over: 'element', element: tides });
+    to('Only here');
+    adjusting.fix('right', adjusting.dialOf('usesBegins')!);
+    await settled();
+    expect(all()).toEqual({ everywhere: { [`uses/#${tides}/begins`]: 'right' } });
+    // Taken again, it is shown where it is said.
+    await take({ over: 'element', element: tides });
+    expect(adjusting.place?.name).toBe('Only here');
+    expect(adjusting.stands(adjusting.dialOf('usesBegins')!).said).toBe(true);
   });
 });

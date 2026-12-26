@@ -308,6 +308,7 @@ What is said is kept in the project, with the element it belongs to
 | --- | --- |
 | Of one place in the text alone | An *adjustment* (`project.adjust`), tied to letters of the text, so that it follows them |
 | Within an element, or everywhere | A change of the design by its path, `styles/text/size` (`sayDesignIn` in `document/designs.ts`), with that element or with the one whose pages these are. The two are kept apart: a chapter that is typeset by itself too says of its own pages what the book does not have |
+| Of the pages of one element, *Only here* | A change of the design of the document by the id of that, `uses/#<id>/begins`, as its *Pages of its own* are |
 | Of a page laid by hand | A change of the design that this page has alone (`laying.ts`). Such a page may have no letters to tie anything to. Where it repeats its design is of all that came of it, and what is said of one alone is an adjustment |
 | Where a page of the writer's own stands that follows the text | An adjustment `on: 'after'` with the letter it stands after, which names its design (`writeFollowing` in `laying.ts`). It is not listed with what was adjusted |
 | Of a box drawn on one page | One adjustment that says all of the box (`drawn-boxes.ts`) |
