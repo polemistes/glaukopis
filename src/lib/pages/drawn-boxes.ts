@@ -14,7 +14,7 @@
  *   comes to where that was written. So a picture that is placed goes with what
  *   is about it;
  * - *a letter of the page*, that in the middle of its text, of what is not in
- *   what the box names nor the same on every page: the box stands on the page
+ *   what the box names nor the same on every page, and in no note at its foot: the box stands on the page
  *   that has that letter, as all that is said of one page does, and so on the
  *   page that has the greater part of the text it was drawn beside (`letterOf`);
  * - *the document*, where the page has no letter: the first page. Any other page that has none is laid by
@@ -138,9 +138,18 @@ const isIn = (project: Project, id: string | null, over: string) =>
   !!id && (id === over || project.pathTo(id).includes(over));
 
 const things = (map: PageMap) => map.boxes.flatMap((box) => box.things);
-/** Whether something is a text of the writer's, with letters that a box can go with: not a line of a title page or of a contents, nor a number that stands by itself, which the program makes. */
-const isWritten = ({ place: { steps } }: Pick<MapThing, 'place'>) =>
+/**
+ * Whether something is a text of the writer's, with letters that a box can go with: not a line of a title page or of a
+ * contents, nor a number that stands by itself, which the program makes; nor a note at the foot, which goes with the text
+ * that it is called in and may go on on the next page. One at the end stands in the text as any paragraph.
+ */
+const isWritten = ({
+  kind,
+  style,
+  place: { steps },
+}: Pick<MapThing, 'place'> & Partial<MapThing>) =>
   !isMade(steps) &&
+  !(kind === 'note' && !style?.startsWith('endnote')) &&
   steps.every((step) => step !== 'number' && !(typeof step === 'object' && 'onward' in step));
 const firstLetter = (thing: MapThing) => thing.lines?.[0]?.words[0]?.[2] ?? 0;
 

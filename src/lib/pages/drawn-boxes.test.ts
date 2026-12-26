@@ -209,6 +209,24 @@ describe('what a box that is drawn is kept by', () => {
     });
   });
 
+  it('is no letter of a note at the foot, which is no place in the text, also where most of the page is notes', () => {
+    const { project, a, b } = document();
+    const note = (style: string, y: number): MapThing => ({
+      ...text(b, 0, y),
+      kind: 'note',
+      style,
+      place: { element: b, steps: [{ block: 0 }, { note: 4 }] },
+    });
+    const foot = page([text(a, 2, 60, 9), note('note', 90), note('note', 110), note('note', 130)]);
+    const letter = { element: a, from: { steps: [{ block: 2 }], at: 9 } };
+    expect(keptBy(project, PROJECT, foot, 'nothing')).toEqual(letter);
+    // One at the end stands in the text, and may be all that a page has.
+    expect(keptBy(project, PROJECT, page([note('endnote', 90)]), 'nothing')).toMatchObject({
+      element: b,
+      from: { steps: [{ block: 0 }, { note: 4 }] },
+    });
+  });
+
   it('is where a picture stands that it names, and the document on a page with nothing on it', () => {
     const { project, a, c } = document();
     const map = page([text(a, 4, 60)]);
