@@ -15,9 +15,6 @@ without a folder are in `crates/pages/src/`, in the folder of their part (`read/
 
 ## What I would look at first
 
-5. **When another type is chosen, most of what goes is told as *other things***: levels, other parts, page numbers,
-   labels and the spine. A word is still there for the divisions, which are gone.
-   Where: `told` in the window's `changes-told.ts`.
 7. **No printer, and nobody with Acrobat, has looked at a file for a press or an archive.** Until then it is not to be
    promised that they are of the standards. Where: `pdf/standard.rs`.
 

@@ -70,7 +70,6 @@ export type DialOf =
   | 'panels'
   | 'limits'
   | 'designs'
-  | 'divisions'
   | 'colours'
   | 'fonts';
 

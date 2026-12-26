@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Project } from '$lib/project/model/project.svelte';
+import { cleanType } from '$lib/project/model/changing/held-types';
+import { PROJECT } from '$lib/project/model/types';
 import { changesTold } from './changes-told';
 
 const project = new Project(null);
@@ -8,7 +10,7 @@ project.begin('The sea');
 describe('what a document says otherwise than its design', () => {
   it('is told by each thing and what was changed of it', () => {
     expect(
-      changesTold(project, {
+      changesTold(project, PROJECT, {
         'styles/text/size': { by: 1 },
         'styles/text/lineSpacing': 15,
         'styles/heading-1/size': 20,
@@ -43,7 +45,7 @@ describe('what a document says otherwise than its design', () => {
     ]);
     // Also what only everything about a thing has.
     expect(
-      changesTold(project, {
+      changesTold(project, PROJECT, {
         'styles/text/dropLines': 3,
         'styles/text/based': 'quote',
         'pages/text/boxes/text/columns': 2,
@@ -62,8 +64,7 @@ describe('what a document says otherwise than its design', () => {
       'All pages: Columns',
       'All notes: Position, Restart numbering in',
       'Box: Contains, Fit',
-      'Pages: Begins',
-      'Heading: Name shown',
+      'Chapter: Begins, Name shown',
       'Colours: red',
       'The whole document: Single pages',
     ]);
@@ -72,14 +73,55 @@ describe('what a document says otherwise than its design', () => {
   it('is told of a kind of paragraph by what is said of it besides how it looks', () => {
     const project = new Project(null);
     const said = { 'kinds/quote/begins': {}, 'kinds/quote/menu': false, 'keys/3': 'quote' };
-    expect(changesTold(project, said)).toEqual([
+    expect(changesTold(project, PROJECT, said)).toEqual([
       'Quotation: Begins with, In the menu',
       'Paragraph kind: Key',
     ]);
   });
 
+  it('is told of levels, other parts, page numbers, captions and the spine by their names', () => {
+    const project = new Project(null);
+    project.begin('The sea');
+    const one = project.addChild(PROJECT, { title: 'The tides' })!;
+    project.holdType(PROJECT, {
+      type: cleanType({ id: 'book', name: 'Book' })!,
+      design: { levels: ['part', 'chapter'], others: ['preface'] } as never,
+    });
+    const said = {
+      levels: ['part', 'chapter', 'x1'],
+      others: [],
+      'parts/x1/called': 'Canto',
+      'parts/x1/numbered': 'always',
+      'parts/preface/like': 'chapter',
+      'uses/preface/page': 'opening',
+      [`uses/#${one}/begins`]: 'right',
+      'uses/all/then': [],
+      'numbering/levels/from': 1,
+      'numbering/all/written': 'i',
+      'captions/figure': { text: '@figure {count}.', kind: '' },
+      'spine/pages': 200,
+      'spine/paper': 90,
+    };
+    project.sayDesign(PROJECT, said);
+    expect(changesTold(project, PROJECT, said)).toEqual([
+      'The whole document: Levels, Other parts',
+      'Canto: Name, Number shown',
+      'Preface: Based on, First page',
+      'The tides: Begins',
+      'Pages: Pages after it',
+      'Page numbers: First number, Format',
+      'Captions: Images',
+      'Spine: Pages in the book, Paper weight',
+    ]);
+  });
+
+  it('is told of a box or a design that was added', () => {
+    const said = { 'pages/text/boxes/mine': {}, 'pages/plate': { name: 'Plates' } };
+    expect(changesTold(project, PROJECT, said)).toEqual(['All pages: Box', 'Pages: Plates']);
+  });
+
   it('tells of what it has no words for together, and of nothing where there is nothing', () => {
-    expect(changesTold(project, { 'pages/text/boxes/mine': {} })).toEqual(['Other changes']);
-    expect(changesTold(project, {})).toEqual([]);
+    expect(changesTold(project, PROJECT, { 'pages/text/nothing': 1 })).toEqual(['Other changes']);
+    expect(changesTold(project, PROJECT, {})).toEqual([]);
   });
 });

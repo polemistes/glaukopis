@@ -624,6 +624,8 @@ pages-numbers-counted = Counted
 pages-numbers-this-page = This page is
 # Of an element.
 pages-numbers-first-page = Its first page is
+# The number that the first page has, among what goes with a document type.
+pages-numbers-first = First number
 # How the numbers are written: 1, 2, 3 or i, ii, iii, or an example of one's own.
 pages-numbers-written = Format
 pages-numbers-own = Your own…
