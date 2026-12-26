@@ -17,10 +17,13 @@ first*; what must never be read, written, driven or sent.
 
 ## The order
 
-1. The code.
-2. The interface.
-3. The trials.
-4. The summary.
+1. All tests and scripts, so that what is known to be broken is out of the way.
+2. The trials. They are what the owner wants most, and so they come before the review, which may be cut short.
+3. The summary, which is handed over as soon as it is written.
+4. The code.
+5. The interface.
+
+What parts 4 and 5 find that is a choice, and the bugs that were mended there, are added to the summary at the end.
 
 Nothing new is built while this goes on. Each part is done by agents of its own, on Opus, no more than four at a time, that have
 not built what they look at. One heavy build at a time runs through `./capped.sh`. The computer has little memory and disk to
@@ -30,47 +33,12 @@ spare: look at both before each larger run.
 (`import`). They are looked at last, and only for what could lose or overwrite someone's work. The other kinds of file than the
 PDF (Word, LibreOffice, LaTeX, web, e-books) and the numbers of lines are not looked at: the owner makes plans for them.
 
-## 1. The code
+## 1. All tests and scripts
 
-**First, all tests and all scripts of `e2e/` are run**, but for those of what matters less, so that what is known to be broken is
-out of the way. What fails is mended first.
+All tests of the workspace and of the window, and all scripts of `e2e/`, are run once, but for those of what matters less. What fails is mended
+before anything else is begun. Then the program is built that the trials are made with.
 
-**Then the code is read, part by part**, by the parts in `src/parts.json` and `crates/core/parts.json`, each with its `README.md`.
-What was changed since 2026-12-20 (`git log`, `git diff`) is read closely, the rest more lightly. The order is by what a fault
-would cost:
-
-1. What the writer has written: saving, opening, undo, the form of the texts, copies and history; what a move, a copy, a paste or
-   a deletion takes along or leaves behind.
-2. The pages: that every word and image is printed, once and in its order; that the window and the PDF show the same; that pages
-   followed through changes are as those made anew.
-3. The text and its editor, tables, captions, notes, citations, references, cross-references, fields.
-4. The panel by the pages, styles, levels, document types.
-5. Search, files, the library, surfaces, the diagram, settings, windows.
-
-Look for: work that is lost; crashes and hangs; what is wrong at the edges (nothing, one, very many; other scripts; an empty name);
-what is done in proportion to the whole text at every keystroke; two things that say the same and may come apart; code that
-nothing uses; what a `README.md` or the guide says that is no longer so.
-
-**A fault counts when it has been shown to happen**, by a test or a script that fails. Whoever finds one does not judge it:
-another agent tries to show that it is none. What cannot be shown is left out. Each is then mended with its test, in a commit of its
-own, in plain words. Nothing is rewritten because it could be prettier. Code that nothing uses is taken out in commits of
-its own. What is a choice, and not a fault, goes to the list for the summary.
-
-## 2. The interface
-
-In the real program, off-screen, as the scripts of `e2e/` drive it. No long random sequences.
-
-- **Every action and every setting once, on every kind of thing** that has it: does it do what its name says, is it seen at once, is it one
-  step of undo, does undo bring back what was, is it there after closing and opening again?
-- **Every window, panel, menu and dialog is looked at**, as an image: in a small and a large window, light and dark, with long names, with
-  nothing in it and with very much: a whole long book too (`crates/pages/tests/books/`), since the trials are short. Look for what is cut off, on top of something else, unreadable, called by two names, or in the way.
-- **By the keyboard alone**: can each thing be reached, is it seen where one is, and does Escape lead out?
-- **The guide is followed**, step by step: does the program do what it says? Where it does not, the guide is mended if the program is
-  right, and the program if it has a fault.
-
-Bugs are mended as in part 1. All else goes to the list for the summary.
-
-## 3. The trials
+## 2. The trials
 
 Agents make real publications with the program, as someone would who knows their trade and has not used it before. **The aim is not the
 publications.** It is to learn how easy it is to find the tools, how easy they are to understand, and how well they are fitted to the
@@ -130,6 +98,12 @@ from the net. Texts come in by pasting, or as a plain text file.
 **It is finished** when it is exported as a PDF, every page has been looked at as an image, and it has been held against what was written down
 first. What could not be had is said.
 
+### When a bug is met
+
+It is written down with what was done and what was seen, and the work goes on around it. One that stops the work, or spoils what is made, is mended
+at once by another agent, with a test that fails without it, and the trial goes on in the program as it is then. The one who makes the
+publication mends nothing. Whether something is a bug or only awkward is said plainly: what is awkward is not mended but told of.
+
 ### What is written down on the way
 
 As it happens, and not from memory afterwards, in `e2e/output/trials/<publication>-<from nothing | from a type>/log.md`, with screenshots:
@@ -149,10 +123,9 @@ For each trial, in a page: how did the work go from beginning to end, and in wha
 find, which were not, and why? Which did what they seemed to promise? Which were too weak for the work, or too many for it? Where did the
 document type help, and where was it in the way? What would someone of the trade say after a day with it?
 
-## 4. The summary
+## 3. The summary
 
-An agent that has made none of the publications reads all the logs and assessments, together with the list of choices from parts 1 and 2,
-and looks at the program itself.
+An agent that has made none of the publications reads all the logs and assessments, and looks at the program itself.
 
 **The program is one organic whole.** The owner's words: every problem should be solvable from the few and simple generic tools that are there
 already. Workarounds and solutions for one problem in one task are not to come back into the program. If a new kind of tool or a
@@ -185,10 +158,47 @@ out of the code and nothing the owner would have to look up:
    sketch or a marked screenshot where words are not enough.
 2. **What should stay as it is**: what worked well in several trials.
 3. **What was considered and is not proposed**, with the reason, in a line each.
-4. **The bugs that were mended**, in a line each.
+4. **The bugs that were mended**, in a line each, those of the review too when it is done.
 5. **Where the publications are**, the PDF files and the logs, by their whole paths.
 
 Nothing of the proposals is built.
+
+## 4. The code
+
+**The code is read, part by part**, by the parts in `src/parts.json` and `crates/core/parts.json`, each with its `README.md`.
+What was changed since 2026-12-20 (`git log`, `git diff`) is read closely, the rest more lightly. The order is by what a fault
+would cost:
+
+1. What the writer has written: saving, opening, undo, the form of the texts, copies and history; what a move, a copy, a paste or
+   a deletion takes along or leaves behind.
+2. The pages: that every word and image is printed, once and in its order; that the window and the PDF show the same; that pages
+   followed through changes are as those made anew.
+3. The text and its editor, tables, captions, notes, citations, references, cross-references, fields.
+4. The panel by the pages, styles, levels, document types.
+5. Search, files, the library, surfaces, the diagram, settings, windows.
+
+Look for: work that is lost; crashes and hangs; what is wrong at the edges (nothing, one, very many; other scripts; an empty name);
+what is done in proportion to the whole text at every keystroke; two things that say the same and may come apart; code that
+nothing uses; what a `README.md` or the guide says that is no longer so.
+
+**A fault counts when it has been shown to happen**, by a test or a script that fails. Whoever finds one does not judge it:
+another agent tries to show that it is none. What cannot be shown is left out. Each is then mended with its test, in a commit of its
+own, in plain words. Nothing is rewritten because it could be prettier. Code that nothing uses is taken out in commits of
+its own. What is a choice, and not a fault, goes to the list for the summary.
+
+## 5. The interface
+
+In the real program, off-screen, as the scripts of `e2e/` drive it. No long random sequences.
+
+- **Every action and every setting once, on every kind of thing** that has it: does it do what its name says, is it seen at once, is it one
+  step of undo, does undo bring back what was, is it there after closing and opening again?
+- **Every window, panel, menu and dialog is looked at**, as an image: in a small and a large window, light and dark, with long names, with
+  nothing in it and with very much: a whole long book too (`crates/pages/tests/books/`), since the trials are short. Look for what is cut off, on top of something else, unreadable, called by two names, or in the way.
+- **By the keyboard alone**: can each thing be reached, is it seen where one is, and does Escape lead out?
+- **The guide is followed**, step by step: does the program do what it says? Where it does not, the guide is mended if the program is
+  right, and the program if it has a fault.
+
+Bugs are mended as in part 4. All else goes to the list for the summary.
 
 ## While nobody supervises
 

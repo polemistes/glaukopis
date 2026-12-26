@@ -32,7 +32,7 @@ way. Three things decide it:
 | 6b | What the pages lacked: eight things that the owner chose | `what-the-pages-lacked.md` | |
 | 6c | More that the owner chose of the doubts about the pages | `chosen-from-the-doubts.md` | 6b |
 | 7, put off | The other kinds of file, and a part printed alone | one that the owner makes later; what is known is below | |
-| 8 | The whole gone through: the code, the interface, and trials with real publications | `going-through-the-whole.md` | |
+| 8 | The whole gone through: trials with real publications, the code, the interface | `going-through-the-whole.md` | |
 | 9 | What the owner chooses of what that shows, the translations, and the owner's own trial | | |
 
 - **5 is done**: the owner has tried it (2026-12-26). **6 is built** the same day, and goes into `main` when
