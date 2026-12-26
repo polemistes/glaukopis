@@ -96,6 +96,8 @@ try {
 
   // ---- the book ----
   await drop(book, '[data-start]');
+  await app.waitFor('dialog [data-type-choose]', 20000);
+  await sleep(500);
   const now = await app.text('dialog [data-type-choose]');
   check('the type is asked, the plain document until another is chosen', now.trim() === 'Plain document', now);
   check('what the headings become is not asked of a type without levels', (await depths()).length === 0);

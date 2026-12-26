@@ -56,6 +56,18 @@ describe('the edges of a page', () => {
     expect(edgesOn(map, page).middles).toEqual({ xs: [195, 200, 375], ys: [220, 295, 300] });
   });
 
+  it('are the ends and the sides of a line that lies, and none of one aslant', () => {
+    const shape = { runs: [{ open: true, points: [] }] };
+    const drawn = { carries: 'nothing' as const, shape, things: [] };
+    const lying = { ...drawn, name: 'line', x: 99.5, y: 300, width: 51, height: 1 };
+    const aslant = { ...drawn, name: 'aslant', x: 210, y: 400, width: 60, height: 70 };
+    const { xs, ys } = edgesOn({ ...map, boxes: [lying, aslant] }, page);
+    expect([xs, ys]).toEqual([
+      [40, 100, 150, 350],
+      [60, 300, 301, 530],
+    ]);
+  });
+
   it('are without those of the box that is moved', () => {
     expect(edgesOn(map, page, 'aside').xs).toEqual([40, 190, 200, 350]);
   });

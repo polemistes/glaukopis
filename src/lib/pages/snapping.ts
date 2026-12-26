@@ -6,6 +6,7 @@
 
 import type { PageMap } from '$lib/api/pages';
 import type { Rect } from './drawn-boxes';
+import { isOpen } from './shapes/runs';
 
 /** The edges on a page that can be taken hold of: those that stand upright, by how far from the left they are, and those that lie, by how far down. */
 export interface Edges {
@@ -32,10 +33,15 @@ export function bounds(all: readonly Rect[]): Rect {
   return { x: left, y: top, width: right - left, height: foot - top };
 }
 
+/** A box no wider or no higher than this, which is an open line, lies or stands upright, in points. */
+const STRAIGHT = 12;
+
 /**
  * The edges of a page: its margins, and the sides of its boxes, of the
  * columns in them, and of the pictures and tables that stand in them; and the
- * middles of the page and of the boxes. The boxes of some names are left out:
+ * middles of the page and of the boxes. A line that was drawn has its two ends
+ * and its sides, where it lies or stands upright; else none, since the room of
+ * its box is seen nowhere. The boxes of some names are left out:
  * what is moved takes no hold of itself.
  */
 export function edgesOn(
@@ -58,6 +64,18 @@ export function edgesOn(
   }
   for (const box of map.boxes) {
     if (but.includes(box.name) || box.byLine) continue;
+    if (isOpen(box.shape)) {
+      const { x, y, width, height } = box;
+      const half = Math.min(width, height) / 2;
+      if (box.turn || 2 * half > STRAIGHT) continue;
+      // It is drawn along the middle of itself, and its box goes half its thickness past its ends.
+      of(
+        width > height
+          ? { x: x + half, y, width: width - 2 * half, height }
+          : { x, y: y + half, width, height: height - 2 * half },
+      );
+      continue;
+    }
     const around = aroundOf(box, box.turn);
     of(around);
     middles.xs.push(around.x + around.width / 2);
