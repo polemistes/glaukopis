@@ -24,7 +24,7 @@ import { PROJECT as PROJECT_ID } from '../types';
 import { aboutOf, sourcesIn, type About } from '../sources';
 import { nameFor } from '../names';
 import { makeNode } from './elements';
-import { holdsNothing, isEmptyParagraph } from './texts';
+import { holdsNothing, isEmptyParagraph, moveThreads, threadsOn } from './texts';
 import { sharedBlocks } from '../spots';
 import { moveSaid, saidInText, type SaidInText } from '../things-said';
 
@@ -302,6 +302,8 @@ export const thingChanges = {
       const parts: (Y.XmlElement | Y.XmlText)[] = [];
       // What was adjusted in each text on the pages, and where among the parts that text begins.
       const adjusted: { id: string; at: number; said: SaidInText }[] = [];
+      // The comments on each of the others, and on its text.
+      const commented: { at: number; threads: ReturnType<typeof threadsOn> }[] = [];
       for (const id of others) {
         const node = this.node(id)!;
         if (node.title && id !== taken && !isNameOfTime(node.title, node.made)) {
@@ -312,18 +314,22 @@ export const thingChanges = {
           parts.push(name);
         }
         const text = this.fragment(id, 'body');
-        if (text && !holdsNothing(text)) {
+        const holds = !!text && !holdsNothing(text);
+        commented.push({
+          at: parts.length,
+          threads: threadsOn(this, id, holds ? text : null, true),
+        });
+        if (holds) {
           adjusted.push({ id, at: parts.length, said: saidInText(this, id) });
           parts.push(...text.toArray().map((c) => (c as Y.XmlElement | Y.XmlText).clone()));
         }
       }
-      if (parts.length) {
-        if (holdsNothing(into)) into.delete(0, into.length);
-        const before = into.length;
-        into.insert(before, parts);
-        for (const { id, at, said } of adjusted)
-          moveSaid(this, id, first, said, sharedBlocks(into, before + at).length);
-      }
+      if (parts.length && holdsNothing(into)) into.delete(0, into.length);
+      const before = into.length;
+      if (parts.length) into.insert(before, parts);
+      for (const { id, at, said } of adjusted)
+        moveSaid(this, id, first, said, sharedBlocks(into, before + at).length);
+      for (const { at, threads } of commented) moveThreads(threads, first, into, before + at);
       const tags = [...new Set(nodes.flatMap((n) => n.tags))].sort((a, b) => a.localeCompare(b));
       if (tags.length) keep.set('tags', tags);
       const sources = sourcesIn(nodes.flatMap((n) => n.sources));

@@ -79,6 +79,26 @@ describe('an element deleted, and what is under its name kept', () => {
   });
 });
 
+describe('elements joined', () => {
+  it('keep the comments on all of them, those on a passage on its words', () => {
+    const { p, scene, two } = aDocument();
+    const on = p.comment(two, passage(p, two, 1, 0, 4), 'Is it?')!;
+    const itself = p.comment(two, null, 'All of it.')!;
+    const first = p.comment(scene, passage(p, scene, 0, 2, 7), 'Which?')!;
+    p.undoManager.stopCapturing();
+    p.joinElements([scene, two]);
+    expect([on, itself, first].map((id) => p.comments.get(id)?.element)).toEqual([
+      scene,
+      scene,
+      scene,
+    ]);
+    expect([held(p, on), held(p, first)]).toEqual(['More', 'scene']);
+    p.undo();
+    expect(p.comments.get(on)?.element).toBe(two);
+    expect(held(p, on)).toBe('More');
+  });
+});
+
 describe('a text moved', () => {
   it('goes with its name and every comment where the element is joined', () => {
     const { p, scene, two } = aDocument();

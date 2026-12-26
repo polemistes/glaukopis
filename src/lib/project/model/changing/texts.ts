@@ -72,6 +72,54 @@ export function placeAt(text: Y.XmlFragment, from: number, stand: Stand): Uint8A
   return Y.encodeRelativePosition(Y.createRelativePositionFromTypeIndex(type, index, stand.assoc));
 }
 
+/** A thread on an element whose text is moved, with where its passage stands in that. */
+interface ThreadMoved {
+  thread: Y.Map<unknown>;
+  passage?: Thread['passage'];
+  begins: Stand | null;
+  ends: Stand | null;
+}
+
+/**
+ * The threads on the passages of a text that is to be moved, and with `itself` those on its element too: read before
+ * anything is moved, since after it the old places are gone. Without a text, where nothing of it is moved.
+ */
+export function threadsOn(
+  p: Project,
+  element: string,
+  text: Y.XmlFragment | null,
+  itself: boolean,
+): ThreadMoved[] {
+  return [...p.yComments.values()]
+    .filter(
+      (thread) =>
+        str(thread.get('element')) === element && (itself || (!!text && !!thread.get('passage'))),
+    )
+    .map((thread) => {
+      const passage = thread.get('passage') as Thread['passage'] | undefined;
+      const at = (place: Uint8Array | undefined) =>
+        text && place ? standOf(p.doc, text, place) : null;
+      return { thread, passage, begins: at(passage?.from), ends: at(passage?.to) };
+    });
+}
+
+/** Has threads be on the element that their text stands in now, from `from` on, each on its passage still. */
+export function moveThreads(
+  threads: readonly ThreadMoved[],
+  into: string,
+  text: Y.XmlFragment,
+  from: number,
+) {
+  for (const { thread, passage, begins, ends } of threads) {
+    const first = begins && placeAt(text, from, begins);
+    const last = ends && placeAt(text, from, ends);
+    if (passage && first && last) thread.set('passage', { ...passage, from: first, to: last });
+    thread.set('element', into);
+    // Where its card stood is said from the element it was of.
+    thread.delete('card');
+  }
+}
+
 /**
  * The element whose text stands right before an element's name in the
  * document: the last of all that is under the one before it at its level,
@@ -112,42 +160,14 @@ export const textChanges = {
       const moved = !holdsNothing(source);
       if (moved) parts.push(...(source.toArray() as Part[]).map((c) => c.clone() as Part));
 
-      // Read before anything is moved: after it, the old places are gone.
-      const threads = [...this.yComments]
-        .filter(
-          ([, thread]) =>
-            str(thread.get('element')) === from &&
-            (options.named || (moved && !!thread.get('passage'))),
-        )
-        .map(([, thread]) => {
-          const passage = thread.get('passage') as Thread['passage'] | undefined;
-          return {
-            thread,
-            passage,
-            begins: passage && moved ? standOf(this.doc, source, passage.from) : null,
-            ends: passage && moved ? standOf(this.doc, source, passage.to) : null,
-          };
-        });
-
+      const threads = threadsOn(this, from, moved ? source : null, !!options.named);
       const said = moved ? saidInText(this, from) : null;
 
-      if (parts.length) {
-        if (holdsNothing(target)) target.delete(0, target.length);
-        const at = target.length;
-        target.insert(at, parts);
-        for (const { thread, passage, begins, ends } of threads) {
-          const first = begins && placeAt(target, at + before, begins);
-          const last = ends && placeAt(target, at + before, ends);
-          if (passage && first && last)
-            thread.set('passage', { ...passage, from: first, to: last });
-        }
-        if (said) moveSaid(this, from, into, said, sharedBlocks(target, at + before).length);
-      }
-      for (const { thread } of threads) {
-        thread.set('element', into);
-        // Where its card stood is said from the element it was of.
-        thread.delete('card');
-      }
+      if (parts.length && holdsNothing(target)) target.delete(0, target.length);
+      const start = target.length;
+      if (parts.length) target.insert(start, parts);
+      if (said) moveSaid(this, from, into, said, sharedBlocks(target, start + before).length);
+      moveThreads(threads, into, target, start + before);
       if (parts.length || options.named) this.joinSources(into, from);
       if (source.length) source.delete(0, source.length);
     });

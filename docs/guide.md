@@ -384,7 +384,7 @@ takes the first name of the others where it has none, and the texts of the
 others follow its own, in the order of the tree. The name of each of the
 others stands as a paragraph before its text, so that no heading is lost; a
 name that is only the time it came, as what comes without a name is named,
-goes. The one that stands keeps the sources and the associations of all of
+goes. The one that stands keeps the sources, the comments and the associations of all of
 them, and what you adjusted in their texts on the pages. A message says so, with **Undo**.
 
 ## The text
