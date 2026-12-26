@@ -98,7 +98,8 @@
       "FileReader.svelte",
       "FilesHost.svelte",
       "FilesView.svelte",
-      "FolderTree.svelte"
+      "FolderTree.svelte",
+      "ListRoom.svelte"
     ],
     "surfaces": ["SurfaceShown.svelte", "changes.ts", "dragged.ts", "leaving.ts", "taking.ts"],
     "mindmaps": ["crossing.ts", "freeplane.ts", "html.ts", "map.ts", "opml.ts", "xmind.ts"],

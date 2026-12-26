@@ -400,7 +400,6 @@ files-open-elsewhere = Opne i eit anna program
 
 # Shows a PDF or an image on the side of the details.
 files-view-file = Vis
-files-back-to-details = Tilbake til opplysningane
 files-rename = Gi nytt namn
 # The tooltip of the file's name at the head of its pane.
 files-rename-hint = Trykk to gonger, eller F2, for å gi nytt namn

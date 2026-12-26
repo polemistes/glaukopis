@@ -49,8 +49,7 @@
   import { copyOut, copyReferences } from '$lib/references/copying';
   import { safeFileName } from '$lib/util/file-name';
   import { citing } from './citing.svelte';
-  import { columns } from '$lib/references/columns.svelte';
-  import Divider from '$lib/ui/Divider.svelte';
+  import ListRoom from '$lib/files/view/ListRoom.svelte';
   import FilterPopover from './FilterPopover.svelte';
   import { activeFilters, applyFilters } from './filters';
   import MapDialog from './MapDialog.svelte';
@@ -73,7 +72,7 @@
   let filterButton = $state<HTMLElement>();
   let searchField = $state<HTMLInputElement>();
   let list = $state<ReturnType<typeof ReferenceList>>();
-  let middle = $state<HTMLElement>();
+  let room = $state<ReturnType<typeof ListRoom>>();
 
   const collectionId = $derived(library.collection(showing.collection)?.id ?? null);
   const collection = $derived(library.collection(collectionId));
@@ -104,6 +103,15 @@
     if (library.loaded) void library.checkForChanges();
     else void library.load();
   });
+
+  /** Back to the list, where it was, with the focus on it. */
+  function stopReading() {
+    showing.reading = null;
+    void tick().then(() => {
+      if (single) list?.scrollTo(single);
+      room?.focus();
+    });
+  }
 
   // The reference that is asked for is selected and brought into view, once the library has it: one
   // that was added a moment before is waited for. What is selected meanwhile takes its place.
@@ -377,27 +385,18 @@
 
 <div
   class="library"
-  style:--detail="{columns.detail}px"
   use:dropTarget={{
     accepts: ['files'],
     ondrop: (e) => void importDropped(e.payload.data as string[], collectionId),
   }}
 >
-  <section class="middle" bind:this={middle} aria-label={t('library-references')}>
-    {#if showing.reading}
-      <FileReader
-        hash={showing.reading}
-        backLabel={t('library-back-to-references')}
-        onback={() => {
-          const was = single;
-          showing.reading = null;
-          void tick().then(() => {
-            if (was) list?.scrollTo(was);
-            middle?.querySelector<HTMLElement>('[role="listbox"]')?.focus();
-          });
-        }}
-      />
-    {:else}
+  <ListRoom
+    bind:this={room}
+    label={t('library-references')}
+    chosen={showing.selection.length > 0}
+    reading={!!showing.reading}
+  >
+    {#snippet bar(short)}
       <header>
         <div class="search">
           <Search size={15} />
@@ -443,7 +442,12 @@
           ><ArrowDownUp size={15} /></IconButton
         >
         <div class="split">
-          <Button variant="primary" onclick={add}>
+          <Button
+            variant="primary"
+            onclick={add}
+            aria-label={t('library-new-reference')}
+            title={short ? t('library-new-reference') : undefined}
+          >
             {#snippet icon()}<Plus size={15} />{/snippet}
             {t('library-new-reference')}
           </Button>
@@ -457,7 +461,9 @@
           </button>
         </div>
       </header>
+    {/snippet}
 
+    {#snippet rows()}
       <div class="body">
         {#if !library.loaded}
           <div class="centre"><Spinner size={22} /></div>
@@ -513,51 +519,47 @@
           {/if}
         </footer>
       {/if}
-    {/if}
-  </section>
+    {/snippet}
 
-  <Divider
-    label={t('library-resize-detail')}
-    onmove={(dx) => columns.moveDetail(dx)}
-    onreset={() => columns.resetDetail()}
-  />
-  <div class="detail">
-    {#if single}
-      <ReferencePane
-        id={single}
-        onshow={(hash) => (showing.reading = hash)}
-        ondelete={(id) => {
-          const entry = library.get(id);
-          if (entry) remove([entry]);
-        }}
-        onduplicate={async (draft) => {
-          const added = await newReference({ draft, collection: collectionId });
-          if (added) showing.selection = [added.id];
-        }}
-      />
-    {:else if showing.selection.length > 1}
-      <div class="several">
-        <EmptyState title={t('library-selected', { count: showing.selection.length })} compact>
-          <Button
-            onclick={(e) =>
-              openMenu(e.currentTarget as HTMLElement, collectionItems(showing.selection), {
-                align: 'start',
-              })}
-          >
-            {t('library-add-to-collection')}
-          </Button>
-          <Button
-            variant="danger"
-            onclick={() => remove(library.entries.filter((e) => showing.selection.includes(e.id)))}
-          >
-            {t('common-delete')}
-          </Button>
-        </EmptyState>
-      </div>
-    {:else}
-      <div class="several"></div>
-    {/if}
-  </div>
+    {#snippet about()}
+      {#if showing.reading}
+        <FileReader hash={showing.reading} onback={stopReading} />
+      {:else if single}
+        <ReferencePane
+          id={single}
+          onshow={(hash) => (showing.reading = hash)}
+          ondelete={(id) => {
+            const entry = library.get(id);
+            if (entry) remove([entry]);
+          }}
+          onduplicate={async (draft) => {
+            const added = await newReference({ draft, collection: collectionId });
+            if (added) showing.selection = [added.id];
+          }}
+        />
+      {:else if showing.selection.length > 1}
+        <div class="several">
+          <EmptyState title={t('library-selected', { count: showing.selection.length })} compact>
+            <Button
+              onclick={(e) =>
+                openMenu(e.currentTarget as HTMLElement, collectionItems(showing.selection), {
+                  align: 'start',
+                })}
+            >
+              {t('library-add-to-collection')}
+            </Button>
+            <Button
+              variant="danger"
+              onclick={() =>
+                remove(library.entries.filter((e) => showing.selection.includes(e.id)))}
+            >
+              {t('common-delete')}
+            </Button>
+          </EmptyState>
+        </div>
+      {/if}
+    {/snippet}
+  </ListRoom>
 </div>
 
 {#if findingDuplicates}
@@ -581,34 +583,10 @@
 />
 
 <style>
-  /* The column at the right is as wide as it was dragged to be; in a narrow
-     window it gives way before the references do. */
   .library {
-    display: grid;
-    grid-template-columns: minmax(360px, 1fr) auto minmax(0, var(--detail));
+    container: view / inline-size;
     height: 100%;
     min-height: 0;
-  }
-  @media (max-width: 760px) {
-    .library {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    }
-    .library > :global(.divider) {
-      display: none;
-    }
-    .middle header {
-      flex-wrap: wrap;
-      height: auto;
-      min-height: var(--bar-h);
-      padding-block: 6px;
-    }
-  }
-  .middle {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    min-height: 0;
-    container-type: inline-size;
   }
   header {
     display: flex;
@@ -728,27 +706,7 @@
     font-size: var(--text-xs);
     color: var(--ink-3);
   }
-  .detail {
-    min-width: 0;
-    min-height: 0;
-  }
   .several {
     height: 100%;
-    background: var(--paper-raised);
-    border-left: 1px solid var(--line);
-  }
-  /* Where the columns beside it have been dragged wide, the head takes two
-     lines: the search below the buttons, as wide as the column. */
-  @container (max-width: 620px) {
-    header {
-      flex-wrap: wrap;
-      height: auto;
-      min-height: var(--bar-h);
-      padding-block: 6px;
-    }
-    .search {
-      order: 10;
-      flex: 1 0 100%;
-    }
   }
 </style>

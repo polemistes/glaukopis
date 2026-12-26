@@ -328,7 +328,6 @@ files-open-elsewhere = 別のプログラムで開く
 
 # Shows a PDF or an image on the side of the details.
 files-view-file = ファイルを表示
-files-back-to-details = 詳細に戻る
 files-rename = 名前を変更
 # The tooltip of the file's name at the head of its pane.
 files-rename-hint = 2回押すか、F2キーで名前を変更

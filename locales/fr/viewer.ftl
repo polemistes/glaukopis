@@ -79,7 +79,6 @@ viewer-contents = Table des matières
 viewer-contents-none = Le fichier n’a pas de table des matières à lui
 
 # The tabs opened, files by their references, a file read in the library (docs/plans/the-tabs-opened-files-by-their-references-and-a-file-read-in-the-library.md).
-viewer-back-to-files = Retour aux fichiers
 
 # Printing (docs/plans/printing.md, record 0075).
 # The button in the bar of a file, and in the dialog of its pages, that prints.

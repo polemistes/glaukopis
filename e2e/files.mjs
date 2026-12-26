@@ -299,7 +299,7 @@ try {
   // The pane at the right is dragged wider, and stays so for the references.
   const width = () => app.exec(`return Math.round(document.querySelector('.files-view .detail, .library .detail').getBoundingClientRect().width)`);
   const width0 = await width();
-  const dividers = await app.findAll('.files-view > [role="separator"]');
+  const dividers = await app.findAll('.files-view [role="separator"]');
   check('the pane can be dragged wider', dividers.length === 1, String(dividers.length));
   await app.drag(dividers[0], { dx: -90, dy: 0 });
   await sleep(200);
@@ -609,7 +609,7 @@ try {
   check('a double-click on a PDF shows it on the side of the details, the list staying', read?.file === kept.hash && read.inDetails && read.list && !read.pane, JSON.stringify(read));
   check('the side as wide as a file was last shown in, apart from the details', read?.width > detailsWidth, `${read?.width} against ${detailsWidth}`);
   check('and nothing of the window touched', read?.sides === 0 && read.place.startsWith('#/files'), read?.place);
-  check('its head says Back to the details', (await app.text('[data-reader-back]')).trim() === 'Back to the details', await app.text('[data-reader-back]'));
+  check('its head says Back', (await app.text('[data-reader-back]')).trim() === 'Back', await app.text('[data-reader-back]'));
   await app.screenshot('files-2f-viewed');
   await app.click('[data-reader] [data-viewer-pages]');
   await app.press('PageDown');
@@ -1000,31 +1000,31 @@ try {
   await app.waitGone('dialog', 3000);
   await until('the pane to have it', async () => (await paneFiles()) === had + 1, 5000).catch(() => {});
   check('the reference has the chapter now', (await paneFiles()) === had + 1, `${had} → ${await paneFiles()}`);
-  // A PDF of the reference is shown in the library by a press on its name, in the place of the list, the
-  // reference beside it, and has no eye of its own beside the name.
+  // A PDF of the reference is shown by a press on its name, in the place of what is said of the
+  // reference, the list beside it, and has no eye of its own beside the name.
   check('a PDF of the reference has no Show button beside its name', !(await app.exists('.pane .file button[aria-label="Show"]')));
   await app.exec(`Array.from(document.querySelectorAll('.pane .file button.open')).find((b) => b.textContent.includes('chapter 3.pdf')).dataset.pick = '1'`);
   await app.click('.pane .file button.open[data-pick]');
-  await app.waitFor('.library .middle [data-reader]', 5000);
-  await app.waitFor('.library .middle [data-reader] [data-viewer-pages], .library .middle [data-reader] .centre', 5000).catch(() => {});
+  await app.waitFor('.library .detail [data-reader]', 5000);
+  await app.waitFor('.library .detail [data-reader] [data-viewer-pages], .library .detail [data-reader] .centre', 5000).catch(() => {});
   check(
-    'it is read in the library, the reference still beside it',
-    (await app.text('.library .middle [data-reader-back]')).trim() === 'Back to the references' &&
-      (await app.exists('.pane [data-add-files]')) &&
-      !(await app.exists('.library .middle [role="listbox"]')),
-    await app.text('.library .middle [data-reader-back]'),
+    'it is read in the place of what is said of the reference, the list still beside it',
+    (await app.text('.library .detail [data-reader-back]')).trim() === 'Back' &&
+      !(await app.exists('.pane [data-add-files]')) &&
+      (await app.exec(`return document.querySelector('.library .middle [role="listbox"]')?.offsetHeight > 0`)),
+    await app.text('.library .detail [data-reader-back]'),
   );
   await app.screenshot('files-5-reference-file-shown');
-  await app.click('.library .middle [data-reader-back]');
+  await app.click('.library .detail [data-reader-back]');
   await app.waitFor('.library .middle [role="listbox"]', 3000);
-  check('back goes to the references', !(await app.exists('.library .middle [data-reader]')));
+  check('back goes to the references', !(await app.exists('.library .detail [data-reader]')));
   // The name of the file shows it again, with no menu, and Escape goes back.
   await app.click('.pane .file button.open');
-  await app.waitFor('.library .middle [data-reader]', 5000);
+  await app.waitFor('.library .detail [data-reader]', 5000);
   check('the name of the file shows it, with no menu', !(await app.exists('[role="menu"]')));
-  await app.exec(`document.querySelector('.library .middle [data-reader]').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`);
-  await app.waitGone('.library .middle [data-reader]', 3000).catch(() => {});
-  check('Escape goes back to the references', !(await app.exists('.library .middle [data-reader]')));
+  await app.exec(`document.querySelector('.library .detail [data-reader]').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`);
+  await app.waitGone('.library .detail [data-reader]', 3000).catch(() => {});
+  check('Escape goes back to the references', !(await app.exists('.library .detail [data-reader]')));
 
   // All taken from it at once, with one question that names the count.
   const all = had + 1;

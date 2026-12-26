@@ -54,8 +54,7 @@
   import FilePane from './FilePane.svelte';
   import ReferenceChooser from './ReferenceChooser.svelte';
   import UnassignedBar from './UnassignedBar.svelte';
-  import { columns } from '$lib/references/columns.svelte';
-  import Divider from '$lib/ui/Divider.svelte';
+  import ListRoom from './ListRoom.svelte';
   import { sortFiles, type FileSortKey } from '../tools/order';
   import { ALL_COLUMNS, canTakeOut, firstDescending, toggled } from '$lib/state/file-columns';
   import PanelRight from '@lucide/svelte/icons/panel-right';
@@ -90,7 +89,7 @@
 
   let searchField = $state<HTMLInputElement>();
   let list = $state<ReturnType<typeof FileList>>();
-  let middle = $state<HTMLElement>();
+  let room = $state<ReturnType<typeof ListRoom>>();
   /**
    * The one file a reference is being chosen for (`ReferenceChooser.svelte`).
    * Several are never given to one reference in a step: they are gone through.
@@ -225,9 +224,9 @@
   // ---- a file viewed on the side of the details ----
 
   /**
-   * Whether the file selected is viewed in the place of its details: the
-   * list stays, and another file pressed in it is viewed in its turn.
-   * Nothing of the window is touched.
+   * Whether the file selected is viewed: where the list stays beside it,
+   * another file pressed in it is viewed in its turn. Nothing else of the
+   * window is touched.
    */
   const viewing = $derived(showing.viewing);
   /** The file viewed, where one is: a PDF or an image selected alone. */
@@ -241,10 +240,13 @@
     showing.viewing = true;
   }
 
-  /** Back to the details of the file viewed, the list where it was. */
+  /** Back to the list, where it was, with the focus on it. */
   function stopViewing() {
     showing.viewing = false;
-    void tick().then(() => middle?.querySelector<HTMLElement>('[data-file-list]')?.focus());
+    void tick().then(() => {
+      if (single) list?.scrollTo(single);
+      room?.focus();
+    });
   }
 
   // No file selected alone, as in another folder, ends the viewing.
@@ -600,235 +602,237 @@
 
 <div
   class="files-view"
-  style:--detail="{viewed ? columns.viewer : columns.detail}px"
   use:dropTarget={{
     accepts: ['files'],
     ondrop: (e) => void takeIn(e.payload.data as string[], folderId, true).then(taken),
   }}
 >
-  <section class="middle" bind:this={middle} aria-label={t('files-title')}>
-    <header>
-      <div class="search">
-        <Search size={15} />
-        <input
-          bind:this={searchField}
-          bind:value={showing.query}
-          type="search"
-          placeholder={folder && !showing.searchAll
-            ? t('files-search-in', { name: folder.name })
-            : typeShown && !showing.searchAll
-              ? t('files-search-in', { name: placeName })
-              : t('files-search')}
-          aria-label={t('common-search')}
-          spellcheck="false"
-          onkeydown={(e) => {
-            if (e.key === 'Escape' && showing.query) {
-              showing.query = '';
-              e.stopPropagation();
-            }
-          }}
-        />
-        {#if showing.query}
+  <ListRoom
+    bind:this={room}
+    label={t('files-title')}
+    aboutLabel={t('files-file')}
+    chosen={showing.selection.length > 0}
+    reading={!!viewed}
+  >
+    {#snippet bar(short)}
+      <header>
+        <div class="search">
+          <Search size={15} />
+          <input
+            bind:this={searchField}
+            bind:value={showing.query}
+            type="search"
+            placeholder={folder && !showing.searchAll
+              ? t('files-search-in', { name: folder.name })
+              : typeShown && !showing.searchAll
+                ? t('files-search-in', { name: placeName })
+                : t('files-search')}
+            aria-label={t('common-search')}
+            spellcheck="false"
+            onkeydown={(e) => {
+              if (e.key === 'Escape' && showing.query) {
+                showing.query = '';
+                e.stopPropagation();
+              }
+            }}
+          />
+          {#if showing.query}
+            <button
+              type="button"
+              class="clear"
+              aria-label={t('files-search-clear')}
+              onclick={() => (showing.query = '')}
+            >
+              <X size={13} />
+            </button>
+          {/if}
+        </div>
+        <span class="filter">
+          <IconButton
+            label={filters ? t('files-filters-on', { count: filters }) : t('files-filters')}
+            active={filters > 0}
+            onclick={filterMenu}
+            data-files-filter
+          >
+            <ListFilter size={15} />
+          </IconButton>
+          {#if filters}<span class="badge" aria-hidden="true">{filters}</span>{/if}
+        </span>
+        <IconButton label={t('files-sort')} onclick={sortMenu}><ArrowDownUp size={15} /></IconButton
+        >
+        <IconButton label={t('files-view')} onclick={viewMenu} data-files-view
+          ><LayoutGrid size={15} /></IconButton
+        >
+        <!-- An icon only: the search keeps its room in a narrow head. -->
+        <IconButton
+          label={t('files-go-through-head')}
+          onclick={goThroughHere}
+          disabled={!files.files.length}
+          data-go-through
+        >
+          <ListChecks size={15} />
+        </IconButton>
+        <div class="split">
+          <Button
+            variant="primary"
+            onclick={() => void addFiles()}
+            aria-label={t('files-add')}
+            title={short ? t('files-add') : undefined}
+          >
+            {#snippet icon()}<FilePlus size={15} />{/snippet}
+            {t('files-add')}
+          </Button>
           <button
             type="button"
-            class="clear"
-            aria-label={t('files-search-clear')}
-            onclick={() => (showing.query = '')}
+            class="split-more"
+            aria-label={t('files-more')}
+            data-files-more
+            onclick={(e) => openMenu(e.currentTarget as HTMLElement, headItems(), { align: 'end' })}
           >
-            <X size={13} />
+            <ChevronDown size={14} />
           </button>
-        {/if}
-      </div>
-      <span class="filter">
-        <IconButton
-          label={filters ? t('files-filters-on', { count: filters }) : t('files-filters')}
-          active={filters > 0}
-          onclick={filterMenu}
-          data-files-filter
-        >
-          <ListFilter size={15} />
-        </IconButton>
-        {#if filters}<span class="badge" aria-hidden="true">{filters}</span>{/if}
-      </span>
-      <IconButton label={t('files-sort')} onclick={sortMenu}><ArrowDownUp size={15} /></IconButton>
-      <IconButton label={t('files-view')} onclick={viewMenu} data-files-view
-        ><LayoutGrid size={15} /></IconButton
-      >
-      <!-- An icon only: the search keeps its room in a narrow head. -->
-      <IconButton
-        label={t('files-go-through-head')}
-        onclick={goThroughHere}
-        disabled={!files.files.length}
-        data-go-through
-      >
-        <ListChecks size={15} />
-      </IconButton>
-      <div class="split">
-        <Button variant="primary" onclick={() => void addFiles()}>
-          {#snippet icon()}<FilePlus size={15} />{/snippet}
-          {t('files-add')}
-        </Button>
-        <button
-          type="button"
-          class="split-more"
-          aria-label={t('files-more')}
-          data-files-more
-          onclick={(e) => openMenu(e.currentTarget as HTMLElement, headItems(), { align: 'end' })}
-        >
-          <ChevronDown size={14} />
-        </button>
-      </div>
-    </header>
+        </div>
+      </header>
+    {/snippet}
 
-    {#if files.loaded && unassignedHere.length && !filesUi.barHidden.has(folderId)}
-      <UnassignedBar
-        count={unassignedHere.length}
-        ongo={() => goThrough(unassignedHere)}
-        onhide={() => filesUi.barHidden.add(folderId)}
-      />
-    {/if}
-
-    <div class="body">
-      {#if !files.loaded}
-        <div class="centre"><Spinner size={22} /></div>
-      {:else if !files.files.length}
-        <EmptyState icon={FileStack} title={t('files-empty')} text={t('files-empty-text')}>
-          <Button variant="primary" onclick={() => void addFiles()}>{t('files-add')}</Button>
-          <Button onclick={() => void addFolder()}>{t('files-add-folder')}</Button>
-        </EmptyState>
-      {:else if !scoped.length && typeShown}
-        <EmptyState icon={FileStack} title={t('files-type-empty')} />
-      {:else if !scoped.length}
-        <EmptyState
-          icon={Folder}
-          title={t('files-folder-empty')}
-          text={t('files-folder-empty-text')}
-        >
-          <Button onclick={() => void addFiles()}>{t('files-add')}</Button>
-        </EmptyState>
-      {:else if !shown.length}
-        <EmptyState
-          icon={filters ? ListFilter : SearchX}
-          title={t('files-nothing-found')}
-          text={filters ? t('files-nothing-passes') : t('files-nothing-found-text')}
-        >
-          {#if showing.query}
-            <Button onclick={() => (showing.query = '')}>{t('files-search-clear')}</Button>
-          {/if}
-          {#if filters}
-            <Button onclick={clearFilters}>{t('files-filter-clear')}</Button>
-          {/if}
-        </EmptyState>
-      {:else}
-        <FileList
-          bind:this={list}
-          files={shown}
-          bind:selection={showing.selection}
-          scroll={showing.scroll}
-          onopen={(f) => {
-            if (!f.exists) return;
-            // A PDF or an image is viewed beside the list; another type is opened in its program.
-            if (viewable(f)) view(f.hash);
-            else void openStored(f.path);
-          }}
-          oncontext={(event, chosen) => openContextMenu(event, fileItems(chosen))}
-          ondelete={(chosen) => void removeFiles(chosen)}
-          onrename={(f) => host.rename(f.hash)}
-          label={placeName}
-          mode={showing.mode}
-          size={showing.size}
-          folders={showing.below || searchingAll || folderId === null}
-          figuresIn={(hash) => figureUse.get(hash) ?? []}
-          columns={showing.columns}
-          sort={{ key: showing.sort, descending: showing.descending }}
-          onsort={sortBy}
-          oncolumns={(next) => (showing.columns = next)}
-          oncolumnsmenu={(e) => openContextMenu(e, columnItems())}
+    {#snippet rows()}
+      {#if files.loaded && unassignedHere.length && !filesUi.barHidden.has(folderId)}
+        <UnassignedBar
+          count={unassignedHere.length}
+          ongo={() => goThrough(unassignedHere)}
+          onhide={() => filesUi.barHidden.add(folderId)}
         />
       {/if}
-    </div>
 
-    {#if files.loaded && files.files.length}
-      <footer data-files-count>
-        {#if showing.selection.length > 1}
-          {t('files-selected-of', { selected: showing.selection.length, count: shown.length })}
-        {:else if shown.length !== files.files.length}
-          {t('files-shown-of', { shown: shown.length, count: files.files.length })}
+      <div class="body">
+        {#if !files.loaded}
+          <div class="centre"><Spinner size={22} /></div>
+        {:else if !files.files.length}
+          <EmptyState icon={FileStack} title={t('files-empty')} text={t('files-empty-text')}>
+            <Button variant="primary" onclick={() => void addFiles()}>{t('files-add')}</Button>
+            <Button onclick={() => void addFolder()}>{t('files-add-folder')}</Button>
+          </EmptyState>
+        {:else if !scoped.length && typeShown}
+          <EmptyState icon={FileStack} title={t('files-type-empty')} />
+        {:else if !scoped.length}
+          <EmptyState
+            icon={Folder}
+            title={t('files-folder-empty')}
+            text={t('files-folder-empty-text')}
+          >
+            <Button onclick={() => void addFiles()}>{t('files-add')}</Button>
+          </EmptyState>
+        {:else if !shown.length}
+          <EmptyState
+            icon={filters ? ListFilter : SearchX}
+            title={t('files-nothing-found')}
+            text={filters ? t('files-nothing-passes') : t('files-nothing-found-text')}
+          >
+            {#if showing.query}
+              <Button onclick={() => (showing.query = '')}>{t('files-search-clear')}</Button>
+            {/if}
+            {#if filters}
+              <Button onclick={clearFilters}>{t('files-filter-clear')}</Button>
+            {/if}
+          </EmptyState>
         {:else}
-          {t('files-count', { count: files.files.length })}
+          <FileList
+            bind:this={list}
+            files={shown}
+            bind:selection={showing.selection}
+            scroll={showing.scroll}
+            onopen={(f) => {
+              if (!f.exists) return;
+              // A PDF or an image is viewed beside the list; another type is opened in its program.
+              if (viewable(f)) view(f.hash);
+              else void openStored(f.path);
+            }}
+            oncontext={(event, chosen) => openContextMenu(event, fileItems(chosen))}
+            ondelete={(chosen) => void removeFiles(chosen)}
+            onrename={(f) => host.rename(f.hash)}
+            label={placeName}
+            mode={showing.mode}
+            size={showing.size}
+            folders={showing.below || searchingAll || folderId === null}
+            figuresIn={(hash) => figureUse.get(hash) ?? []}
+            columns={showing.columns}
+            sort={{ key: showing.sort, descending: showing.descending }}
+            onsort={sortBy}
+            oncolumns={(next) => (showing.columns = next)}
+            oncolumnsmenu={(e) => openContextMenu(e, columnItems())}
+          />
         {/if}
-      </footer>
-    {/if}
-  </section>
-
-  {#if viewed}
-    <Divider
-      label={t('library-resize-detail')}
-      onmove={(dx) => columns.moveViewer(dx)}
-      onreset={() => columns.resetViewer()}
-    />
-  {:else}
-    <Divider
-      label={t('library-resize-detail')}
-      onmove={(dx) => columns.moveDetail(dx)}
-      onreset={() => columns.resetDetail()}
-    />
-  {/if}
-  <aside class="detail" aria-label={t('files-file')}>
-    {#if viewed}
-      <FileReader hash={viewed} onback={stopViewing} backLabel={t('files-back-to-details')} />
-    {:else if single && files.get(single)}
-      {#key single}
-        <FilePane bind:this={pane} hash={single} {host} />
-      {/key}
-    {:else if showing.selection.length > 1}
-      {@const chosen = files.files.filter((f) => showing.selection.includes(f.hash))}
-      <EmptyState title={t('files-selected', { count: showing.selection.length })} compact>
-        <Button
-          variant="primary"
-          onclick={() => goThrough(chosen.map((f) => f.hash))}
-          data-go-through-chosen
-        >
-          {t('files-go-through-chosen', { count: chosen.length })}
-        </Button>
-        <Button
-          onclick={(e) =>
-            openMenu(e.currentTarget as HTMLElement, folderItems(showing.selection), {
-              align: 'start',
-            })}
-        >
-          {t('files-move')}
-        </Button>
-        <Button
-          onclick={() =>
-            void exportFiles({ kind: 'files', hashes: chosen.map((f) => f.hash) }, chosen.length)}
-        >
-          {t('files-export-chosen', { count: chosen.length })}
-        </Button>
-        <Button variant="danger" onclick={() => void removeFiles(chosen)}>
-          {t('files-remove')}
-        </Button>
-      </EmptyState>
-    {:else if files.loaded && files.files.length}
-      {@const here = scoped}
-      <div class="unselected" data-unselected>
-        <EmptyState
-          icon={FileStack}
-          title={t('files-none-selected')}
-          text={t('files-none-selected-text')}
-          compact
-        >
-          <p class="tally">
-            {t('files-tally', {
-              name: placeName,
-              count: here.length,
-              unassigned: here.filter(isUnassigned).length,
-            })}
-          </p>
-        </EmptyState>
       </div>
-    {/if}
-  </aside>
+
+      {#if files.loaded && files.files.length}
+        <footer data-files-count>
+          {#if showing.selection.length > 1}
+            {t('files-selected-of', { selected: showing.selection.length, count: shown.length })}
+          {:else if shown.length !== files.files.length}
+            {t('files-shown-of', { shown: shown.length, count: files.files.length })}
+          {:else}
+            {t('files-count', { count: files.files.length })}
+          {/if}
+        </footer>
+      {/if}
+    {/snippet}
+
+    {#snippet about()}
+      {#if viewed}
+        <FileReader hash={viewed} onback={stopViewing} />
+      {:else if single && files.get(single)}
+        {#key single}
+          <FilePane bind:this={pane} hash={single} {host} />
+        {/key}
+      {:else if showing.selection.length > 1}
+        {@const chosen = files.files.filter((f) => showing.selection.includes(f.hash))}
+        <EmptyState title={t('files-selected', { count: showing.selection.length })} compact>
+          <Button
+            variant="primary"
+            onclick={() => goThrough(chosen.map((f) => f.hash))}
+            data-go-through-chosen
+          >
+            {t('files-go-through-chosen', { count: chosen.length })}
+          </Button>
+          <Button
+            onclick={(e) =>
+              openMenu(e.currentTarget as HTMLElement, folderItems(showing.selection), {
+                align: 'start',
+              })}
+          >
+            {t('files-move')}
+          </Button>
+          <Button
+            onclick={() =>
+              void exportFiles({ kind: 'files', hashes: chosen.map((f) => f.hash) }, chosen.length)}
+          >
+            {t('files-export-chosen', { count: chosen.length })}
+          </Button>
+          <Button variant="danger" onclick={() => void removeFiles(chosen)}>
+            {t('files-remove')}
+          </Button>
+        </EmptyState>
+      {:else if files.loaded && files.files.length}
+        {@const here = scoped}
+        <div class="unselected" data-unselected>
+          <EmptyState
+            icon={FileStack}
+            title={t('files-none-selected')}
+            text={t('files-none-selected-text')}
+            compact
+          >
+            <p class="tally">
+              {t('files-tally', {
+                name: placeName,
+                count: here.length,
+                unassigned: here.filter(isUnassigned).length,
+              })}
+            </p>
+          </EmptyState>
+        </div>
+      {/if}
+    {/snippet}
+  </ListRoom>
 </div>
 
 {#if choosing}
@@ -870,37 +874,13 @@
 {/if}
 
 <style>
-  /* The column at the right is as wide as it was dragged to be, the same
-     as for the references; in a narrow window it gives way first. */
   .files-view {
-    display: grid;
-    grid-template-columns: minmax(360px, 1fr) auto minmax(0, var(--detail));
+    container: view / inline-size;
     height: 100%;
     min-height: 0;
   }
-  .files-view:global([data-drop-over]) .middle {
+  .files-view:global([data-drop-over]) :global(.middle) {
     box-shadow: inset 0 0 0 2px var(--accent);
-  }
-  @media (max-width: 760px) {
-    .files-view {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    }
-    .files-view > :global(.divider) {
-      display: none;
-    }
-    .middle header {
-      flex-wrap: wrap;
-      height: auto;
-      min-height: var(--bar-h);
-      padding-block: 6px;
-    }
-  }
-  .middle {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    min-height: 0;
-    container-type: inline-size;
   }
   header {
     display: flex;
@@ -1029,25 +1009,5 @@
     text-align: center;
     color: var(--ink-4);
     font-size: var(--text-sm);
-  }
-  .detail {
-    min-width: 0;
-    min-height: 0;
-    overflow-y: auto;
-    background: var(--paper-raised);
-  }
-  /* Where the columns beside it have been dragged wide, the head takes two
-     lines: the search below the buttons, as wide as the column. */
-  @container (max-width: 620px) {
-    header {
-      flex-wrap: wrap;
-      height: auto;
-      min-height: var(--bar-h);
-      padding-block: 6px;
-    }
-    .search {
-      order: 10;
-      flex: 1 0 100%;
-    }
   }
 </style>

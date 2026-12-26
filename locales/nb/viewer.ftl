@@ -76,7 +76,7 @@ viewer-contents = Innhold
 viewer-contents-none = Ingen innholdsfortegnelse
 
 # Fanene åpnet, filer etter referansene sine, en fil lest i biblioteket (docs/plans/the-tabs-opened-files-by-their-references-and-a-file-read-in-the-library.md).
-viewer-back-to-files = Tilbake til filene
+viewer-back = Tilbake
 
 # Utskrift (docs/plans/printing.md, record 0075).
 viewer-print = Skriv ut …

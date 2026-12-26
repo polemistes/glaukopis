@@ -397,7 +397,6 @@ files-open-elsewhere = Åpne i et annet program
 ## The pane of a file in order (record 0161).
 
 files-view-file = Vis
-files-back-to-details = Tilbake til detaljene
 files-rename = Gi nytt navn
 files-rename-hint = Trykk to ganger, eller F2, for å gi nytt navn
 files-open-in = Åpne i { $program }

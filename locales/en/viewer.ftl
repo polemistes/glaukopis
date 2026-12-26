@@ -79,7 +79,7 @@ viewer-contents = Contents
 viewer-contents-none = No table of contents
 
 # The tabs opened, files by their references, a file read in the library (docs/plans/the-tabs-opened-files-by-their-references-and-a-file-read-in-the-library.md).
-viewer-back-to-files = Back to the files
+viewer-back = Back
 
 # Printing (docs/plans/printing.md, record 0075).
 # The button in the bar of a file, and in the dialog of its pages, that prints.

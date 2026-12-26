@@ -79,7 +79,6 @@ viewer-contents = 目次
 viewer-contents-none = このファイルには独自の目次がありません
 
 # タブを開く、文献によるファイル、ライブラリの中で読むファイル（docs/plans/the-tabs-opened-files-by-their-references-and-a-file-read-in-the-library.md）。
-viewer-back-to-files = ファイルの一覧に戻る
 
 # 印刷（docs/plans/printing.md、記録 0075）。
 # ファイルのバーと、そのページのダイアログにある、印刷するボタン。

@@ -406,7 +406,6 @@ files-open-elsewhere = Åbn i et andet program
 
 # Shows a PDF or an image on the side of the details.
 files-view-file = Vis
-files-back-to-details = Tilbage til oplysningerne
 files-rename = Omdøb
 # The tooltip of the file's name at the head of its pane.
 files-rename-hint = Tryk to gange, eller F2, for at omdøbe

@@ -1,15 +1,13 @@
 <script lang="ts">
   /**
-   * A file read in the files view, or in the library from the
-   * files of a reference: a PDF page by page, or an
-   * image, large, with the viewer of the window (its bar, its pages, its
-   * zoom, the text over the pages to be selected and copied), in the place of
-   * the list, the pane of the file staying beside it so that a reference is
-   * made or given while the title page is in view. Nothing of the window's
-   * sides or of any project's tabs is touched, and where it was read to is
-   * not kept. Back to the files, or Escape, returns to the list.
+   * A file read among the files, or among the references from the files of
+   * one: a PDF page by page, or an image, large, with the viewer of the
+   * window (its bar, its pages, its zoom, the text over the pages to be
+   * selected and copied). `ListRoom` says where it stands. Nothing of the
+   * window's sides or of any project's tabs is touched, and where it was
+   * read to is not kept. Back, or Escape, returns to the list.
    */
-  import { onDestroy, onMount, untrack } from 'svelte';
+  import { onDestroy, onMount, tick, untrack } from 'svelte';
   import ArrowLeft from '@lucide/svelte/icons/arrow-left';
   import CircleAlert from '@lucide/svelte/icons/circle-alert';
   import FileX from '@lucide/svelte/icons/file-x';
@@ -38,12 +36,10 @@
     /** The hash of the file. */
     hash: string;
     onback: () => void;
-    /** Where back goes, in words: the files, unless it is said. */
-    backLabel?: string;
   }
 
-  let { hash, onback, backLabel }: Props = $props();
-  const back = $derived(backLabel ?? t('viewer-back-to-files'));
+  let { hash, onback }: Props = $props();
+  const back = $derived(t('viewer-back'));
 
   /** The reader's own name with what is known of the files shown: it is no side. */
   const key = `reader-${newId()}`;
@@ -129,6 +125,15 @@
     }),
   );
 
+  // The focus that the reader was given goes on to the pages, once they are there.
+  $effect(() => {
+    if (!facts) return;
+    void tick().then(() => {
+      if (root && document.activeElement === root)
+        root.querySelector<HTMLElement>('[data-viewer-pages]')?.focus();
+    });
+  });
+
   onMount(() => {
     root?.querySelector<HTMLElement>('[data-viewer-pages]')?.focus();
     // The e2e scripts print to a file, where the dialog cannot be pressed.
@@ -147,9 +152,16 @@
   }
 </script>
 
-<!-- Escape anywhere in it goes back to the files. -->
+<!-- Escape anywhere in it goes back to the list. -->
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-<section class="reader" bind:this={root} aria-label={name} data-reader={hash} {onkeydown}>
+<section
+  class="reader"
+  bind:this={root}
+  aria-label={name}
+  tabindex="-1"
+  data-reader={hash}
+  {onkeydown}
+>
   <header>
     <Button variant="ghost" size="sm" onclick={onback} data-reader-back>
       {#snippet icon()}<ArrowLeft size={14} />{/snippet}
@@ -243,6 +255,9 @@
 {/if}
 
 <style>
+  .reader:focus {
+    outline: none;
+  }
   .reader {
     display: flex;
     flex-direction: column;

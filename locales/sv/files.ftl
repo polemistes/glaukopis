@@ -406,7 +406,6 @@ files-open-elsewhere = Öppna i ett annat program
 
 # Shows a PDF or an image on the side of the details.
 files-view-file = Visa
-files-back-to-details = Tillbaka till filuppgifterna
 files-rename = Byt namn
 # The tooltip of the file's name at the head of its pane.
 files-rename-hint = Tryck två gånger, eller F2, för att byta namn

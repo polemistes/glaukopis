@@ -3,7 +3,8 @@
 The view *References*: the list, the filters, the pane of one reference, and the windows in which
 one is written, looked up, imported or found twice; and the collections that stand beside it.
 `LibraryView.svelte` is the view. All that it shows is in one object that it is handed
-(`ReferencesShown` in `api/arrangement.ts`), and it does not know the address. `ReferenceHost.svelte` stands once in the window and holds the
+(`ReferencesShown` in `api/arrangement.ts`), and it does not know the address. Where the
+list and what is said of a reference stand is `files/view/ListRoom.svelte`'s. `ReferenceHost.svelte` stands once in the window and holds the
 dialogs, so that a reference can be added from anywhere.
 
 What a reference is, and how it is brought in, is `references/`. The view of the files is

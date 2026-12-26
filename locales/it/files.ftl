@@ -464,7 +464,6 @@ files-open-elsewhere = Apri in un altro programma
 
 # Shows a PDF or an image on the side of the details.
 files-view-file = Mostra
-files-back-to-details = Torna ai dettagli
 files-rename = Rinomina
 # The tooltip of the file's name at the head of its pane.
 files-rename-hint = Premi due volte, o F2, per rinominare

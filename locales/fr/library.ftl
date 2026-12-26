@@ -573,4 +573,3 @@ library-resize-detail = Faire glisser pour élargir ou rétrécir le volet de dr
 library-import-bibtex = Importer du Bib(La)TeX…
 
 # The files of a reference in its pane (docs/plans/the-tabs-opened-files-by-their-references-and-a-file-read-in-the-library.md).
-library-back-to-references = Retour aux références

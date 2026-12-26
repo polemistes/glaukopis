@@ -3959,11 +3959,16 @@ shows the file large in the place of its pane, at the right, with the bar of a f
 view: its pages, the field to go to a page, the zoom, **Print…**, and the
 text of the pages to be selected and copied. The list stays beside it: press
 another file in it, or go down the list with the arrow keys, and that file is
-shown in its turn, so that a folder is looked through file by file. The side
-is as wide as you last made it while a file was shown, and keeps the width of
-the pane apart. Nothing of your documents is touched, and where you read to is
-not kept. **Back to the details**, at its head, or **Escape**, brings the pane
-of the file back.
+shown in its turn, so that a folder is looked through file by file. The file
+is as wide as you last made it while one was shown, and keeps the width of
+the pane apart. Where there is no room beside the list, the file is shown in the
+place of the list, under the bar. Nothing of your documents is touched, and where
+you read to is not kept. **Back**, at its head, or **Escape**, leads back to the
+list, where you left it.
+
+**Where there is little room**, less than about 700 pixels, what is said of the
+file you select stands under the list, in the lower half, and only while something
+is selected. So it is for the references too.
 
 **What a file is for.** The pane at the right shows the file selected, from
 the top down:
@@ -4189,9 +4194,10 @@ only**, under the filter button, shows the files that belong to none; **Type**
 there keeps one type of file within the folder in view.
 
 **A file of a reference, shown.** A PDF or an image in the pane of a
-reference on the Library page is shown by a press on its name: it is read in
-the place of the list of references, with the reference beside it. **Back to the references**, or Escape, returns to
-the list. A file of another kind opens in its own program.
+reference is shown by a press on its name: it is read in the place of what is said
+of the reference, with the list beside it, or in the place of the list where there is
+little room. **Back**, or **Escape**, leads back to the list. A file of another kind
+opens in its own program.
 
 **Going through the files.** Where files of the folder in view belong to no
 reference, a line at the head of the list says how many, with **Go through

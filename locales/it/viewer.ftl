@@ -79,7 +79,6 @@ viewer-contents = Indice
 viewer-contents-none = Il file non ha un indice suo
 
 # The tabs opened, files by their references, a file read in the library (docs/plans/the-tabs-opened-files-by-their-references-and-a-file-read-in-the-library.md).
-viewer-back-to-files = Torna ai file
 
 # Printing (docs/plans/printing.md, record 0075).
 # The button in the bar of a file, and in the dialog of its pages, that prints.

@@ -541,4 +541,3 @@ library-resize-detail = Resize pane
 library-import-bibtex = Import Bib(La)TeX…
 
 # The files of a reference in its pane (docs/plans/the-tabs-opened-files-by-their-references-and-a-file-read-in-the-library.md).
-library-back-to-references = Back to the references
