@@ -182,6 +182,9 @@ pub struct PartSaid {
     /// The style of its text.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub text: Option<String>,
+    /// The least room before an element whose name is not printed, which has no style of a name that says any.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub room: Option<f64>,
     /// Where the authors of such an element stand, as its own Document
     /// properties say them: nowhere where nothing is said.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -841,6 +844,7 @@ impl Design {
                 out.named = out.named.or(said.named);
                 out.heading = out.heading.or_else(|| said.heading.clone());
                 out.text = out.text.or_else(|| said.text.clone());
+                out.room = out.room.or(said.room);
                 out.authors = out.authors.or(said.authors);
                 out.byline = out.byline.or_else(|| said.byline.clone());
             }

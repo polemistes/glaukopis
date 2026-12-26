@@ -419,7 +419,7 @@ pub fn known() -> Value {
     let mut parts = of!(PartSaid);
     parts["usual"] = json!({
         "called": "", "like": "", "numbered": "never", "again": "", "named": true, "together": "before", "after": "on",
-        "heading": "", "text": "", "authors": "nowhere", "byline": ""
+        "heading": "", "text": "", "room": 0, "authors": "nowhere", "byline": ""
     });
     json!({
         "text": of!(Look),

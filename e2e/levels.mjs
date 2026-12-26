@@ -421,7 +421,7 @@ try {
   const shownLines = await app.exec(`return [...document.querySelectorAll('${L} [data-lines="${chapter}"] [data-line]')].map((e) => e.dataset.line)`);
   check(
     'a level has its lines, in their order',
-    shownLines.join(' ') === 'called begins page number numbered again named together after contents look',
+    shownLines.join(' ') === 'called begins page number numbered again named together after room contents look',
     shownLines.join(' '),
   );
   await chooseLine(chapter, 'numbered', 'always');

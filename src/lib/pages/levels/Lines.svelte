@@ -11,8 +11,10 @@
   import Select from '$lib/ui/Select.svelte';
   import TextStyleField from '../boxes/TextStyleField.svelte';
   import { designName } from '../everything/groups';
+  import LengthStep from '../fields/LengthStep.svelte';
   import { signSaid, signTold } from '../fields/signs';
   import Written from '../fields/Written.svelte';
+  import { PT_PER } from '../adjusting';
   import type { LevelOf } from '../ways';
   import {
     AFTER,
@@ -60,6 +62,8 @@
     return typeof now === 'string' ? now : '';
   };
   const say = (line: Line, next: unknown) => sayLine(project, at, id, line, next);
+  /** So much more or less room, half a millimetre of it. */
+  const ROOM_STEP = PT_PER.mm / 2;
 
   /** The designs of pages there are to begin on. */
   const designs = $derived.by(() => {
@@ -163,6 +167,15 @@
             {at}
             onchange={(name) => say('text', name ?? undefined)}
             onnew={(written) => sayTextStyle(project, at, id, written)}
+          />
+        {:else if line === 'room'}
+          {@const room = Number(value('room')) || 0}
+          <LengthStep
+            label={t('levels-line-room')}
+            value={room}
+            unit="mm"
+            onask={(way) => say('room', Math.max(0, room + way * ROOM_STEP))}
+            onfix={(points) => say('room', points ?? 0)}
           />
         {:else if line === 'named' || line === 'contents'}
           <input

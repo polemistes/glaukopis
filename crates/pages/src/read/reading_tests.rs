@@ -729,6 +729,47 @@ fn what_stands_after_a_name_goes_by_the_level_or_the_other_part_it_is_the_name_o
     assert_eq!(drops, [other, act, scene, scene, scene, other, act, scene, scene]);
 }
 
+/// The first thing of an element whose name is not printed has the room before it that its level says, instead of that
+/// between two of a kind: a stanza, a table with its caption, or the name of the first under it, where nothing else
+/// comes of it. What has a name has the room of that, and what is said of one place alone is over all of it.
+#[test]
+fn an_element_without_a_name_has_the_room_before_it_that_its_level_says() {
+    let doc = tree("The first\n-\n-\n-\n  Within\nThe last", |n| {
+        let stanza = |words: &str| kind("line", vec![text(words)]);
+        match n {
+            2 => {
+                let cell = Written { content: vec![para(vec![text("In a cell")])], ..Default::default() };
+                let table = Block::Table(Rows { rows: vec![vec![cell]], ..Default::default() });
+                loose(vec![captioned(table, vec![text("Over it")]), stanza("Under it")])
+            }
+            3 => vec![],
+            _ => vec![stanza(&format!("{n}, one")), stanza(&format!("{n}, two"))],
+        }
+    });
+    let design = |more: Value| {
+        with(json!({"levels": ["poem", "section"], "parts": {"poem": more}, "styles": {"line": {"between": 7}}}))
+    };
+    let rooms = |read: &Read| -> Vec<(f64, Option<f64>)> {
+        let look = |item: &Item| match &item.what {
+            What::Text(text) => Some(text.ready.look.clone()),
+            What::Table(table) => Some(table.look.clone()),
+            _ => None,
+        };
+        read.items.iter().filter_map(look).map(|look| (look.before, look.between)).collect()
+    };
+    let read = |design: &Design| read_in(&doc, design, "chicago-author-date");
+    let (usual, now) = (rooms(&read(&design(json!({})))), rooms(&read(&design(json!({"room": 45})))));
+    // The name and two stanzas; two stanzas; a table and a stanza; the name of what stands under the next, and the rest.
+    assert_eq!(usual[1..5], [(7.0, Some(7.0)); 4]);
+    let differs: Vec<usize> = (0..usual.len()).filter(|&n| usual[n] != now[n]).collect();
+    assert_eq!(differs, [3, 5, 7]);
+    assert!(differs.iter().all(|&n| now[n] == (45.0, None)));
+    assert_eq!(rooms(&read(&design(json!({"room": 0})))), usual);
+    // A room that the thing has of its own stands where it is more.
+    let less = rooms(&read(&design(json!({"room": 9}))));
+    assert_eq!((less[3], less[5]), ((9.0, None), (usual[5].0, None)));
+}
+
 #[test]
 fn a_document_that_says_no_divisions_has_none() {
     // A poster: a few words at the top, and what stands under them.

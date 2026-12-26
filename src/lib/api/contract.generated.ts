@@ -9840,6 +9840,7 @@ export const pagesKnown: pages.SettingsKnown = {
       "like": "",
       "named": true,
       "numbered": "never",
+      "room": 0,
       "text": "",
       "together": "before"
     }

@@ -385,7 +385,7 @@ for a `/` within a name.
 | --- | --- |
 | `colours`, `fonts` | By name. Formulas are set in the font named `formula`, and only in one that is made for them: another is told of as one that is not there (`Fonts::for_formulas`) |
 | `styles` | A set (`Look`) for each kind of paragraph and of words |
-| `levels`, `others`, `parts` | The levels and the other parts by their ids, and what holds for each (`PartSaid`): its name, whether that and its number are printed, where it is counted anew, which level it is `like` |
+| `levels`, `others`, `parts` | The levels and the other parts by their ids, and what holds for each (`PartSaid`): its name, whether that and its number are printed, where it is counted anew, which level it is `like`, and the `room` before one whose name is not printed |
 | `pages`, `uses` | The designs of pages; which of them an element has |
 | `single`, `firstLeft`, `boundRight` | Whether pages face each other, and which side the first page and the spine are at. All ask `at_left`, `opens` and `faced_by` (`sheet.rs`) |
 | `numbering` | How pages are numbered: of `all`, from where the `levels` begin, in each element of an id |

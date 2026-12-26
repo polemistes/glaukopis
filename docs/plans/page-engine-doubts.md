@@ -86,8 +86,8 @@ Of 23 and 24 the owner makes a plan of their own later.
 
 ## The types of document
 
-57. **Where poems go on after each other, one without a title has no more room before it than a stanza has**, and a stanza
-    that ends at the foot of a page cannot be told from one that goes on. Where: `resources/templates/poems.json`.
+57. **Where poems go on after each other, a stanza that ends at the foot of a page cannot be told from one that goes on.**
+    Where: `resources/templates/poems.json`.
 58. ***Blog post* and *News article* have plain pages.**
 
 ## The window's side

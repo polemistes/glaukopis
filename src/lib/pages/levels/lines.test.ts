@@ -43,6 +43,8 @@ describe('a line of a level', () => {
     expect(lines.value('section', 'numbered')).toBe('never');
     expect(lines.value('section', 'contents')).toBe(true);
     expect(lines.over('section')).toEqual(['part', 'chapter']);
+    expect(pathOf('chapter', 'room')).toBe('parts/chapter/room');
+    expect(lines.value('section', 'room')).toBe(0);
   });
 
   it('is said, one step of undo, and made as it was in the type again', () => {

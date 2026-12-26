@@ -20,6 +20,8 @@ levels-line-again = From 1 again
 levels-line-named = Name shown
 levels-line-together = Set together
 levels-line-after = After the heading
+# The room before an element whose name is not printed.
+levels-line-room = Room before, without a name
 levels-line-contents = In the contents
 # Of an other part: the style its paragraphs are set in.
 levels-line-text = Text

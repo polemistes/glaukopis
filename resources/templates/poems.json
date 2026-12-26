@@ -81,7 +81,7 @@
     },
     "parts": {
       "part": {"numbered": "nameless"},
-      "poem": {"again": "part", "numbered": "never"},
+      "poem": {"again": "part", "numbered": "never", "room": 0},
       "section": {"again": "poem", "numbered": "nameless"},
       "about-the-author": {"like": "poem"},
       "abstract": {"like": "poem"},
@@ -126,10 +126,18 @@
           "id": "next",
           "design": {
             "uses": {"poem": {"page": "opening", "then": ["text"], "begins": "page"}},
-            "styles": {"heading-poem": {"before": 0}}
+            "styles": {"heading-poem": {"before": 0}},
+            "parts": {"poem": {"room": 0}}
           }
         },
-        {"id": "same", "design": {"uses": {"poem": null}, "styles": {"heading-poem": {"before": 45}}}}
+        {
+          "id": "same",
+          "design": {
+            "uses": {"poem": null},
+            "styles": {"heading-poem": {"before": 45}},
+            "parts": {"poem": {"room": 45}}
+          }
+        }
       ]
     }
   ],

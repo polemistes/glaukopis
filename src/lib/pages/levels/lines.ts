@@ -33,6 +33,7 @@ export type Line =
   | 'named'
   | 'together'
   | 'after'
+  | 'room'
   | 'text'
   | 'contents';
 
@@ -47,6 +48,7 @@ export const LEVEL_LINES: readonly Line[] = [
   'named',
   'together',
   'after',
+  'room',
   'contents',
 ];
 export const OTHER_LINES: readonly Line[] = [

@@ -612,6 +612,8 @@ pub(crate) fn read_counted(
         ends: Rc::from([]),
         together: None,
         begins: Begins::Text,
+        room: None,
+        over: None,
         out: Read {
             pages: Arc::new(pages),
             about: about(doc),
@@ -889,6 +891,10 @@ pub(super) struct Reader<'a> {
     together: Option<Together>,
     /// Where the name that is read now begins.
     begins: Begins,
+    /// The room before an element whose name is not printed, until something has come of it, and the text it is of.
+    room: Option<(Lane, f64)>,
+    /// The same for what is read now, which is the first that comes of it.
+    over: Option<f64>,
     pub(super) out: Read,
 }
 
@@ -943,6 +949,14 @@ impl<'a> Reader<'a> {
         let laid = self.come_to(all, under.steps, under.point);
         self.adjusted.insert(key, laid.clone());
         laid
+    }
+
+    /// The same with the room over it that is before the element it is the first thing of, where it is that: it is the
+    /// room between it and what stands before it, also where that is of the same kind.
+    fn with_room(&mut self, under: Rc<Under>) -> Rc<Under> {
+        let Some(room) = self.over.take() else { return under };
+        let said = [("before", room.max(under.look.before).into()), ("between", Value::Null)];
+        self.laid(&under, &[&Said::from_iter(said.map(|(name, value)| (name.to_owned(), value)))])
     }
 
     /// From here on that design holds which does in an element.
@@ -1512,7 +1526,10 @@ impl<'a> Reader<'a> {
         // A name that is not there, or is not printed, leaves the number to stand alone.
         let alone = || number.as_ref().map(|_| &[][..]);
         let mut headed = false;
+        // Of an element over this whose name is not printed either, and which nothing has come of yet.
+        let room = self.room.take().filter(|room| room.0 == self.lane).map(|room| room.1);
         if let Some(heading) = stretch.heading.or_else(alone) {
+            self.over = room.filter(|_| here.name.is_none());
             let read = |reader: &mut Self| {
                 let (style, depth, _) = reader.heading_style(stretch);
                 let place = place.to(Step::Name);
@@ -1533,14 +1550,22 @@ impl<'a> Reader<'a> {
             };
             headed = read.is_some();
             items.extend(read);
+            self.over = None;
         }
         self.authors(n, AuthorsAt::Under, &place, &mut items);
+        if !headed && !items.iter().any(|item| item.kind == AUTHORS) {
+            let own = said.room.filter(|room| *room > 0.0);
+            self.room = own.into_iter().chain(room).reduce(f64::max).map(|room| (self.lane, room));
+        }
         // After the heading, where its level says so, the page ends, whatever comes next.
         if headed && said.after == Some(After::Page) {
             items.push(self.item(place.clone(), "break".into(), What::Break(BreakKind::Page)));
         }
         if stretch.makes {
+            let before = items.len();
             self.makes(n, &place, &mut items);
+            // What the program makes says itself what room it has.
+            self.room = self.room.filter(|_| items.len() == before);
         }
         self.blocks(stretch.blocks, &place, &mut items);
         self.out.items.extend(items);
@@ -1634,7 +1659,15 @@ impl<'a> Reader<'a> {
                     let of = (within, Step::Block as fn(u32) -> Step);
                     let mut all = reader.read_kept(list, before, of, &shown);
                     let kept_before = all.len();
+                    let room = reader.room.filter(|room| room.0 == reader.lane);
+                    if let Some(room) = room.filter(|_| !matches!(block, Block::Break { .. })) {
+                        (reader.room, reader.over) = (None, Some(room.1));
+                    }
                     let thing = reader.thing(block, &place);
+                    reader.over = None;
+                    if thing.is_none() {
+                        reader.room = reader.room.or(room);
+                    }
                     all.extend(reader.read_kept(list, after, of, &shown));
                     match thing {
                         // What is left alone of several beside each other stands as any that was written so.
@@ -1700,7 +1733,12 @@ impl<'a> Reader<'a> {
             let depth = Some(*indent + 1 - within_others);
             let point = points.last().filter(|_| !listed).map(|&(steps, words)| (words.to_bits(), steps));
             let set = Set { number, depth, point };
-            let Some(mut item) = self.one_paragraph(block, place, &shown[n], set, (None, after)) else { continue };
+            // The first thing of an element whose name is not printed has the room before that over it.
+            self.over = self.room.filter(|room| room.0 == self.lane).map(|room| room.1);
+            let item = self.one_paragraph(block, place, &shown[n], set, (None, after));
+            self.over = None;
+            let Some(mut item) = item else { continue };
+            self.room = None;
             if let What::Text(text) = &item.what
                 && listed
             {
@@ -1840,6 +1878,7 @@ impl<'a> Reader<'a> {
             }
             Block::Equation { id, tex, align, .. } => {
                 let under = self.under(Stands::of("equation"));
+                let under = self.with_room(under);
                 let family = self.design.formulas();
                 let set =
                     self.asked.formula(true, tex).and_then(|typst| formula::set(typst, &under.look, family, true));
@@ -1991,7 +2030,8 @@ impl<'a> Reader<'a> {
         let says = |name: &str| by_hand.iter().any(|said| said.contains_key(name));
         let (align, wrap) = (align.filter(|_| !says("align")), wrap.filter(|_| !says("around")));
         *wide = wide.filter(|_| !says("wide"));
-        let mut under = self.under(Stands::of(style));
+        let under = self.under(Stands::of(style));
+        let mut under = self.with_room(under);
         if !by_hand.is_empty() {
             under = self.laid(&under, by_hand);
         }
@@ -2040,7 +2080,8 @@ impl<'a> Reader<'a> {
         verse: bool,
     ) -> Option<Text> {
         let style = stands.style;
-        let mut under = self.under(stands);
+        let under = self.under(stands);
+        let mut under = self.with_room(under);
         let mut by_hand = self.adjusting.whole(On::Paragraph, place);
         let begins = (place.steps == [Step::Name]).then(|| name_begins(self.begins));
         if let Some(begins) = &begins {

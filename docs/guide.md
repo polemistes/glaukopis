@@ -2794,6 +2794,9 @@ type of your own that is saved from it.
   itself*).
 - **After the heading**: **Continue**, or **New page**, which ends the page of
   the heading, whatever comes after it.
+- **Room before, without a name**: the room before an element whose name is not printed, where
+  it goes on on the page that the one before it ends on, as a poem without a title. One with a name has
+  the room of that.
 - **In the contents**: whether a contents lists its elements.
 - **Look**: **Number**, **Name**, **First paragraph** and **Entry**, which is that in a contents, each opening the panel
   with all that can be said of it, as for anything selected on the pages (see
