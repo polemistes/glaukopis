@@ -1,4 +1,4 @@
-import { EditorState, TextSelection } from 'prosemirror-state';
+import { EditorState, NodeSelection, TextSelection } from 'prosemirror-state';
 import { EditorView } from 'prosemirror-view';
 import { afterEach, describe, expect, it } from 'vitest';
 import { kindOf, setKind } from './base/commands';
@@ -67,6 +67,32 @@ describe('what is selected over several paragraphs', () => {
     };
     expect([press(27), press(127)]).toEqual(['One / Two', 'One / Two']);
     expect(press(97)).toBe('Oao');
+  });
+});
+
+describe('an image that is selected', () => {
+  it('is let go of by a press in the words right after it, also where those are none yet', () => {
+    const v = editor();
+    const { figure, paragraph } = bodySchema.nodes;
+    const image = figure.create({ id: 'f', file: 'a'.repeat(64), extension: 'png' });
+    const doc = bodySchema.node('doc', null, [image, paragraph.create({ kind: 'caption' })]);
+    v.dispatch(v.state.tr.replaceWith(0, v.state.doc.content.size, doc.content));
+    const select = () => v.dispatch(v.state.tr.setSelection(NodeSelection.create(v.state.doc, 0)));
+    const press = (pos: number, target: Element, more: MouseEventInit = {}) => {
+      const event = new MouseEvent('mouseup', { button: 0, ...more });
+      Object.defineProperty(event, 'target', { value: target });
+      return !!v.someProp('handleClick', (f) => f(v, pos, event));
+    };
+    select();
+    expect(press(2, v.dom.querySelector('p')!)).toBe(true);
+    expect(v.state.selection.toJSON()).toEqual({ type: 'text', anchor: 2, head: 2 });
+    type(v, 'Evening');
+    expect(v.state.doc.childCount).toBe(2);
+    // A press on the image itself, or with Shift, is what it was.
+    select();
+    expect(press(1, v.nodeDOM(0) as Element)).toBe(false);
+    expect(press(2, v.dom.querySelector('p')!, { shiftKey: true })).toBe(false);
+    expect(v.state.selection).toBeInstanceOf(NodeSelection);
   });
 });
 

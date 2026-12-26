@@ -143,6 +143,28 @@ const noControls = (): Plugin =>
     },
   });
 
+/**
+ * A press in the words right beside something that is selected, as in the caption under an image. To the web view the
+ * beginning of those is the end of what is selected, and it leaves that as it was: the cursor did not come, and what
+ * was written took the place of the image. ProseMirror sees to it where it runs in Chrome, and nowhere else.
+ */
+const besideSelected = (): Plugin =>
+  new Plugin({
+    props: {
+      handleClick(view, pos, event) {
+        const { selection, doc, tr } = view.state;
+        if (event.button !== 0 || event.shiftKey || !(selection instanceof NodeSelection))
+          return false;
+        const $pos = doc.resolve(pos);
+        const away = Math.min(Math.abs(pos - selection.from), Math.abs(pos - selection.to));
+        const isOn = view.nodeDOM(selection.from)?.contains(event.target as Node | null);
+        if (!$pos.parent.inlineContent || away > 2 || isOn) return false;
+        view.dispatch(tr.setSelection(TextSelection.near($pos)).setMeta('pointer', true));
+        return true;
+      },
+    },
+  });
+
 const dashes = [
   // Three hyphens make an em dash, two an en dash. The third hyphen finds the
   // en dash that the first two made.
@@ -416,6 +438,7 @@ export function bodyPlugins(schema: Schema, hooks: EditorHooks): Plugin[] {
 
   return [
     noControls(),
+    besideSelected(),
     passes(),
     inputRules({ rules: [...dashes, ...blockRules(schema)] }),
     kindKeys,
