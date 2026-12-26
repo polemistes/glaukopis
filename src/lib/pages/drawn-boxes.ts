@@ -56,7 +56,7 @@ import type { Project } from '$lib/project/model/project.svelte';
 import { isMade } from '$lib/project/model/spots';
 import { newId } from '$lib/util/id';
 import { isInText } from './boxes/contained';
-import { boxSaidIn, pagesSaid } from './boxes/in-design';
+import { boxSaidIn, pagesSaid, sayers } from './boxes/in-design';
 import { optionChanged } from './choosing/changing.svelte';
 import { designPath } from './laying';
 import { sideOn, stepsOf } from './moving/beside';
@@ -381,6 +381,7 @@ export function holdElsewhere(
  * for those of one element on them: what was said of it there is said no more,
  * and where it is there without that, as the type's own, that of the running
  * text and one of the design that this is based on are, it is said to be gone.
+ * For all pages it goes from those of the elements that say something of it too.
  */
 export function letBoxGo(project: Project, at: string, path: string, element = at) {
   const isOf = (said: string) => said === path || said.startsWith(`${path}/`);
@@ -393,6 +394,12 @@ export function letBoxGo(project: Project, at: string, path: string, element = a
   const changes: Record<string, unknown> = Object.fromEntries(own.map((said) => [said, undefined]));
   if (!own.length || boxSaidIn(project, at, design, name, false, pages)) changes[path] = null;
   sayDesignIn(project, at, changes, element);
+  if (element !== at) return;
+  for (const one of sayers(project, at)) {
+    const said = one === at ? [] : ownOf(one);
+    const gone = Object.fromEntries(said.map((path) => [path, undefined]));
+    if (said.length) sayDesignIn(project, at, gone, one);
+  }
 }
 
 /** What a box of a page is said by: the adjustment, where it was drawn there. */

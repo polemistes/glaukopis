@@ -374,6 +374,24 @@ describe('a box that is drawn', () => {
     expect(project.withinSaid(b)).toEqual({ 'pages/text/boxes/side': null });
   });
 
+  it('goes from the pages of every element where it goes from all pages, with nothing left of it there', () => {
+    const { project, b, c } = document();
+    const path = 'pages/text/boxes/head';
+    const other = { 'pages/text/boxes/header/top': 4 };
+    project.sayWithin(b, { [`${path}/carries`]: 'nothing', [`${path}/top`]: 4, ...other });
+    project.sayWithin(c, { [path]: null });
+    letBoxGo(project, PROJECT, path);
+    expect(project.withinSaid(b)).toEqual(other);
+    expect(project.withinSaid(c)).toEqual({});
+    // From those of one element it goes there alone.
+    project.sayDesign(PROJECT, { [path]: { top: 3 } });
+    project.sayWithin(c, { [`${path}/top`]: 5 });
+    letBoxGo(project, PROJECT, path, b);
+    expect(project.designSaid(PROJECT)).toEqual({ [path]: { top: 3 } });
+    expect(project.withinSaid(b)).toEqual({ ...other, [path]: null });
+    expect(project.withinSaid(c)).toEqual({ [`${path}/top`]: 5 });
+  });
+
   it('is said there too where a page laid by hand has it alone, whose own design then says nothing of it', () => {
     const { project } = document();
     const box = { name: 'b1', carries: 'nothing' as const, path: 'pages/own/boxes/b1' };

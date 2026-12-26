@@ -138,7 +138,7 @@ const renamed = (path: string, name: string) => {
 };
 
 /** The elements that say something of these pages: the document, and those that it is said within. */
-const sayers = (project: Project, at: string): string[] => [
+export const sayers = (project: Project, at: string): string[] => [
   ...new Set([at, ...project.elementsOfPages().filter((id) => project.pathTo(id).includes(at))]),
 ];
 
