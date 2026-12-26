@@ -7,9 +7,9 @@ found-title = Løse kildehenvisninger
 found-tab = Løse henvisninger
 found-between = Endre størrelse på panelet
 found-taken-years = Parenteser med et årstall i
-found-taken-named = Noter som nevner et verk i biblioteket
+found-taken-named = Noter som nevner en av referansene dine
 found-taken-notes = Alle noter
-found-asking = Spør biblioteket …
+found-asking = Ser gjennom referansene dine …
 found-make-certain = { $count ->
     [one] Lag en kildehenvisning av den som er sikker
    *[other] Lag kildehenvisninger av de { $count } som er sikre
@@ -19,7 +19,7 @@ found-made = { $count ->
    *[other] { $count } kildehenvisninger ble laget
 }
 found-made-undo = Ctrl+Z angrer dem, i ett steg.
-found-library-failed = Det gikk ikke å spørre biblioteket.
+found-library-failed = Det gikk ikke å se gjennom referansene dine.
 found-nothing = Ingenting å gå gjennom
 found-nothing-looked = Ingen løs kildehenvisning er igjen i teksten som vises, heller ikke tekst som bare ser ut som en.
 found-nothing-looked-more = Ingen løs kildehenvisning er igjen i teksten som vises, heller ikke tekst som bare ser ut som en. Mer kan tas for kildehenvisninger ovenfor.
@@ -98,9 +98,9 @@ found-trouble-cannot = Det kan ikke lages en kildehenvisning av den her.
 found-people-two = { $first } og { $second }
 found-people-more = { $first } et al.
 found-work-a-work = Et verk
-found-work-looking = { $work } letes etter i biblioteket ditt …
-found-work-no-tag = { $work } er en tagg som ingen referanse i biblioteket ditt har.
-found-work-not-found = { $work } ble ikke funnet i biblioteket ditt.
+found-work-looking = { $work } letes etter blant referansene dine …
+found-work-no-tag = { $work } er en tagg som ingen av referansene dine har.
+found-work-not-found = { $work } ble ikke funnet blant referansene dine.
 found-work-chosen = Valgt av deg
 found-work-followed = Som du valgte for samme verk
 found-work-certain = Sikker
@@ -112,7 +112,7 @@ found-work-or = Eller
 found-work-may-be = Det kan være
 found-work-another = En annen …
 found-work-find = Finn det …
-found-work-add = Legg det til i biblioteket
+found-work-add = Legg det til blant referansene dine
 
 ## Fewer words, stage 2 (agent "chrome")
 

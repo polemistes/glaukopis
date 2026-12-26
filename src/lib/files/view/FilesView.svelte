@@ -1,6 +1,6 @@
 <script lang="ts">
   /**
-   * The files of the library, in the library's place: the files of the folder
+   * The files: those of the folder, or of the type,
    * in view, and the file selected at the right, its details or the file
    * itself viewed. The folders stand in the pane at the left of the window.
    * Files are taken in from the head, or dropped here; any type is taken,

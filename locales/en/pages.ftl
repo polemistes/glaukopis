@@ -72,8 +72,8 @@ pages-font-server = “{ $font }” is { $size } MB, and { $host } takes no file
 pages-font-keep = Keep it
 pages-font-leave-out = Leave it out
 pages-works-gone = { $count ->
-    [one] { $count } work cited was not found, neither in the library nor in the document.
-   *[other] { $count } works cited were not found, neither in the library nor in the document.
+    [one] { $count } work cited was not found, neither among your references nor in the document.
+   *[other] { $count } works cited were not found, neither among your references nor in the document.
 }
 
 ## What is taken of a page by clicking it. The panel beside the pages has the way in

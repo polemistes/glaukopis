@@ -166,7 +166,7 @@ describe('the images of the document pane', () => {
   it('say, where no figure shows an image, that all of them are under All', () => {
     const { target, done } = setUp(false);
     const words = target.querySelector('.body')!.textContent!;
-    expect(words).toContain('Every image of the library is under All');
+    expect(words).toContain('Every image among your files is under All');
     done();
   });
 

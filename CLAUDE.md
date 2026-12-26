@@ -1,8 +1,8 @@
 # Glaukopis, for whoever works on the code
 
 Glaukopis is a desktop application for writing. A project is one tree of
-elements, seen as a diagram, as text and as finished pages, with a library of
-references, files and pictures beside it, an Inbox for what comes from
+elements, seen as a diagram, as text and as finished pages, with references
+and files beside it, an Inbox for what comes from
 outside, and surfaces on which copies are laid out as cards. Tauri 2 on the
 system's web view, a core in Rust with no Tauri in it, Svelte 5 with runes,
 TypeScript, ProseMirror for the text, Yjs for the project. Typst is compiled
@@ -14,9 +14,9 @@ The program is divided into parts, so that each can be changed without reading
 the others (the owner, 2026-12-22): the page engine, the window and the core
 (`docs/plans/page-engine-by-itself.md`, `docs/plans/dividing-the-rest.md`). What
 is left to do, and its order, is in `docs/plans/the-rest-of-the-program.md`, and
-how one works with the pages in `docs/plans/working-with-the-pages.md`. What comes
-next, references and files as two places, is in `docs/plans/references-and-files.md`. It is
-done on the branch `modular`, which goes into `main` after each finished step.
+how one works with the pages in `docs/plans/working-with-the-pages.md`. References and
+files as two places, `docs/plans/references-and-files.md`, is built, and waits for the owner to
+try it. The work is done on the branch `modular`, which goes into `main` after each finished step.
 The owner says when each step begins, and nothing of it is built before. What is not done, not right or not certain about
 the pages is in `docs/plans/page-engine-doubts.md`: the owner decides about each,
 and nothing of it is mended before.

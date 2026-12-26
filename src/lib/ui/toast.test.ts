@@ -11,13 +11,13 @@ describe('messages at the foot of the window', () => {
   it('that come together are told as one', () => {
     const a = toasts.show({ kind: 'ok', message: '3 references added' });
     vi.advanceTimersByTime(100);
-    const b = toasts.show({ kind: 'info', message: 'It is in your library already' });
+    const b = toasts.show({ kind: 'info', message: 'You have it already' });
     vi.advanceTimersByTime(100);
     toasts.show({ kind: 'info', message: 'The reference is cited', detail: 'in “Networks”' });
     expect(b).toBe(a);
     expect(toasts.list).toHaveLength(1);
     expect(toasts.list[0].more).toEqual([
-      'It is in your library already',
+      'You have it already',
       'The reference is cited: in “Networks”',
     ]);
     // And stay as long as the last of them would have.

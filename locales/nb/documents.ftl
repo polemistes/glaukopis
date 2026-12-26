@@ -50,21 +50,21 @@ documents-equations = { $count ->
 
 ## Hvor ofte filen viser til verk i biblioteket, og til verk biblioteket ikke har.
 
-documents-cited-in-library = Det vises til verk i biblioteket ditt { $cited ->
+documents-cited-in-library = Det vises til verk blant referansene dine { $cited ->
         [1] én gang
         [2] to ganger
        *[other] { $cited } ganger
     }.
-documents-cited-not-in-library = Det vises til verk som ikke er i biblioteket ditt, { $missing ->
+documents-cited-not-in-library = Det vises til verk som ikke er blant referansene dine, { $missing ->
         [1] én gang
         [2] to ganger
        *[other] { $missing } ganger
     }.
-documents-cited-both = Det vises til verk i biblioteket ditt { $cited ->
+documents-cited-both = Det vises til verk blant referansene dine { $cited ->
         [1] én gang
         [2] to ganger
        *[other] { $cited } ganger
-    }, og til verk som ikke er i det, { $missing ->
+    }, og til verk som ikke er blant dem, { $missing ->
         [1] én gang
         [2] to ganger
        *[other] { $missing } ganger
@@ -81,7 +81,7 @@ documents-found-made = { $count ->
    *[other] { $count } kildehenvisninger ble funnet, alle laget av et referanseverktøy.
 }
 documents-found-some-made = { $count } kildehenvisninger ble funnet, { $made } av dem laget av et referanseverktøy.
-documents-at-once = Konverter Zotero-henvisninger der verket er i biblioteket ditt
+documents-at-once = Konverter Zotero-henvisninger der verket er blant referansene dine
 documents-go-through-element = Gå gjennom kildehenvisningene når filen er hentet inn
 documents-go-through-project = Gå gjennom kildehenvisningene når dokumentet er laget
 

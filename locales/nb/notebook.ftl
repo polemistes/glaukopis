@@ -174,7 +174,7 @@ notebook-import-problems = { $count ->
 
 ## Listen i dokumentpanelet, og det som går inn i en tekst
 
-notebook-pane-picture-not-moved = { $name } kunne ikke legges blant filene i biblioteket
+notebook-pane-picture-not-moved = { $name } kunne ikke legges blant filene
 
 ## The window in which a thing is written by itself, Quick document (record 0109): what is written goes to the Inbox as a document
 

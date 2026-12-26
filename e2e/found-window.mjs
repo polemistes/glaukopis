@@ -555,7 +555,7 @@ try {
   check(
     'what is taken for citations is said at the top, and is what the writer has said',
     JSON.stringify(boxes) ===
-      '["Parentheses with a year in them:false","Notes that name a work of the library:false","Every note:false"]',
+      '["Parentheses with a year in them:false","Notes that name one of your references:false","Every note:false"]',
     JSON.stringify(boxes),
   );
   await press(await app.exec(`return document.querySelector('${P} .taken label.check input')`));

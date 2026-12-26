@@ -167,27 +167,27 @@ home-file-opened-added = «{ $name }» ble laget av filen. { $count ->
    *[other] { $count } verk ble
 } lagt til i biblioteket ditt.
 home-file-problems = { $count ->
-    [one] Ett verk kunne ikke tas inn i biblioteket ditt. Det blir sitert slik det var i filen.
-   *[other] { $count } verk kunne ikke tas inn i biblioteket ditt. De blir sitert slik de var i filen.
+    [one] Ett verk kunne ikke tas inn blant referansene dine. Det blir sitert slik det var i filen.
+   *[other] { $count } verk kunne ikke tas inn blant referansene dine. De blir sitert slik de var i filen.
 }
 home-file-references-title = Siterte verk
-home-file-references-about = Før «{ $name }» lages: disse verkene finnes i biblioteket ditt, men ikke slik de er i filen.
+home-file-references-about = Før «{ $name }» lages: disse verkene er blant referansene dine, men ikke slik de er i filen.
 home-file-in-file = I filen
-home-file-same-id = Avviker fra biblioteket ditt
-home-file-merged = I biblioteket ditt, slått sammen med denne
+home-file-same-id = Avviker fra referansen din
+home-file-merged = Blant referansene dine, slått sammen med denne
 home-file-what-to-do = Handling
-home-file-keep-library = Behold bibliotekets
-home-file-take-file = Ta filens inn i biblioteket
+home-file-keep-library = Behold din
+home-file-take-file = Ta filens
 home-file-keep-both = Behold begge
-home-file-cite-library = Siter bibliotekets
+home-file-cite-library = Siter din
 home-file-add-another = Legg til filens som et annet verk
 home-file-same = { $count ->
-    [one] Ett verk er i biblioteket ditt slik det er i filen.
-   *[other] { $count } verk er i biblioteket ditt slik de er i filen.
+    [one] Ett verk er blant referansene dine slik det er i filen.
+   *[other] { $count } verk er blant referansene dine slik de er i filen.
 }
 home-file-added = { $count ->
-    [one] Ett verk er ikke i biblioteket ditt, og legges til.
-   *[other] { $count } verk er ikke i biblioteket ditt, og legges til.
+    [one] Ett verk er ikke blant referansene dine, og legges til.
+   *[other] { $count } verk er ikke blant referansene dine, og legges til.
 }
 home-file-make = Lag dokumentet
 

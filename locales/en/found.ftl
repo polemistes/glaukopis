@@ -9,9 +9,9 @@ found-title = Loose citations
 found-tab = Loose citations
 found-between = Resize panel
 found-taken-years = Parentheses with a year in them
-found-taken-named = Notes that name a work of the library
+found-taken-named = Notes that name one of your references
 found-taken-notes = Every note
-found-asking = Asking the library…
+found-asking = Looking through your references…
 found-make-certain = { $count ->
     [one] Make a citation of the one that is certain
    *[other] Make citations of the { $count } that are certain
@@ -21,7 +21,7 @@ found-made = { $count ->
    *[other] { $count } citations were made
 }
 found-made-undo = Ctrl+Z takes them back, as one step.
-found-library-failed = The library could not be asked.
+found-library-failed = Your references could not be looked through.
 found-nothing = Nothing to go through
 found-nothing-looked = No loose citation is left in the text in view, not even text that only looks like one.
 found-nothing-looked-more = No loose citation is left in the text in view, not even text that only looks like one. More can be taken for citations, above.
@@ -105,9 +105,9 @@ found-trouble-cannot = A citation cannot be made of it here.
 found-people-two = { $first } and { $second }
 found-people-more = { $first } et al.
 found-work-a-work = A work
-found-work-looking = { $work } is looked for in your library…
-found-work-no-tag = { $work } is a tag that no reference of your library has.
-found-work-not-found = { $work } was not found in your library.
+found-work-looking = { $work } is looked for among your references…
+found-work-no-tag = { $work } is a tag that none of your references has.
+found-work-not-found = { $work } was not found among your references.
 found-work-chosen = Chosen by you
 # The writer chose this reference for another citation of the same work, and this one followed.
 found-work-followed = As you chose for the same work
@@ -121,7 +121,7 @@ found-work-or = Or
 found-work-may-be = It may be
 found-work-another = Another…
 found-work-find = Find it…
-found-work-add = Add it to the library
+found-work-add = Add it to your references
 
 ## Fewer words, stage 2 (agent "chrome")
 

@@ -15,14 +15,14 @@ keys-place-diagram = I diagrammet
 keys-place-list = I lista over dokumenter til venstre
 keys-place-text = I tekstvisningen
 keys-place-writing = Skriving
-keys-place-library = I biblioteket
-keys-place-files = Blant filene i biblioteket
+keys-place-library = Blant referansene
+keys-place-files = Blant filene
 
 ## Hva de gjør
 
 keys-projects = Dokumentene
-keys-library = Biblioteket
-keys-files = Filene i biblioteket
+keys-library = Referansene
+keys-files = Filene
 keys-settings = Innstillinger
 keys-help = Hjelp
 keys-search-everything = Søk gjennom alt
@@ -110,7 +110,7 @@ keys-writing-spelling-back = Forrige stavefeil
 keys-writing-undo = Angre
 keys-writing-redo = Gjør om
 keys-writing-redo-y = Gjør om
-keys-library-find = Søk i biblioteket
+keys-library-find = Søk i referansene
 keys-library-new = En ny referanse
 keys-library-copy = Kopier referansene som er valgt
 keys-files-find = Søk i filene

@@ -183,28 +183,28 @@ home-file-opened-added = “{ $name }” was made of the file. { $count ->
    *[other] { $count } works were
 } added to your library.
 home-file-problems = { $count ->
-    [one] One work could not be brought into your library. It is cited as it was in the file.
-   *[other] { $count } works could not be brought into your library. They are cited as they were in the file.
+    [one] One work could not be brought in among your references. It is cited as it was in the file.
+   *[other] { $count } works could not be brought in among your references. They are cited as they were in the file.
 }
 # The dialog that asks what is to be done with the works a document file cites.
 home-file-references-title = Cited works
-home-file-references-about = Before “{ $name }” is made: these works are in your library, but not as they are in the file.
+home-file-references-about = Before “{ $name }” is made: you have these works among your references, but not as they are in the file.
 home-file-in-file = In the file
-home-file-same-id = Differs from your library
-home-file-merged = In your library, merged into this one
+home-file-same-id = Differs from your reference
+home-file-merged = Among your references, merged into this one
 home-file-what-to-do = Action
-home-file-keep-library = Keep your library’s
-home-file-take-file = Take the file’s into your library
+home-file-keep-library = Keep yours
+home-file-take-file = Take the file’s
 home-file-keep-both = Keep both
-home-file-cite-library = Cite your library’s
+home-file-cite-library = Cite yours
 home-file-add-another = Add the file’s as another work
 home-file-same = { $count ->
-    [one] One work is in your library as it is in the file.
-   *[other] { $count } works are in your library as they are in the file.
+    [one] One work is among your references as it is in the file.
+   *[other] { $count } works are among your references as they are in the file.
 }
 home-file-added = { $count ->
-    [one] One work is not in your library, and is added to it.
-   *[other] { $count } works are not in your library, and are added to it.
+    [one] One work is not among your references, and is added to them.
+   *[other] { $count } works are not among your references, and are added to them.
 }
 home-file-make = Make the document
 

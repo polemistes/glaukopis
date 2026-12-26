@@ -186,14 +186,14 @@ project-edit-reference = Rediger referansen …
 project-add-references = Legg til referanser
 project-which-references = Hvilke referanser
 project-search-references = Søk i referansene
-project-library-empty = Biblioteket ditt er tomt
+project-library-empty = Ingen referanser ennå
 project-library-empty-hint = Legg til en referanse, eller importer dem du har.
 project-no-references = Ingen referanser ennå
 project-no-references-hint = Det du viser til mens du skriver, står her. For å vise til en kilde, velg Henvis over teksten, eller skriv @.
 project-cited-in-heading = Sitert i
 project-not-cited = Ikke sitert i dette dokumentet.
 project-references-drag = Dra en referanse inn i en tekst for å henvise til den der, eller til et element for å henvise til den på slutten av teksten.
-project-references-foreign = { $count } i dette dokumentet er ikke i biblioteket ditt.
+project-references-foreign = { $count } i dette dokumentet er ikke blant referansene dine.
 project-open-picture = Åpne …
 project-put-into-text = Sett det inn i teksten
 project-add-pictures = Legg til bilder fra filer
@@ -203,7 +203,7 @@ project-a-picture = Et bilde
 project-not-on-computer = Ikke på denne datamaskinen
 project-nothing-said = Ingen bildetekst
 project-no-pictures = Ingen bilder ennå
-project-no-pictures-hint = Bildene i tekstene i dokumentet står her. Alle bildene i biblioteket står under Alle.
+project-no-pictures-hint = Bildene i tekstene i dokumentet står her. Alle bildene blant filene dine står under Alle.
 project-pictures-drag = Dra et bilde inn i en tekst for å sette det inn der, eller til et element for å sette det inn på slutten av teksten.
 project-pictures-absent-project = { $count } i dette dokumentet er ikke på denne datamaskinen.
 
@@ -305,7 +305,7 @@ project-show-file-named = Vis «{ $name }»
 project-document-of-other = Dokumentet på den andre siden
 
 # Ett sted for filer (ADR 0070): det listen over alle bildene sier der det ikke er noen.
-project-library-no-images = Biblioteket har ingen bilder
+project-library-no-images = Det er ingen bilder blant filene dine
 project-library-no-images-hint = Legg til bilder fra filer, eller slipp dem på en tekst.
 
 # Fanene åpnet (docs/plans/the-tabs-opened-files-by-their-references-and-a-file-read-in-the-library.md).

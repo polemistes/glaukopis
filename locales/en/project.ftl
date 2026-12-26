@@ -210,7 +210,7 @@ project-edit-reference = Edit the reference…
 project-add-references = Add references
 project-which-references = Which references
 project-search-references = Search references
-project-library-empty = Your library is empty
+project-library-empty = No references yet
 project-library-empty-hint = Add a reference, or import those you have.
 project-no-references = No references yet
 project-no-references-hint = What you cite while writing is listed here. To cite, choose Cite over the text, or type @.
@@ -219,8 +219,8 @@ project-not-cited = Not cited in this document.
 project-references-drag = Drag a reference into a text to cite it there, or onto an element to cite it at the end of its text.
 # The count is of the references the document cites that the library lacks.
 project-references-foreign = { $count ->
-    [one] { $count } in this document is not in your library.
-   *[other] { $count } in this document are not in your library.
+    [one] { $count } in this document is not among your references.
+   *[other] { $count } in this document are not among your references.
 }
 project-open-picture = Open…
 project-put-into-text = Put it into the text
@@ -231,7 +231,7 @@ project-a-picture = An image
 project-not-on-computer = Not on this computer
 project-nothing-said = No caption
 project-no-pictures = No images yet
-project-no-pictures-hint = The images in the texts of the document are listed here. Every image of the library is under All.
+project-no-pictures-hint = The images in the texts of the document are listed here. Every image among your files is under All.
 project-pictures-drag = Drag an image into a text to put it there, or onto an element to put it at the end of its text.
 # The count is of the images that are used and are not among the files of this computer.
 project-pictures-absent-project = { $count ->
@@ -355,7 +355,7 @@ project-show-file-named = Show “{ $name }”
 project-document-of-other = The document of the other side
 
 # One place for files (ADR 0070): what the list of all the images says where there are none.
-project-library-no-images = The library has no images
+project-library-no-images = There are no images among your files
 project-library-no-images-hint = Add images from files, or drop them on a text.
 
 # The tabs opened (docs/plans/the-tabs-opened-files-by-their-references-and-a-file-read-in-the-library.md).

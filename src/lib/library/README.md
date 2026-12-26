@@ -18,7 +18,7 @@ What a reference is, and how it is brought in, is `references/`. The view of the
 | `ReferencePane.svelte` | One reference, with its files and its notes |
 | `ReferenceForm.svelte`, `NamesField.svelte`, `Lookup.svelte`, `filling.ts` | A reference written, or filled from a lookup without writing over what the writer wrote meanwhile |
 | `ImportDialog.svelte`, `PasteDialog.svelte`, `ZoteroDialog.svelte`, `DuplicatesDialog.svelte` | Brought in, and found twice |
-| `MapDialog.svelte`, `map.ts` | The library made a tree of elements |
+| `MapDialog.svelte`, `map.ts` | The references made a tree of elements |
 | `citing.svelte.ts` | Where the works are cited |
 
 ## What must be kept

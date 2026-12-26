@@ -325,7 +325,7 @@ try {
   );
   check(
     'and the one it does not have is said to be a tag that no reference has',
-    /^lord1960 is a tag that no reference of your library has\.$/.test(w[1].what),
+    /^lord1960 is a tag that none of your references has\.$/.test(w[1].what),
     w[1].what,
   );
   check(
@@ -403,8 +403,8 @@ try {
   );
   check(
     'a work it does not have is shown as the file tells of it, and can be added',
-    /^Lord 1960, The Singer of Tales was not found in your library\.$/.test(w[2].what) &&
-      w[2].means.includes('Add it to the library'),
+    /^Lord 1960, The Singer of Tales was not found among your references\.$/.test(w[2].what) &&
+      w[2].means.includes('Add it to your references'),
     JSON.stringify([w[2].what, w[2].means]),
   );
   check(
@@ -424,7 +424,7 @@ try {
   await app.setTheme('light');
 
   // ---- a work is added to the library from what the file says ----
-  await press(await mean(2, 'Add it to the library'));
+  await press(await mean(2, 'Add it to your references'));
   await app.waitForText('dialog h2', 'New reference', 8000);
   await sleep(600);
   const form = await app.exec(

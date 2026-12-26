@@ -8,8 +8,7 @@ producing the finished text in the form it is to be published in.
 It holds three things, each with a list of its own at the left of the window: the
 **documents**, one for each piece of writing, with the **Inbox** among them, where
 anything that comes from outside is made a document before it has a place; the
-**references**; and the **files**. The last two are the same for all documents, and
-together they are called the library.
+**references**; and the **files**. The last two are the same for all documents.
 
 Every window that opens over the others, such as the settings or the window
 that reads a PDF, can be moved by dragging its title, to see what lies under
@@ -78,7 +77,7 @@ Everything is saved as you work. There is nothing to press.
 **References** and **Files**, by their names at its top or by **Ctrl+1**,
 **Ctrl+2** and **Ctrl+4**, which show the pane too where it is hidden. Under
 **References** stand your collections, and under **Files** the types and the
-folders of your files (see *The library*). Choosing a list changes nothing else
+folders of your files (see *References* and *Files*). Choosing a list changes nothing else
 in the window: what is in view stays until you press something in the list, and is
 marked in it. Where the pane is narrow, the two lists that are not shown are icons.
 
@@ -199,7 +198,7 @@ Glaukopis runs; in a document they undo what was written.
 **Ctrl+Shift+N**, opens another window with the start screen, a little down
 and to the right of the one you are in. **Open in a new window**, in the
 menu of a document, of a collection or of a folder of files, opens it there. Every window shows the same
-documents and the same library. A document may be open in two windows at once,
+documents, references and files. A document may be open in two windows at once,
 and it is one document: what you write in one is in the other at once. Undo
 in a window undoes what was written in that window. The pane at the left
 is each window's own, shown or hidden and as wide as you made it there,
@@ -248,7 +247,7 @@ side.
 Each side has its own search, selection, filters and order. A reference dragged into the
 text is a citation there, and an image dragged from the files is an image in the text;
 the same holds for an element in the diagram. A file dragged onto a reference, or onto what is said of one, is given to
-it (see *The files of the library*). What is dragged to a collection or a folder
+it (see *Files*). What is dragged to a collection or a folder
 in the list at the left is put there. The document pane is of the document while you are
 in the list beside it.
 
@@ -685,7 +684,7 @@ An *image* is a file: a photograph, a drawing. Put in a text, it stands there,
 with a caption or without one (see *Captions* below). The same image
 can stand in many texts.
 
-Put an image in with **Insert** › **Image**, from the images of the document or of the library, or a new one from a file;
+Put an image in with **Insert** › **Image**, from the images of the document or from all your images, or a new one from a file;
 by dropping a file on the text where it is to stand; by pasting an image
 that was copied; or by dragging an image from the images in the document
 pane (see *Images* below). An image dropped
@@ -1937,10 +1936,10 @@ letter has them from its document type, or as you draw them, wait for what is to
 dashed frame with **Drag an image here** or **Drag an element here** in
 it. Such a frame is only on the screen: it prints nothing, and no text goes round
 it. Drag an element onto it, by its row in the list at the left, and it contains
-that element. Drag an image onto it from your desktop or a program of files, from the
-files of the library, or from the images of the document pane: an element is made of it in
+that element. Drag an image onto it from your desktop or a program of files, from your files,
+or from the images of the document pane: an element is made of it in
 *Boxes*, called as its file, and the box shows that. One from outside Glaukopis is taken
-into the library's images as it is. Any box with nothing in it takes an image so; and
+in among your images as it is. Any box with nothing in it takes an image so; and
 dragged onto a box that shows an image, the new one takes the place of that. Delete one
 that you do not need as any box.
 
@@ -2395,8 +2394,7 @@ Greek.
 You can also choose any font that is installed on your computer. The document then
 keeps the files of it among its own, as it keeps its images, so that its pages are the
 same on your other computers and for those you share it with, though the font is
-not installed there. You find the files under **Fonts** in the files of the
-library. They are those of the letters the document is set in, with the italic and the
+not installed there. You find the files under **Fonts** in Files. They are those of the letters the document is set in, with the italic and the
 bold.
 
 A few fonts say in their files that their maker does not let them be handed on. Such
@@ -2996,7 +2994,7 @@ give to others: with it go the fonts it is set in that do not come with
 Glaukopis, the images in its elements, and its reference style
 where that is one you made or fetched. **Import a type…**, under the list of
 types, takes such a file in: the type is among your own at once, first in the
-list, its fonts and images among the files of your library, and its style
+list, its fonts and images among your files, and its style
 among your own reference styles unless the same is there. A type you have
 already is not taken in twice; where one of yours has its name and is
 another, both are kept. A file that cannot be read, or that names a place
@@ -3086,9 +3084,9 @@ a chapter neither, no authors under a chapter's name, no header and no footer, a
 Word or Writer, a web page or an e-book says of itself. Every image, too, goes
 into every file made without what its file says of itself: where and when a
 photograph was taken and with what, who made an image (see **Without its
-details** in *The files of the library*). The contributors stay in the
-document, in this window and for those you share it with, and the images of
-the library are not changed: turn **Anonymize** off, and everything is printed
+details** in *Files*). The contributors stay in the
+document, in this window and for those you share it with, and your images
+themselves are not changed: turn **Anonymize** off, and everything is printed
 as before. It holds for everything under the element, as the contributors do.
 No document type turns it on; one that asks for an anonymous document says so
 in the checklist.
@@ -3155,8 +3153,8 @@ its name and fetches it. A style you choose holds for the element and
 everything under it that has none of its own; where it is taken from an
 element over this one, the tab says **From** which.
 
-**Change this reference style…** opens the style in use, beside works of your
-library as it writes them. It has the changes publishers most often ask for as
+**Change this reference style…** opens the style in use, beside works among your
+references as it writes them. It has the changes publishers most often ask for as
 simple choices, and the whole style, part by part, for the rest; what you
 change is kept as a style of your own, with its name, and the document takes
 it.
@@ -3208,7 +3206,7 @@ and nothing is then written.
 
 When the file is made, the window says so, with **Open** and **Show in
 folder**, and with what there is to remark about it: an image whose file is
-gone, a work that is cited and is not in the library, a cross-reference to
+gone, a work that is cited and is not among your references, a cross-reference to
 something that is not printed, and in a PDF a font that is not there, with what
 is used instead.
 
@@ -3264,8 +3262,7 @@ four inks is not taken, and the window says why. The document carries the
 profile as it carries its fonts: it goes with it to your other computers and
 to those you share it with, and is let go when no document chooses it any
 more. A part exported for it that is copied or moved into another document
-takes it along, and that document carries it too. Among the files of the
-library, the profile says which documents carry it, and removing it says
+takes it along, and that document carries it too. Among your files, the profile says which documents carry it, and removing it says
 how many are exported for the press.
 
 **Crop marks** are printed outside each corner of the page, where it is
@@ -3442,7 +3439,7 @@ under it:
   Inbox*).
 - **Copy the images** copies the images of all that is chosen together.
 
-The images they make go into the library's files.
+The images they make go in among your files.
 
 ### Text and a PDF of images
 
@@ -3573,15 +3570,13 @@ away. **Cancel** leaves the view with nothing made.
 
 ## Images
 
-Images are files of the library, as PDFs and text files are (see *The files
-of the library*). An image that is used in several texts or documents is the
+Images are files, as PDFs and text files are (see *Files*). An image that is used in several texts or documents is the
 same file in all of them, and is kept once.
 
 In a document, **Insert** › **Image** or **Ctrl+Shift+P** opens the images in
 the document pane (see *The document pane*). **Used** lists the images the
-texts of the document show, wherever they stand in it; **All** lists every
-image of the library. New ones are added there with the **+**, from a file,
-or dropped on the list, and go into the library at the top of its files, in
+texts of the document show, wherever they stand in it; **All** lists every image you have. New ones are added there with the **+**, from a file,
+or dropped on the list, and go in at the top of your files, in
 no folder, found under **Images** in Files; they are then shown under
 **All**, the new image chosen. An image pasted into a text, dropped on it or
 in a file brought in goes there too, and its document says it uses it. Drag one
@@ -3604,18 +3599,18 @@ was made from. The image itself is never changed.
 
 Images have no notes: notes belong to works, and what there is to say of an
 image is said in the notes of the work it belongs to. An image that is
-removed from the library leaves the places it stood in texts without an image;
+removed from your files leaves the places it stood in texts without an image;
 before it goes you are told in how many documents it stands.
 
-Earlier versions kept images in a store of their own. They are taken into the
-library once, at the start, at the top of its files, with their names and
+Earlier versions kept images in a store of their own. They are taken in
+once, at the start, at the top of your files, with their names and
 what they show; what was once said of them as a caption, and the notes on
-them, are not taken. The old store is left beside the library as
+them, are not taken. The old store is left beside the files as
 `pictures.old-` with the date, to be removed by hand.
 
 ## Citations
 
-A citation is not text: it is a link to a reference in your library. How it is
+A citation is not text: it is a link to one of your references. How it is
 printed, as *(Nagy 1979, 73)*, as a footnote, or as a number, is decided by
 the reference style of the document, and changes when the style is changed.
 
@@ -3657,12 +3652,12 @@ the citations as they are shown (see *What you copy*, under *The text*).
 What you cite is thereby among the references of the document: there is
 nothing else to do to put it there. The panel of references
 (**Ctrl+Shift+R**) lists them: **Cited** shows those the document cites,
-wherever in it, and **All** every reference of the library. A reference
+wherever in it, and **All** every reference you have. A reference
 dragged from the panel is cited where it is dropped in a text; dropped on an
 element of the diagram, it is cited at the end of that element's text.
 
 A reference chosen in the panel shows where it is cited in the document,
-element by element; a click goes there. In the library, a work
+element by element; a click goes there. Among the references, a work
 shows the documents that cite it, and a click opens the document at the work.
 
 ### What you think of a work
@@ -3670,7 +3665,7 @@ shows the documents that cite it, and a click opens the document at the work.
 Beside what is cited there is what you make of it: a summary, a doubt, where
 it bears on your argument. Such notes belong to the reference, not to the
 document. The small notebook that is shown with a reference opens them,
-wherever the reference is shown: in the library, in the references of a
+wherever the reference is shown: among the references, in the references of a
 document, where a work is chosen to be cited, and in a citation in the text.
 Where something is written, the notebook is in view; where nothing is, it
 appears when the pointer is near.
@@ -3682,7 +3677,7 @@ There are two kinds:
 | **In all documents** | With the reference, in `library.bib` | Wherever you cite the work |
 | **In this document** | In the document | In this document, by everyone it is shared with |
 
-What is written in the library is for all documents. What is written in a
+What is written with the reference is for all documents. What is written in a
 document is for that document, until you choose **Keep it for all documents**.
 
 When a document is shared, the notes you have on the works it cites go with
@@ -3698,8 +3693,8 @@ A text that was written elsewhere has its citations as they were made
 there: by Zotero or Mendeley, by a tag such as `[@nagy1979]`, or as words
 and nothing else. When such a text is brought in, what could not be made a
 citation at once stands in the text as the text it was, with a line of dots
-under it. It is a *loose* citation, and waits to be tied to a reference of
-your library.
+under it. It is a *loose* citation, and waits to be tied to one of
+your references.
 
 They are gone through in the document pane, under its tab with the
 magnifying glass, which says how many are left in the element in view and
@@ -3711,10 +3706,10 @@ said at its top, as below.
 The panel shows one at a time, in the sentence it stands in, with the
 citation that is proposed for it: for each work the reference, how sure it
 is that this is the work and why, the page, and the words before and after.
-All of it can be changed as in any citation. Where the library has several
+All of it can be changed as in any citation. Where you have several
 references that it may be, the others are listed; **Another…** looks for
-the work in the library. A work that the library does not have, and that
-the file tells of, can be **added to the library** from what the file says.
+the work among your references. A work that is not there, and that
+the file tells of, can be **added to your references** from what the file says.
 Where the text is open beside the panel, the one that is looked at is shown
 there as well: the text is scrolled to it and it is selected,
 and a note is opened at it. Where in the list it stands is said over the
@@ -3736,7 +3731,7 @@ kept in the document, so the citations can be gone through a few today and
 the rest another day, and by anyone the document is shared with; the panel
 can be closed and opened again at any time.
 
-Where the library has every work of a citation for certain, as by the key
+Where you have every work of a citation for certain, as by the key
 of the item in Zotero, the tag, the DOI or the ISBN, a button at the top
 makes citations of **all that are certain** at once. It is undone as one
 step. A citation in a note is then treated as when it is gone through by
@@ -3751,20 +3746,20 @@ citations**:
 
 - **Parentheses with a year in them**, such as *(Nagy 1979, 73)*, and
   with the author in the sentence, *Nagy (1979, 73)*.
-- **Notes that name a work of the library**, such as *See Nagy, Best of
+- **Notes that name one of your references**, such as *See Nagy, Best of
   the Achaeans, 73; but cf. Lord, Singer of Tales, 12.*
-- **Every note**, those as well in which no work of the library is found,
+- **Every note**, those as well in which none of your references is found,
   for you to find the work.
 
 What is found by how it looks is never certain: a reference is proposed
-where the library has one that fits the name and the year, or the name and
+where you have one that fits the name and the year, or the name and
 the title, and you say whether it is the one. What you leave as text of
 these is not proposed again.
 
 Works are told apart most surely by the key of the item in Zotero, which a
-reference keeps when the library is brought in from Zotero. References that
+reference keeps when it is brought in from Zotero. References that
 came from Zotero before that was so have no key, and are found by their DOI
-or ISBN, or by author, year and title. Bringing the library in from Zotero
+or ISBN, or by author, year and title. Bringing them in from Zotero
 again gives them their keys; nothing is added twice by it.
 
 Citations made by Zotero are read from Word and OpenDocument files, in the
@@ -3786,12 +3781,13 @@ Of a citation in a note you choose what becomes of the note:
 What stood in italics in the words of a note stands upright in a citation
 that is made of them.
 
-## The library
+## References
 
-The library is one file, `library.bib`, in BibLaTeX. Other tools can read it;
+
+Your references are one file, `library.bib`, in BibLaTeX. Other tools can read it;
 nothing about your references is locked into Glaukopis. Files that belong to
-references, such as the PDF of an article, are copied into the library when
-they are added. Glaukopis does not depend on where they came from.
+references, such as the PDF of an article, are copied in among your files when
+they are added (see *Files*). Glaukopis does not depend on where they came from.
 
 The references are reached from their list at the left of the window (**Ctrl+2**):
 **All references** shows them all, and a collection those in it. The word you searched
@@ -3803,10 +3799,10 @@ publication. Other fields are added from **Add field**. The entry as it
 stands in the file can be seen and changed with **Edit the source…**, in the
 menu of a reference, by those who want to.
 
-References can be added wherever they are used: from the library, from the
+References can be added wherever they are used: from their own list, from the
 picker that **@** opens, and from the panel of references of a document. It
 is the same form in all three. The **+** of the panel has the whole menu of
-adding the library has: **New reference**, then **Import Bib(La)TeX…**,
+adding that the list has: **New reference**, then **Import Bib(La)TeX…**,
 **Import from Zotero…**, **Paste references…** and **Add PDF files…** (see
 *Importing*). What is added is shown under **All**, with it chosen, and a
 file dropped on the list goes where its kind belongs (see *Where the file is
@@ -3814,8 +3810,8 @@ dropped*).
 
 References are copied as Harvard, the reference style of the plain document,
 writes them in a list of references, in the language new texts are given:
-select them and press **Ctrl+C**, or choose **Copy** in their menu, in the
-library and in the panel of references of a document alike. Each is a line, in
+select them and press **Ctrl+C**, or choose **Copy** in their menu, among the
+references and in the panel of references of a document alike. Each is a line, in
 the order the style puts them in; a program that takes more than words gets
 the titles in italics. **Copy citation key** and **Copy as BibLaTeX**, in the
 same menu, copy the key of a reference and its entry as the file has it.
@@ -3842,10 +3838,10 @@ and by the **year**, from one year to another. The filters work together
 with the search and with the collection in view; the button says how many
 are on, and **Clear the filters** takes them all off.
 
-### A map of the library
+### A map of all references
 
-**A map of the library…**, in the menu beside *New reference*, makes a tree
-of elements of the library: each collection an element, nested as the
+**A map of all references…**, in the menu beside *New reference*, makes a tree
+of elements of them: each collection an element, nested as the
 collections are, and under it every reference as an element of its own,
 named as the list shows it. The text of each is a citation of the reference,
 so the bibliography of the tree lists them all, in the reference style
@@ -3855,13 +3851,12 @@ a collection is in view, the item is **A map of “…”**, and the tree holds
 that collection and what lies within it. The document keeps copies of the
 references, as every document does of what it cites.
 
-A document keeps its own copy of every work it cites. A reference deleted from
-the library therefore leaves the citations of it as they are; before it is
+A document keeps its own copy of every work it cites. A reference that is deleted therefore leaves the citations of it as they are; before it is
 deleted, Glaukopis says how many documents cite it.
 
 ### What is already there
 
-When a reference is added or imported, Glaukopis looks for it in the library.
+When a reference is added or imported, Glaukopis looks for it among those you have.
 
 - It is **the same** if it has the same DOI, or is a whole book with the same
   ISBN, or agrees in everything that tells one work from another.
@@ -3873,7 +3868,7 @@ You are told which, and choose: add it all the same, leave it out, or let the
 one that is there take what it lacks from the new one. When several are in
 the same case, a row at the head of the import answers for them all at once;
 any of them can still be changed on its own. **Find duplicates…**, in the
-menu beside *New reference*, goes through the whole library in the same way.
+menu beside *New reference*, goes through all your references in the same way.
 
 ### Looking a reference up
 
@@ -3898,7 +3893,7 @@ capitals, and says what it has mended.
 
 Drop a PDF on the window, or choose **Add PDF files…** in the menu beside
 *New reference*. The file is read for a DOI or an ISBN, which is looked up;
-the file is then kept in the library with its reference.
+the file is then kept among your files with its reference.
 
 A file that says nothing of what it is, such as a scan, is kept under its
 name, for you to fill in the details. A scan can be made searchable: see
@@ -3908,21 +3903,37 @@ Where the file is dropped decides what becomes of it:
 
 | Dropped on | What happens |
 | --- | --- |
-| The library | A reference is made of it, in the collection in view |
+| The references | A reference is made of it, in the collection in view |
 | A reference that is open | The file is attached to that reference |
 | An element of the diagram | A reference is made of it, and cited at the end of the element's text |
-| The references or the images in the document pane | The images among the files are taken into the library; PDFs become references, and `.bib` files are read. The pane shows where what came now stands, under **All**, with it chosen: an image dropped on the references shows the images, a PDF dropped on the images shows the references; where both came, it stays at the tab you dropped on |
+| The references or the images in the document pane | The images are taken in among your files; PDFs become references, and `.bib` files are read. The pane shows where what came now stands, under **All**, with it chosen: an image dropped on the references shows the images, a PDF dropped on the images shows the references; where both came, it stays at the tab you dropped on |
 
-Every file of a reference also stands among the files of the library, which
-the next section is about.
+Every file of a reference also stands among your files, which the chapter *Files* is about.
 
-### The files of the library
+### Importing
 
-The library keeps files as well as references: the PDFs of articles and
+The arrow beside **New reference** has the ways to bring references in; the
+**+** of the references in the document pane has the same, under **New
+reference**. **Import Bib(La)TeX…** reads `.bib` files, BibLaTeX or BibTeX.
+
+**Import from Zotero…**, under it, reads the library that Zotero keeps on
+this computer: all of it, or one collection, with the files and the notes if
+you wish. Zotero is only read; it may be running meanwhile. Its collections
+become collections here.
+
+**Paste references…** takes entries copied from a web page or another
+program; for **Add PDF files…**, see *PDF files*.
+
+Before anything is added you are shown what was found and what is already
+there. Importing the same a second time adds nothing.
+
+## Files
+
+Glaukopis keeps files as well as references: the PDFs of articles and
 books, scans and photographs of pages, papers in Word or OpenDocument,
 ebooks, and anything else you want at hand. Their list is **Files**, at the left of
-the window (**Ctrl+4**), where **All files** shows them all. A file is copied into
-the library when it is taken in, and Glaukopis does not depend on where it
+the window (**Ctrl+4**), where **All files** shows them all. A file is copied when
+it is taken in, and Glaukopis does not depend on where it
 came from. A file that is a program or a script is kept as any other, and
 is not opened from Glaukopis, which starts no programs.
 
@@ -3942,7 +3953,7 @@ with **Move to**; **New folder** is in the menu beside **Add files…**. Files a
 folder asks what becomes of what is in it: the folders under it **Move up one
 level** or are deleted with it (**Delete all folders under this one**), and
 the files in the folders deleted are put in the folder it stood in (**Place in
-parent folder**) or are deleted from the library, and from their references.
+parent folder**) or are deleted, and taken from their references.
 The folders are not the collections: a collection gathers works, and a work
 may be in many; a folder is where a file is kept, one place for each.
 
@@ -3983,8 +3994,8 @@ What is chosen is kept for every folder, and the next time.
 **Taking files in.** **Add files…** at the head, **Add a folder…** in the
 menu beside it, or
 files and folders dropped on the view, are taken into the folder in view. A
-folder comes with the folders in it, as they were on your disk. A file the
-library has already, under any name, is not taken twice: you are told it is
+folder comes with the folders in it, as they were on your disk. A file
+you have already, under any name, is not taken twice: you are told it is
 there, and it stays where it was.
 
 **Viewing a file.** A double-click or **Enter** on a PDF or an image,
@@ -4032,7 +4043,7 @@ the same and in the same order:
 | Group | What can be done |
 | --- | --- |
 | Looking at it | **View** (a PDF or an image); **Open in another program**; **Open with…**; **Show in the file manager** |
-| Out of the library | **Add to a document's tabs…** (a PDF or an image); **Copy**; **Print…** (a PDF or an image); **Export…** |
+| Out of the files | **Add to a document's tabs…** (a PDF or an image); **Copy**; **Print…** (a PDF or an image); **Export…** |
 | What its type allows | of a PDF, **Make searchable…**, **Import the text as a map…**, **Make smaller…**, **Unclutter file…**, **Pages to the Inbox…**; of an image, **Import the text as a map…**, **Copy without metadata**; of a text file (Word, OpenDocument, EPUB, HTML, Markdown, Org, plain text), **Bring in as elements…** |
 | The file itself | **Rename**; **Name by the reference** (a file of a reference); **Move…**; **Remove** |
 
@@ -4175,7 +4186,7 @@ any file is removed.
 pages, an element to each (see *The pages of a PDF*, under *The Inbox*).
 
 **Add to a document's tabs…** asks which document, the one you were last in
-first, and leaves you in the library: the message after it says where the
+first, and leaves you where you are: the message after it says where the
 file went, and its **Show** opens that document with the file beside it. The
 menu of several files chosen adds the PDFs and images among them together.
 **Print…** prints a PDF or an image as a file in a view is printed (see
@@ -4191,18 +4202,18 @@ chosen, names them all; a file of no reference keeps its name, and the
 message says how many did. A second file of one work of the same kind keeps
 its own name after the work's, *Nagy 1979 - The Best of the Achaeans -
 volume 2.pdf*, so that the two are still told apart. Nothing is named so
-unless you ask, and the name can be changed by hand after. Only the name in
-the library changes: the file itself is kept by Glaukopis under a name of its
+unless you ask, and the name can be changed by hand after. Only the name
+here changes: the file itself is kept by Glaukopis under a name of its
 own, and is named on your disk when it is exported.
 
 **Files and references.** A file may belong to one reference, to several (a
 chapter and its book), or to none yet. The pane of a file that belongs to
 none has **Find its reference…**: Glaukopis reads the file, looks up the DOI,
 the arXiv number or the ISBN printed in it, and compares it with your
-library, as the going-through does (below), and shows what it read of the
+references, as the going-through does (below), and shows what it read of the
 file, its title, its people, its year and its number, with the works it
-proposes, those of your library first, each with why. Where no number in
-the file answered and no work of your library is certain, it searches the
+proposes, those among your references first, each with why. Where no number in
+the file answered and none of your references is certain, it searches the
 services in words, the title and the authors the file names in what it says
 of itself, else what its name says, else the beginning of its first page,
 and proposes only what the file bears out: a work whose title stands on the
@@ -4218,7 +4229,7 @@ reference as when you cite, without reading the file. Over several files
 there is no such thing: Glaukopis never gives one reference to many files in
 one step, since a thousand files given to one book by one click are a
 thousand to take back. Files that are parts of one work are added from the
-work's side: **Add files of the library…**, in the pane of the reference,
+work's side: **Add from Files…**, in the pane of the reference,
 finds them by name, several at once, and its button says how many it adds;
 files attached from your disk, by **Attach** or by dropping them on the
 pane, are asked about first where there are several. With the files beside the
@@ -4242,8 +4253,8 @@ comes back when more files are taken in. **Go through these…**, first in
 the menu of the files selected and the main button of their pane, does the
 same for those; for one file the menu has **Find its reference…**, as its
 pane has. Glaukopis finds out what each file is and proposes a
-reference for it: by the DOI or the ISBN printed in it, looked up where your
-library does not have it; by its name, where it is named as files often
+reference for it: by the DOI or the ISBN printed in it, looked up where you do
+not have it; by its name, where it is named as files often
 are, *Nagy 1979 - The Best of the Achaeans*; by the name of its folder,
 where the folder is named so, with a year, as a folder of a book's chapters
 may be; or by its first page, where a line of it is the title of a work by
@@ -4252,8 +4263,8 @@ an author named there. The reason is said beside every proposal.
 Only the numbers printed in the files are sent to the services, unless you
 tick **Search by title where no number is found** at the head, once the
 files are read. It is never ticked when the window opens. Then the files
-still without a number that answered and without a certain work of your
-library are searched for in words, one after another, as **Find its
+still without a number that answered and without a certain one of your
+references are searched for in words, one after another, as **Find its
 reference…** searches for one, with how far it has come and **Stop**; each
 proposal it gives shows the words that were sent. Words of a first page can
 be more than a title: a letter or a text of your own would be sent too,
@@ -4273,7 +4284,7 @@ after it, or in the menu beside **Add files…** while Glaukopis is open: the
 files are taken back, and the references made in it are removed, their files
 staying.
 
-**Files stay.** A file leaves the library only when you remove the file
+**Files stay.** A file goes only when you remove the file
 itself, and you are told first which references it belongs to, and in how
 many documents it stands. Where
 removing files leaves folders empty, you are asked whether those folders go
@@ -4291,7 +4302,7 @@ keeps its own name. With **a references.bib**, the works the files belong to
 are written beside them, each naming its files where they now are, so that
 another reference manager can read the whole.
 
-#### A file out of Glaukopis
+### A file out of Glaukopis
 
 Wherever a file or an image is seen in Glaukopis, the right button on it
 offers four things:
@@ -4312,23 +4323,6 @@ a text, the images of a document, and the file shown in a side and its
 tab. Where what was pressed has a menu of its own, as a row in Files, the
 three stand in that menu.
 Of a PDF the right button offers **Make smaller…**, **Unclutter file…** and **Pages to the Inbox…** too.
-
-### Importing
-
-The arrow beside **New reference** has the ways to bring references in; the
-**+** of the references in the document pane has the same, under **New
-reference**. **Import Bib(La)TeX…** reads `.bib` files, BibLaTeX or BibTeX.
-
-**Import from Zotero…**, under it, reads the library that Zotero keeps on
-this computer: all of it, or one collection, with the files and the notes if
-you wish. Zotero is only read; it may be running meanwhile. Its collections
-become collections here.
-
-**Paste references…** takes entries copied from a web page or another
-program; for **Add PDF files…**, see *PDF files*.
-
-Before anything is added you are shown what was found and what is already
-there. Importing the same a second time adds nothing.
 
 ## Surfaces
 
@@ -4464,8 +4458,8 @@ write in it again.
   image a document that shows it, and files copied in a file manager as
   when they are added. A paste in a text stays in the text.
 
-The images and files of these documents are kept with the library's
-files, and shown among them in Files.
+The images and files of these documents are kept with your files, and
+shown among them in Files.
 
 ### From Firefox
 
@@ -4530,7 +4524,7 @@ unless it is given leave by hand.
 
 ### From a file read in Glaukopis
 
-In a PDF or an image shown in Glaukopis, in a side or in the library,
+In a PDF or an image shown in Glaukopis, in a tab or among the files,
 **To the Inbox** in the bar over it (**Ctrl+Shift+J**) makes a document of
 what you are reading:
 
@@ -4766,17 +4760,17 @@ under it, named in the line over its tabs, with the name of its document
 where two are shown; it turns with the focus. The history is of the whole
 document, and so are the chat and the two lists of what goes into a text, the
 references and the images: **Cited** and **Used** are what the document cites
-and shows in figures, wherever in it, and **All** is what the library has.
+and shows in figures, wherever in it, and **All** is all you have.
 What is added to either list is shown under **All**, with it chosen, and
-files dropped on either go where their kind belongs: images become images of
-the library, PDFs and `.bib` files become references. The pane turns to the
+files dropped on either go where their kind belongs: images go in among your
+files, PDFs and `.bib` files become references. The pane turns to the
 tab where what came now stands. While others are in a shared document, a
 small sign with people in the pane's head says how many; rest the pointer on
 it to see who.
 
 ## A file in a view
 
-A view of the window can show files of the library beside your text, in
+A view of the window can show files beside your text, in
 tabs: PDFs, page by page, and images. They are the document's **tabs**,
 whatever you read in them, books and articles, dictionaries, editions or
 plates, and each tab remembers where you were in it, so that moving between
@@ -4787,10 +4781,10 @@ may stand in two tabs, each at its own place.
 
 A file is added to the document's tabs from:
 
-- **Add to a document's tabs…** in the pane of a PDF or an image among the
-  files of the library, or in its menu: this asks which document, and
+- **Add to a document's tabs…** in the pane of a PDF or an image among your
+  files, or in its menu: this asks which document, and
   leaves you where you are, and **Show** in the message after opens that
-  document with the file (see *The files of the library*);
+  document with the file (see *Files*);
 - **Show the file** in the editor of a citation, beside each work that has a
   file, and in the menu of a work among the references of a document;
 - the plus at the end of the row of tabs, which asks for the files by their
@@ -4807,7 +4801,7 @@ chevron, comes in that view. **The document's tabs**, in the menu of Split
 view, opens the tabs as they were, without adding a file.
 
 A file read only to make its reference is read among the files themselves: see
-*Viewing a file*, under *The files of the library*.
+*Viewing a file*, under *Files*.
 
 ### Whose tabs
 
@@ -4844,10 +4838,9 @@ as you left it, two documents side by side as well.
 The tab shown is marked, with a close mark and a small chevron for its menu;
 the close mark of another tab comes under the pointer, and the middle button
 closes a tab too. Drag a tab to move it. Its menu closes it or the other
-tabs, opens its file **again in a new tab**, at the same place, shows the
-file **in the library**, opens it **in another program**, or, of a PDF, makes it
+tabs, opens its file **again in a new tab**, at the same place, **shows it in Files**, opens it **in another program**, or, of a PDF, makes it
 smaller or a copy of it without what you choose (**Make smaller…** and **Make
-a copy without…**, as in the library).
+a copy without…**, as among the files).
 **Ctrl+PageDown** and **Ctrl+PageUp** go to the next tab and the one before,
 and **Ctrl+W** closes the tab shown; the view closes with its last tab. Its
 × in the top row closes the view and leaves its tabs with the document.
@@ -4887,7 +4880,7 @@ written over. Under it stand the bookmarks in the order of their places; a
 press goes to one, and its menu renames or removes it. A bookmark belongs to
 the file, not to the document: it is there in every document the file is read
 in, it stays when the file is renamed or moved, and it goes when the file is
-removed from the library. It stays on this computer.
+removed. It stays on this computer.
 
 Under the bookmarks stand the **contents** the file carries of its own
 headings, where it has them, indented by their depth; a press goes to the
@@ -4916,7 +4909,7 @@ The image shows every change at once, as it will be kept. While it is
 edited, what is shown is a lighter copy of it; what is kept is made from the
 image itself, at its full size. **Start again** undoes everything.
 
-**Keep as a new file** keeps the edited image as a new file of the library,
+**Keep as a new file** keeps the edited image as a new file,
 beside the one edited in its folder, named after it: *plate.jpg* becomes
 *plate (edited).jpg*, and that edited again *plate (edited 2).jpg*. A JPEG is
 kept as a JPEG, everything else as PNG. The tab then shows the new file.
@@ -4984,7 +4977,7 @@ again. The line goes to the other side where the image is flipped sideways.
 Brightness, contrast and saturation are set on both halves alike. **Split**
 and **Crop** are not used together: turning one on puts the other away.
 
-**Keep as two files** makes two new files of the library beside the image,
+**Keep as two files** makes two new files beside the image,
 each made from it, named after it with *(left)* and *(right)* for the side
 each lay on, and the message says so, with **Show**. The image itself is not
 changed. Where the image is that of an element, the button reads
@@ -5194,8 +5187,8 @@ opens the menu of the element in view. The chevron at the
 start of the path opens the three lists, first the tree of all documents, unfolded down
 to the element in view, which is marked, with a field that finds a document by its
 name: a document chosen opens at its top in that side, an element is
-entered, and a collection or a folder chosen in the other two lists opens there. Beside the chevron stands the button of the **files of the
-library**, with a menu of its own: the PDFs and images of the library in
+entered, and a collection or a folder chosen in the other two lists opens there. Beside the chevron stands the button of the **files**,
+with a menu of its own: your PDFs and images in
 their folders, folded until opened, under a field that finds a file by its
 name or by the work it belongs to; one chosen is shown in that side, in the
 place of what it showed, and **Enter** in the field shows the first found.
@@ -5343,7 +5336,7 @@ shared, or exported as a file or as Org, **Include sources and metadata**
 is asked, not ticked. Left so, the others are given the document without the
 sources of its elements, without what is known of them, and with its
 images as copies that say nothing of where, when or with what they were
-made; the images in your library stay as they were, with the copies
+made; your own images stay as they were, with the copies
 beside them. You still see where each element came from: it is kept with
 the document on your computer (see *Working together*).
 
@@ -5418,7 +5411,7 @@ What becomes of what is in the file:
 
 - **Notes** become notes. A note on a heading stands at the beginning of the
   text under it.
-- **Images** are taken into the library, at the top of its files, and stand
+- **Images** are taken in at the top of your files, and stand
   in the text as figures, with their captions. Those that a Word or OpenDocument file
   holds are called after the file. An image that is to be fetched from
   the network is left out: nothing is fetched.
@@ -5437,12 +5430,12 @@ What becomes of what is in the file:
   as it was written; put a cross-reference in its place if the number is to follow.
 - **Mathematics** is kept as it is written, in the line or as equations.
 - **Citations** written by key (Markdown `[@homer]`, LaTeX `\cite{homer}`)
-  become citations when the key is in your library, with page and words
+  become citations when the key is that of one of your references, with page and words
   before and after. Those that are not, and citations made by Zotero or
   Mendeley in Word and OpenDocument files, stay the text they were written
   as, and are marked as *loose* citations. You are told how many
-  there are, and choose whether those that Zotero made of works your
-  library has are made citations at once, and whether the rest are gone
+  there are, and choose whether those that Zotero made of works you
+  have are made citations at once, and whether the rest are gone
   through when the file is brought in: see *Loose citations*.
 - **A list of works cited** is brought in as text. Glaukopis makes a
   bibliography of its own from what is cited, so the element can be made
@@ -5471,7 +5464,7 @@ reads text in images, in four places.
 - **A PDF or an image becomes a tree of elements.** In a document, choose
   **A file into it…** in the menu of the element in view, and choose
   the file, or drop the file on the bar over the map; dropped elsewhere in a
-  document, a PDF is taken into the library and an image becomes a figure.
+  document, a PDF is taken in among your references and an image becomes a figure.
   Among the documents, **Import a document…**, or drop the file
   there. An element is made for the PDF under the element in view, named by
   the title found on its pages, else as the PDF names itself, else after its
@@ -5491,19 +5484,19 @@ reads text in images, in four places.
   window shows the title and the headings as they will nest, without the
   numbers written into them unless you want them (see *A file brought in*). The text of an
   image becomes the text of the one element made of it.
-- **A PDF of the library is made searchable.** In the files of a reference,
-  or in the pane of a file among the files of the library, **Make
+- **A PDF among your files is made searchable.** In the files of a reference,
+  or in the pane of a file among your files, **Make
   searchable…** reads its pages and lays
   their text unseen under what is shown. The PDF looks as it did, and its
   text can be searched, selected and copied in any program that shows PDFs.
-  The file in the library is replaced by the searchable one, which the
+  The file is replaced by the searchable one, which the
   reference then points to, as does every other reference that had the same
   file.
-- **A PDF of the library becomes elements.** Beside it, or in the pane of
+- **A PDF among your files becomes elements.** Beside it, or in the pane of
   the file, **Import its text as a map…** reads the PDF where it is stored, and makes elements of what
   is read, as of a PDF brought in, **into the document** you choose, under
   the element in view where that document is open, or into **a new document,
-  named after it**, whose type you choose there. The file stays in the library as it was.
+  named after it**, whose type you choose there. The file stays as it was.
 - **The text of an image is read.** **Read the text…**, in the pane of an
   image among the files, shows the text, to be copied. From the images of a
   document, in the menu of a row, **Make an element of it** makes an element
@@ -5891,7 +5884,7 @@ you still see them, the others do not. What anyone adds afterwards, an
 element copied from another document, a photograph, is kept the same way,
 each on their own computer. Each image is sent as a copy that says
 nothing of where, when or with what it was made, and the copy is kept
-beside the image in your library. The one who shared the document can
+beside your own image. The one who shared the document can
 change this in its **Share…** window, and the others see how it stands.
 Ticked, what your computer kept goes into the document, and the others see
 it; unticked again, it is taken out, but what the others have received
@@ -5908,7 +5901,7 @@ update Glaukopis. What you wrote meanwhile is kept, and brought along when
 you have. A version up to 0.2.13 says only that the server is not within
 reach.
 
-The files of the library are not shared; the references themselves are.
+Your files are not shared; the references themselves are.
 The images in the texts of the document are shared: they are sent to the
 server when they are put in, and fetched by the others from there, into
 their own stores. No other image of your store is sent. An image that
@@ -5928,7 +5921,7 @@ long as the document is shared. **Ctrl+K** finds it as well.
   and a line with the date comes where the day changes.
 - Write in the field at the foot. **Enter** sends; **Shift+Enter** makes a
   new line. What you have written and not yet sent stays in the field while
-  you look at something else, another tab, another document or the library,
+  you look at something else, another tab, another document or the references,
   and is there when the program is opened again, with what it answers and
   quotes. It is kept on your computer: nobody else sees it until you send
   it.
@@ -6047,7 +6040,7 @@ What follows you from computer to computer:
 - The documents, their folders and favourites, and the folder each is in. A
   document you share is shared from each of your computers, as one and the
   same collaborator.
-- The library: the references, the collections, and the files with their
+- The references and their collections, and the files with their
   folders, names and bookmarks. The images in the texts of a document, the
   images of the documents and the fonts a document carries are among them.
 - Your settings: your name and details, the languages, the colours, the
@@ -6069,12 +6062,12 @@ What stays on each computer:
 - The full history of each document, and its earlier versions: each computer
   keeps its own. The trash, and the Org copies of the documents, too.
 
-**The library** is brought together reference by reference and field by
+**The references** are brought together reference by reference and field by
 field: a title corrected on one computer and a year corrected on another are
 both in the reference after. Where the same field was changed on both, one
 of the two stands. The same work entered on two computers before they were
-synchronized stays two references, which **Find duplicates…** in the
-library brings together. A reference or a file deleted on one computer is deleted on the
+synchronized stays two references, which **Find duplicates…** brings
+together. A reference or a file deleted on one computer is deleted on the
 others, unless it was changed there since: then it is kept, on all of them.
 
 **A file larger than the server takes** stays on the computer that has it,
@@ -6271,7 +6264,7 @@ the language and the colours.
 
 The phone is one of your devices, as a computer is. It holds the Inbox and
 the files and images of what is in it, and keeps them the same as your
-computers do through the server; the rest of your projects and your library
+computers do through the server; the rest of your documents, your references and your files
 stay on the computers. To join, make a code on a computer that is
 synchronized already, with **Add a device…** under **Synchronization** in its
 settings. On the phone, enter the address of the server and a name for the
@@ -6622,17 +6615,17 @@ on a desk of another shade, so that where the text goes is seen.
   in that do not come with Glaukopis, and the works it cites, to keep, to
   move to another computer, or to send. **Import a Glaukopis file…**, in the **+** at the head of the list of documents, makes a
   new document of one, never in the place of one you have. The works it cites
-  are compared with your library: those that are the same need nothing, new
+  are compared with your references: those that are the same need nothing, new
   ones are added, and where the file's differs from yours, or looks like a
   work you have, you choose, in one window, which to keep; the citations follow
-  your choice. The history of the document, and the files of the library, do
+  your choice. The history of the document, and your files, do
   not go with it. Where the document has sources, what is known of its
   elements, or images, **Include sources and metadata** is asked first,
   not ticked: left so, the file holds none of it, and its images are
   copies that say nothing of themselves.
 - **Everything is in one folder**, shown under *Settings*. To keep a copy of
   your work, copy the folder. In it, `library` holds the references
-  (`library.bib`), the files of the library (`attachments`, each under a
+  (`library.bib`), the files (`attachments`, each under a
   name made of what it holds) and `files.json`, which says what each file is
   called and which folder it is in; **Export all files…** gives a copy you
   can read in any file manager.
@@ -6650,7 +6643,7 @@ on a desk of another shade, so that where the text goes is seen.
   folder for now or to quit; the next start tries the chosen folder again.
   A folder synced between two computers is worked in from one of them at a
   time: no sync service keeps two programs on two computers from writing
-  over each other's library.
+  over what the other wrote.
 - **What Glaukopis did is written down.** Each run keeps a log in the folder
   `logs`, beside the rest, and the last ten are kept: what was done, what
   went wrong, what became of the window, and the size and the scale the
@@ -6693,7 +6686,7 @@ ticked, as for a document file.
 
 **Import an Org file…**, in the **+** at the head of the list of documents, makes a new document of an Org file,
 or of a folder that holds `project.org`, as a document file does: its works
-are compared with your library, and you choose where they differ. A file
+are compared with your references, and you choose where they differ. A file
 written by Glaukopis comes back as the document it was; one you wrote
 yourself, or one from Org mode, is read as well as it can be, and what has
 no place in a document is kept as a draft paragraph, so that nothing is lost.
@@ -6820,7 +6813,7 @@ finds a command by its name, and does it.
 | **Ctrl+Alt+Y**, **Ctrl+Alt+N** | In a review: accept the change, reject it |
 | **F8**, **Shift+F8** | In a review: the next change (leaving this one for later), the one before |
 | **F7**, **Shift+F7** | In the text: the menu of the next misspelt word, or of the one before |
-| **Ctrl+F**, **Ctrl+N**, **Ctrl+C** | In the library: search, new reference, copy the references selected |
+| **Ctrl+F**, **Ctrl+N**, **Ctrl+C** | Among the references: search, new reference, copy the references selected |
 
 ## What Glaukopis needs
 

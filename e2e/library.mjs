@@ -14,7 +14,7 @@ const app = await App.launch();
 try {
   await app.installErrorHook();
   await app.go('#/library');
-  await app.waitForText('h3', 'Your library is empty');
+  await app.waitForText('h3', 'No references yet');
   await app.screenshot('library-1-empty');
 
   // --- A new reference through the form ---
@@ -127,7 +127,7 @@ try {
     (await app.attr(await option('Add them all the same'), 'aria-checked')) === 'true',
   );
   // The group of the 16 opens folded; its own radios are seen when it is opened.
-  await app.clickText('dialog .heading', 'already in your library');
+  await app.clickText('dialog .heading', 'that you already have');
   await app.waitFor('dialog .choices');
   check('each candidate is set too', (await app.count('dialog .choices input:checked')) === 16);
   // One changed on its own: the row then shows no choice.
@@ -304,15 +304,15 @@ try {
       rewritten.includes('Added from a document'),
   );
 
-  // --- A map of the library: a new document ---
+  // --- A map of all references: a new document ---
   await app.click('.split-more');
-  await app.clickText('[role="menuitem"]', 'A map of the library');
+  await app.clickText('[role="menuitem"]', 'A map of all references');
   await app.waitFor('dialog .map-of', 3000);
   await sleep(200);
   check(
     'the document is named after the library',
     (await app.exec(`return document.querySelector('dialog .map-of input').value`)) ===
-      'The library',
+      'References',
   );
   const mapFacts = await app.exec(
     `const out = {};
@@ -330,7 +330,7 @@ try {
   await app.waitFor('.text-view .section', 15000);
   await sleep(600);
   const projectName = await app.exec(`return document.title.replace(/^Glaukopis – /, '')`);
-  check('a document is opened, named after the library', projectName === 'The library', projectName);
+  check('a document is opened, named after the library', projectName === 'References', projectName);
   const mapParts = await app.exec(
     `return Array.from(document.querySelectorAll('.text-view .section')).map((s) => {
        const name = s.querySelector('.heading .prose.title');

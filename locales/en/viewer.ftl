@@ -9,7 +9,7 @@ viewer-go-to-page = Go to page
 viewer-fit-width = Fit width
 viewer-zoom-percent = { $percent }%
 viewer-not-drawn = This page could not be drawn: { $why }
-viewer-not-found = The file is no longer in the library.
+viewer-not-found = The file is no longer among your files.
 viewer-locked = The file asks for a password, and cannot be shown.
 viewer-not-shown = This type of file cannot be shown here: open it in another program.
 viewer-loading = Opening the file…
@@ -18,7 +18,7 @@ viewer-fit-image = Fit to view
 # The field in which a zoom is written, in percent.
 viewer-zoom-field = Zoom, in percent
 viewer-zoom-choose = Choose a zoom
-viewer-files-menu = Files of the library
+viewer-files-menu = Files
 viewer-files-search = Find a file
 viewer-tree-empty = Nothing here yet
 
@@ -60,8 +60,8 @@ viewer-tab-menu = The tab's menu
 viewer-tab-close = Close the tab
 viewer-tab-close-others = Close the other tabs
 viewer-tab-again = Open again in a new tab
-viewer-tab-in-library = Show in the library
-viewer-tab-gone = No longer in the library
+viewer-tab-in-library = Show in Files
+viewer-tab-gone = No longer among your files
 viewer-tabs-none = No files here yet
 # The tooltip of the document's name in the cell of a file side.
 viewer-sources-of = The tabs of { $name }

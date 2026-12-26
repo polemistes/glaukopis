@@ -175,7 +175,7 @@ try {
 
   // The library of the fixture, pasted in as library.mjs pastes it.
   await app.go('#/library');
-  await app.waitForText('h3', 'Your library is empty');
+  await app.waitForText('h3', 'No references yet');
   const bib = readFileSync(join(root, 'e2e/fixtures/sample.bib'), 'utf8');
   await app.click('.split-more');
   await app.clickText('[role="menuitem"]', 'Paste references');

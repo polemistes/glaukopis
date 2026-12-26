@@ -17,8 +17,8 @@ const file: TabsSide = { kind: 'tabs', key: 'f', project: 'p', own: null };
 describe('where Help opens', () => {
   it('opens at the part about the view the router names', () => {
     expect(headingFor({ view: 'home' }, undefined)).toBe('A first document');
-    expect(headingFor({ view: 'library' }, undefined)).toBe('The library');
-    expect(headingFor({ view: 'files' }, undefined)).toBe('The files of the library');
+    expect(headingFor({ view: 'library' }, undefined)).toBe('References');
+    expect(headingFor({ view: 'files' }, undefined)).toBe('Files');
   });
 
   it('opens in a document at the part about what the side that has the focus shows', () => {

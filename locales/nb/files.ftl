@@ -2,10 +2,10 @@
 # der hver fil hører til ingen, én eller flere referanser. Visningen står
 # der biblioteket står.
 
-files-title = Filene i biblioteket
+files-title = Filer
 files-all = Alle filer
 files-file = Fil
-files-unread = Filene i biblioteket kunne ikke leses
+files-unread = Filene kunne ikke leses
 files-count = { $count ->
     [one] { $count } fil
    *[other] { $count } filer
@@ -32,9 +32,9 @@ files-kind-other = Annen fil
 ## Ta inn.
 
 files-add = Legg til filer …
-files-add-title = Legg til filer i biblioteket
+files-add-title = Legg til filer
 files-add-folder = Legg til en mappe …
-files-add-folder-title = Legg til en mappe i biblioteket
+files-add-folder-title = Legg til en mappe
 files-more = Flere måter å legge til på
 files-taking-in = { $count ->
     [one] Tar inn en fil …
@@ -60,7 +60,7 @@ files-take-in-failed = Filene kunne ikke tas inn
 ## Tomt, søkt og filtrert.
 
 files-empty = Ingen filer ennå
-files-empty-text = Legg til filer eller en mappe, eller slipp dem her. Alle typer filer tas vare på, i bibliotekets eget lager, og en mappe beholder mappene i den.
+files-empty-text = Legg til filer eller en mappe, eller slipp dem her. Alle typer filer tas vare på, og en mappe beholder mappene i den.
 files-folder-empty = Ingenting i denne mappen
 files-folder-empty-text = Slipp filer her, eller dra dem hit fra en annen mappe.
 files-search = Søk i filene
@@ -188,17 +188,17 @@ files-rename-failed = Filen kunne ikke få nytt navn
 ## Fjerne.
 
 files-remove = Fjern
-files-remove-title = Fjerne «{ $name }» fra biblioteket?
-files-remove-message = Filen slettes fra bibliotekets lager.
+files-remove-title = Fjerne «{ $name }»?
+files-remove-message = Filen slettes.
 files-remove-message-assigned = { $count ->
-    [one] Filen hører til { $names }, som mister den. Den slettes fra bibliotekets lager.
-   *[other] Filen hører til { $count } referanser, { $names }, som mister den. Den slettes fra bibliotekets lager.
+    [one] Filen hører til { $names }, som mister den. Den slettes.
+   *[other] Filen hører til { $count } referanser, { $names }, som mister den. Den slettes.
 }
-files-remove-many-title = Fjerne { $count } filer fra biblioteket?
-files-remove-many-message = Filene slettes fra bibliotekets lager.
+files-remove-many-title = Fjerne { $count } filer?
+files-remove-many-message = Filene slettes.
 files-remove-many-assigned = { $count ->
-    [one] Én av dem hører til en referanse, som mister den. De slettes fra bibliotekets lager.
-   *[other] { $count } av dem hører til referanser, som mister dem. De slettes fra bibliotekets lager.
+    [one] Én av dem hører til en referanse, som mister den. De slettes.
+   *[other] { $count } av dem hører til referanser, som mister dem. De slettes.
 }
 files-remove-failed = Filen kunne ikke fjernes
 # Said in the question where removing the files leaves folders empty; folders empty before are not counted.
@@ -226,9 +226,9 @@ files-choose-reference = Velg en referanse
 files-choose-search = Søk etter forfatter, tittel eller år
 files-choose-references = Referanser
 files-choose-none = Ingen referanse har de ordene.
-files-choose-empty = Biblioteket har ingen referanser ennå.
+files-choose-empty = Du har ingen referanser ennå.
 files-choose-more = … og { $count } til: søk for å finne dem
-files-choose-files = Filer i biblioteket
+files-choose-files = Filer
 files-choose-files-search = Søk etter navn, eller etter verket en fil hører til
 files-choose-files-none = Ingen samsvarende filer
 files-choose-add = { $count ->
@@ -278,7 +278,7 @@ files-going-finding = { $count ->
    *[other] Finner ut hva de { $count } filene er …
 }
 files-going-progress = { $done } av { $count }: { $name }
-files-going-finding-hint = Hver fil leses etter en identifikator og en tittel, navnet leses, og første side sammenlignes med biblioteket. Det som blir funnet ut, huskes så lenge programmet er åpent.
+files-going-finding-hint = Hver fil leses etter en identifikator og en tittel, navnet leses, og første side sammenlignes med referansene dine. Det som blir funnet ut, huskes så lenge programmet er åpent.
 files-going-stop = Stopp
 files-going-failed = Det lot seg ikke finne ut hva filene er
 files-going-all-certain = { $count ->
@@ -323,7 +323,7 @@ files-going-done = { $count ->
    *[other] Gi { $count } filer til referansene sine
 }
 files-going-applying = Gir filene til referansene sine …
-files-going-source = Filene i biblioteket
+files-going-source = Filene
 files-going-assigned = { $count ->
     [0] Ingen fil gitt til en referanse
     [one] Én fil gitt til en referanse
@@ -357,7 +357,7 @@ files-export-title = { $count ->
     [one] Eksporter én fil
    *[other] Eksporter { $count } filer
 }
-files-export-all-what = Hver fil skrives til mappen du velger etterpå, under navnet på referansen sin, Forfatter År - Tittel, eller sitt eget der den ikke har noen; mappene i biblioteket blir mapper i den.
+files-export-all-what = Hver fil skrives til mappen du velger etterpå, under navnet på referansen sin, Forfatter År - Tittel, eller sitt eget der den ikke har noen; mappene dine blir mapper i den.
 files-export-folder-what = Filene i mappen skrives til mappen du velger etterpå, under navnene på referansene sine, eller sine egne der de ikke har noen; mappene under den blir mapper i den.
 files-export-files-what = { $count ->
     [one] Filen skrives til mappen du velger etterpå, under navnet på referansen sin, eller sitt eget der den ikke har noen.
@@ -409,8 +409,8 @@ files-open-with-system = Systemstandard
 # Ett sted for filer: bilder er filer i biblioteket (ADR 0070).
 files-add-images = Legg til bilder …
 files-images-taken-in = { $count ->
-    [one] «{ $name }» er i biblioteket
-   *[other] { $count } bilder er i biblioteket
+    [one] «{ $name }» er blant filene
+   *[other] { $count } bilder er blant filene
 }
 
 # Ett sted for filer, visningen (ADR 0070).

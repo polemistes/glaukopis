@@ -271,7 +271,7 @@ describe('the bar while the pages are shown', () => {
     expect(told.map((x) => x.textContent)).toEqual([
       'Page 4: the image “map.png” is not there',
       'Page 30: more than there is room for in “margin”',
-      '2 works cited were not found, neither in the library nor in the document.',
+      '2 works cited were not found, neither among your references nor in the document.',
       'A font is not installed.',
     ]);
     (told[1] as HTMLElement).click();
@@ -300,7 +300,7 @@ describe('the bar while the pages are shown', () => {
       'The font “Brill” is not there: Libertinus Serif is used instead',
       '“Courier Prime” does not have λ ש: they are set in Cardo and SBL Hebrew',
       '“Garamond” does not have α β γ δ ε ζ η θ ι κ λ μ …: they are set in Cardo',
-      '1 work cited was not found, neither in the library nor in the document.',
+      '1 work cited was not found, neither among your references nor in the document.',
     ]);
   });
 

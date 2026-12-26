@@ -105,13 +105,13 @@ core-import-document-notebook = Jupyter-notatbok
 
 core-import-document-found = { $count ->
     [one] { $made ->
-        [all] Det ble funnet én kildehenvisning som ennå ikke er knyttet til en referanse i biblioteket ditt, laget av et referanseprogram. Den står slik den ble skrevet, og kan gås gjennom når filen er hentet inn, og senere.
-       *[none] Det ble funnet én kildehenvisning som ennå ikke er knyttet til en referanse i biblioteket ditt. Den står slik den ble skrevet, og kan gås gjennom når filen er hentet inn, og senere.
+        [all] Det ble funnet én kildehenvisning som ennå ikke er knyttet til en av referansene dine, laget av et referanseprogram. Den står slik den ble skrevet, og kan gås gjennom når filen er hentet inn, og senere.
+       *[none] Det ble funnet én kildehenvisning som ennå ikke er knyttet til en av referansene dine. Den står slik den ble skrevet, og kan gås gjennom når filen er hentet inn, og senere.
     }
    *[other] { $made ->
-        [all] Det ble funnet { $count } kildehenvisninger som ennå ikke er knyttet til referanser i biblioteket ditt, alle laget av et referanseprogram. De står slik de ble skrevet, og kan gås gjennom når filen er hentet inn, og senere.
-        [some] Det ble funnet { $count } kildehenvisninger som ennå ikke er knyttet til referanser i biblioteket ditt, { $some } av dem laget av et referanseprogram. De står slik de ble skrevet, og kan gås gjennom når filen er hentet inn, og senere.
-       *[none] Det ble funnet { $count } kildehenvisninger som ennå ikke er knyttet til referanser i biblioteket ditt. De står slik de ble skrevet, og kan gås gjennom når filen er hentet inn, og senere.
+        [all] Det ble funnet { $count } kildehenvisninger som ennå ikke er knyttet til referansene dine, alle laget av et referanseprogram. De står slik de ble skrevet, og kan gås gjennom når filen er hentet inn, og senere.
+        [some] Det ble funnet { $count } kildehenvisninger som ennå ikke er knyttet til referansene dine, { $some } av dem laget av et referanseprogram. De står slik de ble skrevet, og kan gås gjennom når filen er hentet inn, og senere.
+       *[none] Det ble funnet { $count } kildehenvisninger som ennå ikke er knyttet til referansene dine. De står slik de ble skrevet, og kan gås gjennom når filen er hentet inn, og senere.
     }
 }
 core-import-document-endnote = { $count ->

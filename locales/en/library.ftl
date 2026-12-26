@@ -40,7 +40,7 @@ library-names-add-of = { $role }: add a name
 library-untitled = Untitled
 library-no-author = No author
 library-no-title = No title
-library-in-library = In your library
+library-in-library = Among your references
 
 ## Why a reference is taken for another: “the same DOI and the same file”.
 
@@ -103,19 +103,19 @@ library-size-megabytes = { $size } MB
 
 ## What may be in the library already, while a reference is written.
 
-library-duplicate-certain = This is already in your library.
-library-duplicate-probable = This may already be in your library.
+library-duplicate-certain = You already have this reference.
+library-duplicate-probable = You may already have this reference.
 library-duplicate-use = Use this one
 
 ## Duplicates in the library.
 
 library-duplicates-title = Duplicates
 library-duplicates-count = { $count ->
-    [one] { $count } reference seems to be in the library more than once
-   *[other] { $count } references seem to be in the library more than once
+    [one] { $count } reference seems to be there more than once
+   *[other] { $count } references seem to be there more than once
 }
 library-duplicates-none = No duplicates
-    .text = No reference seems to be in the library more than once.
+    .text = No reference seems to be there more than once.
 library-duplicates-no-more = No more duplicates
     .text = Citations of the references that were merged now cite the ones that were kept.
 library-duplicates-how = When references are made one, the one you keep is given what it lacks from the others, and keeps its own where they differ. Their files and collections are brought together, and what cites them cites the one kept.
@@ -126,7 +126,7 @@ library-duplicates-kept = Kept
 library-duplicates-different = Not duplicates
 library-duplicates-merge = Merge
 library-duplicates-merging = Merging…
-library-duplicates-failed = The library could not be searched for duplicates
+library-duplicates-failed = The references could not be searched for duplicates
 library-duplicates-merge-failed = They could not be merged
 
 ## Importing references: what a file holds, against what the library has.
@@ -139,20 +139,20 @@ library-import-subtitle = { $count ->
    *[other] { $count } references in { $source }
 }
 library-import-review = { $count ->
-    [one] { $count } reference may already be in your library
-   *[other] { $count } references may already be in your library
+    [one] { $count } reference that you may already have
+   *[other] { $count } references that you may already have
 }
 library-import-new = { $count ->
     [one] { $count } new reference
    *[other] { $count } new references
 }
 library-import-complete = { $count ->
-    [one] { $count } reference already in your library gains details
-   *[other] { $count } references already in your library gain details
+    [one] { $count } reference that you already have gains details
+   *[other] { $count } references that you already have gain details
 }
 library-import-known = { $count ->
-    [one] { $count } reference already in your library
-   *[other] { $count } references already in your library
+    [one] { $count } reference that you already have
+   *[other] { $count } references that you already have
 }
 library-import-repeated = { $count ->
     [one] { $count } reference repeated within the import
@@ -191,7 +191,7 @@ library-import-failed = The import failed.
 ## The library: the list of references, and what can be done with them.
 
 library-references = References
-library-unread = The library could not be read
+library-unread = The references could not be read
 library-all-references = All references
 library-count = { $count ->
     [one] { $count } reference
@@ -206,7 +206,7 @@ library-selected-of = { $count ->
    *[other] { $selected } of { $count } references selected
 }
 library-new-reference = New reference
-library-search = Search the library
+library-search = Search
 library-search-in = Search in { $name }
 library-search-clear = Clear the search
 library-sort = Sort
@@ -244,9 +244,9 @@ library-paste = Paste references…
 library-add-pdfs = Add PDF files…
 library-import-zotero = Import from Zotero…
 library-find-duplicates = Find duplicates…
-library-map-library = A map of the library…
+library-map-library = A map of all references…
 library-map-collection = A map of “{ $name }”…
-library-export-library = Export the library…
+library-export-library = Export all references…
 library-export-collection = Export “{ $name }”…
 library-export-one = Export…
 library-export-many = { $count ->
@@ -256,16 +256,16 @@ library-export-many = { $count ->
 library-export-title = Export references
 # What a file of exported references is called, before it is given a name.
 library-export-file-references = references
-library-export-file-library = library
+library-export-file-library = references
 library-exported = { $count ->
     [one] { $count } reference exported
    *[other] { $count } references exported
 }
 library-export-failed = The export failed
-library-empty = Your library is empty
+library-empty = No references yet
     .text = References you add here are available in all your documents. Begin with one, or bring in those you already have.
 library-collection-empty = Nothing in this collection yet
-    .text = Drag references here from the library, or add a new one.
+    .text = Drag references here, or add a new one.
 library-nothing-found = Nothing found
     .text = No reference holds all of these words.
 library-open-file = Open the file
@@ -287,20 +287,20 @@ library-delete-many-title = { $count ->
    *[other] Delete { $count } references?
 }
 # $projects is the number of documents that cite what is deleted, which keep copies of their own.
-library-delete-one-message = This removes the reference from your library and from every collection.{ $projects ->
+library-delete-one-message = The reference is deleted, and leaves every collection.{ $projects ->
         [0] {""}
         [one] {" "}It is cited in a document, which keeps a copy of it.
        *[other] {" "}It is cited in { $projects } documents, which keep a copy of it.
     }
-library-delete-many-message = This removes them from your library and from every collection.{ $projects ->
+library-delete-many-message = They are deleted, and leave every collection.{ $projects ->
         [0] {""}
         [one] {" "}A document that cites some of them keeps a copy of those.
        *[other] {" "}{ $projects } documents that cite some of them keep a copy of those.
     }
 # Said after the message above, where what is deleted has files.
 library-delete-files = { $files ->
-        [one] One file belongs to what is deleted. It stays among the files of the library, unless you delete it too.
-       *[other] { $files } files belong to what is deleted. They stay among the files of the library, unless you delete them too.
+        [one] One file belongs to what is deleted. It stays among your files, unless you delete it too.
+       *[other] { $files } files belong to what is deleted. They stay among your files, unless you delete them too.
     } A file that another reference has stays all the same.
 library-delete-keep-files = Delete, keep the files
 library-delete-failed = The references could not be deleted
@@ -333,8 +333,8 @@ library-collection-delete = Delete collection
 library-collection-delete-title = Delete the collection “{ $name }”?
 # The number is that of the collections inside the one that is deleted.
 library-collection-delete-message = { $inside ->
-    [0] The references stay in your library.
-   *[other] The collections inside it are deleted as well. The references stay in your library.
+    [0] The references themselves stay.
+   *[other] The collections inside it are deleted as well. The references themselves stay.
 }
 library-collection-delete-failed = The collection could not be deleted
 library-collection-count = { $count ->
@@ -344,10 +344,10 @@ library-collection-count = { $count ->
 
 ## A map of the library, or of a collection: a tree of elements at the top of a document, new or chosen.
 
-library-map-title-library = A map of the library
+library-map-title-library = A map of all references
 library-map-title-collection = A map of a collection
 # The name a document made of the whole library is given.
-library-map-library-name = The library
+library-map-library-name = References
 library-map-name = Name
 library-map-name-hint = The name of the element at the top of the map, and of a new document made for it.
 library-map-into = Into the document
@@ -367,8 +367,8 @@ library-files = { $count ->
 }
 library-open-failed = The reference could not be opened
 library-known = { $count ->
-    [one] It is in your library already
-   *[other] They are in your library already
+    [one] You have it already
+   *[other] You have them already
 }
 library-nothing-to-import = Nothing to import
 library-none-found = No references were found.
@@ -394,7 +394,7 @@ library-imported-added = { $count ->
    *[other] { $count } references added
 }
 library-imported-completed = { $count } completed
-library-imported-skipped = { $count } already in the library
+library-imported-skipped = { $count } you had already
 library-imported-files = { $count ->
     [one] { $count } file stored
    *[other] { $count } files stored
@@ -410,7 +410,7 @@ library-source-label = BibLaTeX source
 library-zotero-title = Import from Zotero
 # The file is the database of Zotero, zotero.sqlite, shown as code.
 library-zotero-not-found = No Zotero was found on this computer in the places where it usually keeps its data. If it keeps it elsewhere, show where: the folder that holds { $file }.
-library-zotero-lead = What is imported is copied into your library, with its files. Zotero is only read, and nothing of it is changed; it may be running meanwhile.
+library-zotero-lead = What is imported is copied here, with its files. Zotero is only read, and nothing of it is changed; it may be running meanwhile.
 library-zotero-choose = The data directory of Zotero
 library-zotero-none-there = There is no Zotero there.
 library-zotero-unread = Zotero could not be read.
@@ -459,13 +459,13 @@ library-pane-attach = Attach
 library-pane-attach-title = Attach files
 library-pane-attach-failed = The file could not be attached
 library-pane-attach-many-title = Attach { $count } files to “{ $title }”?
-library-pane-attach-many-message = Each becomes a file of this reference. To give many files each to its own reference, go through them among the files of the library.
+library-pane-attach-many-message = Each becomes a file of this reference. To give many files each to its own reference, go through them among the files.
 library-pane-attach-many = Attach { $count } files
-library-pane-add-files = Add files of the library…
-library-pane-add-files-title = Add files of the library to “{ $title }”
+library-pane-add-files = Add from Files…
+library-pane-add-files-title = Add files to “{ $title }”
 library-pane-unassign-all = Remove all { $count } from this reference
 library-pane-unassign-all-title = Remove all { $count } files from “{ $title }”?
-library-pane-unassign-all-message = The files stay among the files of the library, where they can be found and given to other references. They are deleted only from there.
+library-pane-unassign-all-message = They stay among your files, where they can be found and given to other references. They are deleted only from there.
 library-pane-unassign-all-confirm = Remove { $count } files
 # Of a file that is attached, and not where it should be.
 library-pane-missing = missing
@@ -475,7 +475,7 @@ library-pane-no-files = No files. Attach a PDF, or drop one here.
 library-pane-detach-failed = The file could not be removed
 library-pane-unassign = Remove from this reference
 library-pane-unassign-title = Remove “{ $name }” from this reference?
-library-pane-unassign-message = The file stays among the files of the library, where it can be found and given to another reference. It is deleted only from there.
+library-pane-unassign-message = It stays among your files, where it can be found and given to another reference. It is deleted only from there.
 library-pane-leave-collection = Remove from { $name }
 library-pane-duplicate = Duplicate
 library-pane-edit-source = Edit the source…
@@ -518,13 +518,13 @@ library-notes-on-work = Your notes on this work
 library-notes-read = Read your notes
 library-notes-write = Write a note
 library-notes-write-on-work = Write a note on this work
-library-notes-not-in-library = A reference that is not in your library
+library-notes-not-in-library = A reference that you do not have
 library-notes-this-project = In this document
 library-notes-all-projects = In all documents
 library-notes-keep-for-all = Keep it for all documents
 library-notes-write-for-all = Write for all documents
-library-notes-carried = The reference came with the document, and is not in your library. What is written here is with everyone who has the document.
-library-notes-kept = Kept with the reference in your library. It goes with a document that cites the work.
+library-notes-carried = The reference came with the document, and is not among yours. What is written here is with everyone who has the document.
+library-notes-kept = Kept with the reference. It goes with a document that cites the work.
 library-notes-unread = Your notes could not be read
 library-notes-unsaved = Your note could not be kept
 

@@ -1,8 +1,9 @@
 # References and files as two places
 
-A plan, written 2026-12-25 and settled with the owner 2026-12-26. **It is to be built by a session of its own, and
-nothing of it is built yet.** It begins when the owner gives it to that session and asks for it. Its place among all
-that is to be done is step 5 of `the-rest-of-the-program.md`.
+A plan, written 2026-12-25 and settled with the owner 2026-12-26. **All seven steps are built, 2026-12-26, on the
+branch `modular`.** What is left is that the owner tries it; then it goes into `main`. Its place among all that is to be
+done is step 5 of `the-rest-of-the-program.md`. How it is now is said by the `README.md` of each part and by the guide,
+and where they differ from this file, they hold.
 
 It can be built from this file, the sketch and the code. Read first `CLAUDE.md`, the sketch, and the `README.md` of
 `src/lib/frame/`, `sides/`, `home/`, `library/`, `files/view/`, `files/tools/` and `surfaces/`. Then in the code:

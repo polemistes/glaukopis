@@ -18,14 +18,14 @@ keys-place-diagram = In the diagram
 keys-place-list = In the list of documents at the left
 keys-place-text = In the text view
 keys-place-writing = Writing
-keys-place-library = In the library
-keys-place-files = Among the files of the library
+keys-place-library = Among the references
+keys-place-files = Among the files
 
 ## What they do
 
 keys-projects = The documents
-keys-library = The library
-keys-files = The files of the library
+keys-library = The references
+keys-files = The files
 keys-settings = Settings
 keys-help = Help
 keys-search-everything = Search through everything
@@ -113,7 +113,7 @@ keys-writing-spelling-back = Previous misspelling
 keys-writing-undo = Undo
 keys-writing-redo = Redo
 keys-writing-redo-y = Redo
-keys-library-find = Search the library
+keys-library-find = Search the references
 keys-library-new = A new reference
 keys-library-copy = Copy the references selected
 keys-files-find = Search the files

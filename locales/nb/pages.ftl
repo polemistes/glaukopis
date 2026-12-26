@@ -65,8 +65,8 @@ pages-font-server = «{ $font }» er { $size } MB, og { $host } tar ikke imot fi
 pages-font-keep = Behold den
 pages-font-leave-out = Utelat den
 pages-works-gone = { $count ->
-    [one] { $count } verk det vises til, ble ikke funnet, verken i biblioteket eller i dokumentet.
-   *[other] { $count } verk det vises til, ble ikke funnet, verken i biblioteket eller i dokumentet.
+    [one] { $count } verk det vises til, ble ikke funnet, verken blant referansene dine eller i dokumentet.
+   *[other] { $count } verk det vises til, ble ikke funnet, verken blant referansene dine eller i dokumentet.
 }
 
 ## Det som er valgt på en side ved å klikke på det. Panelet ved siden av sidene har veien

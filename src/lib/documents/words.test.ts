@@ -9,20 +9,20 @@ afterEach(() => {
 describe('the words of a document brought in', () => {
   it('say how often works are cited', () => {
     expect(t('documents-cited-in-library', { cited: 1 })).toBe(
-      'Works of your library are cited once.',
+      'Works among your references are cited once.',
     );
     expect(t('documents-cited-in-library', { cited: 6 })).toBe(
-      'Works of your library are cited 6 times.',
+      'Works among your references are cited 6 times.',
     );
     expect(t('documents-cited-not-in-library', { missing: 2 })).toBe(
-      'Works that are not in your library are cited twice.',
+      'Works that are not among your references are cited twice.',
     );
     expect(t('documents-cited-both', { cited: 1200, missing: 1 })).toBe(
-      'Works of your library are cited 1,200 times, works that are not in it once.',
+      'Works among your references are cited 1,200 times, works that are not among them once.',
     );
     languages.current = 'nb';
     expect(t('documents-cited-both', { cited: 2, missing: 1 })).toBe(
-      'Det vises til verk i biblioteket ditt to ganger, og til verk som ikke er i det, én gang.',
+      'Det vises til verk blant referansene dine to ganger, og til verk som ikke er blant dem, én gang.',
     );
   });
 
@@ -55,17 +55,17 @@ describe('the words of the library that were put together', () => {
 
   it('say what deleting references takes with it', () => {
     expect(t('library-delete-one-message', { projects: 0 })).toBe(
-      'This removes the reference from your library and from every collection.',
+      'The reference is deleted, and leaves every collection.',
     );
     expect(t('library-delete-one-message', { projects: 2 })).toBe(
-      'This removes the reference from your library and from every collection. It is cited in 2 documents, which keep a copy of it.',
+      'The reference is deleted, and leaves every collection. It is cited in 2 documents, which keep a copy of it.',
     );
     expect(t('library-delete-many-message', { projects: 1 })).toBe(
-      'This removes them from your library and from every collection. A document that cites some of them keeps a copy of those.',
+      'They are deleted, and leave every collection. A document that cites some of them keeps a copy of those.',
     );
     // The files stay, unless they are asked to go too.
     expect(t('library-delete-files', { files: 1 })).toBe(
-      'One file belongs to what is deleted. It stays among the files of the library, unless you delete it too. A file that another reference has stays all the same.',
+      'One file belongs to what is deleted. It stays among your files, unless you delete it too. A file that another reference has stays all the same.',
     );
   });
 

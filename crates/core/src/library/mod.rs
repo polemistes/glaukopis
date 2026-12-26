@@ -2507,9 +2507,9 @@ mod tests {
             ])
             .unwrap();
         assert_eq!(problems.len(), 3, "{problems:?}");
-        assert!(problems[0].contains("no longer among the files"), "{}", problems[0]);
+        assert!(problems[0].contains("no longer among your files"), "{}", problems[0]);
         assert!(
-            problems[1].contains("Nagy 1979.pdf") && problems[1].contains("reference is no longer"),
+            problems[1].contains("Nagy 1979.pdf") && problems[1].contains("no longer have the reference"),
             "{}",
             problems[1]
         );

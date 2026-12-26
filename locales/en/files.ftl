@@ -2,10 +2,10 @@
 # each file belonging to no reference, to one or to several. The view stands
 # in the library's place.
 
-files-title = Files of the library
+files-title = Files
 files-all = All files
 files-file = File
-files-unread = The files of the library could not be read
+files-unread = The files could not be read
 files-count = { $count ->
     [one] { $count } file
    *[other] { $count } files
@@ -32,9 +32,9 @@ files-kind-other = Other file
 ## Taking in.
 
 files-add = Add files…
-files-add-title = Add files to the library
+files-add-title = Add files
 files-add-folder = Add a folder…
-files-add-folder-title = Add a folder to the library
+files-add-folder-title = Add a folder
 files-more = More ways to add
 files-taking-in = { $count ->
     [one] Taking in a file…
@@ -60,7 +60,7 @@ files-take-in-failed = The files could not be taken in
 ## Empty, searched and filtered.
 
 files-empty = No files yet
-files-empty-text = Add files or a folder, or drop them here. Every type of file is kept, in the library’s own store, and a folder keeps the folders in it.
+files-empty-text = Add files or a folder, or drop them here. Every type of file is kept, and a folder keeps the folders in it.
 files-folder-empty = Nothing in this folder
 files-folder-empty-text = Drop files here, or drag them here from another folder.
 files-search = Search the files
@@ -194,17 +194,17 @@ files-rename-failed = The file could not be renamed
 ## Removing.
 
 files-remove = Remove
-files-remove-title = Remove “{ $name }” from the library?
-files-remove-message = The file is deleted from the library’s store.
+files-remove-title = Remove “{ $name }”?
+files-remove-message = The file is deleted.
 files-remove-message-assigned = { $count ->
-    [one] The file belongs to { $names }, which loses it. It is deleted from the library’s store.
-   *[other] The file belongs to { $count } references, { $names }, which lose it. It is deleted from the library’s store.
+    [one] The file belongs to { $names }, which loses it. It is deleted.
+   *[other] The file belongs to { $count } references, { $names }, which lose it. It is deleted.
 }
-files-remove-many-title = Remove { $count } files from the library?
-files-remove-many-message = The files are deleted from the library’s store.
+files-remove-many-title = Remove { $count } files?
+files-remove-many-message = The files are deleted.
 files-remove-many-assigned = { $count ->
-    [one] One of them belongs to a reference, which loses it. They are deleted from the library’s store.
-   *[other] { $count } of them belong to references, which lose them. They are deleted from the library’s store.
+    [one] One of them belongs to a reference, which loses it. They are deleted.
+   *[other] { $count } of them belong to references, which lose them. They are deleted.
 }
 files-remove-failed = The file could not be removed
 # Said in the question where removing the files leaves folders empty; folders empty before are not counted.
@@ -233,9 +233,9 @@ files-choose-reference = Choose a reference
 files-choose-search = Search by author, title or year
 files-choose-references = References
 files-choose-none = No reference has those words.
-files-choose-empty = The library has no references yet.
+files-choose-empty = You have no references yet.
 files-choose-more = … and { $count } more: search to find them
-files-choose-files = Files of the library
+files-choose-files = Files
 files-choose-files-search = Search by name, or by the work a file belongs to
 files-choose-files-none = No matching files
 files-choose-add = { $count ->
@@ -286,7 +286,7 @@ files-going-finding = { $count ->
    *[other] Finding out what the { $count } files are…
 }
 files-going-progress = { $done } of { $count }: { $name }
-files-going-finding-hint = Each file is read for an identifier and a title, its name is read, and its first page is compared with the library. What is found out is kept while the application is open.
+files-going-finding-hint = Each file is read for an identifier and a title, its name is read, and its first page is compared with your references. What is found out is kept while the application is open.
 files-going-stop = Stop
 files-going-failed = What the files are could not be found out
 files-going-all-certain = { $count ->
@@ -333,7 +333,7 @@ files-going-done = { $count ->
    *[other] Give { $count } files to their references
 }
 files-going-applying = Giving the files to their references…
-files-going-source = The files of the library
+files-going-source = The files
 files-going-assigned = { $count ->
     [0] No file assigned
     [one] One file assigned
@@ -367,7 +367,7 @@ files-export-title = { $count ->
     [one] Export one file
    *[other] Export { $count } files
 }
-files-export-all-what = Every file is written into the folder you choose next, under the name of its reference, Author Year - Title, or its own where it has none; the folders of the library become folders in it.
+files-export-all-what = Every file is written into the folder you choose next, under the name of its reference, Author Year - Title, or its own where it has none; your folders become folders in it.
 files-export-folder-what = The files of the folder are written into the one you choose next, under the names of their references, or their own where they have none; the folders under it become folders in it.
 files-export-files-what = { $count ->
     [one] The file is written into the folder you choose next, under the name of its reference, or its own where it has none.
@@ -426,8 +426,8 @@ files-open-with-system = System default
 files-add-images = Add images…
 # After images were taken in to stand in texts; $name is the first of them.
 files-images-taken-in = { $count ->
-    [one] “{ $name }” is in the library
-   *[other] { $count } images are in the library
+    [one] “{ $name }” is among the files
+   *[other] { $count } images are among the files
 }
 
 # One place for files, the view (ADR 0070).

@@ -188,7 +188,7 @@ notebook-import-problems = { $count ->
 
 ## The files of what was taken in, put among the library's
 
-notebook-pane-picture-not-moved = { $name } could not be put among the library's files
+notebook-pane-picture-not-moved = { $name } could not be put among the files
 
 ## The window in which a thing is written by itself, Quick document (record 0109): what is written goes to the Inbox as a document
 

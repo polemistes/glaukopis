@@ -67,7 +67,7 @@ try {
 
   // --- A work in the library, to be cited by its key ---
   await app.go('#/library');
-  await app.waitForText('h3', 'Your library is empty');
+  await app.waitForText('h3', 'No references yet');
   await app.clickText('button', 'New reference');
   await app.waitFor('dialog .form');
   const field = (name) => `dialog [data-field="${name}"] :is(input, textarea)`;

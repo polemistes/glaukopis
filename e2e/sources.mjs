@@ -255,7 +255,7 @@ try {
     await app.screenshot('sources-5-pdf');
     const shown = await app.text('dialog[open]');
     check('files that are dropped are told apart', /1 new reference/.test(shown) && /\bnotes\b/.test(shown) && /2 files/.test(shown), shown.replace(/\s+/g, ' ').slice(0, 200));
-    if (online) check('the one with a DOI is known by it', /already in your library/i.test(shown));
+    if (online) check('the one with a DOI is known by it', /that you already have/i.test(shown));
     const button = await app.exec(
       `return Array.from(document.querySelectorAll('dialog[open] footer button')).map((b) => b.textContent.trim()).join(' | ')`,
     );
@@ -310,10 +310,10 @@ try {
   await app.waitFor('dialog .where', 8000);
   await sleep(300);
   await app.clickText('dialog footer button', 'Read 3 references');
-  await app.waitForText('dialog[open]', 'already in your library', 15000);
+  await app.waitForText('dialog[open]', 'that you already have', 15000);
   await sleep(300);
   const again = await app.text('dialog[open]');
-  check('a second import finds everything there already', /3 references already in your library/.test(again), again.replace(/\s+/g, ' ').slice(0, 160));
+  check('a second import finds everything there already', /3 references that you already have/.test(again), again.replace(/\s+/g, ' ').slice(0, 160));
   await app.screenshot('sources-8-zotero-again');
   await app.clickText('dialog footer button', 'Cancel');
   await app.waitGone('dialog[open]');

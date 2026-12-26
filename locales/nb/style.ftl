@@ -236,8 +236,8 @@ style-sample-another = Et annet, med ord foran
 style-sample-first-again = Det første igjen, med kapittel
 style-sample-together = To verk sammen
 style-sample-in-sentence = Med forfatteren i setningen
-style-sample-examples = Vist med eksempler: biblioteket ditt er tomt.
-style-sample-library = Vist med verk fra biblioteket ditt.
+style-sample-examples = Vist med eksempler: du har ingen referanser ennå.
+style-sample-library = Vist med verk blant referansene dine.
 
 ## Kilden til en stil, der den ikke kan leses som en stil.
 

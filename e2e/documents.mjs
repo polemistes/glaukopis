@@ -283,14 +283,14 @@ try {
   );
   check(
     'with the works it cites, those of the library and those that are not',
-    found.cited === 'Works of your library are cited once, works that are not in it once.',
+    found.cited === 'Works among your references are cited once, works that are not among them once.',
     found.cited,
   );
   const told = await remarks();
   check(
     'the citation by a key that the library has not is said to be found, and that it can be gone through',
     told.some((r) =>
-      /^1 citation was found that is not yet tied to a reference of your library\. .* can be gone through/.test(
+      /^1 citation was found that is not yet tied to one of your references\. .* can be gone through/.test(
         r,
       ),
     ),

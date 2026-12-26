@@ -3,7 +3,7 @@
 # dokument ble skrevet i på to enheter hver for seg. Se locales/README.md.
 
 sync-title = Synkronisering
-sync-about = Dokumenter, biblioteket og innstillingene dine blir synkronisert mellom enhetene.
+sync-about = Dokumenter, referanser, filer og innstillingene dine blir synkronisert mellom enhetene.
 # Under the heading on a device that takes the Inbox only, a phone.
 sync-about-inbox = Innboksen blir den samme her som på datamaskinene dine.
 
@@ -46,7 +46,7 @@ sync-stop-title = Slutte å synkronisere på denne enheten?
 sync-stop-message = Det som er på denne enheten, blir her som det er. Det som skrives på de andre enhetene dine, kommer ikke lenger hit, og det som skrives her, går ikke lenger til dem.
 sync-stop-message-alone = Det som er på denne enheten, blir her som det er. Den er den eneste enheten som synkroniseres, så ingenting blir igjen på serveren.
 # Where the device that stops is the last, and takes the Inbox only, a phone: what the server keeps of the rest goes too.
-sync-stop-message-alone-inbox = Innboksen blir her som den er. Den er den eneste enheten som synkroniseres, så ingenting blir igjen på serveren. De andre dokumentene dine og resten av biblioteket er ikke på denne enheten: det serveren har av dem, blir slettet.
+sync-stop-message-alone-inbox = Innboksen blir her som den er. Den er den eneste enheten som synkroniseres, så ingenting blir igjen på serveren. De andre dokumentene dine, referansene og filene er ikke på denne enheten: det serveren har av dem, blir slettet.
 sync-stop-confirm = Slutt å synkronisere
 sync-stop-failed = Synkroniseringen kunne ikke stoppes
 

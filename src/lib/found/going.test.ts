@@ -193,7 +193,7 @@ describe('what there is to go through', () => {
     const quiet = vi.spyOn(console, 'error').mockImplementation(() => {});
     await g.open();
     quiet.mockRestore();
-    expect(g.failure).toBe('The library could not be asked.');
+    expect(g.failure).toBe('Your references could not be looked through.');
     expect(texts(g)).toHaveLength(3);
     expect(g.asking).toBe(false);
   });

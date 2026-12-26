@@ -731,7 +731,7 @@ fn citations_by_key() {
     assert_eq!(
         read.remarks,
         vec![
-            "3 citations were found that are not yet tied to references of your library. They stand as the text \
+            "3 citations were found that are not yet tied to your references. They stand as the text \
                  they were written as, and can be gone through when the file has been brought in, and later."
         ]
     );
@@ -775,15 +775,15 @@ fn what_is_said_of_the_citations_that_were_found() {
     assert_eq!(said(0, 0), "");
     assert_eq!(
         said(1, 0),
-        "1 citation was found that is not yet tied to a reference of your library. It stands as the text it was \
+        "1 citation was found that is not yet tied to one of your references. It stands as the text it was \
              written as, and can be gone through when the file has been brought in, and later."
     );
     assert!(said(1, 1).starts_with(
-        "1 citation was found that is not yet tied to a reference of your library, made by a reference manager. \
+        "1 citation was found that is not yet tied to one of your references, made by a reference manager. \
              It stands"
     ));
-    assert!(said(4, 4).contains("of your library, all made by a reference manager. They stand"));
-    assert!(said(4, 1).contains("of your library, 1 of them made by a reference manager. They"));
+    assert!(said(4, 4).contains("to your references, all made by a reference manager. They stand"));
+    assert!(said(4, 1).contains("to your references, 1 of them made by a reference manager. They"));
 }
 
 #[test]
@@ -1122,7 +1122,7 @@ fn markdown_with_everything_in_it() {
         }
     );
     let all = read.remarks.join("\n");
-    assert!(all.contains("1 citation was found that is not yet tied to a reference of your library."), "{all}");
+    assert!(all.contains("1 citation was found that is not yet tied to one of your references."), "{all}");
     assert!(all.contains("under “References”"), "{all}");
 
     // Read again, the picture is in the library already, and is not one to be taken out.
@@ -1917,7 +1917,7 @@ fn what_zotero_made_is_found_with_all_that_the_file_says_of_it() {
         assert_eq!((read.counts.cited, read.counts.not_found, read.counts.notes), (0, 0, 1), "{name}");
         assert!(
             read.remarks[0].starts_with(&format!(
-                "{made} citations were found that are not yet tied to references of your library, all made by a \
+                "{made} citations were found that are not yet tied to your references, all made by a \
                      reference manager."
             )),
             "{name}: {:?}",
@@ -2019,7 +2019,7 @@ fn tags_that_the_library_has_and_has_not_in_files_of_text() {
         assert_eq!(
             read.remarks,
             vec![format!(
-                "{} citations were found that are not yet tied to references of your library. They stand as \
+                "{} citations were found that are not yet tied to your references. They stand as \
                      the text they were written as, and can be gone through when the file has been brought in, and later.",
                 expected.len()
             )],

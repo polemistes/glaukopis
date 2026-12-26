@@ -49,25 +49,25 @@ core-library-collection-in-itself = En samling kan ikke legges inni seg selv.
 
 ## Filene til referansene.
 
-core-library-not-in-library = «{ $path }» er ikke en sti i biblioteket
+core-library-not-in-library = «{ $path }» er ikke en sti blant filene
 core-library-not-a-file = { $path } er ikke en fil
 
 ## Filene i biblioteket og mappene deres.
 
-core-library-the-file-of-library = filen i biblioteket
+core-library-the-file-of-library = filen
 core-library-the-folder = mappen
 core-library-needs-name = Et navn trengs.
 core-library-name-too-long = Det navnet er for langt.
 core-library-folder-in-itself = En mappe kan ikke legges i seg selv.
-core-library-assign-file-gone = En fil ble ikke gitt til referansen sin: den er ikke lenger blant filene i biblioteket.
-core-library-assign-reference-gone = «{ $name }» ble ikke gitt til referansen sin: referansen er ikke lenger i biblioteket.
-core-library-assign-stored-gone = «{ $name }» ble ikke gitt til referansen sin: filen er ikke lenger der biblioteket har den, { $path }.
+core-library-assign-file-gone = En fil ble ikke gitt til referansen sin: den er ikke lenger blant filene dine.
+core-library-assign-reference-gone = «{ $name }» ble ikke gitt til referansen sin: du har ikke lenger referansen.
+core-library-assign-stored-gone = «{ $name }» ble ikke gitt til referansen sin: filen er ikke lenger der den ble lagret, { $path }.
 core-library-not-utf8 = { $path } har bokstaver som ikke er i UTF-8, slik et redigeringsprogram som lagrer i en annen tegnkoding skriver dem. De leses som �, og blir skrevet slik; filen slik den var, er tatt vare på som { $aside } i samme mappe.
 
 # Ett sted for filer (ADR 0070).
 core-library-no-small = denne filtypen vises ikke i liten størrelse
-core-library-picture-missing = «{ $name }» ble ikke tatt inn i biblioteket: filen mangler.
-core-library-picture-not-itself = «{ $name }» ble ikke tatt inn i biblioteket: filen er ikke bildet den var.
+core-library-picture-missing = «{ $name }» ble ikke tatt inn blant filene: filen mangler.
+core-library-picture-not-itself = «{ $name }» ble ikke tatt inn blant filene: filen er ikke bildet den var.
 # Bokmerker i en fil (kilder i faner, 2026-10-29).
 core-library-too-many-bookmarks = En fil kan ha høyst { $most } bokmerker.
 core-library-bookmark-no-place = Et bokmerke må stå ved en side i filen.

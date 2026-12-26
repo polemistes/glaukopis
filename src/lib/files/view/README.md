@@ -1,6 +1,6 @@
 # The view of the files
 
-The files of the library in the library's place: the list (`FileList.svelte`), one file with what is
+The files: the list (`FileList.svelte`), one file with what is
 known of it (`FilePane.svelte`), and a file read there (`FileReader.svelte`, with the parts of
 `viewer/`). `FilesView.svelte` is the view. All that it shows is in one object that it is handed
 (`FilesShown` in `api/arrangement.ts`), and it does not know the address. It stands in a side of the

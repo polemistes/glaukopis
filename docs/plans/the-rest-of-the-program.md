@@ -27,13 +27,12 @@ way. Three things decide it:
 | 1, done | The sketch of how one works with the pages, tried and judged by the owner | `working-with-the-pages.md`, step 2 | |
 | 3, done | What the page engine is to be able to do | `working-with-the-pages.md`, step 3 | |
 | 4, done | The window with the pages | `working-with-the-pages.md`, step 4 | |
-| 5 | References and files as two places, and any view in a side | `references-and-files.md`, with a sketch | its sketch with 3 and 4 |
+| 5, built | References and files as two places, and any view in a side | `references-and-files.md`, with a sketch | its sketch with 3 and 4 |
 | 6 | A cross-reference to a place in the text | below | with 5 |
 | 7 | The other kinds of file, and a part printed alone | below | |
 | 8 | The whole gone through: every test and script, the guide, and the owner's own trial | | |
 
-- **5 is next.** Its plan and its sketch are settled with the owner (2026-12-26). It is built by a session of its own, when the
-  owner gives it the plan.
+- **5 is built** (2026-12-26), and goes into `main` when the owner has tried it. **6 is next.**
 - **7 waits until the pages and the PDF are as they should be** (the owner, 2026-12-24).
 
 Each goes into `main` when it is finished.
@@ -63,17 +62,9 @@ The owner's wish, 2026-12-23: a store of **references** and a store of **files**
 each shown on the screen like anything else, alone or in a side. It comes after
 how one works with the pages.
 
-**Today.** The two are already apart on the screen, as two views in one place with
-a switch between them, and on the disk: `library.bib` and `collections.json` for
-the references, `attachments/` and `files.json` for the files. So as far as is
-known nothing needs to be converted. But a view takes the whole window: a side holds
-only a document, or files open in tabs (`SideSpec` in `api/arrangement.ts`).
-In the core they are saved together, by `library/`.
-
-**In the code** the two are parted now, in the window (`files/`, `references/`) and in the core (`files/`,
-`references/`, with `library/` over both), with nothing changed for the writer.
-
-**Its plan is `references-and-files.md`**, with a sketch beside it, settled with the owner 2026-12-26.
+**Its plan is `references-and-files.md`**, with a sketch beside it, settled with the owner and built 2026-12-26.
+On the disk they stand as they did: `library.bib` and `collections.json` for the references, `attachments/` and
+`files.json` for the files.
 
 ## A cross-reference to a place in the text
 

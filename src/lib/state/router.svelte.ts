@@ -27,7 +27,7 @@ export type Route =
   | { view: 'home' }
   | { view: 'library'; collection?: string; entry?: string }
   /**
-   * The files of the library, in the library's place: the folder in view,
+   * The files: the folder in view,
    * or the type of file, a row over the folders, and the
    * file selected.
    */

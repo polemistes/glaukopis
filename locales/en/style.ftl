@@ -238,8 +238,8 @@ style-sample-another = Another, with a word before it
 style-sample-first-again = The first again, at a chapter
 style-sample-together = Two works together
 style-sample-in-sentence = With the author in the sentence
-style-sample-examples = Shown on examples: your library is empty.
-style-sample-library = Shown on works from your library.
+style-sample-examples = Shown on examples: you have no references yet.
+style-sample-library = Shown on works among your references.
 
 ## The source of a style, where it cannot be read as one.
 

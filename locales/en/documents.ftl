@@ -51,21 +51,21 @@ documents-equations = { $count ->
 
 ## How often the file cites works of the library, and works the library does not have.
 
-documents-cited-in-library = Works of your library are cited { $cited ->
+documents-cited-in-library = Works among your references are cited { $cited ->
         [1] once
         [2] twice
        *[other] { $cited } times
     }.
-documents-cited-not-in-library = Works that are not in your library are cited { $missing ->
+documents-cited-not-in-library = Works that are not among your references are cited { $missing ->
         [1] once
         [2] twice
        *[other] { $missing } times
     }.
-documents-cited-both = Works of your library are cited { $cited ->
+documents-cited-both = Works among your references are cited { $cited ->
         [1] once
         [2] twice
        *[other] { $cited } times
-    }, works that are not in it { $missing ->
+    }, works that are not among them { $missing ->
         [1] once
         [2] twice
        *[other] { $missing } times
@@ -82,7 +82,7 @@ documents-found-made = { $count ->
    *[other] { $count } citations were found, all made by a reference manager.
 }
 documents-found-some-made = { $count } citations were found, { $made } of them made by a reference manager.
-documents-at-once = Convert Zotero citations of works in your library
+documents-at-once = Convert Zotero citations of works among your references
 documents-go-through-element = Go through the citations when the file is brought in
 documents-go-through-project = Go through the citations when the document is made
 

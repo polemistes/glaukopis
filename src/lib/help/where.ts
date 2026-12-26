@@ -16,8 +16,8 @@ export const HEADINGS = {
   pages: 'The pages',
   timeline: 'Timelines',
   surface: 'Surfaces',
-  library: 'The library',
-  files: 'The files of the library',
+  library: 'References',
+  files: 'Files',
   file: 'A file in a view',
 } as const;
 

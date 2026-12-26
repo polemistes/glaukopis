@@ -1,7 +1,7 @@
 # A file in a side
 
-A PDF or an image of the library, shown in a side of the window in tabs, or read in the views of the
-library.
+A PDF or an image among the files, shown in a side of the window in tabs, or read in the view of the
+references or of the files.
 
 | File | What it does |
 | --- | --- |

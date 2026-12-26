@@ -113,8 +113,8 @@ describe('the window of Help', () => {
   });
 
   it('opens at the chapter that holds a part, where the part is not a chapter', async () => {
-    const target = await opened('The files of the library');
-    expect(current(target)).toBe('the-library');
+    const target = await opened('A file out of Glaukopis');
+    expect(current(target)).toBe('files');
   });
 
   it('shows a chapter pressed in the contents, and the one after at its foot', async () => {
@@ -180,8 +180,8 @@ describe('the window of Help', () => {
     flushSync();
     await reopen('The diagram');
     expect(current(target)).toBe('comments');
-    await reopen('The library');
-    expect(current(target)).toBe('the-library');
+    await reopen('References');
+    expect(current(target)).toBe('references');
   });
 
   it('speaks the language of the interface in its own words', async () => {
@@ -199,7 +199,7 @@ describe('one window over the view at a time', () => {
     keysUi.sheet = true;
     openHelp();
     expect(helpUi.open).toBe(true);
-    expect(helpUi.place).toBe('The library');
+    expect(helpUi.place).toBe('References');
     expect(settingsUi.open).toBe(false);
     expect(keysUi.sheet).toBe(false);
     settingsUi.toggle();

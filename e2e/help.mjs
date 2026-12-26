@@ -129,13 +129,13 @@ try {
   await app.screenshot('help-1-start');
 
   // ---- a chapter pressed ----
-  await app.click('[data-help-chapter="the-library"]');
-  await app.waitForText('[data-help-text] h2', 'The library', 3000);
+  await app.click('[data-help-chapter="references"]');
+  await app.waitForText('[data-help-text] h2', 'References', 3000);
   await sleep(300);
   now = await shown(app);
-  check('a chapter pressed in the contents is shown', now?.chapter === 'the-library' && now.heading === 'The library', JSON.stringify(now));
+  check('a chapter pressed in the contents is shown', now?.chapter === 'references' && now.heading === 'References', JSON.stringify(now));
   const parts = await app.exec(`return Array.from(document.querySelectorAll('[data-help-part]')).map((p) => p.textContent.trim())`);
-  check('its parts stand under it in the contents', parts.includes('The files of the library') && parts.includes('Importing'), parts.join(' | '));
+  check('its parts stand under it in the contents', parts.includes('A map of all references') && parts.includes('Importing'), parts.join(' | '));
   check('its foot names the chapter after it', (await app.text('[data-help-next]')).includes('Snippets'));
   await app.exec(`document.querySelector('[data-help] .page').scrollTop = 700; return null;`);
   await sleep(300);
@@ -148,7 +148,7 @@ try {
   await openByKey(app);
   await sleep(300);
   now = await shown(app);
-  check('F1 again at the same place opens where it was left', now?.chapter === 'the-library' && Math.abs(now.scroll - left) < 30, `${JSON.stringify(now)}, left at ${left}`);
+  check('F1 again at the same place opens where it was left', now?.chapter === 'references' && Math.abs(now.scroll - left) < 30, `${JSON.stringify(now)}, left at ${left}`);
 
   // ---- finding ----
   await app.keys(['Control', 'f']);

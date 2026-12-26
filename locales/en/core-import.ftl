@@ -110,13 +110,13 @@ core-import-document-notebook = Jupyter notebook
 
 core-import-document-found = { $count ->
     [one] { $made ->
-        [all] { $count } citation was found that is not yet tied to a reference of your library, made by a reference manager. It stands as the text it was written as, and can be gone through when the file has been brought in, and later.
-       *[none] { $count } citation was found that is not yet tied to a reference of your library. It stands as the text it was written as, and can be gone through when the file has been brought in, and later.
+        [all] { $count } citation was found that is not yet tied to one of your references, made by a reference manager. It stands as the text it was written as, and can be gone through when the file has been brought in, and later.
+       *[none] { $count } citation was found that is not yet tied to one of your references. It stands as the text it was written as, and can be gone through when the file has been brought in, and later.
     }
    *[other] { $made ->
-        [all] { $count } citations were found that are not yet tied to references of your library, all made by a reference manager. They stand as the text they were written as, and can be gone through when the file has been brought in, and later.
-        [some] { $count } citations were found that are not yet tied to references of your library, { $some } of them made by a reference manager. They stand as the text they were written as, and can be gone through when the file has been brought in, and later.
-       *[none] { $count } citations were found that are not yet tied to references of your library. They stand as the text they were written as, and can be gone through when the file has been brought in, and later.
+        [all] { $count } citations were found that are not yet tied to your references, all made by a reference manager. They stand as the text they were written as, and can be gone through when the file has been brought in, and later.
+        [some] { $count } citations were found that are not yet tied to your references, { $some } of them made by a reference manager. They stand as the text they were written as, and can be gone through when the file has been brought in, and later.
+       *[none] { $count } citations were found that are not yet tied to your references. They stand as the text they were written as, and can be gone through when the file has been brought in, and later.
     }
 }
 core-import-document-endnote = { $count ->
