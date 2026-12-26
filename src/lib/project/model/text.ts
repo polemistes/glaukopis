@@ -568,6 +568,8 @@ export interface BodyFacts {
   asks: string[];
   /** The words that are made a target, each target once, in the order they stand in. */
   targets: TargetWords[];
+  /** The ids of what its cross-references point to, each once. */
+  pointed: string[];
   /** Without text, and without anything else that is part of a document. */
   empty: boolean;
   words: number;
@@ -595,6 +597,7 @@ export function joinedFacts(parts: BodyFacts[]): BodyFacts {
   const set: SetOff[] = [];
   const targets = new Map<string, string>();
   const asks = new Set<string>();
+  const pointed = new Set<string>();
   const cited = new Set<string>();
   const uses = new Set<string>();
   let empty = true;
@@ -608,6 +611,7 @@ export function joinedFacts(parts: BodyFacts[]): BodyFacts {
     for (const { id, words } of f.targets)
       targets.set(id, [targets.get(id), words].filter(Boolean).join(' '));
     for (const ask of f.asks) asks.add(ask);
+    for (const id of f.pointed) pointed.add(id);
     for (const id of f.cited) cited.add(id);
     for (const id of f.uses) uses.add(id);
     empty &&= f.empty;
@@ -626,6 +630,7 @@ export function joinedFacts(parts: BodyFacts[]): BodyFacts {
     outline,
     asks: [...asks],
     targets: [...targets].map(([id, words]) => ({ id, words })),
+    pointed: [...pointed],
     empty,
     words,
     cited: [...cited],
@@ -645,6 +650,7 @@ export const afterCount = (line: readonly Inline[], at: number): string =>
 
 export function bodyFacts(blocks: Block[]): BodyFacts {
   const cited: string[] = [];
+  const pointed = new Set<string>();
   const uses: string[] = [];
   const use = (id: unknown) => {
     if (typeof id === 'string' && id && id !== 'text' && !uses.includes(id)) uses.push(id);
@@ -676,6 +682,7 @@ export function bodyFacts(blocks: Block[]): BodyFacts {
         // A formula in the line stands for a word, and so do words that point.
         text += ' x ';
         set++;
+        if (i.kind === 'crossref' && i.target) pointed.add(i.target);
       } else if (i.kind === 'field') {
         // No word, but part of the document.
         set++;
@@ -745,6 +752,7 @@ export function bodyFacts(blocks: Block[]): BodyFacts {
     targets: [...targets].map(([id, words]) => ({ id, words })),
     outline: outlineOf(blocks),
     asks: asksOf(fields),
+    pointed: [...pointed],
     empty: !text.trim() && !cited.length && !notes && !set,
     words: countWords(text),
     cited,

@@ -150,6 +150,8 @@ export function pointerText(
 export interface LabelWords {
   citation: { missing: string; empty: string; noDate: string; locators: Record<string, string> };
   pointer: PointerWords;
+  /** The elements with a number that its words point to, by their ids, with what the document calls each: *Chapter 2*. */
+  parts?: Record<string, { number: string; called: string }>;
 }
 
 /** What the search, which has not the numbers of a document that is not open, calls what is pointed to. */

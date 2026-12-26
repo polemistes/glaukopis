@@ -15,6 +15,10 @@ and `nodes.ts` reads a passage as the project keeps it.
   a formula) stands so in all of them (`signOf`).
 - The worker has no words of the interface: it is given what a citation or a reference is shown as
   (`project/model/labels.ts`).
+- Nor has it the numbers of chapters, which come of the design (`design_numbers` in the core). Where
+  words in a document point to an element, the window reads that document once and asks for them
+  (`#partsOf` in `everything.svelte.ts`): a tenth of a second for 100,000 words. No other document is
+  read there, and none is typeset. A count, as that of an image, is counted by the worker.
 - Only what was changed is read again.
 - Going to what was found shows it and opens what it is folded under. It does not open a note it
   passes.

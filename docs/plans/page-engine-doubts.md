@@ -153,7 +153,6 @@ Found in the same notes. They are here only so as not to be lost.
     of the page.
 89. **What is adjusted at one place, or within one element, is not in Word and the other files.**
 90. **A numbering that begins again at a number was never tried in LibreOffice.**
-91. **The search through all documents shows no chapter numbers.** Where: `src/lib/search/everything.ts`.
 92. **Undo does not take back a state or a kind given to an element that had none**, where someone else has written in it
     since. Where: `src/lib/project/model/changing/elements.ts`.
 93. **Ctrl+Z in the list, after an element was moved with Alt and the arrows**, may undo something else. Not tried.

@@ -3,6 +3,7 @@ import * as Y from 'yjs';
 import { PLAIN_WORDS, type LabelWords } from '$lib/project/model/labels';
 import { HASH, note, oldDocument, p, project, t } from '$lib/found/testing';
 import type { Block, Inline } from '$lib/api/text';
+import { writeBody } from '$lib/project/model/blocks';
 import { PROJECT, type RefRecord } from '$lib/project/model/types';
 import { Engine } from './engine';
 import { around, documentsOf, readProject, searchProject, type ProjectFound } from './everything';
@@ -283,6 +284,23 @@ describe('what stands outside the text, as each document of a project says it', 
       { tree: elements[0], settings: { language: 'de' } },
       { tree: elements[1], settings: { language: 'de', template: 'own-type' } },
     ]);
+  });
+
+  it('call a chapter that words point to by the number they were told, and else by its name', () => {
+    const { pr, elements } = project([p(t('The tides.'))]);
+    const [one] = elements;
+    const inner = pr.addChild(one, { title: 'Ebb' })!;
+    pr.transact(() =>
+      writeBody(pr.fragment(one, 'body')!, [
+        p(t('See '), { kind: 'crossref', target: inner, form: 'full' }, t(' on this.')),
+      ]),
+    );
+    const said = (parts?: LabelWords['parts']) =>
+      found(searchProject(read(pr), 'this', options(), 300, { [one]: { ...PLAIN_WORDS, parts } }))
+        .found[0].before;
+    expect(documentsOf(read(pr))[1].parts).toEqual([inner]);
+    expect(said()).toBe('See Ebb on ');
+    expect(said({ [inner]: { number: '2', called: 'Chapter 2' } })).toBe('See Chapter 2 on ');
   });
 
   it('say what the caption of a figure calls it, and a locator with the words the window sent', () => {

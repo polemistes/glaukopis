@@ -5927,6 +5927,9 @@ made; to invite someone later, make a new one.
 
 **To join a document**, choose **Join a shared document…** under the **+** at
 the head of the list of documents, and enter the address and the code. An invitation that is pasted whole is
+A cross-reference to a chapter is shown and found with the number that the
+chapter has on the pages, as in the text itself.
+
 taken apart for you.
 
 From then on:

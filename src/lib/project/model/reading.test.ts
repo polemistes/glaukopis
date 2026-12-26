@@ -67,7 +67,8 @@ function long(paragraphs = 200) {
   /** What the record says of the text, against what reading it all says. */
   const same = () => {
     const whole = readBody(body());
-    const facts = joinedFacts([bodyFacts(whole)]);
+    // What is pointed to the search alone asks for, of a document that is not open.
+    const { pointed: _, ...facts } = joinedFacts([bodyFacts(whole)]);
     const n = pr.node(id)!;
     expect(pr.blocksOf(id)).toEqual(whole);
     expect({

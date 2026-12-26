@@ -13,8 +13,10 @@
 
 import { projectLoad, type ProjectInfo } from '$lib/api/projects';
 import type { LabelWords } from '$lib/project/model/labels';
+import { partsCalled } from '$lib/figures/numbering.svelte';
 import { citationWordsData } from '$lib/editor/base/references.svelte';
 import { documentWord, t } from '$lib/i18n';
+import { Project } from '$lib/project/model/project.svelte';
 import { PROJECT, type DocumentSettings } from '$lib/project/model/types';
 import { projects } from '$lib/projects/projects.svelte';
 import { router } from '$lib/state/router.svelte';
@@ -146,6 +148,8 @@ class Everything {
   #read = new Map<string, string>();
   /** The documents of each project read, for the words they show. */
   #documents = new Map<string, ReadDocument[]>();
+  /** What the documents of a project call the elements with a number that words in them point to, by the tree. */
+  #parts = new Map<string, Promise<Record<string, LabelWords['parts']>>>();
   /** The beginning of the engine's worker that `#read` is of. */
   #generation = 0;
   #round = 0;
@@ -333,6 +337,7 @@ class Everything {
     const loaded = await projectLoad(info.id);
     const read = await engine.read(info.id, info.name, loaded.state, loaded.updates);
     this.#documents.set(info.id, read);
+    this.#parts.delete(info.id);
     if (engine.generation === generation) this.#read.set(info.id, info.modified);
   }
 
@@ -387,9 +392,43 @@ class Everything {
 
   /** The words each document of a project that was read shows, by its tree. */
   async #labelsOf(id: string): Promise<Record<string, LabelWords>> {
+    const documents = this.#documents.get(id) ?? [];
+    let parts: Record<string, LabelWords['parts']> = {};
+    if (documents.some((d) => d.parts)) {
+      let asked = this.#parts.get(id);
+      if (!asked) this.#parts.set(id, (asked = this.#partsOf(id, documents)));
+      parts = await asked;
+    }
     const out: Record<string, LabelWords> = {};
-    for (const d of this.#documents.get(id) ?? []) out[d.tree] = labelWordsOf(d.settings);
+    for (const { tree, settings } of documents)
+      out[tree] = { ...labelWordsOf(settings), ...(parts[tree] ? { parts: parts[tree] } : {}) };
     return out;
+  }
+
+  /**
+   * What the documents of a project call their elements that words point to, as the text in view shows it: *Chapter 2*.
+   * Only the design of a document says how they are numbered, which the worker has not: so a project with such words,
+   * and no other, is read here too, once for as long as it is as it is, and let go. Where that fails they are called
+   * by their names.
+   */
+  async #partsOf(
+    id: string,
+    documents: ReadDocument[],
+  ): Promise<Record<string, LabelWords['parts']>> {
+    const project = new Project(null);
+    try {
+      const { state, updates } = await projectLoad(id);
+      project.load(state, updates);
+      const out: Record<string, LabelWords['parts']> = {};
+      for (const { tree, parts } of documents)
+        if (parts && project.node(tree)) out[tree] = await partsCalled(project, tree, parts);
+      return out;
+    } catch (error) {
+      console.warn(`The numbers of ${id} could not be told`, error);
+      return {};
+    } finally {
+      void project.close();
+    }
   }
 
   /**
@@ -403,6 +442,7 @@ class Everything {
       if (keep.has(id)) continue;
       this.#read.delete(id);
       this.#documents.delete(id);
+      this.#parts.delete(id);
       engine.forget(id).catch((error) => console.warn(`${id} could not be forgotten`, error));
     }
   }

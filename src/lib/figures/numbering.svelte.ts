@@ -249,6 +249,37 @@ function sameWords(a: Record<string, string>, b: Record<string, string>): boolea
   return all.length === Object.keys(b).length && all.every(([name, word]) => b[name] === word);
 }
 
+/** What the numbers of the document of an element are asked for with. */
+function numbersAsked(project: Project, at: string): NumbersAsked {
+  const document = outlineDocument(project, at);
+  const { design, changes, within, types, adjusted } = designAt(project, at, document);
+  // Of what is said of one place alone, what is said of the name of an element.
+  const names = adjusted?.filter(({ on, from }) => on === 'paragraph' && from?.steps[0] === 'name');
+  return {
+    document,
+    ...(design ? { design } : {}),
+    ...(changes ? { changes } : {}),
+    ...(within ? { within } : {}),
+    ...(types ? { types } : {}),
+    ...(names?.length ? { adjusted: names } : {}),
+  };
+}
+
+/** What the document of an element calls some of its elements that have a number, asked for once, and not followed. */
+export async function partsCalled(
+  project: Project,
+  at: string,
+  parts: readonly string[],
+): Promise<Record<string, { number: string; called: string }>> {
+  const { elements } = await designNumbers(numbersAsked(project, at));
+  return Object.fromEntries(
+    parts.flatMap((id) => {
+      const { number, called } = elements[id] ?? {};
+      return number ? [[id, { number, called: unbroken(called ?? '') }]] : [];
+    }),
+  );
+}
+
 class Numbering {
   /** The numbers of the documents of each project, by the element each is the document of. */
   #followed = new WeakMap<Project, Map<string, Followed>>();
@@ -369,22 +400,7 @@ class Followed {
   async #askNow() {
     const project = this.#project;
     if (!project.node(this.#at)) return;
-    const asked = untrack((): NumbersAsked => {
-      const document = outlineDocument(project, this.#at);
-      const { design, changes, within, types, adjusted } = designAt(project, this.#at, document);
-      // Of what is said of one place alone, what is said of the name of an element.
-      const names = adjusted?.filter(
-        ({ on, from }) => on === 'paragraph' && from?.steps[0] === 'name',
-      );
-      return {
-        document,
-        ...(design ? { design } : {}),
-        ...(changes ? { changes } : {}),
-        ...(within ? { within } : {}),
-        ...(types ? { types } : {}),
-        ...(names?.length ? { adjusted: names } : {}),
-      };
-    });
+    const asked = untrack(() => numbersAsked(project, this.#at));
     const as = JSON.stringify(asked);
     if (as === this.#asked) return;
     this.#asked = as;

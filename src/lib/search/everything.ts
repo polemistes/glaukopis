@@ -22,7 +22,6 @@ import {
   citationWordsOf,
   PLAIN_WORDS,
   pointerText,
-  type PointerWords,
   workText,
   type CitedWork,
   type LabelWords,
@@ -77,6 +76,8 @@ interface ElementRead {
   set: SetOff[];
   /** The words in its text that are made a target. */
   targets: TargetWords[];
+  /** The ids of what the words in its text that point do point to. */
+  pointed: string[];
   /** What the captions in its text say. */
   captions: CaptionFacts;
   /** What is said of it as a document, of its own. */
@@ -159,7 +160,7 @@ export function readProject(
     if (!n) continue;
     const title = readTitle(n.get('title') as Y.XmlFragment | undefined);
     const blocks = readBody(n.get('body') as Y.XmlFragment | undefined, own);
-    const { set, targets } = bodyFacts(blocks);
+    const { set, targets, pointed } = bodyFacts(blocks);
     elements.push({
       id: nodeId,
       name: inlineText(title).trim(),
@@ -171,6 +172,7 @@ export function readProject(
       include: (n.get('include') as string | null | undefined) || null,
       set,
       targets,
+      pointed,
       captions: captionFacts(blocks, own),
       document: (n.get('document') as DocumentSettings | undefined) ?? {},
       tree: pathTo(tree, nodeId)[1] ?? null,
@@ -226,6 +228,8 @@ export interface ReadDocument {
   /** The tree under the project, by its id; the project itself for its own. */
   tree: string;
   settings: DocumentSettings;
+  /** The elements that words in it point to, whose numbers the window is asked for; not there where they are none. */
+  parts?: string[];
 }
 
 export function documentsOf(project: ProjectRead): ReadDocument[] {
@@ -239,25 +243,40 @@ export function documentsOf(project: ProjectRead): ReadDocument[] {
   const shared = Object.fromEntries(
     Object.entries(set(own)).filter(([k]) => !OWN_SETTINGS.includes(k as keyof DocumentSettings)),
   ) as DocumentSettings;
+  const parts = new Map<string, Set<string>>();
+  for (const { tree, pointed } of project.elements)
+    for (const id of pointed)
+      if (project.byId.has(id)) {
+        const top = tree ?? PROJECT;
+        parts.set(top, (parts.get(top) ?? new Set()).add(id));
+      }
+  const document = (tree: string, settings: DocumentSettings): ReadDocument => {
+    const points = parts.get(tree);
+    return { tree, settings, ...(points ? { parts: [...points] } : {}) };
+  };
   return [
-    { tree: PROJECT, settings: set(own) },
-    ...(project.tree.children.get(PROJECT) ?? []).map((tree) => ({
-      tree,
-      settings: { ...shared, ...set(project.byId.get(tree)?.document ?? {}) },
-    })),
+    document(PROJECT, set(own)),
+    ...(project.tree.children.get(PROJECT) ?? []).map((tree) =>
+      document(tree, { ...shared, ...set(project.byId.get(tree)?.document ?? {}) }),
+    ),
   ];
 }
 
 /**
  * What words that point say in the document of an element. A document that
- * is searched is not open, and the numbers it is printed with are not known
- * here: a count is counted one by one from the beginning by the words before
+ * is searched is not open: the numbers of the elements that are pointed to
+ * are told with its words, and else
+ * a count is counted one by one from the beginning by the words before
  * it, and an image, a table or an equation is called by the count in its
  * caption. The document is walked from `top`:
  * the tree under the project that is the document, or the project itself,
  * for the whole of it.
  */
-function pointersOf(project: ProjectRead, words: PointerWords, top: string): Map<string, Pointed> {
+function pointersOf(
+  project: ProjectRead,
+  { pointer: words, parts }: LabelWords,
+  top: string,
+): Map<string, Pointed> {
   const out = new Map<string, Pointed>();
   // By what stands before the counts.
   const counted = new Map<string, number>();
@@ -265,8 +284,9 @@ function pointersOf(project: ProjectRead, words: PointerWords, top: string): Map
     const walk = (id: string, root: boolean) => {
       const e = project.byId.get(id);
       if (!e || e.excluded) return;
-      if (!root && e.name && !out.has(id))
-        out.set(id, { kind: 'part', number: null, called: '', words: e.name });
+      const told = parts?.[id];
+      if (!root && (e.name || told) && !out.has(id))
+        out.set(id, { kind: 'part', number: null, called: '', ...told, words: e.name });
       /** What the first count in the caption of each thing calls it, by the place of that. */
       const calls = new Map<number, { number: string; called: string }>();
       const put = (s: SetOff, nth: number, call?: { number: string; called: string }) => {
@@ -466,7 +486,7 @@ export function searchProject(
         citation: (items, mode) => citationText(items, mode, lookup, citation),
         crossref: (target, form) =>
           pointerText(
-            (pointers ??= pointersOf(project, said.pointer, tree)).get(target),
+            (pointers ??= pointersOf(project, said, tree)).get(target),
             refForm(form),
             said.pointer,
           ),

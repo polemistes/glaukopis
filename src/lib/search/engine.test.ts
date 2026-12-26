@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as Y from 'yjs';
 import { p, project, t } from '$lib/found/testing';
+import { writeBody } from '$lib/project/model/blocks';
 import { FakeWorker } from '$lib/util/fake-worker';
 import type { Answerer } from '$lib/util/worker-client';
 import { reader, type Asked } from './reader';
@@ -15,6 +16,9 @@ for (const [id, text] of [
 vi.mock('$lib/api/projects', () => ({
   projectLoad: async (id: string) => ({ state: states.get(id) ?? null, updates: [] }),
 }));
+
+const numbers = vi.fn();
+vi.mock('$lib/api/design', () => ({ designNumbers: numbers, designShown: async () => null }));
 
 const info = (id: string) => ({ id, name: id.toUpperCase(), modified: '1' });
 
@@ -146,6 +150,31 @@ describe('the runs the projects are searched in', () => {
 });
 
 describe('the words a document shows, for the worker', () => {
+  it('have the numbers of the chapters that words in it point to, asked for once', async () => {
+    const { pr, elements } = project([p(t('The first.'))]);
+    const chapter = pr.addChild(elements[0], { title: 'Ebb' })!;
+    pr.transact(() =>
+      writeBody(pr.fragment(elements[0], 'body')!, [
+        p(t('See '), { kind: 'crossref', target: chapter, form: 'full' }, t(' on neap.')),
+      ]),
+    );
+    states.set('b', Y.encodeStateAsUpdate(pr.doc));
+    const list = projects.list;
+    projects.list = [{ ...list[1], modified: '2' }];
+    numbers.mockResolvedValue({
+      elements: { [chapter]: { whole: 'Chapter 2.', called: 'Chapter 2', number: '2' } },
+      things: {},
+      fields: {},
+      is: {},
+    });
+    everything.words = 'neap';
+    await everything.search();
+    expect(everything.found[0].found[0].before).toBe('See Chapter 2 on ');
+    await everything.search();
+    expect(numbers).toHaveBeenCalledTimes(1);
+    projects.list = list;
+  });
+
   it('are those of its language, as the text in view has them', () => {
     const said = labelWordsOf({ language: 'nb' });
     expect(said.pointer.figure).toBe('Figur');
