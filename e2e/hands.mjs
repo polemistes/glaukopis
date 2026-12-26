@@ -9,7 +9,7 @@
 //     node e2e/hands.mjs <name> menu x y                 a press with the other button
 //     node e2e/hands.mjs <name> move x y                 lets the pointer rest there
 //     node e2e/hands.mjs <name> drag x y x2 y2 [Shift|Control|Alt …]
-//     node e2e/hands.mjs <name> wheel x y dy             turns the wheel, down where dy is over nought
+//     node e2e/hands.mjs <name> wheel x y dy             turns the wheel, down where dy is over nought (needs xdotool)
 //     node e2e/hands.mjs <name> write "words"            as if they were typed
 //     node e2e/hands.mjs <name> key Control+b [key …]    one key with those held, and then the next
 //     node e2e/hands.mjs <name> paste file.txt           what is in the file is put on the clipboard, and Ctrl+V pressed
@@ -18,7 +18,7 @@
 //     node e2e/hands.mjs <name> close                    closes it; its library stays for the next time
 //
 // `look` after each movement: a person does. All stands in e2e/output/trials/<name>/.
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { existsSync, mkdirSync, openSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createConnection, createServer } from 'node:net';
 import { tmpdir } from 'node:os';
@@ -162,10 +162,19 @@ async function serve(name, [width = '1440', height = '900']) {
       const way = Array.from({ length: 8 }, (_, i) => to(a + ((c - a) * (i + 1)) / 8, b + ((d - b) * (i + 1)) / 8, 40));
       await holding(held(more), () => pointer([to(a, b), down(), { type: 'pause', duration: 80 }, ...way, { type: 'pause', duration: 250 }, up()]));
     },
-    wheel: ([x, y, dy]) =>
-      app.cmd('POST', '/actions', {
-        actions: [{ type: 'wheel', id: 'wheel', actions: [{ type: 'scroll', origin: 'viewport', x: Math.round(Number(x)), y: Math.round(Number(y)), deltaX: 0, deltaY: Number(dy), duration: 100 }] }],
-      }),
+    // A true wheel, turned on the display that the harness made for the program: after one that the driver turns, WebKit
+    // goes on as if one were still scrolling, and what became shorter stands above what is seen. A step is some 90 points.
+    async wheel([x, y, dy]) {
+      if (!app.display) throw new Error('the program has no display of its own');
+      const off = await app.exec('return { x: window.screenX, y: window.screenY + (window.outerHeight - window.innerHeight) }');
+      const steps = Math.max(1, Math.round(Math.abs(Number(dy)) / 90));
+      execFileSync(
+        'xdotool',
+        ['mousemove', Math.round(off.x + Number(x)), Math.round(off.y + Number(y)), 'click', '--repeat', steps, '--delay', 25, Number(dy) < 0 ? 4 : 5].map(String),
+        { env: { ...process.env, DISPLAY: app.display, WAYLAND_DISPLAY: '' } },
+      );
+      await sleep(300);
+    },
     write: ([words]) => app.keys(words.replaceAll('\n', Key.Enter)),
     async key(all) {
       for (const one of all) {
