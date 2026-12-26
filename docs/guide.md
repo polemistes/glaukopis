@@ -2422,9 +2422,9 @@ Greek.
 
 **Formulas**, among the document's **Fonts** in the panel, is the font that its formulas
 and equations are set in. One is chosen among the three above and those of your computer
-that are made for mathematics. In bold words, as a heading, a formula is bold where its
-font has a bold: of the three, New Computer Modern Math has one. The text view shows
-formulas in a font of its own.
+that are made for mathematics. Among bold words a formula is bold where its font has a
+bold: of the three, New Computer Modern Math has one. The text view shows formulas in a
+font of its own.
 
 You can also choose any font that is installed on your computer. The document then
 keeps the files of it among its own, as it keeps its images, so that its pages are the

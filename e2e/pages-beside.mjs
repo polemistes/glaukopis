@@ -4,14 +4,15 @@
 // narrower than it was. It is as wide as asked, and the other two share what
 // is left, the row as wide as before; the text's view of the row is as it was.
 // Then the first is said to be half the width in its panel in the text: the
-// others give way there as they do on the pages, and the pages follow.
+// others give way there as they do on the pages, and the pages follow. At last the
+// second is dragged out of the row to a place of its own, and back by an undo.
 //
 //     node e2e/pages-beside.mjs
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, sleep } from './harness.mjs';
-import { takenNow, click, drawn, letGo, maps, remade, says, until } from './on-pages.mjs';
+import { takenNow, click, drawn, letGo, maps, pointer, remade, says, thingsOn, until } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -229,6 +230,36 @@ try {
     JSON.stringify(followed.map(({ x, width }) => ({ x: Math.round(x), width: Math.round(width) }))),
   );
   await app.screenshot('pages-beside-7-pages-half');
+
+  // ---- one is dragged out to a place of its own, and the two others stay beside each other ----
+  const out = followed[1];
+  const from = await onScreen(out.page, out.x + out.width / 2, out.y + out.height / 2);
+  let held = null;
+  for (let i = 0; i < 3 && !(held?.is === 'thing' && held.on === 'hungWidth'); i++) {
+    await click(app, from);
+    held = await takenNow(app);
+  }
+  await remade(app, () =>
+    pointer(app, [
+      { type: 'pointerMove', origin: 'viewport', x: Math.round(from.x), y: Math.round(from.y) },
+      { type: 'pointerDown', button: 0 },
+      { type: 'pointerMove', origin: 'viewport', x: Math.round(from.x) + 60, y: Math.round(from.y) + 100, duration: 80 },
+      { type: 'pointerMove', origin: 'viewport', x: Math.round(from.x) + 120, y: Math.round(from.y) + 220, duration: 80 },
+      { type: 'pause', duration: 200 },
+      { type: 'pointerUp', button: 0 },
+    ]),
+  );
+  await app.screenshot('pages-beside-8-out');
+  const things = (await thingsOn(app)).filter((thing) => thing.kind === 'picture');
+  const placed = things.filter((thing) => thing.box !== 'text');
+  const left = things.filter((thing) => thing.box === 'text');
+  check(
+    'one is dragged out of the row to a box of its own, further down, and the others stay beside each other',
+    placed.length === 1 && placed[0].y > out.y + 50 && left.length === 2 && left[0].page === left[1].page && left[0].x + left[0].width < left[1].x,
+    JSON.stringify(things.map(({ box, x, y, width }) => ({ box, x: Math.round(x), y: Math.round(y), width: Math.round(width) }))),
+  );
+  await remade(app, () => app.keys(['Control', 'z']));
+  check('undone, the three stand beside each other again', row(await onPages()).every((one, i) => near(one.x, followed[i].x)));
   const errors = await app.pageErrors();
   check('no errors in the window', errors.length === 0, errors.join(' ‖ '));
 } catch (error) {

@@ -14,7 +14,7 @@ use crate::read::reading_tests::{of, read_in, section, with_boxed};
 use crate::read::ready::{Came, Ready, To};
 use crate::tell::drawing::pressed;
 use crate::tell::map::{self, Found, Leads, MapLine};
-use crate::tell::map_tests::maps_are_right;
+use crate::tell::map_tests::{looks_are_told, maps_are_right};
 use crate::tell::told::{Trouble, told};
 use glaukopis_document::fixtures::{cite, count, field, field_of, loose, para, reference, text};
 use glaukopis_document::{Block, Document, Inline, NotePlace, RefForm, Says, Section};
@@ -580,6 +580,7 @@ fn notes_are_counted_from_1_on_every_page_that_they_are_called_on() {
         let book = made(&doc, &design);
         look_at(&book.flow, &book.pages, &design, &format!("notes-by-page-{name}"));
         maps_are_right(&doc, &book);
+        looks_are_told(&book);
         let said = notes_said(&book);
         let notes = &book.flow.read.notes;
         let written = |n: usize| {

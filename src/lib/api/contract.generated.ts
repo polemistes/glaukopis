@@ -7818,6 +7818,20 @@ export const pageMaps: pages.PageMap[] = [
               ]
             },
             "scale": 0.75,
+            "signs": [
+              {
+                "from": 0,
+                "on": [
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "style": "note-sign",
+                "to": 0
+              }
+            ],
             "style": "text",
             "width": 300.0,
             "x": 72.0,
