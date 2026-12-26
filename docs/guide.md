@@ -613,6 +613,12 @@ outline's own and changes nothing in the text. The up and down arrows go
 from name to name, and **Alt** with the arrows moves an element, as in the
 text.
 
+Several are selected as in the diagram: **Ctrl** and a click adds a name or takes it
+away, **Shift** and a click takes all between, as **Shift** with the up and down arrows does, and
+**Escape** lets go of them. A right-click on one of them, or the menu key, has the menu of the
+diagram for all of them: their label and state, whether they are printed, cut, copied, moved, joined or deleted.
+**Delete**, **Ctrl+C**, **Ctrl+X** and **Ctrl+J** do the same as there, and dragged they go together.
+
 Drag a name to move its element, with all that is under it, to another
 place among the names: a line shows where it will stand, and the element it
 will stand under is marked. Straight up or down it stays as deep as it was;
@@ -2226,16 +2232,16 @@ can be in step with several; the panel names the first, and the list marks them
 all. Uncheck the last way and the two are no longer in step. **Ctrl+Z** takes
 back each check.
 
+On a page where the two cannot be in step, as where the other text has no box, the
+panel and the list of what was adjusted say **Does not hold**, and why, as they do of
+a tie.
+
 #### Tied at a word
 
 Put the cursor in a word of one of the texts, or mark some, press
 **Tie**, and press the word that belongs with it in the other text.
 Until you do, **Press a word in another text** stands over the pages; a word of the
 same text does nothing, and **×** or **Escape** gives it up. **Untie** takes away the
-On a page where the two cannot be in step, as where the other text has no box, the
-panel and the list of what was adjusted say **Does not hold**, and why, as they do of
-a tie.
-
 tie that a word has.
 
 The two words now stand on the same page, or on two pages that face each
@@ -5443,18 +5449,18 @@ pages of a document (see *What you are writing*), with **Use this**.
 It can be chosen again later in *Document properties*. A file brought into a document is a
 part of it, and is of its type.
 
-**Leave out the numbers** is one check, for the numbers written into names and
-those that captions begin with, and it is off until you check it. You are
-told how many there are; checked, it shows one of each kind as it was and as it
-will be. *3. The sea* becomes *The sea*, *2.1 Tides* becomes *Tides* and
-*Chapter 4: Spring* becomes *Spring*, since Glaukopis numbers what it prints, and
-in a caption the number in *Figure 1:* becomes a *Count* (see *Fields*), the words about
 Where the type has levels, there is a row under it for each depth of headings in the file, **Heading 1** for
 the outermost, with what those headings become: the level that the type has so deep, *Part*,
 *Chapter*. Each can be made another level, one of the type's other parts, as *Preface*, or
 **No level**: such a heading is then no element, but a paragraph of the text it stands in. What
 stands under a heading that you make another goes on from there: under a *Chapter* comes a *Section*.
 
+**Leave out the numbers** is one check, for the numbers written into names and
+those that captions begin with, and it is off until you check it. You are
+told how many there are; checked, it shows one of each kind as it was and as it
+will be. *3. The sea* becomes *The sea*, *2.1 Tides* becomes *Tides* and
+*Chapter 4: Spring* becomes *Spring*, since Glaukopis numbers what it prints, and
+in a caption the number in *Figure 1:* becomes a *Count* (see *Fields*), the words about
 it staying as they are, and *Figure 1:* is set as **Caption number**. Left off, every name and every caption stays as it is written. A
 number is taken for one where it counts: where the headings of one level are
 numbered one after another, or where *2.1* stands in *2*. So *1984*, *39 Steps*
@@ -5921,6 +5927,9 @@ outside the texts: citations as they are shown, formulas and
 cross-references, the details of the documents, what you have written about
 the works cited in each document, and the words that name associations.
 
+A cross-reference to a chapter is shown and found with the number that the
+chapter has on the pages, as in the text itself.
+
 A document that is not open is read for the search, which takes a moment for
 a large one. It is read again only when it has changed.
 
@@ -5937,9 +5946,6 @@ made; to invite someone later, make a new one.
 
 **To join a document**, choose **Join a shared document…** under the **+** at
 the head of the list of documents, and enter the address and the code. An invitation that is pasted whole is
-A cross-reference to a chapter is shown and found with the number that the
-chapter has on the pages, as in the text itself.
-
 taken apart for you.
 
 From then on:

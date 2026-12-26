@@ -8,6 +8,13 @@
   shows where it would stand, as deep as the pointer has gone sideways, and
   the element it would stand under is marked. What is dragged is what the
   text and the diagram drag, so that elements go between the three.
+
+  Several are selected as in the diagram: Ctrl and a click adds one or takes
+  it away, Shift and a click, or the arrows, takes all between, and Escape lets
+  go. What can be done to several in the diagram is then done to them here, by
+  the same menu and keys, and dragged they go together. The selection is the
+  outline's own, as the element in view is marked for the text alone: the
+  diagram beside it has one of its own.
 -->
 <script lang="ts">
   import { tick } from 'svelte';
@@ -17,7 +24,7 @@
   import { t } from '$lib/i18n';
   import { whatTheyAre } from '$lib/document/window/what-they-are.svelte';
   import { numbering } from '$lib/figures/numbering.svelte';
-  import { keysFor } from '$lib/shell/keys.svelte';
+  import { keyOf, keysFor } from '$lib/shell/keys.svelte';
   import {
     drag,
     dropTarget,
@@ -27,14 +34,34 @@
   } from '$lib/ui/drag.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';
   import { openContextMenu, openMenu } from '$lib/ui/menu.svelte';
-  import { indent, outdent, putDragged, setAsItems, shift } from '$lib/project/elements';
+  import {
+    canJoinElements,
+    elementMenu,
+    indent,
+    joinChosen,
+    outdent,
+    putDragged,
+    removeElements,
+    setAsItems,
+    shift,
+    type ElementActions,
+  } from '$lib/project/elements';
   import type { ElementsPayload } from '$lib/projects/elements-of';
   import { kindColour } from '$lib/project/model/kinds';
   import { kindLabel } from '$lib/project/model/parts';
   import PartWord from '$lib/project/PartWord.svelte';
   import type { Project } from '$lib/project/model/project.svelte';
-  import { subtree } from '$lib/project/model/tree';
+  import { subtree, topmost } from '$lib/project/model/tree';
   import {
+    canPaste,
+    copyElements,
+    cutElements,
+    pasteElements,
+    pastesUnderItself,
+  } from '$lib/project/clipboard.svelte';
+  import { notify, notifyOk } from '$lib/ui/toast.svelte';
+  import {
+    between,
     depthWanted,
     listed,
     outlineFolds,
@@ -106,17 +133,127 @@
       ?.scrollIntoView({ block: 'nearest' });
   });
 
+  const rowOf = (id: string) =>
+    list?.querySelector<HTMLElement>(`[data-outline="${CSS.escape(id)}"]`);
   function focusItem(id: string) {
-    list?.querySelector<HTMLElement>(`[data-outline="${CSS.escape(id)}"]`)?.focus();
+    rowOf(id)?.focus();
+  }
+
+  // ---- several selected ----
+
+  /** The elements selected here, by Ctrl or Shift; none while one has only gone to an element. */
+  let selection = $state.raw<string[]>([]);
+  /** The one that Shift takes all from: that which was gone to, or selected, last without it. */
+  let from: string | null = null;
+  /** Those of them that are listed, in their order: what is folded away, or gone, is not selected. */
+  const selected = $derived.by(() => {
+    if (!selection.length) return [];
+    const those = new Set(selection);
+    return items.map(({ id }) => id).filter((id) => those.has(id));
+  });
+  const isSelected = $derived(new Set(selected));
+
+  /** Selects all from the one that was gone to last to another; with `adding`, besides those that are selected. */
+  function selectTo(id: string, adding = false) {
+    from ??= current;
+    const all = between(
+      items.map((item) => item.id),
+      from,
+      id,
+    );
+    selection = adding ? [...new Set([...selected, ...all])] : all;
+  }
+
+  function onclick(event: MouseEvent, id: string) {
+    const adds = event.ctrlKey || event.metaKey;
+    if (!adds && !event.shiftKey) {
+      selection = [];
+      from = id;
+      ongo(id);
+      return;
+    }
+    if (event.shiftKey) selectTo(id, adds);
+    else {
+      // The one gone to last is the first of several, where it is still marked.
+      const before = selected.length || from !== current || !from ? selected : [from];
+      selection = isSelected.has(id) ? selected.filter((one) => one !== id) : [...before, id];
+      from = id;
+    }
+    // The keys that follow are of what is selected.
+    focusItem(id);
+  }
+
+  const actions: ElementActions = {
+    get at() {
+      return at;
+    },
+    select: (ids) => {
+      selection = ids.length > 1 ? ids : [];
+      if (ids[0]) void tick().then(() => focusItem(ids[0]));
+    },
+    enter: (id) => ongo(id),
+    copy: (ids) => hold(ids, false),
+    cut: (ids) => hold(ids, true),
+    paste: (id) => paste(id),
+  };
+
+  /** Holds elements, each with all under it, copied or cut, and says how many. */
+  function hold(ids: string[], cut: boolean) {
+    const n = cut ? cutElements(project, ids) : copyElements(project, ids);
+    if (n) notifyOk(t(cut ? 'diagram-cut' : 'diagram-copied', { count: n }));
+  }
+
+  /** Pastes what is held under an element, at the end of what is under it. */
+  function paste(id: string) {
+    if (!canPaste(project)) return;
+    if (pastesUnderItself(project, id)) return notify(t('project-pick-itself'));
+    project.checkpoint();
+    const made = pasteElements(project, { under: id });
+    project.checkpoint();
+    if (!made.length) return;
+    fold(id, false);
+    actions.select?.(made);
+  }
+
+  /** What a key does with those that are selected, as in the diagram. Whether it did something. */
+  function pressed(event: KeyboardEvent): boolean {
+    if (event.key === 'Escape') selection = [];
+    else if (event.key === 'Delete' || event.key === 'Backspace') {
+      if (removeElements(project, selected)) selection = [];
+    } else if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey) {
+      const key = keyOf(event);
+      if (key === 'c') hold(selected, false);
+      else if (key === 'x') hold(selected, true);
+      else if (key === 'j' && canJoinElements(project, selected))
+        joinChosen(project, selected, actions);
+      else return false;
+    } else return false;
+    return true;
+  }
+
+  function onmenu(event: MouseEvent, id: string, said: ReturnType<NonNullable<typeof says>>) {
+    const row = event.currentTarget as HTMLElement;
+    if (isSelected.has(id)) openContextMenu(event, elementMenu(project, selected, actions, row));
+    else {
+      selection = [];
+      if (said) openContextMenu(event, setAsItems(project, [id], undefined, said.document));
+    }
   }
 
   async function onkeydown(event: KeyboardEvent, i: number) {
     const id = items[i].id;
     // Alt+Shift and the arrows are the view's: in and out of an element.
     if (event.altKey && event.shiftKey) return;
+    if (selected.length && pressed(event)) {
+      event.preventDefault();
+      event.stopPropagation();
+      return;
+    }
     if (event.altKey && !event.shiftKey && event.key.startsWith('Arrow')) {
       event.preventDefault();
       event.stopPropagation();
+      // One is moved by the keys, and several by the pointer, as in the diagram.
+      if (selected.length > 1) return;
       const tree = project.tree(at);
       const moved =
         event.key === 'ArrowUp'
@@ -132,8 +269,14 @@
       }
       return;
     }
-    // What it is, where its word is shown.
+    // The menu of those that are selected; else what it is, where its word is shown.
     if (event.key === 'ContextMenu' || (event.key === 'F10' && event.shiftKey)) {
+      if (isSelected.has(id)) {
+        event.preventDefault();
+        const row = event.currentTarget as HTMLElement;
+        openMenu(row, elementMenu(project, selected, actions, row));
+        return;
+      }
       if (!says?.(id)) return;
       event.preventDefault();
       openMenu(
@@ -164,6 +307,13 @@
               : undefined;
     if (next) {
       event.preventDefault();
+      if (event.shiftKey) {
+        if (!selected.length) from = id;
+        selectTo(next.id);
+      } else {
+        selection = [];
+        from = next.id;
+      }
       focusItem(next.id);
     }
   }
@@ -212,12 +362,16 @@
     startDrag(
       event,
       () => {
-        const data: ElementsPayload = { project, at, ids: [item.id], grab: { x: 0, y: 0 } };
+        // Those that are selected go together, each with all under it, where the one taken is among them.
+        const all = isSelected.has(item.id) ? selected.filter((id) => id !== at) : [item.id];
+        const ids = topmost(project.tree(at), all);
+        const data: ElementsPayload = { project, at, ids, grab: { x: 0, y: 0 } };
         grabbed = { x: event.clientX, depth: item.level };
+        const name = project.node(item.id)?.title || t('project-untitled');
         return {
           kind: 'elements',
           data,
-          label: project.node(item.id)?.title || t('project-untitled'),
+          label: ids.length === 1 ? name : t('project-elements', { count: ids.length }),
         };
       },
       () => (grabbed = null),
@@ -287,6 +441,7 @@
     if (!made.length) return;
     // What it went under is opened here, so that it is seen where it stands.
     fold(to.parent, false);
+    selection = made.length > 1 ? made : [];
     await tick();
     focusItem(made[0]);
   }
@@ -334,17 +489,20 @@
           type="button"
           data-outline={item.id}
           class:chosen={item.id === current}
+          class:selected={isSelected.has(item.id)}
           class:away={item.away}
           class:excluded={item.excluded}
           class:lifted={lifted.has(item.id)}
           class:into={place?.parent === item.id && !!drag.payload}
           style:padding-left="{outlineIndent(item.level)}px"
           aria-current={item.id === current ? 'location' : undefined}
+          aria-pressed={isSelected.has(item.id) || undefined}
           tabindex={item.id === current || (!current && i === 0) ? 0 : -1}
-          onclick={() => ongo(item.id)}
+          onclick={(e) => onclick(e, item.id)}
           onkeydown={(e) => onkeydown(e, i)}
-          oncontextmenu={said &&
-            ((e) => openContextMenu(e, setAsItems(project, [item.id], undefined, said.document)))}
+          oncontextmenu={said || isSelected.has(item.id)
+            ? (e) => onmenu(e, item.id, said ?? null)
+            : undefined}
           onpointerdown={(e) => ongrab(e, item)}
         >
           {#if item.children > 0}
@@ -473,6 +631,10 @@
   }
   button.away {
     color: var(--ink-4);
+  }
+  button.selected {
+    background: var(--selection);
+    color: var(--ink);
   }
   /* What is dragged, where it still stands; and the element it would go under. */
   button.lifted {

@@ -10,6 +10,10 @@ The element in view and all under it, one text under another, each written in it
 | `heading.ts`, `holds.ts` | A paragraph made an element, and why it cannot be |
 | `place.ts` | The place kept when the text becomes wider or narrower |
 
+Several elements are selected in the outline as in the diagram, with its menu and keys
+(`project/elements.ts`). The two selections are each their own: the outline marks the element in
+view for the text alone, and lists elements that are folded away in the diagram.
+
 What is folded is in `opened/folding.svelte.ts`, since it is kept with the project however many
 sides show it.
 

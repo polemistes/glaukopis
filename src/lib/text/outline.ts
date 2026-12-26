@@ -55,6 +55,15 @@ export function outlineFolds(at: string): SvelteSet<string> {
   return set;
 }
 
+// ---- several selected ----
+
+/** The elements listed from one to another, both among them, whichever stands first; the other alone where the one is not listed. */
+export function between(rows: readonly string[], from: string | null, to: string): string[] {
+  const [a, b] = [from === null ? -1 : rows.indexOf(from), rows.indexOf(to)];
+  if (a < 0 || b < 0) return [to];
+  return rows.slice(Math.min(a, b), Math.max(a, b) + 1);
+}
+
 // ---- where elements dragged over the outline would go ----
 
 /** How far in each level stands, and the deepest that stands further in than the one over it. */

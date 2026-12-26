@@ -152,7 +152,6 @@ Found in the same notes. They are here only so as not to be lost.
 89. **What is adjusted at one place, or within one element, is not in Word and the other files.**
 90. **A numbering that begins again at a number was never tried in LibreOffice.**
 93. **Ctrl+Z in the list, after an element was moved with Alt and the arrows**, may undo something else. Not tried.
-94. **Several elements can be chosen in the diagram, not in the list.**
 95. **A reference style that comes alone from another computer is not seen in open windows.** Where:
     `crates/core/src/sync/engine.rs`.
 97. **Danish, German, French, Italian, Japanese and Swedish each lack some 1,340 of the window's 5,710 words**, and the
