@@ -307,6 +307,7 @@
       "places.ts",
       "references.svelte.ts",
       "shape.ts",
+      "targets.ts",
       "ui.svelte.ts"
     ],
     "files/tools": [
