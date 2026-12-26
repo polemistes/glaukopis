@@ -144,9 +144,13 @@ const isWritten = ({ place: { steps } }: Pick<MapThing, 'place'>) =>
   steps.every((step) => step !== 'number' && !(typeof step === 'object' && 'onward' in step));
 const firstLetter = (thing: MapThing) => thing.lines?.[0]?.words[0]?.[2] ?? 0;
 
-/** Whether a box has the same on every page that has it, as the design of the document says it: its letters are of no one page. */
+/**
+ * Whether a box has the same on every page that has it, as the page tells or the design of the document says it: its
+ * letters are of no one page. What a design says of its left pages alone does not say it again.
+ */
 function isTheSame(project: Project, at: string, box: MapBox): boolean {
   if (box.drawn || !box.path || box.carries !== 'element') return false;
+  if (box.same) return true;
   const { design = {}, changes = [] } = designOf(project, at);
   const said = [design, ...changes].map((one) => saidIn(one, `${box.path}/same`));
   return said.findLast((one) => one !== undefined) === true;

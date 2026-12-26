@@ -157,6 +157,10 @@ describe('what a box that is drawn is kept by', () => {
     project.sayDesign(PROJECT, { 'pages/text/boxes/head': { same: true } });
     expect(keptBy(project, PROJECT, boxes(own), naming)).toEqual({ element: PROJECT });
     expect(keptBy(project, PROJECT, boxes(own, beside), naming).element).toBe(a);
+    // Of a left page, of which the design says only what is otherwise there, the page tells it.
+    const left = { ...head, path: 'pages/text/left/boxes/head', same: true };
+    const map = { ...page([]), left: true, boxes: [left, own] };
+    expect(keptBy(project, PROJECT, map, naming)).toEqual({ element: PROJECT });
   });
 
   it('is no letter of a text that is there only in a box that was drawn, which is gone where that has no room', () => {
