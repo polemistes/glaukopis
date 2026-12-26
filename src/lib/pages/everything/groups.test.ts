@@ -410,9 +410,15 @@ describe('everything about one thing', () => {
       'Never',
       'Part',
       'Chapter',
+      'Page',
     ]);
     expect(saidAt(of, 'notesAgain', 'chapter', all)[1]).toEqual({ 'notes/again': 'chapter' });
+    expect(saidAt(of, 'notesAgain', 'page', all)[1]).toEqual({ 'notes/again': 'page' });
     expect(saidAt(of, 'notesAgain', '0', all)[1]).toEqual({ 'notes/again': 0 });
+    // At the end none are counted by the pages, whatever was said before they came to stand there.
+    const ending = taken(textOf(note), told({ 'notes/at': 'end', 'notes/again': 'page' }));
+    expect(dial(ending, 'notesAgain').choices!.map((one) => one.value)).not.toContain('page');
+    expect(dial(ending, 'notesAgain').value).toBe('0');
     // What is of all of them holds nowhere else, whatever place is chosen.
     for (const place of places(of))
       expect(saidAt(of, 'notesBefore', 9, place)).toEqual([

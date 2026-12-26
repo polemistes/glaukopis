@@ -592,6 +592,7 @@ adjust-ends-document = The document
 adjust-notes-again = Restart numbering in
     .also = restart, numbering
 adjust-again-never = Never
+adjust-again-page = Page
 # A level of the document by its place among them, where the document does not call it anything.
 adjust-each-level = Level { $level }
 adjust-notes-title = Endnotes heading

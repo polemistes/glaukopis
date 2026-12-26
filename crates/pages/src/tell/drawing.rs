@@ -197,10 +197,13 @@ fn thing(with: Drawn, put: &Put, x: f64, y: f64, frame: &mut Frame) {
             }
         }
         Stands::Sign => {
-            let Some(sign) = flow.sign(put.of) else { return };
+            let said = running.sign(flow, put.of, with.name);
+            let usual = || flow.sign(put.of).map(|sign| (sign, x));
+            let Some((sign, x)) = said.as_ref().map(|(sign, on)| (sign, x + on)).or_else(usual) else { return };
             let set = sign.set.set(&sign.line);
             set.onto(frame, x, y);
             if let Some((leads, ready)) = read().and_then(|(leads, read)| Some((leads, read.sign.as_ref()?))) {
+                let ready = if said.is_some() { &sign.set.ready } else { ready };
                 press(leads, ready, &set, sign.set.reach(&sign.line), (x, y), frame);
             }
         }

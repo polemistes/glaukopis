@@ -1066,7 +1066,11 @@ fn thing<'a>(
         Stands::Sign => {
             let Some(sign) = flow.sign(of) else { return };
             match source_of(flow, of) {
-                Some(source) => text(of, &source, out).sign = Some((x, sign.width, 0, 0)),
+                Some(source) => {
+                    let said = running.sign(flow, of, name).map(|(said, on)| (x + on, said.width));
+                    let (x, width) = said.unwrap_or((x, sign.width));
+                    text(of, &source, out).sign = Some((x, width, 0, 0));
+                }
                 // The number of a formula.
                 None => {
                     let Some(formula) = out.iter_mut().rev().find(|there| there.of == of) else { return };

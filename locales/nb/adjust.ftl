@@ -580,6 +580,7 @@ adjust-ends-document = Dokumentet
 adjust-notes-again = Start nummerering på nytt i
     .also = nummerering
 adjust-again-never = Aldri
+adjust-again-page = Side
 # Et nivå i dokumentet ved plassen det har blant dem, der dokumentet ikke kaller det noe.
 adjust-each-level = Nivå { $level }
 adjust-notes-title = Overskrift over sluttnoter

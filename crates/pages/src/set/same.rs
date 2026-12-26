@@ -27,6 +27,7 @@ use super::running::Running;
 use crate::read::design::{Design, TEXT};
 use crate::read::fields::Late;
 use crate::read::reading::{Carried, Item, Lane, Note, Read, Text, What};
+use crate::read::ready::Ready;
 use crate::read::shapes::Outline;
 use crate::read::sheet::{BoxDesign, PageDesign};
 
@@ -172,14 +173,16 @@ struct Filled<'a> {
 impl Filled<'_> {
     /// A paragraph with what the page says in it; none where all that its fields say comes to nothing.
     fn text(&mut self, text: &Text) -> Option<Text> {
-        let mut ready = text.ready.clone();
-        if !ready.fields.is_empty() {
-            let nothing = ready.fields.iter().all(|field| (self.says)(&field.of).trim().is_empty());
-            if nothing && ready.says != Some(true) {
+        let ready = &text.ready;
+        if !ready.fields.is_empty() && ready.says != Some(true) {
+            let mut fields = ready.fields.iter().filter(|field| field.of.is_field()).peekable();
+            let has_some = ready.says.is_some() || fields.peek().is_some();
+            if has_some && fields.all(|field| (self.says)(&field.of).trim().is_empty()) {
                 return None;
             }
-            ready = Arc::new(ready.with_all_said(|late| (self.says)(late)));
         }
+        let mut ready = self.said(ready);
+        let sign = text.sign.as_ref().map(|sign| self.said(sign));
         if !ready.notes.is_empty() {
             let mut with = (*ready).clone();
             for (note, _) in &mut with.notes {
@@ -187,7 +190,15 @@ impl Filled<'_> {
             }
             ready = Arc::new(with);
         }
-        Some(Text { ready, ..text.clone() })
+        Some(Text { ready, sign, ..text.clone() })
+    }
+
+    /// Some words with what the page says in them.
+    fn said(&self, ready: &Arc<Ready>) -> Arc<Ready> {
+        if ready.fields.is_empty() {
+            return ready.clone();
+        }
+        Arc::new(ready.with_all_said(|late| (self.says)(late)))
     }
 
     fn note(&mut self, note: usize) -> usize {

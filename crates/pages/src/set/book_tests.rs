@@ -314,6 +314,13 @@ fn on_one_line(design: &mut Design, nth: usize) {
     }
 }
 
+/// Has the notes of some designs counted from 1 on every page, by turns.
+fn noted_by_page(design: &mut Design, nth: usize) {
+    if nth % 2 == 1 {
+        design.notes.again = serde_json::from_value(json!("page")).unwrap();
+    }
+}
+
 /// How many texts begin on the line where another ends, and how many of them are notes.
 fn begun_on_lines(book: &Book) -> (usize, usize) {
     let pieces = book.pages.iter().flat_map(|page| &page.boxes).flat_map(|of| of.holds.pieces());
@@ -396,7 +403,8 @@ fn pages_after_a_change_are_as_if_all_were_made_from_the_start() {
         |&(nth, dice)| {
             let mut dice = Dice(dice);
             let (mut changes, mut again, mut all) = (0, 0, 0);
-            let (mut doc, design) = by_chapters(nth);
+            let (mut doc, mut design) = by_chapters(nth);
+            noted_by_page(&mut design, nth);
             let mut book = made(&doc, &design);
             for n in 0..110 {
                 let what = match n % 8 {
@@ -1204,6 +1212,7 @@ fn pages_with_boxes_after_a_change_are_as_if_all_were_made_from_the_start() {
     throws(2_463_534_242, DESIGNS, |turn, mut dice, which, alone| {
         let mut design = with_boxes(which);
         on_one_line(&mut design, which + turn);
+        noted_by_page(&mut design, which + turn);
         let mut doc = book_for(which, 6);
         let mut book = Book::new(read_held(&doc, &design), design.clone());
         let (mut again, mut all, mut begun, mut smaller) = (0, 0, (0, 0), 0);
@@ -1555,6 +1564,7 @@ fn divided_documents_after_a_change_are_as_if_all_were_made_from_the_start() {
     throws(314_159_265_359, DIVIDED, |turn, mut dice, which, alone| {
         let (mut doc, mut design) = divided(which);
         on_one_line(&mut design, which + turn);
+        noted_by_page(&mut design, which + turn);
         let mut book = made(&doc, &design);
         let mut drawn = Dice(dice.0 ^ 0x5555);
         let mut stamps = Stamps::default();
@@ -1912,6 +1922,7 @@ fn what_is_said_of_places_and_within_elements_is_followed_as_if_all_were_made_fr
             }),
         };
         on_one_line(&mut design, which + turn);
+        noted_by_page(&mut design, which + turn);
         let mut nearer = Nearer::default();
         let read = |doc: &Document, nearer: &Nearer| {
             read_whole(doc, &design, nearer, STYLE, Some(own_pictures().0.path().into()))

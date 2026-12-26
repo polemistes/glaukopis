@@ -345,6 +345,13 @@ impl Ready {
         self.fields.push(Field { range: begin..self.text.len(), of });
     }
 
+    /// Has the first letters of it, so many bytes, which were put in as something else, stand in the place of what only
+    /// the pages can say.
+    pub fn begins_with(&mut self, upto: usize, of: Late) {
+        self.fields.insert(0, Field { range: 0..upto, of });
+        self.key = self.told_apart();
+    }
+
     pub fn thing(&mut self, thing: Thing, look: &Arc<Look>, source: u32) {
         self.things.insert(self.text.len(), thing);
         self.made("\u{fffc}", look, source);
@@ -560,6 +567,11 @@ impl Ready {
 
     /// Says that nothing more is put in.
     pub fn done(mut self) -> Self {
+        self.key = self.told_apart();
+        self
+    }
+
+    fn told_apart(&self) -> u64 {
         let mut h = std::collections::hash_map::DefaultHasher::new();
         self.text.hash(&mut h);
         key_of(&self.look).hash(&mut h);
@@ -586,8 +598,7 @@ impl Ready {
         self.places.whole.hash(&mut h);
         self.places.close.hash(&mut h);
         self.places.divided.hash(&mut h);
-        self.key = h.finish();
-        self
+        h.finish()
     }
 
     /// The look of the letter at a place.

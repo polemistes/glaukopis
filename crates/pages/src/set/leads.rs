@@ -1,8 +1,8 @@
 //! Where everything stands that words lead to, and what only the pages can say
-//! of what is in the text: the numbers of pages, and the counts of what stands
-//! in several texts.
+//! of what is in the text: the numbers of pages, the counts of what stands
+//! in several texts, and the numbers of notes that are counted from 1 on every page.
 //!
-//! Neither is known before all pages are made, and neither has any part in
+//! None of them is known before all pages are made, and none has any part in
 //! how they are made. A number of a page has its noughts in the lines
 //! ([`Field`]), and is put in their place as a line is drawn, or its map
 //! asked for: what the number is wider than its noughts, or narrower, the
@@ -29,8 +29,9 @@ use super::flow::{Flow, Of, Stands};
 use super::paging::Page;
 use super::same;
 use super::source::{self, At, Spot};
+use crate::read::counting::Written;
 use crate::read::fields::{Count, Late};
-use crate::read::reading::{Item, Place, Step, What};
+use crate::read::reading::{ByPage, Item, Note, Place, Step, What};
 use crate::read::ready::{Came, Ready, To};
 
 /// What stands where the number of a page is to be that nothing is printed on.
@@ -281,15 +282,16 @@ fn ids_in<'a>(item: &'a Item, show: &mut dyn FnMut(&'a str)) {
 }
 
 // ---------------------------------------------------------------------------
-// The numbers of pages, and the counts
+// The numbers of pages, the counts, and the numbers of notes
 // ---------------------------------------------------------------------------
 
 /// What the numbers of pages in the texts of a document are, by what each is the page of, and what those of its counts
-/// come to that are known only by the pages.
+/// and of its notes come to that are known only by the pages.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Numbers {
     said: HashMap<To, String>,
     counts: HashMap<usize, String>,
+    notes: HashMap<usize, Written>,
     /// How many of them are of what is printed nowhere.
     pub astray: usize,
 }
@@ -305,7 +307,8 @@ impl Numbers {
             }));
         });
         let counted = flow.read.counts.iter().any(|count| count.late);
-        if asked.is_empty() && !counted {
+        let noted = flow.read.notes.iter().any(|note| note.by_page.is_some());
+        if asked.is_empty() && !counted && !noted {
             return Numbers::default();
         }
         let stands = Where::of(flow, pages);
@@ -323,6 +326,9 @@ impl Numbers {
         }
         if counted {
             out.counts = in_order_of_pages(&flow.read.counts, &stands);
+        }
+        if noted {
+            out.notes = by_page(&flow.read.notes, &stands);
         }
         out
     }
@@ -342,6 +348,27 @@ impl Numbers {
     pub fn counted(&self, n: usize) -> Option<&str> {
         self.counts.get(&n).map(String::as_str)
     }
+
+    /// The number of a note, where it is known only by the pages.
+    pub fn of_note(&self, n: usize) -> Option<&Written> {
+        self.notes.get(&n)
+    }
+}
+
+/// The numbers of the notes that are counted from 1 on every page: each on the page where it is called, those of a page in
+/// the order that they are read in, which is that in which they stand there. What is in none of the lines of the pages is
+/// in a text that is the same on every page, which has the same notes on each.
+fn by_page(notes: &[Note], stands: &Where) -> HashMap<usize, Written> {
+    let mut counted: HashMap<_, u32> = HashMap::new();
+    let mut out = HashMap::new();
+    for (n, note) in notes.iter().enumerate() {
+        let Some(ByPage { with, sign }) = &note.by_page else { continue };
+        let page = stands.find(&To::Call(n)).map(|at| at.page);
+        let number = counted.entry((with, page)).or_default();
+        *number += 1;
+        out.insert(n, sign.write(&[*number]));
+    }
+    out
 }
 
 /// The numbers of what is counted together and stands in several texts. What stands in one text comes in the order of

@@ -388,6 +388,8 @@ function depths(about: About, whole: AllTold | null | undefined, none: string): 
     : [1, 2, 3].map((n) => ({ value: String(n), label: t('adjust-each-level', { level: n }) }));
   return [{ value: '0', label: none }, ...each];
 }
+/** Notes at the end are on other pages than those they are called on, and are not counted by these. */
+const atEnd = (look: Readonly<Record<string, unknown>> | undefined) => look?.['notes/at'] === 'end';
 const asDepth = (value: unknown): readonly unknown[] => [
   /^\d+$/.test(String(value)) ? Number(value) : value,
 ];
@@ -429,8 +431,10 @@ function choicesOf(id: string, taken: Taken, about: About): Choice[] | undefined
   switch (id) {
     case 'notesEnds':
       return depths(about, whole, t('adjust-ends-document'));
-    case 'notesAgain':
-      return depths(about, whole, t('adjust-again-never'));
+    case 'notesAgain': {
+      const all = depths(about, whole, t('adjust-again-never'));
+      return atEnd(told?.look) ? all : [...all, { value: 'page', label: t('adjust-again-page') }];
+    }
     case 'contentsOf':
       return levelsAndOthers(about);
     case 'usesPage': {
@@ -590,8 +594,11 @@ function special(
       };
     }
     case 'notesEnds':
-    case 'notesAgain':
-      return { value: String(look[SETTINGS[id].names![0]]), spread: asDepth };
+      return { value: String(look['notes/ends']), spread: asDepth };
+    case 'notesAgain': {
+      const again = String(look['notes/again']);
+      return { value: again === 'page' && atEnd(look) ? '0' : again, spread: asDepth };
+    }
     case 'wordSpacing':
       return {
         value: ['spaceMin', 'spaceBest', 'spaceMax'].map((name) => look[name]),

@@ -26,7 +26,7 @@ use super::asked::Answers;
 use super::carried::{How, Pages, Settled, Taken, figures, once_for_each, settle};
 use super::cells::{self, Own, Parts, Ruled, TABLE};
 use super::counting::{Counted, Sign, Written};
-use super::design::{After, AuthorsAt, Design, Shown as NumberShown, Together};
+use super::design::{After, AuthorsAt, Design, DownTo, Shown as NumberShown, Together};
 use super::ends::{End, Ending};
 use super::fields::{Count, Counts, Late};
 use super::formula;
@@ -402,6 +402,17 @@ pub struct Note {
     pub text: Option<Text>,
     /// Where in the row it is, where it stands at the end.
     pub at_end: Option<usize>,
+    /// Where it is counted from 1 on every page: with which others, and how its number is written.
+    pub by_page: Option<ByPage>,
+}
+
+/// How a note is counted from 1 on every page, which is known when the pages are made (`leads.rs`).
+#[derive(Debug, Clone)]
+pub struct ByPage {
+    /// Those with the same are counted together: the notes of a text, and those of it that the writer set against what the
+    /// others have.
+    pub with: (Option<usize>, bool),
+    pub sign: Sign,
 }
 
 /// What is told of a document where its pages say what it is.
@@ -584,6 +595,8 @@ pub(crate) fn read_counted(
         continues: false,
         line_before: 0.0,
         noted: [0; 2],
+        letters: 0,
+        called: Vec::new(),
         counted: None,
         texts: Vec::new(),
         ending: Vec::new(),
@@ -849,6 +862,10 @@ pub(super) struct Reader<'a> {
     /// How many notes there are since they were last counted from 1, and of
     /// those that the writer set against what the others have.
     noted: [u32; 2],
+    /// How many letters have been read, those of the notes with them, and after how many of these each note is called that
+    /// is counted from 1 on every page, with which it is counted.
+    letters: usize,
+    called: Vec<(usize, (Option<usize>, bool))>,
     /// The element that they were counted from 1 at.
     counted: Option<usize>,
     /// How far they were counted in the texts that the one which is read now stands in, the innermost last.
@@ -2038,6 +2055,7 @@ impl<'a> Reader<'a> {
             ready.given("\u{200b}", &under.look, 0);
         }
         self.adjust(&mut ready, place);
+        self.letters += ready.text.len();
         Some(Text { ready: Arc::new(ready.done()), sign: apart, beside: here.beside, broken: None })
     }
 
@@ -2651,6 +2669,10 @@ impl<'a> Reader<'a> {
         let number = &mut self.noted[usize::from(apart)];
         *number += 1;
         let number = *number;
+        // One that stands at the end has its sign, also where others are called by the lines they are to.
+        let by_line = self.design.notes.lines && !at_end;
+        let by_page = !at_end && !by_line && matches!(self.of_text().notes.again, DownTo::Page(_));
+        let with = (self.settled.get(self.element).and_then(|of| of.text), apart);
         let place = here.place.to(Step::Note(here.source));
         let made = matches!(contents, Contents::Made(_));
         self.out.notes.push(Note {
@@ -2661,6 +2683,7 @@ impl<'a> Reader<'a> {
             made,
             text: None,
             at_end: None,
+            by_page: None,
         });
         // What a box says of its letters is not said of a note that stands at the end of the text.
         let given = std::mem::take(&mut self.box_);
@@ -2671,18 +2694,27 @@ impl<'a> Reader<'a> {
         }
         let of = self.under(Stands::of(style));
         self.box_ = given;
-        let written = Sign::read(&of.look.sign, self.language).write(&[number]);
+        let written = Sign::read(&of.look.sign, self.language);
+        let written = if by_page {
+            let instead = self.instead_of_number(&written, with, self.letters + ready.text.len());
+            self.out.notes[n].by_page = Some(ByPage { with, sign: written });
+            instead
+        } else {
+            written.write(&[number])
+        };
         let call = self.named_look(under, "note-call");
         let begin = ready.text.len();
         let before = ready.text[..begin].chars().next_back().filter(|c| !c.is_whitespace());
-        // One that stands at the end has its sign, also where others are called by the lines they are to.
-        let by_line = self.design.notes.lines && !at_end;
         if by_line {
             // It is of the word before it, and of the line that word is on.
             ready.notes.push((n, begin - before.map_or(0, char::len_utf8)));
         } else {
             ready.notes.push((n, begin));
-            self.made(ready, &written.number, &call, here);
+            if by_page {
+                self.late(ready, &written.number, Late::Call(n), &call, here);
+            } else {
+                self.made(ready, &written.number, &call, here);
+            }
             ready.links.push((begin..ready.text.len(), To::Note(n)));
             // The sign is on the line of what it stands after.
             if let Some(before) = before {
@@ -2708,14 +2740,28 @@ impl<'a> Reader<'a> {
                     ..*here
                 };
                 self.printed(&mut ready, &of, list, &BTreeMap::new(), &mut within);
+                self.letters += ready.text.len();
                 Some(Text { ready: Arc::new(ready.done()), sign: apart, beside: Vec::new(), broken: None })
             }
         };
         self.box_ = given;
         if let (Some(text), Some(sign)) = (&mut text, sign) {
-            leads_back(text, sign.whole.len(), To::Call(n));
+            leads_back(text, sign.whole.len(), To::Call(n), by_page.then_some(Late::Sign(n)));
         }
         self.out.notes[n].text = text;
+    }
+
+    /// What stands in the stead of the number of a note, that is called after so many letters, until its page is known: the
+    /// number that it would have if its page began as many letters before it as there are at the least on one, which is
+    /// about in the middle of those that it may come to have; with noughts for its figures.
+    fn instead_of_number(&mut self, sign: &Sign, with: (Option<usize>, bool), at: usize) -> Written {
+        self.called.push((at, with));
+        let near = self.called.iter().rev().take_while(|of| of.0 + ON_A_PAGE > at);
+        let mut out = sign.write(&[near.filter(|of| of.1 == with).count() as u32]);
+        for words in [&mut out.whole, &mut out.number] {
+            *words = words.replace(|c: char| c.is_ascii_digit(), "0");
+        }
+        out
     }
 
     /// What the reference style made of a citation: words, a note, or both.
@@ -2870,11 +2916,14 @@ fn noughts(row: &[Stretch], design: &Design) -> &'static str {
 }
 
 /// Has the sign before a text lead somewhere: the first letters of it, so
-/// many bytes, or all of one that stands apart.
-fn leads_back(text: &mut Text, sign: usize, to: To) {
+/// many bytes, or all of one that stands apart; and wait for the pages, where these say what it is.
+fn leads_back(text: &mut Text, sign: usize, to: To, waits: Option<Late>) {
     let of = text.sign.as_mut().unwrap_or(&mut text.ready);
     let ready = Arc::make_mut(of);
     ready.links.insert(0, (0..sign, to));
+    if let Some(late) = waits {
+        ready.begins_with(sign, late);
+    }
 }
 
 /// The style of the words a paragraph begins with, where they have a look of their own.

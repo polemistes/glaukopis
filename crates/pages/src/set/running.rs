@@ -14,6 +14,7 @@ use std::borrow::Cow;
 use std::collections::HashMap;
 use std::sync::Arc;
 
+use super::blocks::Single;
 use super::flow::{Flow, Of};
 use super::leads::Numbers;
 use super::lines::{Line, Measured};
@@ -92,6 +93,8 @@ impl Running {
                 let usual = || flow.read.counts.get(*n).map_or("", |count| count.number.as_str());
                 self.numbers.counted(*n).unwrap_or_else(usual).into()
             }
+            Late::Call(n) => self.numbers.of_note(*n).map_or("", |written| written.number.as_str()).into(),
+            Late::Sign(n) => self.numbers.of_note(*n).map_or("", |written| written.whole.as_str()).into(),
         }
     }
 
@@ -110,6 +113,27 @@ impl Running {
         let fields = read.into_iter().flat_map(|text| &text.ready.fields);
         let here = fields.filter(move |f| from <= f.range.start && f.range.end <= to);
         here.map(move |field| self.says(flow, &field.of, name))
+    }
+
+    /// The same in the sign that stands before a text by itself.
+    pub(crate) fn in_sign<'a>(
+        &'a self,
+        flow: &'a Flow,
+        of: Of,
+        name: &'a str,
+    ) -> impl Iterator<Item = Cow<'a, str>> + use<'a> {
+        let sign = source::as_read(flow, of).and_then(|text| text.sign.as_ref());
+        sign.into_iter().flat_map(|sign| &sign.fields).map(move |field| self.says(flow, &field.of, name))
+    }
+
+    /// The sign that stands before a text by itself, with what the page says in it, and how much further on it then
+    /// stands, so as to end where it would. Nothing of one in which nothing waits for the pages.
+    pub(crate) fn sign(&self, flow: &Flow, of: Of, name: &str) -> Option<(Single, f64)> {
+        let sign = source::as_read(flow, of)?.sign.as_ref().filter(|sign| !sign.fields.is_empty())?;
+        let (ready, _) = sign.with_said(&(0..sign.text.len()), |late| self.says(flow, late, name));
+        let said = Single::of(ready);
+        let on = flow.sign(of).map_or(0.0, |there| there.width - said.width);
+        Some((said, on))
     }
 
     /// A line with what the page says in it: the paragraph as it was read, so that

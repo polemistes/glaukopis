@@ -275,9 +275,10 @@ What is *not* seen stays out, as the number of a thing in the row or of a page: 
 the window fetches every page after the one that was changed.
 
 **What is known when all pages are made decides no page**: numbers of pages, names
-at the head, what of a page reaches over the spine, and the counts of what stands in
-several texts, which are counted in the order of the pages. In the lines something as
-wide stands in the place of these, noughts for the number of a page (`Field`), and what
+at the head, what of a page reaches over the spine, the counts of what stands in
+several texts, which are counted in the order of the pages, and the numbers of notes that are
+counted from 1 on every page (`again` of the notes is `page`). In the lines something as
+wide stands in the place of these, noughts for a number (`Field`), and what
 they say (`Running::says`) is put there as the line is drawn. *Else*
 pages would wait for each other, and a page more at the beginning would have all
 others made again.

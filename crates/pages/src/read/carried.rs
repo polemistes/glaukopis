@@ -581,7 +581,7 @@ impl<'a> AsDeep<'a> {
     /// By depth, or by the id of a level or of an other part: one that is like a level is as that level.
     pub(super) fn of(to: &'a DownTo, design: &Design) -> AsDeep<'a> {
         let division = match to {
-            DownTo::Depth(_) => None,
+            DownTo::Depth(_) | DownTo::Page(_) => None,
             DownTo::Division(id) => match design.is_of(id) {
                 Some(IsOf::Level(level) | IsOf::Other(Some(level))) => Some(level),
                 Some(IsOf::Other(None)) | None => None,

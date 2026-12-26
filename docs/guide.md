@@ -1584,7 +1584,10 @@ beside its name, and **Fix** where it was asked for.
   and its caption, and nothing of what was said of the first on the pages.
 - **A note** has what is said of all notes: at the foot of the page, at the end or in the
   margin, where they are counted anew, the line over them, and whether they run on
-  after one another.
+  after one another. **Restart numbering in** has the levels of the document, such as
+  *Chapter*, and **Page** for notes at the foot of the page or in the margin: each is then
+  counted on the page where it is called. The text has no pages, and goes on counting them
+  through the document there; so does a reference style that says *see note 5*.
 - **A page** has its size and its margins, its columns, its ground and the grid its lines
   stand on. Where its design is another than that of the other pages, as of those that
   a chapter opens with, you choose between **Every page like this** and **All pages**.

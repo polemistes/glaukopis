@@ -50,8 +50,6 @@ without a folder are in `crates/pages/src/`, in the folder of their part (`read/
 
 ## Notes and numbers
 
-22. **Notes cannot be counted from 1 again on every page**, only by an element or a level. Where: `Notes` in
-    `design.rs`.
 23. **The numbers of printed lines begin from 1 on every page**, and cannot go on through a chapter. Where: `LineNumbers`
     in `design.rs`.
 24. ***Number every line* holds for the whole document**, not for one element, as one poem in a book. Where: `asides` in

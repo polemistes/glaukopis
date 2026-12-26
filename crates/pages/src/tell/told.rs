@@ -579,7 +579,7 @@ fn fonts_of(book: &Book) -> (Vec<FontUsed>, Vec<Trouble>) {
         let family = if is_there { asked } else { FOR_FORMULAS };
         for (font, letters) in faces {
             let other = !font.info().family.eq_ignore_ascii_case(family);
-            all.add(font, Some(family).filter(|_| other), letters.chars());
+            all.add(font, other.then_some(family), letters.chars());
         }
     });
     let asides = &book.flow.read.asides;
@@ -809,7 +809,10 @@ fn thing(flow: &Flow, running: &Running, put: &Put, name: &str, h: &mut DefaultH
             // What the page says in it, which has no part in its key.
             running.in_line(flow, put.of, line, name).for_each(|said| said.hash(h));
         }
-        Stands::Sign => 1u8.hash(h),
+        Stands::Sign => {
+            1u8.hash(h);
+            running.in_sign(flow, put.of, name).for_each(|said| said.hash(h));
+        }
         Stands::Initial => 2u8.hash(h),
         Stands::Whole { scale, broken } => (3u8, scale.to_bits(), broken.map(f64::to_bits)).hash(h),
         Stands::Picture { width, height, framed } => {

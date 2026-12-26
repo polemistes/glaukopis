@@ -34,7 +34,11 @@ fn without_levels(design: &Design) -> Design {
     for (_, said) in own.styles.iter_mut().filter(|(name, _)| name.starts_with("heading")) {
         said.remove("numbered");
     }
-    (own.notes.again, own.notes.ends) = (DownTo::default(), DownTo::default());
+    // Its pages are those of the document.
+    if !matches!(own.notes.again, DownTo::Page(_)) {
+        own.notes.again = DownTo::default();
+    }
+    own.notes.ends = DownTo::default();
     own.lines = LineNumbers { pages: false, ..own.lines };
     own
 }

@@ -54,6 +54,17 @@ pub enum Late {
     Number(Whose),
     /// One of [`Read::counts`](super::reading::Read::counts), by its number there.
     Count(usize),
+    /// The number of a note that is counted from 1 on every page, where it is called, and the whole sign before its own
+    /// text; by its number in [`Read::notes`](super::reading::Read::notes).
+    Call(usize),
+    Sign(usize),
+}
+
+impl Late {
+    /// It says what a field of the writer's would: not the number of a note, which goes with the words that call it.
+    pub fn is_field(&self) -> bool {
+        !matches!(self, Late::Call(_) | Late::Sign(_))
+    }
 }
 
 /// Which of the elements that something stands under is meant.
@@ -273,7 +284,7 @@ impl<'a> Reader<'a> {
     }
 
     /// Puts in the place of what only the pages can say.
-    fn late(&self, ready: &mut Ready, instead: &str, late: Late, look: &Arc<Look>, here: &mut Here) {
+    pub(super) fn late(&self, ready: &mut Ready, instead: &str, late: Late, look: &Arc<Look>, here: &mut Here) {
         ready.field(instead, late, look, here.source, Came::Thing);
         here.fresh = false;
     }

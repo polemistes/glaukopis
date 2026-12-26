@@ -2,7 +2,7 @@ use serde_json::json;
 use typst::model::Destination;
 
 use super::book::Book;
-use super::feet_tests::note;
+use super::feet_tests::{note, noted};
 use super::figure_tests::shot;
 use super::flow_tests::{look_at, prose, say, small};
 use super::leads::NOWHERE;
@@ -10,14 +10,14 @@ use super::source::{self, Kind, Spot};
 use crate::read::design::Design;
 use crate::read::fields::Late;
 use crate::read::reading::{Place, Step, What};
-use crate::read::reading_tests::{of, read_in, section};
+use crate::read::reading_tests::{of, read_in, section, with_boxed};
 use crate::read::ready::{Came, Ready, To};
 use crate::tell::drawing::pressed;
 use crate::tell::map::{self, Found, Leads, MapLine};
 use crate::tell::map_tests::maps_are_right;
 use crate::tell::told::{Trouble, told};
 use glaukopis_document::fixtures::{cite, count, field, field_of, loose, para, reference, text};
-use glaukopis_document::{Block, Document, Inline, RefForm, Says, Section};
+use glaukopis_document::{Block, Document, Inline, NotePlace, RefForm, Says, Section};
 
 fn page_of(target: &str) -> Inline {
     Inline::CrossRef { target: target.into(), form: RefForm::Page }
@@ -505,4 +505,170 @@ fn what_stands_in_several_texts_is_counted_in_the_order_of_the_pages() {
     // The one furthest up on the page first, and what is spoken of has the number that it has there.
     assert_eq!(said(false), ("1. 5. 6. 4. 2. 3.".into(), "Figure 6 and more.".into()));
     assert_eq!(said(true).0, "1. 2. 3. 1. 1. 2.");
+}
+
+/// The numbers of the notes on each page, by the number of each in the document: where they are called, and before their
+/// own text.
+type Numbered = Vec<(usize, String)>;
+
+fn notes_said(book: &Book) -> Vec<(Numbered, Numbered)> {
+    let mut out = vec![Default::default(); book.pages.len()];
+    for at in source::all_put(&book.pages) {
+        let (running, of) = (&book.running[at.page], at.put.of);
+        let ready = match &at.put.what {
+            super::flow::Stands::Line(line) => match running.put_in(&book.flow, of, line, &at.of.name) {
+                Some((set, line)) => (set.ready.clone(), line.start..line.end),
+                None => continue,
+            },
+            super::flow::Stands::Sign => {
+                // That of a note at the end is known as it is read.
+                let Some((sign, on)) = running.sign(&book.flow, of, &at.of.name) else { continue };
+                // It ends where what stands in its stead would.
+                assert!((sign.width + on - book.flow.sign(of).unwrap().width).abs() < 1e-9);
+                (sign.set.ready.clone(), 0..sign.set.ready.text.len())
+            }
+            _ => continue,
+        };
+        let page: &mut (Numbered, Numbered) = &mut out[at.page];
+        for (range, to) in
+            ready.0.links.iter().filter(|link| ready.1.start <= link.0.start && link.0.end <= ready.1.end)
+        {
+            let said = ready.0.text[range.clone()].to_owned();
+            match to {
+                To::Note(note) => page.0.push((*note, said)),
+                To::Call(note) => page.1.push((*note, said)),
+                _ => {}
+            }
+        }
+    }
+    out
+}
+
+/// A document of some pages with many notes: some long, one longer than a page has room for, some within others, one in a caption, and one set to the end.
+fn with_notes() -> Document {
+    let mut blocks: Vec<Block> = (0..14)
+        .map(|n| noted(40 + n * 13 % 50, n, &[(3, if n == 10 { 420 } else { 4 + n * 47 % 130 }), (9, 5), (20 + n, 3)]))
+        .collect();
+    let within = vec![text("As is said"), note(4, 3), text(" elsewhere.")];
+    blocks.insert(3, para(vec![text("The owl"), Inline::Footnote { content: within, place: None }, text(" flies.")]));
+    let at_end = Inline::Footnote { content: vec![text("At the end.")], place: Some(NotePlace::End) };
+    blocks.insert(5, para(vec![text("The other"), at_end, text(" does not.")]));
+    blocks.insert(8, shot(60, None, None, "An owl"));
+    let mut doc = of(blocks);
+    // What is said of the image stands in the row after it.
+    let Block::Paragraph { content, .. } = &mut doc.sections[0].blocks[9] else { panic!() };
+    content.push(note(5, 4));
+    doc
+}
+
+#[test]
+fn notes_are_counted_from_1_on_every_page_that_they_are_called_on() {
+    let doc = with_notes();
+    let apart = json!({"note": {"signApart": true, "signRoom": 4, "indentStart": 14, "indentFirst": 0}});
+    let marks = json!({"note": {"sign": "*"}, "note-call": {"raise": 0}});
+    let margin = json!({"notes": {"carries": "notes", "by": "line", "outer": -88, "width": 80}});
+    let ways = [
+        ("plain", json!({}), json!({})),
+        ("apart", apart, json!({})),
+        ("marks", marks, json!({"text": {"columns": 2, "gap": 12}})),
+        ("margin", json!({}), margin),
+    ];
+    for (name, styles, boxes) in ways {
+        let mut design = small(260.0, 340.0, styles);
+        say(&mut design, json!({"outer": 100, "width": 360, "boxes": boxes}));
+        design.notes.again = serde_json::from_value(json!("page")).unwrap();
+        let book = made(&doc, &design);
+        look_at(&book.flow, &book.pages, &design, &format!("notes-by-page-{name}"));
+        maps_are_right(&doc, &book);
+        let said = notes_said(&book);
+        let notes = &book.flow.read.notes;
+        let written = |n: usize| {
+            if name == "marks" { ["*", "†", "‡", "§"][n % 4].repeat(n / 4 + 1) } else { (n + 1).to_string() }
+        };
+        let mut numbers = std::collections::BTreeMap::new();
+        for (calls, _) in &said {
+            let mut calls: Numbered = calls.iter().filter(|(note, _)| notes[*note].at_end.is_none()).cloned().collect();
+            calls.sort();
+            for (n, (note, said)) in calls.into_iter().enumerate() {
+                assert_eq!(said, written(n), "{name}: note {note}");
+                assert!(numbers.insert(note, said).is_none(), "{name}: note {note} is called once");
+            }
+        }
+        assert_eq!(numbers.len(), notes.iter().filter(|note| note.at_end.is_none()).count(), "{name}");
+        // Before its own text it has the number that it is called by, on whatever page that is.
+        let before: std::collections::BTreeMap<usize, String> =
+            said.iter().flat_map(|(_, signs)| signs).filter(|(n, _)| notes[*n].at_end.is_none()).cloned().collect();
+        assert_eq!(before, numbers, "{name}");
+        let several = said.iter().filter(|(calls, _)| calls.len() > 1).count();
+        assert!(several > 2, "{name}: {several} of {}", said.len());
+        // Some go on on the next page, and are not counted there.
+        let on = |n: &usize| said.iter().position(|(calls, _)| calls.iter().any(|call| call.0 == *n)).unwrap();
+        let lines = source::all_put(&book.pages).filter_map(|at| Some((book.flow.note(at.put.of)?, at.page)));
+        assert!(lines.filter(|(n, page)| on(n) < *page).count() > 0, "{name}");
+    }
+}
+
+#[test]
+fn a_note_more_on_a_page_has_the_others_there_counted_anew_and_none_on_another() {
+    let mut doc = with_notes();
+    let mut design = small(260.0, 340.0, json!({}));
+    design.notes.again = serde_json::from_value(json!("page")).unwrap();
+    let mut book = made(&doc, &design);
+    let stamps = |book: &Book| told(book, &[]).pages.iter().map(|page| page.stamp).collect::<Vec<_>>();
+    let before = stamps(&book);
+    // The last paragraph but one comes to call one more.
+    let last = doc.sections[0].blocks.len() - 2;
+    let Block::Paragraph { content, .. } = &mut doc.sections[0].blocks[last] else { panic!() };
+    content.insert(1, note(3, 8));
+    book.follow(read_in(&doc, &design, "chicago-author-date"));
+    let after = stamps(&book);
+    let first = before.iter().zip(&after).position(|(a, b)| a != b).unwrap();
+    assert!(first > 1 && first + 3 >= after.len(), "{first} of {}", after.len());
+    let new = made(&doc, &design);
+    assert!(book.pages == new.pages && book.running == new.running);
+    assert_eq!(told(&book, &[]), told(&new, &[]));
+}
+
+#[test]
+fn a_note_in_what_is_the_same_on_every_page_is_counted_there_on_each() {
+    let mut doc = with_boxed(&with_notes(), &[("head", "{title}"), ("line", "The owls")]);
+    for (nth, words) in [(0, 2), (1, 3)] {
+        let Block::Paragraph { content, .. } = &mut doc.boxed[nth].blocks[0] else { panic!() };
+        (0..words).for_each(|n| content.push(note(2, n)));
+    }
+    let mut design = small(260.0, 340.0, json!({"note": {"signApart": true}}));
+    let head = |id: &str, top: i32| json!({"carries": {"element": id}, "same": true, "top": top, "height": 90});
+    say(
+        &mut design,
+        json!({"top": 230, "height": 560, "boxes": {"head": head("head", -210), "line": head("line", -110)}}),
+    );
+    design.notes.again = serde_json::from_value(json!("page")).unwrap();
+    let book = made(&doc, &design);
+    maps_are_right(&doc, &book);
+    for (page, running) in book.pages.iter().zip(&book.running) {
+        let said = |name: &str| {
+            let there = page.boxes.iter().find(|of| &*of.name == name).unwrap();
+            let super::paging::Holds::Same(same) = &there.holds else { panic!("{:?}", there.holds) };
+            let set = same.set(&book.flow, there, running)?;
+            let mut words = Vec::new();
+            for put in set.of.holds.pieces().iter().flat_map(|piece| &piece.filled.things) {
+                match (&put.what, set.flow.sign(put.of)) {
+                    (super::flow::Stands::Line(line), _) => {
+                        words.push(set.flow.text(put.of).unwrap().ready.text[line.start..line.end].to_owned());
+                    }
+                    (super::flow::Stands::Sign, Some(sign)) => words.push(sign.set.ready.text.clone()),
+                    _ => {}
+                }
+            }
+            Some(words)
+        };
+        // What has nothing to say of the page is not there, with notes or without.
+        assert_eq!(said("head"), None);
+        let line = said("line").unwrap();
+        assert_eq!(
+            (line[0].as_str(), line.iter().filter(|of| ["1", "2", "3"].contains(&of.as_str())).count()),
+            ("The owls123", 3),
+            "{line:?}"
+        );
+    }
 }

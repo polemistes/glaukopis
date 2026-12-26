@@ -319,9 +319,18 @@ pub struct Notes {
 pub enum DownTo {
     /// Every element so deep or less deep; 0 for none, but the document itself.
     Depth(u8),
+    /// Every page, which only the notes that stand on the page they are called on can be counted by: said as `page`.
+    Page(EveryPage),
     /// Every one of this level or of one over it, by its id, and what stands
     /// beside those and is of none, as a preface.
     Division(String),
+}
+
+/// The word that says every page, which no id is.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum EveryPage {
+    #[serde(rename = "page")]
+    Page,
 }
 
 impl Default for DownTo {
