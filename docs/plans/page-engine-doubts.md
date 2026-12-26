@@ -164,8 +164,6 @@ Found in the same notes. They are here only so as not to be lost.
     `crates/document/src/lib.rs`.
 97. **Danish, German, French, Italian, Japanese and Swedish each lack some 1,340 of the window's 5,710 words**, and the
     other languages more.
-98. **A check mark in two windows, and a box in the import of notes, may have the look of a citation found in a text**,
-    since they share its name in the code. Not looked at. Where: `found` in `src/app.css`.
 99. **The guide**: Help is turned off, and its script asks for a chapter that is gone. Where: `e2e/help.mjs`.
 100. **One test failed once beside others and passes alone**: that of which bibliographies are asked for again. Where:
      `made_tests.rs`.

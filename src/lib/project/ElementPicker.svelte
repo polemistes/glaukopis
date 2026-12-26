@@ -138,7 +138,7 @@
           {@const reason = reasonOf(f.id)}
           <!-- svelte-ignore a11y_click_events_have_key_events -->
           <div
-            class="row found"
+            class="row hit"
             class:chosen={f.id === chosen}
             class:refused={!!reason}
             role="option"
@@ -273,7 +273,7 @@
     min-width: 0;
     font-size: var(--text-sm);
   }
-  .found {
+  .hit {
     flex-direction: column;
     align-items: stretch;
     justify-content: center;
@@ -281,7 +281,7 @@
     min-height: 40px;
     padding: 3px 8px;
   }
-  .found .name {
+  .hit .name {
     flex: none;
   }
   .path {

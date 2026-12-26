@@ -197,7 +197,7 @@
     {#if looking}
       <div class="waiting" data-import-looking><Spinner size={18} /></div>
     {:else if look}
-      <div class="found" data-import-found data-kind={look.kind} data-notes={look.notes}>
+      <div class="chosen" data-import-found data-kind={look.kind} data-notes={look.notes}>
         <div class="kind">{t('notebook-import-kind', { kind: look.kind })}</div>
         <div class="name selectable" title={chosen ?? undefined}>{look.name}</div>
         <div class="facts">
@@ -274,7 +274,7 @@
     justify-content: center;
     padding: 24px 0;
   }
-  .found {
+  .chosen {
     padding: 10px 12px;
     border: 1px solid var(--line);
     border-radius: var(--radius-m);

@@ -318,7 +318,7 @@
         onblur={look}
       >
         {#snippet trailing()}
-          {#if found}<span class="found"><Check size={14} /></span>{/if}
+          {#if found}<span class="there"><Check size={14} /></span>{/if}
         {/snippet}
       </TextField>
       {#if found && !found.encrypted}
@@ -562,7 +562,7 @@
     color: var(--ink-2);
     line-height: 1.55;
   }
-  .found {
+  .there {
     display: inline-flex;
     color: var(--ok);
   }

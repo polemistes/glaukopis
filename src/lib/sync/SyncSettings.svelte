@@ -333,7 +333,7 @@
           onblur={look}
         >
           {#snippet trailing()}
-            {#if found}<span class="found"><Check size={14} /></span>{/if}
+            {#if found}<span class="there"><Check size={14} /></span>{/if}
           {/snippet}
         </TextField>
         <TextField
@@ -577,7 +577,7 @@
     grid-template-columns: 1fr 1fr;
     gap: 16px;
   }
-  .found {
+  .there {
     display: inline-flex;
     color: var(--ok);
   }
