@@ -90,6 +90,38 @@ async function serve(name, [width = '1440', height = '900']) {
   const down = (button = 0) => ({ type: 'pointerDown', button });
   const up = (button = 0) => ({ type: 'pointerUp', button });
 
+  /**
+   * The windows of the system that ask for a file are answered here, and never opened: one that stood open would not
+   * be seen in an image of the page, and would keep the page from hearing that a field was left. Where no file was
+   * given beforehand, none is chosen.
+   */
+  const answering = () =>
+    app.exec(
+      `if (window.__glaukopisHands) return;
+       const asked = window.fetch;
+       window.__glaukopisHands = { next: null, unanswered: false };
+       window.fetch = (address, options) => {
+         const of = window.__glaukopisHands;
+         const [, what] = /plugin:dialog\\|(open|save)$/.exec(decodeURIComponent(String(address?.url ?? address))) ?? [];
+         if (!what) return asked.call(window, address, options);
+         const path = of.next;
+         of.next = null;
+         of.unanswered = !path;
+         const many = path && what === 'open' && /"multiple":true/.test(typeof options?.body === 'string' ? options.body : new TextDecoder().decode(options?.body ?? new Uint8Array()));
+         return Promise.resolve(new Response(JSON.stringify(many ? [path] : path), { headers: { 'Tauri-Response': 'ok', 'Content-Type': 'application/json' } }));
+       };`,
+    );
+  /** What the one who makes the movements must know, and cannot see in an image of the page. */
+  const unseen = async () => {
+    const [unanswered, focused] = await app.exec(
+      'const of = window.__glaukopisHands; const was = !!of?.unanswered; if (of) of.unanswered = false; return [was, document.hasFocus()];',
+    );
+    return [
+      unanswered && 'the program asked for a file, and was told that none was chosen: give it with `file <path>` before the movement that asks',
+      !focused && 'the window has lost the focus, and what is typed may not be used: another window of the system may stand open. Close and open',
+    ].filter(Boolean);
+  };
+
   const does = {
     'there?': async () => 'yes',
     async look([file], from) {
@@ -164,25 +196,9 @@ async function serve(name, [width = '1440', height = '900']) {
         Number(x),
         Number(y),
       ),
-    // The windows of the system stand on no display of the program's own: the next that is asked for is answered so.
     async file([path], from) {
-      await app.exec(
-        `if (!window.__glaukopisHands) {
-           const asked = window.fetch;
-           window.__glaukopisHands = { next: null };
-           window.fetch = (address, options) => {
-             const of = window.__glaukopisHands;
-             const [, what] = /plugin:dialog\\|(open|save)$/.exec(decodeURIComponent(String(address?.url ?? address))) ?? [];
-             if (!what || !of.next) return asked.call(window, address, options);
-             const path = of.next;
-             of.next = null;
-             const many = what === 'open' && /"multiple":true/.test(typeof options?.body === 'string' ? options.body : new TextDecoder().decode(options?.body ?? new Uint8Array()));
-             return Promise.resolve(new Response(JSON.stringify(many ? [path] : path), { headers: { 'Tauri-Response': 'ok', 'Content-Type': 'application/json' } }));
-           };
-         }
-         window.__glaukopisHands.next = arguments[0];`,
-        resolve(from, path),
-      );
+      await answering();
+      await app.exec('window.__glaukopisHands.next = arguments[0];', resolve(from, path));
       return 'the next window that asks for a file gets it';
     },
     async close() {
@@ -206,12 +222,14 @@ async function serve(name, [width = '1440', height = '900']) {
       said = '';
       const [what, ...of] = words;
       try {
+        if (what !== 'close') await answering();
         if (!does[what]) throw new Error(`there is no ${what}: see the top of e2e/hands.mjs`);
         const came = await does[what](of, from);
         // What moved the pointer remembers what was done before, and after the wheel draws nothing more: it is let go of.
         await app.cmd('DELETE', '/actions').catch(() => {});
         if (what !== 'look' && what !== 'close') await sleep(250);
-        asked.end(`${typeof came === 'string' ? came : 'done'}\n`);
+        const more = what === 'close' ? [] : await unseen();
+        asked.end(`${[typeof came === 'string' ? came : 'done', ...more].join('\n')}\n`);
       } catch (error) {
         asked.end(`could not: ${error.message}\n`);
       }
