@@ -31,6 +31,7 @@ import type { Adjusting } from '../adjusting.svelte';
 import { newForBox } from '$lib/document/boxes';
 import { anotherImage, elementWith } from '../adding/picture';
 import { elementsOf } from '../boxes/contained';
+import { pageToDrawOn } from '../boxes/following';
 import { drawBox, type Rect } from '../drawn-boxes';
 import type { Pages } from '../pages.svelte';
 import type { Point, Taking } from '../taking.svelte';
@@ -441,7 +442,7 @@ export class Through implements BoxesOfText {
     this.over = null;
     if (!at) return;
     const { id, point, map, size, box } = at;
-    const name = box ? this.#give(map, box.name, id) : this.#draw(map, size, point, id);
+    const name = box ? this.#give(map, box.name, id) : await this.#draw(map, size, point, id);
     if (!name) return;
     await this.#pages.refresh();
     let on: BoxOn[] = [];
@@ -467,11 +468,13 @@ export class Through implements BoxesOfText {
   }
 
   /** Draws a box that contains an element, where it was dropped. */
-  #draw(map: PageMap, size: { width: number; height: number }, point: Point, id: string) {
-    const place = newBoxAt(map, size, point.x, point.y);
+  async #draw(map: PageMap, size: { width: number; height: number }, point: Point, id: string) {
+    const said = newBoxSaid(map, size, newBoxAt(map, size, point.x, point.y), id);
+    const on = await pageToDrawOn(this.#project, this.#at, this.#key, map, said.carries);
     let name: string | null = null;
     this.#adjusting.change(() => {
-      name = drawBox(this.#project, this.#at, map, newBoxSaid(map, size, place, id));
+      on.lay();
+      name = drawBox(this.#project, this.#at, on.map, said);
     });
     return name;
   }

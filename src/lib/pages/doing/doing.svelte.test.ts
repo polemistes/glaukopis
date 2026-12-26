@@ -570,7 +570,10 @@ const saidOf = ({ said }: There, name: string) =>
 /** The boxes that were drawn on the pages, by what is said of them, the last in front. */
 const drawn = ({ said }: There) =>
   said()
-    .adjusted.flatMap((one) => ('carries' in one.said ? [one.said as BoxSaid] : []))
+    .adjusted.map((one) => one.said)
+    // Those on a page with no text are of the design that it has alone.
+    .concat(Object.values(said().design).flatMap((one) => (one ? [one as BoxSaid] : [])))
+    .flatMap((one) => ('carries' in one ? [one as BoxSaid] : []))
     .sort((a, b) => Number(a.order) - Number(b.order));
 
 /** Copied: it is held, and nothing in the project is another. */

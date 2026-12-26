@@ -111,7 +111,7 @@ import type { About } from './told';
 import { optionChanged } from './choosing/changing.svelte';
 import { facedBy } from './sides';
 import { comesAgain, holdOnAll } from './boxes/again';
-import { canFollow, followText, laidByHand, stayOnPage } from './boxes/following';
+import { canFollow, followText, laidByHand, pageToDrawOn, stayOnPage } from './boxes/following';
 import { settingPath } from './boxes/in-design';
 import { keepInPlace, sheetOf } from './boxes/mirrored';
 import {
@@ -809,8 +809,14 @@ export class Adjusting {
     const map = await this.#pages.map(n);
     const page = this.#pages.pages[n - 1];
     if (!map || !page) return null;
+    const [project, at] = [this.#project, this.#at];
+    const { carries } = 'drawn' in carried ? (carried.drawn.said as BoxSaid) : carried.said;
+    const on = await pageToDrawOn(project, at, this.#pages.key, map, carries);
     let name: string | null = null;
-    this.change(() => (name = carryBox(this.#project, this.#at, carried, { map, page }, rect)));
+    this.change(() => {
+      on.lay();
+      name = carryBox(project, at, carried, { map: on.map, page }, rect);
+    });
     return name;
   }
 

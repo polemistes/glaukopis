@@ -30,6 +30,7 @@ import { readBody } from '$lib/project/model/text';
 import { putWritten } from '$lib/references/copying';
 import { newId } from '$lib/util/id';
 import { placeFor } from '../adding/picture';
+import { pageToDrawOn } from '../boxes/following';
 import { carriedOf, drawBox, drawnOf, inFront, placeSaid, roomOf, type Rect } from '../drawn-boxes';
 import { designPath, laying, ownDesignIn, writeFollowing, writeLaid } from '../laying';
 import { AWAY } from '../moving/placing';
@@ -291,9 +292,10 @@ async function lastOf({ pages }: On, map: PageMap, carries: BoxSaid['carries']):
 async function pasteThings(on: On, page: number, all: readonly (BoxHeld | ThingHeld)[]) {
   const { project, at, pages } = on;
   const held = clip.held!;
-  const map = await pages.map(page);
+  const there = await pages.map(page);
   const size = pages.pages[page - 1];
-  if (!map || !size) return null;
+  if (!there || !size) return null;
+  const { map, lay } = await pageToDrawOn(project, at, pages.key, there);
   const next = page < pages.pages.length ? await pages.map(page + 1) : null;
   const isBack = held.from.project === project && held.from.at === at && held.from.page === page;
   const times = isBack ? held.times + 1 : 0;
@@ -310,6 +312,7 @@ async function pasteThings(on: On, page: number, all: readonly (BoxHeld | ThingH
   );
   // One after another, so that each finds what was made before it: between the two marks they are one step of undo.
   project.checkpoint();
+  lay();
   making.begin(all);
   const free = (id: string) => !(id in pages.boxed);
   all.forEach((one, i) => {

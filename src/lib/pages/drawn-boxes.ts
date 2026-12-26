@@ -17,7 +17,8 @@
  *   what the box names nor the same on every page: the box stands on the page
  *   that has that letter, as all that is said of one page does, and so on the
  *   page that has the greater part of the text it was drawn beside (`letterOf`);
- * - *the document*, where the page has no letter: the first page.
+ * - *the document*, where the page has no letter: the first page. Any other page that has none is laid by
+ *   hand before the box is drawn (`pageToDrawOn` in `boxes/following.ts`).
  *
  * **On a page laid by hand** (`PageMap.own`) it is no adjustment: the page has
  * a design of its own, and the box is said there, as a box of the design,

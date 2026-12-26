@@ -6,10 +6,11 @@
  * Whoever calls it makes the step of undo.
  */
 
-import { pagesLay, type Laid, type PageMap } from '$lib/api/pages';
+import { pagesLay, type CarriesSaid, type Laid, type PageMap } from '$lib/api/pages';
 import { asStep } from '$lib/document/design-paths';
 import { sayDesignIn } from '$lib/document/designs';
 import type { Project } from '$lib/project/model/project.svelte';
+import { optionChanged } from '../choosing/changing.svelte';
 import { goneFrom, keptBy, type Carried } from '../drawn-boxes';
 import { designPath, laying, ownDesignIn, writeLaid } from '../laying';
 
@@ -52,6 +53,28 @@ export async function laidByHand(
   const laid = map.design ? await pagesLay(key, map.number, what) : null;
   const design = laid && ownDesignIn(laid);
   return design ? { laid, design } : null;
+}
+
+/**
+ * A page as a box is to be drawn on it: its map then, and what is to be done for that within the change that draws the
+ * box. A page with no text has nothing that the box could go with, and is laid by hand first, since the box would
+ * else be kept by the document, and stand on the first page (`keptBy`).
+ */
+export async function pageToDrawOn(
+  project: Project,
+  at: string,
+  key: string,
+  map: PageMap,
+  carries?: CarriesSaid,
+): Promise<{ map: PageMap; lay: () => void }> {
+  const as = { map, lay: () => {} };
+  if (map.own || map.number === 1 || optionChanged(project, at)) return as;
+  const by = keptBy(project, at, map, carries);
+  if (by.from || by.element !== at) return as;
+  const page = await laidByHand(key, map);
+  if (!page) return as;
+  const lay = () => void (page.laid && writeLaid(project, at, page.laid));
+  return { map: { ...map, own: true, design: page.design }, lay };
 }
 
 /** Has a box that follows the text always be on the page it is on now, in the design that this has alone. */

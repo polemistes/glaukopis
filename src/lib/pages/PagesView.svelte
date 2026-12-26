@@ -63,6 +63,7 @@
   import type { On } from './doing/things';
   import Panel from './panel/Panel.svelte';
   import { PanelState } from './panel/state.svelte';
+  import { pageToDrawOn } from './boxes/following';
   import { tellTheList } from './boxes/in-the-list.svelte';
   import { drawn } from './drawn';
   import { DrawnRound, isBare, isGround } from './drawn-round.svelte';
@@ -1150,8 +1151,10 @@
         const map = await pages.map(n);
         if (!map) return null;
         // One step of undo, as what is drawn by hand is.
+        const on = await pageToDrawOn(project, at, pages.key, map, said.carries);
         project.checkpoint();
-        const name = drawBox(project, at, map, said);
+        on.lay();
+        const name = drawBox(project, at, on.map, said);
         project.checkpoint();
         return name;
       },

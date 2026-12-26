@@ -13,7 +13,8 @@ vi.mock('$lib/api/pages', () => ({
 
 const { carriedOf, drawBox, drawnBy } = await import('../drawn-boxes');
 const { lineOf } = await import('../fixtures');
-const { canFollow, followText, laidByHand, stayOnPage } = await import('./following');
+const { canFollow, followText, laidByHand, pageToDrawOn, stayOnPage } = await import('./following');
+const { designSaidIn } = await import('$lib/document/designs');
 
 function setUp() {
   const project = new Project(null);
@@ -51,6 +52,25 @@ function setUp() {
 }
 
 describe('a box that one page alone has', () => {
+  it('is drawn in the design of its page where there is no text that it could go with, and not on the first page', async () => {
+    const { project, map } = setUp();
+    const bare = { ...map, number: 7, design: 'plate', boxes: [] };
+    const on = await pageToDrawOn(project, PROJECT, 'left', bare, 'nothing');
+    on.lay();
+    const said = { carries: 'nothing' as const, inner: 4, width: 90 };
+    const name = drawBox(project, PROJECT, on.map, said)!;
+    expect(drawnBy(project, name)).toBeUndefined();
+    const { design } = on.map;
+    expect(design).toMatch(/^page-/);
+    expect(designSaidIn(project, PROJECT)).toMatchObject({
+      [`pages/${design}`]: { own: true },
+      [`pages/${design}/boxes/${name}`]: said,
+    });
+    // The first page has none before it, and one with text has that.
+    for (const page of [{ ...bare, number: 1 }, map])
+      expect((await pageToDrawOn(project, PROJECT, 'left', page, 'nothing')).map).toBe(page);
+  });
+
   it('follows the text it was drawn beside, or is always on its page, with all that is said of it', async () => {
     const { project, one, map } = setUp();
     const said = { carries: 'nothing' as const, inner: 4, width: 90, empty: true };

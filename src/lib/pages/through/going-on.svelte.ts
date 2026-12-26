@@ -18,6 +18,7 @@ import type { Project } from '$lib/project/model/project.svelte';
 import { isDrawn, saidOf, type At } from '../adding/adding';
 import { Drawing } from '../adding/drawing.svelte';
 import type { Adjusting } from '../adjusting.svelte';
+import { pageToDrawOn } from '../boxes/following';
 import type { Rect } from '../drawn-boxes';
 import type { Pages } from '../pages.svelte';
 import type { Taking } from '../taking.svelte';
@@ -119,9 +120,12 @@ export class GoingOn extends Drawing {
     if (isDrawn(now.drawn)) {
       const drawn = saidOf('box', now.drawn, map, size);
       const there = await this.#orderOn(map, from.carries);
-      this.#done(map.number, from, () =>
-        goOnDrawn(this.#project, this.#at, from, { map, drawn, now: there }, this.#pages),
-      );
+      const on = await pageToDrawOn(this.#project, this.#at, this.#key, map, from.carries);
+      this.#done(map.number, from, () => {
+        on.lay();
+        const said = { map: on.map, drawn, now: there };
+        return goOnDrawn(this.#project, this.#at, from, said, this.#pages);
+      });
       return;
     }
     const box = (await this.#openOn(map, from)).findLast((one) => isIn(one, now.from));

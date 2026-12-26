@@ -16,6 +16,7 @@ import { t } from '$lib/i18n';
 import type { Project } from '$lib/project/model/project.svelte';
 import { notify } from '$lib/ui/toast.svelte';
 import type { Adjusting } from '../adjusting.svelte';
+import { pageToDrawOn } from '../boxes/following';
 import { drawBox } from '../drawn-boxes';
 import type { Pages } from '../pages.svelte';
 import { edgesOn, type Edges } from '../snapping';
@@ -142,14 +143,18 @@ export class Drawing {
     const map = await this.#pages.map(page);
     const size = this.#pages.pages[page - 1];
     const said = map && size && drawnSaid([run], map, size);
-    if (!said) return;
-    this.#made(page, map, said);
+    if (said) await this.#made(page, map, said);
   }
 
   /** A box is drawn, one step of undo, and taken once the pages have it. */
-  #made(page: number, map: PageMap, said: BoxSaid, bare = false) {
+  async #made(page: number, map: PageMap, said: BoxSaid, bare = false) {
+    const [project, at] = [this.#project, this.#at];
+    const on = await pageToDrawOn(project, at, this.#pages.key, map, said.carries);
     const made: { name?: string | null } = {};
-    this.#adjusting.change(() => (made.name = drawBox(this.#project, this.#at, map, said)));
+    this.#adjusting.change(() => {
+      on.lay();
+      made.name = drawBox(project, at, on.map, said);
+    });
     const { name } = made;
     if (name) this.#drawn = { name, page, said: this.#project.pagesChanged, bare };
   }
@@ -215,7 +220,8 @@ export class Drawing {
       return;
     }
     const said = saidOf(added, now.drawn, map, size);
-    this.#made(now.page, map, carries ? { ...said, carries } : said, added === 'box' && !carries);
+    const bare = added === 'box' && !carries;
+    await this.#made(now.page, map, carries ? { ...said, carries } : said, bare);
   }
 
   /** A picture is put into the text nearest to where it was drawn, and placed there; where there is no text, it is said. */
