@@ -91,10 +91,13 @@ try {
     at.y,
   );
   await app.waitFor('dialog [data-fact="words"]', 20000);
-  await app.waitFor('dialog [data-type] option[value="textbook"]', 8000);
-  await app.exec(
-    `const s = document.querySelector('dialog [data-type] select'); s.value = 'textbook'; s.dispatchEvent(new Event('change', { bubbles: true }));`,
-  );
+  await app.waitFor('dialog [data-type-choose]', 20000);
+  await sleep(300);
+  await app.click('dialog [data-type-choose]');
+  await app.waitFor('dialog [data-choosing] [data-type="textbook"]', 20000);
+  await app.click('dialog [data-choosing] [data-type="textbook"]');
+  await app.click('dialog [data-choosing-use]:not(:disabled)');
+  await app.waitGone('dialog [data-choosing]', 20000);
   // The numbers written into the names, *1. The sea*, are left out where that is checked, which it is not until it is.
   check('Leave out the numbers is not checked until the writer checks it', (await app.exec(`return document.querySelector('dialog [data-numbers] input[type=checkbox]')?.checked ?? null`)) === false);
   await app.click('dialog [data-numbers] input[type=checkbox]');

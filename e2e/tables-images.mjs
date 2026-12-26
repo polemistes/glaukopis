@@ -50,6 +50,11 @@ try {
   await app.view('text');
   await app.waitFor('.text-view figure.tabular td', 8000);
   await sleep(400);
+  // It is put where it is dropped in the text that is written in, and else at the end of that.
+  await app.exec(`document.querySelector('.text-view figure.tabular').closest('.section').querySelector('p').scrollIntoView({ block: 'center' })`);
+  await app.click('.text-view .section:has(figure.tabular) p');
+  await until('the text to be written in', () => app.exists('.text-view .ProseMirror.body figure.tabular, .text-view .ProseMirror.body table'));
+  await sleep(300);
   const cell = await app.exec(
     `const cells = [...document.querySelectorAll('.text-view figure.tabular td')], c = cells.find((one) => one.textContent.trim() === 'shells');
      c.scrollIntoView({ block: 'center' }); const r = c.getBoundingClientRect();
