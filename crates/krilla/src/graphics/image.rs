@@ -96,6 +96,8 @@ impl TryFrom<ColorSpace> for ImageColorspace {
 
 struct SampledRepr {
     color_channel: Vec<u8>,
+    /// The colours as a JPEG, which is written instead of them (a change of Glaukopis).
+    jpeg: Option<Vec<u8>>,
     alpha_channel: Option<Vec<u8>>,
     bits_per_component: BitsPerComponent,
 }
@@ -139,6 +141,12 @@ pub trait CustomImage: Hash + Clone + Send + Sync + 'static {
     fn icc_profile(&self) -> Option<&[u8]>;
     /// Return the color space of the image.
     fn color_space(&self) -> ImageColorspace;
+    /// Return the colors as a JPEG, of the same size and color space, to be
+    /// written as such with the alpha channel beside it; then the color channel
+    /// is not asked for. Not for a document that has inks. (A change of Glaukopis.)
+    fn jpeg(&self) -> Option<Vec<u8>> {
+        None
+    }
 }
 
 struct ImageMetadata {
@@ -290,6 +298,14 @@ impl Image {
 
         Ok(Self(Arc::new(ImageRepr {
             inner: Deferred::new(move || {
+                if let Some(jpeg) = image.jpeg() {
+                    return Ok(Repr::Sampled(SampledRepr {
+                        color_channel: Vec::new(),
+                        jpeg: Some(jpeg),
+                        alpha_channel: image.alpha_channel().map(deflate_encode),
+                        bits_per_component: image.bits_per_component(),
+                    }));
+                }
                 let bytes_per_component = (image.bits_per_component().as_u8() / 8) as u32;
                 let color_channel_len = bytes_per_component
                     * image.color_space().num_components() as u32
@@ -306,6 +322,7 @@ impl Image {
 
                 Ok(Repr::Sampled(SampledRepr {
                     color_channel: deflate_encode(color_channel),
+                    jpeg: None,
                     alpha_channel: image.alpha_channel().map(deflate_encode),
                     bits_per_component: image.bits_per_component(),
                 }))
@@ -334,6 +351,7 @@ impl Image {
 
                 Ok(Repr::Sampled(SampledRepr {
                     color_channel,
+                    jpeg: None,
                     alpha_channel,
                     bits_per_component,
                 }))
@@ -494,6 +512,9 @@ impl Image {
             let filter_stream = match (repr, &inked) {
                 (_, Some(inked)) => {
                     FilterStreamBuilder::new_from_deflated(inked).finish(&serialize_settings)
+                }
+                (Repr::Sampled(SampledRepr { jpeg: Some(jpeg), .. }), None) => {
+                    FilterStreamBuilder::new_from_jpeg_data(jpeg).finish(&serialize_settings)
                 }
                 (Repr::Sampled(s), None) => FilterStreamBuilder::new_from_deflated(&s.color_channel)
                     .finish(&serialize_settings),
@@ -658,6 +679,7 @@ fn decode_png(data: &[u8]) -> Result<Repr, String> {
 
     Ok(Repr::Sampled(SampledRepr {
         color_channel,
+        jpeg: None,
         alpha_channel,
         bits_per_component,
     }))
@@ -741,6 +763,7 @@ fn decode_gif(data: Data) -> Result<Repr, String> {
 
     Ok(Repr::Sampled(SampledRepr {
         color_channel,
+        jpeg: None,
         alpha_channel,
         bits_per_component,
     }))
@@ -797,6 +820,7 @@ fn decode_webp(data: Data) -> Result<Repr, String> {
 
     Ok(Repr::Sampled(SampledRepr {
         color_channel,
+        jpeg: None,
         alpha_channel,
         bits_per_component,
     }))

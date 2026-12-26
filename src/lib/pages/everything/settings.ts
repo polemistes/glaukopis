@@ -292,6 +292,9 @@ const HUNG = [
   ]),
   colour('ink'),
   share('opacity', { most: 1, step: 0.1 }),
+  // A colour of it that is seen through, picked in the image, and how near to that another goes with it.
+  colour('transparent', { none: NONE }),
+  share('tolerance', { most: 1 }),
   choice('captionAt', [
     ['under', 'adjust-caption-under'],
     ['over', 'adjust-caption-over'],

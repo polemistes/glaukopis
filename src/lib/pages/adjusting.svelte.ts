@@ -178,6 +178,8 @@ export class Adjusting {
   #since: { takes: number; dials: Map<DialId, Since> } = { takes: -1, dials: new Map() };
   /** Whether the panel beside the pages is shown: with nothing taken it is of the document. */
   whole = $state(false);
+  /** Which time something was taken it is that a colour is to be picked in, by a press on it (`images/picking.ts`). */
+  #picks = $state.raw(-1);
   /** The boxes that the text of the box that is taken runs through, as `through/` has them. */
   through = $state.raw<BoxesOfText | null>(null);
 
@@ -234,6 +236,13 @@ export class Adjusting {
   /** What is adjusted: what is taken, or the document where everything is shown and nothing is. */
   get now(): Taken | null {
     return this.#now;
+  }
+  /** Whether a colour of the image that is taken is waited for; and it is asked for, or no more. */
+  get picking(): boolean {
+    return this.#picks === this.#taking.takes;
+  }
+  pick(on: boolean) {
+    this.#picks = on ? this.#taking.takes : -1;
   }
   /** Where one of the ways to it stands on its page. */
   on(way: Way): There | undefined {

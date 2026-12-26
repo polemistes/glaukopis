@@ -72,6 +72,9 @@ out of the manifest):
     (`Metadata::serialize_xmp_metadata`);
   - `xmpMM:VersionID`, and `xmpMM:RenditionClass` as `default` rather than
     `proof` (`ChunkContainer::finish`, `src/chunk_container.rs`).
+- A `CustomImage` can give its colours as a JPEG (`CustomImage::jpeg`, `src/graphics/image.rs`), which is
+  written as it is, with how much is seen of each dot beside it: a photograph that is seen through in
+  places took many times the room as dots. Not for a document that is given inks.
 - `Font::postscript_name` is public (`src/text/font.rs`), so that a font that
   a standard refuses can be named.
 - A letter that is in no font, which a standard refuses, is said to be where

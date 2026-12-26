@@ -62,6 +62,10 @@ pub struct Standing {
     pub ink: String,
     /// How much of it shows, 1 for all; through the rest what is behind it is seen.
     pub opacity: f64,
+    /// A colour in it that is seen through, from its edges inwards (`cleared.rs`), and how near to that another may be
+    /// to go with it, in parts of how far black is from white.
+    pub transparent: Option<String>,
+    pub tolerance: f64,
     /// It is turned a quarter, and stands by itself on a page: a table or a picture that is wider
     /// than the text is.
     pub sideways: bool,
@@ -95,6 +99,8 @@ impl Default for Standing {
             tone: Tone::Own,
             ink: INK.into(),
             opacity: 1.0,
+            transparent: None,
+            tolerance: 0.1,
             sideways: false,
             around: Around::None,
             away: 12.0,
@@ -113,6 +119,7 @@ impl Design {
     pub fn standing(&self, said: &Said) -> Standing {
         let mut stands: Standing = settings::read(said);
         self.name_colour(&mut stands.ink);
+        stands.transparent.iter_mut().for_each(|of| self.name_colour(of));
         stands
     }
 }

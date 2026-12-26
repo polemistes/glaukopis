@@ -7,7 +7,7 @@
 
   interface Props {
     /** What is waited for, by which the scripts know it. */
-    id: 'tie' | 'go-on';
+    id: 'tie' | 'go-on' | 'colour';
     words: string;
     /** What the way out is called. */
     out: string;

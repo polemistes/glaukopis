@@ -1580,7 +1580,12 @@ beside its name, and **Fix** where it was asked for.
   or the heading goes over several columns.
 - **An image** can be cut to a height or a shape, with the part of it shown that you
   choose, and be printed in grey or in one colour. **Opacity**, among its colours, is how
-  much of it shows: at less than *100 %* what is behind it is seen through it. It says how
+  much of it shows: at less than *100 %* what is behind it is seen through it. **Transparent
+  colour**, there too, takes away the ground of an image, as the white about a thing that was photographed: press the
+  dropper beside it, and then that colour in the image on the page. From the edges of the image inwards all that is of the
+  colour is seen through, and what is shut in by other colours stays. **Tolerance** says how near to it a colour may be to go
+  too: more where something of the ground is left, less where something of the image itself goes. Text that goes along the
+  shape of the image follows what is left. A drawing (SVG) has no such ground to take away. The panel says how
   many dots to the inch it has at its size: for print some three hundred are wanted.
 - **A table, or an image that is too wide**, can be turned on its side on a page of its
   own.

@@ -417,6 +417,7 @@ Lengths are in points from the top left corner of the page, pages are counted fr
 | `moving/` | What is moved, by the pointer, the keys or to the middle of its page: boxes, to another page too, and an image of a text to a place of its own, or by its *Position*; a box made another size; the number of a heading off its name; how near text comes |
 | `through/` | An element or an image dragged onto the pages from beside them; the boxes a text runs through, their order, and another box that it goes on in |
 | `adding/` | Drawing a box, a picture, a line or a shape, and a shape point by point |
+| `images/` | A colour picked in an image on the page |
 | `shapes/` | The points of a shape, and what is done to them: `runs.ts` as plain functions; *Edit points* on the page |
 | `writing/` | Writing on the pages: the editor that is not seen, the cursor and what is marked, the keys that go by lines, copying, an element made in a box |
 | `designs/` | The design of a page, chosen or made |

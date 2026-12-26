@@ -12,6 +12,7 @@
   import AlignRight from '@lucide/svelte/icons/align-right';
   import Minus from '@lucide/svelte/icons/minus';
   import Pin from '@lucide/svelte/icons/pin';
+  import Pipette from '@lucide/svelte/icons/pipette';
   import Plus from '@lucide/svelte/icons/plus';
   import RotateCcw from '@lucide/svelte/icons/rotate-ccw';
   import type { CaptionSaid } from '$lib/document/captions';
@@ -305,6 +306,16 @@
         none={dial.none}
         onchange={fix}
       />
+      {#if dial.id === 'transparent'}
+        <IconButton
+          label={t('adjust-pick')}
+          size="sm"
+          active={adjusting.picking}
+          disabled={dial.off}
+          data-pick
+          onclick={() => adjusting.pick(!adjusting.picking)}><Pipette size={13} /></IconButton
+        >
+      {/if}
     {:else if dial.of === 'font'}
       <FontField
         {label}

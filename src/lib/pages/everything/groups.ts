@@ -38,6 +38,7 @@ import { isElsewhereAtLeft, mirrorSaid, sheetOf } from '../boxes/mirrored';
 import { designOf, withDesign, type InRow } from '../fields/in-row';
 import { panelsOf } from '../fields/panels';
 import { levelsAt } from '$lib/document/levels';
+import { rasterOf } from '../images/raster';
 import { isOpen } from '../shapes/runs';
 import { isPictureBox, stepOf, type Way } from '../ways';
 import { kebab, namesOf, SETTINGS, type Setting } from './settings';
@@ -159,13 +160,16 @@ export const GROUPS: Readonly<Record<Kind, readonly In[]>> = {
     group('', 'hungWidth stands around away captionAt fits'),
     group('sizes', 'hungWidth wide hungHeight'),
     group('shown', 'showX showY enlarged shape corners turn'),
-    group('tones', 'tone ink opacity'),
+    group('tones', 'tone ink opacity transparent tolerance'),
     set('caption'),
     group('room', 'before after apart'),
     group('place', 'across putOff sideways'),
     GROUND_CUT,
   ],
-  'boxed-picture': [group('', 'showX showY enlarged'), group('tones', 'tone ink opacity')],
+  'boxed-picture': [
+    group('', 'showX showY enlarged'),
+    group('tones', 'tone ink opacity transparent tolerance'),
+  ],
   table: [
     group('', 'hungWidth stands around away lines fits'),
     group('sizes', 'hungWidth wide stretch'),
@@ -655,6 +659,11 @@ function special(
     case 'continuedOnSays':
     case 'continuedFromSays':
       return lineSaid(id, look[id], about);
+    // A drawing has no dots that could be seen through.
+    case 'transparent':
+      return { off: !rasterOf(about.project, taken.way) };
+    case 'tolerance':
+      return { off: !look.transparent || !rasterOf(about.project, taken.way) };
     case 'panels':
       return { value: panelsOf(look.panels) };
     // A box stands in no more panels than its page has, or in the one it is said to.

@@ -10,6 +10,10 @@
 //! grain that dots cannot be packed by, and took many times the room. All
 //! others, as drawings and letters on a screen, are kept dot for dot.
 //!
+//! A photograph that a colour was taken from is no JPEG any more, since that
+//! says nothing of what is seen through. On a screen its colours are one again,
+//! and how much is seen of each stands beside them.
+//!
 //! Dots are in the file once, and shown wherever they stand. A drawing is
 //! drawn where it first stands as all else on the page is, and from the second
 //! time on it is kept as one thing, which is in the file once. Of an anonymous
@@ -32,6 +36,7 @@ use typst::visualize::{ExchangeFormat, Image, ImageKind, RasterFormat, RasterIma
 use super::drawn::Drawing;
 use super::failed;
 use super::press::Press;
+use crate::read::cleared::is_photograph;
 use crate::read::letters;
 use glaukopis_base::error::Result;
 use glaukopis_base::pictures::without_details;
@@ -136,6 +141,8 @@ fn as_it_is(picture: &RasterImage, anonymous: bool, for_press: bool) -> Option<D
 
 /// How finely a photograph is written again in inks, of 100: as a camera has it at its best.
 const FINELY: u8 = 95;
+/// The same of one that is to be seen on a screen, where a colour was taken from it.
+const AS_GOOD: u8 = 90;
 
 /// A JPEG that is made the inks of a press, as a JPEG; none of what is no JPEG, or is larger than one can be.
 pub(super) fn photograph_in_inks(read: &Read) -> Option<Vec<u8>> {
@@ -268,6 +275,20 @@ impl CustomImage for Read {
 
     fn size(&self) -> (u32, u32) {
         self.dots().dimensions()
+    }
+
+    /// The colours of a photograph that has places where it is seen through; none for a press, which has them in its inks.
+    fn jpeg(&self) -> Option<Vec<u8>> {
+        let is_one = is_photograph(&self.0.picture) && self.0.press.is_none();
+        let (wide, high) = self.size();
+        let (wide, high) = (wide.try_into().ok().filter(|_| is_one)?, high.try_into().ok()?);
+        let mut out = Vec::new();
+        let mut encoder = jpeg_encoder::Encoder::new(&mut out, AS_GOOD);
+        encoder.set_sampling_factor(SamplingFactor::F_2_2);
+        encoder.set_optimized_huffman_tables(true);
+        let colours = if self.dots().color().has_color() { ColorType::Rgb } else { ColorType::Luma };
+        encoder.encode(&self.as_read(), wide, high, colours).ok()?;
+        Some(out)
     }
 
     /// What its colours mean, where its dots are as they were read; for a

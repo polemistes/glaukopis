@@ -408,6 +408,13 @@ adjust-tone-own = Its own colours
 adjust-tone-grey = Grey
 adjust-tone-ink = One colour
 adjust-ink = The colour
+# A colour of an image that is seen through, from its edges inwards; the button beside it picks it in the image on the page.
+adjust-transparent = Transparent colour
+    .also = background, remove, cut out, knock out, chroma key
+adjust-pick = Pick in the image
+# How near to it another colour is that goes with it, in per cent.
+adjust-tolerance = Tolerance
+    .also = background, remove, threshold
     .also = spot, duotone
 adjust-opacity = Opacity
     .also = transparency, see-through, fade

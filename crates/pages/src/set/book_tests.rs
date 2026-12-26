@@ -1742,7 +1742,9 @@ fn adjust(nearer: &mut Nearer, book: &Book, dice: &mut Dice, n: usize) -> String
                 2 => json!({"height": 30 + dice.next(120)}),
                 3 => json!({"height": by(dice, 30), "turn": dice.next(3) * 45}),
                 4 => json!({"showX": dice.next(2), "showY": 0.2, "enlarged": {"by": 0.5}}),
-                5 => json!({"tone": (["own", "grey", "ink"][dice.next(3)]), "ink": "#113355"}),
+                5 => {
+                    json!({"tone": (["own", "grey", "ink"][dice.next(3)]), "ink": "#113355", "transparent": "#142038"})
+                }
                 _ => json!({"sideways": dice.next(3) > 0}),
             };
             say(json!({"on": "picture", "said": said}));

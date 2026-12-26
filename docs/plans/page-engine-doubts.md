@@ -73,8 +73,8 @@ Of 23 and 24 the owner makes a plan of their own later.
 
 ## Pictures, tables and formulas
 
-41. **A picture on a white ground has that ground for its outline**, so that text goes round the whole square. Only a
-    picture that can be seen through has an outline of its own. Where: `picture.rs`.
+41. **A drawing (SVG) on a white ground has that ground for its outline**, and no colour of it can be made transparent, since
+    that is done dot by dot. Where: `cleared.rs`.
 43. **The width of letters cannot be said of a cell**, since *Width* is the column's there. Where: `Celled` in
     `cells.rs`.
 45. **A text that goes on into a narrower box, with a table made for the wider one**, might stand past the narrower.

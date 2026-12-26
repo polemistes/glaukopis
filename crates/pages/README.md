@@ -183,7 +183,7 @@ begins to ask for something. What the rest of the engine asks for is `pub(crate)
 | `standing.rs`, `kept.rs` | How a picture or a table is to stand; the paragraphs that go along with it |
 | `cells.rs` | How a table is ruled; what is said of columns, rows and cells |
 | `fields.rs` | What fields say, and what they count: what is known as the document is read, and what waits for the pages |
-| `picture.rs`, `toned.rs` | A picture read and cut to its room, and how much of it shows, which the drawing and the PDF read from the name of the group it is in; made grey or of one ink |
+| `picture.rs`, `cleared.rs`, `toned.rs` | A picture read and cut to its room, and how much of it shows, which the drawing and the PDF read from the name of the group it is in; without a colour that is seen through; made grey or of one ink |
 | `formula.rs` | Formulas, set by Typst each as one whole thing, in the font that the design has for them |
 
 **Setting**, `set/`: pages of it.

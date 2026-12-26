@@ -25,6 +25,7 @@ use super::adjusting::{
 use super::asked::Answers;
 use super::carried::{How, Pages, Settled, Taken, figures, once_for_each, settle};
 use super::cells::{self, Own, Parts, Ruled, TABLE};
+use super::cleared::Cleared;
 use super::counting::{Counted, Sign, Written};
 use super::design::{After, AuthorsAt, Design, DownTo, Shown as NumberShown, Together};
 use super::ends::{End, Ending};
@@ -1861,12 +1862,12 @@ impl<'a> Reader<'a> {
                 let mut wide = (1..100).contains(width).then(|| f64::from(*width) / 100.0);
                 let by_hand = self.adjusting.whole(On::Picture, place);
                 let (look, stands, _) = self.standing(FIGURE, (*align, *wrap, &mut wide), &by_hand);
-                let toned = Toned::of(&stands);
+                let made = (Cleared::of(&stands), Toned::of(&stands));
                 let own = OwnWidth::of(&by_hand, &stands);
                 let picture = Picture {
                     id: id.clone(),
                     file: file.clone(),
-                    seen: self.pictures.and_then(|folder| picture::load(folder, file, &extension, alt, toned)),
+                    seen: self.pictures.and_then(|folder| picture::load(folder, (file, &extension), alt, made)),
                     name: name.clone(),
                     alt: alt.clone(),
                     wide,

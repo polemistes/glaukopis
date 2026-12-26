@@ -387,6 +387,8 @@ pages-box-next = Next
 pages-between = Line between boxes
 # Over the pages, after Go on in another box is pressed: the box is waited for.
 pages-go-on-press = Press a box, or draw a new one
+# Over the pages, while the colour is waited for that is to be transparent in an image.
+pages-pick-press = Press a colour in the image
 
 ## On which of its pages a box is that comes on many.
 

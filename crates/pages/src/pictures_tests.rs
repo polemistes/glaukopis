@@ -6,7 +6,7 @@ use std::path::Path;
 use serde_json::{Value, json};
 use typst::visualize::ImageKind;
 
-use super::page_tests::{STYLE, design, figure, figure_with, gallery, in_box, nothing_is_lost};
+use super::page_tests::{STYLE, design, figure, figure_with, gallery, in_box, keep, nothing_is_lost};
 use crate::read::adjusting::Nearer;
 use crate::read::design::Design;
 use crate::read::picture::Framed;
@@ -16,7 +16,7 @@ use crate::read::sheet::Rect;
 use crate::set::book::Book;
 use crate::set::feet_tests::{note, noted};
 use crate::set::flow::{Of, Put, Stands};
-use crate::set::flow_tests::{look_at, prose, say};
+use crate::set::flow_tests::{look_at, prose, put_to_look_at, say, written};
 use crate::set::paging::Page;
 use crate::set::source::{self, Kind, Spot};
 use crate::set::table_tests::table;
@@ -92,6 +92,60 @@ fn what_is_said_of_one_of_some_pictures_beside_each_other_is_said_of_that_alone(
     assert_eq!(told(&book, &[]).asleep, Vec::<String>::new());
 }
 
+#[test]
+fn a_photograph_without_its_ground_is_seen_on_the_page_and_has_the_text_go_round_it() {
+    // A pear on a white table, with a little noise, as a camera has it.
+    let photograph = image::RgbImage::from_fn(1500, 1200, |x, y| {
+        let (a, b) = ((f64::from(x) - 750.0) / 1500.0, (f64::from(y) - 600.0) / 1500.0);
+        let wide = 0.17 + 0.16 * (b + 0.1).clamp(0.0, 0.3) * 2.0;
+        let far = (a / wide).hypot((b - 0.02) / 0.36);
+        let much = ((1.0 - far) * 60.0 + 0.5).clamp(0.0, 1.0);
+        let noise = f64::from((x * 7919 + y * 104_729) % 7) - 3.0;
+        let light = 1.0 - far * 0.45 + a;
+        let of = |ink: f64| (250.0 + (ink * light - 250.0) * much + noise).round().clamp(0.0, 255.0) as u8;
+        image::Rgb([of(190.0), of(200.0), of(60.0)])
+    });
+    let mut bytes = std::io::Cursor::new(Vec::new());
+    photograph.write_to(&mut bytes, image::ImageFormat::Jpeg).unwrap();
+    let as_file = bytes.get_ref().len();
+    let folder = tempfile::tempdir().unwrap();
+    let pear = keep(folder.path(), bytes.into_inner(), "jpg");
+    let of = |more: Value| {
+        let boxed = json!({"carries": {"element": "seen"}, "outer": -10, "top": 40, "width": 190, "height": 152, "away": 8, "order": 1});
+        let mut page = json!({"width": 380, "height": 420, "outer": 40, "ground": "#c8d8e8", "boxes": {"seen": boxed}});
+        page["boxes"]["text"] = json!({"columns": 1});
+        let mut style = json!({"figure": {"transparent": "#fafafa", "tolerance": 0.06}});
+        style["figure"].as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
+        let d = design(json!({"pages": {"text": page}, "styles": style}));
+        let hidden = glaukopis_document::Section { depth: 1, ..section("seen", 1, "", vec![figure(&pear, "")]) };
+        let doc = Document { sections: vec![section("e1", 1, "", vec![prose(330, 2)]), hidden], ..Document::default() };
+        let book = book(&doc, &d, json!([]), folder.path());
+        maps_are_right(&doc, &book);
+        (book, d)
+    };
+    let narrowest = |book: &Book| {
+        let there = source::all_put(std::slice::from_ref(&book.pages[0]));
+        let lines = there.filter(|at| matches!(at.put.of, Of::Item(0)) && at.of.name.as_ref() == "text");
+        let widths =
+            lines.filter_map(|at| if let Stands::Line(line) = &at.put.what { Some(line.room.width) } else { None });
+        widths.collect::<Vec<_>>()
+    };
+    let (whole, d) = of(json!({"transparent": null}));
+    let (cleared, dc) = of(json!({}));
+    // Beside the whole of it the lines are alike, and beside what is left of it each has as much as there is.
+    let alike =
+        |widths: Vec<f64>| widths.iter().map(|w| w.round() as i64).collect::<std::collections::BTreeSet<_>>().len();
+    assert!(alike(narrowest(&whole)) <= 2 && alike(narrowest(&cleared)) > 5, "{:?}", narrowest(&cleared));
+    // The file has its colours as a JPEG again, and what is seen of it beside them.
+    let size = |book: &Book, d: &Design| written(&book.flow, &book.pages, d).len();
+    let (as_it_was, now) = (size(&whole, &d), size(&cleared, &dc));
+    assert!(now < as_it_was + as_file / 2, "{as_file} in its file, {as_it_was} and {now} in the PDF");
+    put_to_look_at(&cleared.flow, &cleared.pages, &dc, "picture-cleared");
+    let (grey, dg) = of(json!({"tone": "grey", "opacity": 0.6}));
+    assert!(size(&grey, &dg) <= now);
+    put_to_look_at(&grey.flow, &grey.pages, &dg, "picture-cleared-grey");
+}
+
 /// A picture with the id that a box names it by, `f`.
 fn given(mut picture: Block) -> Block {
     match &mut picture {
@@ -156,6 +210,7 @@ fn a_page_has_another_stamp_where_anything_is_said_of_its_picture() {
         json!({"height": 100, "tone": "ink"}),
         json!({"height": 100, "tone": "ink", "ink": "#aa0000"}),
         json!({"height": 100, "sideways": true}),
+        json!({"height": 100, "transparent": "#142038", "tolerance": 0.2}),
     ]
     .map(stamp);
     for (n, one) in all.iter().enumerate() {

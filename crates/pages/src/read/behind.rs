@@ -54,7 +54,7 @@ impl Behind {
 
     /// The image itself, where its file is there; `folder` has the files of pictures.
     pub fn shown(&self, folder: Option<&Path>) -> Option<Shown> {
-        picture::load(folder?, &self.file, &self.extension, "", None)
+        picture::load(folder?, (&self.file, &self.extension), "", (None, None))
     }
 
     /// How it stands in a room that is cut to a shape.

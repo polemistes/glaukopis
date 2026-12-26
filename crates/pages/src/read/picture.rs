@@ -1,4 +1,5 @@
-//! Pictures as they are put on a page: read from their files once, made grey
+//! Pictures as they are put on a page: read from their files once, without a
+//! colour that is to be seen through (`cleared.rs`), made grey
 //! or of one ink where that is said (`toned.rs`), cut to what shows them, and
 //! turned. Of one that is seen through in places, what is seen of it has an
 //! outline, which text can go along.
@@ -15,6 +16,7 @@ use typst::syntax::Span;
 use typst::utils::PicoStr;
 use typst::visualize::{ExchangeFormat, Image, ImageKind, RasterFormat, RasterImage};
 
+use super::cleared::Cleared;
 use super::letters;
 use super::shapes::{Shape, Side, sides_through, turned};
 use super::sheet::{Fit, Rect};
@@ -45,7 +47,8 @@ pub struct Shown {
     pub image: Image,
     /// Its height in parts of its width.
     pub tall: f64,
-    /// As it is in its file, whatever colours it was made: that is what it is seen to be.
+    /// As it is in its file, without a colour that is seen through, whatever colours it was made: that is what it is
+    /// seen to be.
     own: Image,
     seen: Arc<OnceLock<Seen>>,
 }
@@ -86,16 +89,22 @@ impl PartialEq for Shown {
     }
 }
 
-/// Reads a picture from the folder it is kept in, made of other colours where
-/// that is said; nothing where there is no such file, or none that can be
+/// Reads a picture from the folder it is kept in, without a colour and made of
+/// others where that is said; nothing where there is no such file, or none that can be
 /// shown. A file is what its name says, and so it is read once, and made of
 /// other colours once for each that it is to have.
-pub fn load(folder: &Path, hash: &str, extension: &str, alt: &str, toned: Option<Toned>) -> Option<Shown> {
-    type Known = HashMap<(PathBuf, Option<Toned>), Option<(ImageKind, Arc<OnceLock<Seen>>)>>;
+pub fn load(
+    folder: &Path,
+    (hash, extension): (&str, &str),
+    alt: &str,
+    (cleared, toned): (Option<Cleared>, Option<Toned>),
+) -> Option<Shown> {
+    type Key = (PathBuf, Option<Cleared>, Option<Toned>);
+    type Known = HashMap<Key, Option<(ImageKind, Arc<OnceLock<Seen>>)>>;
     static READ: OnceLock<Mutex<Known>> = OnceLock::new();
     let file = glaukopis_base::pictures::file_of(folder, hash)?;
     let known = READ.get_or_init(Default::default);
-    let once = |key: (PathBuf, Option<Toned>), make: &dyn Fn() -> Option<(ImageKind, Arc<OnceLock<Seen>>)>| {
+    let once = |key: Key, make: &dyn Fn() -> Option<(ImageKind, Arc<OnceLock<Seen>>)>| {
         let there = known.lock().unwrap_or_else(|e| e.into_inner()).get(&key).cloned();
         there.unwrap_or_else(|| {
             let made = make();
@@ -107,13 +116,17 @@ pub fn load(folder: &Path, hash: &str, extension: &str, alt: &str, toned: Option
             made
         })
     };
-    let (own, seen) = once((file.clone(), None), &|| {
+    let read = once((file.clone(), None, None), &|| {
         let read = std::fs::read(&file).map_err(|e| e.to_string()).and_then(|bytes| kind_of(bytes, extension));
         let kind = read.inspect_err(|e| tracing::warn!("a picture could not be read: {e}")).ok();
         kind.map(|kind| (kind, Arc::default()))
     })?;
+    let (own, seen) = match cleared {
+        Some(of) => once((file.clone(), cleared, None), &|| Some((of.made(&read.0), Arc::default())))?,
+        None => read,
+    };
     let kind = match toned {
-        Some(toned) => once((file, Some(toned)), &|| Some((toned.made(&own), seen.clone())))?.0,
+        Some(toned) => once((file, cleared, Some(toned)), &|| Some((toned.made(&own), seen.clone())))?.0,
         None => own.clone(),
     };
     let alt = Some(alt.trim()).filter(|a| !a.is_empty()).map(Into::into);

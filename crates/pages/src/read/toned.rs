@@ -18,6 +18,7 @@ use resvg::usvg::WriteOptions;
 use typst::foundations::Bytes;
 use typst::visualize::{Color, ExchangeFormat, ImageKind, RasterFormat, RasterImage};
 
+use super::cleared::{as_it_was, is_photograph};
 use super::colour;
 use super::letters;
 use super::standing::{Standing, Tone};
@@ -85,6 +86,8 @@ impl Toned {
         let lossy = own.format() == RasterFormat::Exchange(ExchangeFormat::Jpg);
         let (bytes, format) = match self {
             Toned::Grey if !image.color().has_color() => return Ok(own.clone()),
+            // One that a colour was taken from is known for a photograph still.
+            Toned::Grey if is_photograph(own) => return as_it_was(image.to_luma_alpha8().into(), own),
             Toned::Grey if image.color().has_alpha() => (png(&image.to_luma_alpha8().into())?, ExchangeFormat::Png),
             Toned::Grey => written(&image.to_luma8().into(), lossy)?,
             Toned::Ink([r, g, b, shows]) => {
@@ -159,7 +162,7 @@ impl Toned {
     }
 }
 
-fn png(image: &DynamicImage) -> Result<Vec<u8>, String> {
+pub(super) fn png(image: &DynamicImage) -> Result<Vec<u8>, String> {
     let mut out = Cursor::new(Vec::new());
     let encoder = PngEncoder::new_with_quality(&mut out, CompressionType::Fast, FilterType::Adaptive);
     image.write_with_encoder(encoder).map_err(|e| e.to_string())?;

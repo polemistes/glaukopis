@@ -9,6 +9,7 @@ pub(crate) mod carried;
 pub(crate) mod cells;
 #[cfg(test)]
 mod cells_tests;
+pub(crate) mod cleared;
 pub(crate) mod colour;
 pub(crate) mod counting;
 pub(crate) mod design;

@@ -9842,7 +9842,9 @@ export const pagesKnown: pages.SettingsKnown = {
       "showX": 0.5,
       "showY": 0.5,
       "sideways": false,
+      "tolerance": 0.1,
       "tone": "own",
+      "transparent": null,
       "turn": 0.0,
       "wide": 1.0,
       "width": null

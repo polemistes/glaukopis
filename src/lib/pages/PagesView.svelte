@@ -132,6 +132,7 @@
   import type { Adds } from './adding/adding';
   import { EditingPoints } from './shapes/points.svelte';
   import Points from './shapes/Points.svelte';
+  import { pickedAt } from './images/picking';
   import { isOpen } from './shapes/runs';
   import AllPages from './all/AllPages.svelte';
   import { AllShown } from './all/shown.svelte';
@@ -834,6 +835,7 @@
   function onpointerdown(event: PointerEvent, n: number) {
     if (event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey) return;
     if ((event.target as Element).closest('[data-edge], button, input')) return;
+    if (adjusting.picking) return;
     const point = pointAt(event, n);
     const map = pages.mapNow(n);
     if (!map) return;
@@ -880,8 +882,19 @@
     return () => window.removeEventListener('click', onclick, true);
   });
 
+  /** A colour is picked in the image that is taken; a press beside it leaves it asked for. */
+  async function pick(point: Point) {
+    const way = taking.taken;
+    const colour = await pickedAt(adjusting, pages, point);
+    const dial = colour && same(way, taking.taken) && adjusting.dialOf('transparent');
+    if (!dial) return;
+    adjusting.pick(false);
+    adjusting.fix(colour, dial);
+  }
+
   function onclick(event: MouseEvent, n: number) {
     const point = pointAt(event, n);
+    if (adjusting.picking) return void pick(point);
     if (ended && holds(ended, point)) return;
     if (event.shiftKey) void pressMore(point);
     else if (event.ctrlKey || event.metaKey) void followAt(point);
@@ -987,6 +1000,11 @@
   onMount(() => {
     const onkeydown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape' || event.defaultPrevented || !here()) return;
+      if (adjusting.picking) {
+        event.preventDefault();
+        adjusting.pick(false);
+        return;
+      }
       if (choosing.shown) {
         event.preventDefault();
         showChoosing(false);
@@ -1454,6 +1472,7 @@
               class:left={facing && atLeft(n, pages.sides)}
               class:right={facing && !atLeft(n, pages.sides)}
               class:text={taking.inText}
+              class:picking={adjusting.picking}
               role="img"
               aria-label={t('pages-page', { number: pages.pages[i].label || String(n) })}
               data-page={n}
@@ -1498,7 +1517,7 @@
                     written={writtenIn}
                     next={next.filter((way) => way.page === n)}
                   />
-                  {#if heldOn === n && !points.on}
+                  {#if heldOn === n && !points.on && !adjusting.picking}
                     <Edges {adjusting} {scale} />
                     <Dragged {adjusting} {taking} {scale} {moving} />
                   {/if}
@@ -1609,6 +1628,16 @@
         out={t('pages-tie-give-up')}
         onout={() => {
           tying.giveUp();
+          focus();
+        }}
+      />
+    {:else if adjusting.picking}
+      <Asked
+        id="colour"
+        words={t('pages-pick-press')}
+        out={t('common-cancel')}
+        onout={() => {
+          adjusting.pick(false);
           focus();
         }}
       />
@@ -1758,6 +1787,9 @@
      one is painted anew at every step of the scrolling. */
   .page.text {
     cursor: text;
+  }
+  .page.picking {
+    cursor: crosshair;
   }
   .page {
     contain: layout paint style;

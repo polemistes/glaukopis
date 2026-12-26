@@ -987,19 +987,22 @@ fn verse_has_its_numbers_and_the_words_of_the_margin_beside_it() {
     assert!(there[0].2 > 220.0 && there[1].2 < 0.0 && there[0].3 == there[1].3);
 }
 
+/// Puts the file of a picture into a folder as the library keeps it.
+pub(super) fn keep(folder: &Path, bytes: Vec<u8>, extension: &'static str) -> (String, &'static str) {
+    use sha2::Digest;
+    let hash: String = sha2::Sha256::digest(&bytes).iter().map(|b| format!("{b:02x}")).collect();
+    let stored = glaukopis_base::stored::path_for(&hash, &format!("picture.{extension}"));
+    let file = glaukopis_base::stored::absolute(folder, &stored).unwrap();
+    std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+    std::fs::write(file, bytes).unwrap();
+    (hash, extension)
+}
+
 /// Drawn pictures, a wide one and a tall one, in a folder as the library keeps its files.
 /// The last is round, and nothing is about it.
 pub(super) fn gallery() -> (tempfile::TempDir, [(String, &'static str); 4]) {
-    use sha2::Digest;
     let folder = tempfile::tempdir().unwrap();
-    let keep = |bytes: Vec<u8>, extension: &'static str| {
-        let hash: String = sha2::Sha256::digest(&bytes).iter().map(|b| format!("{b:02x}")).collect();
-        let stored = glaukopis_base::stored::path_for(&hash, &format!("picture.{extension}"));
-        let file = glaukopis_base::stored::absolute(folder.path(), &stored).unwrap();
-        std::fs::create_dir_all(file.parent().unwrap()).unwrap();
-        std::fs::write(file, bytes).unwrap();
-        (hash, extension)
-    };
+    let keep = |bytes: Vec<u8>, extension: &'static str| keep(folder.path(), bytes, extension);
     let sky = |width: u32, height: u32, warm: f32| {
         let mut image = image::RgbImage::new(width, height);
         for (x, y, pixel) in image.enumerate_pixels_mut() {

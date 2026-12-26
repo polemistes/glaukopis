@@ -115,7 +115,7 @@ pub(crate) fn say(design: &mut Design, more: Value) {
 }
 
 /// What each page says of itself, and the pages as a PDF.
-fn written(flow: &Flow, pages: &[Page], design: &Design) -> Vec<u8> {
+pub(crate) fn written(flow: &Flow, pages: &[Page], design: &Design) -> Vec<u8> {
     crate::tell::pdf::of(flow, pages, &running::of(flow, pages, design), &Default::default()).unwrap()
 }
 
@@ -695,6 +695,11 @@ fn a_novel_is_right() {
 /// Typst's, some pages of each, or all where they are put somewhere.
 pub(crate) fn look_at(flow: &Flow, pages: &[Page], design: &Design, name: &str) {
     crate::tell::pdf::tests::held_to_typst(flow, pages, &running::of(flow, pages, design), name);
+    put_to_look_at(flow, pages, design, name);
+}
+
+/// The same of what is written otherwise than Typst has it.
+pub(crate) fn put_to_look_at(flow: &Flow, pages: &[Page], design: &Design, name: &str) {
     let Some(to) = std::env::var_os("GLAUKOPIS_PAGES").filter(|to| !to.is_empty()) else { return };
     let pdf = written(flow, pages, design);
     std::fs::write(Path::new(&to).join(format!("{name}.pdf")), pdf).unwrap();
