@@ -52,6 +52,24 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
+describe('what is selected over several paragraphs', () => {
+  it('is left as it is by a key that gives a control character, as Escape, and a letter takes its place', () => {
+    const v = editor();
+    type(v, 'One');
+    v.dispatch(v.state.tr.split(v.state.selection.from));
+    type(v, 'Two');
+    const press = (charCode: number) => {
+      v.dispatch(v.state.tr.setSelection(TextSelection.create(v.state.doc, 2, 8)));
+      v.dom.dispatchEvent(
+        new KeyboardEvent('keypress', { charCode, bubbles: true, cancelable: true }),
+      );
+      return v.state.doc.textBetween(0, v.state.doc.content.size, ' / ');
+    };
+    expect([press(27), press(127)]).toEqual(['One / Two', 'One / Two']);
+    expect(press(97)).toBe('Oao');
+  });
+});
+
 describe('links', () => {
   it('lead to the web, to an address or within the document, and nowhere that runs', () => {
     for (const href of [

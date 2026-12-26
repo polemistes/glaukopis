@@ -130,6 +130,19 @@ function ids(): Plugin {
   });
 }
 
+/**
+ * A key that writes no letter is written as none. Escape closes a window that was opened from the text as it is pressed,
+ * and the text has the keys again before the web view tells which letter the key gives, which is a control character:
+ * ProseMirror would put that in the place of what is selected, where that is more than a paragraph.
+ */
+const noControls = (): Plugin =>
+  new Plugin({
+    props: {
+      handleKeyPress: (_view, { charCode }) =>
+        (charCode < 32 && charCode !== 13 && charCode !== 10) || charCode === 127,
+    },
+  });
+
 const dashes = [
   // Three hyphens make an em dash, two an en dash. The third hyphen finds the
   // en dash that the first two made.
@@ -402,6 +415,7 @@ export function bodyPlugins(schema: Schema, hooks: EditorHooks): Plugin[] {
   });
 
   return [
+    noControls(),
     passes(),
     inputRules({ rules: [...dashes, ...blockRules(schema)] }),
     kindKeys,
