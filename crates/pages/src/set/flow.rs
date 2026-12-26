@@ -1092,10 +1092,12 @@ impl Flow {
 
     /// Where the text of an element begins whose pages open with a thing, and
     /// whether that is to stand on the first of them: nothing does where
-    /// another element opens, or the writer ended the page at once.
+    /// another element opens, where what comes stands on other pages than this, as after an element with nothing in it, or
+    /// where the writer ended the page at once.
     pub(super) fn opened(&self, opening: usize) -> (At, Begins, bool) {
         let first = self.next(opening);
-        let here = first.is_some_and(|n| !matches!(self.blocks[n].kind, Kind::Break(_) | Kind::Opening(_)));
+        let is_other = |n: usize| matches!(self.blocks[n].kind, Kind::Break(_) | Kind::Opening(_)) || self.turns(n);
+        let here = first.is_some_and(|n| !is_other(n));
         match first.filter(|_| here) {
             Some(n) => (At::start(n), Begins::Text, true),
             None => {

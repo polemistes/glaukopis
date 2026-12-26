@@ -88,6 +88,24 @@ fn design_of(pages: &Value, row_: &[Value]) -> Design {
     row(pages.clone(), json!({"all": {"page": row_[0], "then": row_[1..]}}))
 }
 
+/// A part with pages of its own and nothing written on it yet, as the rights page of a book that is begun.
+#[test]
+fn an_element_with_nothing_on_its_page_has_that_and_what_comes_after_it_begins_where_that_is_to() {
+    let d = design(json!({
+        "others": ["rights"], "parts": {"rights": {"named": false}},
+        "uses": {"rights": {"begins": "page"}, "#b": {"begins": "right"}},
+    }));
+    let rights = |words: usize| Section { as_: Some("rights".into()), heading: None, ..told("r", 1, words) };
+    let book = |words: usize, first: usize| book(&doc(vec![told("a", 1, first), rights(words), told("b", 1, 10)]), &d);
+    // It is on the second page, at the left, and the next begins at the right: as where something is written there.
+    let begins = |book: &Book| stands_in(&book.flow, &book.pages, "b0 ")[0].clone();
+    assert_eq!([begins(&book(0, 10)), begins(&book(5, 10))], ["3.text", "3.text"]);
+    // On the third the page after that is left empty for it.
+    let long = book(0, 300);
+    let of = |n: usize| long.pages[n - 1].on.is_some();
+    assert!(of(3) && !of(2) && begins(&long) == "5.text", "{} {}", designs(&long), begins(&long));
+}
+
 #[test]
 fn what_stands_after_the_text_stands_after_all_of_its_chapters_too() {
     let text = || json!({"text": {"top": 0}});
