@@ -25,3 +25,16 @@ this file, they hold.
     where two texts could not be kept in step; the small pages show their folds; the search through all documents shows the
     numbers of chapters; undo takes back a state or a kind also where someone else has written in the element since; and a
     check mark has not the look of a citation found in a text.
+12. ***Notes to pages 12–30*** at the head of the pages with notes at the end: a field that says the first and the last page
+    that the notes on this page are called on.
+13. **The look of a paragraph that follows one of a certain kind**, said at such a paragraph itself: a large first letter after
+    an introduction, or no indent after a quotation.
+14. **All that can be said of letters can be said of those in a cell**, their width too.
+15. **Shapes that the writer draws.** A click puts a corner and a drag a curve; a click on the first point closes the shape, and
+    one on the last point ends it open, as a curved line. The points and curves of a shape can be moved, added and taken away
+    afterwards, of any shape, and so of what an image is cut to. A text in a shape follows it, and so does one that goes
+    round it. Built after the shapes of Galatsa (`packages/extensions/shape/`), which is the owner's own: its code may be
+    copied, and the folder is only read.
+16. **Arrowheads** at either end of a line.
+17. **A colour of an image made transparent**: the writer picks it in the image, and from the edges inwards it is seen through;
+    text that goes along the shape of the image follows what is left.
