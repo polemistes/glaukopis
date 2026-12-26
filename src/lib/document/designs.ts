@@ -114,6 +114,27 @@ export function designWithin(
   return within.length ? { ...of, changes: [...(of.changes ?? []), ...within] } : of;
 }
 
+/** Some changes laid over others, as those of an element over those of what it stands in: what is asked to be so much more is so much more than what is under it. */
+function laidOver(under: DesignChanges, over: DesignChanges): DesignChanges {
+  const byOf = (value: unknown) => (value as { by?: unknown } | null | undefined)?.by;
+  const out: Record<string, unknown> = { ...under };
+  for (const [path, value] of Object.entries(over)) {
+    const [was, by] = [out[path], byOf(value)];
+    const before = typeof was === 'number' ? was : byOf(was);
+    out[path] =
+      typeof by === 'number' && typeof before === 'number'
+        ? typeof was === 'number'
+          ? before + by
+          : { by: before + by }
+        : value;
+  }
+  return out as DesignChanges;
+}
+
+/** What is said within an element of its text, and not of the pages that this is on. */
+const ofText = (said: DesignChanges): DesignChanges =>
+  Object.fromEntries(Object.entries(said).filter(([path]) => !/^(pages|uses)\//.test(path)));
+
 /**
  * How the pages of the document of an element are to be made. It is read at
  * every making, and only the few elements that say something of their pages,
@@ -131,6 +152,17 @@ export function designAt(project: Project, at: string, document: Elements): Desi
       const said = id === at ? {} : project.withinSaid(id);
       if (Object.keys(said).length) within[id] = said;
       adjusted.push(...project.adjustedIn(id));
+    }
+    // What a box shows is a text of its own there, by itself: what it stands in in the document, as *Boxes*, is not over
+    // it on the pages, and what holds within that is said with what holds within it.
+    const inBoxes = new Set(document.boxed?.flatMap(({ element }) => element ?? []));
+    for (const id of saying.length ? inBoxes : []) {
+      const way = project.pathTo(id);
+      const over = way.slice(way.indexOf(at) + 1, -1);
+      if (over.some((one) => inBoxes.has(one))) continue;
+      const said = over.map((one) => ofText(project.withinSaid(one)));
+      const all = [...said, within[id] ?? {}].reduce(laidOver);
+      if (Object.keys(all).length) within[id] = all;
     }
     // One that a box shows is set by its own type there. Of its lines only what it says itself: what the
     // document it stands in says of its own is of its own text.

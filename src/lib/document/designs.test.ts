@@ -4,6 +4,7 @@ import type { HeldType } from '$lib/project/model/changing/held-types';
 import { leanDocument } from '$lib/project/model/document';
 import { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
+import { newForBox } from './boxes';
 import { designAt, designSaidIn, designWithin, sayDesignIn } from './designs';
 
 const type = (id: string, size: number): HeldType => ({
@@ -51,6 +52,32 @@ describe('how the pages of a document are asked for', () => {
       size({ by: 1 }),
       size({ by: -0.5 }),
     ]);
+  });
+
+  it('has what holds within an element that a boxed text stands in said within that text, which stands by itself on the pages', () => {
+    const { p, part, tides } = book();
+    const head = newForBox(p, PROJECT, { name: 'Head' });
+    const boxes = p.boxesOf(PROJECT)!;
+    const shown = (id: string) => ({ 'pages/text/boxes/head/carries': { element: id } });
+    sayDesignIn(p, PROJECT, shown(head));
+    sayDesignIn(p, PROJECT, { ...size(9), 'pages/text/inner': 20 }, boxes);
+    expect(asked(p, PROJECT).within).toEqual({ [head]: size(9) });
+    sayDesignIn(p, PROJECT, size({ by: 1 }), head);
+    expect(asked(p, PROJECT).within).toEqual({ [head]: size(10) });
+    // One that is taken from among the text has that by where it stands there.
+    sayDesignIn(p, PROJECT, shown(tides));
+    sayDesignIn(p, PROJECT, size({ by: 2 }), part);
+    sayDesignIn(p, PROJECT, size({ by: 1 }), tides);
+    expect(asked(p, PROJECT).within).toEqual({
+      [part]: size({ by: 2 }),
+      [tides]: size({ by: 1 }),
+    });
+    // One that is not printed there has it as what is in *Boxes* has.
+    p.setExcluded(tides, true);
+    expect(asked(p, PROJECT).within).toEqual({
+      [part]: size({ by: 2 }),
+      [tides]: size({ by: 3 }),
+    });
   });
 
   it('has nothing of what a typeset element in it says of its own pages, but for a box that shows it', () => {
