@@ -15,6 +15,8 @@ documents-untitled = Untitled
 
 # The type that a document made of a file is to have, over the field where it is chosen.
 documents-type = Document type
+# Under it, where the type has levels: a row for each depth of headings in the file, 1 the outermost, before what those headings become, Chapter.
+documents-heading-depth = Heading { $depth }
 
 ## The numbers written into its names, “3. The sea”, “Chapter 4: Spring”, and before its captions, “Figure 1:”: one check, off until it is checked, with a few of them under it, as they are written and as they will be. $count: how many names and captions have one.
 

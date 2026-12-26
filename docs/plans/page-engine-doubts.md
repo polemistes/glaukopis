@@ -104,8 +104,6 @@ Of 23 and 24 the owner makes a plan of their own later.
 60. **Where a page cannot be laid by hand, nothing says why.** It is so for the pages of an element whose page design was
     changed for that element alone: the menu and *Page design* are just not there. Where: `run_of` in `laying.rs`.
 66. **A shape of one's own is shown among the shapes, but cannot be drawn or changed.** Where: `fields/shapes.ts`.
-69. **Where a document is brought in from a file, its type is chosen from a plain list** of some fifty, not seen on pages.
-    Where: `src/lib/documents/TypeField.svelte`.
 71. **To be looked at in the running program**: a page that is white for a moment when the wheel is thrown; text beside a
     round picture in narrow pieces; what is taken by a click where two notes, or a heading and its text, stand on one line;
     text a little past the right edge of a box without room at its sides, which may be signs that hang; Greek in the font

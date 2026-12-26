@@ -1169,11 +1169,13 @@ try {
     (await app.exec(`return document.querySelector('dialog [data-ocr-into] option')?.textContent.trim()`)) ===
       'A new document, named after it',
   );
-  check('and what type that is to be of', await app.exists('dialog [data-ocr-into] [data-type] select'));
   await app.waitFor('dialog [data-workbench]', 15000);
   await app.screenshot('ocr-6-picture');
   const projectsBefore = (await invoke('project_list')).length;
   await app.click('dialog [data-ocr-read]');
+  await app.waitFor('dialog [data-ocr-into] [data-type-choose]', 90000);
+  check('once it is read it is asked what type that is to be of', true);
+  await app.clickText('dialog footer button', 'Import');
   const made = await until(
     'the document made of the image',
     async () => (await invoke('project_list')).find((p) => p.name === 'one'),

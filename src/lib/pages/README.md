@@ -422,7 +422,7 @@ Lengths are in points from the top left corner of the page, pages are counted fr
 | `ties/`, `in-step/` | Two words kept on the same or facing pages; two texts kept beside each other all through |
 | `ending/`, `keeping/` | A page ended by hand; pages kept as they are |
 | `borders/` | The borders of all boxes, on the screen alone |
-| `choosing/` | A document type chosen, each seen as a page of the document; with *Add captions*, off each time. And *Choices* in the panel: another option chosen, and one changed until *Done*, while all that is said of the whole is of that option |
+| `choosing/` | A document type chosen, each seen as a page of the document; with *Add captions*, off each time; also where a file is brought in, in a window of its own (`documents/TypeField.svelte`). And *Choices* in the panel: another option chosen, and one changed until *Done*, while all that is said of the whole is of that option |
 | `window/` | The pages in a window of their own, and what the two windows say to each other |
 
 ## Rules that must be kept

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Imported, ImportedSection } from '$lib/api/imported';
 import { buildDocument } from './document';
-import { makeImported, nameStyles, titleOf } from './import';
+import { depthsIn, makeImported, nameStyles, titleOf, type DepthMade } from './import';
 import { Project } from './project.svelte';
 import { inlineText, paragraph, readBody, readTitle } from './text';
 import type { Block, Inline } from '$lib/api/text';
@@ -436,5 +436,57 @@ describe('the styles found in a PDF, named by the writer', () => {
       'text Small',
       'text Body',
     ]);
+  });
+});
+
+describe('what the headings of each depth become', () => {
+  const read = imported([
+    section(1, 'The shore'),
+    section(2, 'The sea', p(t('Wide.'))),
+    section(3, 'Ebb', p(t('Out.'))),
+    section(3, 'Flow', p(t('In.'))),
+    section(2, 'The town'),
+  ]);
+  const made = (depths: DepthMade[]) => {
+    const project = new Project(null);
+    project.begin('Book');
+    makeImported(project, PROJECT, read, 'Book', undefined, true, depths);
+    return project.tree().sequence.map((id) => {
+      const { title, as } = project.node(id)!;
+      const text = project
+        .blocksOf(id)
+        .map((b) => (b.kind === 'paragraph' ? inlineText(b.content) : ''))
+        .filter(Boolean);
+      return [project.pathTo(id).length - 1, title, as, ...text];
+    });
+  };
+
+  it('is as they stand where nothing is said, and else what they are set as', () => {
+    expect(depthsIn(read)).toBe(3);
+    expect(made([{ as: null }, { as: 'scene' }])).toEqual([
+      [0, 'Book', null],
+      [1, 'The shore', null],
+      [2, 'The sea', 'scene', 'Wide.'],
+      [3, 'Ebb', null, 'Out.'],
+      [3, 'Flow', null, 'In.'],
+      [2, 'The town', 'scene'],
+    ]);
+  });
+
+  it('is a paragraph of the text before it where it is of no level, and what is deeper moves out', () => {
+    expect(made([{ as: null }, { as: null }, 'none'])).toEqual([
+      [0, 'Book', null],
+      [1, 'The shore', null],
+      [2, 'The sea', null, 'Wide.', 'Ebb', 'Out.', 'Flow', 'In.'],
+      [2, 'The town', null],
+    ]);
+    expect(made([{ as: null }, 'none'])).toEqual([
+      [0, 'Book', null],
+      [1, 'The shore', null, 'The sea', 'Wide.'],
+      [2, 'Ebb', null, 'Out.'],
+      [2, 'Flow', null, 'In.', 'The town'],
+    ]);
+    // What was read is as it was.
+    expect(read.sections[1].blocks).toHaveLength(1);
   });
 });

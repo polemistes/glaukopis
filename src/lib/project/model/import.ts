@@ -6,7 +6,7 @@
  * the file, and `document.ts`, which goes the other way.
  */
 
-import type { Imported } from '$lib/api/imported';
+import type { Imported, ImportedSection } from '$lib/api/imported';
 import { t, term } from '$lib/i18n';
 import { writeBody, writeName } from './blocks';
 import type { Project } from './project.svelte';
@@ -140,6 +140,22 @@ function styleKinds(
   return out;
 }
 
+/** What the headings of a depth become: elements set as a level or an other part, or as they stand where nothing is said; or none, where they are of no level. */
+export type DepthMade = { as: string | null } | 'none';
+
+/** How deep the heading of each section stands: no deeper than one under what stands before it; 0 for what is under none. */
+function depthsOf(sections: readonly ImportedSection[]): number[] {
+  let before = 0;
+  return sections.map(({ level }) => {
+    if (level <= 0) return 0;
+    before = Math.min(Math.round(level), before + 1);
+    return before;
+  });
+}
+
+/** How many depths of headings a document that was read has. */
+export const depthsIn = ({ sections }: Imported): number => Math.max(0, ...depthsOf(sections));
+
 /**
  * Makes the branch under an element, in one step that undo takes back as
  * one. `title` is the title as it was changed by the one who brings the
@@ -148,7 +164,10 @@ function styleKinds(
  * number; the kinds of their own named there are made in the project, and
  * a style not said is text. With `itself`, `under` becomes the document
  * that was read, and nothing is made over its parts: it is the top of a
- * document that was just made of the file.
+ * document that was just made of the file. `depths` says what the headings of
+ * each depth become, the first first. One that is of no level is a paragraph of
+ * the text before it, with what stands under it, and what stands deeper is
+ * under what it would be under itself.
  */
 export function makeImported(
   project: Project,
@@ -157,6 +176,7 @@ export function makeImported(
   title?: string,
   styles?: ReadonlyMap<number, StyleChoice>,
   itself = false,
+  depths: readonly DepthMade[] = [],
 ): Made | null {
   const imported = nameStyles(read, styleKinds(project, styles));
   const given = titleOf(imported);
@@ -165,22 +185,31 @@ export function makeImported(
     wanted === given ? imported.title : [{ kind: 'text', text: wanted, marks: {} }];
 
   // The top, and then the parts that have a heading.
-  const parts: { under: number; heading: Inline[]; blocks: Block[] }[] = [
+  const parts: { under: number; heading: Inline[]; blocks: Block[]; as?: string }[] = [
     { under: 0, heading: name, blocks: [] },
   ];
-  /** The part that was last met at each level; the top is at none. */
+  /** The part that was last met at each depth, or that what is of no level there is in; the top is at none. */
   const above: number[] = [0];
-  for (const section of imported.sections) {
-    if (section.level <= 0) {
-      parts[0].blocks.push(...section.blocks);
-      continue;
+  const deep = depthsOf(imported.sections);
+  imported.sections.forEach(({ heading, blocks }, i) => {
+    const depth = deep[i];
+    if (!depth) {
+      parts[0].blocks.push(...blocks);
+      return;
     }
-    // No deeper than one under what stands before it.
-    const level = Math.min(Math.round(section.level), above.length);
-    above.length = level;
-    parts.push({ under: above[level - 1], heading: section.heading, blocks: section.blocks });
+    above.length = depth;
+    const under = above[depth - 1];
+    const become = depths[depth - 1];
+    if (become === 'none') {
+      const { blocks: text } = parts[parts.length - 1];
+      if (inlineText(heading).trim()) text.push(paragraph(heading));
+      text.push(...blocks);
+      above.push(under);
+      return;
+    }
+    parts.push({ under, heading, blocks: [...blocks], as: become?.as ?? undefined });
     above.push(parts.length - 1);
-  }
+  });
 
   const settings: DocumentSettings = {
     subtitle: imported.subtitle?.trim() || undefined,
@@ -222,6 +251,13 @@ export function makeImported(
     itself,
   );
   if (made && abstract) project.setAs([made.nodes[1]], 'abstract');
+  if (made)
+    for (const as of new Set(parts.map((part) => part.as)))
+      if (as)
+        project.setAs(
+          made.nodes.filter((_, n) => parts[n].as === as),
+          as,
+        );
   project.checkpoint();
   if (!made) return null;
 

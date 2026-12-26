@@ -15,7 +15,8 @@
  * while the choosing is open, by the type and its options.
  *
  * The view of the pages holds one (`PagesView.svelte`), which is shown over
- * the pages, which stay as they were under it.
+ * the pages, which stay as they were under it. So does the window that a file
+ * is brought in by (`documents/type-of-file.svelte.ts`), in a window of its own.
  */
 
 import { SvelteMap, SvelteSet } from 'svelte/reactivity';
@@ -62,6 +63,8 @@ interface Of {
   at: string;
   /** The key of the pages of the view, which the types' keys are made of. */
   key: string;
+  /** A type was chosen, with the options of its choices, and whether what had no caption got one. */
+  onchosen?: (id: string, options: Record<string, string>, captions: boolean) => void;
 }
 
 export class Choosing {
@@ -69,6 +72,7 @@ export class Choosing {
   readonly key: string;
   /** The document of the view. */
   readonly #document: string;
+  readonly #onchosen: Of['onchosen'];
   /** The element that a type is chosen for: the document, or one in it that is to be typeset. */
   at = $state('');
 
@@ -101,10 +105,11 @@ export class Choosing {
   #read = -1;
   #gone = false;
 
-  constructor({ project, at, key }: Of) {
+  constructor({ project, at, key, onchosen }: Of) {
     this.project = project;
     this.at = this.#document = at;
     this.key = key;
+    this.#onchosen = onchosen;
   }
 
   /** The key under which a type's pages are made. */
@@ -227,7 +232,10 @@ export class Choosing {
       const options = takenOf(this.options.get(id) ?? {});
       const captions = this.captions && this.begins.has(id);
       const chosen = await chooseTypeTold(this.project, this.at, id, options, captions);
-      if (chosen) this.close();
+      if (chosen) {
+        this.#onchosen?.(id, options, captions);
+        this.close();
+      }
       return chosen;
     } finally {
       this.using = false;

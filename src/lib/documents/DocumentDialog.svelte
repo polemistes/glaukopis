@@ -8,7 +8,7 @@
   import { languages, t } from '$lib/i18n';
   import { settings } from '$lib/state/settings.svelte';
   import { SvelteMap } from 'svelte/reactivity';
-  import { makeImported, titleOf, type StyleChoice } from '$lib/project/model/import';
+  import { depthsIn, makeImported, titleOf, type StyleChoice } from '$lib/project/model/import';
   import { PROJECT } from '$lib/project/model/types';
   import { openProject, projects } from '$lib/projects/projects.svelte';
   import Button from '$lib/ui/Button.svelte';
@@ -22,11 +22,10 @@
   import ReadStep from '$lib/ocr/ReadStep.svelte';
   import Outline from '$lib/ocr/Outline.svelte';
   import StylesFound from '$lib/ocr/StylesFound.svelte';
-  import { usualType } from '$lib/document/documents.svelte';
   import { keepReferences, type Bringing, type Brought } from './bringing.svelte';
   import Numbers from './Numbers.svelte';
   import { mayBeNamelessAt, withoutNumbers } from './numbers';
-  import { giveType, typeMayBeNameless } from './type';
+  import { TypeOfFile } from './type-of-file.svelte';
   import TypeField from './TypeField.svelte';
 
   let { request, onclose }: { request: Bringing; onclose: () => void } = $props();
@@ -50,13 +49,17 @@
   let making = $state(false);
   /** What each style found in a PDF whose shape was kept was said to be, by its number; text where nothing is said. */
   const styles = new SvelteMap<number, StyleChoice>();
-  /** The type the writer chose for a document of its own; nothing while it is to have the usual one. */
-  let chosen = $state<string | null>(null);
-  const type = $derived(chosen ?? usualType());
+  /** The type that a document of its own is to have. */
+  const type = new TypeOfFile();
   /** Whether the numbers written into names and before captions are left out: not until the writer says so. */
   let numbersOut = $state(false);
-  /** Whether what the document is divided into may be without a name, and a name that is nothing but its number goes. */
-  let nameless = $state(false);
+  /**
+   * Whether what the document is divided into may be without a name, and a name that is nothing but its number goes. An
+   * element is a part of the document it is brought into, which has its type.
+   */
+  const nameless = $derived(
+    request.project ? mayBeNamelessAt(request.project, request.under) : type.mayBeNameless,
+  );
   /** What was read, as it is made: with the numbers written into names, or without. */
   const shown = $derived(read && numbersOut ? withoutNumbers(read, nameless) : read);
   /** The dialog was left while the file was being read: what is read then is not wanted. */
@@ -66,6 +69,7 @@
   let pages = $state(0);
   let madeOf = $state<Making>({ shape: true, structure: 'headings', pageMarks: true });
 
+  onDestroy(() => type.stop());
   onDestroy(() => {
     if (kept)
       ocrForget(kept).catch((error) =>
@@ -75,18 +79,6 @@
 
   onMount(() => {
     if (!scanned) void begin();
-  });
-
-  // An element is a part of the document it is brought into, which has its type.
-  $effect(() => {
-    if (request.project) {
-      nameless = mayBeNamelessAt(request.project, request.under);
-      return;
-    }
-    const asked = type;
-    void typeMayBeNameless(asked).then((may) => {
-      if (asked === type) nameless = may;
-    });
   });
 
   async function begin() {
@@ -160,10 +152,11 @@
       const name = title.replace(/\s+/g, ' ').trim() || titleOf(read) || t('documents-untitled');
       const info = await projects.create(name);
       const opened = await openProject(info.id);
-      const made = makeImported(opened.project, PROJECT, text, title, styles, true);
+      const depths = type.depthsMade(depthsIn(text));
+      const made = makeImported(opened.project, PROJECT, text, title, styles, true, depths);
       if (made) {
         await keepReferences(opened.project, made.cited);
-        await giveType(opened.project, type);
+        await type.give(opened.project);
       }
       await opened.project.close();
       if (!made) throw new Error(t('documents-failed'));
@@ -251,10 +244,12 @@
       }}
     >
       <TextField bind:value={title} label={t('documents-title')} size="lg" serif data-autofocus />
-      {#if !request.project}
-        <TypeField bind:value={() => type, (id) => (chosen = id)} disabled={making} />
-      {/if}
     </form>
+    {#if !request.project}
+      <div class="typed">
+        <TypeField {type} imported={shown!} {title} {styles} disabled={making} />
+      </div>
+    {/if}
 
     <dl class="facts">
       {#each facts as [id, label, n] (id)}
@@ -346,10 +341,11 @@
 </Dialog>
 
 <style>
-  form {
+  .typed {
     display: flex;
     flex-direction: column;
     gap: var(--space-3);
+    margin-top: var(--space-3);
   }
   .reading {
     display: flex;

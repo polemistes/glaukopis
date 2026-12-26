@@ -25,9 +25,11 @@
 
   interface Props {
     choosing: Choosing;
+    /** It is in a window of its own, which has a cross. */
+    apart?: boolean;
   }
 
-  let { choosing }: Props = $props();
+  let { choosing, apart = false }: Props = $props();
 
   /** How much room a page has in its place, in pixels. */
   const ROOM = { width: 168, height: 216 };
@@ -178,14 +180,16 @@
   <aside class="panel" aria-label={taken ? nameOf(taken) : t('chooser-title')} data-choosing-panel>
     <div class="head">
       <h2>{taken ? nameOf(taken) : ''}</h2>
-      <IconButton
-        label={t('chooser-back')}
-        size="sm"
-        data-choosing-back
-        onclick={() => choosing.close()}
-      >
-        <X size={15} />
-      </IconButton>
+      {#if !apart}
+        <IconButton
+          label={t('chooser-back')}
+          size="sm"
+          data-choosing-back
+          onclick={() => choosing.close()}
+        >
+          <X size={15} />
+        </IconButton>
+      {/if}
     </div>
     {#if taken}
       {#if typeDescribed(taken)}<p class="about" data-described>{typeDescribed(taken)}</p>{/if}

@@ -58,5 +58,8 @@ export { troubleArea } from './told/areas';
 export type { Area } from './ways';
 /** What is said of a kind of paragraph besides how it looks, in rows: what one begins with, its key, and whether it stands in the menu. */
 export { default as KindRows } from './kinds/KindRows.svelte';
+/** The types to choose among, each as a page of a document, and what is chosen among them, for a window that has them by themselves. */
+export { default as ChoosingTypes } from './choosing/Choosing.svelte';
+export { Choosing } from './choosing/choosing.svelte';
 /** Chooses a document type, after telling the writer what was said on the pages and goes with the type there was. */
 export { chooseTypeTold } from './choosing/chosen';

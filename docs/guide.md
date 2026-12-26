@@ -5437,9 +5437,10 @@ under **Notes** what could not be brought in as it was. **Cancel** leaves
 everything as it was; **Undo** takes the elements away again as one step.
 
 Where the file becomes a document of its own, **Document type** says what it
-is to be, a *Novel*, a *Thesis*: your default type until you choose another.
-It can be chosen again later in *Document properties* (see *What you are
-writing*), where more is told of each. A file brought into a document is a
+is to be, a *Novel*, a *Thesis*: a plain document until you choose another.
+Press it, and each type is shown as a page of the beginning of the file set in it, as on the
+pages of a document (see *What you are writing*), with **Use this**.
+It can be chosen again later in *Document properties*. A file brought into a document is a
 part of it, and is of its type.
 
 **Leave out the numbers** is one check, for the numbers written into names and
@@ -5448,6 +5449,12 @@ told how many there are; checked, it shows one of each kind as it was and as it
 will be. *3. The sea* becomes *The sea*, *2.1 Tides* becomes *Tides* and
 *Chapter 4: Spring* becomes *Spring*, since Glaukopis numbers what it prints, and
 in a caption the number in *Figure 1:* becomes a *Count* (see *Fields*), the words about
+Where the type has levels, there is a row under it for each depth of headings in the file, **Heading 1** for
+the outermost, with what those headings become: the level that the type has so deep, *Part*,
+*Chapter*. Each can be made another level, one of the type's other parts, as *Preface*, or
+**No level**: such a heading is then no element, but a paragraph of the text it stands in. What
+stands under a heading that you make another goes on from there: under a *Chapter* comes a *Section*.
+
 it staying as they are, and *Figure 1:* is set as **Caption number**. Left off, every name and every caption stays as it is written. A
 number is taken for one where it counts: where the headings of one level are
 numbered one after another, or where *2.1* stands in *2*. So *1984*, *39 Steps*
@@ -5567,7 +5574,7 @@ reads text in images, in four places.
   the file, **Import its text as a map…** reads the PDF where it is stored, and makes elements of what
   is read, as of a PDF brought in, **into the document** you choose, under
   the element in view where that document is open, or into **a new document,
-  named after it**, whose type you choose there. The file stays as it was.
+  named after it**, whose type you choose once the file is read. The file stays as it was.
 - **The text of an image is read.** **Read the text…**, in the pane of an
   image among the files, shows the text, to be copied. From the images of a
   document, in the menu of a row, **Make an element of it** makes an element

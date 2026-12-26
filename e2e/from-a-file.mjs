@@ -1,6 +1,7 @@
 // From a file to the document that is printed (docs/old/typesetting-anew/plan.md): a Word file with a heading
-// for everything, e2e/fixtures/tides.docx, dropped among the documents. In the dialog the type is chosen, the usual
-// one until then, in the groups of Document properties; and the numbers written into the names of its chapters are
+// for everything, e2e/fixtures/tides.docx, dropped among the documents. In the dialog the type is chosen, the plain
+// document until then, among the types seen as pages of the file; what each depth of its headings becomes is shown where
+// the type has levels, and can be made another; and the numbers written into the names of its chapters are
 // said by one check, Leave out the numbers, which is off until the writer checks it (step 29), with what becomes of
 // them shown once it is checked; left out, or left where the check is off. The document has the type and the
 // names, also in Document properties and on its pages. Names that are nothing but a number, Chapter 1, go where the
@@ -62,11 +63,25 @@ try {
          examples: [...at.querySelectorAll('li')].map((li) => li.textContent.replace(/\\s+/g, ' ').trim()),
        };`,
     );
-  const choose = (id) =>
+  const choose = async (id) => {
+    await app.click('dialog [data-type-choose]');
+    await app.waitFor(`dialog [data-choosing] [data-type="${id}"]`, 20000);
+    await app.click(`dialog [data-choosing] [data-type="${id}"]`);
+    await app.click('dialog [data-choosing-use]:not(:disabled)');
+    await app.waitGone('dialog [data-choosing]', 20000);
+  };
+  /** What each depth of headings in the file becomes, in words; and what the first can be. */
+  const depths = () =>
     app.exec(
-      `const s = document.querySelector('dialog [data-type] select'); s.value = arguments[0];
+      `return [...document.querySelectorAll('dialog [data-depths] select')].map((s) => s.selectedOptions[0].textContent.trim())`,
+    );
+  const setDepth = (depth, words) =>
+    app.exec(
+      `const s = document.querySelectorAll('dialog [data-depths] select')[arguments[0] - 1];
+       s.value = [...s.options].find((o) => o.textContent.trim() === arguments[1]).value;
        s.dispatchEvent(new Event('change', { bubbles: true }));`,
-      id,
+      depth,
+      words,
     );
   const make = async () => {
     await app.clickText('dialog footer button:not(:disabled)', 'Make the document');
@@ -81,13 +96,9 @@ try {
 
   // ---- the book ----
   await drop(book, '[data-start]');
-  const types = await app.exec(
-    `const s = document.querySelector('dialog [data-type] select');
-     return { now: s.selectedOptions[0].textContent, first: s.querySelector('option').textContent,
-              groups: [...s.querySelectorAll('optgroup')].map((g) => g.label), all: s.options.length };`,
-  );
-  check('the type is asked, the usual one until another is chosen', types.now === 'Plain document', JSON.stringify(types));
-  check('every type is offered, in its groups', types.all > 35 && types.groups.length > 5 && types.first === 'Plain document');
+  const now = await app.text('dialog [data-type-choose]');
+  check('the type is asked, the plain document until another is chosen', now.trim() === 'Plain document', now);
+  check('what the headings become is not asked of a type without levels', (await depths()).length === 0);
   const said = await numbers();
   check(
     'the numbers written into nine names are said by one check, which is off until the writer checks it',
@@ -99,6 +110,8 @@ try {
   check('checked, what becomes of them is shown by one from the file', (await numbers())?.examples.join() === '1. The sea → The sea', JSON.stringify(await numbers()));
   await choose('textbook');
   await sleep(200);
+  const become = await depths();
+  check('each depth of headings is the level that the type has there', become[0] === 'Part' && become[1] === 'Chapter', become.join());
   await app.screenshot('from-a-file-1-dialog');
   await make();
   const made = await names();
@@ -132,7 +145,7 @@ try {
   await make();
   const kept = await names();
   check('and the names are as they were written', kept.includes('1. The sea') && kept.includes('9. The machine'), kept.join(' | '));
-  check('the document is of the usual type, where none was chosen', (await app.whatIs()) === 'Plain document');
+  check('the document is a plain document, where none was chosen', (await app.whatIs()) === 'Plain document');
 
   // ---- chapters that are nothing but a number ----
   await app.home();
@@ -141,6 +154,9 @@ try {
   check('a name that is nothing but a number stays, where no chapter may be without one', (await numbers()) === null);
   await choose('novel');
   await until('the type to be heard', numbers);
+  check('the headings of a novel are its parts', (await depths()).join() === 'Part', (await depths()).join());
+  await setDepth(1, 'Chapter');
+  check('until they are made its chapters', (await depths()).join() === 'Chapter', (await depths()).join());
   if (!(await numbers()).on) await app.click('dialog [data-numbers] input');
   await sleep(200);
   const chapters = await numbers();
