@@ -68,7 +68,7 @@ export function fieldsThere(document: InDocument | null): Asked[][] {
   const plain = (...says: Says[]) => says.map((one) => ({ says: one }));
   const levels = document ? levelsAt(document.project, document.at).levels.map(({ id }) => id) : [];
   return [
-    plain('page', 'pages'),
+    plain('page', 'pages', 'notes'),
     plain('title', 'subtitle', 'author', 'affiliation', 'email', 'date', 'place'),
     plain('next', 'previous'),
     plain('count'),

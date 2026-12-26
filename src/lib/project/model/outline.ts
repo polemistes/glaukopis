@@ -17,7 +17,7 @@
 import type { Block, Inline, InlineField, Says, TableCell } from '$lib/api/text';
 
 /** What only the pages can say, and is not asked for. */
-const OF_PAGES: readonly Says[] = ['page', 'pages', 'next', 'previous'];
+const OF_PAGES: readonly Says[] = ['page', 'pages', 'next', 'previous', 'notes'];
 
 /** What a field asks for, in a word: `title`, or with the level it is of, `name:chapter`. */
 export const askOf = ({ says, of }: Pick<InlineField, 'says' | 'of'>): string =>

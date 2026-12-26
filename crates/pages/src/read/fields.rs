@@ -49,6 +49,8 @@ pub enum Late {
     /// The number of the page that the next box of the text it stands in is on, and that of the one before it.
     Next,
     Previous,
+    /// The numbers of the first and the last page that the notes at the end which stand on this one are called on.
+    Notes,
     /// The name and the number of an element that the page is of.
     Name(Whose),
     Number(Whose),
@@ -111,9 +113,8 @@ impl About {
             Says::Place => &self.place,
             Says::Affiliation => &self.affiliation,
             Says::Email => &self.email,
-            Says::Page | Says::Pages | Says::Name | Says::Number | Says::Count | Says::Next | Says::Previous => {
-                return None;
-            }
+            Says::Page | Says::Pages | Says::Name | Says::Number | Says::Count => return None,
+            Says::Next | Says::Previous | Says::Notes => return None,
         })
     }
 }
@@ -200,6 +201,7 @@ impl<'a> Reader<'a> {
             Says::Pages => return Some(Err((Late::Pages, self.noughts.to_owned()))),
             Says::Next => return Some(Err((Late::Next, self.noughts.to_owned()))),
             Says::Previous => return Some(Err((Late::Previous, self.noughts.to_owned()))),
+            Says::Notes => return Some(Err((Late::Notes, format!("{0}–{0}", self.noughts)))),
             Says::Name | Says::Number => Whose::read(self.whole, of)?,
             _ => return None,
         };

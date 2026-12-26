@@ -196,6 +196,8 @@ pub enum Says {
     /// Of a text that goes through boxes: the number of the page that the next of them is on, and the one before it.
     Next,
     Previous,
+    /// The pages that the notes at the end which stand on the page are called on: the first and the last of them.
+    Notes,
 }
 
 /// What words point by.

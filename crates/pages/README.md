@@ -205,7 +205,7 @@ begins to ask for something. What the rest of the engine asks for is `pub(crate)
 | `ending.rs` | The end of a division mended by pages further back |
 | `book.rs` | A document with its pages, which follow a change |
 | `source.rs` | From what stands on the pages back to the paragraph it is of, and its place in the writer's text |
-| `running.rs`, `numbered.rs`, `leads.rs` | What is known when all pages are made |
+| `running.rs`, `numbered.rs`, `leads.rs` | What is known when all pages are made: numbers, names, and the pages that notes at the end are called on |
 | `same.rs` | A text that is the same on every page that has its box, as a header |
 | `onward.rs` | The lines a box prints where its text goes on on another page or comes from one, and which pages those are |
 

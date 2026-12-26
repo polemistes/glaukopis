@@ -96,6 +96,7 @@ export const SAYS = [
   'count',
   'next',
   'previous',
+  'notes',
 ] as const;
 export type Says = (typeof SAYS)[number];
 

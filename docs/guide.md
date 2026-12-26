@@ -1266,6 +1266,9 @@ A field is a name or a number in a text that follows when what it says is
 another. Put one in with **Insert** › **Field**:
 
 - **Page number** and **Number of pages**;
+- **Pages of the notes**, for a header over notes at the end: the first and the last page that the
+  notes on this page are called on, *12–30*, or the one. Write *Notes to pages* and a space as the words **Before** it
+  (see below), and nothing stands at the head of the pages without such notes. A note that goes on on the next page is on both;
 - **Title**, **Subtitle**, **Author**, **Affiliation**, **Email**, **Date** and
   **Place**, as *Document properties* has them; the affiliation and the address are
   those of the first author;

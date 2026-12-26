@@ -262,6 +262,52 @@ fn the_words_that_go_with_a_field_are_printed_on_the_pages_where_it_says_somethi
     assert_eq!(said.last().unwrap().as_deref(), Some("Of it (Of b)"));
 }
 
+/// At the head of the pages with notes at the end stand the first and the last page that those on the page are called on,
+/// by the numbers of these, or the one where that is all: a note that goes on over a page is on both. Nothing is there
+/// where no such note stands.
+#[test]
+fn a_head_says_which_pages_the_notes_at_the_end_on_its_page_are_called_on() {
+    use crate::read::reading::Place;
+    let noted = |n: usize| {
+        let words = "So it was told by those who saw it. ".repeat(if n == 9 { 60 } else { 3 });
+        let note = glaukopis_document::Inline::Footnote { content: vec![text(&words)], place: None };
+        para(vec![text(&"It was said of the owl and the sea. ".repeat(4)), note, text(" And more is.")])
+    };
+    let one = Section { blocks: (0..24).map(noted).collect(), ..told("a", 1, 10) };
+    let header = head(vec![field(Says::Notes).with_words(["Notes to pages ", ""])]);
+    let boxes = json!({"head": element("head", json!({"top": -30, "same": true}))});
+    let mut d = design(json!({"pages": {"text": {"boxes": boxes}}, "notes": {"at": "end"}}));
+    d.numbering.insert("all".into(), serde_json::from_value(json!({"from": 11})).unwrap());
+    let book = book(&with(vec![one], vec![header]), &d);
+    // The page that each note there is called on, found by its place in the text.
+    let called = |n: usize| {
+        let things = crate::tell::map::map(&book, n).boxes.into_iter().flat_map(|of| of.things);
+        let call = |place: Place| match place.steps[..] {
+            [block, Step::Note(at)] => {
+                let place = Place { steps: vec![block], ..place };
+                let spot = crate::set::source::Spot { place, at };
+                Some(crate::tell::map::find(&book, &spot, 1).unwrap().page)
+            }
+            _ => None,
+        };
+        things.filter_map(|thing| call(thing.place)).collect::<Vec<_>>()
+    };
+    let label = |page: usize| book.running[page - 1].page.clone();
+    let expected = |n: usize| {
+        let called = called(n);
+        let (first, last) = (label(*called.iter().min()?), label(*called.iter().max()?));
+        Some(if first == last { first } else { format!("{first}–{last}") }).map(|on| format!("Notes to pages {on}"))
+    };
+    let said = on_each(&book, "head");
+    let all: Vec<_> = (0..said.len()).map(expected).collect();
+    assert_eq!(said, all);
+    assert_eq!(said[0], None);
+    // The long note is all that stands on one of them, and is on that before it and after it too.
+    let alone = said.iter().position(|on| on.as_deref() == Some("Notes to pages 12")).unwrap();
+    let beside = [alone - 1, alone + 1].map(|n| said[n].clone().unwrap());
+    assert!(beside[0].ends_with("11–12") && beside[1].contains(" 12–"), "{said:?}");
+}
+
 #[test]
 fn what_is_the_same_on_every_page_is_found_on_the_page_that_is_asked_for() {
     let all = with(vec![told("a", 1, 700)], vec![head(vec![text("The whole of it "), field(Says::Page)])]);

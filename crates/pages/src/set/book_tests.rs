@@ -1139,7 +1139,10 @@ fn change_fields(doc: &mut Document, dice: &mut Dice) -> &'static str {
     let put = match dice.next(6) {
         0 => vec![text("Page "), field(Says::Page), field(Says::Pages).with_words([" of ", ". "])],
         1 => vec![text("In "), field_of(Says::Name, "1"), field_of(Says::Name, "2").with_words([", ", ""]), text(". ")],
-        2 => vec![text("In "), field_of(Says::Number, "2"), text(", "), field(Says::Name), text(". ")],
+        2 => {
+            let notes = field(Says::Notes).with_words([" with notes to ", ""]);
+            vec![text("In "), field_of(Says::Number, "2"), text(", "), field(Says::Name), notes, text(". ")]
+        }
         3 => vec![field(Says::Author).with_words(["By ", ". "])],
         n => vec![text(["Figure ", "Map "][n - 4]), count("", ["1", "i"][dice.next(2)]), text(". ")],
     };

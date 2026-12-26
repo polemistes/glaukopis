@@ -158,6 +158,8 @@ figures-field-affiliation = Affiliation
 figures-field-email = Email
 figures-field-next = Page of the next box
 figures-field-previous = Page of the previous box
+# The first and the last page that the notes at the end which stand on this page are called on: 12–30.
+figures-field-notes = Pages of the notes
 # A number of its own for each label: how many there have been by now with the same words before it.
 figures-field-count = Count
 # The name and the number of an element of a level, by what the document calls the level: Chapter name, Scene number.

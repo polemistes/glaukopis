@@ -45,6 +45,9 @@ pub struct Running {
     /// Of the boxes on it by their names, the numbers of the pages that the next box of the same text and the one before
     /// it are on; of none where nothing says any.
     pub next: Arc<HashMap<Arc<str>, [String; 2]>>,
+    /// The first and the last page that the notes at the end which stand on it are called on, `12–30`: nothing where none
+    /// does, or nothing says it.
+    pub notes: String,
     /// The numbers of pages that the text says, those of the whole document.
     pub numbers: Arc<Numbers>,
     /// What the page that faces it has that reaches past the spine onto this one, which is drawn here too.
@@ -81,6 +84,7 @@ impl Running {
             Late::Pages => self.pages.to_string().into(),
             Late::Next => next(0).into(),
             Late::Previous => next(1).into(),
+            Late::Notes => self.notes.as_str().into(),
             // What stands for a name there, where that is said of it.
             Late::Name(whose) => element(whose)
                 .map_or("", |e| {
@@ -237,11 +241,16 @@ pub fn of(flow: &Flow, pages: &[Page], design: &Design) -> Vec<Running> {
         let numbered = numbered.next().unwrap_or_default();
         let on = page.on;
         let page = numbered.label();
-        let (numbers, next) = Default::default();
+        let (numbers, next, notes) = Default::default();
         let (under, divisions) = (here, here_divisions);
-        out.push(Running { page, numbered, pages: pages.len(), on, under, divisions, next, numbers, facing: None });
+        let pages = pages.len();
+        out.push(Running { page, numbered, pages, on, under, divisions, next, notes, numbers, facing: None });
     }
-    let numbers = Arc::new(Numbers::of(flow, pages, |page| &out[page].page));
+    let (numbers, notes) = Numbers::of(flow, pages, |page| &out[page].page);
+    let numbers = Arc::new(numbers);
+    for (page, notes) in notes {
+        out[page].notes = notes;
+    }
     out.iter_mut().for_each(|running| running.numbers = numbers.clone());
     let next = onward::next_to(flow, pages, |page| out[page].page.clone());
     out.iter_mut().zip(next).for_each(|(running, next)| running.next = Arc::new(next));

@@ -311,19 +311,22 @@ pub struct Numbers {
 }
 
 impl Numbers {
-    /// Those of a document, where `label` says how a page is numbered.
-    pub fn of<'l>(flow: &Flow, pages: &[Page], label: impl Fn(usize) -> &'l str) -> Numbers {
+    /// Those of a document, where `label` says how a page is numbered; and what the pages with notes at the end say of
+    /// where these are called, by their places among the pages, where anything says it.
+    pub fn of<'l>(flow: &Flow, pages: &[Page], label: impl Fn(usize) -> &'l str) -> (Numbers, BTreeMap<usize, String>) {
         let mut asked: Vec<&To> = Vec::new();
+        let mut of_notes = false;
         flow.read.each_text(&mut |_, text| {
             asked.extend(text.ready.fields.iter().filter_map(|field| match &field.of {
                 Late::PageOf(to) => Some(to),
                 _ => None,
             }));
+            of_notes |= text.ready.fields.iter().any(|field| field.of == Late::Notes);
         });
         let counted = flow.read.counts.iter().any(|count| count.late);
         let noted = flow.read.notes.iter().any(|note| note.by_page.is_some());
-        if asked.is_empty() && !counted && !noted {
-            return Numbers::default();
+        if asked.is_empty() && !counted && !noted && !of_notes {
+            return Default::default();
         }
         let stands = Where::of(flow, pages);
         let mut out = Numbers::default();
@@ -344,7 +347,7 @@ impl Numbers {
         if noted {
             out.notes = by_page(&flow.read.notes, &stands);
         }
-        out
+        (out, if of_notes { pages_of_notes(&stands, label) } else { BTreeMap::new() })
     }
 
     /// How many things there are whose pages are said.
@@ -383,6 +386,27 @@ fn by_page(notes: &[Note], stands: &Where) -> HashMap<usize, Written> {
         out.insert(n, sign.write(&[*number]));
     }
     out
+}
+
+/// Of each page on which notes at the end stand, by its place among the pages, the first and the last page that they are
+/// called on, as those are numbered, or the one: a note that goes on from the page before is on both. What is called on no
+/// page that has a number says none.
+fn pages_of_notes<'l>(stands: &Where, label: impl Fn(usize) -> &'l str) -> BTreeMap<usize, String> {
+    let mut called: BTreeMap<usize, (usize, usize)> = BTreeMap::new();
+    for at in source::all_put(stands.pages).filter(|at| is_seen(&at.put.what)) {
+        let Of::Item(item) = at.put.of else { continue };
+        let Some(note) = stands.flow.read.items[item].note else { continue };
+        let on = stands.find(&To::Call(note)).map(|call| call.page).filter(|&page| !label(page).is_empty());
+        if let Some(on) = on {
+            let (first, last) = called.entry(at.page).or_insert((on, on));
+            (*first, *last) = ((*first).min(on), (*last).max(on));
+        }
+    }
+    let said = |(first, last): (usize, usize)| match (label(first), label(last)) {
+        (first, last) if first == last => first.to_owned(),
+        (first, last) => format!("{first}–{last}"),
+    };
+    called.into_iter().map(|(page, on)| (page, said(on))).collect()
 }
 
 /// The numbers of what is counted together and stands in several texts. What stands in one text comes in the order of

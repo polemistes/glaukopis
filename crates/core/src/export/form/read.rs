@@ -284,7 +284,7 @@ impl Reading<'_> {
                                 skip = true;
                                 continue;
                             }
-                            Says::Count | Says::Next | Says::Previous => continue,
+                            Says::Count | Says::Next | Says::Previous | Says::Notes => continue,
                         };
                         let known = known.trim();
                         some |= !known.is_empty();
