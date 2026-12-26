@@ -25,8 +25,8 @@ first*; what must never be read, written, driven or sent.
 
 What parts 4 and 5 find that is a choice, and the bugs that were mended there, are added to the summary at the end.
 
-Nothing new is built while this goes on. Each part is done by agents of its own, on Opus, no more than four at a time, that have
-not built what they look at. One heavy build at a time runs through `./capped.sh`. The computer has little memory and disk to
+Nothing new is built while this goes on. Each part is done by agents of its own, on Opus, no more than four at a time but in
+the reading of the code, that have not built what they look at. One heavy build at a time runs through `./capped.sh`. The computer has little memory and disk to
 spare: look at both before each larger run.
 
 **What matters less now:** sharing and working together (`sharing`, `crates/server`, `sync`), the phone, and bringing in files
@@ -181,8 +181,16 @@ Look for: work that is lost; crashes and hangs; what is wrong at the edges (noth
 what is done in proportion to the whole text at every keystroke; two things that say the same and may come apart; code that
 nothing uses; what a `README.md` or the guide says that is no longer so.
 
+**The reading is done by many agents, within reason.** The owner has allowed a workflow (*ultracode*) for this and for nothing else here
+(2026-12-26), and has not an endless limit. The workflow `review-code` (`.claude/workflows/`) does one round of the four, with `args: {round: 1}` and on:
+six agents read a part each, and two try to disprove what they found. So it is eight agents a round and thirty-two at the most, which only
+read. After each round what came of it is mended before the next is begun. **A round that finds little is the last**: where fewer than
+three faults of the round are real, the rounds after it are left out, and the summary says so. A round is not run again to be more certain.
+Where the limit is near, the review stops after the round that is going on.
+
 **A fault counts when it has been shown to happen**, by a test or a script that fails. Whoever finds one does not judge it:
-another agent tries to show that it is none. What cannot be shown is left out. Each is then mended with its test, in a commit of its
+another agent tries to show that it is none. What cannot be shown is left out. Showing and mending needs builds, and is done by four agents at the
+most. Each is mended with its test, in a commit of its
 own, in plain words. Nothing is rewritten because it could be prettier. Code that nothing uses is taken out in commits of
 its own. What is a choice, and not a fault, goes to the list for the summary.
 
