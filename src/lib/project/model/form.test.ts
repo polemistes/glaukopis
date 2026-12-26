@@ -5,6 +5,7 @@ import { ySyncPlugin } from 'y-prosemirror';
 import { afterEach, describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
 import projectfile from '/crates/core/src/projectfile.rs?raw';
+import type { Inline } from '$lib/api/text';
 import { writeBody } from './blocks';
 import {
   EarlierForm,
@@ -20,6 +21,7 @@ import {
 } from './form';
 import { Project } from './project.svelte';
 import { bodySchema } from './schema';
+import { paragraph as paragraphOf } from './text';
 
 /** A text of two paragraphs, and between them a block no schema of ours has. */
 function withUnknownBlock(doc: Y.Doc): Y.XmlFragment {
@@ -202,7 +204,13 @@ describe('the form of the texts', () => {
     const form = (block: Node) => formOfText(bodySchema.node('doc', null, [block]));
     const caption = (short: string | null) => paragraph.create({ kind: 'caption', short });
     expect([form(caption(null)), form(caption('Short'))]).toEqual([1, 7]);
-    expect(form(paragraph.create(null, field.create({ says: 'title' })))).toBe(4);
+    const line = (said: object) => paragraph.create(null, field.create({ says: 'title', ...said }));
+    expect([form(line({})), form(line({ after: '.' }))]).toEqual([4, 7]);
+    // Written without an editor too.
+    const doc = new Y.Doc();
+    const dated: Inline = { kind: 'field', says: 'date', before: ', ' };
+    writeBody(doc.getXmlFragment('text'), [paragraphOf([dated])]);
+    expect(formOf(doc)).toBe(7);
   });
 
   it('is asked of the marks of the words of a text too', () => {

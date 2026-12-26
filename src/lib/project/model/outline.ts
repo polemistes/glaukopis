@@ -36,11 +36,13 @@ export const isAsked = ({ says }: InlineField): boolean =>
   says !== 'count' && !OF_PAGES.includes(says);
 
 /** The marks and the ids of the text stay here. */
-const bare = ({ says, of, written }: InlineField): InlineField => ({
+const bare = ({ says, of, written, before, after }: InlineField): InlineField => ({
   kind: 'field',
   says,
   ...(of ? { of } : {}),
   ...(written ? { written } : {}),
+  ...(before ? { before } : {}),
+  ...(after ? { after } : {}),
 });
 
 const isCount = (i: Inline): boolean => i.kind === 'field' && i.says === 'count';

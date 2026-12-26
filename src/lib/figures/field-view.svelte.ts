@@ -8,18 +8,19 @@ import type { Says } from '$lib/api/text';
 import { insertField } from '$lib/editor/base/commands';
 import { eachField, FIELD, fieldsIn } from '$lib/editor/base/field-marks';
 import { currentProject } from '$lib/editor/base/references.svelte';
-import { anchorOf, OPEN } from '$lib/editor/base/ui.svelte';
+import { anchorOf, editorUi, OPEN } from '$lib/editor/base/ui.svelte';
 import { t } from '$lib/i18n';
 import { askOf } from '$lib/project/model/outline';
 import type { Project } from '$lib/project/model/project.svelte';
 import { openMenu, type MenuItem } from '$lib/ui/menu.svelte';
 import {
   fieldName,
-  fieldSays,
+  fieldShown,
   fieldsThere,
   showField,
   type Asked,
   type InDocument,
+  type Worded,
 } from './fields';
 import { numbering } from './numbering.svelte';
 import { documentOf } from './views.svelte';
@@ -97,23 +98,21 @@ function countsBefore(view: EditorView, pos: number): number {
 }
 
 /** What a field in an editor is. */
-const askedOf = ({ attrs }: Node): Asked => ({
+const askedOf = ({ attrs }: Node): Worded => ({
   says: attrs.says as Says,
   of: attrs.of ?? undefined,
+  before: attrs.before ?? undefined,
+  after: attrs.after ?? undefined,
 });
 
-/** What a field in the text of an editor says there, or what it is called where that is not known. */
+/** What a field in the text of an editor says there, or what it is called where that is not known, with the words that go with it. */
 function shownIn(view: EditorView, field: Node, pos: number | undefined) {
   const asked = askedOf(field);
   const of = documentOf(view);
   const within = of?.numbers.within.get(of.element);
   const nth = asked.says === 'count' && pos !== undefined ? countsBefore(view, pos) : 0;
-  const says = fieldSays(asked, within, nth);
   const project = currentProject();
-  return {
-    says,
-    text: says || fieldName(asked, of && project ? { project, at: of.at } : null),
-  };
+  return fieldShown(asked, within, nth, of && project ? { project, at: of.at } : null);
 }
 
 /** What each field in what is selected in an editor says there: for what is copied. */
@@ -125,7 +124,7 @@ export function fieldsShown(view: EditorView): (field: Node) => string {
       shown.set(field, shownIn(view, field, pos).text),
     );
   });
-  return (field) => shown.get(field) ?? fieldName(askedOf(field));
+  return (field) => shown.get(field) ?? fieldShown(askedOf(field), undefined).text;
 }
 
 /** What each field in the text of an element says in the document of `at`, by the text as an editor would hold it: for what is copied without one. */
@@ -135,8 +134,8 @@ export function fieldsOf(project: Project, at: string, element: string, doc: Nod
   let nth = 0;
   eachField(doc, 0, doc.content.size, (field) => {
     const asked = askedOf(field);
-    const says = fieldSays(asked, within, asked.says === 'count' ? nth++ : 0);
-    shown.set(field, says || fieldName(asked, { project, at }));
+    const count = asked.says === 'count' ? nth++ : 0;
+    shown.set(field, fieldShown(asked, within, count, { project, at }).text);
   });
   return shown;
 }
@@ -232,11 +231,24 @@ export class FieldView implements NodeView {
       [
         ...items,
         { kind: 'separator' },
+        { label: t('figures-field-words'), action: () => this.#words() },
         { label: t('common-remove'), action: () => this.#set(null) },
       ],
       { align: 'start' },
     );
   };
+
+  /** Asks for the words that go with it. */
+  #words() {
+    const { before, after } = this.#node.attrs;
+    editorUi.wordField({
+      name: fieldName(askedOf(this.#node), documentIn(this.#view)),
+      before: String(before ?? ''),
+      after: String(after ?? ''),
+      onset: (words) => this.#set({ before: words.before || null, after: words.after || null }),
+      oncancel: () => !this.#view.isDestroyed && this.#view.focus(),
+    });
+  }
 
   update(node: Node): boolean {
     if (node.type !== this.#node.type) return false;

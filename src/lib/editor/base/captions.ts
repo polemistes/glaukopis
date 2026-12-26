@@ -137,9 +137,16 @@ export const beginningNodes = (schema: Schema, begins: readonly Inline[]): Node[
   begins.flatMap((i): Node[] => {
     if (i.kind === 'text') return i.text ? [schema.text(i.text, marksOf(i.marks, schema))] : [];
     if (i.kind !== 'field' || !schema.nodes.field) return [];
-    const { says, of: level, written } = i;
+    const { says, of: level, written, before, after } = i;
     const marks = marksOf(i.marks, schema);
-    const said = { says, of: level ?? null, written: written ?? null, marks: marksSaid(marks) };
+    const said = {
+      says,
+      of: level ?? null,
+      written: written ?? null,
+      marks: marksSaid(marks),
+      before: before ?? null,
+      after: after ?? null,
+    };
     return [schema.nodes.field.create(said, undefined, marks)];
   });
 

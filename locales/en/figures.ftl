@@ -172,6 +172,12 @@ figures-field-number = Number
 figures-field-written = Written as
 # Which field it is, in the menu of a field in the text.
 figures-field-shows = Shows
+# In the menu of a field: the words before it and after it, which are printed only where the field says something.
+figures-field-words = Before and after…
+# The title of the window for them. $field is what the field is called: Date.
+figures-field-words-of = Before and after { $field }
+figures-field-before = Before
+figures-field-after = After
 
 ## Shown by the stylesheet, where the page has no element for the words.
 

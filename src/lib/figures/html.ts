@@ -12,12 +12,19 @@
 import { citationLabel, isMissing } from '$lib/editor/base/references.svelte';
 import { figureWidth, foundAttrs, groundStyle, tableWidth } from '$lib/project/model/schema';
 import { isPictureName } from '$lib/files/pictures.svelte';
-import { fieldName } from './fields';
+import { fieldShown } from './fields';
 import { languageName } from '$lib/i18n';
 import { colourOf } from '$lib/util/colours';
 import { groupingOf, type BasedKind } from '$lib/project/model/families';
 import { linesOf, stretches, stretchNumbers, type Shown } from '$lib/project/model/lines';
-import type { Block, Inline, InlineLineMark, InlineText, ParagraphBlock } from '$lib/api/text';
+import type {
+  Block,
+  Inline,
+  InlineField,
+  InlineLineMark,
+  InlineText,
+  ParagraphBlock,
+} from '$lib/api/text';
 
 /** The notes met so far. */
 type Notes = { n: number };
@@ -97,7 +104,7 @@ function inlines(list: Inline[], notes: Notes): string {
       case 'field':
         // What it says is put in where it is shown (`figures/hydrate.svelte.ts`): here it is what it is called.
         out += marked(
-          `<span class="doc-field named" data-field="${i.says}"${i.of ? ` data-of="${escape(i.of)}"` : ''}${i.id ? ` data-id="${escape(i.id)}"` : ''}>${escape(fieldName(i))}</span>`,
+          `<span class="doc-field named" data-field="${i.says}"${fieldAttrs(i)}>${escape(fieldShown(i, undefined).text)}</span>`,
           i.marks ?? {},
         );
         break;
@@ -155,6 +162,12 @@ function placing(b: { align?: string; wrap?: boolean }): string {
     (b.wrap === undefined ? '' : ` data-flow="${b.wrap ? 'around' : 'apart'}"`)
   );
 }
+
+/** What is said of a field besides which it is: only what is said. */
+const fieldAttrs = (field: InlineField): string =>
+  (['of', 'id', 'before', 'after'] as const)
+    .flatMap((name) => (field[name] ? ` data-${name}="${escape(field[name])}"` : []))
+    .join('');
 
 /**
  * The attributes of a paragraph beyond its words, those that are the

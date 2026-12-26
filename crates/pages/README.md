@@ -474,7 +474,9 @@ goes on in it is told as in any box that is full where it never comes again (`Ma
 
 **A field** stands in any text (`Inline::Field`), and is one letter of it. In a text it
 says the name and the number of what that stands in, by the id of a level; where that
-stands in none, of what the page is of. **Whatever is counted is counted by a field, *Count***:
+stands in none, of what the page is of. The words that go with it (`before` and `after`) are of the same letter, and are
+printed only where it says something; of one that waits for the pages they are with it on one line (`Field::with_words`).
+**Whatever is counted is counted by a field, *Count***:
 how many there have been with the same before it in its paragraph, as that is printed. Words that point to it say
 what the writer wrote before it, with the count. All
 texts are counted together, but one in a box that is counted `anew`. What a list of

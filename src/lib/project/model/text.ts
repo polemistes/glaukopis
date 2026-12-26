@@ -153,10 +153,13 @@ export function field(said: {
   written?: unknown;
   id?: unknown;
   marks?: unknown;
+  before?: unknown;
+  after?: unknown;
 }): InlineField | null {
   const says = saysOf(said.says);
   if (!says) return null;
   const [of, written, id] = [text(said.of), text(said.written), text(said.id)];
+  const [before, after] = [text(said.before), text(said.after)];
   const marks = marksOf(said.marks);
   return {
     kind: 'field',
@@ -165,6 +168,8 @@ export function field(said: {
     ...(written ? { written } : {}),
     ...(id ? { id } : {}),
     ...(Object.keys(marks).length ? { marks } : {}),
+    ...(before ? { before } : {}),
+    ...(after ? { after } : {}),
   };
 }
 

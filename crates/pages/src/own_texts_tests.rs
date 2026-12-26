@@ -242,6 +242,27 @@ fn a_paragraph_whose_fields_come_to_nothing_is_not_printed_on_that_page() {
 }
 
 #[test]
+fn the_words_that_go_with_a_field_are_printed_on_the_pages_where_it_says_something() {
+    let content = vec![
+        text("Of it"),
+        field(Says::Page).with_words([", p. ", ""]),
+        field(Says::Author).with_words([" by ", ""]),
+        field_of(Says::Name, "2").with_words([" (", ")"]),
+    ];
+    let all = with(vec![told("a", 1, 300), told("b", 2, 300)], vec![head(content)]);
+    let same = element("head", json!({"top": -30, "same": true}));
+    let mut d = design(json!({"pages": {"text": {"boxes": {"head": same}}}}));
+    let shown = book(&all, &d);
+    let said = on_each(&shown, "head");
+    let last = format!("Of it, p. {} (Of b)", said.len());
+    assert_eq!((said[0].as_deref(), said.last().unwrap().as_ref()), (Some("Of it, p. 1"), Some(&last)));
+    // Where the number of the page is not shown, nothing is left of what goes with it.
+    d.numbering.insert("all".into(), serde_json::from_value(json!({"shown": false})).unwrap());
+    let said = on_each(&book(&all, &d), "head");
+    assert_eq!(said.last().unwrap().as_deref(), Some("Of it (Of b)"));
+}
+
+#[test]
 fn what_is_the_same_on_every_page_is_found_on_the_page_that_is_asked_for() {
     let all = with(vec![told("a", 1, 700)], vec![head(vec![text("The whole of it "), field(Says::Page)])]);
     let boxes = json!({"head": element("head", json!({"foot": -30, "same": true, "inner": 60}))});
@@ -653,7 +674,8 @@ fn the_text_of_the_document_says_where_it_goes_on_too_but_not_where_a_chapter_be
 #[test]
 fn a_field_in_a_text_says_on_which_pages_the_next_box_and_the_one_before_it_are() {
     let mut b = told("b", 1, 200);
-    let says = || para(vec![text("From "), field(Says::Previous), text(" to "), field(Says::Next), text(".")]);
+    let from = || field(Says::Previous).with_words(["", ", which was before it,"]);
+    let says = || para(vec![text("From "), from(), text(" to "), field(Says::Next), text(".")]);
     b.blocks.insert(0, says());
     b.blocks.push(says());
     let boxed = |top: i32| element("b", json!({"top": top, "height": 90}));
@@ -679,7 +701,7 @@ fn a_field_in_a_text_says_on_which_pages_the_next_box_and_the_one_before_it_are(
     assert_eq!(said(0, "one"), ["From  to 1."]);
     let last = stands_in(&book.flow, &book.pages, "b199")[0].split('.').next().unwrap().parse::<usize>().unwrap();
     assert!(last > 1);
-    assert_eq!(said(last - 1, "one"), [format!("From {} to .", last - 1)]);
+    assert_eq!(said(last - 1, "one"), [format!("From {}, which was before it, to .", last - 1)]);
 }
 
 #[test]

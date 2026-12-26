@@ -15,6 +15,8 @@ import type { Within } from './numbering.svelte';
 
 /** What a field is: which it is, and of which level. */
 export type Asked = Pick<InlineField, 'says' | 'of'>;
+/** The same with the words that go with it. */
+export type Worded = Asked & Pick<InlineField, 'before' | 'after'>;
 
 /** The document whose levels a field may name; none, where it is not known. */
 export interface InDocument {
@@ -43,6 +45,22 @@ export function fieldName({ says, of }: Asked, document: InDocument | null = nul
 export function fieldSays(field: Asked, within: Within | undefined, nth = 0): string {
   if (field.says === 'count') return within?.count[nth]?.number ?? '';
   return isAsked({ kind: 'field', ...field }) ? (within?.fields[askOf(field)] ?? '').trim() : '';
+}
+
+/**
+ * How a field is shown in a text: what it says, or what it is called, with the words that go with it, as the
+ * pages print them. Of one that has nothing to say these are not printed, and it is what it is called alone.
+ */
+export function fieldShown(
+  field: Worded,
+  within: Within | undefined,
+  nth = 0,
+  document: InDocument | null = null,
+): { says: string; text: string } {
+  const says = fieldSays(field, within, nth);
+  const text = says || fieldName(field, document);
+  const alone = !says && within && (field.says === 'count' || isAsked({ kind: 'field', ...field }));
+  return { says, text: alone ? text : `${field.before ?? ''}${text}${field.after ?? ''}` };
 }
 
 /** The fields there are to choose among, in groups: for each level that the document has, its name and its number. */

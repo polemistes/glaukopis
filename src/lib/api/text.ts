@@ -115,6 +115,9 @@ export interface InlineField {
   id?: string;
   /** The marks it has, as words have them. */
   marks?: InlineText['marks'];
+  /** The words that go with it, right before it and right after it: they are printed only where it says something. */
+  before?: string;
+  after?: string;
 }
 
 /**

@@ -453,7 +453,9 @@ impl<'a> Reader<'a> {
             let count = &self.out.counts[n];
             let number = format!("{}{}", count.before, count.number);
             let (first, name) = match self.counts.short.get(&n) {
-                Some(&short) => (None, Cow::Owned(vec![Inline::Text { text: short.into(), marks: Default::default() }])),
+                Some(&short) => {
+                    (None, Cow::Owned(vec![Inline::Text { text: short.into(), marks: Default::default() }]))
+                }
                 None => {
                     let (first, name) = self.after_count(n);
                     (first, Cow::Borrowed(name))

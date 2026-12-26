@@ -8,7 +8,7 @@ caption, a note and the text of a snippet are all written in it.
 | `RichText.svelte`, `plugins.ts` | An editor, and how it behaves |
 | `views.svelte.ts` | How citations and notes stand in the text. Figures, formulas and tables have theirs in `figures/` and `tables/` |
 | `WritingTools.svelte` | The row of tools over the text |
-| `EditorHost.svelte` | The windows that an editor opens, once in the window: a work to cite, a citation, something to point to, a language, a line |
+| `EditorHost.svelte` | The windows that an editor opens, once in the window: a work to cite, a citation, something to point to, the words that go with a field, a language, a line |
 | `holder.ts` | What an editor asks of whatever holds its text. It knows nothing else of where the text is kept |
 | `project-holder.ts`, `things-moved.ts` | A project as what holds the texts of its elements; what was said on the pages of a thing that moves in them |
 | `clipboard.ts` | What is copied and pasted |

@@ -115,6 +115,12 @@ pub enum Inline {
         /// The marks it has, as words have them.
         #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
         marks: BTreeMap<String, serde_json::Value>,
+        /// The words that go with it, right before it and right after it: they are printed only where it says
+        /// something.
+        #[serde(default, skip_serializing_if = "String::is_empty")]
+        before: String,
+        #[serde(default, skip_serializing_if = "String::is_empty")]
+        after: String,
     },
     /// What the writer said of one line by hand, where lines are numbered:
     /// it stands at the start of the line, first in its paragraph or right
@@ -142,6 +148,29 @@ pub enum Inline {
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         continues: bool,
     },
+}
+
+impl Inline {
+    /// A field that says this, and nothing more said of it.
+    pub fn field(says: Says) -> Inline {
+        Inline::Field {
+            says,
+            of: None,
+            written: None,
+            id: String::new(),
+            marks: BTreeMap::new(),
+            before: String::new(),
+            after: String::new(),
+        }
+    }
+
+    /// The same field, with words that go with it; anything else as it is.
+    pub fn with_words(mut self, words: [&str; 2]) -> Inline {
+        if let Inline::Field { before, after, .. } = &mut self {
+            [*before, *after] = words.map(str::to_owned);
+        }
+        self
+    }
 }
 
 /// What a field says.

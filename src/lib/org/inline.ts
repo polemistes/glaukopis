@@ -204,6 +204,8 @@ function fieldSaid(
     ...(isCount && said.written ? { written: said.written } : {}),
     ...(isCount && said.id ? { id: said.id } : {}),
     ...(Object.keys(marks).length ? { marks } : {}),
+    ...(said.before ? { before: said.before } : {}),
+    ...(said.after ? { after: said.after } : {}),
   };
 }
 
@@ -488,10 +490,20 @@ const orgLink = (href: string) =>
 /** What is said in the brackets of a macro, as Org has it: a comma that is no comma between two, and a closing sign, have a backslash before them. */
 const macroSaid = (s: string) => s.replace(/[\\,(){}\n]/g, (c) => (c === '\n' ? ' ' : `\\${c}`));
 
-/** A field as a macro of Org's: `{{{title}}}`, `{{{name(chapter)}}}`, `{{{count(i,b2c4)}}}`. */
-function writeField({ says, of, written, id }: InlineField): string {
-  const said =
-    says === 'count' ? (id ? [written ?? '', id] : written ? [written] : []) : of ? [of] : [];
+/** What stands first in the brackets of the macro of a field, before the words that go with it: by names. */
+const FIELD_SAID: Partial<Record<string, readonly ('of' | 'written' | 'id')[]>> = {
+  count: ['written', 'id'],
+  name: ['of'],
+  number: ['of'],
+};
+
+/** A field as a macro of Org's: `{{{title}}}`, `{{{name(chapter)}}}`, `{{{count(i,b2c4)}}}`, and last in the brackets the words that go with it, `{{{date(\\, )}}}`. */
+function writeField(field: InlineField): string {
+  const { says, before, after } = field;
+  const said = [...(FIELD_SAID[says] ?? []).map((name) => field[name]), before, after].map(
+    (one) => one ?? '',
+  );
+  while (said.length && !said.at(-1)) said.pop();
   return `{{{${says}${said.length ? `(${said.map(macroSaid).join(',')})` : ''}}}}`;
 }
 
@@ -820,8 +832,10 @@ function readField(name: string, said: string): InlineField | null {
       parts[parts.length - 1] += said[k];
     }
   }
-  const [first, second] = parts.map((part) => part.trim());
-  return fieldSaid({ says: name, of: first, written: first, id: second });
+  const first = FIELD_SAID[name] ?? [];
+  const known = Object.fromEntries(first.map((one, n) => [one, parts[n]?.trim()]));
+  const [before, after] = parts.slice(first.length);
+  return fieldSaid({ says: name, ...known, before, after });
 }
 
 const LINK_PARTS = /^(fig|tab|eq|count|id):(.+)$/s;

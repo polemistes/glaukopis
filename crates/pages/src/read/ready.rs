@@ -169,6 +169,18 @@ pub struct Field {
     /// Where what is in its stead stands.
     pub range: Range<usize>,
     pub of: Late,
+    /// The words that go with it, before it and after it, which are there only where it says something.
+    pub words: Option<Arc<[String; 2]>>,
+}
+
+impl Field {
+    /// What it says with the words that go with it: nothing where it says nothing.
+    pub fn with_words<'n>(&self, said: Cow<'n, str>) -> Cow<'n, str> {
+        match self.words.as_deref() {
+            Some([before, after]) if !said.trim().is_empty() => format!("{before}{said}{after}").into(),
+            _ => said,
+        }
+    }
 }
 
 /// The words of a field as a look has them: in capitals where it says so, and in smaller ones for small letters where its
@@ -363,13 +375,13 @@ impl Ready {
         let begin = self.text.len();
         let instead: String = dressed(instead, look).into_iter().map(|part| part.0).collect();
         self.put(&instead, look, source, came);
-        self.fields.push(Field { range: begin..self.text.len(), of });
+        self.fields.push(Field { range: begin..self.text.len(), of, words: None });
     }
 
     /// Has the first letters of it, so many bytes, which were put in as something else, stand in the place of what only
     /// the pages can say.
     pub fn begins_with(&mut self, upto: usize, of: Late) {
-        self.fields.insert(0, Field { range: 0..upto, of });
+        self.fields.insert(0, Field { range: 0..upto, of, words: None });
         self.key = self.told_apart();
     }
 
@@ -502,7 +514,7 @@ impl Ready {
     pub fn with_said<'n>(&self, stretch: &Range<usize>, says: impl Fn(&Late) -> Cow<'n, str>) -> (Ready, usize) {
         let here = |field: &&Field| stretch.start <= field.range.start && field.range.end <= stretch.end;
         let fields: Vec<(&Range<usize>, Cow<str>)> =
-            self.fields.iter().filter(here).map(|field| (&field.range, says(&field.of))).collect();
+            self.fields.iter().filter(here).map(|field| (&field.range, field.with_words(says(&field.of)))).collect();
         let printed: Vec<(&Range<usize>, Cow<str>)> =
             fields.iter().map(|(range, said)| (*range, self.as_there(range, said))).collect();
         let to = |at: usize| moved_by(&printed, at);
@@ -566,7 +578,8 @@ impl Ready {
     /// The same of all of it, to be set as if the words had been written: with all that was said of places in it, and
     /// a key of its own.
     pub fn with_all_said<'n>(&self, says: impl Fn(&Late) -> Cow<'n, str>) -> Ready {
-        let said: Vec<(&Range<usize>, Cow<str>)> = self.fields.iter().map(|f| (&f.range, says(&f.of))).collect();
+        let said: Vec<(&Range<usize>, Cow<str>)> =
+            self.fields.iter().map(|field| (&field.range, field.with_words(says(&field.of)))).collect();
         let fields: Vec<(&Range<usize>, Cow<str>)> =
             said.iter().map(|(range, said)| (*range, self.as_there(range, said))).collect();
         let to = |at: usize| moved_by(&fields, at);

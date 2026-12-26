@@ -1292,7 +1292,16 @@ the next chapter *Figure 3.1*. A cross-reference can refer to it (see above).
 
 Press a field for its menu. A *Count* has there how it is written: *1, 2, 3*;
 *i, ii, iii*; *I, II, III*; *a, b, c*; *A, B, C*. **Shows** makes it another field, and
-**Remove** takes it away. A field is set in bold, in italics or as a kind of words
+**Remove** takes it away.
+
+**Before and after…** has the words that go with a field, **Before** it and **After** it, with their
+spaces. They are printed only where the field says something: *Author*, *Date* with a comma and a space before it and
+*Place* with the same are *Anna Berg, 2026, Oslo*, and *Anna Berg, Oslo* where there is no date. So it is in
+the text and in a box that is the same on every page, and also with the number of a page, which a page may be
+without. Those of a *Count* are counted with it, as what stands before it is: a stop **After** the number of a
+chapter is there only in the chapters that have one.
+
+A field is set in bold, in italics or as a kind of words
 as the words about it are. It is no word: spelling, search and the count of words
 pass over it. Copied to another program it is what it shows.
 

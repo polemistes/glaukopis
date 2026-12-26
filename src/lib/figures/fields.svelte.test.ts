@@ -55,7 +55,7 @@ vi.mock(
 );
 const { flushSync } = await import('svelte');
 const { insertField } = await import('$lib/editor/base/commands');
-const { hooksOf } = await import('$lib/editor/base/ui.svelte');
+const { editorUi, hooksOf } = await import('$lib/editor/base/ui.svelte');
 const { setProject } = await import('$lib/editor/base/references.svelte');
 const { seenText, copiedOf } = await import('$lib/editor/clipboard');
 const { bodyPlugins } = await import('$lib/editor/plugins');
@@ -210,6 +210,40 @@ describe('a field in a text', () => {
     writeBody(p.fragment(a, 'body')!, [CAPTIONS[0], ...CAPTIONS]);
     await told();
     expect(fieldsOf(drawn)).toEqual(['iiiii']);
+  });
+
+  it('has the words that go with it where it says something, and where only the pages know', async () => {
+    const { p, top, a } = novel([
+      paragraph([
+        field('title', { before: '“', after: '”' }),
+        field('author', { before: ', by ' }),
+        field('page', { before: ', p. ', after: '.' }),
+      ]),
+    ]);
+    const view = edited(p, a, top);
+    await told();
+    const shown = ['“The owl”', '~Author', '~, p. Page number.'];
+    expect(fieldsOf(view.dom)).toEqual(shown);
+    const html = blocksHtml(p.blocksOf(a));
+    const drawn = document.body.appendChild(document.createElement('div'));
+    drawn.innerHTML = html;
+    const follows = hydrate(drawn, { html, project: p, element: a, at: top });
+    undone.push(follows.destroy);
+    await told();
+    expect(fieldsOf(drawn)).toEqual(shown);
+    // They are asked for from its menu, with their spaces, and nothing written is none.
+    view.dom.querySelectorAll<HTMLElement>('.doc-field')[1].click();
+    const words = menuState.current!.items.find(
+      (i) => 'label' in i && i.label === 'Before and after…',
+    );
+    if (words && 'action' in words) words.action();
+    expect(editorUi.wording).toMatchObject({ name: 'Author', before: ', by ', after: '' });
+    editorUi.wording!.onset({ before: '', after: ' wrote it' });
+    expect(view.state.doc.firstChild!.child(1).attrs).toMatchObject({
+      says: 'author',
+      before: null,
+      after: ' wrote it',
+    });
   });
 
   it('is copied as what it says or is called', async () => {

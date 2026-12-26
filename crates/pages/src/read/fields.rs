@@ -255,29 +255,42 @@ impl<'a> Reader<'a> {
 
     /// Puts in what a field says.
     pub(super) fn field(&mut self, ready: &mut Ready, under: &Under, inline: &Inline, here: &mut Here) {
-        let Inline::Field { says, of, id, marks, .. } = inline else { return };
+        let Inline::Field { says, of, id, marks, before, after, .. } = inline else { return };
         let look = self.words_look(under, marks);
         let begin = ready.text.len();
         let mut something = false;
         if let Some(&n) = self.counts.of.get(&std::ptr::from_ref(inline)) {
-            ready.stands.push((To::Count(n), begin));
+            self.made(ready, before, &look, here);
+            ready.stands.push((To::Count(n), ready.text.len()));
             self.count_said(ready, n, &look, here);
+            self.made(ready, after, &look, here);
             something = true;
         } else {
             match self.said(self.element, *says, of.as_deref()) {
                 Some(Ok(said)) => {
                     something = !said.trim().is_empty();
+                    let printed = if something { Cow::from(format!("{before}{said}{after}")) } else { (&*said).into() };
                     if here.made {
-                        self.made(ready, &said, &look, here);
-                    } else if !said.is_empty() {
-                        ready.said(&said, &look, here.source);
+                        self.made(ready, &printed, &look, here);
+                    } else if !printed.is_empty() {
+                        ready.said(&printed, &look, here.source);
                         here.fresh = false;
                     }
                     if !id.is_empty() {
                         self.out.fields.entry(id.clone()).or_insert(said);
                     }
                 }
-                Some(Err((late, instead))) => self.late(ready, &instead, late, &look, here),
+                Some(Err((late, instead))) if before.is_empty() && after.is_empty() => {
+                    self.late(ready, &instead, late, &look, here);
+                }
+                // The words that go with it are with it on one line.
+                Some(Err((late, instead))) => {
+                    let instead = format!("{before}{instead}{after}").replace(' ', "\u{a0}");
+                    self.late(ready, &instead, late, &look, here);
+                    if let Some(field) = ready.fields.last_mut() {
+                        field.words = Some(Arc::new([before.clone(), after.clone()]));
+                    }
+                }
                 None => {}
             }
         }
@@ -423,7 +436,8 @@ impl<'a> Reader<'a> {
                 Inline::Footnote { content, .. } => {
                     self.count_line(n, content, &|| place().to(Step::Note(at)));
                 }
-                Inline::Field { says: Says::Count, id, written, .. } => {
+                Inline::Field { says: Says::Count, id, written, before: own, after, .. } => {
+                    before.push_str(own);
                     let written = written.as_deref().map(str::trim).filter(|w| !w.is_empty()).unwrap_or("1");
                     let count = Count {
                         place: place(),
@@ -436,11 +450,14 @@ impl<'a> Reader<'a> {
                         ..Count::default()
                     };
                     before.push_str(&self.count_one(count, inline, &line[i + 1..]));
+                    before.push_str(after);
                 }
-                Inline::Field { says, of, .. } => {
+                Inline::Field { says, of, before: own, after, .. } => {
                     // What is of the page counts for nothing.
-                    if let Some(Ok(said)) = self.said(n, *says, of.as_deref()) {
-                        before.push_str(&said);
+                    if let Some(Ok(said)) = self.said(n, *says, of.as_deref())
+                        && !said.trim().is_empty()
+                    {
+                        [own, &said, after].iter().for_each(|words| before.push_str(words));
                     }
                 }
                 _ => {}

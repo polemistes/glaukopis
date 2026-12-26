@@ -15,12 +15,24 @@ pub fn marked(s: &str, marks: &[&str]) -> Inline {
 
 /// A field, which says one thing.
 pub fn field(says: Says) -> Inline {
-    Inline::Field { says, of: None, written: None, id: String::new(), marks: BTreeMap::new() }
+    Inline::field(says)
+}
+
+/// The same field, with these marks; anything else as it is.
+pub fn with_marks(mut field: Inline, with: BTreeMap<String, serde_json::Value>) -> Inline {
+    if let Inline::Field { marks, .. } = &mut field {
+        *marks = with;
+    }
+    field
 }
 
 /// The name or the number of the element of a level.
 pub fn field_of(says: Says, level: &str) -> Inline {
-    Inline::Field { says, of: Some(level.into()), written: None, id: String::new(), marks: BTreeMap::new() }
+    let mut field = Inline::field(says);
+    if let Inline::Field { of, .. } = &mut field {
+        *of = Some(level.into());
+    }
+    field
 }
 
 /// Words with fields in them, each between braces by what it says, and of which level: `{page}`, `{name-1}`.
@@ -47,8 +59,13 @@ pub fn boxed(id: &str, words: &str) -> Section {
 }
 
 /// A count by which words may point to it, written as an example.
-pub fn count(id: &str, written: &str) -> Inline {
-    Inline::Field { says: Says::Count, of: None, written: Some(written.into()), id: id.into(), marks: BTreeMap::new() }
+pub fn count(name: &str, example: &str) -> Inline {
+    let mut field = Inline::field(Says::Count);
+    if let Inline::Field { written, id, .. } = &mut field {
+        *written = Some(example.into());
+        *id = name.into();
+    }
+    field
 }
 
 pub fn cite(id: &str, locator: Option<&str>) -> Inline {

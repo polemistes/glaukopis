@@ -59,10 +59,7 @@ pub(super) fn words_of(of: &BoxDesign, design: &Design, there: &Read) -> [Option
                 [] => {
                     let words = format!("{} ", term(there.about.language.as_deref(), usual));
                     let text = Inline::Text { text: words, marks: Default::default() };
-                    vec![
-                        text,
-                        Inline::Field { says, of: None, written: None, id: String::new(), marks: Default::default() },
-                    ]
+                    vec![text, Inline::field(says)]
                 }
                 said => said.to_vec(),
             };
@@ -149,7 +146,12 @@ impl Onward {
     pub fn seen(&self, running: &Running, name: &str) -> (u64, Vec<String>) {
         let mut said = Vec::new();
         self.words.flow.read.each_text(&mut |_, text| {
-            said.extend(text.ready.fields.iter().map(|f| running.says(&self.words.flow, &f.of, name).into_owned()));
+            said.extend(
+                text.ready
+                    .fields
+                    .iter()
+                    .map(|f| f.with_words(running.says(&self.words.flow, &f.of, name)).into_owned()),
+            );
         });
         (self.words.mark, said)
     }

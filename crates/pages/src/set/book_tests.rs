@@ -1137,10 +1137,10 @@ fn change_fields(doc: &mut Document, dice: &mut Dice) -> &'static str {
     }
     let at = content.iter().position(|i| matches!(i, Inline::Text { text, .. } if text.len() > 20)).unwrap();
     let put = match dice.next(6) {
-        0 => vec![text("Page "), field(Says::Page), text(" of "), field(Says::Pages), text(". ")],
-        1 => vec![text("In "), field_of(Says::Name, "1"), text(", "), field_of(Says::Name, "2"), text(". ")],
+        0 => vec![text("Page "), field(Says::Page), field(Says::Pages).with_words([" of ", ". "])],
+        1 => vec![text("In "), field_of(Says::Name, "1"), field_of(Says::Name, "2").with_words([", ", ""]), text(". ")],
         2 => vec![text("In "), field_of(Says::Number, "2"), text(", "), field(Says::Name), text(". ")],
-        3 => vec![text("By "), field(Says::Author), text(". ")],
+        3 => vec![field(Says::Author).with_words(["By ", ". "])],
         n => vec![text(["Figure ", "Map "][n - 4]), count("", ["1", "i"][dice.next(2)]), text(". ")],
     };
     // Where a page is said at the end of a paragraph too, its line may be all that stands on the next.

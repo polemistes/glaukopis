@@ -54,8 +54,7 @@ Of 23 and 24 the owner makes a plan of their own later.
 
 29. **The head of the page over the notes at the end cannot say which pages they are to**, *Notes to pages 12–30*. Where:
     the fields in `running.rs`.
-30. **In the words of a box, what stands between two fields is printed though one is empty**: *Anna Berg, , Oslo*. All
-    lines of such a box have one look, and it takes no text style. Where: `Words` in `running.rs`.
+30. **All lines of the words of a box have one look**, and it takes no text style. Where: `Words` in `running.rs`.
 
 ## Boxes
 

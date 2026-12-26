@@ -203,6 +203,8 @@ function fieldElement(f: InlineField, known: Set<string>): Y.XmlElement {
     written: f.written || null,
     id: f.id || null,
     marks: marks.length ? Object.fromEntries(marks) : null,
+    before: f.before || null,
+    after: f.after || null,
   });
 }
 

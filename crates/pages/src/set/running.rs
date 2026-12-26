@@ -112,7 +112,7 @@ impl Running {
         let (from, to) = (line.start, line.end);
         let fields = read.into_iter().flat_map(|text| &text.ready.fields);
         let here = fields.filter(move |f| from <= f.range.start && f.range.end <= to);
-        here.map(move |field| self.says(flow, &field.of, name))
+        here.map(move |field| field.with_words(self.says(flow, &field.of, name)))
     }
 
     /// The same in the sign that stands before a text by itself.
@@ -123,7 +123,9 @@ impl Running {
         name: &'a str,
     ) -> impl Iterator<Item = Cow<'a, str>> + use<'a> {
         let sign = source::as_read(flow, of).and_then(|text| text.sign.as_ref());
-        sign.into_iter().flat_map(|sign| &sign.fields).map(move |field| self.says(flow, &field.of, name))
+        sign.into_iter()
+            .flat_map(|sign| &sign.fields)
+            .map(move |field| field.with_words(self.says(flow, &field.of, name)))
     }
 
     /// The sign that stands before a text by itself, with what the page says in it, and how much further on it then

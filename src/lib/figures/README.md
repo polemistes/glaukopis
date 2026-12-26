@@ -22,7 +22,8 @@ fields.
   the document (`project/model/outline.ts`), and so is what a field says of the document or its element. What
   was told last is shown meanwhile. What only the pages know is shown by what it is called.
 - A *Count* is known by how many stand before it in the text of its element, its notes among them, in the order of
-  that. What any other field says is the same in all of the text of an element.
+  that. What any other field says is the same in all of the text of an element. The words that go with a field are put
+  to what it says here (`fieldShown`), and are not asked for with it.
 - An image, a table and an equation have no text and no number: these are in the caption beside it, which
   is a paragraph (`project/model/captions.ts`). What refers to one is told by the count in that.
 - Words in a text are pointed to by the mark they carry (`editor/base/targets.ts`), and shown by their page alone. The

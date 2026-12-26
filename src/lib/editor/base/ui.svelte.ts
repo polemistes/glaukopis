@@ -62,6 +62,15 @@ export interface RefMarkRequest {
   oncancel?: () => void;
 }
 
+/** A request for the words that go with a field in the text: what they are, and what the field is called. */
+export interface FieldWordsRequest {
+  name: string;
+  before: string;
+  after: string;
+  onset: (words: { before: string; after: string }) => void;
+  oncancel?: () => void;
+}
+
 /** The selection of the editor that has the focus, for the bar that formats it. */
 export interface ActiveSelection {
   view: EditorView;
@@ -79,6 +88,7 @@ class EditorUi {
   citation = $state.raw<CitationRequest | null>(null);
   pointing = $state.raw<TargetRequest | null>(null);
   marking = $state.raw<RefMarkRequest | null>(null);
+  wording = $state.raw<FieldWordsRequest | null>(null);
   selection = $state.raw<ActiveSelection | null>(null);
   /** True while the pointer is held down in an editor: the bar waits for the selection to be made. */
   selecting = $state(false);
@@ -116,6 +126,17 @@ class EditorUi {
     if (cancelled) m?.oncancel?.();
   }
 
+  wordField(request: FieldWordsRequest) {
+    this.wording?.oncancel?.();
+    this.wording = request;
+  }
+
+  closeWording(cancelled = true) {
+    const w = this.wording;
+    this.wording = null;
+    if (cancelled) w?.oncancel?.();
+  }
+
   editCitation(request: CitationRequest) {
     this.citation?.onclose();
     this.citation = request;
@@ -132,6 +153,7 @@ class EditorUi {
     this.closeTargets();
     this.closeCitation();
     this.closeMarking();
+    this.closeWording();
     this.selection = null;
   }
 }

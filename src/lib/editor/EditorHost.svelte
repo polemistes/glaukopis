@@ -2,6 +2,7 @@
   import type { Project } from '$lib/project/model/project.svelte';
   import TargetPicker from '$lib/figures/TargetPicker.svelte';
   import CitationEditor from './CitationEditor.svelte';
+  import FieldWordsDialog from './FieldWordsDialog.svelte';
   import ReferencePicker from './ReferencePicker.svelte';
   import RefMarkDialog from './RefMarkDialog.svelte';
   import { keepReference, setProject } from './base/references.svelte';
@@ -58,6 +59,15 @@
       request={editorUi.citation}
       oncite={keep}
       onclose={() => editorUi.closeCitation()}
+    />
+  {/key}
+{/if}
+
+{#if editorUi.wording}
+  {#key editorUi.wording}
+    <FieldWordsDialog
+      request={editorUi.wording}
+      onclose={(cancelled) => editorUi.closeWording(cancelled)}
     />
   {/key}
 {/if}

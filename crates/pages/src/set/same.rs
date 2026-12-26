@@ -118,7 +118,7 @@ impl Same {
             flow.keys[n].hash(h);
             each_text(item, &mut |text| {
                 for field in &text.ready.fields {
-                    (&field.range, running.says(flow, &field.of, "")).hash(h);
+                    (&field.range, field.with_words(running.says(flow, &field.of, ""))).hash(h);
                 }
             });
         }

@@ -5,7 +5,7 @@ use super::reading::Read;
 use super::reading_tests::{over, printed, read_in, read_plain, tree};
 use super::ready::To;
 use crate::set::flow_tests::with;
-use glaukopis_document::fixtures::{count, field, field_of, kind, marked, para, text};
+use glaukopis_document::fixtures::{count, field, field_of, kind, marked, para, text, with_marks};
 use glaukopis_document::{Block, Document, Inline, RefForm, Says};
 
 fn read(doc: &Document, design: &Design) -> Read {
@@ -65,9 +65,46 @@ fn a_field_says_what_is_told_of_the_document_and_nothing_where_that_is_not_there
 }
 
 #[test]
+fn the_words_that_go_with_a_field_are_printed_only_where_it_says_something() {
+    let said = vec![
+        field(Says::Author),
+        field(Says::Date).with_words([", in ", ""]),
+        field(Says::Place).with_words([", ", " (now)"]),
+        text(", "),
+        count("", "1").with_words(["No. ", ";"]),
+    ];
+    let mut doc = tree("One", |_| vec![para(said.clone())]);
+    doc.contributors = serde_json::from_value(json!([{"name": "Anna Berg"}])).unwrap();
+    doc.identifiers.insert("place".into(), "Oslo".into());
+    let read = read_plain(&doc);
+    assert_eq!(printed(&read)[1], "Anna Berg, Oslo (now), No. 1;");
+    // They are of the one letter that the field is: what comes after it is found where it was.
+    let ready = read.items.iter().find_map(|item| match &item.what {
+        super::reading::What::Text(text) if text.ready.text.starts_with("Anna") => Some(&text.ready),
+        _ => None,
+    });
+    let at = |words: &str| ready.unwrap().source(ready.unwrap().text.find(words).unwrap());
+    assert_eq!((at("Anna"), at(", Oslo"), at("now"), at(", No"), at("No"), at(";")), (0, 2, 2, 3, 5, 5));
+}
+
+#[test]
+fn a_count_is_counted_with_the_words_that_go_with_the_fields_before_it() {
+    // The stop after the number of a chapter is there only where the chapter has one, and what is counted goes by that.
+    let figure = || {
+        let chapter = field_of(Says::Number, "chapter").with_words(["", "."]);
+        para(vec![text("Figure "), chapter, count("f", "1").with_words(["", ":"]), text(" An owl.")])
+    };
+    let doc = tree("-\nTides", |_| vec![figure(), figure()]);
+    let read = read(&doc, &chapters(json!({"parts": {"chapter": {"numbered": "named"}}})));
+    let said: Vec<String> = printed(&read).into_iter().filter(|said| said.starts_with("Figure")).collect();
+    let words = |of: &str| format!("Figure {of}: An owl.");
+    assert_eq!(said, ["1", "2", "1.1", "1.2"].map(words));
+}
+
+#[test]
 fn a_field_has_the_marks_of_the_words_about_it() {
     let bold = [("strong".to_owned(), Value::Bool(true))].into();
-    let said = Inline::Field { says: Says::Title, of: None, written: None, id: String::new(), marks: bold };
+    let said = with_marks(field(Says::Title), bold);
     let mut doc = tree("One", |_| vec![para(vec![text("In "), said.clone()])]);
     doc.title = vec![text("The owl")];
     let read = read_plain(&doc);

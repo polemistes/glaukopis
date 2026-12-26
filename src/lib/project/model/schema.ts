@@ -643,8 +643,9 @@ const bodyNodes: Record<string, NodeSpec> = {
    * is written, by an example, and `id` that by which words point to a
    * count, which is given it when some first do. `marks` are the marks it
    * has, as words have them: the shared document keeps no marks but those
-   * of words, so they stand here too (`editor/base/field-marks.ts`). What
-   * is not said is nothing, so that it is not stored.
+   * of words, so they stand here too (`editor/base/field-marks.ts`).
+   * `before` and `after` are the words that go with it, which are printed only
+   * where it says something. What is not said is nothing, so that it is not stored.
    */
   field: {
     group: 'inline',
@@ -657,6 +658,8 @@ const bodyNodes: Record<string, NodeSpec> = {
       written: { default: null },
       id: { default: null },
       marks: { default: null },
+      before: { default: null },
+      after: { default: null },
     },
     parseDOM: [
       {
@@ -671,6 +674,8 @@ const bodyNodes: Record<string, NodeSpec> = {
             written: el.getAttribute('data-written') || null,
             id: el.getAttribute('data-id') || null,
             marks: null,
+            before: el.getAttribute('data-before') || null,
+            after: el.getAttribute('data-after') || null,
           };
         },
       },
@@ -682,6 +687,8 @@ const bodyNodes: Record<string, NodeSpec> = {
         'data-of': node.attrs.of || null,
         'data-written': node.attrs.written || null,
         'data-id': node.attrs.id || null,
+        'data-before': node.attrs.before || null,
+        'data-after': node.attrs.after || null,
         class: 'doc-field',
       },
     ],

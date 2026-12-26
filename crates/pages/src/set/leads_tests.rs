@@ -16,7 +16,7 @@ use crate::tell::drawing::pressed;
 use crate::tell::map::{self, Found, Leads, MapLine};
 use crate::tell::map_tests::{looks_are_told, maps_are_right};
 use crate::tell::told::{Trouble, told};
-use glaukopis_document::fixtures::{cite, count, field, field_of, loose, para, reference, text};
+use glaukopis_document::fixtures::{cite, count, field, field_of, loose, para, reference, text, with_marks};
 use glaukopis_document::{Block, Document, Inline, NotePlace, RefForm, Says, Section};
 
 fn page_of(target: &str) -> Inline {
@@ -138,7 +138,7 @@ fn the_page_of_words_and_of_a_count_is_that_of_the_line_they_begin_on() {
         para(vec![
             text(&long(40)),
             // The first of it is a field, which says nothing but what the page is.
-            Inline::Field { says: Says::Page, of: None, written: None, id: String::new(), marks: marks.clone() },
+            with_marks(field(Says::Page), marks.clone()),
             target(" The ", "wrath"),
             Inline::Text { text: wrath, marks },
             text(&format!(". {}Plate ", long(60))),

@@ -260,7 +260,7 @@ impl Reading<'_> {
                     Inline::Text { text, .. } if std::mem::take(&mut skip) && text.trim().is_empty() => continue,
                     Inline::Text { text, .. } => text.clone(),
                     Inline::Break => " ".to_owned(),
-                    Inline::Field { says, of, .. } => {
+                    Inline::Field { says, of, before, after, .. } => {
                         (fields, skip) = (true, false);
                         let of = of.as_deref().map(str::trim).filter(|of| !of.is_empty());
                         let known = match says {
@@ -286,8 +286,9 @@ impl Reading<'_> {
                             }
                             Says::Count | Says::Next | Says::Previous => continue,
                         };
-                        some |= !known.trim().is_empty();
-                        known.trim().to_owned()
+                        let known = known.trim();
+                        some |= !known.is_empty();
+                        if known.is_empty() { String::new() } else { format!("{before}{known}{after}") }
                     }
                     _ => continue,
                 };

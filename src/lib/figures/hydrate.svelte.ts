@@ -10,7 +10,7 @@ import { untrack } from 'svelte';
 import type { Project } from '$lib/project/model/project.svelte';
 import { refForm } from '$lib/project/model/text';
 import type { Says } from '$lib/api/text';
-import { fieldName, fieldSays, showField } from './fields';
+import { fieldShown, showField } from './fields';
 import { showFormula } from './math.svelte';
 import { numbering, pointerText, topOf } from './numbering.svelte';
 import { layRow } from './row';
@@ -76,9 +76,10 @@ function fill(root: HTMLElement, shown: Shown) {
   root.querySelectorAll('.row-of').forEach(layRow);
   let counts = 0;
   for (const el of root.querySelectorAll<HTMLElement>('[data-field]')) {
-    const field = { says: el.dataset.field as Says, of: el.dataset.of };
-    const says = fieldSays(field, within, field.says === 'count' ? counts++ : 0);
-    showField(el, { says, text: says || fieldName(field, { project: shown.project, at }) });
+    const { field: says, of, before, after } = el.dataset;
+    const field = { says: says as Says, of, before, after };
+    const nth = field.says === 'count' ? counts++ : 0;
+    showField(el, fieldShown(field, within, nth, { project: shown.project, at }));
   }
   for (const el of root.querySelectorAll<HTMLElement>('[data-crossref]')) {
     const pointed = numbers.byId.get(el.dataset.crossref ?? '');

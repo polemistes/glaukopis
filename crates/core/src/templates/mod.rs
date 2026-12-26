@@ -286,9 +286,7 @@ impl ElementOfType {
     /// The number of the page.
     fn page_number() -> ElementOfType {
         use crate::document::{Block, Inline, Says};
-        let marks = Default::default();
-        let number = Inline::Field { says: Says::Page, of: None, written: None, id: String::new(), marks };
-        let blocks = vec![Block::of_kind("text", vec![number])];
+        let blocks = vec![Block::of_kind("text", vec![Inline::field(Says::Page)])];
         ElementOfType { id: "page-number".into(), name: "@page-number".into(), blocks, under: Vec::new() }
     }
 }
