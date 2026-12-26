@@ -5943,7 +5943,7 @@ From then on:
 - Each has the whole document on their own computer. Without the network, or
   without the server, the work goes on; what was written meanwhile is brought
   together when the server is reached again.
-- Undo takes back what you wrote yourself, and leaves what others wrote.
+- Undo takes back what you wrote and said yourself, and leaves what others wrote.
 - The one who shared the document can see who has it, remove someone, and stop
   sharing. Those who are removed keep the document as it was then.
 

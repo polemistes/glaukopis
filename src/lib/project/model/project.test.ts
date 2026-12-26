@@ -561,6 +561,27 @@ describe('undo', () => {
     expect(b.tree().sequence).not.toContain(x);
   });
 
+  it('takes back what one said of an element that had none, also when another has written in it since', () => {
+    const { a, b, root, sync } = two();
+    const x = a.addChild(root, { title: 'X' })!;
+    const kind = a.createKind({ name: 'Scene', colour: '#336699', template: '' })!;
+    a.checkpoint();
+    a.setStatus([x], 'done');
+    a.checkpoint();
+    a.setKind([x], kind);
+    a.checkpoint();
+    sync();
+    write(b, x, 'Written by the other.');
+    sync();
+    a.undo();
+    expect([a.node(x)?.kind, a.node(x)?.status]).toEqual([null, 'done']);
+    a.undo();
+    expect(a.node(x)?.status).toBeNull();
+    sync();
+    expect(b.node(x)?.status).toBeNull();
+    expect(b.fragment(x, 'body')!.toString()).toContain('Written by the other.');
+  });
+
   it("taking back one's own paragraph leaves another's paragraph in the same element", () => {
     const { a, b, root, sync } = two();
     const x = a.addChild(root, { title: 'X' })!;

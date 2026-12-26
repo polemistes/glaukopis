@@ -147,17 +147,21 @@ function clean<T extends object>(given: T): Record<string, unknown> {
   return out;
 }
 
+/** What an element is made of, without which it is none. */
+const MADE_OF = new Set(['title', 'body', 'parent', 'order']);
+
 /**
  * The element an item makes up: the element itself, or one of its parts
  * (its name, its text, where it stands). Not what is written within them,
- * nor what it says of its pages, each a whole of its own that can be taken
- * back whatever another has done in the element since.
+ * nor what is said of it, as its state, its kind or its pages, each a whole
+ * of its own that can be taken back whatever another has done in the element
+ * since.
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function elementOf(p: Project, item: Y.Item): Y.AbstractType<any> | null {
   if (item.parent === p.yNodes)
     return item.content instanceof Y.ContentType ? item.content.type : null;
-  if (item.parentSub && isOfPages(item.parentSub)) return null;
+  if (!item.parentSub || !MADE_OF.has(item.parentSub)) return null;
   const parent = item.parent;
   return parent instanceof Y.Map && parent._item?.parent === p.yNodes ? parent : null;
 }
