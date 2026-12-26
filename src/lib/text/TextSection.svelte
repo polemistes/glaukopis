@@ -37,10 +37,13 @@
   import type { Says } from '$lib/document/window/what-they-are.svelte';
   import { commentsUi } from '$lib/comments/ui.svelte';
   import RichText, { type FocusAt } from '$lib/editor/RichText.svelte';
+  import { continued } from '$lib/editor/continued';
+  import { measuresOf, numbersLayoutOf } from '$lib/editor/numbers';
   import { holderOf } from '$lib/editor/project-holder';
   import { editorUi } from '$lib/editor/base/ui.svelte';
   import { blocksHtml } from '$lib/figures/html';
   import { hydrate } from '$lib/figures/hydrate.svelte';
+  import { numbering } from '$lib/figures/numbering.svelte';
   import { pressedFound } from '$lib/sides/found.svelte';
   import { t } from '$lib/i18n';
   import { keysFor } from '$lib/shell/keys.svelte';
@@ -160,6 +163,12 @@
   const body = $derived(project.fragment(node.id, 'body'));
   /** The language of the text, as the element or one over it says it: its spelling is checked by it. */
   const language = $derived(project.documentOf(node.id).settings.language ?? null);
+  /** What its document says of how it is shown, which the editor asks for itself. */
+  const design = $derived(active ? undefined : numbering.shown(project, documentAt));
+  // Each by itself, so that the text is not made anew where something else of the design is another.
+  const every = $derived(numbersLayoutOf(design).every);
+  const side = $derived(numbersLayoutOf(design).side);
+  const annotations = $derived(numbersLayoutOf(design).annotations);
   const html = $derived.by(() => {
     if (active) return '';
     // The text as the model read it when the element last changed: it
@@ -167,7 +176,9 @@
     // changes, and is not read a second time here. The kinds of the writer's
     // own say which of their paragraphs a numbering counts.
     const own = project.passageKinds;
-    return body ? blocksHtml(project.blocksOf(node.id), language, own) : '';
+    return body
+      ? blocksHtml(project.blocksOf(node.id), language, own, { every, side, annotations })
+      : '';
   });
   /** The original, where the element is a clone: its text is read there. */
   const included = $derived(node.include ? project.node(node.include) : undefined);
@@ -500,7 +511,9 @@
           <!-- eslint-disable-next-line svelte/no-at-html-tags -->
           <div
             class="prose body static"
+            style={measuresOf(design)}
             use:hydrate={{ html, project, element: node.id, at: documentAt }}
+            use:continued={{ html, own: project.passageKinds }}
             use:spellingMarks={{
               project,
               element: node.id,

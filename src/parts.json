@@ -213,6 +213,7 @@
       "RichText.svelte",
       "WritingTools.svelte",
       "clipboard.ts",
+      "continued.ts",
       "holder.ts",
       "numbers.ts",
       "own-kinds.svelte.ts",

@@ -342,6 +342,45 @@ try {
     (await app.exec(`return document.querySelectorAll(arguments[0] + ' > p span.linemark[data-continues][data-uncounted]').length`, prose)) === 1,
   );
   await app.screenshot('verse-1b-shared');
+  // The numbers at the right, and the last line set in: at rest, when the text is come back to, all stands where it stood while it was written in.
+  await cursorAfter('Then speak.');
+  await app.press('Home');
+  await app.press('Tab');
+  await app.exec(`return [...document.querySelectorAll(arguments[0] + ' > p')].at(-1).scrollIntoView({ block: 'center' })`, prose);
+  await sleep(400);
+  /** How far from the left of their own paragraph some words stand, in the editor or in the text at rest. */
+  const setIn = (words) =>
+    app.exec(
+      `const root = document.querySelector(arguments[1]);
+       const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+       let node;
+       while ((node = walker.nextNode())) {
+         const at = node.data.indexOf(arguments[0]);
+         if (at < 0 || node.parentElement.closest('.run-line, .line-number, .line-margin')) continue;
+         const r = document.createRange(); r.setStart(node, at); r.setEnd(node, at + arguments[0].length);
+         return Math.round(r.getBoundingClientRect().left - root.getBoundingClientRect().left);
+       }
+       return null;`,
+      words,
+      prose,
+    );
+  const places = async () => [await setIn('It is.'), await setIn('Then speak.')];
+  const written = await places();
+  await app.view('diagram');
+  await sleep(500);
+  await app.view('text');
+  await sleep(900);
+  const atRest = await app.exec(`return !!document.querySelector(arguments[0] + '.static')`, prose);
+  const rested = await places();
+  check(
+    'at rest, a line that begins where the one before ended and a line set in stand where they stood as they were written',
+    atRest && written.every((left, i) => left > 10 && Math.abs(left - rested[i]) <= 1),
+    `${JSON.stringify(written)}, at rest ${JSON.stringify(rested)}`,
+  );
+  await app.screenshot('verse-1c-at-rest');
+  await app.click(prose);
+  await app.waitFor(`${prose}[contenteditable="true"]`);
+  await sleep(200);
   // Out of the verse again, for what follows.
   await cursorAfter('Then speak.');
   await app.press('Enter');

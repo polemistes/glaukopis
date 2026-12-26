@@ -38,15 +38,29 @@ describe('a text as HTML', () => {
       ),
     ]);
     expect(html).toBe(
-      '<p data-kind="speaker" data-numbering="counted" data-every="2" data-side="right" data-from="1">Nurse</p>' +
-        '<p data-kind="line" data-numbering="counted" data-every="2" data-side="right" data-from="1">' +
+      '<p data-kind="speaker" data-numbering="counted" data-every="2" data-side="right" data-from="1" data-numbers="right">Nurse</p>' +
+        '<p data-kind="line" data-numbering="counted" data-every="2" data-side="right" data-from="1" data-numbers="right" data-margins data-annotations="left">' +
         'If only the Argo' +
         BR +
         '<span class="line-number" data-n="2"></span>had never flown' +
         BR +
-        '<span class="linemark" data-uncounted data-margin="ia."></span>through the dark' +
+        '<span class="line-margin" data-words="ia."></span><span class="linemark" data-uncounted data-margin="ia."></span>through the dark' +
         BR +
         'Clashing Rocks</p>',
+    );
+  });
+
+  it('has the numbers where the document says that they stand, as often as it says, and lines set in as far as they are', () => {
+    const lines = [t('one'), br, linemark({ indent: 2 }), t('two'), br, t('three')];
+    const stretch = { indent: 0, numbering: 'counted' as const, from: '1' };
+    const said = { every: 3, side: 'right' as const, annotations: null };
+    const html = blocksHtml([paragraph(lines, 'line', stretch)], null, [], said);
+    expect(html).toBe(
+      '<p data-kind="line" data-numbering="counted" data-from="1" data-numbers="right">one' +
+        BR +
+        '<span class="linemark" data-indent="2" style="--indent: 2"></span>two' +
+        BR +
+        '<span class="line-number" data-n="3"></span>three</p>',
     );
   });
 

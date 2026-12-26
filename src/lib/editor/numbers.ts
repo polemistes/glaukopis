@@ -19,6 +19,7 @@ import {
   type Transaction,
 } from 'prosemirror-state';
 import { Decoration, DecorationSet, type EditorView } from 'prosemirror-view';
+import type { DesignShown } from '$lib/api/design';
 import { t } from '$lib/i18n';
 import { countedKind, type BasedKind } from '$lib/project/model/families';
 import type { Numbering, Side } from '$lib/api/text';
@@ -536,6 +537,31 @@ export const LAYOUT_NUMBERS: NumbersLayout = {
 
 /** How far the numbers of lines and the words beside them stand from the text, in points, until the design is known. */
 export const LAYOUT_GAPS = { numbersGap: 12, acrossGap: 12, besideGap: 42.5 };
+
+/** What the design of a document that is shown says of the numbers of its lines, and of how far a step sets in. */
+export function numbersLayoutOf(shown: DesignShown | undefined): NumbersLayout {
+  const verse = shown?.verse;
+  return {
+    every: verse?.every ?? LAYOUT_NUMBERS.every,
+    side: verse?.side ?? LAYOUT_NUMBERS.side,
+    annotations: verse?.annotations ?? null,
+    step: shown?.step || LAYOUT_STEP,
+  };
+}
+
+/**
+ * The lengths by which its lines are set in, and by which the numbers and the annotations stand from the text, as the
+ * style sheet reads them on what a text stands in: the annotations as they stand
+ * across from the numbers, and on their side. Each is measured from the
+ * edge the paragraphs share to the near edge of what stands in the margin.
+ */
+export function measuresOf(shown: DesignShown | undefined): string {
+  const { numbersGap, acrossGap, besideGap } = shown?.verse ?? LAYOUT_GAPS;
+  return (
+    `--step: ${numbersLayoutOf(shown).step}pt; --numbers-gap: ${numbersGap}pt; ` +
+    `--annotations-gap-across: ${acrossGap}pt; --annotations-gap-beside: ${besideGap}pt`
+  );
+}
 
 const key = new PluginKey<DecorationSet>('stretch-numbers');
 

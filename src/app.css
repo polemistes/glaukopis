@@ -1399,7 +1399,8 @@ span.math.selected {
    line, on the other side. Where one writes, the numbers are widgets at the
    start of their lines (editor/numbers.ts), which open a field for the
    line's number when pressed; in a text shown without an editor they are
-   drawn from `data-n` on a `.line-number` before the line. Each stands at
+   drawn from `data-n` on a `.line-number` before the line, and the words from
+   `data-words` on a `.line-margin`. Each stands at
    the height of its line, where it would be in the line, and as far from
    the edge the paragraphs share as the layout says, whatever the indent of
    their kind: `--numbers-gap`, and for the annotations
@@ -1431,6 +1432,9 @@ span.math.selected {
 }
 .prose.static .line-number[data-n]::before {
   content: attr(data-n);
+}
+.prose.static .line-margin[data-words]::before {
+  content: attr(data-words);
 }
 /* A number given by hand: as dark as the text, so that it is seen to be one. */
 .prose .line-number[data-given],

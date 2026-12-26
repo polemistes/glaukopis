@@ -162,7 +162,9 @@ export function notesHtml(
     p.textContent = el.textContent ?? '';
     el.replaceWith(p);
   }
-  for (const el of [...body.querySelectorAll('div.pagebreak, span.line-number, span.linemark')])
+  for (const el of [
+    ...body.querySelectorAll('div.pagebreak, span.line-number, span.line-margin, span.linemark'),
+  ])
     el.remove();
   // A quotation is a quotation elsewhere too.
   for (const el of [...body.querySelectorAll('p[data-kind="quote"]')]) {

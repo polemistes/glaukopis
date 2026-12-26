@@ -8,6 +8,9 @@
  * (`lineBefore` in `numbers.ts`). Where nothing can be measured, the mark
  * keeps the width app.css gives it.
  *
+ * A text that is shown and not written in, as the elements that the cursor is not in, has the same
+ * marks as HTML (`figures/html.ts`), and they are measured there too (`continued.ts`).
+ *
  * Only the marks that say so are measured, after the view has been drawn:
  * where they stand is kept, mapped through each change, and only the
  * places a change touched are looked at for new ones, so that a keystroke
@@ -37,27 +40,29 @@ function all(doc: Node): number[] {
   return out;
 }
 
+/** Gives a mark its width, from where the line before it ends in the window; none where there is no such line. */
+export function widen(mark: HTMLElement, end: number | null) {
+  if (end === null) return void mark.style.removeProperty('--continues');
+  const em = parseFloat(getComputedStyle(mark).fontSize) || 16;
+  const width = `${Math.max(0, end - mark.getBoundingClientRect().left) + em}px`;
+  if (mark.style.getPropertyValue('--continues') !== width)
+    mark.style.setProperty('--continues', width);
+}
+
 /** Gives each mark that says so its width, from where the line before it ends as it is drawn. */
 function measure(view: EditorView, at: readonly number[], own: readonly BasedKind[]) {
   const { doc } = view.state;
   for (const pos of at) {
     const dom = view.nodeDOM(pos);
     if (!(dom instanceof HTMLElement)) continue;
-    const end = lineBefore(doc, pos, own);
-    let width: string | null = null;
-    if (end !== null) {
-      try {
-        const before = view.coordsAtPos(end, -1);
-        const em = parseFloat(getComputedStyle(dom).fontSize) || 16;
-        const from = dom.getBoundingClientRect().left;
-        width = `${Math.max(0, before.left - from) + em}px`;
-      } catch {
-        width = null;
-      }
+    const before = lineBefore(doc, pos, own);
+    let end: number | null = null;
+    try {
+      if (before !== null) end = view.coordsAtPos(before, -1).left;
+    } catch {
+      end = null;
     }
-    if (width === null) dom.style.removeProperty('--continues');
-    else if (dom.style.getPropertyValue('--continues') !== width)
-      dom.style.setProperty('--continues', width);
+    widen(dom, end);
   }
 }
 

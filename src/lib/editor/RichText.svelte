@@ -49,9 +49,9 @@
   import { sharedUndo } from './undo';
   import { markActive, setLanguage } from './base/commands';
   import {
-    LAYOUT_GAPS,
     LAYOUT_NUMBERS,
-    LAYOUT_STEP,
+    measuresOf,
+    numbersLayoutOf,
     lineAsked,
     markLine,
     numberingAsked,
@@ -203,31 +203,10 @@
   // names on the brackets), and the language of the interface, in which
   // the names of the kinds of the catalogue are said. That is what this
   // depends on; the rest is read untracked.
-  const numbersLayout = $derived.by<NumbersLayout>(() => {
-    if (kind !== 'body' || !owner || !holder.has(owner)) return LAYOUT_NUMBERS;
-    const shown = holder.shownOf(at ?? owner);
-    const verse = shown?.verse;
-    return {
-      every: verse?.every ?? LAYOUT_NUMBERS.every,
-      side: verse?.side ?? LAYOUT_NUMBERS.side,
-      annotations: verse?.annotations ?? null,
-      step: shown?.step || LAYOUT_STEP,
-    };
-  });
-  /**
-   * How far the numbers and the annotations stand from the text, as the
-   * design has them on the page: the annotations as they stand
-   * across from the numbers, and on their side. Each is measured from the
-   * edge the paragraphs share to the near edge of what stands in the margin.
-   */
-  const gaps = $derived.by(() => {
-    const verse =
-      kind === 'body' && owner && holder.has(owner)
-        ? holder.shownOf(at ?? owner)?.verse
-        : undefined;
-    const { numbersGap, acrossGap, besideGap } = verse ?? LAYOUT_GAPS;
-    return { numbers: `${numbersGap}pt`, across: `${acrossGap}pt`, beside: `${besideGap}pt` };
-  });
+  const designShown = $derived(
+    kind === 'body' && owner && holder.has(owner) ? holder.shownOf(at ?? owner) : undefined,
+  );
+  const numbersLayout = $derived(numbersLayoutOf(designShown));
   let drawnWith: { numbers: NumbersLayout; kinds: unknown; language: string } | null = null;
   $effect(() => {
     const now = {
@@ -819,10 +798,7 @@
 <div
   bind:this={host}
   class="rich-text {className}"
-  style:--step="{numbersLayout.step}pt"
-  style:--numbers-gap={gaps.numbers}
-  style:--annotations-gap-across={gaps.across}
-  style:--annotations-gap-beside={gaps.beside}
+  style={measuresOf(designShown)}
   use:dropTarget={{
     accepts: (p) =>
       p.kind === 'references' ||

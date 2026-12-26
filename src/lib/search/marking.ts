@@ -123,7 +123,7 @@ const ATOMS =
   'span.citation, span.math, span.crossref, span.doc-field, span.footnote, span.hard-break, br';
 
 /** What stands in drawn text and is not read at all: a reference mark, the number of a line, a line mark. */
-const PASSED = 'span.refmark, span.line-number, span.linemark';
+const PASSED = 'span.refmark, span.line-number, span.line-margin, span.linemark';
 
 /**
  * Where a place of a passage is in drawn text: text is found by counting its

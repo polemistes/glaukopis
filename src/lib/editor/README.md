@@ -13,6 +13,7 @@ caption, a note and the text of a snippet are all written in it.
 | `project-holder.ts`, `things-moved.ts` | A project as what holds the texts of its elements; what was said on the pages of a thing that moves in them |
 | `clipboard.ts` | What is copied and pasted |
 | `brackets.ts`, `numbers.ts`, `given-numbers.ts`, `continues.ts`, `parallel.ts`, `ticking.ts`, `refmarks.ts`, `ground.ts`, `hard-space.ts` | One thing each that a text can have |
+| `continued.ts` | The lines that begin where the one before ended, in a text drawn without an editor |
 | `undo.ts` | Undo by the project's own history |
 
 Commands, kinds and keys are under it, in `editor/base/`. What a text may hold is
