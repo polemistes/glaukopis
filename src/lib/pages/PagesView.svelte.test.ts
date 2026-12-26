@@ -418,6 +418,34 @@ describe('the pages in a side', () => {
     expect(view.pageNow()).toBe(8);
   });
 
+  it('do not go by what is the same on every page, as the number of the page', async () => {
+    const { view, project, scroll, write, settled } = await setUp();
+    const number = project.addChild(PROJECT, { title: 'Page number', body: 'Page' })!;
+    core.things = [];
+    const [x, y, width, height] = [50, 560, 300, 14];
+    core.more = [
+      {
+        ...{ name: 'number', carries: 'element', same: true, said: number },
+        ...{ x, y, width, height },
+        things: [
+          {
+            ...{ kind: 'text', place: { element: number, steps: [{ block: 0 }] }, style: 'text' },
+            ...{ x, y, width, height },
+            lines: [{ x, y, base: 570, width, height, words: [[50, 20, 0, 4]] }],
+          },
+        ],
+      },
+    ];
+    scroll(24 + 5 * 624);
+    await settled(3000);
+    // It is on the pages before as well.
+    core.found = { page: 4, x, y, width, height };
+    core.stamps = core.stamps.map((stamp, i) => (i === 5 ? 99 : stamp));
+    write('much more');
+    await settled(3000);
+    expect(view.pageNow()).toBe(6);
+  });
+
   it('do not move while one writes beside and the pages before are as they were', async () => {
     const { scroller, scroll, write, settled } = await setUp();
     scroll(1234);

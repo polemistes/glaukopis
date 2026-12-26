@@ -334,6 +334,13 @@ describe('where one reads', () => {
     expect(firstUnder(map, 113)).toEqual({ element: 'a', steps: [{ block: 0 }], at: 36 });
     expect(firstUnder(map, 135)).toEqual({ element: 'a', steps: [{ block: 1 }], at: 0 });
     expect(firstUnder(map, 600)).toBeNull();
+    // And of the texts in boxes of their own that which the page has alone.
+    const own = { name: 'own', carries: 'element' as const, same: false };
+    const texts = page(
+      box([text(8, 60, [line(100, 60, 0, 1)])], { ...own, name: 'number', same: true }),
+      box([paragraph], own),
+    );
+    expect(firstUnder(texts, 0)).toEqual({ element: 'a', steps: [{ block: 0 }], at: 0 });
   });
 });
 
