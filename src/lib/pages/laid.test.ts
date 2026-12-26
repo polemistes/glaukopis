@@ -156,6 +156,12 @@ describe('the page that is read, when the pages are made anew', () => {
     expect(followed(made(1, 2, 3, 4), made(1, 3, 4), 4)).toBe(3);
     expect(followed(made(1, 2, 3, 4), made(1, 2, 3, 4), 2)).toBe(2);
   });
+  it('is not another that looked the same before, as one of several that are empty, where none came or went', () => {
+    expect(followed(made(1, 1, 1), made(1, 1, 5), 3)).toBe(3);
+    // One that was moved is found where it is now.
+    expect(followed(made(1, 2, 3, 4), made(1, 3, 2, 4), 3)).toBe(2);
+    expect(followed(made(1, 2, 2, 4), made(1, 2, 4), 3)).toBe(2);
+  });
   it('is the one its text is found on, where every page after looks otherwise', () => {
     expect(followed(made(1, 2, 3), made(1, 7, 8, 9), 3, 4)).toBe(4);
     expect(followed(made(1, 2, 3), made(1, 7, 8, 3), 3, 2)).toBe(4);

@@ -188,7 +188,9 @@ export function pageInView(laid: Laid, top: number, height: number, asked = 0): 
  * while pages are made anew: the nearest that looks the same, where there is
  * one, since pages may have come or gone before it; else the one on which its
  * text was `found`, where that is known, since a page that only has another
- * number printed on it looks otherwise; else the one of its number.
+ * number printed on it looks otherwise; else the one of its number. Where as many
+ * pages are there as before, one that looked the same then too, as another empty
+ * one, is not it.
  */
 export function followed(
   before: readonly { stamp: number }[],
@@ -199,9 +201,11 @@ export function followed(
   const stamp = before[page - 1]?.stamp;
   const most = Math.max(1, now.length);
   if (stamp === undefined || now[page - 1]?.stamp === stamp) return Math.min(page, most);
+  const isIt = (n: number) =>
+    now[n - 1]?.stamp === stamp && (now.length !== before.length || before[n - 1]?.stamp !== stamp);
   for (let by = 1; by < now.length; by++) {
-    if (now[page - 1 + by]?.stamp === stamp) return page + by;
-    if (now[page - 1 - by]?.stamp === stamp) return page - by;
+    if (isIt(page + by)) return page + by;
+    if (isIt(page - by)) return page - by;
   }
   return Math.min(found ?? page, most);
 }
