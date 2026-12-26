@@ -121,7 +121,6 @@ without a folder are in `crates/pages/src/`, in the folder of their part (`read/
 60. **Where a page cannot be laid by hand, nothing says why.** It is so for the pages of an element whose page design was
     changed for that element alone: the menu and *Page design* are just not there. Where: `run_of` in `laying.rs`.
 63. **The small pages in *All pages* show no folds.** Where: `PagesView.svelte` alone has them.
-64. **Shift and a click do not make a selection of words longer.** Where: `PagesView.svelte`.
 66. **A shape of one's own is shown among the shapes, but cannot be drawn or changed.** Where: `fields/shapes.ts`.
 69. **Where a document is brought in from a file, its type is chosen from a plain list** of some fifty, not seen on pages.
     Where: `src/lib/documents/TypeField.svelte`.
