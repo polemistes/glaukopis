@@ -372,7 +372,7 @@ try {
   });
   b = await take('Spoken0x1');
   const ofPlay = await places();
-  check('in a play a paragraph can hold in its scene, its act and the play, each by its name', ofPlay.join(' | ').replace(/[“”]/g, '') === 'Only here | In At the market 0 | In Act of dusk | In The Night | Everywhere like this', ofPlay.join(' | '));
+  check('in a play a paragraph can hold in its scene, its act and the play, each by its name', ofPlay.join(' | ').replace(/[“”]/g, '') === 'Only here | In At the market 0 | In Act of dusk | In The Night | After Scene heading | Everywhere like this', ofPlay.join(' | '));
   await hold('In “Act of dusk”');
   await more();
   await app.screenshot('adjusting-play');
@@ -469,7 +469,7 @@ try {
   });
   b = await take('Detailed1x0');
   const ofParts = await places();
-  check('in a book in parts it can hold in each that it stands in', ofParts.join(' | ').replace(/[“”]/g, '') === 'Only here | In Southern detail 0 | In Southern study 0 | In Southern things | In The Whole | Everywhere like this', ofParts.join(' | '));
+  check('in a book in parts it can hold in each that it stands in', ofParts.join(' | ').replace(/[“”]/g, '') === 'Only here | In Southern detail 0 | In Southern study 0 | In Southern things | In The Whole | After detail heading | Everywhere like this', ofParts.join(' | '));
   await hold('In “Southern things”');
   await more();
   await app.screenshot('adjusting-parts');
@@ -483,7 +483,7 @@ try {
   await design({ 'pages/text/width': 420, 'pages/text/height': 595, 'pages/text/inner': 40, 'pages/text/outer': 40, 'styles/text/size': 20, 'styles/text/lineSpacing': 26, 'pages/text/boxes/side': { ...(await boxWords(app, 'At the quay')), foot: -40, inner: 0, width: 120 }, single: true });
   b = await take('Friday');
   const ofPoster = await places();
-  check('on a poster there is no division to hold in', !ofPoster.some((p) => /division|chapter|section|scene/i.test(p)) && ofPoster[0] === 'Only here' && ofPoster.at(-1) === 'Everywhere like this' && ofPoster.length <= 3, ofPoster.join(' | '));
+  check('on a poster there is no division to hold in', !ofPoster.some((p) => /division|chapter|section|scene/i.test(p)) && ofPoster[0] === 'Only here' && ofPoster.at(-1) === 'Everywhere like this' && ofPoster.length <= 4, ofPoster.join(' | '));
   await more();
   b = await takenNow(app);
   check('and its letters are larger all the same', b?.value === '20.5 pt', says(b));

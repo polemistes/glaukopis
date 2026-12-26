@@ -186,6 +186,15 @@ export function styleTold(about: Pick<About, 'project' | 'at'>, style: string): 
   return plain.charAt(0).toLocaleUpperCase() + plain.slice(1);
 }
 
+/** That something stands right after such as a style is of: after a quotation, or after the heading of a level. */
+export function afterTold(about: Pick<About, 'project' | 'at'>, style: string): string {
+  const [, of, id] = OF_LEVEL.exec(style) ?? [];
+  if (of === 'heading')
+    return t('pages-after-heading', { level: levelsAt(about.project, about.at).called(id) });
+  if (/^heading(-\d+)?$/.test(style)) return t('pages-after-any-heading');
+  return t('pages-after', { style: styleTold(about, style) });
+}
+
 /** What an image, a table or a formula is called that stands in a box by itself. */
 function figureName({ things }: MapBox): string {
   const kind = things[0]?.kind;

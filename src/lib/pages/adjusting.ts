@@ -35,7 +35,7 @@ import { t } from '$lib/i18n';
 import type { Adjusted, Adjustment } from '$lib/project/model/changing/designs';
 import type { Project } from '$lib/project/model/project.svelte';
 import { isMade, sameWay } from '$lib/project/model/spots';
-import { elementName, styleTold, type About } from './told';
+import { afterTold, elementName, type About } from './told';
 import { hasPages, textOf } from './through/text-of';
 import { heldBy, isLead, stepOf, type There, type ThingOf, type Way } from './ways';
 
@@ -564,7 +564,7 @@ export function placesOf(taken: Taken, about: About): Place[] {
         at: 'after',
         of: after,
         element: about.at,
-        name: t('pages-after', { style: styleTold(about, what) }),
+        name: afterTold(about, what),
       });
     out.push(everywhere(EVERYWHERE[thingOf(way)] ?? 'pages-everywhere'));
   } else {

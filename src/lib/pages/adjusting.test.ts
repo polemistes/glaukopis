@@ -335,7 +335,8 @@ describe('where it can hold', () => {
     // A list is one kind to what stands after it, and a level is told by its name.
     const last = (after: string) => names(onPage(textOf(), page(), { ...told, after })).at(-2);
     expect(last('styles/text-after-list')).toBe('After List');
-    expect(last('styles/text-after-heading-1')).toMatch(/^After /);
+    expect(last('styles/text-after-heading-1')).toBe('After a heading');
+    expect(last('styles/text-after-heading-chapter')).toMatch(/^After .*chapter heading$/i);
   });
 
   it('of a heading begins with what is over its element', () => {

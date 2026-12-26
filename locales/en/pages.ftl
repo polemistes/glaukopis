@@ -317,6 +317,9 @@ pages-in = In “{ $name }”
 pages-everywhere = Everywhere like this
 # Of a paragraph: all of its kind that stand right after such as it stands after; $style is what those are called: After Quotation.
 pages-after = After { $style }
+# The same after the heading of an element: of a level, After Chapter heading, or of any.
+pages-after-heading = After { $level } heading
+pages-after-any-heading = After a heading
 # Of an image, a table and a formula: all of them in the document.
 pages-all-images = All images
 pages-all-tables = All tables
