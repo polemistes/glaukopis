@@ -23,7 +23,7 @@ use super::adjusting::{DESIGN, DRAWN, ORDER};
 use super::behind::Behind;
 use super::design::{Design, TEXT, step_of};
 use super::heads::Head;
-use super::settings::{Align, Begins, Look, Pad, Said, asked, more, over, read};
+use super::settings::{Align, Begins, Edge, Edges, Look, Pad, Said, asked, edges, more, over, read};
 use super::shapes::{Around, Shape};
 use glaukopis_document::kinds::OwnKind;
 use glaukopis_document::{Document, Inline};
@@ -251,6 +251,16 @@ pub struct BoxDesign {
     pub border_width: f64,
     pub border_sides: String,
     pub border_dash: Vec<f64>,
+    /// What is said of the line at one side alone, over what is said of all: its colour, and how thick it is.
+    /// Of a box that is cut to a shape these are nothing: the line about that is one, as is said of all sides.
+    pub border_top: Option<String>,
+    pub border_bottom: Option<String>,
+    pub border_start: Option<String>,
+    pub border_end: Option<String>,
+    pub border_width_top: Option<f64>,
+    pub border_width_bottom: Option<f64>,
+    pub border_width_start: Option<f64>,
+    pub border_width_end: Option<f64>,
     pub corners: f64,
     /// What its ground, or the picture in it, is cut to.
     pub shape: Shape,
@@ -310,6 +320,14 @@ impl Default for BoxDesign {
             border_width: 0.5,
             border_sides: String::new(),
             border_dash: Vec::new(),
+            border_top: None,
+            border_bottom: None,
+            border_start: None,
+            border_end: None,
+            border_width_top: None,
+            border_width_bottom: None,
+            border_width_start: None,
+            border_width_end: None,
             corners: 0.0,
             shape: Shape::Square,
             arrow_start: Head::None,
@@ -696,18 +714,21 @@ impl BoxDesign {
 
     /// Between its edges and what it carries, with the lines that stand there.
     pub(crate) fn pad(&self) -> Pad {
-        let sides = self.border_sides.trim();
-        let line = |name: &str| {
-            let has = self.border.is_some() && (sides.is_empty() || sides.split_whitespace().any(|side| side == name));
-            if has { self.border_width } else { 0.0 }
-        };
-        let side = |name: &str, own: Option<f64>| own.unwrap_or(self.inset) + line(name);
-        Pad {
-            top: side("top", self.inset_top),
-            foot: side("bottom", self.inset_bottom),
-            start: side("start", self.inset_start),
-            end: side("end", self.inset_end),
+        let widths = self.edges().map(|line| line.map_or(0.0, |line| line.width));
+        let own = [self.inset_top, self.inset_bottom, self.inset_start, self.inset_end];
+        let [top, foot, start, end] = std::array::from_fn(|n| own[n].unwrap_or(self.inset) + widths[n]);
+        Pad { top, foot, start, end }
+    }
+
+    /// The lines about it.
+    fn edges(&self) -> Edges<'_> {
+        let all = (self.border.as_deref(), self.border_width, &*self.border_sides);
+        if self.shape != Shape::Square {
+            return edges(all, [&None; 4], [None; 4]);
         }
+        let colours = [&self.border_top, &self.border_bottom, &self.border_start, &self.border_end];
+        let widths = [self.border_width_top, self.border_width_bottom, self.border_width_start, self.border_width_end];
+        edges(all, colours, widths)
     }
 
     /// Where it stands on a page with what it carries so high, and the room between its edges and that.
@@ -894,7 +915,11 @@ impl Design {
         self.name_behind(&mut page.ground);
         for of in page.boxes.values_mut() {
             self.name_behind(&mut of.ground);
-            self.name_colours(&mut of.border);
+            for colour in
+                [&mut of.border, &mut of.border_top, &mut of.border_bottom, &mut of.border_start, &mut of.border_end]
+            {
+                self.name_colours(colour);
+            }
         }
         page
     }
@@ -1022,12 +1047,24 @@ impl Design {
 
     /// The ground and the lines of a box, as those of a paragraph are said.
     pub(crate) fn box_look(of: &BoxDesign) -> Arc<Look> {
+        let colour =
+            |line: Option<Edge>| line.map(|line| line.colour.to_owned()).filter(|c| Some(c) != of.border.as_ref());
+        let width = |line: Option<Edge>| line.map(|line| line.width).filter(|width| *width != of.border_width);
+        let [top, foot, start, end] = of.edges();
         Arc::new(Look {
             ground: of.ground.clone(),
             border: of.border.clone(),
             border_width: of.border_width,
             border_sides: of.border_sides.clone(),
             border_dash: of.border_dash.clone(),
+            border_top: colour(top),
+            border_bottom: colour(foot),
+            border_start: colour(start),
+            border_end: colour(end),
+            border_width_top: width(top),
+            border_width_bottom: width(foot),
+            border_width_start: width(start),
+            border_width_end: width(end),
             corners: of.corners,
             ..Look::default()
         })

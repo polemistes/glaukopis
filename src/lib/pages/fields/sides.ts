@@ -1,7 +1,7 @@
 /**
  * Which of some lines there are, as a design says it: their words with a space
  * between, `top bottom`. And the two that there are: the sides of a border and
- * the lines of a table.
+ * the lines of a table; and the line at one side of a border by itself.
  */
 
 import PanelBottom from '@lucide/svelte/icons/panel-bottom';
@@ -26,6 +26,39 @@ export const borderSides = (): Side[] => [
   { said: 'start', name: t('dials-side-start'), icon: PanelLeft },
   { said: 'end', name: t('dials-side-end'), icon: PanelRight },
 ];
+
+/** The line at one side of a border: how thick it is, in points, and its colour, by its name in the document where it is said so. */
+export interface Edge {
+  width: number;
+  colour: string;
+  named?: string | null;
+}
+
+/** What is known of a line at a side: what is said of it alone, and what of all sides. */
+export interface EdgeSaid {
+  own: { width?: unknown; colour?: unknown; named?: string };
+  all: { width?: unknown; colour?: unknown; named?: string };
+}
+
+/** The line at a side as it is, where the border has one there. */
+export function edgeOf({ own, all }: EdgeSaid): Edge {
+  const colour = own.colour ? own : all;
+  return {
+    width: Number(own.width ?? all.width ?? 0),
+    colour: String(colour.colour ?? ''),
+    named: colour.named ?? null,
+  };
+}
+
+/** What is said of it once it is another: its thickness, and its colour. What is as that of all sides, and was not said of it, is not said. */
+export function edgeSaid(now: Edge, said: EdgeSaid): (number | string | undefined)[] {
+  const before = edgeOf(said);
+  const isOwn = (value: unknown) => value !== undefined && value !== null;
+  return [
+    isOwn(said.own.width) || now.width !== before.width ? now.width : undefined,
+    said.own.colour || now.colour !== before.colour ? (now.named ?? now.colour) : undefined,
+  ];
+}
 
 /** The lines of a table. */
 export const tableLines = (): Side[] => [

@@ -21,7 +21,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use super::design::Design;
-use super::settings::{Align, Look, Said, asked, has_side, more, read, scale_of};
+use super::settings::{Align, Look, SIDES, Said, asked, more, read, scale_of};
 
 /// The style of tables, as `figure` is that of pictures.
 pub const TABLE: &str = "table";
@@ -152,12 +152,20 @@ pub struct Celled {
 }
 
 /// The settings of [`Look`] that are of a cell as a whole, and not of the text in it.
-const WHOLE: [&str; 11] = [
+const WHOLE: [&str; 19] = [
     "ground",
     "border",
     "borderWidth",
     "borderSides",
     "borderDash",
+    "borderTop",
+    "borderBottom",
+    "borderStart",
+    "borderEnd",
+    "borderWidthTop",
+    "borderWidthBottom",
+    "borderWidthStart",
+    "borderWidthEnd",
     "corners",
     "inset",
     "insetTop",
@@ -364,7 +372,8 @@ impl Own {
 
     /// It has one at a side, that what is in it is to keep from.
     pub fn is_closed(&self, side: &str) -> bool {
-        self.ground.is_some() || self.border.as_ref().is_some_and(|look| has_side(look, side))
+        let nth = SIDES.iter().position(|one| *one == side);
+        self.ground.is_some() || self.border.as_ref().zip(nth).is_some_and(|(look, nth)| look.edges()[nth].is_some())
     }
 
     pub fn point(&self) -> Option<char> {

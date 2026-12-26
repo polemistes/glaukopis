@@ -37,6 +37,7 @@ import { styleName, textStylesOf } from '../boxes/contained';
 import { isElsewhereAtLeft, mirrorSaid, sheetOf } from '../boxes/mirrored';
 import { designOf, withDesign, type InRow } from '../fields/in-row';
 import { panelsOf } from '../fields/panels';
+import { edgeOf, edgeSaid, type Edge, type EdgeSaid } from '../fields/sides';
 import { levelsAt } from '$lib/document/levels';
 import { rasterOf } from '../images/raster';
 import { isOpen } from '../shapes/runs';
@@ -89,7 +90,8 @@ const SETS = {
   keep: 'widows orphans endLines together withNext withBefore partedAt begins moreLines breakUnder breakOver breakStyle',
   place: 'across grid',
   initial: 'dropLines dropLetters dropGap dropFont dropColour leadWords',
-  ground: 'ground border borderWidth borderSides borderDash corners',
+  ground:
+    'ground border borderWidth borderSides borderDash borderAtTop borderAtBottom borderAtStart borderAtEnd corners',
   inside: 'inset insetTop insetBottom insetStart insetEnd',
   signs: 'number setTogether signRoom signApart signOver',
   tabs: 'tabs',
@@ -628,6 +630,13 @@ function special(
           return [Math.max(0, rounded(-least)), Math.max(0, most)];
         },
       };
+    case 'borderAtTop':
+    case 'borderAtBottom':
+    case 'borderAtStart':
+    case 'borderAtEnd': {
+      const said = edgeAt(id, taken, look);
+      return { value: edgeOf(said), spread: (now) => edgeSaid(now as Edge, said) };
+    }
     // What comes to stand so wide though nobody said how wide it is to be.
     case 'hungWidth':
       return { value: look.width ?? widthSaid(taken, taken.there?.thing) };
@@ -724,6 +733,15 @@ function mirrored({ there, map, page }: Taken, { project, at, single }: About): 
   };
 }
 
+/** What is said of the line at one side of a border, and of all. */
+function edgeAt(id: string, { told }: Taken, look: Record<string, unknown>): EdgeSaid {
+  const [width, colour] = SETTINGS[id].names!;
+  return {
+    own: { width: look[width], colour: look[colour], named: told?.named?.[colour] },
+    all: { width: look.borderWidth, colour: look.border, named: told?.named?.border },
+  };
+}
+
 const isSaid = (value: unknown) => value !== undefined && value !== null;
 const all = (value: unknown) => value as readonly unknown[];
 const numberIn = (value: unknown): Partial<Dial> =>
@@ -761,7 +779,15 @@ function applies(id: string, taken: Taken): boolean {
   if (taken.there?.box && OF_TEXTS.has(id)) return hasIt(id, taken);
   // A box is in a panel only on a page that has more than one, or where it is said to be.
   if (id === 'panel') return panelsOn(taken) > 1 || !!told?.look.panel;
-  if (way.cell && way.thing?.kind === 'picture') return !OF_THE_TEXT.has(id);
+  if (way.cell && way.thing?.kind === 'picture' && OF_THE_TEXT.has(id)) return false;
+  // Only where there is a line, which is one all the way round what is cut to a shape.
+  if (id.startsWith('borderAt')) {
+    const { border, borderSides, shape } = (told?.look ?? {}) as Record<string, unknown>;
+    const side = id.slice('borderAt'.length).toLowerCase();
+    const sides = String(borderSides ?? '').trim();
+    const isShaped = stepOf(way) === 'box' && !!shape && shape !== 'square';
+    return !!border && !isShaped && (!sides || sides.split(/\s+/).includes(side));
+  }
   return true;
 }
 

@@ -359,6 +359,15 @@ pub struct Look {
     pub border_sides: String,
     /// Where it is no whole line: how long its strokes are, and the room between them.
     pub border_dash: Vec<f64>,
+    /// What is said of the line at one side alone, over what is said of all: its colour, and how thick it is.
+    pub border_top: Option<String>,
+    pub border_bottom: Option<String>,
+    pub border_start: Option<String>,
+    pub border_end: Option<String>,
+    pub border_width_top: Option<f64>,
+    pub border_width_bottom: Option<f64>,
+    pub border_width_start: Option<f64>,
+    pub border_width_end: Option<f64>,
     /// How far in its corners begin to be round.
     pub corners: f64,
     /// Between the text and the edge of its ground.
@@ -460,6 +469,14 @@ impl Default for Look {
             border_width: 0.5,
             border_sides: String::new(),
             border_dash: Vec::new(),
+            border_top: None,
+            border_bottom: None,
+            border_start: None,
+            border_end: None,
+            border_width_top: None,
+            border_width_bottom: None,
+            border_width_start: None,
+            border_width_end: None,
             corners: 0.0,
             inset: 0.0,
             inset_top: None,
@@ -530,23 +547,58 @@ pub struct Pad {
 impl Pad {
     /// A side has room within it where it has a ground or a line.
     pub fn of(look: &Look) -> Pad {
-        let side = |name: &str, own: Option<f64>| {
-            let line = look.border.is_some() && has_side(look, name);
-            let width = if line { look.border_width } else { 0.0 };
-            if line || look.ground.is_some() { own.unwrap_or(look.inset) + width } else { 0.0 }
+        let [top, foot, start, end] = look.edges();
+        let side = |line: Option<Edge>, own: Option<f64>| match line {
+            None if look.ground.is_none() => 0.0,
+            line => own.unwrap_or(look.inset) + line.map_or(0.0, |line| line.width),
         };
         Pad {
-            top: side("top", look.inset_top),
-            foot: side("bottom", look.inset_bottom),
-            start: side("start", look.inset_start),
-            end: side("end", look.inset_end),
+            top: side(top, look.inset_top),
+            foot: side(foot, look.inset_bottom),
+            start: side(start, look.inset_start),
+            end: side(end, look.inset_end),
         }
     }
 }
 
-/// Whether a paragraph has a line at a side.
-pub fn has_side(look: &Look, name: &str) -> bool {
-    look.border_sides.trim().is_empty() || look.border_sides.split_whitespace().any(|s| s == name)
+/// The line at one side of something: its colour, and how thick it is.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Edge<'a> {
+    pub colour: &'a str,
+    pub width: f64,
+}
+
+/// The lines about something: at its top and foot, its start and end, in the order of [`Pad`].
+pub type Edges<'a> = [Option<Edge<'a>>; 4];
+/// The words that those sides are said by.
+pub const SIDES: [&str; 4] = ["top", "bottom", "start", "end"];
+
+/// The lines about something of which this is said: what is said of one side alone holds over what is said of all.
+pub(super) fn edges<'a>(
+    (colour, width, sides): (Option<&'a str>, f64, &str),
+    colours: [&'a Option<String>; 4],
+    widths: [Option<f64>; 4],
+) -> Edges<'a> {
+    let is_there = |side: &str| sides.trim().is_empty() || sides.split_whitespace().any(|one| one == side);
+    std::array::from_fn(|n| {
+        let all = colour.filter(|_| is_there(SIDES[n]))?;
+        Some(Edge { colour: colours[n].as_deref().unwrap_or(all), width: widths[n].unwrap_or(width).max(0.0) })
+    })
+}
+
+impl Look {
+    /// The lines about a paragraph or a cell.
+    pub fn edges(&self) -> Edges<'_> {
+        let colours = [&self.border_top, &self.border_bottom, &self.border_start, &self.border_end];
+        let widths = [self.border_width_top, self.border_width_bottom, self.border_width_start, self.border_width_end];
+        edges((self.border.as_deref(), self.border_width, &self.border_sides), colours, widths)
+    }
+
+    /// The colours that are said of its lines.
+    pub(super) fn line_colours(&mut self) -> [&mut Option<String>; 5] {
+        let Look { border, border_top, border_bottom, border_start, border_end, .. } = self;
+        [border, border_top, border_bottom, border_start, border_end]
+    }
 }
 
 /// Reads a set of what was said into what holds all of it. Where a value

@@ -362,6 +362,15 @@ adjust-arrow-end = End
 adjust-arrow-arrow = Arrow
 adjust-arrow-triangle = Triangle
 adjust-arrow-dot = Dot
+# The line at one side alone: how thick it is, and its colour.
+adjust-border-at-top = Line at the top
+    .also = border, rule, thickness, colour
+adjust-border-at-bottom = Line at the foot
+    .also = border, rule, thickness, colour
+adjust-border-at-start = Line at the left
+    .also = border, rule, thickness, colour
+adjust-border-at-end = Line at the right
+    .also = border, rule, thickness, colour
 adjust-corners = Round corners
     .also = radius
 adjust-inset = Room inside

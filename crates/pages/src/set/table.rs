@@ -745,7 +745,10 @@ impl Flow {
                     };
                     let room = Rect { x, y: top_of, width: right - x, height: high };
                     own_grounds.extend(own.ground.as_ref().map(|look| panel(room, look)));
-                    own_lines.extend(own.border.as_ref().map(|look| (panel(room, look), look.border_width / 2.0)));
+                    own_lines.extend(own.border.as_ref().map(|look| {
+                        let half = look.edges().map(|line| line.map_or(0.0, |line| line.width / 2.0));
+                        (panel(room, look), half)
+                    }));
                 }
                 // The lines between it and those over it and at its left.
                 let at_top = cell.rows.start < first || (nth == 0 && down <= top + 0.001);
@@ -800,11 +803,11 @@ impl Flow {
         out.extend(joined(lines).into_iter().map(|[x, y, width, high]| fill(x, y, width, high, &ruled.line_colour)));
         // Those about a cell are in the middle between it and the next, as those of the table are, and so two that
         // meet are one; but within the table at its sides.
-        for (put, by) in own_lines {
+        for (put, [over, foot, start, end]) in own_lines {
             let Stands::Panel { width, height, look, begins, ends } = put.what else { continue };
-            let (left, top) = (if put.x > 0.01 { by } else { 0.0 }, if put.y > 0.01 { by } else { 0.0 });
-            let right = if put.x + width < set.width - 0.01 { by } else { 0.0 };
-            let under = if put.y + height < y - 0.01 { by } else { 0.0 };
+            let (left, top) = (if put.x > 0.01 { start } else { 0.0 }, if put.y > 0.01 { over } else { 0.0 });
+            let right = if put.x + width < set.width - 0.01 { end } else { 0.0 };
+            let under = if put.y + height < y - 0.01 { foot } else { 0.0 };
             let (width, height) = (width + left + right, height + top + under);
             let what = Stands::Panel { width, height, look, begins, ends };
             out.push(Put { of, x: put.x - left, y: put.y - top, what });

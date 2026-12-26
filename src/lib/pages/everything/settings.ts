@@ -239,6 +239,14 @@ const PARAGRAPH = [
 
 // ---- the ground and what is about it ----
 
+const edge = (id: string, side: string): Setting => ({
+  id,
+  of: 'edge',
+  names: [`borderWidth${side}`, `border${side}`],
+  step: 0.25,
+  least: 0.05,
+});
+
 const GROUND = [
   colour('ground', { none: NONE }),
   colour('border', { none: NONE }),
@@ -248,6 +256,11 @@ const GROUND = [
   // What stands at the ends of a line that was drawn.
   choice('arrowStart', HEADS),
   choice('arrowEnd', HEADS),
+  // The line at one side by itself, where it is to be another than that of all.
+  edge('borderAtTop', 'Top'),
+  edge('borderAtBottom', 'Bottom'),
+  edge('borderAtStart', 'Start'),
+  edge('borderAtEnd', 'End'),
   length('corners'),
   length('inset'),
   own('insetTop'),

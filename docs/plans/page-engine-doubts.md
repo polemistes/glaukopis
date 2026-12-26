@@ -65,8 +65,6 @@ Of 23 and 24 the owner makes a plan of their own later.
 
 33. **Text in a box touches its edges** unless room within it is said among everything about it. Where: `inset` in
     `sheet.rs`, and the window's `adding/adding.ts`.
-38. **The lines about a paragraph or a box are all alike**: not thick over it and thin under it. Where:
-    `settings.rs`, `sheet.rs`.
 102. **The words of a box, as a number or a name at the head, may look otherwise in Word than on the pages**, where their
      style is based on a kind of paragraph of your own that is itself based on another: the pages do not see what that
      other says. Not tried. Where: `Words::new` in `running.rs`, which gives no kinds to `Design::words_in`.

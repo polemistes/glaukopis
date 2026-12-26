@@ -10,14 +10,15 @@ use typst::introspection::PagedPosition;
 use typst::layout::{Abs, Angle, Frame, FrameItem, GroupItem, Point, Ratio, Sides, Size, Transform};
 use typst::model::{Destination, Url};
 use typst::syntax::Span;
-use typst::visualize::{CurveItem, DashPattern, FixedStroke, Geometry, Paint};
+use typst::visualize::{DashPattern, FixedStroke, Geometry, Paint};
 
+use super::edges;
 use crate::read::behind::Behind;
 use crate::read::colour;
 use crate::read::heads::{self, Mark};
 use crate::read::picture::{self, Framed, Shown, push_turned};
 use crate::read::ready::{Ready, To};
-use crate::read::settings::{Look, has_side};
+use crate::read::settings::Look;
 use crate::read::shapes::{Shape, turned};
 use crate::read::sheet::Rect;
 use crate::set::flow::{Aside, Flow, Put, Stands};
@@ -368,59 +369,22 @@ fn stroke(look: &Look, colour: &str) -> FixedStroke {
     FixedStroke { dash, ..FixedStroke::from_pair(colour::paint(colour), Abs::pt(look.border_width)) }
 }
 
-/// A ground, and the lines at its sides, which stand within it. Where it is
-/// cut to a shape or has round corners, the line goes all the way about it.
-fn ground(
-    look: &Look,
-    shape: &Shape,
-    [x, y, width, height]: [f64; 4],
-    (begins, ends): (bool, bool),
-    frame: &mut Frame,
-) {
-    let whole = *shape != Shape::Square || (look.corners > 0.0 && begins && ends);
+/// A ground, and the lines at its sides, which stand within it (`edges.rs`).
+fn ground(look: &Look, shape: &Shape, room: [f64; 4], (begins, ends): (bool, bool), frame: &mut Frame) {
+    let [x, y, width, height] = room;
     if let Some(of) = &look.ground {
-        if !whole {
-            laid(frame, [x, y, width, height], of);
+        if *shape == Shape::Square && !(look.corners > 0.0 && begins && ends) {
+            laid(frame, room, of);
         } else if let Some(paint) = colour::ground(of, shape) {
             let curve = Geometry::Curve(shape.curve(width, height, look.corners));
             frame.push(point(x, y), FrameItem::Shape(curve.filled(paint), Span::detached()));
         }
     }
-    let Some(of) = &look.border else { return };
-    let line = look.border_width;
-    let stroke = stroke(look, of);
-    let has = |side: &str| has_side(look, side);
-    if whole && ["top", "bottom", "start", "end"].into_iter().all(has) {
-        let mut curve = shape.curve((width - line).max(0.0), (height - line).max(0.0), look.corners - line / 2.0);
-        if !matches!(curve.0.last(), Some(CurveItem::Close)) {
-            curve.close();
-        }
-        let shape = Geometry::Curve(curve).stroked(stroke);
-        frame.push(point(x + line / 2.0, y + line / 2.0), FrameItem::Shape(shape, Span::detached()));
-        return;
-    }
-    let sides = [
-        ("top", begins, [x, y, width, line]),
-        ("bottom", ends, [x, y + height - line, width, line]),
-        ("start", true, [x, y, line, height]),
-        ("end", true, [x + width - line, y, line, height]),
-    ];
-    for (_, _, side) in sides.iter().filter(|s| s.1 && has(s.0)) {
-        if stroke.dash.is_none() {
-            fill(frame, *side, of);
-            continue;
-        }
-        // Along the middle of where a whole line would be.
-        let [x, y, width, height] = *side;
-        let (from, to) =
-            if width > height { ((x, y + line / 2.0), (width, 0.0)) } else { ((x + line / 2.0, y), (0.0, height)) };
-        let shape = Geometry::Line(point(to.0, to.1)).stroked(stroke.clone());
-        frame.push(point(from.0, from.1), FrameItem::Shape(shape, Span::detached()));
-    }
+    edges::drawn(look, shape, room, (begins, ends), frame);
 }
 
 /// A line of a colour.
-fn fill(frame: &mut Frame, room: [f64; 4], colour: &str) {
+pub(super) fn fill(frame: &mut Frame, room: [f64; 4], colour: &str) {
     filled(frame, room, colour::paint(colour));
 }
 
@@ -436,11 +400,11 @@ fn filled(frame: &mut Frame, [x, y, width, height]: [f64; 4], paint: Paint) {
     frame.push(point(x, y), FrameItem::Shape(shape, Span::detached()));
 }
 
-fn size(width: f64, height: f64) -> Size {
+pub(super) fn size(width: f64, height: f64) -> Size {
     Size::new(Abs::pt(width), Abs::pt(height))
 }
 
-fn point(x: f64, y: f64) -> Point {
+pub(super) fn point(x: f64, y: f64) -> Point {
     Point::new(Abs::pt(x), Abs::pt(y))
 }
 

@@ -686,7 +686,7 @@ impl Design {
         for colour in [&mut look.colour, &mut look.drop_colour] {
             named(colour, &self.colours);
         }
-        self.name_colours(&mut look.border);
+        look.line_colours().into_iter().for_each(|colour| self.name_colours(colour));
         self.name_colours(&mut look.behind);
         // What is behind words is of one colour, as they are.
         look.behind = look.behind.filter(|behind| colour::read(behind).is_some());

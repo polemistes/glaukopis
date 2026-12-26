@@ -7,6 +7,9 @@ pub(crate) mod designs;
 #[cfg(test)]
 mod designs_tests;
 pub(crate) mod drawing;
+mod edges;
+#[cfg(test)]
+mod edges_tests;
 pub(crate) mod everything;
 pub(crate) mod in_files;
 pub(crate) mod lacks;

@@ -64,6 +64,7 @@ export type DialOf =
   | 'forms'
   | 'sides'
   | 'dash'
+  | 'edge'
   | 'tabs'
   | 'shape'
   | 'widths'

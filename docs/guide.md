@@ -1616,6 +1616,12 @@ beside its name, and **Fix** where it was asked for.
   first words of a paragraph that has **First words in small capitals**. What you say holds for all of the
   same kind, and of first words it can be said **Only here** too. All of them are also under **Styles**,
   in the panel when nothing is selected.
+- **A border** goes about a paragraph, a box or a cell, with one thickness and one colour, at the
+  **Sides** you choose. Where it is to be otherwise at one side, say it under **Line at the top**, **Line at
+  the foot**, **Line at the left** or **Line at the right**, which are there for each side that has a line; the
+  others go on as is said of all. What is inside keeps from each line as far as that is thick. **Round corners**
+  stay round where the lines differ: the one goes over into the other in the corner, and a line that is dashed is
+  whole there. A box that is cut to a shape has one line about it, as is said of all sides.
 - **A page** has its size and its margins, its columns, its ground and the grid its lines
   stand on. Where its design is another than that of the other pages, as of those that
   a chapter opens with, you choose between **Every page like this** and **All pages**.

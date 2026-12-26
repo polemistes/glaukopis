@@ -213,7 +213,7 @@ begins to ask for something. What the rest of the engine asks for is `pub(crate)
 
 | File | |
 | --- | --- |
-| `drawing.rs` | A page drawn |
+| `drawing.rs`, `edges.rs` | A page drawn; the lines about a paragraph, a cell or a box |
 | `pdf.rs`, `pdf/` | The PDF, written with krilla (`crates/krilla/`, a copy with changes of ours): what is drawn, colours, pictures, inks of a press, marks for cutting, bookmarks, and what the standards ask |
 | `told.rs`, `on_pages.rs` | The list of pages with their stamps; what acts on a page and what is wrong with it |
 | `map.rs`, `everything.rs` | What stands where; all that is said of one thing |
@@ -508,7 +508,9 @@ one says the first count in what is kept with it.
   in it, as others are of which no height is said (`asContent`);
 - *how it is to others*: `order` says what is in front, and with `away` the texts of
   other boxes give room for it, along its shape;
-- *how it looks*: ground, border, round corners, shape, turned. A shape (`Shape`, `shapes.rs`) is square, round, or runs of
+- *how it looks*: ground, border, round corners, shape, turned. What is said of a border is of all its sides, and of
+  one side alone where that is said (`borderTop`, `borderWidthTop`); a paragraph and a cell have the same (`edges`
+  in `settings.rs`, and drawn in `edges.rs`). A shape (`Shape`, `shapes.rs`) is square, round, or runs of
   points with the handles of their curves, in parts of the room. One whose runs are all open is a line: it has its border alone,
   drawn along the middle of it, with what is said to stand at its ends (`heads.rs`), and is never something that an image is cut to or a text stands in. **The text in a box that has a shape goes along
   that**, always, and what is said of the room within the box is kept from the outline. What has straight sides, as

@@ -199,23 +199,7 @@ impl Shape {
         let corners = corners.min(width / 2.0).min(height / 2.0);
         match self {
             Shape::Square if corners <= 0.0 => Curve::rect(size(width, height)),
-            Shape::Square => {
-                // As near to a quarter of a circle as one curve comes.
-                let by = corners * (1.0 - 0.551_784);
-                let (w, h, r) = (width, height, corners);
-                let mut curve = Curve::new();
-                curve.move_(point(r, 0.0));
-                curve.line(point(w - r, 0.0));
-                curve.cubic(point(w - by, 0.0), point(w, by), point(w, r));
-                curve.line(point(w, h - r));
-                curve.cubic(point(w, h - by), point(w - by, h), point(w - r, h));
-                curve.line(point(r, h));
-                curve.cubic(point(by, h), point(0.0, h - by), point(0.0, h - r));
-                curve.line(point(0.0, r));
-                curve.cubic(point(0.0, by), point(by, 0.0), point(r, 0.0));
-                curve.close();
-                curve
-            }
+            Shape::Square => rounded([0.0, 0.0, width, height], [(corners, corners); 4]),
             Shape::Round => {
                 let mut curve = Curve::ellipse(size(width, height));
                 curve.close();
@@ -271,6 +255,27 @@ pub(super) fn from_on(a: &Node, b: &Node, t: f64) -> [Node; 2] {
     let last = to(before, end);
     let next = to(to(after, before), last);
     [Node { x, y, before: None, after: Some(next) }, Node { before: Some(last), ..*b }]
+}
+
+/// The line about a square room, each corner so far round across and down: that at its top left first, and on round it.
+pub(crate) fn rounded([x, y, width, height]: [f64; 4], corners: [(f64, f64); 4]) -> Curve {
+    // As near to a quarter of an ellipse as one curve comes.
+    const BY: f64 = 1.0 - 0.551_784;
+    let point = |x: f64, y: f64| Point::new(Abs::pt(x), Abs::pt(y));
+    let (right, foot) = (x + width, y + height);
+    let [a, b, c, d] = corners;
+    let mut curve = Curve::new();
+    curve.move_(point(x + a.0, y));
+    curve.line(point(right - b.0, y));
+    curve.cubic(point(right - b.0 * BY, y), point(right, y + b.1 * BY), point(right, y + b.1));
+    curve.line(point(right, foot - c.1));
+    curve.cubic(point(right, foot - c.1 * BY), point(right - c.0 * BY, foot), point(right - c.0, foot));
+    curve.line(point(x + d.0, foot));
+    curve.cubic(point(x + d.0 * BY, foot), point(x, foot - d.1 * BY), point(x, foot - d.1));
+    curve.line(point(x, y + a.1));
+    curve.cubic(point(x, y + a.1 * BY), point(x + a.0 * BY, y), point(x + a.0, y));
+    curve.close();
+    curve
 }
 
 /// The rooms within the lines about a shape in the middle of so many stretches, from the top of the first down: where

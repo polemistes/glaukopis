@@ -18,7 +18,7 @@
   import type { CaptionSaid } from '$lib/document/captions';
   import type { InRow } from '../fields/in-row';
   import type { Shape } from '../fields/shapes';
-  import { borderSides, tableLines } from '../fields/sides';
+  import { borderSides, tableLines, type Edge } from '../fields/sides';
   import { signTold } from '../fields/signs';
   import type { Tab } from '../fields/tabs';
   import ColourField from '../fields/ColourField.svelte';
@@ -26,6 +26,7 @@
   import CountField from '../fields/CountField.svelte';
   import DashField from '../fields/DashField.svelte';
   import DesignsField from '../fields/DesignsField.svelte';
+  import EdgeField from '../fields/EdgeField.svelte';
   import FieldsText from '../fields/FieldsText.svelte';
   import FontsList from '../fields/FontsList.svelte';
   import FormsField from '../fields/FormsField.svelte';
@@ -411,6 +412,15 @@
       />
     {:else if dial.of === 'dash'}
       <DashField {label} value={dial.value as number[]} onchange={fix} />
+    {:else if dial.of === 'edge'}
+      <EdgeField
+        {label}
+        {colours}
+        value={dial.value as Edge}
+        step={dial.step}
+        least={dial.least ?? 0}
+        onchange={fix}
+      />
     {:else if dial.of === 'tabs'}
       <TabsField {label} value={dial.value as Tab[]} onchange={fix} />
     {:else if dial.of === 'shape'}

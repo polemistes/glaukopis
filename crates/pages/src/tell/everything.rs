@@ -95,7 +95,7 @@ impl OfLevel {
 /// What is said of the columns of a page, of the box that its text stands in.
 const COLUMNS: [&str; 6] = ["columns", "widths", "gap", "gapLine", "even", "stands"];
 /// What is said by the name of a colour or a font of the document.
-const NAMED: [&str; 11] = [
+const NAMED: [&str; 15] = [
     "font",
     "dropFont",
     "colour",
@@ -103,6 +103,10 @@ const NAMED: [&str; 11] = [
     "behind",
     "ground",
     "border",
+    "borderTop",
+    "borderBottom",
+    "borderStart",
+    "borderEnd",
     "ink",
     "lineColour",
     "headGround",

@@ -1187,11 +1187,12 @@ impl Flow {
     /// Two things after one another stand on one ground, which goes on between them.
     pub(super) fn joined(&self, a: Of, b: Of) -> bool {
         let ground = |l: &Look| {
-            let sides = [l.indent_start, l.indent_end, l.inset, l.border_width];
-            (l.ground.clone(), l.border.clone(), l.border_sides.clone(), sides)
+            let sides = [l.indent_start, l.indent_end, l.inset];
+            (l.ground.clone(), sides)
         };
         let (over, under) = (self.block(a), self.block(b));
-        over.on_ground() && self.kind(a) == self.kind(b) && ground(&over.look) == ground(&under.look)
+        let alike = |a: &Look, b: &Look| ground(a) == ground(b) && a.edges() == b.edges();
+        over.on_ground() && self.kind(a) == self.kind(b) && alike(&over.look, &under.look)
     }
 
     /// A thing stands in a box.

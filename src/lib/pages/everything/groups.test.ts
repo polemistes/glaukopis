@@ -246,6 +246,50 @@ describe('everything about one thing', () => {
     ]);
   });
 
+  it('has the line at each side by itself where there is one, and says no more than is changed', () => {
+    const look = {
+      ground: null,
+      border: '#000000',
+      borderWidth: 0.5,
+      borderSides: 'top start',
+      borderDash: [],
+      borderTop: null,
+      borderWidthTop: null,
+      borderStart: '#8a1c1c',
+      borderWidthStart: null,
+      borderEnd: null,
+      borderWidthEnd: null,
+      borderBottom: null,
+      borderWidthBottom: null,
+    };
+    const named = { borderStart: '@accent' };
+    const of = (more: object) => taken(textOf(), { ...told(), look: { ...look, ...more }, named });
+    const edges = (one: Taken) =>
+      groupsOf(one, about)
+        .flatMap(({ dials }) => dials)
+        .filter(({ id }) => id.startsWith('borderAt'));
+    const both = edges(of({}));
+    expect(both.map(({ id, value }) => [id, value])).toEqual([
+      ['borderAtTop', { width: 0.5, colour: '#000000', named: null }],
+      ['borderAtStart', { width: 0.5, colour: '#8a1c1c', named: '@accent' }],
+    ]);
+    expect(edges(of({ border: null }))).toEqual([]);
+    expect(edges(of({ borderSides: '' }))).toHaveLength(4);
+    const [here] = places(of({}));
+    const said = (id: string, value: object) => saidAt(of({}), id, value, here)[1];
+    expect(said('borderAtTop', { width: 3, colour: '#000000', named: null })).toEqual({
+      borderWidthTop: 3,
+    });
+    expect(said('borderAtTop', { width: 0.5, colour: '#123456', named: null })).toEqual({
+      borderTop: '#123456',
+    });
+    // A colour that was said of it stays, by its name, where its thickness is said too.
+    expect(said('borderAtStart', { width: 3, colour: '#8a1c1c', named: '@accent' })).toEqual({
+      borderWidthStart: 3,
+      borderStart: '@accent',
+    });
+  });
+
   it('has nothing of how it stands in the text of an image in the cell of a table', () => {
     const picture = thing({ kind: 'picture', style: 'figure' });
     const way = textOf(picture);
