@@ -525,6 +525,11 @@ fn settle_with(
             Use { then: about.row[from..about.tail()].to_vec(), page, ..Use::default() }
         };
         let own = within.has_pages(n).then(as_there);
+        // The pages after its first are those that the text goes on on in any case.
+        let as_the_rest = |used: &Use| {
+            let there = as_there();
+            used.then.iter().all(|one| !one.is_marked() && one.design == there.page.design)
+        };
         // A title page or a half title about an element, as one under a chapter that says who wrote it, is none of the
         // document's, and has not the pages that those have.
         let one_of = |part: &str| {
@@ -540,10 +545,10 @@ fn settle_with(
             (Some(used), Some(own)) if used.page.is_none() => Some(used.over(&own)),
             // Where its level says where it begins and nothing of its pages, it has none of its own, and its name begins there.
             // One whose name is not printed, as a title page, has no name that could: it has pages as those where it stands.
-            (Some(used), None) if only_begins(&used) => {
+            (Some(used), None) if only_begins(&used) && as_the_rest(&used) => {
                 here.begins = used.begins.filter(|begins| *begins >= Begins::Page);
                 let is_nameless = here.begins.is_some() && stretch.heading.is_none();
-                is_nameless.then(|| used.over(&as_there()))
+                is_nameless.then(|| Use { then: Vec::new(), ..used }.over(&as_there()))
             }
             (used, own) => used.or(own),
         };
@@ -565,10 +570,10 @@ fn settle_with(
     (out, whole)
 }
 
-/// Whether what is said of the pages of an element says nothing but where it begins.
+/// Whether what is said of the pages of an element says nothing of its first, but where it begins.
 fn only_begins(used: &Use) -> bool {
-    let Use { page, then, begins: _, none } = used;
-    page.is_none() && then.is_empty() && !none
+    let Use { page, then: _, begins: _, none } = used;
+    page.is_none() && !none
 }
 
 /// Which elements are as deep as something goes, as one goes through them.

@@ -88,6 +88,21 @@ fn design_of(pages: &Value, row_: &[Value]) -> Design {
     row(pages.clone(), json!({"all": {"page": row_[0], "then": row_[1..]}}))
 }
 
+/// As a type has it of its articles, whose first page the writer then says is as the rest.
+#[test]
+fn elements_whose_pages_are_all_as_the_rest_stand_after_each_other_unless_they_are_to_begin_a_page() {
+    let texts = doc(vec![told("a", 1, 10), told("b", 1, 10)]);
+    let made = |of: Value| {
+        let d = design(json!({"pages": {"opening": {}, "other": {}}, "uses": {"level-1": of}}));
+        designs(&book(&texts, &d))
+    };
+    assert_eq!(made(json!({"page": "opening", "then": ["text"]})), "opening opening");
+    assert_eq!(made(json!({"page": "", "then": ["text"], "begins": "text"})), "text");
+    assert_eq!(made(json!({"then": ["text"], "begins": "page"})), "text text");
+    // Where those after the first are others they are pages of its own.
+    assert_eq!(made(json!({"then": ["other"]})), "text text");
+}
+
 /// A part with pages of its own and nothing written on it yet, as the rights page of a book that is begun.
 #[test]
 fn an_element_with_nothing_on_its_page_has_that_and_what_comes_after_it_begins_where_that_is_to() {

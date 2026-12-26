@@ -422,7 +422,8 @@ has:
 - *left*: what is otherwise where it stands at the left.
 
 `uses` says which an element has, as a **row**: `page` for its first, `then` for those
-after it. An element with pages of its own begins a page. What each page is in its row is
+after it. An element with pages of its own begins a page; one has none whose first is said to be as the rest, or not
+said, while those after it are those that the text goes on on in any case. What each page is in its row is
 its `Unit` (`carried.rs`):
 
 - it may *come again* (`{"design": …, "repeats": "one"}`) for as long as any text on it has
