@@ -10,6 +10,7 @@ import {
   dropIndent,
   GUTTER,
   joinable,
+  leftBefore,
   lineBetween,
   marginHead,
   marginWidth,
@@ -357,5 +358,14 @@ describe('the brackets of associations', () => {
     const [b] = bracketsOf([{ ...link('l', 'one', 'two'), colour: 'teal' }], anchors, itself);
     expect(b.colour).toBe('teal');
     expect(marginHead(10)).toBe('M 0 10 L 6 7 L 6 13 Z');
+  });
+});
+
+describe('where the cursor goes when its element is gone', () => {
+  it('is what stood before it of what is left, or the first where nothing did', () => {
+    const were = ['top', 'a', 'b', 'c', 'd'];
+    expect(leftBefore(were, new Set(['top', 'a', 'd']), 'c')).toBe('a');
+    expect(leftBefore(were, new Set(['c', 'd']), 'a')).toBe('c');
+    expect(leftBefore(were, new Set(), 'a')).toBeNull();
   });
 });

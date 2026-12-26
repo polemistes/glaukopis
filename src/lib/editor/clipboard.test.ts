@@ -209,7 +209,7 @@ describe('what is copied', () => {
     const holder = document.createElement('div');
     holder.innerHTML = html;
     expect(holder.textContent).toBe('\u00a0');
-    expect(back(html).content).toEqual(alone.toJSON().content);
+    expect(back(html)).toEqual(alone.toJSON());
   });
 });
 

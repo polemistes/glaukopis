@@ -128,6 +128,29 @@ try {
   await app.clickText('.menu [role^="menuitem"]', 'Paragraph break');
   await app.waitGone('.menu', 3000);
 
+  // ---- an element whose making is undone while the cursor is in it ----
+  const sections = () => app.count('.text-view [data-section]');
+  await app.keys(['Control', 'End']);
+  await app.press('Enter');
+  const before = await sections();
+  await app.keys(['Alt', 'Enter']);
+  await sleep(300);
+  await app.keys('Storms');
+  await sleep(300);
+  const made = await sections();
+  for (let i = 0; i < 6 && (await sections()) > before; i++) {
+    await app.keys(['Control', 'z']);
+    await sleep(300);
+  }
+  const left = await sections();
+  await app.keys('Kept');
+  await sleep(300);
+  check(
+    'the cursor is in the text before, and what is written then is written there',
+    made === before + 1 && left === before && (await paragraphs(app)).at(-1)?.includes('Kept'),
+    `${before}, ${made}, ${left} elements, ${(await paragraphs(app)).join(' | ')}`,
+  );
+
   const errors = await app.pageErrors();
   check('no errors in the page', errors.length === 0, errors.join(' | '));
 } catch (error) {

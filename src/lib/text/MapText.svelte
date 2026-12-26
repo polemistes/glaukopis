@@ -80,6 +80,7 @@
     dropIndent,
     GUTTER,
     joinable as joinableIn,
+    leftBefore,
     lineBetween,
     marginWidth as marginFor,
     nearestChoice,
@@ -435,11 +436,20 @@
       ?.scrollIntoView({ block: 'nearest', behavior: 'instant' as ScrollBehavior });
   }
 
+  /** The elements in their order, as they were before the tree became another. */
+  let sequence: readonly string[] = [];
   $effect(() => {
     // What is active must be in view.
-    const inside = new Set(tree.sequence);
+    const [were, inside] = [sequence, new Set(tree.sequence)];
+    sequence = tree.sequence;
     const present = active.filter((id) => inside.has(id));
-    if (present.length !== active.length) active = present;
+    if (present.length === active.length) return;
+    active = present;
+    // The element that was written in is gone, as when the making of it was undone: the cursor goes to the end of what
+    // stood before it, since nothing else has the keys.
+    const lost = untrack(() => current);
+    if (!lost || inside.has(lost) || document.activeElement !== document.body) return;
+    void go(leftBefore(were, inside, lost), 'body', 'end');
   });
 
   $effect(() => {

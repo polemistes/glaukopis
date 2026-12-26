@@ -331,3 +331,13 @@ export function bracketsOf(
 export function marginWidth(brackets: Bracket[]): number {
   return Math.max(40, FIRST + (Math.max(-1, ...brackets.map((b) => b.lane)) + 1) * LANE + 12);
 }
+
+/** The nearest element that stood before one that is gone, of those that are left; the first of them where none did. */
+export function leftBefore(
+  were: readonly string[],
+  left: ReadonlySet<string>,
+  gone: string,
+): string | null {
+  const before = were.slice(0, Math.max(0, were.indexOf(gone)));
+  return before.findLast((id) => left.has(id)) ?? were.find((id) => left.has(id)) ?? null;
+}
