@@ -116,6 +116,8 @@
     onkeep: (ref: string) => void;
     /** Enters the element a clone stands for. */
     onenter: (id: string) => void;
+    /** Makes a change of the text after which what is written in stands where it stood in the view. */
+    still?: (change: () => void) => void;
     onready?: (
       id: string,
       editors: { title?: ReturnType<typeof RichText>; body?: ReturnType<typeof RichText> } | null,
@@ -151,6 +153,7 @@
     onpick,
     onkeep,
     onenter,
+    still = (change) => change(),
     onready,
   }: Props = $props();
 
@@ -215,8 +218,10 @@
     whenLetGo(() => {
       // Still in it, or back: the window was left, or the press was in the text.
       if (!view.isDestroyed && view.hasFocus()) return;
-      writing = false;
-      lent = wasAsking || asking;
+      still(() => {
+        writing = false;
+        lent = wasAsking || asking;
+      });
     });
   }
 

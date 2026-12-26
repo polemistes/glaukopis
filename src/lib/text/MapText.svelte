@@ -10,7 +10,7 @@
   } from '$lib/project/clipboard.svelte';
   import { TextSelection } from 'prosemirror-state';
   import type { EditorView } from 'prosemirror-view';
-  import { onDestroy, onMount, tick, untrack } from 'svelte';
+  import { flushSync, onDestroy, onMount, tick, untrack } from 'svelte';
   import { keepPlace, placeIn } from './place';
   import { prosemirrorToYXmlFragment } from 'y-prosemirror';
   import BookOpen from '@lucide/svelte/icons/book-open';
@@ -388,6 +388,38 @@
 
   // ---- activation and focus ----
 
+  /**
+   * Keeps the text as high as it is while an element gets its editor or loses it. The browser lays the column out once
+   * without what is new in it, since that is set by the width of the column (`container-type`); near the end of a
+   * document the text would then be scrolled back, away from what was pressed, and stay there.
+   */
+  function keepHigh() {
+    const held = column;
+    if (!held) return;
+    held.style.minHeight = `${held.offsetHeight + 1}px`;
+    void tick().then(() => {
+      // Laid out, with all that is in it, before it is let go of.
+      void held.offsetHeight;
+      held.style.minHeight = '';
+    });
+  }
+
+  /**
+   * Makes a change of the text after which what is written in stands where it stood in the view, also where something
+   * over it became lower, as an empty text that is closed: what was pressed does not move away from the pointer.
+   */
+  function still(change: () => void) {
+    // Or what is about to be, whose editor has not taken the cursor yet.
+    const at = scroller?.contains(document.activeElement)
+      ? document.activeElement
+      : scroller?.querySelector(`[data-section="${current}"]`);
+    const was = at?.getBoundingClientRect().top ?? 0;
+    change();
+    if (!at || !scroller) return;
+    flushSync();
+    scroller.scrollTop += at.getBoundingClientRect().top - was;
+  }
+
   function activate(id: string, part: Part, at: FocusAt) {
     const mounted = editors.get(id)?.[part];
     current = id;
@@ -396,6 +428,7 @@
       mounted.focus(at);
       return;
     }
+    keepHigh();
     focus = { id, part, at };
     const kept = active.filter((a) => a !== id);
     // The one with the focus is never let go.
@@ -1697,6 +1730,7 @@
               onpick={pick}
               {onkeep}
               {onenter}
+              {still}
               onready={(id, e) => {
                 if (e) editors.set(id, e);
                 else editors.delete(id);

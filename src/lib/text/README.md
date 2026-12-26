@@ -23,6 +23,8 @@ sides show it.
   (`figures/html.ts`, `figures/hydrate.svelte.ts`), and must look the same.
 - What another part marks in the text (a search, a review, spelling, comments) is marked both in an
   editor and in the drawn text.
+- What is pressed stays under the pointer, and the cursor comes to its letter: also as the drawn text
+  becomes an editor (`keepHigh`), and as an empty text over it is closed again (`still`).
 - WebKit gives the same HTML back with the marks of the last time on it: marks are taken off before
   new ones are put.
 - The keys are the same as in the diagram.
@@ -30,4 +32,4 @@ sides show it.
 ## Tests
 
 Beside the files. Scripts: `text-structure`, `folding`, `outline`, `text-width`, `passing`,
-`empty-texts`, `paragraph-element`, `tree-keys`, `large`, `long-text-with-the-card`.
+`empty-texts`, `pressing`, `paragraph-element`, `tree-keys`, `large`, `long-text-with-the-card`.
