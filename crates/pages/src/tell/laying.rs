@@ -566,7 +566,20 @@ pub fn lay(book: &Book, number: usize, laying: &Laying) -> Option<Laid> {
     let at = places[0];
     let mut out = Laid { page: number, ..Laid::default() };
     let mut page = |name: &str, said: Value| _ = out.say.insert(format!("pages/{}", step_of(name)), said);
+    let rows = &book.flow.rows;
+    let leads = rows.leads().filter(|_| run.element.is_none() && rows.is_led(book.pages[n].from.at.item));
     match laying {
+        // Put in the row before the first page that the text comes to after elements that have others, it would stand
+        // before all of those: it follows the text there.
+        Laying::Before { id } if leads.is_some_and(|leads| at <= leads) => {
+            let (there, follows) = last_before(book, n)?;
+            let name = own_name(id)?;
+            let empty = empty_page(design, run.pages.design(run.pages.home));
+            page(&name, without_what_begins(book, n, empty));
+            out.page = there + 2 + followers(book, there);
+            out.follows = Some(Following { design: name, ..follows });
+            return Some(out);
+        }
         Laying::After { id } | Laying::Before { id } | Laying::Copy { id } => {
             let name = own_name(id)?;
             let after = !matches!(laying, Laying::Before { .. });
@@ -1297,7 +1310,8 @@ fn apart_on(
 
 /// The pages a page is one of, and where it stands among them; none of one
 /// left empty, of one of pages that the text comes back to after those of
-/// another element, and of one of pages of a design within an element.
+/// another element, and of one of pages of a design within an element. Of those of the document that the text comes to
+/// first it is known also after elements that have others.
 fn run_of(book: &Book, n: usize) -> Option<Run<'_>> {
     let page = book.pages.get(n).filter(|page| page.follows.is_none())?;
     page.design.as_ref()?;
@@ -1319,6 +1333,10 @@ fn run_of(book: &Book, n: usize) -> Option<Run<'_>> {
         let in_row = book.pages[..=n].iter().enumerate().rev().filter(|(_, page)| page.follows.is_none());
         for (start, here) in in_row {
             if here.on != page.on {
+                // Also from the first that stand on those of the document, after elements that have others.
+                if page.on.is_none() && book.flow.rows.is_led(page.from.at.item) {
+                    break;
+                }
                 return None;
             }
             let of = pages.nth(if here.opens { 0 } else { here.from.nth });

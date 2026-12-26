@@ -90,6 +90,55 @@ fn three() -> Document {
     doc(vec![told("a", 1, 400), told("b", 1, 200), told("c", 1, 200)])
 }
 
+/// As in a book, whose half title and title page have pages of their own: what is done to a page of the text is done
+/// there, and nothing comes before the book.
+#[test]
+fn a_page_of_the_text_is_laid_where_it_is_after_elements_that_have_pages_of_their_own() {
+    let texts = doc(vec![told("f", 1, 5), told("g", 1, 5), told("a", 1, 700), told("b", 1, 200)]);
+    let front = json!({"page": "front", "then": ["front"]});
+    let uses = json!({"#f": front, "#g": front, "all": {"page": "text", "then": ["text"]}});
+    let d = design(json!({"pages": {"front": {"foot": 40}}, "uses": uses}));
+    let before = names(&book(&texts, &d));
+    assert!(before.starts_with(&["front".into(), "front".into(), "text".into()]) && before.len() > 6, "{before:?}");
+    let id = || "x".to_owned();
+    // On the third page of the text, the fifth of the book.
+    let with = |at: usize, what: &str| {
+        let mut all = before.clone();
+        all.insert(at, what.to_owned());
+        all
+    };
+    let (after, _, laid) = lay_on(&texts, &d, 5, Laying::After { id: id() });
+    assert_eq!((names(&book(&texts, &after)), laid.page), (with(5, "page-x"), 6));
+    let (_, made, laid) = lay_on(&texts, &d, 5, Laying::Before { id: id() });
+    assert_eq!((names(&made), laid.page), (with(4, "page-x"), 5));
+    // One of the others is made by a design of its own, and the text stands on it as before.
+    let alone = |page: usize, laying: Laying| {
+        let (_, made, laid) = lay_on(&texts, &d, page, laying);
+        let mut all = before.clone();
+        all[page - 1] = "page-x".into();
+        assert_eq!((names(&made), laid.page), (all, page));
+    };
+    for page in [3, 4, 6] {
+        alone(page, Laying::Design { name: "text".into(), every: false, id: id() });
+        alone(page, Laying::Make { id: id(), name: "Left".into() });
+    }
+    // Before the first of them it follows the text of the element before, since in the row it would come first of all.
+    let laid = lay(&book(&texts, &d), 3, &Laying::Before { id: id() }).unwrap();
+    let follows = laid.follows.unwrap();
+    assert_eq!((laid.page, follows.from.place.element.as_deref()), (3, Some("g")));
+    assert!(!laid.say.keys().any(|path| path.starts_with("uses/")), "{:?}", laid.say);
+    // A cover that was laid before all stays there, and the next is laid where it is all the same.
+    let cover = json!({"page": "own-cover", "then": ["text"]});
+    let pages = json!({"front": {"foot": 40}, "own-cover": {"own": true, "boxes": {"text": null}}});
+    let d = design(json!({"pages": pages, "uses": {"#f": front, "#g": front, "all": cover}}));
+    let had = names(&book(&texts, &d));
+    assert!(had.starts_with(&["own-cover".into(), "front".into(), "front".into(), "text".into()]), "{had:?}");
+    let (_, made, laid) = lay_on(&texts, &d, 5, Laying::After { id: id() });
+    let mut all = had.clone();
+    all.insert(5, "page-x".into());
+    assert_eq!((names(&made), laid.page), (all, 6));
+}
+
 #[test]
 fn a_page_that_is_added_is_empty_and_the_text_goes_on_after_it() {
     let d = design(json!({}));

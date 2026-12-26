@@ -64,6 +64,10 @@ pub struct Rows {
     /// The first of the stretches is none of the row: the pages of the
     /// document that are laid for what they carry, or by hand, before all that has others.
     laid: bool,
+    /// Where elements that have pages of their own come before all that stands on those of the document, how many of
+    /// these are laid before them, and the stretch that the text comes to the others with: the pages that come as the
+    /// text does, and those that were laid among them, are of that.
+    led: Option<(usize, usize)>,
     /// The page of the document that is there though nothing is written yet: the first of the row that was not laid by
     /// hand, where it has a box for the text, or something was drawn on it, or it is made otherwise than those after it.
     sheet: Option<usize>,
@@ -121,8 +125,18 @@ impl Rows {
         // The first page is made in any case.
         let is_sheet = |nth: usize| nth > 0 && out.sheet == Some(nth);
         let is_laid = |nth: usize| names(nth) || read.pages.unit(nth).always || is_sheet(nth);
+        let is_text = |item: &Item| item.lane == Lane::Text && !matches!(item.what, What::Empty | What::Break(_));
+        // What was laid for the text to stand on is where that is.
+        let leads = |&nth: &usize| is_laid(nth) && !read.pages.has_on(nth, |of| of.carries == Carries::Text);
+        let mut led = None;
         out.laid = match read.items.iter().find(|item| item.lane == Lane::Text) {
-            Some(item) => on_pages_of(item).is_some() && (0..read.pages.home).any(is_laid),
+            Some(item) if on_pages_of(item).is_none() => false,
+            Some(_) if read.items.iter().any(|item| is_text(item) && on_pages_of(item).is_none()) => {
+                let count = (0..read.pages.home).take_while(leads).count();
+                led = Some(count);
+                count > 0
+            }
+            Some(_) => (0..read.pages.home).any(is_laid),
             None => !out.given.is_empty() || (0..read.pages.row.len()).any(is_laid),
         };
         if out.laid {
@@ -201,6 +215,8 @@ impl Rows {
             out.push(end..end, None, true);
         }
         out.first = read.items.iter().position(|item| item.lane == Lane::Text);
+        let stands = |&run: &usize| out.on[run].is_none() && out.solid[run] && !out.runs[run].is_empty();
+        out.led = led.and_then(|count| Some((count, (0..out.runs.len()).find(stands)?)));
         out.go_through(read, &last);
         for (under, _) in out.under.iter().zip(&read.elements).filter(|(_, e)| e.pages.is_some()) {
             *out.ended.entry(under.end).or_default() += 1;
@@ -283,6 +299,8 @@ impl Rows {
     pub fn pages_in(&self, run: usize, pages: &Pages) -> Range<usize> {
         match (self.tail[run], self.again[run]) {
             (true, _) => pages.tail()..pages.row.len(),
+            (_, true) if self.led.is_some_and(|led| led.1 == run) => self.led.map_or(0, |led| led.0)..pages.tail(),
+            _ if self.laid && run == 0 && self.led.is_some() => 0..self.led.map_or(0, |led| led.0),
             // Where the text comes back to the pages of an element, those that come once have come.
             (_, true) => pages.home..pages.tail(),
             _ => 0..pages.tail(),
@@ -366,6 +384,21 @@ impl Rows {
         self.run(item).is_some_and(|run| self.again[run])
     }
 
+    /// The first of the pages of an element, or of the document, that the text comes to with a thing.
+    pub fn comes_to(&self, item: usize, pages: &Pages) -> usize {
+        self.run(item).map_or(0, |run| self.pages_in(run, pages).start)
+    }
+
+    /// How many pages of the document stand before the elements that come first and have others; none where none do.
+    pub fn leads(&self) -> Option<usize> {
+        self.led.map(|led| led.0)
+    }
+
+    /// A thing is in the first of the stretches that stand on the pages of the document, after elements that have others.
+    pub fn is_led(&self, item: usize) -> bool {
+        self.led.is_some_and(|led| self.run(item) == Some(led.1))
+    }
+
     /// The things of an element with all that is under it.
     pub fn under(&self, element: usize) -> Range<usize> {
         self.under.get(element).cloned().unwrap_or_default()
@@ -409,7 +442,7 @@ impl Rows {
         if let Some(by) = pages.and_then(|p| read.designs.get(p.by.checked_sub(1)?)) {
             by.mark.hash(h);
         }
-        (self.ended.get(&item), self.comes_back(item)).hash(h);
+        (self.ended.get(&item), self.comes_back(item), self.led.filter(|_| self.is_led(item)).map(|led| led.0)).hash(h);
     }
 }
 

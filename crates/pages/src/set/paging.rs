@@ -1115,7 +1115,7 @@ impl<'a> Maker<'a> {
         }
         match there == on {
             true => self.nth_on(there, &pages, nth, next),
-            false if self.flow.rows.comes_back(next.at.item) => pages.home,
+            false if self.flow.rows.comes_back(next.at.item) => self.flow.rows.comes_to(next.at.item, &pages),
             // What a box was to carry stands after all text on pages as those that it goes on on.
             false if self.flow.carried_by(next.at.item).is_some() => pages.home,
             false => 0,

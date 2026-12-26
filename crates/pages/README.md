@@ -442,7 +442,9 @@ its `Unit` (`carried.rs`):
   text goes on on, as a cover. What was drawn there without a letter stays on it.
 - the running text goes on on one of them, the row's *home*. Elements with pages of
   their own stand in the stead of that, and what comes after it in the row stands after all of
-  them: a stretch of its own (`Rows::pages_in`), with nothing of the row of things in it.
+  them: a stretch of its own (`Rows::pages_in`), with nothing of the row of things in it. Where such elements
+  come first, as a half title, the pages that the row begins with and that no text comes to stand before them, as a cover;
+  the others are where the text comes to the pages of the document (`Rows::leads`).
 
 Where no page of a row comes again, what has no room is left out, and told.
 
