@@ -1278,6 +1278,15 @@ describe('the panel beside the pages', () => {
       expect(document.activeElement).toBe(field(target, 'inner'));
     });
 
+    it('shows what is found from the first of it, however far down the panel stood', async () => {
+      const { target } = await taken();
+      const body = panel(target)!.querySelector<HTMLElement>('.body')!;
+      body.scrollTop = 900;
+      write(sought(target), 'leading');
+      expect(found(target)).not.toEqual([]);
+      expect(body.scrollTop).toBe(0);
+    });
+
     it('finds an action by other words for it, and what is of nothing at hand is grey', async () => {
       const { target } = await taken();
       write(sought(target), 'trash');

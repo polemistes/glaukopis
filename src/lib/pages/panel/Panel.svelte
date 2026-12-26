@@ -259,6 +259,12 @@
     void show(`[data-group="${what.group}"] :is(${row})`);
   }
 
+  /** What is found is shown from the first of it, which the keys are at, however far down what stood there was scrolled. */
+  function onsought() {
+    active = 0;
+    if (body) body.scrollTop = 0;
+  }
+
   function onfind(event: KeyboardEvent) {
     if (event.isComposing) return;
     const by = { ArrowDown: 1, ArrowUp: -1 }[event.key];
@@ -356,7 +362,7 @@
           aria-controls="{uid}-found"
           aria-activedescendant={hits.length ? `${uid}-found-${active}` : undefined}
           bind:value={sought}
-          oninput={() => (active = 0)}
+          oninput={onsought}
           onkeydown={onfind}
           data-find
         />
