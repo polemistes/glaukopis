@@ -117,14 +117,14 @@
       "figure": {"before": 0, "after": 0, "wide": 1},
       "caption": {"align": "middle"},
       "title-page": {"align": "middle"},
-      "title-page-title": {"size": 44.0, "lineSpacing": 54.0, "weight": 700, "before": 0, "after": 24, "begins": "text"},
-      "title-page-subtitle": {"size": 22.0, "lineSpacing": 33.0, "weight": 400},
-      "title-page-authors": {"size": 20, "lineSpacing": 30, "before": 48},
-      "title-page-roles": {"size": 16.0, "lineSpacing": 24.0, "before": 12},
-      "title-page-date": {"size": 14.0, "lineSpacing": 21.0, "before": 24},
-      "half-title": {"size": 32.0, "lineSpacing": 42.0, "weight": 700, "before": 0, "begins": "text"},
-      "dedication": {"italic": true, "size": 18.0, "lineSpacing": 27.0},
-      "copyright": {"size": 11.0, "lineSpacing": 15.0, "between": 4}
+      "title-page-title": {"scale": 2.2, "lineScale": 1.8, "weight": 700, "before": 0, "after": 24, "begins": "text"},
+      "title-page-subtitle": {"scale": 1.1, "lineScale": 1.1, "weight": 400},
+      "title-page-authors": {"scale": 1, "lineScale": 1, "before": 48},
+      "title-page-roles": {"scale": 0.8, "lineScale": 0.8, "before": 12},
+      "title-page-date": {"scale": 0.7, "lineScale": 0.7, "before": 24},
+      "half-title": {"scale": 1.6, "lineScale": 1.4, "weight": 700, "before": 0, "begins": "text"},
+      "dedication": {"italic": true, "scale": 0.9, "lineScale": 0.9},
+      "copyright": {"scale": 0.55, "lineScale": 0.5, "between": 4}
     },
     "parts": {
       "spread": {"named": false, "numbered": "never"},

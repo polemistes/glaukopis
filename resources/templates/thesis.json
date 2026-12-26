@@ -75,11 +75,11 @@
     },
     "styles": {
       "text": {"size": 12, "lineSpacing": 18, "indentFirst": 24},
-      "heading-chapter": {"size": 24, "lineSpacing": 30, "weight": 700, "sign": "@chapter 1", "before": 70, "after": 42},
-      "heading-chapter-sign": {"size": 12, "weight": 400, "after": 6},
+      "heading-chapter": {"scale": 2, "lineScale": 1.6667, "weight": 700, "sign": "@chapter 1", "before": 70, "after": 42},
+      "heading-chapter-sign": {"scale": 0.5, "weight": 400, "after": 6},
       "heading-section": {
-        "size": 14,
-        "lineSpacing": 20,
+        "scale": 1.1667,
+        "lineScale": 1.1111,
         "weight": 700,
         "sign": "1.1",
         "signRoom": 12,
@@ -87,8 +87,6 @@
         "after": 9
       },
       "heading-subsection": {
-        "size": 12,
-        "lineSpacing": 18,
         "weight": 700,
         "sign": "1.1",
         "signRoom": 12,
@@ -96,18 +94,18 @@
         "after": 4
       },
       "heading-appendix": {"sign": "@appendix A"},
-      "note": {"size": 10, "lineSpacing": 13},
-      "caption": {"size": 10, "lineSpacing": 14},
-      "cell": {"size": 10, "lineSpacing": 14},
-      "quote": {"size": 11, "lineSpacing": 15, "indentStart": 30, "indentEnd": 30},
-      "reference": {"size": 11, "lineSpacing": 15, "indentHanging": 24, "between": 6},
+      "note": {"scale": 0.8333, "lineScale": 0.7222},
+      "caption": {"scale": 0.8333, "lineScale": 0.7778},
+      "cell": {"scale": 0.8333, "lineScale": 0.7778},
+      "quote": {"scale": 0.9167, "lineScale": 0.8333, "indentStart": 30, "indentEnd": 30},
+      "reference": {"scale": 0.9167, "lineScale": 0.8333, "indentHanging": 24, "between": 6},
       "code": {"ground": "#f3f1ec", "inset": 6},
-      "title-page-title": {"size": 24, "lineSpacing": 30, "weight": 700, "before": 150, "after": 12},
-      "title-page-subtitle": {"size": 16, "lineSpacing": 21},
-      "title-page-authors": {"size": 14, "lineSpacing": 21, "before": 90},
-      "title-page-affiliation": {"size": 12, "lineSpacing": 18, "before": 6},
+      "title-page-title": {"scale": 2, "lineScale": 1.6667, "weight": 700, "before": 150, "after": 12},
+      "title-page-subtitle": {"scale": 1.3333, "lineScale": 1.1667},
+      "title-page-authors": {"scale": 1.1667, "lineScale": 1.1667, "before": 90},
+      "title-page-affiliation": {"scale": 1, "lineScale": 1, "before": 6},
       "title-page-date": {"before": 90},
-      "abstract": {"size": 12, "lineSpacing": 18, "indentStart": 0, "indentEnd": 0},
+      "abstract": {"scale": 1, "lineScale": 1, "indentStart": 0, "indentEnd": 0},
       "contents-1": {"before": 9}
     }
   },

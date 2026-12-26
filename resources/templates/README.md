@@ -30,8 +30,12 @@ design. A folded sheet says its panels and a cover its spine (`panels`, `fold`,
 the design's `spine`); the poster and the leaflet are written by
 `scripts/templates/` where each size of paper and each fold has numbers of its own. What is sent to a journal, a publisher or a teacher has nothing of the
 design of the type it is based on, but that of the manuscript: an article is
-printed in two columns, and the manuscript that a journal asks for is not. A size that is to follow the text can be said as a part of its
-size (`scale`, `lineScale`), as the plain design does; the types say theirs in points. The fonts that are named come with
+printed in two columns, and the manuscript that a journal asks for is not. The text says its size in points,
+and every other style its own as a part of that (`scale`, `lineScale`), as the plain design does, so that names,
+quotations, notes and captions follow where the writer makes the text larger; what is in a box of its own, as the
+title of a poster, says its size in points. The look of an entry in a contents is said by its level
+(`contents-chapter`) where a part is to look otherwise: a book may have no parts, and its chapters stand first then.
+The fonts that are named come with
 Glaukopis (`resources/fonts/README.md`): Libertinus Serif and Sans, DejaVu Sans
 Mono for code, Liberation Serif for the manuscript, as wide letter for letter as
 Times New Roman, and Courier Prime for the screenplay. `crates/pages/src/types_tests.rs` and its neighbours `types_books_tests.rs`,

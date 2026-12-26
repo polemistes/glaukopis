@@ -42,8 +42,8 @@
       "line": {"indentStart": 0, "indentHanging": 33, "before": 0, "after": 0, "between": 15},
       "heading-part": {
         "weight": 400,
-        "size": 15,
-        "lineSpacing": 21,
+        "scale": 1.3636,
+        "lineScale": 1.4,
         "align": "middle",
         "caps": "small",
         "tracking": 0.06,
@@ -54,8 +54,8 @@
       "heading-part-sign": {"caps": "none"},
       "heading-poem": {
         "weight": 400,
-        "size": 12,
-        "lineSpacing": 16,
+        "scale": 1.0909,
+        "lineScale": 1.0667,
         "caps": "small",
         "tracking": 0.05,
         "before": 0,
@@ -65,8 +65,6 @@
       "heading-section-sign": {"italic": false},
       "heading-appendix": {
         "weight": 400,
-        "size": 12,
-        "lineSpacing": 16,
         "caps": "small",
         "tracking": 0.05,
         "before": 0,

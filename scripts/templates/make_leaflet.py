@@ -1,7 +1,8 @@
 """Writes resources/templates/leaflet.json: a sheet lying, printed on both sides and folded, its pages worked out for
 each paper and each way of folding it.
 
-Only what the window can say (typesetting anew, step 29): sizes in points, and no part of another; a frame for an image
+Only what the window can say (typesetting anew, step 29): sizes in points, but those of
+the names in the text, which are a part of its size and follow it; a frame for an image
 on the front, and boxes that wait for an element on the front, the back and the flap, which the writer fills by dragging
 an element into each; nothing said of a style that the window cannot reach."""
 
@@ -158,9 +159,9 @@ def design():
         },
         "styles": {
             "text": {"size": 10, "lineSpacing": 13.5, "indentFirst": 10, "hyphenate": True},
-            "heading-section": {"font": "@heading", "colour": "@accent", "size": 14, "lineSpacing": 17.55,
+            "heading-section": {"font": "@heading", "colour": "@accent", "scale": 1.4, "lineScale": 1.3,
                                 "before": 16, "after": 6},
-            "heading-subsection": {"font": "@heading", "colour": "@accent", "size": 11, "lineSpacing": 14.85,
+            "heading-subsection": {"font": "@heading", "colour": "@accent", "scale": 1.1, "lineScale": 1.1,
                                    "before": 10, "after": 3},
         },
     })

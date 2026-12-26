@@ -135,14 +135,16 @@ try {
   check('As it stands takes it back to its place', said(parts) === 'The North | The South', JSON.stringify(parts));
   chapters = named(await texts('heading-chapter'));
 
-  // A larger text has its quotations with it, whose size is a part of its own. The names of the chapters have theirs in points.
+  // A larger text has its quotations with it, and the names of the chapters: the size of each is a part of its own.
   const before = { quote: (await texts('quote'))[0].size, chapter: named(await texts('heading-chapter'))[0].size };
   await clickInto(app, await wordAt(app, 'Paragraph1x1'));
   for (let i = 0; i < 2; i++) await remade(app, () => app.panel.more('size'));
   const larger = await takenNow(app, 'size');
   await letGo(app);
   const after = { quote: (await texts('quote'))[0].size, chapter: named(await texts('heading-chapter'))[0].size };
-  check('the text asked to be larger is so, with its quotations, and not with the names of its chapters', /11\.5/.test(larger.value) && after.quote > before.quote + 0.5 && after.chapter === before.chapter, `${says(larger)}: ${JSON.stringify({ before, after })}`);
+  // Sizes are to a hundredth of a point.
+  const grown = (now, size) => Math.abs(now - size * (11.5 / 10.5)) < 0.011;
+  check('the text asked to be larger is so, with its quotations and the names of its chapters', /11\.5/.test(larger.value) && grown(after.quote, before.quote) && grown(after.chapter, before.chapter), `${says(larger)}: ${JSON.stringify({ before, after })}`);
   await app.screenshot('types-novel-larger');
 
   // The names of the chapters made smaller in one of the parts, which an article has nothing of.

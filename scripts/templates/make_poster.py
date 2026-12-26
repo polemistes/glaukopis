@@ -1,7 +1,7 @@
 """Writes resources/templates/poster.json: the poster, its pages worked out for each size and for lying or upright.
 
-Only what the window can say (typesetting anew, step 29): sizes in points, as the window says them, and no part of
-another; a box that waits for an image and three that wait for an element, which the writer fills by dragging an image
+Only what the window can say (typesetting anew, step 29): sizes in points, as the window says them, but those of the
+names in the text, which are a part of its size and follow it; a box that waits for an image and three that wait for an element, which the writer fills by dragging an image
 or an element into each; nothing said of a style that the window cannot reach."""
 
 import sys
@@ -37,7 +37,6 @@ def looks(s):
     return {
         "text": (text, r(30 * s)),
         "title": (r(240 * s), r(222 * s)),
-        "name": (r(30 * s), r(36 * s)),
     }
 
 
@@ -161,13 +160,12 @@ def pages(w, h):
 def geometry(w, h):
     """What a size says: the pages, and the sizes of the letters."""
     s = scale(w, h)
-    sizes = looks(s)
-    text, name = sizes["text"], sizes["name"]
+    text = looks(s)["text"]
     return {
         "pages": pages(w, h),
         "styles": {
             "text": {"size": text[0], "lineSpacing": text[1]},
-            "heading-section": {"size": name[0], "lineSpacing": name[1], "before": r(12 * s), "after": r(4 * s)},
+            "heading-section": {"before": r(12 * s), "after": r(4 * s)},
         },
     }
 
@@ -183,7 +181,10 @@ def design():
     g["levels"] = ["section"]
     g["parts"] = {"section": {"numbered": "never"}}
     g["styles"]["heading-section"].update(
-        {"font": "@heading", "weight": 700, "colour": "@accent", "align": "start", "hyphenate": False}
+        {
+            "scale": 1.25, "lineScale": 1.2,
+            "font": "@heading", "weight": 700, "colour": "@accent", "align": "start", "hyphenate": False,
+        }
     )
     g["styles"]["figure"] = {"before": 6, "after": 6}
     return g

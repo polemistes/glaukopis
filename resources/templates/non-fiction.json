@@ -93,8 +93,8 @@
     "styles": {
       "text": {"size": 11, "lineSpacing": 15, "indentFirst": 13, "grid": true, "figures": "oldstyle"},
       "heading-part": {
-        "size": 32,
-        "lineSpacing": 35,
+        "scale": 2.9091,
+        "lineScale": 2.3333,
         "weight": 400,
         "align": "middle",
         "figures": "oldstyle",
@@ -103,10 +103,10 @@
         "before": 150,
         "after": 30
       },
-      "heading-part-sign": {"size": 18, "caps": "small", "tracking": 0.08, "after": 6},
+      "heading-part-sign": {"scale": 0.5625, "caps": "small", "tracking": 0.08, "after": 6},
       "heading-chapter": {
-        "size": 18,
-        "lineSpacing": 22,
+        "scale": 1.6364,
+        "lineScale": 1.4667,
         "weight": 400,
         "align": "middle",
         "figures": "oldstyle",
@@ -115,11 +115,9 @@
         "before": 90,
         "after": 45
       },
-      "heading-chapter-sign": {"size": 32, "after": 4},
+      "heading-chapter-sign": {"scale": 1.7778, "after": 4},
       "text-after-heading-chapter": {"leadWords": 4},
       "heading-section": {
-        "size": 11,
-        "lineSpacing": 15,
         "weight": 400,
         "caps": "small",
         "tracking": 0.05,
@@ -130,11 +128,11 @@
         "after": 8
       },
       "heading-appendix": {"sign": "A"},
-      "quote": {"size": 10, "lineSpacing": 13, "indentStart": 22, "indentEnd": 22, "before": 8, "after": 8},
+      "quote": {"scale": 0.9091, "lineScale": 0.8667, "indentStart": 22, "indentEnd": 22, "before": 8, "after": 8},
       "epigraph": {"indentStart": 60},
       "figure": {"before": 15, "after": 15, "grid": false},
       "table": {"before": 15, "after": 15, "grid": false},
-      "caption": {"size": 9.5, "lineSpacing": 12, "italic": true, "align": "middle", "grid": false},
+      "caption": {"scale": 0.8636, "lineScale": 0.8, "italic": true, "align": "middle", "grid": false},
       "notes-title": {"begins": "page"},
       "notes-name": {"caps": "small", "tracking": 0.05, "weight": 400, "align": "middle", "before": 15, "after": 6},
       "endnote": {"grid": false},

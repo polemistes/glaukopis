@@ -39,8 +39,8 @@
       "heading-act": {
         "weight": 400,
         "align": "middle",
-        "size": 13,
-        "lineSpacing": 16.2,
+        "scale": 1.2381,
+        "lineScale": 1.2,
         "caps": "small",
         "tracking": 0.06,
         "before": 68,
@@ -58,8 +58,6 @@
       "heading-appendix": {
         "weight": 400,
         "align": "middle",
-        "size": 13,
-        "lineSpacing": 16.2,
         "caps": "small",
         "tracking": 0.06,
         "before": 68,

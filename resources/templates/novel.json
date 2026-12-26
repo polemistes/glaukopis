@@ -63,8 +63,8 @@
     "styles": {
       "text": {"size": 10.5, "lineSpacing": 14, "grid": true, "figures": "oldstyle"},
       "heading-part": {
-        "size": 20,
-        "lineSpacing": 33,
+        "scale": 1.9048,
+        "lineScale": 2.3571,
         "weight": 400,
         "align": "middle",
         "caps": "small",
@@ -77,8 +77,8 @@
       },
       "heading-part-sign": {"caps": "none"},
       "heading-chapter": {
-        "size": 13,
-        "lineSpacing": 19,
+        "scale": 1.2381,
+        "lineScale": 1.3571,
         "weight": 400,
         "align": "middle",
         "caps": "small",
@@ -89,10 +89,10 @@
         "before": 70,
         "after": 42
       },
-      "heading-chapter-sign": {"size": 18.5, "caps": "none"},
+      "heading-chapter-sign": {"scale": 1.4231, "caps": "none"},
       "title-page-title": {"weight": 400, "before": 112},
       "title-page-authors": {"before": 28},
-      "half-title": {"weight": 400, "size": 13, "caps": "small", "tracking": 0.06},
+      "half-title": {"weight": 400, "scale": 1.2381, "caps": "small", "tracking": 0.06},
       "dedication": {"before": 126},
       "contents": {"grid": false},
       "contents-1": {"weight": 400, "before": 3},

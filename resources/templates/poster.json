@@ -167,10 +167,10 @@
     "styles": {
       "text": {"size": 24.0, "lineSpacing": 30.0, "indentFirst": 0, "align": "start", "hyphenate": false, "between": 6},
       "heading-section": {
-        "size": 30.0,
-        "lineSpacing": 36.0,
         "before": 12.0,
         "after": 4.0,
+        "scale": 1.25,
+        "lineScale": 1.2,
         "font": "@heading",
         "weight": 700,
         "colour": "@accent",
@@ -387,10 +387,7 @@
                 }
               }
             },
-            "styles": {
-              "text": {"size": 24.0, "lineSpacing": 30.0},
-              "heading-section": {"size": 30.0, "lineSpacing": 36.0, "before": 12.0, "after": 4.0}
-            }
+            "styles": {"text": {"size": 24.0, "lineSpacing": 30.0}, "heading-section": {"before": 12.0, "after": 4.0}}
           }
         },
         {
@@ -585,7 +582,7 @@
             },
             "styles": {
               "text": {"size": 16.97, "lineSpacing": 21.21},
-              "heading-section": {"size": 21.21, "lineSpacing": 25.46, "before": 8.49, "after": 2.83}
+              "heading-section": {"before": 8.49, "after": 2.83}
             }
           }
         },
@@ -781,7 +778,7 @@
             },
             "styles": {
               "text": {"size": 33.94, "lineSpacing": 42.43},
-              "heading-section": {"size": 42.43, "lineSpacing": 50.91, "before": 16.97, "after": 5.66}
+              "heading-section": {"before": 16.97, "after": 5.66}
             }
           }
         },
@@ -975,10 +972,7 @@
                 }
               }
             },
-            "styles": {
-              "text": {"size": 23.6, "lineSpacing": 29.5},
-              "heading-section": {"size": 29.5, "lineSpacing": 35.4, "before": 11.8, "after": 3.93}
-            }
+            "styles": {"text": {"size": 23.6, "lineSpacing": 29.5}, "heading-section": {"before": 11.8, "after": 3.93}}
           }
         },
         {
@@ -1173,7 +1167,7 @@
             },
             "styles": {
               "text": {"size": 16.69, "lineSpacing": 20.86},
-              "heading-section": {"size": 20.86, "lineSpacing": 25.03, "before": 8.34, "after": 2.78}
+              "heading-section": {"before": 8.34, "after": 2.78}
             }
           }
         }

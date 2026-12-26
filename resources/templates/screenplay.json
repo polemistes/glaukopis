@@ -59,8 +59,6 @@
         "weight": 400,
         "caps": "upper",
         "align": "start",
-        "size": 12,
-        "lineSpacing": 12,
         "before": 24,
         "after": 12
       },
@@ -90,8 +88,8 @@
       },
       "transition": {"before": 12, "after": 0, "withBefore": true},
       "title-page": {"indentFirst": 0},
-      "title-page-title": {"size": 12, "lineSpacing": 12, "weight": 400, "caps": "upper", "before": 216, "after": 0},
-      "title-page-authors": {"size": 12, "lineSpacing": 24, "before": 12, "sign": "@written-by", "signOver": true},
+      "title-page-title": {"scale": 1, "lineScale": 1, "weight": 400, "caps": "upper", "before": 216, "after": 0},
+      "title-page-authors": {"scale": 1, "lineScale": 2, "before": 12, "sign": "@written-by", "signOver": true},
       "text-after-title-page": {"before": 220}
     },
     "levels": ["section"],
