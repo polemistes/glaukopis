@@ -447,13 +447,15 @@ function takeKinds(p: Project, carried: Portable, passages: Map<string, string>)
  * A text as it is to be written where it arrives: its kinds of paragraph
  * and of words named as they are there (`kind`), words that point to
  * an element that came with it pointing to what it is there (`point`), and
- * a field of a part of the writer's own of what that is there (`part`).
+ * a field of a part of the writer's own of what that is there (`part`). An image, an
+ * equation or a table is called what it is there (`thing`).
  */
 function retold(
   blocks: Block[],
   kind: (id: string) => string,
   point: (id: string) => string,
   part: (id: string) => string,
+  thing: (id: string) => string,
 ) {
   const marks = (had: InlineText['marks']): InlineText['marks'] => {
     const said = had.kind;
@@ -484,12 +486,12 @@ function retold(
       case 'table':
         return {
           ...b,
-          id: b.id && point(b.id),
+          id: b.id && thing(b.id),
           rows: b.rows.map((row) => row.map((cell) => ({ ...cell, content: list(cell.content) }))),
         };
       case 'figure':
       case 'equation':
-        return { ...b, id: b.id && point(b.id) };
+        return { ...b, id: b.id && thing(b.id) };
       case 'row':
         return { ...b, items: list(b.items) };
       default:
@@ -538,17 +540,21 @@ export function makePortable(
   const tree = p.tree();
 
   const ids = new Map<string, string>();
+  // Kept by themselves: an image may be of the same id as the element it stands in.
+  const things = new Map<string, string>();
   const name = (list: PortableElement[]) => {
     for (const e of list) {
       ids.set(e.id, how.keepIds && !p.yNodes.has(e.id) && !ids.has(e.id) ? e.id : newId());
-      // Two of one id could not be told apart where a box or a cross-reference points to one of them.
-      if (!how.keepIds) for (const id of thingsIn(e.text)) ids.set(id, newId());
+      // Two of one id could not be told apart where a box or a cross-reference points to one of them. In a new document
+      // that is made of one element there are no others.
+      if (!how.keepIds && !how.fill) for (const id of thingsIn(e.text)) things.set(id, newId());
       name(e.children);
     }
   };
   name(carried.elements);
   if (filled) ids.set(filled.id, parent.id);
-  const point = (id: string) => ids.get(id) ?? id;
+  const thing = (id: string) => things.get(id) ?? id;
+  const point = (id: string) => ids.get(id) ?? thing(id);
   const made: string[] = [];
   /** Where they were copied from, where it is another project than this. */
   const copied =
@@ -595,7 +601,7 @@ export function makePortable(
           copied: copied.at,
         });
       if (sources.length) p.addSourcesTo(id, sources);
-      const { blocks, line } = retold(e.text, kindOf, point, partOf);
+      const { blocks, line } = retold(e.text, kindOf, point, partOf, thing);
       const title = n.get('title');
       const body = n.get('body');
       if (named && title instanceof Y.XmlFragment) writeName(title, line(e.name));
