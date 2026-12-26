@@ -25,9 +25,9 @@ library-names-family = Prezime
 library-names-family-of = { $role }: prezime
 library-names-given = Imena
 library-names-given-of = { $role }: imena
-library-names-prefix = Prefiks: van, de la
+library-names-prefix = Prefiks
 library-names-prefix-of = { $role }: prefiks
-library-names-suffix = Sufiks: Jr., III
+library-names-suffix = Sufiks
 library-names-suffix-of = { $role }: sufiks
 
 ## Words for references, wherever they are shown.

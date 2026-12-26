@@ -10,7 +10,6 @@ kinds-manage = Soorten van dit project…
 kinds-none-of-them = Geen
 kinds-none = Nog geen soorten. Een soort is een naam en een kleur: personage, plaats, gebeurtenis, bron, argument, wat het werk maar nodig heeft.
 kinds-name = Naam
-kinds-name-placeholder = Personage, plaats, gebeurtenis…
 kinds-name-taken = Er is al een soort met die naam.
 kinds-colour = Kleur
 kinds-colour-teal = Blauwgroen
@@ -24,9 +23,6 @@ kinds-colour-olive = Olijf
 kinds-colour-slate = Leigrijs
 kinds-colour-plum = Pruim
 kinds-template = Tekst om mee te beginnen
-kinds-template-placeholder = Uiterlijk
-    Wil
-    Vreest
 kinds-template-hint = Een element zonder tekst dat deze soort krijgt, begint met deze regels, elk als een alinea.
 kinds-begins = Een element van deze soort schrijft in
 kinds-create = Aanmaken

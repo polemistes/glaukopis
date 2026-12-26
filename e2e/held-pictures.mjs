@@ -116,7 +116,7 @@ try {
   await drawn(app);
   await app.shareWindow();
   await app.waitForText('dialog h2', 'Share this document');
-  await app.type('dialog input[placeholder="glaukopis.example.org"]', address);
+  await app.type('dialog input[name="server"]', address);
   await app.click('dialog input[data-your-name]');
   await app.keys('Robert');
   await sleep(600);

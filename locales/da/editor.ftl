@@ -122,8 +122,6 @@ editor-language-suggested = Sprog, der ofte citeres
 editor-own-kind-new = En egen art
 editor-own-kind-change = Ændr arten
 editor-own-kind-name = Navn
-editor-own-kind-name-placeholder = Brev, telegram, bøn…
-editor-own-kind-words-placeholder = Skibsnavn, latin, et nøgleord…
 editor-own-kind-name-taken = Der er allerede en art med det navn.
 editor-own-kind-based-on = Bygger på
 editor-own-kind-look = Hvordan den adskiller sig
@@ -148,7 +146,6 @@ editor-formula = Formel
 editor-pointer = Krydshenvisning…
 editor-refmark-title = Tal i linjen
 editor-refmark-label = Betegnelse
-editor-refmark-placeholder = 3:16, 327a, 1094a1
 # What a picture that was pasted without a name of its own is called in the store of pictures.
 editor-pasted-picture = billede
 
@@ -180,9 +177,7 @@ editor-citation-split-hint = Ordene før og efter bliver tekst i linjen, og hver
 editor-citation-not-in-library = Denne reference er ikke i dit bibliotek.
 editor-citation-edit-reference = Rediger referencen
 editor-citation-before = Før
-editor-citation-before-placeholder = se, jf.
 editor-citation-after = Efter
-editor-citation-after-placeholder = og passim
 editor-citation-locator-kind = Stedets art
 editor-citation-suppress-author = Forfatteren nævnes i min sætning: giv kun årstallet
 editor-citation-remove-work = Fjern dette værk
@@ -257,7 +252,6 @@ editor-line-shown-never = Aldrig
 # Named by the margin the annotation goes to.
 editor-line-annotation-right = Bemærkning i højre margen
 editor-line-annotation-left = Bemærkning i venstre margen
-editor-line-annotation-placeholder = Et versemål, en anden udgaves nummer
 
 ## Where a line begins, and the step (stage 4 of the contributors and the lines)
 # In the right-click menu of the text, with a check while the line the cursor is in does so.

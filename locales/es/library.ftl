@@ -25,9 +25,9 @@ library-names-family = Apellidos
 library-names-family-of = { $role }: apellidos
 library-names-given = Nombre de pila
 library-names-given-of = { $role }: nombre de pila
-library-names-prefix = Partícula: van, de la
+library-names-prefix = Partícula
 library-names-prefix-of = { $role }: partícula
-library-names-suffix = Sufijo: Jr., III
+library-names-suffix = Sufijo
 library-names-suffix-of = { $role }: sufijo
 
 ## Words for references, wherever they are shown.

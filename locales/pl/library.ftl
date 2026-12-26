@@ -25,9 +25,9 @@ library-names-family = Nazwisko
 library-names-family-of = { $role }: nazwisko
 library-names-given = Imiona
 library-names-given-of = { $role }: imiona
-library-names-prefix = Przedrostek: van, de la
+library-names-prefix = Przedrostek
 library-names-prefix-of = { $role }: przedrostek
-library-names-suffix = Przyrostek: Jr., III
+library-names-suffix = Przyrostek
 library-names-suffix-of = { $role }: przyrostek
 
 ## Words for references, wherever they are shown.

@@ -143,7 +143,6 @@
       {#key said.written}
         <input
           value={said.written ?? ''}
-          placeholder="1"
           data-numbers-written
           onchange={(event) => {
             const value = (event.currentTarget as HTMLInputElement).value.trim();

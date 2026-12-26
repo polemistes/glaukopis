@@ -88,7 +88,6 @@
           <TextField
             bind:value={unit}
             label={t('timeline-unit')}
-            placeholder={t('timeline-unit-placeholder')}
             size="sm"
             onblur={keepUnit}
             onkeydown={(e) => e.key === 'Enter' && keepUnit()}

@@ -10,7 +10,6 @@ kinds-manage = Tipurile acestui proiect…
 kinds-none-of-them = Niciunul
 kinds-none = Niciun tip încă. Un tip este un nume și o culoare: personaj, loc, eveniment, sursă, argument, orice cere lucrarea.
 kinds-name = Nume
-kinds-name-placeholder = Personaj, loc, eveniment…
 kinds-name-taken = Există deja un tip cu acest nume.
 kinds-colour = Culoare
 kinds-colour-teal = Turcoaz
@@ -24,9 +23,6 @@ kinds-colour-olive = Oliv
 kinds-colour-slate = Ardezie
 kinds-colour-plum = Prună
 kinds-template = Text de început
-kinds-template-placeholder = Înfățișare
-    Dorințe
-    Temeri
 kinds-template-hint = Un element fără text căruia i se dă acest tip începe cu aceste rânduri, câte un paragraf fiecare.
 kinds-begins = Un element de acest tip scrie în
 kinds-create = Creează

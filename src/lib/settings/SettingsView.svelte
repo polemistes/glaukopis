@@ -504,7 +504,6 @@
         <TextField
           bind:value={orcid}
           label={t('settings-orcid')}
-          placeholder="0000-0000-0000-0000"
           error={orcidProblem}
           spellcheck="false"
           onblur={() => !orcidProblem && keep('orcid', orcid)}

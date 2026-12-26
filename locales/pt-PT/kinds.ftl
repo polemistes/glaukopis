@@ -10,7 +10,6 @@ kinds-manage = Tipos deste projeto…
 kinds-none-of-them = Nenhum
 kinds-none = Ainda não há tipos. Um tipo é um nome e uma cor: personagem, lugar, acontecimento, fonte, argumento, o que o trabalho pedir.
 kinds-name = Nome
-kinds-name-placeholder = Personagem, lugar, acontecimento…
 kinds-name-taken = Já há um tipo com esse nome.
 kinds-colour = Cor
 kinds-colour-teal = Verde-azulado
@@ -24,9 +23,6 @@ kinds-colour-olive = Azeitona
 kinds-colour-slate = Ardósia
 kinds-colour-plum = Ameixa
 kinds-template = Texto para começar
-kinds-template-placeholder = Aparência
-    Deseja
-    Receia
 kinds-template-hint = Um elemento sem texto a que se dê este tipo começa com estas linhas, um parágrafo cada.
 kinds-begins = Um elemento deste tipo escreve em
 kinds-create = Criar

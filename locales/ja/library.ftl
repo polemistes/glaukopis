@@ -24,9 +24,9 @@ library-names-family = 姓
 library-names-family-of = { $role }：姓
 library-names-given = 名
 library-names-given-of = { $role }：名
-library-names-prefix = 接頭辞：van、de la
+library-names-prefix = 接頭辞
 library-names-prefix-of = { $role }：接頭辞
-library-names-suffix = 接尾辞：Jr.、III
+library-names-suffix = 接尾辞
 library-names-suffix-of = { $role }：接尾辞
 # 人名のフィールドの下のボタン。フィールドのラベルを小文字にしたものではなく、
 # それ自身の言葉（名詞を大文字で書く言語ではそれでは誤りになる）。

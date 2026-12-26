@@ -10,7 +10,6 @@ kinds-manage = Dette projekts arter…
 kinds-none-of-them = Ingen
 kinds-none = Ingen arter endnu. En art er et navn og en farve: person, sted, begivenhed, kilde, argument, hvad arbejdet behøver.
 kinds-name = Navn
-kinds-name-placeholder = Person, sted, begivenhed…
 kinds-name-taken = Der er allerede en art med det navn.
 kinds-colour = Farve
 kinds-colour-teal = Blågrøn
@@ -24,9 +23,6 @@ kinds-colour-olive = Oliven
 kinds-colour-slate = Skifer
 kinds-colour-plum = Blomme
 kinds-template = Tekst at begynde med
-kinds-template-placeholder = Ydre
-    Vil
-    Frygter
 kinds-template-hint = Et element uden tekst, der får denne art, begynder med disse linjer, et afsnit hver.
 kinds-begins = Et element af denne art skriver i
 kinds-create = Opret

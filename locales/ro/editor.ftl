@@ -121,8 +121,6 @@ editor-language-suggested = Limbi citate des
 editor-own-kind-new = Un tip propriu
 editor-own-kind-change = Modifică tipul
 editor-own-kind-name = Nume
-editor-own-kind-name-placeholder = Scrisoare, telegramă, rugăciune…
-editor-own-kind-words-placeholder = Numele unei nave, latină, un cuvânt-cheie…
 editor-own-kind-name-taken = Există deja un tip cu acest nume.
 editor-own-kind-based-on = Bazat pe
 editor-own-kind-look = Prin ce se deosebește
@@ -146,7 +144,6 @@ editor-formula = Formulă
 editor-pointer = Trimitere…
 editor-refmark-title = Reper
 editor-refmark-label = Etichetă
-editor-refmark-placeholder = 3:16, 327a, 1094a1
 # What a picture that was pasted without a name of its own is called in the store of pictures.
 editor-pasted-picture = imagine
 
@@ -176,9 +173,7 @@ editor-citation-split-hint = Cuvintele dinainte și de după devin text al rând
 editor-citation-not-in-library = Această referință nu este în biblioteca dumneavoastră.
 editor-citation-edit-reference = Modifică referința
 editor-citation-before = Înainte
-editor-citation-before-placeholder = vezi, cf.
 editor-citation-after = După
-editor-citation-after-placeholder = și passim
 editor-citation-locator-kind = Felul locului
 editor-citation-suppress-author = Autorul este numit în propoziția mea: dă numai anul
 editor-citation-remove-work = Scoate această lucrare

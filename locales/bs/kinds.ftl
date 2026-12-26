@@ -10,7 +10,6 @@ kinds-manage = Vrste ovog projekta…
 kinds-none-of-them = Nijedna
 kinds-none = Još nema vrsta. Vrsta je naziv i boja: lik, mjesto, događaj, izvor, argument, šta god rad treba.
 kinds-name = Naziv
-kinds-name-placeholder = Lik, mjesto, događaj…
 kinds-name-taken = Vrsta s tim nazivom već postoji.
 kinds-colour = Boja
 kinds-colour-teal = Tirkizna
@@ -24,9 +23,6 @@ kinds-colour-olive = Maslinasta
 kinds-colour-slate = Plavosiva
 kinds-colour-plum = Šljiva
 kinds-template = Tekst za početak
-kinds-template-placeholder = Izgled
-    Želi
-    Boji se
 kinds-template-hint = Element bez teksta koji dobije ovu vrstu počinje ovim redovima, svaki kao pasus.
 kinds-begins = Element ove vrste piše u
 kinds-create = Napravi

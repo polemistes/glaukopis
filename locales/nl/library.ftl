@@ -25,9 +25,9 @@ library-names-family = Achternaam
 library-names-family-of = { $role }: achternaam
 library-names-given = Voornamen
 library-names-given-of = { $role }: voornamen
-library-names-prefix = Tussenvoegsel: van, de la
+library-names-prefix = Tussenvoegsel
 library-names-prefix-of = { $role }: tussenvoegsel
-library-names-suffix = Achtervoegsel: jr., III
+library-names-suffix = Achtervoegsel
 library-names-suffix-of = { $role }: achtervoegsel
 
 ## Words for references, wherever they are shown.

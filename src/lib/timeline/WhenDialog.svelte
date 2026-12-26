@@ -170,7 +170,6 @@
       <TextField
         value={e.at}
         label={t('when-time')}
-        placeholder={axis === 'dates' ? t('when-time-placeholder') : t('when-unit-placeholder')}
         error={unread(e) ? t('when-unread') : null}
         size="sm"
         spellcheck="false"
@@ -179,9 +178,6 @@
       <TextField
         value={e.margin}
         label={t('when-margin')}
-        placeholder={axis === 'dates'
-          ? t('when-margin-placeholder')
-          : t('when-margin-unit-placeholder')}
         error={unreadMargin(e) ? t('when-margin-unread') : null}
         size="sm"
         spellcheck="false"

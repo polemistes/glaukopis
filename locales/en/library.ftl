@@ -25,9 +25,9 @@ library-names-family = Family name
 library-names-family-of = { $role }: family name
 library-names-given = Given names
 library-names-given-of = { $role }: given names
-library-names-prefix = Prefix: van, de la
+library-names-prefix = Prefix
 library-names-prefix-of = { $role }: prefix
-library-names-suffix = Suffix: Jr., III
+library-names-suffix = Suffix
 library-names-suffix-of = { $role }: suffix
 # The button under a field of names. Its own words, not the field's label
 # put in small letters, which is wrong in a language that writes nouns with

@@ -10,7 +10,6 @@ kinds-manage = Είδη αυτού του έργου…
 kinds-none-of-them = Κανένα
 kinds-none = Κανένα είδος ακόμη. Ένα είδος είναι ένα όνομα και ένα χρώμα: χαρακτήρας, τόπος, γεγονός, πηγή, επιχείρημα, ό,τι χρειάζεται η δουλειά.
 kinds-name = Όνομα
-kinds-name-placeholder = Χαρακτήρας, τόπος, γεγονός…
 kinds-name-taken = Υπάρχει ήδη είδος με αυτό το όνομα.
 kinds-colour = Χρώμα
 kinds-colour-teal = Πετρόλ
@@ -24,9 +23,6 @@ kinds-colour-olive = Λαδί
 kinds-colour-slate = Μολυβί
 kinds-colour-plum = Δαμασκηνί
 kinds-template = Κείμενο για αρχή
-kinds-template-placeholder = Εμφάνιση
-    Επιθυμίες
-    Φόβοι
 kinds-template-hint = Ένα στοιχείο χωρίς κείμενο που παίρνει αυτό το είδος αρχίζει με αυτές τις γραμμές, μία παράγραφο η καθεμία.
 kinds-begins = Ένα στοιχείο αυτού του είδους γράφει σε
 kinds-create = Δημιουργία

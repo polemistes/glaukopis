@@ -40,12 +40,7 @@
     data-refmark-dialog
     onkeydown={(e) => e.key === 'Enter' && (e.preventDefault(), keep())}
   >
-    <TextField
-      bind:value={label}
-      bind:el={field}
-      label={t('editor-refmark-label')}
-      placeholder={t('editor-refmark-placeholder')}
-    />
+    <TextField bind:value={label} bind:el={field} label={t('editor-refmark-label')} />
   </div>
   {#snippet footer()}
     {#if request.editing}

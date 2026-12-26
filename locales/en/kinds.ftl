@@ -13,7 +13,6 @@ kinds-manage = Labels of this document…
 kinds-none-of-them = None
 kinds-none = No labels yet. A label is a name and a colour of your own for elements: a character, a place, an idea.
 kinds-name = Name
-kinds-name-placeholder = Character, place, idea…
 kinds-name-taken = There is a label of that name already.
 kinds-colour = Colour
 kinds-colour-teal = Teal
@@ -27,9 +26,6 @@ kinds-colour-olive = Olive
 kinds-colour-slate = Slate
 kinds-colour-plum = Plum
 kinds-template = Starting text
-kinds-template-placeholder = Appearance
-    Wants
-    Fears
 kinds-template-hint = An element without text that is given this label begins with these lines, one paragraph each.
 kinds-begins = Paragraph kind
 kinds-create = Create

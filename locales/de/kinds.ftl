@@ -10,7 +10,6 @@ kinds-manage = Arten dieses Projekts…
 kinds-none-of-them = Keine
 kinds-none = Noch keine Arten. Eine Art ist ein Name und eine Farbe: Figur, Ort, Ereignis, Quelle, Argument, was immer die Arbeit braucht.
 kinds-name = Name
-kinds-name-placeholder = Figur, Ort, Ereignis…
 kinds-name-taken = Eine Art dieses Namens gibt es schon.
 kinds-colour = Farbe
 kinds-colour-teal = Blaugrün
@@ -24,9 +23,6 @@ kinds-colour-olive = Oliv
 kinds-colour-slate = Schiefer
 kinds-colour-plum = Pflaume
 kinds-template = Text zum Anfang
-kinds-template-placeholder = Äußeres
-    Wünsche
-    Ängste
 kinds-template-hint = Ein Element ohne Text, das diese Art bekommt, beginnt mit diesen Zeilen, je eine als Absatz.
 kinds-begins = Ein Element dieser Art schreibt in
 kinds-create = Anlegen

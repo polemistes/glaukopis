@@ -213,7 +213,6 @@
         <input
           class="own"
           value={isUsual(numbers.written) ? '' : numbers.written}
-          placeholder="A-1"
           aria-label={t('pages-numbers-written')}
           data-numbers-own
           onchange={(event) => {

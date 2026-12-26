@@ -25,9 +25,9 @@ library-names-family = Επώνυμο
 library-names-family-of = { $role }: επώνυμο
 library-names-given = Μικρό όνομα
 library-names-given-of = { $role }: μικρό όνομα
-library-names-prefix = Πρόθεμα: van, de la
+library-names-prefix = Πρόθεμα
 library-names-prefix-of = { $role }: πρόθεμα
-library-names-suffix = Επίθημα: Jr., III
+library-names-suffix = Επίθημα
 library-names-suffix-of = { $role }: επίθημα
 
 ## Words for references, wherever they are shown.

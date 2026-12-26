@@ -40,7 +40,7 @@ about-identifier-publisher = Editore
 about-identifier-place = Luogo
 about-identifier-doi = DOI
 about-identifier-name = Nome di un altro identificativo
-about-identifier-name-placeholder = ISSN, LCCN…
+about-identifier-name-placeholder = Nome
 # Beside a plus: adds the identifier named.
 about-identifier-add = identificativo
 

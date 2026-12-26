@@ -205,7 +205,6 @@
           {id}
           rows="2"
           value={draft.fields[name] ?? ''}
-          placeholder={def.hint}
           use:grow={draft.fields[name] ?? ''}
           oninput={(e) => setField(name, e.currentTarget.value)}></textarea>
       {:else if def.kind === 'select' && def.options}
@@ -229,7 +228,6 @@
           class:serif={def.kind === 'title'}
           rows="1"
           value={draft.fields[name] ?? ''}
-          placeholder={def.hint}
           spellcheck={def.kind !== 'list'}
           use:grow={draft.fields[name] ?? ''}
           oninput={(e) => setField(name, e.currentTarget.value.replace(/\s*\n\s*/g, ' '))}
@@ -243,7 +241,6 @@
           class:mono={def.kind === 'verbatim' || def.kind === 'key'}
           class:invalid={!!problem}
           value={draft.fields[name] ?? ''}
-          placeholder={def.hint}
           spellcheck="false"
           autocomplete="off"
           oninput={(e) => setField(name, e.currentTarget.value)}
@@ -387,8 +384,7 @@
     background: var(--paper-raised);
     box-shadow: 0 0 0 3px var(--focus-ring);
   }
-  input::placeholder,
-  textarea::placeholder {
+  input::placeholder {
     color: var(--ink-4);
     font-family: var(--font-ui);
     font-size: var(--text-sm);

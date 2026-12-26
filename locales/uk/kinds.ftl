@@ -10,7 +10,6 @@ kinds-manage = Види цього проєкту…
 kinds-none-of-them = Жодного
 kinds-none = Видів ще немає. Вид — це назва й колір: персонаж, місце, подія, джерело, аргумент — що лише потребує робота.
 kinds-name = Назва
-kinds-name-placeholder = Персонаж, місце, подія…
 kinds-name-taken = Вид із такою назвою вже є.
 kinds-colour = Колір
 kinds-colour-teal = Бірюзовий
@@ -24,9 +23,6 @@ kinds-colour-olive = Оливковий
 kinds-colour-slate = Сизий
 kinds-colour-plum = Сливовий
 kinds-template = Текст для початку
-kinds-template-placeholder = Зовнішність
-    Прагне
-    Боїться
 kinds-template-hint = Елемент без тексту, якому дано цей вид, починається з цих рядків, кожен окремим абзацом.
 kinds-begins = Елемент цього виду пише в
 kinds-create = Створити

@@ -122,8 +122,6 @@ editor-language-suggested = Språk som ofta citeras
 editor-own-kind-new = Ett eget slag
 editor-own-kind-change = Ändra slaget
 editor-own-kind-name = Namn
-editor-own-kind-name-placeholder = Brev, telegram, bön…
-editor-own-kind-words-placeholder = Fartygsnamn, latin, ett nyckelord…
 editor-own-kind-name-taken = Det finns redan ett slag med det namnet.
 editor-own-kind-based-on = Bygger på
 editor-own-kind-look = Hur det skiljer sig
@@ -148,7 +146,6 @@ editor-formula = Formel
 editor-pointer = Korshänvisning…
 editor-refmark-title = Nummer i raden
 editor-refmark-label = Beteckning
-editor-refmark-placeholder = 3:16, 327a, 1094a1
 # What a picture that was pasted without a name of its own is called in the store of pictures.
 editor-pasted-picture = bild
 
@@ -180,9 +177,7 @@ editor-citation-split-hint = Orden före och efter blir text i raden, och varje 
 editor-citation-not-in-library = Den här referensen finns inte i ditt bibliotek.
 editor-citation-edit-reference = Redigera referensen
 editor-citation-before = Före
-editor-citation-before-placeholder = se, jfr
 editor-citation-after = Efter
-editor-citation-after-placeholder = och passim
 editor-citation-locator-kind = Slag av ställe
 editor-citation-suppress-author = Författaren nämns i min mening: ange bara året
 editor-citation-remove-work = Ta bort det här verket
@@ -257,7 +252,6 @@ editor-line-shown-never = Aldrig
 # Named by the margin the annotation goes to.
 editor-line-annotation-right = Anmärkning i högermarginalen
 editor-line-annotation-left = Anmärkning i vänstermarginalen
-editor-line-annotation-placeholder = Ett versmått, en annan utgåvas nummer
 
 ## Where a line begins, and the step (stage 4 of the contributors and the lines)
 # In the right-click menu of the text, with a check while the line the cursor is in does so.

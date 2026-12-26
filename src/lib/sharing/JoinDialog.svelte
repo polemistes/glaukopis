@@ -84,7 +84,6 @@
       bind:value={server}
       label={t('sharing-server')}
       name="server"
-      placeholder="glaukopis.example.org"
       spellcheck="false"
       autocapitalize="off"
       error={serverProblem}
@@ -96,7 +95,6 @@
       bind:value={code}
       label={t('sharing-code')}
       name="code"
-      placeholder="XXXX-XXXX-XXXX"
       spellcheck="false"
       autocapitalize="characters"
       error={codeProblem}

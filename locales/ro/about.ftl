@@ -36,7 +36,7 @@ about-identifier-publisher = Editură
 about-identifier-place = Loc
 about-identifier-doi = DOI
 about-identifier-name = Numele altui identificator
-about-identifier-name-placeholder = ISSN, LCCN…
+about-identifier-name-placeholder = Nume
 # Beside a plus: adds the identifier named.
 about-identifier-add = identificator
 

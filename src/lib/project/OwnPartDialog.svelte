@@ -46,7 +46,6 @@
       bind:value={called}
       bind:el={field}
       label={t('project-set-as-own-called')}
-      placeholder={t('project-set-as-own-placeholder')}
       autocomplete="off"
     />
   </div>

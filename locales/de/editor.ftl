@@ -122,8 +122,6 @@ editor-language-suggested = Oft zitierte Sprachen
 editor-own-kind-new = Eine eigene Art
 editor-own-kind-change = Art ändern
 editor-own-kind-name = Name
-editor-own-kind-name-placeholder = Brief, Telegramm, Gebet…
-editor-own-kind-words-placeholder = Schiffsname, Latein, ein Schlüsselwort…
 editor-own-kind-name-taken = Eine Art dieses Namens gibt es schon.
 editor-own-kind-based-on = Beruht auf
 editor-own-kind-look = Worin sie sich unterscheidet
@@ -148,7 +146,6 @@ editor-formula = Formel
 editor-pointer = Verweis…
 editor-refmark-title = Nummer in der Zeile
 editor-refmark-label = Bezeichnung
-editor-refmark-placeholder = 3:16, 327a, 1094a1
 # What a picture that was pasted without a name of its own is called in the store of pictures.
 editor-pasted-picture = Bild
 
@@ -180,9 +177,7 @@ editor-citation-split-hint = Die Wörter davor und danach werden Text der Zeile,
 editor-citation-not-in-library = Diese Quelle ist nicht in Ihrer Bibliothek.
 editor-citation-edit-reference = Quelle bearbeiten
 editor-citation-before = Davor
-editor-citation-before-placeholder = siehe, vgl.
 editor-citation-after = Danach
-editor-citation-after-placeholder = und passim
 editor-citation-locator-kind = Art der Stelle
 editor-citation-suppress-author = Der Autor steht in meinem Satz: nur das Jahr angeben
 editor-citation-remove-work = Dieses Werk entfernen
@@ -257,7 +252,6 @@ editor-line-shown-never = Nie
 # Named by the margin the annotation goes to.
 editor-line-annotation-right = Randbemerkung rechts
 editor-line-annotation-left = Randbemerkung links
-editor-line-annotation-placeholder = Ein Versmaß, die Nummer einer anderen Ausgabe
 
 ## Where a line begins, and the step (stage 4 of the contributors and the lines)
 # In the right-click menu of the text, with a check while the line the cursor is in does so.

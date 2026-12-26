@@ -83,7 +83,6 @@
           ? 'editor-line-annotation-left'
           : 'editor-line-annotation-right',
       )}
-      placeholder={t('editor-line-annotation-placeholder')}
       data-annotation
     />
   </div>

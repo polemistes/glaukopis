@@ -122,8 +122,6 @@ editor-language-suggested = Langues souvent citées
 editor-own-kind-new = Un type à vous
 editor-own-kind-change = Modifier le type
 editor-own-kind-name = Nom
-editor-own-kind-name-placeholder = Lettre, télégramme, prière…
-editor-own-kind-words-placeholder = Nom de navire, latin, mot-clé…
 editor-own-kind-name-taken = Il y a déjà un type de ce nom.
 editor-own-kind-based-on = Fondé sur
 editor-own-kind-look = En quoi il diffère
@@ -149,7 +147,6 @@ editor-formula = Formule
 editor-pointer = Renvoi…
 editor-refmark-title = Numéro dans la ligne
 editor-refmark-label = Étiquette
-editor-refmark-placeholder = 3:16, 327a, 1094a1
 # What a picture that was pasted without a name of its own is called in the store of pictures.
 editor-pasted-picture = image
 
@@ -181,9 +178,7 @@ editor-citation-split-hint = Les mots avant et après deviennent du texte de la 
 editor-citation-not-in-library = Cette référence n’est pas dans votre bibliothèque.
 editor-citation-edit-reference = Modifier la référence
 editor-citation-before = Avant
-editor-citation-before-placeholder = voir, cf.
 editor-citation-after = Après
-editor-citation-after-placeholder = et passim
 editor-citation-locator-kind = Type de repère
 editor-citation-suppress-author = L’auteur est nommé dans ma phrase : donner l’année seulement
 editor-citation-remove-work = Retirer cette œuvre
@@ -258,7 +253,6 @@ editor-line-shown-never = Jamais
 # Named by the margin the annotation goes to.
 editor-line-annotation-right = Annotation dans la marge de droite
 editor-line-annotation-left = Annotation dans la marge de gauche
-editor-line-annotation-placeholder = Un mètre, le numéro d’une autre édition
 
 ## Where a line begins, and the step (stage 4 of the contributors and the lines)
 # In the right-click menu of the text, with a check while the line the cursor is in does so.

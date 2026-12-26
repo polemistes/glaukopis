@@ -10,7 +10,6 @@ kinds-manage = Druhy tohoto projektu…
 kinds-none-of-them = Žádný
 kinds-none = Zatím žádné druhy. Druh je název a barva: postava, místo, událost, pramen, argument, cokoli práce potřebuje.
 kinds-name = Název
-kinds-name-placeholder = Postava, místo, událost…
 kinds-name-taken = Druh s tímto názvem už existuje.
 kinds-colour = Barva
 kinds-colour-teal = Modrozelená
@@ -24,9 +23,6 @@ kinds-colour-olive = Olivová
 kinds-colour-slate = Břidlicová
 kinds-colour-plum = Švestková
 kinds-template = Text pro začátek
-kinds-template-placeholder = Vzhled
-    Touhy
-    Obavy
 kinds-template-hint = Prvek bez textu, který dostane tento druh, začne těmito řádky, každý jako odstavec.
 kinds-begins = Prvek tohoto druhu píše v
 kinds-create = Vytvořit

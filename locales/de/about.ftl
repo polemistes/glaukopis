@@ -39,7 +39,7 @@ about-identifier-publisher = Verlag
 about-identifier-place = Ort
 about-identifier-doi = DOI
 about-identifier-name = Name einer weiteren Kennung
-about-identifier-name-placeholder = ISSN, LCCN…
+about-identifier-name-placeholder = Name
 # Beside a plus: adds the identifier named.
 about-identifier-add = Kennung
 

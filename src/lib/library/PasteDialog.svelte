@@ -37,7 +37,6 @@
     bind:this={area}
     bind:value={text}
     spellcheck="false"
-    placeholder={'@book{nagy1979,\n  author = {Nagy, Gregory},\n  title = {The Best of the Achaeans},\n  date = {1979},\n}'}
     aria-label={t('library-source-label')}></textarea>
   {#snippet footer()}
     <Button variant="ghost" onclick={close}>{t('common-cancel')}</Button>
@@ -66,8 +65,5 @@
   textarea:focus {
     border-color: var(--accent);
     box-shadow: 0 0 0 3px var(--focus-ring);
-  }
-  textarea::placeholder {
-    color: var(--ink-4);
   }
 </style>

@@ -139,7 +139,7 @@ try {
   // ---- Robert shares, Anna joins ----
   await robert.shareWindow();
   await robert.waitForText('dialog h2', 'Share this document');
-  await robert.type('dialog input[placeholder="glaukopis.example.org"]', address);
+  await robert.type('dialog input[name="server"]', address);
   await robert.click('dialog input[data-your-name]');
   await robert.waitFor('dialog input[type="password"]', 5000);
   await robert.keys('Robert');

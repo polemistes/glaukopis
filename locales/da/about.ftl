@@ -39,7 +39,7 @@ about-identifier-publisher = Forlag
 about-identifier-place = Sted
 about-identifier-doi = DOI
 about-identifier-name = Navnet på en anden identifikator
-about-identifier-name-placeholder = ISSN, LCCN…
+about-identifier-name-placeholder = Navn
 # Beside a plus: adds the identifier named.
 about-identifier-add = identifikator
 

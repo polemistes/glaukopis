@@ -10,7 +10,6 @@ kinds-manage = このプロジェクトの種類…
 kinds-none-of-them = なし
 kinds-none = まだ種類はありません。種類とは名前と色のことです：人物、場所、出来事、出典、論点など、作品に必要なものなら何でも。
 kinds-name = 名前
-kinds-name-placeholder = 人物、場所、出来事…
 kinds-name-taken = その名前の種類はすでにあります。
 kinds-colour = 色
 kinds-colour-teal = 青緑
@@ -24,9 +23,6 @@ kinds-colour-olive = オリーブ色
 kinds-colour-slate = 青灰色
 kinds-colour-plum = 赤紫
 kinds-template = 最初に入るテキスト
-kinds-template-placeholder = 外見
-    望み
-    恐れ
 kinds-template-hint = テキストのない要素にこの種類を付けると、これらの行から始まります。一行が一つの段落になります。
 kinds-begins = この種類の要素の最初の段落
 kinds-create = 作成

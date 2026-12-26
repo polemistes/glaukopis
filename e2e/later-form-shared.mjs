@@ -160,7 +160,7 @@ try {
 
   await owner.shareWindow();
   await owner.waitForText('dialog h2', 'Share this document');
-  await owner.type('dialog input[placeholder="glaukopis.example.org"]', address);
+  await owner.type('dialog input[name="server"]', address);
   await owner.click('dialog input[data-your-name]');
   await owner.waitFor('dialog input[type="password"]', 5000);
   await owner.keys('Robert');

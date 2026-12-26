@@ -156,9 +156,6 @@
       bind:value={name}
       bind:el={field}
       label={t('editor-own-kind-name')}
-      placeholder={family === 'words'
-        ? t('editor-own-kind-words-placeholder')
-        : t('editor-own-kind-name-placeholder')}
       error={taken ? t('editor-own-kind-name-taken') : null}
       autocomplete="off"
       spellcheck="false"

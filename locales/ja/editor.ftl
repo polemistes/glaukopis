@@ -121,8 +121,6 @@ editor-language-suggested = よく引用される言語
 editor-own-kind-new = 独自の種類
 editor-own-kind-change = 種類を変更
 editor-own-kind-name = 名前
-editor-own-kind-name-placeholder = 書簡、電報、祈り…
-editor-own-kind-words-placeholder = 船名、ラテン語、キーワード…
 editor-own-kind-name-taken = その名前の種類はすでにあります。
 editor-own-kind-based-on = 基にする種類
 editor-own-kind-look = 違うところ
@@ -146,7 +144,6 @@ editor-formula = 数式
 editor-pointer = 相互参照…
 editor-refmark-title = 文中番号
 editor-refmark-label = ラベル
-editor-refmark-placeholder = 3:16、327a、1094a1
 # 名前なしで貼り付けた画像が、画像庫で何と呼ばれるか。
 editor-pasted-picture = 画像
 
@@ -178,9 +175,7 @@ editor-citation-split-hint = 前後の語句は行のテキストになり、各
 editor-citation-not-in-library = この文献はライブラリにありません。
 editor-citation-edit-reference = 文献を編集
 editor-citation-before = 前置き
-editor-citation-before-placeholder = 参照、cf.
 editor-citation-after = 後置き
-editor-citation-after-placeholder = ほか随所
 editor-citation-locator-kind = 参照位置の種類
 editor-citation-suppress-author = 著者名は文中に書いてある：年だけを示す
 editor-citation-remove-work = この作品を外す
@@ -254,7 +249,6 @@ editor-line-shown-never = 表示しない
 # 注記が置かれる余白で名付ける。
 editor-line-annotation-right = 右余白の注記
 editor-line-annotation-left = 左余白の注記
-editor-line-annotation-placeholder = 韻律、別の版の番号
 
 ## 行の始まる位置と、字下げの段（著者等と行の第4段階）
 # テキストの右クリックメニューにあり、カーソルのある行がそうなっている間はチェックが付く。

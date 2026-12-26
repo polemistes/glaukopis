@@ -25,9 +25,9 @@ library-names-family = Priezvisko
 library-names-family-of = { $role }: priezvisko
 library-names-given = Krstné mená
 library-names-given-of = { $role }: krstné mená
-library-names-prefix = Predpona: van, de la
+library-names-prefix = Predpona
 library-names-prefix-of = { $role }: predpona
-library-names-suffix = Prípona: Jr., III
+library-names-suffix = Prípona
 library-names-suffix-of = { $role }: prípona
 
 ## Words for references, wherever they are shown.

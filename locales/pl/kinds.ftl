@@ -10,7 +10,6 @@ kinds-manage = Rodzaje w tym projekcie…
 kinds-none-of-them = Żaden
 kinds-none = Nie ma jeszcze rodzajów. Rodzaj to nazwa i kolor: postać, miejsce, zdarzenie, źródło, argument, cokolwiek praca potrzebuje.
 kinds-name = Nazwa
-kinds-name-placeholder = Postać, miejsce, zdarzenie…
 kinds-name-taken = Jest już rodzaj o tej nazwie.
 kinds-colour = Kolor
 kinds-colour-teal = Morski
@@ -24,9 +23,6 @@ kinds-colour-olive = Oliwkowy
 kinds-colour-slate = Łupkowy
 kinds-colour-plum = Śliwkowy
 kinds-template = Tekst na początek
-kinds-template-placeholder = Wygląd
-    Pragnie
-    Boi się
 kinds-template-hint = Element bez tekstu, któremu nada się ten rodzaj, zaczyna się od tych wierszy, po jednym akapicie każdy.
 kinds-begins = Element tego rodzaju pisze w
 kinds-create = Utwórz

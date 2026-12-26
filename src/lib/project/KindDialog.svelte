@@ -123,7 +123,6 @@
       bind:value={name}
       bind:el={field}
       label={t('kinds-name')}
-      placeholder={t('kinds-name-placeholder')}
       list={known.length ? `kinds-known-${uid}` : undefined}
       error={taken ? t('kinds-name-taken') : null}
       autocomplete="off"
@@ -157,8 +156,7 @@
 
     <label class="template">
       <span class="label">{t('kinds-template')}</span>
-      <textarea bind:value={template} rows="4" placeholder={t('kinds-template-placeholder')}
-      ></textarea>
+      <textarea bind:value={template} rows="4"></textarea>
       <span class="hint">{t('kinds-template-hint')}</span>
     </label>
 

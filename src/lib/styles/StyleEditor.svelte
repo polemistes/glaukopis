@@ -660,15 +660,12 @@
   const citationRows: SettingRow<null>[] = $derived([
     { heading: kind === 'note' ? t('style-the-note') : t('style-the-citation') },
     page.text(t('style-begins-with'), attributeOf(layout, 'prefix'), {
-      placeholder: '(',
       literal: true,
     }),
     page.text(t('style-ends-with'), attributeOf(layout, 'suffix'), {
-      placeholder: ')',
       literal: true,
     }),
     page.text(t('style-between-works'), attributeOf(layout, 'delimiter'), {
-      placeholder: '; ',
       literal: true,
     }),
     page.choice(
@@ -711,12 +708,10 @@
   const entryRows: SettingRow<null>[] = $derived([
     { heading: t('style-entries') },
     page.text(t('style-entry-ends-with'), attributeOf(layout, 'suffix'), {
-      placeholder: '.',
       literal: true,
     }),
     page.text(t('style-author-repeated'), attributeOf(within, 'subsequent-author-substitute'), {
       hint: t('style-author-repeated-hint'),
-      placeholder: '———',
       literal: true,
     }),
     page.toggle(t('style-hanging-indent'), flagOf(within, 'hanging-indent'), {

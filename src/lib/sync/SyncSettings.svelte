@@ -320,7 +320,6 @@
           bind:value={server}
           label={t('sync-server')}
           name="sync-server"
-          placeholder="glaukopis.example.org"
           inputmode="url"
           spellcheck="false"
           autocapitalize="off"
@@ -375,7 +374,6 @@
               bind:value={code}
               label={t('sync-code')}
               name="sync-code"
-              placeholder="XXXX-XXXX-XXXX"
               spellcheck="false"
               autocapitalize="characters"
               autocorrect="off"

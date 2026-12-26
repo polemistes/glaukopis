@@ -12,7 +12,6 @@ kinds-manage = Merkelappene i dette dokumentet …
 kinds-none-of-them = Ingen
 kinds-none = Ingen merkelapper ennå. En merkelapp er et eget navn og en farge for elementer: en person, et sted, en idé.
 kinds-name = Navn
-kinds-name-placeholder = Person, sted, idé …
 kinds-name-taken = Det finnes alt en merkelapp med det navnet.
 kinds-colour = Farge
 kinds-colour-teal = Blågrønn
@@ -26,9 +25,6 @@ kinds-colour-olive = Oliven
 kinds-colour-slate = Skifer
 kinds-colour-plum = Plomme
 kinds-template = Starttekst
-kinds-template-placeholder = Utseende
-    Vil
-    Frykter
 kinds-template-hint = Et element uten tekst som får denne merkelappen, begynner med disse linjene, ett avsnitt hver.
 kinds-begins = Avsnittstype
 kinds-create = Opprett

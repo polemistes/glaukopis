@@ -10,7 +10,6 @@ kinds-manage = Typane i dette prosjektet …
 kinds-none-of-them = Ingen
 kinds-none = Ingen typar enno. Ein type er eit namn og ein farge: person, stad, hending, kjelde, argument, det arbeidet treng.
 kinds-name = Namn
-kinds-name-placeholder = Person, stad, hending …
 kinds-name-taken = Det finst alt ein type med det namnet.
 kinds-colour = Farge
 kinds-colour-teal = Blågrøn
@@ -24,9 +23,6 @@ kinds-colour-olive = Oliven
 kinds-colour-slate = Skifer
 kinds-colour-plum = Plomme
 kinds-template = Tekst å byrje med
-kinds-template-placeholder = Utsjånad
-    Vil
-    Fryktar
 kinds-template-hint = Eit element utan tekst som får denne typen, byrjar med desse linjene, eitt avsnitt kvar.
 kinds-begins = Eit element av denne typen blir skrive i
 kinds-create = Opprett

@@ -84,7 +84,6 @@
       bind:value={written}
       bind:el={field}
       label={t('editor-language-tag')}
-      placeholder="grc"
       data-language-tag
       error={written.trim() && !proper ? t('editor-language-no-tag') : null}
       hint={proper ? (named ?? t('editor-language-unnamed')) : undefined}

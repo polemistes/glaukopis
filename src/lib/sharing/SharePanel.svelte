@@ -306,7 +306,7 @@
       <TextField
         bind:value={server}
         label={t('sharing-server')}
-        placeholder="glaukopis.example.org"
+        name="server"
         spellcheck="false"
         autocapitalize="off"
         error={problem}

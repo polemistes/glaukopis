@@ -35,7 +35,7 @@ about-identifier-publisher = 出版社
 about-identifier-place = 出版地
 about-identifier-doi = DOI
 about-identifier-name = ほかの識別子の名前
-about-identifier-name-placeholder = ISSN、LCCN…
+about-identifier-name-placeholder = 名前
 # プラスの隣：名前を入れた識別子を追加する。
 about-identifier-add = 識別子
 

@@ -25,9 +25,9 @@ library-names-family = Презиме
 library-names-family-of = { $role }: презиме
 library-names-given = Лична имена
 library-names-given-of = { $role }: лична имена
-library-names-prefix = Префикс: van, de la
+library-names-prefix = Префикс
 library-names-prefix-of = { $role }: префикс
-library-names-suffix = Суфикс: Jr., III
+library-names-suffix = Суфикс
 library-names-suffix-of = { $role }: суфикс
 
 ## Words for references, wherever they are shown.

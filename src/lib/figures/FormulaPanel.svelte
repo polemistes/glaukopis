@@ -173,7 +173,6 @@
   spellcheck="false"
   autocomplete="off"
   aria-label={t('figures-formula-field')}
-  placeholder={display ? 'a^2 + b^2 = c^2' : 'x_i'}
   {onkeydown}></textarea>
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->

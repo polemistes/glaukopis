@@ -90,11 +90,7 @@
   <div class="fields">
     <label class="prefix">
       <span>{t('editor-citation-before')}</span>
-      <input
-        bind:value={said.prefix}
-        placeholder={t('editor-citation-before-placeholder')}
-        oninput={onchange}
-      />
+      <input bind:value={said.prefix} oninput={onchange} />
     </label>
     <label class="locator">
       <select
@@ -109,15 +105,15 @@
           <option {value}>{t(`editor-locator-${value}`)}</option>
         {/each}
       </select>
-      <input bind:value={said.locator} placeholder="45–67" oninput={onchange} />
+      <input
+        bind:value={said.locator}
+        aria-label={t(`editor-locator-${said.label ?? 'page'}`)}
+        oninput={onchange}
+      />
     </label>
     <label class="suffix">
       <span>{t('editor-citation-after')}</span>
-      <input
-        bind:value={said.suffix}
-        placeholder={t('editor-citation-after-placeholder')}
-        oninput={onchange}
-      />
+      <input bind:value={said.suffix} oninput={onchange} />
     </label>
   </div>
 
@@ -206,9 +202,6 @@
   .fields input:focus {
     border-color: var(--accent);
     box-shadow: 0 0 0 3px var(--focus-ring);
-  }
-  .fields input::placeholder {
-    color: var(--ink-4);
   }
   .last {
     display: flex;

@@ -130,8 +130,6 @@ editor-language-suggested = Languages often quoted
 editor-own-kind-new = A kind of your own
 editor-own-kind-change = Change the kind
 editor-own-kind-name = Name
-editor-own-kind-name-placeholder = Letter, telegram, prayer…
-editor-own-kind-words-placeholder = Ship’s name, Latin, a key word…
 editor-own-kind-name-taken = There is a kind of that name already.
 editor-own-kind-based-on = Based on
 editor-own-kind-look = Look
@@ -163,7 +161,6 @@ editor-formula = Formula
 editor-pointer = Cross-reference…
 editor-refmark-title = Inline number
 editor-refmark-label = Label
-editor-refmark-placeholder = 3:16, 327a, 1094a1
 # What a picture that was pasted without a name of its own is called in the store of pictures.
 editor-pasted-picture = image
 
@@ -195,9 +192,7 @@ editor-citation-split-hint = The words before and after become text of the line,
 editor-citation-not-in-library = You do not have this reference.
 editor-citation-edit-reference = Edit the reference
 editor-citation-before = Before
-editor-citation-before-placeholder = see, cf.
 editor-citation-after = After
-editor-citation-after-placeholder = and passim
 editor-citation-locator-kind = Locator
 editor-citation-suppress-author = Omit author
 editor-citation-remove-work = Remove this work
@@ -275,7 +270,6 @@ editor-line-shown-never = Never
 # Named by the margin the annotation goes to.
 editor-line-annotation-right = Annotation in the right margin
 editor-line-annotation-left = Annotation in the left margin
-editor-line-annotation-placeholder = A metre, another edition's number
 
 ## Where a line begins, and the step (stage 4 of the contributors and the lines)
 # In the right-click menu of the text, with a check while the line the cursor is in does so.

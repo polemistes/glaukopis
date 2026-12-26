@@ -121,8 +121,6 @@ editor-language-suggested = Języki często cytowane
 editor-own-kind-new = Własny rodzaj
 editor-own-kind-change = Zmień rodzaj
 editor-own-kind-name = Nazwa
-editor-own-kind-name-placeholder = List, telegram, modlitwa…
-editor-own-kind-words-placeholder = Nazwa statku, łacina, słowo kluczowe…
 editor-own-kind-name-taken = Jest już rodzaj o tej nazwie.
 editor-own-kind-based-on = Na podstawie
 editor-own-kind-look = Czym się różni
@@ -147,7 +145,6 @@ editor-formula = Wzór
 editor-pointer = Odsyłacz…
 editor-refmark-title = Znacznik miejsca
 editor-refmark-label = Etykieta
-editor-refmark-placeholder = 3:16, 327a, 1094a1
 # What a picture that was pasted without a name of its own is called in the store of pictures.
 editor-pasted-picture = obraz
 
@@ -177,9 +174,7 @@ editor-citation-split-hint = Słowa przed i po stają się tekstem wiersza, a ka
 editor-citation-not-in-library = Tej pozycji nie ma w twojej bibliotece.
 editor-citation-edit-reference = Edytuj pozycję
 editor-citation-before = Przed
-editor-citation-before-placeholder = zob., por.
 editor-citation-after = Po
-editor-citation-after-placeholder = i passim
 editor-citation-locator-kind = Rodzaj miejsca
 editor-citation-suppress-author = Autor jest wymieniony w moim zdaniu: podaj tylko rok
 editor-citation-remove-work = Usuń to dzieło
