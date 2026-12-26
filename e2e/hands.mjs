@@ -106,7 +106,24 @@ async function serve(name, [width = '1440', height = '900']) {
         pointer([to(x, y), ...Array.from({ length: count }, () => [down(), up(), { type: 'pause', duration: 50 }]).flat()]),
       );
     },
-    menu: ([x, y]) => pointer([to(x, y), down(2), up(2)]),
+    // Told to the page and not made with the pointer: WebKit's driver goes on
+    // holding the other button after a menu, and then no press begins anything.
+    async menu([x, y]) {
+      await pointer([to(x, y)]);
+      await app.exec(
+        `const [x, y] = [Number(arguments[0]), Number(arguments[1])];
+         const under = document.elementFromPoint(x, y);
+         const told = (Kind, type, buttons) =>
+           under?.dispatchEvent(new Kind(type, { bubbles: true, cancelable: true, composed: true, clientX: x, clientY: y, view: window, button: 2, buttons, pointerType: 'mouse', isPrimary: true }));
+         told(PointerEvent, 'pointerdown', 2);
+         told(MouseEvent, 'mousedown', 2);
+         told(MouseEvent, 'contextmenu', 2);
+         told(PointerEvent, 'pointerup', 0);
+         told(MouseEvent, 'mouseup', 0);`,
+        x,
+        y,
+      );
+    },
     move: ([x, y]) => pointer([to(x, y, 150)]),
     async drag([x, y, x2, y2, ...more]) {
       const [a, b, c, d] = [x, y, x2, y2].map(Number);
