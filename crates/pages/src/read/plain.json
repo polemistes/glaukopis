@@ -1,5 +1,10 @@
 {
-  "fonts": {"text": "Libertinus Serif", "heading": "Libertinus Serif", "code": "DejaVu Sans Mono"},
+  "fonts": {
+    "text": "Libertinus Serif",
+    "heading": "Libertinus Serif",
+    "code": "DejaVu Sans Mono",
+    "formula": "New Computer Modern Math"
+  },
   "colours": {"text": "#000000"},
   "captions": {"figure": {"kind": "caption-number"}, "table": {"kind": "caption-number"}},
   "styles": {

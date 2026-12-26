@@ -10,6 +10,7 @@ const KNOWN: Record<string, () => string> = {
   text: () => t('dials-name-text'),
   heading: () => t('dials-name-heading'),
   code: () => t('dials-name-code'),
+  formula: () => t('dials-name-formula'),
   accent: () => t('dials-name-accent'),
   pale: () => t('dials-name-pale'),
 };

@@ -1788,7 +1788,9 @@ impl<'a> Reader<'a> {
             }
             Block::Equation { id, tex, align, .. } => {
                 let under = self.under(Stands::of("equation"));
-                let set = self.asked.formula(true, tex).and_then(|typst| formula::set(typst, &under.look, true));
+                let family = self.design.formulas();
+                let set =
+                    self.asked.formula(true, tex).and_then(|typst| formula::set(typst, &under.look, family, true));
                 let Some(formula) = set else {
                     // One that could not be read stands as it was written.
                     let mut ready = Ready::new(under.look.clone());
@@ -1799,7 +1801,8 @@ impl<'a> Reader<'a> {
                     let text = Text { ready: Arc::new(ready.done()), sign: None, beside: Vec::new(), broken: None };
                     return Some(("equation".into(), What::Text(text)));
                 };
-                let parts = self.asked.parts(true, tex).and_then(|parts| formula::parts(&parts, &under.look, true));
+                let parts = self.asked.parts(true, tex);
+                let parts = parts.and_then(|parts| formula::parts(&parts, &under.look, family, true));
                 let (id, look, align) = (id.clone(), under.look.clone(), *align);
                 let parts = parts.unwrap_or_default();
                 let stands = self.design.standing(&under.said);
@@ -2155,8 +2158,11 @@ impl<'a> Reader<'a> {
                 },
                 Inline::Math { tex } => {
                     let look = self.named_look(under, "formula");
-                    let parts = self.asked.parts(false, tex).and_then(|parts| formula::parts(&parts, &look, false));
-                    let whole = || self.asked.formula(false, tex).and_then(|typst| formula::set(typst, &look, false));
+                    let family = self.design.formulas();
+                    let parts = self.asked.parts(false, tex);
+                    let parts = parts.and_then(|parts| formula::parts(&parts, &look, family, false));
+                    let whole = self.asked.formula(false, tex);
+                    let whole = || whole.and_then(|typst| formula::set(typst, &look, family, false));
                     match (parts, whole()) {
                         // Its parts, where the writer said it may break: a line ends between two of them only where
                         // no line has room for it whole.

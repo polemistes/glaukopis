@@ -32,6 +32,8 @@
     carried?: readonly Carried[];
     /** What the pages have in the place of a family that is not there, by its `familyKey`. */
     instead?: Readonly<Record<string, string>>;
+    /** Which of the families there are can be chosen; all of them where nothing is said. */
+    offered?: (family: string) => boolean;
     /** The word for no font of its own; without it there is always one. */
     none?: string;
     size?: 'sm' | 'md';
@@ -45,6 +47,7 @@
     fonts = {},
     carried = [],
     instead = {},
+    offered = () => true,
     none,
     size,
   }: Props = $props();
@@ -87,7 +90,12 @@
       : t('dials-font-gone');
   const gone = $derived(isGone(family));
 
-  const groups = $derived(grouped(known.list ?? [], carried, languages.current));
+  const groups = $derived(
+    grouped(known.list ?? [], carried, languages.current).map(({ whose, families }) => ({
+      whose,
+      families: families.filter(offered),
+    })),
+  );
   const isNow = (row: Row) =>
     row.said === now ||
     (row.said !== null && now !== null && familyKey(row.said) === familyKey(now));

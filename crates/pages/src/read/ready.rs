@@ -13,6 +13,7 @@ use std::ops::Range;
 use std::sync::Arc;
 
 use typst::layout::{Abs, Frame, Size};
+use typst::text::Font;
 
 use super::fields::Late;
 use super::settings::{Caps, Look, key_of};
@@ -60,6 +61,15 @@ pub struct Thing {
     /// begins or ends: of a part of a formula, the room about the sign it is
     /// broken at, which it has from the part beside it in the whole.
     pub room: [f64; 2],
+    /// Of a formula, what it is set in.
+    pub fonts: Option<Arc<InFonts>>,
+}
+
+/// The fonts of a formula: which was asked for, and those its letters are of, each with the letters that are.
+#[derive(Debug, Clone, PartialEq)]
+pub struct InFonts {
+    pub asked: String,
+    pub faces: Vec<(Font, String)>,
 }
 
 /// What was said of a line of the text by hand, told by the words that stood on it.
@@ -343,7 +353,7 @@ impl Ready {
     /// Room in the line, so wide, which nothing in the writer's text stands for.
     pub fn room(&mut self, width: f64, look: &Arc<Look>, source: u32) {
         let frame = Frame::soft(Size::new(Abs::pt(width), Abs::zero()));
-        self.things.insert(self.text.len(), Thing { frame, key: width.to_bits(), room: [0.0; 2] });
+        self.things.insert(self.text.len(), Thing { frame, key: width.to_bits(), room: [0.0; 2], fonts: None });
         self.given("\u{fffc}", look, source);
     }
 

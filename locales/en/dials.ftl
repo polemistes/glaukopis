@@ -20,6 +20,7 @@ dials-name-text = Text
 dials-name-heading = Headings
 # The font of what is written by programmers.
 dials-name-code = Code
+dials-name-formula = Formulas
 # The colour that stands out from that of the text.
 dials-name-accent = Accent
 # A light colour, for what stands behind words.

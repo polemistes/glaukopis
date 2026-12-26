@@ -94,7 +94,6 @@ without a folder are in `crates/pages/src/`, in the folder of their part (`read/
     picture that can be seen through has an outline of its own. Where: `picture.rs`.
 43. **The width of letters cannot be said of a cell**, since *Width* is the column's there. Where: `Celled` in
     `cells.rs`.
-44. **The font of formulas cannot be chosen**, and they are not bold in a heading. Where: `formula.rs`.
 45. **A text that goes on into a narrower box, with a table made for the wider one**, might stand past the narrower.
     The code seems written for it, but no test has boxes of two widths. Not tried. Where: `narrowest` in `filling.rs`.
 

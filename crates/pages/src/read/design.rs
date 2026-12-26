@@ -29,6 +29,7 @@ use serde_json::Value;
 
 use super::colour;
 use super::counting::Sign;
+use super::fonts;
 use super::settings::{Look, Said, asked, more, over, scale_of};
 use super::sheet::Use;
 use glaukopis_document::kinds::{self, OwnKind};
@@ -38,6 +39,9 @@ use glaukopis_document::{NotePlace, Side};
 /// What a style is based on when nothing else is said.
 pub const TEXT: &str = "text";
 
+/// The name of the font that formulas are set in.
+const FORMULA: &str = "formula";
+
 /// What a style, or a design of pages, is said to be based on.
 const BASED: &str = "based";
 
@@ -46,7 +50,7 @@ const BASED: &str = "based";
 pub struct Design {
     /// Colours by name, said elsewhere as `@name`.
     pub colours: BTreeMap<String, String>,
-    /// Families of fonts by name, said elsewhere as `@name`.
+    /// Families of fonts by name, said elsewhere as `@name`. Formulas are set in the one named `formula`.
     pub fonts: BTreeMap<String, String>,
     pub styles: BTreeMap<String, Said>,
     /// The levels of the document by their ids, the outermost first: an
@@ -700,6 +704,11 @@ impl Design {
     /// What is said of the numbers of all pages.
     pub fn numbers_of_all(&self) -> PageNumbers {
         self.numbering.get(super::sheet::ALL).cloned().unwrap_or_default()
+    }
+
+    /// The family of fonts that formulas are set in.
+    pub(super) fn formulas(&self) -> &str {
+        self.fonts.get(FORMULA).map_or(fonts::FOR_FORMULAS, String::as_str)
     }
 
     /// How the notes stand, with the name of the colour looked up.

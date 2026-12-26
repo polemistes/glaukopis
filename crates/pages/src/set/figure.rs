@@ -308,7 +308,7 @@ impl Flow {
                     let fits = (alone && part.is_none() && self.look(Of::Item(item)).fits).then_some(within.most);
                     self.one_table((item, nth), grid, stands, &width, (part, fits))
                 }
-                Hanging::Formula { frame, caption, first } => {
+                Hanging::Formula { frame, caption, first, .. } => {
                     self.one_formula((item, nth), frame, *caption, *first, share)
                 }
                 Hanging::Words => {

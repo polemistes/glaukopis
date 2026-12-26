@@ -1012,6 +1012,7 @@ fn what_is_sent_is_what_the_interface_declares() {
         italic: true,
         features: vec!["onum".into(), "smcp".into(), "ss01".into()],
         names: [("ss01".into(), "Crossed W".into())].into(),
+        formulas: false,
     };
     let exported_document = glaukopis_core::export::Exported {
         path: "/data/wrath.pdf".into(),

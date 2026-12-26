@@ -551,6 +551,8 @@ export type Whose = 'glaukopis' | 'document' | 'computer';
 export interface FontFamily {
   name: string;
   whose: Whose;
+  /** It is made for formulas. */
+  formulas?: boolean;
 }
 
 /** A font that pages are set in, or that letters which another has not are set in, where it does not come with Glaukopis. */
@@ -1058,6 +1060,8 @@ export interface FontHas {
   features: string[];
   /** What the font itself calls some of them. */
   names: Record<string, string>;
+  /** It is made for formulas. */
+  formulas: boolean;
 }
 
 export const pagesFont = (family: string, carried: readonly string[] = []) =>

@@ -2100,6 +2100,35 @@ fn a_book_that_comes_to_look_otherwise_is_as_if_it_were_made_so() {
 }
 
 #[test]
+fn the_font_of_formulas_is_changed_as_if_they_were_made_in_it_and_is_told_with_the_others() {
+    let mut doc = chapters(2);
+    with_formulas(&mut doc, &mut Dice(7));
+    let design = |family: &str| {
+        let mut design = small(220.0, 300.0, json!({}));
+        design.fonts.insert("formula".into(), family.into());
+        design
+    };
+    let drawn = |book: &Book| {
+        let each = book.pages.iter().zip(&book.running).map(|(page, running)| svg(&book.flow, page, running));
+        each.collect::<Vec<String>>()
+    };
+    let usual = "New Computer Modern Math";
+    let before = made(&doc, &design(usual));
+    for (family, set_in) in [("STIX Two Math", "STIX Two Math"), ("No Such Font", usual), ("Andika", usual)] {
+        let after = Book::after(read_in(&doc, &design(family), STYLE), design(family), Some(&before));
+        let new = made(&doc, &design(family));
+        assert!(after.pages == new.pages && after.running == new.running, "{family}");
+        assert_eq!(drawn(&after) == drawn(&before), set_in == usual, "{family}");
+        let told = told(&after, &[]);
+        assert_eq!(told, crate::tell::told::told(&new, &[]), "{family}");
+        assert!(told.fonts.iter().any(|font| font.family == set_in), "{:?}", told.fonts);
+        let gone = Trouble::Font { family: family.into(), instead: usual.into() };
+        assert_eq!(told.trouble.contains(&gone), family != set_in, "{family}: {:?}", told.trouble);
+        assert_eq!(told.fonts.iter().any(|font| font.family == family), family == set_in, "{:?}", told.fonts);
+    }
+}
+
+#[test]
 fn what_the_writer_is_to_know_of_is_told_with_its_page() {
     let figure = || shot(60, None, None, "It is said.");
     let mut doc = crate::read::reading_tests::of(vec![prose(200, 0), prose(200, 3), figure()]);

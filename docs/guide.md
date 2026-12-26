@@ -2402,11 +2402,17 @@ installed there:
   universities ask for.
 - **Courier Prime**, for screenplays, **DejaVu Sans Mono**, for code, and **Andika**,
   made for those who learn to read.
-- **New Computer Modern Math**, which formulas are set in, **Libertinus Math** and **STIX
-  Two Math**.
+- **New Computer Modern Math**, which formulas are set in where nothing else is chosen,
+  **Libertinus Math** and **STIX Two Math**.
 
 All but Courier Prime have Greek and Cyrillic, though Andika has only a little
 Greek.
+
+**Formulas**, among the document's **Fonts** in the panel, is the font that its formulas
+and equations are set in. One is chosen among the three above and those of your computer
+that are made for mathematics. In bold words, as a heading, a formula is bold where its
+font has a bold: of the three, New Computer Modern Math has one. The text view shows
+formulas in a font of its own.
 
 You can also choose any font that is installed on your computer. The document then
 keeps the files of it among its own, as it keeps its images, so that its pages are the

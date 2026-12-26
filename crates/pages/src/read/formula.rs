@@ -1,17 +1,20 @@
 //! Formulas, set by Typst each as one whole thing in the look of the words
-//! about it; and one that the writer said may break, set also in its parts,
+//! about it, and in the font that the design has for them; and one that the writer said may break, set also in its parts,
 //! each by itself, to stand on lines of their own where the whole has no room.
 
 use std::collections::HashMap;
 use std::hash::{DefaultHasher, Hash, Hasher};
-use std::sync::{Mutex, OnceLock};
+use std::sync::{Arc, Mutex, OnceLock};
 
-use typst::foundations::NativeElement;
+use typst::foundations::{Content, NativeElement, Recipe, Selector, Styles, Transformation};
 use typst::layout::{Abs, Frame, FrameItem, GroupItem, Point, Size, Transform};
+use typst::math::EquationElem;
 use typst::model::ParElem;
-use typst::text::{TextElem, TextSize};
+use typst::syntax::Span;
+use typst::text::{FontFamily, FontList, TextElem, TextSize};
 
-use super::ready::Thing;
+use super::fonts::{self, ForFormulas, fonts};
+use super::ready::{InFonts, Thing};
 use super::settings::Look;
 use super::{colour, letters};
 
@@ -33,10 +36,10 @@ const BETWEEN: f64 = 0.15;
 /// so that what comes after is not taken as more of it.
 const NEIGHBOUR: &str = "#box()";
 
-/// Sets a formula written as Typst writes one. Nothing where Typst cannot
-/// read it.
-pub fn set(typst: &str, look: &Look, display: bool) -> Option<Thing> {
-    set_part(typst, look, display, [false, false])
+/// Sets a formula written as Typst writes one, in a family of fonts. Nothing where
+/// Typst cannot read it.
+pub fn set(typst: &str, look: &Look, family: &str, display: bool) -> Option<Thing> {
+    set_part(typst, look, family, display, [false, false])
 }
 
 /// Sets the parts of a formula that the writer said may break, each by
@@ -44,17 +47,18 @@ pub fn set(typst: &str, look: &Look, display: bool) -> Option<Thing> {
 /// stands in the whole has the room about it that it has there, which is
 /// told of the part ([`Thing::room`]). Side by side they are as wide as the
 /// whole. Nothing where one cannot be read.
-pub fn parts(typst: &[&str], look: &Look, display: bool) -> Option<Vec<Thing>> {
+pub fn parts(typst: &[&str], look: &Look, family: &str, display: bool) -> Option<Vec<Thing>> {
     let last = typst.len().checked_sub(1)?;
-    let each = typst.iter().enumerate().map(|(n, part)| set_part(part, look, display, [n > 0, n < last]));
+    let each = typst.iter().enumerate().map(|(n, part)| set_part(part, look, family, display, [n > 0, n < last]));
     each.collect()
 }
 
 /// Sets a formula, or a part of one with another before it or after it.
-fn set_part(typst: &str, look: &Look, display: bool, others: [bool; 2]) -> Option<Thing> {
+fn set_part(typst: &str, look: &Look, family: &str, display: bool, others: [bool; 2]) -> Option<Thing> {
     static SET: OnceLock<Mutex<HashMap<u64, Option<Thing>>>> = OnceLock::new();
+    let bold = look.weight >= fonts::BOLD;
     let mut h = DefaultHasher::new();
-    (typst, look.size.to_bits(), &look.colour, display).hash(&mut h);
+    (typst, look.size.to_bits(), &look.colour, display, family, bold).hash(&mut h);
     if others != [false, false] {
         others.hash(&mut h);
     }
@@ -68,13 +72,16 @@ fn set_part(typst: &str, look: &Look, display: bool, others: [bool; 2]) -> Optio
         let formula = formula
             .set(TextElem::size, TextSize(Abs::pt(look.size.clamp(0.5, 2000.0)).into()))
             .set(TextElem::fill, colour::paint(&look.colour));
+        let formula = in_font(formula, fonts().for_formulas(family, bold));
         let formula = if display { formula } else { ParElem::new(formula).pack() };
         letters::lay(&formula, f64::INFINITY, f64::INFINITY, false)
     });
     let thing = match made {
         Ok(frame) => {
             let room = room(&frame, others);
-            Some(Thing { frame, key, room })
+            let mut set_in = InFonts { asked: family.trim().to_owned(), faces: Vec::new() };
+            faces(&frame, &mut set_in);
+            Some(Thing { frame, key, room, fonts: Some(Arc::new(set_in)) })
         }
         Err(e) => {
             tracing::warn!("Typst could not set a formula: {e}");
@@ -87,6 +94,34 @@ fn set_part(typst: &str, look: &Look, display: bool, others: [bool; 2]) -> Optio
     }
     known.insert(key, thing.clone());
     thing
+}
+
+/// Has the formulas in what is to be set be in a font: Typst says of each formula itself which it is in, so that what is
+/// said about one does not reach it.
+fn in_font(formula: Content, font: ForFormulas) -> Content {
+    let mut styles = Styles::new();
+    styles.set(TextElem::font, FontList(vec![FontFamily::new(&font.family)]));
+    styles.set(TextElem::weight, font.weight);
+    let of_each = Selector::Elem(EquationElem::ELEM, None);
+    formula.styled(Recipe::new(Some(of_each), Transformation::Style(styles), Span::detached()))
+}
+
+/// Adds the fonts that the letters of a frame are of, each once, with the letters that are.
+fn faces(frame: &Frame, out: &mut InFonts) {
+    for (_, item) in frame.items() {
+        match item {
+            FrameItem::Group(group) => faces(&group.frame, out),
+            FrameItem::Text(text) => {
+                let font = text.font.font();
+                let at = out.faces.iter().position(|(face, _)| face == font).unwrap_or_else(|| {
+                    out.faces.push((font.clone(), String::new()));
+                    out.faces.len() - 1
+                });
+                out.faces[at].1.push_str(&text.text);
+            }
+            _ => {}
+        }
+    }
 }
 
 /// A formula as Typst writes it with what is not seen at the sides where
@@ -202,18 +237,19 @@ pub fn broken(whole: &Frame, parts: &[Thing], room: f64, look: &Look) -> Option<
 #[cfg(test)]
 mod tests {
     use super::*;
+    use fonts::FOR_FORMULAS;
 
     #[test]
     fn a_formula_is_as_wide_as_what_it_holds_and_larger_in_larger_words() {
         let look = |size: f64| Look { size, colour: "#000000".into(), ..Look::default() };
-        let small = set("$x_i lt.eq alpha$", &look(10.0), false).unwrap().frame;
-        let large = set("$x_i lt.eq alpha$", &look(20.0), false).unwrap().frame;
+        let small = set("$x_i lt.eq alpha$", &look(10.0), FOR_FORMULAS, false).unwrap().frame;
+        let large = set("$x_i lt.eq alpha$", &look(20.0), FOR_FORMULAS, false).unwrap().frame;
         assert!(small.width().to_pt() > 15.0 && small.width().to_pt() < 40.0, "{:?}", small.width());
         assert!((large.width() / small.width() - 2.0).abs() < 0.01);
         assert!(small.baseline() > Abs::zero() && small.baseline() <= small.height());
-        let sum = set("$ sum_(i=1)^n i $", &look(10.0), true).unwrap().frame;
+        let sum = set("$ sum_(i=1)^n i $", &look(10.0), FOR_FORMULAS, true).unwrap().frame;
         assert!(sum.height() > small.height() && sum.width().to_pt() < 60.0, "{:?}", sum.size());
-        assert!(set("$frac(1$", &look(10.0), false).is_none());
+        assert!(set("$frac(1$", &look(10.0), FOR_FORMULAS, false).is_none());
     }
 
     fn look(size: f64) -> Look {
@@ -223,8 +259,8 @@ mod tests {
     #[test]
     fn parts_side_by_side_are_the_whole_and_a_sign_keeps_its_room() {
         // As Pandoc writes `a + b \allowbreak = c + d \allowbreak + e`, whole and in parts.
-        let whole = set("$a + b = c + d + e$", &look(10.0), false).unwrap();
-        let each = parts(&["$a + b$", "$= c + d$", "$+ e$"], &look(10.0), false).unwrap();
+        let whole = set("$a + b = c + d + e$", &look(10.0), FOR_FORMULAS, false).unwrap();
+        let each = parts(&["$a + b$", "$= c + d$", "$+ e$"], &look(10.0), FOR_FORMULAS, false).unwrap();
         let wide: f64 = each.iter().map(|part| part.frame.width().to_pt()).sum();
         assert!((wide - whole.frame.width().to_pt()).abs() < 0.01, "{wide} {:?}", whole.frame.width());
         // The first has nothing before it, the last nothing after it.
@@ -234,19 +270,19 @@ mod tests {
         assert!((each[2].room[0] - 40.0 / 18.0).abs() < 0.05, "{:?}", each[2].room);
         assert!(each[0].room[1] < 0.01 && each[1].room[1] < 0.01, "{:?} {:?}", each[0].room, each[1].room);
         // Set alone, the sign of adding would stand close to what comes after it.
-        let alone = set("$+ e$", &look(10.0), false).unwrap();
+        let alone = set("$+ e$", &look(10.0), FOR_FORMULAS, false).unwrap();
         assert!(each[2].frame.width().to_pt() - alone.frame.width().to_pt() > 2.0 * 40.0 / 18.0 - 0.1);
         // A sign at the end of a part has its room after it.
-        let ending = parts(&["$a +$", "$b$"], &look(10.0), false).unwrap();
+        let ending = parts(&["$a +$", "$b$"], &look(10.0), FOR_FORMULAS, false).unwrap();
         assert!((ending[0].room[1] - 40.0 / 18.0).abs() < 0.05, "{:?}", ending[0].room);
-        assert!(parts(&["$a$", "$frac(1$"], &look(10.0), false).is_none());
+        assert!(parts(&["$a$", "$frac(1$"], &look(10.0), FOR_FORMULAS, false).is_none());
     }
 
     #[test]
     fn a_formula_on_a_line_of_its_own_is_broken_only_where_it_has_no_room_whole() {
         let look = look(10.0);
-        let whole = set("$ a + b = c + d = e + f $", &look, true).unwrap().frame;
-        let parts = parts(&["$ a + b $", "$ = c + d $", "$ = e + f $"], &look, true).unwrap();
+        let whole = set("$ a + b = c + d = e + f $", &look, FOR_FORMULAS, true).unwrap().frame;
+        let parts = parts(&["$ a + b $", "$ = c + d $", "$ = e + f $"], &look, FOR_FORMULAS, true).unwrap();
         let width = whole.width().to_pt();
         assert!(broken(&whole, &parts, width + 1.0, &look).is_none());
         assert!(broken(&whole, &parts[..1], width / 3.0, &look).is_none());

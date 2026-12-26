@@ -59,9 +59,7 @@ class Fonts {
   /** The fonts of Glaukopis and of this computer; nothing until they have been listed. */
   list = $state.raw<readonly FontFamily[] | null>(null);
   #listing: Promise<readonly FontFamily[]> | undefined;
-  readonly #whose = $derived(
-    new Map((this.list ?? []).map((one) => [familyKey(one.name), one.whose])),
-  );
+  readonly #listed = $derived(new Map((this.list ?? []).map((one) => [familyKey(one.name), one])));
 
   /** Lists them, once; where they could not be listed, that is asked again the next time. */
   listed(): Promise<readonly FontFamily[]> {
@@ -80,10 +78,16 @@ class Fonts {
 
   /** Whose a family is; null of one that is not there, undefined while the fonts are not listed. */
   whose(family: string, carried: readonly Carried[] = []): Whose | null | undefined {
-    const of = this.#whose.get(familyKey(family));
+    const of = this.#listed.get(familyKey(family))?.whose;
     if (of === 'glaukopis') return of;
     if (filesOf(family, carried).length) return 'document';
     return of ?? (this.list ? null : undefined);
+  }
+
+  /** Whether a family is made for formulas; undefined of one that is not listed, as one that only a document has. */
+  forFormulas(family: string): boolean | undefined {
+    const of = this.#listed.get(familyKey(family));
+    return of && !!of.formulas;
   }
 
   /** Forgets them, for the tests. */

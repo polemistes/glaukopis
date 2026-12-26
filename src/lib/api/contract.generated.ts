@@ -8622,6 +8622,7 @@ export const fontHas: pages.FontHas = {
     "smcp",
     "ss01"
   ],
+  "formulas": false,
   "italic": true,
   "names": {
     "ss01": "Crossed W"

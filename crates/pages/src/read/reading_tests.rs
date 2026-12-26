@@ -1068,6 +1068,40 @@ fn formulas_stand_in_the_line_and_on_lines_of_their_own() {
 }
 
 #[test]
+fn formulas_are_set_in_the_font_of_the_document_for_them_and_in_its_bold_in_bold_words() {
+    let math = || Inline::Math { tex: "x_1".into() };
+    let mut doc = of(vec![
+        para(vec![text("Let "), math(), text(" be.")]),
+        Block::Equation { id: "q".into(), tex: "a^2 + b^2 = c^2".into(), align: None },
+    ]);
+    doc.sections[0].heading = Some(vec![text("Where "), math()]);
+    // The family and the weight that the formula of the name, of the paragraph and on a line of its own are set in.
+    let set_in = |fonts: Value| {
+        let design = with(json!({"styles": {"heading-1": {"weight": 700}}, "fonts": fonts}));
+        let read = read_in(&doc, &design, "chicago-author-date");
+        let one = |item: &Item| {
+            let thing = match &item.what {
+                What::Text(t) => t.ready.things.values().next().unwrap(),
+                What::Formula(q) => &q.formula,
+                other => panic!("{other:?}"),
+            };
+            let faces = &thing.fonts.as_ref().unwrap().faces;
+            assert_eq!(faces.len(), 1);
+            let info = faces[0].0.info();
+            (info.family.clone(), info.variant.weight.to_number())
+        };
+        read.items.iter().map(one).collect::<Vec<_>>()
+    };
+    let all = |family: &str, weights: [u16; 3]| weights.map(|weight| (family.to_owned(), weight));
+    let usual = all("New Computer Modern Math", [700, 450, 450]);
+    assert_eq!(set_in(json!({})), usual);
+    assert_eq!(set_in(json!({"formula": "Libertinus Math"})), all("Libertinus Math", [400, 400, 400]));
+    // What is not there, and what is made for words, is set in what formulas are set in where nothing is said.
+    assert_eq!(set_in(json!({"formula": "No Such Font"})), usual);
+    assert_eq!(set_in(json!({"formula": "Andika"})), usual);
+}
+
+#[test]
 fn a_formula_that_may_break_is_read_in_its_parts() {
     let equation = |tex: &str| Block::Equation { id: "q".into(), tex: tex.into(), align: None };
     let doc = of(vec![

@@ -12,10 +12,11 @@ vi.mock(
 
 const COMPUTER = ['Zapf', ...Array.from({ length: 900 }, (_, i) => `Font ${i + 1}`), 'Alpha'];
 const GLAUKOPIS = ['Libertinus Serif', 'Andika'];
+const isForFormulas = (name: string) => ['Andika', 'Zapf'].includes(name);
 vi.mock('$lib/api/documents', () => ({
   fontsList: vi.fn(async () => [
-    ...GLAUKOPIS.map((name) => ({ name, whose: 'glaukopis' })),
-    ...COMPUTER.map((name) => ({ name, whose: 'computer' })),
+    ...GLAUKOPIS.map((name) => ({ name, whose: 'glaukopis', formulas: isForFormulas(name) })),
+    ...COMPUTER.map((name) => ({ name, whose: 'computer', formulas: isForFormulas(name) })),
   ]),
 }));
 const has: Record<string, FontHas | null> = {};
@@ -51,6 +52,7 @@ const font = (said: Partial<FontHas>): FontHas => ({
   italic: true,
   features: [],
   names: {},
+  formulas: false,
   ...said,
 });
 const said = (el: HTMLElement) => el.textContent!.replace(/\s+/g, ' ').trim();
@@ -227,6 +229,36 @@ describe('the fonts of a document', () => {
     write(named('Name'), 'titles');
     key('Enter');
     expect(said).toEqual([['titles', 'Alpha']]);
+  });
+
+  it('have one for formulas, for which those made for them are offered and no others', async () => {
+    has['Öland'] = font({ formulas: true });
+    has.Brill = font({});
+    const carried = ['Öland', 'Brill'].map((family) => ({ hash: family, family }));
+    const said: unknown[][] = [];
+    show(FontsList, {
+      value: { formula: 'New Computer Modern Math', text: 'Alpha' },
+      own: [],
+      carried,
+      onsay: (...args: unknown[]) => said.push(args),
+    });
+    await settled();
+    press(all('.face')[0]);
+    await settled();
+    expect(lines()).toEqual([
+      'New Computer Modern Math',
+      '# Glaukopis',
+      'Andika',
+      '# This document',
+      'Öland',
+      '# This computer',
+      'Zapf',
+    ]);
+    press(all('.font')[1]);
+    expect(said).toEqual([['formula', 'Andika']]);
+    press(all('.face')[1]);
+    await settled();
+    expect(rows()).toContain('Brill');
   });
 });
 

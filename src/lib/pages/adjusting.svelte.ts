@@ -151,7 +151,7 @@ interface Since {
 const DOCUMENT: Way = { over: 'document', page: 1 };
 
 /** The colours and the fonts that every document has (`crates/pages/src/read/plain.json`). */
-const ALWAYS = { colours: ['text'], fonts: ['text', 'heading', 'code'] } as const;
+const ALWAYS = { colours: ['text'], fonts: ['text', 'heading', 'code', 'formula'] } as const;
 
 /** A dial and what is to be said of it at a place. */
 type Say = { dial: Dial; saying: Saying };

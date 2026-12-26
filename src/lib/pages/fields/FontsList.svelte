@@ -1,8 +1,13 @@
 <script lang="ts">
-  /** The document's fonts, by the names they are said by elsewhere. */
+  /**
+   * The document's fonts, by the names they are said by elsewhere. For the one
+   * that formulas are set in none are offered but those made for them.
+   */
+  import { untrack } from 'svelte';
   import { t } from '$lib/i18n';
-  import type { Carried } from '$lib/fonts/fonts.svelte';
+  import { filesOf, fonts, type Carried } from '$lib/fonts/fonts.svelte';
   import FontField from '$lib/ui/FontField.svelte';
+  import { fontHas } from './font-has.svelte';
   import Named from './Named.svelte';
 
   interface Props {
@@ -20,6 +25,16 @@
   }
 
   let { label, value, own, changed, onsay, carried, instead }: Props = $props();
+
+  /** The name of the font of formulas (`crates/pages/src/read/plain.json`). */
+  const FORMULA = 'formula';
+  const forFormulas = (family: string) =>
+    fonts.forFormulas(family) ?? !!fontHas.of(family)?.formulas;
+  // Of those that the document alone has, the core is asked.
+  $effect(() => {
+    const has = Object.hasOwn(value, FORMULA) ? (carried ?? []) : [];
+    untrack(() => has.forEach(({ family }) => fontHas.ask(family, filesOf(family, has))));
+  });
 </script>
 
 <Named
@@ -37,6 +52,7 @@
       value={value[name]}
       {carried}
       {instead}
+      offered={name === FORMULA ? forFormulas : undefined}
       onchange={(family) => onsay(name, family)}
     />
   {/snippet}

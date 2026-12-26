@@ -18,7 +18,7 @@ use super::lines::{Bit, Kept, Line, Measured};
 use super::table::Grid;
 use crate::read::picture::Shown;
 use crate::read::reading::{self, Item, Text, What};
-use crate::read::ready::{Ready, THING, Thing};
+use crate::read::ready::{InFonts, Ready, THING, Thing};
 use crate::read::settings::{Align, Begins, Look, Pad, key_of};
 use crate::read::standing::{CaptionAt, OwnWidth, Standing};
 use crate::read::{formula, letters};
@@ -55,6 +55,7 @@ pub enum Kind {
         parts: Vec<Thing>,
         /// Where what goes along with it stands, and how far from it.
         caption: (CaptionAt, f64),
+        fonts: Option<Arc<InFonts>>,
     },
     Break(BreakKind),
     /// The pages of an element begin here.
@@ -95,6 +96,7 @@ pub enum Hanging {
     Table(Box<Grid>),
     Formula {
         frame: Frame,
+        fonts: Option<Arc<InFonts>>,
         /// Where its caption stands, and how far from it; and whether what stands beside it is before it.
         caption: (CaptionAt, f64),
         first: bool,
@@ -367,7 +369,8 @@ impl Block {
                 let frame = formula.formula.frame.clone();
                 let align = formula_stands(formula.align, &formula.look);
                 let (parts, caption) = (formula.parts.clone(), formula.caption);
-                Block::with(formula.look.clone(), Kind::Whole { frame, align, parts, caption })
+                let fonts = formula.formula.fonts.clone();
+                Block::with(formula.look.clone(), Kind::Whole { frame, align, parts, caption, fonts })
             }
             What::Break(kind) => Block::with(Arc::default(), Kind::Break(*kind)),
             What::Opening(begins) => Block::with(Arc::default(), Kind::Opening(*begins)),
@@ -395,6 +398,28 @@ impl Block {
         }
     }
 
+    /// What each formula in it is set in, in its texts and on lines of their own.
+    pub fn formulas<'a>(&'a self, each: &mut dyn FnMut(&'a InFonts)) {
+        self.texts(&mut |text| text.ready.things.values().filter_map(|of| of.fonts.as_deref()).for_each(&mut *each));
+        self.alone(each);
+    }
+
+    /// The same of those on lines of their own.
+    fn alone<'a>(&'a self, each: &mut dyn FnMut(&'a InFonts)) {
+        match &self.kind {
+            Kind::Whole { fonts, .. } => fonts.iter().for_each(|of| each(of)),
+            Kind::Hung { all, cells, stands: _ } => {
+                let those = all.iter().filter_map(|shot| match &shot.what {
+                    Hanging::Formula { fonts, .. } => fonts.as_deref(),
+                    _ => None,
+                });
+                those.for_each(&mut *each);
+                cells.iter().for_each(|cell| cell.block.alone(each));
+            }
+            _ => {}
+        }
+    }
+
     /// What is hung, with the look and the standing of the first that has one.
     fn hung(of: &[&What], kept: &Kept) -> Block {
         let mut cells: Vec<Inner> = Vec::new();
@@ -413,8 +438,8 @@ impl Block {
                 Shot { wide: of.wide, own: of.own, ..bare(Hanging::Table(Box::new(grid))) }
             }
             What::Formula(of) => {
-                let frame = of.formula.frame.clone();
-                bare(Hanging::Formula { frame, caption: of.caption, first: of.look.sign_first })
+                let (frame, fonts) = (of.formula.frame.clone(), of.formula.fonts.clone());
+                bare(Hanging::Formula { frame, fonts, caption: of.caption, first: of.look.sign_first })
             }
             What::Text(of) => Shot { caption: Some(Arc::new(Block::text(of, kept))), ..bare(Hanging::Words) },
             _ => bare(Hanging::Words),

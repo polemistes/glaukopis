@@ -177,7 +177,7 @@ begins to ask for something. What the rest of the engine asks for is `pub(crate)
 | `cells.rs` | How a table is ruled; what is said of columns, rows and cells |
 | `fields.rs` | What fields say, and what they count: what is known as the document is read, and what waits for the pages |
 | `picture.rs`, `toned.rs` | A picture read and cut to its room, and how much of it shows, which the drawing and the PDF read from the name of the group it is in; made grey or of one ink |
-| `formula.rs` | Formulas, set by Typst each as one whole thing |
+| `formula.rs` | Formulas, set by Typst each as one whole thing, in the font that the design has for them |
 
 **Setting**, `set/`: pages of it.
 
@@ -368,7 +368,7 @@ for a `/` within a name.
 
 | In the design | |
 | --- | --- |
-| `colours`, `fonts` | By name |
+| `colours`, `fonts` | By name. Formulas are set in the font named `formula`, and only in one that is made for them: another is told of as one that is not there (`Fonts::for_formulas`) |
 | `styles` | A set (`Look`) for each kind of paragraph and of words |
 | `levels`, `others`, `parts` | The levels and the other parts by their ids, and what holds for each (`PartSaid`): its name, whether that and its number are printed, where it is counted anew, which level it is `like` |
 | `pages`, `uses` | The designs of pages; which of them an element has |

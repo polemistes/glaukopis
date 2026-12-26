@@ -24,6 +24,14 @@ use typst_kit::fonts::{FontPath, FontSource, FontStore};
 /// The folder of the fonts that come with Glaukopis, in its resources.
 const FOLDER: &str = "fonts";
 
+/// What formulas are set in where nothing is said of them, and in the place of a font that is not there or is not made
+/// for them.
+pub const FOR_FORMULAS: &str = "New Computer Modern Math";
+/// The weight that font has for formulas, as Typst sets them: a little more than its regular one.
+const BOOK: u16 = 450;
+/// Letters so heavy or heavier are bold.
+pub const BOLD: u16 = 600;
+
 /// Whose a font is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -56,6 +64,13 @@ pub struct SetIn {
     pub families: FontList,
     /// The first of them, as it is called.
     pub first: String,
+}
+
+/// What formulas are set in that name a family.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ForFormulas {
+    pub family: String,
+    pub weight: FontWeight,
 }
 
 /// Where the fonts are that come with Glaukopis, and the files that the
@@ -192,6 +207,32 @@ impl Fonts {
         made
     }
 
+    /// Those of a family that are made for formulas, which have what these are laid out by in the table `MATH`.
+    fn made_for_formulas(&self, family: &str) -> Vec<&FontInfo> {
+        let all = self.of_family(family).filter_map(|index| self.book().info(index));
+        all.filter(|info| info.flags.contains(FontFlags::MATH)).collect()
+    }
+
+    /// Whether there is one of a family that formulas can be set in.
+    pub fn is_for_formulas(&self, family: &str) -> bool {
+        !self.made_for_formulas(family).is_empty()
+    }
+
+    /// What formulas are set in that name a family, in its bold where they stand in bold words and it has one.
+    pub fn for_formulas(&self, family: &str, bold: bool) -> ForFormulas {
+        let there = self.made_for_formulas(family);
+        let (family, there) = match there.first() {
+            Some(info) => (info.family.clone(), there),
+            None => (FOR_FORMULAS.to_owned(), self.made_for_formulas(FOR_FORMULAS)),
+        };
+        let weights = comes_in(&there).weights;
+        let near = |weight: u16| move |of: &u16| of.abs_diff(weight);
+        let heavy = weights.iter().copied().filter(|of| bold && *of >= BOLD).min_by_key(near(700));
+        let usual = if family == FOR_FORMULAS { BOOK } else { 400 };
+        let weight = heavy.or_else(|| weights.iter().copied().min_by_key(near(usual))).unwrap_or(usual);
+        ForFormulas { family, weight: FontWeight::from_number(weight) }
+    }
+
     /// The files of a family that a document set in it carries, or is to
     /// carry, and what the writer is to know of them before it does. Of one
     /// that the document is set in (`usual`), those of the faces it was set in,
@@ -311,14 +352,20 @@ fn stands_in(name: &str) -> (&'static str, Kind) {
 pub struct Family {
     pub name: String,
     pub whose: Whose,
+    /// It is made for formulas.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub formulas: bool,
 }
 
 /// The families of the fonts there are, in order, each once, with whose it is.
 pub fn families() -> Vec<Family> {
     let fonts = fonts();
-    let whose = |name: &str| fonts.whose(name).unwrap_or(Whose::Computer);
-    let all = fonts.book().families().map(|(name, _)| Family { name: name.to_owned(), whose: whose(name) });
-    let mut out: Vec<Family> = all.collect();
+    let one = |name: &str| Family {
+        name: name.to_owned(),
+        whose: fonts.whose(name).unwrap_or(Whose::Computer),
+        formulas: fonts.is_for_formulas(name),
+    };
+    let mut out: Vec<Family> = fonts.book().families().map(|(name, _)| one(name)).collect();
     out.sort_by_key(|of| of.name.to_lowercase());
     out.dedup_by(|a, b| a.name == b.name);
     out
@@ -378,6 +425,8 @@ pub struct FontHas {
     pub features: Vec<String>,
     /// What the font itself calls some of them.
     pub names: BTreeMap<String, String>,
+    /// It is made for formulas.
+    pub formulas: bool,
 }
 
 /// The weights and the widths that a font is told by which can be as heavy and as wide as one likes.
@@ -421,6 +470,7 @@ impl Fonts {
         }
         out.features.sort();
         out.features.dedup();
+        out.formulas = self.is_for_formulas(&family);
         Some(out)
     }
 }
@@ -625,6 +675,27 @@ mod tests {
     }
 
     #[test]
+    fn formulas_are_set_in_what_is_made_for_them_alone_and_in_its_bold_where_it_has_one() {
+        let nowhere = tempfile::tempdir().unwrap();
+        let fonts = gathered(&[], nowhere.path());
+        let of = |family: &str, bold: bool| {
+            let ForFormulas { family, weight } = fonts.for_formulas(family, bold);
+            (family, weight.to_number())
+        };
+        let own = |family: &str, weight: u16| (family.to_owned(), weight);
+        assert_eq!([of(FOR_FORMULAS, false), of(FOR_FORMULAS, true)], [own(FOR_FORMULAS, 450), own(FOR_FORMULAS, 700)]);
+        for family in ["STIX Two Math", "Libertinus Math"] {
+            assert_eq!([of(&family.to_lowercase(), false), of(family, true)], [own(family, 400), own(family, 400)]);
+        }
+        for other in ["Libertinus Serif", "No Such Font", ""] {
+            assert_eq!(of(other, true), own(FOR_FORMULAS, 700), "{other}");
+        }
+        let made_for = families().into_iter().filter(|of| of.whose == Whose::Glaukopis && of.formulas);
+        let made_for: Vec<String> = made_for.map(|of| of.name).collect();
+        assert_eq!(made_for, ["Libertinus Math", FOR_FORMULAS, "STIX Two Math"]);
+    }
+
+    #[test]
     fn a_family_has_small_capitals_of_its_own_or_has_none() {
         assert_eq!(has_small_caps("DejaVu Sans Mono"), Some(false));
         assert_eq!(has_small_caps(" Libertinus Serif"), Some(true));
@@ -644,6 +715,7 @@ mod tests {
         // One of a single weight, without small capitals or an italic of its own.
         let math = has("New Computer Modern Math").unwrap();
         assert!(!math.italic && !math.features.iter().any(|tag| tag == "smcp"), "{math:?}");
+        assert!(math.formulas && !of.formulas, "made for formulas, by what it lays them out by");
         assert_eq!(has("No Such Font"), None);
     }
 

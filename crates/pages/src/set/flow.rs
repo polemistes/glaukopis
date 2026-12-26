@@ -39,6 +39,7 @@ use crate::read::adjusting::{Follows, Goes, Here, Pin};
 use crate::read::formula;
 use crate::read::picture::{Framed, Shown};
 use crate::read::reading::{Cargo, Carried, Item, Lane, Read, Step, Text, What};
+use crate::read::ready::InFonts;
 use crate::read::settings::{Align, Begins, Look};
 use crate::read::shapes::{Around, Outline};
 use crate::read::sheet::Rect;
@@ -729,6 +730,11 @@ impl Flow {
     /// Every text of the document with its letters set.
     pub(crate) fn texts<'a>(&'a self, each: &mut dyn FnMut(&'a Measured)) {
         self.known.values().for_each(|block| block.texts(each));
+    }
+
+    /// What each formula of the document is set in.
+    pub(crate) fn formulas<'a>(&'a self, each: &mut dyn FnMut(&'a InFonts)) {
+        self.known.values().for_each(|block| block.formulas(each));
     }
 
     pub(crate) fn block(&self, of: Of) -> &Block {

@@ -19,6 +19,7 @@ dials-name-text = Tekst
 dials-name-heading = Overskrifter
 # Skriften til det som er skrevet av programmerere.
 dials-name-code = Kode
+dials-name-formula = Formler
 # Fargen som skiller seg ut fra den teksten har.
 dials-name-accent = Aksent
 # En lys farge, til å stå bak ord.

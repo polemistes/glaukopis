@@ -22,10 +22,11 @@ use super::laying::{PageLaid, laid_of};
 use crate::read::adjusting::{NumbersAt, NumbersHold};
 use crate::read::behind::Behind;
 use crate::read::design::PageNumbers;
-use crate::read::fonts::{Carrying, Whose, fonts};
+use crate::read::fonts::{Carrying, FOR_FORMULAS, Whose, fonts};
 use crate::read::order::Is;
 use crate::read::picture::Framed;
 use crate::read::reading::{Element, Item, Place, Step, Text, What};
+use crate::read::ready::InFonts;
 use crate::read::settings::key_of;
 use crate::read::shapes::Shape;
 use crate::read::sheet::{ALL, BoxDesign, Fit, Rect, Waits};
@@ -518,42 +519,67 @@ impl<'a> Numbered<'a> {
 /// window shows, so that it knows whether there are more.
 const LETTERS: usize = 13;
 
+/// What was asked for of the fonts of a book, by its name in small letters: the
+/// faces it was set in, and the letters it has not with the fonts that they are
+/// set in. Those fonts are there too, as asked for or not, with the faces of them
+/// that the letters were set in, so that the document carries them.
+#[derive(Default)]
+struct Asked {
+    name: String,
+    asked: bool,
+    /// It was asked for by formulas, and is not there, or is not made for them.
+    not_for_formulas: bool,
+    faces: Vec<Font>,
+    letters: BTreeSet<char>,
+    set_in: BTreeSet<String>,
+}
+
+#[derive(Default)]
+struct AllAsked(BTreeMap<String, Asked>);
+
+impl AllAsked {
+    fn of(&mut self, family: &str) -> &mut Asked {
+        let name = family.trim();
+        self.0.entry(name.to_lowercase()).or_insert_with(|| Asked { name: name.to_owned(), ..Asked::default() })
+    }
+
+    /// Takes in letters of a font, which may stand in for those of another that was asked for.
+    fn add(&mut self, font: &Font, asked: Option<&str>, letters: impl Iterator<Item = char>) {
+        let set_in = font.info().family.as_str();
+        let set = self.of(set_in);
+        set.asked |= asked.is_none();
+        if !set.faces.contains(font) {
+            set.faces.push(font.clone());
+        }
+        let Some(asked) = asked else { return };
+        let asked = self.of(asked);
+        asked.asked = true;
+        let before = asked.letters.len();
+        asked.letters.extend(letters.filter(|letter| !letter.is_whitespace()));
+        if asked.letters.len() > before {
+            asked.set_in.insert(set_in.to_owned());
+        }
+    }
+}
+
 /// The fonts that a book is set in, and what there is to say of them.
 fn fonts_of(book: &Book) -> (Vec<FontUsed>, Vec<Trouble>) {
-    /// What was asked for, by its name in small letters: the faces it was set
-    /// in, and the letters it has not with the fonts that they are set in.
-    /// Those fonts are there too, as asked for or not, with the faces of them
-    /// that the letters were set in, so that the document carries them.
-    #[derive(Default)]
-    struct Asked {
-        asked: bool,
-        faces: Vec<Font>,
-        letters: BTreeSet<char>,
-        set_in: BTreeSet<String>,
-    }
     let there = fonts();
-    let mut all: BTreeMap<String, (String, Asked)> = BTreeMap::new();
-    let named = |family: &str| (family.trim().to_lowercase(), family.trim().to_owned());
+    let mut all = AllAsked::default();
     book.flow.texts(&mut |text| {
         for (n, face) in text.shaped.faces.iter().enumerate() {
-            let of = face.font.info().family.as_str();
-            let (key, name) = named(of);
-            let (_, set) = all.entry(key).or_insert_with(|| (name, Asked::default()));
-            set.asked |= face.asked.is_none();
-            if !set.faces.contains(face.font.font()) {
-                set.faces.push(face.font.font().clone());
-            }
-            let Some(asked) = face.asked.as_deref() else { continue };
-            let (key, name) = named(asked);
-            let (_, asked) = all.entry(key).or_insert_with(|| (name, Asked::default()));
-            asked.asked = true;
             let clusters = text.shaped.clusters.iter().filter(|cluster| usize::from(cluster.face) == n);
             let letters = clusters.flat_map(|of| text.ready.text.get(of.start..of.end).unwrap_or_default().chars());
-            let before = asked.letters.len();
-            asked.letters.extend(letters.filter(|letter| !letter.is_whitespace()));
-            if asked.letters.len() > before {
-                asked.set_in.insert(of.to_owned());
-            }
+            all.add(face.font.font(), face.asked.as_deref(), letters);
+        }
+    });
+    book.flow.formulas(&mut |InFonts { asked, faces }| {
+        let is_there = there.is_for_formulas(asked);
+        all.of(asked).not_for_formulas |= !is_there;
+        let family = if is_there { asked } else { FOR_FORMULAS };
+        for (font, letters) in faces {
+            let other = !font.info().family.eq_ignore_ascii_case(family);
+            all.add(font, Some(family).filter(|_| other), letters.chars());
         }
     });
     let asides = &book.flow.read.asides;
@@ -561,11 +587,16 @@ fn fonts_of(book: &Book) -> (Vec<FontUsed>, Vec<Trouble>) {
     let counted = asides.lines.is_some() || book.flow.read.carried.iter().any(|carried| carried.lines.is_some());
     looks.retain(|_| counted || asides.notes);
     for look in looks {
-        let (key, name) = named(&look.font);
-        all.entry(key).or_insert_with(|| (name, Asked::default())).1.asked = true;
+        all.of(&look.font).asked = true;
     }
     let (mut used, mut said) = (Vec::new(), Vec::new());
-    for (family, Asked { asked, faces, letters, set_in }) in all.into_values() {
+    for Asked { name: family, asked, not_for_formulas, faces, letters, set_in } in all.0.into_values() {
+        if not_for_formulas {
+            said.push(Trouble::Font { family: family.clone(), instead: FOR_FORMULAS.to_owned() });
+        }
+        if !asked && faces.is_empty() {
+            continue;
+        }
         let Some(whose) = there.whose(&family) else {
             let instead = there.set_in(&family).first.clone();
             said.push(Trouble::Font { family, instead });
