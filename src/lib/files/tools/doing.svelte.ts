@@ -7,6 +7,7 @@
 import { SvelteSet } from 'svelte/reactivity';
 import {
   fileAssign,
+  filesAssign,
   fileRename,
   filesExport,
   filesStop,
@@ -399,6 +400,39 @@ export async function assign(file: FileView, id: string): Promise<void> {
   } catch (error) {
     notifyError(t('files-assign-failed'), error);
   }
+}
+
+/**
+ * Files that lie here are given to a reference, which one that belonged to another keeps too. Several
+ * that are dragged there are asked about first, with how many: files that are each another work are
+ * gone through. Whether they were given.
+ */
+export async function giveFiles(
+  hashes: string[],
+  to: { id: string; title: string },
+  asked = false,
+): Promise<boolean> {
+  const count = hashes.length;
+  if (!count) return false;
+  if (asked && count > 1) {
+    const answer = await ask({
+      title: t('library-pane-attach-many-title', { count, title: to.title }),
+      message: t('library-pane-attach-many-message'),
+      confirm: t('library-pane-attach-many', { count }),
+    });
+    if (answer !== 'confirm') return false;
+  }
+  let added = 0;
+  try {
+    const failed = await filesAssign(hashes.map((hash) => ({ hash, id: to.id })));
+    added = count - failed.length;
+    if (failed.length) notifyError(t('files-assign-failed'), failed.slice(0, 4).join('\n'));
+  } catch (error) {
+    notifyError(t('files-assign-failed'), error);
+  }
+  await Promise.all([files.loaded ? files.reload() : null, library.reload()]);
+  if (added) notifyOk(t('files-added-to', { count: added, title: to.title }));
+  return added > 0;
 }
 
 /** Takes a file from a reference; it stays among the files. */

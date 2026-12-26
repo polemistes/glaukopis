@@ -35,6 +35,7 @@
   import { dropTarget } from '$lib/ui/drag.svelte';
   import FileReader from '$lib/files/view/FileReader.svelte';
   import { files as filesState } from '$lib/files/store.svelte';
+  import { giveFiles } from '$lib/files/tools/doing.svelte';
   import type { ReferencesShown, SortKey } from '$lib/api/arrangement';
   import { library, search, sortEntries } from '$lib/references/library.svelte';
   import { noFilters } from '$lib/sides/lists';
@@ -511,6 +512,8 @@
             bind:selection={showing.selection}
             oncontext={context}
             ondelete={remove}
+            ongive={(entry, files) =>
+              void giveFiles(files, { id: entry.id, title: entry.title || entry.key }, true)}
             label={collection?.name ?? t('library-all-references')}
           />
         {/if}

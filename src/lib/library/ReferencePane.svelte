@@ -53,11 +53,11 @@
   import PictureTextDialog from '$lib/ocr/PictureTextDialog.svelte';
   import FileChooser from '$lib/files/tools/FileChooser.svelte';
   import ExternalLink from '@lucide/svelte/icons/external-link';
-  import { filesAssign } from '$lib/api/files';
   import { smallerPdf } from '$lib/files/tools/smaller.svelte';
   import { copyWithout } from '$lib/files/tools/copy-without.svelte';
   import { pdfPages } from '$lib/notebook/pdf-pages.svelte';
-  import { KIND_ICONS, files as filesState } from '$lib/files/store.svelte';
+  import { giveFiles } from '$lib/files/tools/doing.svelte';
+  import { FILES_DRAGGED, KIND_ICONS, files as filesState } from '$lib/files/store.svelte';
   import { bringInFile } from '$lib/documents/bring-in-file';
   import { PROJECT } from '$lib/project/model/types';
   import SearchableDialog from '$lib/ocr/SearchableDialog.svelte';
@@ -114,13 +114,14 @@
     });
   });
 
-  // What is changed elsewhere, such as a note written from the list, is
+  // What is changed elsewhere, such as a note written from the list, or a file given to it there, is
   // taken up when nothing here is waiting to be saved.
   $effect(() => {
-    const now = library.get(id)?.modified;
+    const now = library.get(id);
     untrack(() => {
       if (!now || !reference || reference.id !== id || status !== 'saved') return;
-      if (now !== reference.modified) load(id);
+      if (now.modified !== reference.modified || now.attachments !== reference.summary.attachments)
+        load(id);
     });
   });
 
@@ -247,25 +248,13 @@
     }
   }
 
-  /** Files of the library made this reference's. */
-  async function addFiles(hashes: string[]) {
+  /** Files that lie here made this reference's; several that were dragged onto it are asked about first. */
+  async function addFiles(hashes: string[], dragged = false) {
     if (!reference) return;
-    const id = reference.id;
-    let added = 0;
-    try {
-      const failed = await filesAssign(hashes.map((hash) => ({ hash, id })));
-      added = hashes.length - failed.length;
-      if (failed.length) notifyError(t('files-assign-failed'), failed.slice(0, 4).join('\n'));
-    } catch (e) {
-      notifyError(t('files-assign-failed'), e);
-    }
+    const { id } = reference;
+    if (!(await giveFiles(hashes, { id, title: named }, dragged))) return;
     const fresh = await libraryGet(id).catch(() => null);
-    if (fresh) {
-      library.put(fresh);
-      if (reference?.id === id) reference = fresh;
-    }
-    if (filesState.loaded) void filesState.reload();
-    if (added) notifyOk(t('files-added-to', { count: added, title: named }));
+    if (fresh && reference?.id === id) reference = fresh;
   }
 
   /** Every file taken from this reference at once; they stay among the files of the library. */
@@ -395,8 +384,12 @@
   class="pane"
   aria-label={t('library-pane-label')}
   use:dropTarget={{
-    accepts: ['files'],
-    ondrop: (e) => attach(e.payload.data as string[]),
+    // From the desktop, and from the files beside.
+    accepts: ['files', FILES_DRAGGED],
+    ondrop: (e) => {
+      const what = e.payload.data as string[];
+      void (e.payload.kind === FILES_DRAGGED ? addFiles(what, true) : attach(what));
+    },
   }}
 >
   <header>

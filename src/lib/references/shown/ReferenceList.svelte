@@ -1,7 +1,8 @@
 <script lang="ts">
   import type { Summary } from '$lib/api/library';
   import { t } from '$lib/i18n';
-  import { startDrag } from '$lib/ui/drag.svelte';
+  import { FILES_DRAGGED } from '$lib/files/store.svelte';
+  import { dropTarget, startDrag } from '$lib/ui/drag.svelte';
   import { copyReferences } from '../copying';
   import { shortLabel } from '../format';
   import ReferenceRow from './ReferenceRow.svelte';
@@ -18,6 +19,8 @@
     label?: string;
     /** Where the list keeps how far it was scrolled, to be scrolled so again when it is made anew. */
     scroll?: { top: number };
+    /** Files from the list of files dropped on a reference: given to it. Where it is not said, none are taken. */
+    ongive?: (entry: Summary, files: string[]) => void;
   }
 
   let {
@@ -29,6 +32,7 @@
     ondelete,
     label,
     scroll,
+    ongive,
   }: Props = $props();
 
   const ROW = 56;
@@ -247,6 +251,11 @@
           onpointerdown={(e) => onpointerdown(e, entry)}
           ondblclick={() => onopen?.(entry)}
           oncontextmenu={(e) => oncontextmenu(e, entry)}
+          use:dropTarget={{
+            disabled: !ongive,
+            accepts: [FILES_DRAGGED],
+            ondrop: (e) => ongive?.(entry, e.payload.data as string[]),
+          }}
         >
           <ReferenceRow {entry} selected={selected.has(entry.id)} {compact} />
         </div>
@@ -269,6 +278,9 @@
     left: 0;
     right: 0;
     top: 0;
+  }
+  .item:global([data-drop-over]) {
+    box-shadow: inset 0 0 0 2px var(--accent);
   }
   .item:hover :global(.row:not(.selected)) {
     background: var(--paper-hover);

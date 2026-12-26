@@ -247,7 +247,8 @@ side.
 
 Each side has its own search, selection, filters and order. A reference dragged into the
 text is a citation there, and an image dragged from the files is an image in the text;
-the same holds for an element in the diagram. What is dragged to a collection or a folder
+the same holds for an element in the diagram. A file dragged onto a reference, or onto what is said of one, is given to
+it (see *The files of the library*). What is dragged to a collection or a folder
 in the list at the left is put there. The document pane is of the document while you are
 in the list beside it.
 
@@ -4220,7 +4221,9 @@ thousand to take back. Files that are parts of one work are added from the
 work's side: **Add files of the library…**, in the pane of the reference,
 finds them by name, several at once, and its button says how many it adds;
 files attached from your disk, by **Attach** or by dropping them on the
-pane, are asked about first where there are several. The *×* beside a file
+pane, are asked about first where there are several. With the files beside the
+references, a file is given by dragging it onto the row of a reference or onto its pane;
+several are asked about first, and a reference that a file belonged to keeps it too. The *×* beside a file
 in the pane of a reference takes it from that reference, and **Remove all N
 from this reference** takes them all, with one question. **Unassigned
 only**, under the filter button, shows the files that belong to none; **Type**
