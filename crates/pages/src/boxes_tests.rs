@@ -4,6 +4,7 @@
 
 use serde_json::{Value, json};
 
+use super::laid_tests::{doc, nothing_reaches, the, told};
 use super::page_tests::{STYLE, design, in_box, made, pieces, shown_in};
 use crate::read::design::Design;
 use crate::read::reading_tests::{of, read_in, section, shows, with_boxed};
@@ -21,7 +22,7 @@ use crate::tell::map;
 use crate::tell::map_tests::maps_are_right;
 use crate::tell::told::stamp_of;
 use glaukopis_document::fixtures::{kind, text};
-use glaukopis_document::{Block, Document};
+use glaukopis_document::{Block, Document, Section};
 
 fn book(doc: &Document, design: &Design) -> Book {
     let book = Book::new(read_in(doc, design, STYLE), design.clone());
@@ -478,4 +479,38 @@ fn what_reaches_past_the_spine_is_drawn_on_the_page_that_faces_it_too() {
         stamp_of(&book(&doc, &d), 2)
     };
     assert_ne!(reaching(100.0), reaching(50.0));
+}
+
+/// A large heading over all columns of a box, with something in front of the last two of them that stands so near the
+/// foot that a line of the heading would have no room under it: the text under the heading has, and room beside it too.
+#[test]
+fn a_text_under_a_large_heading_has_room_beside_and_under_what_is_in_its_way_by_its_own_letters() {
+    let at = |inner: u32, top: u32, width: u32, height: u32| json!({"inner": inner, "top": top, "width": width, "height": height});
+    let with = |mut said: Value, more: Value| {
+        said.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
+        said
+    };
+    let style = json!({"size": 8, "lineSpacing": 10});
+    let story = json!({"carries": {"element": "b"}, "heading": true, "columns": 3, "gap": 10, "order": 1, "style": style});
+    let image = json!({"carries": "nothing", "empty": true, "away": 5, "order": 2});
+    for (columns, high) in [(3, 300), (1, 300), (3, 260)] {
+        let boxes = json!({
+            "text": null,
+            "story": with(with(story.clone(), at(0, 0, 220, high)), json!({"columns": columns})),
+            "image": with(image.clone(), at(80, 70, 140, 150)),
+        });
+        let mut d = design(json!({"pages": {"text": {"boxes": boxes}}}));
+        let heading = json!({"size": 40, "lineSpacing": 42, "across": columns > 1, "after": 14});
+        d.styles.insert("heading-1".into(), serde_json::from_value(heading).unwrap());
+        let boxed = vec![Section { level: 0, ..told("b", 1, 300) }];
+        let book = made(&Document { boxed, ..doc(vec![]) }, &d);
+        let page = &book.1[0];
+        nothing_reaches(&book.0, page, "image", 5.0);
+        let words = in_box(&book.0, page, "story");
+        assert!(words.starts_with("Of b b0 "), "{columns}, {high}: {words}");
+        // Beside it, and under it in every column.
+        let ends = the(page, "story").holds.pieces().iter().map(|piece| piece.on_page((0.0, piece.filled.end)).1);
+        let foot = the(page, "story").room.foot();
+        assert_eq!(ends.filter(|end| *end > foot - 30.0).count(), columns, "{columns}, {high}: {words}");
+    }
 }

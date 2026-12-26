@@ -150,6 +150,9 @@ struct Into<'b> {
     room: Rect,
     of: &'b BoxDesign,
     measure: Measure,
+    /// The same of what goes on in it, for which there is room beside what is in its way and under it, or not: of a text
+    /// that begins with a heading, of what stands under that.
+    text: Measure,
     /// What stands in its way.
     away: &'b [Outline],
     /// It is the first at the left of the page, or at the right, so that what stands beside its lines has the margin.
@@ -199,6 +202,7 @@ impl<'b> Into<'b> {
             room,
             of,
             measure,
+            text: measure,
             away,
             sides,
             goal,
@@ -1544,7 +1548,10 @@ impl Maker<'_> {
             let pieces = vec![Piece::new((room.x, room.y), space, filled)];
             return Poured { pieces, next, height, needs: height, lines: Vec::new() };
         }
-        let into = Into { measure: Measure::of(self.flow.look(Of::Item(item))), ..into };
+        let of = |n: usize| self.flow.look(Of::Item(n));
+        let text = std::iter::successors(Some(item), |&n| self.flow.next(n)).find(|&n| !of(n).with_next).unwrap_or(item);
+        self.look(item, text);
+        let into = Into { measure: Measure::of(of(item)), text: Measure::of(of(text)), ..into };
         let usual = self.poured(sheet, &into, load.state(), &mut Even::default());
         if usual.needs > usual.height - 0.01 {
             return usual;
@@ -1915,9 +1922,9 @@ impl Maker<'_> {
     /// beside it, and what else is in its way. One that is `noted` has notes
     /// at its foot, which go along no shape and need more room there.
     fn clear(&self, room: Rect, into: &Into, noted: bool) -> (Rect, Vec<Outline>) {
-        let least = into.measure.least.min(room.width * 0.9);
-        let strip = into.measure.line * STRIP;
-        let low = into.measure.line * if noted { FOOT } else { STRIP };
+        let least = into.text.least.min(room.width * 0.9);
+        let strip = into.text.line * STRIP;
+        let low = into.text.line * if noted { FOOT } else { STRIP };
         let mut room = room;
         let there = |o: &&Outline, room: &Rect| {
             let beside = o.room.x + o.room.width <= room.x + 0.01 || o.room.x + 0.01 >= room.x + room.width;
@@ -2176,7 +2183,7 @@ impl Maker<'_> {
             let item = late.or((!self.flow.is_done(&state.at)).then_some(state.at.item));
             let apart = over.zip(item).map_or(0.0, |(a, b)| self.flow.between(Of::Item(a), Of::Item(b)));
             let rest = Rect { y: room.y + down + apart, height: room.height - down - apart, ..room };
-            if under && rest.height < into.measure.line {
+            if under && rest.height < into.text.line {
                 break;
             }
             if item.is_some_and(|item| self.flow.is_across(item)) {
