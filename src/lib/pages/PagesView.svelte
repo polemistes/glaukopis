@@ -1093,12 +1093,14 @@
   /** An undo or a redo goes to where something was undone in the text: with the cursor, where one writes. */
   async function toUndone({ spot }: Undone) {
     if (!spot?.element || !project.tree(at).depth.has(spot.element)) return;
-    if (!document.activeElement?.closest('[data-pen]')) return show(spot, false);
+    // A box in which the first letter is waited for keeps the cursor.
+    if (writing.empty || !document.activeElement?.closest('[data-pen]')) return show(spot, false);
     // In the text that is written in the editor has put the cursor there.
     const part = spot.steps[0] === 'name' ? 'title' : 'body';
     if (writing.isIn(spot.element, part)) return;
+    const { revision } = project;
     await pages.refresh();
-    if (!gone) writing.goTo(spot);
+    if (!gone && project.revision === revision) writing.goTo(spot);
   }
   onMount(() => project.onUndone((undone) => focused && void toUndone(undone)));
 

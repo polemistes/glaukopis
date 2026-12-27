@@ -1109,10 +1109,12 @@ export class Project {
     return () => void this.#goers.delete(goer);
   }
 
-  /** Tells them, once the editors have shown what was undone. */
+  /** Tells them, once the editors have shown what was undone; not where something is written already since. */
   #undone(stood: Selected | null, changed: Changed) {
+    const { revision } = this;
     queueMicrotask(() => {
-      const undone = this.#closed ? null : undoneAt(this, stood, changed);
+      if (this.#closed || this.revision !== revision) return;
+      const undone = undoneAt(this, stood, changed);
       if (undone) for (const goer of this.#goers) goer(undone);
     });
   }
