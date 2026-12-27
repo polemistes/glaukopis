@@ -4,9 +4,11 @@ use typst::model::Destination;
 use super::book::Book;
 use super::feet_tests::{note, noted};
 use super::figure_tests::shot;
+use super::flow::Of;
 use super::flow_tests::{look_at, prose, say, small};
 use super::leads::NOWHERE;
 use super::source::{self, Kind, Spot};
+use super::table_tests::table;
 use crate::read::design::Design;
 use crate::read::fields::Late;
 use crate::read::reading::{Place, Step, What};
@@ -16,7 +18,9 @@ use crate::tell::drawing::pressed;
 use crate::tell::map::{self, Found, Leads, MapLine};
 use crate::tell::map_tests::{looks_are_told, maps_are_right};
 use crate::tell::told::{Trouble, told};
-use glaukopis_document::fixtures::{cite, count, field, field_of, loose, para, reference, text, with_marks};
+use glaukopis_document::fixtures::{
+    captioned, cite, count, counted, field, field_of, loose, para, reference, text, with_marks,
+};
 use glaukopis_document::{Block, Document, Inline, NotePlace, RefForm, Says, Section};
 
 fn page_of(target: &str) -> Inline {
@@ -704,4 +708,32 @@ fn a_note_in_what_is_the_same_on_every_page_is_counted_there_on_each() {
             "{line:?}"
         );
     }
+}
+
+/// The page of an image is that which it stands on, also where it was written beside a long table that has it stand under
+/// that, some pages on. So is that of its count.
+#[test]
+fn the_page_of_one_beside_another_is_its_own_where_they_are_set_under_each_other() {
+    let long = table(40, 2, |r, c| vec![text(&format!("Row {r}, column {c}"))]);
+    let long = captioned(Block::Table(long), counted("Table", "What it saw."));
+    let owl = captioned(called("owl", shot(40, None, None, "")), counted("Figure", "An owl."));
+    let row = Block::Row { items: loose(vec![long, owl]) };
+    let points = para(vec![text("See page "), page_of("owl"), text(" and "), page_of("t"), text(".")]);
+    let mut doc = of(vec![points, row]);
+    for (id, what) in [("figures", "list-of-figures"), ("tables", "list-of-tables")] {
+        doc.sections.push(Section {
+            as_: Some(what.into()),
+            made: Some(Default::default()),
+            ..section(id, 1, "", vec![])
+        });
+    }
+    let book = made(&doc, &pages_of("1"));
+    let on = |of: Of| 1 + source::all_put(&book.pages).find(|at| at.put.of == of).unwrap().page;
+    let item = book.flow.read.items.iter().position(|item| matches!(item.what, What::Row(_))).unwrap();
+    let [table, owl] = [0, 1].map(|nth| on(Of::Picture { item, nth }));
+    assert!(table < owl, "{table} {owl}");
+    assert_eq!(whole(&book, &at("e1", &[Step::Block(0)])), format!("See page {owl} and {table}."));
+    let listed = |id: &str| whole(&book, &at(id, &[Step::Made(0)]));
+    assert!(listed("figures").ends_with(&format!("\t{owl}")), "{} {owl}", listed("figures"));
+    assert!(listed("tables").ends_with(&format!("\t{table}")), "{} {table}", listed("tables"));
 }

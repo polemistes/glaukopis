@@ -179,9 +179,11 @@ impl<'a> Where<'a> {
     fn item(&self, item: usize, nth: Option<usize>) -> Option<At<'a>> {
         let first = (*self.items.get(item)?)?;
         let Some(nth) = nth else { return Some(first) };
-        // Those beside each other stand in one box.
+        // Those beside each other stand in one box, but where they are higher together than a page: then they are set
+        // under each other, and may stand on several.
         let of = Of::Picture { item, nth };
-        first.piece.filled.things.iter().find(|put| put.of == of).map(|put| At { put, ..first })
+        let beside = first.piece.filled.things.iter().find(|put| put.of == of).map(|put| At { put, ..first });
+        beside.or_else(|| source::all_put(self.pages).find(|at| at.put.of == of))
     }
 
     /// Where a count stands in a text: nothing of one in a caption, which is shown with what that is of.
@@ -198,13 +200,16 @@ impl<'a> Where<'a> {
         if let Some(note) = read.notes.iter().position(|note| note.place == *place) {
             return self.find(&To::Note(note));
         }
-        let is_there = |item: &usize| {
-            let item = &read.items[*item];
-            let steps = |item: &Item| !item.place.steps.is_empty() && place.steps.starts_with(&item.place.steps);
-            steps(item) || item.all_kept().any(steps)
+        let steps = |item: &Item| !item.place.steps.is_empty() && place.steps.starts_with(&item.place.steps);
+        let has = |item: &Item| steps(item) || item.all_kept().any(steps);
+        let is_there = |item: &usize| has(&read.items[*item]);
+        let item = read.elements.get(count.element)?.items.clone().find(is_there)?;
+        // Of those beside each other it is that which has it, where it is not said of all of them.
+        let nth = match &read.items[item].what {
+            What::Row(all) => all.iter().filter(|one| is_hung(&one.what)).position(has),
+            _ => None,
         };
-        let all = read.elements.get(count.element)?.items.clone();
-        self.item(all.into_iter().find(is_there)?, None)
+        nth.and_then(|nth| self.item(item, Some(nth))).or_else(|| self.item(item, None))
     }
 
     fn element(&self, n: usize) -> Option<At<'a>> {
