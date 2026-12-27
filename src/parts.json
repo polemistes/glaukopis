@@ -310,6 +310,7 @@
       "language-menu.ts",
       "places.ts",
       "references.svelte.ts",
+      "selected.ts",
       "shape.ts",
       "targets.ts",
       "ui.svelte.ts"

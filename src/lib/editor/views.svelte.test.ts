@@ -1,11 +1,11 @@
 import { Slice } from 'prosemirror-model';
-import { NodeSelection } from 'prosemirror-state';
+import { NodeSelection, TextSelection } from 'prosemirror-state';
 import { EditorView } from 'prosemirror-view';
 import { afterEach, describe, expect, it } from 'vitest';
 import { bodySchema } from '$lib/project/model/schema';
-import { insertFootnote } from './base/commands';
+import { insertFootnote, toggle } from './base/commands';
 import { citationLabel } from './base/references.svelte';
-import { quietly, viewsByDom } from './base/ui.svelte';
+import { editorUi, quietly, viewsByDom } from './base/ui.svelte';
 import { editorOf, shapeOf } from './testing';
 import { FootnoteView } from './views.svelte';
 
@@ -51,6 +51,38 @@ describe('a note that is open', () => {
     expect(document.querySelector('.note-panel')).toBeNull();
     v.dom.querySelector('.footnote')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     expect(document.querySelector('.note-panel')).not.toBeNull();
+  });
+
+  it('has the tools for writing, which leave it open, and is let go of by a press elsewhere', () => {
+    view = editorOf(['text: See|']);
+    view.posAtCoords = () => null;
+    view.setProps({
+      nodeViews: { footnote: (node, v, getPos) => new FootnoteView(node, v, getPos) },
+    });
+    const note = bodySchema.nodes.footnote.create(null, bodySchema.text('Both of them.'));
+    view.dispatch(view.state.tr.insert(4, note));
+    view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, 4)));
+    const inner = viewsByDom.get(document.querySelector('.note-panel .prose')!)!;
+    // jsdom has no focus of its own to give.
+    inner.hasFocus = () => true;
+    inner.setProps({ handleScrollToSelection: () => true });
+    inner.dispatch(inner.state.tr.setSelection(TextSelection.create(inner.state.doc, 0, 4)));
+    const said = editorUi.selection!;
+    expect(said).toMatchObject({ kind: 'note', empty: false });
+    expect(said.view).toBe(inner);
+    // The part of the window it is written in is that which its place in the text is in.
+    expect(view.dom.contains(said.stands!)).toBe(true);
+    toggle('strong')(said.view.state, said.view.dispatch);
+    expect(view.state.doc.nodeAt(4)!.firstChild!.marks[0].type.name).toBe('strong');
+    const press = (on: Element) =>
+      on.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, cancelable: true }));
+    const tools = document.body.appendChild(document.createElement('div'));
+    tools.dataset.writingTools = '';
+    press(tools);
+    expect(document.querySelector('.note-panel')).not.toBeNull();
+    press(document.body);
+    expect(document.querySelector('.note-panel')).toBeNull();
+    expect(editorUi.selection).toBeNull();
   });
 
   it('has a break between the paragraphs that are pasted into it', () => {

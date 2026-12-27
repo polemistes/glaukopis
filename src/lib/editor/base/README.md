@@ -9,6 +9,7 @@ All that the editor and those that work on a text need, without the editor itsel
 | `captions.ts` | The captions of what stands in a text: given and taken away, and brought along where that is moved, copied or deleted |
 | `kinds.ts`, `shape.ts`, `keys.ts` | The kinds of paragraph and of words, a text as paragraphs and lines, and the keys in it |
 | `ui.svelte.ts` | What an editor asks of the window around it, and what each editor was handed (`EditorHooks`) |
+| `selected.ts` | What is selected in the editor that has the cursor, told to the tools for writing: of a text, a name and a note |
 | `references.svelte.ts` | The works that are cited: what a citation says, the project whose texts are written, and the copies of the works that a project keeps, which are as the library has them now for as long as it has them |
 | `places.ts` | A place in a text, as the pages know it, found in an editor |
 | `changes.ts` | What a change touched |

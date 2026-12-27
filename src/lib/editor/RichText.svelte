@@ -1,13 +1,11 @@
 <script lang="ts">
   import {
     EditorState,
-    NodeSelection,
     TextSelection,
     AllSelection,
     type Command,
     type Transaction,
   } from 'prosemirror-state';
-  import { CellSelection } from 'prosemirror-tables';
   import { insertPoint } from 'prosemirror-transform';
   import { notify, notifyError } from '$lib/ui/toast.svelte';
   import { menuState } from '$lib/ui/menu.svelte';
@@ -52,7 +50,8 @@
   import { bodySchema, titleSchema } from '$lib/project/model/schema';
   import { dropTarget } from '$lib/ui/drag.svelte';
   import { sharedUndo } from './undo';
-  import { markActive, setLanguage } from './base/commands';
+  import { setLanguage } from './base/commands';
+  import { letGoSelected, tellSelected } from './base/selected';
   import {
     LAYOUT_NUMBERS,
     measuresOf,
@@ -517,45 +516,9 @@
   }
 
   /** Tells the interface what is selected, for the bar that formats it. */
-  function report(v: EditorView) {
-    const { state } = v;
-    const { from, to, empty } = state.selection;
-    let rect = { left: 0, right: 0, top: 0, bottom: 0, width: 0, height: 0 };
-    try {
-      const a = rectAt(v, from);
-      const b = rectAt(v, to);
-      const left = Math.min(a.left, b.left);
-      const right = Math.max(a.right, b.right);
-      rect = {
-        left,
-        right,
-        top: a.top,
-        bottom: b.bottom,
-        width: right - left,
-        height: b.bottom - a.top,
-      };
-    } catch {
-      // The position is not on screen.
-    }
-    const marks: Record<string, boolean> = {};
-    for (const [name, type] of Object.entries(state.schema.marks))
-      marks[name] = markActive(state, type);
-    editorUi.selection = {
-      view: v,
-      // A figure, a formula, a note or a citation that is selected is not
-      // text that can be set in italics: each has a panel of its own. And
-      // cells that are selected have the tools of their table.
-      empty:
-        empty ||
-        state.selection instanceof NodeSelection ||
-        state.selection instanceof CellSelection,
-      rect,
-      marks,
-      kind,
-      // Whose name or text it is, the name's editor being told no element.
-      element: owner ?? undefined,
-    };
-  }
+  const report = (v: EditorView) =>
+    // Whose name or text it is, the name's editor being told no element.
+    tellSelected(v, { kind, element: owner ?? undefined });
 
   /** The citation at or next to a position, which may have shifted by a character or two. */
   function findCitation(v: EditorView, near: number): number | null {
@@ -738,12 +701,7 @@
           },
           blur: (v) => {
             onblur?.(v);
-            if (editorUi.selection?.view === v) {
-              // The bar that formats the selection takes the focus for a moment when used.
-              setTimeout(() => {
-                if (!v.hasFocus() && editorUi.selection?.view === v) editorUi.selection = null;
-              }, 150);
-            }
+            letGoSelected(v);
             return false;
           },
           mousedown: () => {

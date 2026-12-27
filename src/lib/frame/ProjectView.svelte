@@ -1012,7 +1012,8 @@
    * the element the cursor is in; or on the element selected in the diagram.
    */
   function beginComment() {
-    const view = editorUi.selection?.view;
+    // A note takes none on its words.
+    const view = editorUi.selection?.kind === 'note' ? null : editorUi.selection?.view;
     const element = view ? hooksOf.get(view)?.element : undefined;
     if (view && element && view.hasFocus()) {
       commentsUi.begin(element, selectedPassage(view));

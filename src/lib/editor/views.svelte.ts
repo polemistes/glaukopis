@@ -27,7 +27,9 @@ import {
 import { pressedFound } from '$lib/sides/found.svelte';
 import { copiedHtml, pastedInNote, pastedTextSlice, seenText } from './clipboard';
 import { refMarkKey, RefMarkView } from './refmarks';
-import { insertTab, spaces } from './spaces';
+import { insertHardSpace, insertTab, spaces } from './spaces';
+import { toggleGround } from './ground';
+import { letGoSelected, tellSelected } from './base/selected';
 import { citationLabel, currentProject, isMissing, languageOf } from './base/references.svelte';
 import { notePlace } from '$lib/project/model/schema';
 import type { CiteItem, CiteMode } from '$lib/api/text';
@@ -378,6 +380,10 @@ export class FootnoteView implements NodeView {
       'Shift-Mod-z': () => (hooks?.redo(), true),
       'Mod-b': toggle('strong'),
       'Mod-i': toggle('em'),
+      'Mod-u': toggle('underline'),
+      'Shift-Mod-x': toggle('strike'),
+      'Mod-Alt-h': toggleGround,
+      'Shift-Mod-Space': insertHardSpace,
       'Mod-.': toggle('sup'),
       'Mod-,': toggle('sub'),
       'Shift-Mod-k': toggle('smallcaps'),
@@ -474,9 +480,15 @@ export class FootnoteView implements NodeView {
           }
           if (outerTr.docChanged) outer.dispatch(outerTr);
         }
+        if (inner.hasFocus()) this.#tell(inner);
       },
       handleDOMEvents: {
-        blur: (_v, event) => {
+        focus: (v) => {
+          this.#tell(v);
+          return false;
+        },
+        blur: (v, event) => {
+          letGoSelected(v);
           // Leaving for a panel that belongs to the note (a citation being
           // chosen or changed) is not leaving the note.
           const to = (event as FocusEvent).relatedTarget as HTMLElement | null;
@@ -523,10 +535,17 @@ export class FootnoteView implements NodeView {
     const target = event.target as HTMLElement | null;
     if (!target || !this.#panel) return;
     if (this.#panel.contains(target) || this.dom.contains(target)) return;
-    if (target.closest('.popover, .menu, dialog, .backdrop')) return;
+    // The tools for writing are for what is written in it too.
+    if (target.closest('.popover, .menu, dialog, .backdrop, [data-writing-tools]')) return;
     this.#close();
     this.#keep();
   };
+
+  /** Tells the tools for writing what is selected in it. */
+  #tell(inner: EditorView) {
+    const element = hooksOf.get(this.#outer)?.element;
+    tellSelected(inner, { kind: 'note', element, stands: this.dom });
+  }
 
   /** A note left empty was not wanted, and goes. Returns whether it is still there. */
   #keep(): boolean {
@@ -554,6 +573,7 @@ export class FootnoteView implements NodeView {
     window.removeEventListener('pointerdown', this.#outside, true);
     this.#watch?.disconnect();
     this.#watch = null;
+    if (this.#inner && editorUi.selection?.view === this.#inner) editorUi.selection = null;
     this.#inner?.destroy();
     this.#inner = null;
     this.#panel?.remove();

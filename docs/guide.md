@@ -686,7 +686,9 @@ opened.
 
 A note is written in a small panel that opens where the note stands. In the
 text it is shown where it stands, as its number and then what it says, so
-that it is read without being opened; pressing it opens it. The number is
+that it is read without being opened; pressing it opens it. The menus and buttons
+over the text act on what is written in it as well: it can hold citations, formulas,
+cross-references, fields and words of a kind. The number is
 the one the note has in the document: the notes are numbered through all
 its elements, or from 1 again in each chapter where the document type says so.
 Where the reference style makes a note of each citation, those are counted too.

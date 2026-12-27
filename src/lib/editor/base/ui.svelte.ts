@@ -83,6 +83,8 @@ export interface ActiveSelection {
   kind: 'body' | 'title' | 'note';
   /** The element whose text or name it is, where it is one's. */
   element?: string;
+  /** What a note stands as in the text: it is written in a panel of its own, which is in no part of the window. */
+  stands?: Element;
 }
 
 class EditorUi {

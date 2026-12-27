@@ -173,8 +173,7 @@
     if (disabled) return null;
     const selection = editorUi.selection;
     if (!selection) return null;
-    // A note is written in a panel of its own, which belongs to no part of the window.
-    if (scope && selection.kind !== 'note' && !scope.contains(selection.view.dom)) return null;
+    if (scope && !scope.contains(selection.stands ?? selection.view.dom)) return null;
     return selection;
   });
   const body = $derived(s?.kind === 'body');
@@ -625,7 +624,7 @@
    */
   function spellingItems(): MenuItem[] {
     const view = s?.view;
-    const selected = view && body && !view.state.selection.empty ? view : null;
+    const selected = view && !name && !view.state.selection.empty ? view : null;
     return spellingRowItems({
       on: spelling.on,
       caseSensitive: spelling.caseSensitive,
@@ -720,6 +719,7 @@
   class:narrow={little}
   class:finger
   role="toolbar"
+  data-writing-tools
   aria-label={t('editor-writing')}
   tabindex="-1"
   onmousedown={(e) => e.preventDefault()}
