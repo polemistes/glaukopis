@@ -43,6 +43,7 @@
   import { smallerItems } from '$lib/files/tools/smaller.svelte';
   import { pagesItems } from '$lib/notebook/pdf-pages.svelte';
   import { openContextMenu } from '$lib/ui/menu.svelte';
+  import { followArrows } from '$lib/ui/arrows';
   import { keepFocus } from '$lib/ui/focus-kept';
   import { followParts, toPart } from '$lib/ui/window-parts';
   import ReadingLine from '$lib/pictures/ReadingLine.svelte';
@@ -447,6 +448,7 @@
   };
   onMount(followParts);
   onMount(keepFocus);
+  onMount(followArrows);
   /** Whether what the window shows has the keys, and not something that is open over it. */
   const overNothing = () => !behindDialog() && !document.querySelector('.menu, .popover');
   onMount(() =>

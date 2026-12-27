@@ -506,6 +506,7 @@
       "TextField.svelte",
       "Toaster.svelte",
       "ZoomControls.svelte",
+      "arrows.ts",
       "camera.ts",
       "closing.ts",
       "confirm.svelte.ts",
