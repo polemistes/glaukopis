@@ -2571,7 +2571,7 @@ the first page where they are not so, and else at the first that has a box of ei
 **All pages**, in the menu of the size of the pages, or **Ctrl+Shift+A**,
 shows all the pages of the document small, in rows, those that face each other
 together. The bar says **All pages** where it said the size, and **−** and
-**+** make the small pages smaller and larger. Press a page and you are there,
+**+** make the small pages smaller and larger. The page in the middle stays there as the window, or a pane beside, is made wider or narrower. Press a page and you are there,
 with the pages as they were before; **Escape** or **Ctrl+Shift+A** goes back to
 where you were.
 

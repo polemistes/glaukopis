@@ -193,6 +193,38 @@ export function topOf(laid: AllLaid, n: number): number | null {
   return i === undefined ? null : laid.placed[i].y;
 }
 
+/** A page that is to stay where it is seen, and how far its middle is from that of the view, in pixels. */
+export interface InMiddle {
+  n: number;
+  off: number;
+}
+
+/** The page in the middle of a view, scrolled so far down and so high: of the row there the one of `rather`, or the middle one. Nothing where there are none. */
+export function middleOf(
+  laid: AllLaid,
+  scrolled: number,
+  high: number,
+  rather = 0,
+): InMiddle | null {
+  const middle = scrolled + high / 2;
+  const row = laid.rows.reduce<Row | null>((best, one) => {
+    const off = (of: Row) => Math.max(of.top - middle, middle - of.bottom, 0);
+    return best && off(best) <= off(one) ? best : one;
+  }, null);
+  if (!row) return null;
+  const pages = laid.placed.slice(row.first, row.last + 1);
+  const page = pages.find(({ n }) => n === rather) ?? pages[Math.floor(pages.length / 2)];
+  return { n: page.n, off: page.y + page.height / 2 - middle };
+}
+
+/** How far down a view that is so high is scrolled for such a page to be where it was. */
+export function scrolledTo(laid: AllLaid, { n, off }: InMiddle, high: number): number | null {
+  const i = laid.at.get(n);
+  if (i === undefined) return null;
+  const { y, height } = laid.placed[i];
+  return Math.max(0, y + height / 2 - off - high / 2);
+}
+
 // ---- where a page that is moved will stand ----
 
 /** A place a page can be put: before the page `to`, or after the last of its pages where `to` is one past that; and where its line is drawn. */

@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { layAll, nearest, ROOM, seenOf, slotsOf, topOf, unitsOf } from './layout';
+import {
+  layAll,
+  middleOf,
+  nearest,
+  ROOM,
+  scrolledTo,
+  seenOf,
+  slotsOf,
+  topOf,
+  unitsOf,
+} from './layout';
 
 const TWO = { single: false };
 const ONE = { single: true };
@@ -90,5 +100,32 @@ describe('where a page that is moved will stand', () => {
     expect(nearest(slots, at(4).x + 3, at(4).y + 20)?.to).toBe(4);
     expect(nearest(slots, at(5).x + at(5).width, at(5).y)?.to).toBe(6);
     expect(nearest([], 0, 0)).toBeNull();
+  });
+});
+
+describe('the page in the middle', () => {
+  const at = (across: number) =>
+    layAll(
+      [{ pages: Array.from({ length: 60 }, (_, i) => i + 1), headed: false }],
+      sizes(60),
+      ONE,
+      100,
+      2 * ROOM.around + across * 67 + (across - 1) * ROOM.between,
+    );
+
+  it('is one of the row there, that which is marked before others, and stays where it is as the rows are longer', () => {
+    const laid = at(5);
+    const top = topOf(laid, 31)! - 150;
+    expect(middleOf(laid, top, 400)?.n).toBe(33);
+    expect(middleOf(laid, top, 400, 32)?.n).toBe(32);
+    const middle = middleOf(laid, top, 400)!;
+    for (const across of [3, 7]) {
+      const other = at(across);
+      const to = scrolledTo(other, middle, 400)!;
+      expect(topOf(other, 33)! - to).toBe(topOf(laid, 33)! - top);
+    }
+    // A page that is not among those shown is nowhere, and there is none where none are.
+    expect(scrolledTo(laid, { n: 99, off: 0 }, 400)).toBeNull();
+    expect(middleOf(layAll([], [], ONE, 100, 500), 0, 400)).toBeNull();
   });
 });

@@ -16,7 +16,7 @@
    * is dragged to another place among its pages (`moving.ts`), a line showing
    * where, and the tab under it says that it can (`row/Tab.svelte`). Only what is in view is drawn, and its pictures asked for.
    */
-  import { onDestroy, onMount, tick, untrack } from 'svelte';
+  import { flushSync, onDestroy, onMount, tick, untrack } from 'svelte';
   import Ellipsis from '@lucide/svelte/icons/ellipsis';
   import Search from '@lucide/svelte/icons/search';
   import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
@@ -45,11 +45,14 @@
     HEIGHT,
     HEIGHTS,
     layAll,
+    middleOf,
     nearest,
     ROOM,
+    scrolledTo,
     seenOf,
     slotsOf,
     topOf,
+    type InMiddle,
     type Slot,
   } from './layout';
   import { seenAs } from '../row/row';
@@ -143,10 +146,32 @@
     untrack(() => pages.look(view, near));
   });
 
+  /** What is in the middle of the view, as the reader scrolled it last, and stays there while anything else changes. */
+  let middle: InMiddle | null = null;
+  /** Where the view was put so: a scroll to there is not the reader's. */
+  let put = -1;
+  /** Does what changes how the pages lie, and leaves the page in the middle there. */
+  function keepingMiddle(change: () => void) {
+    middle ??= middleOf(laid, scrolled, room.height, marked);
+    change();
+    flushSync();
+    const to = middle && scrolledTo(laid, middle, room.height);
+    if (!scroller || to === null) return;
+    scroller.scrollTop = to;
+    scrolled = put = scroller.scrollTop;
+  }
+  function onscroll() {
+    scrolled = scroller?.scrollTop ?? 0;
+    if (Math.abs(scrolled - put) >= 1) middle = null;
+    put = -1;
+  }
+
   function measure() {
     const [width, height] = [scroller?.clientWidth ?? 0, scroller?.clientHeight ?? 0];
-    if (width && height && (width !== room.width || height !== room.height))
-      room = { width, height };
+    if (!width || !height || (width === room.width && height === room.height)) return;
+    const now = { width, height };
+    if (room.width) keepingMiddle(() => (room = now));
+    else room = now;
   }
   onMount(() => {
     const el = scroller;
@@ -190,10 +215,7 @@
   /** Larger and smaller pages here, the page in the middle kept there. */
   export function zoomBy(steps: number) {
     const next = Math.min(HEIGHTS.length - 1, Math.max(0, high + Math.sign(steps)));
-    if (next === high) return;
-    const middle = laid.placed[seen.view[Math.floor(seen.view.length / 2)] ?? -1]?.n;
-    high = next;
-    if (middle) void tick().then(() => bringIntoView(middle, true));
+    if (next !== high) keepingMiddle(() => (high = next));
   }
 
   // ---- the list at the left ----
@@ -526,7 +548,7 @@
     <div
       class="scroller"
       bind:this={scroller}
-      onscroll={() => (scrolled = scroller?.scrollTop ?? 0)}
+      {onscroll}
       {onpointermove}
       onpointerup={() => end(true)}
       onpointercancel={() => end(false)}
