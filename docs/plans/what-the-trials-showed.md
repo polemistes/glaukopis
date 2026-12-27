@@ -4,6 +4,7 @@
 
 **New since then are the last two parts, 6 and 7**: what was mended as the code was reviewed and the interface checked, and
 what there is to choose about now, 33 to 92.
+The owner said yes to 33 to 79 on 2026-12-27, and answered the questions after them: `chosen-from-the-check.md`.
 
 Nine publications were made, each twice: from nothing, and from a document type. All eighteen became finished PDFs, and
 what their makers praised most was the pages themselves. Little that they wanted was missing. What cost them time was

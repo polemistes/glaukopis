@@ -21,9 +21,9 @@ owner to try it. What the pages lacked, `docs/plans/what-the-pages-lacked.md`, a
 the owner chose after that, `docs/plans/chosen-from-the-doubts.md`, are built, and wait for
 the owner too. The whole has been gone through, by
 `docs/plans/going-through-the-whole.md`: trials with real publications, the code, the interface (done 2026-12-27). All that the
-owner chose of the trials, `docs/plans/chosen-from-the-trials.md`, is built and waits for them to try it. What there is to choose
-about after that, 33 to 92, stands in the last part of `docs/plans/what-the-trials-showed.md`, and nothing of it is built before the
-owner says so. The work is done on the branch `modular`, which goes into `main` after
+owner chose of the trials, `docs/plans/chosen-from-the-trials.md`, is built and waits for them to try it. What they chose of the
+rest, 2026-12-27, is being built: `docs/plans/chosen-from-the-check.md`. Among it: cloning elements is retired, and no pasted text is
+read as Org. The work is done on the branch `modular`, which goes into `main` after
 each finished step. The owner says when each step begins, and nothing of it is built
 before. What is not done, not right or not certain about the pages is in
 `docs/plans/page-engine-doubts.md`: the owner decides about each, and nothing of it is
@@ -67,7 +67,7 @@ unchanged.
   are needed. `docs/guide.md` is the user's guide.
 
 **History is not a guide to how things should be.** `docs/old/`, `docs/adr/`,
-`docs/brief.md`, `PLAN.md` and every plan but the twelve named above tell how the
+`docs/brief.md`, `PLAN.md` and every plan but the thirteen named above tell how the
 program came to be; much in them has been replaced since. Look there only for
 the reason of something you are about to change and cannot explain, and then
 only for that. `docs/archive/` is never opened, listed or searched unless the
