@@ -13,7 +13,7 @@ import * as Y from 'yjs';
 import { bodySchema } from '$lib/project/model/schema';
 import { HASH, cell, note, p, project, t } from '$lib/found/testing';
 import { blocksHtml } from '$lib/figures/html';
-import { paragraph, readBody } from '$lib/project/model/text';
+import { linemark, paragraph, readBody } from '$lib/project/model/text';
 import type { Block, Inline } from '$lib/api/text';
 import { readProject, searchProject } from './everything';
 import { Matcher, NO_OPTIONS, type SearchOptions } from './matching';
@@ -331,6 +331,44 @@ describe('replacing with breaks', () => {
     pr.undo();
     expect(readBody(pr.fragment(elements[0], 'body')!)).toEqual(before);
   });
+
+  it.skipIf(!NEW_SCHEMA)(
+    'keeps the kind of the paragraph after, and the mark of its first line, where a paragraph break stands there still',
+    () => {
+      const verse = paragraph([linemark({ number: '12', margin: 'ia.' }), t('Two.')], 'line', {
+        indent: 1,
+        numbering: 'counted',
+      });
+      const replaced = (blocks: Block[], words: string, by: string) => {
+        const { pr, elements } = project(blocks);
+        expect(replaceIn(pr, elements, words, by)).toBeGreaterThan(0);
+        return readBody(pr.fragment(elements[0], 'body')!);
+      };
+      expect(replaced([p(t('One.')), p(), verse], '\\p(\\p)+', '\\p')).toEqual([
+        p(t('One.')),
+        verse,
+      ]);
+      expect(replaced([p(), p(), verse], '^\\p', '')).toEqual([verse]);
+      expect(
+        replaced(
+          [kind('epigraph', t('One. ')), kind('item', t(' ')), kind('quote', t(' Two.'))],
+          ' *\\p *',
+          '\\p',
+        ),
+      ).toEqual([kind('epigraph', t('One.')), kind('item'), kind('quote', t('Two.'))]);
+      // A paragraph that is new between the two is of the kind of the first.
+      expect(replaced([kind('item', t('One.')), verse], '\\p', '\\pAnd\\p')).toEqual([
+        kind('item', t('One.')),
+        kind('item', t('And')),
+        verse,
+      ]);
+      // Joined, the line it began is no more.
+      expect(replaced([p(t('One.')), verse], '\\p', ' ')).toEqual([p(t('One. Two.'))]);
+      expect(replaced([p(t('One.')), kind('line', linemark({ number: '9' }))], '\\p', '')).toEqual([
+        p(t('One.')),
+      ]);
+    },
+  );
 
   it('keeps the reference marks where paragraphs are joined and split', () => {
     const mark = (label: string): Inline => ({ kind: 'refmark', label });

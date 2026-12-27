@@ -340,8 +340,9 @@ function placedIn(found: string, text: string): (at: number) => number {
  * What is found in a document replaced, as an editor would replace it, in
  * one step: what ran across paragraphs joins them, the first keeping its
  * kind; a paragraph break splits the paragraph, the part after it of the
- * same kind; where a line cannot be split, as the text of a note, a break
- * within the line is put in instead.
+ * same kind; where one stands for one that was found, the paragraph after
+ * it is of the kind it was. Where a line cannot be split, as the text of a
+ * note, a break within the line is put in instead.
  *
  * Only the words that were found are replaced. What stands among them that
  * the search reads past, as a reference mark, stands among those that are
@@ -410,8 +411,20 @@ function putIn(doc: Node, from: number, to: number, words: string): ReplaceStep 
     start += part.length + 1;
     return content;
   });
-  if (parts.length === 1) return new ReplaceStep(from, to, new Slice(parts[0], 0, 0));
-  const paragraphs = parts.map((content) => $from.parent.copy(content));
+  const last = was.paragraphs[was.paragraphs.length - 1];
+  if (parts.length === 1) {
+    // Of a paragraph that is emptied, and goes, nothing is kept: the one after it is as it was.
+    if (emptied && was.paragraphs.length > 1 && doc.resolve(from).parentOffset === 0)
+      return new ReplaceStep(from - 1, to, new Slice(Fragment.from(last.copy(parts[0])), 0, 1));
+    return new ReplaceStep(from, to, new Slice(parts[0], 0, 0));
+  }
+  // Each is the paragraph it was, and a new one is as the one before it.
+  const those: Node[] = [];
+  was.paragraphs.forEach((paragraph, i) => {
+    const still = stillIn(i, was.paragraphs.length, parts.length);
+    if (still !== null) those[still] = paragraph;
+  });
+  const paragraphs = parts.map((content, i) => (those[i] ??= those[i - 1]).copy(content));
   return new ReplaceStep(from, to, new Slice(Fragment.fromArray(paragraphs), 1, 1));
 }
 
