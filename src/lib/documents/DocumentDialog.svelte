@@ -25,6 +25,7 @@
   import Outline from '$lib/ocr/Outline.svelte';
   import StylesFound from '$lib/ocr/StylesFound.svelte';
   import { keepReferences, type Bringing, type Brought } from './bringing.svelte';
+  import Headings from './Headings.svelte';
   import Numbers from './Numbers.svelte';
   import { mayBeNamelessAt, withoutNumbers } from './numbers';
   import { TypeOfFile } from './type-of-file.svelte';
@@ -257,7 +258,12 @@
     </form>
     {#if !request.project}
       <div class="typed">
-        <TypeField {type} imported={shown!} {title} {styles} disabled={making} />
+        <TypeField
+          {type}
+          onchoose={() => void type.chooseFor(shown!, title, styles)}
+          disabled={making}
+        />
+        <Headings {type} imported={shown!} disabled={making} />
       </div>
     {/if}
 

@@ -9,8 +9,8 @@ elements, under the element it is brought into, which the window names, or as a 
 | `bring-in-file.ts` | The same for a file of the library |
 | `DocumentHost.svelte`, `DocumentDialog.svelte` | The window, once in each view that can bring something in |
 | `Numbers.svelte`, `numbers.ts` | Numbers that stand in the names, *3. The sea*, left out where the writer says so |
-| `TypeField.svelte`, `type-of-file.svelte.ts` | The type that a document of its own is to have, seen on pages of the file (`pages/choosing/`) |
-| `levels.ts` | What each depth of headings in the file becomes in that type |
+| `TypeField.svelte`, `type-to-be.svelte.ts` | The type that a document of its own is to have, seen on pages of it (`pages/choosing/`); `type-of-file.svelte.ts` has them of the file |
+| `Headings.svelte`, `levels.ts` | What each depth of headings in the file becomes in that type |
 | `PdfMapDialog.svelte` | A PDF or an image of the library made a document |
 
 What the core made of a file is written into the project by `project/model/import.ts`. The steps in

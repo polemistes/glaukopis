@@ -16,7 +16,7 @@
  *
  * The view of the pages holds one (`PagesView.svelte`), which is shown over
  * the pages, which stay as they were under it. So does the window that a file
- * is brought in by (`documents/type-of-file.svelte.ts`), in a window of its own.
+ * is brought in by (`documents/type-to-be.svelte.ts`), in a window of its own.
  */
 
 import { SvelteMap, SvelteSet } from 'svelte/reactivity';

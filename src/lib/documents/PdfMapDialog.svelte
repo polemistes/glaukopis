@@ -26,6 +26,7 @@
   import Select from '$lib/ui/Select.svelte';
   import Spinner from '$lib/ui/Spinner.svelte';
   import { describeError } from '$lib/ui/toast.svelte';
+  import Headings from './Headings.svelte';
   import Numbers from './Numbers.svelte';
   import { mayBeNamelessAt, withoutNumbers } from './numbers';
   import { TypeOfFile } from './type-of-file.svelte';
@@ -180,11 +181,10 @@
       {#if into === NEW && shown}
         <TypeField
           {type}
-          imported={shown}
-          title={titleOf(shown) || bare}
-          {styles}
+          onchoose={() => void type.chooseFor(shown, titleOf(shown) || bare, styles)}
           disabled={making}
         />
+        <Headings {type} imported={shown} disabled={making} />
       {/if}
     </div>
     {#if making}
