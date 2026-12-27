@@ -17,7 +17,7 @@ import { nowIso } from '$lib/project/model/origins';
 import { notifyError } from '$lib/ui/toast.svelte';
 import { toBase64 } from '$lib/util/base64';
 import { fileEnding } from '$lib/util/file-name';
-import { pastedPage, pastedPaths } from '$lib/shell/paste';
+import { pastedFiles, pastedPage, pastedPaths } from '$lib/shell/paste';
 import {
   aboutOfFile,
   forFiles,
@@ -349,7 +349,7 @@ export function htmlText(html: string): string {
     .join('\n');
 }
 
-/** The files of a paste, each with where it is on this computer, where it was copied as a file. */
+/** The images of a paste, each with where it is on this computer, where it was copied as a file. */
 function filesOf(data: DataTransfer): { file: File; path: string | null }[] {
   const paths = pastedPaths(data);
   return Array.from(data.files ?? [])
@@ -371,11 +371,13 @@ export async function takePasted(
   box?: string,
 ): Promise<string | null> {
   const pasted = filesOf(data);
-  if (pasted.length) {
+  // What was copied in a file manager and is no image comes apart, by its path alone.
+  const copied = pastedFiles(data);
+  if (pasted.length || copied.length) {
     const fromPaths: NotebookFile[] = [];
     const asPictures: NotebookFile[] = [];
     const problems: string[] = [];
-    const paths = pasted.flatMap((p) => (p.path ? [p.path] : []));
+    const paths = [...pasted.flatMap((p) => (p.path ? [p.path] : [])), ...copied];
     try {
       if (paths.length) {
         const taken = await notebookTakeFiles(paths);

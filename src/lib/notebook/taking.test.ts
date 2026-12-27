@@ -300,6 +300,28 @@ describe('a paste outside any text', () => {
     expect(nb.files.get(UPRIGHT)!.source).not.toBeNull();
   });
 
+  it('files copied in a file manager that are no images are taken as when they are added, and not the path they come with', async () => {
+    const nb = treeKeptNowhere();
+    api.notebookTakeFiles.mockResolvedValue({ files: [notes, letter], problems: [] });
+    files.filePath.mockResolvedValue('/store/notes.txt');
+    system.fileRead.mockResolvedValue(new TextEncoder().encode('Grey-eyed\nAthena'));
+    api.notebookToLibrary.mockResolvedValue(letter.file);
+    const id = await takePasted(
+      nb,
+      paste({
+        'text/plain': '/p/notes.txt\n/p/letter.pdf',
+        'application/x-glaukopis-file-paths': JSON.stringify(['/p/notes.txt', '/p/letter.pdf']),
+      }),
+    );
+    expect(api.notebookTakeFiles).toHaveBeenCalledWith(['/p/notes.txt', '/p/letter.pdf']);
+    expect(nb.list).toHaveLength(1);
+    expect(nb.snippet(id!)!.first).toBe('Grey-eyed\nAthena');
+    // The one that is neither text nor image goes to Files.
+    await vi.waitFor(() =>
+      expect(api.notebookToLibrary).toHaveBeenCalledWith(PDF, expect.anything()),
+    );
+  });
+
   it('a paste is a snippet in the box given', async () => {
     const nb = treeKeptNowhere();
     const box = nb.addBox('Pasted');
