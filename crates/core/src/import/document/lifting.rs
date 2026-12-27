@@ -214,7 +214,9 @@ fn odt_properties(meta: &str) -> Properties {
         let Some(said) = node.text().map(str::trim).filter(|t| !t.is_empty()) else { continue };
         match node.tag_name().name() {
             "title" => out.title = Some(said.to_owned()),
-            "initial-creator" => out.authors = vec![said.to_owned()],
+            "initial-creator" => out.authors = people(said),
+            // Each is said by itself; where one holds several, they stand with commas between them.
+            "keyword" if said.contains([',', ';']) => out.keywords.extend(keywords(said)),
             "keyword" => out.keywords.push(said.to_owned()),
             _ => {}
         }
@@ -232,9 +234,7 @@ fn docx_properties(core: &str) -> Properties {
         let Some(said) = node.text().map(str::trim).filter(|t| !t.is_empty()) else { continue };
         match node.tag_name().name() {
             "title" => out.title = Some(said.to_owned()),
-            "creator" => {
-                out.authors = said.split(';').map(|a| a.trim().to_owned()).filter(|a| !a.is_empty()).collect();
-            }
+            "creator" => out.authors = people(said),
             "keywords" => out.keywords = keywords(said),
             _ => {}
         }
@@ -288,6 +288,11 @@ pub(super) fn changed(source: &str, mut changes: Vec<Change>) -> Option<String> 
 
 pub(super) fn parse(source: &str) -> Option<Document<'_>> {
     Document::parse_with_options(source, roxmltree::ParsingOptions { allow_dtd: false, ..Default::default() }).ok()
+}
+
+/// Those who made a file, where several are said in one line, as Word and Glaukopis say them.
+fn people(said: &str) -> Vec<String> {
+    said.split(';').map(|a| a.trim().to_owned()).filter(|a| !a.is_empty()).collect()
 }
 
 pub(super) fn is(node: &Node, space: &str, name: &str) -> bool {
@@ -796,3 +801,10 @@ mod tests {
         assert!(changed("0123", vec![change(2..9, "")]).is_none());
     }
 }
+
+        // As the files are written that Glaukopis makes for Writer.
+        let read = odt_properties(
+            r#"<office:document-meta xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:meta="urn:oasis:names:tc:opendocument:xmlns:meta:1.0"><office:meta><meta:initial-creator>A. Scholar; B. Other</meta:initial-creator><meta:keyword>Homer, the shield</meta:keyword></office:meta></office:document-meta>"#,
+        );
+        assert_eq!(read.authors, vec!["A. Scholar", "B. Other"]);
+        assert_eq!(read.keywords, vec!["Homer", "the shield"]);
