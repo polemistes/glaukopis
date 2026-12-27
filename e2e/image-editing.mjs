@@ -186,6 +186,8 @@ try {
   await until('the copy of the copy', () => called('The shield (edited 2).png'), 15000);
   const second = await called('The shield (edited 2).png');
   check('an edit of a copy is made from the copy', second.madeFrom === copy.hash, second.madeFrom);
+  await until('that copy in the side', async () => (await sideFile()) === second.hash, 8000);
+  await app.waitFor('[data-tabs-side] [data-viewer-edit]', 8000);
 
   // ---- an edit left ----
   await app.click('[data-tabs-side] [data-viewer-edit]');
