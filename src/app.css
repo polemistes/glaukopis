@@ -1619,7 +1619,9 @@ span.math.selected {
 .prose .parallel-side {
   min-width: 0;
 }
+/* Seen where one writes, about the text: the text itself stands as where it is drawn. */
 .prose:not(.static) .parallel-side {
+  margin: -2px -4px -2px -6px;
   padding: 2px 4px;
   border-left: 2px solid var(--line);
 }
