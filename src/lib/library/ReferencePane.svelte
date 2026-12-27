@@ -201,8 +201,14 @@
       library.put(saved);
       if (forId !== loadedId) return;
       reference = saved;
-      // The form keeps what the user typed, except the key when one was made.
+      // The form keeps what the user typed, except the key when one was made, and the keys the
+      // reference had before, which the core writes as the key is changed: the next save would
+      // otherwise forget them, and with them what names the work by one.
       if (draft && !draft.key.trim()) draft.key = saved.key;
+      if (draft && draft.fields.ids === snapshot.fields.ids) {
+        if (saved.fields.ids) draft.fields.ids = saved.fields.ids;
+        else delete draft.fields.ids;
+      }
       error = null;
       keyError = null;
       if (status === 'saving') status = 'saved';
