@@ -4,7 +4,8 @@
    * another, scrolled. Each is drawn by the core at exactly the width it is
    * shown and comes as the bytes of a PNG, one page to a call, the nearest
    * to the view first, a few at a time; the pictures of forty are
-   * kept, and only those in view and beside them stand in the document. A
+   * kept, and only those in view and beside them stand in the document, with
+   * the words of the pages where some are selected. A
    * page asked for and not yet come shows that it is coming, a moment after
    * it is asked for. The view says now and then that it still shows the
    * file, so that the process that keeps the file open is not ended as idle
@@ -52,6 +53,7 @@
     type Gesture,
   } from '$lib/ui/pages';
   import type { Place } from '$lib/api/arrangement';
+  import { pagesOf } from '$lib/notebook/from-file';
   import PageText from './PageText.svelte';
   import { picture } from './picture';
 
@@ -129,8 +131,36 @@
 
   const ratio = typeof window === 'undefined' ? 1 : window.devicePixelRatio || 1;
 
-  /** The pages in view and beside them: those that stand in the document. */
+  /** The pages in view and beside them. */
   const seen = $derived(pagesSeen(placed, scrolled, scrolled + roomHeight));
+  const near = $derived(new Set(seen));
+
+  /** The pages with words selected, the first and the last; the one with the cursor where none are. */
+  let selected = $state.raw<[number, number] | null>(null);
+  const isSelected = (n: number) => !!selected && n >= selected[0] && n <= selected[1];
+  /**
+   * The pages that stand in the document: those seen, and those with words
+   * selected, for as long as they are, however far the view is from them.
+   * What is copied, or goes to the Inbox, is the words that stand there.
+   */
+  const standing = $derived.by(() => {
+    if (!selected) return seen;
+    const [first, last] = selected;
+    const between = Array.from({ length: last - first + 1 }, (_, i) => first + i);
+    return [...new Set([...seen, ...between])].sort((a, b) => a - b);
+  });
+
+  onMount(() => {
+    const follow = () => {
+      const selection = document.getSelection();
+      const range = selection?.rangeCount ? selection.getRangeAt(0) : null;
+      const next =
+        range && scroller && range.intersectsNode(scroller) ? pagesOf(scroller, range) : null;
+      if (next?.[0] !== selected?.[0] || next?.[1] !== selected?.[1]) selected = next;
+    };
+    document.addEventListener('selectionchange', follow);
+    return () => document.removeEventListener('selectionchange', follow);
+  });
 
   // The pages in view, and beside them, are fetched where they are not drawn
   // at the width they are shown, once the zoom has rested: the nearest to the
@@ -450,7 +480,7 @@
   data-viewer-pages
 >
   <div class="column" style:height="{placed.total}px" style:width="{column}px">
-    {#each seen as n (n)}
+    {#each standing as n (n)}
       {@const i = n - 1}
       {@const d = drawn.get(n)}
       <!-- While a zoom is in progress, each page is shown where the gesture shows it, about its own corner, as a layer of its own. -->
@@ -465,13 +495,18 @@
           ? `${boxTransform(gesture, [Math.max(column, roomWidth) / 2 - scrolledX, placed.tops[i] - scrolled])} translateX(-50%)`
           : undefined}
       >
-        {#if d?.url}
+        {#if !near.has(n)}
+          <!-- Out of view, and here for its words alone. -->
+        {:else if d?.url}
           <canvas use:picture={d.url} aria-hidden="true"></canvas>
-          <PageText {file} page={n} width={placed.widths[i]} />
         {:else if d?.failed}
           <p class="failed">{t('viewer-not-drawn', { why: d.failed })}</p>
         {:else}
           <div class="coming" data-page-coming><Spinner size={24} /></div>
+        {/if}
+        <!-- The text by itself, so that it stays as it is, and what is selected in it, where the picture comes or goes. -->
+        {#if d?.url || isSelected(n)}
+          <PageText {file} page={n} width={placed.widths[i]} />
         {/if}
       </div>
     {/each}

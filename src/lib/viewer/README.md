@@ -18,7 +18,8 @@ Which tabs there are is in `sides/sources.svelte.ts`, and where pages stand in a
 ## What must be kept
 
 - Pages are asked for only near what is in view, and let go again. A book of hundreds of pages
-  scrolls smoothly (`viewer-speed` measures it).
+  scrolls smoothly (`viewer-speed` measures it). Those from the first to the last with words
+  selected stay for as long as they are, with their text alone: what is copied is what stands there.
 - An image that is edited is never changed: it becomes a new file, made from the one in view.
 - What the editor shows is what the core makes of it. `pictures/editing.ts` is the one place where
   the two agree.
