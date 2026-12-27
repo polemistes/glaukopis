@@ -26,7 +26,6 @@ import { dialogs } from '$lib/references/references.svelte';
 import { notifyError } from '$lib/ui/toast.svelte';
 import { fileEnding } from '$lib/util/file-name';
 import { newId } from '$lib/util/id';
-import { intoLibraryOf } from '$lib/notebook/into-library';
 import type { Project } from '$lib/project/model/project.svelte';
 import { groupOf, nameOf, pixelPicturesIn, type Thing } from './elements';
 
@@ -90,10 +89,6 @@ class EditAll {
     }
     const made = new Map(results.map((r) => [r.hash, r.file]));
     const done: EditedAll = { edited: 0, left: 0 };
-    await intoLibraryOf(
-      project,
-      [...made.values()].flatMap((f) => (f ? [f.hash] : [])),
-    );
     if (project.closed) return null;
     project.checkpoint();
     project.transact(() => {

@@ -234,7 +234,7 @@ impl Device {
         let before = doc.transact().state_vector();
         let notes = doc.get_or_insert_map("notes");
         notes.insert(&mut doc.transact_mut(), uuid(), words);
-        self.notebook.append(&doc.transact().encode_state_as_update_v1(&before), now_ms()).unwrap();
+        self.notebook.append_change(&doc.transact().encode_state_as_update_v1(&before), true, now_ms()).unwrap();
     }
 
     fn notes(&self) -> Vec<String> {
@@ -308,7 +308,7 @@ impl Device {
         }
         for r in lib.files.files() {
             out.push(format!(
-                "file {} {} {:?} {:?} {} {:?} {:?} {} {:?} {:?} {:?}",
+                "file {} {} {:?} {:?} {} {:?} {:?} {} {:?} {:?} {}",
                 r.hash,
                 r.name,
                 r.folder,
@@ -320,7 +320,7 @@ impl Device {
                 r.alt,
                 r.made_from,
                 r.bookmarks,
-                r.notebook
+                r.collected
             ));
         }
         for f in lib.files.folders() {
@@ -430,7 +430,6 @@ impl Device {
             assert!(status.on && !status.waiting);
         }
         self.looks_at(&server);
-        assert!(sync::notebook_refused(&self.data), "a device that is stopped sweeps no file out of its store");
     }
 
     /// The home document as this device keeps it.

@@ -65,10 +65,6 @@
 //! document or a file off the server is done only where both say
 //! everything.
 //!
-//! Whether the notebook was refused at its last exchange is kept from one
-//! run to the next (`sync::notebook_refused`), since a device that lacks the
-//! notes of others must sweep no file out of the store.
-//!
 //! A file of the library that was not on the disk when the library was read,
 //! where this device and its home had agreed on something of it, was lost and
 //! not emptied: its store meets its map as for the first time. What was
@@ -215,8 +211,6 @@ pub struct Status {
 type HearsStatus = Box<dyn Fn(&Status) + Send + std::marker::Sync>;
 /// What is done with a change another computer wrote into a project, by the project's id.
 type HearsProject = Box<dyn Fn(&str, &[u8]) + Send + std::marker::Sync>;
-/// And with one it wrote into the notebook.
-type HearsNotebook = Box<dyn Fn(&[u8]) + Send + std::marker::Sync>;
 /// What is done when a project was written in apart: its id and its name.
 type HearsApart = Box<dyn Fn(&str, &str) + Send + std::marker::Sync>;
 
@@ -303,10 +297,6 @@ const NOTEBOOK: &str = "notebook/the";
 /// reads or writes.
 const SNIPPETS: &str = "snippets/the";
 
-/// Under what name the round keeps whether the notebook was refused at its
-/// last exchange (`sync::notebook_refused`).
-pub(super) const NOTEBOOK_REFUSED: &str = "notebook-refused";
-
 /// Under what name the round keeps how the library's files lay (`LibraryLies`).
 const LIBRARY_LIES: &str = "library-lies";
 
@@ -370,23 +360,13 @@ pub struct Hears {
     /// Another computer wrote into a project: the change, for the windows
     /// that have it open. It is in the project's log already.
     pub project: HearsProject,
-    /// The same of the notebook.
-    pub notebook: HearsNotebook,
-    /// The same of the tree of Snippets.
-    pub snippets: HearsNotebook,
     /// A project was written in on two computers while they were apart: its id and its name.
     pub apart: HearsApart,
 }
 
 impl Default for Hears {
     fn default() -> Self {
-        Hears {
-            status: Box::new(|_| {}),
-            project: Box::new(|_, _| {}),
-            notebook: Box::new(|_| {}),
-            snippets: Box::new(|_| {}),
-            apart: Box::new(|_, _| {}),
-        }
+        Hears { status: Box::new(|_| {}), project: Box::new(|_, _| {}), apart: Box::new(|_, _| {}) }
     }
 }
 
@@ -436,10 +416,6 @@ struct Round {
     /// the home, with nothing left to try again: until the library's
     /// document changes, they are not looked at. Not at the first round of a run.
     files_settled: bool,
-    /// Whether the notebook was refused at its last exchange, as it is
-    /// kept (`NOTEBOOK_REFUSED`): written only where it is another than it
-    /// was. Nothing before it was read or written in this run.
-    notebook_refused: Option<bool>,
 }
 
 struct Wake {
@@ -938,12 +914,6 @@ impl Sync {
         self.woken.notify_all();
     }
 
-    /// Whether a round is asked for at once and not yet begun: by `now`, by
-    /// `front` or by entering a home.
-    pub fn asked(&self) -> bool {
-        held(&self.wake).now
-    }
-
     /// Ends the thread.
     pub fn end(&self) {
         held(&self.wake).end = true;
@@ -1263,17 +1233,11 @@ impl Sync {
     /// by an exchange that is whole in itself, as when a round ends because
     /// the network went. Of the document in the later form nothing was
     /// sent and nothing kept.
-    ///
-    /// A device that is stopped lacks the notes others write from now on,
-    /// and is to sweep no file out of its store by what its own notes
-    /// hold: it is kept as one whose notebook was refused
-    /// (`sync::notebook_refused`), until its notebook is next exchanged.
     fn outdate(&self) -> Result<()> {
         tracing::warn!(
             version = %self.knows.version,
             "a document of the home is in a later form than this version knows: the synchronization stops on this device until the application is updated"
         );
-        self.kept.note(NOTEBOOK_REFUSED, &true)?;
         self.kept.note(OUTDATED, &Stopped { knew: self.knows.clone(), time: now_ms() })
     }
 
@@ -1294,16 +1258,7 @@ impl Sync {
         if round.library.as_ref().map(|(id, _)| id.as_str()) != Some(joined.home.as_str()) {
             round.library = Some((joined.home.clone(), HomeDoc::load(self.kept.doc(LIBRARY.kind)?.as_deref())?));
         }
-        let Round {
-            home: Some((_, doc)),
-            library: Some((_, library)),
-            docs,
-            told,
-            files_settled,
-            notebook_refused,
-            ..
-        } = round
-        else {
+        let Round { home: Some((_, doc)), library: Some((_, library)), docs, told, files_settled, .. } = round else {
             unreachable!("the documents of maps were read above")
         };
         // The documents of maps as they are kept here: one of a later form
@@ -1329,15 +1284,10 @@ impl Sync {
                 return Ok(problems);
             }
         };
-        // Where the round ends here for the server's sake, or ended before,
-        // whether the notebook was refused is left as it is kept. Where it
-        // ends for a later form, here or anywhere, the device is kept as
-        // one whose notebook was refused (`outdate`).
         // A computer exchanges the notebook only while it has no tree of
         // Snippets: until then the tree is made from it, after a round.
         let tree = matches!(takes, Takes::Everything);
         let notebook = !tree || whole::lies(self.snippets.dir()) == Lies::default();
-        let mut refused = false;
         for (exchanged, name) in [(notebook, NOTEBOOK), (tree, SNIPPETS)] {
             if !exchanged {
                 continue;
@@ -1346,18 +1296,9 @@ impl Sync {
                 Ok(()) => {}
                 Err(error) if ends_the_round(&error) => return Err(error),
                 // Too large, not readable here: the notes of others are not on this device.
-                Err(error) => {
-                    problems.push(tr!("core-sync-problem-notebook", why = error.to_string()));
-                    refused = true;
-                }
+                Err(error) => problems.push(tr!("core-sync-problem-notebook", why = error.to_string())),
             }
         }
-        let was = notebook_refused.unwrap_or_else(|| self.kept.noted::<bool>(NOTEBOOK_REFUSED).unwrap_or(false));
-        if refused != was {
-            self.kept.note(NOTEBOOK_REFUSED, &refused)?;
-        }
-        *notebook_refused = Some(refused);
-        // After the notebook, whose notes hold files of the store.
         if let Err(error) = self.library_round(&home, joined, library, docs, told, files_settled, None, &mut problems) {
             if ends_the_round(&error) {
                 return Err(error);
@@ -2479,11 +2420,7 @@ impl Sync {
         docs: &mut BTreeMap<String, String>,
         name: &str,
     ) -> Result<()> {
-        let (notebook, hears) = if name == SNIPPETS {
-            (&self.snippets, &self.hears.snippets)
-        } else {
-            (&self.notebook, &self.hears.notebook)
-        };
+        let notebook = if name == SNIPPETS { &self.snippets } else { &self.notebook };
         let (kind, id) = name.split_once('/').expect("a document's name is its kind and its id");
         let dir = notebook.dir().to_owned();
         // A notebook that nothing was written in, on a server that has none, is nobody's to send.
@@ -2503,7 +2440,6 @@ impl Sync {
             let time = now_ms();
             appended = Record::change(news.clone(), false, time).encode().len() as u64;
             notebook.append_change(news, false, time)?;
-            hears(news);
         }
         self.settle(joined, name, &dir, &got, appended)?;
         docs.insert(name.to_owned(), got.answer.digest.clone());
@@ -2627,7 +2563,7 @@ mod tests {
     #[test]
     fn a_device_in_no_home_says_that_nothing_waits() {
         let (_tmp, sync) = engine();
-        sync.notebook.append(b"written here", 1).unwrap();
+        sync.notebook.append_change(b"written here", true, 1).unwrap();
         assert!(!sync.waits());
         let status = sync.status();
         assert_eq!((status.state, status.waiting), (State::Off, false));
@@ -2728,7 +2664,6 @@ mod tests {
         // It met a later form, and stopped.
         let sync = made(Knows::default());
         sync.outdate().unwrap();
-        assert!(super::super::notebook_refused(&data), "it lacks the notes of others from now on, and sweeps nothing");
         // The same version, started again: stopped from the start, and it asks the server nothing.
         let sync = made(Knows::default());
         let status = sync.status();

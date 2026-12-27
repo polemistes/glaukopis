@@ -19,7 +19,6 @@ use glaukopis_core::sync::kept::Apart;
 use glaukopis_core::sync::remote::{NewCode, Told};
 use glaukopis_core::sync::{self, Hears, Status, Sync, Takes};
 
-use super::notebook::{NOTEBOOK_UPDATE, NotebookUpdate, SNIPPETS_UPDATE};
 use super::projects::{PROJECT_UPDATE, ProjectUpdate};
 use super::viewer::blocking;
 use crate::error::CommandResult;
@@ -62,8 +61,7 @@ pub fn engine(app: &AppHandle, state: &AppState, takes: Takes) -> Arc<Sync> {
 pub fn engine_for(windows: Windows, state: &AppState, takes: Takes) -> Arc<Sync> {
     #[cfg(desktop)]
     let of_surfaces = windows.clone();
-    let (of_status, of_project, of_notebook, of_snippets, of_apart) =
-        (windows.clone(), windows.clone(), windows.clone(), windows.clone(), windows);
+    let (of_status, of_project, of_apart) = (windows.clone(), windows.clone(), windows);
     // The engine, once it is made, for what the status closure asks of it,
     // and which documents were last told unsent.
     let made: Arc<OnceLock<Weak<Sync>>> = Arc::new(OnceLock::new());
@@ -84,14 +82,6 @@ pub fn engine_for(windows: Windows, state: &AppState, takes: Takes) -> Arc<Sync>
         project: Box::new(move |id, update| {
             let passed = ProjectUpdate { id: id.to_owned(), update: B64.encode(update) };
             tell(&of_project, PROJECT_UPDATE, passed, "what another computer wrote into a project");
-        }),
-        notebook: Box::new(move |update| {
-            let passed = NotebookUpdate { update: B64.encode(update) };
-            tell(&of_notebook, NOTEBOOK_UPDATE, passed, "what another computer wrote into the notebook");
-        }),
-        snippets: Box::new(move |update| {
-            let passed = NotebookUpdate { update: B64.encode(update) };
-            tell(&of_snippets, SNIPPETS_UPDATE, passed, "what another computer wrote into Snippets");
         }),
         apart: Box::new(move |id, name| {
             let passed = ProjectApart { id: id.to_owned(), name: name.to_owned() };

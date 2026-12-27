@@ -1,19 +1,19 @@
-//! Commands for the notebook (`glaukopis_core::notebook`): its document,
-//! which passes as bytes as a project's does, and the files its notes hold,
-//! which are in the library's store (`library/notebook.rs`). Mirrors
+//! Commands for what is collected (`glaukopis_core::notebook`): the inbox on
+//! the disk, the files that are taken in, which are the library's
+//! (`library/notebook.rs`), and the documents of the notebook and of
+//! Snippets, which are read, as bytes, and never written. Mirrors
 //! `src/lib/api/notebook.ts`.
 
-use std::collections::HashSet;
 use std::path::PathBuf;
 use std::sync::PoisonError;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::AtomicBool;
 use std::time::Duration;
 
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD as B64;
-use serde::{Deserialize, Serialize};
-use tauri::ipc::{Request, Response};
-use tauri::{AppHandle, Emitter, EventTarget, Manager, State, WebviewWindow};
+use serde::Serialize;
+use tauri::ipc::Response;
+use tauri::{AppHandle, Emitter, EventTarget, Manager, State};
 
 use glaukopis_core::files::figures::Keep;
 use glaukopis_core::files::{self, attachments};
@@ -24,11 +24,11 @@ use glaukopis_core::notebook::firefox;
 use glaukopis_core::notebook::inbox::{self, Stamp};
 use glaukopis_core::notebook::into_document;
 use glaukopis_core::notebook::smaller::Setting as Smaller;
-use glaukopis_core::notebook::{self, Facts, Summary};
+use glaukopis_core::notebook::{self, Facts};
 use glaukopis_core::ocr::Progress;
 use glaukopis_core::pdf::pages;
 
-use super::projects::{put_part, with_head};
+use super::projects::put_part;
 use super::viewer::blocking;
 use super::work::{self, Work};
 use crate::error::CommandResult;
@@ -58,18 +58,6 @@ pub struct NotebookFile {
 pub struct TakenFiles {
     pub files: Vec<NotebookFile>,
     pub problems: Vec<String>,
-}
-
-/// The event by which a change to the notebook is passed to the other windows.
-pub const NOTEBOOK_UPDATE: &str = "notebook-update";
-/// The same of the tree of Snippets.
-pub const SNIPPETS_UPDATE: &str = "snippets-update";
-
-/// A change to the notebook, as one window wrote it, for the others: the
-/// update of its document, in base64.
-#[derive(Debug, Clone, Serialize)]
-pub struct NotebookUpdate {
-    pub update: String,
 }
 
 fn not_found() -> glaukopis_core::Error {
@@ -122,84 +110,6 @@ fn loaded_bytes(notebook: &notebook::Notebook) -> CommandResult<Response> {
         put_part(&mut out, update);
     }
     Ok(Response::new(out))
-}
-
-#[derive(Deserialize)]
-struct AppendHead {
-    time: Option<i64>,
-}
-
-/// Adds a change to the notebook's log, written at `time` in milliseconds
-/// since 1970 (now, where it is not said); the change is the bytes of the
-/// request after what it says of itself. It is passed to every other
-/// window, as a change to a project is: the notebook open in two windows is
-/// one document.
-#[tauri::command(async)]
-pub fn notebook_append(window: WebviewWindow, state: State<'_, AppState>, request: Request<'_>) -> CommandResult<()> {
-    append_to(&window, &state.notebook, NOTEBOOK_UPDATE, &request)
-}
-
-/// Adds a change to the log of the tree of Snippets, as `notebook_append`
-/// does to the notebook's.
-#[tauri::command(async)]
-pub fn snippets_append(window: WebviewWindow, state: State<'_, AppState>, request: Request<'_>) -> CommandResult<()> {
-    append_to(&window, &state.snippets, SNIPPETS_UPDATE, &request)
-}
-
-/// Adds a change to a document kept as the notebook is, and passes it to
-/// the other windows by `event` and to the writer's other computers.
-fn append_to(
-    window: &WebviewWindow,
-    notebook: &notebook::Notebook,
-    event: &str,
-    request: &Request<'_>,
-) -> CommandResult<()> {
-    let (head, update) = with_head::<AppendHead>(request)?;
-    let time = head.time.unwrap_or_else(glaukopis_core::projects::history::now_ms);
-    notebook.append(&update, time)?;
-    if update.is_empty() {
-        return Ok(());
-    }
-    let from = window.label().to_owned();
-    let passed = NotebookUpdate { update: B64.encode(&update) };
-    let others = |target: &EventTarget| matches!(target, EventTarget::WebviewWindow { label } if *label != from);
-    if let Err(error) = window.emit_filter(event, passed, others) {
-        tracing::warn!(%error, "a change to the notebook was not passed to the other windows");
-    }
-    // And, in a moment, to the writer's other computers.
-    super::sync::touched(window.app_handle());
-    Ok(())
-}
-
-#[derive(Deserialize)]
-struct SaveHead {
-    #[serde(default)]
-    summary: Summary,
-}
-
-/// Saves the notebook's whole state, which is the bytes of the request
-/// after what it says of itself, and empties its log.
-#[tauri::command(async)]
-pub fn notebook_save_state(state: State<'_, AppState>, request: Request<'_>) -> CommandResult<()> {
-    let (head, document) = with_head::<SaveHead>(&request)?;
-    Ok(state.notebook.save_state(&document, &head.summary)?)
-}
-
-/// Saves the whole state of the tree of Snippets, as `notebook_save_state`
-/// does the notebook's.
-#[tauri::command(async)]
-pub fn snippets_save_state(state: State<'_, AppState>, request: Request<'_>) -> CommandResult<()> {
-    let (head, document) = with_head::<SaveHead>(&request)?;
-    Ok(state.snippets.save_state(&document, &head.summary)?)
-}
-
-/// Keeps the notebook's folder as it is on disk, once, before its notes of
-/// the old shape are first brought to the shape of snippets
-/// (`Notebook::keep_before_snippets`); gives whether it was kept now. It
-/// copies the whole document, and so waits for no worker of the runtime.
-#[tauri::command]
-pub async fn notebook_keep_before(app: AppHandle) -> CommandResult<bool> {
-    blocking(move || Ok(app.state::<AppState>().notebook.keep_before_snippets()?)).await
 }
 
 /// Takes files of this computer into the notebook, and every file in the
@@ -372,19 +282,13 @@ pub fn notebook_device(state: State<'_, AppState>) -> String {
     glaukopis_core::sync::device_of(&state.data)
 }
 
-/// A file of the store by its hash, whether the library lists it or the notebook holds it alone.
+/// A file of the store by its hash.
 #[tauri::command(async)]
 pub fn notebook_file(state: State<'_, AppState>, hash: String) -> CommandResult<FileView> {
     Ok(state.library().file_view(&hash).ok_or_else(not_found)?)
 }
 
-/// Says that notes hold these files of the store.
-#[tauri::command(async)]
-pub fn notebook_hold(state: State<'_, AppState>, hashes: Vec<String>) -> CommandResult<()> {
-    Ok(state.library().notebook_hold(&hashes)?)
-}
-
-/// Puts a file the notebook holds among the library's files, with where it came from.
+/// Says where a file that was taken in came from; gives it as the library shows it.
 #[tauri::command(async)]
 pub fn notebook_to_library(
     state: State<'_, AppState>,
@@ -392,73 +296,6 @@ pub fn notebook_to_library(
     origin: Option<String>,
 ) -> CommandResult<FileView> {
     Ok(state.library().to_library(&hash, origin.as_deref())?)
-}
-
-/// Says which files the notes hold, when the notebook has been read for the
-/// first time in this run: what the notebook held alone and no note holds
-/// leaves the store. The files the notebook said it held when it was last
-/// saved are held as well, so that a page that read less than there is
-/// removes nothing a saved note holds. Done once in a run; asked again, it
-/// does nothing. Gives how many files left the store. Only the files that
-/// were the notebook's when the run began are judged: the page does not
-/// wait for the sweep, and what is taken out of the inbox or put into a
-/// note before it comes to the library is in no list the page read.
-#[tauri::command(async)]
-pub fn notebook_sweep(state: State<'_, AppState>, held: Vec<String>) -> CommandResult<usize> {
-    Ok(sweep(&state, &held)?)
-}
-
-/// What `notebook_sweep` does. Nothing is swept in a run where the notebook
-/// was refused at its last exchange with the writer's other devices (a
-/// later form, too large, not readable here), whether that was so when the
-/// run began or is so now: such a device lacks notes that others wrote, and
-/// would take out the files they hold. Both are asked: a refusal that has
-/// just ended has brought those notes to the disk, and the page that asks
-/// may have read the notebook before they came.
-pub(crate) fn sweep(state: &AppState, held: &[String]) -> glaukopis_core::Result<usize> {
-    if state.notebook_swept.swap(true, Ordering::SeqCst) {
-        return Ok(0);
-    }
-    // The library is held from before the refusal is looked at until the
-    // sweep is done. A round that finds the notebook refused says so
-    // before it comes to the library: so either it has said it by now, or
-    // it writes nothing to the library until the sweep has ended.
-    let mut library = state.library();
-    if state.notebook_refused || glaukopis_core::sync::notebook_refused(&state.data) {
-        tracing::info!(
-            "the notebook was refused when it was last exchanged: no file is swept out of the store in this run"
-        );
-        return Ok(0);
-    }
-    // What the notebook held when it was last saved, and the tree of Snippets made of it.
-    let saved = state.notebook.held();
-    let tree = state.snippets.held();
-    let held: HashSet<&str> = held.iter().chain(&saved).chain(&tree).map(String::as_str).collect();
-    // Of the files that were the notebook's when the run began, and that
-    // no note was given since: what a note was given in this run before the
-    // sweep is in no list the page read (`Library::notebook_sweep_of_run`).
-    let swept = library.notebook_sweep_of_run(&held);
-    if swept.is_err() {
-        // What failed may be asked again.
-        state.notebook_swept.store(false, Ordering::SeqCst);
-    }
-    swept
-}
-
-/// Says which files the notes hold now, where that has changed and the
-/// whole notebook is not saved (`Notebook::say_held`): what the sweep of
-/// the next run and the synchronization judge by is true while a page has
-/// the notebook open.
-#[tauri::command(async)]
-pub fn notebook_say_held(state: State<'_, AppState>, files: Vec<String>) -> CommandResult<()> {
-    Ok(state.notebook.say_held(&files)?)
-}
-
-/// Says which files the snippets of the tree hold now, as
-/// `notebook_say_held` says it of the notebook's notes.
-#[tauri::command(async)]
-pub fn snippets_say_held(state: State<'_, AppState>, files: Vec<String>) -> CommandResult<()> {
-    Ok(state.snippets.say_held(&files)?)
 }
 
 // ---- what the plugin for Firefox hands over ----
@@ -685,44 +522,6 @@ fn held(
     let taken = into_document::take_files(library.as_ref(), &state.inbox, id, held, time_said, smaller, keep)
         .map_err(NotGiven::NotKept)?;
     Ok(taken.into_iter().map(|(file, shown, facts)| NotebookFile { file, shown, facts }).collect())
-}
-
-/// A file a note holds, as the notebook's readable copy names it.
-#[derive(serde::Deserialize)]
-pub struct HeldNamed {
-    hash: String,
-    name: String,
-}
-
-/// Writes the readable copy of the notebook into its folder: the Org form
-/// the interface made, the pictures its notes show and the files they hold.
-/// A copy to be read, never read back.
-#[tauri::command(async)]
-pub fn notebook_readable_write(
-    state: State<'_, AppState>,
-    org: String,
-    pictures: Vec<String>,
-    files: Vec<HeldNamed>,
-) -> CommandResult<()> {
-    let held: Vec<glaukopis_core::notebook::readable::Held<'_>> =
-        files.iter().map(|f| glaukopis_core::notebook::readable::Held { hash: &f.hash, name: &f.name }).collect();
-    let library = state.library();
-    Ok(glaukopis_core::notebook::readable::write(state.notebook.dir(), &org, &pictures, &held, &library)?)
-}
-
-/// Writes the readable copy of Snippets into the folder of its tree, as
-/// `notebook_readable_write` writes the notebook's into its own.
-#[tauri::command(async)]
-pub fn snippets_readable_write(
-    state: State<'_, AppState>,
-    org: String,
-    pictures: Vec<String>,
-    files: Vec<HeldNamed>,
-) -> CommandResult<()> {
-    let held: Vec<glaukopis_core::notebook::readable::Held<'_>> =
-        files.iter().map(|f| glaukopis_core::notebook::readable::Held { hash: &f.hash, name: &f.name }).collect();
-    let library = state.library();
-    Ok(glaukopis_core::notebook::readable::write(state.snippets.dir(), &org, &pictures, &held, &library)?)
 }
 
 /// How many things lie in the notebook's inbox: one look at a folder, which
@@ -1119,44 +918,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_picture_taken_from_the_inbox_before_the_sweep_is_kept_and_the_file_of_a_note_deleted_before_the_run_is_swept()
-    {
-        let tmp = tempfile::tempdir().unwrap();
-        let root = tmp.path().join("data");
-        // The run before: a picture the notebook holds alone, whose note was deleted.
-        let state = run(&root);
-        let old = state.library().notebook_take_image("owl.png", include_bytes!("../../icons/32x32.png")).unwrap().hash;
-        drop(state);
-
-        // This run. The page has read the notebook, and its list holds no
-        // file. Before the sweep it asked for comes to the library, what
-        // the plugin collected while the application was closed is taken
-        // out of the inbox: a region of a page, as a picture.
-        let state = run(&root);
-        state.inbox.put(&collected(Kind::Region, ""), Some(include_bytes!("../../icons/64x64.png"))).unwrap();
-        let items = taken_out(&state);
-        let region = items[0].image.as_ref().expect("the picture was taken into the store").file.hash.clone();
-        assert!(state.inbox.ids().is_empty(), "it is nowhere but in the store now");
-
-        assert_eq!(sweep(&state, &[]).unwrap(), 1, "the file no note holds leaves the store");
-        assert!(state.library().file_view(&old).is_none() && state.library().stored_path(&old).is_none());
-        assert!(state.library().stored_path(&region).is_some(), "the picture just taken is still in the store");
-        assert!(state.library().file_view(&region).is_some(), "and so is its record");
-        drop(state);
-
-        // The next run judges it by a list read after it came: held by a
-        // note it stays, and held by none it goes.
-        let state = run(&root);
-        assert_eq!(sweep(&state, std::slice::from_ref(&region)).unwrap(), 0);
-        assert!(state.library().stored_path(&region).is_some());
-        drop(state);
-        let state = run(&root);
-        assert_eq!(sweep(&state, &[]).unwrap(), 1);
-        assert!(state.library().stored_path(&region).is_none());
-    }
-
-    #[test]
-    fn a_thing_shared_is_taken_with_its_files_into_the_store_as_the_notebooks_alone() {
+    fn a_thing_shared_is_taken_with_its_files_into_the_store() {
         use glaukopis_core::files::attachments::hash_bytes;
         use glaukopis_core::notebook::shared::{Shared, SharedFile, put};
         let tmp = tempfile::tempdir().unwrap();
@@ -1195,12 +957,7 @@ pub(crate) mod tests {
         assert_eq!(thing.files[0].facts.taken.as_deref(), Some("2026-11-15T14:03:22"));
         assert!(thing.files[1].shown.is_none() && thing.files[1].facts.taken.is_none());
         assert!(thing.files.iter().all(|f| f.facts.time.is_none() && f.facts.place.is_none()));
-        // Held by Snippets alone: in the store, shown in the list of files as Snippets' alone, none of the library's own.
-        for hash in &hashes {
-            assert!(state.library().file_view(hash).is_some());
-            let held = state.library().file_views().into_iter().find(|f| f.hash == *hash).map(|f| f.snippets);
-            assert_eq!(held, Some(Some(glaukopis_core::files::Held::Only)), "{hash}");
-        }
+        assert!(hashes.iter().all(|hash| state.library().file_view(hash).is_some()), "files of the library");
         assert!(state.inbox.ids().is_empty(), "taken, and gone from the inbox");
     }
 
@@ -1367,56 +1124,6 @@ pub(crate) mod tests {
         drop(state);
         let state = run(&root);
         assert!(state.pieces.whole("left").is_err());
-    }
-
-    #[test]
-    fn nothing_is_swept_in_a_run_where_the_notebook_was_refused() {
-        let tmp = tempfile::tempdir().unwrap();
-        let root = tmp.path().join("data");
-        let open = || run(&root);
-        // Where the engine of the synchronization keeps whether the notebook was refused at its last exchange.
-        let refused = root.join("sync").join("notebook-refused.json");
-        let keep = |said: &str| {
-            std::fs::create_dir_all(refused.parent().unwrap()).unwrap();
-            std::fs::write(&refused, said).unwrap();
-        };
-        // A picture the notebook holds alone, which no note holds.
-        let state = open();
-        let picture = include_bytes!("../../icons/32x32.png");
-        let hash = state.library().notebook_take_image("owl.png", picture).unwrap().hash;
-        let stored = |state: &AppState| state.library().stored_path(&hash).is_some();
-        drop(state);
-
-        // Refused when the run began, and taken again before the sweep is
-        // asked for: the notes of others have just come to the disk, and
-        // the page that asks may have read the notebook before they did.
-        keep("true");
-        let state = open();
-        assert!(state.notebook_refused);
-        keep("false");
-        assert_eq!(sweep(&state, &[]).unwrap(), 0);
-        assert!(stored(&state), "the file is still in the store");
-        drop(state);
-
-        // Refused in the run, after it began: nothing is swept when it is
-        // asked for, nor later in the run, when it is taken again.
-        let state = open();
-        assert!(!state.notebook_refused);
-        keep("true");
-        assert_eq!(sweep(&state, &[]).unwrap(), 0);
-        assert!(stored(&state), "nor where it is refused when the sweep is asked for");
-        keep("false");
-        assert_eq!(sweep(&state, &[]).unwrap(), 0);
-        assert!(stored(&state), "nothing is swept in such a run");
-        drop(state);
-
-        // The same folder without that: the file no note holds leaves the store.
-        std::fs::remove_file(&refused).unwrap();
-        let state = open();
-        assert!(!state.notebook_refused);
-        assert_eq!(sweep(&state, &[]).unwrap(), 1);
-        assert!(!stored(&state) && state.library().file_view(&hash).is_none(), "the file is gone");
-        assert_eq!(sweep(&state, &[]).unwrap(), 0, "once in a run");
     }
 
     #[test]

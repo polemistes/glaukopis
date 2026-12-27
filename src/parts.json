@@ -179,7 +179,6 @@
       "converting.ts",
       "from-file.ts",
       "into-documents.ts",
-      "into-library.ts",
       "model/pieces.ts",
       "model/types.ts",
       "of-inbox.ts",

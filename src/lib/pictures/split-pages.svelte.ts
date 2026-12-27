@@ -26,7 +26,6 @@ import { newId } from '$lib/util/id';
 import { CUTS, type CutName, clampedAngle, clampedLine } from './editing';
 import type { Project } from '$lib/project/model/project.svelte';
 import { isGroup, nameOf, pixelPicturesIn } from './elements';
-import { intoLibraryOf } from '$lib/notebook/into-library';
 import { showMade } from './show';
 import {
   afterOfSplit,
@@ -206,12 +205,6 @@ class SplitPages {
     now.phase = 'choosing';
     if (!results) return;
     const project = now.project;
-    await intoLibraryOf(
-      project,
-      results.flatMap((r) =>
-        [...(r.halves ?? []), ...(r.straightened ? [r.straightened] : [])].map((f) => f.hash),
-      ),
-    );
     if (project.closed || this.now !== now) return;
     const made = stackOfPages(project, asked, results, {
       name: now.stackName,

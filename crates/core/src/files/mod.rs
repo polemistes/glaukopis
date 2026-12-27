@@ -80,22 +80,11 @@ pub struct FileRecord {
     /// of the file, so the same from every project.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub bookmarks: Vec<Bookmark>,
-    /// Whether the file came in through the Inbox: beside the library, which
-    /// had it already, or as a file it had not. It is a file of the library
+    /// Whether the file came in through the Inbox. It is a file of the library
     /// as any other; what was collected goes first where the files are
     /// synchronized (`sync/files.rs`).
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub notebook: Option<Held>,
-}
-
-/// What the library had of a file that came in through the Inbox.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "lowercase")]
-pub enum Held {
-    /// The library had it.
-    Also,
-    /// It was new.
-    Only,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub collected: bool,
 }
 
 impl FileRecord {

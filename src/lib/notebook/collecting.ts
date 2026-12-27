@@ -171,11 +171,10 @@ export function forFiles(taken: NotebookFile): ForFiles {
 }
 
 /**
- * Puts files the notebook took into the store among the library's files
- * (`notebookToLibrary`), in a new folder of Files where a name for one is
+ * Puts files that were taken in in Files, with where they came from
+ * (`notebookToLibrary`), in a new folder where a name for one is
  * given; says it in a message with **Show**, which opens Files at the first
- * of them. What could not be put there is said; it is held by nothing, and
- * leaves the store at the next start. Gives the files put there.
+ * of them. What could not be put there is said. Gives the files put there.
  */
 export async function putInFiles(
   given: ForFiles[],

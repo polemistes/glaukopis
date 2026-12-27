@@ -12,7 +12,7 @@ use std::path::PathBuf;
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{Duration, Instant};
 
-use glaukopis_core::files::{Bookmark, Held, store_paths};
+use glaukopis_core::files::{Bookmark, store_paths};
 use glaukopis_core::library::Library;
 use glaukopis_core::notebook::Notebook;
 use glaukopis_core::paths::DataDir;
@@ -127,7 +127,7 @@ impl Computer {
         }
         for r in lib.files.files() {
             out.push(format!(
-                "file {} {} {:?} {:?} {} {:?} {:?} {} {:?} {:?} {:?}",
+                "file {} {} {:?} {:?} {} {:?} {:?} {} {:?} {:?} {}",
                 r.hash,
                 r.name,
                 r.folder,
@@ -139,7 +139,7 @@ impl Computer {
                 r.alt,
                 r.made_from,
                 r.bookmarks,
-                r.notebook
+                r.collected
             ));
         }
         for f in lib.files.folders() {
@@ -326,7 +326,7 @@ async fn a_file_on_one_computer_arrives_on_the_other_with_its_record_and_its_byt
         a.lib().move_files(std::slice::from_ref(&loose), Some(&shelf.id)).unwrap();
         let mark = Bookmark { id: "m1".into(), page: 12, at: 0.5, name: "Kleos".into() };
         a.lib().set_bookmarks(&scan, vec![mark.clone()]).unwrap();
-        // A file a note holds alone, in none of the library's lists.
+        // One that came by the Inbox.
         let pasted = a.lib().notebook_take_image("pasted", &PNG).unwrap().hash;
         a.round();
         b.round();
@@ -340,7 +340,7 @@ async fn a_file_on_one_computer_arrives_on_the_other_with_its_record_and_its_byt
             assert_eq!(record.name, a.lib().files.get(&scan).unwrap().name);
             assert_eq!(record.bookmarks, vec![mark.clone()]);
             assert_eq!(lib.files.get(&loose).unwrap().folder.as_deref(), Some(shelf.id.as_str()));
-            assert_eq!(lib.files.get(&pasted).unwrap().notebook, Some(Held::Only));
+            assert!(lib.files.get(&pasted).unwrap().collected);
             // The reference names its file where it lies on this disk.
             let named = lib.get(&nagy.id).unwrap().attachments();
             assert_eq!(named, vec![record.path.clone()]);

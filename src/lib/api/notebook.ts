@@ -1,12 +1,10 @@
 /**
- * The notebook on disk, and the files its notes hold. Mirrors
- * `src-tauri/src/commands/notebook.rs`.
+ * What is collected: the inbox on the disk, and the files that are taken in,
+ * which are the library's. Mirrors `src-tauri/src/commands/notebook.rs`.
  *
- * The notebook is one document, kept as a project's is: a state and a log
- * of the changes after it. It passes as bytes, as it is. The files of notes
- * are in the store of the library's files, each with a record that says the
- * notebook holds it; those it holds alone are in none of the library's
- * lists.
+ * The notebook and Snippets, which were there before, are a document each,
+ * kept as a project's is: a state and a log of the changes after it. They
+ * pass as bytes, as they are, to be converted, and are never written.
  */
 
 import { getCurrentWebviewWindow } from '@tauri-apps/api/webviewWindow';
@@ -19,14 +17,6 @@ import type { FileView } from './files';
 export interface LoadedNotebook {
   state: Uint8Array | null;
   updates: Uint8Array[];
-}
-
-/** What is told of the notebook when its whole state is saved. */
-export interface NotebookSummary {
-  /** How many notes there are. */
-  notes: number;
-  /** The files its notes hold, by their hashes. */
-  files: string[];
 }
 
 /** Where on the earth a photograph was taken, in degrees: north and east are positive. */
@@ -53,8 +43,7 @@ export interface NotebookFile {
   file: FileView;
   /**
    * Of an image, the file a figure shows of it: itself, or a copy made to
-   * be shown (turned upright, or made into PNG), which the notebook holds
-   * as well. None for a file that is no image a figure can show.
+   * be shown (turned upright, or made into PNG). None for a file that is no image a figure can show.
    */
   shown: FileView | null;
   /** The file's own time, when it was last changed, as the library writes times; none for what was pasted. */
@@ -83,11 +72,6 @@ export interface NotebookFile {
 export interface TakenFiles {
   files: NotebookFile[];
   problems: string[];
-}
-
-/** A change to the notebook, as one window wrote it, for the others: the update of its document, in base64. */
-export interface NotebookUpdate {
-  update: string;
 }
 
 export async function notebookLoad(): Promise<LoadedNotebook> {
@@ -196,10 +180,10 @@ export const notebookTakeImage = (name: string, content: string, keep?: SnippetI
  */
 export const notebookDevice = () => call<string>('notebook_device');
 
-/** A file of the store as it is, by its hash, whether the library lists it or the notebook holds it alone. */
+/** A file of the store as it is, by its hash. */
 export const notebookFile = (hash: string) => call<FileView>('notebook_file', { hash });
 
-/** Puts a file the notebook holds among the library's files, with where it came from; gives it as the library shows it. */
+/** Says where a file that was taken in came from; gives it as the library shows it. */
 export const notebookToLibrary = (hash: string, origin: string | null) =>
   call<FileView>('notebook_to_library', { hash, origin });
 

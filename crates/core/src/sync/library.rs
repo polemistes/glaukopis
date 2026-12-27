@@ -9,7 +9,7 @@
 //! | `meta` | `form` | the form of the library's document: `"1"` |
 //! | `file-folders` | `<folder>/name`, `/parent`, `/order` | a folder of the files, field by field |
 //! | `files` | `<hash>/added` | the record of a file: when it was taken in |
-//! | | `<hash>/name`, `/ending`, `/folder`, `/origin`, `/width`, `/height`, `/alt`, `/from`, `/notebook` | the rest of it, field by field; the ending is that of the file in the store, which says its kind whatever it is called; an origin that is a folder of a computer is not told |
+//! | | `<hash>/name`, `/ending`, `/folder`, `/origin`, `/width`, `/height`, `/alt`, `/from`, `/collected` | the rest of it, field by field; the ending is that of the file in the store, which says its kind whatever it is called; an origin that is a folder of a computer is not told |
 //! | | `<hash>/mark/<id>` | a bookmark in it: `{page, at, name}` |
 //! | `references` | `<id>/=added` | a reference: when it was added |
 //! | | `<id>/=type`, `/=key`, `/=modified`, `/=merged`, `/=zotero` | the entry's own parts |
@@ -43,7 +43,7 @@ use std::sync::{Mutex, MutexGuard, PoisonError};
 use serde::{Deserialize, Serialize};
 
 use crate::error::Result;
-use crate::files::{self, Bookmark, FileFolder, FileRecord, Held, attachments};
+use crate::files::{self, Bookmark, FileFolder, FileRecord, attachments};
 use crate::library::Library;
 use crate::library::elsewhere::Arrived;
 use crate::references::{Collection, Entry, entry};
@@ -576,7 +576,7 @@ pub struct Records<'a> {
 }
 
 /// The part of a record that says whether the file came by the Inbox.
-pub const MARK: &str = "notebook";
+pub const COLLECTED: &str = "collected";
 
 /// The name by which a record is there.
 pub const RECORD: &str = "added";
@@ -599,13 +599,7 @@ fn names_of_record(r: &FileRecord, out: &mut BTreeMap<String, String>) {
         ("height", r.height.map(|h| h.to_string())),
         ("alt", Some(r.alt.clone()).filter(|a| !a.is_empty())),
         ("from", r.made_from.clone()),
-        (
-            MARK,
-            r.notebook.map(|held| match held {
-                Held::Also => "also".to_owned(),
-                Held::Only => "only".to_owned(),
-            }),
-        ),
+        (COLLECTED, r.collected.then(|| "true".to_owned())),
     ];
     for (part, value) in optional {
         if let Some(value) = value {
@@ -681,13 +675,7 @@ impl Store for Records<'_> {
                     "height" => record.height = value.and_then(|h| h.parse().ok()),
                     "alt" => record.alt = value.unwrap_or_default().to_owned(),
                     "from" => record.made_from = text().filter(|f| attachments::is_hash(f)),
-                    MARK => {
-                        record.notebook = match *value {
-                            Some("also") => Some(Held::Also),
-                            Some("only") => Some(Held::Only),
-                            _ => None,
-                        }
-                    }
+                    COLLECTED => record.collected = value.is_some(),
                     part => {
                         let Some(id) = part.strip_prefix("mark/") else { continue };
                         match value.and_then(|v| serde_json::from_str::<Mark>(v).ok()) {

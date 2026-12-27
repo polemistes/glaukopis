@@ -26,7 +26,6 @@ import { showFile } from '$lib/sides/show';
 import { editAll, imagesOfStackOf } from './edit-all.svelte';
 import type { Project } from '$lib/project/model/project.svelte';
 import { groupOf, nameOf, ofPixels } from './elements';
-import { intoLibraryOf } from '$lib/notebook/into-library';
 import { replaceByHalves } from './splitting';
 
 /** Whether the picture of this element can be edited: it is a picture of pixels, not a drawing. */
@@ -46,7 +45,6 @@ export function keepAllLabelOf(project: Project, id: string): string {
  * not carried to it. Gives whether it was put in place.
  */
 export async function putKept(project: Project, id: string, made: FileView): Promise<boolean> {
-  await intoLibraryOf(project, [made.hash]);
   if (project.closed || !project.pictureOf(id)) return false;
   project.checkpoint();
   project.setPicture(
@@ -65,10 +63,6 @@ export async function putSplit(
   id: string,
   halves: readonly [FileView, FileView],
 ): Promise<[string, string] | null> {
-  await intoLibraryOf(
-    project,
-    halves.map((h) => h.hash),
-  );
   if (project.closed) return null;
   const made = replaceByHalves(project, id, halves);
   if (!made) return null;

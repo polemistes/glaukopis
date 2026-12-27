@@ -1,8 +1,9 @@
 //! The files of the store follow their records. The store is
 //! by the SHA-256 of what each file holds, and every file in it has a
 //! record (`library`): the files of the library, the images of the projects,
-//! the files the notes hold. Once the records here and in the home are the
-//! same, by the records of the library's document:
+//! the files the notes hold, which are here all that came in through the
+//! Inbox (`FileRecord::collected`). Once the records here and in the home are
+//! the same, by the records of the library's document:
 //!
 //! - a file the home holds that no record names any more is taken off the
 //!   server;
@@ -92,7 +93,7 @@ use crate::tr;
 use super::engine::sentence;
 use super::hex;
 use super::home::HomeDoc;
-use super::library::{RECORD, STORED};
+use super::library::{COLLECTED, RECORD, STORED};
 use super::remote::Home;
 
 /// The most a server takes of one file of a home where it has said nothing
@@ -248,7 +249,7 @@ pub struct Done {
 /// A file a record names, as the library's document says it.
 struct Named {
     name: String,
-    /// Whether the record says that the notes hold it, beside the library or alone.
+    /// Whether the record says that the notes hold it.
     notes: bool,
 }
 
@@ -340,7 +341,7 @@ pub fn bring(
         .filter(|hash| only.is_none_or(|only| only.contains(*hash)))
         .map(|hash| {
             let name = records.get(&format!("{hash}/name")).cloned().unwrap_or_default();
-            let notes = matches!(records.get(&format!("{hash}/notebook")).map(String::as_str), Some("also" | "only"));
+            let notes = records.contains_key(&format!("{hash}/{COLLECTED}"));
             (hash, Named { name, notes })
         })
         .collect();

@@ -27,7 +27,7 @@ use super::inbox::{MAX_FILE, file_too_large};
 const MOST_TICKET: usize = 64;
 
 /// The folder of the notebook's that the pieces are kept in.
-pub const FOLDER: &str = "taking";
+const FOLDER: &str = "taking";
 
 /// The files being taken in, in the folder they are kept in.
 #[derive(Debug)]

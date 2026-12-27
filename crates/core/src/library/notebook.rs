@@ -1,18 +1,12 @@
 //! The files that come in through the Inbox, taken into the library's store
 //! (see `crate::notebook`): files of the library as any other, whose record
-//! says that they came so (`files::Held`). The notebook says, once in a run,
-//! which files its notes hold, and those that were new and that no note
-//! holds leave the store.
-//! That is said of the files the notebook held when the run began: what a
-//! note is given in the run is left to the next (`notebook_sweep_of_run`).
-
-use std::collections::HashSet;
+//! says that they came so (`FileRecord::collected`).
 
 use crate::error::{Error, Result};
 use crate::tr;
 
 use super::{FileView, Library};
-use crate::files::{self, FileKind, FileRecord, Held, attachments, figures, small};
+use crate::files::{self, FileKind, attachments, figures};
 use crate::written::times::now;
 
 /// Whether an origin is no more than the path of a file it was copied from:
@@ -22,38 +16,20 @@ fn is_path(origin: &str) -> bool {
 }
 
 impl Library {
-    /// A note was given this file in this run, whatever the record said
-    /// before: the sweep of this run judges neither it, nor the file it
-    /// was made from, nor any made from it (`notebook_sweep_of_run`). A
-    /// figure shows a copy of its image, and a note may name either: were
-    /// only the one it names left out, the other would go, by a list read
-    /// before the note was there.
-    fn given_to_a_note(&mut self, hash: &str) {
-        self.notebook_before.remove(hash);
-        let source = self.files.get(hash).and_then(|r| r.made_from.clone());
-        let copies = self.files.files().iter().filter(|r| r.made_from.as_deref() == Some(hash)).map(|r| r.hash.clone());
-        for with in copies.chain(source).collect::<Vec<_>>() {
-            self.notebook_before.remove(&with);
-        }
-    }
-
-    /// Enters a file of the store that a note has come to hold: one the
-    /// record does not know is the notebook's alone, in no folder; one the
-    /// library has is held beside it. Whether the record changed.
-    fn enter_held(&mut self, stored: &str, origin: Option<&str>) -> bool {
+    /// Enters a file of the store that came in through the Inbox: one the
+    /// record does not know is in no folder; one the library has stays where
+    /// it is, and has come in so too. Whether the record changed.
+    fn enter_collected(&mut self, stored: &str, origin: Option<&str>) -> bool {
         let stored = &self.under_its_name(stored.to_owned());
         let Some(hash) = attachments::hash_of_path(stored) else { return false };
-        self.given_to_a_note(hash);
-        let known = self.files.get(hash).map(|r| r.notebook);
+        let known = self.files.get(hash).map(|r| r.collected);
         // A path that moved is brought up to date; nothing else of a known one.
         let changed = self.files.record(stored, None, origin, &now());
-        let mark = match known {
-            None => Held::Only,
-            Some(None) => Held::Also,
-            Some(Some(_)) => return changed,
-        };
+        if known == Some(true) {
+            return changed;
+        }
         let Ok(file) = self.files.get_mut(hash) else { return changed };
-        file.notebook = Some(mark);
+        file.collected = true;
         if known.is_none() {
             self.files.measure(&self.dir, hash);
         }
@@ -61,12 +37,12 @@ impl Library {
     }
 
     /// Enters files that were copied into the store by `files::store_paths`
-    /// as files the notebook holds (`enter_held`), the record written once.
+    /// as files that came in through the Inbox (`enter_collected`), the record written once.
     /// Gives each as `file_view` shows it, in the order given.
     pub fn notebook_take(&mut self, taken: &[files::Taken]) -> Result<Vec<FileView>> {
         let mut changed = false;
         for t in taken {
-            changed |= self.enter_held(&t.stored, Some(&t.origin));
+            changed |= self.enter_collected(&t.stored, Some(&t.origin));
         }
         if changed {
             self.save_files()?;
@@ -87,7 +63,7 @@ impl Library {
     pub fn notebook_take_made(&mut self, taken: &[(files::Taken, String)]) -> Result<Vec<FileView>> {
         let mut changed = false;
         for (t, from) in taken {
-            changed |= self.enter_held(&t.stored, Some(&t.origin));
+            changed |= self.enter_collected(&t.stored, Some(&t.origin));
             let Some(hash) = attachments::hash_of_path(&t.stored) else { continue };
             if let Ok(file) = self.files.get_mut(hash)
                 && file.made_from.is_none()
@@ -130,7 +106,7 @@ impl Library {
         }
         let hash = attachments::hash_bytes(&content);
         let stored = self.store_bytes(&content, &figures::shown_name(name, ending))?;
-        if self.enter_held(&stored, None) {
+        if self.enter_collected(&stored, None) {
             self.save_files()?;
         }
         self.file_view(&hash).ok_or_else(not_found)
@@ -162,40 +138,21 @@ impl Library {
         };
         // A copy made before for the library alone is held now as well.
         if shown.hash != hash
-            && record.notebook.is_some()
+            && record.collected
             && let Ok(copy) = self.files.get_mut(&shown.hash)
-            && copy.notebook.is_none()
+            && !copy.collected
         {
-            copy.notebook = Some(Held::Also);
-            self.notebook_before.remove(&shown.hash);
+            copy.collected = true;
             self.save_files()?;
             return Ok(self.file_view(&shown.hash));
         }
         Ok(Some(shown))
     }
 
-    /// Where a file of the store lies, by its hash, whether the library lists
-    /// it or the notebook holds it alone; none where the store has it not.
+    /// Where a file of the store lies, by its hash; none where the store has it not.
     pub fn stored_path(&self, hash: &str) -> Option<std::path::PathBuf> {
         let record = self.files.get(hash)?;
         attachments::absolute(&self.dir, &record.path).ok().filter(|p| p.is_file())
-    }
-
-    /// Notes have come to hold these files of the store, as when an image
-    /// of the library is dropped into one: those of the library alone are
-    /// held beside it. Hashes the record does not know are passed over.
-    pub fn notebook_hold(&mut self, hashes: &[String]) -> Result<()> {
-        let mut changed = false;
-        for hash in hashes {
-            self.given_to_a_note(hash);
-            if let Ok(file) = self.files.get_mut(hash)
-                && file.notebook.is_none()
-            {
-                file.notebook = Some(Held::Also);
-                changed = true;
-            }
-        }
-        if changed { self.save_files() } else { Ok(()) }
     }
 
     /// Says where a file that came in through the Inbox came from, and of the
@@ -206,7 +163,7 @@ impl Library {
         let record = self.files.get(hash).cloned().ok_or_else(not_found)?;
         let mut of = vec![record.hash];
         if let Some(source) = record.made_from.as_deref().and_then(|s| self.files.get(s))
-            && source.notebook.is_some()
+            && source.collected
         {
             of.push(source.hash.clone());
         }
@@ -226,104 +183,6 @@ impl Library {
             self.save_files()?;
         }
         self.file_view(hash).ok_or_else(not_found)
-    }
-
-    /// Done once in a run, when the notebook has been read: `held` are the
-    /// files its notes hold. A file the notebook held alone that no note
-    /// holds leaves the store, as `remove_file` removes one, with its small
-    /// picture; one it held beside the library is the library's alone
-    /// again; one held that the record says is the library's alone is held
-    /// beside it. A file is held where a note holds it, where it is the file
-    /// one that a note holds was made from, or where it was made from one: a
-    /// figure shows a copy of its image. Gives how many files left the store.
-    ///
-    /// This judges every file, and is the rule. A run of the application
-    /// sweeps by `notebook_sweep_of_run`, which judges fewer.
-    pub fn notebook_sweep(&mut self, held: &HashSet<&str>) -> Result<usize> {
-        self.sweep(held, None)
-    }
-
-    /// The sweep as a run of the application makes it: `notebook_sweep`,
-    /// which judges only the files the notebook held when the library was
-    /// opened, and of those none that a note was given since.
-    ///
-    /// `held` is what the notes held when the page read the notebook, and
-    /// the sweep is done some time after: both wait for the library, and
-    /// neither is first by any rule. A file that became the notebook's
-    /// meanwhile is in no such list, whichever way it came: taken out of
-    /// the inbox as the application starts, pasted or dropped into a note
-    /// in its first moments, or written into the record by what another
-    /// device said. Judged by the list, it would leave the store while a
-    /// note holds it, and one taken out of the inbox is nowhere else. So
-    /// what this run made the notebook's is left to the sweep of the next
-    /// run, whose list is read after it.
-    pub fn notebook_sweep_of_run(&mut self, held: &HashSet<&str>) -> Result<usize> {
-        let before = std::mem::take(&mut self.notebook_before);
-        let swept = self.sweep(held, Some(&before));
-        self.notebook_before = before;
-        swept
-    }
-
-    /// What `notebook_sweep` does, of the files in `judged` alone where
-    /// that is given: no other leaves the store or loses its mark.
-    fn sweep(&mut self, held: &HashSet<&str>, judged: Option<&HashSet<String>>) -> Result<usize> {
-        let sources: HashSet<&str> = self
-            .files
-            .files()
-            .iter()
-            .filter(|r| held.contains(r.hash.as_str()))
-            .filter_map(|r| r.made_from.as_deref())
-            .collect();
-        let kept = |r: &FileRecord| {
-            held.contains(r.hash.as_str())
-                || sources.contains(r.hash.as_str())
-                || r.made_from.as_deref().is_some_and(|m| held.contains(m))
-        };
-        let mut gone: Vec<FileRecord> = Vec::new();
-        let mut marks: Vec<(String, Option<Held>)> = Vec::new();
-        for r in self.files.files() {
-            let judged = judged.is_none_or(|judged| judged.contains(&r.hash));
-            match (r.notebook, kept(r)) {
-                (Some(Held::Only), false) if judged => gone.push(r.clone()),
-                (Some(Held::Also), false) if judged => marks.push((r.hash.clone(), None)),
-                (None, true) if held.contains(r.hash.as_str()) => marks.push((r.hash.clone(), Some(Held::Also))),
-                _ => {}
-            }
-        }
-        // One that a reference has after all is the library's, and stays.
-        gone.retain(|r| {
-            let linked = !self.entries_with_file_hash(&r.hash).is_empty();
-            if linked {
-                marks.push((r.hash.clone(), None));
-            }
-            !linked
-        });
-        if gone.is_empty() && marks.is_empty() {
-            return Ok(0);
-        }
-        for (hash, mark) in marks {
-            if let Ok(file) = self.files.get_mut(&hash) {
-                file.notebook = mark;
-            }
-        }
-        let hashes: HashSet<&str> = gone.iter().map(|r| r.hash.as_str()).collect();
-        self.files.forget_all(&hashes);
-        self.save_files()?;
-        for r in &gone {
-            let mut stored = vec![r.path.clone()];
-            if let Some(found) = attachments::find_by_hash(&self.dir, &r.hash)
-                && !stored.contains(&found)
-            {
-                stored.push(found);
-            }
-            for path in stored {
-                if let Err(e) = attachments::delete(&self.dir, &path) {
-                    tracing::warn!(%e, path, "a file no note holds could not be deleted from the store");
-                }
-            }
-            small::forget(&self.dir, &r.hash);
-        }
-        Ok(gone.len())
     }
 }
 
@@ -363,8 +222,8 @@ mod tests {
         lib.file_views().into_iter().map(|f| f.name).collect()
     }
 
-    fn mark(lib: &Library, hash: &str) -> Option<Held> {
-        lib.files.get(hash).unwrap().notebook
+    fn collected(lib: &Library, hash: &str) -> bool {
+        lib.files.get(hash).unwrap().collected
     }
 
     fn on_disk(lib: &Library, hash: &str) -> bool {
@@ -379,7 +238,7 @@ mod tests {
     }
 
     #[test]
-    fn what_is_made_of_a_file_the_notebook_holds_is_held_by_it_alone_and_says_what_it_was_made_from() {
+    fn what_is_made_of_a_file_that_was_collected_was_collected_too_and_says_what_it_was_made_from() {
         let (tmp, mut lib) = library();
         let whole = lib.notebook_take(&store(&lib, &[write(tmp.path(), "Book 12.png", &gif())])).unwrap()[0].clone();
         // Two halves, made elsewhere and copied into the store.
@@ -392,7 +251,7 @@ mod tests {
         assert_eq!(made.len(), 2);
         for half in &made {
             assert_eq!(half.made_from.as_deref(), Some(whole.hash.as_str()));
-            assert_eq!((mark(&lib, &half.hash), half.folder.as_deref()), (Some(Held::Only), None), "at the top");
+            assert!(collected(&lib, &half.hash) && half.folder.is_none(), "at the top");
         }
         assert_eq!(listed(&lib), ["Book 12.png", "left.png", "right.png"]);
         // Written once, and read again as it was.
@@ -403,26 +262,13 @@ mod tests {
         let theirs = store(&lib, &[write(tmp.path(), "theirs.pdf", b"%PDF theirs")]);
         lib.enter_taken(&theirs, None).unwrap();
         let other = lib.notebook_take_made(&[(theirs[0].clone(), whole.hash.clone())]).unwrap();
-        assert_eq!(mark(&lib, &other[0].hash), Some(Held::Also));
+        assert!(collected(&lib, &other[0].hash));
         assert_eq!(other[0].made_from.as_deref(), Some(whole.hash.as_str()));
         let again = lib.notebook_take_made(&[(taken[0].clone(), other[0].hash.clone())]).unwrap();
         assert_eq!(again[0].made_from.as_deref(), Some(whole.hash.as_str()));
         // A file is not made from itself.
         let itself = lib.notebook_take_made(&[(theirs[0].clone(), other[0].hash.clone())]).unwrap();
         assert_eq!(itself[0].hash, other[0].hash);
-    }
-
-    #[test]
-    fn a_record_written_before_the_notebook_reads_and_writes_as_it_was() {
-        let (tmp, mut lib) = library();
-        let taken = store(&lib, &[write(tmp.path(), "a.pdf", b"%PDF a")]);
-        lib.enter_taken(&taken, None).unwrap();
-        let before = fs::read_to_string(lib.dir().join(files::FILE)).unwrap();
-        assert!(!before.contains("notebook"));
-        let mut again = Library::open_at(lib.dir()).unwrap();
-        assert!(again.files.files().iter().all(|f| f.notebook.is_none()));
-        again.save_files().unwrap();
-        assert_eq!(fs::read_to_string(lib.dir().join(files::FILE)).unwrap(), before);
     }
 
     #[test]
@@ -465,7 +311,7 @@ mod tests {
         lib.enter_taken(&store(&lib, &paths[..1]), Some(&shelf.id)).unwrap();
         let taken = lib.notebook_take(&store(&lib, &paths)).unwrap();
         let (theirs, came) = (taken[0].clone(), taken[1].clone());
-        assert_eq!((mark(&lib, &theirs.hash), mark(&lib, &came.hash)), (Some(Held::Also), Some(Held::Only)));
+        assert!(collected(&lib, &theirs.hash) && collected(&lib, &came.hash));
         assert_eq!(theirs.folder.as_deref(), Some(shelf.id.as_str()), "what the library had stays where it was");
         assert_eq!((came.folder.as_deref(), came.origin.is_some()), (None, true));
 
@@ -508,11 +354,10 @@ mod tests {
         assert_eq!((high.name.as_str(), low.name.as_str()), ("region.jpg", "region.jpg"));
         assert!(low.size < high.size && high.size < came.size, "{} < {} < {}", low.size, high.size, came.size);
         assert_eq!((low.width, low.height), (Some(160), Some(120)));
-        assert_eq!(mark(&lib, &low.hash), Some(Held::Only), "held as any picture of a note is");
+        assert!(collected(&lib, &low.hash));
         assert_eq!(lib.notebook_shown(&low.hash).unwrap().unwrap().hash, low.hash, "shown as it is");
         // What was kept before is as it was.
         assert!(on_disk(&lib, &came.hash));
-        assert_eq!(mark(&lib, &came.hash), Some(Held::Only));
         // The same cut again is the same file.
         assert_eq!(lib.notebook_take_image_as("again", &png, figures::Keep::Jpeg(50)).unwrap().hash, low.hash);
 
@@ -549,7 +394,7 @@ mod tests {
         assert!(jpeg.size < png.size, "{} is not smaller than {}", jpeg.size, png.size);
         assert_eq!(jpeg.made_from.as_deref(), Some(plate.hash.as_str()));
         assert_eq!((jpeg.width, jpeg.height), (Some(160), Some(120)));
-        assert_eq!(mark(&lib, &jpeg.hash), Some(Held::Only));
+        assert!(collected(&lib, &jpeg.hash));
         assert!(on_disk(&lib, &png.hash));
         assert_eq!(
             lib.notebook_shown_as(&plate.hash, figures::Keep::Jpeg(70)).unwrap().unwrap().hash,
@@ -584,7 +429,7 @@ mod tests {
         let (tmp, mut lib) = library();
         let pasted = lib.notebook_take_image("pasted", &figures::fixtures::PNG).unwrap();
         assert_eq!((pasted.name.as_str(), pasted.folder.as_deref()), ("pasted.png", None), "not among the images");
-        assert_eq!(mark(&lib, &pasted.hash), Some(Held::Only));
+        assert!(collected(&lib, &pasted.hash));
         assert_eq!(lib.notebook_shown(&pasted.hash).unwrap().unwrap().hash, pasted.hash, "shown as it is");
         assert!(lib.notebook_take_image("words", b"no picture").is_err());
 
@@ -593,7 +438,7 @@ mod tests {
         let shown = lib.notebook_shown(&plate.hash).unwrap().unwrap();
         assert_ne!(shown.hash, plate.hash);
         assert_eq!(shown.made_from.as_deref(), Some(plate.hash.as_str()));
-        assert_eq!(mark(&lib, &shown.hash), Some(Held::Only));
+        assert!(collected(&lib, &shown.hash));
         assert_eq!(listed(&lib).len(), 3);
         assert_eq!(lib.notebook_shown(&shown.hash).unwrap().unwrap().hash, shown.hash, "made once");
 
@@ -615,145 +460,11 @@ mod tests {
     }
 
     #[test]
-    fn a_copy_made_before_for_the_library_is_held_when_the_notebook_holds_its_source() {
-        let (tmp, mut lib) = library();
-        let taken = store(&lib, &[write(tmp.path(), "plate.gif", &gif())]);
-        let plate = lib.enter_taken(&taken, None).unwrap().files[0].clone();
-        let copy = lib.for_figure(&plate.hash).unwrap();
-        assert_eq!(mark(&lib, &copy.hash), None);
-        lib.notebook_hold(std::slice::from_ref(&plate.hash)).unwrap();
-        let shown = lib.notebook_shown(&plate.hash).unwrap().unwrap();
-        assert_eq!(shown.hash, copy.hash);
-        assert_eq!(mark(&lib, &copy.hash), Some(Held::Also));
-    }
-
-    #[test]
-    fn the_sweep_removes_what_no_note_holds_and_nothing_else() {
-        let (tmp, mut lib) = library();
-        let theirs = lib.enter_taken(&store(&lib, &[write(tmp.path(), "theirs.pdf", b"%PDF t")]), None).unwrap().files;
-        let theirs = theirs[0].clone();
-        let lent = lib.enter_taken(&store(&lib, &[write(tmp.path(), "lent.pdf", b"%PDF l")]), None).unwrap().files;
-        let lent = lent[0].clone();
-        lib.notebook_hold(std::slice::from_ref(&lent.hash)).unwrap();
-        let taken = store(
-            &lib,
-            &[
-                write(tmp.path(), "kept.pdf", b"%PDF k"),
-                write(tmp.path(), "dropped.pdf", b"%PDF d"),
-                write(tmp.path(), "plate.gif", &gif()),
-            ],
-        );
-        let ours = lib.notebook_take(&taken).unwrap();
-        let (kept, dropped, plate) = (ours[0].clone(), ours[1].clone(), ours[2].clone());
-        let shown = lib.notebook_shown(&plate.hash).unwrap().unwrap();
-
-        // The notes hold the copy a figure shows, not the picture it was made from; and the library's own file.
-        let held: HashSet<&str> = [kept.hash.as_str(), shown.hash.as_str(), theirs.hash.as_str()].into_iter().collect();
-        assert_eq!(lib.notebook_sweep(&held).unwrap(), 1);
-        assert!(
-            lib.files.get(&dropped.hash).is_none()
-                && !attachments::absolute(lib.dir(), &dropped.path).unwrap().exists()
-        );
-        assert!(on_disk(&lib, &kept.hash) && on_disk(&lib, &shown.hash) && on_disk(&lib, &plate.hash));
-        assert_eq!(mark(&lib, &plate.hash), Some(Held::Only), "the source of what is held stays");
-        assert_eq!(mark(&lib, &lent.hash), None, "held by no note, the library's alone again");
-        assert!(on_disk(&lib, &lent.hash));
-        assert_eq!(mark(&lib, &theirs.hash), Some(Held::Also), "held by a note, held beside the library");
-        assert_eq!(lib.notebook_sweep(&held).unwrap(), 0, "nothing more");
-
-        let none = HashSet::new();
-        assert_eq!(lib.notebook_sweep(&none).unwrap(), 3);
-        assert_eq!(listed(&lib), ["theirs.pdf", "lent.pdf"]);
-        assert!(lib.files.files().iter().all(|f| f.notebook.is_none()));
-    }
-
-    #[test]
-    fn the_sweep_of_a_run_judges_what_the_notebook_held_when_the_run_began_and_nothing_a_note_was_given_since() {
-        let tmp = tempfile::tempdir().unwrap();
-        let dir = tmp.path().join("library");
-        // The run before: two files the notebook holds alone, and one of the library that a note holds too.
-        let (old, again, lent) = {
-            let mut lib = Library::open_at(&dir).unwrap();
-            let taken =
-                store(&lib, &[write(tmp.path(), "old.pdf", b"%PDF o"), write(tmp.path(), "again.pdf", b"%PDF a")]);
-            let ours = lib.notebook_take(&taken).unwrap();
-            let lent = lib.enter_taken(&store(&lib, &[write(tmp.path(), "lent.pdf", b"%PDF l")]), None).unwrap().files;
-            lib.notebook_hold(std::slice::from_ref(&lent[0].hash)).unwrap();
-            (ours[0].hash.clone(), ours[1].hash.clone(), lent[0].hash.clone())
-        };
-
-        // This run. Before the sweep comes to the library: a picture is taken
-        // out of the inbox; a file the notebook held already is given to a
-        // note anew; a file of the library is dropped into a note.
-        let mut lib = Library::open_at(&dir).unwrap();
-        let arrived = lib.notebook_take_image("region.png", &figures::fixtures::PNG).unwrap().hash;
-        lib.notebook_take(&store(&lib, &[write(tmp.path(), "again.pdf", b"%PDF a")])).unwrap();
-        let theirs = lib.enter_taken(&store(&lib, &[write(tmp.path(), "theirs.pdf", b"%PDF t")]), None).unwrap().files;
-        let theirs = theirs[0].hash.clone();
-        lib.notebook_hold(std::slice::from_ref(&theirs)).unwrap();
-
-        // The sweep, by the list the page read before any of that: no note holds anything.
-        let none = HashSet::new();
-        assert_eq!(lib.notebook_sweep_of_run(&none).unwrap(), 1, "the file whose note was deleted before the run");
-        assert!(lib.files.get(&old).is_none(), "its record is gone");
-        assert!(on_disk(&lib, &arrived), "what came in this run is in the store");
-        assert_eq!(mark(&lib, &arrived), Some(Held::Only), "and its record says the notebook holds it");
-        assert!(on_disk(&lib, &again), "what a note was given anew stays, though the notebook held it before");
-        assert_eq!(mark(&lib, &theirs), Some(Held::Also), "a mark set in this run stays");
-        assert_eq!(mark(&lib, &lent), None, "a mark of the run before, of a file no note holds, is taken off");
-        assert_eq!(lib.notebook_sweep_of_run(&none).unwrap(), 0, "nothing more, asked again");
-
-        // The next run reads its list after all of it, and judges it: what no note holds then goes.
-        drop(lib);
-        let mut lib = Library::open_at(&dir).unwrap();
-        let held: HashSet<&str> = [arrived.as_str()].into_iter().collect();
-        assert_eq!(lib.notebook_sweep_of_run(&held).unwrap(), 1, "the file given anew, which no note holds now");
-        assert!(on_disk(&lib, &arrived) && lib.files.get(&again).is_none());
-        assert_eq!(mark(&lib, &theirs), None);
-    }
-
-    #[test]
-    fn a_picture_given_to_a_note_anew_keeps_the_copy_a_figure_shows_of_it_and_a_copy_given_anew_keeps_its_picture() {
-        let tmp = tempfile::tempdir().unwrap();
-        let dir = tmp.path().join("library");
-        let plate = write(tmp.path(), "plate.gif", &gif());
-        // The run before: a picture and the copy a figure shows of it, both the notebook's alone.
-        let (picture, copy) = {
-            let mut lib = Library::open_at(&dir).unwrap();
-            let picture = lib.notebook_take(&store(&lib, std::slice::from_ref(&plate))).unwrap()[0].hash.clone();
-            let copy = lib.notebook_shown(&picture).unwrap().unwrap().hash;
-            assert_ne!(picture, copy);
-            (picture, copy)
-        };
-        let none = HashSet::new();
-
-        // Their note was deleted. In this run, before the sweep comes to the
-        // library, a note is given the picture anew: its figure shows the copy.
-        let mut lib = Library::open_at(&dir).unwrap();
-        lib.notebook_take(&store(&lib, std::slice::from_ref(&plate))).unwrap();
-        assert_eq!(lib.notebook_shown(&picture).unwrap().unwrap().hash, copy);
-        assert_eq!(lib.notebook_sweep_of_run(&none).unwrap(), 0, "by a list read before the note was there");
-        assert!(on_disk(&lib, &picture) && on_disk(&lib, &copy), "the picture and the copy its figure shows");
-        drop(lib);
-
-        // And the other way: a note is given the copy, and the picture it was made from stays.
-        let mut lib = Library::open_at(&dir).unwrap();
-        lib.notebook_hold(std::slice::from_ref(&copy)).unwrap();
-        assert_eq!(lib.notebook_sweep_of_run(&none).unwrap(), 0);
-        assert!(on_disk(&lib, &picture) && on_disk(&lib, &copy));
-        drop(lib);
-
-        // Given to no note in a run, both go.
-        let mut lib = Library::open_at(&dir).unwrap();
-        assert_eq!(lib.notebook_sweep_of_run(&none).unwrap(), 2);
-    }
-
-    #[test]
-    fn a_record_emptied_by_the_sweep_is_written_and_reads_as_emptied_and_one_lost_is_said_to_be_missing() {
+    fn a_record_emptied_is_written_and_reads_as_emptied_and_one_lost_is_said_to_be_missing() {
         let (_tmp, mut lib) = library();
-        lib.notebook_take_image("pasted", &figures::fixtures::PNG).unwrap();
+        let image = lib.notebook_take_image("pasted", &figures::fixtures::PNG).unwrap();
         assert!(lib.take_missing().files, "a library never written to had no record");
-        assert_eq!(lib.notebook_sweep(&HashSet::new()).unwrap(), 1);
+        lib.remove_file(&image.hash).unwrap();
         let record = lib.dir().join(files::FILE);
         assert!(record.is_file(), "written when its last file is taken out, not removed");
         let mut emptied = Library::open_at(lib.dir()).unwrap();

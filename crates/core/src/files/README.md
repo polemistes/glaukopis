@@ -30,7 +30,7 @@ keeps them without knowing the library; `library/images.rs` answers them.
   the file in the store (`FileRecord::kind`, `FileRecord::ending`), on every computer.
 - The record holds what the store cannot say. A record that cannot be read is set aside
   (`sidefile.rs`), and made anew from what lies in the store (`reconcile`).
-- What came by the Inbox is marked so (`FileRecord::notebook`), for the synchronization, which sends
+- What came by the Inbox is marked so (`FileRecord::collected`), for the synchronization, which sends
   it first. It is listed, exported and removed as any other file.
 - Copying a large file into the store does not hold the library: `store_file` and
   `store_paths` ask only for its folder.

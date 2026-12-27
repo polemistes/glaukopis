@@ -1,10 +1,10 @@
 /**
- * The files of what was taken in, put among the library's. A tree in which
- * a thing is made before it is a document (`tree/snippets.svelte.ts`) holds
- * the files its texts show by itself; a document shows the library's. So
- * before an element goes from such a tree into a document, what the tree
- * alone holds of its files is put among the library's, with where it came
- * from: its pictures, and files that are no pictures, which go to Files.
+ * The files of what was taken in, given where they came from. They are the
+ * library's as soon as the core has taken them in; where they came from is
+ * known in the tree in which a thing is made before it is a document
+ * (`tree/snippets.svelte.ts`). So before an element goes from such a tree
+ * into a document, the library is told it of the files that it does not list
+ * yet: its images, and files that are no images.
  */
 
 import { notebookToLibrary } from '$lib/api/notebook';

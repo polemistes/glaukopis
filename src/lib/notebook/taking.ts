@@ -28,7 +28,6 @@ import {
 } from './collecting';
 import type { SnippetTree } from './tree/snippets.svelte';
 import type { Project } from '$lib/project/model/project.svelte';
-import { intoLibraryOf } from './into-library';
 import type { NewSource, Way } from './model/types';
 import { aboutOf } from './whence.svelte';
 
@@ -228,9 +227,8 @@ export async function takeFiles(
 /**
  * Files of this computer dropped on the surface of an element of any tree,
  * each that is text or an image an element under it, as Snippets makes them
- * (`takeFiles`), with the file as its source and not yet looked at; in a
- * project the files are among the library's, as its pictures are
- * (`notebook/into-library.ts`). Any other file is put in Files. One step of undo.
+ * (`takeFiles`), with the file as its source and not yet looked at. Any
+ * other file is put in Files. One step of undo.
  * Gives the ids of the elements, in the order of the files.
  */
 export async function elementsOfFiles(
@@ -247,12 +245,6 @@ export async function elementsOfFiles(
     return [];
   }
   const files = await sorted(taken.files);
-  await intoLibraryOf(
-    project,
-    files.flatMap((f) =>
-      f.kind === 'image' ? [f.file.file.hash, ...(f.file.shown ? [f.file.shown.hash] : [])] : [],
-    ),
-  );
   const now = Date.now();
   const others: ForFiles[] = [];
   project.checkpoint();

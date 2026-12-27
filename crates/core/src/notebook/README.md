@@ -2,18 +2,17 @@
 
 What comes in from Firefox, from a part of the screen, from a small window for a note, or from
 another app on a phone. It lands in the inbox on the disk, and becomes a document in the writer's
-Inbox. The notebook was a document by itself once, and is still kept as it was.
+Inbox. The notebook was a document by itself once, and stays on the disk as it was.
 
 | File | What it does |
 | --- | --- |
-| `../notebook.rs` | The notebook's own document on the disk, kept as a project's is; the files its notes hold |
+| `../notebook.rs` | The documents of the notebook and of Snippets on the disk, which are only read, to be converted |
 | `inbox.rs` | **The inbox**: a folder for each thing, whole or not there at all |
 | `host.rs`, `firefox.rs` | The helper that Firefox starts, which is the application in another role, and setting it up |
 | `cut.rs`, `note_window.rs` | The application in two more roles: a part of the screen, and a note in a window of its own |
 | `shared.rs`, `pieces.rs`, `smaller.rs` | From a phone: what another app shares, a large file sent in pieces, a photograph made smaller |
 | `into_document.rs` | A thing of the inbox made a document by the core, where no window is open to do it |
 | `facts.rs` | What a file says of when and where it was made |
-| `readable.rs` | A copy that anyone can read, as Org with its files |
 
 ## What others use
 

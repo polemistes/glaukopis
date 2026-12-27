@@ -46,11 +46,6 @@ export interface FileView {
   bookmarks: Bookmark[];
   /** The references it belongs to; none for a file that is unassigned. */
   references: Summary[];
-  /**
-   * Whether Snippets holds it: beside the library, or alone, when it leaves
-   * with its last snippet; none where it is the library's alone.
-   */
-  snippets?: 'also' | 'only' | null;
 }
 
 /** A place marked in a file: of the file, so the same from every project. */

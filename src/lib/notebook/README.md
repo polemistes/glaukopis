@@ -13,7 +13,7 @@ once was.
 | `taking.ts`, `collecting.ts`, `from-file.ts`, `importing.ts` | Each kind of thing: pasted or dropped, of several parts, from a file, from another program |
 | `pdf-pages.svelte.ts`, `pdf-pages.ts`, `PdfPagesDialog.svelte` | The pages of a PDF as pictures |
 | `whence.svelte.ts`, `about-words.ts`, `sources.ts` | What is known of where a thing came from |
-| `to-library.ts`, `into-library.ts` | Its files put among those of the library |
+| `to-library.ts` | Its files, which are the library's, given where they came from |
 | `window/` | The window *Quick document*, mounted where the window is labelled `note` |
 | `converting.ts`, `ConvertingFirst.svelte`, `model/` | What Snippets held, converted at the first start. `model/` is the notebook of before, which the conversion alone reads |
 

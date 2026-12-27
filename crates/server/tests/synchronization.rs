@@ -31,8 +31,6 @@ use yrs::{Doc, GetString, Map as _, ReadTxn, Text, Transact, Update};
 struct Heard {
     /// The projects another computer wrote into, with what it wrote.
     projects: Vec<(String, Vec<u8>)>,
-    notebook: Vec<Vec<u8>>,
-    snippets: Vec<Vec<u8>>,
     /// The projects written in apart: their ids and names.
     apart: Vec<(String, String)>,
 }
@@ -54,15 +52,12 @@ impl Computer {
         let projects = Projects::new(&data);
         let notebook = Arc::new(Notebook::new(&data));
         let heard = Arc::new(Mutex::new(Heard::default()));
-        let (of_projects, of_notebook, of_snippets, of_apart) =
-            (heard.clone(), heard.clone(), heard.clone(), heard.clone());
+        let (of_projects, of_apart) = (heard.clone(), heard.clone());
         let hears = Hears {
             status: Box::new(|_| {}),
             project: Box::new(move |id, update| {
                 of_projects.lock().unwrap().projects.push((id.to_owned(), update.to_vec()))
             }),
-            notebook: Box::new(move |update| of_notebook.lock().unwrap().notebook.push(update.to_vec())),
-            snippets: Box::new(move |update| of_snippets.lock().unwrap().snippets.push(update.to_vec())),
             apart: Box::new(move |id, name| of_apart.lock().unwrap().apart.push((id.to_owned(), name.to_owned()))),
         };
         let library = Arc::new(Mutex::new(Library::open(&data).unwrap()));
@@ -158,7 +153,7 @@ impl Computer {
         let before = doc.transact().state_vector();
         let notes = doc.get_or_insert_map("notes");
         notes.insert(&mut doc.transact_mut(), uuid(), words);
-        self.notebook.append(&doc.transact().encode_state_as_update_v1(&before), now_ms()).unwrap();
+        self.notebook.append_change(&doc.transact().encode_state_as_update_v1(&before), true, now_ms()).unwrap();
     }
 
     /// Writes into the tree of Snippets, as its page would.
@@ -171,7 +166,7 @@ impl Computer {
         let before = doc.transact().state_vector();
         let nodes = doc.get_or_insert_map("nodes");
         nodes.insert(&mut doc.transact_mut(), uuid(), words);
-        tree.append(&doc.transact().encode_state_as_update_v1(&before), now_ms()).unwrap();
+        tree.append_change(&doc.transact().encode_state_as_update_v1(&before), true, now_ms()).unwrap();
     }
 
     /// What the tree of Snippets holds, sorted.
@@ -460,7 +455,6 @@ async fn the_tree_of_snippets_is_exchanged_and_the_notebook_left_once_a_computer
         a.round();
         b.round();
         assert_eq!(b.snippets(), vec!["a snippet".to_owned()], "the tree comes to the laptop, which had none");
-        assert_eq!(b.heard.lock().unwrap().snippets.len(), 1, "and its page is handed it");
         assert_eq!(b.notes(), vec!["an old note".to_owned()], "the notebook is no longer sent by the desk");
         b.snippet("from the laptop");
         b.round();
@@ -484,15 +478,10 @@ async fn the_notebooks_of_two_computers_become_one() {
         let both = vec!["from the desk".to_owned(), "from the laptop".to_owned()];
         assert_eq!(a.notes(), both, "everything of both is kept");
         assert_eq!(b.notes(), both);
-        assert_eq!(a.heard.lock().unwrap().notebook.len(), 1, "the page of the notebook is handed what came");
         b.note("a third");
         b.round();
         a.round();
         assert_eq!(a.notes().len(), 3);
-        // Nothing more is asked or handed on when nothing changed.
-        a.round();
-        b.round();
-        assert_eq!(a.heard.lock().unwrap().notebook.len(), 2);
     })
     .await;
 }

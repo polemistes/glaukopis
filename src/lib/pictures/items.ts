@@ -37,7 +37,6 @@ import { pdfPages } from '$lib/notebook/pdf-pages.svelte';
 import { bookItemsIn, bookMaking, makeTextOf } from './book.svelte';
 import { canEditImage, snippetImageEdit } from './edit-image.svelte';
 import { heldPicturesIn, isGroup, picturesIn, pixelPicturesIn } from './elements';
-import { intoLibraryOf } from '$lib/notebook/into-library';
 import { imageReading } from './reading.svelte';
 import { splitPages } from './split-pages.svelte';
 
@@ -70,7 +69,6 @@ export async function withoutDetails(project: Project, id: string) {
       notifyOk(t('notebook-without-details-nothing'));
       return;
     }
-    await intoLibraryOf(project, [made.hash]);
     if (project.closed) return;
     project.checkpoint();
     project.setPicture(id, { hash: made.hash, extension: fileEnding(made.path), name: made.name });
