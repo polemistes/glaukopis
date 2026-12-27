@@ -204,7 +204,7 @@
     {:else}
       <div class="preview none" data-preview="none">
         <Icon size={28} strokeWidth={1.2} />
-        <span>{t('files-preview-none')}</span>
+        <span>{t(file.exists ? 'files-preview-none' : 'files-missing')}</span>
       </div>
     {/if}
 

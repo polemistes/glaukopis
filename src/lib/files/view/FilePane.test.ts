@@ -41,6 +41,7 @@ vi.mock('$lib/api/ocr', async (actual) => ({
 }));
 
 const { flushSync, mount, unmount, tick } = await import('svelte');
+const { t } = await import('$lib/i18n');
 const { ocrLook } = await import('$lib/api/ocr');
 const { default: FilePane } = await import('./FilePane.svelte');
 
@@ -128,6 +129,13 @@ describe('the pane of a file', () => {
     done();
     pane('broken').done();
     expect(vi.mocked(ocrLook)).toHaveBeenCalledTimes(2);
+  });
+
+  it('says that an image is missing, where its file is, and not that its type has no preview', () => {
+    store.shown.set('gone', { ...view('gone', [], 'picture', 'plate.png'), exists: false });
+    const { target, done } = pane('gone');
+    expect(target.querySelector('[data-preview]')!.textContent!.trim()).toBe(t('files-missing'));
+    done();
   });
 
   it('offers to read the text of an image, but not of a drawing, which has no pixels to read', () => {
