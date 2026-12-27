@@ -3,6 +3,7 @@ import { EditorView } from 'prosemirror-view';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   insertBreak,
+  insertFootnote,
   kindMarkOf,
   kindOf,
   kindsIn,
@@ -485,6 +486,27 @@ describe('the language of a passage', () => {
     setLanguage('la')(v.state, v.dispatch, v);
     v.dispatch(v.state.tr.insertText('arma'));
     expect(v.state.doc.firstChild!.firstChild!.marks[0].attrs).toEqual({ tag: 'la' });
+  });
+});
+
+describe('a note', () => {
+  it('that is made of selected text keeps the words of a note in that text, in brackets', () => {
+    const v = editor();
+    const { nodes } = bodySchema;
+    const text = (words: string) => bodySchema.text(words);
+    const cited = nodes.citation.create({ items: [{ id: 'nagy1979' }] });
+    const said = nodes.footnote.create(null, [text('Nagy says otherwise '), cited]);
+    v.dispatch(v.state.tr.replaceWith(1, 1, [text('So the'), said, text(' scholia')]));
+    const end = v.state.doc.content.size - 1;
+    v.dispatch(v.state.tr.setSelection(TextSelection.create(v.state.doc, 1, end)));
+    expect(insertFootnote(v.state, v.dispatch)).toBe(true);
+    const paragraph = v.state.doc.firstChild!;
+    expect(paragraph.childCount).toBe(1);
+    const note = paragraph.firstChild!;
+    expect(note.type.name).toBe('footnote');
+    expect(note.textBetween(0, note.content.size, '', '#')).toBe(
+      'So the [Nagy says otherwise #] scholia',
+    );
   });
 });
 

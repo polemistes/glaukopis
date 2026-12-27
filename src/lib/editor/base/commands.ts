@@ -411,7 +411,8 @@ export function splitCitation(pos: number): Command {
 
 /**
  * Puts a note at the cursor. Text that is selected becomes the text of the
- * note. The note is left selected, which opens it.
+ * note; the words of a note in it stand in brackets where that note was, as
+ * where text is copied. The note is left selected, which opens it.
  */
 export const insertFootnote: Command = (state, dispatch) => {
   const type = state.schema.nodes.footnote;
@@ -428,6 +429,8 @@ export const insertFootnote: Command = (state, dispatch) => {
       const kept: Node[] = [];
       slice.forEach((n) => {
         if (n.type !== type) kept.push(n);
+        else if (n.content.size)
+          kept.push(state.schema.text(' ['), ...n.children, state.schema.text(']'));
       });
       content = Fragment.fromArray(kept);
     }
