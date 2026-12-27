@@ -18,9 +18,9 @@
 //!   notebook's folder of them, each page a note; read in a process of its
 //!   own.
 //!
-//! Every picture and file of what is read is taken into the store, and is
-//! among the files of the library from then on (`taking.rs`), also where the
-//! reading was stopped, or no note was made of what was read.
+//! Every picture and file of what is read is taken into the library while it
+//! is read (`taking.rs`), and out of it again where the reading is stopped or
+//! fails.
 
 mod evernote;
 mod front;
@@ -226,9 +226,10 @@ pub fn look(path: &Path, tools: &Tools, work: &Path) -> Result<Look> {
 
 /// Reads the notes at `path`, note by note, telling `count` how far it has
 /// come and looking at `stop` between notes. Their pictures and files are
-/// taken into the store as the notebook's while it reads. A note that
+/// taken into the library while it reads. A note that
 /// cannot be read is said in the problems, and the rest are read; stopped,
-/// it fails with the kind `stopped`. `work` is where what is made on the
+/// it fails with the kind `stopped`, and the library has none of the files
+/// it had not before. `work` is where what is made on the
 /// way is put, in a directory of its own that is gone afterwards.
 pub fn read(
     path: &Path,
@@ -253,13 +254,13 @@ pub fn read(
         problems: Vec::new(),
         reader: None,
     };
-    let notes = match there {
-        There::Folder(found) => markdown::read(&mut reading, found, count)?,
-        There::Evernote(files) => evernote::read(&mut reading, &files, count)?,
-        There::Keep(found) => keep::read(&mut reading, found, count)?,
-        There::OneNote(sections) => onenote::read(&mut reading, &sections, count)?,
+    let read = match there {
+        There::Folder(found) => markdown::read(&mut reading, found, count),
+        There::Evernote(files) => evernote::read(&mut reading, &files, count),
+        There::Keep(found) => keep::read(&mut reading, found, count),
+        There::OneNote(sections) => onenote::read(&mut reading, &sections, count),
     };
-    reading.stopped()?;
+    let notes = read.and_then(|notes| reading.stopped().map(|()| notes)).inspect_err(|_| reading.taker.take_back())?;
     let total = notes.len();
     count(total, total, "");
     Ok(ReadNotes { notes, problems: reading.problems })

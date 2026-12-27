@@ -1,8 +1,9 @@
-//! The pictures and files of the notes read, taken into the store as the
-//! notebook's (`library/notebook.rs`): each copied with the library free,
-//! entered as a file the notebook holds, and, of a picture, the file a
-//! figure shows of it made. A file taken once in a reading is that file
-//! again, however many notes name it.
+//! The pictures and files of the notes read, taken into the library
+//! (`library/notebook.rs`): each copied into the store with the library free,
+//! entered, and, of a picture, the file a figure shows of it made. A file
+//! taken once in a reading is that file again, however many notes name it.
+//! Where the reading does not come to its end, what it brought is taken out
+//! again (`take_back`).
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -42,11 +43,13 @@ pub(super) struct Taker<'a> {
     dir: PathBuf,
     /// What was taken in this reading, by where it lay.
     by_path: HashMap<PathBuf, HeldFile>,
+    /// The files that the library had not before this reading, by their hashes.
+    new: Vec<String>,
 }
 
 impl<'a> Taker<'a> {
     pub(super) fn new(library: &'a Mutex<Library>, dir: PathBuf) -> Self {
-        Taker { library, dir, by_path: HashMap::new() }
+        Taker { library, dir, by_path: HashMap::new(), new: Vec::new() }
     }
 
     /// Takes the file at `path` into the store, with what it says of
@@ -91,6 +94,7 @@ impl<'a> Taker<'a> {
 
     fn enter(&mut self, taken: &files::Taken, facts: Facts) -> Result<HeldFile, String> {
         let mut library = self.library.lock().unwrap_or_else(PoisonError::into_inner);
+        let before = library.files.files().len();
         let file = library
             .notebook_take(std::slice::from_ref(taken))
             .map_err(|e| e.to_string())?
@@ -101,7 +105,18 @@ impl<'a> Taker<'a> {
             tracing::warn!(%error, hash = file.hash, "what a figure shows of a file of a note brought in could not be made");
             None
         });
+        // A file the library had not is entered after those it has.
+        self.new.extend(library.files.files()[before..].iter().map(|record| record.hash.clone()));
         Ok(HeldFile { file, shown, facts })
+    }
+
+    /// Takes the files that this reading brought out of the library again,
+    /// where no note is made of what was read.
+    pub(super) fn take_back(&self) {
+        let mut library = self.library.lock().unwrap_or_else(PoisonError::into_inner);
+        if let Err(error) = library.remove_files(&self.new, false) {
+            tracing::warn!(%error, "the files of a reading that was stopped could not be taken out of the library");
+        }
     }
 }
 

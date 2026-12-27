@@ -557,6 +557,9 @@ fn a_reading_is_stopped_between_notes() {
     .unwrap_err();
     assert_eq!(error.kind(), tools::STOPPED);
     assert_eq!(told.iter().map(|t| (t.0, t.1)).collect::<Vec<_>>(), [(0, 3), (1, 3)]);
+    // Nothing of what was read so far is left among the files.
+    let left: Vec<String> = s.library.lock().unwrap().file_views().into_iter().map(|f| f.name).collect();
+    assert_eq!(left, Vec::<String>::new());
 
     // Read to its end, it says so.
     let mut told: Vec<(usize, usize)> = Vec::new();
