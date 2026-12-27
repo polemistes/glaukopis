@@ -595,7 +595,7 @@
               >
                 <Map size={13} />
               </IconButton>
-            {:else if file.exists && file.kind === 'picture'}
+            {:else if file.exists && file.kind === 'picture' && fileEnding(file.path) !== 'svg'}
               <IconButton
                 label={t('files-read-text')}
                 size="sm"

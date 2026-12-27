@@ -42,6 +42,7 @@ import { t } from '$lib/i18n';
 import { pagesItems } from '$lib/notebook/pdf-pages.svelte';
 import type { MenuItem } from '$lib/ui/menu.svelte';
 import { notifyError, notifyOk } from '$lib/ui/toast.svelte';
+import { fileEnding } from '$lib/util/file-name';
 import { anyProject, tabsItems } from '$lib/sides/show';
 import { copyWithoutItems } from '../tools/copy-without.svelte';
 import { openLabel, openStored, typeOf } from '../tools/open-with.svelte';
@@ -262,12 +263,17 @@ function typeTools(file: FileView, host: ToolsHost): FileTool[] {
       ];
     case 'picture':
       return [
-        {
-          id: 'map',
-          label: t('files-read-into'),
-          icon: MapIcon,
-          run: () => host.dialog('map', file),
-        },
+        // A drawing has no pixels to be read.
+        ...(fileEnding(file.path) === 'svg'
+          ? []
+          : [
+              {
+                id: 'map',
+                label: t('files-read-into'),
+                icon: MapIcon,
+                run: () => host.dialog('map', file),
+              },
+            ]),
         {
           id: 'without-details',
           label: t('files-without-details'),

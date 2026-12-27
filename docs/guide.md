@@ -4333,7 +4333,7 @@ before the file itself.
 **Import the text as a map…** reads the text of a PDF or of an image, as
 text read from a scan is (see *Text in scans and images*), into a document
 you choose, or a new one named after the file: an image is read as a PDF of
-one page.
+one page. A drawing (SVG) has no pixels to be read, and does not have it.
 
 **Open with…** asks which program to open the file in. On Linux and Windows
 the system asks in its own window, which opens the file and keeps your

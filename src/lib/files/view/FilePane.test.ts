@@ -130,6 +130,19 @@ describe('the pane of a file', () => {
     expect(vi.mocked(ocrLook)).toHaveBeenCalledTimes(2);
   });
 
+  it('offers to read the text of an image, but not of a drawing, which has no pixels to read', () => {
+    store.shown.set('scan', view('scan', [], 'picture', 'scan.png'));
+    store.shown.set('drawing', view('drawing', [], 'picture', 'three circles.svg'));
+    const offers = (hash: string) => {
+      const { target, done } = pane(hash);
+      const there = !!target.querySelector('[data-action="map"]');
+      done();
+      return there;
+    };
+    expect(offers('scan')).toBe(true);
+    expect(offers('drawing')).toBe(false);
+  });
+
   it('offers to find the reference of a file that belongs to none, beside assigning it', () => {
     store.shown.set('a', view('a', []));
     const { target, done } = pane('a');
