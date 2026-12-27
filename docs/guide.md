@@ -4084,7 +4084,8 @@ Glaukopis runs, and so do the collections folded in the list.
 publication. Other fields are added from **Add field**. The entry as it
 stands in the file can be seen and changed with **Edit the source…**, in the
 menu of a reference, by those who want to. That menu is the same under the right
-button in the list and at the head of the pane of a reference.
+button in the list, at the head of the pane of a reference, and beside a document, where it
+begins with **Edit reference** and **Show file**.
 
 **Sentence case**, the button at the title, puts an English title into small letters, as APA,
 IEEE and Harvard want it: all but its first word, the first after a colon, and what stands
@@ -5654,7 +5655,8 @@ changed.
   element, or drop the file on the element, in the text, in the outline or on
   its box in the diagram: the one that lights up takes it. Dropped on the bar
   of a side, or beside the elements, it goes into the element in view. A file that is among
-  your files already is dragged there from the list of files beside the document in the same way.
+  your files already is dragged there from the list of files beside the document in the same way. Images
+  and documents that are dragged together are both taken.
 - Among the documents, **Import a document…**, or drop the file
   there. The document is named by the title in the file, or after the file.
 

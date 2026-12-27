@@ -195,6 +195,13 @@ try {
   check('the list shows All, with the search emptied, and what came is selected', (await chosen()) === 'All' && (await searched()) === '', `${await chosen()} / ${await searched()}`);
   check('the pane is still at the references', (await tab()) === 'references', await tab());
   await app.screenshot('pane-adding-4-bib');
+  // The menu that references have in their own list, and before it what is done with one here.
+  await app.exec(`const r = document.querySelector('.panel [role="option"]'); const b = r.getBoundingClientRect(); r.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, button: 2, clientX: b.left + 40, clientY: b.top + 10 }));`);
+  await app.waitFor('.menu [role^="menuitem"]', 5000);
+  const offered = await app.exec(`return [...document.querySelectorAll('.menu [role^="menuitem"]')].map((e) => e.textContent.trim())`);
+  await app.screenshot('pane-adding-4-menu');
+  check('its menu has all that can be done with references', ['Copy', 'Export…', 'Delete'].every((one) => offered.some((it) => it.startsWith(one))), offered.join(' | '));
+  await app.press('Escape');
 
   // ---- an image dropped on the references ----
   await app.clickText('.panel [role="radio"]', 'Cited');

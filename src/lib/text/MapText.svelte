@@ -33,7 +33,7 @@
   import { editorUi, hooksOf, viewsByDom } from '$lib/editor/base/ui.svelte';
   import { citationLabel } from '$lib/editor/base/references.svelte';
   import { numbering, pointerText } from '$lib/figures/numbering.svelte';
-  import { imagesDragged } from '$lib/files/dragged';
+  import { besidesImages, imagesDragged } from '$lib/files/dragged';
   import { pictures } from '$lib/files/pictures.svelte';
   import { jumpAsked, takeJump, type Jump } from '$lib/search/everything.svelte';
   import SearchBar from '$lib/search/SearchBar.svelte';
@@ -1735,6 +1735,7 @@
         (p.kind === 'elements' && takes(p.data as ElementsPayload)) ||
         imagesDragged(p).length > 0 ||
         p.kind === 'references',
+      leaves: besidesImages,
       ondrop,
       onover: (e) => {
         drop = e && !amongElements(e.payload) ? targetAt(e) : null;

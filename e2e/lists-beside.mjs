@@ -9,7 +9,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { App, sleep } from './harness.mjs';
+import { App, Key, sleep } from './harness.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const checks = [];
@@ -295,6 +295,18 @@ try {
   const asked = await app.exec(`return document.querySelector('dialog[open] h2')?.textContent ?? ''`);
   await app.screenshot('lists-beside-5-document');
   check('a document of the files dragged onto an element is brought into that', /Bread/.test(asked), asked);
+  await app.clickText('dialog[open] footer button', 'Cancel');
+  await app.waitGone('dialog[open]', 3000);
+  // An image and a document together: the image is in the text, and the document is brought in.
+  const had = await app.count('.text-view figure');
+  await app.click(`[data-file-list] [data-hash="${owl}"]`);
+  await app.cmd('POST', '/actions', { actions: [{ type: 'key', id: 'held', actions: [{ type: 'keyDown', value: Key.Control }] }] });
+  await app.click(`[data-file-list] [data-hash="${brought}"]`);
+  await app.cmd('POST', '/actions', { actions: [{ type: 'key', id: 'held', actions: [{ type: 'keyUp', value: Key.Control }] }] });
+  await app.drag(`[data-file-list] [data-hash="${brought}"] [data-cell="name"]`, '.text-view .section .prose p');
+  await app.waitFor('dialog[open] [data-fact="parts"]', 20000);
+  check('an image and a document dragged together are both taken', (await app.count('.text-view figure')) === had + 1, `${had} ${await app.count('.text-view figure')}`);
+  await app.screenshot('lists-beside-6-both');
   await app.clickText('dialog[open] footer button', 'Cancel');
   await app.waitGone('dialog[open]', 3000);
   await press('References', 'Ovens');

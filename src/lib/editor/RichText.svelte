@@ -76,7 +76,7 @@
   import { CitationView, FootnoteView, noteNumbers, PageBreakView } from './views.svelte';
   import { saysForm } from '$lib/project/model/form';
   import { RefMarkView } from './refmarks';
-  import { imagesDragged } from '$lib/files/dragged';
+  import { besidesImages, imagesDragged } from '$lib/files/dragged';
   import { pictures } from '$lib/files/pictures.svelte';
   import { HeldFileView } from '$lib/figures/file-view';
   import { pastedPage, pastedPaths } from '$lib/shell/paste';
@@ -831,6 +831,7 @@
       imagesDragged(p).length > 0 ||
       !!holder.drops?.accepts.includes(p.kind),
     disabled: kind !== 'body' || !!seenAt,
+    leaves: besidesImages,
     ondrop: (event) => {
       if (!view) return;
       const at = view.posAtCoords({ left: event.x, top: event.y });

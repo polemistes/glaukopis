@@ -1,5 +1,4 @@
 <script lang="ts">
-  import Copy from '@lucide/svelte/icons/copy';
   import Eye from '@lucide/svelte/icons/eye';
   import { libraryGet } from '$lib/api/library';
   import { showFile } from '$lib/sides/show';
@@ -11,10 +10,9 @@
   import type { Summary } from '$lib/api/library';
   import { t } from '$lib/i18n';
   import { addingItems } from '$lib/references/adding';
-  import { copyReferences } from '$lib/references/copying';
   import ReferenceList from '$lib/references/shown/ReferenceList.svelte';
-  import { editReference, newReference } from '$lib/references/references.svelte';
-  import { keysFor } from '$lib/shell/keys.svelte';
+  import { referenceItems } from '$lib/references/doing/reference-items';
+  import { editReference, editSource, newReference } from '$lib/references/references.svelte';
   import { library, search, sortEntries } from '$lib/references/library.svelte';
   import EmptyState from '$lib/ui/EmptyState.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';
@@ -120,6 +118,7 @@
     );
   }
 
+  /** The menu that references have everywhere, and before it what is done with one here. */
   async function context(event: MouseEvent, entries: Summary[]) {
     const one = entries.length === 1 ? entries[0] : null;
     // A work's files that can be shown, beside the map: one item each, named where there are several.
@@ -134,12 +133,6 @@
       ...(one
         ? [{ label: t('project-edit-reference'), action: () => void editReference(one.id) }]
         : []),
-      {
-        label: t('project-copy'),
-        icon: Copy,
-        shortcut: keysFor('library-copy'),
-        action: () => void copyReferences(entries.map((e) => e.id)),
-      },
       ...files.map((f) => ({
         label:
           files.length === 1
@@ -148,6 +141,12 @@
         icon: Eye,
         action: () => showFile(f.hash),
       })),
+      ...(one ? [{ kind: 'separator' as const }] : []),
+      ...referenceItems(entries, {
+        gone: () => (selection = []),
+        made: (id) => arrive('references', [id]),
+        editSource: (id) => void editSource(id),
+      }),
     ]);
   }
 </script>

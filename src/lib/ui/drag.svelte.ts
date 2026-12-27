@@ -29,6 +29,8 @@ export interface DropEvent {
 export interface DropTargetOptions {
   accepts: string[] | ((payload: DragPayload) => boolean);
   ondrop: (event: DropEvent) => void;
+  /** What of it the target does not take: a target around it that takes such has that. */
+  leaves?: (payload: DragPayload) => DragPayload | null;
   /** Called while something acceptable is over the target, and with null when it leaves. */
   onover?: (event: DropEvent | null) => void;
   disabled?: boolean;
@@ -94,6 +96,18 @@ function eventFor(target: HTMLElement): DropEvent {
     alone: drag.alone,
     target,
   };
+}
+
+/** Something is let go of over a target, which takes it; what it leaves goes to one around it. */
+function letGo(target: HTMLElement, event: DropEvent) {
+  const options = targets.get(target);
+  const around: HTMLElement[] = [];
+  for (let el = target.parentElement; el; el = el.parentElement)
+    if (targets.has(el)) around.push(el);
+  options?.ondrop(event);
+  const left = options?.leaves?.(event.payload);
+  const next = left && around.find((el) => targets.has(el) && accepts(targets.get(el)!, left));
+  if (next) letGo(next, { ...event, payload: left, target: next });
 }
 
 function setOver(next: HTMLElement | null) {
@@ -169,7 +183,7 @@ export function startDrag(
     if (dropped && target && p) {
       const e = eventFor(target);
       setOver(null);
-      targets.get(target)?.ondrop(e);
+      letGo(target, e);
       taken = true;
     } else {
       setOver(null);
@@ -252,7 +266,7 @@ export function outsideDrop(payload: DragPayload, x: number, y: number): boolean
   const event = target ? eventFor(target) : null;
   outsideLeave();
   if (!target || !event) return false;
-  targets.get(target)?.ondrop(event);
+  letGo(target, event);
   return true;
 }
 

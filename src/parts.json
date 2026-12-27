@@ -255,7 +255,7 @@
       "spelling.svelte.ts"
     ],
     "languages": ["LanguagePackages.svelte", "LanguageRows.svelte", "languages.ts"],
-    "references/doing": ["citing.svelte.ts", "reference-items.ts"],
+    "references/doing": ["actions.ts", "citing.svelte.ts", "reference-items.ts"],
     "search": [
       "FoundList.svelte",
       "SearchBar.svelte",

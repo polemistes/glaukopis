@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { save } from '@tauri-apps/plugin-dialog';
   import { onMount, tick, untrack } from 'svelte';
   import { shortcuts } from '$lib/shell/keys.svelte';
   import ArrowDownUp from '@lucide/svelte/icons/arrow-down-up';
@@ -15,32 +14,19 @@
   import Search from '@lucide/svelte/icons/search';
   import SearchX from '@lucide/svelte/icons/search-x';
   import X from '@lucide/svelte/icons/x';
-  import {
-    collectionAdd,
-    collectionList,
-    collectionRemove,
-    libraryExport,
-    libraryRemove,
-    type Collection,
-    type Summary,
-  } from '$lib/api/library';
+  import type { Collection, Summary } from '$lib/api/library';
   import { t } from '$lib/i18n';
   import { dropTarget } from '$lib/ui/drag.svelte';
   import FileReader from '$lib/files/view/FileReader.svelte';
-  import { files as filesState } from '$lib/files/store.svelte';
-  import { giveFiles, useSaid } from '$lib/files/tools/doing.svelte';
+  import { giveFiles } from '$lib/files/tools/doing.svelte';
   import type { ReferencesShown, SortKey } from '$lib/api/arrangement';
   import { library, search, sortEntries } from '$lib/references/library.svelte';
   import { noFilters } from '$lib/sides/lists';
   import Button from '$lib/ui/Button.svelte';
-  import { ask } from '$lib/ui/confirm.svelte';
   import EmptyState from '$lib/ui/EmptyState.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';
   import { openContextMenu, openMenu, type MenuItem } from '$lib/ui/menu.svelte';
   import Spinner from '$lib/ui/Spinner.svelte';
-  import { notifyError, notifyOk } from '$lib/ui/toast.svelte';
-  import { safeFileName } from '$lib/util/file-name';
-  import { citing } from '$lib/references/doing/citing.svelte';
   import ListRoom from '$lib/files/view/ListRoom.svelte';
   import FilterPopover from './FilterPopover.svelte';
   import { activeFilters, applyFilters } from './filters';
@@ -49,12 +35,12 @@
   import ReferencePane from './ReferencePane.svelte';
   import { addingItems } from '$lib/references/adding';
   import {
-    duplicateReference,
     editSource as openSource,
     importDropped,
     importFile,
     newReference,
   } from '$lib/references/references.svelte';
+  import { exportReferences, removeReferences } from '$lib/references/doing/actions';
   import { collectionItems, referenceItems } from '$lib/references/doing/reference-items';
 
   interface Props {
@@ -150,85 +136,7 @@
   }
 
   async function remove(entries: Summary[]) {
-    if (!entries.length) return;
-    const one = entries.length === 1 ? entries[0] : null;
-    const files = entries.reduce((n, e) => n + e.attachments, 0);
-    const projects = citing.count(entries.map((e) => e.id));
-    const message = one
-      ? t('library-delete-one-message', { projects })
-      : t('library-delete-many-message', { projects });
-    // What goes with them, where it is asked to: the files that no other reference has.
-    if (files) await filesState.load();
-    const ids = new Set(entries.map((e) => e.id));
-    const theirs = filesState.files.filter(
-      ({ references }) => references.length && references.every((r) => ids.has(r.id)),
-    );
-    // The files stay among the files of the library, unless they are asked to go too.
-    const answer = await ask({
-      title: one
-        ? t('library-delete-one-title', { name: one.title || one.key })
-        : t('library-delete-many-title', { count: entries.length }),
-      message: files
-        ? `${message}\n\n${[t('library-delete-files', { files }), ...useSaid(theirs)].join(' ')}`
-        : message,
-      confirm: files ? t('library-delete-keep-files') : t('common-delete'),
-      alternative: files ? t('files-remove-with-files') : undefined,
-      // Where there are files, what Enter chooses keeps them, and is not marked as what loses most.
-      danger: !files,
-    });
-    if (answer === 'cancel') return;
-    try {
-      await citing.keep([...ids]);
-      await libraryRemove([...ids], answer === 'alternative');
-      library.forget([...ids]);
-      // A chapter whose book was deleted has been given what it had from the book.
-      void library.reload();
-      showing.selection = [];
-      // The files that were theirs are unassigned now, or gone.
-      if (files) void filesState.reload();
-    } catch (error) {
-      notifyError(t('library-delete-failed'), error);
-    }
-  }
-
-  async function addTo(collection: string, ids: string[]) {
-    try {
-      const n = await collectionAdd(collection, ids);
-      library.setCollections(await collectionList());
-      const name = library.collection(collection)?.name ?? '';
-      notifyOk(
-        n
-          ? t('library-collection-added', { count: n, name })
-          : t('library-collection-already', { name }),
-      );
-    } catch (error) {
-      notifyError(t('library-not-done'), error);
-    }
-  }
-
-  async function removeFrom(collection: string, ids: string[]) {
-    try {
-      await collectionRemove(collection, ids);
-      library.setCollections(await collectionList());
-      showing.selection = [];
-    } catch (error) {
-      notifyError(t('library-not-done'), error);
-    }
-  }
-
-  async function exportEntries(ids: string[] | null, name: string) {
-    const path = await save({
-      title: t('library-export-title'),
-      defaultPath: `${safeFileName(name, t('library-export-file-library'))}.bib`,
-      filters: [{ name: 'BibLaTeX', extensions: ['bib'] }],
-    });
-    if (!path) return;
-    try {
-      const n = await libraryExport(path, ids);
-      notifyOk(t('library-exported', { count: n }));
-    } catch (error) {
-      notifyError(t('library-export-failed'), error);
-    }
+    if (await removeReferences(entries)) showing.selection = [];
   }
 
   /** What is said of the reference in view, which may have something that is not saved yet. */
@@ -240,21 +148,13 @@
     if (saved) pane?.takeUpAnew(saved);
   }
 
-  async function duplicate(id: string) {
-    const added = await duplicateReference(id, collectionId);
-    if (added) showing.selection = [added.id];
-  }
-
   /** The one menu of references, in the list and at the head of what is said of one. */
   const itemsOf = (entries: Summary[]) =>
     referenceItems(entries, {
       collection: collection ?? null,
-      addTo,
-      removeFrom,
-      exportAs: exportEntries,
-      duplicate,
+      gone: () => (showing.selection = []),
+      made: (id) => (showing.selection = [id]),
       editSource,
-      remove,
     });
 
   function addMenu(event: MouseEvent) {
@@ -284,7 +184,7 @@
           icon: FileDown,
           disabled: !scoped.length,
           action: () =>
-            exportEntries(
+            exportReferences(
               collection ? scoped.map((e) => e.id) : null,
               collection?.name ?? t('library-export-file-library'),
             ),
@@ -501,13 +401,9 @@
             <Button
               disabled={!library.collections.length}
               onclick={(e) =>
-                openMenu(
-                  e.currentTarget as HTMLElement,
-                  collectionItems(showing.selection, addTo),
-                  {
-                    align: 'start',
-                  },
-                )}
+                openMenu(e.currentTarget as HTMLElement, collectionItems(showing.selection), {
+                  align: 'start',
+                })}
             >
               {t('library-add-to-collection')}
             </Button>

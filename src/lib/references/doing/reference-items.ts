@@ -1,8 +1,8 @@
 /**
- * What can be done with references: the one menu they have, in the list and
- * at the head of what is said of one (`library/ReferencePane.svelte`). What belongs to
- * one reference alone is there for one, and the rest for as many as are
- * chosen. What the view does itself it hands in.
+ * What can be done with references: the one menu they have, in the list, at the
+ * head of what is said of one (`library/ReferencePane.svelte`) and beside a
+ * document (`project/ReferencePanel.svelte`). What belongs to one reference
+ * alone is there for one, and the rest for as many as are chosen.
  */
 
 import Code from '@lucide/svelte/icons/code';
@@ -20,29 +20,31 @@ import {
   type Summary,
 } from '$lib/api/library';
 import { t } from '$lib/i18n';
-import { copyOut, copyReferences } from '../copying';
-import { library } from '../library.svelte';
+import { copyOut, copyReferences } from '$lib/references/copying';
+import { library } from '$lib/references/library.svelte';
+import { duplicateReference } from '$lib/references/references.svelte';
 import { keysFor } from '$lib/shell/keys.svelte';
 import type { MenuItem } from '$lib/ui/menu.svelte';
 import { notifyError } from '$lib/ui/toast.svelte';
 import { treeMenu } from '$lib/ui/tree-menu';
+import { addToCollection, exportReferences, removeReferences, takeFromCollection } from './actions';
 
 /** What the menu asks of the view it is opened in. */
 export interface ReferenceActions {
   /** The collection the list shows, which references can be taken out of. */
-  collection: Collection | null;
-  addTo: (collection: string, ids: string[]) => void;
-  removeFrom: (collection: string, ids: string[]) => void;
-  /** Written to a file, which is called so until it is called something else. */
-  exportAs: (ids: string[], name: string) => void;
-  duplicate: (id: string) => void;
+  collection?: Collection | null;
+  /** Those that were chosen are not in what is shown any more. */
+  gone: () => void;
+  /** Another was made of one. */
+  made: (id: string) => void;
   editSource: (id: string) => void;
-  remove: (entries: Summary[]) => void;
 }
 
 /** The collections that references can be put into. */
-export function collectionItems(ids: string[], addTo: ReferenceActions['addTo']): MenuItem[] {
-  return treeMenu(library.collections, (c) => ({ action: () => addTo(c.id, ids) }));
+export function collectionItems(ids: string[]): MenuItem[] {
+  return treeMenu(library.collections, (c) => ({
+    action: () => void addToCollection(c.id, ids),
+  }));
 }
 
 async function openFirstFile(id: string) {
@@ -58,8 +60,8 @@ async function openFirstFile(id: string) {
 export function referenceItems(entries: Summary[], view: ReferenceActions): MenuItem[] {
   const ids = entries.map((e) => e.id);
   const one = entries.length === 1 ? entries[0] : null;
-  const { collection } = view;
-  const collections = collectionItems(ids, view.addTo);
+  const { collection = null } = view;
+  const collections = collectionItems(ids);
   const opening: MenuItem[] = one?.attachments
     ? [
         {
@@ -77,7 +79,9 @@ export function referenceItems(entries: Summary[], view: ReferenceActions): Menu
           icon: FolderMinus,
           // What is shown of the collections within it is taken out of them, not of this one.
           disabled: !ids.some((id) => collection.entries.includes(id)),
-          action: () => view.removeFrom(collection.id, ids),
+          action: async () => {
+            if (await takeFromCollection(collection.id, ids)) view.gone();
+          },
         },
       ]
     : [];
@@ -92,7 +96,13 @@ export function referenceItems(entries: Summary[], view: ReferenceActions): Menu
   const editing: MenuItem[] = one
     ? [
         { kind: 'separator' },
-        { label: t('library-pane-duplicate'), action: () => view.duplicate(one.id) },
+        {
+          label: t('library-pane-duplicate'),
+          action: async () => {
+            const added = await duplicateReference(one.id, collection?.id);
+            if (added) view.made(added.id);
+          },
+        },
         {
           label: t('library-pane-edit-source'),
           icon: Code,
@@ -129,7 +139,7 @@ export function referenceItems(entries: Summary[], view: ReferenceActions): Menu
     {
       label: one ? t('library-export-one') : t('library-export-many', { count: entries.length }),
       icon: FileDown,
-      action: () => view.exportAs(ids, one ? one.key : t('library-export-file-references')),
+      action: () => void exportReferences(ids, one ? one.key : t('library-export-file-references')),
     },
     ...editing,
     { kind: 'separator' },
@@ -138,7 +148,9 @@ export function referenceItems(entries: Summary[], view: ReferenceActions): Menu
       icon: Trash2,
       danger: true,
       shortcut: keysFor('tree-delete'),
-      action: () => view.remove(entries),
+      action: async () => {
+        if (await removeReferences(entries)) view.gone();
+      },
     },
   ];
 }

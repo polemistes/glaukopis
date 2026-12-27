@@ -18,6 +18,14 @@ export function imagesDragged({ kind, data }: DragPayload): string[] {
     : hashes.filter((hash) => files.get(hash)?.kind === 'picture');
 }
 
+/** What is dragged along with images, for one who takes the images; nothing where that is all, or no image is among it. */
+export function besidesImages(payload: DragPayload): DragPayload | null {
+  const images = imagesDragged(payload);
+  if (!images.length) return null;
+  const others = (payload.data as string[]).filter((hash) => !images.includes(hash));
+  return others.length ? { ...payload, data: others } : null;
+}
+
 /** The files of the library that are dragged and are read as documents, as those that are dropped from the desktop are. */
 export function documentsDragged({ kind, data }: DragPayload): FileView[] {
   if (kind !== FILES_DRAGGED) return [];

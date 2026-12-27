@@ -1,5 +1,30 @@
 import { describe, expect, it, vi } from 'vitest';
-import { outsidePoint } from './drag.svelte';
+import { dropTarget, outsideDrop, outsidePoint } from './drag.svelte';
+
+describe('what is let go of on a place within another', () => {
+  it('is taken there, and what that leaves by the place around it that takes such', () => {
+    document.body.innerHTML = '<div id="side"><div id="bar"><p id="text"></p></div></div>';
+    const el = (id: string) => document.getElementById(id)!;
+    const took: string[] = [];
+    const takes = (id: string, letters: string) => ({
+      accepts: ({ data }: { data: unknown }) => (data as string).includes(letters),
+      ondrop: (e: { payload: { data: unknown } }) => void took.push(`${id} ${e.payload.data}`),
+    });
+    const targets = [
+      dropTarget(el('side'), takes('side', 'd')),
+      dropTarget(el('bar'), takes('bar', 'x')),
+      dropTarget(el('text'), {
+        ...takes('text', 'i'),
+        leaves: (p) => ({ ...p, data: (p.data as string).replace('i', '') }),
+      }),
+    ];
+    Object.assign(document, { elementFromPoint: () => el('text') });
+    outsideDrop({ kind: 'letters', data: 'id', label: '' }, 1, 1);
+    expect(took).toEqual(['text id', 'side d']);
+    targets.forEach((target) => target.destroy());
+    Reflect.deleteProperty(document, 'elementFromPoint');
+  });
+});
 
 describe('a file dragged in from outside the window', () => {
   it('is where the pointer is, on a screen that is scaled, by the zoom of the page alone on Linux', () => {

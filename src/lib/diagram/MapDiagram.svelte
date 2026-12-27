@@ -13,7 +13,7 @@
   import type { KeyAction } from '$lib/editor/base/ui.svelte';
   import { numbering } from '$lib/figures/numbering.svelte';
   import { settings as writerSettings } from '$lib/state/settings.svelte';
-  import { imagesDragged } from '$lib/files/dragged';
+  import { besidesImages, imagesDragged } from '$lib/files/dragged';
   import { pictures } from '$lib/files/pictures.svelte';
   import { t } from '$lib/i18n';
   import { keyLabel, keysFor } from '$lib/shell/keys.svelte';
@@ -1267,6 +1267,7 @@
         !holdsThis(p.data as ElementsPayload)) ||
       p.kind === 'references' ||
       imagesDragged(p).length > 0,
+    leaves: besidesImages,
     ondrop,
     // What stands on this map is shown held where the pointer is: no label is wanted beside it.
     quiet: (p) =>
