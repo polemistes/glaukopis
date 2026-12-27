@@ -33,6 +33,7 @@
   import IconButton from '$lib/ui/IconButton.svelte';
   import { openContextMenu } from '$lib/ui/menu.svelte';
   import Segmented from '$lib/ui/Segmented.svelte';
+  import { comesTo } from '$lib/ui/rows';
   import type { Project } from './model/project.svelte';
   import { arrivals, arrive, dropOnList } from './pane-adding.svelte';
 
@@ -285,6 +286,10 @@
         aria-label={t('project-pictures')}
         tabindex="0"
         {onkeydown}
+        {@attach comesTo(
+          () => list,
+          () => selected,
+        )}
       >
         {#each shown as row (row.hash)}
           {@const said = row.picture?.alt ?? ''}
@@ -438,6 +443,10 @@
   .row[aria-selected='true'] {
     background: var(--accent-soft);
     border-bottom-color: transparent;
+  }
+  .list:focus-visible:not(:has([aria-selected='true'])) {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: -2px;
   }
   .list:focus-visible .row[aria-selected='true'] {
     box-shadow: inset 2px 0 0 var(--accent);

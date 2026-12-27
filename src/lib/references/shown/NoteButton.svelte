@@ -13,15 +13,18 @@
     size?: number;
     /** Shown though there is nothing written, and the pointer elsewhere. */
     always?: boolean;
+    /** Whether Tab comes to it: in a list, that of the row that is selected alone. */
+    reach?: boolean;
   }
 
-  let { id, size = 13, always = false }: Props = $props();
+  let { id, size = 13, always = false, reach = true }: Props = $props();
 
   const has = $derived(hasNotes(id));
 </script>
 
 <button
   type="button"
+  tabindex={reach ? 0 : -1}
   class="note-button"
   class:has
   class:always

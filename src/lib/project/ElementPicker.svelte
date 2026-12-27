@@ -9,6 +9,7 @@
   import Dialog from '$lib/ui/Dialog.svelte';
   import TextField from '$lib/ui/TextField.svelte';
   import { tooltip } from '$lib/ui/tooltip';
+  import { comesTo } from '$lib/ui/rows';
   import { PROJECT } from './model/types';
   import { findElements, picker, pickRows, type Picking } from './picker.svelte';
 
@@ -122,6 +123,10 @@
         aria-label={t('project-pick-find')}
         data-autofocus
         {oninput}
+        {@attach comesTo(
+          () => listEl,
+          () => chosen,
+        )}
       >
         {#snippet leading()}<Search size={14} />{/snippet}
       </TextField>

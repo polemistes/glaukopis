@@ -14,6 +14,7 @@
   import { t } from '$lib/i18n';
   import Button from '$lib/ui/Button.svelte';
   import Dialog from '$lib/ui/Dialog.svelte';
+  import { comesTo } from '$lib/ui/rows';
   import { forChoosing } from './order';
   import { KIND_ICONS, files } from '../store.svelte';
   import { fileLabel, fileMatches } from './doing.svelte';
@@ -105,6 +106,10 @@
         spellcheck="false"
         data-autofocus
         {onkeydown}
+        {@attach comesTo(
+          () => list,
+          () => shown[at],
+        )}
       />
     </div>
     <div

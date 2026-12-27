@@ -170,6 +170,7 @@
       .map((r) => entries.of(r.id, r.modified)?.text ?? referenceWords(r))
       .join('\n');
   }
+  const uid = $props.id();
   const focused = $derived(selection.length ? selection[selection.length - 1] : null);
 
   // The list is scrolled as it was left when it is made again.
@@ -456,6 +457,9 @@
   role="listbox"
   aria-label={label ?? t('files-all')}
   aria-multiselectable="true"
+  aria-activedescendant={focused && visible.some((f) => f.hash === focused)
+    ? `${uid}-${focused}`
+    : undefined}
   tabindex="0"
   data-file-list
   data-mode={mode}
@@ -539,6 +543,7 @@
         {@const where = used(file)}
         <!-- svelte-ignore a11y_click_events_have_key_events -->
         <div
+          id="{uid}-{file.hash}"
           class="item"
           class:selected={selected.has(file.hash)}
           class:missing={!file.exists}
@@ -716,6 +721,11 @@
   }
   .item.selected {
     background: var(--accent-soft);
+  }
+  /* The focus is seen at what is selected; where nothing in view is, on the list. */
+  .list:focus-visible:not(:has(.item.selected)) {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: -2px;
   }
   .list:focus-visible .item.selected {
     box-shadow: inset 2px 0 0 var(--accent);

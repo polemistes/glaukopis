@@ -16,6 +16,7 @@
   import { keyLabel } from '$lib/shell/keys.svelte';
   import type { Project } from '$lib/project/model/project.svelte';
   import Popover from '$lib/ui/Popover.svelte';
+  import { comesTo } from '$lib/ui/rows';
   import { numbering, pointerText } from './numbering.svelte';
   import type { Pointed } from '$lib/project/model/labels';
   import { pictures } from '$lib/files/pictures.svelte';
@@ -154,6 +155,10 @@
         spellcheck="false"
         autocomplete="off"
         {onkeydown}
+        {@attach comesTo(
+          () => list,
+          () => rows[active],
+        )}
       />
     </div>
 

@@ -14,6 +14,7 @@
   import { library, search, sortEntries } from '$lib/references/library.svelte';
   import Button from '$lib/ui/Button.svelte';
   import Dialog from '$lib/ui/Dialog.svelte';
+  import { comesTo } from '$lib/ui/rows';
 
   interface Props {
     title?: string;
@@ -87,6 +88,10 @@
           spellcheck="false"
           data-autofocus
           {onkeydown}
+          {@attach comesTo(
+            () => list,
+            () => shown[at],
+          )}
         />
       </div>
       <div

@@ -35,6 +35,7 @@
     ongive,
   }: Props = $props();
 
+  const uid = $props.id();
   const ROW = 56;
   const OVERSCAN = 6;
 
@@ -147,6 +148,11 @@
 
   function onkeydown(event: KeyboardEvent) {
     if (!entries.length) return;
+    // The note of the row is opened from its button; any other key there is the list's.
+    if ((event.target as HTMLElement).closest('button')) {
+      if (event.key === 'Enter' || event.key === ' ') return;
+      viewport?.focus({ preventScroll: true });
+    }
     const current = indexOf(focused);
     let next = current;
     const page = Math.max(1, Math.floor(height / ROW) - 1);
@@ -230,6 +236,9 @@
   role="listbox"
   aria-label={label ?? t('library-references')}
   aria-multiselectable="true"
+  aria-activedescendant={focused && visible.some((e) => e.id === focused)
+    ? `${uid}-${focused}`
+    : undefined}
   tabindex="0"
   onscroll={() => {
     scrollTop = viewport!.scrollTop;
@@ -247,6 +256,7 @@
       {#each visible as entry (entry.id)}
         <!-- svelte-ignore a11y_click_events_have_key_events -->
         <div
+          id="{uid}-{entry.id}"
           class="item"
           role="option"
           tabindex="-1"
@@ -289,6 +299,11 @@
   }
   .item:hover :global(.row:not(.selected)) {
     background: var(--paper-hover);
+  }
+  /* The focus is seen at what is selected; where nothing in view is, on the list. */
+  .list:focus-visible:not(:has([aria-selected='true'])) {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: -2px;
   }
   .list:focus-visible .item[aria-selected='true'] :global(.row) {
     box-shadow: inset 2px 0 0 var(--accent);

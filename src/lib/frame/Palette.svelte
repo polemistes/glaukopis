@@ -7,6 +7,7 @@
   import { t } from '$lib/i18n';
   import { fold } from '$lib/references/library.svelte';
   import Dialog from '$lib/ui/Dialog.svelte';
+  import { comesTo } from '$lib/ui/rows';
   import { KEYS, behindDialog, keyLabel, keysFor, shortcuts } from '$lib/shell/keys.svelte';
 
   let { onclose }: { onclose: () => void } = $props();
@@ -76,6 +77,10 @@
     data-autofocus
     spellcheck="false"
     {onkeydown}
+    {@attach comesTo(
+      () => list,
+      () => shown[active],
+    )}
   />
   <ul class="list" role="listbox" bind:this={list} aria-label={t('keys-palette-title')}>
     {#each shown as c, i (c.id)}

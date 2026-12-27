@@ -10,6 +10,7 @@
   import TypeIcon from '$lib/references/TypeIcon.svelte';
   import { library, search, sortEntries } from '$lib/references/library.svelte';
   import Popover from '$lib/ui/Popover.svelte';
+  import { comesTo } from '$lib/ui/rows';
   import type { PickRequest } from './base/ui.svelte';
 
   interface Props {
@@ -139,6 +140,10 @@
         spellcheck="false"
         autocomplete="off"
         {onkeydown}
+        {@attach comesTo(
+          () => list,
+          () => results.entries[active],
+        )}
       />
     </div>
 
@@ -164,7 +169,7 @@
             </div>
             <div class="title truncate">{entry.title}</div>
           </div>
-          <NoteButton id={entry.id} />
+          <NoteButton id={entry.id} reach={i === active} />
         </div>
       {:else}
         <p class="none">

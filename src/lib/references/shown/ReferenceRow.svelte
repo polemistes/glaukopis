@@ -22,7 +22,7 @@
       <span class="authors truncate">{entry.authors || '—'}</span>
       {#if entry.year}<span class="year">{entry.year}</span>{/if}
       <span class="marks">
-        <NoteButton id={entry.id} />
+        <NoteButton id={entry.id} reach={selected} />
         {#if entry.attachments > 0}
           <span class="clip"><Paperclip size={12} /></span>
         {/if}

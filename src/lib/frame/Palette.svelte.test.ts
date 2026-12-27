@@ -68,4 +68,7 @@ it('has in view what the arrows go to', async () => {
   flushSync();
   await tick();
   expect(brought).toEqual([t('keys-close-side')]);
+  // And it is said to who hears the window read aloud, while the cursor stays in the field.
+  const said = document.querySelector('.query')!.getAttribute('aria-activedescendant')!;
+  expect(document.getElementById(said)?.textContent).toContain(t('keys-close-side'));
 });
