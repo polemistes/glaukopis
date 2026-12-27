@@ -352,7 +352,7 @@
           bind:this={pageTools}
           view={pages}
           narrow={f.narrow}
-          tuck={{ two: f.breaks, steps: f.spelling }}
+          tuck={{ two: f.breaks, steps: f.spelling, keep: f.outline }}
           {onwindow}
           middle={f.undo && f.find ? undefined : history}
         />

@@ -40,8 +40,8 @@
     view: ReturnType<typeof PagesView> | undefined;
     /** Whether how many pages there are is left out. */
     narrow?: boolean;
-    /** What of it is in More: the choice of one page or two with the window, and the steps of the zoom. */
-    tuck?: { two?: boolean; steps?: boolean };
+    /** What of it is in More: the choice of one page or two with the window, the steps of the zoom, and whether the pages are kept. */
+    tuck?: { two?: boolean; steps?: boolean; keep?: boolean };
     /** Shows the pages in a window of their own; not there where they are in one. */
     onwindow?: () => void;
     /** What the bar has between these and the sign of what there is to know: undo, redo and Find. */
@@ -203,6 +203,17 @@
       ...(tuck.two && onwindow
         ? [{ label: t('pages-window'), icon: PictureInPicture2, action: onwindow }]
         : []),
+      ...(tuck.keep
+        ? [
+            {
+              label: t('pages-keep'),
+              icon: Lock,
+              checked: kept,
+              disabled: !count,
+              action: () => view?.setKept(!kept),
+            },
+          ]
+        : []),
     ];
   }
 </script>
@@ -328,21 +339,24 @@
     {@render middle()}
   {/if}
 
-  {#if lines}
-    <span class="rule" role="separator"></span>
-    <button
-      type="button"
-      class="trouble"
-      aria-haspopup="dialog"
-      aria-label={t('pages-trouble', { count: lines })}
-      data-pages-trouble={lines}
-      use:tooltip={{ text: t('pages-trouble', { count: lines }), side: 'bottom' }}
-      onclick={(e) => (telling = e.currentTarget)}
-    >
-      <TriangleAlert size={14} />
-      <span>{lines}</span>
-    </button>
-  {/if}
+  <!-- Its place is kept where there is nothing to know, so that what stands after it is never moved. -->
+  <span class="rule" class:none={!lines} role="separator"></span>
+  <span class="place">
+    {#if lines}
+      <button
+        type="button"
+        class="trouble"
+        aria-haspopup="dialog"
+        aria-label={t('pages-trouble', { count: lines })}
+        data-pages-trouble={lines}
+        use:tooltip={{ text: t('pages-trouble', { count: lines }), side: 'bottom' }}
+        onclick={(e) => (telling = e.currentTarget)}
+      >
+        <TriangleAlert size={14} />
+        <span>{lines}</span>
+      </button>
+    {/if}
+  </span>
 
   <span class="rule" role="separator"></span>
   <button
@@ -368,22 +382,24 @@
     onadd={(added) => view?.add(added)}
   />
 
-  <span class="rule" role="separator"></span>
-  <button
-    type="button"
-    class="keep"
-    role="switch"
-    aria-checked={kept}
-    aria-label={t('pages-keep')}
-    disabled={!count}
-    data-pages-keep={kept ? 'on' : 'off'}
-    use:tooltip={narrow ? { text: t('pages-keep'), side: 'bottom' } : null}
-    onclick={() => view?.setKept(!kept)}
-  >
-    <Lock size={14} />
-    {#if !narrow}<span>{t('pages-keep')}</span>{/if}
-    <span class="track" class:on={kept} aria-hidden="true"><span class="knob"></span></span>
-  </button>
+  {#if !tuck.keep}
+    <span class="rule" role="separator"></span>
+    <button
+      type="button"
+      class="keep"
+      role="switch"
+      aria-checked={kept}
+      aria-label={t('pages-keep')}
+      disabled={!count}
+      data-pages-keep={kept ? 'on' : 'off'}
+      use:tooltip={narrow ? { text: t('pages-keep'), side: 'bottom' } : null}
+      onclick={() => view?.setKept(!kept)}
+    >
+      <Lock size={14} />
+      {#if !narrow}<span>{t('pages-keep')}</span>{/if}
+      <span class="track" class:on={kept} aria-hidden="true"><span class="knob"></span></span>
+    </button>
+  {/if}
 
   <span class="rule" role="separator"></span>
   <IconButton
@@ -487,6 +503,12 @@
     opacity: 0.4;
     cursor: default;
   }
+  /* As wide as the sign is with a number of two figures. */
+  .place {
+    flex: none;
+    min-width: calc(27px + 2ch);
+    font-variant-numeric: tabular-nums;
+  }
   .levels {
     display: inline-flex;
     align-items: center;
@@ -570,6 +592,9 @@
     height: 16px;
     margin: 0 4px;
     background: var(--line);
+  }
+  .rule.none {
+    visibility: hidden;
   }
   .told {
     display: flex;

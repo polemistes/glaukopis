@@ -433,7 +433,7 @@ row above.
 The bar is always one line. Where the side is too narrow for all of it, what
 is used least goes into **More**, one group at a time: first the marks of
 whitespace, then spelling, then **Find**, then undo and redo; then the menus
-of kinds show only the icon of the kind; last the outline. Each comes back
+of kinds show only the icon of the kind; last the outline, and **Keep page breaks** where the pages are shown. Each comes back
 as the side widens. In **More** each is a line with its name and its key,
 and does what its button does. The
 menus act where the cursor is, or on what is selected, and are greyed while

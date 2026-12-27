@@ -50,7 +50,7 @@ function setUp(
   } = {},
   props: {
     narrow?: boolean;
-    tuck?: { two?: boolean; steps?: boolean };
+    tuck?: { two?: boolean; steps?: boolean; keep?: boolean };
     onwindow?: () => void;
   } = {},
 ) {
@@ -379,6 +379,14 @@ describe('the bar while the pages are shown', () => {
     expect(switchOf(on).textContent?.trim()).toBe('');
     switchOf(on).click();
     expect(on.view.setKept).toHaveBeenCalledWith(false);
+    done();
+    const { tools, view, target } = setUp({ kept: true }, { tuck: { keep: true } });
+    expect(target.querySelector('[data-pages-keep]')).toBeNull();
+    const [item] = tools.tuckedItems();
+    if (!('action' in item)) throw new Error('nothing in More');
+    expect([item.label, item.checked]).toEqual(['Keep page breaks', true]);
+    item.action();
+    expect(view.setKept).toHaveBeenCalledWith(false);
   });
 
   it('shows what each level does beside the pages, and says so while it is shown', () => {

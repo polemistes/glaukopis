@@ -6,7 +6,8 @@
 // and redo, then the menus of kinds show their icon, then the outline's
 // button; each is found in More in its turn. Narrower still, the bar is cut
 // before its end, and Document and More stay in sight. Find chosen from More
-// opens the search. Wide again, everything is back in the bar. No errors in
+// opens the search. Wide again, everything is back in the bar. While the pages are
+// shown the sign that counts the warnings comes and goes without moving anything. No errors in
 // the page. Screenshots in e2e/output/bars-<n>-<what>.png.
 
 import { App, sleep } from './harness.mjs';
@@ -157,6 +158,41 @@ try {
     JSON.stringify(again),
   );
   await app.screenshot('bars-3-wide-again');
+
+  // ---- on the pages the sign that counts the warnings has a place of its own ----
+  await app.view('pages');
+  await app.waitFor('.pages-view canvas[data-drawn]', 20000);
+  const signed = (font) => app.exec(`window.__glaukopisPages.design(arguments[0])`, { 'styles/text/font': font });
+  const placed = async () => {
+    const left = await app.exec(
+      `return Object.fromEntries(['levels', 'add', 'keep', 'panel'].map((of) => [of, Math.round(document.querySelector('[data-pages-' + of + ']')?.getBoundingClientRect().left ?? 0)]));`,
+    );
+    return { sign: await app.exists('[data-pages-trouble]'), at: JSON.stringify({ ...left, level: (await barNow(app)).level }) };
+  };
+  for (const width of [1500, 760]) {
+    await resize(app, width);
+    const none = await placed();
+    await signed('No Such Font');
+    await app.waitFor('[data-pages-trouble]', 20000);
+    await sleep(300);
+    const one = await placed();
+    await app.screenshot(`bars-4-sign-${width}`);
+    await signed(null);
+    await app.waitGone('[data-pages-trouble]', 20000);
+    await sleep(300);
+    const gone = await placed();
+    await app.screenshot(`bars-5-no-sign-${width}`);
+    check(
+      `${width} wide, nothing in the row is moved as the sign that counts the warnings comes and goes`,
+      !none.sign && one.sign && !gone.sign && one.at === none.at && gone.at === none.at,
+      `${none.at} ${one.at} ${gone.at}`,
+    );
+  }
+  check(
+    'in the narrow side all of the row is seen, since the switch that keeps the page breaks is in More',
+    (await barNow(app)).fits && (await more(app)).includes('Keep page breaks') && !(await app.exists('[data-pages-keep]')),
+    JSON.stringify(await barNow(app)),
+  );
 
   const errors = await app.pageErrors();
   check('no errors in the page', errors.length === 0, errors.join(' | '));
