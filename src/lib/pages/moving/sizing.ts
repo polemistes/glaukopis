@@ -209,12 +209,45 @@ export function sidesOf(
   } as Record<Margin, number>;
 }
 
+const MARGINS: readonly Margin[] = ['inner', 'outer', 'top', 'foot'];
+
 /** Whether something is said of a setting: a design tells what nobody said as nothing. */
 const says = (said: Readonly<Record<string, unknown>>, name: string) =>
   said[name] !== null && said[name] !== undefined;
 
 /** Whether two lengths are the same, as near as what is dragged is told. */
 const alike = (a: number, b: number) => Math.abs(a - b) < 0.02;
+
+/**
+ * How far a box is said to be from each side for it to stand where it does, placed from the margins of its page or from
+ * its edges (`to`): from the sides that it is said from now, and from both of two where nothing says how large it is
+ * between them. How high it is may follow from what is in it, and not from where it stands: then the top alone is said.
+ */
+export function placedFrom(
+  map: On,
+  page: { width: number; height: number },
+  rect: Rect,
+  said: Readonly<Record<string, unknown>>,
+  to: unknown,
+  fills = false,
+): Partial<Record<Margin, number>> {
+  const left = map.left && said.onFacing !== 'same';
+  const [was, now] = [said.from, to].map((from) => sidesOf({ ...map, left }, page, rect, from));
+  const isToFoot = fills || alike(was.foot, 0);
+  const across: Margin[] = says(said, 'width') ? [] : ['inner', 'outer'];
+  const down: Margin[] = says(said, 'height') || !isToFoot ? [] : ['top', 'foot'];
+  const own = MARGINS.filter((side) => says(said, side));
+  const first = (one: Margin, other: Margin): Margin[] =>
+    own.includes(one) || own.includes(other) ? [] : [one];
+  const sides = new Set([
+    ...own,
+    ...across,
+    ...down,
+    ...first('inner', 'outer'),
+    ...first('top', 'foot'),
+  ]);
+  return Object.fromEntries([...sides].map((side) => [side, round(now[side])]));
+}
 
 /**
  * What a box says of where it stands and how large it is, once it is at

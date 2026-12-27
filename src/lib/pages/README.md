@@ -335,6 +335,8 @@ its own dial, on its page alone, or for all like it where that is the only one y
 **How far a box is from its outer side or from the foot** is nothing to one that is said to stand from the other side and to be so
 wide or so high: as a number is written there, the width or the height is let go of, in the same step (`GIVES_WAY`, `Adjusting`).
 
+**Placed from other edges a box stays where it is**, and how far it is from each side is another number, said in the same step (`placedFrom` in `moving/sizing.ts`).
+
 **What is of a box on all its pages, or of none**, as whether its text goes on, is marked `ofAll` in
 `everything/settings.ts`: it is said in the design whatever place is shown, or in the element that alone has the box
 (`Place.has`).

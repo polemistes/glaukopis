@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import type { MapBox, PageMap } from '$lib/api/pages';
-import { dragged as drag, handlesOf, LEAST_BOX, placeOf, sidesOf, type Drag } from './sizing';
+import {
+  dragged as drag,
+  handlesOf,
+  LEAST_BOX,
+  placedFrom,
+  placeOf,
+  sidesOf,
+  type Drag,
+} from './sizing';
 
 const none = { xs: [], ys: [] };
 const rect = { x: 100, y: 200, width: 120, height: 80 };
@@ -188,6 +196,26 @@ describe('where a box is then said to stand', () => {
   it('is from the edges of a page that has no margins', () => {
     expect(placeOf({ left: false }, page, rect, {}, was, true)).toEqual({
       ...{ from: 'page', inner: 100, top: 200, width: 120, height: 80 },
+    });
+  });
+
+  it('is where it was, placed from other edges, by the sides that it is said from', () => {
+    const from = (said: Record<string, unknown>, to: string, map = right) =>
+      placedFrom(map, page, rect, said, to);
+    const sized = { width: 120, height: 80 };
+    expect(from({ ...sized, inner: 50, top: 140 }, 'page')).toEqual({ inner: 100, top: 200 });
+    expect(from({ ...sized, outer: 180, foot: 320, from: 'page' }, 'margins')).toEqual({
+      ...{ outer: 140, foot: 250 },
+    });
+    // At the left of the spine the inner side is at the right.
+    expect(from({ ...sized, inner: 130 }, 'page', { ...right, left: true })).toEqual({
+      ...{ inner: 180, top: 200 },
+    });
+    // What goes on to a margin is said to end there, and one as high as what is in it from the top alone.
+    expect(from({ inner: 50, top: 140 }, 'page')).toEqual({ inner: 100, outer: 180, top: 200 });
+    const text = { x: 50, y: 60, width: 310, height: 470 };
+    expect(placedFrom(right, page, text, {}, 'page', true)).toEqual({
+      ...{ inner: 50, outer: 40, top: 60, foot: 70 },
     });
   });
 });

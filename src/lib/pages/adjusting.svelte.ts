@@ -24,6 +24,7 @@ import {
   type Laid,
   type MapBox,
   type MapThing,
+  type Margin,
   type PageMap,
 } from '$lib/api/pages';
 import { asStep, fromStep } from '$lib/document/design-paths';
@@ -107,7 +108,7 @@ import { numbering } from '$lib/figures/numbering.svelte';
 import type { Block } from '$lib/api/text';
 import { newForBox } from '$lib/document/boxes';
 import { newId } from '$lib/util/id';
-import { placeOf } from './moving/sizing';
+import { placedFrom, placeOf } from './moving/sizing';
 import type { Pages } from './pages.svelte';
 import type { Taking } from './taking.svelte';
 import { keptOf, saidOf, sayOfAll, type BoxesOfText, type Kept } from './through/all-boxes';
@@ -180,8 +181,9 @@ const DOCUMENT: Way = { over: 'document', page: 1 };
 /** The colours and the fonts that every document has (`crates/pages/src/read/plain.json`). */
 const ALWAYS = { colours: ['text'], fonts: ['text', 'heading', 'code', 'formula'] } as const;
 
-/** A dial and what is to be said of it at a place. */
+/** A dial and what is to be said of it at a place; and the value that is, where another dial has it go along (`to`). */
 type Say = { dial: Dial; saying: Saying };
+type Goes = Say & { to: number | null };
 
 /**
  * How far a box is from the outer side, or from the foot, is nothing to one that stands from the other side and is said
@@ -191,6 +193,11 @@ const GIVES_WAY: Readonly<Record<DialId, readonly [near: string, size: string, d
   fromOuter: ['inner', 'width', 'boxWidth'],
   fromFoot: ['top', 'height', 'boxHeight'],
 };
+
+/** The dials of how far a box is from each side. */
+const FROM_SIDES = {
+  ...{ inner: 'fromInner', outer: 'fromOuter', top: 'fromTop', foot: 'fromFoot' },
+} as const;
 
 const NOTHING: Saying = { said: {} };
 const sign = (saying: Saying) => JSON.stringify(saying);
@@ -592,7 +599,7 @@ export class Adjusting {
       for (const { one, dial, place, now, saying } of each) {
         const turned = this.#turned(dial, now, one.now);
         if (turned) this.#sayOfBox(turned, one, place);
-        else this.#write(place, [{ dial, saying }, ...this.#givesWay(dial, place, now, one)], one);
+        else this.#write(place, [{ dial, saying }, ...this.#goesWith(dial, place, now, one)], one);
       }
     });
     const said = this.#project.pagesChanged;
@@ -840,7 +847,7 @@ export class Adjusting {
   }
 
   #say(dial: Dial, place: Place, next: Saying, since: SaidSince | null, value?: unknown) {
-    const goes = this.#givesWay(dial, place, value);
+    const goes = this.#goesWith(dial, place, value);
     const [of, ofThem] = [
       this.#sinceOf(dial, place, this.#saying(place, dial)),
       goes.map((one) => this.#sinceOf(one.dial, place, this.#saying(place, one.dial))),
@@ -856,23 +863,50 @@ export class Adjusting {
     if (since) of.states.set(sign(this.#saying(place, dial)), since);
     else this.#sinceNow().delete(dial.id);
     goes.forEach((one, i) =>
-      ofThem[i].states.set(sign(this.#saying(place, one.dial)), { to: null }),
+      ofThem[i].states.set(sign(this.#saying(place, one.dial)), { to: one.to }),
     );
     const said = this.#project.pagesChanged;
     this.#ahead = value === undefined ? null : { dial: dial.id, value, said };
   }
 
-  /** What is let go of as a number is written that would else say nothing of a box (`GIVES_WAY`). */
-  #givesWay({ id }: Dial, place: Place, to: unknown, one?: OneOfAll): Say[] {
+  /** What goes along with what is said of a dial of a box: where it stands as it is placed from other edges, and what is let go of as a number is written that would else say nothing (`GIVES_WAY`). */
+  #goesWith(dial: Dial, place: Place, to: unknown, one?: OneOfAll): Goes[] {
+    const now = one?.now ?? this.#now;
+    const dials = one?.dials ?? this.dials;
+    return dial.id === 'from'
+      ? this.#staysAt(place, to, now, dials)
+      : this.#givesWay(dial, place, to, now, dials);
+  }
+
+  /** Placed from other edges a box stays where it is, and how far it is from each side is another number. */
+  #staysAt(place: Place, to: unknown, now: Taken | null, dials: readonly Dial[]): Goes[] {
+    const box = now?.there?.box;
+    if (!now?.map || !now.page || !box) return [];
+    const look = now.drawn?.said ?? (now.told?.look as Record<string, unknown> | undefined) ?? {};
+    const on = { ...now.map, panel: box.panel };
+    const rect = roomOf(box, look.turn, isHigh(look));
+    const sides = placedFrom(on, now.page, rect, look, to, box.carries === 'text');
+    return Object.entries(FROM_SIDES).flatMap(([side, id]) => {
+      const [dial, so] = [dials.find((one) => one.id === id), sides[side as Margin]];
+      return dial && so !== undefined ? [{ dial, saying: fixed(dial, place, so), to: so }] : [];
+    });
+  }
+
+  #givesWay(
+    { id }: Dial,
+    place: Place,
+    to: unknown,
+    now: Taken | null,
+    dials: readonly Dial[],
+  ): Goes[] {
     const [near, size, other] = GIVES_WAY[id] ?? [];
     if (!near || !size || typeof to !== 'number') return [];
-    const now = one?.now ?? this.#now;
     const look = (now?.told?.look ?? {}) as Record<string, unknown>;
     if (typeof look[near] !== 'number' || typeof look[size] !== 'number') return [];
-    const dial = (one?.dials ?? this.dials).find((dial) => dial.id === other);
+    const dial = dials.find((dial) => dial.id === other);
     if (!dial) return [];
     // One that was drawn says all of it itself; of any other it may be said further out too.
-    return [{ dial, saying: now?.drawn ? NOTHING : fixed(dial, place, null) }];
+    return [{ dial, saying: now?.drawn ? NOTHING : fixed(dial, place, null), to: null }];
   }
 
   /** Every place where something is said of the numbers of pages (`numbers/`). */

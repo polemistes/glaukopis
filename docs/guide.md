@@ -1936,7 +1936,8 @@ several as one.
 Under **Place** a box is said to stand so far **From the inner side**, **From the outer side**, **From the
 top** and **From the foot**. Write a number at the outer side of a box that stands from the inner side, and it
 goes from the one to the other: its **Width** is let go of, and follows from the two. So it is with the
-foot and the **Height**.
+foot and the **Height**. **Placed from** says whether all four are counted from the margins of the page or from its edges. The box
+stays where it is when you change that, and the numbers are others.
 
 A box you have drawn can be dragged by its inside to another page:
 near the top or the foot of the pages they scroll, and where you let go it stands, on that page,
