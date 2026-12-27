@@ -786,6 +786,11 @@ mod tests {
         ] {
             assert_eq!(decode(&encode(text, false)), text);
         }
+        // Money is written as money, and what a file has as mathematics stays that, however it stands there.
+        assert_eq!(encode("From $5 to $10 & $x_1$", false), r"From \$5 to \$10 \& $x_1$");
+        let read = decode("$ x $, $5$5, non$x$y and $\\alpha$2");
+        assert_eq!(read, "${x}$, ${5}$5, non${x}$y and $\\alpha$2");
+        assert_eq!(encode(&read, false), read);
         for text in ["~40 of 100", "about ~ 40", "~", "a -- b --- c ---- d", "--", "5'' and ``so''", "$x~y$ -- ~"] {
             assert_eq!(decode(&encode(text, false)), text, "{text}");
         }
