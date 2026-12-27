@@ -97,10 +97,11 @@ wider. It stays as you leave it.
 ### Many documents
 
 The list of documents is where they are kept, opened and closed. At its head, the
-**+** has **New document…**, **New folder**, **Join a shared document…**, **A
-document from a file…**, **Import a Glaukopis file…** and **Import an Org
-file…**; the **⋯** beside it has the deleted documents, with their number,
-and **A document of all the documents…**. Under the head, a field searches
+**+** has **New document…**, **New folder**, **New surface**, **Join a shared
+document…**, **Import a document…**, **Import a Glaukopis file…**, **Import an
+Org file…** and **Import a mind map…**; the **⋯** beside it has the deleted
+documents, with their number, **A document of all the documents…** and **New
+window**. Under the head, a field searches
 what is written in the documents, or, chosen in the menu of its glass, finds a
 document by its name (see *Searching through everything*); beside it are
 **Sort** and the button that makes a folder.
@@ -109,8 +110,9 @@ A folder is opened and closed with a click. The folders are closed when Glaukopi
 **Unfolded at start** in a folder's menu to have that one open. Make one inside another from that folder's menu; drag a document onto
 a folder, or choose **Move to folder** in its menu, and **Out of folders**
 to take it out again. Deleting a folder keeps what is in it, which moves up
-to where the folder was. The folders are kept on this computer alone, not in
-the documents: a document you share is in your folders, not in the others'.
+to where the folder was. The folders are yours, and on all your computers (see
+*Your computers, the same*), and not in the documents: a document you share is in your
+folders, not in the others'.
 In each folder its folders stand first, by name, and then its documents, by
 name unless **Sort** says otherwise: **By name** or **By date changed**, and
 then which way, **A to Z** or **Z to A**, **Newest first** or **Oldest
@@ -160,20 +162,23 @@ does: folded when Glaukopis starts, unless **Unfolded at start** is ticked
 in its menu. A favourite opens with a click and has the document's menu; the
 document's tree stands under its own row further down, not here. With words
 in the field, the favourites that match are shown too. Like the folders, the
-favourites are kept on this computer alone, and a document deleted is no
+favourites are yours and not in the documents, and a document deleted is no
 longer one, nor when it is brought back.
 
 A document and a folder have one menu each. A document's begins with
 **Open**; **Open beside**, while something else is in view, which shows it in
-the second side (see *Another document beside*); **Close**, for a document
-that is shown, which closes its side; and **Fold** or **Unfold**, which
-shows its tree under it, read from the disk for a document that is not open.
+the second side (see *Another document beside*); **Open in a new window**;
+**Close**, for a document
+that is shown, which closes its side; **Fold** or **Unfold**, which
+shows its tree under it, read from the disk for a document that is not open; and
+**Add to favourites**.
 Then come renaming, its **Document properties…**, for which a document that
-is not open is opened, copying, its earlier versions and exporting it as a file;
+is not open is opened, **Duplicate…**, its earlier versions, exporting it as a file, as Org
+or as a mind map, and sharing it;
 moving it among the folders; and deleting it. A document that is open is
 renamed and deleted from here too: the name goes into its own element, as its
 views show at once, and its sides close before it goes to the trash. A folder's menu has **Fold** and **Unfolded at start**, then what is
-made in it, renaming, moving and deleting. The menu of an element under a
+made in it, **Add files…**, which makes documents of files, renaming, moving and deleting. The menu of an element under a
 document that is not open has **Enter**, which opens the document there, and
 **Enter beside**.
 
@@ -3062,12 +3067,12 @@ an abstract after the title block. The text written on the document itself, whic
 comes before everything under it, is made an element without a name where a part is
 to stand before it. What you have put in another order stays so.
 
-A document type also has **levels**: a novel has chapters, a textbook chapters and
-sections, an article sections. An element is one by where it stands, with nothing
-for you to say: in a textbook those at the top are chapters and those under a
-chapter its sections. **Set as**, in the menu of an element, makes it another
-level, and what stands under it goes on from there: where the type has parts, an
-element set as **Part** has chapters under it. In a novel a chapter without a name has its number
+A document type also has **levels**: a novel has parts and chapters, a textbook parts,
+chapters and sections, an article sections. An element is one by where it stands, with nothing
+for you to say: in a textbook those at the top are parts, those under a part chapters, and
+those under a chapter its sections. **Set as**, in the menu of an element, makes it another
+level, and what stands under it goes on from there: in a book that has no parts, set those at
+the top as **Chapter**, and those under them are sections (see *Levels and other parts*). In a novel a chapter without a name has its number
 over it, and one with a name has that alone.
 
 The document types have pages of their own, the same on the screen, in print and
@@ -3373,8 +3378,8 @@ printed alike by those you share it with. It decides what is printed in words
 of Glaukopis's own, the headings of the notes, the abstract and the
 bibliography, what a figure and a table are called, and the words of the
 reference style; the dictionary the spelling is checked by; and the quotation
-marks a mention stands in. **Languages…**, in the menu of the element in view,
-opens the window at this part.
+marks a mention stands in. **Language of the document**, in the menu of the
+spelling button over the text, sets it as well (see *Spelling*).
 
 **Checklist** is what is required of the document, against the text and the
 tree; nothing is cut. It says the words of the text against the limit, with
@@ -5472,7 +5477,7 @@ path has a red sign, and the pointer on it says why. If you leave it then, you
 are told, and it stays open until it is saved. What is done with an
 element is in its right-click menu, in the diagram, in the text, and for the
 element in view on its name in the path:
-**Rename**, **Properties…**, **Typeset from here**, **A file
+**Rename** (in the diagram; in the text a name is written where it stands), **Properties…**, **Typeset from here**, **A file
 into it…**, **Add
 child element**, **Delete**, and the rest. **Delete with sub-elements**
 takes all under the element with it; **Delete and promote sub-elements**
@@ -6752,8 +6757,8 @@ the text.
 ## The words of Glaukopis
 
 The words of the interface in any language can be read through and mended
-in Glaukopis itself. At the foot of *Settings*, **Make a translation document
-of Glaukopis strings** makes a document, *Words:* and the language, with an element
+in Glaukopis itself. Near the foot of *Settings*, under **Make a translation document
+of Glaukopis strings**, **Make the document** makes a document of the language you choose, *Words:* and the language, with an element
 for each part of the application, and under it an element for each message,
 named by it.
 In its text the English stands above, as a quotation, with what it says to
@@ -6864,9 +6869,7 @@ so.
 *Settings* › *Language* › *Spelling* turns the checking off and on, and lists
 the dictionaries there are and where they came from. **Manage words added to
 dictionaries** shows the words you have added, a language at a time, where
-they can be taken away and others added. The last button of the tools over the text
-turns the checking off and on as well; it is pressed in while spelling is
-checked.
+they can be taken away and others added.
 
 The Norwegian dictionaries are made from the word lists of Bokmålsordboka
 and Nynorskordboka (Universitetet i Bergen og Språkrådet, ordbøkene.no,
@@ -7078,6 +7081,7 @@ finds a command by its name, and does it.
 | **Ctrl+Shift+P** | The images of the document |
 | **Ctrl+Shift+M** | The comments |
 | **Ctrl+Alt+C** | A comment on the passage selected, or on the element |
+| **Ctrl+Shift+T** | The loose citations |
 | **Ctrl+Shift+H** | The history of the document |
 | **Ctrl+Z**, **Ctrl+Shift+Z** | Undo, redo; in the list of documents, what was done to folders and documents |
 | **Alt+Enter** | In the diagram: a new element after the one selected; in the text, the paragraph at the cursor (its line, where it has line breaks), or the words selected, made a new element |
