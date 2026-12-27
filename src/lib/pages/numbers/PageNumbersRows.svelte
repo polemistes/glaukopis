@@ -89,8 +89,10 @@
 
   /** The place chosen, by the writer or as it stands. */
   let chosen = $state<NumbersPlace | null>(null);
+  // Until another page is taken, and not only until the pages are made anew, when all that is told of this one is.
+  const of = $derived(page);
   $effect(() => {
-    void page;
+    void of;
     chosen = null;
   });
   const place = $derived.by((): NumbersPlace => {
