@@ -4,7 +4,8 @@
  * shows, and a style for print shows that container alone, each page one
  * sheet with no margins; the system's dialog prints it, and the
  * container leaves the page when the printing is over. A printing has one
- * paper, of the size of the first page: a larger page is made smaller to
+ * paper, of the size of the first page: a page that lies where the first
+ * stands is turned on the sheet, and one that is larger is made smaller to
  * be on it whole. Since the page has no
  * margins, no browser has room to write a title or a date on it.
  */
@@ -63,20 +64,30 @@ export function printStyle([width, height]: readonly [number, number]): string {
 /**
  * The pages as elements of the container: each at its own size where it
  * fits on the paper; one larger, made smaller to fit, keeping its proportions.
+ * One that is larger so than turned a quarter is turned, its head to the left
+ * as that of a wide table on a page that stands; but with `turned` false none is.
  */
 export function pageElements(
   pages: readonly PrintablePage[],
   [width, height]: readonly [number, number],
+  { turned = true }: { turned?: boolean } = {},
 ): HTMLElement[] {
+  /** How much of its size a page of this width and height keeps on the paper. */
+  const kept = (across: number, down: number) =>
+    across <= width + SLACK && down <= height + SLACK
+      ? 1
+      : Math.min(width / across, (height - SLACK) / down);
   return pages.map((page) => {
     const sheet = document.createElement('div');
     sheet.className = 'page';
-    const fits = page.width <= width + SLACK && page.height <= height + SLACK;
-    const scale = fits ? 1 : Math.min(width / page.width, (height - SLACK) / page.height);
+    const upright = kept(page.width, page.height);
+    const onItsSide = turned ? kept(page.height, page.width) : 0;
+    const scale = Math.max(upright, onItsSide);
     const picture = document.createElement('img');
     picture.alt = '';
     picture.style.width = pt(page.width * scale);
     picture.style.height = pt(page.height * scale);
+    if (onItsSide > upright) picture.style.transform = 'rotate(-90deg)';
     picture.src = page.url;
     sheet.append(picture);
     return sheet;
@@ -105,7 +116,8 @@ function loaded(img: HTMLImageElement): Promise<void> {
 
 /**
  * Prints the pages through the system's dialog, the job named `name`, on
- * the paper given, or on paper of the first page's size. The pages' URLs are
+ * the paper given, or on paper of the first page's size, a page that lies turned
+ * on it but where `turned` is false. The pages' URLs are
  * taken over: they are let go of when the pages leave the page. Where the
  * system says when the printing is over (Linux), the pages leave then;
  * elsewhere when the page is told it was printed, or at the next printing,
@@ -115,7 +127,11 @@ function loaded(img: HTMLImageElement): Promise<void> {
 export async function printPages(
   pages: readonly PrintablePage[],
   name: string,
-  { paper: asked, toFile }: { paper?: [number, number]; toFile?: string } = {},
+  {
+    paper: asked,
+    turned,
+    toFile,
+  }: { paper?: [number, number]; turned?: boolean; toFile?: string } = {},
 ): Promise<void> {
   letGo();
   const container = document.createElement('div');
@@ -124,7 +140,7 @@ export async function printPages(
   const paper = asked ?? paperOf(pages);
   const style = document.createElement('style');
   style.textContent = printStyle(paper);
-  container.append(style, ...pageElements(pages, paper));
+  container.append(style, ...pageElements(pages, paper, { turned }));
   document.body.append(container);
   held = { container, urls: pages.map((p) => p.url) };
   const mine = held;

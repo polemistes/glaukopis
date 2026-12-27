@@ -39,9 +39,26 @@ describe('the pages laid into the page for printing', () => {
     expect(img.getAttribute('src')).toBe('blob:two');
     expect(img.style.width).toBe('300pt');
     expect(img.style.height).toBe('400.12pt');
-    // A page turned on its side is made as wide as the paper, keeping its proportions.
-    const turned = third.querySelector('img')!;
-    expect(turned.style.width).toBe('595.28pt');
-    expect(turned.style.height).toBe('420.91pt');
+    expect(img.style.transform).toBe('');
+    // A page that lies is turned on the sheet, at its full size.
+    const lies = third.querySelector('img')!;
+    expect([lies.style.width, lies.style.height]).toEqual(['841.89pt', '595.28pt']);
+    expect(lies.style.transform).toBe('rotate(-90deg)');
+  });
+
+  it('turn no page that has its full size as it is, and make one smaller that is too large either way', () => {
+    const paper = [595.28, 841.89] as const;
+    const sizeOf = (width: number, height: number, turned?: boolean) => {
+      const [page] = pageElements([{ url: 'blob:x', width, height }], paper, { turned });
+      const { style } = page.querySelector('img')!;
+      return [style.width, style.height, style.transform];
+    };
+    // A page of half the size that lies is whole on the sheet.
+    expect(sizeOf(595.28, 419.53)).toEqual(['595.28pt', '419.53pt', '']);
+    // Twice as large and lying: turned, and then half its size.
+    const [width, , transform] = sizeOf(1683.78, 1190.55);
+    expect([width, transform]).toEqual(['840.89pt', 'rotate(-90deg)']);
+    // An image is not turned.
+    expect(sizeOf(841.89, 595.28, false)).toEqual(['595.28pt', '420.91pt', '']);
   });
 });

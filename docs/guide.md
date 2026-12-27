@@ -3642,8 +3642,8 @@ knows through CUPS and *Print to File*, which makes a PDF or a PostScript
 file; on a Mac the print sheet; on Windows the print dialog of Edge, with a
 preview. The pages print as they are shown, with nothing added, and the dialog
 comes up with the paper of the first page: A4 pages on A4. All are printed on
-that. A page that is larger, or that lies where the first stands, is made
-smaller so that all of it is on the sheet, and one that is smaller stands in the
+that. A page that lies where the first stands, as for a wide table, is turned on the sheet, at its
+full size. One that is larger is made smaller so that all of it is on the sheet, and one that is smaller stands in the
 middle. In a PDF that is exported each page has its own size.
 
 A message says that the pages are being made, which takes a few seconds for a

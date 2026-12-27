@@ -104,7 +104,8 @@ export async function printFile(
     const paper = facts.picture ? await printPaper().catch(() => null) : null;
     await printPages(pages, files.get(hash)?.name ?? facts.name, {
       toFile,
-      ...(facts.picture ? { paper: paper ? [paper.width, paper.height] : A4 } : {}),
+      // An image is no page among others: it stands on the paper as it is seen.
+      ...(facts.picture ? { paper: paper ? [paper.width, paper.height] : A4, turned: false } : {}),
     });
     return { count: pages.length, width: pages[0].width, height: pages[0].height };
   } catch (e) {
