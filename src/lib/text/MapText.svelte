@@ -2002,6 +2002,7 @@
     gap: 16px;
     flex: none;
     height: 28px;
+    overflow: hidden;
     padding: 0 16px;
     border-top: 1px solid var(--line);
     font-size: var(--text-xs);

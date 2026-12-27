@@ -339,6 +339,7 @@
   }
   .bar {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 6px;
     flex: none;
@@ -346,8 +347,9 @@
     border-bottom: 1px solid var(--line);
     background: var(--accent-softer);
   }
+  /* The day stands on one line or two, and what then has no room under it. */
   .when {
-    flex: 1;
+    flex: 1 1 200px;
     min-width: 0;
     color: var(--ink-2);
     font-size: var(--text-sm);
@@ -390,6 +392,7 @@
     overflow-y: auto;
     padding: 20px 48px 60px;
     line-height: 1.6;
+    overflow-wrap: anywhere;
   }
   .about {
     margin: 0 0 16px;
