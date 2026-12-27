@@ -1014,14 +1014,14 @@ pub fn walk_mut(list: &mut [Block], block: &mut dyn FnMut(&mut Block)) {
 
 impl Document {
     /// Goes through the document in the order of the text: the title, and
-    /// of every section its heading and its blocks.
+    /// of every section its heading and its blocks. What is written in a draft note is no line of it.
     pub fn walk<'a>(&'a self, block: &mut dyn FnMut(&'a Block), line: &mut dyn FnMut(&'a [Inline])) {
         line(&self.title);
         for s in self.all_sections() {
             if let Some(h) = &s.heading {
                 line(h);
             }
-            walk(&s.blocks, block, line);
+            walk_printed(&s.blocks, &self.kinds, block, line);
         }
     }
 
@@ -1152,6 +1152,20 @@ pub fn plain(inlines: &[Inline]) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A kind of the writer's own that is based on the one for draft notes is as that is.
+    #[test]
+    fn a_work_that_is_cited_only_in_a_draft_note_is_not_cited() {
+        let mut doc = Document::default();
+        let cites = |id: &str| Block::paragraph(vec![fixtures::cite(id, None)]);
+        let note = |kind: &str, id: &str| fixtures::kind(kind, vec![fixtures::cite(id, None)]);
+        doc.kinds =
+            serde_json::from_str(r#"[{"id": "k1", "name": "To do", "family": "paragraph", "basedOn": "draft"}]"#)
+                .unwrap();
+        let blocks = vec![note("draft", "r1"), cites("r2"), note("k1", "r3"), note("quote", "r4")];
+        doc.sections.push(Section { blocks, ..Default::default() });
+        assert_eq!(doc.cited(), ["r2", "r4"]);
+    }
 
     #[test]
     fn the_contributors_are_read_with_their_roles_and_the_authors_of_before_as_authors() {

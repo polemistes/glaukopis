@@ -25,7 +25,7 @@ use serde_json::{Value, json};
 use super::package::xml;
 use super::pandoc::{Converter, anchor_of};
 use super::{Target, half_title, keywords, raw, title_page};
-use crate::document::{About, Contributor, Document, Inline, Role, Section, plain};
+use crate::document::{About, Contributor, Document, Inline, OwnKind, Role, Section, plain, walk_printed};
 use crate::templates::GeneratedPart;
 use crate::tr;
 use glaukopis_pages::Listed;
@@ -63,7 +63,7 @@ impl Here {
 }
 
 /// The references cited in sections, by their ids, in the order they are cited.
-fn cited_in(sections: &[Section]) -> Vec<String> {
+fn cited_in(sections: &[Section], own: &[OwnKind]) -> Vec<String> {
     fn inlines(list: &[Inline], out: &mut Vec<String>) {
         for i in list {
             match i {
@@ -84,7 +84,7 @@ fn cited_in(sections: &[Section]) -> Vec<String> {
         if let Some(h) = &s.heading {
             inlines(h, &mut out);
         }
-        crate::document::walk(&s.blocks, &mut |_| {}, &mut |line| inlines(line, &mut out));
+        walk_printed(&s.blocks, own, &mut |_| {}, &mut |line| inlines(line, &mut out));
     }
     out
 }
@@ -124,7 +124,7 @@ pub(super) fn number(doc: &mut Document) -> Vec<Here> {
                 list[from].bounds.opens.push(n);
                 list[to - 1].bounds.closes.push(n);
             }
-            let cited = cited_in(&list[from..to]);
+            let cited = cited_in(&list[from..to], &doc.kinds);
             heres.push(Here { n, part, name, level, about, cited, within: Vec::new(), there });
             spans.push((l, from, to));
         }
