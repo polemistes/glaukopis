@@ -734,6 +734,7 @@ fn part_sections(part: &Part, form: &Form) -> Vec<Section> {
         authors: part.sections.iter().find(|s| s.level == 0).map(|s| s.authors.clone()).unwrap_or_default(),
         bounds,
         there: part.there,
+        in_place: false,
     };
     let mut out = vec![head];
     out.extend(

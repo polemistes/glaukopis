@@ -42,6 +42,9 @@ pub struct LeanSection {
     /// How deep the element stands in the tree of the document.
     #[serde(default)]
     pub depth: u8,
+    /// It is the text of an element that stands in the place of the one before it, a clone.
+    #[serde(default)]
+    pub in_place: bool,
     /// Of a kind Glaukopis makes, deeper down than the parts: what it is about.
     #[serde(default)]
     pub made: Option<Made>,
@@ -135,6 +138,7 @@ impl Sent {
                 given: section.given,
                 printed: section.printed,
                 depth: section.depth,
+                in_place: section.in_place,
                 made: section.made,
                 authors: section.authors,
                 bounds: Default::default(),
@@ -179,5 +183,35 @@ impl Sent {
         if let Some(kept) = self.all().as_mut().and_then(|all| all.remove(key)) {
             kept.stop.store(true, Ordering::Relaxed);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A section is written out here field by field, and not by its default: whoever adds one is told of this place.
+    #[test]
+    fn what_is_said_of_a_section_comes_through() {
+        let section = Section {
+            level: 2,
+            heading: Some(Vec::new()),
+            blocks: vec![Block::paragraph(Vec::new())],
+            element: Some("a".into()),
+            as_: Some("chapter".into()),
+            given: Some("Chapter".into()),
+            printed: Some(false),
+            depth: 3,
+            in_place: true,
+            made: None,
+            authors: vec!["Anna Grey".into()],
+            bounds: Default::default(),
+            there: Default::default(),
+        };
+        let mut said = serde_json::to_value(&section).unwrap();
+        said["stamp"] = "1".into();
+        let document = serde_json::from_value(serde_json::json!({ "sections": [said] })).unwrap();
+        let (whole, _) = Sent::new().whole("pages", document).unwrap();
+        assert_eq!(whole.sections, [section]);
     }
 }
