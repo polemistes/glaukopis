@@ -291,6 +291,7 @@ export const tried: ocr.Tried = {
         "height": 30.5,
         "left": 90.5,
         "line": true,
+        "space": false,
         "text": "A",
         "top": 120.0,
         "width": 20.0
@@ -300,6 +301,7 @@ export const tried: ocr.Tried = {
         "height": 30.5,
         "left": 120.0,
         "line": false,
+        "space": true,
         "text": "paragnaph",
         "top": 120.0,
         "width": 160.0
@@ -309,6 +311,7 @@ export const tried: ocr.Tried = {
         "height": 30.5,
         "left": 90.5,
         "line": true,
+        "space": false,
         "text": "read.",
         "top": 160.0,
         "width": 80.0

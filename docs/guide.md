@@ -5804,7 +5804,9 @@ nothing is made or changed.
 What is read is set in paragraphs. A word broken with a hyphen at the end of
 a line is joined again when the next line begins with a small letter and the
 part before the hyphen does not look like a name: *for-* and *skning* make
-*forskning*, but *Oslo-* and *avtalen* make *Oslo-avtalen*. A number that
+*forskning*, but *Oslo-* and *avtalen* make *Oslo-avtalen*. Where a script has
+no space between its words, as Chinese, Japanese and Thai, none is put between
+its lines. A number that
 stands alone at the head or the foot of a page, which is its number, is left
 out, and so are lines without a letter or a digit, which are what is read
 of a rule or an image on the page.

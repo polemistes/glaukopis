@@ -1021,6 +1021,7 @@ fn the_words_of_a_page_tried_as_they_are_shown() {
         width: 40.0,
         height: 20.0,
         line: false,
+        space: true,
     };
     let words = vec![word("\u{3b1}\u{313}\u{301}λλα", 0.0), word("‘λόγοσ", 50.0), word("σοφὸσ’", 100.0)];
     let shown = shown_words(words.clone(), 0.5, true);

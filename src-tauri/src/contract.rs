@@ -1546,6 +1546,7 @@ fn what_is_sent_is_what_the_interface_declares() {
                 width: 20.0,
                 height: 30.5,
                 line: true,
+                space: false,
             },
             glaukopis_core::ocr::text::Word {
                 text: "paragnaph".into(),
@@ -1555,6 +1556,7 @@ fn what_is_sent_is_what_the_interface_declares() {
                 width: 160.0,
                 height: 30.5,
                 line: false,
+                space: true,
             },
             glaukopis_core::ocr::text::Word {
                 text: "read.".into(),
@@ -1564,6 +1566,7 @@ fn what_is_sent_is_what_the_interface_declares() {
                 width: 80.0,
                 height: 30.5,
                 line: true,
+                space: false,
             },
         ]],
         words: 3,

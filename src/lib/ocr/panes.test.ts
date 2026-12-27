@@ -32,6 +32,7 @@ const word = (text: string, confidence: number | null, left = 10): TriedWord => 
   width: 30,
   height: 12,
   line: false,
+  space: true,
 });
 
 const tried = (paragraphs: TriedWord[][], confidence: number | null = 88): Tried => {

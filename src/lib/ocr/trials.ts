@@ -78,14 +78,18 @@ export function unsureOf(tried: Tried | null | undefined): TriedWord[] {
   return tried ? tried.paragraphs.flat().filter(isUnsure) : [];
 }
 
+/** What stands before a word of a paragraph: the end of the line before it, a space, or nothing. */
+const before = (word: TriedWord, i: number) =>
+  i === 0 ? '' : word.line ? '\n' : word.space ? ' ' : '';
+
 /**
- * A paragraph as text: its words with spaces between, and each line on a
+ * A paragraph as text: its words with the spaces between, and each line on a
  * line of its own, as Tesseract read it and as the text the PDF has is
  * shown beside it, so that the two are compared line by line and a word
  * broken at a line's end stays at its end.
  */
 export function paragraphText(paragraph: TriedWord[]): string {
-  return paragraph.map((word, i) => (i > 0 ? (word.line ? '\n' : ' ') : '') + word.text).join('');
+  return paragraph.map((word, i) => before(word, i) + word.text).join('');
 }
 
 /** A piece of a paragraph as it is shown: sure words together as text, or one unsure word, to be marked. */
@@ -103,12 +107,13 @@ export interface Piece {
 export function pieces(paragraph: TriedWord[]): Piece[] {
   const out: Piece[] = [];
   const plain = (text: string) => {
+    if (!text) return;
     const last = out.at(-1);
     if (last && !last.unsure) last.text += text;
     else out.push({ text, unsure: null });
   };
   paragraph.forEach((word, i) => {
-    if (i > 0) plain(word.line ? '\n' : ' ');
+    plain(before(word, i));
     if (isUnsure(word)) out.push({ text: word.text, unsure: word });
     else plain(word.text);
   });

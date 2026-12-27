@@ -195,6 +195,8 @@ export interface TriedWord {
   height: number;
   /** Whether a line of the paragraph begins with it. */
   line: boolean;
+  /** Whether a space stands between it and the word before it in its line: not in a script that has none. */
+  space: boolean;
 }
 
 /** A block of text as Tesseract found it on a page. */

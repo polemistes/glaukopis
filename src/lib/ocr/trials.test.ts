@@ -23,6 +23,7 @@ const word = (text: string, confidence: number | null = 95, line = false): Tried
   width: 10,
   height: 10,
   line,
+  space: !line,
 });
 
 const tried = (paragraphs: TriedWord[][] = []): Tried => ({
@@ -133,13 +134,20 @@ describe('a paragraph read', () => {
   it('is its words with spaces between, each line on a line of its own', () => {
     expect(paragraphText(paragraph)).toBe('Det var en\nMorgen i Mai.');
     expect(paragraphText([])).toBe('');
-    const broken = [
-      { ...word('quar-', 90), line: true },
-      { ...word('rel', 90), line: true },
-      word('between', 90),
-    ];
+    const broken = [word('quar-', 90, true), word('rel', 90, true), word('between', 90)];
     expect(paragraphText(broken)).toBe('quar-\nrel between');
     expect(pieces(broken).map((p) => p.text)).toEqual(['quar-\nrel between']);
+  });
+
+  it('has no space where the script has none', () => {
+    const japanese = [
+      word('山川', 90, true),
+      { ...word('草木', 40), space: false },
+      { ...word('。', 90), space: false },
+      word('ABC', 90),
+    ];
+    expect(paragraphText(japanese)).toBe('山川草木。 ABC');
+    expect(pieces(japanese).map((p) => p.text)).toEqual(['山川', '草木', '。 ABC']);
   });
 
   it('is shown in pieces, the sure words together and each unsure word alone', () => {

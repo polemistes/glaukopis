@@ -11,8 +11,16 @@
 //! one. Where there is none, a rule: the hyphen goes when the next line
 //! begins with a small letter and the part before it does not look like a
 //! name.
+//!
+//! Lines and words are otherwise set apart by a space, but not in a script
+//! that has none between its words, as Chinese, Japanese and Thai (`apart`).
+//! Whatever is joined asks here (`join_to`, `join_lines`): paragraphs,
+//! headings, and what is selected in the pages of a file.
+
+use icu_properties::props::Script;
 
 use super::rules::{self, ends_sentence, median};
+use crate::spelling::words::script_of;
 
 /// Whether a word is a word of the language, as a dictionary knows.
 pub type IsWord<'a> = dyn Fn(&str) -> bool + Sync + 'a;
@@ -144,6 +152,9 @@ pub struct Word {
     pub height: f32,
     /// Whether a line of its paragraph begins with it.
     pub line: bool,
+    /// Whether a space stands between it and the word before it in its line:
+    /// not where the line begins, nor in a script that has none.
+    pub space: bool,
 }
 
 /// A block of text as Tesseract found it on a page, in the dots of the
@@ -224,9 +235,9 @@ impl ParsedLine {
         (count > 0).then_some(sum / count as f32)
     }
 
-    /// Its words, a space between each two.
+    /// Its words, a space between each two in a script that has one there.
     pub fn text(&self) -> String {
-        self.words.iter().map(|w| w.text.as_str()).collect::<Vec<_>>().join(" ")
+        self.line().text
     }
 
     /// The line as the lines of a page are kept: its text, where it stands,
@@ -239,7 +250,7 @@ impl ParsedLine {
             if i == 0 {
                 (line.left, line.right, line.top, line.bottom) = (left, right, top, bottom);
             } else {
-                line.text.push(' ');
+                line.text.push_str(apart(&line.text, &word.text));
                 if left > line.right
                     && let Some(gaps) = line.gaps.as_mut()
                 {
@@ -332,10 +343,14 @@ pub fn tsv_words(tsv: &str) -> Vec<Vec<Word>> {
     kept(parsed(tsv))
         .into_iter()
         .map(|lines| {
-            lines
-                .into_iter()
-                .flat_map(|line| {
-                    line.words.into_iter().enumerate().map(|(i, word)| Word {
+            let mut words: Vec<Word> = Vec::new();
+            for line in lines {
+                let mut before = String::new();
+                for (i, word) in line.words.into_iter().enumerate() {
+                    let between = if i > 0 { apart(&before, &word.text) } else { "" };
+                    before.push_str(between);
+                    before.push_str(&word.text);
+                    words.push(Word {
                         text: word.text,
                         confidence: word.confidence,
                         left: word.left,
@@ -343,9 +358,11 @@ pub fn tsv_words(tsv: &str) -> Vec<Vec<Word>> {
                         width: word.width,
                         height: word.height,
                         line: i == 0,
-                    })
-                })
-                .collect()
+                        space: !between.is_empty(),
+                    });
+                }
+            }
+            words
         })
         .collect()
 }
@@ -474,6 +491,54 @@ pub fn by_place(lines: Vec<Line>) -> Vec<Vec<Line>> {
 // Lines joined
 // ---------------------------------------------------------------------------
 
+/// Whether a letter is of a script that sets no space between its words.
+/// Korean, which is set with Chinese and Japanese in much else, has one. The
+/// sign of a long vowel (`ー`) and the wide forms of letters and digits
+/// (`１`) are the scripts' own too, though Unicode gives them to none.
+fn unspaced(c: char) -> bool {
+    matches!(c, '\u{30fc}' | '\u{ff01}'..='\u{ff9f}')
+        || [
+            Script::Han,
+            Script::Hiragana,
+            Script::Katakana,
+            Script::Bopomofo,
+            Script::Thai,
+            Script::Lao,
+            Script::Khmer,
+            Script::Myanmar,
+            Script::Tibetan,
+        ]
+        .contains(&script_of(c))
+}
+
+/// Whether a sign is one of Chinese and Japanese, as wide as a letter: it
+/// has its room in itself, and never a space beside it (`、`, `「`, `：`).
+fn has_its_room(c: char) -> bool {
+    matches!(c, '\u{3000}'..='\u{303f}' | '\u{30a0}' | '\u{30fb}' | '\u{ff01}'..='\u{ff9f}')
+}
+
+/// What stands between two pieces of running text that the page had apart,
+/// the end of one line and the beginning of the next or two words of a line:
+/// a space, or nothing where both are of scripts that have none between
+/// their words. Each is told by its letter nearest to where they meet; a
+/// piece of signs alone goes with the other. Where a letter of such a script
+/// meets one of another, the page does not tell, and the space stands,
+/// but beside a sign that has its room in itself. Such a bracket is set in
+/// Greek and Latin too (`〈τὸν〉`), where the letters in it say that a space
+/// follows.
+fn apart(before: &str, after: &str) -> &'static str {
+    fn side(signs: impl Iterator<Item = char> + Clone) -> (bool, Option<bool>) {
+        let wide = signs.clone().next().is_some_and(has_its_room);
+        (wide, signs.clone().find(|c| c.is_alphanumeric()).map(unspaced).or(wide.then_some(true)))
+    }
+    let close = match (side(before.chars().rev()), side(after.chars())) {
+        ((wide, Some(true)), (_, Some(false))) | ((_, Some(false)), (wide, Some(true))) => wide,
+        ((_, Some(false)), _) | (_, (_, Some(false))) | ((_, None), (_, None)) => false,
+        _ => true,
+    };
+    if close { "" } else { " " }
+}
+
 /// Signs that a word is broken at the end of a line: the hyphen, the hyphen
 /// of Unicode, and the sign of negation, which some fonts and programs set
 /// for it.
@@ -548,36 +613,37 @@ fn last_word(text: &str) -> (&str, bool) {
     (word, before.is_empty() || ends_sentence(before))
 }
 
-/// Joins what follows to what went before, as the end of one line to the
-/// beginning of the next.
+/// How what follows is joined to what went before, as the end of one line to
+/// the beginning of the next: how many bytes go at the end of it, a hyphen
+/// or none, and what is put between.
+pub(crate) fn seam(before: &str, next: &str, is_word: Option<&IsWord>) -> (usize, &'static str) {
+    let sign = before.chars().next_back().map_or(0, char::len_utf8);
+    match ending(before) {
+        Ending::Soft => (sign, ""),
+        Ending::Hyphen => {
+            let (head, begins) = last_word(before);
+            let first = next.split_whitespace().next().unwrap_or("");
+            (if hyphen_goes(head, first, begins, is_word) { sign } else { 0 }, "")
+        }
+        Ending::Close => (0, ""),
+        Ending::Space => (0, apart(before, next)),
+    }
+}
+
+/// Joins what follows to what went before (`seam`).
 pub(crate) fn join_to(out: &mut String, next: &str, is_word: Option<&IsWord>) {
     let next = next.trim();
-    if next.is_empty() {
-        return;
-    }
-    if out.is_empty() {
-        out.push_str(next);
-        return;
-    }
-    match ending(out) {
-        Ending::Soft => {
-            out.pop();
-        }
-        Ending::Hyphen => {
-            let (head, begins) = last_word(out);
-            let first = next.split_whitespace().next().unwrap_or("");
-            if hyphen_goes(head, first, begins, is_word) {
-                out.pop();
-            }
-        }
-        Ending::Close => {}
-        Ending::Space => out.push(' '),
+    if !next.is_empty() && !out.is_empty() {
+        let (cut, between) = seam(out, next, is_word);
+        out.truncate(out.len() - cut);
+        out.push_str(between);
     }
     out.push_str(next);
 }
 
 /// The lines of a paragraph as one text: a word broken at the end of a
-/// line is joined again, and lines are otherwise set apart by a space.
+/// line is joined again, and lines are otherwise set apart by a space where
+/// their script has one (`apart`).
 pub fn join_lines<'s>(lines: impl IntoIterator<Item = &'s str>, is_word: Option<&IsWord>) -> String {
     let mut out = String::new();
     for line in lines {
@@ -703,6 +769,55 @@ mod tests {
         assert_eq!(join(&["hyphen\u{ad}", "ation"]), "hyphenation");
         assert_eq!(join(&["(Achil-", "les) wept"]), "(Achilles) wept");
         assert_eq!(join(&["  one ", "", " two  "]), "one two");
+    }
+
+    /// Chinese and Japanese, Thai, Lao, Khmer, Burmese and Tibetan set no
+    /// space between their words: neither where a line ends nor between the
+    /// words Tesseract tells of is there one.
+    #[test]
+    fn scripts_without_spaces_are_joined_without_one() {
+        let join = |lines: &[&str]| join_lines(lines.iter().copied(), None);
+        assert_eq!(join(&["春はあけぼの。やうやう", "白くなりゆく山ぎは"]), "春はあけぼの。やうやう白くなりゆく山ぎは");
+        assert_eq!(join(&["他说：", "“你好。”", "然后走了"]), "他说：“你好。”然后走了");
+        assert_eq!(join(&["コーヒー", "を飲む"]), "コーヒーを飲む");
+        assert_eq!(join(&["ภาษา", "ไทย"]), "ภาษาไทย");
+        // A sign as wide as a letter has its room in itself, whatever stands beside it.
+        assert_eq!(join(&["春、", "1990年"]), "春、1990年");
+        assert_eq!(join(&["1990", "「春」"]), "1990「春」");
+        assert_eq!(join(&["１９９０", "年"]), "１９９０年");
+        // But the angle brackets that Greek editions have are followed by a space, as their letters are.
+        assert_eq!(join(&["καὶ 〈τὸν〉", "ἄνδρα"]), "καὶ 〈τὸν〉 ἄνδρα");
+        // Beside another script, and in Korean, which has spaces, a space stays.
+        assert_eq!(join(&["the word 春", "means spring"]), "the word 春 means spring");
+        assert_eq!(join(&["means 春", "(spring)"]), "means 春 (spring)");
+        assert_eq!(join(&["한국어", "문장"]), "한국어 문장");
+        // The words of a line, as Tesseract tells them.
+        let tsv = "level\tpage_num\tblock_num\tpar_num\tline_num\tword_num\tleft\ttop\twidth\theight\tconf\ttext\n\
+                   5\t1\t1\t1\t1\t1\t100\t100\t80\t40\t91.0\t山川\n\
+                   5\t1\t1\t1\t1\t2\t184\t100\t80\t40\t92.0\t草木\n\
+                   5\t1\t1\t1\t1\t3\t264\t100\t20\t40\t92.0\t。\n\
+                   5\t1\t1\t1\t1\t4\t290\t100\t80\t40\t92.0\t花\n\
+                   5\t1\t1\t1\t1\t5\t380\t100\t80\t40\t92.0\tABC\n\
+                   5\t1\t1\t1\t2\t1\t100\t150\t40\t40\t92.0\t春\n";
+        let read = tsv_paragraphs(tsv);
+        assert_eq!(read[0].iter().map(|l| l.text.as_str()).collect::<Vec<_>>(), vec!["山川草木。花 ABC", "春"]);
+        // What stood between them on the page is told all the same.
+        let gaps = read[0][0].gaps.as_ref().unwrap();
+        assert_eq!(gaps[0], Gap { at: "山川".len(), from: 180.0, to: 184.0 });
+        assert_eq!(gaps.last().unwrap().at, "山川草木。花 ".len());
+        // And so are the words of a page tried.
+        let words = tsv_words(tsv);
+        assert_eq!(
+            words[0].iter().map(|w| (w.text.as_str(), w.line, w.space)).collect::<Vec<_>>(),
+            vec![
+                ("山川", true, false),
+                ("草木", false, false),
+                ("。", false, false),
+                ("花", false, false),
+                ("ABC", false, true),
+                ("春", true, false),
+            ]
+        );
     }
 
     #[test]
@@ -865,7 +980,8 @@ mod tests {
                 top: 141.0,
                 width: 44.0,
                 height: 42.0,
-                line: false
+                line: false,
+                space: true,
             }
         );
         // The same paragraphs and lines as the text of the page, the same words in them.

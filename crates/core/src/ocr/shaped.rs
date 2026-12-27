@@ -448,7 +448,14 @@ fn join_across(row: &mut Vec<Item>, pieces: &mut Vec<Shaped>, mark: Option<&Inli
     between.extend(pieces.drain(..first).map(Item::Piece));
     let Shaped::Paragraph { content: after, .. } = pieces.remove(0) else { unreachable!() };
     if let Item::Piece(Shaped::Paragraph { content, .. }) = &mut row[last] {
-        content.push(text_inline(" ".into(), Marks::default()));
+        // As one line is joined to the next. What a dictionary says of a hyphen was heard before (`mend_across`).
+        let (cut, between) = text::seam(&plain_of(content), &plain_of(&after), None);
+        if let Some(Inline::Text { text, .. }) = content.last_mut() {
+            text.truncate(text.len().saturating_sub(cut));
+        }
+        if !between.is_empty() {
+            content.push(text_inline(between.into(), Marks::default()));
+        }
         if let Some(mark) = mark {
             content.push(mark.clone());
         }
@@ -686,6 +693,19 @@ mod tests {
                 "[3]Without its end [4]A capital goes on where nothing ended".to_owned(),
             ]
         );
+    }
+
+    #[test]
+    fn a_paragraph_is_joined_over_the_edge_as_its_lines_are() {
+        let over = |before: &str, after: &str| {
+            let pages = vec![("1".into(), vec![para(before, 0, false)]), ("2".into(), vec![para(after, 0, false)])];
+            outline(&structure(pages, true))[0].2.join(" / ")
+        };
+        assert_eq!(over("that it was", "spoken of"), "[1]that it was [2]spoken of");
+        assert_eq!(over("in 1914–", "1918 it was"), "[1]in 1914–[2]1918 it was");
+        assert_eq!(over("of pre-", "Columbian art"), "[1]of pre-[2]Columbian art");
+        assert_eq!(over("the hyphen\u{ad}", "ation"), "[1]the hyphen[2]ation");
+        assert_eq!(over("春はやうやう", "白くなりゆく"), "[1]春はやうやう[2]白くなりゆく");
     }
 
     #[test]
