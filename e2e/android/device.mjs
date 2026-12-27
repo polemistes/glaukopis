@@ -129,12 +129,6 @@ export function share({ text, subject }) {
   return shell(`am start -a android.intent.action.SEND -t text/plain ${extras.join(' ')} -n ${PACKAGE}/${START}`);
 }
 
-/** Words selected in another app, handed over as its menu over them does. */
-export function processText(text) {
-  const quote = `'${text.replace(/'/g, `'\\''`)}'`;
-  return shell(`am start -a android.intent.action.PROCESS_TEXT -t text/plain --es android.intent.extra.PROCESS_TEXT ${quote} -n ${PACKAGE}/${START}`);
-}
-
 /**
  * A file of the shared storage, under `Download`, shared to the app by taps
  * in the app of files, as a person shares one: the shell cannot give the
@@ -175,9 +169,6 @@ export async function endPage() {
 export async function inFront() {
   return /topResumedActivity=ActivityRecord\{\S+ \S+ ([^/ ]+)/.exec(await shell('dumpsys activity activities | grep -m1 topResumedActivity'))?.[1] ?? '';
 }
-
-/** A file of the app's own folder, as text: the log of a run, a snippet kept. */
-export const ownFile = (path) => adb('exec-out', 'run-as', PACKAGE, 'cat', path);
 
 /** The files of a folder of the app's own. */
 export const ownFiles = (path) => adb('exec-out', 'run-as', PACKAGE, 'ls', '-la', path);

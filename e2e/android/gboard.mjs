@@ -22,8 +22,6 @@ const NAMED = {
   '.': [859, 2179],
   enter: [994, 2179],
 };
-/** The three suggestions over the keys, where the keyboard shows them. */
-export const SUGGESTION = { left: [250, 1575], middle: [540, 1575], right: [830, 1575] };
 
 function place(key) {
   if (NAMED[key]) return NAMED[key];
