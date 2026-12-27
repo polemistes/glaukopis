@@ -127,6 +127,18 @@ export const commentChanges = {
     }, COMMENTS);
   },
 
+  /** Has threads be on another element, as where their words are the name of that now: a part of the step that made them so. */
+  threadsTo(this: Project, threads: readonly string[], element: string) {
+    this.transact(() => {
+      for (const id of threads) {
+        const y = this.yComments.get(id);
+        y?.set('element', element);
+        // Where its card stood is said from the element it was of.
+        y?.delete('card');
+      }
+    });
+  },
+
   /** Moves the card of a thread in the diagram, from its element; with nothing, puts it back. */
   setCard(this: Project, thread: string, card: Position | null) {
     const y = this.yComments.get(thread);

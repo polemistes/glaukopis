@@ -93,12 +93,18 @@
    * cut and pasted elsewhere as new text. Their mark is gone from every
    * editor, so their quotation says so too. Read again with every change
    * to the project, since the text changes without the threads changing.
+   * Not where the words have become the name of the element.
    */
   const gone = $derived.by(() => {
     void project.revision;
     const out = new Set<string>();
     for (const thread of shown)
-      if (thread.passage && passageGone(project.doc, thread.passage)) out.add(thread.id);
+      if (
+        thread.passage &&
+        !project.node(thread.element)?.title.includes(thread.passage.text.trim()) &&
+        passageGone(project.doc, thread.passage)
+      )
+        out.add(thread.id);
     return out;
   });
 

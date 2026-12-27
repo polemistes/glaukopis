@@ -43,7 +43,7 @@
   import { keyLabel, keyOf, keysFor } from '$lib/shell/keys.svelte';
   import { captionFor } from '$lib/document/captions';
   import { whatTheyAre } from '$lib/document/window/what-they-are.svelte';
-  import { selectedPassage } from '$lib/comments/marks';
+  import { passageGone, selectedPassage } from '$lib/comments/marks';
   import { commentsUi } from '$lib/comments/ui.svelte';
   import { drag, dropTarget, startDrag, type DropEvent } from '$lib/ui/drag.svelte';
   import { pointRect } from '$lib/ui/floating';
@@ -588,6 +588,13 @@
     if (heading.body.size && !body) return;
     const name = heading.name.size ? heading.name : null;
 
+    /** The comments on words of this element that are still in its text. */
+    const onWords = () =>
+      project
+        .threadsOf(id)
+        .filter(({ passage }) => passage && !passageGone(project.doc, passage))
+        .map((thread) => thread.id);
+    const were = onWords();
     project.checkpoint();
     const made = project.transact(() => {
       const newId = madeFrom(id, under);
@@ -607,6 +614,12 @@
     });
     if (made && heading.cutFrom < state.doc.content.size) {
       view.dispatch(state.tr.delete(heading.cutFrom, state.doc.content.size));
+      // Those on words that are the name now, which can have no comment on a part of it, are on the element.
+      const still = new Set(onWords());
+      const named = were.filter(
+        (thread) => project.comments.get(thread)?.element === id && !still.has(thread),
+      );
+      if (named.length) project.threadsTo(named, made);
     }
     project.checkpoint();
     if (!made) return;

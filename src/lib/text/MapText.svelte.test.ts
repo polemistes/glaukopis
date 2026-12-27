@@ -115,6 +115,8 @@ describe('a paragraph made an element', () => {
     const itself = project.comment(id, null, 'All of it.')!;
     // And one that begins in what stays: it goes with the rest of its words.
     const across = on(1, 20);
+    // On *two* itself, which can have none on a part of it when it is a name: it is on the element.
+    const name = on(5, 8);
     // Two is selected, and becomes the name.
     const made = await press((state) => TextSelection.create(state.doc, 5, 8));
     expect(project.node(made)!.title).toBe('two');
@@ -133,6 +135,12 @@ describe('a paragraph made an element', () => {
     expect(of(last)).toEqual([true, 'seven']);
     expect(of(itself)).toEqual([false, null]);
     expect(of(across)[0]).toBe(true);
+    const nameOn = () => project.comments.get(name)!.element;
+    expect(nameOn()).toBe(made);
+    project.undo();
+    expect(nameOn()).toBe(id);
+    project.redo();
+    expect(nameOn()).toBe(made);
   });
 });
 
