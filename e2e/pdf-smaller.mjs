@@ -243,7 +243,7 @@ try {
   await app.waitFor('.pane [data-file-menu]', 8000);
   await app.click('.pane [data-file-menu]');
   await app.waitFor('.menu [role^="menuitem"]', 3000);
-  const items = await app.exec(`return Array.from(document.querySelectorAll('.menu [role^="menuitem"]')).map((b) => b.textContent.trim())`);
+  items = await menuItems(app);
   check('the menu of its PDF in the pane of the reference has Make smaller…', items.includes('Make smaller…'), items.join(' | '));
   await app.screenshot('pdf-smaller-5-reference');
   await app.press('Escape');

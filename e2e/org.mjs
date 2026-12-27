@@ -7,7 +7,7 @@
 // as an Org file from the home page, makes a new document whose Org form
 // is the first's.
 
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { App, sleep } from './harness.mjs';
 
@@ -283,6 +283,11 @@ try {
   const hand = join(app.dataDir, 'by-hand.org');
   writeFileSync(hand, `#+TITLE: By hand\n* Songs\nSo it is said [cite:see @nobody1999 12], and so [cite:@${key} 73].\n`);
   await app.exec(`void window.__glaukopisOrg.open(arguments[0])`, hand);
+  // It is gone through in the document pane at once, as those of a Markdown file are.
+  await app.waitForText('[data-found], .panel', 'nobody1999', 8000).catch(() => {});
+  check('a loose citation is gone through at once', await app.exec(`return /nobody1999 is a tag that none/.test(document.body.textContent.replace(/\\s+/g, ' '))`));
+  await sleep(500);
+  await app.view('text');
   const loose = await until('the loose citation of the file', () =>
     app.exec(`return Array.from(document.querySelectorAll('.text-view .found')).map((f) => f.textContent).join(' | ')`),
   );

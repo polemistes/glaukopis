@@ -72,7 +72,8 @@ function clipboard(app) {
 async function menuItems(app) {
   await app.waitFor('.menu [role^="menuitem"]', 3000);
   await sleep(150);
-  return app.exec(`return Array.from(document.querySelectorAll('.menu [role^="menuitem"]')).map((m) => m.textContent.trim())`);
+  // Without the keys, which stand after the name in the menu of the list.
+  return app.exec(`return Array.from(document.querySelectorAll('.menu [role^="menuitem"]')).map((m) => m.textContent.trim().split(/\\s{2,}/)[0])`);
 }
 async function choose(app, words) {
   const item = await app.exec(
