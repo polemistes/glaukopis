@@ -393,6 +393,17 @@ try {
   await app.waitFor('.timeline .lane', 5000);
   await sleep(400);
   check('what cannot be where it says is marked', await app.exists('.timeline .event.trouble'));
+  const signed = await app.exec(
+    `return Array.from(document.querySelectorAll('.timeline .event.trouble')).map((e) => {
+       const label = e.nextElementSibling;
+       return label.textContent.trim() + (label.getBoundingClientRect().left >= e.querySelector('.warn').getBoundingClientRect().right ? '' : ' (its name is under the sign)');
+     }).join('|')`,
+  );
+  check(
+    'its name stands after the sign, and the written time it is told against is not marked',
+    !signed.includes('sign') && !signed.includes('peace'),
+    signed,
+  );
   await app.screenshot('timeline-2-contradiction');
 
   // --- The lanes can be chosen, and the axis made one of units ---
@@ -414,6 +425,62 @@ try {
     chosen[0] === 'Athens' && chosen[1] === 'Elsewhere in the map',
     chosen.join('|'),
   );
+
+  // --- Another axis is shown whole: what is placed is in view ---
+  const inView = () =>
+    app.exec(
+      `const v = document.querySelector('.timeline .scroller').getBoundingClientRect();
+       return Array.from(document.querySelectorAll('.timeline .event')).filter((e) => { const r = e.getBoundingClientRect(); return r.right > v.left && r.left < v.right; }).length`,
+    );
+  const placedInDates = await inView();
+  const onAxis = async (axis) => {
+    await app.click('.timeline button[aria-label="Lanes"]');
+    await app.waitForText('dialog[open] h2', 'The timeline', 3000);
+    await sleep(200);
+    await app.clickText('dialog[open] .segmented button', axis);
+    await sleep(200);
+    await app.clickText('dialog[open] footer button', 'Done');
+    await app.waitGone('dialog[open]', 3000);
+    await sleep(300);
+  };
+  await onAxis('Units of your own');
+  const placedInUnits = await inView();
+  await onAxis('Dates');
+  check(
+    'a timeline of units is shown whole, and so is the one of dates after it',
+    placedInUnits > 0 && (await inView()) === placedInDates,
+    `${placedInDates}, ${placedInUnits}, ${await inView()}`,
+  );
+
+  // --- The end of a span is dragged, though what is after it lies over it ---
+  await app.view('diagram');
+  await app.waitFor('.diagram .node.root', 5000);
+  await sleep(300);
+  await say('The peace of Nicias', async () => {
+    await app.clickText('dialog[open] .segmented button', 'Over a span');
+    await sleep(150);
+    const to = await app.exec(
+      `return document.querySelectorAll('dialog[open] .end')[1].querySelector('input:not([type="checkbox"])')`,
+    );
+    await app.click(to['element-6066-11e4-a52e-4f735466cecf']);
+    await app.keys('415 BC');
+  });
+  await app.view('timeline');
+  await app.waitFor('.timeline .event.span', 5000);
+  await app.click('.timeline button[aria-label="Move by dragging"]');
+  await sleep(200);
+  const span = () =>
+    app.exec(`const e = document.querySelector('.timeline .event.span'); return [parseFloat(e.style.left), parseFloat(e.style.width)]`);
+  const wasSpan = await span();
+  await app.drag('.timeline .event.span .handle.end', { dx: 60, dy: 0 });
+  await sleep(300);
+  const isSpan = await span();
+  check(
+    'the end of a span is dragged by its edge',
+    isSpan[0] === wasSpan[0] && isSpan[1] > wasSpan[1] + 40,
+    `${wasSpan} -> ${isSpan}`,
+  );
+  await app.click('.timeline button[aria-label="Move by dragging"]');
 
   // --- A chronology is added to the map ---
   await app.click('.timeline button[aria-label="Add a chronology to the map"]');

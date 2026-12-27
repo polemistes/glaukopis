@@ -90,7 +90,8 @@
   let scale = $state(10);
   /** The time at the left edge of the lanes. */
   let origin = $state(0);
-  let fitted = false;
+  /** What was shown whole: another element in view, or another axis, is shown whole anew. */
+  let fitted = '';
 
   /** The range that is drawn: what is placed, with room at both ends. */
   const range = $derived.by((): [number, number] => {
@@ -106,14 +107,16 @@
     const room = Math.max(width - LABEL_WIDTH - LABEL_MOST - 20, 200);
     scale = room / Math.max(to - from, 1e-9);
     origin = from;
-    fitted = true;
+    fitted = shown;
   }
 
+  const shown = $derived(`${at} ${timeline.axis} ${timeline.solved.scaled}`);
   $effect(() => {
     void range;
     void width;
+    void shown;
     untrack(() => {
-      if (!fitted) fit();
+      if (fitted !== shown) fit();
     });
   });
 
@@ -1105,11 +1108,11 @@
     height: 18px;
     background: color-mix(in srgb, var(--gold) 12%, transparent);
     border-radius: 3px;
+    /* It lies over the end of what the element is after, which is dragged by its edge. */
+    pointer-events: none;
   }
   .event {
     position: absolute;
-    /* It lies over the end of what the element is after, which is dragged by its edge. */
-    pointer-events: none;
     height: 20px;
     cursor: pointer;
   }
