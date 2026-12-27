@@ -46,7 +46,7 @@ use crate::document::Contributor;
 use crate::document::bibliography::{Bibliography, gather};
 use crate::document::{Block, Document, Inline, NotePlace, Part, Role, Section, affiliation_lines, joined, role_lines};
 use crate::error::{Error, IoContext, Result};
-use crate::fsutil::write_atomic;
+use crate::fsutil::{copy_given, write_atomic, write_given};
 use crate::library::Library;
 use crate::styles::Styles;
 use crate::templates::kinds::{Place as PartPlace, place_of};
@@ -388,16 +388,16 @@ fn place_files(ctx: &Context, request: &Request, into: &Path, name: &str, drawin
 /// at all.
 fn copy_picture(source: &Path, target: &Path, plain: bool) -> Result<()> {
     if !plain {
-        return fs::copy(source, target).map(|_| ()).context(|| tr!("io-copying", path = source));
+        return copy_given(source, target);
     }
     let bytes = fs::read(source).context(|| tr!("io-reading", path = source))?;
-    write_atomic(target, &crate::files::figures::without_details(&bytes)?)
+    write_given(target, &crate::files::figures::without_details(&bytes)?)
 }
 
 /// Writes the drawing at `source` to `target` as a PDF of one page; without what it says of itself, where `plain`.
 fn drawing_as_pdf(source: &Path, target: &Path, plain: bool) -> Result<()> {
     let bytes = fs::read(source).context(|| tr!("io-reading", path = source))?;
-    write_atomic(target, &glaukopis_pages::drawing_as_pdf(&bytes, plain)?)
+    write_given(target, &glaukopis_pages::drawing_as_pdf(&bytes, plain)?)
 }
 
 fn safe_key(key: &str) -> String {
@@ -1460,14 +1460,14 @@ pub fn export_until(
                     args.push("-V".into());
                     args.push(format!("biblio-title={{{}}}", latex::escape(&f.bibliography.title)));
                 }
-                write_atomic(&target_bib, prepared.bibliography.text.as_bytes())?;
+                write_given(&target_bib, prepared.bibliography.text.as_bytes())?;
                 exported.also.push(target_bib.display().to_string());
             }
         }
         Target::Markdown => {
             if prepared.has_citations {
                 let target_bib = beside_bib();
-                write_atomic(&target_bib, prepared.bibliography.text.as_bytes())?;
+                write_given(&target_bib, prepared.bibliography.text.as_bytes())?;
                 exported.also.push(target_bib.display().to_string());
                 args.push("-M".into());
                 args.push(format!(
@@ -1546,7 +1546,7 @@ pub fn export_until(
         Target::Html => after::html_lists(&String::from_utf8_lossy(&bytes)).into_bytes(),
         _ => bytes,
     };
-    write_atomic(path, &bytes)?;
+    write_given(path, &bytes)?;
     if matches!(target, Target::Latex | Target::Markdown) {
         files_beside(ctx, request, target, path, &files, &mut exported);
     }

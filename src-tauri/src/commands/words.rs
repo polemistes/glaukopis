@@ -75,7 +75,7 @@ fn write(dir: &Path, files: Vec<WordsFile>) -> Result<(), Error> {
         }
     }
     for file in files {
-        fsutil::write_atomic(&dir.join(&file.name), file.text.as_bytes())?;
+        fsutil::write_given(&dir.join(&file.name), file.text.as_bytes())?;
     }
     Ok(())
 }

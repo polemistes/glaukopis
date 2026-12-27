@@ -9,15 +9,54 @@ use crate::tr;
 
 /// Writes `bytes` to `path` by way of a temporary file in the same directory,
 /// flushed to disk and then renamed over the target.
+///
+/// Nobody but the writer can read it on this computer: it is for what Glaukopis
+/// keeps. A file that the writer is given is written by [`write_given`].
 pub fn write_atomic(path: &Path, bytes: &[u8]) -> Result<()> {
+    write_by(path, tempfile::Builder::new().prefix(".tmp-"), |file| file.write_all(bytes))
+}
+
+/// As [`write_atomic`], a file that the writer is given at a place they chose,
+/// as what is exported: others can read it as they can any file that a program
+/// makes there, or as they could the one it is put in place of.
+pub fn write_given(path: &Path, bytes: &[u8]) -> Result<()> {
+    given(path, |file| file.write_all(bytes))
+}
+
+/// As [`write_given`], a copy of the file at `source`.
+pub fn copy_given(source: &Path, path: &Path) -> Result<()> {
+    let mut from = File::open(source).context(|| tr!("io-copying", path = source))?;
+    given(path, |file| std::io::copy(&mut from, file).map(|_| ()))
+}
+
+fn given(path: &Path, fill: impl FnOnce(&mut File) -> std::io::Result<()>) -> Result<()> {
+    let mut builder = tempfile::Builder::new();
+    builder.prefix(".tmp-");
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        // Less what the writer has said that new files are kept from (umask).
+        builder.permissions(fs::Permissions::from_mode(0o666));
+    }
+    let before = fs::metadata(path).ok().filter(|m| m.is_file()).map(|m| m.permissions());
+    write_by(path, &builder, fill)?;
+    // It is written whole: that it could not be given the permissions again is no reason to say that it was not.
+    if let Some(before) = before {
+        let _ = fs::set_permissions(path, before);
+    }
+    Ok(())
+}
+
+fn write_by(
+    path: &Path,
+    builder: &tempfile::Builder<'_, '_>,
+    fill: impl FnOnce(&mut File) -> std::io::Result<()>,
+) -> Result<()> {
     let dir = path.parent().ok_or_else(|| Error::invalid(tr!("io-no-directory", path = path)))?;
     fs::create_dir_all(dir).context(|| tr!("io-creating", path = dir))?;
 
-    let mut tmp = tempfile::Builder::new()
-        .prefix(".tmp-")
-        .tempfile_in(dir)
-        .context(|| tr!("io-creating-temporary-in", path = dir))?;
-    tmp.write_all(bytes).context(|| tr!("io-writing", path = path))?;
+    let mut tmp = builder.tempfile_in(dir).context(|| tr!("io-creating-temporary-in", path = dir))?;
+    fill(tmp.as_file_mut()).context(|| tr!("io-writing", path = path))?;
     tmp.as_file().sync_all().context(|| tr!("io-flushing", path = path))?;
     tmp.persist(path).map_err(|e| Error::io(tr!("io-replacing", path = path), e.error))?;
 
@@ -117,6 +156,27 @@ pub fn clean_file_name(name: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[cfg(unix)]
+    #[test]
+    fn what_the_writer_is_given_others_can_read_and_what_is_kept_they_cannot() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = tempfile::tempdir().unwrap();
+        let mode = |name: &str| fs::metadata(dir.path().join(name)).unwrap().permissions().mode() & 0o777;
+        write_atomic(&dir.path().join("kept"), b"a").unwrap();
+        assert_eq!(mode("kept"), 0o600);
+        // As any program makes a file here.
+        fs::write(dir.path().join("usual"), b"a").unwrap();
+        write_given(&dir.path().join("given"), b"a").unwrap();
+        assert_eq!(mode("given"), mode("usual"));
+        // A copy of what is kept is given too.
+        copy_given(&dir.path().join("kept"), &dir.path().join("copied")).unwrap();
+        assert_eq!((mode("copied"), fs::read(dir.path().join("copied")).unwrap()), (mode("usual"), b"a".to_vec()));
+        // One that is put in place of another can be read by those who could read that.
+        fs::set_permissions(dir.path().join("usual"), fs::Permissions::from_mode(0o640)).unwrap();
+        write_given(&dir.path().join("usual"), b"b").unwrap();
+        assert_eq!((mode("usual"), fs::read(dir.path().join("usual")).unwrap()), (0o640, b"b".to_vec()));
+    }
 
     #[test]
     fn atomic_write_replaces_and_backs_up() {

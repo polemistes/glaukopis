@@ -13,7 +13,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use serde::{Deserialize, Serialize};
 
 use crate::error::{Error, IoContext, Result};
-use crate::fsutil::{clean_file_name, safe_file_name, write_atomic};
+use crate::fsutil::{clean_file_name, copy_given, safe_file_name, write_given};
 use crate::tr;
 
 use super::Library;
@@ -348,7 +348,7 @@ impl Library {
                 // A references.bib that is there already is not overwritten.
                 let name = Taken::default().claim(into, "references", ".bib", false);
                 let path = into.join(name);
-                write_atomic(&path, self.export_with_paths(&ids, &paths).as_bytes())?;
+                write_given(&path, self.export_with_paths(&ids, &paths).as_bytes())?;
                 out.bib = Some(path.display().to_string());
             }
         }
@@ -361,16 +361,7 @@ impl Library {
             return Err(Error::not_found(tr!("core-library-the-stored-file", path = &job.record.path)));
         }
         let dir = into.join(job.dir.iter().collect::<PathBuf>());
-        let target = dir.join(&job.name);
-        let tmp = dir.join(format!(".tmp-{}", uuid::Uuid::new_v4()));
-        if let Err(e) = fs::copy(&source, &tmp) {
-            let _ = fs::remove_file(&tmp);
-            return Err(Error::io(tr!("io-copying", path = &source), e));
-        }
-        fs::rename(&tmp, &target).map_err(|e| {
-            let _ = fs::remove_file(&tmp);
-            Error::io(tr!("io-storing", path = &target), e)
-        })
+        copy_given(&source, &dir.join(&job.name))
     }
 
     /// The entries as `export` writes them, each with the `file` field

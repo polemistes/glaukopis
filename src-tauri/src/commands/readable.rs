@@ -47,7 +47,8 @@ pub fn project_readable_write(state: State<'_, AppState>, request: Request<'_>) 
     };
     // The library is not held while the folder is written: a copy of it is enough.
     let library = state.library().clone();
-    let copy = Readable { org: &org, records: &head.records, pictures: &head.pictures };
+    let given = head.id.is_none();
+    let copy = Readable { org: &org, records: &head.records, pictures: &head.pictures, given };
     Ok(readable::write(&dir, &copy, &library, Some(&library))?)
 }
 

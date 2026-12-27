@@ -153,7 +153,7 @@ struct WriteHead {
 #[tauri::command(async)]
 pub fn file_write(request: Request<'_>) -> CommandResult<()> {
     let (head, bytes) = super::projects::with_head::<WriteHead>(&request)?;
-    Ok(glaukopis_core::fsutil::write_atomic(std::path::Path::new(&head.path), &bytes)?)
+    Ok(glaukopis_core::fsutil::write_given(std::path::Path::new(&head.path), &bytes)?)
 }
 
 /// The most a file read for the page may hold: as much as a document brought in.
@@ -245,7 +245,7 @@ pub fn zip_write(path: String, entries: Vec<ZipEntry>) -> CommandResult<()> {
         zip.write_all(entry.text.as_bytes()).context(|| tr!("io-writing", path = path))?;
     }
     let bytes = zip.finish().map_err(failed)?.into_inner();
-    Ok(glaukopis_core::fsutil::write_atomic(path, &bytes)?)
+    Ok(glaukopis_core::fsutil::write_given(path, &bytes)?)
 }
 
 /// What went wrong in the page, for the log of the run: a warning or an

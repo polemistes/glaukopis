@@ -225,7 +225,7 @@ pub fn library_export(
     let library = state.library();
     let text = library.export(ids.as_deref(), with_files);
     let count = text.matches("\n@").count() + usize::from(text.starts_with('@'));
-    glaukopis_core::fsutil::write_atomic(Path::new(&path), text.as_bytes())?;
+    glaukopis_core::fsutil::write_given(Path::new(&path), text.as_bytes())?;
     Ok(count)
 }
 

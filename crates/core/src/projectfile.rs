@@ -31,7 +31,7 @@ use crate::duplicates;
 use crate::error::{Error, IoContext, Result};
 use crate::files::figures::{Images, KeepImages};
 use crate::files::{FileKind, kind_of};
-use crate::fsutil::write_atomic;
+use crate::fsutil::write_given;
 use crate::import::{CertaintyWord, ReasonWord, SummaryLite, fill_missing};
 use crate::library::Library;
 use crate::library::profiles::is_profile;
@@ -169,7 +169,7 @@ pub fn to_bytes(contents: &Contents<'_>, images: &impl Images, library: Option<&
 
 /// Writes a project file.
 pub fn write(path: &Path, contents: &Contents<'_>, images: &impl Images, library: Option<&Library>) -> Result<()> {
-    write_atomic(path, &to_bytes(contents, images, library)?)
+    write_given(path, &to_bytes(contents, images, library)?)
 }
 
 /// A project file as it was read.

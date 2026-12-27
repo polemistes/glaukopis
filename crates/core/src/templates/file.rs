@@ -27,7 +27,7 @@ use super::{Group, PLAIN, Template, TemplateSummary, Templates};
 use crate::error::{Error, IoContext, Result};
 use crate::files::attachments::{hash_bytes, is_hash};
 use crate::files::figures::{self, Images, KeepImages};
-use crate::fsutil::write_atomic;
+use crate::fsutil::write_given;
 use crate::onefile::{
     Holds, MANIFEST, MOST_SAID, Manifest, files_in, packed, part_of, put_files, put_part, take_pictures,
 };
@@ -126,7 +126,7 @@ impl Templates {
 
     /// Writes a type of the writer's own as a file at `path`.
     pub fn write_file(&self, id: &str, path: &Path, styles: &Styles, images: &impl Images, app: &str) -> Result<()> {
-        write_atomic(path, &self.file_bytes(id, styles, images, app)?)
+        write_given(path, &self.file_bytes(id, styles, images, app)?)
     }
 
     /// Takes in a type from its file, and gives it as the list has it.

@@ -27,7 +27,7 @@ use crate::children::{Child, Children, Job, serve, taken};
 use crate::document::Document;
 use crate::error::{Error, IoContext, Result};
 use crate::export::form::{NearerSaid, laid};
-use crate::fsutil::write_atomic;
+use crate::fsutil::write_given;
 use crate::isolated::Ended;
 use crate::tools::{STOPPED, Tools};
 use crate::tr;
@@ -584,7 +584,7 @@ pub fn pdf(work: &Path, key: &str, path: &Path, made: &Made) -> Result<()> {
                 let _ = std::fs::remove_file(&made);
             }
         })?;
-        write_atomic(path, &read?)
+        write_given(path, &read?)
     })
 }
 

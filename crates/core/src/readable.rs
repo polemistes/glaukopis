@@ -22,7 +22,7 @@ use std::path::{Path, PathBuf};
 use crate::error::{Error, IoContext, Result};
 use crate::files::attachments::is_hash;
 use crate::files::figures::Images;
-use crate::fsutil::write_atomic;
+use crate::fsutil::{write_atomic, write_given};
 use crate::library::Library;
 use crate::onefile::Picture;
 use crate::projectfile::{Record, references_bib};
@@ -40,15 +40,26 @@ pub struct Readable<'a> {
     pub org: &'a str,
     pub records: &'a [Record],
     pub pictures: &'a [String],
+    /// Whether it is a copy that the writer asked for at a place they chose, which others can read as any file there;
+    /// else the one that Glaukopis keeps.
+    pub given: bool,
+}
+
+/// Which of the files that a readable copy is written as stand in `dir`
+/// already, whoever wrote them: a folder that the writer chose may hold a
+/// `references.bib` of their own.
+pub fn there(dir: &Path) -> Vec<&'static str> {
+    [ORG, BIB].into_iter().filter(|name| fs::symlink_metadata(dir.join(name)).is_ok()).collect()
 }
 
 /// Writes the readable copy into `dir`: the Org form and the works anew,
 /// the pictures that are not there yet, and none that the project no longer
 /// shows. A picture the library lacks is left out.
 pub fn write(dir: &Path, readable: &Readable<'_>, images: &impl Images, library: Option<&Library>) -> Result<()> {
+    let put = if readable.given { write_given } else { write_atomic };
     fs::create_dir_all(dir).context(|| tr!("io-creating", path = dir))?;
-    write_atomic(&dir.join(ORG), readable.org.as_bytes())?;
-    write_atomic(&dir.join(BIB), references_bib(readable.records, library).as_bytes())?;
+    put(&dir.join(ORG), readable.org.as_bytes())?;
+    put(&dir.join(BIB), references_bib(readable.records, library).as_bytes())?;
     let pictures = dir.join(PICTURES);
     let mut wanted = HashSet::new();
     let mut lacking: Vec<&str> = Vec::new();
@@ -63,7 +74,7 @@ pub fn write(dir: &Path, readable: &Readable<'_>, images: &impl Images, library:
         if to.is_file() {
             continue;
         }
-        write_atomic(&to, &fs::read(&from).context(|| tr!("io-reading", path = &from))?)?;
+        put(&to, &fs::read(&from).context(|| tr!("io-reading", path = &from))?)?;
     }
     // Pictures the project no longer shows go; nothing else in the folder is touched.
     if let Ok(entries) = fs::read_dir(&pictures) {
@@ -166,8 +177,12 @@ mod tests {
         let picture = store.add_image("dot.png", &png, None, None).unwrap().0;
         let dir = tmp.path().join("project");
         let records = [record()];
-        let readable =
-            Readable { org: "* Medea\nThe text.\n", records: &records, pictures: std::slice::from_ref(&picture.hash) };
+        let readable = Readable {
+            org: "* Medea\nThe text.\n",
+            records: &records,
+            pictures: std::slice::from_ref(&picture.hash),
+            given: false,
+        };
         write(&dir, &readable, &store, None).unwrap();
         assert_eq!(fs::read_to_string(dir.join(ORG)).unwrap(), "* Medea\nThe text.\n");
         assert!(fs::read_to_string(dir.join(BIB)).unwrap().contains("@book{nagy1979,"));
@@ -180,7 +195,7 @@ mod tests {
 
         // A picture no longer shown goes, and what is not a picture of ours stays.
         fs::write(dir.join(PICTURES).join("notes.txt"), "mine").unwrap();
-        write(&dir, &Readable { org: "* Medea\n", records: &[], pictures: &[] }, &store, None).unwrap();
+        write(&dir, &Readable { org: "* Medea\n", records: &[], pictures: &[], given: false }, &store, None).unwrap();
         assert!(!dir.join(PICTURES).join(&name).exists());
         assert!(dir.join(PICTURES).join("notes.txt").exists());
 
