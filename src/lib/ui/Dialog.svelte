@@ -250,6 +250,8 @@
     border-radius: var(--radius-l);
     background: var(--paper-raised);
     color: var(--ink);
+    /* One that is opened in a text stands in its letters, which are larger. */
+    font-size: var(--text-md);
     box-shadow: var(--shadow-3);
     max-height: calc(100vh - 64px);
     overflow: hidden;

@@ -113,6 +113,7 @@
   .words {
     margin: 0;
     font-family: var(--font-text);
+    font-size: var(--text-lg);
     font-style: italic;
     color: var(--ink-3);
     white-space: nowrap;
