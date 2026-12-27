@@ -1478,95 +1478,108 @@
           style:height="{laid.height}px"
           bind:this={sheet}
         >
-          {#each drawnPages as n (n)}
-            {@const i = n - 1}
-            {@const facing = laid.two && facedBy(n, pages.sides, count) !== null}
-            <!-- svelte-ignore a11y_no_noninteractive_element_interactions, a11y_click_events_have_key_events -->
-            <div
-              class="page"
-              class:left={facing && atLeft(n, pages.sides)}
-              class:right={facing && !atLeft(n, pages.sides)}
-              class:text={taking.inText}
-              class:picking={adjusting.picking}
-              role="img"
-              aria-label={t('pages-page', { number: pages.pages[i].label || String(n) })}
-              data-page={n}
-              style:left="{laid.lefts[i]}px"
-              style:top="{laid.tops[i]}px"
-              style:width="{laid.widths[i]}px"
-              style:height="{laid.heights[i]}px"
-              onpointerdown={(event) => onpointerdown(event, n)}
-              onpointermove={(event) => onpointermove(event, n)}
-              onpointerleave={() => taking.out()}
-              onclick={(event) => onclick(event, n)}
-              oncontextmenu={(event) => void rightClick(doing, event, pointAt(event, n))}
-            >
-              <canvas
-                aria-hidden="true"
-                use:drawn={{
-                  svg: pages.picture(n),
-                  width: laid.widths[i],
-                  height: laid.heights[i],
-                }}
-              ></canvas>
-              <Folds folds={pages.pages[i].folds} {scale} />
-              {#if pages.pages[i].waits?.length}
-                <Waiting waits={pages.pages[i].waits!} {scale} bare={!!pages.pages[i].laid?.own} />
-              {/if}
-              {#if bordered.shown && bordered.maps.get(n)}
-                <Borders map={bordered.maps.get(n)!} {scale} />
-              {/if}
-              {#if writing.on}
-                {@const map = mapOf(n)}
-                {#if map}<Written {writing} {map} size={pages.pages[i]} {scale} />{/if}
-              {/if}
-              {#if taking.all.length || taking.next || round.boxes.length}
-                {@const next = taking.next ? [taking.next] : round.boxes}
-                {@const map = taking.maps.get(n) ?? pages.mapNow(n)}
-                {#if map}
-                  <Marked
-                    {map}
-                    size={pages.pages[i]}
+          <div class="leaves">
+            {#each drawnPages as n (n)}
+              {@const i = n - 1}
+              {@const facing = laid.two && facedBy(n, pages.sides, count) !== null}
+              <!-- svelte-ignore a11y_no_noninteractive_element_interactions, a11y_click_events_have_key_events -->
+              <div
+                class="page"
+                class:left={facing && atLeft(n, pages.sides)}
+                class:right={facing && !atLeft(n, pages.sides)}
+                class:text={taking.inText}
+                class:picking={adjusting.picking}
+                role="img"
+                aria-label={t('pages-page', { number: pages.pages[i].label || String(n) })}
+                data-page={n}
+                style:left="{laid.lefts[i]}px"
+                style:top="{laid.tops[i]}px"
+                style:width="{laid.widths[i]}px"
+                style:height="{laid.heights[i]}px"
+                onpointerdown={(event) => onpointerdown(event, n)}
+                onpointermove={(event) => onpointermove(event, n)}
+                onpointerleave={() => taking.out()}
+                onclick={(event) => onclick(event, n)}
+                oncontextmenu={(event) => void rightClick(doing, event, pointAt(event, n))}
+              >
+                <canvas
+                  aria-hidden="true"
+                  use:drawn={{
+                    svg: pages.picture(n),
+                    width: laid.widths[i],
+                    height: laid.heights[i],
+                  }}
+                ></canvas>
+                <Folds folds={pages.pages[i].folds} {scale} />
+                {#if pages.pages[i].waits?.length}
+                  <Waiting
+                    waits={pages.pages[i].waits!}
                     {scale}
-                    taken={shownTaken}
-                    written={writtenIn}
-                    next={next.filter((way) => way.page === n)}
+                    bare={!!pages.pages[i].laid?.own}
                   />
-                  {#if heldOn === n && !points.on && !adjusting.picking}
-                    <Edges {adjusting} {scale} />
-                    <Dragged {adjusting} {taking} {scale} {moving} />
-                  {/if}
-                  {#if heldOn === n && !moving.dragging}<Points
-                      editing={points}
-                      {scale}
-                      onkeys={toPages}
-                    />{/if}
                 {/if}
-              {/if}
-              {#if lit?.page === n}
-                <div
-                  class="lit"
-                  data-lit
-                  style:left="{lit.x * scale - 3}px"
-                  style:top="{lit.y * scale - 2}px"
-                  style:width="{lit.width * scale + 6}px"
-                  style:height="{lit.height * scale + 4}px"
-                ></div>
-              {/if}
-              <Marks {telling} {pages} about={adjusting.about} {n} size={pages.pages[i]} {scale} />
-              {#if kept && pages.pages[i].given?.length}
-                <KeptMarks
+                {#if bordered.shown && bordered.maps.get(n)}
+                  <Borders map={bordered.maps.get(n)!} {scale} />
+                {/if}
+                {#if writing.on}
+                  {@const map = mapOf(n)}
+                  {#if map}<Written {writing} {map} size={pages.pages[i]} {scale} />{/if}
+                {/if}
+                {#if taking.all.length || taking.next || round.boxes.length}
+                  {@const next = taking.next ? [taking.next] : round.boxes}
+                  {@const map = taking.maps.get(n) ?? pages.mapNow(n)}
+                  {#if map}
+                    <Marked
+                      {map}
+                      size={pages.pages[i]}
+                      {scale}
+                      taken={shownTaken}
+                      written={writtenIn}
+                      next={next.filter((way) => way.page === n)}
+                    />
+                    {#if heldOn === n && !points.on && !adjusting.picking}
+                      <Edges {adjusting} {scale} />
+                      <Dragged {adjusting} {taking} {scale} {moving} />
+                    {/if}
+                    {#if heldOn === n && !moving.dragging}<Points
+                        editing={points}
+                        {scale}
+                        onkeys={toPages}
+                      />{/if}
+                  {/if}
+                {/if}
+                {#if lit?.page === n}
+                  <div
+                    class="lit"
+                    data-lit
+                    style:left="{lit.x * scale - 3}px"
+                    style:top="{lit.y * scale - 2}px"
+                    style:width="{lit.width * scale + 6}px"
+                    style:height="{lit.height * scale + 4}px"
+                  ></div>
+                {/if}
+                <Marks
+                  {telling}
                   {pages}
+                  about={adjusting.about}
                   {n}
-                  given={pages.pages[i].given!}
-                  pointed={keptPointed?.kind === 'given' && keptPointed.page === n
-                    ? keptPointed.at
-                    : null}
+                  size={pages.pages[i]}
                   {scale}
                 />
-              {/if}
-            </div>
-          {/each}
+                {#if kept && pages.pages[i].given?.length}
+                  <KeptMarks
+                    {pages}
+                    {n}
+                    given={pages.pages[i].given!}
+                    pointed={keptPointed?.kind === 'given' && keptPointed.page === n
+                      ? keptPointed.at
+                      : null}
+                    {scale}
+                  />
+                {/if}
+              </div>
+            {/each}
+          </div>
           <Tabs
             {pages}
             {laid}
@@ -1798,6 +1811,10 @@
   }
   .sheet {
     position: relative;
+  }
+  /* Which page is over another is among them alone. */
+  .leaves {
+    isolation: isolate;
   }
   /* White in every colour of the window: it is paper. A line and a light shadow, since a wide soft
      one is painted anew at every step of the scrolling. */
