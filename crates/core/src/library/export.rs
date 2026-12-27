@@ -168,7 +168,7 @@ impl Library {
     /// own name after a dash, a file with no reference by its own name.
     /// Nothing on disk is overwritten: a name that is taken is numbered.
     /// With `with_bib`, a `references.bib` of the works of the files written
-    /// is put beside them, its `file` fields naming them by paths relative
+    /// is put beside them, where there are such works, its `file` fields naming them by paths relative
     /// to `into`. `progress` is told how many are done of how many, and of
     /// the one at hand; between files, `stop` stops it, and what was written
     /// stays.
@@ -343,11 +343,14 @@ impl Library {
             }
             let ids: Vec<String> =
                 self.entries.iter().filter(|e| paths.contains_key(&e.id)).map(|e| e.id.clone()).collect();
-            // A references.bib that is there already is not overwritten.
-            let name = Taken::default().claim(into, "references", ".bib", false);
-            let path = into.join(name);
-            write_atomic(&path, self.export_with_paths(&ids, &paths).as_bytes())?;
-            out.bib = Some(path.display().to_string());
+            // Of files that are of no work there is nothing to write.
+            if !ids.is_empty() {
+                // A references.bib that is there already is not overwritten.
+                let name = Taken::default().claim(into, "references", ".bib", false);
+                let path = into.join(name);
+                write_atomic(&path, self.export_with_paths(&ids, &paths).as_bytes())?;
+                out.bib = Some(path.display().to_string());
+            }
         }
         Ok(out)
     }
@@ -604,6 +607,10 @@ mod tests {
         assert_eq!((got.files, got.total, got.folders, got.problems.len()), (2, 2, 0, 1));
         let bib = fs::read_to_string(into.join("references.bib")).unwrap();
         assert!(bib.contains("{West 1966 - Theogony.pdf}") && bib.matches('@').count() == 1, "{bib}");
+
+        // Where none of them is of a work there is no references.bib to write.
+        let (into, got) = desk.export(ExportSelection::Files { hashes: vec![h["scan"].clone()] }, "loose", true);
+        assert_eq!((listing(&into).len(), got.files, got.bib), (1, 1, None));
 
         let missing = desk.lib.export_files(
             &ExportSelection::Folder { id: "nothing".into() },
