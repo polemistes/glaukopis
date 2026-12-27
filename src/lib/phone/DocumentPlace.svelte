@@ -84,6 +84,8 @@
   }
 
   onMount(() => {
+    // The place it is given by is gone by the time it is on disk and let go of, and the prop with it.
+    const itsId = id;
     let opened: Project | null = null;
     let stopped = false;
     let unlisten: (() => void) | null = null;
@@ -93,24 +95,24 @@
     };
     // Closed by what deletes it: the place gives way to the folder it was in.
     closesHere((closing) => {
-      if (closing === id) places.replace({ at: 'inbox', folder: folderOfIt() });
+      if (closing === itsId) places.replace({ at: 'inbox', folder: folderOfIt() });
     });
     const show = (p: Project) => {
       opened = shown = p;
       project = p;
-      openHere(id, p);
+      openHere(itsId, p);
       unlisten = p.onChange(() => changed++);
       p.undoManager.on('stack-item-added', undoable);
       p.undoManager.on('stack-item-popped', undoable);
       undoable();
     };
-    const there = openedHere(id);
+    const there = openedHere(itsId);
     if (there) show(there);
     else
       // A copy being closed, as by the place left a moment ago, is on disk first.
-      void projects.turn(id).then(async (done) => {
+      void projects.turn(itsId).then(async (done) => {
         try {
-          const { project: p } = await openProject(id);
+          const { project: p } = await openProject(itsId);
           if (stopped) await p.close(true);
           else show(p);
         } catch (error) {
@@ -129,9 +131,9 @@
         shown = null;
         void mayGo(p, () => shown === p || p.closed).then((may) => {
           if (!may) return;
-          closedHere(id, p);
+          closedHere(itsId, p);
           projects.closing(
-            id,
+            itsId,
             p
               .close()
               .catch((error) => console.warn('the document was not closed as it should', error)),
