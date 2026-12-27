@@ -9,6 +9,7 @@
    */
   import { onMount } from 'svelte';
   import { testHook } from '$lib/shell/testing';
+  import HeldLines from '../HeldLines.svelte';
   import type { Laid } from '../laid';
   import { placeAt } from '../laid';
   import { pathOf } from '../shapes/runs';
@@ -136,24 +137,21 @@
     const i = now.page - 1;
     const scale = scaleOf(now.page);
     const [left, top] = [laid.lefts[i], laid.tops[i]];
-    const { rect, held: edges, ends } = now.drawn;
+    const { rect, held: lines, ends } = now.drawn;
     const to = ({ x, y }: { x: number; y: number }) => ({
       x: left + x * scale,
       y: top + y * scale,
     });
     return {
-      left,
-      top,
-      width: laid.widths[i],
-      height: laid.heights[i],
+      page: { left, top, width: laid.widths[i], height: laid.heights[i] },
+      scale,
+      lines,
       rect: {
         x: left + rect.x * scale,
         y: top + rect.y * scale,
         width: Math.max(1, rect.width * scale),
         height: Math.max(1, rect.height * scale),
       },
-      xs: edges.xs.map((x) => left + x * scale),
-      ys: edges.ys.map((y) => top + y * scale),
       line: ends ? pathOf([{ open: true, points: [...ends] }], to) : null,
       size: sizeWords(now.drawn),
     };
@@ -176,24 +174,7 @@
     onlostpointercapture={() => (held = null)}
   >
     {#if coming}
-      {#each coming.xs as x (x)}
-        <div
-          class="edge"
-          style:left="{x}px"
-          style:top="{coming.top}px"
-          style:height="{coming.height}px"
-          data-held-x
-        ></div>
-      {/each}
-      {#each coming.ys as y (y)}
-        <div
-          class="edge lying"
-          style:left="{coming.left}px"
-          style:top="{y}px"
-          style:width="{coming.width}px"
-          data-held-y
-        ></div>
-      {/each}
+      <HeldLines lines={coming.lines} page={coming.page} scale={coming.scale} />
       {#if coming.line}<svg class="line" aria-hidden="true"><path d={coming.line} /></svg>{/if}
       <div
         class="coming {drawing.added}"
@@ -247,17 +228,6 @@
     fill: none;
     stroke: #3f7174;
     stroke-width: 1px;
-  }
-  .edge {
-    position: absolute;
-    width: 0;
-    border-left: 1px dashed #c0504d;
-    pointer-events: none;
-  }
-  .edge.lying {
-    height: 0;
-    border-left: none;
-    border-top: 1px dashed #c0504d;
   }
   /* As where something would come to stand that is moved (`moving/Moved.svelte`). */
   .size {

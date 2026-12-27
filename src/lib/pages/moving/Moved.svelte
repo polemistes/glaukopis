@@ -5,6 +5,7 @@
    * it stands at, and of one thing where it stands, said from the margins of its
    * page.
    */
+  import HeldLines from '../HeldLines.svelte';
   import type { Laid } from '../laid';
   import { aroundOf } from '../snapping';
   import type { Shown } from './moving.svelte';
@@ -49,24 +50,11 @@
   </div>
 {/if}
 {#if laid.tops[at] !== undefined}
-  {#each shown.lines.xs as x (x)}
-    <div
-      class="line"
-      data-held-x
-      style:left="{laid.lefts[at] + x * scale}px"
-      style:top="{laid.tops[at]}px"
-      style:height="{laid.heights[at]}px"
-    ></div>
-  {/each}
-  {#each shown.lines.ys as y (y)}
-    <div
-      class="line lying"
-      data-held-y
-      style:left="{laid.lefts[at]}px"
-      style:top="{laid.tops[at] + y * scale}px"
-      style:width="{laid.widths[at]}px"
-    ></div>
-  {/each}
+  {@const page = {
+    ...{ left: laid.lefts[at], top: laid.tops[at] },
+    ...{ width: laid.widths[at], height: laid.heights[at] },
+  }}
+  <HeldLines lines={shown.lines} {page} {scale} />
 {/if}
 
 <style>
@@ -90,15 +78,5 @@
     color: #fff;
     font-size: 11px;
     white-space: nowrap;
-  }
-  /* As what is drawn is shown to take hold (`adding/Coming.svelte`). */
-  .line {
-    width: 0;
-    border-left: 1px dashed #c0504d;
-  }
-  .line.lying {
-    height: 0;
-    border-left: none;
-    border-top: 1px dashed #c0504d;
   }
 </style>

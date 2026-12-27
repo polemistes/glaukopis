@@ -428,7 +428,8 @@ Lengths are in points from the top left corner of the page, pages are counted fr
 | `adjusting.ts`, `adjusting.svelte.ts` | Where what is said of it can hold, how it is said, and the changes |
 | `Marked.svelte`, `Folds.svelte` | What is marked on a page; where it is folded |
 | `Asked.svelte` | What is waited for, over the pages: another word that one is tied to, or a box that a text goes on in |
-| `Edges.svelte`, `dragging.ts`, `snapping.ts` | A length changed by dragging an edge; what is dragged takes hold of the edges and the middles near it |
+| `Edges.svelte`, `dragging.ts` | A length changed by dragging an edge |
+| `snapping.ts`, `HeldLines.svelte` | What is dragged or drawn takes hold of the edges and the middles near it; the thin lines that show which |
 | `drawn-boxes.ts` | A box drawn on a page: how it is kept, carried to another page, and taken away |
 | `laying.ts` | Pages laid by hand: what the engine works out, written into the design |
 | `names.ts` | What stands under a name of the engine's in words: the message of a setting, and what a design of pages is called |
