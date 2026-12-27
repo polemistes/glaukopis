@@ -635,3 +635,34 @@ fn a_paragraph_comes_to_a_line_more_or_fewer_where_it_can_give() {
     // A paragraph that is not asked for more is as it was.
     assert_eq!(m.lines(&Want { more: 0, ..want(&wide(300.0)) }).to_vec(), whole(&m, 300.0));
 }
+
+#[test]
+fn no_line_begins_after_it_ends() {
+    let look = Arc::new(look());
+    let formula = || {
+        let frame = typst::layout::Frame::soft(typst::layout::Size::splat(typst::layout::Abs::pt(10.0)));
+        Thing { frame, key: 1, room: [0.0; 2], fonts: None }
+    };
+    let set = |words: &str, thing: bool, count: usize| {
+        let mut r = Ready::new(look.clone());
+        if thing {
+            r.thing(formula(), &look, 0);
+        }
+        r.words(words, &look, u32::from(thing));
+        let m = Measured::new(r.done());
+        let lines = whole(&m, 200.0);
+        covers(&m, &lines);
+        assert_eq!(lines.len(), count, "{words:?}: {lines:?}");
+        for line in &lines {
+            assert!(line.start <= line.end && line.end <= line.next, "{words:?}: {line:?}");
+            m.reach(line);
+            m.set(line);
+        }
+    };
+    for thing in [false, true] {
+        // Two breaks at the end, of which the first ends a line and the other stands on one of its own.
+        set("x\n\n", thing, 2);
+        set("x\n\n\n", thing, 3);
+        set("שלום\n\n", thing, 2);
+    }
+}

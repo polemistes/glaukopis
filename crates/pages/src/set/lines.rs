@@ -542,8 +542,11 @@ impl Measured {
                     continue;
                 }
                 let begin = firsts[from];
+                // A line with nothing on it begins after where it would end: that is without the spaces and the breaks
+                // before it, among them the one that ended the line before.
+                let to = to.max(begin);
                 let room = room(node.line);
-                let (a, b) = (self.sums[begin], self.sums[to.max(begin)]);
+                let (a, b) = (self.sums[begin], self.sums[to]);
                 let hung = self.hanging(begin, to, hyphen);
                 let begins = node.at == start && want.first.is_some();
                 let indent = self.indent(node.at, want);
@@ -647,7 +650,7 @@ impl Measured {
                 let line = (node.line + 1).min(last);
                 let made = Line {
                     start: node.at,
-                    end: end.at,
+                    end: end.at.max(node.at),
                     next: end.next,
                     hyphen: end.hyphen,
                     last: closing,
