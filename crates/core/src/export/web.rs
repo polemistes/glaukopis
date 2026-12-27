@@ -149,7 +149,7 @@ impl<'a> Sheet<'a> {
         match align {
             Align::Start => "start",
             Align::Middle => "center",
-            Align::End => "end",
+            Align::End | Align::Outer => "end",
             Align::Justified => "justify",
         }
     }

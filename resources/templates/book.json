@@ -59,7 +59,7 @@
         "grid": 13.5,
         "even": true,
         "boxes": {
-          "number": {"top": -24, "foot": null, "outer": 0, "width": 40, "style": {"align": "end"}},
+          "number": {"top": -24, "foot": null, "outer": 0, "width": 40, "style": {"align": "outer"}},
           "head": {
             "carries": {"element": "chapter"},
             "same": true,
@@ -80,16 +80,14 @@
             "onFacing": "left",
             "style": {"align": "middle", "italic": true}
           }
-        },
-        "left": {"boxes": {"number": {"style": {"align": "start"}}}}
+        }
       },
       "opening": {
         "boxes": {
           "head": null,
           "head-left": null,
           "number": {"top": null, "foot": -36, "outer": null, "width": null, "style": {"align": "middle"}}
-        },
-        "left": {"boxes": {"number": {"style": {"align": "middle"}}}}
+        }
       },
       "quiet": {"boxes": {"head": null, "head-left": null, "number": null}},
       "copyright": {"based": "quiet", "boxes": {"text": {"stands": "end"}}},
@@ -240,14 +238,12 @@
           "design": {
             "pages": {
               "text": {
-                "boxes": {"number": {"top": -24, "foot": null, "outer": 0, "width": 40, "style": {"align": "end"}}},
-                "left": {"boxes": {"number": {"style": {"align": "start"}}}}
+                "boxes": {"number": {"top": -24, "foot": null, "outer": 0, "width": 40, "style": {"align": "outer"}}}
               },
               "opening": {
                 "boxes": {
                   "number": {"top": null, "foot": -36, "outer": null, "width": null, "style": {"align": "middle"}}
-                },
-                "left": {"boxes": {"number": {"style": {"align": "middle"}}}}
+                }
               }
             }
           }
@@ -259,8 +255,7 @@
               "text": {
                 "boxes": {
                   "number": {"top": null, "foot": -36, "outer": null, "width": null, "style": {"align": "middle"}}
-                },
-                "left": {"boxes": {"number": {"style": {"align": "middle"}}}}
+                }
               }
             }
           }
@@ -269,8 +264,8 @@
           "id": "none",
           "design": {
             "pages": {
-              "text": {"boxes": {"number": null}, "left": {"boxes": {"number": null}}},
-              "opening": {"boxes": {"number": null}, "left": {"boxes": {"number": null}}}
+              "text": {"boxes": {"number": null}},
+              "opening": {"boxes": {"number": null}}
             }
           }
         }

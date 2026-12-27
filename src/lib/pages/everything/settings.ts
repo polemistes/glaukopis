@@ -92,8 +92,9 @@ const SIDES = [
   ['middle', 'adjust-middle'],
   ['end', 'adjust-end'],
 ] as const;
-/** How lines stand between the sides. */
-const ALIGNED = [...SIDES, ['justified', 'adjust-justified']] as const;
+/** How lines stand between the sides; the last line of a paragraph as any that is not filled out. */
+const JUSTIFIED = [...SIDES, ['justified', 'adjust-justified']] as const;
+const ALIGNED = [...JUSTIFIED, ['outer', 'adjust-align-outer']] as const;
 /** Where something stands that has room over: at the top, in the middle, at the foot. */
 const STANDS = [
   ['start', 'adjust-at-top'],
@@ -164,7 +165,7 @@ const PARAGRAPH = [
   choice('based', [], { only: 'design' }),
   points('lineSpacing', { least: 1 }),
   choice('align', ALIGNED),
-  choice('lastLine', ALIGNED),
+  choice('lastLine', JUSTIFIED),
   // The least, the best and the widest; of letters how much nearer and further they may come.
   of('limits', 'wordSpacing', { names: ['spaceMin', 'spaceBest', 'spaceMax'], least: 0, most: 5 }),
   of('limits', 'letterSpacing', { names: ['letterMin', 'letterMax'], least: -0.2, most: 0.2 }),

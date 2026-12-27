@@ -141,14 +141,26 @@ pub enum Align {
     Middle,
     End,
     Justified,
+    /// At the side away from the spine: at the left on a page at the left of it, and else at the right.
+    Outer,
 }
 
 impl Align {
+    /// The side it comes to on a page at the left of the spine, or on any other.
+    pub fn on(self, left: bool) -> Align {
+        match self {
+            Align::Outer if left => Align::Start,
+            Align::Outer => Align::End,
+            other => other,
+        }
+    }
+
     /// How much of the room that is over stands before what is in it.
     pub(crate) fn part(self) -> f64 {
         match self {
             Align::Middle => 0.5,
-            Align::End => 1.0,
+            // Where it is not known which side the page is at, it is as at the right.
+            Align::End | Align::Outer => 1.0,
             Align::Start | Align::Justified => 0.0,
         }
     }

@@ -104,7 +104,7 @@ impl Same {
         let loads = [Rest::start(0)];
         let how = Pouring { on: GoesOn::Not, pass: false, lines: None, apart: [0.0; 2] };
         let (of, _) = maker.carried(&sheet, &there_, &loads, how, &self.away);
-        let of = of.with_scaled();
+        let of = of.placed(&flow, self.left);
         drop(maker);
         Some(Set { flow, of })
     }

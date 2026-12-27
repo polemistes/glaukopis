@@ -149,8 +149,7 @@
           "design": {
             "pages": {
               "text": {
-                "boxes": {"number": {"top": -26, "foot": null, "outer": 0, "width": 30, "style": {"align": "end"}}},
-                "left": {"boxes": {"number": {"style": {"align": "start"}}}}
+                "boxes": {"number": {"top": -26, "foot": null, "outer": 0, "width": 30, "style": {"align": "outer"}}}
               }
             }
           }

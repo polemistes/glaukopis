@@ -77,12 +77,58 @@ fn an_image_that_reaches_over_the_fold_onto_the_text_of_another_part_is_told_of(
         });
         covered.collect::<Vec<_>>()
     };
-    let first = design(json!({"level-1": {"begins": "page"}, "#e2": {"page": "opening", "then": ["text"], "begins": "page"}}));
+    let first =
+        design(json!({"level-1": {"begins": "page"}, "#e2": {"page": "opening", "then": ["text"], "begins": "page"}}));
     // Where the text before it has one page it stands at the left, and reaches only the text of its own article.
     assert_eq!(told(&first, 60), []);
     // Where that has two it reaches the second of them, but for as long as nothing stands so far down there.
     assert_eq!(told(&first, 130), []);
     assert_eq!(told(&first, 200), [(2, 3, "e1".to_owned())]);
+}
+
+#[test]
+fn what_stands_at_the_outer_side_is_at_the_right_on_a_right_page_and_at_the_left_on_a_left_one() {
+    use glaukopis_document::fixtures::{field, kind, para, text};
+    let outer = json!({"align": "outer"});
+    let head = json!({"carries": {"element": "head"}, "same": true, "top": -20, "continuedOn": true, "style": outer});
+    let of = |single: bool| {
+        with(json!({
+            "pages": {"text": {
+                "width": 300, "height": 300, "top": 30, "foot": 30, "inner": 30, "outer": 30, "boxes": {"number": null, "head": head}
+            }},
+            "styles": {"quote": {"align": "outer", "indentStart": 0, "indentEnd": 0}},
+            "single": single
+        }))
+    };
+    let blocks = (0..12).flat_map(|n| [prose(40, n), kind("quote", vec![text("A few words")])]).collect();
+    let header = section("head", 1, "", vec![para(vec![text("Page "), field(glaukopis_document::Says::Page)])]);
+    let doc = Document {
+        sections: vec![section("e", 1, "Near", blocks)],
+        boxed: vec![glaukopis_document::Section { heading: None, ..header }],
+        ..Default::default()
+    };
+    for single in [false, true] {
+        let design = of(single);
+        let book = Book::new(read_with_pictures(&doc, &design, STYLE, None), design);
+        assert!(book.pages.len() > 2);
+        let mut seen = 0;
+        for n in 0..book.pages.len() {
+            let left = !single && n % 2 == 1;
+            for thing in map(&book, n).boxes.iter().flat_map(|of| &of.things) {
+                let is_in_header = thing.place.element.as_deref() == Some("head");
+                for line in thing.lines.iter().flatten().filter(|_| is_in_header || thing.style == "quote") {
+                    let (first, last) = (line.words.first().unwrap(), line.words.last().unwrap());
+                    let (from, to) = (first.0, last.0 + last.1);
+                    assert!(
+                        if left { from < 31.0 && to < 150.0 } else { from > 150.0 && to > 269.0 },
+                        "{n}: {from} {to}"
+                    );
+                    seen += 1;
+                }
+            }
+        }
+        assert!(seen > 2 * book.pages.len());
+    }
 }
 
 #[test]

@@ -1648,6 +1648,9 @@ beside its name, and **Fix** where it was asked for.
   your text. **Align to baseline grid** sets its lines on the grid of the page, one step of it apart, or as many as its
   line spacing needs: so the lines of columns beside each other are level, though their paragraphs have different line spacing.
   Said of the text it holds for lists, quotations and verse too, and not for large headings, notes, captions and headers.
+  **Outer**, the last under **Alignment**, puts it to the right on right pages and to the left on left ones, as the number of a
+  page or a header at the outer edge. Where no pages face each other it is as **Right**, and so it is in a file of another kind than PDF, but in
+  the headers of Word and Writer.
 - **A heading** can have its text begin on the same line, and another, shorter name at
   the top of the pages. *Text on the same line* is grey where it does nothing: where
   the heading or the text after it has a ground, the text has a large first letter,

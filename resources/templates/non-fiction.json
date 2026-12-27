@@ -209,14 +209,12 @@
           "design": {
             "pages": {
               "text": {
-                "boxes": {"number": {"top": -28, "foot": null, "outer": 0, "width": 30, "style": {"align": "end"}}},
-                "left": {"boxes": {"number": {"style": {"align": "start"}}}}
+                "boxes": {"number": {"top": -28, "foot": null, "outer": 0, "width": 30, "style": {"align": "outer"}}}
               },
               "opening": {
                 "boxes": {
                   "number": {"top": null, "foot": -36, "outer": null, "width": null, "style": {"align": "middle"}}
-                },
-                "left": {"boxes": {"number": {"style": {"align": "middle"}}}}
+                }
               }
             }
           }
@@ -225,8 +223,8 @@
           "id": "none",
           "design": {
             "pages": {
-              "text": {"boxes": {"number": null}, "left": {"boxes": {"number": null}}},
-              "opening": {"boxes": {"number": null}, "left": {"boxes": {"number": null}}}
+              "text": {"boxes": {"number": null}},
+              "opening": {"boxes": {"number": null}}
             }
           }
         }

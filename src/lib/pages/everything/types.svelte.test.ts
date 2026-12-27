@@ -717,13 +717,8 @@ async function make(
 
 /** What nothing in the window says yet, by the type, with why. */
 const LACKING: Record<string, string[]> = {
-  // How a text in a box is aligned otherwise on the pages at the left is changed where it is said, but cannot be begun.
-  book: ['pages/opening/left', 'pages/text/left'],
+  // A text at the inner side is aligned otherwise on the pages at the left: it is changed where it is said, but cannot be begun.
   magazine: ['pages/text/left'],
-  'non-fiction': ['pages/opening/left', 'pages/text/left'],
-  novel: ['pages/text/left'],
-  textbook: ['pages/text/left'],
-  thesis: ['pages/text/left'],
 };
 
 /** What sort of thing is said at a path of a design, and of what sort: what says it says all such. */

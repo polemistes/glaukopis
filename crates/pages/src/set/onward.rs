@@ -14,7 +14,7 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use super::flow::{At, Flow, Of, Space, State};
-use super::paging::{Holds, Page, PageBox, Piece};
+use super::paging::{Holds, Page, PageBox, Piece, at_the_outer_side};
 use super::running::Running;
 use super::same;
 use crate::read::adjusting::Nearer;
@@ -49,6 +49,8 @@ impl PartialEq for Words {
 pub struct Onward {
     pub words: Words,
     pub room: Rect,
+    /// On a page at the left of the spine.
+    pub at_left: bool,
 }
 
 /// What a box prints so, where it goes on and where it comes from another page.
@@ -130,7 +132,7 @@ impl Words {
     pub fn at(&self, room: &Rect, foot: bool) -> Onward {
         let (high, _) = self.takes(room.width);
         let y = if foot { room.foot() - high } else { room.y };
-        Onward { words: self.clone(), room: Rect { y, height: high, ..*room } }
+        Onward { words: self.clone(), room: Rect { y, height: high, ..*room }, at_left: false }
     }
 
     fn look(&self) -> Option<&crate::read::settings::Look> {
@@ -147,7 +149,8 @@ impl Onward {
         let there = &self.words.flow;
         let read = same::alone(&there.read, &|_: &Item| true, &|late| running.says(there, late, name));
         let flow = Flow::after(read, Some(there));
-        let piece = put(&flow, (self.room.x, self.room.y), self.room.width)?;
+        let mut piece = put(&flow, (self.room.x, self.room.y), self.room.width)?;
+        at_the_outer_side(&flow, self.at_left, &mut piece.filled.things);
         Some((flow, piece))
     }
 
@@ -162,7 +165,7 @@ impl Onward {
                     .map(|f| f.with_words(running.says(&self.words.flow, &f.of, name)).into_owned()),
             );
         });
-        (self.words.mark, said)
+        (self.words.mark ^ u64::from(self.at_left), said)
     }
 }
 

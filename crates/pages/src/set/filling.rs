@@ -618,7 +618,7 @@ impl Maker<'_> {
         }
         self.look_at_same(&sheet);
         self.keep_same(&sheet, &mut boxes, for_notes.is_some());
-        page.boxes = boxes.into_iter().map(PageBox::with_scaled).collect();
+        page.boxes = boxes.into_iter().map(|of| of.placed(self.flow, sheet.left)).collect();
         page.next =
             State { waits: left_over, tied: from.tied.clone(), shown: from.shown.clone(), begun, placed, ..next };
         if follows.is_some() {

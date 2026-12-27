@@ -29,7 +29,7 @@ use crate::read::carried::{Pages, Unit};
 use crate::read::design::{Design, Notes, TEXT};
 use crate::read::heads::Head;
 use crate::read::letters;
-use crate::read::settings::{Begins, Look, Said};
+use crate::read::settings::{Align, Begins, Look, Said};
 use crate::read::shapes::{Outline, Shape};
 use crate::read::sheet::{BoxDesign, By, Carries, PageDesign, Rect, Waits, in_order};
 
@@ -242,15 +242,36 @@ impl Piece {
 }
 
 impl PageBox {
-    /// The same, with the tables in it that were made smaller to fit each a piece of its own.
-    pub(super) fn with_scaled(mut self) -> PageBox {
-        let scaled = |pieces: Vec<Piece>| pieces.into_iter().flat_map(Piece::scaled).collect();
+    /// The same as it stands on a page at the left of the spine, or on any other, where its place is known: with the
+    /// tables in it that were made smaller to fit each a piece of its own, and the lines that are to stand at the outer
+    /// side at that.
+    pub(super) fn placed(mut self, flow: &Flow, left: bool) -> PageBox {
+        let placed = |pieces: Vec<Piece>| {
+            let mut pieces: Vec<Piece> = pieces.into_iter().flat_map(Piece::scaled).collect();
+            pieces.iter_mut().for_each(|piece| at_the_outer_side(flow, left, &mut piece.filled.things));
+            pieces
+        };
         self.holds = match self.holds {
-            Holds::Text(pieces) => Holds::Text(scaled(pieces)),
-            Holds::Carried(pieces) => Holds::Carried(scaled(pieces)),
+            Holds::Text(pieces) => Holds::Text(placed(pieces)),
+            Holds::Carried(pieces) => Holds::Carried(placed(pieces)),
             holds => holds,
         };
+        self.onward.iter_mut().for_each(|line| line.at_left = left);
         self
+    }
+}
+
+/// Says of the lines that are to stand at the outer side which that is.
+pub(super) fn at_the_outer_side(flow: &Flow, left: bool, things: &mut [Put]) {
+    for put in things {
+        match &mut put.what {
+            Stands::Line(line) => {
+                let look = flow.look(put.of);
+                line.at_left = left && (look.align == Align::Outer || look.last_line == Align::Outer);
+            }
+            Stands::Aside { align, .. } => *align = align.on(left),
+            _ => {}
+        }
     }
 }
 

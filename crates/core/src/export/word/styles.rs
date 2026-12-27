@@ -58,7 +58,7 @@ pub fn jc(align: Align) -> &'static str {
     match align {
         Align::Start => "left",
         Align::Middle => "center",
-        Align::End => "right",
+        Align::End | Align::Outer => "right",
         Align::Justified => "both",
     }
 }

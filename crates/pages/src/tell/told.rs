@@ -809,12 +809,13 @@ fn thing(flow: &Flow, running: &Running, put: &Put, name: &str, h: &mut DefaultH
                 room,
                 wide: _,
                 ratio: _,
+                at_left,
                 loose,
                 gives,
                 carry: _,
                 broken: _,
             } = line;
-            (0u8, start, end, hyphen, last).hash(h);
+            (0u8, start, end, hyphen, last, at_left).hash(h);
             numbers(&[room.x, room.width, *loose, *gives], h);
             // What the page says in it, which has no part in its key.
             running.in_line(flow, put.of, line, name).for_each(|said| said.hash(h));

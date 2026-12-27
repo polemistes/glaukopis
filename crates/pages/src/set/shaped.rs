@@ -221,7 +221,7 @@ impl Maker<'_> {
         let high = words.takes(there.1).0;
         let takes = if foot { room.foot() - y } else { y + high - room.y };
         let room = Rect { x: there.0, y, width: there.1, height: high };
-        (Onward { words: words.clone(), room }, takes + apart)
+        (Onward { words: words.clone(), room, at_left: false }, takes + apart)
     }
 
     /// Notes in a box of their own that has a shape: in the part of that where all of them have room and end the furthest

@@ -65,11 +65,14 @@ describe('everything the core can do', () => {
         const here = all.filter((one) => one.of === 'choice' && namesOf(one).includes(as(name)));
         for (const { id, choices } of here) {
           const offered = (choices ?? []).map(([value]) => value);
-          // A page begins on no column; an image stands at no side by being justified.
+          // A page begins on no column; an image stands at no side by being justified, and the outer side is of words,
+          // where the last line stands with those over it.
           const left = options.filter((option) => !offered.includes(option));
-          const none = { usesBegins: ['column'], stands: ['justified'] }[id] ?? [];
+          const none =
+            { usesBegins: ['column'], stands: ['justified', 'outer'], lastLine: ['outer'] }[id] ??
+            [];
           const stands = ['cellStands', 'standsInCell', 'standsInBox'].includes(id);
-          expect([id, left]).toEqual([id, stands ? ['justified'] : none]);
+          expect([id, left]).toEqual([id, stands ? ['justified', 'outer'] : none]);
         }
       }
     }

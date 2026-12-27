@@ -203,6 +203,8 @@ pub struct Line {
     /// It ends where it does only because a word was wider than its line: divided though that was not to be, or
     /// broken at the side.
     pub broken: bool,
+    /// It stands on a page at the left of the spine, where that is another place for it (`Align::Outer`).
+    pub at_left: bool,
 }
 
 impl Line {
@@ -661,6 +663,7 @@ impl Measured {
                     loose,
                     gives: given,
                     carry: Carry { ratio: settled as f32, hyphens, ..Carry::default() },
+                    at_left: false,
                     broken: end.forced > 0.0,
                 };
                 match best.iter_mut().find(|b| b.0 == line) {
@@ -898,11 +901,8 @@ impl Measured {
         natural += hyphen.as_ref().map_or(0.0, |h| h.2);
         let left = line.room.width - (natural - hung.0 - hung.1);
         let tabs = clusters.iter().any(|c| c.kind == Kind::Tab);
-        let align = if look.align == Align::Justified {
-            if line.last { look.last_line } else { Align::Justified }
-        } else {
-            look.align
-        };
+        let align = if look.align == Align::Justified && line.last { look.last_line } else { look.align };
+        let align = align.on(line.at_left);
         // How much each space and each letter is made wider.
         let spread = match line.loose {
             0.0 => Spread::of(self, clusters, left, line.gives, (align == Align::Justified || left < 0.0) && !tabs),

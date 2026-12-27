@@ -7441,6 +7441,38 @@ export const pagesMade: pages.PagesMade = {
       "turned": true
     },
     {
+      "by": 3,
+      "kind": "covered",
+      "page": 2,
+      "place": {
+        "element": "e1",
+        "steps": [
+          "name",
+          {
+            "block": 2
+          },
+          {
+            "cell": [
+              0,
+              1
+            ]
+          },
+          {
+            "side": 1
+          },
+          {
+            "of": 0
+          },
+          {
+            "note": 7
+          },
+          {
+            "made": 3
+          }
+        ]
+      }
+    },
+    {
       "family": "Brill",
       "instead": "Libertinus Serif",
       "kind": "font"
@@ -9677,7 +9709,8 @@ export const pagesKnown: pages.SettingsKnown = {
         "start",
         "middle",
         "end",
-        "justified"
+        "justified",
+        "outer"
       ]
     },
     "usual": {
@@ -9766,7 +9799,8 @@ export const pagesKnown: pages.SettingsKnown = {
         "start",
         "middle",
         "end",
-        "justified"
+        "justified",
+        "outer"
       ]
     },
     "usual": {
@@ -9940,7 +9974,8 @@ export const pagesKnown: pages.SettingsKnown = {
         "start",
         "middle",
         "end",
-        "justified"
+        "justified",
+        "outer"
       ]
     },
     "usual": {
@@ -9963,7 +9998,8 @@ export const pagesKnown: pages.SettingsKnown = {
         "start",
         "middle",
         "end",
-        "justified"
+        "justified",
+        "outer"
       ],
       "begins": [
         "text",
@@ -9986,7 +10022,8 @@ export const pagesKnown: pages.SettingsKnown = {
         "start",
         "middle",
         "end",
-        "justified"
+        "justified",
+        "outer"
       ],
       "partedAt": [
         "line",

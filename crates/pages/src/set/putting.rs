@@ -220,7 +220,7 @@ impl Flow {
                 let (least, most) = if look.sign_first { (takes, left) } else { (0.0, left - takes) };
                 let by = match align {
                     Align::Middle => (left / 2.0).min(most).max(least),
-                    Align::End => most.max(least),
+                    Align::End | Align::Outer => most.max(least),
                     Align::Start | Align::Justified => least,
                 };
                 out.push(put(x + by, row.y, Stands::Whole { scale, broken }));

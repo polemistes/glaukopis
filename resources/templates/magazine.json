@@ -30,7 +30,7 @@
             "same": true,
             "textStyle": "running",
             "foot": -30,
-            "style": {"font": "@sans", "size": 7.5, "lineSpacing": 9, "weight": 700, "align": "end", "indentFirst": 0}
+            "style": {"font": "@sans", "size": 7.5, "lineSpacing": 9, "weight": 700, "align": "outer", "indentFirst": 0}
           },
           "folio": {
             "carries": {"element": "title"},
@@ -49,7 +49,7 @@
             }
           }
         },
-        "left": {"boxes": {"number": {"style": {"align": "start"}}, "folio": {"style": {"align": "end"}}}}
+        "left": {"boxes": {"folio": {"style": {"align": "end"}}}}
       },
       "opening": {
         "boxes": {

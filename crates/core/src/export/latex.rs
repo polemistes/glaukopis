@@ -197,7 +197,7 @@ fn stands(set: &Set, f: &Form) -> String {
         Align::Justified => format!("\\leftskip={start}\\rightskip={end}"),
         Align::Start => format!("\\raggedright\\leftskip={start}\\rightskip={end} plus 1fil"),
         Align::Middle => format!("\\centering\\leftskip={start} plus 1fil\\rightskip={end} plus 1fil"),
-        Align::End => format!("\\raggedleft\\leftskip={start} plus 1fil\\rightskip={end}"),
+        Align::End | Align::Outer => format!("\\raggedleft\\leftskip={start} plus 1fil\\rightskip={end}"),
     };
     let _ = write!(out, "\\parindent={}", bp(set.first));
     if set.hyphenate != text.hyphenate {
@@ -544,7 +544,7 @@ fn names(f: &Form, has: &dyn Fn(&str) -> bool) -> String {
         }
         let align = match set.align {
             Align::Middle => "\\centering",
-            Align::End => "\\raggedleft",
+            Align::End | Align::Outer => "\\raggedleft",
             Align::Start | Align::Justified => "\\raggedright",
         };
         let upper = if set.caps == Caps::Upper { "\\MakeUppercase" } else { "" };

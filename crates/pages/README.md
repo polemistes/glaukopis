@@ -428,7 +428,8 @@ has:
 - *panels*, the parts between its folds, one of which may be the spine;
 - its *boxes* by name. There is always one named `text`, with the running text
   within the margins, until a `null` lets it go;
-- *left*: what is otherwise where it stands at the left.
+- *left*: what is otherwise where it stands at the left. What is only to stand at the outer side needs none of it
+  (`Align::Outer`): its lines are told which side that is as their box gets its place on the page (`PageBox::placed`).
 
 A box is on both of two pages that face each other, and each other's mirror image there, being said from the spine; or at
 the *same* place on both; or on those at the *left* or the *right* alone (`OnFacing`, `onFacing`). Where no page faces another all

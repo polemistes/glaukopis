@@ -227,7 +227,7 @@ pub fn align(to: Align) -> &'static str {
     match to {
         Align::Start => "start",
         Align::Middle => "center",
-        Align::End => "end",
+        Align::End | Align::Outer => "end",
         Align::Justified => "justify",
     }
 }

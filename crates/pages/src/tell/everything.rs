@@ -467,7 +467,7 @@ mod tests {
             known["cell"]["usual"],
             json!({"columnWidth": null, "height": null, "stands": "start", "point": ""})
         );
-        assert_eq!(known["cell"]["options"]["stands"], json!(["start", "middle", "end", "justified"]));
+        assert_eq!(known["cell"]["options"]["stands"], json!(["start", "middle", "end", "justified", "outer"]));
         assert_eq!(known["notes"]["options"]["at"], json!(["foot", "end"]));
     }
 }

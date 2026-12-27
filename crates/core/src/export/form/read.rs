@@ -65,7 +65,8 @@ impl Reading<'_> {
             inset: look.inset,
             tracking: look.tracking * look.size,
             raise: look.raise,
-            align: look.align,
+            // Their text runs on from one side of the spine to the other: there it is as on a page at the right.
+            align: look.align.on(false),
             // All lines but the first stand further in by what hangs.
             start: look.indent_start + look.indent_hanging,
             end: look.indent_end,
@@ -214,10 +215,10 @@ impl Reading<'_> {
             }
             let spine = if left { page.outer } else { page.inner };
             let wide = (page.width - page.inner - page.outer).max(1.0);
-            let where_ = match look.align {
+            let where_ = match look.align.on(left) {
                 Align::Start | Align::Justified => rect.x,
                 Align::Middle => rect.x + rect.width / 2.0,
-                Align::End => rect.x + rect.width,
+                Align::End | Align::Outer => rect.x + rect.width,
             };
             let part = (where_ - spine) / wide;
             let side = match part {
@@ -347,7 +348,7 @@ impl Reading<'_> {
             stand: match look.align {
                 Align::Start => Stand::Left,
                 Align::Middle | Align::Justified => Stand::Center,
-                Align::End => Stand::Right,
+                Align::End | Align::Outer => Stand::Right,
             },
             around: stands.has_text_beside(),
             before: look.before,
@@ -680,7 +681,7 @@ impl Form {
             equations: match r.look("equation").align {
                 Align::Start => Stand::Left,
                 Align::Middle | Align::Justified => Stand::Center,
-                Align::End => Stand::Right,
+                Align::End | Align::Outer => Stand::Right,
             },
             contents: r.by_depth("contents"),
             lists: r.set("list-of-figures"),

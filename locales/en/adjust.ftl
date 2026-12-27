@@ -147,13 +147,15 @@ adjust-language = Language
 adjust-line-spacing = Line spacing
     .also = leading
 adjust-align = Alignment
-    .also = ragged, flush, centred, justified
+    .also = ragged, flush, centred, justified, outer, facing
 adjust-last-line = Last line
     .also = justified
 adjust-start = Left
 adjust-middle = Centred
 adjust-end = Right
 adjust-justified = Justified
+# At the side away from the spine: to the right on right pages, and to the left on left ones.
+adjust-align-outer = Outer
 adjust-at-top = At the top
 adjust-at-foot = At the foot
 adjust-left = Left

@@ -15,6 +15,7 @@
   import Pipette from '@lucide/svelte/icons/pipette';
   import Plus from '@lucide/svelte/icons/plus';
   import RotateCcw from '@lucide/svelte/icons/rotate-ccw';
+  import UnfoldHorizontal from '@lucide/svelte/icons/unfold-horizontal';
   import type { CaptionSaid } from '$lib/document/captions';
   import { namesIn } from '$lib/document/words';
   import type { InRow } from '../fields/in-row';
@@ -112,6 +113,7 @@
     middle: AlignCenter,
     end: AlignRight,
     justified: AlignJustify,
+    outer: UnfoldHorizontal,
   } as const;
   const aligned = $derived(
     ['align', 'lastLine', 'stands'].includes(dial.id)
