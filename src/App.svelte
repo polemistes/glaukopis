@@ -39,6 +39,7 @@
   import FilesHost from '$lib/files/view/FilesHost.svelte';
   import DocumentHost from '$lib/documents/DocumentHost.svelte';
   import { outwardItems, storeFileAt } from '$lib/files/tools/outward';
+  import { copyWithoutItems } from '$lib/files/tools/copy-without.svelte';
   import { smallerItems } from '$lib/files/tools/smaller.svelte';
   import { pagesItems } from '$lib/notebook/pdf-pages.svelte';
   import { openContextMenu } from '$lib/ui/menu.svelte';
@@ -473,7 +474,12 @@
     // A picture or a file with no menu of its own is taken out of Glaukopis from here.
     const file = e.defaultPrevented ? null : storeFileAt(e.target);
     if (file)
-      openContextMenu(e, [...outwardItems([file]), ...smallerItems([file]), ...pagesItems([file])]);
+      openContextMenu(e, [
+        ...outwardItems([file]),
+        ...smallerItems([file]),
+        ...copyWithoutItems([file]),
+        ...pagesItems([file]),
+      ]);
     else e.preventDefault();
   }}
 />

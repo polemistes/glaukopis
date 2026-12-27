@@ -301,6 +301,10 @@ try {
   const button = await until(() => app.exists('[data-pdf-copy-without]'), (x) => x, 8000);
   check('the pane of the reference has Unclutter file… for its PDF', button);
   await app.screenshot('pdf-copy-without-5-reference');
+  await app.rightClick('.pane .file');
+  const right = await menuItems(app);
+  check('and so has the right button on the file there', right.includes('Unclutter file…') && right.includes('Make smaller…'), right.join(' | '));
+  await app.press('Escape');
 
   // ---- 5. ----
   const errors = await app.pageErrors();
