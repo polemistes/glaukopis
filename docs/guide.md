@@ -1150,7 +1150,7 @@ italic, while words in another language are only that.
 **Make a kind…**, at the foot of **More…**, makes a kind of paragraph of your
 own, and **Make a kind of words…**, under **Words kind**, a kind of words.
 Give it a name and say what it is **Based on**. **Create** makes it and gives
-it to what was selected. **Look** makes it and opens everything that can be
+it to what was selected. **Look** does so too, and opens everything that can be
 said of how it looks on the pages, for the whole document, whether anything is
 of the kind yet or not (see *The pages*): its font, size and colour, italic and
 bold, its indents, the room before and after it, and all the rest. What you do

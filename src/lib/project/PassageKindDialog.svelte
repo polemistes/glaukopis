@@ -91,26 +91,24 @@
     return kept;
   }
 
-  function keep() {
+  /** Keeps the kind, and gives one that is made to what is selected; then what else was asked for is done with it. */
+  function keep(then?: (kept: string) => void) {
     const kept = save();
     if (!kept) return;
     // Held before the dialog goes: its properties go with it.
     const give = id ? undefined : apply;
     onclose();
     // Given to the text once the dialog is gone: while it is open, the text cannot take the cursor back.
-    if (give) void tick().then(() => give(kept));
+    void tick().then(() => {
+      give?.(kept);
+      then?.(kept);
+    });
   }
 
-  /**
-   * Keeps the kind, made where it is new, and shows everything about how it
-   * looks. Nothing is given the kind: its look can be said before anything is of it.
-   */
+  /** The same, and shows everything about how it looks. */
   function look() {
-    const kept = save();
-    if (!kept) return;
     const of = openProjects.all().find((open) => open.project === project)?.id;
-    onclose();
-    void tick().then(() => {
+    keep((kept) => {
       if (of) void lookOfKind(of, { id: kept, family });
     });
   }
@@ -210,7 +208,7 @@
       <span class="gap"></span>
     {/if}
     <Button variant="ghost" onclick={onclose}>{t('common-cancel')}</Button>
-    <Button variant="primary" disabled={!ready} onclick={keep}>
+    <Button variant="primary" disabled={!ready} onclick={() => keep()}>
       {id ? t('common-save') : t('editor-own-kind-create')}
     </Button>
   {/snippet}

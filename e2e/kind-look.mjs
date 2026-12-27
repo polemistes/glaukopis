@@ -1,8 +1,8 @@
 // How a kind looks, said in one place (step 28b of the typesetting): a kind of
 // one's own is made from the kind menu, and Look in its dialog opens everything
 // that can be said of it on the pages, of the kind itself and of the whole
-// document, before any paragraph is of it; it is given italics and bold there.
-// A paragraph then given the kind is italic and bold in the text, on the pages
+// document; it is given italics and bold there. The paragraph that the cursor
+// was in is given the kind, and is italic and bold in the text, on the pages
 // and in a Word file. And the look of a quotation is said from the submenu Look
 // of the kinds, in a document that has none, and the paragraph made one has it.
 //
@@ -101,7 +101,7 @@ try {
   await app.keys('The harbour is said to be the oldest on the coast.');
   await sleep(400);
 
-  // ---- a kind made, and its look said before anything is of it ----
+  // ---- a kind made, and its look said ----
   await cursorAtEnd('Dear reader');
   await app.click('.pane-bar [data-paragraph-kind]');
   await menuItem('More…', 'Make a kind…');
@@ -134,7 +134,7 @@ try {
   await app.screenshot('kind-look-2-said.png');
   const said = await panel();
   check(
-    'what is said is said in the panel, though nothing on the pages is of the kind',
+    'what is said is said in the panel',
     ['italic', 'weight'].every((id) => said.rows.find((one) => one.id === id)?.said),
   );
   check(
@@ -145,18 +145,12 @@ try {
   await app.press('Escape');
   await sleep(300);
 
-  // ---- a paragraph given the kind has it in the text, on the pages and in Word ----
+  // ---- the paragraph that the cursor was in was given the kind, in the text, on the pages and in Word ----
   await app.view('text');
   await app.waitFor('.text-view .section .body .prose[contenteditable="true"]', 8000);
   await sleep(300);
-  const before = await onScreen('Dear reader');
-  check('nothing was given the kind by Look', !before?.kind || before.kind === 'text', JSON.stringify(before));
-  await cursorAtEnd('Dear reader');
-  await app.click('.pane-bar [data-paragraph-kind]');
-  await menuItem('More…', 'Letter');
-  await sleep(800);
   const dear = await onScreen('Dear reader');
-  check('the paragraph is of the kind', !!dear?.kind && !/^[a-z]+$/.test(dear.kind), JSON.stringify(dear));
+  check('the paragraph is of the kind that was made by Look', !!dear?.kind && !/^[a-z]+$/.test(dear.kind), JSON.stringify(dear));
   check('it is italic and bold in the text', dear?.style === 'italic' && dear.weight >= 600, JSON.stringify(dear));
   const plain = await onScreen('The sea was calm');
   check('a paragraph of the text is not', plain?.style === 'normal' && plain.weight < 600, JSON.stringify(plain));
