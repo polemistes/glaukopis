@@ -1672,14 +1672,12 @@ impl<'a> Reader<'a> {
                     match thing {
                         // What is left alone of several beside each other stands as any that was written so.
                         Some((_, What::Row(mut row))) if row.len() == 1 => {
-                            let one = row.remove(0);
-                            let own = one.kept_before;
-                            all.splice(kept_before..kept_before, one.kept);
-                            vec![Item { kept: all, kept_before: kept_before + own, ..one }]
+                            let mut one = row.remove(0);
+                            let own = std::mem::take(&mut one.kept_before);
+                            all.splice(kept_before..kept_before, std::mem::take(&mut one.kept));
+                            with_kept(one, all, kept_before + own)
                         }
-                        Some((style, what)) => {
-                            vec![Item { kept: all, kept_before, ..reader.item(place.clone(), style, what) }]
-                        }
+                        Some((style, what)) => with_kept(reader.item(place.clone(), style, what), all, kept_before),
                         // What cannot be shown leaves them to stand by themselves.
                         None => all,
                     }
@@ -3016,6 +3014,16 @@ fn noughts(row: &[Stretch], design: &Design) -> &'static str {
         100..1000 => "000",
         _ => "0000",
     }
+}
+
+/// A thing with the paragraphs that go along with it, so many of them before it. A formula that could not be read is a
+/// paragraph itself, with which nothing goes along: they stand about it by themselves.
+fn with_kept(thing: Item, mut kept: Vec<Item>, kept_before: usize) -> Vec<Item> {
+    if matches!(thing.what, What::Text(_)) {
+        kept.insert(kept_before, thing);
+        return kept;
+    }
+    vec![Item { kept, kept_before, ..thing }]
 }
 
 /// Has the sign before a text lead somewhere: the first letters of it, so

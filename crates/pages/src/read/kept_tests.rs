@@ -92,6 +92,22 @@ fn a_note_to_oneself_parts_nothing_and_what_is_in_a_cell_stands_by_itself() {
     assert_eq!(table.rows[0][0].items.len(), 1);
     // What cannot be shown leaves its caption to stand by itself.
     assert_eq!(row(&read(vec![equation, says("caption", "(1)")], json!({}))), ["caption:(1)"]);
+    // So does one that cannot be read, which stands as it was written; alone, and where it was left alone of several.
+    let unread = json!({"kind": "equation", "id": "e", "tex": "\\frac{1}{"});
+    let unread: Block = serde_json::from_value(unread).unwrap();
+    let written = ["over:Of owls", "equation:\\frac{1}{", "caption-after-equation:(1)", "source:By one."];
+    let blocks = |thing: Vec<Block>| {
+        let after = vec![says("caption", "(1)"), says("source", "By one.")];
+        [vec![says("over", "Of owls")], thing, after].concat()
+    };
+    assert_eq!(row(&read(blocks(vec![unread.clone()]), json!({}))), written);
+    let items = [blocks(vec![unread]), vec![image(json!({}))]].concat();
+    let boxed = with(json!({
+        "styles": {"source": {"withBefore": true}, "over": {"withNext": true}},
+        "pages": {"text": {"boxes": {"a": {"carries": {"figure": "a"}}}}}
+    }));
+    let alone = read_in(&of(vec![Block::Row { items }]), &boxed, "chicago-author-date");
+    assert_eq!(row(&alone), [written.as_slice(), &["figure:"]].concat());
 }
 
 #[test]
