@@ -61,8 +61,7 @@
   .note-button.has,
   .note-button.always,
   .note-button:focus-visible,
-  :global(:is(.row, .item, .work):hover) > .note-button,
-  :global(:is(.row, .item, .work):hover) .note-button {
+  :global(:is(.row, .item):hover) .note-button {
     opacity: 1;
   }
   .note-button.has {

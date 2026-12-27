@@ -45,6 +45,12 @@ try {
   await app.waitFor('.list .item', 8000);
   await sleep(300);
   check('nothing is marked where nothing is written', (await app.count('.list .note-button.has')) === 0);
+  await app.hover(await row('Singer of Tales'));
+  await sleep(400);
+  const near = await app.exec(
+    `return Array.from(document.querySelectorAll('.list .item')).filter((e) => getComputedStyle(e.querySelector('.note-button')).opacity === '1').map((e) => e.textContent)`,
+  );
+  check('the notebook to write in stands in the row under the pointer alone', near.length === 1 && near[0].includes('Singer of Tales'), near.join(' | '));
   await press(await button('Singer of Tales'));
   await app.waitFor('.notes textarea', 3000);
   await sleep(300);
