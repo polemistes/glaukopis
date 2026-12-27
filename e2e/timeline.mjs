@@ -224,6 +224,11 @@ try {
     listed.includes('Thucydides') && lanesWaiting.includes('Sources'),
     `${lanesWaiting.join('|')} :: ${listed.join('|')}`,
   );
+  // The name of a lane with nothing but such elements stands at its head, as the others, and not over the lane under it.
+  const heights = await app.exec(
+    `return Array.from(document.querySelectorAll('.timeline .lane-name')).map((l) => Math.round(l.getBoundingClientRect().height))`,
+  );
+  check('the names of all lanes are a line high', heights.every((h) => h === 28), heights.join(', '));
   // The ephors stand as a card in a box at the foot of Sparta's lane, where they are in the map; not placed in time.
   const boxed = await app.exec(
     `const chip = Array.from(document.querySelectorAll('.timeline .waiting')).find((b) => b.textContent.trim() === 'The ephors');

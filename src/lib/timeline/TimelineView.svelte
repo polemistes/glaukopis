@@ -746,7 +746,7 @@
           {/if}
           <button
             type="button"
-            class="lane-name truncate"
+            class="lane-name"
             style:width="{LABEL_WIDTH}px"
             style:--lane={lane.colour ?? 'var(--ink-3)'}
             class:empty={lane.empty}
@@ -767,7 +767,7 @@
               </span>
             {/if}
             {#if lane.colour}<span class="dot" style:background={lane.colour}></span>{/if}
-            {lane.name || t('project-untitled')}
+            <span class="truncate">{lane.name || t('project-untitled')}</span>
           </button>
           {#each lane.boxes as box (box.under ?? '')}
             <div
@@ -899,7 +899,7 @@
         </div>
       {/each}
       {#if !lanes.length}
-        <div class="empty">{t('timeline-empty-stamp')}</div>
+        <div class="no-times">{t('timeline-empty-stamp')}</div>
       {/if}
     </div>
   </div>
@@ -1299,7 +1299,7 @@
     color: var(--ink);
     font-weight: 500;
   }
-  .empty {
+  .no-times {
     padding: 40px;
     color: var(--ink-3);
     text-align: center;
