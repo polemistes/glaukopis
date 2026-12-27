@@ -639,6 +639,8 @@ impl Converter<'_> {
                 }
                 out.push(math(&with_number(tex), anchor));
             }
+            // Markdown says nothing of where it stands.
+            Flavour::Plain if !x.classes => out.push(math(&with_number(tex), anchor)),
             Flavour::Plain => {
                 let line = math(&with_number(tex), anchor);
                 out.push(match stand {
@@ -738,6 +740,8 @@ impl Converter<'_> {
                 out
             }
             Flavour::Docx | Flavour::Odt => parts.all(),
+            // Markdown says nothing of where it stands, or how wide it is.
+            Flavour::Plain if !x.classes => parts.all(),
             Flavour::Plain => {
                 let side = format!("gk-{}", word(place.stand));
                 let mut classes = vec![format!("gk-{name}"), side];
@@ -761,6 +765,10 @@ impl Converter<'_> {
         let n = items.len();
         if n == 0 {
             return Vec::new();
+        }
+        if x.flavour == Flavour::Plain && !x.classes {
+            // Markdown has no beside: each after the one before it, with what is said of it.
+            return items.into_iter().flat_map(Parts::all).collect();
         }
         let share = share_beside(n);
         let lines: [Vec<&Vec<Value>>; 3] = [

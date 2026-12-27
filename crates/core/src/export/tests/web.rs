@@ -414,6 +414,11 @@ fn markdown_is_the_words_and_keeps_the_citations() {
     assert!(text.contains("# The word *mênis*"), "{text}");
     assert!(text.contains("@nagy1979"), "{text}");
     assert!(text.contains("\\*more\\*"), "what looks like markup in the text is text: {text}");
+    // Of a figure and a table it has the image and the words, and nothing of how wide they are and where they stand.
+    export(&s.ctx(), &with_figures(&s), Target::Markdown, &md, &ExportOptions::default()).unwrap();
+    let text = fs::read_to_string(&md).unwrap();
+    assert!(text.contains("![") && !text.contains("--gk-") && !text.contains("gk-center"), "{text}");
+    assert!(!text.contains("gk-row") && !text.contains("gk-cell"), "{text}");
 }
 
 #[test]
