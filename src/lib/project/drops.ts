@@ -58,18 +58,21 @@ export async function filesDropped(event: DropEvent, into: Dropping) {
       notify(t('project-drop-picture'));
     } else {
       let where = view && letGoAt(view, event);
+      // All are taken in first, so that they come into the text in one step of undo.
+      const taken = [];
       for (const path of shown) {
         const picture = await pictures.addFile(path);
-        if (!picture) continue;
+        if (picture) taken.push(picture);
+      }
+      p.checkpoint();
+      for (const picture of taken) {
         if (view && !view.isDestroyed) {
           insertFigure(picture, where)(view.state, view.dispatch);
           where = undefined;
-        } else if (element) {
-          p.checkpoint();
+        } else if (element)
           p.addFigure(element, picture, widthFor(picture), captionFor(p, element, 'figure'));
-          p.checkpoint();
-        }
       }
+      p.checkpoint();
     }
   }
   // Files that hold tables become tables, in the same places.

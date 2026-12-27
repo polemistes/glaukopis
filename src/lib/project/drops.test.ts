@@ -50,6 +50,17 @@ afterEach(() => {
 });
 
 describe('files let go of on an element', () => {
+  it('are put at the end of its text, several images in one step of undo', async () => {
+    await dropOn(p, chapter, ['/a.png', '/b.png']);
+    const files = () =>
+      p.blocksOf(chapter).flatMap((b) => (b.kind === 'figure' ? [b.file[0]] : []));
+    expect(files()).toEqual(['a', 'b']);
+    p.undo();
+    expect(files()).toEqual([]);
+    p.redo();
+    expect(files()).toEqual(['a', 'b']);
+  });
+
   it('are not put into a clone, which has no text: images are not, and a work is not said to be cited there', async () => {
     const clone = p.addChild(PROJECT, { title: 'Clone' })!;
     p.setInclude(clone, chapter);
