@@ -176,6 +176,13 @@ try {
   pasted = await invoke(app, 'clipboard_read', { primary: false });
   check('the application pastes the two', pasted.pictures.length === 2, JSON.stringify(pasted.pictures.map((p) => p.path)));
 
+  // ---- by the key ----
+  await app.click(await app.find(row(olive)));
+  await app.keys(['Control', 'c']);
+  await sleep(800);
+  board = clipboard(app);
+  check('Ctrl+C copies the file chosen, as Copy does', board.uris.length === 1, JSON.stringify(board));
+
   const errors = await app.pageErrors();
   check('no errors in the page', errors.length === 0, errors.join(' | '));
 } catch (error) {

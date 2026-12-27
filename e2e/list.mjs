@@ -153,6 +153,13 @@ try {
   await app.keys(['Control', 'Shift', 'z']);
   await until(async () => (await folderOfRow(app, 'Odyssey')) === null);
   check('and Ctrl+Shift+Z does it again', (await folderOfRow(app, 'Odyssey')) === null);
+  await app.exec(`${row('project', 'Odyssey')}.focus()`);
+  await app.keys(['Control', 'z']);
+  await until(async () => (await folderOfRow(app, 'Odyssey')) === 'Greek');
+  await app.exec(`${row('project', 'Odyssey')}.focus()`);
+  await app.keys(['Control', 'y']);
+  await until(async () => (await folderOfRow(app, 'Odyssey')) === null);
+  check('as Ctrl+Y does', (await folderOfRow(app, 'Odyssey')) === null);
 
   // ---- dragging into a folder ----
   await app.drag(await rowEl(app, 'project', 'Odyssey'), await rowEl(app, 'folder', 'Roman'));

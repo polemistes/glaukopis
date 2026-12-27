@@ -196,8 +196,8 @@ of files the arrows go from row to row too, and there **Right** unfolds and **Le
 Every change to folders and documents says itself in a message at the foot
 of the window with **Undo**: a name, a move, a new folder or document, a
 deletion. A document deleted is brought back from the trash, and a folder
-deleted is made again with what was in it. In the list, **Ctrl+Z** and
-**Ctrl+Shift+Z** undo and redo them, one after another, as long as
+deleted is made again with what was in it. In the list, **Ctrl+Z**, and
+**Ctrl+Shift+Z** or **Ctrl+Y**, undo and redo them, one after another, as long as
 Glaukopis runs; in a document they undo what was written.
 
 ### More than one window
@@ -4604,7 +4604,7 @@ offers four things:
 - **Open in another program**: the one your system has for it, or the one
   you chose for files of its type (see *Open with…*, above).
 - **Open with…**: the program asked for (see above).
-- **Copy**: the file goes on the clipboard as a file manager copies a file,
+- **Copy**, among the files **Ctrl+C** too: the file goes on the clipboard as a file manager copies a file,
   and an image as an image too. Paste it in a file manager, and the file
   is there under its own name; paste it in a program for images, a word
   processor or a chat, and the image is there. Several files chosen are
@@ -7159,7 +7159,7 @@ leads back to where you were. In the text it leaves the writing, so that the arr
 | **Ctrl+Alt+Y**, **Ctrl+Alt+N** | In a review: accept the change, reject it |
 | **F8**, **Shift+F8** | In a review: the next change (leaving this one for later), the one before |
 | **F7**, **Shift+F7** | In the text: the menu of the next misspelt word, or of the one before |
-| **Ctrl+F**, **Ctrl+N**, **Ctrl+C** | Among the references: search, new reference, copy the references selected. Among the files, **Ctrl+F**: search |
+| **Ctrl+F**, **Ctrl+N**, **Ctrl+C** | Among the references: search, new reference, copy the references selected. Among the files, **Ctrl+F**, **Ctrl+C**: search, copy the files selected |
 | **Ctrl+S** | In the window *Quick document*: to the Inbox |
 
 ## What Glaukopis needs

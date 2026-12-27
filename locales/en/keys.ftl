@@ -120,9 +120,11 @@ keys-library-find = Search the references
 keys-library-new = A new reference
 keys-library-copy = Copy the references selected
 keys-files-find = Search the files
+keys-files-copy = Copy the files selected
 keys-notebook-note-window-send = In the window Quick document: to the Inbox
 keys-list-undo = Undo what was done to folders and documents
 keys-list-redo = Redo what was done to folders and documents
+keys-list-redo-y = Redo what was done to folders and documents
 
 ## The sides (stage 4 of the list, the path and the window as it was left)
 keys-close-side = Close the tab, or the view

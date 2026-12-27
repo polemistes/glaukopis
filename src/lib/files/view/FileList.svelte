@@ -23,6 +23,7 @@
   import { startDrag } from '$lib/ui/drag.svelte';
   import { fileEnding } from '$lib/util/file-name';
   import { fileLabel, fontIn, profileIn, referenceWords } from '../tools/doing.svelte';
+  import { canCopy, copyFiles, outwardOf } from '../tools/outward';
   import { FILES_DRAGGED, KIND_ICONS, kindWords, files as store } from '../store.svelte';
   import { keyOf } from '$lib/shell/keys.svelte';
   import ArrowDown from '@lucide/svelte/icons/arrow-down';
@@ -316,6 +317,19 @@
     if ((event.ctrlKey || event.metaKey) && keyOf(event) === 'a') {
       selection = files.map((f) => f.hash);
       event.preventDefault();
+      return;
+    }
+    // Ctrl+C copies those selected that are here, in the order they are listed, as Copy in their menu does.
+    if (
+      (event.ctrlKey || event.metaKey) &&
+      !event.shiftKey &&
+      !event.altKey &&
+      keyOf(event) === 'c'
+    ) {
+      const out = outwardOf(files.filter((f) => f.exists && selected.has(f.hash)));
+      if (!canCopy(out)) return;
+      event.preventDefault();
+      void copyFiles(out);
       return;
     }
     switch (event.key) {

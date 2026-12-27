@@ -377,7 +377,7 @@
       ...(readable.length ? [toTabs] : []),
       moving,
       exporting,
-      ...outwardItems(outwardOf(chosen.filter((f) => f.exists))),
+      ...outwardItems(outwardOf(chosen.filter((f) => f.exists)), undefined, keysFor('files-copy')),
       // The PDFs among them made smaller, or copied, together.
       ...smallerManyItems(chosen),
       ...copyManyItems(chosen),

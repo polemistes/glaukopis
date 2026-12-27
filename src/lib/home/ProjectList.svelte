@@ -911,11 +911,14 @@
       return;
     // The changes of folders and projects are undone here, not those of the
     // project beside.
-    if (!choose && (event.ctrlKey || event.metaKey) && !event.altKey && keyOf(event) === 'z') {
+    const letter =
+      !choose && (event.ctrlKey || event.metaKey) && !event.altKey ? keyOf(event) : null;
+    if (letter === 'z' || (letter === 'y' && !event.shiftKey)) {
       event.preventDefault();
       event.stopPropagation();
-      if (undoneOfElement(event.shiftKey)) return;
-      void (event.shiftKey ? homeUndo.redo() : homeUndo.undo());
+      const again = letter === 'y' || event.shiftKey;
+      if (undoneOfElement(again)) return;
+      void (again ? homeUndo.redo() : homeUndo.undo());
       return;
     }
     // The buttons over the rows are pressed and left as any button.

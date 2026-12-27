@@ -194,6 +194,7 @@ const ENTRIES = [
   // projects are undone there, not those of the project open beside it.
   { id: 'list-undo', keys: 'Ctrl+Z', place: 'list', over: ['undo'] },
   { id: 'list-redo', keys: 'Ctrl+Shift+Z', place: 'list', over: ['redo'] },
+  { id: 'list-redo-y', keys: 'Ctrl+Y', place: 'list', over: ['redo-y'] },
 
   // In the text of a map, besides the keys of the tree.
   { id: 'text-outline', keys: 'Ctrl+Shift+O', place: 'project', bound: true },
@@ -258,6 +259,7 @@ const ENTRIES = [
 
   // Among the files.
   { id: 'files-find', keys: 'Ctrl+F', place: 'files', bound: true, over: ['find'] },
+  { id: 'files-copy', keys: 'Ctrl+C', place: 'files' },
 
   // In the window Quick document, a window of its own, done by the window: S sends, as it saves elsewhere.
   { id: 'notebook-note-window-send', keys: 'Ctrl+S', place: 'everywhere' },

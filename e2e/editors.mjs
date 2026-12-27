@@ -58,6 +58,14 @@ try {
   await app.openAbout('Reference style');
   await app.click('dialog[open] [data-edit-style]');
   await app.waitFor('dialog .editor .form');
+  await app.press('Escape');
+  await app.waitGone('dialog .editor .form', 3000).catch(() => {});
+  check(
+    'Escape closes the style, where nothing is changed, and that alone',
+    !(await app.exists('dialog .editor .form')) && (await app.exists('dialog[open] [data-edit-style]')),
+  );
+  await app.click('dialog[open] [data-edit-style]');
+  await app.waitFor('dialog .editor .form');
   await app.waitFor('dialog .sample dd', 20000);
   await sleep(300);
   await app.screenshot('editors-1-style');

@@ -154,7 +154,15 @@ export function fileTools(file: FileView, host: ToolsHost): ToolGroup[] {
       ],
     });
     const copying: FileTool[] = canCopy(out)
-      ? [{ id: 'copy', label: t('files-copy'), icon: Copy, run: () => void copyFiles(out) }]
+      ? [
+          {
+            id: 'copy',
+            label: t('files-copy'),
+            icon: Copy,
+            shortcut: keysFor('files-copy'),
+            run: () => void copyFiles(out),
+          },
+        ]
       : [];
     groups.push({
       id: 'out',

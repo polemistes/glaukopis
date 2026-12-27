@@ -832,6 +832,7 @@
       attribute('form'),
       [
         ['', t('style-term-form-long')],
+  onbeside={null}
         ['short', t('style-term-form-short')],
         ['verb', t('style-term-form-verb')],
         ['verb-short', t('style-term-form-verb-short')],
@@ -859,7 +860,6 @@
   width={1180}
   tall
   padded={false}
-  dismissable={false}
   onclose={close}
 >
   {#snippet header()}
