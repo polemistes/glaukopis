@@ -3201,7 +3201,8 @@ chosen for an element has it be typeset by itself. Down its left
 stand its parts: **Details**, **Document type** (see *What you are writing*),
 **Reference style**, **Language** and **Checklist**. The type, the reference
 style, the language and what the checklist asks for take effect as they are
-chosen, each a step of undo; the details are kept with **Save**.
+chosen, each a step of undo; the details are kept with **Save**, and as you go from the
+window by something in it, as a double click on a document type or an element that is named there.
 
 **Details** is what a title block prints, and what the files carry as
 metadata: the **title**, which is the element's name until one is written, and

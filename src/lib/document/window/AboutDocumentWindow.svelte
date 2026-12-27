@@ -12,7 +12,7 @@
    *
    * The type, the style, the language and what is required are written as
    * they are chosen, each a step of undo of its own; the details are written together when the window is
-   * saved.
+   * saved, and where something in it leads out of it: only *Cancel* and the cross let go of them.
    */
   import { untrack } from 'svelte';
   import Plus from '@lucide/svelte/icons/plus';
@@ -206,13 +206,23 @@
     return () => clearTimeout(timer);
   });
 
-  /** Keeps the details and goes to the element: what was just checked is not lost. */
+  /** The details as they stand in the window, in few signs, and as they stood when it opened. */
+  const written = () => JSON.stringify([draft, keywords, identifiers]);
+  const opened = written();
+
+  /** Keeps the details, where any was changed, and closes. */
+  function save() {
+    if (written() !== opened) writeDetails();
+    onclose();
+  }
+
+  /** Keeps the details and goes to the element: what was just written is not lost. */
   function keepAndGo(element: string) {
     save();
     ongo(element);
   }
 
-  function save() {
+  function writeDetails() {
     const contributors = contributorsNamed();
     const named: Record<string, string> = {};
     for (const i of identifiers) if (i.value.trim()) named[i.key.trim()] = i.value.trim();
@@ -229,12 +239,6 @@
       lineNumbers: draft.lineNumbers,
       anonymous: draft.anonymous,
     });
-    onclose();
-  }
-
-  function go(element: string) {
-    onclose();
-    ongo(element);
   }
 
   // ---- the language ----
@@ -269,11 +273,13 @@
 </script>
 
 <!-- What a remark is about, each to be pressed. -->
-{#snippet links(elements: string[], press: (element: string) => void)}
+{#snippet links(elements: string[])}
   {#if elements.length}
     <span class="links">
       {#each elements as element (element)}
-        <button type="button" class="link" onclick={() => press(element)}>{nameOf(element)}</button>
+        <button type="button" class="link" onclick={() => keepAndGo(element)}
+          >{nameOf(element)}</button
+        >
       {/each}
     </span>
   {/if}
@@ -391,7 +397,7 @@
             {#if places.length}
               <p class="names" role="status" data-names-in-text>
                 <span>{t('about-names-in-text')}</span>
-                {@render links(places, keepAndGo)}
+                {@render links(places)}
               </p>
             {/if}
           </div>
@@ -492,7 +498,7 @@
         </div>
       {:else if section === 'type'}
         <h3>{t('about-section-type')}</h3>
-        <DocumentType {project} {at} {onclose} />
+        <DocumentType {project} {at} ondone={save} />
       {:else if section === 'style'}
         <h3>{t('about-section-style')}</h3>
         <ReferenceStyle {project} {at} />
@@ -535,7 +541,7 @@
           {#each remarks as remark, i (i)}
             <li>
               <span>{remark.text}</span>
-              {@render links(remark.elements ?? [], go)}
+              {@render links(remark.elements ?? [])}
             </li>
           {:else}
             <li class="clear">{t('about-checklist-clear')}</li>

@@ -19,6 +19,8 @@ reference style, limits. `AboutDocumentWindow.svelte` is the window, opened by
   element. A type chosen for one that was not typeset has it be so; which type is in use, its levels, and
   what is saved as a type are of the document it is in.
 - What an element does not say, it takes from the nearest over it that does.
+- What was written under *Details* is let go of by *Cancel* and the cross alone. Whatever else closes the
+  window keeps it (`save`).
 - The checklist informs. Nothing is refused for it.
 - What an element is, is told by the core and never worked out here.
 

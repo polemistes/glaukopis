@@ -61,11 +61,11 @@
     project: Project;
     /** The element that a type is chosen for: it is typeset with it from then on. */
     at: string;
-    /** Closes Document properties: a template chosen by a double click is done with. */
-    onclose: () => void;
+    /** Closes Document properties, which keeps its details: a template chosen by a double click is done with. */
+    ondone: () => void;
   }
 
-  let { project, at, onclose }: Props = $props();
+  let { project, at, ondone }: Props = $props();
 
   /** The groups of what is written, in the order they are offered. */
   const KINDS: readonly TemplateGroup[] = [
@@ -346,7 +346,7 @@
       class="link on-pages"
       data-on-pages
       onclick={() => {
-        if (chooseOnPages(project, at)) onclose();
+        if (chooseOnPages(project, at)) ondone();
       }}><BookOpen size={13} />{t('chooser-on-pages')}</button
     >
   </div>
@@ -361,7 +361,7 @@
       onType = !!(e.target as Element).closest('.choose');
     }}
     ondblclick={() => {
-      if (onType) onclose();
+      if (onType) ondone();
     }}
   >
     {#if ownTemplates.length}
@@ -442,7 +442,7 @@
         class="link levels"
         data-levels-and-parts
         onclick={() => {
-          if (levelsOnPages(project, holder)) onclose();
+          if (levelsOnPages(project, holder)) ondone();
         }}>{t('chooser-levels')}</button
       >
     {/if}
