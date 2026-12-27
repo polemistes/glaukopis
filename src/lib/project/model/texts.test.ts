@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
 import { Project } from './project.svelte';
 import { moveSaidOfRest } from './things-said';
-import { blocksText, fillBody } from './text';
+import type { Inline } from '$lib/api/text';
+import { writeName } from './blocks';
+import { blocksText, fillBody, readTitle } from './text';
 import { PROJECT } from './types';
 
 /** A document with a text at its top and two chapters, the first with a section in it. */
@@ -96,6 +98,43 @@ describe('elements joined', () => {
     p.undo();
     expect(p.comments.get(on)?.element).toBe(two);
     expect(held(p, on)).toBe('More');
+  });
+});
+
+describe('a name that becomes a paragraph', () => {
+  const name: Inline[] = [
+    { kind: 'text', text: 'The ', marks: {} },
+    { kind: 'text', text: 'Iliad', marks: { em: {} } },
+    { kind: 'text', text: ' and H', marks: {} },
+    { kind: 'text', text: '2', marks: { sub: {} } },
+    { kind: 'text', text: 'O', marks: {} },
+  ];
+  /** The second chapter, with a name that is not plain. */
+  function named() {
+    const all = aDocument();
+    const { p, two } = all;
+    p.transact(() => writeName(p.fragment(two, 'title')!, name));
+    return all;
+  }
+
+  it('keeps how its words look, where an element is joined to the one before it or to others', () => {
+    const joined = [
+      ({ p, scene, two }: ReturnType<typeof aDocument>) => p.moveText(two, scene, { named: true }),
+      ({ p, scene, two }: ReturnType<typeof aDocument>) => p.joinElements([scene, two]),
+    ].map((join) => {
+      const all = named();
+      join(all);
+      return all.p.blocksOf(all.scene)[1];
+    });
+    const paragraph = { kind: 'paragraph', name: 'text', indent: 0, content: name };
+    expect(joined).toEqual([paragraph, paragraph]);
+  });
+
+  it('or is the name of the first, where that had none', () => {
+    const { p, scene, two } = named();
+    p.setTitle(scene, '');
+    p.joinElements([scene, two]);
+    expect(readTitle(p.fragment(scene, 'title')!)).toEqual(name);
   });
 });
 

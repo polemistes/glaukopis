@@ -11,8 +11,10 @@ import { str } from '../origins';
 import type { Project } from '../project.svelte';
 import { PROJECT, type Thread } from '../types';
 import type { Tree } from '../tree';
+import { blockElements } from '../blocks';
 import { moveSaid, saidInText } from '../things-said';
 import { sharedBlocks } from '../spots';
+import { paragraph, readTitle } from '../text';
 
 type Part = Y.XmlElement | Y.XmlText;
 
@@ -26,6 +28,10 @@ export function isEmptyParagraph(part: Part): boolean {
 export function holdsNothing(fragment: Y.XmlFragment): boolean {
   return (fragment.toArray() as Part[]).every(isEmptyParagraph);
 }
+
+/** The name of an element as a paragraph of a text, with how its words look and what else stands in it. */
+export const nameAsParagraph = (p: Project, id: string): Y.XmlElement[] =>
+  blockElements([paragraph(readTitle(p.fragment(id, 'title') ?? undefined))]);
 
 /** Where a position stands in a text: the way down to what holds it, a place at each step, and the place there. */
 interface Stand {
@@ -150,12 +156,7 @@ export const textChanges = {
     if (!source || !target || from === into) return;
     this.transact(() => {
       const parts: Part[] = [];
-      const name = options.named ? this.node(from)?.title : '';
-      if (name) {
-        const paragraph = new Y.XmlElement('paragraph');
-        paragraph.insert(0, [new Y.XmlText(name)]);
-        parts.push(paragraph);
-      }
+      if (options.named && this.node(from)?.title) parts.push(...nameAsParagraph(this, from));
       const before = parts.length;
       const moved = !holdsNothing(source);
       if (moved) parts.push(...(source.toArray() as Part[]).map((c) => c.clone() as Part));

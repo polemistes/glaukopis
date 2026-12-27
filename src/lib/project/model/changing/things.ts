@@ -24,7 +24,7 @@ import { PROJECT as PROJECT_ID } from '../types';
 import { aboutOf, sourcesIn, type About } from '../sources';
 import { nameFor } from '../names';
 import { atEnd, makeNode } from './elements';
-import { holdsNothing, isEmptyParagraph, moveThreads, threadsOn } from './texts';
+import { holdsNothing, isEmptyParagraph, moveThreads, nameAsParagraph, threadsOn } from './texts';
 import { sharedBlocks } from '../spots';
 import { moveSaid, saidInText, type SaidInText } from '../things-said';
 
@@ -309,13 +309,8 @@ export const thingChanges = {
       const commented: { at: number; threads: ReturnType<typeof threadsOn> }[] = [];
       for (const id of others) {
         const node = this.node(id)!;
-        if (node.title && id !== taken && !isNameOfTime(node.title, node.made)) {
-          const name = new Y.XmlElement('paragraph');
-          name.setAttribute('kind', 'text');
-          name.setAttribute('indent', 0 as unknown as string);
-          name.insert(0, [new Y.XmlText(node.title)]);
-          parts.push(name);
-        }
+        if (node.title && id !== taken && !isNameOfTime(node.title, node.made))
+          parts.push(...nameAsParagraph(this, id));
         const text = this.fragment(id, 'body');
         const holds = !!text && !holdsNothing(text);
         commented.push({
@@ -366,7 +361,7 @@ export const thingChanges = {
           if (ends[1] !== to) l.set('to', ends[1]);
         }
 
-      if (taken) this.setTitle(first, this.node(taken)!.title);
+      if (taken) this.restoreTitle(first, this.copyTitle(taken)!);
       this.remove(others);
     });
     this.checkpoint();
