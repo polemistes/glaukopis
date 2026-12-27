@@ -1,6 +1,7 @@
 # Projects on the disk
 
-A project is a document that the window owns (Yjs). Here it is kept as bytes and never read.
+A project is a document that the window owns (Yjs). Here it is kept as bytes. It is never made a document, and
+is looked into for one thing alone: whether what is saved holds what is stored.
 
 ```text
 projects/<id>/project.json   the name, the dates, and what the list of documents shows
@@ -32,6 +33,8 @@ project.
 - **The log goes only after the state that holds it is written**, and after the full history has
   taken it in where that is on. A save cut short leaves the same change in both, and that is seen
   when it is read again.
+- **What is stored is never written over by something that lacks it.** Two windows may save the same document, and
+  one may not have heard yet what the other wrote (`with_what_lies`).
 - A record cut short or damaged ends the reading there. What follows cannot be trusted. So it is taken off the
   end of a log before anything is added after it (`open_to_add`).
 - What a document holds is read, added to and saved by one at a time (`HELD_LOCK`): two windows may have it open.

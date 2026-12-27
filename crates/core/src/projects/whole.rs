@@ -8,6 +8,7 @@
 //! with others, compared with a state vector and asked for its deletions as
 //! it is, and that is all the exchange needs.
 
+use std::borrow::Cow;
 use std::fs;
 use std::path::Path;
 
@@ -138,6 +139,30 @@ pub fn holds(whole: &[u8], moment: &[u8]) -> Result<bool> {
         (Some(then), None) => then.is_empty(),
         (None, _) => true,
     }))
+}
+
+/// `state`, which is to be the whole of the document in `dir`, with all that
+/// lies there and that it lacks. Two windows may have the document open, and
+/// one may save the whole before it has heard what the other wrote last. What
+/// is not a document cannot be compared, and `state` is given as it is.
+pub fn with_what_lies<'a>(dir: &Path, state: &'a [u8]) -> Cow<'a, [u8]> {
+    let together = || -> Result<Option<Vec<u8>>> {
+        match read(dir)? {
+            Some(there) if !holds(state, &moment(&there)?)? => merged([there.as_slice(), state]).map(Some),
+            _ => Ok(None),
+        }
+    };
+    match together() {
+        Ok(Some(whole)) => {
+            tracing::warn!(dir = %dir.display(), "a document was saved without something that lies on the disk: it is kept");
+            Cow::Owned(whole)
+        }
+        Ok(None) => Cow::Borrowed(state),
+        Err(error) => {
+            tracing::warn!(dir = %dir.display(), %error, "a document could not be compared with what lies on the disk");
+            Cow::Borrowed(state)
+        }
+    }
 }
 
 /// Whether a whole document holds more than it held at an earlier `moment`

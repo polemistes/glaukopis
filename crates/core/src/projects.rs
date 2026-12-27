@@ -653,6 +653,8 @@ impl Projects {
 
     /// Replaces the stored state by a new one that holds everything, and
     /// empties the log. An earlier state is kept in the history now and then.
+    /// What the new one lacks of what is stored is put into it: it is never
+    /// written over.
     pub fn save_state(&self, id: &str, state: &[u8], summary: Option<Summary>) -> Result<ProjectInfo> {
         self.save_state_keeping(id, state, summary, false)
     }
@@ -671,6 +673,8 @@ impl Projects {
     ) -> Result<ProjectInfo> {
         let dir = self.existing_dir(id)?;
         let _held = held();
+        let whole = whole::with_what_lies(&dir, state);
+        let state = whole.as_ref();
         keep_history(&dir)?;
         write_atomic(&dir.join(STATE), state)?;
         remove_copies(&dir);
@@ -1613,6 +1617,31 @@ mod tests {
                 assert!(last.max().unwrap_or(0) >= before, "what was on disk is read");
             }
         });
+    }
+
+    #[test]
+    fn a_window_that_lacks_what_another_wrote_does_not_save_over_it() {
+        use whole::tests::{Written, text_of};
+        let (_tmp, p) = projects();
+        let id = p.create("Open twice").unwrap().id;
+        let one = Written::new();
+        p.append(&id, &one.write(0, "Sing, goddess")).unwrap();
+        let other = Written::new();
+        other.take_in(&one.whole());
+        // One writes, and both save the whole before the other has heard of it.
+        p.append(&id, &one.write(13, ", the wrath")).unwrap();
+        p.save_state(&id, &one.whole(), None).unwrap();
+        p.save_state(&id, &other.whole(), None).unwrap();
+        let on_disk = || text_of(&whole::read(&p.dir(&id).unwrap()).unwrap().unwrap());
+        assert_eq!(on_disk(), "Sing, goddess, the wrath");
+        // So with a change that is only in the log, and with a deletion.
+        p.append(&id, &one.take_away(0, 6)).unwrap();
+        p.save_state(&id, &other.whole(), None).unwrap();
+        assert_eq!(on_disk(), "goddess, the wrath");
+        // One that holds it all is written as it is.
+        let state = one.whole();
+        p.save_state(&id, &state, None).unwrap();
+        assert_eq!(p.load(&id).unwrap().state.unwrap(), state);
     }
 
     #[test]
