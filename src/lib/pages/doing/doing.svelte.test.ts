@@ -1284,6 +1284,24 @@ describe('what is held', () => {
     expect(made(there)).toEqual([]);
   });
 
+  it('is the same text also where another box has it that it did not come to, and a copy after that', async () => {
+    const there = await setUp();
+    const { take, ways, doing, settled, project, two } = there;
+    const [, side] = core.boxes;
+    core.boxes.push({ ...side, name: 'more', x: 320, things: [], empty: true } as MapBox);
+    core.boxed = { [two]: [1, 1] };
+    await doing.lent.pages.refresh(true);
+    await take(ways.box);
+    doing.run('cut');
+    await settled();
+    await take(ways.page);
+    await again(there);
+    expect(drawn(there)).toMatchObject([{ carries: { element: two } }]);
+    expect(made(there)).toEqual([]);
+    await again(there);
+    expect(made(there)).toEqual([wordsOf(project, two)]);
+  });
+
   it('has a text that goes through more boxes come last in the copy, where they say their order', async () => {
     const there = await setUp();
     const { take, ways, doing, settled, two } = there;

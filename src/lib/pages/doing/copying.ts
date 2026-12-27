@@ -83,9 +83,9 @@ async function boxHeld(on: On, map: PageMap, box: MapBox): Promise<BoxHeld | Thi
   );
   // One that its text does not come to has none of it, though another box alone has it all.
   const isIt = (one: BoxOn) => one.name === box.name && one.page === map.number;
-  const others = boxes.filter((one) => !one.empty && !isIt(one));
-  const whole = !!box.same || (!others.length && !full);
-  const text = { id, portable: portable(project, [id]), whole };
+  const others = boxes.filter((one) => !isIt(one));
+  const whole = !!box.same || (others.every((one) => one.empty) && !full);
+  const text = { id, portable: portable(project, [id]), whole, goesOn: !!others.length };
   return { is: 'box', said, rect, high, carries: { element: id }, text };
 }
 
@@ -217,10 +217,11 @@ class Making {
   /** What a box contains again. */
   carries({ carries, text }: BoxHeld, cut: boolean, free: (id: string) => boolean): BoxSaid {
     if (!text) return { carries };
-    const { id, portable: of, whole } = text;
+    const { id, portable: of, whole, goesOn } = text;
     const isHere = !!this.project.node(id);
-    // What was cut is the same again, where nothing else has it by now; a text that goes on, goes on.
-    const again = isHere && (whole ? cut && free(id) && !this.#given.has(id) : true);
+    // What was cut is the same again, where nothing else has got it since; a text that goes on, goes on.
+    const back = cut && (goesOn || free(id)) && !this.#given.has(id);
+    const again = isHere && (!whole || back);
     if (again) this.#given.add(id);
     const element = again ? id : this.element(of);
     return element ? { carries: { element } } : { carries: 'nothing', empty: true };

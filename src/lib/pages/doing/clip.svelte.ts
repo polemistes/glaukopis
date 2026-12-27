@@ -17,6 +17,8 @@ export interface TextHeld {
   portable: Portable;
   /** All of it stood in that box: a copy of the box has a copy of it. Else it goes on in the copy. */
   whole: boolean;
+  /** It is in more boxes than this one, and goes on from it, or would: also in one that it does not come to yet. */
+  goesOn: boolean;
 }
 
 /** A box: all that was said of it but where it stood and what it contained. */
