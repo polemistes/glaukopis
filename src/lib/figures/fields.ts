@@ -70,6 +70,7 @@ export function fieldsThere(document: InDocument | null): Asked[][] {
   return [
     plain('page', 'pages', 'notes'),
     plain('title', 'subtitle', 'author', 'affiliation', 'email', 'date', 'place'),
+    plain('publisher', 'edition', 'isbn', 'doi'),
     plain('next', 'previous'),
     plain('count'),
     // A document without levels has the names that stand first in it.

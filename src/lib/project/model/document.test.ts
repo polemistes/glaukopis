@@ -241,11 +241,12 @@ describe('an element as a document', () => {
     p.addChild(two, { title: 'Under two', body: 'Its text.' });
     p.setDocument(two, {
       contributors: [
-        { name: 'Ann Owl', role: 'author' },
+        { name: 'Ann Owl', role: 'author', affiliation: ' Oslo ' },
         { name: ' ', role: 'author' },
         { name: 'Bo Wren', role: 'translator' },
         { name: 'Ed Itor', role: 'author' },
       ],
+      subtitle: 'A tale',
     });
     const of = (id: string) => buildDocument(p, PROJECT).sections.find((s) => s.element === id);
     // The first shows those of the book, which are not its own, and are not sent.
@@ -253,10 +254,13 @@ describe('an element as a document', () => {
     expect(of(one)?.authors).toBeUndefined();
     // An editor of the book who wrote a chapter is an author of that chapter.
     expect(of(two)?.authors).toEqual(['Ann Owl', 'Ed Itor']);
-    expect(leanDocument(p, PROJECT).sections.find((s) => s.element === two)?.authors).toEqual([
-      'Ann Owl',
-      'Ed Itor',
-    ]);
+    const own = { authors: ['Ann Owl', 'Ed Itor'], affiliation: 'Oslo', subtitle: 'A tale' };
+    const lean = leanDocument(p, PROJECT);
+    expect(lean.sections.find((s) => s.element === two)).toMatchObject(own);
+    // The pages are made again where they are others: a header may say them.
+    const mark = documentMark(lean);
+    p.setDocument(two, { subtitle: 'Another' });
+    expect(documentMark(leanDocument(p, PROJECT))).not.toBe(mark);
     // The top of the document has its own on its title page.
     expect(buildDocument(p, PROJECT).sections.some((s) => s.element === PROJECT && s.authors)).toBe(
       false,

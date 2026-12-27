@@ -318,15 +318,23 @@ function ownContributors(project: Project, id: string): Contributor[] {
 }
 
 /**
- * The names of the authors that an element's own Document properties say,
- * which its part or division may print of its name: none where it says none,
- * though it shows those of the document over it.
+ * What an element's own Document properties say: the names of its authors,
+ * which its part or division may print of its name, where the first of them is,
+ * and its subtitle. Nothing of what it says nothing of, though it shows what the
+ * document over it says.
  */
-function authorsOf(project: Project, id: string): { authors?: string[] } {
-  const authors = ownContributors(project, id)
-    .filter((c) => c.role === 'author')
-    .map((c) => c.name.trim());
-  return authors.length ? { authors } : {};
+function ownDetails(
+  project: Project,
+  id: string,
+): Pick<ExportSection, 'authors' | 'affiliation' | 'subtitle'> {
+  const authors = ownContributors(project, id).filter((c) => c.role === 'author');
+  const affiliation = authors[0]?.affiliation?.trim();
+  const subtitle = project.node(id)?.document?.subtitle?.trim();
+  return {
+    ...(authors.length ? { authors: authors.map((c) => c.name.trim()) } : {}),
+    ...(affiliation ? { affiliation } : {}),
+    ...(subtitle ? { subtitle } : {}),
+  };
 }
 
 /** What an element is set as, by an id of a level or an other part; nothing where it is as it stands. */
@@ -455,8 +463,8 @@ function built(project: Project, id: string, read: Reading): ExportDocument {
       // is the title of the document or of the part, or the heading of what
       // stood for it.
       // A part has its authors there; those of the document are on its title page.
-      const authors = placed.part === placed.id ? authorsOf(project, placed.id) : {};
-      if (blocks.length || authors.authors)
+      const own = placed.part === placed.id ? ownDetails(project, placed.id) : {};
+      if (blocks.length || Object.keys(own).length)
         push(
           {
             level: placed.level,
@@ -465,7 +473,7 @@ function built(project: Project, id: string, read: Reading): ExportDocument {
             element: placed.id,
             ...(calls ? { given: calls } : {}),
             ...(placed.inPlace ? { inPlace: true as const, depth: placed.depth } : {}),
-            ...authors,
+            ...own,
           },
           placed.depth,
         );
@@ -482,7 +490,7 @@ function built(project: Project, id: string, read: Reading): ExportDocument {
       ...(calls ? { given: calls } : {}),
       ...(placed.said !== undefined ? { printed: placed.said } : {}),
       depth: placed.depth,
-      ...authorsOf(project, placed.id),
+      ...ownDetails(project, placed.id),
     };
     push(section, placed.depth);
     if (placed.made)
@@ -575,6 +583,8 @@ export function leanDocument(
       ...(section.inPlace ? { inPlace: true as const } : {}),
       ...(section.made ? { made: section.made } : {}),
       ...(section.authors ? { authors: section.authors } : {}),
+      ...(section.affiliation ? { affiliation: section.affiliation } : {}),
+      ...(section.subtitle ? { subtitle: section.subtitle } : {}),
       stamp,
       blocks: known ? null : section.blocks,
     };
@@ -598,7 +608,7 @@ export function documentMark(document: LeanDocument): string {
   const { sections, boxed = [], ...head } = document;
   const parts = [...sections, ...boxed].map(
     (s) =>
-      `${s.stamp}/${s.level}/${s.depth ?? ''}/${s.printed ?? ''}/${s.as ?? ''}/${s.given ?? ''}/${s.made ? JSON.stringify(s.made) : ''}/${s.heading ? JSON.stringify(s.heading) : ''}`,
+      `${s.stamp}/${s.level}/${s.depth ?? ''}/${s.printed ?? ''}/${s.as ?? ''}/${s.given ?? ''}/${s.made ? JSON.stringify(s.made) : ''}/${s.heading ? JSON.stringify(s.heading) : ''}/${s.authors || s.subtitle ? JSON.stringify([s.authors, s.affiliation, s.subtitle]) : ''}`,
   );
   return `${JSON.stringify(head)}\n${sections.length}\n${parts.join('\n')}`;
 }

@@ -29,7 +29,7 @@ use std::sync::Arc;
 use super::counting::Sign;
 use super::design::Design;
 use super::order::{Is, Stretch};
-use super::reading::{About, Here, Place, Reader, Step, Target, Under, stands_at};
+use super::reading::{About, Here, OwnDetails, Place, Reader, Step, Target, Under, stands_at};
 use super::ready::{Came, Ready, To};
 use super::settings::Look;
 use glaukopis_document::kinds::is_draft;
@@ -54,6 +54,8 @@ pub enum Late {
     /// The name and the number of an element that the page is of.
     Name(Whose),
     Number(Whose),
+    /// What an element can say of itself as the document does ([`OwnDetails`]), of the one that the page is of.
+    Told(Says),
     /// One of [`Read::counts`](super::reading::Read::counts), by its number there.
     Count(usize),
     /// The number of a note that is counted from 1 on every page, where it is called, and the whole sign before its own
@@ -113,9 +115,37 @@ impl About {
             Says::Place => &self.place,
             Says::Affiliation => &self.affiliation,
             Says::Email => &self.email,
+            Says::Publisher => &self.publisher,
+            Says::Edition => &self.edition,
+            Says::Isbn => &self.isbn,
+            Says::Doi => &self.doi,
             Says::Page | Says::Pages | Says::Name | Says::Number | Says::Count => return None,
             Says::Next | Says::Previous | Says::Notes => return None,
         })
+    }
+}
+
+impl OwnDetails {
+    pub(super) fn of(stretch: &Stretch) -> OwnDetails {
+        let names: Vec<&str> = stretch.authors.iter().map(|name| name.trim()).filter(|name| !name.is_empty()).collect();
+        let said = |words: Option<&str>| words.unwrap_or_default().trim().to_owned();
+        OwnDetails {
+            authors: names.join(", "),
+            affiliation: said(stretch.affiliation),
+            subtitle: said(stretch.subtitle),
+        }
+    }
+
+    /// What a field says that tells of the element, where it says that itself. Where an author is, is said with who it
+    /// is: of an element that has its own authors it is never where those of another are.
+    pub fn says(&self, says: Says) -> Option<&str> {
+        let (is_said, said) = match says {
+            Says::Author => (!self.authors.is_empty(), &self.authors),
+            Says::Affiliation => (!self.authors.is_empty(), &self.affiliation),
+            Says::Subtitle => (!self.subtitle.is_empty(), &self.subtitle),
+            _ => return None,
+        };
+        is_said.then_some(said.as_str())
     }
 }
 
@@ -193,7 +223,7 @@ impl<'a> Reader<'a> {
     /// stead until then. Nothing where it asks for what the document has not.
     fn said(&mut self, n: usize, says: Says, of: Option<&str>) -> Option<Result<String, (Late, String)>> {
         if let Some(told) = self.out.about.says(says) {
-            return Some(Ok(told.to_owned()));
+            return Some(self.told_by_element(n, says).unwrap_or_else(|| Ok(told.to_owned())));
         }
         // What is the same on every page that has it, as a header, tells of the page, wherever its words are kept in the tree.
         let of_page = self.boxed_so(n).is_some_and(|how| how.same);
@@ -219,6 +249,31 @@ impl<'a> Reader<'a> {
         let longest = said.max_by_key(|said| said.chars().count()).filter(|said| !said.is_empty())?;
         let late = if is_name { Late::Name(whose) } else { Late::Number(whose) };
         Some(Err((late, longest.replace(' ', "\u{a0}"))))
+    }
+
+    /// What a field says of an element that says it of itself ([`OwnDetails`]): the nearest that the field stands in which does.
+    /// What is the same on every page that has it, as a header, tells of the page, wherever its words are kept in the
+    /// tree, as the name of a chapter does there; and so does a text that only boxes show. Nothing where it is of the
+    /// document, as where no element says any.
+    fn told_by_element(&self, n: usize, says: Says) -> Option<Result<String, (Late, String)>> {
+        let row = self.row;
+        let text = self.settled.get(n).and_then(|of| of.within);
+        let of_page = text.and_then(|m| self.settled[m].taken.as_ref()).is_some_and(|taken| taken.how.same);
+        let mut over = std::iter::successors(row.get(n).map(|_| n), |&m| self.settled[m].over);
+        if let Some(said) =
+            over.find_map(|m| OwnDetails::of(&row[m]).says(says).map(str::to_owned)).filter(|_| !of_page)
+        {
+            return Some(Ok(said));
+        }
+        if !of_page && !row.get(n).is_some_and(|of| of.apart) {
+            return None;
+        }
+        // As wide as the widest that it may come to be.
+        let long = |said: &String| said.chars().count();
+        let longest = row.iter().filter_map(|of| OwnDetails::of(of).says(says).map(str::to_owned)).max_by_key(long)?;
+        let of_document = self.out.about.says(says).unwrap_or_default().to_owned();
+        let longest = if long(&of_document) > long(&longest) { of_document } else { longest };
+        Some(Err((Late::Told(says), longest.replace(' ', "\u{a0}"))))
     }
 
     /// An element is one that is meant, wherever it stands. Of those whose pages something stands on, it is any that has some.

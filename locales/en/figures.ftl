@@ -156,6 +156,10 @@ figures-field-date = Date
 figures-field-place = Place
 figures-field-affiliation = Affiliation
 figures-field-email = Email
+figures-field-publisher = Publisher
+figures-field-edition = Edition
+figures-field-isbn = ISBN
+figures-field-doi = DOI
 figures-field-next = Page of the next box
 figures-field-previous = Page of the previous box
 # The first and the last page that the notes at the end which stand on this page are called on: 12–30.

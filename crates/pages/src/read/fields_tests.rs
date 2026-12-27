@@ -54,6 +54,14 @@ fn a_field_says_what_is_told_of_the_document_and_nothing_where_that_is_not_there
     doc.contributors =
         serde_json::from_value(json!([{"name": "A. Scholar"}, {"name": "B. Editor", "role": "editor"}])).unwrap();
     assert_eq!(printed(&read_plain(&doc))[1], "In The owl by A. Scholar, .");
+    // So is what it is known by where it is published.
+    let mut published = doc.clone();
+    published.identifiers = [("publisher", "Ugle"), ("edition", "2nd"), ("isbn", " 978-82 "), ("doi", "10.1/x")]
+        .map(|(name, said)| (name.into(), said.into()))
+        .into();
+    let all = [Says::Publisher, Says::Edition, Says::Isbn, Says::Doi].map(|says| field(says).with_words(["/", ""]));
+    published.sections[0].blocks = vec![para(all.to_vec())];
+    assert_eq!(printed(&read_plain(&published))[1], "/Ugle/2nd/978-82/10.1/x");
     // All of it is one letter of the writer's text.
     let read = read_plain(&doc);
     let said = read.items.iter().find_map(|item| match &item.what {

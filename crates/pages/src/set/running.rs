@@ -27,6 +27,7 @@ use crate::read::fields::{DEEP, Late, Whose, slots};
 use crate::read::reading::{Element, Lane};
 use crate::read::shapes::turned;
 use crate::read::sheet::Rect;
+use glaukopis_document::Says;
 
 /// What one page says of itself.
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -93,6 +94,7 @@ impl Running {
                 })
                 .into(),
             Late::Number(whose) => element(whose).and_then(|e| e.number.as_deref()).unwrap_or_default().trim().into(),
+            Late::Told(says) => self.told(flow, *says).into(),
             Late::Count(n) => {
                 let usual = || flow.read.counts.get(*n).map_or("", |count| count.number.as_str());
                 self.numbers.counted(*n).unwrap_or_else(usual).into()
@@ -100,6 +102,15 @@ impl Running {
             Late::Call(n) => self.numbers.of_note(*n).map_or("", |written| written.number.as_str()).into(),
             Late::Sign(n) => self.numbers.of_note(*n).map_or("", |written| written.whole.as_str()).into(),
         }
+    }
+
+    /// What is said of the element that the page is of, as an author is: by the deepest of those that the page stands under
+    /// which says it of itself, and where none does by the document.
+    fn told<'a>(&self, flow: &'a Flow, says: Says) -> &'a str {
+        let read = &flow.read;
+        let of = self.under.iter().rev().chain(&self.divisions).chain([&self.on]).flatten();
+        let said = of.filter_map(|&n| read.elements.get(n)).find_map(|element| element.own.says(says));
+        said.or_else(|| read.about.says(says)).unwrap_or_default()
     }
 
     /// What it says in a line of something, in its order: nothing of one in which nothing waits for the pages.

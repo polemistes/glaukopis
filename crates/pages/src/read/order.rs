@@ -48,6 +48,9 @@ pub struct Stretch<'a> {
     pub made: Option<&'a Made>,
     /// The names of its own authors, which its level may print of its name.
     pub authors: &'a [String],
+    /// Where the first of them is, and its own subtitle, as fields say them.
+    pub affiliation: Option<&'a str>,
+    pub subtitle: Option<&'a str>,
     /// It is in none of the document's texts, and printed only where a box shows it.
     pub apart: bool,
     /// What it is by the tree of the document, where it stands in a text of its own (`own.rs`).
@@ -128,6 +131,8 @@ pub fn in_order<'a>(doc: &'a Document, design: &Design) -> Vec<Stretch<'a>> {
             makes: GeneratedPart::of_kind(as_).is_some(),
             made: own.and_then(|s| s.made.as_ref()),
             authors: own.map_or(&[], |s| s.authors.as_slice()),
+            affiliation: own.and_then(|s| s.affiliation.as_deref()),
+            subtitle: own.and_then(|s| s.subtitle.as_deref()),
             ..Default::default()
         });
         for s in part.sections.iter().skip(usize::from(own.is_some())) {
@@ -253,6 +258,8 @@ fn section(s: &Section) -> Stretch<'_> {
         makes: s.made.is_some(),
         made: s.made.as_ref(),
         authors: &s.authors,
+        affiliation: s.affiliation.as_deref(),
+        subtitle: s.subtitle.as_deref(),
         apart: false,
         by_tree: None,
     }

@@ -196,6 +196,7 @@ pub enum Says {
     Page,
     Pages,
     /// What is told of the document: its title and the rest, and where its first author is and how they are written to.
+    /// Of these the subtitle, the author and where they are can be an element's own.
     Title,
     Subtitle,
     Author,
@@ -203,6 +204,11 @@ pub enum Says {
     Place,
     Affiliation,
     Email,
+    /// Of the document alone, as what it is known by where it is published.
+    Publisher,
+    Edition,
+    Isbn,
+    Doi,
     /// The name and the number of an element.
     Name,
     Number,
@@ -662,6 +668,11 @@ pub struct Section {
     /// it is (`PartSaid::authors`), and nowhere else.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub authors: Vec<String>,
+    /// Where the first of them is, and the subtitle that the element's own Document properties say.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub affiliation: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub subtitle: Option<String>,
     /// Where what a part made deeper down is about begins and ends, and
     /// which of them this section is: given as the document is prepared,
     /// never sent.
@@ -893,10 +904,14 @@ pub struct Document {
     pub kinds: Vec<OwnKind>,
 }
 
+/// The identifiers by which one who has a document finds who wrote it.
+const FOUND_BY: [&str; 4] = ["publisher", "edition", "isbn", "doi"];
+
 impl Document {
     /// The document as readers are given it: where it is anonymized, with no
     /// contributor left in it, neither its own nor those of an element under
-    /// it, which a title page deeper down would name. Asked once, before
+    /// it, which a title page deeper down would name; nor what it can be found
+    /// by where it is published. Asked once, before
     /// anything is made of it, so that nothing written of it need ask
     /// whether it may name them.
     pub fn for_readers(&self) -> Cow<'_, Document> {
@@ -905,9 +920,11 @@ impl Document {
         }
         let mut doc = self.clone();
         doc.contributors.clear();
+        doc.identifiers.retain(|name, _| !FOUND_BY.contains(&name.as_str()));
         let sections = doc.sections.iter_mut().chain(doc.parts.iter_mut().flat_map(|p| &mut p.sections));
         for section in sections.chain(&mut doc.boxed) {
             section.authors.clear();
+            section.affiliation = None;
             if let Some(about) = section.made.as_mut().and_then(|made| made.about.as_mut()) {
                 about.contributors.clear();
             }

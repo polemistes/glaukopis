@@ -51,6 +51,11 @@ pub struct LeanSection {
     /// The names of the authors its own Document properties say.
     #[serde(default)]
     pub authors: Vec<String>,
+    /// Where the first of them is, and its own subtitle.
+    #[serde(default)]
+    pub affiliation: Option<String>,
+    #[serde(default)]
+    pub subtitle: Option<String>,
     /// Tells this text from every other, and from itself as it was before
     /// it was changed.
     pub stamp: String,
@@ -141,6 +146,8 @@ impl Sent {
                 in_place: section.in_place,
                 made: section.made,
                 authors: section.authors,
+                affiliation: section.affiliation,
+                subtitle: section.subtitle,
                 bounds: Default::default(),
                 there: Default::default(),
             })
@@ -205,6 +212,8 @@ mod tests {
             in_place: true,
             made: None,
             authors: vec!["Anna Grey".into()],
+            affiliation: Some("Oslo".into()),
+            subtitle: Some("A tale".into()),
             bounds: Default::default(),
             there: Default::default(),
         };

@@ -8,7 +8,7 @@ use crate::read::adjusting::Nearer;
 use crate::read::asked::questions;
 use crate::read::design::Design;
 use crate::read::reading::{Step, What};
-use crate::read::reading_tests::{read_in, read_whole};
+use crate::read::reading_tests::{printed as lines_of, read_in, read_whole};
 use crate::set::book::Book;
 use crate::set::feet_tests::note;
 use crate::set::flow::{Aside, Of, Stands};
@@ -16,7 +16,7 @@ use crate::tell::map_tests::maps_are_right;
 use crate::tell::on_pages::Rule;
 use crate::tell::told::{Trouble, told as pages_told};
 use glaukopis_document::fixtures::{cite, count, field, field_of, para, text};
-use glaukopis_document::{Block, BreakKind, Document, Says, Section};
+use glaukopis_document::{Block, BreakKind, Contributor, Document, Says, Section};
 
 /// An element that is not printed, with so many words that tell it from every other, as the window hands it over: the
 /// first of its own at the top, and what stands under it as deep as it does there.
@@ -396,6 +396,53 @@ fn the_words_that_go_with_a_field_are_printed_on_the_pages_where_it_says_somethi
     d.numbering.insert("all".into(), serde_json::from_value(json!({"shown": false})).unwrap());
     let said = on_each(&book(&all, &d), "head");
     assert_eq!(said.last().unwrap().as_deref(), Some("Of it (Of b)"));
+}
+
+/// An edited book: a header says the author of the chapter that the page is of, with where they are and its subtitle, as it
+/// does the name of the chapter. Of an introduction with none it says what the document has. In a text the same fields
+/// say those of the element that they stand in.
+#[test]
+fn a_header_says_the_author_of_the_chapter_that_the_page_is_of() {
+    let fields = |before: &str| {
+        let said = [Says::Author, Says::Affiliation, Says::Subtitle].map(|says| field(says).with_words([" / ", ""]));
+        [vec![text(before)], said.to_vec()].concat()
+    };
+    let by = |id: &str, name: &str, at: Option<&str>, subtitle: Option<&str>| {
+        let mut chapter = told(id, 1, 300);
+        chapter.blocks.push(para(fields("Here")));
+        let (affiliation, subtitle) = (at.map(Into::into), subtitle.map(Into::into));
+        Section { authors: vec![name.into()], affiliation, subtitle, ..chapter }
+    };
+    let mut under = told("c", 2, 300);
+    under.blocks.push(para(fields("There")));
+    let chapters = vec![
+        told("a", 1, 40),
+        by("b", "B. Guest", Some("Oslo"), Some("A tale")),
+        under,
+        by("d", "D. Other", None, None),
+    ];
+    let mut all = with(chapters, vec![head(fields("At"))]);
+    let editor = Contributor { name: "A. Editor".into(), affiliation: Some("Bergen".into()), ..Default::default() };
+    all.contributors = vec![editor];
+    all.subtitle = Some("Essays".into());
+    let same = element("head", json!({"top": -30, "same": true}));
+    let d = design(json!({"pages": {"text": {"boxes": {"head": same}}}, "uses": {"level-1": {"begins": "page"}}}));
+    let shown = book(&all, &d);
+    let mut said: Vec<String> = on_each(&shown, "head").into_iter().flatten().collect();
+    said.dedup();
+    // Where an author is, is said with who it is: of one who has said nothing of that, nothing is.
+    assert_eq!(said, ["At / A. Editor / Bergen / Essays", "At / B. Guest / Oslo / A tale", "At / D. Other / Essays"]);
+    let printed = lines_of(&shown.flow.read);
+    for words in ["Here / B. Guest / Oslo / A tale", "There / B. Guest / Oslo / A tale", "Here / D. Other / Essays"] {
+        assert!(printed.iter().any(|line| line.replace('_', " ") == words), "{words}: {printed:?}");
+    }
+    // Nobody who wrote it is named where it is anonymous.
+    all.anonymous = true;
+    all.identifiers.insert("isbn".into(), "978-82-0000-000-0".into());
+    all.boxed[0].blocks.push(para(vec![field(Says::Isbn).with_words(["ISBN ", ""])]));
+    let said = on_each(&book(&all.for_readers(), &d), "head");
+    let of: std::collections::BTreeSet<String> = said.into_iter().flatten().collect();
+    assert_eq!(of.into_iter().collect::<Vec<_>>(), ["At / A tale", "At / Essays"]);
 }
 
 /// At the head of the pages with notes at the end stand the first and the last page that those on the page are called on,

@@ -129,6 +129,8 @@ pub struct Element {
     pub name: String,
     /// Whether its name is printed, where it has one.
     pub printed: bool,
+    /// What it says of itself as the document does.
+    pub own: OwnDetails,
     /// Its number, where it has one.
     pub number: Option<String>,
     /// Where its number is shown, as that is said of all like it.
@@ -434,7 +436,22 @@ pub struct About {
     /// Where the first author is, and how they are written to.
     pub affiliation: String,
     pub email: String,
+    /// What it is known by where it is published.
+    pub publisher: String,
+    pub edition: String,
+    pub isbn: String,
+    pub doi: String,
     pub language: Option<String>,
+}
+
+/// What an element says of itself that a document says too, where its own Document properties do: nothing where they
+/// say nothing of it.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct OwnDetails {
+    /// The names of its authors, and where the first of them is.
+    pub authors: String,
+    pub affiliation: String,
+    pub subtitle: String,
 }
 
 /// How what stands beside the lines looks: their numbers, the writer's words
@@ -690,12 +707,17 @@ pub(crate) fn read_counted(
 fn about(doc: &Document) -> About {
     let names: Vec<&str> = doc.authors().map(|a| a.name.trim()).collect();
     let first = doc.authors().next();
+    let known = |name: &str| doc.identifiers.get(name).map_or("", |said| said.trim()).to_owned();
     About {
         title: plain(&doc.title),
         subtitle: doc.subtitle.clone().unwrap_or_default().trim().to_owned(),
         authors: names.join(", "),
         date: doc.date.as_deref().unwrap_or_default().trim().to_owned(),
-        place: doc.identifiers.get("place").map_or("", |place| place.trim()).to_owned(),
+        place: known("place"),
+        publisher: known("publisher"),
+        edition: known("edition"),
+        isbn: known("isbn"),
+        doi: known("doi"),
         affiliation: first.and_then(|a| a.affiliation.as_deref()).unwrap_or_default().trim().to_owned(),
         email: first.and_then(|a| a.email.as_deref()).unwrap_or_default().trim().to_owned(),
         language: doc.language.clone(),
@@ -1495,6 +1517,7 @@ impl<'a> Reader<'a> {
             like: self.like(stretch),
             name: stretch.name.map(plain).unwrap_or_default(),
             printed: stretch.heading.is_some() || stretch.name.is_none(),
+            own: OwnDetails::of(stretch),
             number: number.as_ref().map(|w| w.number.clone()),
             numbered: self.design.part(stretch.names()).numbered.unwrap_or(NumberShown::Never),
             together,

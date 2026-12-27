@@ -102,6 +102,9 @@ export interface ExportSection {
    * the document over it: printed where its part or division puts them.
    */
   authors?: string[];
+  /** Where the first of them is, and its own subtitle: said by the fields in it, and in the headers of its pages. */
+  affiliation?: string;
+  subtitle?: string;
 }
 
 /**
@@ -212,6 +215,8 @@ export interface LeanSection {
   inPlace?: true;
   made?: ExportMade;
   authors?: string[];
+  affiliation?: string;
+  subtitle?: string;
   /** Tells the text from every other, and from itself as it was before it was changed. */
   stamp: string;
   /** The text. Nothing, where it was sent before. */

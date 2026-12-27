@@ -1305,8 +1305,14 @@ another. Put one in with **Insert** › **Field**:
   notes on this page are called on, *12–30*, or the one. Write *Notes to pages* and a space as the words **Before** it
   (see below), and nothing stands at the head of the pages without such notes. A note that goes on on the next page is on both;
 - **Title**, **Subtitle**, **Author**, **Affiliation**, **Email**, **Date** and
-  **Place**, as *Document properties* has them; the affiliation and the address are
-  those of the first author;
+  **Place**, and **Publisher**, **Edition**, **ISBN** and **DOI**, as *Document properties*
+  has them; the affiliation and the address are those of the first author. An element can
+  say its own author and subtitle in its *Document properties*, as a chapter by another in
+  an edited book. *Author*, *Subtitle* and *Affiliation* are then those of the element that
+  the field stands in, or, in a header, of the one that the page is of, as the name of the
+  chapter is there. Where that says none, they are the document's; but an affiliation goes
+  with its author, and is never put with another's name. In Word and Writer a header has
+  the document's on every page;
 - **Page of the next box** and **Page of the previous box**, in a text that goes
   through several boxes;
 - **Count**, a number that counts;
@@ -3317,6 +3323,8 @@ details** in *Files*). The contributors stay in the
 document, in this window and for those you share it with, and your images
 themselves are not changed: turn **Anonymize** off, and everything is printed
 as before. It holds for everything under the element, as the contributors do.
+The publisher, the edition, the ISBN and the DOI are not printed either, since a
+reader finds by them who wrote it.
 No document type turns it on; one that asks for an anonymous document says so
 in the checklist.
 

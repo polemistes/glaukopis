@@ -732,6 +732,9 @@ fn part_sections(part: &Part, form: &Form) -> Vec<Section> {
         depth: 0,
         made: None,
         authors: part.sections.iter().find(|s| s.level == 0).map(|s| s.authors.clone()).unwrap_or_default(),
+        // What only a field says of it is said already.
+        affiliation: None,
+        subtitle: None,
         bounds,
         there: part.there,
         in_place: false,

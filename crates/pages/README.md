@@ -487,7 +487,8 @@ goes on in it is told as in any box that is full where it never comes again (`Ma
 
 **A field** stands in any text (`Inline::Field`), and is one letter of it. In a text it
 says the name and the number of what that stands in, by the id of a level; where that
-stands in none, of what the page is of. The words that go with it (`before` and `after`) are of the same letter, and are
+stands in none, of what the page is of. So it is with what an element says of itself as the document does, its authors,
+where the first of them is and its subtitle (`OwnDetails`): that of the nearest that says it, and else the document's. The words that go with it (`before` and `after`) are of the same letter, and are
 printed only where it says something; of one that waits for the pages they are with it on one line (`Field::with_words`).
 **Whatever is counted is counted by a field, *Count***:
 how many there have been with the same before it in its paragraph, as that is printed. Words that point to it say

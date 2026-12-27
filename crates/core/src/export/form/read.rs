@@ -251,6 +251,7 @@ impl Reading<'_> {
             Err(_) => self.division_level(of),
         };
         let first = || doc.authors().next();
+        let identifier = |name: &str| doc.identifiers.get(name).cloned().unwrap_or_default();
         let mut out: Vec<Item> = Vec::new();
         for content in texts {
             let mut here: Vec<Item> = Vec::new();
@@ -268,7 +269,11 @@ impl Reading<'_> {
                             Says::Subtitle => doc.subtitle.clone().unwrap_or_default(),
                             Says::Author => doc.authors().map(|a| a.name.trim()).collect::<Vec<_>>().join(", "),
                             Says::Date => doc.date.clone().unwrap_or_default(),
-                            Says::Place => doc.identifiers.get("place").cloned().unwrap_or_default(),
+                            Says::Place => identifier("place"),
+                            Says::Publisher => identifier("publisher"),
+                            Says::Edition => identifier("edition"),
+                            Says::Isbn => identifier("isbn"),
+                            Says::Doi => identifier("doi"),
                             Says::Affiliation => first().and_then(|a| a.affiliation.clone()).unwrap_or_default(),
                             Says::Email => first().and_then(|a| a.email.clone()).unwrap_or_default(),
                             Says::Page | Says::Pages | Says::Name => {

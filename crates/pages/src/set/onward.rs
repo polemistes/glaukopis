@@ -74,7 +74,8 @@ pub(super) fn words_of(of: &BoxDesign, design: &Design, there: &Read) -> [Option
 
 impl Words {
     fn new(content: Vec<Inline>, design: &Design, there: &Read, nth: u32) -> Words {
-        let About { title, subtitle, authors, date, place, affiliation, email, language } = &there.about;
+        let About { title, subtitle, authors, date, place, affiliation, email, language, .. } = &there.about;
+        let About { publisher, edition, isbn, doi, .. } = &there.about;
         let known = |said: &String| Some(said.clone()).filter(|said| !said.is_empty());
         let author = Contributor {
             name: authors.clone(),
@@ -88,7 +89,15 @@ impl Words {
             contributors: vec![author],
             date: known(date),
             language: language.clone(),
-            identifiers: [("place".to_owned(), place.clone())].into(),
+            identifiers: [
+                ("place", place),
+                ("publisher", publisher),
+                ("edition", edition),
+                ("isbn", isbn),
+                ("doi", doi),
+            ]
+            .map(|(name, said)| (name.to_owned(), said.clone()))
+            .into(),
             kinds: there.own.clone(),
             sections: vec![Section { blocks: vec![Block::of_kind(STYLE, content)], ..Section::default() }],
             ..Document::default()
