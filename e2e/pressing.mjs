@@ -1,8 +1,8 @@
 // Where the cursor comes as one presses in a text that is only read: to the
 // letter that was under the pointer as the button went down, with nothing
-// moving under it. In a long document with parts, notes, a table, an image, and
-// elements with no text, gone about in by the outline, by scrolling and from
-// the pages, and pressed at once or after a while.
+// moving under it. In a long document with parts, notes, a table, an image, a
+// title block and elements with no text, gone about in by the outline, by
+// scrolling and from the pages, and pressed at once or after a while.
 //
 //     node e2e/pressing.mjs        some hundred places
 //     PRESSES=600 node e2e/pressing.mjs     more, each time others with SEED
@@ -95,6 +95,11 @@ try {
     await app.click(await app.exec(`return ${app.bar}.querySelector('[data-outline-shown], [aria-label*="utline"]')`));
     await app.waitFor('[data-outline]');
   }
+
+  await app.addPart('Title block');
+  await app.addPart('Half title');
+  await app.exec(`document.activeElement?.blur()`);
+  await sleep(300);
 
   // ---- one press ----
 
