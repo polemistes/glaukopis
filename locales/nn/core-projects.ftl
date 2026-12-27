@@ -13,7 +13,6 @@ core-projects-not-shared = Prosjektet er ikkje delt.
 core-projects-not-in-trash = Det er ikkje eit prosjekt i papirkorga.
 core-projects-folder-in-itself = Ei mappe kan ikkje leggjast i seg sjølv.
 # The page of projects has two forms, "recent" and "list"; something else was asked for.
-core-projects-not-a-form = «{ $kind }» er ikkje ei form for prosjektsida.
 # What the interface sent is not written as it should be.
 core-projects-not-base64 = ikkje base64: { $error }
 
@@ -34,4 +33,3 @@ core-projects-reading-token = kunne ikkje lese tilgangsnøkkelen
 core-projects-to-trash = kunne ikkje flytte prosjektet til papirkorga
 core-projects-bringing-back = kunne ikkje hente prosjektet tilbake
 core-readable-empty = Org-fila har ingenting å lage eit prosjekt av.
-core-projects-not-a-place = «{ $key }» er ikkje noko som kan setjast på kartet over prosjekta.

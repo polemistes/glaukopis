@@ -12,7 +12,6 @@ core-projects-not-shared = Projekt nie jest udostępniony.
 core-projects-not-in-trash = To nie jest projekt z kosza.
 core-projects-folder-in-itself = Folderu nie można włożyć do niego samego.
 # The page of projects has two forms, "recent" and "list"; something else was asked for.
-core-projects-not-a-form = „{ $kind }” nie jest postacią strony projektów.
 # What the interface sent is not written as it should be.
 core-projects-not-base64 = nie base64: { $error }
 
@@ -33,4 +32,3 @@ core-projects-reading-token = odczyt tokenu
 core-projects-to-trash = przenoszenie projektu do kosza
 core-projects-bringing-back = przywracanie projektu
 core-readable-empty = Plik Org nie zawiera niczego, z czego dałoby się zrobić projekt.
-core-projects-not-a-place = „{ $key }” nie jest czymś, co można umieścić na mapie projektów.

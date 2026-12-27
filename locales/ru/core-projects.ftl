@@ -11,7 +11,6 @@ core-projects-not-shared = Проект никому не открыт.
 core-projects-not-in-trash = Это не проект из корзины.
 core-projects-folder-in-itself = Папку нельзя поместить в неё саму.
 # The page of projects has two forms, "recent" and "list"; something else was asked for.
-core-projects-not-a-form = «{ $kind }» — не форма страницы проектов.
 # What the interface sent is not written as it should be.
 core-projects-not-base64 = не base64: { $error }
 

@@ -12,7 +12,6 @@ core-projects-not-shared = Projekt nije dijeljen.
 core-projects-not-in-trash = To nije projekt u smeću.
 core-projects-folder-in-itself = Direktorij se ne može staviti u samog sebe.
 # The page of projects has two forms, "recent" and "list"; something else was asked for.
-core-projects-not-a-form = „{ $kind }” nije oblik stranice projekata.
 # What the interface sent is not written as it should be.
 core-projects-not-base64 = nije base64: { $error }
 
@@ -33,4 +32,3 @@ core-projects-reading-token = čitanje tokena
 core-projects-to-trash = premještanje projekta u smeće
 core-projects-bringing-back = vraćanje projekta
 core-readable-empty = Org datoteka ne sadrži ništa od čega bi se mogao načiniti projekt.
-core-projects-not-a-place = „{ $key }” nije nešto što se može staviti na mapu projekata.

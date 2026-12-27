@@ -513,23 +513,6 @@ pub fn balance(s: &str) -> String {
     out
 }
 
-pub fn is_balanced(s: &str) -> bool {
-    let mut depth = 0i64;
-    for c in s.chars() {
-        match c {
-            '{' => depth += 1,
-            '}' => {
-                depth -= 1;
-                if depth < 0 {
-                    return false;
-                }
-            }
-            _ => {}
-        }
-    }
-    depth == 0
-}
-
 /// Greek letters as written in mathematics.
 fn math_letter(name: &str) -> Option<char> {
     Some(match name {
@@ -804,8 +787,6 @@ mod tests {
         assert_eq!(balance("a {b"), "a {b}");
         assert_eq!(balance("a } b"), "a  b");
         assert_eq!(balance("ends with \\"), "ends with ");
-        assert!(is_balanced("{a{b}}"));
-        assert!(!is_balanced("}{"));
     }
 
     #[test]

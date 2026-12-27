@@ -11,7 +11,7 @@
 use std::borrow::Cow;
 
 use icu_properties::props::Script;
-use icu_properties::{CodePointMapData, PropertyNamesShort, PropertyParser};
+use icu_properties::{CodePointMapData, PropertyNamesShort};
 use unicode_normalization::{IsNormalized, UnicodeNormalization, is_nfc_quick};
 
 /// The script of a letter.
@@ -23,10 +23,6 @@ pub fn script_of(c: char) -> Script {
 /// interface know as well: `Latn`, `Grek`.
 pub fn script_name(script: Script) -> Option<&'static str> {
     PropertyNamesShort::<Script>::new().get(script)
-}
-
-pub fn script_named(name: &str) -> Option<Script> {
-    PropertyParser::<Script>::new().get_strict(name)
 }
 
 /// Scripts that letters of any script are written with: marks, and signs
@@ -172,7 +168,6 @@ mod tests {
         assert_eq!(main_script("'-.".chars()), None);
         assert_eq!(script_name(Script::Latin), Some("Latn"));
         assert_eq!(script_name(Script::Greek), Some("Grek"));
-        assert_eq!(script_named("Cyrl"), Some(Script::Cyrillic));
     }
 
     #[test]

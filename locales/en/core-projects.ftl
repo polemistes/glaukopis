@@ -14,7 +14,6 @@ core-projects-not-in-trash = That is not a document in the trash.
 core-projects-folder-in-itself = A folder cannot be put in itself.
 core-projects-inbox-stays = The Inbox cannot be renamed, moved or deleted.
 # The page of documents has two forms, "recent" and "list"; something else was asked for.
-core-projects-not-a-form = “{ $kind }” is not a form of the page of documents.
 # What the interface sent is not written as it should be.
 core-projects-not-base64 = not base64: { $error }
 
@@ -35,4 +34,3 @@ core-projects-reading-token = reading the token
 core-projects-to-trash = moving the document to the trash
 core-projects-bringing-back = bringing the document back
 core-readable-empty = The Org file holds nothing to make a document of.
-core-projects-not-a-place = “{ $key }” is not something that can be put on the map of the documents.

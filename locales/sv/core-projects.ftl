@@ -13,7 +13,6 @@ core-projects-not-shared = Projektet är inte delat.
 core-projects-not-in-trash = Det är inte ett projekt i papperskorgen.
 core-projects-folder-in-itself = En mapp kan inte läggas i sig själv.
 # The page of projects has two forms, "recent" and "list"; something else was asked for.
-core-projects-not-a-form = ”{ $kind }” är inte en form av projektsidan.
 # What the interface sent is not written as it should be.
 core-projects-not-base64 = inte base64: { $error }
 
@@ -34,4 +33,3 @@ core-projects-reading-token = läsningen av nyckeln
 core-projects-to-trash = flyttningen av projektet till papperskorgen
 core-projects-bringing-back = återställandet av projektet
 core-readable-empty = Org-filen innehåller inget att göra ett projekt av.
-core-projects-not-a-place = ”{ $key }” är inte något som kan läggas på kartan över projekten.

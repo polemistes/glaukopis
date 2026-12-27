@@ -434,11 +434,6 @@ impl Projects {
         Ok(records)
     }
 
-    /// Whether the project keeps a history on this computer.
-    pub fn has_changes(&self, id: &str) -> Result<bool> {
-        Ok(self.existing_dir(id)?.join(CHANGES).is_file())
-    }
-
     /// How much room the history takes on disk, in bytes: the history, and
     /// the log that will be moved into it.
     pub fn changes_room(&self, id: &str) -> Result<u64> {
@@ -576,7 +571,6 @@ mod tests {
         let a = p.create("A").unwrap();
         p.append_change(&a.id, b"one", true, 1).unwrap();
         p.save_state_keeping(&a.id, b"STATE", None, false).unwrap();
-        assert!(!p.has_changes(&a.id).unwrap());
         assert!(p.changes(&a.id).unwrap().is_empty());
         assert_eq!(p.changes_room(&a.id).unwrap(), 0);
     }
@@ -623,9 +617,9 @@ mod tests {
         assert!(p.changes(&a.id).unwrap().is_empty());
         assert_eq!(p.load(&a.id).unwrap().state.as_deref(), Some(&b"STATE 4"[..]));
         p.save_state_keeping(&a.id, b"STATE 5", None, true).unwrap();
-        assert!(p.has_changes(&a.id).unwrap());
+        assert!(!p.changes(&a.id).unwrap().is_empty());
         p.save_state_keeping(&a.id, b"STATE 6", None, false).unwrap();
-        assert!(!p.has_changes(&a.id).unwrap());
+        assert!(p.changes(&a.id).unwrap().is_empty());
     }
 
     #[test]

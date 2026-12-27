@@ -275,15 +275,6 @@ pub fn set_location(place: &Path, location: &Location) -> Result<()> {
     write_atomic(&place.join(LOCATION_FILE), &bytes)
 }
 
-/// Forgets where the data was chosen to be: the usual folder again.
-pub fn clear_location(place: &Path) -> Result<()> {
-    let path = place.join(LOCATION_FILE);
-    match fs::remove_file(&path) {
-        Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(Error::io(tr!("io-removing", path = &path), e)),
-        _ => Ok(()),
-    }
-}
-
 /// The folder the data is in: `GLAUKOPIS_DATA_DIR`, else the folder the
 /// file in `place` names, else the usual one.
 pub fn chosen_root(place: &Path) -> Result<PathBuf> {
@@ -640,7 +631,7 @@ mod tests {
     }
 
     #[test]
-    fn the_location_is_missing_written_read_and_cleared() {
+    fn the_location_is_missing_written_and_read() {
         let tmp = tempfile::tempdir().unwrap();
         let place = tmp.path().join("config");
         assert_eq!(location(&place).unwrap(), None);
@@ -652,9 +643,6 @@ mod tests {
         assert_eq!(location(&place).unwrap(), Some(chosen));
         let text = fs::read_to_string(place.join(LOCATION_FILE)).unwrap();
         assert!(text.contains("movingFrom"), "{text}");
-        clear_location(&place).unwrap();
-        clear_location(&place).unwrap();
-        assert_eq!(location(&place).unwrap(), None);
         fs::write(place.join(LOCATION_FILE), "{ not json").unwrap();
         assert!(location(&place).is_err(), "a file that cannot be read is not taken for none");
     }

@@ -6,18 +6,7 @@ use unicode_normalization::UnicodeNormalization;
 
 use super::entry::Entry;
 
-/// Whether a key can be used as it is, in LaTeX and in Pandoc.
-pub fn is_valid_key(key: &str) -> bool {
-    let mut chars = key.chars();
-    match chars.next() {
-        Some(c) if c.is_alphanumeric() || c == '_' => {}
-        _ => return false,
-    }
-    key.chars().all(|c| c.is_alphanumeric() || matches!(c, '_' | '-' | ':' | '.' | '+' | '/'))
-        && !key.ends_with(['.', ':', '-', '/', '+'])
-}
-
-/// Makes any text into a valid key, or returns nothing when nothing is left.
+/// Makes any text into a key that can be used as it is, in LaTeX and in Pandoc, or returns nothing when nothing is left.
 pub fn sanitise_key(key: &str) -> Option<String> {
     let mut out = String::new();
     for c in key.trim().chars() {
@@ -149,10 +138,10 @@ mod tests {
     #[test]
     fn validity() {
         for k in ["nagy1979", "Nagy:1979a", "a.b-c_d", "νάγυ1979", "10.1000/x"] {
-            assert!(is_valid_key(k), "{k}");
+            assert_eq!(sanitise_key(k).as_deref(), Some(k));
         }
-        for k in ["", "a b", "a,b", "{x}", "-a", "a#b", "a."] {
-            assert!(!is_valid_key(k), "{k}");
+        for k in ["a b", "a,b", "{x}", "-a", "a#b", "a."] {
+            assert_ne!(sanitise_key(k).as_deref(), Some(k));
         }
         assert_eq!(sanitise_key("  Nagy, G. (1979) ").as_deref(), Some("Nagy_G._1979"));
         assert_eq!(sanitise_key("{}"), None);

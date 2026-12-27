@@ -11,7 +11,6 @@ core-projects-not-shared = Пројекат се не дели.
 core-projects-not-in-trash = То није пројекат из корпе.
 core-projects-folder-in-itself = Фасцикла не може да се стави у саму себе.
 # The page of projects has two forms, "recent" and "list"; something else was asked for.
-core-projects-not-a-form = „{ $kind }“ није облик странице пројеката.
 # What the interface sent is not written as it should be.
 core-projects-not-base64 = није base64: { $error }
 

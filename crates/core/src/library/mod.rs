@@ -803,17 +803,6 @@ impl Library {
         name
     }
 
-    /// The name a file of the store takes from its first reference in the
-    /// order of the library, as export writes it: `Nagy 1979 - The Best of
-    /// the Achaeans.pdf`, the ending the file's own. Where the reference
-    /// names before it another file of the same ending, which is of that
-    /// work first too, the file's own name follows after a dash, as export
-    /// tells two volumes of one book apart. None for a file of no reference,
-    /// or of one with no people, no year and no title to name it by.
-    pub fn reference_name_for(&self, hash: &str) -> Option<String> {
-        self.reference_name_with(hash, &self.first_references())
-    }
-
     /// For every file of the store that belongs to a reference, the first of
     /// them in the order of the library, as export takes it.
     fn first_references(&self) -> HashMap<&str, usize> {
@@ -830,6 +819,13 @@ impl Library {
         first
     }
 
+    /// The name a file of the store takes from its first reference in the
+    /// order of the library, as export writes it: `Nagy 1979 - The Best of
+    /// the Achaeans.pdf`, the ending the file's own. Where the reference
+    /// names before it another file of the same ending, which is of that
+    /// work first too, the file's own name follows after a dash, as export
+    /// tells two volumes of one book apart. None for a file of no reference,
+    /// or of one with no people, no year and no title to name it by.
     fn reference_name_with(&self, hash: &str, first: &HashMap<&str, usize>) -> Option<String> {
         let record = self.files.get(hash)?;
         let entry = &self.entries[*first.get(hash)?];
@@ -853,7 +849,7 @@ impl Library {
     }
 
     /// Names the files with these hashes by their references, each as
-    /// `reference_name_for` gives it, and writes the record of the files
+    /// `reference_name_with` gives it, and writes the record of the files
     /// once. Never done by itself: only when the writer asks. A file of no
     /// reference keeps its name and is counted; one named so already is
     /// left as it is; a hash the store does not know is passed over. The

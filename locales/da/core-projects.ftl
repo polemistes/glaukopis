@@ -13,7 +13,6 @@ core-projects-not-shared = Projektet er ikke delt.
 core-projects-not-in-trash = Det er ikke et projekt i papirkurven.
 core-projects-folder-in-itself = En mappe kan ikke lægges i sig selv.
 # The page of projects has two forms, "recent" and "list"; something else was asked for.
-core-projects-not-a-form = »{ $kind }« er ikke en form af projektsiden.
 # What the interface sent is not written as it should be.
 core-projects-not-base64 = ikke base64: { $error }
 
@@ -34,4 +33,3 @@ core-projects-reading-token = kunne ikke læse adgangsnøglen
 core-projects-to-trash = kunne ikke flytte projektet til papirkurven
 core-projects-bringing-back = kunne ikke hente projektet tilbage
 core-readable-empty = Org-filen indeholder intet at lave et projekt af.
-core-projects-not-a-place = »{ $key }« er ikke noget, der kan sættes på kortet over projekterne.

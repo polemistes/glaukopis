@@ -11,7 +11,6 @@ core-projects-not-shared = 此项目没有共享。
 core-projects-not-in-trash = 这不是回收站中的项目。
 core-projects-folder-in-itself = 文件夹不能放在它自身之中。
 # The page of projects has two forms, "recent" and "list"; something else was asked for.
-core-projects-not-a-form = “{ $kind }”不是项目页面的一种视图。
 # What the interface sent is not written as it should be.
 core-projects-not-base64 = 不是 base64：{ $error }
 

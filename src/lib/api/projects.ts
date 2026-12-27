@@ -204,11 +204,6 @@ export const favouritesList = () => call<string[]>('favourites_list');
 export const favouriteSet = (id: string, on: boolean) =>
   call<string[]>('favourite_set', { id, on });
 
-/** A place on the map of the projects, from what holds the thing put there. */
-export interface Place {
-  x: number;
-  y: number;
-}
 /** Makes a folder; under the id given, where one is made again as it was. */
 export const folderCreate = (name: string, parent: string | null, id?: string) =>
   call<Folder>('folder_create', { name, parent, id: id ?? null });

@@ -6199,11 +6199,6 @@ export const history: projects.HistoryEntry[] = [
   }
 ];
 
-export const place: projects.Place = {
-  "x": 1.5,
-  "y": -2.0
-};
-
 export const projectFileHead: projects.ProjectFileHead = {
   "manifest": {
     "app": "0.0.0",

@@ -2,8 +2,6 @@
 //! it is: a project that is opened, and every change that is saved, is sent
 //! without being written out in text for the journey.
 
-use std::collections::BTreeMap;
-
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD as B64;
 use serde::Serialize;
@@ -12,7 +10,7 @@ use tauri::ipc::{InvokeBody, Request, Response};
 use tauri::{Emitter, EventTarget, Manager, State, WebviewWindow};
 
 use glaukopis_core::i18n::tr;
-use glaukopis_core::projects::{Folder, HistoryEntry, Place, ProjectInfo, Summary};
+use glaukopis_core::projects::{Folder, HistoryEntry, ProjectInfo, Summary};
 
 use crate::error::{CommandError, CommandResult};
 use crate::state::AppState;
@@ -290,22 +288,7 @@ pub fn project_save_sources(state: State<'_, AppState>, id: String, sources: ser
     Ok(())
 }
 
-// ---- folders, and the form of the page of projects ----
-
-/// Where folders and projects were put by hand on the map of the projects.
-#[tauri::command(async)]
-pub fn owl_places(state: State<'_, AppState>) -> CommandResult<BTreeMap<String, Place>> {
-    Ok(state.projects.places()?)
-}
-
-/// Puts things on the map of the projects, or lets them be placed by themselves (none); returns all the places.
-#[tauri::command(async)]
-pub fn owl_places_set(
-    state: State<'_, AppState>,
-    changes: BTreeMap<String, Option<Place>>,
-) -> CommandResult<BTreeMap<String, Place>> {
-    Ok(state.projects.set_places(&changes)?)
-}
+// ---- folders and favourites ----
 
 /// The favourite projects, by id, in the order they were made favourites.
 #[tauri::command(async)]
@@ -369,26 +352,9 @@ pub fn project_move_to_folder(
     Ok(state.projects.move_to_folder(&id, folder.as_deref())?)
 }
 
-/// Which form the list of projects shows, "list" (the folders) or "recent":
-/// with `kind`, remembers it; without, says which was remembered, or "list".
-#[tauri::command(async)]
-pub fn projects_shown(state: State<'_, AppState>, kind: Option<String>) -> CommandResult<String> {
-    if let Some(kind) = kind {
-        state.projects.set_shown(&kind)?;
-        return Ok(kind);
-    }
-    let shown = state.projects.shown()?;
-    Ok(if shown.is_empty() { "list".to_owned() } else { shown })
-}
-
 #[tauri::command(async)]
 pub fn project_history(state: State<'_, AppState>, id: String) -> CommandResult<Vec<HistoryEntry>> {
     Ok(state.projects.history(&id)?)
-}
-
-#[tauri::command(async)]
-pub fn project_history_state(state: State<'_, AppState>, id: String, entry: String) -> CommandResult<String> {
-    Ok(B64.encode(state.projects.history_state(&id, &entry)?))
 }
 
 #[cfg(test)]

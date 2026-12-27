@@ -12,7 +12,6 @@ core-projects-not-shared = Proiectul nu este partajat.
 core-projects-not-in-trash = Acela nu este un proiect din coș.
 core-projects-folder-in-itself = Un dosar nu poate fi pus în el însuși.
 # The page of projects has two forms, "recent" and "list"; something else was asked for.
-core-projects-not-a-form = „{ $kind }” nu este o formă a paginii de proiecte.
 # What the interface sent is not written as it should be.
 core-projects-not-base64 = nu este base64: { $error }
 
@@ -33,4 +32,3 @@ core-projects-reading-token = la citirea jetonului
 core-projects-to-trash = la mutarea proiectului în coș
 core-projects-bringing-back = la readucerea proiectului
 core-readable-empty = Fișierul Org nu cuprinde nimic din care să se facă un proiect.
-core-projects-not-a-place = „{ $key }” nu este ceva ce se poate pune pe harta proiectelor.

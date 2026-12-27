@@ -13,7 +13,6 @@ core-projects-not-shared = Das Projekt ist nicht geteilt.
 core-projects-not-in-trash = Das ist kein Projekt im Papierkorb.
 core-projects-folder-in-itself = Ein Ordner kann nicht in sich selbst gelegt werden.
 # The page of projects has two forms, "recent" and "list"; something else was asked for.
-core-projects-not-a-form = „{ $kind }“ ist keine Form der Projektseite.
 # What the interface sent is not written as it should be.
 core-projects-not-base64 = kein Base64: { $error }
 
@@ -34,4 +33,3 @@ core-projects-reading-token = Lesen des Tokens
 core-projects-to-trash = Verschieben des Projekts in den Papierkorb
 core-projects-bringing-back = Zurückholen des Projekts
 core-readable-empty = Die Org-Datei enthält nichts, woraus ein Projekt angelegt werden könnte.
-core-projects-not-a-place = „{ $key }“ ist nichts, was auf die Karte der Projekte gesetzt werden kann.

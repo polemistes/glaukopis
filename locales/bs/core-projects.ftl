@@ -11,7 +11,6 @@ core-projects-not-shared = Projekat se ne dijeli.
 core-projects-not-in-trash = To nije projekat u smeću.
 core-projects-folder-in-itself = Folder se ne može staviti u samog sebe.
 # The page of projects has two forms, "recent" and "list"; something else was asked for.
-core-projects-not-a-form = „{ $kind }“ nije oblik stranice projekata.
 # What the interface sent is not written as it should be.
 core-projects-not-base64 = nije base64: { $error }
 

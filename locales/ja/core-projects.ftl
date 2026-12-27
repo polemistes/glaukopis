@@ -13,7 +13,6 @@ core-projects-not-shared = このプロジェクトは共有されていませ�
 core-projects-not-in-trash = それはごみ箱にあるプロジェクトではありません。
 core-projects-folder-in-itself = フォルダーをそれ自身の中に入れることはできません。
 # プロジェクトのページには「recent」と「list」の二つの形がある。別のものが求められた。
-core-projects-not-a-form = 「{ $kind }」はプロジェクトのページの表示形式ではありません。
 # インターフェースが送ってきたものが、あるべき書き方になっていない。
 core-projects-not-base64 = base64ではありません：{ $error }
 
@@ -34,4 +33,3 @@ core-projects-reading-token = トークンの読み込み
 core-projects-to-trash = プロジェクトをごみ箱へ移動
 core-projects-bringing-back = プロジェクトの復元
 core-readable-empty = このOrgファイルには、プロジェクトにできるものが何もありません。
-core-projects-not-a-place = 「{ $key }」はプロジェクトのマップに置けるものではありません。

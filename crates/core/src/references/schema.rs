@@ -46,12 +46,6 @@ pub fn schema() -> &'static Schema {
     SCHEMA.get_or_init(|| serde_json::from_str(SCHEMA_JSON).expect("the bundled schema is valid"))
 }
 
-impl Schema {
-    pub fn type_def(&self, id: &str) -> Option<&TypeDef> {
-        self.types.iter().find(|t| t.id == id)
-    }
-}
-
 /// Types that are whole publications with an ISBN of their own, as against
 /// parts of one, which carry the ISBN of the book they are in.
 pub fn is_whole_book(entry_type: &str) -> bool {
@@ -91,7 +85,7 @@ mod tests {
             }
         }
         for (alias, target) in &s.type_aliases {
-            assert!(s.type_def(&target.entry_type).is_some(), "{alias}");
+            assert!(s.types.iter().any(|t| t.id == target.entry_type), "{alias}");
         }
         for target in s.field_aliases.values() {
             assert!(s.fields.contains_key(target) || target == "file", "{target}");

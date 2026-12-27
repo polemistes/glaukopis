@@ -310,12 +310,6 @@ pub fn keep_cursor(dir: &Path, cursor: &Cursor, had: &[u8]) -> Result<()> {
     write_json(&dir.join(CURSOR), cursor)
 }
 
-/// Forgets what was seen: the next exchange asks for everything.
-pub fn forget_cursor(dir: &Path) -> Result<()> {
-    remove(&dir.join(CURSOR))?;
-    remove(&dir.join(HAD))
-}
-
 /// That a project was written in on two computers while they were apart,
 /// kept with the project until the writer has seen it.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -490,9 +484,5 @@ mod tests {
         assert_eq!(had(tmp.path()).as_deref(), Some(&b"moment"[..]));
         assert_eq!(cursor(tmp.path(), "another", "project/p"), None);
         assert_eq!(cursor(tmp.path(), "h", "project/q"), None);
-        forget_cursor(tmp.path()).unwrap();
-        assert_eq!(cursor(tmp.path(), "h", "project/p"), None);
-        assert_eq!(had(tmp.path()), None);
-        forget_cursor(tmp.path()).unwrap();
     }
 }

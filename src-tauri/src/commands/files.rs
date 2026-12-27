@@ -107,15 +107,6 @@ pub fn files_folder_delete(
 
 // ---- one file ----
 
-/// Puts a file in a folder, or at the top in none.
-#[tauri::command(async)]
-pub fn file_move(state: State<'_, AppState>, hash: String, folder: Option<String>) -> CommandResult<FileView> {
-    let mut library = state.library();
-    library.files.move_file(&hash, folder.as_deref())?;
-    library.save_files()?;
-    view(&library, &hash)
-}
-
 /// What the file is called in the lists. The file in the store keeps its name.
 #[tauri::command(async)]
 pub fn file_rename(state: State<'_, AppState>, hash: String, name: String) -> CommandResult<FileView> {
@@ -123,12 +114,6 @@ pub fn file_rename(state: State<'_, AppState>, hash: String, name: String) -> Co
     library.files.rename(&hash, &name)?;
     library.save_files()?;
     view(&library, &hash)
-}
-
-/// Removes a file from the library: from every reference that has it, and from the store.
-#[tauri::command(async)]
-pub fn file_remove(state: State<'_, AppState>, hash: String) -> CommandResult<()> {
-    Ok(state.library().remove_file(&hash)?)
 }
 
 // ---- many files at once ----
@@ -161,8 +146,8 @@ pub fn files_left_empty(state: State<'_, AppState>, hashes: Vec<String>) -> Comm
     Ok(library.files.left_empty(&wanted))
 }
 
-/// Removes many files from the library at once, as `file_remove` removes
-/// one; with `folders`, the folders this leaves empty go too.
+/// Removes files from the library: from every reference that has them, and
+/// from the store; with `folders`, the folders this leaves empty go too.
 #[tauri::command(async)]
 pub fn files_remove(state: State<'_, AppState>, hashes: Vec<String>, folders: bool) -> CommandResult<FilesRemoved> {
     let (files, folders) = state.library().remove_files(&hashes, folders)?;

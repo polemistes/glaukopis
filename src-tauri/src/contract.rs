@@ -305,7 +305,6 @@ fn what_is_sent_is_what_the_interface_declares() {
         time: "2026-01-01T00:00:00Z".into(),
         size: 5,
     }];
-    let place = glaukopis_core::projects::Place { x: 1.5, y: -2.0 };
     let head = crate::commands::projectfile::ReadHead {
         manifest: glaukopis_core::onefile::Manifest {
             format: 1,
@@ -1638,7 +1637,6 @@ fn what_is_sent_is_what_the_interface_declares() {
     put("trashedSurfaces", "surfaces.TrashedSurface[]", &trashed_surfaces);
     put("surfaceUpdate", "surfaces.SurfaceUpdate", &surface_update);
     put("history", "projects.HistoryEntry[]", &history);
-    put("place", "projects.Place", &place);
     put("projectFileHead", "projects.ProjectFileHead", &head);
     put("foundWorks", "projects.FoundWork[]", &found_works);
     put("settled", "projects.FileSettlement", &settled);

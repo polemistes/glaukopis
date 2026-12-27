@@ -11,7 +11,6 @@ core-projects-not-shared = Proje paylaşılmıyor.
 core-projects-not-in-trash = Bu, çöp kutusundaki bir proje değil.
 core-projects-folder-in-itself = Bir klasör kendi içine konamaz.
 # The page of projects has two forms, "recent" and "list"; something else was asked for.
-core-projects-not-a-form = “{ $kind }”, projeler sayfasının bir biçimi değil.
 # What the interface sent is not written as it should be.
 core-projects-not-base64 = base64 değil: { $error }
 

@@ -11,7 +11,6 @@ core-projects-not-shared = Το έργο δεν είναι σε κοινή χρ�
 core-projects-not-in-trash = Αυτό δεν είναι έργο στα απορρίμματα.
 core-projects-folder-in-itself = Ένας φάκελος δεν μπορεί να μπει μέσα στον εαυτό του.
 # The page of projects has two forms, "recent" and "list"; something else was asked for.
-core-projects-not-a-form = Το «{ $kind }» δεν είναι τρόπος προβολής της σελίδας των έργων.
 # What the interface sent is not written as it should be.
 core-projects-not-base64 = δεν είναι base64: { $error }
 

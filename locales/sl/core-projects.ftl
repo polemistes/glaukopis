@@ -11,7 +11,6 @@ core-projects-not-shared = Projekt ni deljen.
 core-projects-not-in-trash = To ni projekt v košu.
 core-projects-folder-in-itself = Mape ni mogoče postaviti vase.
 # The page of projects has two forms, "recent" and "list"; something else was asked for.
-core-projects-not-a-form = »{ $kind }« ni oblika strani s projekti.
 # What the interface sent is not written as it should be.
 core-projects-not-base64 = ni base64: { $error }
 

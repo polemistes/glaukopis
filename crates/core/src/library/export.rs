@@ -705,7 +705,6 @@ mod tests {
         desk.assign(&epub, &nagy);
         // Assigning does not name it.
         assert_eq!(desk.name(&scan), "scan0042.pdf");
-        assert_eq!(desk.lib.reference_name_for(&scan).as_deref(), Some("Nagy 1979 - The Best of the Achaeans.pdf"));
 
         // A PDF and an EPUB of one work are told apart by their endings.
         let named = desk.lib.name_files_by_reference(&[scan.clone(), epub.clone()]).unwrap();
@@ -717,7 +716,6 @@ mod tests {
         let nothing = desk.work("@misc{, note={Nothing to name it by}}");
         let loose = desk.file("loose.pdf", "loose", None);
         desk.assign(&loose, &nothing);
-        assert_eq!(desk.lib.reference_name_for(&loose), None);
         assert_eq!(
             desk.lib.name_files_by_reference(std::slice::from_ref(&loose)).unwrap(),
             Named { changed: Vec::new(), kept: 1 }

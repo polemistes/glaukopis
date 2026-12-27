@@ -372,15 +372,6 @@ impl Template {
         }
     }
 
-    /// The kind of paragraph Ctrl+Alt with a digit gives: text for 0, and
-    /// for another what the template says; nothing where it says nothing.
-    pub fn kind_of_key(&self, digit: char) -> Option<&str> {
-        if digit == '0' {
-            return Some(KEY_ZERO);
-        }
-        self.kind_keys.get(digit.to_string().as_str()).map(String::as_str)
-    }
-
     /// The output with an id; nothing where the template has none such.
     pub fn output(&self, id: &str) -> Option<&Output> {
         self.outputs.iter().find(|o| o.id == id)
@@ -1022,23 +1013,14 @@ mod tests {
     }
 
     #[test]
-    fn the_keys_of_the_kinds_are_digits_and_zero_is_text() {
+    fn the_keys_of_the_kinds_are_digits_other_than_zero() {
         let mut t: Template = serde_json::from_str(
             r#"{"id":"x","name":"X","kindKeys":{"1":"speaker","2":"line","0":"quote","12":"scene","x":"code","3":""}}"#,
         )
         .unwrap();
         t.sanitise();
         assert_eq!(t.kind_keys.len(), 2, "{:?}", t.kind_keys);
-        assert_eq!(t.kind_of_key('1'), Some("speaker"));
-        assert_eq!(t.kind_of_key('2'), Some("line"));
-        assert_eq!(t.kind_of_key('0'), Some("text"), "0 is text whatever is said");
-        assert_eq!(t.kind_of_key('4'), None);
         assert_eq!(serde_json::to_value(&t).unwrap()["kindKeys"], serde_json::json!({"1": "speaker", "2": "line"}));
-        // The plain template's keys: the kinds most writers reach for.
-        let plain = Template::plain();
-        assert_eq!(plain.kind_of_key('1'), Some("quote"));
-        assert_eq!(plain.kind_of_key('5'), Some("code"));
-        assert_eq!(plain.kind_of_key('9'), None);
     }
 
     #[test]

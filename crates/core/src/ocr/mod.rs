@@ -448,11 +448,6 @@ pub fn is_picture(path: &Path) -> bool {
     crate::files::PICTURE_ENDINGS.contains(&ending(path).as_str())
 }
 
-/// Whether a file is taken for a PDF, by its name.
-pub fn is_pdf(path: &Path) -> bool {
-    ending(path) == "pdf"
-}
-
 fn file_name(path: &Path) -> String {
     path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| path.display().to_string())
 }

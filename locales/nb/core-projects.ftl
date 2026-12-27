@@ -13,7 +13,6 @@ core-projects-not-shared = Dokumentet er ikke delt.
 core-projects-not-in-trash = Det er ikke et dokument i papirkurven.
 core-projects-folder-in-itself = En mappe kan ikke legges i seg selv.
 core-projects-inbox-stays = Innboksen kan ikke gis nytt navn, flyttes eller slettes.
-core-projects-not-a-form = «{ $kind }» er ikke en form for dokumentsiden.
 core-projects-not-base64 = ikke base64: { $error }
 
 ## Det som ikke ble funnet, vist etter «ikke funnet: ».
@@ -33,4 +32,3 @@ core-projects-reading-token = kunne ikke lese tilgangsnøkkelen
 core-projects-to-trash = kunne ikke flytte dokumentet til papirkurven
 core-projects-bringing-back = kunne ikke hente dokumentet tilbake
 core-readable-empty = Org-fila har ingenting å lage et dokument av.
-core-projects-not-a-place = «{ $key }» er ikke noe som kan settes på kartet over dokumentene.

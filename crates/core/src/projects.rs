@@ -51,10 +51,6 @@ const FOLDERS: &str = "folders.json";
 /// In the view of a project, the comment that is being begun: see `save_view`.
 const COMMENTING: &str = "commenting";
 
-/// The three forms of the page of projects: the last used, as cards; all of
-/// them, as a list in folders; all of them, as a map around the owl.
-pub const SHOWN: [&str; 2] = ["recent", "list"];
-
 /// One at a time changes the file of folders: it is read, changed and written whole.
 static FOLDERS_LOCK: Mutex<()> = Mutex::new(());
 
@@ -205,13 +201,6 @@ const INBOX_NAME: &str = "Inbox";
 #[serde(rename_all = "camelCase", default)]
 pub struct Arrangement {
     pub folders: Vec<Folder>,
-    /// Which form of the page of projects is shown: one of `SHOWN`, or nothing yet.
-    #[serde(skip_serializing_if = "String::is_empty")]
-    pub shown: String,
-    /// Where folders and projects were put by hand on the map of the projects,
-    /// each from what holds it, by its key there: `folder:<id>` or `project:<id>`.
-    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
-    pub places: BTreeMap<String, Place>,
     /// The favourite projects, by id, in the order they were made favourites.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub favourites: Vec<String>,
@@ -240,13 +229,6 @@ impl Arrangement {
         }
         self
     }
-}
-
-/// A place on the map of the projects, from what holds the thing put there.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Serialize, Deserialize)]
-pub struct Place {
-    pub x: f64,
-    pub y: f64,
 }
 
 #[derive(Debug, Serialize)]
@@ -998,7 +980,7 @@ impl Projects {
 
     // ---- folders: see `Folder` ----
 
-    /// The folders and the places of the map. A file that cannot be read
+    /// The folders and the favourites. A file that cannot be read
     /// is set aside (see `sidefile`), and the projects stand in no folder
     /// until they are put in one again.
     pub(crate) fn read_arrangement(&self) -> Result<Arrangement> {
@@ -1035,34 +1017,6 @@ impl Projects {
         Ok(folders)
     }
 
-    /// Where folders and projects were put by hand on the map of the projects.
-    pub fn places(&self) -> Result<BTreeMap<String, Place>> {
-        Ok(self.read_arrangement()?.places)
-    }
-
-    /// Puts things on the map of the projects, or (with none) lets them be placed
-    /// by themselves again; several at once, as one change. Returns all the places.
-    pub fn set_places(&self, changes: &BTreeMap<String, Option<Place>>) -> Result<BTreeMap<String, Place>> {
-        for (key, place) in changes {
-            let known = key.strip_prefix("folder:").or_else(|| key.strip_prefix("project:"));
-            if known.is_none_or(|id| id.is_empty()) || key.len() > 200 {
-                return Err(Error::invalid(tr!("core-projects-not-a-place", key = key.as_str())));
-            }
-            if place.is_some_and(|p| !p.x.is_finite() || !p.y.is_finite()) {
-                return Err(Error::invalid(tr!("core-projects-not-a-place", key = key.as_str())));
-            }
-        }
-        self.change_arrangement(|a| {
-            for (key, place) in changes {
-                match place {
-                    Some(p) => a.places.insert(key.clone(), Place { x: p.x.round(), y: p.y.round() }),
-                    None => a.places.remove(key),
-                };
-            }
-            Ok(a.places.clone())
-        })
-    }
-
     /// The favourite projects, by id, in the order they were made favourites.
     pub fn favourites(&self) -> Result<Vec<String>> {
         Ok(self.read_arrangement()?.favourites)
@@ -1083,23 +1037,6 @@ impl Projects {
                 a.favourites.retain(|f| f != id);
             }
             Ok(a.favourites.clone())
-        })
-    }
-
-    /// Which form of the page of projects is shown: one of `SHOWN`, or an empty string where none was chosen.
-    pub fn shown(&self) -> Result<String> {
-        let shown = self.read_arrangement()?.shown;
-        // The map was once a form of the page; it is a place of its own now.
-        Ok(if shown == "map" { "recent".to_owned() } else { shown })
-    }
-
-    pub fn set_shown(&self, kind: &str) -> Result<()> {
-        if !SHOWN.contains(&kind) {
-            return Err(Error::invalid(tr!("core-projects-not-a-form", kind = kind)));
-        }
-        self.change_arrangement(|a| {
-            a.shown = kind.to_owned();
-            Ok(())
         })
     }
 
@@ -2023,7 +1960,7 @@ mod tests {
     #[test]
     fn an_arrangement_without_favourites_is_written_as_before() {
         let (_tmp, p) = projects();
-        p.set_shown("list").unwrap();
+        p.folder_create("Greek", None).unwrap();
         let text = fs::read_to_string(p.root.join(FOLDERS)).unwrap();
         assert!(!text.contains("favourites"), "{text}");
     }
@@ -2084,7 +2021,6 @@ mod tests {
     fn folders_are_made_moved_and_deleted() {
         let (_tmp, p) = projects();
         assert_eq!(p.folders().unwrap().len(), 1, "none but the Inbox");
-        assert_eq!(p.shown().unwrap(), "");
         let greek = p.folder_create("Greek", None).unwrap();
         let epic = p.folder_create("  Epic ", Some(&greek.id)).unwrap();
         assert_eq!(epic.name, "Epic");
@@ -2145,32 +2081,6 @@ mod tests {
         let a = p.move_to_folder(&a.id, None).unwrap();
         assert_eq!(a.folder, None);
 
-        // Which form is shown.
-        p.set_shown("list").unwrap();
-        assert_eq!(p.shown().unwrap(), "list");
-        assert!(p.set_shown("map").is_err(), "the map is a place of its own, not a form of the page");
-        // Places put by hand on the map: set, let go, and kept beside the form shown.
-        let put = BTreeMap::from([
-            ("project:a".to_owned(), Some(Place { x: 120.4, y: -30.0 })),
-            ("folder:g".to_owned(), Some(Place { x: -80.0, y: 10.0 })),
-        ]);
-        assert_eq!(p.set_places(&put).unwrap().get("project:a"), Some(&Place { x: 120.0, y: -30.0 }));
-        let places = p.set_places(&BTreeMap::from([("folder:g".to_owned(), None)])).unwrap();
-        assert_eq!(places.len(), 1);
-        assert_eq!(p.places().unwrap(), places);
-        assert_eq!(p.shown().unwrap(), "list");
-        assert!(p.set_places(&BTreeMap::from([("owl".to_owned(), None)])).is_err());
-        assert!(
-            p.set_places(&BTreeMap::from([("project:a".to_owned(), Some(Place { x: f64::NAN, y: 0.0 }))])).is_err()
-        );
-        // One remembered from before is read as the last used.
-        p.change_arrangement(|a| {
-            a.shown = "map".into();
-            Ok(())
-        })
-        .unwrap();
-        assert_eq!(p.shown().unwrap(), "recent");
-        assert!(p.set_shown("cards").is_err());
         assert_eq!(next_order(None), "000001");
         assert_eq!(next_order(Some("000009")), "000010");
         assert!(next_order(Some("000009")).as_str() > "000009");
