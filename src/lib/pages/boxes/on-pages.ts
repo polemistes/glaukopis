@@ -103,9 +103,20 @@ export const saidHere = (project: Project, page: PageOf | undefined, name: strin
 export const canGoWithText = (project: Project, at: string, map: PageMap, box: MapBox): boolean =>
   !map.own && !!letterOn(project, at, map, box);
 
+/** Whether a box is of the text that another contains, by its name: also one that is on none of the pages, as it ended or stopped. */
+const isOfText = (project: Project, at: string, map: PageMap, box: MapBox) => (name: string) => {
+  const text = textOf(box);
+  const said = text && boxSaidIn(project, at, map.design ?? 'text', name);
+  return !!said && asBox(project, name, said).said === text;
+};
+
+/** What is said of a box where another of its text, or one that comes in its place, begins or ends. */
+const TOGETHER: readonly unknown[] = ['begins', 'ends', 'stops'] satisfies Here[];
+
 /**
- * Has what is said of a box on a page go with the text beside it, or always be of that page; and what was said together
- * with it of the other boxes of its text.
+ * Has what is said of a box on a page go with the text beside it, or always be of that page; and where the other boxes of its
+ * text, or that in whose place it came, begin and end, which was said together with it. What else is said of others there
+ * is of them alone.
  */
 export function goWithText(
   project: Project,
@@ -118,10 +129,14 @@ export function goWithText(
   const places = new Set(saidHere(project, page, box.name).map(placeOf));
   const letter = text ? letterOn(project, at, map, box) : null;
   if (text && !letter) return;
+  const isText = isOfText(project, at, map, box);
+  const goes = ({ box: name = '', said: { here } }: Adjusted) =>
+    name === box.name ||
+    (TOGETHER.includes(here) && (familyOf(name) === familyOf(box.name) || isText(name)));
   const those = project
     .elementsOfPages()
     .flatMap((id) => project.adjustmentsOf(id))
-    .filter((one) => one.on === 'box' && !one.drawn && places.has(placeOf(one)));
+    .filter((one) => one.on === 'box' && !one.drawn && places.has(placeOf(one)) && goes(one));
   project.transact(() => {
     for (const one of those) {
       project.letAdjustmentGo(one.element, one.id);
@@ -227,17 +242,13 @@ export function endHere(
   { before, after }: { before: string[]; after: string[] } = { before: [], after: [] },
 ) {
   const mark = markOn(project, at, map, box);
-  const text = textOf(box);
   // Those that ended with it are on no page after, and are known by what they contain.
-  const isOfText = (name: string) => {
-    const said = boxSaidIn(project, at, map.design ?? 'text', name);
-    return !!text && !!said && asBox(project, name, said).said === text;
-  };
+  const isText = isOfText(project, at, map, box);
   const named = project
     .elementsOfPages()
     .flatMap((id) => project.adjustmentsOf(id))
     .flatMap((one) => (one.on === 'box' && !one.drawn && one.box ? [one.box] : []));
-  const others = [...new Set([...before, ...after, ...named.filter(isOfText)])].filter(
+  const others = [...new Set([...before, ...after, ...named.filter(isText)])].filter(
     (name) => name !== box.name,
   );
   // Where any of them ended before, by which all of them did.

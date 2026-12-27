@@ -251,6 +251,44 @@ describe('the pages that a box is on', () => {
     expect(all()).toEqual([[true, false, { here: 'ends', onPage: 4 }]]);
   });
 
+  it('follow the text or not by themselves, but with those that were said to begin and end with it', () => {
+    const { project, texts, mark, map, box, pages } = setUp();
+    const from = { steps: [{ block: 0 }], at: 0 };
+    const on = (name: string, said: Record<string, unknown>) =>
+      project.adjust(texts[2], { on: 'box', box: name, from, said })!;
+    // Three things said with one letter: of the box, of one with another text, and of one with the same that ends there.
+    on('mark', { top: 3, here: 'ends' });
+    on('crest', { top: 9 });
+    on('other', { here: 'ends' });
+    on('other', { width: 4 });
+    sayDesignIn(project, PROJECT, {
+      'pages/text/boxes/crest': { carries: 'nothing' },
+      'pages/text/boxes/other': { carries: { element: mark } },
+    });
+    const said = (id: string) =>
+      project
+        .adjustmentsOf(id)
+        .map((one) => [one.box, one.said])
+        .sort((a, b) => (a[0]! < b[0]! ? -1 : 1));
+    const stays = [
+      ['crest', { top: 9 }],
+      ['other', { width: 4 }],
+    ];
+    goWithText(project, PROJECT, pages()[2], map(3), box('mark'), false);
+    expect(said(texts[2])).toEqual(stays);
+    expect(said(PROJECT)).toEqual([
+      ['mark', { top: 3, here: 'ends', onPage: 3 }],
+      ['other', { here: 'ends', onPage: 3 }],
+    ]);
+    // The same the other way about.
+    const { id } = project.adjustmentsOf(texts[2])[0];
+    project.letAdjustmentGo(texts[2], id);
+    project.adjust(PROJECT, { on: 'box', box: 'crest', said: { top: 9, onPage: 3 } });
+    const adjusted = project.adjustmentsOf(PROJECT).map((one) => one.id);
+    goWithText(project, PROJECT, { ...pages()[2], adjusted }, map(3), box('mark'), true);
+    expect(said(PROJECT)).toEqual([['crest', { top: 9, onPage: 3 }]]);
+  });
+
   it('are said nothing of where a page alone has it', () => {
     const { project, map, pages } = setUp();
     const here = (more: Partial<PageMap>, box: Partial<MapBox> = {}) =>
