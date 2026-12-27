@@ -6,18 +6,22 @@
   import { t } from '$lib/i18n';
   import { fold } from '$lib/references/library.svelte';
   import Dialog from '$lib/ui/Dialog.svelte';
-  import { KEYS, keyLabel, keysFor, shortcuts } from '$lib/shell/keys.svelte';
+  import { KEYS, behindDialog, keyLabel, keysFor, shortcuts } from '$lib/shell/keys.svelte';
 
   let { onclose }: { onclose: () => void } = $props();
 
   let query = $state('');
   let active = $state(0);
+  let field = $state<HTMLInputElement>();
 
+  /** Over another dialog, only what holds everywhere is done, as by the keys themselves. */
+  const everywhere = $derived(!!field && behindDialog(field));
   const doable = $derived.by(() => {
     void shortcuts.revision;
     // What is done by two keys is there once, by the first of them.
     const seen = new Set<string>();
     return KEYS.filter((k) => k.bound && k.id !== 'palette' && shortcuts.binding(k.id))
+      .filter((k) => !everywhere || k.place === 'everywhere')
       .map((k) => ({ ...k, label: t(`keys-${k.id}`) }))
       .filter((k) => !seen.has(k.label) && !!seen.add(k.label));
   });
@@ -55,6 +59,7 @@
   <!-- svelte-ignore a11y_autofocus -->
   <input
     class="query"
+    bind:this={field}
     bind:value={query}
     placeholder={t('keys-palette-placeholder')}
     aria-label={t('keys-palette-title')}

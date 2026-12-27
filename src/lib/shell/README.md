@@ -18,6 +18,8 @@ calls and the words.
 
 - A key is written in the table and nowhere else, with its name in `keys.ftl`. `keys.test.ts` fails
   where two clash. Menus and tooltips take theirs by `keysFor`.
+- While a dialog is open, only the keys that hold everywhere are done (`behindDialog`): what the
+  others act on lies behind it. A listener of its own for such a key asks the same.
 - WebKitGTK ends the program when it pastes from an empty clipboard: a paste there goes through
   `paste.ts`.
 - What a script cannot reach, as a dialog of the system, gets a hook by `testHook`, never a stub.

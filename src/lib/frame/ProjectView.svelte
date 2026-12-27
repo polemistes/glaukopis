@@ -52,7 +52,7 @@
   import RowEnd from './RowEnd.svelte';
   import RowStart from '$lib/home/RowStart.svelte';
   import { getCurrentWindow } from '@tauri-apps/api/window';
-  import { keysFor, shortcuts } from '$lib/shell/keys.svelte';
+  import { behindDialog, keysFor, shortcuts } from '$lib/shell/keys.svelte';
   import { settings } from '$lib/state/settings.svelte';
   import { documents, isTypeset, typesetAt } from '$lib/document/documents.svelte';
   import { typesetFrom } from '$lib/document/held-types.svelte';
@@ -700,7 +700,7 @@
     if (target?.closest?.('input, textarea, select')) return;
     const writing = target?.closest?.('[contenteditable="true"], .prose');
     if (writing && !writing.closest('.text-view')) return;
-    if (!mapFocused) return;
+    if (!mapFocused || behindDialog()) return;
     event.preventDefault();
     activeApi?.up();
   }

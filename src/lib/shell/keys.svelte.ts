@@ -508,6 +508,15 @@ export interface Binding {
   when?: (event?: KeyboardEvent) => boolean;
 }
 
+/**
+ * Whether what the sides of the window show lies behind an open dialog, other than the one `within` stands
+ * in: a key pressed in the dialog, or for it, is then not for them. It looks through the page, and is
+ * asked only once a key is known to be one of theirs.
+ */
+export function behindDialog(within?: Element | null): boolean {
+  return [...document.querySelectorAll('dialog[open]')].some((d) => !within || !d.contains(within));
+}
+
 class Shortcuts {
   /** What is bound, by the id of its entry: the last bound is done. */
   #bound = new Map<string, Binding[]>();
@@ -546,7 +555,10 @@ class Shortcuts {
     return null;
   }
 
-  /** Does what a key is bound to. Returns whether it was taken. */
+  /**
+   * Does what a key is bound to. Returns whether it was taken. While a dialog is open, only what holds
+   * everywhere: what the others act on lies behind it.
+   */
   handle(event: KeyboardEvent): boolean {
     // What a view nearer the focus has done with the key is not done again.
     if (event.defaultPrevented) return false;
@@ -558,6 +570,7 @@ class Shortcuts {
     );
     for (const entry of KEYS) {
       if (!entry.bound || (entry.notInFields && writing) || !matches(entry, event)) continue;
+      if (entry.place !== 'everywhere' && behindDialog()) continue;
       const b = this.binding(entry.id, event);
       if (!b) continue;
       event.preventDefault();

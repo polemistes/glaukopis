@@ -245,4 +245,43 @@ describe('the keys', () => {
     unbind();
     expect(done).toBe(1);
   });
+
+  it('of a document are not done behind an open dialog, and those that hold everywhere are', () => {
+    const done: string[] = [];
+    const unbind = shortcuts.bind({
+      undo: () => done.push('undo'),
+      'close-side': () => done.push('close-side'),
+      'document-settings': () => done.push('document-settings'),
+      settings: () => done.push('settings'),
+    });
+    const dialog = document.createElement('dialog');
+    dialog.innerHTML = '<input /><button type="button">Remove</button>';
+    dialog.setAttribute('open', '');
+    document.body.append(dialog);
+    const pressIn = (at: string, event: KeyboardEvent) => {
+      dialog.querySelector(at)!.dispatchEvent(event);
+      return shortcuts.handle(event);
+    };
+    const undo = () => press('z', { ctrlKey: true, code: 'KeyZ' });
+    const close = () => press('w', { ctrlKey: true, code: 'KeyW' });
+    try {
+      expect(pressIn('button', undo())).toBe(false);
+      expect(pressIn('button', close())).toBe(false);
+      expect(pressIn('input', close())).toBe(false);
+      expect(pressIn('input', press('D', { ctrlKey: true, shiftKey: true, code: 'KeyD' }))).toBe(
+        false,
+      );
+      expect(done).toEqual([]);
+      // What opens and closes a dialog of its own goes on doing so.
+      expect(pressIn('input', press(',', { ctrlKey: true, code: 'Comma' }))).toBe(true);
+      expect(done).toEqual(['settings']);
+      dialog.remove();
+      expect(shortcuts.handle(undo())).toBe(true);
+      expect(shortcuts.handle(close())).toBe(true);
+      expect(done).toEqual(['settings', 'undo', 'close-side']);
+    } finally {
+      dialog.remove();
+      unbind();
+    }
+  });
 });
