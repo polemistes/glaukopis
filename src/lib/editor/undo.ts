@@ -4,17 +4,52 @@
  * y-prosemirror has a plugin for this, but it destroys the history when an
  * editor is closed. Here the history belongs to the project; the plugin only
  * remembers where the cursor was, so that undoing puts it back.
+ *
+ * What is selected can go too, by an undo or as it is taken away in another
+ * editor of the same text. y-prosemirror selects anew what stands where it was,
+ * and threw where nothing did: the cursor is left there instead.
  */
 
-import { Plugin, PluginKey } from 'prosemirror-state';
+import type { Node } from 'prosemirror-model';
+import { NodeSelection, Plugin, PluginKey, type EditorState } from 'prosemirror-state';
 import { getRelativeSelection, ySyncPluginKey } from 'y-prosemirror';
-import type { UndoManager } from 'yjs';
+import * as Y from 'yjs';
 
 type StackEvent = { stackItem: { meta: Map<unknown, unknown> } };
 
+/**
+ * Of the binding of an editor to the shared document, what is asked here: the shared text, which node each part of it
+ * is, and what is to be selected when the editor has been told of a change.
+ */
+interface Binding {
+  type: Y.XmlFragment;
+  mapping: Map<unknown, Node | Node[]>;
+  beforeTransactionSelection: { type: string; anchor: unknown; head: unknown } | null;
+}
+
+const typeOf = ({ content }: Y.Item) => (content as Partial<Y.ContentType>).type;
+
+/** Whether what is selected in an editor has just been taken out of the shared text, which the editor is not told of yet. */
+function isGone({ type, mapping }: Binding, { selection }: EditorState): boolean {
+  if (!(selection instanceof NodeSelection)) return false;
+  const { $from, node } = selection;
+  let parent: { _start: Y.Item | null } = type;
+  for (let depth = 1; depth <= $from.depth + 1; depth++) {
+    const wanted = depth > $from.depth ? node : $from.node(depth);
+    let item = parent._start;
+    // What was taken out is among the others still.
+    while (item && mapping.get(typeOf(item)) !== wanted) item = item.right;
+    const found = item && typeOf(item);
+    if (!found) return false;
+    if (item!.deleted) return true;
+    parent = found;
+  }
+  return false;
+}
+
 const key = new PluginKey<{ before: unknown }>('shared-undo');
 
-export function sharedUndo(undoManager: UndoManager): Plugin {
+export function sharedUndo(undoManager: Y.UndoManager): Plugin {
   return new Plugin<{ before: unknown }>({
     key,
     state: {
@@ -39,10 +74,20 @@ export function sharedUndo(undoManager: UndoManager): Plugin {
           b.beforeTransactionSelection =
             selection.type === 'node' ? { ...selection, type: 'text' } : selection;
       };
+      // Said when a change has been made to the document, and before the editors are told of it.
+      const changed = ({ deleteSet }: Y.Transaction) => {
+        const b = binding() as Binding | undefined;
+        const was = b?.beforeTransactionSelection;
+        if (was?.type === 'node' && deleteSet.clients.size && isGone(b!, view.state))
+          b!.beforeTransactionSelection = { ...was, type: 'text', head: was.anchor };
+      };
+      const { doc } = undoManager;
+      doc.on('beforeObserverCalls', changed);
       undoManager.on('stack-item-added', added);
       undoManager.on('stack-item-popped', popped);
       return {
         destroy: () => {
+          doc.off('beforeObserverCalls', changed);
           undoManager.off('stack-item-added', added);
           undoManager.off('stack-item-popped', popped);
         },
