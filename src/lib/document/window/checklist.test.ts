@@ -2,6 +2,8 @@ import { describe, expect, it, vi } from 'vitest';
 import type { Template } from '$lib/api/templates';
 import { Project } from '$lib/project/model/project.svelte';
 import type { Block } from '$lib/api/text';
+import { writeBody } from '$lib/project/model/blocks';
+import { paragraph as paragraphOf } from '$lib/project/model/text';
 import { PROJECT } from '$lib/project/model/types';
 import { checklist, quotationsIn } from './checklist';
 
@@ -82,6 +84,13 @@ describe('the checklist of a document', () => {
     const p = project();
     const article = p.addChild(PROJECT, { title: 'Article' })!;
     const text = p.addChild(article, { title: 'Text', body: 'The wrath is sung.' })!;
+    expect(checklist(p, article, template())).toEqual([]);
+    // What is cited in a draft note is in no document.
+    const says = (kind: string, ref: string) =>
+      paragraphOf([{ kind: 'citation', items: [{ id: ref }], mode: 'normal' }], kind);
+    p.transact(() =>
+      writeBody(p.fragment(text, 'body')!, [says('draft', 'nagy'), paragraphOf([])]),
+    );
     expect(checklist(p, article, template())).toEqual([]);
     p.cite(text, ['nagy']);
     const remarks = checklist(p, article, template());

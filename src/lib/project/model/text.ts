@@ -18,7 +18,7 @@
 import * as Y from 'yjs';
 import { figureWidth, flow, saysOf, stand, tableWidth } from './schema';
 import type { CiteItem, Numbering, Side } from '$lib/api/text';
-import { baseOf, factsOf, NUMBERINGS, renamed, type BasedKind } from './families';
+import { baseOf, factsOf, isDraft, NUMBERINGS, renamed, type BasedKind } from './families';
 import { asksOf, joinedOutline, outlineOf } from './outline';
 import type {
   InlineField,
@@ -52,6 +52,8 @@ export interface SetOff {
   file?: string;
   extension?: string;
   name?: string;
+  /** Of a count: it stands in a draft note, and has no number. */
+  draft?: true;
 }
 
 /** Words in a text that are made a target, which a cross-reference says the page of. */
@@ -59,6 +61,8 @@ export interface TargetWords {
   /** What a cross-reference names them by. */
   id: string;
   words: string;
+  /** All of them stand in draft notes, and so on no page. */
+  draft?: true;
 }
 
 /** A paragraph of a kind, with what is said of it beyond its words. */
@@ -441,6 +445,12 @@ function trimmed(blocks: Block[]): Block[] {
  */
 export class BodyReading {
   #parts = new WeakMap<Y.XmlElement, { blocks: Block[]; facts: BodyFacts }>();
+  readonly #own: readonly BasedKind[];
+
+  /** `own` are the kinds of the writer's own, of which one may be based on draft notes: where another is, all is read anew by another. */
+  constructor(own: readonly BasedKind[] = []) {
+    this.#own = own;
+  }
 
   /**
    * Something within a part at the top of a text has changed, or the part
@@ -456,7 +466,7 @@ export class BodyReading {
     let part = this.#parts.get(child);
     if (!part) {
       const blocks = blocksOfElement(child);
-      part = { blocks, facts: bodyFacts(blocks) };
+      part = { blocks, facts: bodyFacts(blocks, this.#own) };
       this.#parts.set(child, part);
     }
     return part;
@@ -596,9 +606,12 @@ export interface BodyFacts {
   pointed: string[];
   /** Without text, and without anything else that is part of a document. */
   empty: boolean;
+  /** The words, but for those of draft notes, in which nothing is counted. */
   words: number;
   /** Ids of the references cited, each once, in the order of first citation. */
   cited: string[];
+  /** Those of them that are cited in draft notes alone. */
+  citedInDrafts: string[];
   notes: number;
   /** Of the notes, those set to a place of their own, which are counted by themselves. */
   placedNotes: number;
@@ -619,10 +632,12 @@ export interface BodyFacts {
  */
 export function joinedFacts(parts: BodyFacts[]): BodyFacts {
   const set: SetOff[] = [];
-  const targets = new Map<string, string>();
+  const targets = new Map<string, TargetWords>();
   const asks = new Set<string>();
   const pointed = new Set<string>();
   const cited = new Set<string>();
+  /** The works that are cited in what is no draft note. */
+  const inText = new Set<string>();
   const uses = new Set<string>();
   let empty = true;
   let words = 0;
@@ -632,11 +647,17 @@ export function joinedFacts(parts: BodyFacts[]): BodyFacts {
   for (const f of parts) {
     for (const s of f.set) set.push(s);
     // One that goes on in the next paragraph is one.
-    for (const { id, words } of f.targets)
-      targets.set(id, [targets.get(id), words].filter(Boolean).join(' '));
+    for (const one of f.targets) {
+      const had = targets.get(one.id);
+      const words = [had?.words, one.words].filter(Boolean).join(' ');
+      targets.set(one.id, targetOf(one.id, words, !!one.draft && (had?.draft ?? true)));
+    }
     for (const ask of f.asks) asks.add(ask);
     for (const id of f.pointed) pointed.add(id);
-    for (const id of f.cited) cited.add(id);
+    for (const id of f.cited) {
+      cited.add(id);
+      if (!f.citedInDrafts.includes(id)) inText.add(id);
+    }
     for (const id of f.uses) uses.add(id);
     empty &&= f.empty;
     words += f.words;
@@ -653,17 +674,24 @@ export function joinedFacts(parts: BodyFacts[]): BodyFacts {
     set,
     outline,
     asks: [...asks],
-    targets: [...targets].map(([id, words]) => ({ id, words })),
+    targets: [...targets.values()],
     pointed: [...pointed],
     empty,
     words,
     cited: [...cited],
+    citedInDrafts: [...cited].filter((id) => !inText.has(id)),
     notes,
     placedNotes,
     noteWords,
     uses: [...uses],
   };
 }
+
+const targetOf = (id: string, words: string, draft: boolean): TargetWords => ({
+  id,
+  words,
+  ...(draft ? { draft: true as const } : {}),
+});
 
 /** What comes after a count in its line, without the stop and the space between the two: what tells it from the others. */
 export const afterCount = (line: readonly Inline[], at: number): string =>
@@ -672,8 +700,13 @@ export const afterCount = (line: readonly Inline[], at: number): string =>
     .replace(/\s+/g, ' ')
     .trim();
 
-export function bodyFacts(blocks: Block[]): BodyFacts {
+/** The facts of a text. `own` are the kinds of paragraph of the writer's own. */
+export function bodyFacts(blocks: Block[], own: readonly BasedKind[] = []): BodyFacts {
   const cited: string[] = [];
+  /** Whether what is gone through is a draft note, and what those say. */
+  let draft = false;
+  let drafted = '';
+  const inText = new Set<string>();
   const pointed = new Set<string>();
   const uses: string[] = [];
   const use = (id: unknown) => {
@@ -686,11 +719,13 @@ export function bodyFacts(blocks: Block[]): BodyFacts {
   /** Figures, formulas, tables, fields, reference marks and breaks: what is part of a document without being words. */
   let set = 0;
   const setOff: SetOff[] = [];
-  const targets = new Map<string, string>();
+  const targets = new Map<string, TargetWords>();
   const targeted = (marks: InlineText['marks'] | undefined, words: string) => {
     const said = marks?.target;
     const id = said && typeof said === 'object' ? said.id : null;
-    if (typeof id === 'string' && id) targets.set(id, (targets.get(id) ?? '') + words);
+    if (typeof id !== 'string' || !id) return;
+    const had = targets.get(id);
+    targets.set(id, targetOf(id, (had?.words ?? '') + words, draft && (had?.draft ?? true)));
   };
   const fields: InlineField[] = [];
   let text = '';
@@ -723,17 +758,24 @@ export function bodyFacts(blocks: Block[]): BodyFacts {
             id: i.id ?? '',
             words: afterCount(inlines, at),
             before: inlineText(inlines.slice(0, at)).replace(/\s+/g, ' ').trimStart(),
+            ...(draft ? { draft: true as const } : {}),
           });
       } else if (i.kind === 'refmark') set++;
       else if (i.kind === 'citation') {
-        for (const item of i.items) if (!cited.includes(item.id)) cited.push(item.id);
+        for (const { id } of i.items) {
+          if (!cited.includes(id)) cited.push(id);
+          if (!draft) inText.add(id);
+        }
       } else if (i.kind === 'footnote') {
-        notes++;
-        if (i.place) placedNotes++;
+        if (draft) set++;
+        else {
+          notes++;
+          if (i.place) placedNotes++;
+        }
         text += ' ';
         const from = text.length;
         visitInlines(i.content);
-        noted += ` ${text.slice(from)}`;
+        if (!draft) noted += ` ${text.slice(from)}`;
         text += ' ';
       }
     }
@@ -742,7 +784,14 @@ export function bodyFacts(blocks: Block[]): BodyFacts {
     use(p.name);
     // It has no words, and prints its sign.
     if (p.name === 'break') set++;
+    const from = text.length;
+    draft = isDraft(p.name, own);
     visitInlines(p.content);
+    if (draft) {
+      drafted += text.slice(from);
+      text = text.slice(0, from);
+    }
+    draft = false;
   };
   const visit = (list: Block[]) => {
     for (const b of list) {
@@ -779,13 +828,14 @@ export function bodyFacts(blocks: Block[]): BodyFacts {
   visit(blocks);
   return {
     set: setOff,
-    targets: [...targets].map(([id, words]) => ({ id, words })),
+    targets: [...targets.values()],
     outline: outlineOf(blocks),
     asks: asksOf(fields),
     pointed: [...pointed],
-    empty: !text.trim() && !cited.length && !notes && !set,
+    empty: !text.trim() && !drafted.trim() && !cited.length && !notes && !set,
     words: countWords(text),
     cited,
+    citedInDrafts: cited.filter((id) => !inText.has(id)),
     notes,
     placedNotes,
     noteWords: notes ? countWords(noted) : 0,

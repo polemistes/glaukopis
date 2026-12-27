@@ -181,7 +181,8 @@ export function checklist(
     listsWorks &&
     tree.sequence.some((id) => {
       const node = project.node(id);
-      return !!node && !node.excluded && [...(node.cited ?? [])].length > 0 && !covered(id);
+      if (!node || node.excluded) return false;
+      return node.cited.some((work) => !node.citedInDrafts.includes(work)) && !covered(id);
     })
   )
     remarks.push({ kind: 'no-bibliography', text: t('checklist-no-bibliography') });

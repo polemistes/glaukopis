@@ -75,6 +75,7 @@ function long(paragraphs = 200) {
       empty: n.empty,
       words: n.words,
       cited: n.cited,
+      citedInDrafts: n.citedInDrafts,
       notes: n.notes,
       placedNotes: n.placedNotes,
       noteWords: n.noteWords,
@@ -201,5 +202,35 @@ describe('the text of an element, read on every change', () => {
     a.pr.transact(() => a.body().delete(8, 1));
     expect(b.blocksOf(a.id)).toEqual(readBody(b.fragment(a.id, 'body')!));
     expect(b.node(a.id)!.words).toBe(a.pr.node(a.id)!.words);
+  });
+});
+
+describe('draft notes', () => {
+  const words = (n: number) => t('word '.repeat(n));
+  const ofKind = (kind: string, ...content: Inline[]) => paragraph(content, kind);
+
+  it('are not counted, nor is what stands in them, though a text that has one is not empty', () => {
+    const facts = bodyFacts([
+      ofKind('draft', words(5), note(words(3), cite('r1')), cite('r2')),
+      p(words(2), note(words(4)), cite('r2')),
+    ]);
+    expect(facts).toMatchObject({ words: 6, notes: 1, noteWords: 4, cited: ['r1', 'r2'] });
+    expect(facts.citedInDrafts).toEqual(['r1']);
+    expect(bodyFacts([ofKind('draft', words(5))])).toMatchObject({ words: 0, empty: false });
+    expect(bodyFacts([ofKind('draft', note())])).toMatchObject({ notes: 0, empty: false });
+    // A work that is cited in the text of one part and in a draft note in another is cited.
+    const parts = [ofKind('draft', cite('r1'), cite('r2')), p(cite('r1'))];
+    expect(joinedFacts(parts.map((one) => bodyFacts([one]))).citedInDrafts).toEqual(['r2']);
+  });
+
+  it('are also those of a kind of the writer`s own that is based on them, as soon as it is', () => {
+    const { pr, id, body } = long(0);
+    const kind = pr.createPassageKind({ name: 'To do', family: 'paragraph', basedOn: 'text' })!;
+    pr.transact(() => writeBody(body(), [ofKind(kind, words(5)), p(words(2))]));
+    expect(pr.node(id)!.words).toBe(7);
+    pr.updatePassageKind(kind, { basedOn: 'draft' });
+    expect(pr.node(id)!.words).toBe(2);
+    pr.updatePassageKind(kind, { basedOn: 'quote' });
+    expect(pr.node(id)!.words).toBe(7);
   });
 });

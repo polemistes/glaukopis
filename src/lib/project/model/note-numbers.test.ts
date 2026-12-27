@@ -56,6 +56,28 @@ describe('the notes of a text, where it is shown', () => {
     expect(root.querySelector('.footnote')?.classList.contains('blank')).toBe(true);
   });
 
+  it('have no number in a draft note, which is not printed, and are not counted there', () => {
+    const root = document.createElement('div');
+    root.innerHTML = blocksHtml([
+      paragraph([t('One'), note([t('a')])]),
+      paragraph([t('To look up'), note([t('b')]), note([t('c')], 'end')], 'draft'),
+      paragraph([t('Two'), note([t('d')])]),
+      paragraph([t('To do'), note([t('e')])], 'k1'),
+      paragraph([t('Three'), note([t('f')], 'end')]),
+    ]);
+    const own = [{ id: 'k1', basedOn: 'draft' }];
+    const numbers = () => {
+      numberNotes(root, NO_NOTES_BEFORE, own);
+      const marks = [...root.querySelectorAll<HTMLElement>('.footnote')];
+      return marks.map((one) => [one.dataset.number, one.querySelector('.note-mark')?.textContent]);
+    };
+    const none = [undefined, ''];
+    expect(numbers()).toEqual([['1', '1'], none, none, ['2', '2'], none, ['a', 'a']]);
+    // One that has become a draft note has lost its number.
+    root.querySelector<HTMLElement>('p')!.dataset.kind = 'draft';
+    expect(numbers()).toEqual([none, none, none, ['1', '1'], none, ['a', 'a']]);
+  });
+
   it('are lettered a to z, then aa', () => {
     expect([1, 2, 26, 27, 52, 53].map(letters)).toEqual(['a', 'b', 'z', 'aa', 'az', 'ba']);
   });

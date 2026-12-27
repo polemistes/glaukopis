@@ -144,6 +144,8 @@ export function numbersOf(
     node.set.forEach((s, nth) => {
       const written = told.things[numberedId(placed.id, nth)];
       if (s.kind === 'count') numbers.count.push(written?.number ? written : null);
+      // What stands in a draft note is on no page, and nothing can refer to it.
+      if (s.draft) return;
       put({
         id: s.id,
         kind: s.kind,
@@ -162,8 +164,8 @@ export function numbersOf(
           : { file: s.file, extension: s.extension }),
       });
     });
-    for (const { id, words } of node.targets)
-      put({ id, kind: 'words', number: null, called: '', words, element: placed.id });
+    for (const { id, words, draft } of node.targets)
+      if (!draft) put({ id, kind: 'words', number: null, called: '', words, element: placed.id });
     if (first) within.set(placed.id, numbers);
   });
   return { all, byId, within, is: told.is, divided };

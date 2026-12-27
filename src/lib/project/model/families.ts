@@ -104,6 +104,10 @@ export function baseOf(id: string, own: readonly BasedKind[] = []): string {
   return 'text';
 }
 
+/** Whether a paragraph of a kind is a draft note, which is for the writer alone: printed nowhere, and counted in nothing. */
+export const isDraft = (kind: string, own: readonly BasedKind[] = []): boolean =>
+  baseOf(kind, own) === 'draft';
+
 /** The kinds of what is said of something beside it: after an image or an equation, and before a table. */
 export const CAPTION = 'caption';
 export const TABLE_CAPTION = 'table-caption';

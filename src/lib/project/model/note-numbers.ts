@@ -5,8 +5,11 @@
  * `figures/numbering.svelte.ts`, and those in the element by where they
  * stand in it. One that has been set to a place of its own is counted with
  * the others set so, and lettered, as it is in the document when that place
- * is not where the design has its notes.
+ * is not where the design has its notes. One in a draft note is printed
+ * nowhere, and has no number.
  */
+
+import { isDraft, type BasedKind } from './families';
 
 /** The notes that stand before an element in its document, each kind counted by itself. */
 export interface NotesBefore {
@@ -34,20 +37,25 @@ export function noteLabel(n: number, placed: boolean): string {
 
 /**
  * Gives each note in a text its number, in `data-number` and in its mark,
- * where it is not already the one it has; `numbered` is told of each note.
+ * where it is not already the one it has; `own` are the kinds of paragraph
+ * of the writer's own, and `numbered` is told of each note.
  */
 export function numberNotes(
   root: ParentNode,
   before: NotesBefore,
+  own: readonly BasedKind[] = [],
   numbered?: (note: HTMLElement) => void,
 ) {
   let notes = before.notes;
   let placed = before.placed;
   for (const note of root.querySelectorAll<HTMLElement>('.footnote')) {
-    const own = note.hasAttribute('data-place');
-    const label = own ? noteLabel(++placed, true) : noteLabel(++notes, false);
+    const isPlaced = note.hasAttribute('data-place');
+    const kind = note.closest<HTMLElement>('p[data-kind]')?.dataset.kind;
+    const label =
+      kind && isDraft(kind, own) ? '' : noteLabel(isPlaced ? ++placed : ++notes, isPlaced);
     const mark = note.querySelector<HTMLElement>(':scope > .note-mark');
-    if (note.dataset.number !== label) note.dataset.number = label;
+    if (!label) delete note.dataset.number;
+    else if (note.dataset.number !== label) note.dataset.number = label;
     if (mark && mark.textContent !== label) mark.textContent = label;
     numbered?.(note);
   }

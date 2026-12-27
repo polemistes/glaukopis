@@ -241,6 +241,8 @@ export interface NodeRecord {
   empty: boolean;
   words: number;
   cited: string[];
+  /** Of the works cited, those that are cited in draft notes alone. */
+  citedInDrafts: string[];
   notes: number;
   /** Of the notes, those set to a place of their own, which are counted by themselves. */
   placedNotes: number;

@@ -1162,7 +1162,7 @@ your own is kept with the document, so that those you share it with have it.
 **Change a kind of your own…**, where the document has some, lists them, to
 change one or to delete it.
 
-A draft note is for the screen alone, and is not printed.
+A draft note is for the screen alone: it is not printed, its words are not counted, and a note in it has no number.
 
 ### Mathematics
 

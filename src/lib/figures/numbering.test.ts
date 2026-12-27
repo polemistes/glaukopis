@@ -281,6 +281,33 @@ describe('the notes of a document', () => {
   });
 });
 
+describe('what stands in a draft note', () => {
+  it('cannot be referred to, and its notes are not counted', () => {
+    const { p, top, a, b } = sample();
+    const target = bodySchema.marks.target.create({ id: 'w1' });
+    const drafted = [
+      bodySchema.text('Plate '),
+      bodySchema.nodes.field.create({ says: 'count', id: 'c1' }),
+      footnote.create(null, bodySchema.text('A note.')),
+      bodySchema.text('Here', [target]),
+    ];
+    const draft = (kind: string) => paragraph.create({ kind }, drafted);
+    write(p, a, draft('text'));
+    const n = count(p, top);
+    expect(n.within.get(b)?.notes).toEqual({ notes: 1, placed: 0 });
+    expect(n.byId.get('c1')?.number).toBe('1');
+    expect(n.byId.get('w1')?.words).toBe('Here');
+    write(p, a, draft('draft'));
+    const told = tell(outlineDocument(p, top));
+    // The core tells of nothing that stands there.
+    delete told.things[`${a}#0`];
+    const m = numbersOf(p, top, told);
+    expect(m.within.get(b)?.notes).toEqual(NONE);
+    expect(m.within.get(a)?.count).toEqual([null]);
+    expect(m.all.filter((one) => one.id === 'c1' || one.id === 'w1')).toEqual([]);
+  });
+});
+
 describe('words that point', () => {
   it('say what the document calls what they point to', () => {
     const { p, top, a, a1 } = sample();

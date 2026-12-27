@@ -179,7 +179,9 @@ export function noteNumbers(): Plugin {
   return new Plugin({
     view(view) {
       const number = () =>
-        numberNotes(view.dom, notesBefore(view), (note) => noteViews.get(note)?.numbered());
+        numberNotes(view.dom, notesBefore(view), hooksOf.get(view)?.passageKinds?.(), (note) =>
+          noteViews.get(note)?.numbered(),
+        );
       const stop = $effect.root(() => {
         $effect(number);
       });

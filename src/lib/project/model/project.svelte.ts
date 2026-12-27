@@ -95,6 +95,7 @@ import {
   type BodyFacts,
 } from './text';
 import type { Block } from '$lib/api/text';
+import { isDraft } from './families';
 import { isOfMarks } from './table-parts';
 import { buildTree, pathTo, viewOf, type FlatNode, type Tree } from './tree';
 import {
@@ -833,6 +834,12 @@ export class Project {
     }
     list.sort((a, b) => (a.order < b.order ? -1 : a.order > b.order ? 1 : a.id < b.id ? -1 : 1));
     this.passageKinds = list;
+    // The texts say which of their paragraphs are draft notes.
+    const drafts = list.flatMap(({ id }) => (isDraft(id, list) ? [id] : [])).join(' ');
+    if (drafts === this.#drafts) return;
+    this.#drafts = drafts;
+    this.#reading = new BodyReading(list);
+    for (const id of [...this.nodes.keys()]) this.#readNode(id);
   }
 
   /** A kind of paragraph or of words of the writer's own, by its id. */
@@ -1154,6 +1161,8 @@ export class Project {
   #bodies = new Map<string, ReadText>();
   /** The parts of the texts as they were last read: see `BodyReading`. */
   #reading = new BodyReading();
+  /** The kinds of the writer's own that they were read with as draft notes. */
+  #drafts = '';
   #stamped = 0;
 
   /** Reads a source anew: gone, or not of a sort this version knows, it is not among them. */
@@ -1242,6 +1251,7 @@ export class Project {
       empty: facts.empty && !holdsOwnBreak(facts, this.doc.getMap('passageKinds')),
       words: facts.words,
       cited: facts.cited,
+      citedInDrafts: facts.citedInDrafts,
       notes: facts.notes,
       placedNotes: facts.placedNotes,
       noteWords: facts.noteWords,
