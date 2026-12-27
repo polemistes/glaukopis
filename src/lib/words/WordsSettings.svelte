@@ -55,7 +55,7 @@
     making = true;
     try {
       await makeWordsProject(tag);
-      settingsUi.open = false;
+      settingsUi.hide();
     } catch (error) {
       notifyError(t('words-make-failed'), error);
     } finally {

@@ -18,6 +18,8 @@ drags, a view that pans and zooms, a list that draws only the rows in view.
 - The browser's own drag and drop is not used: it fights with files dropped from the desktop.
 - Escape closes the thing that lies over the others, and that alone. What opens says so (`over.ts`),
   so that *Back* on a phone closes it.
+- Many fields keep what is written in them as they are left, and the web view tells a field that is taken out of the
+  page nothing. What closes by a key, or by a press that takes it away at once, leaves the field first (`util/leave-field.ts`).
 - Icons come from Lucide. A tooltip that repeats its button is not made.
 - Never `display: contents` where there may be thousands: WebKit goes through all of them for each
   one under which something moves.

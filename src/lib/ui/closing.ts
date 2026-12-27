@@ -22,6 +22,7 @@
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import { inTauri } from '$lib/api/backend';
 import { t } from '$lib/i18n';
+import { leaveField } from '$lib/util/leave-field';
 import { notifyError, toasts } from './toast.svelte';
 
 type Task = () => Promise<void> | void;
@@ -105,6 +106,8 @@ function install() {
   /** Whether a failure to save was told, and the window left open. */
   let toldFailure = false;
   window.onCloseRequested(async (event) => {
+    // What is being written in a field that keeps it as it is left is kept, and saved with the rest.
+    leaveField();
     await read();
     if (!tasks.first.size && !tasks.then.size) return;
     if (waiting) {

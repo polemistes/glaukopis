@@ -2,6 +2,7 @@
   import type { Snippet } from 'svelte';
   import X from '@lucide/svelte/icons/x';
   import { t } from '$lib/i18n';
+  import { leaveField } from '$lib/util/leave-field';
   import IconButton from './IconButton.svelte';
   import { over } from './over';
   import { dialogClosed, dialogOpened } from './top';
@@ -116,7 +117,10 @@
 
   function oncancel(event: Event) {
     event.preventDefault();
-    if (dismissable) onclose();
+    if (!dismissable) return;
+    // As the cross is pressed: a field that keeps what is written in it as it is left has been left.
+    leaveField(el);
+    onclose();
   }
 
   let pressedOutside = false;

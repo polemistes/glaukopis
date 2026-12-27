@@ -1,5 +1,15 @@
 import { describe, expect, it, vi } from 'vitest';
-import { beforeClose, finishBeforeClose } from './closing';
+
+// The window of the system, as far as closing it asks something of it.
+const window = vi.hoisted(() => ({
+  asked: null as ((event: { preventDefault(): void }) => Promise<void>) | null,
+  onCloseRequested: async (asked: typeof window.asked) => void (window.asked = asked),
+  destroy: vi.fn(async () => {}),
+}));
+vi.mock('$lib/api/backend', () => ({ inTauri: true }));
+vi.mock('@tauri-apps/api/window', () => ({ getCurrentWindow: () => window }));
+
+const { beforeClose, finishBeforeClose } = await import('./closing');
 
 /** A promise and the means to settle it from outside. */
 function later() {
@@ -62,5 +72,18 @@ describe('what is done before the window closes', () => {
     );
     release();
     error.mockRestore();
+  });
+
+  it('has the field that is being written in left, so that it keeps what is in it', async () => {
+    const done: string[] = [];
+    const field = document.body.appendChild(document.createElement('input'));
+    field.onblur = () => done.push('field kept');
+    field.focus();
+    const release = beforeClose(() => void done.push('saved'), 'first');
+    await window.asked!({ preventDefault: () => {} });
+    expect(done).toEqual(['field kept', 'saved']);
+    expect(window.destroy).toHaveBeenCalledOnce();
+    release();
+    field.remove();
   });
 });
