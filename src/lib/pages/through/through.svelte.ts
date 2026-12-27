@@ -343,8 +343,7 @@ export class Through implements BoxesOfText {
     imagesDragged(payload).length > 0 || imageFilesDragged(payload).length > 0;
 
   /** Where an image that is dragged would go at a point of a page; nothing beside the pages, and while their maps are not there yet. */
-  #imageAt(event: DropEvent, scale: number) {
-    const point = this.#isImage(event.payload) && this.#pointOf(event.x, event.y, scale);
+  #imageAt(point: Point | null) {
     if (!point) return null;
     const on = this.#onNow(point.page);
     const size = this.#pages.pages[point.page - 1];
@@ -364,10 +363,10 @@ export class Through implements BoxesOfText {
 
   /** Images that were let go of are put where they were: one step of undo, and what has them is taken. A box has the first, and the others get boxes of their own beside it. */
   async #dropImages(event: DropEvent, scale: number) {
+    const point = this.#pointOf(event.x, event.y, scale);
     // Let go of at once, or while the pages are made anew, their maps may not be there yet.
-    const { page } = this.#pointOf(event.x, event.y, scale) ?? {};
-    if (page) await this.#pages.maps([page, page + 1]);
-    const at = this.#imageAt(event, scale);
+    if (point) await this.#pages.maps([point.page, point.page + 1]);
+    const at = this.#imageAt(point);
     if (!at) return;
     // The images that figures of them would show: themselves, or copies in a kind every document holds. Those from
     // outside are taken into the library first, as one added by Add is.
@@ -376,11 +375,13 @@ export class Through implements BoxesOfText {
     for (const hash of imagesDragged(event.payload)) took(await pictures.forFigure(hash));
     for (const path of imageFilesDragged(event.payload)) took(await pictures.addFile(path));
     if (!all.length) return;
-    const { goes, on, point, size } = at;
-    if (goes?.into) return this.#intoText(goes, all, point.page);
+    const { goes, on, size } = at;
+    if (goes?.into) return this.#intoText(goes, all, at.point.page);
     const [project, box, names] = [this.#project, goes?.box, [] as string[]];
     const own = box ? all.slice(1) : all;
-    const draws = own.length ? await this.#boxesFor(on.map, size, point, own, box ? 1 : 0) : null;
+    const draws = own.length
+      ? await this.#boxesFor(on.map, size, at.point, own, box ? 1 : 0)
+      : null;
     this.#adjusting.change(() => {
       if (box) {
         const [picture] = all;
@@ -391,7 +392,7 @@ export class Through implements BoxesOfText {
       names.push(...(draws?.() ?? []));
     });
     await this.#pages.refresh();
-    if (names.length) await this.#taking.takeNamed(names, point.page);
+    if (names.length) await this.#taking.takeNamed(names, at.point.page);
   }
 
   /** Puts images into a text, one after the other, and takes the last of them once the pages have it. */
@@ -473,7 +474,7 @@ export class Through implements BoxesOfText {
 
   /** Where an image that is dragged would go, as it is shown. */
   #imageOver(event: DropEvent, scale: number): DropShown | null {
-    const at = this.#imageAt(event, scale);
+    const at = this.#imageAt(this.#pointOf(event.x, event.y, scale));
     if (!at) return null;
     const { goes, on, point, size } = at;
     const { page } = point;
