@@ -1,0 +1,12 @@
+[
+  {"languages": [], "marks": ["“", "”"]},
+  {"languages": ["nb", "nn", "no", "el", "es", "it", "ru", "uk", "be", "sq", "pt"], "marks": ["«", "»"]},
+  {"languages": ["fr"], "marks": ["«\u00a0", "\u00a0»"]},
+  {"languages": ["da"], "marks": ["»", "«"]},
+  {"languages": ["de", "cs", "sk", "sl", "sr", "bs", "is", "bg", "mk", "et", "lt"], "marks": ["„", "“"]},
+  {"languages": ["sv", "fi"], "marks": ["”", "”"]},
+  {"languages": ["nl", "pl", "hr", "ro", "hu", "lv"], "marks": ["„", "”"]},
+  {"languages": ["ja"], "marks": ["「", "」"]},
+  {"languages": ["pt-BR"], "marks": ["“", "”"]},
+  {"languages": ["zh-Hant", "zh-TW", "zh-HK", "zh-MO"], "marks": ["「", "」"]}
+]

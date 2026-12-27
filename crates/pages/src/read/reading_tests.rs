@@ -17,7 +17,7 @@ use glaukopis_document::fixtures::{
 };
 use glaukopis_document::parts::entry_of;
 use glaukopis_document::{
-    Block, Cell as Written, Document, Inline, Numbering, Part, Placed, RefForm, Section, Side, Table as Rows,
+    Block, Cell as Written, Document, Inline, Numbering, OwnKind, Part, Placed, RefForm, Section, Side, Table as Rows,
 };
 
 pub(crate) fn resources() -> PathBuf {
@@ -1008,6 +1008,25 @@ fn lines_of_verse_have_their_numbers_and_begin_where_they_should() {
     let width = before.clusters.iter().map(|c| c.width).sum::<f64>() + texts[6].ready.look.size;
     assert!(width > 20.0 && (inset(texts[6]) - width).abs() < 0.001, "{} and {width}", inset(texts[6]));
     leads_back(&doc, &Design::plain(), &read);
+}
+
+/// As the editor shows them (`passageKindsCss`): it is all that a mention is.
+#[test]
+fn a_kind_of_ones_own_that_is_based_on_mention_stands_in_quotation_marks() {
+    let words = |words: &str, kind: &str| Inline::Text {
+        text: words.into(),
+        marks: [("kind".to_owned(), json!({"name": kind}))].into(),
+    };
+    let mut doc = of(vec![para(vec![text("Of "), words("ship", "k1"), text(" and "), words("sail", "k2")])]);
+    let own = |id: &str, based_on: &str| OwnKind {
+        id: id.into(),
+        name: id.into(),
+        family: glaukopis_document::kinds::Family::Words,
+        based_on: based_on.into(),
+    };
+    doc.kinds = vec![own("k1", "mention"), own("k2", "term")];
+    doc.language = Some("da".into());
+    assert_eq!(printed(&read_plain(&doc))[1..], ["Of »ship« and sail"]);
 }
 
 #[test]

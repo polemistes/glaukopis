@@ -441,6 +441,7 @@
             <!-- eslint-disable-next-line svelte/no-at-html-tags -->
             <div
               class="prose title static"
+              lang={language ?? ''}
               use:spellingMarks={{
                 project,
                 element: node.id,
@@ -518,6 +519,7 @@
           <!-- eslint-disable-next-line svelte/no-at-html-tags -->
           <div
             class="prose body static"
+            lang={language ?? ''}
             style={measuresOf(design)}
             use:hydrate={{ html, project, element: node.id, at: documentAt }}
             use:continued={{ html, own: project.passageKinds }}

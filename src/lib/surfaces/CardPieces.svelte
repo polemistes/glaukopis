@@ -81,7 +81,7 @@
         </span>
       {:else}
         {@const html = htmlOf(piece)}
-        <div class="prose static" use:shown={html}>{@html html}</div>
+        <div class="prose static" lang={newTextLanguage()} use:shown={html}>{@html html}</div>
       {/if}
     </div>
   {/each}

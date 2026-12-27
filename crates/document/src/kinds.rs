@@ -16,6 +16,8 @@
 //! and adds what each kind does while writing; the contract test holds the
 //! two alike.
 
+use std::sync::LazyLock;
+
 use serde::{Deserialize, Serialize};
 
 /// Of paragraphs, or of words within them.
@@ -196,26 +198,30 @@ pub fn style_name(name: &str) -> String {
     if out.is_empty() { "Kind".into() } else { out }
 }
 
-/// The quotation marks of a language, for a word that is mentioned.
+/// The quotation marks of some languages.
+#[derive(Deserialize)]
+struct Quotes {
+    /// None of those that stand for all other languages.
+    languages: Vec<String>,
+    marks: (String, String),
+}
+
+/// The quotation marks of a language, for a word that is mentioned: those of the entry that is the nearest to it in
+/// `quotes.json`, `pt-BR` before `pt`. The window reads the same file (`src/lib/editor/base/kinds.ts`).
 pub fn quotes(language: Option<&str>) -> (&'static str, &'static str) {
-    let whole = language.unwrap_or("en").trim().to_ascii_lowercase();
-    let mut subtags = whole.split(['-', '_']);
-    let lang = subtags.next().unwrap_or("en");
-    let rest: Vec<&str> = subtags.collect();
-    let traditional = rest.iter().any(|s| matches!(*s, "hant" | "tw" | "hk" | "mo"));
-    let brazil = rest.contains(&"br");
-    match lang {
-        "nb" | "nn" | "no" | "el" | "es" | "it" | "ru" | "uk" | "be" | "sq" => ("«", "»"),
-        "pt" if !brazil => ("«", "»"),
-        "fr" => ("«\u{a0}", "\u{a0}»"),
-        "da" => ("»", "«"),
-        "de" | "cs" | "sk" | "sl" | "sr" | "bs" | "is" | "bg" | "mk" | "et" | "lt" => ("„", "“"),
-        "sv" | "fi" => ("”", "”"),
-        "nl" | "pl" | "hr" | "ro" | "hu" | "lv" => ("„", "”"),
-        "zh" if traditional => ("「", "」"),
-        "ja" => ("「", "」"),
-        _ => ("“", "”"),
-    }
+    static ALL: LazyLock<Vec<Quotes>> =
+        LazyLock::new(|| serde_json::from_str(include_str!("quotes.json")).expect("the quotation marks are JSON"));
+    let said = language.unwrap_or_default().trim().replace('_', "-").to_ascii_lowercase();
+    // How much of the tag an entry says: nothing for all others.
+    let near = |of: &Quotes| {
+        let is_of = |tag: &String| {
+            let rest = said.strip_prefix(&tag.to_ascii_lowercase());
+            rest.is_some_and(|rest| rest.is_empty() || rest.starts_with('-')).then_some(tag.len())
+        };
+        if of.languages.is_empty() { Some(0) } else { of.languages.iter().filter_map(is_of).max() }
+    };
+    let nearest = ALL.iter().filter_map(|of| Some((near(of)?, of))).max_by_key(|(near, _)| *near);
+    nearest.map_or(("“", "”"), |(_, of)| (&of.marks.0, &of.marks.1))
 }
 
 #[cfg(test)]
@@ -318,5 +324,9 @@ mod tests {
         assert_eq!(quotes(Some("nb")), ("«", "»"));
         assert_eq!(quotes(Some("de-DE")), ("„", "“"));
         assert_eq!(quotes(None), ("“", "”"));
+        assert_eq!([quotes(Some("pt")), quotes(Some("pt_BR"))], [("«", "»"), ("“", "”")]);
+        assert_eq!([quotes(Some("zh-Hant-TW")), quotes(Some("zh"))], [("「", "」"), ("“", "”")]);
+        // No language that only begins as another.
+        assert_eq!(quotes(Some("dak")), ("“", "”"));
     }
 }

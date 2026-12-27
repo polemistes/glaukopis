@@ -15,6 +15,7 @@ import type { ShownKind } from '$lib/api/design';
 import type { KindFamily } from '$lib/api/documents';
 import { contrast, mix } from '$lib/theme/own';
 import { has, t } from '$lib/i18n';
+import quotes from '../../../../crates/document/src/quotes.json';
 import { keysFor } from '$lib/shell/keys.svelte';
 import {
   baseOf,
@@ -330,14 +331,6 @@ const CUES_MORE: Record<string, string> = {
     'background: var(--highlight); border-radius: 2px; box-decoration-break: clone; -webkit-box-decoration-break: clone;',
 };
 
-/** The quotation marks a mentioned word stands in, by language. */
-const QUOTES: [string[], string][] = [
-  [[''], "'\\201C' '\\201D' '\\2018' '\\2019'"],
-  [[':lang(nb)', ':lang(nn)', ':lang(no)'], "'\\AB' '\\BB' '\\2018' '\\2019'"],
-  [[':lang(de)'], "'\\201E' '\\201C' '\\201A' '\\2018'"],
-  [[':lang(fr)'], "'\\AB\\A0' '\\A0\\BB' '\\201C' '\\201D'"],
-];
-
 /**
  * A length in points, from how it is written: `1.27cm`, `12pt`, `0.5in`,
  * `25mm`, or a number of points. Nothing where it cannot be read.
@@ -455,9 +448,14 @@ function kindRules(
   }
   if (words && through.has('mention')) {
     // A mentioned word stands in the quotation marks of the language of the
-    // text, which the editor is given as `lang` from the map.
-    for (const [langs, quotes] of QUOTES)
-      rules.push(`${langs.map((l) => selector + l).join(', ')} { quotes: ${quotes}; }`);
+    // text, which what holds the text has as `lang`, and not of its own. The
+    // pages have them from the same list, in which a tag comes after a shorter one of the same.
+    const inText = (tag: string) => selector.replace('.prose', `.prose:lang(${tag})`);
+    for (const { languages, marks } of quotes) {
+      const selectors = languages.length ? languages.map(inText) : [selector];
+      const said = marks.map((mark) => `"${css(mark)}"`).join(' ');
+      rules.push(`${selectors.join(', ')} { quotes: ${said}; }`);
+    }
     rules.push(`${selector}::before { content: open-quote; }`);
     rules.push(`${selector}::after { content: close-quote; }`);
   }

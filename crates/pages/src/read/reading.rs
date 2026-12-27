@@ -2244,9 +2244,11 @@ impl<'a> Reader<'a> {
                     let kind = kind_of(marks);
                     let look = self.words_look(under, marks);
                     // Words that are mentioned stand in the quotation marks of the language, whatever else is said of some of them.
-                    let quoted = kind == Some("mention") && !text.is_empty();
+                    let own = self.own;
+                    let is_mention = |kind: Option<&str>| kind.is_some_and(|k| kinds::facts(k, own).base == "mention");
+                    let quoted = is_mention(kind) && !text.is_empty();
                     let (open, close) = kinds::quotes(self.language);
-                    let mention = |i: Option<&Inline>| matches!(i, Some(Inline::Text { marks, .. }) if kind_of(marks) == Some("mention"));
+                    let mention = |i: Option<&Inline>| matches!(i, Some(Inline::Text { marks, .. }) if is_mention(kind_of(marks)));
                     if quoted && !mention(n.checked_sub(1).and_then(get)) {
                         self.given(ready, open, &look, here);
                     }

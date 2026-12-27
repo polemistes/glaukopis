@@ -242,7 +242,7 @@ describe('the cues on screen of a kind of the writer`s own', () => {
     ]);
     expect(css).not.toContain('data-kind="w1"');
     expect(css).toContain(
-      '.prose .kind[data-kind="w2"]:lang(nb), .prose .kind[data-kind="w2"]:lang(nn)',
+      '.prose:lang(nb) .kind[data-kind="w2"], .prose:lang(nn) .kind[data-kind="w2"]',
     );
     expect(css).toContain('.prose .kind[data-kind="w2"]::before { content: open-quote; }');
     expect(css).toContain('.prose .kind[data-kind="w3"] { background: var(--highlight);');
@@ -367,6 +367,25 @@ describe('the cues on screen of the kinds of the catalogue', () => {
     expect(css).not.toContain('data-kind="foreign"');
     expect(css).toContain('.prose p[data-kind="break"]:empty::before { content: "* * *";');
     expect(css).toContain('.prose .kind[data-kind="mention"]::before { content: open-quote; }');
+  });
+
+  it('have the quotation marks of a mention from the list that the pages have them from', () => {
+    /** The marks that a text in a language has, by the last rule that holds for it, as the style sheet reads them. */
+    const marks = (language: string) => {
+      const said = css.split('\n').filter((rule) => /"mention"\].*quotes:/.test(rule));
+      const holds = said.filter((rule) => {
+        const tags = [...rule.matchAll(/:lang\(([^)]+)\)/g)].map(([, tag]) => tag);
+        return !tags.length || tags.some((tag) => `${language}-`.startsWith(`${tag}-`));
+      });
+      return /quotes: (.*); }/.exec(holds.at(-1)!)![1];
+    };
+    expect(marks('da')).toBe('"»" "«"');
+    expect(marks('sv-SE')).toBe('"”" "”"');
+    expect(marks('it')).toBe('"«" "»"');
+    expect(marks('fr')).toBe('"«\u00a0" "\u00a0»"');
+    expect([marks('pt-PT'), marks('pt-BR')]).toEqual(['"«" "»"', '"“" "”"']);
+    expect([marks('zh'), marks('zh-Hant-TW')]).toEqual(['"“" "”"', '"「" "」"']);
+    expect(marks('en')).toBe('"“" "”"');
   });
 
   it('are set once in the head of the page', () => {

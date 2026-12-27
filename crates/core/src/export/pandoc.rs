@@ -1061,8 +1061,9 @@ impl Converter<'_> {
                             }
                         }
                     }
-                    // A word that is mentioned stands in the quotation marks of the language.
-                    if kind == "mention" {
+                    // A word that is mentioned stands in the quotation marks of the language, also by a kind of the
+                    // writer's own that is based on that.
+                    if info.map_or(kind, |info| info.base) == "mention" {
                         let (open, close) = kinds::quotes(self.language);
                         current.insert(0, json!({"t": "Str", "c": open}));
                         current.push(json!({"t": "Str", "c": close}));
@@ -1233,6 +1234,26 @@ mod tests {
                 {"t":"Str","c":"!"}
             ])
         );
+    }
+
+    #[test]
+    fn a_mention_and_a_kind_of_ones_own_that_is_based_on_it_stand_in_quotation_marks() {
+        let keys = HashMap::new();
+        let mut c = Converter { language: Some("da"), ..converter(&keys) };
+        let own = kinds::OwnKind {
+            id: "k1".into(),
+            name: "Ship".into(),
+            family: kinds::Family::Words,
+            based_on: "mention".into(),
+        };
+        let mut doc = Document { kinds: vec![own], ..Default::default() };
+        let design = glaukopis_pages::Design::plain();
+        c.extras.form = Arc::new(Form::of(&mut doc, &design, &Default::default()));
+        for kind in ["mention", "k1"] {
+            let marks = [("kind".to_owned(), json!({"name": kind}))].into();
+            let out = Value::Array(c.inlines(&[Inline::Text { text: "Argo".into(), marks }])).to_string();
+            assert!(out.contains("»") && out.contains("«"), "{kind}: {out}");
+        }
     }
 
     #[test]

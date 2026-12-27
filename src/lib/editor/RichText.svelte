@@ -191,8 +191,8 @@
     void made;
     untrack(() => {
       if (!view) return;
-      if (now) view.dom.setAttribute('lang', now);
-      else view.dom.removeAttribute('lang');
+      // One of which no language is said is in none, and not in that of the window.
+      view.dom.setAttribute('lang', now ?? '');
     });
   });
 

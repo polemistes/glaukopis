@@ -25,10 +25,11 @@
     // depends on the element's record, which is made anew when its text
     // is, and the text is not read again for the excerpt of a tooltip. The
     // language and the kinds of passage are what the excerpt is drawn with.
-    if (!node) return { html: '', cut: false };
+    if (!node) return { html: '', cut: false, language: undefined };
     const own = project.passageKinds;
     const { blocks, cut } = excerpt(project.blocksOf(id), 520);
-    return { html: blocksHtml(blocks, project.documentOf(id).settings.language, own), cut };
+    const { language } = project.documentOf(id).settings;
+    return { html: blocksHtml(blocks, language, own), cut, language };
   });
   /** The element whose branch stands in this element's place in the document. */
   const included = $derived(node?.include ? project.node(node.include) : undefined);
@@ -59,7 +60,11 @@
     {#if content.html}
       <!-- Made by blocksHtml, which escapes all text. -->
       <!-- eslint-disable-next-line svelte/no-at-html-tags -->
-      <div class="prose static" use:hydrate={{ html: content.html, project, element: id }}>
+      <div
+        class="prose static"
+        lang={content.language ?? ''}
+        use:hydrate={{ html: content.html, project, element: id }}
+      >
         {@html content.html}
       </div>
       {#if content.cut}<div class="more">{t('project-read-on')}</div>{/if}
