@@ -365,6 +365,17 @@ fn the_figures_and_the_tables_are_listed_by_the_words_that_they_are_counted_with
     assert_eq!(lines(&read, "Here"), lines(&read, "Figures"));
     assert_eq!(lines(&read, "Tables"), ["list-of-tables| Table 1 What it ate.>00"]);
 
+    // Those of another word are listed where it is said, with the stop that is written after it or without.
+    for label in ["Fig.", "Fig", " Fig. "] {
+        let mut doc = tree("Figures : list-of-figures\nOne", |n| match n {
+            1 => loose(vec![figure("a", counted("Fig.", "An owl."))]),
+            _ => vec![],
+        });
+        doc.language = Some("en".into());
+        let read = self::read(&doc, &with(json!({"contents": {"label": label}})));
+        assert_eq!(lines(&read, "Figures"), ["list-of-figures| Fig. 1 An owl.>00"], "{label:?}");
+    }
+
     // A caption that has a shorter one is there by that, with its number; the caption itself is as it was.
     let captions = doc.sections.iter_mut().flat_map(|section| &mut section.blocks);
     for caption in captions.filter(|block| matches!(block, Block::Paragraph { .. })) {

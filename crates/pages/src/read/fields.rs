@@ -150,7 +150,7 @@ impl Count {
     /// number of a chapter would be.
     pub fn label(&self) -> &str {
         let first = self.words.find(|c: char| c.is_numeric()).unwrap_or(self.words.len());
-        self.words[..first].trim_end_matches(|c: char| c.is_whitespace() || matches!(c, '.' | ':' | '-' | '–')).trim()
+        without_stop(&self.words[..first])
     }
 
     /// How a number is written by it.
@@ -518,7 +518,7 @@ impl<'a> Reader<'a> {
         let label = if said.is_empty() { Cow::Owned(Sign::words(usual, self.language)) } else { Cow::Borrowed(said) };
         let label = single_spaced(&label);
         let counts = self.out.counts.iter().enumerate();
-        let is_listed = |count: &Count| about.contains(&count.element) && count.label() == label.trim();
+        let is_listed = |count: &Count| about.contains(&count.element) && count.label() == without_stop(&label);
         counts.filter(|(_, count)| is_listed(count)).map(|(n, _)| n).collect()
     }
 
@@ -566,6 +566,11 @@ pub(super) fn walk_printed<'a>(
             }
         },
     );
+}
+
+/// Words without the stop, the colon or the dash that may stand between them and a number: *Fig.* is the same as *Fig*.
+fn without_stop(words: &str) -> &str {
+    words.trim_end_matches(|c: char| c.is_whitespace() || matches!(c, '.' | ':' | '-' | '–')).trim()
 }
 
 /// Words with one space wherever some were written, whichever they are, and none before them.
