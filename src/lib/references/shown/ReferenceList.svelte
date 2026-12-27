@@ -235,6 +235,11 @@
     scrollTop = viewport!.scrollTop;
     if (scroll) scroll.top = scrollTop;
   }}
+  onfocusin={(e) => {
+    // A row that is pressed is not left with the focus: it goes as it is scrolled away, and the keys with it.
+    if ((e.target as HTMLElement).getAttribute('role') === 'option')
+      viewport?.focus({ preventScroll: true });
+  }}
   {onkeydown}
 >
   <div class="sizer" style:height="{entries.length * ROW}px">

@@ -22,6 +22,8 @@ const { library } = await import('$lib/references/library.svelte');
 const { default: FileChooser } = await import('../tools/FileChooser.svelte');
 const { default: ReferenceChooser } = await import('./ReferenceChooser.svelte');
 const { default: FilesView } = await import('./FilesView.svelte');
+const { default: FileList } = await import('./FileList.svelte');
+const { default: ReferenceList } = await import('$lib/references/shown/ReferenceList.svelte');
 const { t } = await import('$lib/i18n');
 const { filesAtFirst } = await import('$lib/sides/lists');
 const { filesViewOf } = await import('$lib/state/settings.svelte');
@@ -173,6 +175,26 @@ describe('the files of a type in view that belong to no reference', () => {
     ]);
     filesUi.going = null;
     unmount(shown);
+    target.remove();
+  });
+});
+
+describe('a list in which only the rows in view are drawn', () => {
+  it('has the focus itself when a row is pressed, so that its keys hold when the row is scrolled away', () => {
+    const target = document.createElement('div');
+    document.body.append(target);
+    for (const [component, props] of [
+      [FileList, { files: [file(1), file(2)], selection: [] }],
+      [ReferenceList, { entries: [reference(1), reference(2)], selection: [] }],
+    ] as unknown as [Component<Record<string, unknown>>, Record<string, unknown>][]) {
+      const shown = mount(component, { target, props });
+      flushSync();
+      const list = target.querySelector('[role="listbox"]')!;
+      // As the web view does, which gives a row the focus when it is pressed.
+      list.querySelector<HTMLElement>('[role="option"]')!.focus();
+      expect(document.activeElement).toBe(list);
+      unmount(shown);
+    }
     target.remove();
   });
 });
