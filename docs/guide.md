@@ -6733,9 +6733,11 @@ What is one change:
   paragraphs written one after another are one change.
 - **A paragraph moved**: deleted in one place and written, with nearly the
   same words, in another.
+- **A paragraph divided**, or **paragraphs joined**: where it was, and where it
+  is, are shown under each other, and rejecting puts them back as they were.
 - **An element** added, deleted, moved, no longer printed or printed again.
   An element added with its text is one
-  change.
+  change, and is called by its name.
 - **An image, an equation or a table** put in or taken out, and a citation, a
   formula or a note put into a sentence where nothing else of it changed. The
   text of a note, of what is said of an image, and of a cell is gone through
@@ -6755,8 +6757,9 @@ the element that the change is in as Org, as it was and as it is.
 
 Rejecting is a change of yours like any other: the others see it, and
 **Ctrl+Z** takes it back. It counts as reviewed, so what you rejected is
-not put before you again. An element that was deleted, and an image or a
-table taken out, are brought back from the history instead.
+not put before you again. An image, an equation or a table that was taken out
+comes back where it stood. An element that was deleted is brought back from the
+history instead.
 
 You can write in the text while you review it. The change you write in is
 worked out anew as you write, and **Accept** accepts it as it then stands;

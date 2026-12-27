@@ -74,7 +74,6 @@ review-accept = Accetta
 review-reject = Rifiuta
 review-later = Più tardi
 review-previous = La precedente
-review-reject-cannot = Ciò che è stato eliminato della mappa, o una figura tolta, è riportato indietro dalla cronologia.
 review-versions = La sua cronologia
 review-versions-count = { $count ->
     [one] Una versione

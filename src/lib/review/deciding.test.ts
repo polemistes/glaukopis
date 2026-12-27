@@ -227,12 +227,22 @@ const DOINGS: Record<string, Doing | Doing[]> = {
     (t) => void t.push(structuredClone(TEXT[2])),
   ],
   'a paragraph moved above another': (t) => void t.splice(1, 0, ...t.splice(2, 1)),
-  'a paragraph divided': (t) =>
+  'a paragraph divided': (t) => {
+    const { text } = t[0].content![0];
+    const at = text!.indexOf(' A second');
+    t.splice(0, 1, para([text!.slice(0, at)]), para([text!.slice(at + 1)]));
+  },
+  'a paragraph with a note divided before that': (t) => {
+    const [line] = t.splice(1, 1);
+    t.splice(1, 0, para(line.content!.splice(0, 2)), para(line.content!));
+  },
+  'a paragraph divided in three': (t) =>
     void t.splice(
       0,
       1,
       para(['The first paragraph stands here.']),
-      para(['A second sentence is a longer one. Then the third ends it.']),
+      para(['A second sentence is a longer one.']),
+      para(['Then the third ends it.']),
     ),
   'two paragraphs joined': (t) => {
     t[0].content!.push(...t[1].content!);
@@ -240,6 +250,10 @@ const DOINGS: Record<string, Doing | Doing[]> = {
   },
   'an image put in': (t) =>
     void t.splice(1, 0, { type: 'figure', attrs: { id: 'f2', file: 'b'.repeat(64) } }),
+  'an image taken out': (t) => void t.splice(3, 1),
+  'an image and its caption taken out': (t) => void t.splice(3, 2),
+  'an equation taken out': (t) => void t.splice(6, 1),
+  'a table taken out': (t) => void t.splice(5, 1),
   'an image changed': (t) => void (t[3].attrs!.width = 100),
   'an equation changed': (t) => void (t[6].attrs!.tex = 'E = m'),
   'a table put in': (t) =>
@@ -325,6 +339,22 @@ const PAIRS: Record<string, [Doing, Doing]> = {
   'a citation changed, and a word after it': [
     DOINGS['a citation changed'] as Doing,
     wording(1, 'sentence goes', 'sentence always goes'),
+  ],
+  'a paragraph divided, and a word in what is left of it': [
+    DOINGS['a paragraph divided'] as Doing,
+    wording(0, 'first paragraph', 'very first paragraph'),
+  ],
+  'two paragraphs joined, and a word in the second': [
+    DOINGS['two paragraphs joined'] as Doing,
+    (t) => {
+      const words = t.flatMap((one) => one.content ?? []);
+      const part = words.find((one) => one.text?.includes('goes on'))!;
+      part.text = part.text!.replace('goes on', 'goes well on');
+    },
+  ],
+  'an image taken out, and a word in the text before it': [
+    DOINGS['an image taken out'] as Doing,
+    wording(0, 'third ends', 'third one ends'),
   ],
   'a new line put in, and a word after it': [
     DOINGS['a new line put in'] as Doing,

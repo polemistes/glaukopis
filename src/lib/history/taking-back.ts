@@ -304,7 +304,15 @@ function spansWith(compared: Compared, back: Set<Y.XmlElement>, away: Set<Y.XmlE
 /** Takes back what was done with an image, an equation, a table or a break as a whole. */
 export function takingObjectBack(compared: Compared, object: ObjectChange): TakenBack {
   const block = blockOf(compared.doc, object.block);
-  if (!block || block._item!.deleted) return { edits: [], gone: [] };
+  if (!block) return { edits: [], gone: [] };
+  if (block._item!.deleted) {
+    // One that was taken out comes back where it stood, with the outermost that went with it.
+    const whole = goneWith(block);
+    if (!whole) return { edits: [], gone: [] };
+    const container = whole.parent as Y.XmlFragment;
+    const edit = insertOf(compared.doc, container, whole, blockJSON(compared, whole));
+    return { edits: [edit], gone: linesIn(compared, whole) };
+  }
   if (object.status === 'added')
     return { edits: [{ kind: 'delete', block: object.block }], gone: [] };
   const taken: TakenBack =

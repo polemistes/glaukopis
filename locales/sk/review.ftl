@@ -69,7 +69,6 @@ review-accept = Prijať
 review-reject = Odmietnuť
 review-later = Neskôr
 review-previous = Predchádzajúca
-review-reject-cannot = Čo bolo z mapy odstránené, alebo vybrané vyobrazenie, sa vráti z histórie.
 review-versions = Jej história
 review-versions-count = { $count ->
     [one] Jedna verzia

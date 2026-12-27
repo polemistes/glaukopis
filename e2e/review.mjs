@@ -343,6 +343,53 @@ try {
     JSON.stringify(rest.words),
   );
 
+  // ---- A paragraph divided, and an equation taken out ----
+  await caretIn(robert, 1);
+  await robert.keys(['Control', 'End']);
+  await robert.exec(
+    `const data = new DataTransfer();
+     data.setData('text/html', '<p data-pm-slice="0 0 []">Before it.</p><div data-equation="E = mc^2">E = mc^2</div><p>After it. It stands alone.</p>');
+     document.activeElement.closest('.prose').dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));`,
+  );
+  await until('Anna to have the equation', () => anna.exists('.text-view .section .body [data-equation], .text-view .section .body .equation'));
+  await sleep(1500);
+  // The next review begins with the equation there.
+  await robert.clickText('.review-panel .actions button', 'Accept');
+  await settled(robert, 0, 'nothing left before it');
+  const whole = await bodyText(robert);
+  await caretIn(anna, 1);
+  await anna.press('Home');
+  for (let i = 0; i < 10; i++) await anna.press('ArrowRight');
+  await anna.press('Enter');
+  await sleep(800);
+  await anna.click('.text-view .section .body [data-equation], .text-view .section .body .equation');
+  await sleep(400);
+  await anna.press('Escape');
+  await sleep(200);
+  for (let i = 0; i < 2 && (await anna.exists('.text-view .section .body [data-equation], .text-view .section .body .equation')); i++) {
+    await anna.press('Backspace');
+    await sleep(200);
+  }
+  await until('the equation to be gone', async () => !(await robert.exists('.text-view .section .body [data-equation], .text-view .section .body .equation')));
+  await sleep(1500);
+  const parted = await settled(robert, 2, 'the two');
+  check('a paragraph divided is one change, and an equation taken out another', parted.kinds.join() === 'divided,object', JSON.stringify([parted.kinds, parted.words, parted.by, parted.me]));
+  await robert.exec(`const r = window.__glaukopisHistory.review; r.look(r.changes[0].key)`);
+  await sleep(600);
+  await robert.screenshot('review-5-divided');
+  for (const what of ['one left', 'none left']) {
+    const left = what === 'one left' ? 1 : 0;
+    await robert.clickText('.review-panel .actions button', 'Reject');
+    await sleep(1200);
+    check(`it can be rejected: ${what}`, (await settled(robert, left, what)).count === left);
+  }
+  check(
+    'and the text is what it was, with the equation where it stood',
+    (await bodyText(robert)) === whole && (await robert.exists('.text-view .section .body [data-equation], .text-view .section .body .equation')),
+    await bodyText(robert),
+  );
+  await robert.screenshot('review-6-put-back');
+
   for (const [who, app] of [
     ['reviewer', robert],
     ['other', anna],

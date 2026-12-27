@@ -69,7 +69,6 @@ review-accept = Primește
 review-reject = Respinge
 review-later = Mai târziu
 review-previous = Cea dinainte
-review-reject-cannot = Ce s-a șters din hartă, sau o figură scoasă, se readuce din istoric.
 review-versions = Istoricul ei
 review-versions-count = { $count ->
     [one] O versiune

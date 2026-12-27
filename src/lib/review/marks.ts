@@ -71,6 +71,9 @@ function marksOfChange(c: Change, current: boolean, colour: (by: string | null) 
   // An element added or deleted is marked as an element; its text is shown by it.
   if (c.change) return out;
   for (const s of c.stretches) {
+    // The words of a paragraph that was divided or joined are the same: they are marked where they stand now.
+    if (c.kind === 'divided' && s.passage.before) continue;
+    if (c.kind === 'joined' && !s.passage.after) continue;
     const { place } = s.passage;
     const element = place.element;
     const note = place.path.indexOf('note');

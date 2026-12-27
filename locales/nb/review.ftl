@@ -69,7 +69,6 @@ review-accept = Godta
 review-reject = Avvis
 review-later = Senere
 review-previous = Forrige endring
-review-reject-cannot = Det som er slettet fra kartet, eller et bilde som er tatt ut, hentes tilbake fra historikken.
 review-versions = Historikken
 review-versions-count = { $count ->
     [one] Én versjon

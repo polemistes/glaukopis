@@ -73,7 +73,6 @@ review-accept = Godta
 review-reject = Avvisa
 review-later = Senare
 review-previous = Den förra
-review-reject-cannot = Det som raderats ur kartan, eller en figur som tagits bort, återställs från historiken.
 review-versions = Dess historik
 review-versions-count = { $count ->
     [one] En version

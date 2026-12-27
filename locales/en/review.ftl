@@ -33,6 +33,8 @@ review-kind-changed = Changed
 review-kind-added = New text
 review-kind-removed = Deleted text
 review-kind-moved = Moved
+review-kind-divided = Divided
+review-kind-joined = Joined
 review-kind-object = { $what ->
     [figure] Image
     [table] Table
@@ -73,7 +75,7 @@ review-accept = Accept
 review-reject = Reject
 review-later = Later
 review-previous = Previous change
-review-reject-cannot = What was deleted of the map, or an image taken out, is brought back from the history.
+review-rejected-elsewhere = An element that was deleted is brought back from the history, and a cell with its table.
 review-versions = Its history
 review-versions-count = { $count ->
     [one] One version

@@ -286,7 +286,8 @@ export interface History {
   revert(stretches: Taken[], reference: Reference): Promise<PutBack>;
   /**
    * Takes back what was done with an image, an equation, a table or a break as a whole: one that was put in goes,
-   * and one that was changed says what it did, a table with the rows and the cells it had.
+   * one that was taken out comes back where it stood, and one that was changed says what it did, a table with the
+   * rows and the cells it had.
    */
   revertObject(object: ObjectChange, reference: Reference): Promise<PutBack>;
   /** Makes a stretch as it was at a moment again. */

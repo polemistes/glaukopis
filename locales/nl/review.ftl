@@ -68,7 +68,6 @@ review-accept = Aanvaarden
 review-reject = Afwijzen
 review-later = Later
 review-previous = De vorige
-review-reject-cannot = Wat van de mindmap is gewist, of een figuur die is verwijderd, wordt uit de geschiedenis teruggehaald.
 review-versions = Zijn geschiedenis
 review-versions-count = { $count ->
     [one] Eén versie

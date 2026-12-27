@@ -70,7 +70,6 @@ review-accept = Przyjmij
 review-reject = Odrzuć
 review-later = Później
 review-previous = Poprzednia
-review-reject-cannot = To, co usunięto z mapy, albo rycina, którą wyjęto, jest przywracane z historii.
 review-versions = Jej historia
 review-versions-count = { $count ->
     [one] Jedna wersja

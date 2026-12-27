@@ -502,10 +502,10 @@ export class Review {
   /** Whether a change can be taken back from here. */
   canReject(change: Change | null): boolean {
     if (!change || !this.history) return false;
-    // An element deleted, or a figure, is brought back from the history, not from here.
+    // An element deleted is brought back from the history, not from here.
     if (change.change)
       return ['added', 'moved', 'printed', 'excluded', 'included'].includes(change.change.kind);
-    if (change.object) return change.object.status !== 'removed';
+    if (change.object) return true;
     // A cell of a row that stands is no more put in alone than taken out: its table is taken back.
     return !change.stretches.some((s) => s.passage.withTable);
   }

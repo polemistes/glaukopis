@@ -9,6 +9,9 @@
  *   text deleted: a paragraph written, or several in a row, or deleted.
  * - A paragraph moved, a passage deleted and one written with nearly the
  *   same text anywhere in view, is one change.
+ * - A paragraph divided is one, and so are paragraphs joined: the words taken
+ *   out at the one edge of a paragraph are nearly those of the new ones right
+ *   beside it there, or those put in are those of the ones that are gone.
  * - Each element added, deleted, moved, set in or out of the document, or
  *   given a heading or not, is one; an element added with its text is one.
  * - A figure, an equation or a table as a whole is one, and so is a
@@ -62,7 +65,8 @@ export interface Span {
   to: number;
 }
 
-export type ChangeKind = 'changed' | 'added' | 'removed' | 'moved' | 'object' | 'element';
+export type ChangeKind =
+  'changed' | 'added' | 'removed' | 'moved' | 'divided' | 'joined' | 'object' | 'element';
 
 export interface Change {
   /** What tells it from the others, and stays the same while it is worked out anew. */
@@ -70,7 +74,10 @@ export interface Change {
   kind: ChangeKind;
   /** The element it is in, or is. */
   element: string;
-  /** Its text: one stretch, or several for paragraphs in a row, or two (from, to) for a move. */
+  /**
+   * Its text: one stretch, or several for paragraphs in a row, or two (from, to) for a move. Of a
+   * paragraph divided or joined, what went out of it or came into it, and the others whole, as they stand.
+   */
   stretches: Stretch[];
   /** A figure, an equation or a table as a whole. */
   object?: ObjectChange;
@@ -249,10 +256,13 @@ function laidSentences(layout: Layout, side: Side, language: string | null | und
 /**
  * The groups of a passage in which the text as it is and as it was differ,
  * sentence by sentence: each the sentences that the changes in it touch.
+ * Only those `within` a stretch of all the pieces are looked at.
  */
-function groupsOf(layout: Layout, language: string | null | undefined): Group[] {
+function groupsOf(layout: Layout, language: string | null | undefined, within: Span): Group[] {
   const { laid } = layout;
-  const changes = laid.map((l) => changed(l.piece));
+  const changes = laid.map(
+    (l) => changed(l.piece) && l.at >= within.from && l.at + l.piece.text.length <= within.to,
+  );
   if (!changes.some(Boolean)) return [];
 
   const lists = {
@@ -306,7 +316,7 @@ function groupsOf(layout: Layout, language: string | null | undefined): Group[] 
         }
       }
     }
-    return { from, to, objects };
+    return { from: Math.max(from, within.from), to: Math.min(to, within.to), objects };
   });
 
   // Groups that share a sentence are one.
@@ -466,21 +476,155 @@ function textOf(change: Change, side: 'added' | 'removed'): string {
     .join('\n');
 }
 
+// ---- paragraphs divided and joined ----
+
+/** A paragraph that was divided, or that others were joined to. */
+interface Parted {
+  kind: 'divided' | 'joined';
+  /** The paragraph that stands, and that which went out of it, or came into it, among all its pieces. */
+  passage: Passage;
+  part: Span;
+  /** The others, which came or went whole, with the notes in them and in the part, as they stand in the text. */
+  before: Passage[];
+  after: Passage[];
+}
+
+/** What was taken out, or put in, at an edge of a paragraph; nothing where that is not words. */
+function atEdge(pieces: Piece[], status: 'added' | 'removed', end: boolean): Span | null {
+  const { laid, length } = lay(pieces);
+  const all = end ? laid.toReversed() : laid;
+  const beyond = all.find((l) => l.piece.status !== status);
+  // All of it: the paragraph is another one, or was moved.
+  if (!beyond) return null;
+  const edge = all.slice(0, all.indexOf(beyond));
+  if (edge.every((l) => blank(l.piece))) return null;
+  return end
+    ? { from: beyond.at + beyond.piece.text.length, to: length }
+    : { from: 0, to: beyond.at };
+}
+
+/** The paragraphs divided and joined among passages in the order of the text. */
+function partedIn(passages: Passage[]): Parted[] {
+  const lines = passages.filter((p) => !p.place.path.includes('note'));
+  const blocks = new Map(passages.map((p) => [p.block, p]));
+  /** The notes that stand in some pieces. */
+  const notes = (pieces: Piece[]) =>
+    pieces.flatMap((p) =>
+      p.object?.kind === 'footnote' ? (blocks.get(p.runs[0].slice(0, 2).join(':')) ?? []) : [],
+    );
+  const taken = new Set<Passage>();
+  const out: Parted[] = [];
+  for (const kind of ['divided', 'joined'] as const) {
+    const isOther = (p: Passage | undefined): p is Passage =>
+      !!p &&
+      !taken.has(p) &&
+      p.pieces.length > 0 &&
+      p.after === (kind === 'divided') &&
+      p.before !== p.after;
+    for (const [i, passage] of lines.entries()) {
+      if (!passage.before || !passage.after) continue;
+      for (const step of [1, -1]) {
+        const end = step > 0;
+        const part = atEdge(passage.pieces, kind === 'divided' ? 'removed' : 'added', end);
+        if (!part) continue;
+        const went = cut(lay(passage.pieces), part.from, part.to);
+        const own = bagOf(went.map((p) => p.text).join(''));
+        // The paragraphs beside it there, as many as have those words between them.
+        const others: Passage[] = [];
+        let text = '';
+        let best = { like: 0, count: 0 };
+        for (let n = i + step; isOther(lines[n]); n += step) {
+          const one = lines[n];
+          const [first, second] = end ? [lines[n - 1], one] : [one, lines[n + 1]];
+          if (!follows(first, second)) break;
+          others.push(one);
+          const words = one.pieces.map((p) => p.text).join('');
+          text = end ? `${text}\n${words}` : `${words}\n${text}`;
+          if (text.trim().length * MOVED > own.text.trim().length) break;
+          const like = alike(own, bagOf(text));
+          if (like >= MOVED && like > best.like) best = { like, count: others.length };
+        }
+        if (!best.count) continue;
+        const theirs = others.slice(0, best.count).flatMap((p) => [p, ...notes(p.pieces)]);
+        for (const p of [...theirs, ...notes(went)]) taken.add(p);
+        out.push({
+          ...{ kind, passage, part },
+          before: end ? [] : theirs.reverse(),
+          after: [...notes(went), ...(end ? theirs : [])],
+        });
+      }
+    }
+  }
+  return out;
+}
+
+/**
+ * The objects that were taken out, and are there again as they were in the same place, as one that was brought
+ * back: another in the shared document, and no change. Of a table what is said of it is asked about: which rows
+ * and cells it had is told by the words in them, and those have been accepted, where it was brought back.
+ */
+function writtenAnew(objects: ObjectChange[]): Set<ObjectChange> {
+  const out = new Set<ObjectChange>();
+  const said = ({ rows, columns, cells, ...attrs }: Record<string, unknown> = {}) => attrs;
+  const isAgain = (was: ObjectChange, is: ObjectChange) =>
+    is.status === 'added' &&
+    !out.has(is) &&
+    is.kind === was.kind &&
+    is.place.element === was.place.element &&
+    is.place.part === was.place.part &&
+    pathKey(is.place.path) === pathKey(was.place.path) &&
+    sameMarks(said(was.before), said(is.after));
+  for (const was of objects) {
+    const is = was.status === 'removed' && objects.find((one) => isAgain(was, one));
+    if (is) out.add(was).add(is);
+  }
+  return out;
+}
+
 // ---- the whole ----
 
 /** The changes within the element in view, in the order of the text. */
 export function group(changes: BranchChanges, options: Options = {}): Change[] {
   const unit = options.unit ?? 'sentence';
   const out: Change[] = [];
+  const add = (passage: Passage, layout: Layout, { from, to, objects }: Group) => {
+    const stretch = stretchOf(passage, layout, from, to);
+    out.push({
+      key: '',
+      kind: kindOf(stretch.pieces, objects),
+      element: passage.place.element,
+      stretches: [stretch],
+      by: peopleOf(stretch.pieces),
+    });
+  };
+  const parted = partedIn(changes.passages);
+  const others = new Set(parted.flatMap(({ before, after }) => [...before, ...after]));
 
   // What each passage holds.
   for (const passage of changes.passages) {
+    if (others.has(passage)) continue;
     // A passage that is gone and held nothing, an empty paragraph or the
     // empty name of an element never named, shows nothing to review, and
     // nothing of it could be accepted: no item is left to keep a place by,
     // so it would be shown again after every acceptance.
     if (!passage.after && !passage.pieces.length) continue;
     const layout = lay(passage.pieces);
+    // What went out of it or came into it at an edge is a change of its own.
+    const parts = parted.filter((one) => one.passage === passage);
+    if (parts.length) {
+      const within = {
+        from: Math.max(0, ...parts.filter((p) => !p.part.from).map((p) => p.part.to)),
+        to: Math.min(layout.length, ...parts.filter((p) => p.part.from).map((p) => p.part.from)),
+      };
+      const groups =
+        unit === 'sentence'
+          ? groupsOf(layout, options.language, within)
+          : cut(layout, within.from, within.to).some(changed)
+            ? [{ ...within, objects: false }]
+            : [];
+      for (const g of groups) add(passage, layout, g);
+      continue;
+    }
     const whole = wholly(passage);
     if (unit === 'paragraph' || whole) {
       if (!passage.pieces.some(changed) && passage.before === passage.after) continue;
@@ -494,16 +638,19 @@ export function group(changes: BranchChanges, options: Options = {}): Change[] {
       });
       continue;
     }
-    for (const g of groupsOf(layout, options.language)) {
-      const stretch = stretchOf(passage, layout, g.from, g.to);
-      out.push({
-        key: '',
-        kind: kindOf(stretch.pieces, g.objects),
-        element: passage.place.element,
-        stretches: [stretch],
-        by: peopleOf(stretch.pieces),
-      });
-    }
+    for (const g of groupsOf(layout, options.language, { from: 0, to: layout.length }))
+      add(passage, layout, g);
+  }
+
+  for (const { kind, passage, part, before, after } of parted) {
+    const whole = (p: Passage) => stretchOf(p, lay(p.pieces), 0, Infinity);
+    const stretches = [
+      ...before.map(whole),
+      stretchOf(passage, lay(passage.pieces), part.from, part.to),
+      ...after.map(whole),
+    ];
+    const by = peopleOf(stretches.flatMap((s) => s.pieces));
+    out.push({ key: '', kind, element: passage.place.element, stretches, by });
   }
 
   // New text in a row is one change: paragraphs one after another, with their notes.
@@ -591,7 +738,9 @@ export function group(changes: BranchChanges, options: Options = {}): Change[] {
   }
 
   // Figures, equations and tables, with what is said of them where they are new or deleted.
+  const again = writtenAnew(changes.objects);
   for (const object of changes.objects) {
+    if (again.has(object)) continue;
     const change: Change = {
       key: '',
       kind: 'object',
@@ -664,7 +813,8 @@ function keyOf(c: Change): string {
   if (c.change) return `element:${c.element}:${c.change.kind}`;
   if (c.object) return `object:${c.object.block}:${c.object.status}`;
   const last = c.stretches[c.stretches.length - 1];
-  return `${c.kind === 'moved' ? 'moved' : 'text'}:${last.passage.block}:${firstItem(last.pieces)}`;
+  const kind = ['moved', 'divided', 'joined'].includes(c.kind) ? c.kind : 'text';
+  return `${kind}:${last.passage.block}:${firstItem(last.pieces)}`;
 }
 
 /** Where a change is: the element, the part and the path it begins at, where it stands now. */

@@ -70,7 +70,6 @@ review-accept = Принять
 review-reject = Отклонить
 review-later = Позже
 review-previous = Предыдущее
-review-reject-cannot = Удалённое из карты или убранный рисунок возвращаются из истории.
 review-versions = Его история
 review-versions-count = { $count ->
     [one] { $count } версия

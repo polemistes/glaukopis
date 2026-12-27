@@ -73,7 +73,6 @@ review-accept = Annehmen
 review-reject = Verwerfen
 review-later = Später
 review-previous = Die vorige
-review-reject-cannot = Was von der Karte gelöscht oder als Abbildung herausgenommen wurde, wird aus dem Verlauf zurückgeholt.
 review-versions = Verlauf dieser Änderung
 review-versions-count = { $count ->
     [one] Eine Fassung

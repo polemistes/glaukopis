@@ -70,7 +70,6 @@ review-accept = 承諾
 review-reject = 却下
 review-later = あとで
 review-previous = 前の変更
-review-reject-cannot = マップから削除されたものや取り除かれた図は、履歴から復元します。
 review-versions = その履歴
 review-versions-count = バージョン{ $count }個
 review-versions-reading = その履歴を読み込んでいます…

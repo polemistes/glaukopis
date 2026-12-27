@@ -68,7 +68,6 @@ review-accept = Αποδοχή
 review-reject = Απόρριψη
 review-later = Αργότερα
 review-previous = Η προηγούμενη
-review-reject-cannot = Ό,τι διαγράφηκε από τον χάρτη, ή ένα σχήμα που αφαιρέθηκε, επανέρχεται από το ιστορικό.
 review-versions = Το ιστορικό της
 review-versions-count = { $count ->
     [one] Μία εκδοχή

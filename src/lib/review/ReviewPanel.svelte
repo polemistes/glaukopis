@@ -138,21 +138,41 @@
     if (c.kind === 'added') return t('review-kind-added');
     if (c.kind === 'removed') return t('review-kind-removed');
     if (c.kind === 'moved') return t('review-kind-moved');
+    if (c.kind === 'divided') return t('review-kind-divided');
+    if (c.kind === 'joined') return t('review-kind-joined');
     return t('review-kind-changed');
   }
 
-  /** A few words of a change, for the list. */
+  /** Whether a paragraph was divided, or others joined to it. */
+  const isParted = (c: Change) => c.kind === 'divided' || c.kind === 'joined';
+
+  /** Whether an element that was changed is called by its name: one that is gone has it among its words. */
+  const isCalled = (c: Change) => c.change?.kind !== 'removed';
+
+  /** What an element is called, or a few words of another change, for the list. */
   function glimpse(c: Change): string {
-    const s = c.stretches[c.stretches.length - 1];
-    if (!s) return named(c.element);
+    const s = isParted(c)
+      ? c.stretches.find((one) => one.whole)
+      : c.change && !isCalled(c)
+        ? c.stretches.find((one) => one.passage.place.part === 'title')
+        : c.stretches[c.stretches.length - 1];
+    if (!s || (c.change && isCalled(c))) return named(c.element);
     const text = s.pieces
-      .filter((p) => p.status !== (c.kind === 'removed' ? 'added' : 'removed'))
+      .filter((p) => isParted(c) || p.status !== (isGone(c) ? 'added' : 'removed'))
       .map((p) => (p.object ? p.object.label || '·' : p.text))
       .join('')
       .replace(/\s+/g, ' ')
       .trim();
     return text.length > 90 ? `${text.slice(0, 88)}…` : text;
   }
+
+  const isGone = (c: Change) => c.kind === 'removed' || c.change?.kind === 'removed';
+
+  /** The paragraphs of a change that divided one or joined some: as they were, or as they are. */
+  const paragraphsOf = (c: Change, was: boolean) =>
+    c.stretches
+      .map((s) => s.passage)
+      .filter((p) => (was ? p.before : p.after) && !p.place.path.includes('note'));
 
   /** The pieces of one side: as it was (the same and the deleted) or as it is (the same and the added). */
   function side(pieces: Piece[], was: boolean): Piece[] {
@@ -418,7 +438,17 @@
                     {/if}
                   </div>
                 {/if}
-                {#each c.stretches as s, i (i)}
+                {#if isParted(c)}
+                  {#each [true, false] as was (was)}
+                    <div class="side">
+                      <span class="label">{t(was ? 'review-was' : 'review-is')}</span>
+                      {#each paragraphsOf(c, was) as passage (passage.block)}
+                        <p class="prose-text">{@render text(passage.pieces, was)}</p>
+                      {/each}
+                    </div>
+                  {/each}
+                {/if}
+                {#each isParted(c) ? [] : c.stretches as s, i (i)}
                   {#if c.kind === 'changed' || c.kind === 'moved' || s.pieces.some((p) => p.status === 'removed' || p.objectBefore)}
                     <div class="side">
                       <span class="label">{t('review-was')}</span>
@@ -451,7 +481,7 @@
                   <span
                     use:tooltip={review.canReject(c)
                       ? { text: t('review-reject'), shortcut: keysFor('review-reject') }
-                      : t('review-reject-cannot')}
+                      : t('review-rejected-elsewhere')}
                   >
                     <Button
                       size="sm"

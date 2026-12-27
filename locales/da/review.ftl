@@ -73,7 +73,6 @@ review-accept = Godtag
 review-reject = Afvis
 review-later = Senere
 review-previous = Den forrige
-review-reject-cannot = Det, der blev slettet af kortet, eller en figur, der blev taget ud, hentes tilbage fra historikken.
 review-versions = Dens historik
 review-versions-count = { $count ->
     [one] Én version

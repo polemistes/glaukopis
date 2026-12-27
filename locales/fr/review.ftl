@@ -74,7 +74,6 @@ review-accept = Accepter
 review-reject = Rejeter
 review-later = Plus tard
 review-previous = La précédente
-review-reject-cannot = Ce qui a été supprimé de la carte, ou une figure retirée, est ramené depuis l’historique.
 review-versions = Son historique
 review-versions-count = { $count ->
     [one] Une version

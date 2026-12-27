@@ -70,7 +70,6 @@ review-accept = Prihvati
 review-reject = Odbaci
 review-later = Poslije
 review-previous = Prethodna
-review-reject-cannot = Što je izbrisano iz mape, ili izvađena ilustracija, vraća se iz povijesti.
 review-versions = Njezina povijest
 review-versions-count = { $count ->
     [1] Jedna inačica

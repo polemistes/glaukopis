@@ -306,6 +306,82 @@ describe('new and deleted text', () => {
   });
 });
 
+describe('a paragraph that was divided', () => {
+  const [first, second, third] = [
+    'The cat sat on the mat. ',
+    'The dog ran after it.',
+    'And the owl looked on.',
+  ];
+
+  it('is one change, with what went out of it and the new paragraph; what else was done in it is another', () => {
+    const found = group(
+      changes([
+        passage('a', [0], [same('The '), added('black '), same(first.slice(4)), removed(second)]),
+        written('a', [1], second),
+        passage('a', [2], [same('More '), added('words '), same('here.')]),
+      ]),
+    );
+    expect(found.map((c) => c.kind)).toEqual(['changed', 'divided', 'changed']);
+    expect(shown(found[0])).toBe('The [black ]cat sat on the mat.');
+    expect(shown(found[1])).toBe(`{${second}} | [${second}]`);
+    expect(found[1].stretches.map((s) => s.whole)).toEqual([false, true]);
+  });
+
+  it('within a sentence or in three is one, and so is one of which the beginning is the new', () => {
+    const [head, tail] = ['The cat sat', ' on the mat.'];
+    const within = [passage('a', [0], [same(head), removed(tail)]), written('a', [1], tail.trim())];
+    expect(group(changes(within)).map((c) => c.kind)).toEqual(['divided']);
+    const three = [
+      passage('a', [0], [same(first), removed(`${second} ${third}`)]),
+      written('a', [1], second),
+      written('a', [2], third),
+      written('a', [3], 'Something of another kind, and new.'),
+    ];
+    const found = group(changes(three));
+    expect(found.map((c) => [c.kind, c.stretches.length])).toEqual([
+      ['divided', 3],
+      ['added', 1],
+    ]);
+    const before = [written('a', [0], first), passage('a', [1], [removed(first), same(second)])];
+    expect(group(changes(before)).map((c) => c.kind)).toEqual(['divided']);
+    expect(group(changes(before), { unit: 'paragraph' }).map((c) => c.kind)).toEqual(['divided']);
+  });
+
+  it('is none where the new paragraph has other words, or does not stand beside it', () => {
+    const cut = passage('a', [0], [same(first), removed(second)]);
+    for (const other of [written('a', [1], third), written('a', [3], second)]) {
+      const kinds = group(changes([cut, other])).map((c) => c.kind);
+      expect(kinds).not.toContain('divided');
+      expect(kinds).toHaveLength(2);
+    }
+  });
+
+  it('and one that was joined to another is one change as well', () => {
+    const joined = [passage('a', [0], [same(first), added(second)]), deleted('a', [1], second)];
+    const [one, ...rest] = group(changes(joined));
+    expect([one.kind, rest.length]).toEqual(['joined', 0]);
+    expect(shown(one)).toBe(`[${second}] | {${second}}`);
+  });
+});
+
+describe('an image', () => {
+  const image = (block: string, status: 'added' | 'removed', width = 60): ObjectChange => ({
+    place: { element: 'a', part: 'body', path: [2] },
+    block,
+    kind: 'figure',
+    status,
+    [status === 'added' ? 'after' : 'before']: { id: 'f', width },
+    by: 'bo',
+  });
+
+  it('that was taken out and is there again as it was is no change', () => {
+    const again = [image('1:1', 'removed'), image('2:1', 'added')];
+    expect(group(changes([], { objects: again }))).toEqual([]);
+    const other = [image('1:1', 'removed'), image('2:1', 'added', 80)];
+    expect(group(changes([], { objects: other }))).toHaveLength(2);
+  });
+});
+
 describe('a paragraph moved', () => {
   it('is one change, from where it was to where it is', () => {
     const text = 'The wrath of Achilles is the subject of the poem, and it is sung by the Muse.';
