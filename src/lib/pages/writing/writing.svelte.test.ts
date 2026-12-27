@@ -695,3 +695,47 @@ describe('a box that has no text', () => {
     ]);
   });
 });
+
+describe('the kind of a paragraph', () => {
+  it('is the first row of its panel, and is given to all that are marked, in one step of undo', async () => {
+    const { click, editor, settled, target, project, one } = await setUp();
+    const row = () => target.querySelector<HTMLElement>('[data-row="kind"] button');
+    const kinds = () =>
+      project.blocksOf(one).map((block) => block.kind === 'paragraph' && block.name);
+    await click(1, ...FIRST);
+    expect(row()).toBeNull();
+    await click(1, ...FIRST);
+    expect(row()!.textContent!.trim()).toBe('Text');
+    const applies = target.querySelector('[data-holds]')!;
+    expect(row()!.compareDocumentPosition(applies) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const v = editor();
+    const marked = TextSelection.create(v.state.doc, 6, v.state.doc.content.size - 5);
+    v.dispatch(v.state.tr.setSelection(marked));
+    await settled(30);
+    row()!.click();
+    await settled();
+    const items = menuState.current!.items as {
+      label: string;
+      shortcut?: string;
+      action(): void;
+    }[];
+    const quotation = items.find((item) => item.label === 'Quotation')!;
+    expect(quotation.shortcut).toBe("Ctrl+'");
+    quotation.action();
+    closeMenu();
+    await settled(30);
+    expect(kinds()).toEqual(['quote', 'quote']);
+    expect(row()!.textContent!.trim()).toBe('Quotation');
+    project.undo();
+    await settled(30);
+    expect(kinds()).toEqual(['text', 'text']);
+  });
+
+  it('is said of no name', async () => {
+    const { click, target, panel } = await setUp();
+    await click(1, 57, 46);
+    await click(1, 57, 46);
+    expect(panel().at(-1)).toBe('Heading');
+    expect(target.querySelector('[data-row="kind"]')).toBeNull();
+  });
+});

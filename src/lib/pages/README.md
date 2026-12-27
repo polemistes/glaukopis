@@ -207,7 +207,8 @@ text; what is on that is never put on the pages.
 
 `panel/Panel.svelte` is of what is taken, or of the document where nothing is (`Adjusting.now`), of
 several boxes, of words that are marked, or of a tie. From the top: the search; the way in, the name and what is told
-of it; its actions; *Applies to*, where what is said holds (`Place`); its settings; and *Layers*.
+of it; its actions; of a paragraph its *Kind*, which is its own wherever anything else holds, and is the menu that stands over
+the text (`editor/ParagraphKind.svelte`); *Applies to*, where what is said holds (`Place`); its settings; and *Layers*.
 
 The settings are those of `everything/`, and nowhere else is there a list of them. What is
 taken and is said otherwise than in the design has rows of its own before them: the design of a page

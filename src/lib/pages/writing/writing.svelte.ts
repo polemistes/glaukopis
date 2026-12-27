@@ -242,6 +242,20 @@ export class Writing implements Writer, Follows {
     return isLine(this.part) ? this.part : null;
   }
 
+  /**
+   * The text whose paragraphs can be given a kind, those that are marked or the one that the cursor is in, with its
+   * element: another each time that may be another. Nothing in a name, a note or a line that a box prints itself, nor over several texts.
+   */
+  get paragraphs(): { view: EditorView; element: string } | null {
+    void this.moves;
+    void this.made;
+    const { part } = this;
+    const view = this.#track?.view;
+    if (!view || view.isDestroyed || part?.part !== 'body' || this.#noted || this.across)
+      return null;
+    return { view, element: part.element };
+  }
+
   /** Whether it is a note that is written in: the cursor is then in its panel, and not on the page. */
   get inNote(): boolean {
     return !!this.#noted;

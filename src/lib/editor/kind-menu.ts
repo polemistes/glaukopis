@@ -45,7 +45,7 @@ import {
   specOf,
   type KindGroup,
 } from './base/kinds';
-import { editPassageKind, newPassageKind } from './own-kinds.svelte';
+import { editPassageKind, newPassageKind, ownKindsUi } from './own-kinds.svelte';
 
 /** The kinds at hand in a text of no project, a snippet's: the plain kinds, and points to tick. */
 const SNIPPET_KINDS: readonly string[] = [...PLAIN_KINDS, 'todo'];
@@ -108,6 +108,7 @@ export function changeOwn(project: Project | null, family: 'paragraph' | 'words'
       items: kinds.map((k) => ({
         label: k.name,
         icon: PenLine,
+        disabled: !ownKindsUi.has,
         action: () => editPassageKind(k.id, family),
       })),
     },
@@ -173,7 +174,11 @@ export function paragraphKinds(
 ): MenuItem[] {
   const own = ownOf(project, 'paragraph');
   // Read as it is given, since the kind may have been made after the menu was opened.
-  const give = (id: string) => run(setKind(id, ownOf(project, 'paragraph')), view);
+  const give = (id: string) => {
+    project?.checkpoint();
+    run(setKind(id, ownOf(project, 'paragraph')), view);
+    project?.checkpoint();
+  };
   const kind = kindOf(view.state);
   const mixed = kindsIn(view.state).length > 1;
   const at = project && element && project.node(element) ? element : null;
@@ -211,6 +216,7 @@ export function paragraphKinds(
           {
             label: t('editor-kinds-make'),
             icon: Plus,
+            disabled: !ownKindsUi.has,
             // The kind is put on the paragraphs that were selected when it is made.
             action: () => newPassageKind('paragraph', give),
           },

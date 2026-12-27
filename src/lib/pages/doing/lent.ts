@@ -66,4 +66,5 @@ export type Writes = Pick<
   | 'seen'
   | 'isOnMark'
   | 'takeLine'
+  | 'paragraphs'
 >;

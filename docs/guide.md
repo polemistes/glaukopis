@@ -1045,6 +1045,8 @@ indent, and any other kind has none. Paragraphs of one kind standing
 together — lines a verse, quoted paragraphs a quotation, items a list,
 lines of code a code block — are set as one where the document has a form
 for them; that is the document's business, and nothing you need to tend.
+On the pages, **Kind** is the first row beside them for a paragraph that you write
+in, or for several that are selected, with the same menu.
 
 **Ctrl+Alt** with a digit chooses a kind of paragraph without the menu, as in
 Word and Google Docs: **Ctrl+Alt+0** is always **Text**, and the other digits

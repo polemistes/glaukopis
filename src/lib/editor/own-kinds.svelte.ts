@@ -7,6 +7,8 @@
 import type { KindFamily } from '$lib/api/documents';
 
 class OwnKindsUi {
+  /** Whether the window has the dialog: that of the pages alone has not. */
+  has = $state(false);
   /**
    * A kind being made (`id` null) or changed, of a family; `apply`: what is
    * done with the id of a kind that is made, as putting it on the selection.

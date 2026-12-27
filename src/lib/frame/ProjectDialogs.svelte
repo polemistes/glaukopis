@@ -43,7 +43,9 @@
   let { focused, at, ongo }: Props = $props();
 
   // The dialog is of the project that is open: it goes with the view.
+  ownKindsUi.has = true;
   onDestroy(() => {
+    ownKindsUi.has = false;
     exportUi.close();
     bookletUi.close();
     shortUi.answer(false);

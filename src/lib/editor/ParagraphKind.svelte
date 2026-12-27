@@ -18,8 +18,8 @@
     project: Project | null;
     /** The element whose document says which kinds stand in the menu, and the key of each. */
     element: string | null;
-    /** What is selected in the text; nothing where there is no paragraph to give a kind. */
-    selection: ActiveSelection | null;
+    /** Where the paragraphs are selected, or the cursor is in one: another as that changes. Nothing where there is none to give a kind. */
+    selection: Pick<ActiveSelection, 'view'> | null;
     /** The icon of the kind in the place of its name. */
     little?: boolean;
     /** Pressed by a finger: larger, and the text keeps the cursor while the menu is open. */
@@ -121,7 +121,8 @@
   /* As the fields beside it are. */
   .kind.field {
     width: 100%;
-    max-width: 210px;
+    /* Beside its name, however long that of the kind is. */
+    max-width: 180px;
     padding: 0 8px 0 9px;
     border: 1px solid var(--line-strong);
     background: var(--paper-raised);

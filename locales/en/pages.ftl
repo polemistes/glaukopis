@@ -111,6 +111,9 @@ pages-pages-two = Pages { $first } and { $second }
 # What can be done with a line: the page ends after this line, and the text goes on on the next.
 pages-page-ends = Page ends here
     .also = page break, new page, next page
+# The first row of the panel for a paragraph: which kind it is of, as the menu over the text has them.
+pages-kind = Kind
+    .also = style, quotation, verse, list
 pages-thing-paragraph = Paragraph
 pages-thing-heading = Heading
 pages-thing-note = Note

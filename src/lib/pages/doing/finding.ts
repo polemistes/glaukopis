@@ -90,6 +90,7 @@ export type RowId =
   | 'shortCaption'
   | 'choices'
   | 'styles'
+  | 'kind'
   | 'kindBegins'
   | 'kindKey';
 export const ROWS: Readonly<Record<RowId, RowOf>> = {
@@ -156,6 +157,13 @@ export const ROWS: Readonly<Record<RowId, RowOf>> = {
     of: ['document'],
     css: '[data-group="styles"] button',
     group: 'styles',
+  },
+  kind: {
+    name: 'pages-kind',
+    of: ['paragraph'],
+    css: '[data-row="kind"]',
+    // Of what the writer has written, but for a name.
+    has: ({ way: { thing } }) => !!thing?.place.element && typeof thing.place.steps[0] === 'object',
   },
   kindBegins: {
     name: 'editor-kind-begins',

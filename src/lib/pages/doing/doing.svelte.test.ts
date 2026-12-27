@@ -336,6 +336,7 @@ async function setUp() {
       return written.inLine;
     },
     onward: () => null,
+    paragraphs: null,
     printed: { words: () => '', say: () => {}, fields: () => LINE_FIELDS },
     get empty() {
       return written.empty ? ({ page: 1, box: 'side' } as Writes['empty']) : null;

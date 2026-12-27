@@ -22,6 +22,7 @@
   import type { Leads } from '$lib/api/pages';
   import { kindSaid, sayKind } from '$lib/document/kinds-said';
   import { specOf } from '$lib/editor/base/kinds';
+  import ParagraphKind from '$lib/editor/ParagraphKind.svelte';
   import { t } from '$lib/i18n';
   import { keyLabel, kindKeys } from '$lib/shell/keys.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';
@@ -33,6 +34,7 @@
   import TypeRow from '../choosing/TypeRow.svelte';
   import { isNumberBox, offersContains } from '../boxes/contained';
   import NewTextsIn from '../boxes/NewTextsIn.svelte';
+  import Field from './Field.svelte';
   import AddPages from '../boxes/AddPages.svelte';
   import OnPages from '../boxes/OnPages.svelte';
   import Centre from '../moving/Centre.svelte';
@@ -157,6 +159,12 @@
       ? { id, said: kindSaid(about.project, about.at, id) }
       : null;
   });
+  /** The paragraph that is taken is written in, or several are: they can be given another kind. */
+  const paragraphs = $derived(
+    is === 'taken' && stepOf(now.way) === 'thing' && now.way.thing?.kind === 'text'
+      ? writing.paragraphs
+      : null,
+  );
   const kindTold = $derived(
     kind &&
       (beginsTold(beginsRead(kind.said.begins, about).value) ||
@@ -489,6 +497,18 @@
           <div class="groups">{@render others()}</div>
         </div>
       {:else if is === 'taken'}
+        {#if paragraphs}
+          <div class="kind">
+            <Field name={t('pages-kind')} row="kind">
+              <ParagraphKind
+                project={about.project}
+                element={paragraphs.element}
+                selection={paragraphs}
+                field
+              />
+            </Field>
+          </div>
+        {/if}
         {#if adjusting.place && (taking.taken || adjusting.places.length > 1)}
           <div class="applies">
             <span class="of">{t('doing-applies-to')}</span>
@@ -671,6 +691,9 @@
     flex: none;
     margin-inline-start: 4px;
     color: var(--ink-4);
+  }
+  .kind {
+    margin-bottom: 8px;
   }
   .applies {
     display: flex;
