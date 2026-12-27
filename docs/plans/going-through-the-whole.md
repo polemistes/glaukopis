@@ -1,5 +1,7 @@
 # Going through the whole program
 
+**Done, 2026-12-27.** What came of it: `what-the-trials-showed.md`. What of it is to be built the owner says.
+
 An instruction for a session that knows nothing of what was done before it, settled with the owner 2026-12-26. Much of the
 program has been changed in a short time. Now the code is reviewed, the interface is checked, and the program is tried on real
 tasks. **The owner is away and does not supervise.** Nothing here waits for an answer: what cannot be decided without the

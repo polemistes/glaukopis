@@ -32,14 +32,15 @@ way. Three things decide it:
 | 6b | What the pages lacked: eight things that the owner chose | `what-the-pages-lacked.md` | |
 | 6c | More that the owner chose of the doubts about the pages | `chosen-from-the-doubts.md` | 6b |
 | 7, put off | The other kinds of file, and a part printed alone | one that the owner makes later; what is known is below | |
-| 8 | The whole gone through: trials with real publications, the code, the interface | `going-through-the-whole.md` | |
+| 8, done | The whole gone through: trials with real publications, the code, the interface | `going-through-the-whole.md` | |
 | 9, built | What the owner chose of what the trials showed | `chosen-from-the-trials.md` | |
 | 10 | The translations, and the owner's own trial | | |
 
 - **5 is done**: the owner has tried it (2026-12-26). **6 is built** the same day, and goes into `main` when
   the owner has tried it.
-- **6b and 6c are built** (2026-12-26), and wait for the owner to try them. So is **9** (2026-12-27). Of **8** the trials and the review of the
-  code are done, and the interface is being checked.
+- **6b and 6c are built** (2026-12-26), and wait for the owner to try them, and so does **9** (2026-12-27).
+- **8 is done** (2026-12-27). What there is to choose about after it, 33 to 92, stands in the last part of `what-the-trials-showed.md`,
+  and waits for the owner.
 - **7 is put off to a plan of its own, which the owner makes later** (2026-12-26). Nothing of it is begun before the owner says so,
   and 8 does not wait for it.
 

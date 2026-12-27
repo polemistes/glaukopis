@@ -1,6 +1,9 @@
 # What the trials showed
 
-**The owner said yes to all of it, 1 to 32, on 2026-12-27.** How it is built: `chosen-from-the-trials.md`.
+**The owner said yes to all of it, 1 to 32, on 2026-12-27**, and it is built: `chosen-from-the-trials.md`.
+
+**New since then are the last two parts, 6 and 7**: what was mended as the code was reviewed and the interface checked, and
+what there is to choose about now, 33 to 92.
 
 Nine publications were made, each twice: from nothing, and from a document type. All eighteen became finished PDFs, and
 what their makers praised most was the pages themselves. Little that they wanted was missing. What cost them time was
@@ -10,8 +13,7 @@ the others rename, move or widen what is there. Some sixty bugs were mended on t
 
 The makers were agents who saw images and pressed by coordinates, and the second time they knew the program. So I have
 weighed how often a thing was met, not the minutes. I have looked for each thing in the mended program. The costs are my
-estimates. Nothing is built. The code is still being reviewed, and the interface is checked after that: what comes of it
-is added here at the end.
+estimates. Parts 1 to 5 stand as they were handed over, before any of it was built.
 
 ## 1. The proposed changes
 
@@ -343,3 +345,183 @@ On this computer only. Beside each PDF are its `wish.md`, `log.md`, `assessment.
 - `/home/proteus/koding/glaukopis/e2e/output/trials/monograph-type/monograph-type.pdf`
 - `/home/proteus/koding/glaukopis/e2e/output/trials/collection-nothing/collection-nothing.pdf`
 - `/home/proteus/koding/glaukopis/e2e/output/trials/collection-type/collection-type.pdf`
+
+## 6. What was mended after that
+
+The code was read in four rounds: 212 faults were found, and all are mended. Then the interface was gone through in nine
+parts. Some 1,700 actions and settings were listed from the code. Most were tried in the real program, others rest on the
+scripts that drive it, and some were not tried: the lists in `e2e/output/interface/<part>/list.md` say which. The windows
+were looked at as images, nearly all of them small, in light and in dark. The guide was followed. Some 220 faults more
+were mended.
+
+Not tried here: the system's own windows for printing and for files, a phone in the hand, what asks a server, the image
+grab over a real screen, and some twenty-five dialogs by the keyboard alone. Here are the faults you may have met.
+
+**What could be lost**
+
+- A document that could not be written to the disk was closed all the same, and its changes were gone.
+- After a damaged record, nothing written later was read again.
+- What waited for the Inbox was taken off the disk before a document was made of it.
+- A moment in the history that was gone could be chosen, and *Bring back* emptied the document.
+- What was brought back by undo had lost its comments and what was adjusted by hand; so had a copy.
+- Elements dragged or cut between two documents: what was written meanwhile was lost, and undo gave them back in one.
+- Words dragged from one element into another stood in both.
+- *Make into a note* threw away the notes in the words. Splitting an image deleted what stood under it.
+- What was written in *Document properties*, in a field of a panel or in a reference with a key that was refused.
+- Notes of a Rich Text file. A `references.bib` in a folder one exported Org to.
+- *Delete* on the pages, pressed again, took the main text of the next page.
+
+**What was printed wrong**
+
+- Names and places in English titles were put into small letters, and a crossref lost its book.
+- A full stop, a quotation mark or a French space beside a citation went astray.
+- Notes of a text box were printed nowhere, notes went to the next page, and text was printed over a small table.
+- Page numbers of tables beside each other, and of what stands in a caption, were wrong or a question mark.
+- Cross-references in a copy pointed to the original.
+- A draft note was printed in the contents.
+- Another design for *Every page like this* was lost, or went to the wrong pages.
+- What was said of a word that was clicked twice, after a note, went to the wrong letters.
+- A Norwegian text was divided by English rules after *As the document* was chosen as its language.
+- Numbered lists, notes and captions in Word, Writer, web pages and e-books.
+
+**What did nothing**
+
+- *Reject* for a row, a column, a paragraph, a citation. *Accept* that never ended.
+- A dictionary, or a word added in another window, until the program was started again.
+- Alignment and other rows of a page number and a header, and *Begins*, *Name shown* and *After …* at a heading. Some
+  twenty rows that can do nothing are grey now.
+- The menus over the text while a note was written. The first press on a citation.
+- The arrows, past a table that is first or last. Alt+Enter and the arrows in a diagram one had come to by its button.
+- *Go to what it refers to*, where that was folded away.
+
+**What was in the way**
+
+- After a press beside an open citation, what one typed went nowhere.
+- Keys acted on the document behind a window; Ctrl+Z in the lists undid in the text.
+- Two windows: a document deleted in one was written in in the other, and a field was overwritten by it.
+- Text jumped as a menu closed, or as one pressed at an empty paragraph or a table.
+- Names cut off, lists of the system's own, windows that did not fit when small, and what could not be read in the dark.
+- By the keyboard alone, many places could not be reached or were left without a cursor. **F6** and **Shift+F6** go
+  between the parts of the window now. You had not asked for that key: say if you want another.
+
+## 7. What you can choose about now
+
+Those who mended and checked left these to you. Nothing here is built. The numbers go on from 32, and the groups are
+there so that you can say yes to a whole one. What comes first is what I propose, and after it how it is today. Each is
+small, some minutes to two hours, unless it says otherwise. I advise yes to all in A to G.
+
+### A. Nothing is lost by a wrong press
+
+33. A press beside a window in which something is written does nothing, as in the form of a reference. For a label, a
+    style and a date it throws away what was written.
+34. A scan that is being read is stopped by *Cancel* and Escape alone. A press beside the window stops it too, and half
+    an hour can be lost.
+35. A chapter that is moved to another document takes its comments along. They are gone from both.
+36. Undo goes to the place of what was undone. It can be out of view.
+37. Making an element and naming it is one step of undo. Ctrl+Z leaves an *Untitled* one. (half a day)
+38. *Ignore in this document* can be taken back, where *My words* are. Today it is for ever.
+39. What the Inbox cannot read is said. It is set aside without a word.
+40. *Reject* brings back an image, an equation or a table that was taken out. A paragraph that was divided is one
+    change, not two. An added element is called by its name. (a day)
+
+### B. One thing, one name
+
+41. *Map* stands for a document or a diagram in ten places: *Show the whole map*, *Make the map*, *A map of all
+    references…*.
+42. Two names for one thing, or one for two: *Email* and *E-mail*, *Description* and *Alt text*, *Import its text* and
+    *Import the text*; *Label*, of an element and of an association; *Not printed*, twice in the menu of an element; of a
+    paragraph two *Background*, of a page two *Size*.
+43. A file that is added to the Inbox is called as the file. It gets the time as its name.
+44. When a server cannot be reached, that is said, without *network:* and the words of the system.
+
+### C. One thing, one way
+
+45. Lists to choose from look alike everywhere. Some are the system's own, grey, and cut a name in the middle of a
+    letter.
+46. A reference has one menu, in the list and in its pane, and the eight buttons beside each of its files go into a menu.
+    (half a day)
+47. A right click on one name in the outline has its menu, as in the text and in the diagram.
+48. Ctrl+C in the list of files, Ctrl+Y in the list of documents, and Escape in the window of a reference style do as
+    elsewhere.
+49. The search over the list of documents stays in view as the list is scrolled.
+50. The fields of a contributor stand on two lines, so that a name and an ORCID can be read.
+51. What a narrow side has no room for goes into *More*: *Insert* over the text, *Levels*, *Add* and *Actions and
+    settings* over the pages. They cannot be reached there. The outline is put away where the text would have room for a
+    letter or two. (half a day)
+52. `@` in code is left alone.
+53. A card without a name says *Untitled*. A surface with nothing in view after its side was made narrower shows all.
+
+### D. References and notes
+
+54. *Language*, in a reference style, does nothing: the document's always holds. Take it away.
+55. A button at the title of a reference puts an English title into small letters, as APA, IEEE and Harvard want it. It is
+    printed as it is written.
+56. The same work can be cited twice in one citation: *(Nagy 1979, 12; Lord 1960; Nagy 1979, 90)*.
+57. Bold and italics hold for a citation and a formula, as for a cross-reference.
+58. The limit of words counts the notes where the journal does. The type says which.
+59. An Org file that is brought in again asks only about works in which something differs. A work it cites that you do not
+    have is a loose citation, as from Markdown; which one it was is seen nowhere now. (half a day)
+
+### E. The pages
+
+60. In a preface, *Figure .1* is *Figure 1*. (half a day)
+61. The text shows the sign that a list has on the pages, and lists of your own kinds have one there. (some work)
+62. *Placed from* another edge leaves a box where it is and changes the numbers. The box moves.
+63. *+* and *−* for several boxes give each a little more than it has. All get the number of the one selected.
+64. A line of *Layers* that is pressed brings its box into view. A copy of an element with a box lies a little aside.
+65. The margins at a fold hold a box that is dragged, as other margins do. *Add page* works on an empty page too.
+66. A page that lies is turned on the sheet as it is printed. It is made smaller.
+67. *All pages* keeps the page in the middle as the window is made wider.
+68. What a PDF is made for, and *The printer prints*, have their names over them.
+69. *Every Text paragraph* is called *All text*, since headings, captions, lists and notes go along where they say nothing
+    themselves.
+70. Rows that wait for another are grey until then: under *Drop cap*, under *Hyphenation*, *Endnotes heading*. So is
+    *Width of the letters* where the font has one width, as all that come with Glaukopis have.
+71. *Shown*, turned off at the number of a page, leaves an empty box there, so that it can be turned on again. (some work)
+72. *Page numbers…* in the menu of an element shows what is so, not only what was said there. *Name shown*, with *Only here*,
+    holds for that heading, and not for all in its element. (half a day)
+73. The colours of a document type have names as the others have. They are *ink*, *shade* and *veil*, in every language.
+
+### F. The diagram
+
+74. An association between two boxes that stand close goes round them. It is a short dash. (half a day)
+75. The card of a comment lies over the boxes beside it.
+76. The document of translation opens as text, not as a diagram of three thousand elements.
+
+### G. The keyboard
+
+77. *Copy to surface*, in the menu of a document and an element. Only dragging does it.
+78. Enter, after *Add › Text box*, puts one in the middle of the page. Pages change places in *All pages* by Alt and the
+    arrows.
+79. The first line of a menu that a key opened is marked.
+
+### H. Questions
+
+80. Do you want *Alt*, held while one drags, to let go of all edges and margins?
+81. Is a Word file that is dragged from the list *Files* onto a chapter to go into it, as one from the desktop does?
+82. Greek in all capitals: with accents and breathings, as now, or without, as in most books?
+83. *Page numbers* has its own *Applies to*, which takes what was set along to a narrower choice too. The same rule as
+    elsewhere?
+84. What is counted in several texts goes by the pages there, and by the tree where one writes, so that the two can say
+    different numbers. As it is, or the tree in both?
+85. An image that is drawn beside the text goes into the text, a pasted one gets a box. As it is, or one rule?
+86. *All Header and footer* holds for one header alone where its box says the setting itself. Should the row say so, or
+    the setting go to all?
+87. *Landscape* in *Pages* of the document?
+88. *Title*, *Address* and *Phone* in *Your details* are used by nothing. Take them away, or use them in the letter?
+89. *Import from Zotero…* looks for a library and copies it as the window opens. Should it ask first?
+90. Romanian and Bosnian are not divided. May I look at the rules there are for Romanian, and use the Croatian for
+    Bosnian?
+91. May these go: `CLAUDE-all.md`; the two old documents of Snippets that are still synchronized; the way to take a
+    dictionary from a file, which no button asks for; `target/copies/e2e28` and `pkg-0.3.3-8`; the agents' working copies
+    of these days?
+92. The plugin for Firefox must be given out anew for one mend, the headings of a page that is sent whole. When?
+
+### Left as it is, unless you want it otherwise
+
+A clone that is moved without its original comes empty. The message after *Delete* goes at the next letter. The notes of
+a text box anchored to its line stand in the box. A note in the head of a table is printed on the first page alone. A
+change of a paragraph's kind is not in the review. In French the sign of a note stands after the punctuation. Tabs from
+a Word file are spaces. A file for Word has one header for all of the text. The lists of references and files have no
+undo. Ctrl+A in a PDF takes the pages near the view. A list that is pasted as text has Org's marks. An image keeps its
+form when it is drawn over a whole page.
