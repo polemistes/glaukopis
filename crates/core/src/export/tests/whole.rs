@@ -2061,7 +2061,7 @@ fn a_list_with_numbers_is_as_deep_as_there_are_lists_with_numbers_over_it_as_on_
     let (content, styles) = (unzip(&odt, "content.xml"), unzip(&odt, "styles.xml"));
     let list = said(&content[..at(&content, "First with numbers.")], "<text:list text:style-name=\"");
     assert_eq!(list, said(&content[..at(&content, "Second with numbers.")], "<text:list text:style-name=\""));
-    let style = &styles[at(&styles, &format!("style:name=\"{list}\">"))..];
+    let style = &styles[at(&styles, &format!("style:name=\"{list}\""))..];
     let formats: Vec<&str> =
         style.split("style:num-format=\"").skip(1).take(3).map(|s| s.split('"').next().unwrap()).collect();
     assert_eq!(formats, ["1", "1", "a"], "{list}");
