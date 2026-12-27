@@ -205,6 +205,16 @@ describe('elements carried from one project to another', () => {
     expect(to.tree().children.get(PROJECT)).toEqual([x, y]);
   });
 
+  it('go with what was written in them while the other project was being opened', async () => {
+    const { from, to, a } = two();
+    await sendElements(from, [a], { project: 'odyssey' }, true, async () => {
+      from.setTitle(a, 'Achilles, son of Peleus');
+      return { project: to, close: async () => {} };
+    });
+    expect(titles(to, to.tree().children.get(PROJECT) ?? [])).toContain('Achilles, son of Peleus');
+    expect(from.node(a)).toBeUndefined();
+  });
+
   it('do not go where there is no element to take them', () => {
     const { from, to, a } = two();
     expect(carryAcross(from, [a], to, { under: 'gone' }, true)).toEqual([]);

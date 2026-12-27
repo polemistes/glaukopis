@@ -8,14 +8,16 @@
  * pasted there after the one they came from is closed.
  *
  * Elements cut are held as those copied are, and stay where they are until
- * they are pasted: then they are moved, in the project they came from, as one
- * step that one undo takes back; in another, they are made there and taken
- * away from the one they came from. What was cut is pasted once.
+ * they are pasted, to be written in as before: then they are moved, in the
+ * project they came from, as one step that one undo takes back; in another,
+ * they are made there as they are by then, and taken away from the one they
+ * came from. What was cut is pasted once.
  */
 
 import { t } from '$lib/i18n';
 import { notifyError } from '$lib/ui/toast.svelte';
 import {
+  asProjectCloses,
   lastStep,
   openProjectId,
   openedHere,
@@ -81,6 +83,22 @@ export function cutElements(project: Project, ids: string[]): number {
   return copyElements(project, ids, true);
 }
 
+/**
+ * What was cut, as it is where it stands: it is moved from there with what
+ * was written in it since it was cut, and what was deleted since is not moved.
+ * Where nothing of it is there any more, it is what it was when it was cut.
+ */
+function asItStands(held: Held, there: Project | undefined): Held {
+  const ids = there && !there.closed ? held.ids.filter((id) => there.node(id)) : [];
+  return ids.length ? { ...held, ids, portable: portable(there!, ids, held.from) } : held;
+}
+
+// The project it was cut from is closed: what it is then is what is pasted in another.
+asProjectCloses((project) => {
+  const held = clipboard.held;
+  if (held?.cut && held.project === project) clipboard.held = asItStands(held, project);
+});
+
 /** Whether an element is held as cut, to be shown so. */
 export function isCut(project: Project, id: string): boolean {
   const held = clipboard.held;
@@ -129,6 +147,8 @@ function pasteCut(held: Held, project: Project, place: Place): string[] {
   // pasted somewhere else, and the caller says why nothing moved.
   if (pastesUnderItself(project, place.under)) return [];
   clipboard.held = null;
+  const beside = held.from ? openedHere(held.from) : undefined;
+  held = asItStands(held, held.project === project ? project : beside);
   if (asCopies(held, project)) {
     return project.move(held.ids, place.under, undefined, { pos: place.pos ?? null });
   }
@@ -140,7 +160,6 @@ function pasteCut(held: Held, project: Project, place: Place): string[] {
     const ids = held.ids;
     // Where the project they came from is open beside, the two steps are
     // one, as for a drag: undone in either, the elements are in the other.
-    const beside = openedHere(from);
     if (beside && beside !== project) removeCarried(project, lastStep(project), beside, ids);
     else
       void writeElsewhere(from, (there) => there.remove(ids)).catch((error) =>

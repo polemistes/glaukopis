@@ -7,6 +7,7 @@ import {
   pasteElements,
   pastesUnderItself,
 } from './clipboard.svelte';
+import { closedHere, openHere } from '$lib/projects/elsewhere';
 import { Project } from './model/project.svelte';
 import { PROJECT } from './model/types';
 
@@ -38,6 +39,40 @@ describe('elements cut', () => {
     // One undo takes it back where it was.
     p.undo();
     expect(p.tree().children.get(one)).toEqual([a]);
+  });
+
+  it('go to another project as they are when they are pasted, with what was written in them since', () => {
+    const from = new Project(null);
+    from.begin('Iliad');
+    const chapter = from.addChild(PROJECT, { title: 'Achilles', body: 'Sing' })!;
+    const to = new Project(null);
+    to.begin('Odyssey');
+    openHere('iliad', from);
+    openHere('odyssey', to);
+    cutElements(from, [chapter]);
+    from.setTitle(chapter, 'Achilles, son of Peleus');
+    from.addChild(chapter, { title: 'Thetis' });
+    const [made] = pasteElements(to, { under: PROJECT });
+    expect(to.node(made)?.title).toBe('Achilles, son of Peleus');
+    expect((to.tree().children.get(made) ?? []).map((id) => to.node(id)?.title)).toEqual([
+      'Thetis',
+    ]);
+    expect(from.node(chapter)).toBeUndefined();
+    closedHere('iliad');
+    closedHere('odyssey');
+  });
+
+  it('are pasted without those that were deleted since they were cut', () => {
+    const p = new Project(null);
+    p.begin('Iliad');
+    const [one, a, b] = ['One', 'Achilles', 'Briseis'].map((title) =>
+      p.addChild(PROJECT, { title })!,
+    );
+    cutElements(p, [a, b]);
+    p.remove([a]);
+    expect(pasteElements(p, { under: one })).toEqual([b]);
+    expect(p.tree().children.get(PROJECT)).toEqual([one]);
+    expect(p.tree().children.get(one)).toEqual([b]);
   });
 
   it('are pasted where they are asked to go, and not under themselves', () => {

@@ -5401,8 +5401,8 @@ consumed by the writing:
   chosen, without its having to be open, and **Show** in the message that
   follows opens it. Or copy them with **Ctrl+C** in the diagram, open the
   other document, and paste them with **Ctrl+V**. Cut them with **Ctrl+X**
-  instead, and they move: they stay where they are until they are pasted,
-  and within the document the move is one step, which one **Ctrl+Z** takes
+  instead, and they move: they stay where they are until they are pasted, and
+  take with them what you write in them until then; within the document the move is one step, which one **Ctrl+Z** takes
   back. **Cut**, **Copy** and **Paste under it** are in the menu of an
   element, in the diagram and in the text, and **Paste here** in the menu of
   the diagram's background, which puts what is pasted under the element in

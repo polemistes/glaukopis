@@ -38,9 +38,19 @@ export function openHere(id: string, project: Project) {
 /** Those who wait for a project open in the view to be closed: see `goneHere`. */
 const waiting = new Map<string, Set<() => void>>();
 
+/** Those who are told of a project that is closed, while it can still be read. */
+const closing = new Set<(project: Project) => void>();
+
+/** Has a project in the view be read once more as it is closed: for what was cut in it, which is pasted after. */
+export function asProjectCloses(read: (project: Project) => void) {
+  closing.add(read);
+}
+
 /** A project open in the view is closed; another opened since under the same id is left. */
 export function closedHere(id: string, project?: Project) {
-  if (project && open.get(id) !== project) return;
+  const there = open.get(id);
+  if (project && there !== project) return;
+  if (there && !there.closed) for (const read of closing) read(there);
   open.delete(id);
   for (const told of waiting.get(id) ?? []) told();
   waiting.delete(id);
