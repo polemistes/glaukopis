@@ -10,9 +10,8 @@
    * They act on the text that has the cursor; while the side shows no text
    * they are disabled, not hidden, so that the bar does not shift.
    *
-   * The kind menu shows the kinds written together with the run the cursor
-   * is in, then the kinds at hand, then the whole catalogue under "More…",
-   * and at its foot names the design that sets them. The bar that
+   * The menu of the kinds of paragraph is a component of its own
+   * (`ParagraphKind.svelte`), since it stands beside the pages too. The bar that
    * appears over a selection does the same as the marks for what is
    * selected; the keys do it without either.
    *
@@ -28,18 +27,13 @@
    * place adds at its end; More holds the other menus, each as a submenu.
    */
   import type { Snippet } from 'svelte';
-  import AlignLeft from '@lucide/svelte/icons/align-left';
   import ArrowRightToLine from '@lucide/svelte/icons/arrow-right-to-line';
   import Bold from '@lucide/svelte/icons/bold';
-  import BookType from '@lucide/svelte/icons/book-type';
   import Brackets from '@lucide/svelte/icons/brackets';
-  import Captions from '@lucide/svelte/icons/captions';
   import ChevronDown from '@lucide/svelte/icons/chevron-down';
-  import Clapperboard from '@lucide/svelte/icons/clapperboard';
   import Code from '@lucide/svelte/icons/code';
   import Columns2 from '@lucide/svelte/icons/columns-2';
   import Columns3 from '@lucide/svelte/icons/columns-3';
-  import Drama from '@lucide/svelte/icons/drama';
   import Ellipsis from '@lucide/svelte/icons/ellipsis';
   import FileMinus from '@lucide/svelte/icons/file-minus';
   import Highlighter from '@lucide/svelte/icons/highlighter';
@@ -47,18 +41,13 @@
   import Italic from '@lucide/svelte/icons/italic';
   import Languages from '@lucide/svelte/icons/languages';
   import Link2 from '@lucide/svelte/icons/link-2';
-  import List from '@lucide/svelte/icons/list';
-  import ListOrdered from '@lucide/svelte/icons/list-ordered';
   import MessageSquare from '@lucide/svelte/icons/message-square';
   import Milestone from '@lucide/svelte/icons/milestone';
-  import Pencil from '@lucide/svelte/icons/pencil';
-  import PenLine from '@lucide/svelte/icons/pen-line';
   import Pilcrow from '@lucide/svelte/icons/pilcrow';
   import Plus from '@lucide/svelte/icons/plus';
   import Quote from '@lucide/svelte/icons/quote';
   import Sheet from '@lucide/svelte/icons/sheet';
   import Sigma from '@lucide/svelte/icons/sigma';
-  import Palette from '@lucide/svelte/icons/palette';
   import SpellCheck from '@lucide/svelte/icons/spell-check';
   import SquareFunction from '@lucide/svelte/icons/square-function';
   import StickyNote from '@lucide/svelte/icons/sticky-note';
@@ -67,34 +56,28 @@
   import Superscript from '@lucide/svelte/icons/superscript';
   import Table from '@lucide/svelte/icons/table';
   import Tag from '@lucide/svelte/icons/tag';
-  import TextQuote from '@lucide/svelte/icons/text-quote';
   import Target from '@lucide/svelte/icons/target';
   import Type from '@lucide/svelte/icons/type';
   import Underline from '@lucide/svelte/icons/underline';
   import WholeWord from '@lucide/svelte/icons/whole-word';
-  import type { Command } from 'prosemirror-state';
   import type { EditorView } from 'prosemirror-view';
   import { selectedPassage } from '$lib/comments/marks';
   import { commentsUi } from '$lib/comments/ui.svelte';
   import { languageName, newTextLanguage, t, TEXT_LANGUAGES } from '$lib/i18n';
-  import { keysFor, kindKeys as keysOfDigit } from '$lib/shell/keys.svelte';
+  import { keysFor } from '$lib/shell/keys.svelte';
   import { fieldItems } from '$lib/figures/field-view.svelte';
   import { showPictures } from '$lib/figures/images.svelte';
   import { documents } from '$lib/document/documents.svelte';
-  import { kindKeysAt, menuSaid } from '$lib/document/kinds-said';
   import { insertPartItems } from '$lib/document/adding-parts';
   import { panes } from '$lib/sides/panes.svelte';
-  import { openProjects } from '$lib/opened/open-projects.svelte';
-  import { lookOfKind } from '$lib/sides/looks';
   import type { Project } from '$lib/project/model/project.svelte';
-  import { PROJECT, type PassageKindRecord } from '$lib/project/model/types';
+  import { PROJECT } from '$lib/project/model/types';
   import { spellingRowItems } from '$lib/spelling/row-menu';
   import { spelling } from '$lib/spelling/spelling.svelte';
   import { settings } from '$lib/state/settings.svelte';
   import { askForTable, chooseTable } from '$lib/tables/ask';
   import { openMenu, type MenuItem } from '$lib/ui/menu.svelte';
   import { tooltip } from '$lib/ui/tooltip';
-  import { runAt } from './brackets';
   import {
     insertBreak,
     insertEquation,
@@ -102,33 +85,21 @@
     insertFootnote,
     insertMath,
     kindMarkOf,
-    kindOf,
-    kindsIn,
     languageOf,
-    setKind,
     setLanguage,
     toggle,
     toggleKind,
   } from './base/commands';
-  import {
-    digitOfKind,
-    fellowsOf,
-    GROUPS,
-    groupOf,
-    inHand,
-    kindKeysOf,
-    PLAIN_KINDS,
-    specOf,
-    WORD_KINDS,
-    type KindGroup,
-  } from './base/kinds';
+  import { specOf, WORD_KINDS } from './base/kinds';
   import LanguageDialog from './LanguageDialog.svelte';
-  import { editPassageKind, newPassageKind } from './own-kinds.svelte';
+  import { newPassageKind } from './own-kinds.svelte';
   import { targetsAt, toggleTarget } from './base/targets';
   import { editorUi, hooksOf } from './base/ui.svelte';
   import { askRefMark } from './refmarks';
   import { groundAt, groundItems, groundsOpenedIn, toggleGround } from './ground';
   import { insertParallel } from './parallel';
+  import { changeOwn, iconOf, lookItems, nameOf, run } from './kind-menu';
+  import ParagraphKind from './ParagraphKind.svelte';
   import { insertTab } from './spaces';
 
   interface Props {
@@ -199,11 +170,6 @@
     openMenu(event.currentTarget as HTMLElement, items, { align: 'start', keepFocus: finger });
   }
 
-  /** The kinds at hand in a text of no project, a snippet's: the plain kinds, and points to tick. */
-  const SNIPPET_KINDS: readonly string[] = [...PLAIN_KINDS, 'todo'];
-
-  const NO_KINDS: PassageKindRecord[] = [];
-
   const s = $derived.by(() => {
     if (disabled) return null;
     const selection = editorUi.selection;
@@ -214,24 +180,14 @@
   });
   const body = $derived(s?.kind === 'body');
   const name = $derived(s?.kind === 'title');
-  /** The kinds of the writer's own: those of the project, none where there is no project. */
-  const ownKinds = $derived(project?.passageKinds ?? NO_KINDS);
-  /** The kinds of paragraph of the writer's own, as much as the shape of a text needs of them. */
-  const own = $derived(ownKinds.filter((k) => k.family === 'paragraph'));
-  /** The id of the kind of paragraph the cursor is in, or that the selection begins in. */
-  const kind = $derived(s && body ? kindOf(s.view.state) : 'text');
-  /** Whether the selection runs over paragraphs of more kinds than one. */
-  const mixed = $derived(s && body ? kindsIn(s.view.state).length > 1 : false);
-  /** What the kind is called: by the catalogue, or by the writer; or "Mixed". */
-  const kindLabel = $derived(mixed ? t('editor-kinds-mixed') : nameOf(kind));
   /** The kind of words at the cursor, or the first in what is selected. */
   const wordKind = $derived(s ? kindMarkOf(s.view.state) : null);
   /** What the button of the words kind says: the kind at the cursor, foreign words with their language; else the menu's name. */
   const wordsLabel = $derived(
     wordKind
       ? wordKind.name === 'foreign' && wordKind.lang
-        ? `${nameOf('foreign')}: ${languageName(wordKind.lang)}`
-        : nameOf(wordKind.name)
+        ? `${nameOf(project, 'foreign')}: ${languageName(wordKind.lang)}`
+        : nameOf(project, wordKind.name)
       : t('editor-words-kind'),
   );
   /** The language of the passage at the cursor, or the first in what is selected, where it has one of its own. */
@@ -293,55 +249,8 @@
   $effect(() => {
     if (project) documents.load();
   });
-  // The kinds Ctrl+Alt with a digit gives in the document of the element, for the menu to show.
-  const kindKeys = $derived(
-    kindKeysOf(project && element && ofDocument ? kindKeysAt(project, element) : null, ownKinds),
-  );
-  // The kinds that are said there to stand in the menu, or not to.
-  const inMenu = $derived(project && element && ofDocument ? menuSaid(project, element) : {});
-  const ownParagraphs = $derived(ownKinds.filter((k) => k.family === 'paragraph'));
-  const ownWords = $derived(ownKinds.filter((k) => k.family === 'words'));
-
-  /** The icons of the kinds: by id for the plain kinds and the lines of verse, by group for the rest. */
-  const ICONS: Record<string, typeof Pilcrow> = {
-    text: Pilcrow,
-    quote: TextQuote,
-    item: List,
-    numbered: ListOrdered,
-    line: AlignLeft,
-    speaker: Drama,
-    direction: Drama,
-    foreign: Languages,
-    title: BookType,
-    term: Tag,
-    mention: Quote,
-    'caption-number': Captions,
-    highlight: Highlighter,
-  };
-  const GROUP_ICONS: Record<KindGroup, typeof Pilcrow> = {
-    text: Pilcrow,
-    quotation: TextQuote,
-    verse: AlignLeft,
-    script: Clapperboard,
-    list: List,
-    more: Type,
-    words: WholeWord,
-  };
-  function iconOf(id: string): typeof Pilcrow {
-    const spec = specOf(id);
-    return spec ? (ICONS[spec.id] ?? GROUP_ICONS[groupOf(spec.id)]) : PenLine;
-  }
-
-  /** The name of a kind, of the catalogue or the writer's own. */
-  function nameOf(id: string): string {
-    return specOf(id)?.label() ?? project?.passageKind(id)?.name ?? id;
-  }
-
-  /** Whether a kind is set from the kind menu: a kind of paragraph, not a kind of words. */
-  function ofParagraphs(id: string): boolean {
-    const spec = specOf(id);
-    return spec ? spec.family === 'paragraph' : project?.passageKind(id)?.family === 'paragraph';
-  }
+  /** The kinds of words of the writer's own: none where there is no project. */
+  const ownWords = $derived((project?.passageKinds ?? []).filter((k) => k.family === 'words'));
 
   /** The element whose text an editor holds. */
   function elementOf(view: EditorView | undefined): string | undefined {
@@ -356,12 +265,6 @@
 
   /** The language of what is selected, by its tag, asked for in a dialog. */
   let asking = $state<{ view: EditorView; tag: string | null } | null>(null);
-
-  function run(command: Command, view: EditorView | undefined = s?.view) {
-    if (!view || view.isDestroyed) return;
-    command(view.state, view.dispatch, view);
-    view.focus();
-  }
 
   /**
    * What is put in the text: a citation, a note, a comment; then what stands
@@ -750,145 +653,6 @@
     });
   }
 
-  // ---- the kind of paragraph ----
-
-  /** An item of the kind menu, which makes the paragraphs that are selected of the kind. */
-  function kindItem(id: string, view: EditorView): MenuItem {
-    const spec = specOf(id);
-    // The key the document type gives the kind, before one of its own.
-    const digit = digitOfKind(kindKeys, id);
-    return {
-      label: nameOf(id),
-      hint: spec?.hint(),
-      icon: iconOf(id),
-      shortcut: digit !== undefined ? keysOfDigit(digit) : spec?.shortcut,
-      checked: !mixed && id === kind,
-      action: () => run(setKind(id, own), view),
-    };
-  }
-
-  /** The kinds of the catalogue that the kind menu sets, under the heading of each group. */
-  function grouped(item: (id: string) => MenuItem): MenuItem[] {
-    const out: MenuItem[] = [];
-    for (const g of GROUPS) {
-      const kinds = g.kinds.filter((id) => !!specOf(id) && ofParagraphs(id));
-      if (!kinds.length) continue;
-      out.push({ kind: 'heading', label: g.label() }, ...kinds.map((id) => item(id)));
-    }
-    return out;
-  }
-
-  /**
-   * The kinds written together with the run the cursor is in: for lines of
-   * verse, lines, speakers and directions; for a part of a script, every
-   * part; for a headword, headwords and glosses; of the catalogue and the
-   * writer's own. Nothing in text.
-   */
-  function rolesOf(view: EditorView): string[] {
-    const at = runAt(view.state, own);
-    if (!at || at.run.kind === 'text') return [];
-    return fellowsOf(at.run.kind, own).filter((id) => ofParagraphs(id));
-  }
-
-  /** The kinds of the writer's own, each to be changed in its dialog. */
-  function changeOwn(
-    kinds: { id: string; name: string }[],
-    family: 'paragraph' | 'words',
-  ): MenuItem[] {
-    if (!kinds.length) return [];
-    return [
-      {
-        kind: 'submenu',
-        label: t('editor-kinds-change-own'),
-        icon: Pencil,
-        items: kinds.map((k) => ({
-          label: k.name,
-          icon: PenLine,
-          action: () => editPassageKind(k.id, family),
-        })),
-      },
-    ];
-  }
-
-  /**
-   * How each kind of a family looks, said in the panel of everything about it:
-   * the kinds in their groups, and the writer's own last. Only where there is
-   * a project, whose documents' designs say it.
-   */
-  function lookItems(family: 'paragraph' | 'words', ids: string[]): MenuItem[] {
-    const of = project && openProjects.all().find((open) => open.project === project)?.id;
-    if (!of) return [];
-    const item = (id: string): MenuItem => ({
-      label: nameOf(id),
-      icon: iconOf(id),
-      action: () => void lookOfKind(of, { id, family }),
-    });
-    const own = family === 'paragraph' ? ownParagraphs : ownWords;
-    return [
-      {
-        kind: 'submenu',
-        label: t('editor-kinds-look'),
-        icon: Palette,
-        items: [
-          ...(family === 'paragraph' ? grouped(item) : ids.map(item)),
-          ...(own.length
-            ? [
-                { kind: 'heading' as const, label: t('editor-kinds-own') },
-                ...own.map((k) => item(k.id)),
-              ]
-            : []),
-        ],
-      },
-    ];
-  }
-
-  /** The whole catalogue, the writer's own kinds, and the making of a kind. */
-  function moreItems(view: EditorView): MenuItem[] {
-    return [
-      ...grouped((id) => kindItem(id, view)),
-      ...(ownParagraphs.length
-        ? [
-            { kind: 'heading' as const, label: t('editor-kinds-own') },
-            ...ownParagraphs.map((k) => kindItem(k.id, view)),
-          ]
-        : []),
-      // A kind of the writer's own is kept by a project: none is made where there is no project.
-      ...(project
-        ? [
-            { kind: 'separator' as const },
-            {
-              label: t('editor-kinds-make'),
-              icon: Plus,
-              // The kind is put on the paragraphs that were selected when it is made.
-              action: () => newPassageKind('paragraph', (id) => run(setKind(id, own), view)),
-            },
-            ...changeOwn(ownParagraphs, 'paragraph'),
-            ...lookItems('paragraph', []),
-          ]
-        : []),
-    ];
-  }
-
-  function kinds(event: MouseEvent) {
-    // The text loses the cursor while the menu is open: what it was is kept.
-    const view = s?.view;
-    if (!view) return;
-    // The kinds written with the run the cursor is in first: a speaker and a
-    // stage direction in verse, every part of a script in one; then the kinds
-    // at hand, less those shown already.
-    const roles = rolesOf(view);
-    const hand = (project ? inHand(project, inMenu) : [...SNIPPET_KINDS]).filter(
-      (id) => ofParagraphs(id) && !roles.includes(id),
-    );
-    open(event, [
-      ...roles.map((id) => kindItem(id, view)),
-      ...(roles.length && hand.length ? [{ kind: 'separator' as const }] : []),
-      ...hand.map((id) => kindItem(id, view)),
-      { kind: 'separator' },
-      { kind: 'submenu', label: t('editor-kinds-menu-more'), items: moreItems(view) },
-    ]);
-  }
-
   // ---- the kinds of words ----
 
   /**
@@ -899,7 +663,7 @@
    */
   function wordsItems(view: EditorView): MenuItem[] {
     const ofWords = (id: string): MenuItem => ({
-      label: nameOf(id),
+      label: nameOf(project, id),
       hint: specOf(id)?.hint(),
       icon: iconOf(id),
       checked: wordKind?.name === id,
@@ -935,8 +699,9 @@
               // The kind is put on the words that were selected when it is made.
               action: () => newPassageKind('words', (id) => run(toggleKind(id), view)),
             },
-            ...changeOwn(ownWords, 'words'),
+            ...changeOwn(project, 'words'),
             ...lookItems(
+              project,
               'words',
               ['foreign', ...catalogued].filter((id) => specOf(id)?.family === 'words'),
             ),
@@ -962,28 +727,7 @@
   tabindex="-1"
   onmousedown={(e) => e.preventDefault()}
 >
-  <button
-    type="button"
-    class="kind"
-    disabled={!body}
-    data-paragraph-kind
-    aria-label={t('editor-paragraph-kind-now', { kind: kindLabel })}
-    use:tooltip={{
-      text: little
-        ? t('editor-paragraph-kind-now', { kind: kindLabel })
-        : t('editor-paragraph-kind'),
-      side: 'bottom',
-    }}
-    onclick={kinds}
-  >
-    {#if little}
-      {@const Icon = mixed ? Pilcrow : iconOf(kind)}
-      <Icon {size} />
-    {:else}
-      <span class="truncate">{kindLabel}</span>
-    {/if}
-    <ChevronDown size={13} />
-  </button>
+  <ParagraphKind {project} {element} selection={body ? s : null} {finger} {little} />
   {#if !finger}
     <button
       type="button"
@@ -1021,7 +765,7 @@
         shortcut: finger ? undefined : keysFor(m.key),
         side: 'bottom',
       }}
-      onclick={() => run(toggle(m.name))}
+      onclick={() => run(toggle(m.name), s?.view)}
     >
       <m.icon {size} />
     </button>
@@ -1229,7 +973,8 @@
     cursor: default;
   }
   /* Before there is a cursor in a text, the tools wait quietly. */
-  .tools.idle button:disabled {
+  .tools.idle button:disabled,
+  .tools.idle > :global(.kind:disabled) {
     opacity: 0.3;
   }
   /* The two menus of kinds name the kind: that is what they tell. */

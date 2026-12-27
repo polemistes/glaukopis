@@ -91,7 +91,7 @@ describe('the menu +', () => {
     flushSync();
     document.querySelector<HTMLElement>('[data-insert]')!.click();
     const { items } = menuState.current!;
-    const open = items.filter((item) => 'label' in item && !item.disabled);
+    const open = items.filter((item) => 'label' in item && !('disabled' in item && item.disabled));
     expect(open.map((item) => 'label' in item && item.label)).toEqual([t('editor-insert-part')]);
     (find(items, 'Preface') as { action: () => void }).action();
     const names = project
