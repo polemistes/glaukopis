@@ -1276,14 +1276,19 @@ export class Project {
   /**
    * An element's name and text in few signs, by which it is told whether
    * they are what they were: a copy keeps its original's, to say whether
-   * the original has changed since. Nothing, of an element that is not there.
+   * the original has changed since. The ids by which things in the text are
+   * pointed to are not among it: they come as something points there, and
+   * nothing is written then. Nothing, of an element that is not there.
    */
   fingerprint(id: string): string | null {
     const record = this.nodes.get(id);
     if (!record) return null;
     let print = this.#prints.get(record);
     if (print === undefined) {
-      print = printOf(`${record.titleHtml}\n${JSON.stringify(this.blocksOf(id))}`);
+      const text = JSON.stringify(this.blocksOf(id), function (key, value) {
+        return key === 'id' && 'kind' in this ? undefined : value;
+      });
+      print = printOf(`${record.titleHtml}\n${text}`);
       this.#prints.set(record, print);
     }
     return print;

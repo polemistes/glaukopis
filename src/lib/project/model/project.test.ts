@@ -504,6 +504,22 @@ describe('copies', () => {
     p.remove([a]);
     expect(p.copyOf(copy)).toMatchObject({ original: null, changed: null });
   });
+
+  it('is not behind its original where something has only come to point to a count in that', () => {
+    const { p, root } = project();
+    const a = p.addChild(root, { title: 'A' })!;
+    p.transact(() =>
+      writeBody(p.fragment(a, 'body')!, [
+        paragraph([
+          { kind: 'text', text: 'Theorem ', marks: {} },
+          { kind: 'field', says: 'count' },
+        ]),
+      ]),
+    );
+    const [copy] = p.copy([a], root);
+    expect(p.countId(a, 0)).toBeTruthy();
+    expect(p.copyOf(copy)?.changed).toBe(false);
+  });
 });
 
 describe('how far the writing has come', () => {
