@@ -34,31 +34,68 @@ vi.mock('$lib/api/documents', async (original) => ({
   stylesList: async () => [],
 }));
 
+const { flushSync, mount, unmount } = await import('svelte');
 const { Project } = await import('$lib/project/model/project.svelte');
 const { PROJECT } = await import('$lib/project/model/types');
 const { chooseType } = await import('../held-types.svelte');
-const { all, clear, one, named, press, settled, show, stubBrowser, write } =
-  await import('$lib/pages/fields/testing');
 const { default: AboutDocumentWindow } = await import('./AboutDocumentWindow.svelte');
-stubBrowser();
+
 // The browser's, which jsdom does not have.
+vi.stubGlobal(
+  'ResizeObserver',
+  class {
+    observe() {}
+    disconnect() {}
+  },
+);
 Element.prototype.scrollIntoView ??= () => {};
 HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
   this.open = true;
 };
+
+let shown: Record<string, unknown> | null = null;
+const clear = () => {
+  if (shown) void unmount(shown);
+  shown = null;
+  document.body.replaceChildren();
+};
 afterEach(clear);
+/** The window over a document. */
+function open(project: InstanceType<typeof Project>) {
+  const onclose = vi.fn();
+  const ongo = vi.fn();
+  const props = { project, at: PROJECT, ongo, onclose };
+  shown = mount(AboutDocumentWindow, { target: document.body, props });
+  flushSync();
+  return { onclose, ongo };
+}
+
+const all = (css: string) => [...document.querySelectorAll<HTMLElement>(css)];
+const one = (css: string) => document.querySelector<HTMLElement>(css)!;
+const press = (el: HTMLElement) => {
+  el.click();
+  flushSync();
+};
+const write = (css: string, words: string) => {
+  const field = one(css) as HTMLInputElement;
+  field.value = words;
+  field.dispatchEvent(new InputEvent('input', { bubbles: true }));
+  flushSync();
+};
+const settled = async () => {
+  await new Promise((done) => setTimeout(done));
+  flushSync();
+};
 
 /** The window over a document of a type, with a title and an author written in it. */
 async function written(type: string) {
   const project = new Project(null);
   project.begin('The sea');
   await chooseType(project, PROJECT, type);
-  const onclose = vi.fn();
-  const ongo = vi.fn();
-  show(AboutDocumentWindow, { project, at: PROJECT, ongo, onclose });
-  write(one<HTMLInputElement>('.details input'), 'Wrath');
-  write(named('Name of contributor 1'), 'Anna Berge');
-  return { project, onclose, ongo };
+  const window = open(project);
+  write('.details input', 'Wrath');
+  write('[aria-label="Name of contributor 1"]', 'Anna Berge');
+  return { project, ...window };
 }
 const section = async (label: string) => {
   press(all('nav button').find((el) => el.textContent === label)!);
@@ -89,7 +126,7 @@ describe('Document properties', () => {
     const said = details(project);
     clear();
     project.setTitle(PROJECT, 'The land');
-    show(AboutDocumentWindow, { project, at: PROJECT, ongo: () => {}, onclose: () => {} });
+    open(project);
     save();
     expect(details(project)).toEqual(said);
     project.undo();
