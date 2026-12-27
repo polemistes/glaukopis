@@ -136,6 +136,25 @@ describe('a text that is written in', () => {
 
   type Asked = { focus(at?: object | string, quiet?: boolean): void };
 
+  it('opens a formula, an equation and a note by the press that gives the text its editor', () => {
+    const { view } = editor();
+    const { equation, footnote, math, paragraph } = view.state.schema.nodes;
+    const words = [math.create({ tex: 'a' }), footnote.create(null, view.state.schema.text('So'))];
+    const blocks = [paragraph.create(null, words), equation.create({ tex: 'E' })];
+    view.dispatch(view.state.tr.replaceWith(0, view.state.doc.content.size, blocks));
+    view.coordsAtPos = () => ({ left: 0, right: 0, top: 0, bottom: 0 });
+    for (const [inside, name] of [
+      [1, t('figures-formula')],
+      [2, t('editor-note')],
+      [7, t('figures-equation')],
+    ] as const) {
+      view.posAtCoords = () => ({ pos: inside + 1, inside });
+      (shown as Asked).focus({ left: 9, top: 9 });
+      const open = [...document.querySelectorAll('.note-panel')].map((p) => p.ariaLabel);
+      expect([inside, open]).toEqual([inside, [name]]);
+    }
+  });
+
   it('has the cursor in the line that was pressed beside, as in the margin of a quotation', () => {
     const { view } = editor();
     const { paragraph } = view.state.schema.nodes;

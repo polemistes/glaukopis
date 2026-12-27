@@ -4,6 +4,7 @@
     NodeSelection,
     TextSelection,
     AllSelection,
+    Selection,
     type Command,
     type Transaction,
   } from 'prosemirror-state';
@@ -24,6 +25,7 @@
   import { insertCitation } from './base/commands';
   import {
     bodyPlugins,
+    OPENED,
     openSelected,
     placeholder as placeholderPlugin,
     titlePlugins,
@@ -34,6 +36,7 @@
     editorUi,
     rectAt,
     hooksOf,
+    quietly,
     viewsByDom,
     type NumbersLayout,
   } from './base/ui.svelte';
@@ -752,7 +755,7 @@
         // it takes the cursor there but leaves the focus to the menu, so that
         // the menu's keys and Escape reach it.
         if (!elsewhere) focus(how, !!menuState.current);
-        if (!elsewhere && presses > 1) {
+        if (!elsewhere && presses > 1 && !(created.state.selection instanceof NodeSelection)) {
           const { state } = created;
           created.dispatch(state.tr.setSelection(takenAt(state.selection.$from, presses)));
         }
@@ -766,50 +769,47 @@
     };
   });
 
-  /** What stands in a line and opens by a click. */
-  const PRESSED = ['citation', 'crossref', 'refmark', 'field'];
-
   export function focus(where: FocusAt = 'keep', quiet = false) {
     if (!view) return;
-    const { state } = view;
+    const v = view;
+    const { state } = v;
+    const put = (selection: Selection) => v.dispatch(state.tr.setSelection(selection));
     if (typeof where === 'object' && 'block' in where) {
       const block = Math.min(where.block, state.doc.childCount - 1);
       let at = 0;
       for (let i = 0; i < block; i++) at += state.doc.child(i).nodeSize;
-      view.dispatch(state.tr.setSelection(TextSelection.near(state.doc.resolve(at))));
+      put(Selection.near(state.doc.resolve(at)));
     } else if (typeof where === 'object') {
       const point = pressedNow(where);
-      const at = view.posAtCoords(point);
+      const at = v.posAtCoords(point);
+      // What opens by a click is opened by the press that gave the text its editor too: the click itself
+      // went to what stood here before.
       const on = at && at.inside >= 0 ? state.doc.nodeAt(at.inside) : null;
+      if (!quiet && on && OPENED.includes(on.type.name)) {
+        v.focus();
+        put(NodeSelection.create(state.doc, at!.inside));
+        // An image, a formula and a note open as they are selected.
+        openSelected(v.state, undefined, v);
+        return;
+      }
       const pos = at && Math.min(at.pos, state.doc.content.size);
       const isBeside = pos !== null && !state.doc.resolve(pos).parent.isTextblock && !on?.isAtom;
       const selection =
         pos === null
-          ? TextSelection.atEnd(state.doc)
-          : TextSelection.near(
-              state.doc.resolve((isBeside ? besideLine(view, point) : null) ?? pos),
-            );
-      view.dispatch(state.tr.setSelection(selection));
-      // What opens by a click is opened by the press that gave the text its editor too: the click itself
-      // went to what stood here before. An image and a note open as they are selected.
-      if (!quiet && on && PRESSED.includes(on.type.name)) {
-        view.focus();
-        view.dispatch(view.state.tr.setSelection(NodeSelection.create(state.doc, at!.inside)));
-        openSelected(view.state, undefined, view);
-        return;
-      }
+          ? Selection.atEnd(state.doc)
+          : Selection.near(state.doc.resolve((isBeside ? besideLine(v, point) : null) ?? pos));
+      if (quiet) quietly(v, () => put(selection));
+      else put(selection);
     } else if (where !== 'keep') {
       const selection =
         where === 'start'
-          ? TextSelection.atStart(state.doc)
-          : where === 'end'
-            ? TextSelection.atEnd(state.doc)
-            : state.doc.content.size > 2
-              ? new AllSelection(state.doc)
-              : TextSelection.atEnd(state.doc);
-      view.dispatch(state.tr.setSelection(selection));
+          ? Selection.atStart(state.doc)
+          : where === 'end' || state.doc.content.size <= 2
+            ? Selection.atEnd(state.doc)
+            : new AllSelection(state.doc);
+      put(selection);
     }
-    if (!quiet) view.focus();
+    if (!quiet) v.focus();
   }
 
   export function getView(): EditorView | undefined {

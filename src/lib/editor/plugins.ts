@@ -340,8 +340,8 @@ function onEdgeLine(view: EditorView, edge: 'top' | 'bottom'): boolean {
   }
 }
 
-/** What is opened by Enter when it is selected: what has a box of its own. */
-const OPENED = [
+/** What is opened by a press, and by Enter when it is selected: what has a box of its own. */
+export const OPENED = [
   'citation',
   'footnote',
   'math',
