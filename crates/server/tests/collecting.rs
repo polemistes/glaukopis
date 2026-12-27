@@ -28,14 +28,14 @@
 //! interface would do is done by hand, and a round of the engine is made by
 //! calling it.
 
-use std::collections::{BTreeMap, HashSet};
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Duration;
 
 use glaukopis_core::Error;
 use glaukopis_core::files::attachments;
-use glaukopis_core::files::{Held, store_paths};
+use glaukopis_core::files::store_paths;
 use glaukopis_core::library::Library;
 use glaukopis_core::net::Client;
 use glaukopis_core::notebook::Notebook;
@@ -278,11 +278,6 @@ impl Device {
         assert!(problems.is_empty(), "{problems:?}");
         self.lib().enter_taken(&taken, None).unwrap();
         attachments::hash_bytes(bytes)
-    }
-
-    /// Takes a picture as one pasted into a note is taken: a file the notes hold alone. Its hash.
-    fn take_picture(&self, name: &str, bytes: &[u8]) -> String {
-        self.lib().notebook_take_image(name, bytes).unwrap().hash
     }
 
     /// What the store here holds of a file, where it holds it.
@@ -871,80 +866,6 @@ async fn a_phone_takes_no_document_off_the_server_and_says_none_gone_that_lies_o
     })
     .await;
 }
-
-#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn a_picture_that_became_the_librarys_is_not_taken_out_of_its_lists_by_a_device_whose_notes_held_it_alone() {
-    with_server(|address, _| {
-        // Two computers suffice.
-        let (a, b) = (Device::computer(), Device::computer());
-        assert!(a.sync.start(&address, "The desk", None).unwrap().on);
-        a.round();
-        join(&b, &a, &address, "The laptop");
-        // A picture pasted into a note: on both the notebook holds it alone, and both have said that their notes hold it.
-        let picture = a.take_picture("pasted", &PNG);
-        a.note("with a picture");
-        a.notebook.say_held(std::slice::from_ref(&picture)).unwrap();
-        settle(&[&a, &b]);
-        b.notebook.say_held(std::slice::from_ref(&picture)).unwrap();
-        for device in [&a, &b] {
-            assert_eq!(device.bytes(&picture).as_deref(), Some(&PNG[..]));
-            assert_eq!(device.lib().files.get(&picture).expect("its record").notebook, Some(Held::Only));
-        }
-
-        // On the second the note goes into a document, and the picture is
-        // the library's too. Then the note is deleted there, and the sweep
-        // of its next start leaves the picture to the library alone.
-        b.lib().to_library(&picture, None).unwrap();
-        assert_eq!(b.lib().files.get(&picture).unwrap().notebook, Some(Held::Also));
-        b.notebook.say_held(&[]).unwrap();
-        assert_eq!(b.lib().notebook_sweep(&HashSet::new()).unwrap(), 0);
-        assert_eq!(b.lib().files.get(&picture).unwrap().notebook, None);
-        b.round();
-
-        // The first was not running meanwhile, and starts with what its
-        // notes held when it last said so: the picture, held alone.
-        settle(&[&a, &b]);
-        // The second's next sweep, its notes holding nothing.
-        assert_eq!(
-            b.lib().notebook_sweep(&HashSet::new()).unwrap(),
-            0,
-            "the picture is the library's: no sweep takes it"
-        );
-        b.round();
-        assert_eq!(b.bytes(&picture).as_deref(), Some(&PNG[..]), "it is on the second still");
-        assert!(b.home_files().contains(&picture), "and on the server");
-        for _ in 0..2 {
-            settle(&[&a, &b]);
-        }
-        for device in [&a, &b] {
-            assert_eq!(device.bytes(&picture).as_deref(), Some(&PNG[..]), "the picture is on both");
-            let lib = device.lib();
-            assert!(lib.files.get(&picture).expect("with its record").own(), "which is the library's own");
-            assert!(lib.file_views().iter().any(|file| file.hash == picture), "among its files");
-        }
-        assert!(a.home_files().contains(&picture), "and the server holds it");
-
-        // When the first has learnt that its notes hold the picture no more, it is the library's alone on both.
-        a.notebook.say_held(&[]).unwrap();
-        assert_eq!(a.lib().notebook_sweep(&HashSet::new()).unwrap(), 0);
-        assert_eq!(b.lib().notebook_sweep(&HashSet::new()).unwrap(), 0);
-        for _ in 0..2 {
-            settle(&[&a, &b]);
-        }
-        for device in [&a, &b] {
-            assert_eq!(device.lib().files.get(&picture).expect("its record").notebook, None);
-            assert_eq!(device.bytes(&picture).as_deref(), Some(&PNG[..]));
-        }
-    })
-    .await;
-}
-
-/// A picture of four points by three, in one colour.
-const PNG: [u8; 73] = [
-    137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82, 0, 0, 0, 4, 0, 0, 0, 3, 8, 2, 0, 0, 0, 59, 150, 57,
-    145, 0, 0, 0, 16, 73, 68, 65, 84, 120, 218, 99, 56, 17, 160, 1, 71, 12, 56, 57, 0, 44, 54, 15, 1, 74, 169, 232,
-    210, 0, 0, 0, 0, 73, 69, 78, 68, 174, 66, 96, 130,
-];
 
 // ---- the inbox of the home (stage 6 of `docs/plans/a-general-writing-program.md`) ----
 

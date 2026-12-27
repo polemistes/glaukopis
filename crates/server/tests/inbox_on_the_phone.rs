@@ -327,7 +327,7 @@ async fn what_is_shared_on_the_phone_with_no_page_is_a_document_of_the_folder_th
         let as_said = |device: &Device| into_document::normal_form(&device.whole(&document)).unwrap();
         assert_eq!(as_said(&computer), as_said(&phone), "the same document on both");
         assert_eq!(computer.bytes(&picture).as_deref(), Some(&PNG[..]), "its picture among the computer's files");
-        assert!(computer.lib().files.get(&picture).is_some_and(|r| r.own()));
+        assert!(computer.lib().files.get(&picture).is_some());
         let record = computer.lib().files.get(&paper).cloned().expect("the file that is no picture, in Files");
         assert_eq!(record.origin.as_deref(), Some("paper.pdf"));
         assert_eq!(computer.bytes(&paper).as_deref(), Some(&b"%PDF a paper"[..]));

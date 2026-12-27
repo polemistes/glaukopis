@@ -17,7 +17,7 @@ library/small/              thumbnails, made when they are asked for
 | `mod.rs` | `Library`: opening, saving, adding, changing, merging and removing references; their files; files named, copied, moved and removed; `FileView`, a file with the references it belongs to |
 | `images.rs` | The library as where images are found and kept (`Images`, `KeepImages`) |
 | `fonts.rs`, `profiles.rs` | Fonts, and the profiles of printing presses, that documents carry |
-| `notebook.rs` | The files that the Inbox and the notebook hold, beside the library or alone |
+| `notebook.rs` | The files that come by the Inbox, taken into the library |
 | `elsewhere.rs` | What the writer's other computers wrote. Only `sync/` uses it |
 | `export.rs` | Files exported into a folder, named by their references |
 | `migration.rs` | The pictures of earlier versions, taken in once |
@@ -50,8 +50,8 @@ with it (`writes`), and gives the file with its references.
   removed it is given what it had from it, and what a document keeps of a work has that too
   (`by_itself`, `kept`).
 - Removing a reference leaves its files, unless that is asked for. A file leaves the store by
-  `remove_file` and `remove_files`, and one that the notebook holds stays there. Besides these,
-  only the sweep of `notebook.rs` and `replace_file` take a file away.
+  `remove_file` and `remove_files`, wherever it came from. Besides these, only the sweep of
+  `notebook.rs` and `replace_file` take a file away.
 - A file that the record knows and the store has lost is there again when its content comes
   again, by whatever way: what stores one asks `under_its_name` where it lies, since the
   references name it by its path.

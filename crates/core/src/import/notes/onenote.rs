@@ -995,11 +995,9 @@ mod tests {
             _ => None,
         });
         assert_eq!(table.expect("the table").rows[0].len(), 2);
-        // What the file did not hold is said, and nothing is among the library's own files.
+        // What the file did not hold is said.
         assert_eq!(problems.len(), 1, "{problems:?}");
         assert!(problems[0].contains("gone.png"), "{problems:?}");
-        let own = s.library.lock().unwrap().files.own().count();
-        assert_eq!(own, 0);
     }
 
     #[test]

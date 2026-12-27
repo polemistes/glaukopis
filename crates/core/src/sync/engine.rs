@@ -65,19 +65,15 @@
 //! document or a file off the server is done only where both say
 //! everything.
 //!
-//! What the notes hold is kept through all of it (stage 2 of that plan):
+//! Whether the notebook was refused at its last exchange is kept from one
+//! run to the next (`sync::notebook_refused`), since a device that lacks the
+//! notes of others must sweep no file out of the store.
 //!
-//! - whether the notebook was refused at its last exchange is kept from one
-//!   run to the next (`sync::notebook_refused`), since a device that lacks
-//!   the notes of others must sweep no file out of the store;
-//! - what the notes here hold is not taken from this device by what another
-//!   said (`library::Records`), and what was kept so is told again by a
-//!   round that is asked for at once;
-//! - a file of the library that was not on the disk when the library was
-//!   read, where this device and its home had agreed on something of it,
-//!   was lost and not emptied: its store meets its map as for the first
-//!   time. What was agreed on is forgotten on the disk as soon as the
-//!   engine is made, and before every round (`heed_amiss`).
+//! A file of the library that was not on the disk when the library was read,
+//! where this device and its home had agreed on something of it, was lost and
+//! not emptied: its store meets its map as for the first time. What was
+//! agreed on is forgotten on the disk as soon as the engine is made, and
+//! before every round (`heed_amiss`).
 //!
 //! The thread is woken when something was written here (`touched`), and
 //! otherwise asks the server every half minute. A phone's app that is not
@@ -943,8 +939,7 @@ impl Sync {
     }
 
     /// Whether a round is asked for at once and not yet begun: by `now`, by
-    /// `front`, by entering a home, or by a round that kept something for
-    /// the notes that the next is to tell again.
+    /// `front` or by entering a home.
     pub fn asked(&self) -> bool {
         held(&self.wake).now
     }
@@ -1933,19 +1928,9 @@ impl Sync {
             && cursor.is_some_and(|c| c.seen.as_ref() == docs.get(&name))
             && self.kept.noted::<LibraryLies>(LIBRARY_LIES).as_ref() == Some(&lies);
         let mut changed = wanted_changed;
-        // Whether something stays here for the notes that is to be told again at the next round.
-        let mut again = false;
         if !quiet && let Some(wanted) = wanted {
-            // Only the records of the files the Inbox shows, and of those added here, with nothing of the notes.
-            let none = BTreeSet::new();
-            let records = Records {
-                library: &self.library,
-                doc,
-                held: &none,
-                kept_for_notes: Default::default(),
-                marks_kept_for_notes: Default::default(),
-                written: Cell::new(0),
-            };
+            // Only the records of the files the Inbox shows, and of those added here.
+            let records = Records { library: &self.library, doc, written: Cell::new(0) };
             let speaks = |name: &str| wanted.contains(of_inbox::file_of(name));
             let narrowed = OfInbox { store: &records, speaks: &speaks };
             let stores: [&dyn Store; 1] = [&narrowed];
@@ -1954,17 +1939,8 @@ impl Sync {
             changed |= self.maps_round(home, joined, LIBRARY, doc, docs, &stores, &meeting)?;
             own.set(records.written.get());
         } else if !quiet {
-            let held_by_notes: BTreeSet<String> =
-                self.notebook.held().into_iter().chain(self.snippets.held()).collect();
             let folders = FileFolders { library: &self.library, written: Cell::new(0) };
-            let records = Records {
-                library: &self.library,
-                doc,
-                held: &held_by_notes,
-                kept_for_notes: Default::default(),
-                marks_kept_for_notes: Default::default(),
-                written: Cell::new(0),
-            };
+            let records = Records { library: &self.library, doc, written: Cell::new(0) };
             let references = References { library: &self.library, doc, written: Cell::new(0) };
             let collections = Collections { library: &self.library, doc, written: Cell::new(0) };
             // A folder before what is put in it, a record before the reference that names its file, a reference before its collection.
@@ -1976,23 +1952,6 @@ impl Sync {
             // What the library's rules made otherwise than the map said is told at the next round.
             let keys = keys_made_here(&self.library, doc);
             forget_agreed(&self.kept, references.name(), |name| keys.contains(name))?;
-            // What stays here for the notes, though another device took it
-            // out, is told again when the records next meet their map: at
-            // the next round, which must read the library for it also
-            // where nothing else has changed by then. So how the library's
-            // files lay is forgotten, and that first: a round that finds
-            // nothing kept of it is never one in which nothing changed.
-            again = records.keeps_for_notes();
-            if again {
-                self.kept.forget_note(LIBRARY_LIES)?;
-            }
-            records.tell_again(&self.kept)?;
-            if again {
-                // And that round is asked for at once: until it is made the
-                // file may be on this device alone, and where the app is not
-                // in front the thread would wait for it without end.
-                self.now();
-            }
             own.set(
                 folders.written.get() + records.written.get() + references.written.get() + collections.written.get(),
             );
@@ -2014,11 +1973,6 @@ impl Sync {
             if !gone.is_empty() {
                 let mut library = held(&self.library);
                 let before = library.writes();
-                // Nothing of Snippets is kept here: a file the inbox's thing
-                // held as it was taken in is let go as any other.
-                for hash in &gone {
-                    library.files.unheld(hash);
-                }
                 library.remove_files(&gone, false)?;
                 own.set(own.get() + library.writes().saturating_sub(before));
                 tracing::info!(count = gone.len(), "files no document of the Inbox shows are let go here");
@@ -2040,16 +1994,12 @@ impl Sync {
             let library = held(&self.library);
             (LibraryLies::of(&dir), library.writes() - writes)
         };
-        // And where something is to be told again, nothing is kept of how
-        // they lie: it was forgotten above, for the next round to read them.
-        if !again {
-            if written == own.get() {
-                if written > 0 || !quiet {
-                    self.kept.note(LIBRARY_LIES, &now)?;
-                }
-            } else if !quiet {
-                self.kept.note(LIBRARY_LIES, &lies)?;
+        if written == own.get() {
+            if written > 0 || !quiet {
+                self.kept.note(LIBRARY_LIES, &now)?;
             }
+        } else if !quiet {
+            self.kept.note(LIBRARY_LIES, &lies)?;
         }
         if self.kept.unsent(LIBRARY.kind) {
             self.exchange_maps(home, joined, LIBRARY, doc, docs, true)?;

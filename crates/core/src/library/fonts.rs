@@ -122,8 +122,6 @@ impl Library {
         // Kept anew where the library knows of it and has lost its file.
         let stored = self.store_bytes(bytes, &figures::shown_name(&name, ending))?;
         self.files.record(&stored, None, None, &now());
-        // One Snippets held alone is the library's own now, a document's.
-        self.files.adopt(hash, None, None);
         self.save_files()?;
         Ok(new)
     }

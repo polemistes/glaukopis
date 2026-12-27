@@ -39,12 +39,6 @@ impl Setup {
         self.read_with(path, tools, &AtomicBool::new(false)).unwrap()
     }
 
-    /// The library's own files: none of what Snippets holds alone, which the list shows all the same.
-    fn listed(&self) -> usize {
-        let library = self.library.lock().unwrap();
-        library.file_views().iter().filter(|f| f.snippets != Some(crate::files::Held::Only)).count()
-    }
-
     fn in_store(&self, hash: &str) -> bool {
         self.library.lock().unwrap().file_view(hash).is_some_and(|f| f.exists)
     }
@@ -283,7 +277,6 @@ fn an_obsidian_vault_is_read_with_its_names_tags_pictures_files_and_links() {
     assert_eq!(first.attachments, [paper]);
     assert!(first.held.iter().all(|h| h.facts.time.is_some()), "the files' own times");
     assert!(s.in_store(cat) && s.in_store(paper));
-    assert_eq!(s.listed(), 0, "none of it in the library's lists");
     if let Some(Block::Figure { alt, .. }) = first.blocks.iter().find(|b| matches!(b, Block::Figure { .. })) {
         assert!(alt.is_empty(), "the size after the bar is not what the picture shows: {alt}");
     }
@@ -376,7 +369,6 @@ fn joplin_notion_and_bear_are_read_as_they_export() {
     assert_eq!(figures(clip).len(), 1);
     assert!(clip.attachments.is_empty());
     assert!(paragraphs(clip).iter().any(|(_, w)| w.contains("#several words#")), "the tags stay in the text");
-    assert_eq!(s.listed(), 0);
 }
 
 #[test]
@@ -464,7 +456,6 @@ fn an_evernote_export_is_read_with_its_pictures_and_files() {
     assert_eq!(clipped.attachments, [paper]);
     assert!(clipped.links.is_empty());
     assert!(s.in_store(sun) && s.in_store(paper));
-    assert_eq!(s.listed(), 0);
     assert!(read.problems.iter().any(|p| p.contains("encrypted")), "{:?}", read.problems);
 
     let plain = &read.notes[1];
@@ -534,7 +525,6 @@ fn google_keep_s_notes_are_read_without_pandoc() {
     assert_eq!(groceries.name, "Groceries");
     assert_eq!(groceries.tags, ["home"]);
     assert_eq!(ticks(groceries), [("Milk".into(), true), ("Bread".into(), false)]);
-    assert_eq!(s.listed(), 0);
 }
 
 // ---- stopping, and what cannot be read ----

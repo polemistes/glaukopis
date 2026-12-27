@@ -1,10 +1,8 @@
-//! The files of the notebook's notes, in the library's store (see
-//! `crate::notebook`). A file a note holds has a record as every file of the
-//! store has, which says that the notebook holds it (`files::Held`): beside
-//! the library (`also`), or alone (`only`), when the library's lists leave
-//! it out. The library that removes a file the notebook holds removes it
-//! from its lists alone; the notebook says, once in a run, which files its
-//! notes hold, and those it held alone that no note holds leave the store.
+//! The files that come in through the Inbox, taken into the library's store
+//! (see `crate::notebook`): files of the library as any other, whose record
+//! says that they came so (`files::Held`). The notebook says, once in a run,
+//! which files its notes hold, and those that were new and that no note
+//! holds leave the store.
 //! That is said of the files the notebook held when the run began: what a
 //! note is given in the run is left to the next (`notebook_sweep_of_run`).
 
@@ -200,29 +198,23 @@ impl Library {
         if changed { self.save_files() } else { Ok(()) }
     }
 
-    /// Puts a file Snippets holds among the library's own: at the top of
-    /// the files, in no folder, as every file taken in with no folder said,
-    /// with the file it was made from where Snippets held
-    /// that alone too.
-    /// `origin` is where it came from, kept where the record says nothing,
-    /// or no more than the path of a file. Gives the file as the library
-    /// shows it.
+    /// Says where a file that came in through the Inbox came from, and of the
+    /// file it was made from the same, where that came so too: kept where the
+    /// record says nothing, or no more than the path of a file. Gives the
+    /// file as the library shows it.
     pub fn to_library(&mut self, hash: &str, origin: Option<&str>) -> Result<FileView> {
         let record = self.files.get(hash).cloned().ok_or_else(not_found)?;
-        let mut put = vec![record.clone()];
+        let mut of = vec![record.hash];
         if let Some(source) = record.made_from.as_deref().and_then(|s| self.files.get(s))
-            && !source.own()
+            && source.notebook.is_some()
         {
-            put.push(source.clone());
+            of.push(source.hash.clone());
         }
         let origin = origin.map(str::trim).filter(|o| !o.is_empty());
         let mut changed = false;
-        for file in &put {
-            if !file.own() {
-                changed |= self.files.adopt(&file.hash, None, None);
-            }
+        for hash in &of {
             if let Some(origin) = origin
-                && let Ok(known) = self.files.get_mut(&file.hash)
+                && let Ok(known) = self.files.get_mut(hash)
                 && known.origin.as_deref().is_none_or(is_path)
                 && known.origin.as_deref() != Some(origin)
             {
@@ -366,9 +358,9 @@ mod tests {
         files::store_paths(lib.dir(), paths, false, &mut |_, _, _| {}, &AtomicBool::new(false)).0
     }
 
-    /// The library's own files, by name: what Snippets holds alone is shown in the list, but none of them.
+    /// The files of the library, by name.
     fn listed(lib: &Library) -> Vec<String> {
-        lib.file_views().into_iter().filter(|f| f.snippets != Some(Held::Only)).map(|f| f.name).collect()
+        lib.file_views().into_iter().map(|f| f.name).collect()
     }
 
     fn mark(lib: &Library, hash: &str) -> Option<Held> {
@@ -400,13 +392,9 @@ mod tests {
         assert_eq!(made.len(), 2);
         for half in &made {
             assert_eq!(half.made_from.as_deref(), Some(whole.hash.as_str()));
-            assert_eq!(mark(&lib, &half.hash), Some(Held::Only), "none of the library's own");
+            assert_eq!((mark(&lib, &half.hash), half.folder.as_deref()), (Some(Held::Only), None), "at the top");
         }
-        assert_eq!(listed(&lib), Vec::<String>::new());
-        // The list of files shows them all the same, at the top, as Snippets' alone.
-        let shown: Vec<_> = lib.file_views().into_iter().filter(|f| made.iter().any(|m| m.hash == f.hash)).collect();
-        assert_eq!(shown.len(), 2);
-        assert!(shown.iter().all(|f| f.folder.is_none() && f.snippets == Some(Held::Only)));
+        assert_eq!(listed(&lib), ["Book 12.png", "left.png", "right.png"]);
         // Written once, and read again as it was.
         let again = Library::open_at(lib.dir()).unwrap();
         assert_eq!(again.file_view(&made[0].hash).unwrap().made_from.as_deref(), Some(whole.hash.as_str()));
@@ -425,50 +413,6 @@ mod tests {
     }
 
     #[test]
-    fn what_the_notebook_holds_alone_is_none_of_the_library_s_own() {
-        let (tmp, mut lib) = library();
-        let shelf = lib.files.folder_create("Shelf", None).unwrap();
-        let theirs = store(&lib, &[write(tmp.path(), "theirs.pdf", b"%PDF theirs")]);
-        lib.enter_taken(&theirs, Some(&shelf.id)).unwrap();
-        let ours = store(
-            &lib,
-            &[write(tmp.path(), "ours.pdf", b"%PDF ours"), write(tmp.path(), "theirs.pdf", b"%PDF theirs")],
-        );
-        let taken = lib.notebook_take(&ours).unwrap();
-        assert_eq!(taken.iter().map(|f| f.name.as_str()).collect::<Vec<_>>(), ["ours.pdf", "theirs.pdf"]);
-        let (ours, theirs) = (taken[0].clone(), taken[1].clone());
-        assert_eq!((ours.folder.as_deref(), ours.origin.as_deref().is_some()), (None, true));
-        assert_eq!(mark(&lib, &ours.hash), Some(Held::Only));
-        assert_eq!(mark(&lib, &theirs.hash), Some(Held::Also), "the library had it");
-        assert_eq!(theirs.folder.as_deref(), Some(shelf.id.as_str()), "and it stays where it was");
-
-        // What Snippets holds alone is none of the library's own, though the list of files shows it.
-        assert_eq!(listed(&lib), ["theirs.pdf"]);
-        assert!(lib.file_views().iter().any(|f| f.hash == ours.hash && f.snippets == Some(Held::Only)));
-        assert!(lib.file_view(&ours.hash).is_some());
-        assert!(lib.files.left_empty(&[theirs.hash.as_str()].into_iter().collect()).contains(&shelf.id));
-        let named = lib.name_files_by_reference(std::slice::from_ref(&ours.hash)).unwrap();
-        assert_eq!((named.changed.len(), named.kept), (0, 0), "not counted at all");
-        let out = tmp.path().join("out");
-        let exported =
-            lib.export_files(&ExportSelection::All, &out, false, &mut |_, _, _| {}, &AtomicBool::new(false)).unwrap();
-        assert!(exported.problems.is_empty(), "{:?}", exported.problems);
-        assert!(!out.join("ours.pdf").exists() && out.join("Shelf").join("theirs.pdf").exists());
-        // Chosen in the list, it is exported as any file chosen is.
-        let asked = ExportSelection::Files { hashes: vec![ours.hash.clone()] };
-        let exported = lib.export_files(&asked, &out, false, &mut |_, _, _| {}, &AtomicBool::new(false)).unwrap();
-        assert!(exported.problems.is_empty(), "{:?}", exported.problems);
-        assert!(out.join("ours.pdf").exists());
-
-        // Read again, as it was written.
-        let again = Library::open_at(lib.dir()).unwrap();
-        assert_eq!(listed(&again), ["theirs.pdf"]);
-        assert_eq!(again.files.get(&ours.hash).unwrap().notebook, Some(Held::Only));
-        let written = fs::read_to_string(lib.dir().join(files::FILE)).unwrap();
-        assert!(written.contains("\"notebook\": \"only\"") && written.contains("\"notebook\": \"also\""), "{written}");
-    }
-
-    #[test]
     fn a_record_written_before_the_notebook_reads_and_writes_as_it_was() {
         let (tmp, mut lib) = library();
         let taken = store(&lib, &[write(tmp.path(), "a.pdf", b"%PDF a")]);
@@ -482,67 +426,62 @@ mod tests {
     }
 
     #[test]
-    fn the_library_removes_a_file_the_notebook_holds_from_its_lists_alone() {
+    fn a_file_that_came_by_the_inbox_is_removed_as_any_other_with_its_references_and_from_the_disk() {
         let (tmp, mut lib) = library();
+        let there = |lib: &Library, hash: &str| lib.file_views().iter().any(|f| f.hash == hash);
+        // An image as the Inbox takes one in: into the store, and then among the files.
+        let image = lib.notebook_take_image("owl.png", &figures::fixtures::PNG).unwrap();
+        lib.to_library(&image.hash, None).unwrap();
+        let path = lib.stored_path(&image.hash).unwrap();
+        assert_eq!(lib.remove_files(std::slice::from_ref(&image.hash), false).unwrap(), (1, 0));
+        assert!(lib.file_view(&image.hash).is_none() && !there(&lib, &image.hash));
+        assert!(!path.exists(), "nor on the disk");
+
+        // One alone, never put among the files by itself, as the halves of an image split in Files.
+        let half = lib.notebook_take(&store(&lib, &[write(tmp.path(), "half.png", b"half")])).unwrap()[0].clone();
+        let path = lib.stored_path(&half.hash).unwrap();
+        lib.remove_file(&half.hash).unwrap();
+        assert!(!there(&lib, &half.hash) && !path.exists());
+
+        // One of a reference that was in the library before it came by the Inbox too, and one in a folder that goes.
         let work = lib.add(&draft_from_source("@book{w, title={A Work}, date={2000}}").unwrap()).unwrap();
-        let shelf = lib.files.folder_create("Shelf", None).unwrap();
-        let taken = store(
-            &lib,
-            &[
-                write(tmp.path(), "held.pdf", b"%PDF held"),
-                write(tmp.path(), "loose.pdf", b"%PDF loose"),
-                write(tmp.path(), "two.pdf", b"%PDF two"),
-            ],
-        );
-        let got = lib.enter_taken(&taken, Some(&shelf.id)).unwrap().files;
-        let (held, loose, two) = (got[0].clone(), got[1].clone(), got[2].clone());
-        lib.attach_stored(&work.id, &held.path, None).unwrap();
-        lib.notebook_hold(&[held.hash.clone(), two.hash.clone(), "0".repeat(64)]).unwrap();
-        assert_eq!(mark(&lib, &held.hash), Some(Held::Also));
-
-        lib.remove_file(&held.hash).unwrap();
-        assert!(on_disk(&lib, &held.hash), "it stays in the store");
-        assert_eq!(mark(&lib, &held.hash), Some(Held::Only));
-        assert_eq!(lib.files.get(&held.hash).unwrap().folder, None, "it left its folder");
-        assert!(lib.require(&work.id).unwrap().attachments().is_empty(), "and its reference");
-        assert_eq!(listed(&lib), ["loose.pdf", "two.pdf"]);
-
-        // Many at once: the held one counted with those that went, the folder left empty with them.
-        let (count, folders) = lib.remove_files(&[two.hash.clone(), loose.hash.clone()], true).unwrap();
-        assert_eq!((count, folders), (2, 1));
-        assert!(on_disk(&lib, &two.hash) && !on_disk(&lib, &loose.hash));
-        assert!(lib.files.get(&loose.hash).is_none());
-        assert_eq!(mark(&lib, &two.hash), Some(Held::Only));
-        assert!(listed(&lib).is_empty());
-
-        // To the library again, with where it came from.
-        let back = lib.to_library(&held.hash, Some("https://example.org/held")).unwrap();
-        assert_eq!(back.origin.as_deref(), Some("https://example.org/held"), "an address says more than a path");
-        assert_eq!(back.folder, None, "no image: no folder");
-        assert_eq!(mark(&lib, &held.hash), Some(Held::Also));
-        assert_eq!(listed(&lib), ["held.pdf"]);
-        let kept = lib.to_library(&held.hash, Some("/somewhere/else.pdf")).unwrap();
-        assert_eq!(kept.origin.as_deref(), Some("https://example.org/held"), "an address is kept");
-        assert_eq!(lib.to_library(&"0".repeat(64), None).unwrap_err().kind(), "not-found");
-
-        // A folder deleted with its files: the held one stays in the store.
         let box_ = lib.files.folder_create("Box", None).unwrap();
-        lib.move_files(std::slice::from_ref(&held.hash), Some(&box_.id)).unwrap();
+        let paths = [write(tmp.path(), "had.pdf", b"%PDF had"), write(tmp.path(), "inside.pdf", b"%PDF inside")];
+        let had = lib.enter_taken(&store(&lib, &paths[..1]), None).unwrap().files[0].clone();
+        lib.attach_stored(&work.id, &had.path, None).unwrap();
+        let taken = lib.notebook_take(&store(&lib, &paths)).unwrap();
+        lib.move_files(std::slice::from_ref(&taken[1].hash), Some(&box_.id)).unwrap();
+        lib.remove_file(&had.hash).unwrap();
+        assert!(lib.require(&work.id).unwrap().attachments().is_empty(), "it left its reference");
         assert_eq!(lib.delete_folder(&box_.id, true, true).unwrap(), 1);
-        assert!(on_disk(&lib, &held.hash));
-        assert_eq!(mark(&lib, &held.hash), Some(Held::Only));
+        assert!(lib.file_views().is_empty(), "{:?}", lib.file_views());
     }
 
     #[test]
-    fn the_library_that_takes_in_a_file_the_notebook_holds_alone_has_it_as_new() {
+    fn a_file_that_came_by_the_inbox_is_exported_named_and_counted_with_the_rest() {
         let (tmp, mut lib) = library();
-        let path = write(tmp.path(), "found.pdf", b"%PDF found");
-        let ours = lib.notebook_take(&store(&lib, std::slice::from_ref(&path))).unwrap()[0].clone();
         let shelf = lib.files.folder_create("Shelf", None).unwrap();
-        let got = lib.enter_taken(&store(&lib, &[path]), Some(&shelf.id)).unwrap();
-        assert_eq!(got.files.len(), 1, "new to the library");
-        assert_eq!(got.files[0].folder.as_deref(), Some(shelf.id.as_str()));
-        assert_eq!(mark(&lib, &ours.hash), Some(Held::Also));
+        let paths = [write(tmp.path(), "theirs.pdf", b"%PDF theirs"), write(tmp.path(), "came.pdf", b"%PDF came")];
+        lib.enter_taken(&store(&lib, &paths[..1]), Some(&shelf.id)).unwrap();
+        let taken = lib.notebook_take(&store(&lib, &paths)).unwrap();
+        let (theirs, came) = (taken[0].clone(), taken[1].clone());
+        assert_eq!((mark(&lib, &theirs.hash), mark(&lib, &came.hash)), (Some(Held::Also), Some(Held::Only)));
+        assert_eq!(theirs.folder.as_deref(), Some(shelf.id.as_str()), "what the library had stays where it was");
+        assert_eq!((came.folder.as_deref(), came.origin.is_some()), (None, true));
+
+        let out = tmp.path().join("out");
+        let exported =
+            lib.export_files(&ExportSelection::All, &out, false, &mut |_, _, _| {}, &AtomicBool::new(false)).unwrap();
+        assert!(exported.problems.is_empty(), "{:?}", exported.problems);
+        assert!(out.join("came.pdf").exists() && out.join("Shelf").join("theirs.pdf").exists());
+        let named = lib.name_files_by_reference(std::slice::from_ref(&came.hash)).unwrap();
+        assert_eq!((named.changed.len(), named.kept), (0, 1), "of no reference, it keeps its name");
+        // A folder it stands in is not left empty by what else goes out of it.
+        lib.move_files(std::slice::from_ref(&came.hash), Some(&shelf.id)).unwrap();
+        assert_eq!(lib.remove_files(&[theirs.hash], true).unwrap(), (1, 0));
+        // Taken in by the library, it is there already.
+        let got = lib.enter_taken(&store(&lib, &paths[1..]), None).unwrap();
+        assert_eq!((got.files.len(), got.same.len()), (0, 1));
     }
 
     /// The PNG of a picture of colour that does not repeat, which a JPEG
@@ -641,7 +580,7 @@ mod tests {
     }
 
     #[test]
-    fn a_picture_pasted_and_the_copy_a_figure_shows_are_held_as_their_source_is() {
+    fn a_picture_pasted_and_the_copy_a_figure_shows_are_files_that_say_where_they_came_from() {
         let (tmp, mut lib) = library();
         let pasted = lib.notebook_take_image("pasted", &figures::fixtures::PNG).unwrap();
         assert_eq!((pasted.name.as_str(), pasted.folder.as_deref()), ("pasted.png", None), "not among the images");
@@ -655,7 +594,7 @@ mod tests {
         assert_ne!(shown.hash, plate.hash);
         assert_eq!(shown.made_from.as_deref(), Some(plate.hash.as_str()));
         assert_eq!(mark(&lib, &shown.hash), Some(Held::Only));
-        assert!(listed(&lib).is_empty());
+        assert_eq!(listed(&lib).len(), 3);
         assert_eq!(lib.notebook_shown(&shown.hash).unwrap().unwrap().hash, shown.hash, "made once");
 
         // No image a figure can show is no error.
@@ -665,13 +604,14 @@ mod tests {
             lib.notebook_take(&store(&lib, &[write(tmp.path(), "false.png", b"not png")])).unwrap()[0].clone();
         assert!(lib.notebook_shown(&false_picture.hash).unwrap().is_none());
 
-        // To the library: the copy, and the picture it was made from, at the top, in no folder.
-        let put = lib.to_library(&shown.hash, None).unwrap();
-        assert_eq!(put.folder, None);
+        // Where it came from is said of the copy, and of the picture it was made from; both are at the top, in no folder.
+        let from = "https://example.org/plate";
+        assert_eq!(lib.to_library(&shown.hash, Some(from)).unwrap().origin.as_deref(), Some(from));
+        assert_eq!(lib.file_view(&plate.hash).unwrap().origin.as_deref(), Some(from), "more than the path it had");
+        let kept = lib.to_library(&plate.hash, Some("/somewhere/else.gif")).unwrap();
+        assert_eq!(kept.origin.as_deref(), Some(from), "an address is kept");
+        assert_eq!(lib.to_library(&"0".repeat(64), None).unwrap_err().kind(), "not-found");
         assert!(lib.files.folders().is_empty(), "Glaukopis makes no folder");
-        assert_eq!(mark(&lib, &plate.hash), Some(Held::Also));
-        assert_eq!(lib.file_view(&plate.hash).unwrap().folder, None);
-        assert_eq!(listed(&lib).len(), 2);
     }
 
     #[test]

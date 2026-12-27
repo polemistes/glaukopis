@@ -30,7 +30,7 @@ uses `facts`.
   thing. The cases in `tests/made-documents/` at the root of the sources hold both to it; change
   both, or neither.
 - The name of the device is handed in (`sync::device_of`), since the synchronization knows it.
-- The files of notes are in the library's store and say who holds them (`library/notebook.rs`).
+- What comes with files puts them in the library (`library/notebook.rs`), where they are as any other.
 - Times, places and names in a file are read before it is copied or made smaller, which loses
   them.
 - What Firefox is told in answer are fixed words. The plugin (`extension/`) says them to the

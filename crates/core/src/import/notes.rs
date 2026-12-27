@@ -18,10 +18,9 @@
 //!   notebook's folder of them, each page a note; read in a process of its
 //!   own.
 //!
-//! Every picture and file of what is read is taken into the store as the
-//! notebook's (`taking.rs`), out of the library's lists. Read and stopped,
-//! or never made into notes, they are held by no note, and the sweep of the
-//! notebook at the next start takes them out of the store again.
+//! Every picture and file of what is read is taken into the store, and is
+//! among the files of the library from then on (`taking.rs`), also where the
+//! reading was stopped, or no note was made of what was read.
 
 mod evernote;
 mod front;

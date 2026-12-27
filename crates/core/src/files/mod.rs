@@ -80,32 +80,25 @@ pub struct FileRecord {
     /// of the file, so the same from every project.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub bookmarks: Vec<Bookmark>,
-    /// Whether Snippets holds the file: beside the library, or alone, when
-    /// it is none of the library's own (`own`) and leaves the store with
-    /// its last snippet. Nothing where the file is the library's alone.
+    /// Whether the file came in through the Inbox: beside the library, which
+    /// had it already, or as a file it had not. It is a file of the library
+    /// as any other; what was collected goes first where the files are
+    /// synchronized (`sync/files.rs`).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub notebook: Option<Held>,
 }
 
-/// How the notebook holds a file of the store.
+/// What the library had of a file that came in through the Inbox.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Held {
-    /// The notebook holds it, and the library has it too.
+    /// The library had it.
     Also,
-    /// Snippets holds it alone: the list of files shows it, at the top and
-    /// in no folder, but it is none of the library's own.
+    /// It was new.
     Only,
 }
 
 impl FileRecord {
-    /// Whether the file is the library's own: every file but one Snippets
-    /// holds alone, which the list of files shows all the same,
-    /// and which leaves the store with its last snippet.
-    pub fn own(&self) -> bool {
-        self.notebook != Some(Held::Only)
-    }
-
     /// What kind of file it is: by the file in the store, and not by what
     /// it is called in the lists, which the writer changes as they will.
     pub fn kind(&self) -> FileKind {
@@ -252,49 +245,6 @@ impl Files {
         self.by_hash.get(hash).map(|&i| &self.files[i])
     }
 
-    /// The library's own files, in the order of the record: all but those
-    /// Snippets holds alone.
-    pub fn own(&self) -> impl Iterator<Item = &FileRecord> {
-        self.files.iter().filter(|f| f.own())
-    }
-
-    /// Makes a file Snippets holds alone the library's own as well: in
-    /// `folder`, where it stands in none, and from `origin`, where it says
-    /// none. A file that is the library's already is left as it is.
-    /// Returns whether anything changed.
-    pub fn adopt(&mut self, hash: &str, folder: Option<&str>, origin: Option<&str>) -> bool {
-        let folder = folder.filter(|f| self.by_id.contains_key(*f)).map(str::to_owned);
-        let Ok(file) = self.get_mut(hash) else { return false };
-        if file.own() {
-            return false;
-        }
-        file.notebook = Some(Held::Also);
-        if file.folder.is_none() {
-            file.folder = folder;
-        }
-        if file.origin.is_none() {
-            file.origin = origin.filter(|o| !o.is_empty()).map(str::to_owned);
-        }
-        true
-    }
-
-    /// Takes a file Snippets holds out of the library's own: out of its
-    /// folder, held by Snippets alone. Returns whether it was there.
-    pub fn leave_to_notebook(&mut self, hash: &str) -> bool {
-        let Ok(file) = self.get_mut(hash) else { return false };
-        file.notebook = Some(Held::Only);
-        file.folder = None;
-        true
-    }
-
-    /// Takes the mark of Snippets off a file, as where nothing of
-    /// Snippets is kept on the device: it is then removed as any other.
-    /// Returns whether it was marked.
-    pub fn unheld(&mut self, hash: &str) -> bool {
-        let Ok(file) = self.get_mut(hash) else { return false };
-        file.notebook.take().is_some()
-    }
-
     pub(crate) fn get_mut(&mut self, hash: &str) -> Result<&mut FileRecord> {
         match self.by_hash.get(hash) {
             Some(&i) => Ok(&mut self.files[i]),
@@ -406,18 +356,13 @@ impl Files {
         Ok(file.clone())
     }
 
-    /// Puts a file in a folder, or at the top in none. One Snippets held
-    /// alone, put in a folder, is the library's own from then on, and stays
-    /// when no snippet holds it.
+    /// Puts a file in a folder, or at the top in none.
     pub fn move_file(&mut self, hash: &str, folder: Option<&str>) -> Result<FileRecord> {
         if let Some(folder) = folder {
             self.folder(folder)?;
         }
         let file = self.get_mut(hash)?;
         file.folder = folder.map(str::to_owned);
-        if folder.is_some() && file.notebook == Some(Held::Only) {
-            file.notebook = Some(Held::Also);
-        }
         Ok(file.clone())
     }
 
@@ -590,13 +535,17 @@ impl Files {
     /// come, and stays.
     pub fn left_empty(&self, removed: &HashSet<&str>) -> Vec<String> {
         let mut touched: HashSet<String> = HashSet::new();
-        for file in self.own().filter(|f| removed.contains(f.hash.as_str())) {
+        for file in self.files.iter().filter(|f| removed.contains(f.hash.as_str())) {
             if let Some(folder) = &file.folder {
                 touched.extend(self.path_of(folder).into_iter().map(|f| f.id));
             }
         }
-        let kept: Vec<&str> =
-            self.own().filter(|f| !removed.contains(f.hash.as_str())).filter_map(|f| f.folder.as_deref()).collect();
+        let kept: Vec<&str> = self
+            .files
+            .iter()
+            .filter(|f| !removed.contains(f.hash.as_str()))
+            .filter_map(|f| f.folder.as_deref())
+            .collect();
         let mut out: Vec<String> = touched
             .iter()
             .filter(|id| {
@@ -1060,24 +1009,6 @@ mod tests {
         let (none, aside, missing) = Files::load(&tmp.path().join("none.json")).unwrap();
         assert_eq!(none, Files::default());
         assert!(aside.is_none() && missing, "that there was no file is said");
-    }
-
-    /// What Snippets holds alone is no file of the library's own until the writer
-    /// puts it in a folder; at the top it is still Snippets' alone.
-    #[test]
-    fn a_file_snippets_holds_alone_is_the_librarys_once_put_in_a_folder() {
-        let mut files = Files::default();
-        let hash = attachments::hash_bytes(b"a page");
-        files.record(&format!("attachments/{}/{hash}/page.png", &hash[..2]), None, None, "t");
-        files.get_mut(&hash).unwrap().notebook = Some(Held::Only);
-        assert!(!files.get(&hash).unwrap().own());
-        files.move_file(&hash, None).unwrap();
-        assert_eq!(files.get(&hash).unwrap().notebook, Some(Held::Only), "at the top it stays Snippets' alone");
-        let plates = files.folder_create("Plates", None).unwrap();
-        let moved = files.move_file(&hash, Some(&plates.id)).unwrap();
-        assert_eq!((moved.notebook, moved.folder.as_deref()), (Some(Held::Also), Some(plates.id.as_str())));
-        assert!(files.get(&hash).unwrap().own());
-        assert_eq!(files.own().count(), 1);
     }
 
     /// The indexes follow the lists through every change, and are made again when the record is read.
