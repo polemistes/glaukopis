@@ -714,6 +714,8 @@
   // ---- the background: panning, the rubber band ----
 
   function backgroundPointerDown(event: PointerEvent) {
+    // A menu asked for by the pointer is never the one that a key opened.
+    menuByKey = false;
     if (event.button !== 0 && event.button !== 1) return;
     if ((event.target as HTMLElement).closest('.node, .controls, .link-label')) return;
     viewport?.focus({ preventScroll: true });

@@ -33,6 +33,7 @@ vi.mock('./layout', async (original) => {
 
 const { flushSync, mount, tick, unmount } = await import('svelte');
 const { outsideDrop, outsideLeave, outsideOver } = await import('$lib/ui/drag.svelte');
+const { closeMenu, menuState } = await import('$lib/ui/menu.svelte');
 const { Project } = await import('$lib/project/model/project.svelte');
 const { PROJECT } = await import('$lib/project/model/types');
 const { layout } = await import('./layout');
@@ -120,6 +121,26 @@ describe('the keys', () => {
     field.focus();
     expect(await show(true)).toBe(false);
     expect(document.activeElement).toBe(field);
+  });
+});
+
+describe('the menu of an element', () => {
+  it('comes by the pointer right after it came by a key', async () => {
+    const { ids, box } = await diagram('One');
+    const ground = document.querySelector<HTMLElement>('.diagram')!;
+    const by = (of: EventTarget, type: string, Kind: typeof MouseEvent, button: number) =>
+      of.dispatchEvent(new Kind(type, { bubbles: true, cancelable: true, button }));
+    by(box(ids[0]), 'pointerdown', PointerEvent, 0);
+    flushSync();
+    ground.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'F10', shiftKey: true, bubbles: true }),
+    );
+    expect(menuState.current).toBeTruthy();
+    closeMenu();
+    by(box(ids[0]), 'pointerdown', PointerEvent, 2);
+    by(box(ids[0]), 'contextmenu', MouseEvent, 2);
+    expect(menuState.current).toBeTruthy();
+    closeMenu();
   });
 });
 
