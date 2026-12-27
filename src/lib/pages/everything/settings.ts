@@ -44,10 +44,6 @@ export interface Setting {
 
 const MM = PT_PER.mm;
 
-/** `lineSpacing` as it stands in the name of a message: `line-spacing`. */
-export const kebab = (id: string) =>
-  id.replace(/[/:]/g, '-').replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
-
 // ---- what they are made of ----
 
 type Rest = Omit<Setting, 'id' | 'of'>;

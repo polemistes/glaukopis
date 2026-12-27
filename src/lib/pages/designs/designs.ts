@@ -21,8 +21,8 @@ import type {
   PagesRequest,
 } from '$lib/api/pages';
 import { t } from '$lib/i18n';
-import { designName } from '../everything/groups';
 import { designPath } from '../laying';
+import { designName } from '../names';
 
 /** The design that every other is based on where it says none. */
 export const TEXT = 'text';

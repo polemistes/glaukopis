@@ -23,7 +23,7 @@
   import Field from '../panel/Field.svelte';
   import type { Taking } from '../taking.svelte';
   import { stepOf } from '../ways';
-  import { designName } from '../everything/groups';
+  import { designName } from '../names';
   import { holdsOf, laidWord, smallOf } from './designs';
   import { designsHere } from './designs.svelte';
   import SmallPage from './SmallPage.svelte';

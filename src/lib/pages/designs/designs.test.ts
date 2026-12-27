@@ -3,8 +3,8 @@ import type { DesignShown, MapBox, PageMap, PagesRequest } from '$lib/api/pages'
 import { designOf } from '$lib/document/designs';
 import { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
-import { designName } from '../everything/groups';
 import { writeLaid } from '../laying';
+import { designName } from '../names';
 import {
   holdsOf,
   laidOver,

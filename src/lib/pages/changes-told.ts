@@ -10,7 +10,8 @@ import { fromStep } from '$lib/document/design-paths';
 import { levelsAt, type Levels } from '$lib/document/levels';
 import { t } from '$lib/i18n';
 import type { Project } from '$lib/project/model/project.svelte';
-import { designName, GROUPS, settingName, type Kind } from './everything/groups';
+import { GROUPS, settingName, type Kind } from './everything/groups';
+import { designName } from './names';
 import { namesOf, SETTINGS } from './everything/settings';
 import { textName } from './told';
 

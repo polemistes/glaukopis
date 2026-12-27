@@ -10,7 +10,8 @@ import { tableAt } from '../fixtures';
 import type { About } from '../told';
 import { thereOn, type Way } from '../ways';
 import { found, GROUPS, groupsOf, kindOf, settingName, type Kind } from './groups';
-import { kebab, namesOf, SETTINGS } from './settings';
+import { kebab } from '../names';
+import { namesOf, SETTINGS } from './settings';
 
 // ---- all of it ----
 

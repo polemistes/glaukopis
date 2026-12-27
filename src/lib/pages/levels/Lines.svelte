@@ -11,7 +11,7 @@
   import type { Project } from '$lib/project/model/project.svelte';
   import Select from '$lib/ui/Select.svelte';
   import TextStyleField from '../boxes/TextStyleField.svelte';
-  import { designName } from '../everything/groups';
+  import { designName } from '../names';
   import LengthStep from '../fields/LengthStep.svelte';
   import { signSaid, signTold } from '../fields/signs';
   import Written from '../fields/Written.svelte';

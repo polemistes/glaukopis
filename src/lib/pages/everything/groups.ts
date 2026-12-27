@@ -32,6 +32,7 @@ import {
   type Dial,
   type Taken,
 } from '../adjusting';
+import { designName, kebab } from '../names';
 import { hundredths, lengthTold, mmBoth, pageName, type About } from '../told';
 import { styleName, textStylesOf } from '../boxes/contained';
 import { isHigh } from '../drawn-boxes';
@@ -44,7 +45,7 @@ import { inLanguage } from '$lib/document/words';
 import { rasterOf } from '../images/raster';
 import { isOpen } from '../shapes/runs';
 import { isPictureBox, stepOf, type Way } from '../ways';
-import { kebab, namesOf, SETTINGS, type Setting } from './settings';
+import { namesOf, SETTINGS, type Setting } from './settings';
 
 export interface Group {
   /** What it is told from the others by; nothing of the first, which has no name and is always open. */
@@ -377,20 +378,6 @@ function contentsHas(taken: Taken, about: About): Dial[] {
     here: lists.here.map((name) => at(id, name)),
     paths: lists.paths?.map((path) => at(id, path)) ?? null,
   }));
-}
-
-/**
- * What a design of pages is called where it is shown: what the writer called it; that of a type by its word, where
- * there is one; and else its name as it is, with its first letter large and its words apart.
- */
-export function designName(name: string, called?: string): string {
-  if (called?.trim()) return called.trim();
-  const id = `adjust-design-${kebab(name)}`;
-  if (has(id)) return t(id);
-  // What is made by hand and was given no name.
-  if (/^(design|page)-/.test(name)) return t('pages-design-own');
-  const plain = name.replaceAll(/[-_]+/g, ' ').trim() || name;
-  return plain.charAt(0).toLocaleUpperCase() + plain.slice(1);
 }
 
 /** How far down something goes: the divisions of the document, or else so deep as elements stand. */
