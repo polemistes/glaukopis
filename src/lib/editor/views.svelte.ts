@@ -25,7 +25,7 @@ import {
   type ShowIn,
 } from './base/ui.svelte';
 import { pressedFound } from '$lib/sides/found.svelte';
-import { pastedInNote, pastedTextSlice } from './clipboard';
+import { copiedHtml, pastedInNote, pastedTextSlice, seenText } from './clipboard';
 import { refMarkKey, RefMarkView } from './refmarks';
 import { citationLabel, currentProject, isMissing, languageOf } from './base/references.svelte';
 import { notePlace } from '$lib/project/model/schema';
@@ -33,8 +33,8 @@ import type { CiteItem, CiteMode } from '$lib/api/text';
 import { NO_NOTES_BEFORE, numberNotes, type NotesBefore } from '$lib/project/model/note-numbers';
 import { untrack } from 'svelte';
 import { numbering, topOf } from '$lib/figures/numbering.svelte';
-import { FieldView, showsNote } from '$lib/figures/field-view.svelte';
-import { CrossRefView, FormulaView } from '$lib/figures/views.svelte';
+import { fieldsShown, FieldView, showsNote } from '$lib/figures/field-view.svelte';
+import { CrossRefView, FormulaView, pointedIn } from '$lib/figures/views.svelte';
 import { markIn, searchMarks } from '$lib/search/decorations';
 import { spellingOptions } from '$lib/spelling/menu';
 import { spellingPlugin } from '$lib/spelling/plugin';
@@ -149,6 +149,9 @@ const PLACES = (): [string, string][] => [
 ];
 
 const noteRules = inputRules({ rules: dashes() });
+
+/** What the fields in an editor, and what points elsewhere in it, say: for what is copied. */
+const wordsIn = (view: EditorView) => ({ field: fieldsShown(view), pointed: pointedIn(view) });
 
 /** The notes of each editor's text, by what is drawn of them. */
 const noteViews = new WeakMap<HTMLElement, FootnoteView>();
@@ -418,6 +421,13 @@ export class FootnoteView implements NodeView {
       // Text pasted as text keeps every line break, as breaks: a note has no paragraphs.
       clipboardTextParser: (text, $context) => pastedTextSlice(text, $context, outer.state.schema),
       transformPasted: pastedInNote,
+      // What is copied in it reads as in the text: a citation, a field and what points elsewhere have their words.
+      clipboardTextSerializer: (slice, v) =>
+        seenText(slice, { language: hooks?.language?.(), ...wordsIn(v) }),
+      clipboardSerializer: copiedHtml(outer.state.schema, () => hooks?.language?.(), undefined, {
+        field: (field) => wordsIn(this.#inner!).field(field),
+        pointed: (target, form) => wordsIn(this.#inner!).pointed(target, form),
+      }),
       // A citation that was found is gone through where it is pressed.
       handleClick: (_v, _pos, event) =>
         event.button === 0 && pressedFound(event.target, viewedAt(hooks)),

@@ -1,8 +1,10 @@
+import { Slice } from 'prosemirror-model';
 import { NodeSelection } from 'prosemirror-state';
 import { EditorView } from 'prosemirror-view';
 import { afterEach, describe, expect, it } from 'vitest';
 import { bodySchema } from '$lib/project/model/schema';
 import { insertFootnote } from './base/commands';
+import { citationLabel } from './base/references.svelte';
 import { viewsByDom } from './base/ui.svelte';
 import { editorOf, shapeOf } from './testing';
 import { FootnoteView } from './views.svelte';
@@ -55,5 +57,25 @@ describe('a note that is open', () => {
     expect(note()).toEqual(['One.', '[hard_break]', 'Two', '.']);
     paste('<p>Alone.</p>');
     expect(note().at(-1)).toBe('.Alone.');
+  });
+
+  it('copies a citation in it as it is shown, as the text does', () => {
+    view = editorOf(['text: See|'], { language: () => 'en' });
+    view.posAtCoords = () => null;
+    const cited = [{ id: 'R1', locator: '73' }];
+    view.setProps({
+      nodeViews: { footnote: (node, v, getPos) => new FootnoteView(node, v, getPos) },
+    });
+    const { footnote, citation } = bodySchema.nodes;
+    const note = footnote.create(null, [
+      bodySchema.text('So '),
+      citation.create({ items: cited, mode: 'normal' }),
+    ]);
+    view.dispatch(view.state.tr.insert(4, note));
+    view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, 4)));
+    const inner = viewsByDom.get(document.querySelector('.note-panel .prose')!)!;
+    const { dom, text } = inner.serializeForClipboard(new Slice(inner.state.doc.content, 0, 0));
+    const words = `So ${citationLabel(cited, 'normal', 'en')}`;
+    expect([dom.textContent, text]).toEqual([words, words]);
   });
 });
