@@ -4348,7 +4348,7 @@ nothing of itself: not where and when a photograph was taken, nor with what,
 nor who made an image and with which program, nor the remarks and the text
 a file can carry. Its colours and the way it is to be turned are kept, and
 the image of a JPEG is not pressed again. The copy lies beside the image in
-its folder, *plate (without details).jpg*, and is chosen; the image itself is
+its folder, *plate (without metadata).jpg*, and is chosen; the image itself is
 not changed. Of an image that says nothing of itself no copy is made, and
 you are told so.
 
@@ -5120,8 +5120,8 @@ The tab shown is marked, with a close mark and a small chevron for its menu;
 the close mark of another tab comes under the pointer, and the middle button
 closes a tab too. Drag a tab to move it. Its menu closes it or the other
 tabs, opens its file **again in a new tab**, at the same place, **shows it in Files**, opens it **in another program**, or, of a PDF, makes it
-smaller or a copy of it without what you choose (**Make smaller…** and **Make
-a copy without…**, as among the files).
+smaller or a copy of it without what you choose (**Make smaller…** and
+**Unclutter file…**, as among the files).
 **Ctrl+PageDown** and **Ctrl+PageUp** go to the next tab and the one before,
 and **Ctrl+W** closes the tab shown; the view closes with its last tab. Its
 × in the top row closes the view and leaves its tabs with the document.
@@ -5793,8 +5793,8 @@ reads text in images, in four places.
   is read, as of a PDF brought in, **into the document** you choose, under
   the element in view where that document is open, or into **a new document,
   named after it**, whose type you choose once the file is read. The file stays as it was.
-- **The text of an image is read.** **Read the text…**, in the pane of an
-  image among the files, shows the text, to be copied. From the images of a
+- **The text of an image is read.** **Read the text…**, beside an
+  image in the pane of a reference, shows the text, to be copied. From the images of a
   document, in the menu of a row, **Make an element of it** makes an element
   of the text there, under the element in view.
 
