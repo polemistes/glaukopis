@@ -3770,7 +3770,8 @@ sets its mark after the full stop and after a closing quotation mark,
 *said.¹*, and a style of author and year sets the citation before the full
 stop, *said (Nagy 1979, 73).* A citation with words on both sides stands
 where you put it, one whose author you name in your sentence is part of it,
-and one you write within brackets stays within them. Nothing in the text
+and one you write within brackets stays within them. The full stop of a
+shortened word, as *Smith et al.*, stays with its word. Nothing in the text
 need be moved when the style is changed.
 
 Click a citation to give it more:

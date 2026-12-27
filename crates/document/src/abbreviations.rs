@@ -1,11 +1,13 @@
 //! Words shortened with a full stop, which ends no sentence: so a paragraph
 //! that is parted only where a sentence ends (`Parted::Sentence`, `lines.rs` of
-//! the pages) is not parted after *Dr.* or *f.eks.* A short list for each language the
-//! program is written in, by the language of the word; where that is not
-//! known, all of them. Besides those, a single capital letter with a full stop,
-//! as in *J. R. Tully*, and any word with a full stop within it, as *e.g.* or
-//! *bl.a.*, are shortened. Where it is in doubt a word is taken to be
-//! shortened, since the text is then parted at another sentence.
+//! the pages) is not parted after *Dr.* or *f.eks.*, and a citation after *et
+//! al.* leaves the full stop where it is (`beside.rs`). A short list for each
+//! language the program is written in, by the language of the word; where that
+//! is not known, all of them; and the Latin that scholars shorten in every
+//! language. Besides those, a single capital letter with a full stop, as in
+//! *J. R. Tully*, and any word with a full stop within it, as *e.g.* or *bl.a.*,
+//! are shortened. Where it is in doubt a word is taken to be shortened, since
+//! the text is then parted at another sentence, or left as it was written.
 
 /// The shortened words of each language, in small letters, without their last full stop.
 const ALL: &[(&str, &[&str])] = &[
@@ -74,6 +76,9 @@ const ALL: &[(&str, &[&str])] = &[
     ("ja", &[]),
 ];
 
+/// Those of every language, and of the two words before the full stop, in *et al.*
+const EVERYWHERE: &[&str] = &["cf", "cit", "etc", "f", "ff", "ibid", "viz", "et al"];
+
 /// The shortened words of a language, by its tag; none where it is not one of those above.
 fn of(language: &str) -> Option<&'static [&'static str]> {
     let code = language.split(['-', '_']).next().unwrap_or(language).to_lowercase();
@@ -88,7 +93,8 @@ pub fn is_shortened(words: &str, language: Option<&str>) -> bool {
     if word.ends_with('.') {
         return false;
     }
-    let word = word.rsplit(char::is_whitespace).next().unwrap_or(word);
+    let mut last = word.split_whitespace().rev();
+    let (word, ahead) = (last.next().unwrap_or(word), last.next().unwrap_or_default());
     let word = word.trim_start_matches(|c: char| !c.is_alphanumeric());
     let mut letters = word.chars();
     match (letters.next(), letters.next()) {
@@ -101,6 +107,11 @@ pub fn is_shortened(words: &str, language: Option<&str>) -> bool {
         return true;
     }
     let small = word.to_lowercase();
+    if EVERYWHERE.contains(&small.as_str())
+        || EVERYWHERE.contains(&format!("{} {small}", ahead.to_lowercase()).as_str())
+    {
+        return true;
+    }
     let known = |words: &[&str]| words.contains(&small.as_str());
     match language.and_then(of) {
         Some(words) => known(words),
@@ -124,12 +135,19 @@ mod tests {
             ("Il a vu M.", "fr"),
             ("Written by J.", "en"),
             ("Written by J. R.", "it"),
+            ("Vist av Smith et al.", "nb"),
+            ("Smith (1979), 45 ff.", "da"),
         ] {
             assert!(is_shortened(words, Some(language)), "{words}");
         }
-        for (words, language) in
-            [("He came home.", "en"), ("Hun kom hjem.", "nb"), ("And then...", "en"), ("Ja.", "ja"), ("I.", "en")]
-        {
+        for (words, language) in [
+            ("He came home.", "en"),
+            ("Hun kom hjem.", "nb"),
+            ("Det var al.", "nb"),
+            ("And then...", "en"),
+            ("Ja.", "ja"),
+            ("I.", "en"),
+        ] {
             let shortened = is_shortened(words, Some(language));
             // A single capital letter is a name, also where it is a word of its own.
             assert_eq!(shortened, words == "I.", "{words}");

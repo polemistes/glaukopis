@@ -2196,7 +2196,7 @@ impl<'a> Reader<'a> {
         // Where a citation stands beside punctuation is the style's to say (`document/beside.rs`).
         let is_note =
             |inline: &Inline| self.asked.citation(inline).is_some_and(|made| made.iter().any(|v| v["t"] == "Note"));
-        let moved = beside::placed(list, is_note).map(|pieces| {
+        let moved = beside::placed(list, is_note, self.language).map(|pieces| {
             let each = pieces.into_iter().map(|piece| match piece {
                 Piece::Words { text, marks, from } => {
                     (Cow::Owned(Inline::Text { text: text.to_owned(), marks: marks.clone() }), from)
