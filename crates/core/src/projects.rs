@@ -1233,7 +1233,9 @@ pub(crate) fn keep_history(dir: &Path) -> Result<()> {
     }
     fs::create_dir_all(&history).context(|| tr!("io-creating", path = &history))?;
     let name = format!("{}.bin", stamp_name(now_unix));
-    fs::copy(&state, history.join(&name)).context(|| tr!("core-projects-keeping-state"))?;
+    // Whole or not at all: one cut short would be taken for the newest, and nothing kept after it.
+    let whole = fs::read(&state).context(|| tr!("core-projects-keeping-state"))?;
+    write_atomic(&history.join(&name), &whole)?;
     thin(&history, now_unix);
     Ok(())
 }
@@ -1610,6 +1612,22 @@ mod tests {
                 assert!(last.max().unwrap_or(0) >= before, "what was on disk is read");
             }
         });
+    }
+
+    #[test]
+    fn a_version_that_could_not_be_kept_whole_is_not_among_the_versions() {
+        let tmp = tempfile::tempdir().unwrap();
+        // A file that is there and cannot be read to its end, as a copy is cut short on a full disk.
+        #[cfg(target_os = "linux")]
+        {
+            std::os::unix::fs::symlink("/proc/self/mem", tmp.path().join(STATE)).unwrap();
+            assert!(keep_history(tmp.path()).is_err());
+            assert!(list_history(&tmp.path().join(HISTORY)).is_empty());
+            fs::remove_file(tmp.path().join(STATE)).unwrap();
+        }
+        fs::write(tmp.path().join(STATE), b"STATE").unwrap();
+        keep_history(tmp.path()).unwrap();
+        assert_eq!(list_history(&tmp.path().join(HISTORY)).len(), 1, "the next is kept");
     }
 
     #[test]
