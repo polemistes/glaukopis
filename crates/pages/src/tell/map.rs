@@ -31,6 +31,7 @@ use crate::read::ready::{Came, Ready, THING, To};
 use crate::read::settings::{Align, Look, OF_A_WHOLE, Said};
 use crate::read::shapes::{Shape, turned};
 use crate::read::sheet::{BoxDesign, By, Carries, Rect, Waits};
+use crate::read::syllables::rules_of;
 use crate::set::blocks::is_hung;
 use crate::set::book::Book;
 use crate::set::flow::{Aside, CellAt, Flow, Of, Put, Stands};
@@ -684,6 +685,11 @@ fn look_there(book: &Book, asked: &Asked) -> Option<LookTold> {
             more.into_iter().for_each(|more| told.look.extend(more));
             if !letter {
                 tell_more(book, of, &mut told);
+            }
+            // Nothing is divided in a language that no rules are known of.
+            if rules_of(look.language.as_deref()).is_none() {
+                told.look.insert("hyphenate".into(), false.into());
+                told.idle.push("hyphenate".into());
             }
             told
         };

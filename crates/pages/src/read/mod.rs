@@ -40,5 +40,6 @@ pub(crate) mod settings;
 pub(crate) mod shapes;
 pub(crate) mod sheet;
 pub(crate) mod standing;
+pub(crate) mod syllables;
 mod toned;
 pub(crate) mod within;

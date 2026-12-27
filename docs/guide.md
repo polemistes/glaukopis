@@ -1150,7 +1150,8 @@ for Old Norse, and offers some that scholars often quote; **The text's own
 language** takes it away. Spelling checks the words by the dictionary of
 their language, and leaves them alone where there is none, and every file
 that is made carries the language, for Word's dictionaries, for the
-hyphenation of the pages and of LaTeX. Where foreign words say one language and
+hyphenation of the pages and of LaTeX. The pages divide words at the end of a line in some fifty languages, ancient
+Greek among them; in one that they have no rules for, **Hyphenation** is off and grey. Where foreign words say one language and
 the words around them another, the latter holds: foreign words are a kind, and
 italic, while words in another language are only that.
 

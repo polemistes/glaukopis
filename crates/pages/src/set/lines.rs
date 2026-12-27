@@ -27,6 +27,7 @@ use crate::read::colour;
 use crate::read::letters::{self, Cluster, Kind, Shaped, Stretches};
 use crate::read::ready::{Came, Piece, Ready, Wished};
 use crate::read::settings::{Align, Look, Tab, key_of};
+use crate::read::syllables::{is_in_a_word, letters_in, rules_of};
 
 /// A place where a line may end.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -769,15 +770,13 @@ impl Measured {
                 _ => None,
             };
             if let Some((begin, one)) = one_word
-                && let Some(lang) = language(self.ready.look_at(word.start + begin))
-                && one.chars().count() >= 4
-                && one.chars().all(|c| c.is_alphabetic() || c == '\u{2019}' || c == '\'')
+                && let Some(rules) = rules_of(self.ready.look_at(word.start + begin).language.as_deref())
+                && letters_in(one) >= 4
+                && one.chars().all(is_in_a_word)
                 && !divided(word.start + begin)
             {
-                let syllables: Vec<&str> = hypher::hyphenate(one, lang).collect();
-                let mut at = word.start + begin;
-                for syllable in &syllables[..syllables.len().saturating_sub(1)] {
-                    at += syllable.len();
+                let begin = word.start + begin;
+                for at in rules.places(one, &text[begin + one.len()..]).into_iter().map(|at| begin + at) {
                     if !own(at) {
                         continue;
                     }
@@ -1414,7 +1413,7 @@ fn ends(ready: &Ready) -> Vec<End> {
         let sign = ready.notes.iter().find(|n| begin < n.1 && n.1 < begin + word.len());
         let word = sign.map_or(word, |n| &word[..n.1 - begin]);
         if word.len() >= 4 && !whole(begin + 1) {
-            divide(begin, word, ready.look_at(begin), &whole, &mut out);
+            divide(begin, (word, &text[begin + word.len()..]), ready.look_at(begin), &whole, &mut out);
         }
     }
     // Where it was said of some words how they are divided, that holds, whatever their language has.
@@ -1444,45 +1443,29 @@ fn ends(ready: &Ready) -> Vec<End> {
     out
 }
 
-/// The places where a word may be divided, by the patterns of its language and the look's own rules, but for those that
-/// are within something `whole`.
-fn divide(begin: usize, word: &str, look: &Look, whole: &impl Fn(usize) -> bool, out: &mut Vec<End>) {
-    if !look.hyphenate || !word.chars().all(|c| c.is_alphabetic() || c == '\u{2019}' || c == '\'') {
+/// The places where a word may be divided, by the rules of its language and the look's own, but for those that are within
+/// something `whole`; with what stands after it.
+fn divide(begin: usize, (word, then): (&str, &str), look: &Look, whole: &impl Fn(usize) -> bool, out: &mut Vec<End>) {
+    if !look.hyphenate || !word.chars().all(is_in_a_word) {
         return;
     }
-    let count = word.chars().count();
+    let count = letters_in(word);
     if (count as u32) < look.hyphen_shortest || count as u32 > 200 {
         return;
     }
     if !look.hyphen_capitals && word.chars().next().is_some_and(char::is_uppercase) {
         return;
     }
-    let Some(lang) = language(look) else { return };
-    let (mut at, mut chars) = (begin, 0usize);
-    for part in hypher::hyphenate(word, lang) {
-        at += part.len();
-        chars += part.chars().count();
-        let after = count - chars;
-        if after == 0 {
-            break;
-        }
-        if chars >= look.hyphen_before as usize && after >= look.hyphen_after as usize && !whole(at) {
+    let Some(rules) = rules_of(look.language.as_deref()) else { return };
+    for place in rules.places(word, then) {
+        let (at, before) = (begin + place, letters_in(&word[..place]));
+        let after = count - before;
+        if before >= look.hyphen_before as usize && after >= look.hyphen_after as usize && !whole(at) {
             // Near the ends of a word it is worse.
-            let extra = 15.0 * (4usize.saturating_sub(chars) + 4usize.saturating_sub(after)) as f64;
+            let extra = 15.0 * (4usize.saturating_sub(before) + 4usize.saturating_sub(after)) as f64;
             out.push(End { at, next: at, hyphen: true, must: false, full: false, extra, width: 0.0, forced: 0.0 });
         }
     }
-}
-
-/// The patterns that words of a look are divided by, where there are any for its language.
-fn language(look: &Look) -> Option<hypher::Lang> {
-    let code = look.language.as_deref().unwrap_or("en");
-    // The two written languages of Norway are divided alike.
-    let code = match code.split(['-', '_']).next().unwrap_or("en") {
-        "no" | "nn" => "nb",
-        c => c,
-    };
-    <[u8; 2]>::try_from(code.as_bytes()).ok().and_then(hypher::Lang::from_iso)
 }
 
 /// Some words end with the end of a sentence: a full stop, a question or an exclamation mark, or an ellipsis, and

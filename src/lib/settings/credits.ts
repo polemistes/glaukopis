@@ -663,6 +663,13 @@ export const CREDIT_GROUPS: CreditGroup[] = [
         url: 'https://github.com/citation-style-language/locales',
       },
       {
+        name: 'Hyphenation patterns for Ancient Greek',
+        what: 'credits-what-hyphenation-grc',
+        licence: 'MIT',
+        url: 'https://github.com/hyphenation/tex-hyphen',
+        by: 'Dimitrios Filippou',
+      },
+      {
         name: 'Bokmålsordboka, Nynorskordboka',
         what: 'credits-what-ordboka',
         licence: 'CC-BY-4.0',
