@@ -137,8 +137,8 @@ export class Choosing {
   async open(at = this.#document): Promise<void> {
     if (this.shown || this.#gone) return;
     const turn = ++this.#turn;
-    // What was made is of the text of another.
-    if (at !== this.at) this.made.clear();
+    // What was made is of the text as it was, or of that of another.
+    this.made.clear();
     this.at = at;
     this.captions = false;
     this.shown = true;
@@ -263,14 +263,13 @@ export class Choosing {
           console.warn(`the pages of the type ${id} were not made`, error);
           return null;
         });
-        if (turn !== this.#turn) return;
-        this.made.set(key, made);
+        if (turn === this.#turn) this.made.set(key, made);
       }
     } finally {
       this.#making = false;
     }
-    // What was asked for while the last was made.
-    if (turn === this.#turn && this.#wanted()) void this.#next(turn);
+    // What was asked for while the last was made, also where it was closed and opened again meanwhile.
+    if (this.#wanted()) void this.#next(this.#turn);
   }
 
   /** A type's pages made, the page found that stands for it, drawn, and the child let go of. */
