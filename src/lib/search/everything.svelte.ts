@@ -53,10 +53,10 @@ export function jumpAsked(): number {
   return asked;
 }
 
-/** The jump that waits for the text of an element in view, if one does. It is taken. */
-export function takeJump(at: string): Jump | null {
+/** The jump that waits for the text of an element in view, if one does: of that project, since the whole of each is called the same. It is taken. */
+export function takeJump(project: string, at: string): Jump | null {
   const jump = waiting;
-  if (!jump || jump.at !== at) return null;
+  if (!jump || jump.project !== project || jump.at !== at) return null;
   waiting = null;
   return jump;
 }

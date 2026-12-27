@@ -2,6 +2,7 @@ import { NodeSelection, TextSelection, type EditorState, type Selection } from '
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as Y from 'yjs';
 import type { Block } from '$lib/api/text';
+import type { Found, ProjectFound } from '$lib/search/everything';
 
 // The text is mounted and written in, so with the browser's Svelte: see `Outline.svelte.test.ts`.
 vi.mock(
@@ -35,6 +36,7 @@ const { writeBody } = await import('$lib/project/model/blocks');
 const { Project } = await import('$lib/project/model/project.svelte');
 const { PROJECT } = await import('$lib/project/model/types');
 const { default: MapText } = await import('./MapText.svelte');
+const { everything, takeJump } = await import('$lib/search/everything.svelte');
 
 let shown: ReturnType<typeof MapText> | null = null;
 afterEach(async () => {
@@ -63,7 +65,7 @@ async function written(...blocks: Block[]) {
   shown = mount(MapText, {
     target: document.body,
     props: {
-      ...{ project, at: PROJECT, documentAt: PROJECT, folding: new Folding() },
+      ...{ project, projectId: 'book', at: PROJECT, documentAt: PROJECT, folding: new Folding() },
       ...{ onkeep: () => {}, onenter: () => {} },
     },
   }) as ReturnType<typeof MapText>;
@@ -129,5 +131,25 @@ describe('a paragraph made an element', () => {
     expect(of(last)).toEqual([true, 'seven']);
     expect(of(itself)).toEqual([false, null]);
     expect(of(across)[0]).toBe(true);
+  });
+});
+
+describe('what the search through everything finds', () => {
+  const found = {
+    ...{ where: 'text', tree: null, element: PROJECT, part: 'body', passage: 0, start: 0, end: 4 },
+  } as unknown as Found;
+  /** It is chosen in the list, in the text of a document itself. */
+  const choose = async (project: string) => {
+    everything.go({ project } as ProjectFound, found);
+    flushSync();
+    await tick();
+  };
+
+  it('is gone to in the text of its own document, and waits while that of another is shown', async () => {
+    await written(para('The sea'));
+    await choose('other');
+    expect(takeJump('other', PROJECT)).toMatchObject({ project: 'other', element: PROJECT });
+    await choose('book');
+    expect(takeJump('book', PROJECT)).toBeNull();
   });
 });

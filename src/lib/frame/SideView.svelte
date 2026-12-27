@@ -435,6 +435,7 @@
             <MapText
               bind:this={text}
               {project}
+              {projectId}
               {at}
               {documentAt}
               filesOver={lit('text')}

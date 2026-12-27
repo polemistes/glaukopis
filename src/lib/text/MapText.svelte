@@ -101,6 +101,8 @@
 
   interface Props {
     project: Project;
+    /** What the list of documents knows it by. */
+    projectId: string;
     /**
      * The element in view, whose branch is the text: its name is the title
      * and is not drawn, its text begins the view.
@@ -147,6 +149,7 @@
 
   let {
     project,
+    projectId,
     at,
     documentAt,
     onkeep,
@@ -970,7 +973,7 @@
   onMount(() => {
     // The element in view is never folded here: it has no name to unfold it from.
     if (folding.has(tree.root)) folding.open(tree.root);
-    const jump = takeJump(at);
+    const jump = takeJump(projectId, at);
     const place = takeForText(project, at);
     if (jump) void tick().then(() => jumpTo(jump));
     else if (place) void tick().then(() => toPlace(place));
@@ -987,7 +990,7 @@
     void jumpAsked();
     const shown = at;
     untrack(() => {
-      const jump = takeJump(shown);
+      const jump = takeJump(projectId, shown);
       if (jump) void tick().then(() => jumpTo(jump));
     });
   });
