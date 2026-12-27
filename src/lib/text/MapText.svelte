@@ -92,6 +92,7 @@
     type Bracket,
     type Row,
   } from './layout';
+  import { besidePart } from './beside';
   import TextSection, { type Part } from './TextSection.svelte';
   import { progressOf, progressWords } from '$lib/project/status';
   import { settings } from '$lib/state/settings.svelte';
@@ -1161,7 +1162,8 @@
 
   /**
    * A press between the elements, or under the last: the cursor goes to the
-   * end of the element before it, rather than the focus being lost.
+   * end of the element before it, rather than the focus being lost. One in the
+   * margin beside an element goes to the line it is beside.
    */
   function pressBetween(event: MouseEvent) {
     if (event.button !== 0 || linkFrom || !column) return;
@@ -1177,10 +1179,12 @@
     const id = before.dataset.section;
     if (!id) return;
     event.preventDefault();
+    const { top, bottom } = before.getBoundingClientRect();
+    const beside = top <= event.clientY && event.clientY < bottom && besidePart(before, event);
+    if (beside) return activate(id, beside.part, beside.at);
     // An empty text is opened by the press, under the name it belongs to;
     // over the text of the element in view, which has no name, at its start.
-    if (before.getBoundingClientRect().top > event.clientY)
-      void go(id, id === tree.root ? 'body' : 'title', 'start');
+    if (top > event.clientY) void go(id, id === tree.root ? 'body' : 'title', 'start');
     else void go(id, folding.hides(tree, id) ? 'title' : 'body', 'end');
   }
 

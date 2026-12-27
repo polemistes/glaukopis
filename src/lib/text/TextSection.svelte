@@ -59,6 +59,7 @@
   import { kindLabel, placeOf, placeWords } from '$lib/project/model/parts';
   import PartWord from '$lib/project/PartWord.svelte';
   import { aboutDocumentUi } from '$lib/sides/about-document.svelte';
+  import { besidePart } from './beside';
   import MadeHere from './MadeHere.svelte';
   import { describeWhen } from '$lib/project/model/solve';
   import { pieces } from '$lib/ui/pieces';
@@ -295,11 +296,7 @@
     onactivate(node.id, part, pressedOn(event.currentTarget as HTMLElement, point));
   }
 
-  /**
-   * A press in the gaps of the section, beside its name and text or between
-   * them: the cursor goes into the nearer of the two, where the press was,
-   * rather than the focus being lost.
-   */
+  /** A press in the gaps of the section: the cursor goes to the name or the text, rather than the focus being lost. */
   function pressGap(event: MouseEvent) {
     if (event.button !== 0) return;
     const target = event.target as HTMLElement;
@@ -309,22 +306,10 @@
       onpick(node.id);
       return;
     }
-    const section = event.currentTarget as HTMLElement;
-    const heading = section.querySelector<HTMLElement>(':scope > .content > .heading');
-    const text = section.querySelector<HTMLElement>(':scope > .content > .body');
-    if (!heading && !text) return;
+    const beside = besidePart(event.currentTarget as HTMLElement, event);
+    if (!beside) return;
     event.preventDefault();
-    const within = (el: HTMLElement) => {
-      const r = el.getBoundingClientRect();
-      const clamp = (n: number, low: number, high: number) => Math.max(low, Math.min(high, n));
-      return pressedOn(el, {
-        left: clamp(event.clientX, r.left + 1, r.right - 1),
-        top: clamp(event.clientY, r.top + 1, r.bottom - 1),
-      });
-    };
-    if (text && (!heading || event.clientY >= heading.getBoundingClientRect().bottom))
-      onactivate(node.id, 'body', within(text));
-    else if (heading) onactivate(node.id, 'title', within(heading));
+    onactivate(node.id, beside.part, beside.at);
   }
 </script>
 

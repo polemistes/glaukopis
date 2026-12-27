@@ -133,4 +133,27 @@ describe('a text that is written in', () => {
     pressed = { pos: 2, inside: 0 };
     expect(press(false)).toBe(false);
   });
+
+  type Asked = { focus(at?: object | string, quiet?: boolean): void };
+
+  it('has the cursor in the line that was pressed beside, as in the margin of a quotation', () => {
+    const { view } = editor();
+    const { paragraph } = view.state.schema.nodes;
+    const quote = paragraph.create({ kind: 'quote' }, view.state.schema.text('Sing, goddess'));
+    view.dispatch(view.state.tr.replaceWith(0, view.state.doc.content.size, quote));
+    // jsdom has no places: ProseMirror tells of the one before the quotation, the web view of the one in its line.
+    view.posAtCoords = () => ({ pos: 0, inside: -1 });
+    const at = new Range();
+    const { node, offset } = view.domAtPos(7);
+    at.setStart(node, offset);
+    Object.assign(document, { caretRangeFromPoint: () => at });
+    const box = vi.spyOn(view.dom.querySelector('p')!, 'getBoundingClientRect');
+    box.mockReturnValue(new DOMRect(20, 100, 300, 60));
+    (shown as Asked).focus({ left: 10, top: 130 });
+    expect(view.state.selection.from).toBe(7);
+    // Over the quotation, at its beginning.
+    (shown as Asked).focus({ left: 10, top: 90 });
+    expect(view.state.selection.from).toBe(1);
+    Reflect.deleteProperty(document, 'caretRangeFromPoint');
+  });
 });

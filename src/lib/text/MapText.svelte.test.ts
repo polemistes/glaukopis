@@ -201,3 +201,27 @@ it('opens on a name the menu of the element, and nothing of the paragraph that t
   expect(menuOn('.body p')).toContainEqual(makes);
   expect(menuOn('.heading')).not.toContainEqual(makes);
 });
+
+it('puts the cursor in the line that was pressed beside, in the margin at the right, and not at the end of the text', async () => {
+  const { id, view } = await written(para('One two three'), para('Four'));
+  view.dispatch(view.state.tr.setSelection(TextSelection.atStart(view.state.doc)));
+  const section = document.querySelector(`[data-section="${id}"]`)!;
+  const box = (of: string | null, top: number, height: number) => {
+    const el = of ? section.querySelector(`:scope > .content > ${of}`)! : section;
+    el.getBoundingClientRect = () => new DOMRect(100, top, 600, height);
+  };
+  box(null, 100, 200);
+  box('.heading', 100, 30);
+  box('.body', 140, 160);
+  const asked = vi.fn(() => ({ pos: 9, inside: 0 }));
+  view.posAtCoords = asked;
+  const press = (clientY: number) => {
+    const at = { button: 0, clientX: 730, clientY, bubbles: true, cancelable: true };
+    document.querySelector('.page')!.dispatchEvent(new MouseEvent('mousedown', at));
+    return view.state.selection.from;
+  };
+  expect(press(150)).toBe(9);
+  expect(asked).toHaveBeenCalledWith({ left: 699, top: 150 });
+  // Under it, at its end.
+  expect(press(350)).toBe(TextSelection.atEnd(view.state.doc).from);
+});

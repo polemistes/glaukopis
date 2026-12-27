@@ -86,7 +86,7 @@
     RowView,
   } from '$lib/figures/views.svelte';
   import { fieldsShown, FieldView } from '$lib/figures/field-view.svelte';
-  import { pressedNow, takenAt, type Pressed } from './pressed';
+  import { besideLine, pressedNow, takenAt, type Pressed } from './pressed';
   import { insertCrossRef, insertFigure } from './base/commands';
   import { letGoAt } from './base/dragged';
   import { spotAt } from './base/places';
@@ -778,14 +778,20 @@
       for (let i = 0; i < block; i++) at += state.doc.child(i).nodeSize;
       view.dispatch(state.tr.setSelection(TextSelection.near(state.doc.resolve(at))));
     } else if (typeof where === 'object') {
-      const at = view.posAtCoords(pressedNow(where));
-      const selection = at
-        ? TextSelection.near(state.doc.resolve(Math.min(at.pos, state.doc.content.size)))
-        : TextSelection.atEnd(state.doc);
+      const point = pressedNow(where);
+      const at = view.posAtCoords(point);
+      const on = at && at.inside >= 0 ? state.doc.nodeAt(at.inside) : null;
+      const pos = at && Math.min(at.pos, state.doc.content.size);
+      const isBeside = pos !== null && !state.doc.resolve(pos).parent.isTextblock && !on?.isAtom;
+      const selection =
+        pos === null
+          ? TextSelection.atEnd(state.doc)
+          : TextSelection.near(
+              state.doc.resolve((isBeside ? besideLine(view, point) : null) ?? pos),
+            );
       view.dispatch(state.tr.setSelection(selection));
       // What opens by a click is opened by the press that gave the text its editor too: the click itself
       // went to what stood here before. An image and a note open as they are selected.
-      const on = at && at.inside >= 0 ? state.doc.nodeAt(at.inside) : null;
       if (!quiet && on && PRESSED.includes(on.type.name)) {
         view.focus();
         view.dispatch(view.state.tr.setSelection(NodeSelection.create(state.doc, at!.inside)));

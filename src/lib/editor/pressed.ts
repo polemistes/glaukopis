@@ -6,6 +6,7 @@
 
 import type { ResolvedPos } from 'prosemirror-model';
 import { TextSelection } from 'prosemirror-state';
+import type { EditorView } from 'prosemirror-view';
 
 /** A point of the window, or of an element that stays where the text is (`on`). */
 export interface Pressed {
@@ -24,6 +25,23 @@ export function pressedOn(on: Element, { left, top }: { left: number; top: numbe
 export function pressedNow({ left, top, on }: Pressed): { left: number; top: number } {
   const corner = on?.getBoundingClientRect();
   return corner ? { left: left + corner.left, top: top + corner.top } : { left, top };
+}
+
+/**
+ * Where in its line the cursor comes by a press beside a paragraph, as in the margin of a quotation: where the web view
+ * puts it in a text that has its editor. ProseMirror tells there of the place before the paragraph, or after it.
+ */
+export function besideLine(view: EditorView, { left, top }: Pressed): number | null {
+  const caret = document.caretRangeFromPoint?.(left, top);
+  if (!caret || !view.dom.contains(caret.startContainer)) return null;
+  const pos = view.posAtDOM(caret.startContainer, caret.startOffset);
+  const at = view.state.doc.resolve(pos);
+  if (!at.parent.isTextblock) return null;
+  const box = view.nodeDOM(at.before());
+  if (!(box instanceof Element)) return null;
+  const lines = box.getBoundingClientRect();
+  // Over it or under it, one pressed between two.
+  return lines.top <= top && top <= lines.bottom ? pos : null;
 }
 
 const words = new Intl.Segmenter(undefined, { granularity: 'word' });
