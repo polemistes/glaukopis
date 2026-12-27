@@ -8,6 +8,7 @@ import { PROJECT } from '$lib/project/model/types';
 /** The phone's inbox as the core keeps it: given each time it is asked for, until it is said to be made. */
 const api = vi.hoisted(() => ({
   lying: [] as { id: string }[],
+  unread: 0,
   collectedTake: vi.fn(),
   notifyError: vi.fn(),
   projects: {
@@ -24,7 +25,7 @@ const api = vi.hoisted(() => ({
 vi.mock('$lib/api/notebook', async (original) => ({
   ...(await original<typeof import('$lib/api/notebook')>()),
   notebookDevice: async () => 'The phone',
-  notebookInboxTake: async () => [...api.lying],
+  notebookInboxTake: async () => ({ items: [...api.lying], unread: api.unread }),
   notebookInboxMade: async (ids: string[]) => {
     api.lying = api.lying.filter((item) => !ids.includes(item.id));
   },
@@ -76,6 +77,7 @@ function document(id: string, name: string): Project {
 let count = 0;
 beforeEach(() => {
   api.lying = [];
+  api.unread = 0;
   api.notifyError.mockReset();
   api.projects.create.mockReset().mockImplementation(async (name: string) => {
     const id = `new${++count}`;
@@ -94,6 +96,12 @@ describe('what was collected on the phone', () => {
     expect(api.notifyError).toHaveBeenCalledTimes(1);
     expect(await takeInbox()).toHaveLength(1);
     expect(api.lying).toEqual([]);
+  });
+
+  it('that cannot be read is said', async () => {
+    api.unread = 1;
+    expect(await takeInbox()).toEqual([]);
+    expect(api.notifyError).toHaveBeenCalledWith('What came in could not be read');
   });
 
   it('for a document is added to it, and gone from the inbox; where it cannot be, it is a document of its own the next time', async () => {

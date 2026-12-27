@@ -4711,7 +4711,8 @@ in their order. A document is named by the name the thing came with, else
 by the time it came (see *The settings of the Inbox*). What is known of
 where it came from is kept with its elements, and shown by **Where it came
 from…** (see *Where an element came from*). **Show**, in the message that
-says what was taken in, opens the document as its text.
+says what was taken in, opens the document as its text. A message also says
+so where something came in and could not be read.
 
 ### From Snippets
 

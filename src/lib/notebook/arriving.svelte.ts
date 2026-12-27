@@ -43,12 +43,15 @@ async function takeOnce() {
     return;
   }
   let items: InboxItem[];
+  let unread: number;
   try {
-    items = await notebookInboxTake();
+    ({ items, unread } = await notebookInboxTake());
   } catch (error) {
     console.warn('what came into the inbox could not be taken', error);
     return;
   }
+  // What could not be read lies aside, and the log says where and why.
+  if (unread) notifyError(t('notebook-unreadable'));
   if (!items.length) return;
   const {
     made,
@@ -60,7 +63,7 @@ async function takeOnce() {
     () => closing,
   );
   // Said once, however many could not be made.
-  if (failed.length) notifyError(t('notebook-unreadable'), failed[0]);
+  if (failed.length && !unread) notifyError(t('notebook-unreadable'), failed[0]);
   if (!made.length) return;
   // The newest of them is the one shown.
   const newest = made[made.length - 1];

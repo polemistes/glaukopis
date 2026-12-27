@@ -58,12 +58,15 @@ const item = (over: Partial<InboxItem> = {}): InboxItem => ({
   ...over,
 });
 
+/** What the core gives as it is asked for what lies there. */
+const given = (items: InboxItem[], unread = 0) => ({ items, unread });
+
 /** Until what was asked has been done. */
 const settled = () => new Promise((r) => setTimeout(r, 0));
 
 /** What lies in the inbox, as the core keeps it: given each time it is asked for, until it is said to be made. */
 function lying(...items: InboxItem[]) {
-  api.notebookInboxTake.mockImplementation(async () => [...items]);
+  api.notebookInboxTake.mockImplementation(async () => given([...items]));
   api.notebookInboxMade.mockImplementation(async (ids: string[]) => {
     items = items.filter((item) => !ids.includes(item.id));
   });
@@ -83,7 +86,7 @@ beforeEach(() => {
       return tree.wholes(await take(tree)).map((id) => `document of ${id}`);
     },
   );
-  api.notebookInboxTake.mockResolvedValue([]);
+  api.notebookInboxTake.mockResolvedValue(given([]));
   // Something waits unless a test says nothing does: what is taken says what.
   api.notebookInboxWaiting.mockResolvedValue(1);
 });
@@ -101,7 +104,7 @@ describe('what arrives from the plugin', () => {
   });
 
   it('what lies there at the start is made a document, said, and shown when asked', async () => {
-    api.notebookInboxTake.mockResolvedValueOnce([item()]);
+    api.notebookInboxTake.mockResolvedValueOnce(given([item()]));
     const stop = watchInbox();
     await settled();
     await settled();
@@ -128,7 +131,7 @@ describe('what arrives from the plugin', () => {
     await settled();
     expect(api.notebookInboxTake).not.toHaveBeenCalled();
     // The first has been closed, and the shell tells this one.
-    api.notebookInboxTake.mockResolvedValueOnce([item({ text: 'Written after' })]);
+    api.notebookInboxTake.mockResolvedValueOnce(given([item({ text: 'Written after' })]));
     api.heard!();
     await settled();
     await settled();
@@ -156,22 +159,24 @@ describe('what arrives from the plugin', () => {
       bookmarks: [],
       references: [],
     };
-    api.notebookInboxTake.mockResolvedValueOnce([
-      item({
-        kind: 'note',
-        url: '',
-        title: '',
-        text: 'Words',
-        doc: {
-          type: 'doc',
-          content: [
-            { type: 'paragraph', content: [{ type: 'text', text: 'Words' }] },
-            { type: 'figure', attrs: { file: PNG, extension: 'png', name: 'owl.png' } },
-          ],
-        },
-        files: [{ file: view, shown: view, time: null, taken: null, place: null }],
-      }),
-    ]);
+    api.notebookInboxTake.mockResolvedValueOnce(
+      given([
+        item({
+          kind: 'note',
+          url: '',
+          title: '',
+          text: 'Words',
+          doc: {
+            type: 'doc',
+            content: [
+              { type: 'paragraph', content: [{ type: 'text', text: 'Words' }] },
+              { type: 'figure', attrs: { file: PNG, extension: 'png', name: 'owl.png' } },
+            ],
+          },
+          files: [{ file: view, shown: view, time: null, taken: null, place: null }],
+        }),
+      ]),
+    );
     const stop = watchInbox();
     await settled();
     await settled();
@@ -190,7 +195,9 @@ describe('what arrives from the plugin', () => {
   it('what comes while the window is open is taken when the shell says so', async () => {
     const stop = watchInbox();
     await settled();
-    api.notebookInboxTake.mockResolvedValueOnce([item(), item({ text: 'More', kind: 'page' })]);
+    api.notebookInboxTake.mockResolvedValueOnce(
+      given([item(), item({ text: 'More', kind: 'page' })]),
+    );
     api.heard!();
     await settled();
     await settled();
@@ -204,9 +211,9 @@ describe('what arrives from the plugin', () => {
   it('one taking at a time: what is told during one is taken right after it', async () => {
     let release!: (items: InboxItem[]) => void;
     api.notebookInboxTake.mockImplementationOnce(
-      () => new Promise<InboxItem[]>((r) => (release = r)),
+      () => new Promise((r) => (release = (items) => r(given(items)))),
     );
-    api.notebookInboxTake.mockResolvedValueOnce([item({ text: 'Second' })]);
+    api.notebookInboxTake.mockResolvedValueOnce(given([item({ text: 'Second' })]));
     const first = takeInbox();
     void takeInbox();
     void takeInbox();
@@ -224,11 +231,18 @@ describe('what arrives from the plugin', () => {
   });
 
   it('where no document can be made of it, that is said, and nothing is shown', async () => {
-    api.notebookInboxTake.mockResolvedValueOnce([item()]);
+    api.notebookInboxTake.mockResolvedValueOnce(given([item()]));
     taken.documentsOf.mockRejectedValueOnce(new Error('no disk'));
     await takeInbox();
     expect(shown.notifyError).toHaveBeenCalledWith(expect.any(String), expect.any(Error));
     expect(shown.show).not.toHaveBeenCalled();
+  });
+
+  it('what cannot be read is said, and the rest is taken', async () => {
+    api.notebookInboxTake.mockResolvedValueOnce(given([item()], 1));
+    await takeInbox();
+    expect(shown.notifyError).toHaveBeenCalledExactlyOnceWith('What came in could not be read');
+    expect(shown.show).toHaveBeenCalledOnce();
   });
 
   it('one that no document can be made of lies in the inbox still, and the others go on', async () => {

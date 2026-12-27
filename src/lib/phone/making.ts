@@ -70,7 +70,8 @@ const forDocument = new Map<string, string>();
  * the documents made.
  */
 async function takeOnce(): Promise<string[]> {
-  const items = await notebookInboxTake();
+  const { items, unread } = await notebookInboxTake();
+  if (unread) notifyError(t('notebook-unreadable'));
   if (!items.length) return [];
   const here = await deviceName();
   const said = items.map((item) => (item.device || !here ? item : { ...item, device: here }));

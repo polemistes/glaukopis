@@ -282,12 +282,18 @@ export interface PageMeta {
   caption?: string;
 }
 
+/** What was taken out of the inbox at once, and how many things could not be read and are set aside. */
+export interface InboxTaken {
+  items: InboxItem[];
+  unread: number;
+}
+
 /**
  * Gives what lies in the notebook's inbox. Each thing lies there until
  * `notebookInboxMade` says that a document was made of it: what was not made
  * is given again the next time.
  */
-export const notebookInboxTake = () => call<InboxItem[]>('notebook_inbox_take');
+export const notebookInboxTake = () => call<InboxTaken>('notebook_inbox_take');
 
 /** Removes things from the notebook's inbox, by their ids there: documents were made of them. */
 export const notebookInboxMade = (ids: string[]) => call<void>('notebook_inbox_made', { ids });

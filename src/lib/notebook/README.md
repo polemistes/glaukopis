@@ -26,7 +26,8 @@ once was.
 - One taking at a time: what comes while something is taken in is taken right after it.
 - A thing leaves the inbox on the disk when a document was made of it, and not before
   (`notebookInboxMade`). What cannot be made stays, stops no other, and is tried again with the next
-  that comes and when the application starts.
+  that comes and when the application starts. What the core cannot read it sets aside, and the window
+  says so.
 - Read the head of `model/reshape.ts` before anything of it is changed. Two devices must read the
   same thing the same way.
 - The old notebook is read, and never written. What makes one in `model/` is for the tests.

@@ -360,6 +360,14 @@ pub struct TakenPart {
     pub image: Option<NotebookFile>,
 }
 
+/// What was taken out of the inbox at once.
+#[derive(Debug, Serialize)]
+pub struct InboxTaken {
+    pub items: Vec<InboxItem>,
+    /// How many could not be read, and are set aside.
+    pub unread: usize,
+}
+
 /// The event by which one window is told that something lies in the inbox.
 pub const NOTEBOOK_INBOX: &str = "notebook-inbox";
 
@@ -535,17 +543,19 @@ pub fn notebook_inbox_waiting(state: State<'_, AppState>) -> usize {
 /// (`notebook_inbox_made`), so that whatever ends the making loses nothing:
 /// what was not made is given again the next time something comes, or the
 /// next time the application starts. A thing that cannot be read is set
-/// aside and said in the log, and the rest go on. Run on the threads for
-/// blocking work: pictures and files are read and copied.
+/// aside, which the window says and the log tells more of, and the rest go
+/// on. Run on the threads for blocking work: pictures and files are read and
+/// copied.
 #[tauri::command]
-pub async fn notebook_inbox_take(app: AppHandle) -> CommandResult<Vec<InboxItem>> {
+pub async fn notebook_inbox_take(app: AppHandle) -> CommandResult<InboxTaken> {
     blocking(move || Ok(take_all(&app.state::<AppState>()))).await
 }
 
 /// Gives everything that lies in the inbox, one taking at a time.
-pub(crate) fn take_all(state: &AppState) -> Vec<InboxItem> {
+pub(crate) fn take_all(state: &AppState) -> InboxTaken {
     let mut given = state.inbox_given.lock().unwrap_or_else(PoisonError::into_inner);
     let mut items = Vec::new();
+    let mut unread = 0;
     for id in state.inbox.ids() {
         match take(state, &id) {
             Ok(item) => items.push(item),
@@ -554,6 +564,7 @@ pub(crate) fn take_all(state: &AppState) -> Vec<InboxItem> {
             }
             Err(NotGiven::Unreadable(error)) => {
                 tracing::warn!(%error, id, "a thing in the inbox could not be taken in: it is set aside");
+                unread += 1;
                 if let Err(error) = state.inbox.set_aside(&id) {
                     tracing::error!(%error, id, "a thing in the inbox could not be set aside");
                 }
@@ -564,7 +575,7 @@ pub(crate) fn take_all(state: &AppState) -> Vec<InboxItem> {
     if !items.is_empty() {
         tracing::info!(count = items.len(), "given from the notebook's inbox");
     }
-    items
+    InboxTaken { items, unread }
 }
 
 /// Removes things from the inbox, by their ids there: the window has made
@@ -705,7 +716,7 @@ pub(crate) mod tests {
 
     /// What lies in the inbox, given, and gone from it as when a document was made of each.
     fn taken_out(state: &AppState) -> Vec<InboxItem> {
-        let items = take_all(state);
+        let items = take_all(state).items;
         let_go(state, &items.iter().map(|item| item.id.clone()).collect::<Vec<_>>());
         items
     }
@@ -719,7 +730,7 @@ pub(crate) mod tests {
         let second = state.inbox.put(&collected(Kind::Page, ""), None).unwrap();
         let waits = || state.inbox.stamp().waiting(&state.inbox_given.lock().unwrap());
         assert!(waits());
-        assert_eq!(take_all(&state).len(), 2);
+        assert_eq!(take_all(&state).items.len(), 2);
         assert_eq!(state.inbox.ids(), vec![first.clone(), second.clone()], "given, and not gone");
         assert!(!waits(), "no window is told of them again");
 
@@ -729,7 +740,7 @@ pub(crate) mod tests {
         assert!(!waits());
         let third = state.inbox.put(&collected(Kind::Page, ""), None).unwrap();
         assert!(waits());
-        let ids: Vec<String> = take_all(&state).into_iter().map(|item| item.id).collect();
+        let ids: Vec<String> = take_all(&state).items.into_iter().map(|item| item.id).collect();
         assert_eq!(ids, vec![second.clone(), third.clone()]);
         drop(state);
 
@@ -1140,7 +1151,10 @@ pub(crate) mod tests {
         std::fs::write(state.inbox.dir().join(&broken).join("item.json"), "{ not whole").unwrap();
         state.inbox.put(&collected(Kind::Image, "owl.png"), Some(picture)).unwrap();
 
-        let items = taken_out(&state);
+        let taken = take_all(&state);
+        assert_eq!(taken.unread, 1, "which the window says");
+        let items = taken.items;
+        let_go(&state, &items.iter().map(|item| item.id.clone()).collect::<Vec<_>>());
         let kinds: Vec<Kind> = items.iter().map(|item| item.kind).collect();
         assert_eq!(kinds, vec![Kind::Page, Kind::Region, Kind::Image], "the one that cannot be read is left out");
         assert!(items[0].image.is_none());
