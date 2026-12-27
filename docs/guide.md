@@ -1724,10 +1724,11 @@ as the page that a caption begins on, or the background of the words in a cell, 
 - **An image, a table or an equation** has **Make smaller to fit** (see *What stands on
   the pages*), and where its caption stands: under it, over it, beside it or on it. The
   caption is a paragraph, and is written in as any other.
-- **An element**, selected by the way in from its page and out, has its number, whether its
-  name is printed, and the pages it begins with and those after, and the side it begins
+- **An element**, selected by the way in from its page and out, has its number, and the pages
+  it begins with and those after, and the side it begins
   on: said of it alone, where the level it is of says otherwise (see *Levels and other
-  parts*). **Begins** stands under *Keep together* of its heading too. **On a new column** is there for one that
+  parts*). **Name shown** and **Authors** are said within an element or of all its level, and of one name
+  alone by **Name as a heading** in the menu of its element. **Begins** stands under *Keep together* of its heading too. **On a new column** is there for one that
   has no pages of its own.
 - **The document** has its colours and its fonts, by names that everything on the pages
   can be said by: change one, and all that is said by it follows. They are in the panel

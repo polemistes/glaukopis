@@ -151,6 +151,15 @@ interface OneOfAll extends One {
   dials: readonly Dial[];
 }
 
+/** The name of an element where it stands on the pages. */
+interface NameOnPage {
+  element: string;
+  page: number;
+  map: PageMap;
+  size: { width: number; height: number };
+  thing: MapThing;
+}
+
 /** What was said since something was taken: so many steps more, or a value it was fixed at. */
 interface SaidSince {
   by?: number;
@@ -1158,21 +1167,25 @@ export class Adjusting {
     const thing = now?.there?.thing;
     const element = thing?.place.element;
     if (!now?.map || !now.page || !thing || !element || !this.numberOfName) return null;
+    const { map, page: size } = now;
+    return this.#setByItself({ element, page: now.way.page, map, size, thing }, number, every);
+  }
+  /** The same of a name that is on the pages, whatever is taken. */
+  async #setByItself(
+    { element, page, map, size, thing }: NameOnPage,
+    number: Rect,
+    every: boolean,
+  ): Promise<string | null> {
     const id = newId().replace(/[^A-Za-z0-9_-]/g, '');
-    const laid = await pagesLay(this.#pages.key, now.way.page, {
-      do: 'apart',
-      element,
-      every,
-      id,
-    });
+    const laid = await pagesLay(this.#pages.key, page, { do: 'apart', element, every, id });
     if (!laid) return null;
     // The name where its own words stood, under its number where that stood over it.
-    const placed = placedApart(laid, id, now.map, now.page, { number, name: nameOf(thing) });
+    const placed = placedApart(laid, id, map, size, { number, name: nameOf(thing) });
     this.change(() => {
       writeLaid(this.#project, this.#at, placed);
       if (!every) sayTogether(this.#project, element, 'apart');
     });
-    const had = () => now.map?.boxes.find((box) => box.carries === 'number')?.name;
+    const had = () => map.boxes.find((box) => box.carries === 'number')?.name;
     return madeNumber(laid, id) ?? had() ?? 'number';
   }
 
@@ -1262,9 +1275,21 @@ export class Adjusting {
       void this.sayTogetherOf(id, 'apart', place.element);
       return true;
     }
+    const { over, element } = this.#now?.way ?? {};
+    if (over === 'element' && element) {
+      void this.#setElementApart(element);
+      return true;
+    }
     const number = this.numberOfName;
     if (number) void this.apart(number, false);
     return !!number;
+  }
+  /** The same of an element that is taken itself, and not by its name. */
+  async #setElementApart(element: string) {
+    const on = await this.#nameOnPages(element);
+    const number = on && numberOf(on.thing);
+    if (number) await this.#setByItself(on, number, false);
+    else this.change(() => sayTogether(this.#project, element, 'apart'));
   }
 
   /**
@@ -1298,17 +1323,22 @@ export class Adjusting {
     };
     walk(at);
     for (const element of order) {
-      const found = await pagesFind(this.#pages.key, { element, steps: ['name'], at: 0 });
-      const map = found && (await this.#pages.map(found.page));
-      const size = found && this.#pages.pages[found.page - 1];
-      const ofName = (thing: MapThing) =>
-        thing.place.element === element &&
-        thing.place.steps.length === 1 &&
-        thing.place.steps[0] === 'name';
-      const thing = map?.boxes.flatMap((box) => box.things).find(ofName);
-      if (found && map && size && thing) return { element, page: found.page, map, size, thing };
+      const on = await this.#nameOnPages(element);
+      if (on) return on;
     }
     return null;
+  }
+  /** Where the name of an element is on the pages; nothing where it is on none. */
+  async #nameOnPages(element: string): Promise<NameOnPage | null> {
+    const found = await pagesFind(this.#pages.key, { element, steps: ['name'], at: 0 });
+    const map = found && (await this.#pages.map(found.page));
+    const size = found && this.#pages.pages[found.page - 1];
+    const ofName = (thing: MapThing) =>
+      thing.place.element === element &&
+      thing.place.steps.length === 1 &&
+      thing.place.steps[0] === 'name';
+    const thing = map?.boxes.flatMap((box) => box.things).find(ofName);
+    return found && map && size && thing ? { element, page: found.page, map, size, thing } : null;
   }
 
   /** Says of some dials at a place what is given, and nothing else of them. */

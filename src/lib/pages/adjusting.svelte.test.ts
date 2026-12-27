@@ -47,6 +47,8 @@ const core = {
   /** The design that the page is told to be of; where it is not told, no other is of its design yet. */
   laid: undefined as { design: string } | undefined,
   full: () => [] as string[],
+  /** Where a place in the text is found on the pages. */
+  found: null as { page: number } | null,
   /** Those who wait for the pages, while they are held back. */
   waits: null as (() => void)[] | null,
 };
@@ -132,7 +134,11 @@ vi.mock('$lib/api/pages', () => ({
   },
   pagesDrawn: async () => [],
   pagesMaps: async () => [map()],
-  pagesFind: async () => null,
+  pagesFind: async () => core.found,
+  pagesLay: async (...[, , what]: [string, number, { do: string; id: string; element: string }]) =>
+    what.do === 'apart'
+      ? { say: { [`uses/#${what.element}/page`]: `design-${what.id}` }, page: 1 }
+      : null,
   pagesLook: async (_: string, asked: LookAsked): Promise<LookTold> => {
     const of = (setting: string, usual: number) =>
       comesTo(usual, `styles/text/${setting}`, (a) =>
@@ -147,6 +153,7 @@ vi.mock('$lib/api/pages', () => ({
         // Of a table and of a cell that nobody has said how wide it is.
         ...(asked.kind === 'table' ? { width: null, columnWidth: null } : {}),
         ...(core.paths['uses/begins'] ? { 'uses/begins': 'text' } : {}),
+        ...(core.paths['parts/together'] ? { 'parts/together': 'over' } : {}),
         // As the letters are drawn, whatever name they were said by.
         colour: '#000000',
       },
@@ -288,6 +295,7 @@ beforeEach(() => {
     divided: 12,
     asleep: [],
     waits: null,
+    found: null,
     things: null,
     more: [],
     laid: undefined,
@@ -672,6 +680,30 @@ describe('a text in a box of several pages', () => {
 });
 
 describe('the pages of an element', () => {
+  it('its number is set by itself, of it alone, also where it is taken and not its name', async () => {
+    const { project, tides, take, to, adjusting, settled } = await setUp();
+    core.paths = { 'parts/together': 'parts/chapter/together' };
+    const place = { element: tides, steps: ['name' as const] };
+    const box = { x: 50, y: 50, width: 300, height: 14 };
+    // The number, which came from no letter, before the words of the name.
+    const words: MapLine['words'] = [
+      [50, 8, 0, 0],
+      [70, 80, 0, 9],
+    ];
+    const lines = [{ ...line(0, 9, 50), words }];
+    core.things = [{ kind: 'text', place, style: 'heading', ...box, lines }];
+    core.found = { page: 1 };
+    await take({ over: 'element', element: tides });
+    to('Only here');
+    adjusting.fix('apart', adjusting.dialOf('setTogether')!);
+    for (let i = 0; i < 4; i++) await settled();
+    const said = project.designSaid(PROJECT);
+    expect(said[`uses/#${tides}/page`]).toMatch(/^design-/);
+    expect(project.adjustmentsOf(tides)).toMatchObject([{ said: { setTogether: 'apart' } }]);
+    project.undo();
+    expect(project.designSaid(PROJECT)).toEqual({});
+  });
+
   it('are said of it alone in the design of the document, as its own pages are', async () => {
     const { tides, take, to, adjusting, settled, all } = await setUp();
     core.paths = { 'uses/begins': 'uses/chapter/begins' };
