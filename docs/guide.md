@@ -2106,7 +2106,8 @@ to**:
 Where a document has only one page of a design yet, what you say is of all that come to be.
 
 A box that you have drawn is on its page alone. Choose **From here on**, every page of its design or
-**All pages**, and it comes on those too. **From here on** adds no page and changes nothing else on those
+**All pages**, and it comes on those too. An image of the text that you have placed is there once, on **This page**: to have
+one on many pages, use an **Image box**. **From here on** adds no page and changes nothing else on those
 that follow; a page that you add after them later has the box as well. A page that you have added has none
 like it: chosen for a box there, **Every page like this** has pages added for its text from then on (see
 *Pages that repeat*), together with the one that faces it where that repeats already. What else is on the page
