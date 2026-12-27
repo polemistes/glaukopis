@@ -1628,11 +1628,24 @@ impl Maker<'_> {
         let under = notes.as_ref().map_or(0.0, |notes| self.notes.before + notes.height);
         let framed = Framed { fit: of.fit, shape: of.shape.clone(), corners: of.corners, ..Framed::default() };
         let high = of.is_high().then_some((room.height - under).max(0.0));
-        let wall = Wall { width: room.width, most: ANY, boxed: Some(high), framed, part: None, only: None };
-        let hung = self.flow.hung(item, &wall);
-        let (mut things, mut height) = (hung.things, hung.height);
+        let wall = |high| Wall {
+            width: room.width,
+            most: ANY,
+            boxed: Some(high),
+            framed: framed.clone(),
+            part: None,
+            only: None,
+        };
+        let mut hung = self.flow.hung(item, &wall(high));
+        let mut height = hung.height;
+        // Asked to be so much higher than the image is, or lower, the box has the image fill it all the same: how high
+        // that is without is what the box is so much more than (`BoxDesign::place`).
+        if let (None, Some(by)) = (high, of.more.get("height")) {
+            hung = self.flow.hung(item, &wall(Some((height + by).max(0.0))));
+        }
+        let mut things = hung.things;
         if let Some(notes) = notes {
-            let y = height + self.notes.before;
+            let y = hung.height + self.notes.before;
             things.extend(notes.things.into_iter().map(|put| Put { y: put.y + y, ..put }));
             height += under;
         }

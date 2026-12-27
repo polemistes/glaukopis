@@ -174,6 +174,26 @@ fn a_box_shows_the_part_of_a_picture_that_is_said_in_the_colours_that_are() {
 }
 
 #[test]
+fn a_picture_fills_its_box_also_where_that_is_asked_to_be_higher_or_lower_than_it_comes_to() {
+    let (folder, all) = gallery();
+    let shown = |more: Value| {
+        let mut boxed = json!({"carries": {"figure": "f"}, "inner": 0, "top": 0, "width": 100, "away": 6});
+        boxed.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
+        let d = design(json!({"pages": {"text": {"width": 300, "height": 440, "boxes": {"picture": boxed}}}}));
+        let doc = of(vec![given(figure(&all[1], "")), prose(10, 1)]);
+        let book = book(&doc, &d, json!([]), folder.path());
+        let there = book.pages[0].boxes.iter().find(|of| &*of.name == "picture").unwrap().room.height;
+        let [(_, room, _)] = pictures(&book.pages[0])[..] else { panic!() };
+        (there.round(), room.width.round(), room.height.round())
+    };
+    // Half again as high as it is wide.
+    assert_eq!(shown(json!({})), (150.0, 100.0, 150.0));
+    assert_eq!(shown(json!({"height": {"by": 15}})), (165.0, 100.0, 165.0));
+    assert_eq!(shown(json!({"height": {"by": -50}})), (100.0, 100.0, 100.0));
+    assert_eq!(shown(json!({"height": 165})), (165.0, 100.0, 165.0));
+}
+
+#[test]
 fn a_picture_is_told_of_with_its_dots_and_the_names_of_its_colours() {
     let (folder, all) = gallery();
     let doc = of(vec![figure(&all[0], ""), figure(&all[2], "")]);
