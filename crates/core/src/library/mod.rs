@@ -687,6 +687,16 @@ impl Library {
                 remember_key(entry, k.trim());
             }
         }
+        // The work that it is in, where the one kept says none: a key of this
+        // library, which it is not in an entry from elsewhere
+        // (`import::fill_missing`). Neither of the two is in itself.
+        let kept_key = entry.key.clone();
+        for name in ["crossref", "xref"] {
+            let whole = gone.get(name).filter(|key| **key != kept_key && **key != gone.key);
+            if let (Some(whole), None) = (whole, entry.get(name)) {
+                entry.set(name, whole);
+            }
+        }
         entry.merged.push(gone.id.clone());
         entry.merged.extend(gone.merged.iter().cloned());
         entry.merged.sort();
@@ -2415,6 +2425,29 @@ mod tests {
         assert!(lib.file_view(&one.hash).unwrap().exists);
         assert!(lib.attachments_of(&e.id).unwrap()[0].exists);
         assert!(Library::open_at(lib.dir()).unwrap().file_view(&one.hash).unwrap().exists);
+    }
+
+    #[test]
+    fn a_chapter_that_is_merged_keeps_the_book_that_either_of_the_two_names() {
+        let (_tmp, mut lib) = library();
+        let book =
+            lib.add(&draft("@collection{fowler2004, title={The Cambridge Companion to Homer}, date={2004}}")).unwrap();
+        let made = lib.add(&draft("@incollection{dowden, author={Dowden, Ken}, title={The Epic Tradition}}")).unwrap();
+        let imported = lib
+            .add(&draft(
+                "@incollection{dowden2004, author={Dowden, Ken}, title={The Epic Tradition}, crossref={fowler2004}}",
+            ))
+            .unwrap();
+        let (filled, _) = crate::import::fill_missing(&made, &Draft::from_entry(&imported));
+        assert_eq!(lib.merge(&made.id, &imported.id, &filled).unwrap().get("crossref"), Some("fowler2004"));
+
+        // One that has a book keeps its own; and a chapter merged into the book itself is in no book.
+        let other = lib.add(&draft("@incollection{other, title={The Epic Tradition}, crossref={else}}")).unwrap();
+        let of = |lib: &Library, id: &str| Draft::from_entry(lib.require(id).unwrap());
+        let draft_of = of(&lib, &made.id);
+        assert_eq!(lib.merge(&made.id, &other.id, &draft_of).unwrap().get("crossref"), Some("fowler2004"));
+        let draft_of = of(&lib, &book.id);
+        assert_eq!(lib.merge(&book.id, &made.id, &draft_of).unwrap().get("crossref"), None);
     }
 
     #[test]
