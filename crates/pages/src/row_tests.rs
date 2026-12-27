@@ -368,6 +368,48 @@ fn a_box_that_comes_on_many_pages_begins_and_ends_at_places_in_the_text_and_is_l
     assert!(there > 1 && stands_in(&book.flow, &book.pages, "b").contains(&format!("{}.side", there + 1)));
 }
 
+/// A box of the design that all others are based on, which begins on a page laid by hand, by a letter of what that page
+/// alone has or by its number: it is on that and on all after it, whatever their design, and no page more comes of it.
+#[test]
+fn a_box_begins_on_a_page_that_is_laid_by_hand_and_is_on_all_that_follow_whatever_their_design() {
+    let mark = json!({"carries": "nothing", "empty": true, "ground": "#123456", "width": 9, "height": 9});
+    let story = element("s", json!({"top": 0, "height": 100}));
+    let d = design(json!({
+        "pages": {
+            "text": {"boxes": {"mark": mark}},
+            "other": {"foot": 90},
+            "own-a": {"own": true, "boxes": {"text": null, "story": story}},
+            "own-b": {"own": true, "based": "other", "boxes": {"text": null}},
+        },
+        "uses": {"all": {"page": "text", "then": ["other", "own-a", "own-b", again("other")]}},
+    }));
+    let texts = Document {
+        boxed: vec![glaukopis_document::Section { level: 0, ..told("s", 1, 20) }],
+        ..doc(vec![told("a", 1, 1500)])
+    };
+    let made = |all: Value| {
+        let nearer = Nearer { adjusted: serde_json::from_value(all).unwrap(), ..Nearer::default() };
+        let book = Book::new(read_whole(&texts, &d, &nearer, STYLE, None), d.clone());
+        maps_are_right(&texts, &book);
+        book
+    };
+    let with = |book: &Book| -> Vec<usize> {
+        let has = |page: &&crate::set::paging::Page| page.boxes.iter().any(|of| &*of.name == "mark");
+        book.pages.iter().filter(has).map(|page| page.number).collect()
+    };
+    let plain = made(json!([]));
+    assert_eq!(with(&plain).len(), plain.pages.len());
+    let by_letter = at_box("1", "s", 0, json!({"here": "begins"}));
+    let by_number =
+        json!({"id": "1", "element": "a", "on": "box", "box": "mark", "said": {"here": "begins", "onPage": 3}});
+    for mut begins in [by_letter, by_number] {
+        begins["box"] = "mark".into();
+        let book = made(json!([begins]));
+        assert!(book.pages.len() > 5 && book.pages.len() == plain.pages.len());
+        assert_eq!(with(&book), (3..=book.pages.len()).collect::<Vec<_>>());
+    }
+}
+
 #[test]
 fn nothing_waits_for_a_box_of_the_pages_of_an_element_that_was_taken_off_them() {
     let side = json!({"carries": "name", "outer": -90, "width": 80, "top": 0, "height": 100});
