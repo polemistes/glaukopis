@@ -29,7 +29,7 @@
   import { draftFor, lite, proposedOf, proposedWords } from './proposed';
   import { TitleSearch, stillUnfound } from './searching.svelte';
   import { KIND_ICONS, decisions, files, proposals, type Decision } from '../store.svelte';
-  import { rememberGoing } from '../tools/doing.svelte';
+  import { newlyGiven, rememberGoing } from '../tools/doing.svelte';
 
   let { hashes, onclose }: { hashes: string[]; onclose: () => void } = $props();
 
@@ -246,11 +246,13 @@
       }
     }
     if (pairs.length) {
+      // A file that belonged to its reference before is no part of what is undone.
+      const newly = newlyGiven(pairs);
       try {
         const failed = await filesAssign(pairs);
         problems.push(...failed);
         assigned = pairs.length - failed.length;
-        given.push(...pairs);
+        given.push(...newly);
       } catch (error) {
         problems.push(describeError(error) ?? t('files-going-failed'));
       }

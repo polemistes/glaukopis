@@ -31,19 +31,23 @@ vi.mock('$lib/api/library', async (actual) => ({
 }));
 const store = vi.hoisted(() => ({
   remembered: [] as { done: unknown; words: string }[],
+  /** The references the file belongs to already. */
+  had: [] as string[],
   reload: vi.fn(async () => {}),
 }));
 vi.mock('../store.svelte', () => ({
   files: { get: () => ({ name: 'scan0001.pdf' }), reload: store.reload },
 }));
 vi.mock('../tools/doing.svelte', () => ({
+  newlyGiven: (pairs: { id: string }[]) => pairs.filter((pair) => !store.had.includes(pair.id)),
   rememberGoing: (done: unknown, words: string) => store.remembered.push({ done, words }),
 }));
 vi.mock('$lib/references/library.svelte', () => ({
   library: { reload: vi.fn(async () => {}), get: () => undefined },
 }));
 vi.mock('$lib/references/references.svelte', () => ({ newReference: vi.fn() }));
-vi.mock('$lib/ui/toast.svelte', () => ({ notifyError: vi.fn() }));
+const said = vi.hoisted(() => ({ notifyError: vi.fn(), notifyOk: vi.fn() }));
+vi.mock('$lib/ui/toast.svelte', () => said);
 
 const { flushSync, mount, tick, unmount } = await import('svelte');
 const { default: FindReferenceDialog } = await import('./FindReferenceDialog.svelte');
@@ -174,6 +178,23 @@ describe('the window that finds the reference of one file', () => {
       assigned: [{ hash: 'h', id: '' }],
       made: ['new1'],
     });
+    unmount(dialog);
+    target.remove();
+  });
+
+  it('given to the work it belongs to already, there is nothing to undo', async () => {
+    store.had = ['lord'];
+    store.remembered = [];
+    api.find.mockResolvedValueOnce(found);
+    const target = document.createElement('div');
+    document.body.append(target);
+    const dialog = mount(FindReferenceDialog, { target, props: { hash: 'h', onclose: vi.fn() } });
+    await settle();
+    document.querySelector<HTMLButtonElement>('[data-this-one]')!.click();
+    await settle();
+    expect(said.notifyOk).toHaveBeenCalledWith('Given to Lord 1960');
+    expect(store.remembered).toEqual([]);
+    store.had = [];
     unmount(dialog);
     target.remove();
   });

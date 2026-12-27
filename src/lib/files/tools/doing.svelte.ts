@@ -468,6 +468,15 @@ export async function giveFiles(
   return added > 0;
 }
 
+/**
+ * Of files that are to be given to references, those that do not belong to
+ * theirs already: what a going-through changes, and what its undo takes
+ * back. To be asked before they are given.
+ */
+export function newlyGiven(pairs: Done['assigned']): Done['assigned'] {
+  return pairs.filter(({ hash, id }) => !files.get(hash)?.references.some((r) => r.id === id));
+}
+
 /** Takes a file from a reference; it stays among the files. */
 export async function unassign(file: FileView, id: string): Promise<void> {
   try {

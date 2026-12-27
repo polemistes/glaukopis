@@ -19,13 +19,13 @@
   import Dialog from '$lib/ui/Dialog.svelte';
   import Spinner from '$lib/ui/Spinner.svelte';
   import TextField from '$lib/ui/TextField.svelte';
-  import { notifyError } from '$lib/ui/toast.svelte';
+  import { notifyError, notifyOk } from '$lib/ui/toast.svelte';
   import { newId } from '$lib/util/id';
   import ProposedWork from './ProposedWork.svelte';
   import ReferenceChooser from './ReferenceChooser.svelte';
   import { draftFor, lite, proposedOf, type Proposed } from './proposed';
   import { files } from '../store.svelte';
-  import { rememberGoing, type Done } from '../tools/doing.svelte';
+  import { newlyGiven, rememberGoing, type Done } from '../tools/doing.svelte';
 
   let { hash, onclose }: { hash: string; onclose: () => void } = $props();
 
@@ -77,10 +77,12 @@
     if (typed) void find(typed);
   }
 
-  /** Gives the file to the reference, and says so with Undo; then closes. */
+  /** Says that the file was given to the reference, with Undo where that changed anything; then closes. */
   async function give(done: Done, reference: { authors: string; year: string; title: string }) {
     await Promise.all([files.reload(), library.reload()]);
-    rememberGoing(done, t('files-find-given', { reference: shortLabel(reference) }));
+    const words = t('files-find-given', { reference: shortLabel(reference) });
+    if (done.assigned.length || done.made.length) rememberGoing(done, words);
+    else notifyOk(words);
     onclose();
   }
 
@@ -88,9 +90,10 @@
     giving = true;
     try {
       if (o.kind === 'library') {
+        const assigned = newlyGiven([{ hash, id: o.match.id }]);
         const failed = await filesAssign([{ hash, id: o.match.id }]);
         if (failed.length) throw new Error(failed.join('\n'));
-        await give({ assigned: [{ hash, id: o.match.id }], made: [] }, o.match.summary);
+        await give({ assigned, made: [] }, o.match.summary);
       } else {
         // The candidate names the file in the store already: the import links it.
         const outcome = await importApply({
@@ -122,9 +125,10 @@
     if (!entry) return;
     giving = true;
     try {
+      const assigned = newlyGiven([{ hash, id }]);
       const failed = await filesAssign([{ hash, id }]);
       if (failed.length) throw new Error(failed.join('\n'));
-      await give({ assigned: [{ hash, id }], made: [] }, entry);
+      await give({ assigned, made: [] }, entry);
     } catch (error) {
       notifyError(t('files-find-give-failed'), error);
     } finally {
