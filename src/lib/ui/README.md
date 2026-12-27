@@ -20,6 +20,9 @@ drags, a view that pans and zooms, a list that draws only the rows in view.
 - The browser's own drag and drop is not used: it fights with files dropped from the desktop.
 - Escape closes the thing that lies over the others, and that alone. What opens says so (`over.ts`),
   so that *Back* on a phone closes it.
+- **The keyboard is never lost.** A dialog, a menu and a popover have it while they are open, Tab goes round in them,
+  and what had it before has it again as they are left. Shift+Tab arrives by another name under X: a key is asked by
+  `isTab` (`reached.ts`), never by its name.
 - Many fields keep what is written in them as they are left, and the web view tells a field that is taken out of the
   page nothing. What closes by a key, or by a press that takes it away at once, leaves the field first (`util/leave-field.ts`).
 - What closes over a text gives it the focus again by `focus-again.ts`: WebKitGTK scrolls to the cursor of a text that

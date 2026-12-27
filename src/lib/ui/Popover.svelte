@@ -7,6 +7,7 @@
   import type { Snippet } from 'svelte';
   import { leaveField } from '$lib/util/leave-field';
   import { place, type Align, type RectLike, type Side } from './floating';
+  import { isTab, reached } from './reached';
   import { onTop } from './top';
 
   interface Props {
@@ -56,10 +57,52 @@
     };
   });
 
+  // What had the focus as it opened. It has it again when the popover is left, by Escape or a press beside it;
+  // where something was chosen in it, what is chosen says where the focus goes.
+  let before: HTMLElement | null = null;
+  $effect.pre(() => {
+    if (!open) return;
+    before = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  });
+
   /** Closed by a press beside it, or by Escape: a field that keeps what is written in it as it is left has been left. */
   function close() {
-    leaveField(el);
+    const was = el;
+    leaveField(was);
     onclose();
+    queueMicrotask(() => {
+      const now = document.activeElement;
+      if (now && now !== document.body && !was?.contains(now)) return;
+      if (before?.isConnected) before.focus({ preventScroll: true });
+    });
+  }
+
+  /** Whether what had the focus is written in, where the cursor stays as something is opened beside it. */
+  const written = (at: HTMLElement | null) => !!at?.isContentEditable;
+
+  // Opened by a button, it has the focus, unless what is in it has taken it already.
+  $effect(() => {
+    if (!open || !el || !dismissable) return;
+    const box = el;
+    const frame = requestAnimationFrame(() => {
+      const now = document.activeElement;
+      if (box.contains(now) || now !== before || written(before)) return;
+      if (now?.closest('[role="document"]')) return;
+      (reached(box)[0] ?? box).focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(frame);
+  });
+
+  /** Tab goes round in it, and into it from where the cursor stayed: what lies behind it is not to be reached. */
+  function onTab(event: KeyboardEvent) {
+    if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+    const all = reached(el);
+    if (!all.length) return;
+    const at = all.indexOf(document.activeElement as HTMLElement);
+    const past = event.shiftKey ? at <= 0 : at === all.length - 1 || at < 0;
+    if (!past) return;
+    event.preventDefault();
+    all[event.shiftKey ? all.length - 1 : 0].focus();
   }
 
   function onkeydown(event: KeyboardEvent) {
@@ -67,26 +110,32 @@
       event.stopPropagation();
       event.preventDefault();
       close();
-    }
+    } else if (isTab(event) && dismissable) onTab(event);
   }
 
   // Escape closes the popover also when nothing in it has the cursor, as
-  // after a button in it was used; of several, the one that lies over the others.
+  // after a button in it was used, and Tab goes into it; of several, the one that lies over the others.
   $effect(() => {
     if (!open) return;
     const me = Symbol('popover');
     opened.push(me);
-    const escape = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape' || opened[opened.length - 1] !== me) return;
+    const outside = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' && !isTab(event)) return;
+      if (opened[opened.length - 1] !== me) return;
       if (el?.contains(event.target as Node)) return;
       if ((event.target as HTMLElement | null)?.closest?.('.menu')) return;
+      if (event.key !== 'Escape') {
+        if (dismissable) onTab(event);
+        if (event.defaultPrevented) event.stopPropagation();
+        return;
+      }
       event.stopPropagation();
       event.preventDefault();
       close();
     };
-    window.addEventListener('keydown', escape, true);
+    window.addEventListener('keydown', outside, true);
     return () => {
-      window.removeEventListener('keydown', escape, true);
+      window.removeEventListener('keydown', outside, true);
       const at = opened.indexOf(me);
       if (at >= 0) opened.splice(at, 1);
     };

@@ -1,12 +1,12 @@
 <script lang="ts">
   /**
    * A button that shows what something is, and opens what it is chosen in. The
-   * keyboard goes into that as it opens, round in it, and back to the button
-   * as it closes.
+   * keyboard goes into that as it opens, and back to the button as it closes.
    */
   import ChevronDown from '@lucide/svelte/icons/chevron-down';
   import { tick, type Snippet } from 'svelte';
   import Popover from '$lib/ui/Popover.svelte';
+  import { reached } from '$lib/ui/reached';
 
   interface Props {
     label: string;
@@ -33,33 +33,16 @@
   let button = $state<HTMLButtonElement>();
   let inside = $state<HTMLDivElement>();
 
-  const reached = () =>
-    [
-      ...(inside?.querySelectorAll<HTMLElement>(
-        'button, input, select, [tabindex], [contenteditable]',
-      ) ?? []),
-    ].filter((el) => el.tabIndex >= 0 && !(el as HTMLButtonElement).disabled);
-
   $effect(() => {
     if (!open) return;
     void tick().then(() => {
       const at = (css: string) => inside?.querySelector<HTMLElement>(css);
       // What is written in first, else what is chosen now.
-      const first = at('[data-first]') ?? at('[aria-pressed="true"]') ?? reached()[0];
+      const first = at('[data-first]') ?? at('[aria-pressed="true"]') ?? reached(inside)[0];
       first?.focus({ preventScroll: true });
     });
     return () => button?.focus({ preventScroll: true });
   });
-
-  function onkeydown(event: KeyboardEvent) {
-    if (event.key !== 'Tab' || event.ctrlKey || event.altKey) return;
-    const all = reached();
-    const at = all.indexOf(document.activeElement as HTMLElement);
-    const past = event.shiftKey ? at <= 0 : at === all.length - 1;
-    if (!past || !all.length) return;
-    event.preventDefault();
-    all[event.shiftKey ? all.length - 1 : 0].focus();
-  }
 </script>
 
 <button
@@ -76,8 +59,7 @@
   <ChevronDown size={13} aria-hidden="true" />
 </button>
 <Popover {open} anchor={button} align="end" {width} {label} onclose={() => (open = false)}>
-  <!-- svelte-ignore a11y_no_static_element_interactions -->
-  <div class="inside" bind:this={inside} {onkeydown}>{@render children()}</div>
+  <div class="inside" bind:this={inside}>{@render children()}</div>
 </Popover>
 
 <style>
