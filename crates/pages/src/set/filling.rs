@@ -1965,11 +1965,11 @@ impl Maker<'_> {
         sheet: &Sheet,
         room: Rect,
         into: &Into,
-        mut fill: impl FnMut(Space) -> (Space, Filled),
+        mut fill: impl FnMut(&Rect, Space) -> (Space, Filled),
     ) -> (Rect, Space, Filled) {
         let mut filled = |noted: bool| {
             let (room, away) = self.clear(room, into, noted);
-            let (space, filled) = fill(self.space(sheet, &room, into, &away));
+            let (space, filled) = fill(&room, self.space(sheet, &room, into, &away));
             (room, space, filled)
         };
         let usual = filled(false);
@@ -1988,7 +1988,7 @@ impl Maker<'_> {
         sheet: &Sheet,
         (room, into): (Rect, &Into),
         usual: (Rect, Space, Filled),
-        fill: &mut dyn FnMut(Space) -> (Space, Filled),
+        fill: &mut dyn FnMut(&Rect, Space) -> (Space, Filled),
     ) -> (Rect, Space, Filled) {
         let (room, away) = self.clear(room, into, false);
         let whole = self.space(sheet, &room, into, &away);
@@ -2005,7 +2005,7 @@ impl Maker<'_> {
             };
             let room = Rect { height: whole.foot + whole.deep - up, ..room };
             let space = Space { notes: Some(notes), narrow: false, ..self.space(sheet, &room, into, &away) };
-            let (space, filled) = fill(space);
+            let (space, filled) = fill(&room, space);
             (out, known) = ((room, space, filled), owed.notes);
         }
         out
@@ -2135,7 +2135,7 @@ impl Maker<'_> {
         if into.of.columns <= 1 {
             let before = even.clone();
             let mut put = |tables: Option<f64>| {
-                self.round(sheet, into.room, into, |space| {
+                self.round(sheet, into.room, into, |_, space| {
                     *even = before.clone();
                     self.column(&from, &Space { tables, ..space }, even)
                 })
@@ -2337,13 +2337,16 @@ impl Maker<'_> {
             }
             let before = even.clone();
             let mut put = |tables: Option<f64>| {
-                self.round(sheet, room, into, |usual| {
+                self.round(sheet, room, into, |room, usual| {
                     let space = Space { across: Some(false), under, later, pass, lines, tables, ..usual };
                     let Some(limit) = limit else {
                         *even = before.clone();
                         return self.column(&out.next, &space, even);
                     };
-                    let space = Space { limit: limit.min(space.height), ..space };
+                    // They end at one height on the page, also where one begins further down than the others, under what
+                    // stands over it; and that has nothing where it begins under where they end.
+                    let limit = limit - (room.y - rest.y);
+                    let space = Space { limit: limit.clamp(0.0, space.height), pass: pass || limit <= 0.0, ..space };
                     let filled = self.fill(&out.next, &space);
                     (space, filled)
                 })

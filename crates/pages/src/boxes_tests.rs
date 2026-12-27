@@ -13,7 +13,7 @@ use crate::set::book::Book;
 use crate::set::feet_tests::noted;
 use crate::set::flow::{Flow, Stands};
 use crate::set::flow_tests::{look_at, prose};
-use crate::set::paging::{Page, PageBox};
+use crate::set::paging::{Page, PageBox, Piece};
 use crate::set::running;
 use crate::set::table_tests::table;
 use crate::tell::drawing;
@@ -546,4 +546,33 @@ fn a_line_between_columns_is_parted_by_what_stands_over_both() {
     // What is round takes no more of the line than it is over it.
     let round = lines(100, json!({"shape": "round", "inner": 120, "width": 100}));
     assert!(round.len() == 3 && round[1][2] > 98 && round[2][1] < 202, "{round:?}");
+}
+
+/// The columns of a text that ends in them, where a box lies over the top of one of them: they end at one height, and that
+/// one has nothing where they end before it has room for any.
+#[test]
+fn columns_end_at_one_height_also_where_something_is_laid_over_one_of_them() {
+    let style = json!({"size": 8, "lineSpacing": 10});
+    let story = json!({"carries": {"element": "b"}, "columns": 4, "gap": 10, "order": 1, "style": style,
+        "inner": 0, "top": 0, "width": 390, "height": 300});
+    let feet = |words: usize, nth: u32| -> Vec<Option<f64>> {
+        let quote = json!({"carries": "nothing", "empty": true, "away": 5, "order": 2,
+            "inner": nth * 100, "width": 90, "top": 0, "height": 60});
+        let boxes = json!({"text": null, "story": story, "quote": quote});
+        let d = design(json!({"pages": {"text": {"width": 390, "boxes": boxes}}}));
+        let boxed = vec![Section { level: 0, ..told("b", 1, words) }];
+        let (_, pages) = made(&Document { boxed, ..doc(vec![]) }, &d);
+        let pieces = the(&pages[0], "story").holds.pieces();
+        let foot = |p: &Piece| (!p.filled.things.is_empty()).then(|| p.foot());
+        (0..4).map(|n| pieces.get(n).and_then(foot)).collect()
+    };
+    for nth in 1..4 {
+        let long = feet(400, nth);
+        let ends: Vec<f64> = long.iter().flatten().copied().collect();
+        let apart = ends.iter().fold(0.0, |a: f64, b| a.max(*b)) - ends.iter().fold(f64::MAX, |a, b| a.min(*b));
+        assert!(ends.len() == 4 && apart < 45.0, "{nth}: {long:?}");
+        // So few words that they end over where that has room.
+        let few = feet(80, nth);
+        assert!((0..4).all(|n| few[n].is_some() == (n != nth as usize)), "{nth}: {few:?}");
+    }
 }
