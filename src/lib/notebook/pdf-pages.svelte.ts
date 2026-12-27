@@ -93,6 +93,14 @@ class PdfPages {
     try {
       const facts = await fileFacts(hash);
       if (this.asking?.hash !== hash) return;
+      if (facts.locked || facts.pages < 1) {
+        this.asking = null;
+        notifyError(
+          t('notebook-pages-failed', { name: file.name }),
+          facts.locked ? t('viewer-locked') : undefined,
+        );
+        return;
+      }
       this.asking = { ...this.asking, pages: facts.pages };
       this.choices = { ...this.choices, to: facts.pages };
     } catch (error) {

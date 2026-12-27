@@ -174,6 +174,13 @@ describe('the dialog and the making', () => {
   /** The tree the pages were laid in. */
   const tree = () => taken.tree as InstanceType<typeof SnippetTree>;
 
+  it('says that a PDF is locked, and asks nothing of its pages', async () => {
+    api.facts.mockResolvedValue({ pages: 0, locked: true });
+    await pdfPages.ask(A);
+    expect(pdfPages.asking).toBeNull();
+    expect(said.failed).toEqual(['The pages of “Book.pdf” could not be made a document']);
+  });
+
   it('opens for a PDF with the number of its pages, and for nothing else', async () => {
     await pdfPages.ask('c'.repeat(64));
     expect(pdfPages.asking).toBeNull();
