@@ -719,6 +719,13 @@ function special(
       const count = look[stepOf(taken.way) === 'page' ? `${OF_COLUMNS}columns` : 'columns'];
       return nothingTo(typeof count === 'number' && count <= 1);
     }
+    // Corners are those of a ground, of a border or of an image.
+    case 'corners': {
+      const box = taken.there?.box;
+      const ofImage = taken.way.thing?.kind === 'picture' || box?.waits === 'image';
+      const has = ofImage || isPictureBox(box) || !!look.ground;
+      return nothingTo(!has && !BORDERS.some((name) => look[name]));
+    }
     // How a line is drawn is nothing where there is none, at no side.
     case 'borderWidth':
     case 'borderSides':

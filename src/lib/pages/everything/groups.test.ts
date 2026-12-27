@@ -736,10 +736,11 @@ describe('everything about one thing', () => {
       );
     };
     const columns = ['widths', 'gap', 'gapLine', 'even'];
-    const border = ['borderWidth', 'borderSides', 'borderDash'];
+    const border = ['borderWidth', 'borderSides', 'borderDash', 'corners'];
     // One that is not placed says no height: as much of the page as its text takes.
     expect(of({}).sort()).toEqual([...columns, ...border].sort());
     expect(of({ columns: 2, border: '#000000', height: 90 })).toEqual(['boxMost']);
+    expect(of({ ground: '#cccccc' })).not.toContain('corners');
     // An image has no text to make smaller but its caption.
     const picture = { ...thing(), kind: 'picture' as const, lines: undefined };
     const image = { carries: 'figure', said: 'f' } as const;
