@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { FileView } from '$lib/api/files';
 import { treeKeptNowhere } from '$lib/notebook/tree/snippets.svelte';
+import { Project } from '$lib/project/model/project.svelte';
+import { PROJECT } from '$lib/project/model/types';
 import { halfNames, replaceByHalves } from './splitting';
 
 const WHOLE = 'a'.repeat(64);
@@ -88,6 +90,27 @@ describe('a snippet made two', () => {
     expect(second.in).toBeNull();
     expect(first.at).toBeNull();
     expect(second.at).toBeNull();
+  });
+
+  it('leaves what stands under it under the first, as in a document, and undo puts it back', () => {
+    const project = new Project(null);
+    project.begin('A book');
+    const picture = { hash: WHOLE, extension: 'jpg', name: 'Plate.jpg' };
+    const id = project.addPicture(picture, { under: PROJECT }, { name: 'Plate' });
+    const told = project.addChild(id, { title: 'Description', body: 'Two women.' })!;
+    const under = project.addChild(told, { title: 'Of the left' })!;
+    const notes = project.addChild(id, { title: 'Notes' })!;
+    const [first, second] = replaceByHalves(project, id, halves)!;
+    const children = (of: string) => project.tree().children.get(of) ?? [];
+    expect(children(PROJECT)).toEqual([first, second]);
+    expect([children(first), children(second), children(told)]).toEqual([
+      [told, notes],
+      [],
+      [under],
+    ]);
+    project.undo();
+    expect(children(PROJECT)).toEqual([id]);
+    expect(children(id)).toEqual([told, notes]);
   });
 
   it('is one step of undo, which brings the one snippet back', () => {

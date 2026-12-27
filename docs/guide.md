@@ -3645,7 +3645,7 @@ the store. The words read in it are not carried to the new one, since they
 were of the image as it was: **Read the text** reads it anew. **Cancel**
 or **Escape** leaves the editing, and the element is as it was. An image
 split there (see *A double page split in two*) becomes two elements in its
-place. A drawing (SVG) is not edited.
+place, the first with the elements that stood under it. A drawing (SVG) is not edited.
 
 Where the element stands under another with more than one image, a
 second button stands beside **Keep**: **Keep for all under** the element it

@@ -78,8 +78,9 @@ export function addHalf(
 /**
  * The picture `id` made two, in its place, with the two images the core made
  * of its image, given in the order they are to be read: a step of undo of its
- * own. The first stands where it stood, the second after it. Gives the ids
- * of the two, in that order; none where there is no picture of that id.
+ * own. The first stands where it stood, with what stood under it, and the
+ * second after it. Gives the ids of the two, in that order; none where there
+ * is no picture of that id.
  */
 export function replaceByHalves(
   project: Project,
@@ -93,7 +94,10 @@ export function replaceByHalves(
   const made = project.transact(() => {
     const first = addHalf(project, thing, halves[0], one, { after: id });
     const second = addHalf(project, thing, halves[1], two, { after: first });
-    project.remove([id]);
+    const under = project.tree().children.get(id) ?? [];
+    project.remove([id], { keepChildren: true });
+    // They come in their order where it stood, and go from there under the first.
+    for (const one of under) project.yNodes.get(one)!.set('parent', first);
     return [first, second] as [string, string];
   });
   project.checkpoint();
