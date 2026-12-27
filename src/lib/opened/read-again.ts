@@ -1,7 +1,7 @@
 /**
  * What every window holds of an area, read again where another window wrote it, or the synchronization did
  * (`state/changes.svelte.ts`): the projects, the surfaces, the library, the files, the settings, the own words of
- * the interface, the types of one's own (with the reference styles).
+ * the interface, the types of one's own (with the reference styles), what is known of the spelling of words.
  */
 
 import type { Area } from '$lib/api/changes';
@@ -13,6 +13,7 @@ import { surfaces } from '$lib/projects/surfaces.svelte';
 import { settings } from '$lib/state/settings.svelte';
 import { documents } from '$lib/document/documents.svelte';
 import { viewing } from '$lib/sides/viewing.svelte';
+import { spelling } from '$lib/spelling/spelling.svelte';
 
 /** Reads again what every window holds of an area. */
 export async function readAgain(area: Area) {
@@ -41,6 +42,7 @@ export async function readAgain(area: Area) {
       // The types of the writer's own, saved, renamed or deleted in another window or on another computer.
       return documents.loaded ? documents.reload() : undefined;
     case 'languages':
-      return;
+      // A dictionary was imported or taken away, here or in another window.
+      return spelling.readAgain();
   }
 }

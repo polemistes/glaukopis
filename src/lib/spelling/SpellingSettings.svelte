@@ -66,7 +66,6 @@
     try {
       await languagesRemove('spelling', row.id);
       await load();
-      spelling.anew();
     } catch (error) {
       notifyError(t('packages-remove-failed', { name: row.name }), error);
     } finally {
@@ -122,13 +121,7 @@
     {/each}
   </div>
 
-  <LanguagePackages
-    kind="spelling"
-    onchanged={() => {
-      load();
-      spelling.anew();
-    }}
-  />
+  <LanguagePackages kind="spelling" onchanged={load} />
 
   <div>
     <Button size="sm" onclick={() => (managing = true)} data-manage-words>

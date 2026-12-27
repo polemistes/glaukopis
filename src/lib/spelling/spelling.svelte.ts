@@ -95,6 +95,36 @@ class Spelling {
   }
 
   /**
+   * The dictionaries may be others now, as when one was imported: how each
+   * language is checked is asked anew, and so is each word that is known.
+   * What was known holds until it is answered, so that no line under a word
+   * goes and comes back.
+   */
+  async readAgain() {
+    const languages = [...this.checking.keys()];
+    this.#preparing.clear();
+    this.#suggested.clear();
+    const all = new Set<Map<string, boolean>>();
+    for (const key of languages) {
+      const checking = await this.prepare(key);
+      if (!checking) continue;
+      for (const caseSensitive of [true, false]) {
+        const known = this.#knownOf(checking, caseSensitive);
+        // English of no country and that of one may be checked by the same dictionaries.
+        if (all.has(known)) continue;
+        all.add(known);
+        const words = [...known.keys()];
+        for (let i = 0; i < words.length; i += BATCH) {
+          const batch = words.slice(i, i + BATCH);
+          const right = await spellingCheck(key || null, batch, caseSensitive);
+          batch.forEach((w, n) => known.set(w, right[n] !== false));
+        }
+      }
+    }
+    this.#tell('anew');
+  }
+
+  /**
    * How a language is checked, where that is known; undefined while it is
    * being found out, which is begun if it was not.
    */
