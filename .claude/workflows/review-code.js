@@ -102,7 +102,7 @@ const JUDGED = {
   },
 }
 
-const RULES = `You only read: change no file, build nothing, run no test and start no program. git log, git diff, grep and reading are free.
+const RULES = `You only read: change no file, build nothing, run no test and start no program. git log, git diff, grep and reading are free. Search and read in this project alone, never the whole disk or the home folder.
 Read the README.md of the part first, then its code. What was changed since 2026-12-20 is read closely, the rest more lightly.
 Sharing and working together, synchronization, the phone, the import of files and the export to Word, LibreOffice, LaTeX, web and e-books are left out, but for what could lose someone's work.
 What docs/plans/page-engine-doubts.md, docs/plans/chosen-from-the-doubts.md and docs/plans/what-the-trials-showed.md name is known already.`
