@@ -318,8 +318,8 @@ adjust-field-previous = Page of the previous box
 adjust-field-title = Title
 adjust-field-author = Author
 # Of what captions begin with: the name and the number of what stands over it in the document, as the writer calls that: Chapter.
-adjust-field-name-of = { $name }: name
-adjust-field-number-of = { $name }: number
+adjust-field-name-of = { $name } name
+adjust-field-number-of = { $name } number
 
 ## A word.
 
