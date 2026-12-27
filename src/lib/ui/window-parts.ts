@@ -47,8 +47,13 @@ function into(part: HTMLElement): boolean {
   }
   const takes = part.querySelector('[data-come-into]');
   if (takes && !takes.dispatchEvent(new CustomEvent('comeinto', { cancelable: true }))) return true;
+  const row = [
+    '[data-list] [data-marked]',
+    '[role="treeitem"][data-current]',
+    '[role="treeitem"][tabindex="0"]',
+  ];
   const first =
-    part.querySelector<HTMLElement>('[data-list] [data-marked], [role="treeitem"][tabindex="0"]') ??
+    row.map((css) => part.querySelector<HTMLElement>(css)).find((el) => el && isSeen(el)) ??
     reached(part)[0];
   first?.focus();
   return !!first;
