@@ -115,11 +115,12 @@
     background: var(--paper-raised);
   }
   .add {
+    /* As the languages beside it, and not as the system draws a list, in a frame of its own that cuts the letters. */
     appearance: none;
     -webkit-appearance: none;
-    height: 26px;
+    height: 24px;
     max-width: 220px;
-    padding: 0 10px;
+    padding: 0 9px;
     border: 1px dashed var(--line-strong);
     border-radius: 12px;
     background: transparent;
