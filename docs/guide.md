@@ -183,14 +183,15 @@ document that is not open has **Enter**, which opens the document there, and
 **Enter beside**.
 
 The list has the keys of the tree, as the diagram and the text have them:
-the arrows go from row to row, **Left** to the row it stands under and
+the arrows go from row to row, **Home** and **End** to the first and the last, **Left** to the row it stands under and
 **Right** to the first under it; **Tab** folds and **Shift+Tab** folds all;
 **Alt+Enter** makes a document and **Alt+Shift+Enter** a folder, in the
 folder selected or beside the document selected; **Alt** and the arrows move
 a document into the folder before it or out, and an element of an open
 document as in its map; **Enter** and **Alt+Shift+Down** do what a click
 does; **F2** renames, a letter begins a new name, **Delete** deletes, and
-**Shift+F10** opens the menu.
+**Shift+F10** opens the menu. **F6** leaves the list. In the lists of references and
+of files the arrows go from row to row too, and there **Right** unfolds and **Left** folds.
 
 Every change to folders and documents says itself in a message at the foot
 of the window with **Undo**: a name, a move, a new folder or document, a
@@ -7063,6 +7064,12 @@ made a document with **Import a document…**.
 Everything here is also in the application: **Ctrl+/**, or the keyboard in
 the row at the top of the window, shows the keyboard shortcuts by where they hold. **Ctrl+K**, **Commands**,
 finds a command by its name, and does it.
+
+**Without the pointer**, **F6** goes from one part of the window to the next and **Shift+F6** back, and within a
+part **Tab** goes from thing to thing. In the text, the diagram and the list of documents **Tab** does something
+else, as below, and **F6** leads out of them. **Enter** or the space bar presses a button, the arrows go through a
+menu or a list and choose among buttons of which one is chosen, and **Escape** closes what lies over the window and
+leads back to where you were. In the text it leaves the writing, so that the arrows scroll, and **Enter** goes in again.
 
 | | |
 | --- | --- |
