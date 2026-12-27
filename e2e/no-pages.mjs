@@ -140,7 +140,7 @@ try {
   await comes(app, many);
   await drawn(app);
   await takeText(app);
-  const every = (await app.panel.places()).find((name) => /^(Every page like this|All pages)$/.test(name));
+  const every = (await app.panel.places()).find((name) => /^(Every page (like this|of “.+”)|All pages)$/.test(name));
   check('the box can be said to be of every page', !!every, (await app.panel.places()).join(' | '));
   await app.panel.applies(every);
   await sleep(300);

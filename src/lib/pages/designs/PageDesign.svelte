@@ -51,7 +51,7 @@
       ? laidWord(laid, designSaidIn(designs.project, designs.at), designs.list)
       : null,
   );
-  const holds = $derived(laid ? holdsOf(laid) : null);
+  const holds = $derived(designs && laid ? holdsOf(laid, designs.list) : null);
 
   let open = $state(false);
   /** Whether what is chosen holds for every page like this one. */

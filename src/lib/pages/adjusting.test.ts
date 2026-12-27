@@ -28,7 +28,7 @@ import {
 } from './adjusting';
 import { groupsOf } from './everything/groups';
 import { tableAt } from './fixtures';
-import { factsOf, nameOf, type About } from './told';
+import { everyTold, factsOf, nameOf, type About } from './told';
 import { thereOn, type Way } from './ways';
 
 // ---- a page, and what is known of it ----
@@ -238,7 +238,7 @@ describe('what can be adjusted', () => {
     expect(number(textOf(), told)).toBeUndefined();
     const element = onPage({ over: 'element', element: tides }, page(), look(true, '1'));
     expect(dialOf(element, 'number')?.value).toBe('1');
-    expect(names(element)).toEqual(['Only here', 'In “Part One”', 'Everywhere like this']);
+    expect(names(element)).toEqual(['Only here', 'In “Part One”', 'Every Act heading']);
     expect(targetOf(element)).toEqual({
       on: 'paragraph',
       element: tides,
@@ -319,17 +319,17 @@ describe('where it can hold', () => {
       'Only here',
       'In “The tides”',
       'In “Part One”',
-      'Everywhere like this',
+      'Every Text paragraph',
     ]);
-    expect(names(taken, part)).toEqual(['Only here', 'In “The tides”', 'Everywhere like this']);
+    expect(names(taken, part)).toEqual(['Only here', 'In “The tides”', 'Every Text paragraph']);
     // One element alone, as a poster is.
-    expect(names(taken, tides)).toEqual(['Only here', 'Everywhere like this']);
+    expect(names(taken, tides)).toEqual(['Only here', 'Every Text paragraph']);
     expect(placesOf(taken, about(part)).at(-1)).toMatchObject({ at: 'everywhere', element: part });
   });
 
   it('is all that stand after such as it stands after, where that is of another kind', () => {
     const taken = onPage(textOf(), page(), { ...told, after: 'styles/text-after-quote' });
-    expect(names(taken).slice(-2)).toEqual(['After Quotation', 'Everywhere like this']);
+    expect(names(taken).slice(-2)).toEqual(['After Quotation', 'Every Text paragraph']);
     const place = placesOf(taken, about()).find(({ at }) => at === 'after')!;
     const size = dialOf(taken, 'size')!;
     expect(namesAt(size, place)).toEqual(['styles/text-after-quote/size']);
@@ -344,7 +344,7 @@ describe('where it can hold', () => {
     const place: TextPlace = { element: tides, steps: ['name'] };
     const heading = thing({ place, style: 'heading-1' });
     const taken = onPage(textOf(heading), page({ boxes: [box([heading])] }));
-    expect(names(taken)).toEqual(['Only here', 'In “Part One”', 'Everywhere like this']);
+    expect(names(taken)).toEqual(['Only here', 'In “Part One”', 'Every Text paragraph']);
   });
 
   it('of a space is here alone, and of a word that looks as its text', () => {
@@ -382,7 +382,7 @@ describe('where it can hold', () => {
     expect(at('top')).toEqual(places.map(({ name }) => name));
     expect(at('pageWidth')).toEqual(['This page', 'In “Part One”', 'All pages']);
     const opening = page({ paths: paths('opening'), within: undefined });
-    expect(names(onPage({}, opening))).toEqual(['This page', 'Every page like this']);
+    expect(names(onPage({}, opening))).toEqual(['This page', 'Every page of “Opening”']);
     // Many of one name stand beside their lines, and none of them alone.
     const beside = box([], {
       name: 'side',
@@ -405,7 +405,7 @@ describe('where it can hold', () => {
     const places = placesOf(taken, about());
     expect(places.map((x) => [x.name, x.at, x.of])).toEqual([
       ['This page', 'everywhere', 'page-x'],
-      ['Every page like this', 'everywhere', 'two-texts'],
+      ['Every page of “Two texts”', 'everywhere', 'two-texts'],
       ['All pages', 'everywhere', undefined],
     ]);
   });
@@ -421,7 +421,7 @@ describe('where it can hold', () => {
       'In “Scene 2”',
       'In “The tides”',
       'In “Part One”',
-      'Everywhere like this',
+      'Every Text paragraph',
     ];
     expect(called()).toEqual(all);
     p.setDocument(own, { template: 'article' });
@@ -432,10 +432,10 @@ describe('where it can hold', () => {
   it('is first this page for what is of one, else where something is said, here for one of many, or everywhere', () => {
     const first = (taken: Taken, said?: string) =>
       firstPlace(taken, placesOf(taken, about()), (x) => x.name === said)?.name;
-    expect(first(onPage(textOf()))).toBe('Everywhere like this');
+    expect(first(onPage(textOf()))).toBe('Every Text paragraph');
     expect(first(onPage(textOf()), 'In “Part One”')).toBe('In “Part One”');
     expect(first(onPage(inLine))).toBe('Only here');
-    expect(first(onPage(inLine), 'Everywhere like this')).toBe('Everywhere like this');
+    expect(first(onPage(inLine), 'Every Text paragraph')).toBe('Every Text paragraph');
     expect(first(onPage({}))).toBe('This page');
     expect(first(onPage({}), 'All pages')).toBe('This page');
     // Where no other page is of its design yet, what is said is of all that come to be.
@@ -444,8 +444,12 @@ describe('where it can hold', () => {
     expect(first(only, 'This page')).toBe('This page');
     // Of those that are made as it is, and not of all others: also of an empty one that repeats.
     const title = page({ design: 'title', from: undefined });
-    expect(first({ ...only, map: page({ design: 'title' }) })).toBe('Every page like this');
-    expect(first({ ...onPage({}), map: title })).toBe('Every page like this');
+    expect(first({ ...only, map: page({ design: 'title' }) })).toBe('Every page of “Title”');
+    expect(first({ ...onPage({}), map: title })).toBe('Every page of “Title”');
+    // Those of a design that was made by hand and has no name are told by the page that is taken.
+    expect(first({ ...onPage({}), map: page({ design: 'page-a', from: undefined }) })).toBe(
+      'Every page like this',
+    );
   });
 
   it('is wider where it has all that another has, and more; and of two that each have some of their own neither is', () => {
@@ -496,6 +500,44 @@ describe('where it can hold', () => {
     ];
     for (const [one, other] of neither)
       expect([isWider(one, other, isIn), isWider(other, one, isIn)]).toEqual([false, false]);
+  });
+
+  it('is everywhere told by what is reached, in the words that the lists of kinds and of levels have', () => {
+    const byline = p.createPassageKind({ name: 'Byline', family: 'paragraph', basedOn: '' })!;
+    const all = {
+      [`styles/${byline}`]: 'Every Byline',
+      'styles/quote': 'Every Quotation',
+      'styles/heading-chapter': 'Every Chapter heading',
+      'styles/heading-chapter-sign': 'Every Chapter number',
+      'styles/heading-2': 'Every heading of level 2',
+      'styles/heading': 'Every heading',
+      'styles/contents-chapter': 'Every Chapter entry in the contents',
+      'styles/text-after-heading-chapter': 'After Chapter heading',
+      'styles/note': 'Every Note',
+      'styles/cell': 'Every Cell',
+      'styles/title-page-title': 'Every Title',
+      'styles/em': 'All words in Italic',
+      'styles/foreign': 'All Foreign words',
+      'styles/lead': 'All First words',
+    };
+    const told = (path: string) =>
+      everyTold({ project: p, at: PROJECT }, path.slice('styles/'.length));
+    expect(Object.fromEntries(Object.keys(all).map((path) => [path, told(path)]))).toEqual(all);
+    p.deletePassageKind(byline);
+  });
+
+  it('is first the text itself where that stands in a box of its own, whatever is said of all others', () => {
+    const pull = p.addChild(PROJECT, { title: 'Pull quote', body: 'The sea rises.' })!;
+    const words = thing({ place: { element: pull, steps: [{ block: 0 }] } });
+    const quote = box([words], { name: 'b1', carries: 'element', said: pull });
+    const way = { ...textOf(words), box: { name: 'b1', nth: 0 } };
+    const taken = onPage(way, page({ boxes: [box([thing()]), quote] }));
+    const first = (said?: string) =>
+      firstPlace(taken, placesOf(taken, about()), (x) => x.name === said)?.name;
+    expect(names(taken)).toEqual(['Only here', 'In “Pull quote”', 'Every Text paragraph']);
+    expect(first()).toBe('In “Pull quote”');
+    expect(first('Every Text paragraph')).toBe('In “Pull quote”');
+    expect(first('Only here')).toBe('Only here');
   });
 
   it('of a box is from this page on where pages before have it, and another box is there then', () => {
@@ -665,7 +707,8 @@ describe('what an adjustment is made at', () => {
     const map = page({ boxes: [box([entry])], from: { ...place, at: 0 } });
     const taken = onPage(textOf(entry), map, { ...told, path: 'styles/contents-2' });
     expect(targetOf(taken)).toBeNull();
-    expect(names(taken)).toEqual(['In “The tides”', 'In “Part One”', 'Everywhere like this']);
+    expect(names(taken).at(-1)).toBe('Every Entry in the contents, level 2');
+    expect(names(taken).slice(0, -1)).toEqual(['In “The tides”', 'In “Part One”']);
     expect(dialOf(taken, 'size')!.paths).toEqual(['styles/contents-2/size']);
     expect(nameOf(taken.way, about(), taken.there)).toBe('Entry in the contents');
     const line = { ...textOf(entry), line: { from: 12, to: 23, nth: 0 } };

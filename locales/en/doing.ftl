@@ -9,7 +9,7 @@
 doing-panel = Actions and settings
 # The line between the pages and the panel, told to those who cannot see it: dragged, it makes the panel wider or narrower.
 doing-between = Between the pages and the panel
-# Before the place where what is said holds: "Applies to [Everywhere like this]".
+# Before the place where what is said holds: "Applies to [Every Text paragraph]".
 doing-applies-to = Applies to
 # At the foot of the panel: a list of all that lies on the page, what is in front first.
 doing-layers = Layers

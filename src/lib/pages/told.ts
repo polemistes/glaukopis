@@ -15,6 +15,7 @@ import { baseOf, groupingOf } from '$lib/project/model/families';
 import { partSpec } from '$lib/project/model/parts';
 import type { Project } from '$lib/project/model/project.svelte';
 import { inlineText } from '$lib/project/model/text';
+import { designName, isNamed } from './names';
 import { isPictureBox, stepOf, type There, type Way } from './ways';
 import { isOpen } from './shapes/runs';
 
@@ -193,6 +194,51 @@ export function afterTold(about: Pick<About, 'project' | 'at'>, style: string): 
     return t('pages-after-heading', { level: levelsAt(about.project, about.at).called(id) });
   if (/^heading(-\d+)?$/.test(style)) return t('pages-after-any-heading');
   return t('pages-after', { style: styleTold(about, style) });
+}
+
+/** The marks that words are given, of which there are not so and so many: *All words in Italic*. */
+const MARKS: ReadonlySet<string> = new Set([
+  ...['em', 'strong', 'smallcaps', 'underline', 'strike', 'sup', 'sub'],
+]);
+/** The styles that are called as several already: *All Foreign words*. */
+const SEVERAL: ReadonlySet<string> = new Set([
+  ...['foreign', 'lead', 'keywords', 'entry-authors', 'running'],
+  ...['title-page-authors', 'title-page-roles'],
+]);
+
+/** The name of a heading, or its number, that is of no level of the document but so deep: `heading-2`, `heading-2-sign`. */
+const OF_DEPTH = /^heading(?:-(\d+))?(-sign)?$/;
+
+/**
+ * All that a style of the design is of, by the name that it has in the lists of kinds and of levels: *Every Byline*,
+ * *Every Chapter heading*, *Every Text paragraph*; and of one that stands after another, *After Quotation*.
+ */
+export function everyTold(about: Pick<About, 'project' | 'at'>, style: string): string {
+  const after = /-after-(.+)$/.exec(style)?.[1];
+  if (after) return afterTold(about, after);
+  const [heading, depth, number] = OF_DEPTH.exec(style) ?? [];
+  if (heading) {
+    const of = number ? 'pages-every-heading-number' : 'pages-every-any-heading';
+    return depth ? t(`${of}-depth`, { depth }) : t(of);
+  }
+  const isNumber = style.endsWith('-sign');
+  const [, of, id] = OF_LEVEL.exec(isNumber ? style.slice(0, -5) : style) ?? [];
+  if (of && !(isNumber && of === 'contents')) {
+    const level = levelsAt(about.project, about.at).called(id);
+    if (isNumber) return t('pages-every-number', { level });
+    return t(of === 'heading' ? 'pages-every-heading' : 'pages-every-entry', { level });
+  }
+  const told = { style: styleTold(about, style) };
+  if (style === 'text') return t('pages-every-paragraph', told);
+  if (MARKS.has(style)) return t('pages-every-word', told);
+  return t(SEVERAL.has(style) ? 'pages-every-several' : 'pages-every', told);
+}
+
+/** All pages of a design, by what that is called; of one that has no name of its own, all that are like the one that is taken. */
+export function everyPageTold(design: string, called?: string): string {
+  return isNamed(design, called)
+    ? t('pages-every-page-of', { design: designName(design, called) })
+    : t('pages-every-page');
 }
 
 /** What an image, a table or a formula is called that stands in a box by itself. */

@@ -313,8 +313,23 @@ pages-only-this-page = This page
 pages-from-here-on = From here on
 # In an element and all that stands in it, $name: In “The tides”.
 pages-in = In “{ $name }”
-# Of a paragraph, a heading, a line, a word, an image or a table: for all of the same kind in the document.
-pages-everywhere = Everywhere like this
+# All of the same kind in the document. $style is what the kind is called in the lists of kinds: Every Byline.
+pages-every = Every { $style }
+# The same of the kind that is called Text: Every Text paragraph.
+pages-every-paragraph = Every { $style } paragraph
+# The same of a kind that is called as several already: All Foreign words.
+pages-every-several = All { $style }
+# The same of words that are given a mark, by the name of that: All words in Italic.
+pages-every-word = All words in { $style }
+# The names of all elements of a level, their numbers, and their entries in the contents: Every Chapter heading.
+pages-every-heading = Every { $level } heading
+pages-every-number = Every { $level } number
+pages-every-entry = Every { $level } entry in the contents
+# The same where the document has no levels: of every name, or of every one that is so deep, 1 being the first.
+pages-every-any-heading = Every heading
+pages-every-any-heading-depth = Every heading of level { $depth }
+pages-every-heading-number = Every heading number
+pages-every-heading-number-depth = Every heading number of level { $depth }
 # Of a paragraph: all of its kind that stand right after such as it stands after; $style is what those are called: After Quotation.
 pages-after = After { $style }
 # The same after the heading of an element: of a level, After Chapter heading, or of any.
@@ -325,7 +340,8 @@ pages-all-images = All images
 pages-all-tables = All tables
 pages-all-formulas = All equations
 pages-all-pages = All pages
-# Where the document has pages of several designs: all of the same design as this one.
+# Where the document has pages of several designs: all of the same design as this one, by what that is called; and where it has no name.
+pages-every-page-of = Every page of “{ $design }”
 pages-every-page = Every page like this
 # Of a cell of a table: for its row, or its column.
 pages-row-of-it = The row

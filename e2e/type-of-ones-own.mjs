@@ -46,12 +46,7 @@ const row = async (id) => {
 const open = (group) => app.panel.group(group);
 const menuWords = () => app.exec(`return [...document.querySelectorAll('.menu [role^="menuitem"]')].map((e) => e.textContent.trim())`);
 /** Where what the panel says holds, chosen in its menu by the first of some words that it has. */
-const hold = async (...names) => {
-  const there = await app.panel.places();
-  const name = names.find((one) => there.includes(one));
-  if (!name) throw new Error(`none of ${names.join(', ')} in ${there.join(', ')}`);
-  await app.panel.applies(name);
-};
+const hold = (name) => app.panel.applies(name);
 const say = (id, value) => remade(app, () => app.panel.say(id, value));
 /** What the pages are, made comparable between two documents: every box with where it stands, and every text with its words, its place and its look. */
 const pagesAre = async () => {
@@ -105,7 +100,7 @@ try {
   // ---- the text: its font, its size and its line spacing, everywhere ----
   await clickInto(app, await wordAt(app, 'Paragraph0x2'));
   await sleep(500);
-  await hold('Everywhere like this');
+  await hold('Every Text paragraph');
   await app.panel.fonts();
   await app.keys('Liberation Sans');
   await sleep(300);
@@ -122,7 +117,7 @@ try {
   await app.panel.found('setting top');
   await until('the page to be taken', async () => /^Page/.test((await panelName()) ?? ''));
   await sleep(400);
-  await hold('All pages', 'Everywhere like this');
+  await hold('All pages');
   for (const [margin, size] of [['top', '30 mm'], ['foot', '30 mm'], ['inner', '35 mm'], ['outer', '35 mm']]) await say(margin, size);
   const textBox = (await maps(app, [2]))[0].boxes.find((box) => box.name === 'text');
   check('the text of every page stands 35 mm from the sides', Math.abs(textBox.x - (35 * 72) / 25.4) < 1, `${textBox.x}`);
@@ -173,7 +168,7 @@ try {
   await app.panel.found('setting top');
   await until('the page to be taken', async () => /^Page/.test((await panelName()) ?? ''));
   await sleep(400);
-  await hold('All pages', 'Everywhere like this');
+  await hold('All pages');
   await say('top', '50 mm');
   await app.click('.pages-view [data-option-done]');
   await app.waitGone('.pages-view [data-option-changed]', 5000);
@@ -211,7 +206,7 @@ try {
   await until('something to be taken', () => takenNow(app));
   if ((await takenNow(app)).is !== 'box') await app.panel.step('box');
   await until('the box to be taken', async () => (await takenNow(app))?.is === 'box');
-  await hold('All pages', 'Everywhere like this');
+  await hold('All pages');
   await sleep(500);
   const all = await maps(app);
   const heads = all.filter((map) => map.boxes.some((box) => box.carries === 'element' && box.said === journal.carries.element && box.things.length > 0 && box.y < 72));

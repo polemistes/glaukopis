@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { DesignShown, MapBox, PageMap, PagesRequest } from '$lib/api/pages';
+import type { DesignShown, MapBox, PageLaid, PageMap, PagesRequest } from '$lib/api/pages';
 import { designOf } from '$lib/document/designs';
 import { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
@@ -98,15 +98,21 @@ describe('the designs of pages', () => {
   });
 
   it('hold for this page, or for every page like it, or for the first page of every element of a division', () => {
-    expect(holdsOf({ design: 'text' }).map((h) => [h.every, h.label])).toEqual([
+    const every = (laid: PageLaid) => holdsOf(laid, [shown('design-a1', 'Two texts')])[1].label;
+    expect(holdsOf({ design: 'text' }, []).map((h) => [h.every, h.label])).toEqual([
       [false, 'This page'],
-      [true, 'Every page like this'],
+      [true, 'Every page of “Text”'],
     ]);
-    expect(holdsOf({ design: 'opening', first: true, every: 'Chapter' })[1].label).toBe(
+    expect(every({ design: 'opening', first: true, every: 'Chapter' })).toBe(
       'The first page of every chapter',
     );
+    // Of one laid by hand they are those of the design that its own is made on; and one that has no name is told by the page.
+    expect(every({ design: 'page-a', own: true, based: 'design-a1' })).toBe(
+      'Every page of “Two texts”',
+    );
+    expect(every({ design: 'page-a' })).toBe('Every page like this');
     // Not the first page: every page like it, whatever division it is of.
-    expect(holdsOf({ design: 'text', every: 'Chapter' })[1].label).toBe('Every page like this');
+    expect(every({ design: 'text', every: 'Chapter' })).toBe('Every page of “Text”');
   });
 });
 

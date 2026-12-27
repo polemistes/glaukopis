@@ -1214,13 +1214,13 @@ describe('the panel beside the pages', () => {
     await into(all, 60, 70);
     press(more(target, 'size'));
     const holds = () => target.querySelector<HTMLElement>('[data-holds]')!;
-    expect(holds().textContent!.trim()).toBe('Everywhere like this');
+    expect(holds().textContent!.trim()).toBe('Every Text paragraph');
     press(holds());
     const items = menuState.current!.items as { label: string; checked: boolean; action(): void }[];
     expect(items.map(({ label, checked }) => [label, checked])).toEqual([
       ['Only here', false],
       ['In “Two”', false],
-      ['Everywhere like this', true],
+      ['Every Text paragraph', true],
     ]);
     items[1].action();
     closeMenu();

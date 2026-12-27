@@ -365,7 +365,7 @@ describe('everything about one thing', () => {
     const [here, , , everywhere] = places(of);
     expect(saidAt(of, 'weight', 700, here)).toEqual(['Only here', { weight: 700 }]);
     expect(saidAt(of, 'weight', 700, everywhere)).toEqual([
-      'Everywhere like this',
+      'Every Text paragraph',
       { 'styles/text/weight': 700 },
     ]);
     // Nothing is a value, where it may be that: a ground is taken away, and not let go of.
@@ -499,7 +499,7 @@ describe('everything about one thing', () => {
     // What is of all of them holds nowhere else, whatever place is chosen.
     for (const place of places(of))
       expect(saidAt(of, 'notesBefore', 9, place)).toEqual([
-        'Everywhere like this',
+        'Every Text paragraph',
         { 'notes/before': 9 },
       ]);
   });
@@ -707,12 +707,12 @@ describe('everything about one thing', () => {
     const look = { ...usual(['page']) };
     const of = taken({}, { look, paths }, page({ design: 'opening' }));
     const [, , , like, all] = places(of);
-    expect([like.name, all.name]).toEqual(['Every page like this', 'All pages']);
+    expect([like.name, all.name]).toEqual(['Every page of “Opening”', 'All pages']);
     expect(saidAt(of, 'ground', '#ffeeee', like)[1]).toEqual({ 'pages/opening/ground': '#ffeeee' });
     expect(saidAt(of, 'ground', '#ffeeee', all)[1]).toEqual({ 'pages/text/ground': '#ffeeee' });
     // What these pages say themselves does not follow what is said of all.
     expect(saidAt(of, 'top', 80, all)).toEqual([
-      'Every page like this',
+      'Every page of “Opening”',
       { 'pages/opening/top': 80 },
     ]);
   });
@@ -824,7 +824,10 @@ describe('everything about one thing', () => {
     ]);
     // What is made has no place of its own: it is said in the contents, for that alone, or everywhere.
     const all = placesOf(of, at);
-    expect(all.map((place) => place.name)).toEqual(['In “First lines”', 'Everywhere like this']);
+    expect(all.map((place) => place.name)).toEqual([
+      'In “First lines”',
+      'Every Entry in the contents, level 1',
+    ]);
     expect(fixed(one('contentsOrder'), all[0], 'alphabet').said).toEqual({
       'contents/order': 'alphabet',
     });

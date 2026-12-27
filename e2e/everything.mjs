@@ -110,7 +110,7 @@ try {
   check('the group says so when it is closed', now.groups.some(([name, told]) => name === 'Drop cap' && told === '3 lines'));
   await remade(app, () => app.keys(['Control', 'z']));
   check('undone with the keys of the pages', (await panel()).groups.some(([name, told]) => name === 'Drop cap' && told === 'None'));
-  await hold('Everywhere like this');
+  await hold('Every Text paragraph');
 
   // ---- two groups open ----
   await open('justification');

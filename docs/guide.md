@@ -770,7 +770,7 @@ list has the whole caption. It is part of the caption, and goes along where that
 **How it looks** is said by its kind of words, as with any other (see *Kinds of paragraph
 and of words*). For images and tables this is **Caption number**, which is bold, and in
 the report and the textbook in the colour of the type. Select *Figure 1.* in one caption
-on the pages and choose **Everywhere like this**, and what you say holds for all of
+on the pages and choose **Every Caption number**, and what you say holds for all of
 them. In one caption you can take the kind away, or set the words otherwise, as in any
 text. The number of an equation is of no kind, and is as large as the text.
 
@@ -1479,9 +1479,11 @@ several paragraphs it is of the one the cursor is in, and what you say **Only he
   element it stands in, as **In “The tides”**, and then it
   holds in that and in all under it; of a paragraph that stands right after one of
   another kind, **After Quotation**, or whatever that is, and then it holds for all
-  that stand after such; or **Everywhere like this**, which is
-  **All images**, **All tables** or **All equations** of those, and
-  **All pages** of a page. A box has more to choose from (see *A box on many pages*).
+  that stand after such; or all of its kind, which is called by its name, as **Every Quotation**, **Every Chapter
+  heading** or **Every Text paragraph**. It is **All images**, **All tables** or **All equations** of those, and
+  of a page **Every page of “Opening”**, those that have the same design, and **All pages**. A box has more to
+  choose from (see *A box on many pages*). In a text that stands in a box of its own it is at first **In
+  “…”**, that text, until you choose more.
   What you have just adjusted goes along when you choose one that has more, as from **Only here** to **In “The
   tides”**. When you choose one that has less it stays, and what you adjust next holds there. What
   Glaukopis makes, as an entry in the contents, is adjusted in an element or everywhere, and not alone.
@@ -1652,7 +1654,7 @@ beside its name, and **Fix** where it was asked for.
   whole there. A box that is cut to a shape has one line about it, as is said of all sides.
 - **A page** has its size and its margins, its columns, its ground and the grid its lines
   stand on. Where its design is another than that of the other pages, as of those that
-  a chapter opens with, you choose between **Every page like this** and **All pages**.
+  a chapter opens with, you choose between **Every page of “Opening”** and **All pages**.
   Its number is said at the number itself (see *Page numbers*).
 - **A box**, every box, the one of the text that runs from page to page too, can make
   what stands in it smaller when there is too little room: **Shrink to fit, down to** is
@@ -2015,12 +2017,13 @@ to**:
 
 - **From here on**: from this page on it is another box, which begins as this one is, while the
   pages before stay as they were. A new header from the second part on is made so;
-- **Every page like this**, the pages of the same design, or **All pages**. Chosen for a box that
+- **Every page of “Opening”**, the pages of the same design by what that is called, or **All pages**.
+  Where the design has no name it is **Every page like this**. Chosen for a box that
   was made from a page on, the pages before have it too, in the place of the one they had.
 
 Where a document has only one page of a design yet, what you say is of all that come to be.
 
-A box that you have drawn is on its page alone. Choose **From here on**, **Every page like this** or
+A box that you have drawn is on its page alone. Choose **From here on**, every page of its design or
 **All pages**, and it comes on those too. A page that you have added has none like it: chosen for a box
 there, **Every page like this** has pages added for its text from then on (see *Pages that repeat*), together with
 the one that faces it where that repeats already. What else is on the page stays on it alone. A box with
@@ -2220,7 +2223,7 @@ its place, until the pointer leaves it: the text flows into it by itself.
 Click one, and the page has it. Over the small pages you choose what it applies to:
 
 - **This page**;
-- **Every page like this**, the pages that come in the same place as this one;
+- **Every page of “Text”**, those of the design that it has which come in the same place as this one;
   or, where the page is the first of an element of a level or an other part,
   **The first page of every chapter**, by what your document calls it.
 
@@ -2239,7 +2242,7 @@ then on, for other pages to be made by.
 Choose it for another page, and its boxes there wait to be told what they
 contain: each is a dashed frame with **Choose an element** in it. Press that to
 choose the element in the list of the box, or drag an element onto the box
-from the list at the left. A box that you change for **Every page like this**
+from the list at the left. A box that you change for every page of the design
 is changed on every page of the design; one changed for **This page** is
 changed on that page, and stays so.
 

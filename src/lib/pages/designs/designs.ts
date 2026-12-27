@@ -23,6 +23,7 @@ import type {
 import { t } from '$lib/i18n';
 import { designPath } from '../laying';
 import { designName } from '../names';
+import { everyPageTold } from '../told';
 
 /** The design that every other is based on where it says none. */
 export const TEXT = 'text';
@@ -111,15 +112,17 @@ export interface Holds {
 
 /**
  * Where another design for a page can hold: on it alone, or on every page
- * like it; of the first page of every element of a division, that is said so,
- * in the document's own word for the division.
+ * like it, which are called by the design that they have; of the first page of every element of a
+ * division, that is said so, in the document's own word for the division.
  */
-export function holdsOf(laid: PageLaid): [Holds, Holds] {
+export function holdsOf(laid: PageLaid, designs: readonly DesignShown[]): [Holds, Holds] {
   const division = laid.every?.trim();
+  const now = laid.own ? (laid.based ?? TEXT) : laid.design;
+  const called = designs.find((design) => design.name === now)?.called ?? undefined;
   const every =
     laid.first && division
       ? t('pages-design-first-of-every', { division: division.toLocaleLowerCase() })
-      : t('pages-every-page');
+      : everyPageTold(now, called);
   return [
     { every: false, label: t('pages-only-this-page') },
     { every: true, label: every },

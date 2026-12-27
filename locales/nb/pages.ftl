@@ -294,8 +294,6 @@ pages-only-this-page = Denne siden
 pages-from-here-on = Herfra og videre
 # I et element og alt som står i det, $name: «I Tidevannet».
 pages-in = I «{ $name }»
-# Om et avsnitt, en overskrift, en linje, et ord, et bilde eller en tabell: for alle av samme slag i dokumentet.
-pages-everywhere = Alle steder som dette
 pages-all-images = Alle bilder
 pages-all-tables = Alle tabeller
 pages-all-formulas = Alle ligninger

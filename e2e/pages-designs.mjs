@@ -162,7 +162,7 @@ try {
     JSON.stringify(shown),
   );
   const holds = await app.exec(`return [...document.querySelectorAll('${D} [role=radio]')].map((e) => e.getAttribute('aria-label') + ':' + e.getAttribute('aria-checked'))`);
-  check('it holds for this page, or every page like it', holds.join() === 'This page:true,Every page like this:false', holds.join());
+  check('it holds for this page, or every page like it', holds.join() === 'This page:true,Every page of “Text”:false', holds.join());
   await app.screenshot('designs-15-shown.png');
 
   await move(app, await middle(app, `${D} [data-design="two-columns"]`));

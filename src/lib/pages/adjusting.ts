@@ -35,7 +35,7 @@ import { t } from '$lib/i18n';
 import type { Adjusted, Adjustment } from '$lib/project/model/changing/designs';
 import type { Project } from '$lib/project/model/project.svelte';
 import { isMade, sameWay } from '$lib/project/model/spots';
-import { afterTold, elementName, type About } from './told';
+import { afterTold, elementName, everyPageTold, everyTold, type About } from './told';
 import { hasPages, textOf } from './through/text-of';
 import { heldBy, isLead, stepOf, type There, type ThingOf, type Way } from './ways';
 
@@ -385,8 +385,8 @@ function reachOf({ at, of, alone }: Place): number {
 
 /**
  * Whether a place has all that another has, and more: then what was just said there can come to hold here, and nothing
- * that had it is without it. *Only here* is within *After …*, that within *In “…”*, and that within *Everywhere like
- * this*; *This page* within *From here on*, that within *Every page like this*, and that within *All pages*. Of two
+ * that had it is without it. *Only here* is within *After …*, that within *In “…”*, and that within *Every Text
+ * paragraph*; *This page* within *From here on*, that within *Every page of “Opening”*, and that within *All pages*. Of two
  * elements the one that the other stands in is the wider. Where neither has all of the other, as an element and the pages
  * from one on, neither is wider. `isIn` says whether an element stands in another.
  */
@@ -502,15 +502,15 @@ const thingOf = (way: Way): string =>
 export function placesOf(taken: Taken, about: About): Place[] {
   const { way, map, there, told } = taken;
   const step = stepOf(way);
-  const everywhere = (id: string, of?: string): Place => ({
-    at: 'everywhere',
-    element: about.at,
-    ...(of === undefined ? {} : { of }),
-    name: t(id),
+  const everywhere = (id: string): Place => ({ at: 'everywhere', element: about.at, name: t(id) });
+  /** All that is of the style of a path, by the name of that. */
+  const like = (path: string): Place => ({
+    ...{ at: 'everywhere', element: about.at },
+    name: everyTold(about, fromStep(path.split('/')[1] ?? '')),
   });
   if (step === 'document') return [everywhere('pages-whole-document')];
   // A kind is said for the whole document, of its style, and nowhere nearer.
-  if (step === 'kind') return told?.path === undefined ? [] : [everywhere('pages-everywhere')];
+  if (step === 'kind') return told?.path === undefined ? [] : [like(told.path)];
   if (step === 'box' && !there?.box) return [];
   const ofPage = step === 'page' || step === 'box';
   const out: Place[] = [];
@@ -535,7 +535,7 @@ export function placesOf(taken: Taken, about: About): Place[] {
   }
   // A page laid by hand has a design of its own, where what is said of it alone is said (`laying.ts`).
   const own = ofPage && map?.own && map.design ? map.design : null;
-  if (own) out.push({ ...everywhere('pages-only-this-page', own), alone: true });
+  if (own) out.push({ ...everywhere('pages-only-this-page'), of: own, alone: true });
   else if (target) here(ofPage ? 'pages-only-this-page' : 'pages-only-here');
   const { on, among } = taken;
   const laid = taken.page?.laid;
@@ -612,14 +612,22 @@ export function placesOf(taken: Taken, about: About): Place[] {
         element: about.at,
         name: afterTold(about, what),
       });
-    out.push(everywhere(EVERYWHERE[thingOf(way)] ?? 'pages-everywhere'));
+    const every = EVERYWHERE[thingOf(way)];
+    out.push(every ? everywhere(every) : like(path));
   } else {
     // The pages that are made as this one, where not all are; and all, where something is said of those.
     const design = own
       ? (taken.page?.laid?.based ?? TEXT)
       : (map?.design ?? (path.startsWith(OF_TEXT) ? TEXT : designIn(path)));
     const said = [path, ...Object.values(map?.paths ?? {})];
-    if (design !== TEXT && !again) out.push(everywhere('pages-every-page', design));
+    const named = taken.whole?.look.designsCalled as Record<string, string> | undefined;
+    const called = named?.[design] ?? (laid?.design === design ? laid.called : undefined);
+    if (design !== TEXT && !again)
+      out.push({
+        ...everywhere('pages-all-pages'),
+        of: design,
+        name: everyPageTold(design, called),
+      });
     if (said.some((one) => one.startsWith(OF_TEXT))) out.push(everywhere('pages-all-pages'));
   }
   return out;
@@ -652,10 +660,10 @@ export function placeFor(
  * chosen; but where it is the only one of its design yet, or nothing can be said of it alone, as of an
  * empty one that repeats, what is said is of all that are made as it is, and no others. A box that begins
  * here is what is there from here on. Of all else it is the nearest where something is said; or here alone
- * for what is one of many, and everywhere for the rest.
+ * for what is one of many, and everywhere for the rest, or in a text that stands in a box of its own, that text.
  */
 export function firstPlace(
-  { way, among, drawn, on }: Taken,
+  { way, among, drawn, on, there }: Taken,
   places: readonly Place[],
   isSaid: (place: Place) => boolean,
 ): Place | undefined {
@@ -670,7 +678,11 @@ export function firstPlace(
   }
   const one = ['line', 'word', 'space', 'table', 'cell'].includes(step);
   const first = one || way.thing?.kind === 'picture';
-  return places.find(isSaid) ?? (first ? places[0] : places.at(-1));
+  // A text in a box of its own is a thing by itself, whatever is said of all others.
+  const own = there?.box?.carries === 'element' ? there.box.said : undefined;
+  const last = places.findIndex((place) => place.at === 'within' && place.element === own);
+  const near = own && last >= 0 ? places.slice(0, last + 1) : places;
+  return near.find(isSaid) ?? (first ? places[0] : near.at(-1));
 }
 
 // ---- what is said ----

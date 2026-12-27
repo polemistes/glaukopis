@@ -299,7 +299,7 @@ describe('asking, fixing and letting go', () => {
     await take(paragraph);
     expect([row.dial?.id, row.dial?.value]).toEqual(['size', 10]);
     expect([adjusting.place?.name, row.said, row.fixed]).toEqual([
-      'Everywhere like this',
+      'Every Text paragraph',
       false,
       false,
     ]);
@@ -405,7 +405,7 @@ describe('holding elsewhere', () => {
     row.ask(1);
     to('In “Part One”');
     expect(all()).toEqual({ part: a });
-    to('Everywhere like this');
+    to('Every Text paragraph');
     expect(all()).toEqual({ everywhere: a });
     // From more to fewer nothing is taken from the rest, and what is said next is of the fewer.
     to('In “The tides”');
