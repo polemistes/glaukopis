@@ -218,10 +218,16 @@ try {
   // ---- taken away ----
   const away = (await laid(app))[2].design;
   const boxedThere = await app.execAsync(`const map = await window.__glaukopisPages.map(3); return map.boxes.flatMap((b) => b.things.length ? [b.name] : [])`);
+  /** The pages where the words of the element that stood there are. */
+  const dogsOn = async () =>
+    app.execAsync(`const on = []; for (let n = 1; n <= arguments[0]; n++) if ((await window.__glaukopisPages.word(n, 'Word1x0')).length) on.push(n); return on;`, await count(app));
+  const dogsBefore = await dogsOn();
   await laidAnew(app, () => fromMenu(app, 3, 'Delete'));
   const left = (await laid(app)).map((l) => l?.design);
   const restNow = (await all(app)).groups.find((g) => g.kind === 'rest')?.beside ?? '';
-  check('a page is taken away with its boxes, and what they had stands among what is not placed yet', !left.includes(away) && boxedThere.length > 0 && restNow.includes('The dogs let loose'), `${away} ${boxedThere} | ${restNow}`);
+  const dogsAfter = await dogsOn();
+  check('a page is taken away with its boxes', !left.includes(away) && boxedThere.length > 0, `${away} ${boxedThere}`);
+  check('and what they had is not printed, nor among what is not placed yet', dogsBefore.length > 0 && !dogsAfter.length && restNow && !restNow.includes('The dogs let loose'), `${dogsBefore} | ${dogsAfter} | ${restNow}`);
   const offered = await app.exec(`return window.__glaukopisAllPages.menu(arguments[0])`, (await count(app)));
   check('a page made as all the rest are cannot be deleted', offered.length && !offered.includes('Delete'), offered.join(', '));
 
