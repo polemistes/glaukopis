@@ -73,7 +73,7 @@ export async function withoutDetails(project: Project, id: string) {
     await intoLibraryOf(project, [made.hash]);
     if (project.closed) return;
     project.checkpoint();
-    project.setPicture(id, { hash: made.hash, extension: fileEnding(made.name), name: made.name });
+    project.setPicture(id, { hash: made.hash, extension: fileEnding(made.path), name: made.name });
     project.checkpoint();
     // The copy is in Files where the picture is.
     void files.reload();

@@ -203,7 +203,7 @@
     if (set.length === 1)
       return { words: t('files-used-font', { project: set[0].name }), none: false };
     if (set.length > 1) return { words: t('files-used-fonts', { count: set.length }), none: false };
-    const pressed = profileIn(file.hash, file.name);
+    const pressed = profileIn(file.hash, file.path);
     if (pressed.length === 1)
       return { words: t('files-used-profile', { project: pressed[0].name }), none: false };
     if (pressed.length > 1)
@@ -551,7 +551,7 @@
           {#if grid}
             <span class="frame">
               {#if file.exists && (file.kind === 'picture' || file.kind === 'pdf')}
-                <Thumb hash={file.hash} extension={fileEnding(file.name)} small alt="" />
+                <Thumb hash={file.hash} extension={fileEnding(file.path)} small alt="" />
               {:else}
                 <span class="kind" title={kindWords(file.kind)}
                   ><Icon size={Math.round(side / 3)} strokeWidth={1.2} /></span

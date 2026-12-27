@@ -35,7 +35,7 @@
   tabindex="-1"
   aria-label={t('notebook-file-open-named', { name: shown })}
   data-store-file={hash}
-  data-store-ending={fileEnding(file?.name ?? name)}
+  data-store-ending={fileEnding(file?.path ?? name)}
   ondblclick={() => void openHeldFile(hash)}
 >
   <Icon size={15} strokeWidth={1.7} />

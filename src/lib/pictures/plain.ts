@@ -35,7 +35,9 @@ export async function plainPictures(project: Project): Promise<number> {
     if (made.hash === picture.hash) continue;
     if (project.closed) break;
     const name = made.name;
-    if (project.swapPicture(picture.hash, { hash: made.hash, extension: fileEnding(name), name }))
+    if (
+      project.swapPicture(picture.hash, { hash: made.hash, extension: fileEnding(made.path), name })
+    )
       given++;
   }
   // The copies are in Files beside the pictures.

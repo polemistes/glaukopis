@@ -392,7 +392,7 @@ fn wanted_of(state: &AppState, hashes: &[String]) -> CommandResult<(Vec<Entry>, 
     for hash in hashes {
         if let Some(record) = library.files.get(hash) {
             let path = library.attachment_path(&record.path)?;
-            let kind = files::kind_of(&record.path);
+            let kind = record.kind();
             // The folder it stands in and those above it, the nearest first.
             let folders = record
                 .folder
@@ -543,15 +543,15 @@ pub fn files_take_in(
 /// so wide; made once and kept. The library is let go before it is made.
 #[tauri::command(async)]
 pub fn file_small(state: State<'_, AppState>, hash: String) -> CommandResult<Response> {
-    let (dir, stored, name) = {
+    let (dir, stored) = {
         let library = state.library();
         let record = library
             .files
             .get(&hash)
             .ok_or_else(|| glaukopis_core::Error::not_found(tr!("core-library-the-file-of-library")))?;
-        (library.dir().to_owned(), record.path.clone(), record.name.clone())
+        (library.dir().to_owned(), record.path.clone())
     };
-    let bytes = small::small(&dir, &hash, &stored, &name, &state.tools(), &state.data.work())?;
+    let bytes = small::small(&dir, &hash, &stored, &state.tools(), &state.data.work())?;
     Ok(Response::new(bytes))
 }
 
@@ -670,7 +670,7 @@ pub(super) fn pdf_path(state: &AppState, hash: &str) -> CommandResult<PathBuf> {
         .files
         .get(hash)
         .ok_or_else(|| glaukopis_core::Error::not_found(tr!("core-library-the-file-of-library")))?;
-    if files::kind_of(&record.name) != files::FileKind::Pdf {
+    if record.kind() != files::FileKind::Pdf {
         return Err(glaukopis_core::Error::invalid(tr!("core-pdf-not-a-pdf")).into());
     }
     Ok(library.attachment_path(&record.path)?)

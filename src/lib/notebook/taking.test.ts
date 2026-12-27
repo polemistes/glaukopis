@@ -41,7 +41,7 @@ const { t } = await import('$lib/i18n');
 
 const view = (hash: string, name: string, kind: FileView['kind'] = 'picture'): FileView => ({
   hash,
-  path: `files/${hash}`,
+  path: `files/${hash}/${name}`,
   name,
   kind,
   size: 10,

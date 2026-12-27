@@ -97,7 +97,7 @@ export function findReference(hash: string) {
  * carry it.
  */
 export const isUnassigned = (file: FileView) =>
-  !file.references.length && file.kind !== 'font' && !profileIn(file.hash, file.name).length;
+  !file.references.length && file.kind !== 'font' && !profileIn(file.hash, file.path).length;
 
 /** The files of a folder and those under it, or of all, that belong to no reference. */
 export function unassignedIn(folder: string | null): string[] {
@@ -293,11 +293,11 @@ const PROFILE_ENDING = /\.ic[cm]$/i;
 
 /**
  * The projects that carry a file as the profile of a press they are exported
- * for, by what each said when it was last saved. Only a file whose name ends
- * as a profile's does is looked for, where its name is given.
+ * for, by what each said when it was last saved. Only a file that ends in the
+ * store as a profile does is looked for, where its path is given.
  */
-export function profileIn(hash: string, name?: string): ProjectInfo[] {
-  if (name !== undefined && !PROFILE_ENDING.test(name)) return [];
+export function profileIn(hash: string, path?: string): ProjectInfo[] {
+  if (path !== undefined && !PROFILE_ENDING.test(path)) return [];
   return projects.list.filter((p) => (p.profiles ?? []).includes(hash));
 }
 

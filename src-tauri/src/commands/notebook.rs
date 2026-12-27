@@ -93,7 +93,7 @@ fn shown(library: &mut Library, hash: &str, keep: Keep) -> Option<FileView> {
 /// made.
 fn kept_facts(dir: &std::path::Path, file: &FileView) -> Facts {
     let Ok(path) = attachments::absolute(dir, &file.path) else { return Facts::default() };
-    Facts { time: None, ..notebook::facts_of(&path, &file.name) }
+    Facts { time: None, ..notebook::facts_of(&path, &file.path) }
 }
 
 /// The notebook as it is on disk, as bytes: its state, empty where there is

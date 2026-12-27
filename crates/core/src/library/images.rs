@@ -7,15 +7,15 @@ use std::sync::{Mutex, PoisonError};
 
 use super::{FileView, Library};
 use crate::error::Result;
-use crate::files::attachments;
 use crate::files::figures::{Image, Images, KeepImages};
+use crate::files::{self, attachments};
 
 impl From<&FileView> for Image {
     fn from(view: &FileView) -> Self {
         Image {
             hash: view.hash.clone(),
             name: view.name.clone(),
-            extension: view.name.rsplit_once('.').map(|(_, e)| e.to_ascii_lowercase()).unwrap_or_default(),
+            extension: files::ending(&view.path),
             width: view.width,
             height: view.height,
             alt: view.alt.clone(),
@@ -27,11 +27,10 @@ impl Images for Library {
     fn image(&self, hash: &str) -> Option<(Image, PathBuf)> {
         let record = self.files.get(hash)?;
         let path = attachments::absolute(&self.dir, &record.path).ok().filter(|p| p.is_file())?;
-        let extension = record.name.rsplit_once('.').map(|(_, e)| e.to_ascii_lowercase()).unwrap_or_default();
         let image = Image {
             hash: record.hash.clone(),
             name: record.name.clone(),
-            extension,
+            extension: record.ending(),
             width: record.width,
             height: record.height,
             alt: record.alt.clone(),

@@ -105,7 +105,7 @@ class EditAll {
         }
         project.setPicture(
           one.id,
-          { hash: file.hash, extension: fileEnding(file.name), name: file.name },
+          { hash: file.hash, extension: fileEnding(file.path), name: file.name },
           { words: false },
         );
         done.edited++;

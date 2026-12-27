@@ -63,7 +63,8 @@ let count = 0;
 /** A cut of an area of a page, each with an image of its own. */
 function cut(series: string, over: Partial<InboxItem> = {}): InboxItem {
   const hash = String(++count).padStart(64, '0');
-  const file = { hash, name: `cut ${count}.png`, width: 100, alt: '' } as FileView;
+  const name = `cut ${count}.png`;
+  const file = { hash, name, path: `files/${hash}/${name}`, width: 100, alt: '' } as FileView;
   return {
     id: `cut${count}`,
     kind: 'region',

@@ -36,7 +36,7 @@ import { aboutOf } from './whence.svelte';
 export function figureOf(file: FileView): FigureOf {
   return {
     hash: file.hash,
-    extension: fileEnding(file.name),
+    extension: fileEnding(file.path),
     name: file.name,
     // In its pixels, as the library's images give it to a figure.
     width: file.width,
@@ -75,7 +75,7 @@ export function holdTaken(
       {
         hash: file.hash,
         name: file.name,
-        extension: fileEnding(file.name),
+        extension: fileEnding(file.path),
         ...(!apart && text !== undefined ? { text } : {}),
       },
       source,
@@ -85,7 +85,7 @@ export function holdTaken(
         {
           hash: shown.hash,
           name: shown.name,
-          extension: fileEnding(shown.name),
+          extension: fileEnding(shown.path),
           madeFrom: shown.madeFrom ?? file.hash,
           ...(text !== undefined ? { text } : {}),
         },
@@ -102,9 +102,9 @@ function sayProblems(problems: string[]) {
 /** The endings of the files whose words are read into a text snippet: plain text, as it is written. */
 const TEXT_ENDINGS = new Set(['txt', 'text', 'md', 'markdown', 'org']);
 
-/** Whether a file taken in is plain text, by the ending of its name. */
-export function isTextFile(name: string): boolean {
-  return TEXT_ENDINGS.has(fileEnding(name));
+/** Whether a file taken in is plain text, by the ending it has in the store. */
+export function isTextFile(path: string): boolean {
+  return TEXT_ENDINGS.has(fileEnding(path));
 }
 
 /** The words of a text file the store keeps, in whatever encoding it is; none where it cannot be read. */
@@ -128,7 +128,7 @@ async function sorted(taken: NotebookFile[]): Promise<Taken[]> {
   const out: Taken[] = [];
   for (const file of taken) {
     if (file.shown) out.push({ kind: 'image', file });
-    else if (isTextFile(file.file.name)) {
+    else if (isTextFile(file.file.path)) {
       const words = await wordsOfFile(file.file.hash);
       if (words !== null && plainLines(words)) out.push({ kind: 'text', file, words });
       else out.push({ kind: 'other', file });

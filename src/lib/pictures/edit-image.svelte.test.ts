@@ -53,7 +53,11 @@ const { PROJECT } = await import('$lib/project/model/types');
 const FIRST = 'a'.repeat(64);
 const EDITED = 'b'.repeat(64);
 
-const edited = { hash: EDITED, name: 'owl (edited).png' } as FileView;
+const edited = {
+  hash: EDITED,
+  name: 'owl (edited).png',
+  path: `files/${EDITED}/owl (edited).png`,
+} as FileView;
 
 /** A notebook with one image snippet whose image was read, and the snippet. */
 function withImage() {

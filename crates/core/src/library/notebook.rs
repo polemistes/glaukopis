@@ -153,7 +153,7 @@ impl Library {
     /// so is an image a figure shows as it is, of which no copy is made.
     pub fn notebook_shown_as(&mut self, hash: &str, keep: figures::Keep) -> Result<Option<FileView>> {
         let record = self.files.get(hash).cloned().ok_or_else(not_found)?;
-        if files::kind_of(&record.name) != FileKind::Picture {
+        if record.kind() != FileKind::Picture {
             return Ok(None);
         }
         let shown = match self.for_figure_as(hash, keep) {

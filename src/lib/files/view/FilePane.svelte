@@ -199,7 +199,7 @@
         data-preview
         onclick={() => host.view?.(file.hash)}
       >
-        <Thumb hash={file.hash} extension={fileEnding(file.name)} small alt={file.alt} />
+        <Thumb hash={file.hash} extension={fileEnding(file.path)} small alt={file.alt} />
       </button>
     {:else}
       <div class="preview none" data-preview="none">

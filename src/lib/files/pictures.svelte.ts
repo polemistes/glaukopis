@@ -38,7 +38,7 @@ export interface Picture {
   hash: string;
   /** What it is called, with its ending. */
   name: string;
-  /** The ending of its name, in small letters: what a figure names it by. */
+  /** The ending of its file in the store, in small letters: what a figure names it by, whatever it is called. */
   extension: string;
   size: number;
   width: number | null;
@@ -54,7 +54,7 @@ export function pictureOf(file: FileView): Picture {
   return {
     hash: file.hash,
     name: file.name,
-    extension: fileEnding(file.name),
+    extension: fileEnding(file.path),
     size: file.size,
     width: file.width,
     height: file.height,

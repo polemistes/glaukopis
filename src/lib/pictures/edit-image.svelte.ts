@@ -51,7 +51,7 @@ export async function putKept(project: Project, id: string, made: FileView): Pro
   project.checkpoint();
   project.setPicture(
     id,
-    { hash: made.hash, extension: fileEnding(made.name), name: made.name },
+    { hash: made.hash, extension: fileEnding(made.path), name: made.name },
     { words: false },
   );
   project.checkpoint();

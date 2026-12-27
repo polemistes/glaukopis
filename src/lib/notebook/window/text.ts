@@ -118,7 +118,7 @@ function kept(
     const shown = taken?.shown;
     if (!shown) return null;
     attrs.file = shown.hash;
-    attrs.extension = fileEnding(shown.name);
+    attrs.extension = fileEnding(shown.path);
     attrs.name = shown.name;
   }
   if (type === 'file') {
@@ -126,7 +126,7 @@ function kept(
     if (!taken) return null;
     attrs.hash = taken.file.hash;
     attrs.name = taken.file.name;
-    attrs.extension = fileEnding(taken.file.name);
+    attrs.extension = fileEnding(taken.file.path);
     return { type, attrs };
   }
   if (type === 'citation') {

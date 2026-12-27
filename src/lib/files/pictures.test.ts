@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { FileView } from '$lib/api/files';
 
 const read = vi.fn();
 vi.mock('$lib/api/files', async (original) => ({
@@ -12,7 +13,7 @@ vi.mock('$lib/api/system', async (original) => ({
   fileRead: vi.fn(async () => new Uint8Array()),
 }));
 
-const { pictures, showPicture } = await import('./pictures.svelte');
+const { pictureOf, pictures, showPicture } = await import('./pictures.svelte');
 
 const hash = (n: number) => n.toString(16).padStart(64, '0');
 
@@ -24,6 +25,14 @@ async function shownOf(name: string) {
 }
 
 afterEach(() => vi.restoreAllMocks());
+
+describe('a picture as a figure names it', () => {
+  it('has the ending of the file in the store, whatever the writer calls it', () => {
+    const file = { hash: hash(9), path: `attachments/00/${hash(9)}/vase.PNG` } as FileView;
+    expect(pictureOf({ ...file, name: 'A vase' }).extension).toBe('png');
+    expect(pictureOf({ ...file, name: 'A vase, no. 3' }).extension).toBe('png');
+  });
+});
 
 describe('a picture that cannot be shown', () => {
   it('is not on this computer only when the library says it is not there', async () => {

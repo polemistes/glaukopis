@@ -201,7 +201,8 @@ impl Library {
     /// Writes records of files that came from elsewhere, each in the place
     /// of the record of its hash, or added, and saves the record once.
     /// Where the file lies is this computer's: as its record here says, or
-    /// where the store has it, or where it will be kept when it comes. A
+    /// where the store has it, or where it will be kept when it comes, which
+    /// the record that came may say. A
     /// folder that is not here is not written: the record keeps the one it
     /// has, or none.
     pub fn put_records(&mut self, records: Vec<FileRecord>) -> Result<()> {
@@ -213,8 +214,13 @@ impl Library {
             let known = self.files.get(&record.hash).cloned();
             record.path = match &known {
                 Some(k) if attachments::hash_of_path(&k.path) == Some(record.hash.as_str()) => k.path.clone(),
-                _ => attachments::find_by_hash(&self.dir, &record.hash)
-                    .unwrap_or_else(|| attachments::path_for(&record.hash, &record.name)),
+                _ => attachments::find_by_hash(&self.dir, &record.hash).unwrap_or_else(|| {
+                    if attachments::hash_of_path(&record.path) == Some(record.hash.as_str()) {
+                        record.path.clone()
+                    } else {
+                        attachments::path_for(&record.hash, &record.name)
+                    }
+                }),
             };
             if record.folder.as_deref().is_some_and(|f| self.files.folder(f).is_err()) {
                 record.folder = known.as_ref().and_then(|k| k.folder.clone());

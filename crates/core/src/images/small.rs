@@ -37,10 +37,10 @@ pub const WIDTH: u32 = 480;
 static MAKING: LazyLock<Mutex<HashMap<String, Arc<Mutex<()>>>>> = LazyLock::new(Default::default);
 
 /// The thumbnail of the file of the library with this hash, stored at
-/// `stored` (relative to the library) and called `name`: kept where it was
-/// made before, else made and kept. An error for a kind that has none, and
+/// `stored` (relative to the library), whose ending says its kind: kept where
+/// it was made before, else made and kept. An error for a kind that has none, and
 /// for a file that cannot be read; the interface shows the kind's icon then.
-pub fn small(library_dir: &Path, hash: &str, stored: &str, name: &str, tools: &Tools, work: &Path) -> Result<Vec<u8>> {
+pub fn small(library_dir: &Path, hash: &str, stored: &str, tools: &Tools, work: &Path) -> Result<Vec<u8>> {
     if !attachments::is_hash(hash) {
         return Err(Error::invalid(tr!("core-library-no-small")));
     }
@@ -54,15 +54,15 @@ pub fn small(library_dir: &Path, hash: &str, stored: &str, name: &str, tools: &T
         // Made meanwhile, by another who asked.
         match kept(library_dir, hash) {
             Some(bytes) => Ok(bytes),
-            None => make(library_dir, hash, &path, name, tools, work),
+            None => make(library_dir, hash, &path, kind_of(stored), tools, work),
         }
     };
     MAKING.lock().unwrap_or_else(PoisonError::into_inner).remove(hash);
     made
 }
 
-fn make(library_dir: &Path, hash: &str, path: &Path, name: &str, tools: &Tools, work: &Path) -> Result<Vec<u8>> {
-    let (bytes, ending) = match kind_of(name) {
+fn make(library_dir: &Path, hash: &str, path: &Path, kind: FileKind, tools: &Tools, work: &Path) -> Result<Vec<u8>> {
+    let (bytes, ending) = match kind {
         FileKind::Picture => {
             let bytes = fs::read(path).context(|| tr!("io-reading", path = path))?;
             // A drawing is drawn small by what shows it.
@@ -146,25 +146,25 @@ mod tests {
         let mut bytes = Cursor::new(Vec::new());
         large.write_to(&mut bytes, ImageFormat::Bmp).unwrap();
         let (hash, stored) = store(dir, "plate.bmp", bytes.get_ref());
-        let made = small(dir, &hash, &stored, "plate.bmp", &tools, &work).unwrap();
+        let made = small(dir, &hash, &stored, &tools, &work).unwrap();
         assert_eq!(size_of(&made), Some((WIDTH, 320)));
         assert_eq!(image::guess_format(&made).unwrap(), ImageFormat::Png);
         assert_eq!(fs::read(file_of(dir, &hash, "png")).unwrap(), made, "kept");
         // Asked again, the one kept is given, even where the file is gone.
         fs::remove_file(attachments::absolute(dir, &stored).unwrap()).unwrap();
-        assert_eq!(small(dir, &hash, &stored, "plate.bmp", &tools, &work).unwrap(), made);
+        assert_eq!(small(dir, &hash, &stored, &tools, &work).unwrap(), made);
         forget(dir, &hash);
-        assert!(small(dir, &hash, &stored, "plate.bmp", &tools, &work).is_err());
+        assert!(small(dir, &hash, &stored, &tools, &work).is_err());
 
         // A photograph stays a photograph; a small picture keeps its size.
         let mut photo = Cursor::new(Vec::new());
         large.write_to(&mut photo, ImageFormat::Jpeg).unwrap();
         let (hash, stored) = store(dir, "photo.jpg", photo.get_ref());
-        let made = small(dir, &hash, &stored, "photo.jpg", &tools, &work).unwrap();
+        let made = small(dir, &hash, &stored, &tools, &work).unwrap();
         assert_eq!(image::guess_format(&made).unwrap(), ImageFormat::Jpeg);
         assert!(file_of(dir, &hash, "jpg").is_file());
         let (hash, stored) = store(dir, "vase.png", &PNG);
-        assert_eq!(size_of(&small(dir, &hash, &stored, "vase.png", &tools, &work).unwrap()), Some((4, 3)));
+        assert_eq!(size_of(&small(dir, &hash, &stored, &tools, &work).unwrap()), Some((4, 3)));
     }
 
     #[test]
@@ -174,11 +174,11 @@ mod tests {
         let work = dir.join("work");
         let tools = Tools::default();
         let (hash, stored) = store(dir, "circle.svg", SVG.as_bytes());
-        assert_eq!(small(dir, &hash, &stored, "circle.svg", &tools, &work).unwrap(), SVG.as_bytes());
+        assert_eq!(small(dir, &hash, &stored, &tools, &work).unwrap(), SVG.as_bytes());
         assert!(!dir.join(DIR).join(format!("{hash}.svg")).exists(), "not kept");
         let (hash, stored) = store(dir, "notes.txt", b"plain words");
-        assert!(small(dir, &hash, &stored, "notes.txt", &tools, &work).is_err());
-        assert!(small(dir, "../../etc", &stored, "notes.txt", &tools, &work).is_err());
+        assert!(small(dir, &hash, &stored, &tools, &work).is_err());
+        assert!(small(dir, "../../etc", &stored, &tools, &work).is_err());
     }
 
     #[test]
@@ -189,7 +189,7 @@ mod tests {
         let tools = Tools::default();
         let pdf = fs::read(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../e2e/fixtures/structure.pdf")).unwrap();
         let (hash, stored) = store(dir, "structure.pdf", &pdf);
-        let made = small(dir, &hash, &stored, "structure.pdf", &tools, &work).unwrap();
+        let made = small(dir, &hash, &stored, &tools, &work).unwrap();
         let (width, height) = size_of(&made).unwrap();
         assert_eq!(width, WIDTH);
         assert!(height > width, "a page stands upright: {width} × {height}");

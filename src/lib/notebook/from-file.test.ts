@@ -262,7 +262,7 @@ function pixels(n: number) {
 
 const view = (hash: string, name: string): FileView => ({
   hash,
-  path: `files/${hash}`,
+  path: `files/${hash}/${name}`,
   name,
   kind: 'picture',
   size: 10,

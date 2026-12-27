@@ -251,9 +251,7 @@
   const editing = $derived(editor.editing);
 
   /** An image with pixels can be edited; a drawing cannot. */
-  const editable = $derived(
-    !!facts?.picture && !(files.get(file)?.name ?? '').toLowerCase().endsWith('.svg'),
-  );
+  const editable = $derived(!!facts?.picture && fileEnding(viewed?.image?.path ?? '') !== 'svg');
 
   /** Begins to edit the image in view; for a snippet of Snippets, the edit is kept in the place of its image. */
   async function beginEditing(snippet: string | null = null) {
@@ -414,7 +412,11 @@
         />
       {:else}
         <!-- The file shown, which the right button takes out of Glaukopis (`outward.ts`). -->
-        <div class="store-file" data-store-file={file} data-store-ending={fileEnding(facts.name)}>
+        <div
+          class="store-file"
+          data-store-file={file}
+          data-store-ending={fileEnding(viewed.image.path)}
+        >
           <ImageView
             bind:this={view}
             source={viewed.image}

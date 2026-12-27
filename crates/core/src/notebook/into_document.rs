@@ -94,6 +94,8 @@ pub struct Taken {
 #[serde(rename_all = "camelCase", default)]
 pub struct Stored {
     pub hash: String,
+    /// Where it lies in the store.
+    pub path: String,
     pub name: String,
     pub alt: String,
     /// Of a copy made to be shown, the file it was made of.
@@ -104,6 +106,7 @@ impl From<&FileView> for Stored {
     fn from(file: &FileView) -> Self {
         Stored {
             hash: file.hash.clone(),
+            path: file.path.clone(),
             name: file.name.clone(),
             alt: file.alt.clone(),
             made_from: file.made_from.clone(),
@@ -264,6 +267,7 @@ struct Element {
 struct Held {
     hash: String,
     name: String,
+    extension: String,
     made_from: Option<String>,
     source: Option<usize>,
 }
@@ -353,7 +357,8 @@ impl Building<'_> {
         let Some(shown) = &taken.shown else { return };
         let mut hold = |file: &Stored, made_from: Option<String>| {
             if !self.held.iter().any(|h| h.hash == file.hash) {
-                self.held.push(Held { hash: file.hash.clone(), name: file.name.clone(), made_from, source });
+                let (hash, name, extension) = (file.hash.clone(), file.name.clone(), files::ending(&file.path));
+                self.held.push(Held { hash, name, extension, made_from, source });
             }
         };
         hold(&taken.file, None);
@@ -394,7 +399,7 @@ impl Building<'_> {
             blocks: vec![Block::Figure {
                 id: image_of(&id),
                 file: shown.hash.clone(),
-                extension: ending(&shown.name),
+                extension: files::ending(&shown.path),
                 name: shown.name.clone(),
                 alt,
             }],
@@ -499,7 +504,7 @@ impl Building<'_> {
                 blocks: vec![Block::Figure {
                     id: image_of(&id),
                     file: shown.hash.clone(),
-                    extension: ending(&shown.name),
+                    extension: files::ending(&shown.path),
                     name: shown.name.clone(),
                     alt: String::new(),
                 }],
@@ -569,14 +574,6 @@ fn file_source(taken: &Taken) -> Map<String, Value> {
         source.insert("place".into(), Value::Object(said));
     }
     source
-}
-
-/// The ending of a file's name, in small letters (`fileEnding`).
-fn ending(name: &str) -> String {
-    match name.rfind('.') {
-        Some(at) if at > 0 => name[at + 1..].to_lowercase(),
-        _ => String::new(),
-    }
 }
 
 /// Words as a text keeps them as they first read: a line to each paragraph, none empty (`plainLines`).
@@ -904,7 +901,7 @@ fn write(
         for file in held {
             let mut kept = Map::new();
             kept.insert("name".into(), file.name.clone().into());
-            kept.insert("extension".into(), ending(&file.name).into());
+            kept.insert("extension".into(), file.extension.clone().into());
             if let Some(from) = &file.made_from {
                 kept.insert("madeFrom".into(), from.clone().into());
             }

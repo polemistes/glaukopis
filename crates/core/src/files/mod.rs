@@ -105,6 +105,17 @@ impl FileRecord {
     pub fn own(&self) -> bool {
         self.notebook != Some(Held::Only)
     }
+
+    /// What kind of file it is: by the file in the store, and not by what
+    /// it is called in the lists, which the writer changes as they will.
+    pub fn kind(&self) -> FileKind {
+        kind_of(&self.path)
+    }
+
+    /// The ending of the file in the store, likewise.
+    pub fn ending(&self) -> String {
+        ending(&self.path)
+    }
 }
 
 /// A place marked in a file: a page, how far down it the top of the view
@@ -323,7 +334,7 @@ impl Files {
     pub fn measure(&mut self, library_dir: &Path, hash: &str) -> bool {
         let Some(&at) = self.by_hash.get(hash) else { return false };
         let file = &self.files[at];
-        if file.width.is_some() || kind_of(&file.name) != FileKind::Picture {
+        if file.width.is_some() || file.kind() != FileKind::Picture {
             return false;
         }
         let Some((width, height)) =
@@ -838,8 +849,20 @@ const FONT_ENDINGS: [&str; 4] = ["ttf", "otf", "ttc", "otc"];
 /// and may leave it out (`document/carrying-fonts.ts`).
 pub const MOST_FONT_BYTES: u64 = 1 << 29;
 
+/// The ending of a file's name or path, in small letters: what follows its
+/// last dot. None where it has no dot, or one only at the beginning of the name.
+pub fn ending(path: &str) -> String {
+    let name = path.rsplit(['/', '\\']).next().unwrap_or(path);
+    match name.rsplit_once('.') {
+        Some((stem, ending)) if !stem.is_empty() => ending.to_ascii_lowercase(),
+        _ => String::new(),
+    }
+}
+
+/// The kind of a file, by its name or its path. Of a file of the store it
+/// is told by where it lies there (`FileRecord::kind`).
 pub fn kind_of(name: &str) -> FileKind {
-    let ending = name.rsplit_once('.').map(|(_, e)| e.to_ascii_lowercase()).unwrap_or_default();
+    let ending = ending(name);
     if ending == "pdf" {
         FileKind::Pdf
     } else if ending == "svg" || PICTURE_ENDINGS.contains(&ending.as_str()) {

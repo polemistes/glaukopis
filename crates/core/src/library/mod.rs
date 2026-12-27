@@ -2004,7 +2004,7 @@ impl FileView {
             hash: record.hash.clone(),
             path: record.path.clone(),
             name: record.name.clone(),
-            kind: files::kind_of(&record.name),
+            kind: record.kind(),
             size: meta.as_ref().map(|m| m.len()).unwrap_or(0),
             exists: meta.is_some_and(|m| m.is_file()),
             folder: record.folder.clone(),
@@ -2766,6 +2766,38 @@ mod tests {
         );
         assert!(problems[2].contains("West 1988.pdf") && problems[2].contains(&west.path), "{}", problems[2]);
         assert!(lib.require(&e.id).unwrap().attachments().is_empty());
+    }
+
+    /// What kind of file it is follows from the file that is kept, and not
+    /// from what the writer calls it.
+    #[test]
+    fn a_file_is_of_its_kind_whatever_it_is_called() {
+        use std::sync::atomic::AtomicBool;
+        let (tmp, mut lib) = library();
+        let pdf = tmp.path().join("scan.pdf");
+        fs::write(&pdf, b"%PDF scan").unwrap();
+        let png = tmp.path().join("vase.png");
+        fs::write(&png, figures::fixtures::PNG).unwrap();
+        let text = tmp.path().join("notes.txt");
+        fs::write(&text, b"notes").unwrap();
+        let (taken, _) =
+            files::store_paths(lib.dir(), &[pdf, png, text], false, &mut |_, _, _| {}, &AtomicBool::new(false));
+        let got = lib.enter_taken(&taken, None).unwrap();
+        let mut called = |was: &str, name: &str| {
+            let hash = &got.files.iter().find(|f| f.name == was).unwrap().hash;
+            lib.files.rename(hash, name).unwrap();
+            lib.file_view(hash).unwrap()
+        };
+        let scan = called("scan.pdf", "Homeric formulae");
+        assert_eq!((scan.kind, scan.name.as_str()), (FileKind::Pdf, "Homeric formulae"));
+        let vase = called("vase.png", "A vase, no. 3.2");
+        assert_eq!(vase.kind, FileKind::Picture);
+        // Nor does the name make of a file what it is not.
+        assert_eq!(called("notes.txt", "notes.pdf").kind, files::kind_of("notes.txt"));
+        assert!(lib.notebook_shown(&vase.hash).unwrap().is_some(), "it is shown as the image it is");
+        // What a figure and the pages have of it is its own ending too.
+        let (image, _) = figures::Images::image(&lib, &vase.hash).unwrap();
+        assert_eq!((image.name.as_str(), image.extension.as_str()), ("A vase, no. 3.2", "png"));
     }
 
     #[test]

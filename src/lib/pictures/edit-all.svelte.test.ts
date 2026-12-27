@@ -33,7 +33,13 @@ const { treeKeptNowhere } = await import('$lib/notebook/tree/snippets.svelte');
 const hashOf = (n: number) => String(n).padStart(64, 'f');
 const newHash = (n: number) => String(n).padStart(64, 'e');
 const fileOf = (n: number): FileView =>
-  ({ hash: newHash(n), name: `Book ${n} (edited).jpg`, width: 800, height: 600 }) as FileView;
+  ({
+    hash: newHash(n),
+    name: `Book ${n} (edited).jpg`,
+    path: `files/${newHash(n)}/Book ${n} (edited).jpg`,
+    width: 800,
+    height: 600,
+  }) as FileView;
 const EDIT: Edit = {
   turns: 1,
   flipX: false,

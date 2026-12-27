@@ -9,7 +9,7 @@
 //! | `meta` | `form` | the form of the library's document: `"1"` |
 //! | `file-folders` | `<folder>/name`, `/parent`, `/order` | a folder of the files, field by field |
 //! | `files` | `<hash>/added` | the record of a file: when it was taken in |
-//! | | `<hash>/name`, `/folder`, `/origin`, `/width`, `/height`, `/alt`, `/from`, `/notebook` | the rest of it, field by field; an origin that is a folder of a computer is not told |
+//! | | `<hash>/name`, `/ending`, `/folder`, `/origin`, `/width`, `/height`, `/alt`, `/from`, `/notebook` | the rest of it, field by field; the ending is that of the file in the store, which says its kind whatever it is called; an origin that is a folder of a computer is not told |
 //! | | `<hash>/mark/<id>` | a bookmark in it: `{page, at, name}` |
 //! | `references` | `<id>/=added` | a reference: when it was added |
 //! | | `<id>/=type`, `/=key`, `/=modified`, `/=merged`, `/=zotero` | the entry's own parts |
@@ -43,8 +43,7 @@ use std::sync::{Mutex, MutexGuard, PoisonError};
 use serde::{Deserialize, Serialize};
 
 use crate::error::Result;
-use crate::files::{Bookmark, FileFolder, Held};
-use crate::files::{FileRecord, attachments};
+use crate::files::{self, Bookmark, FileFolder, FileRecord, Held, attachments};
 use crate::library::Library;
 use crate::library::elsewhere::Arrived;
 use crate::references::{Collection, Entry, entry};
@@ -614,6 +613,7 @@ fn names_of_record(r: &FileRecord, out: &mut BTreeMap<String, String>) {
     out.insert(format!("{h}/{RECORD}"), r.added.clone());
     out.insert(format!("{h}/name"), r.name.clone());
     let optional = [
+        ("ending", Some(r.ending()).filter(|ending| !ending.is_empty())),
         ("folder", r.folder.clone()),
         ("origin", r.origin.clone().filter(|origin| !is_of_a_folder(origin))),
         ("width", r.width.map(|w| w.to_string())),
@@ -706,9 +706,11 @@ impl Store for Records<'_> {
             let mut record = had.unwrap_or_else(|| FileRecord { hash: hash.to_owned(), ..Default::default() });
             let mut marks: BTreeMap<String, Bookmark> =
                 record.bookmarks.iter().map(|b| (b.id.clone(), b.clone())).collect();
+            let mut ending = None;
             for (part, value) in &parts {
                 let text = || value.map(str::to_owned);
                 match *part {
+                    "ending" => ending = text().filter(|e| !e.is_empty()),
                     RECORD => record.added = value.unwrap_or_default().to_owned(),
                     "name" => {
                         if let Some(name) = value.filter(|n| !n.trim().is_empty()) {
@@ -760,6 +762,14 @@ impl Store for Records<'_> {
             let mut bookmarks: Vec<Bookmark> = marks.into_values().collect();
             bookmarks.sort_by(|a, b| a.page.cmp(&b.page).then(a.at.total_cmp(&b.at)).then(a.id.cmp(&b.id)));
             record.bookmarks = bookmarks;
+            // Where a file that is not here is to lie, with the ending it has: its name may have none.
+            if record.path.is_empty() {
+                let name = match ending {
+                    Some(ending) if files::ending(&record.name) != ending => format!("{}.{ending}", record.name),
+                    _ => record.name.clone(),
+                };
+                record.path = attachments::path_for(hash, &name);
+            }
             put.push(record);
         }
         library.put_records(put)?;
@@ -1042,6 +1052,17 @@ mod tests {
             let lib = computer.lib();
             let r = lib.files.get(&hash).unwrap();
             assert_eq!((r.name.as_str(), r.bookmarks.clone()), ("Renamed.pdf", vec![mark.clone()]));
+        }
+        // Renamed without its ending, it is a PDF on a computer that has it from then on too.
+        a.lib().files.rename(&hash, "Homeric formulae").unwrap();
+        a.lib().save_files().unwrap();
+        a.meet(&server);
+        b.meet(&server);
+        let c = Computer::new();
+        c.meet(&server);
+        for computer in [&a, &b, &c] {
+            let seen = computer.lib().file_view(&hash).unwrap();
+            assert_eq!((seen.name.as_str(), seen.kind), ("Homeric formulae", files::FileKind::Pdf));
         }
         let origin = a.lib().files.get(&hash).unwrap().origin.clone();
         assert_eq!(origin, Some(source.display().to_string()));

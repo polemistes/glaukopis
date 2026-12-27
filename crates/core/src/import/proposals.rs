@@ -290,7 +290,7 @@ mod tests {
     fn known(library: &Library, hash: &str) -> Known {
         let record = library.files.get(hash).unwrap();
         let path = library.attachment_path(&record.path).unwrap();
-        let facts = (files::kind_of(&record.path) == files::FileKind::Pdf).then(|| pdf::identify(&path).unwrap());
+        let facts = (record.kind() == files::FileKind::Pdf).then(|| pdf::identify(&path).unwrap());
         Known { hash: hash.to_owned(), name: record.name.clone(), facts, ..Default::default() }
     }
 

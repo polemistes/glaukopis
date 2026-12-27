@@ -20,6 +20,7 @@
   import EmptyState from '$lib/ui/EmptyState.svelte';
   import Spinner from '$lib/ui/Spinner.svelte';
   import { describeError, notifyError } from '$lib/ui/toast.svelte';
+  import { fileEnding } from '$lib/util/file-name';
   import { newId } from '$lib/util/id';
   import ImageView from '$lib/viewer/ImageView.svelte';
   import MarkPart from '$lib/viewer/MarkPart.svelte';
@@ -118,7 +119,7 @@
   const toNotebook = new ToNotebook(() => ({ file: hash, facts, root }));
   /** A drawing has no pixels to mark. */
   const notebookDisabled = $derived(
-    !!facts?.picture && (files.get(hash)?.name ?? name).toLowerCase().endsWith('.svg'),
+    !!facts?.picture && fileEnding(viewed?.image?.path ?? '') === 'svg',
   );
   // Another file read gives a marking up.
   $effect(() => {
