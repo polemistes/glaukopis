@@ -432,7 +432,10 @@ fn facing_of(book: &Book, n: usize) -> Option<FacingMap> {
 fn alone(book: &Book, n: usize) -> PageMap {
     let page = &book.pages[n];
     let drawn = page.boxes.iter().filter(|of| is_drawn(book, n, page, of));
-    let empty = page.boxes.iter().filter(|of| !is_drawn(book, n, page, of)).map(empty_box).collect();
+    let by_line = by_lines(book, page);
+    let empty =
+        page.boxes.iter().filter(|of| !is_drawn(book, n, page, of) && !by_line.iter().any(|by| **by == *of.name));
+    let empty = empty.map(empty_box).collect();
     let left = book.at_left(page);
     let design = book.design_of(page);
     let running = &book.running[n];
@@ -502,6 +505,14 @@ fn alone(book: &Book, n: usize) -> PageMap {
     }
 }
 
+/// The boxes of a page that there is one of beside each line, by their names: what the design itself has of such a one is
+/// no box of the page, since each thing that it carries has its own.
+fn by_lines(book: &Book, page: &Page) -> Vec<String> {
+    let Some(name) = &page.design else { return Vec::new() };
+    let shape = book.design_of(page).page_with(name, book.at_left(page), page.alone.as_deref());
+    shape.boxes.into_iter().filter(|(_, of)| of.by == By::Line).map(|(name, _)| name).collect()
+}
+
 fn empty_box(of: &PageBox) -> EmptyBox {
     let Rect { x, y, width, height } = of.room;
     EmptyBox {
@@ -531,12 +542,21 @@ pub struct BoxOn {
     pub empty: bool,
 }
 
+/// Nothing of what a box names is in it.
+fn is_empty(of: &PageBox) -> bool {
+    of.holds.pieces().is_empty() && !matches!(of.holds, Holds::Same(_))
+}
+
 /// The boxes that name an element or a picture by its id, on all pages, in
 /// the order in which what they name goes through them.
 pub fn boxes_of(book: &Book, id: &str) -> Vec<BoxOn> {
     let mut out = Vec::new();
     for page in &book.pages {
         let mut here: Vec<&PageBox> = page.boxes.iter().filter(|of| of.named.as_deref() == Some(id)).collect();
+        if here.iter().any(|of| is_empty(of)) {
+            let by_line = by_lines(book, page);
+            here.retain(|of| !is_empty(of) || !by_line.iter().any(|by| **by == *of.name));
+        }
         here.sort_by(|a, b| a.comes.total_cmp(&b.comes));
         let drawn = |of: &PageBox| page.alone.as_deref().and_then(|said| said.get(DRAWN)?.get(&*of.name)).is_some();
         out.extend(here.into_iter().map(|of| BoxOn {
@@ -547,7 +567,7 @@ pub fn boxes_of(book: &Book, id: &str) -> Vec<BoxOn> {
             width: near(of.room.width),
             height: near(of.room.height),
             drawn: drawn(of),
-            empty: of.holds.pieces().is_empty() && !matches!(of.holds, Holds::Same(_)),
+            empty: is_empty(of),
         }));
     }
     out

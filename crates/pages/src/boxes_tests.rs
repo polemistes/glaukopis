@@ -259,6 +259,19 @@ fn a_box_is_there_with_its_ground_though_nothing_is_where_it_is_to_be() {
     look_at(&b.flow, &b.pages, &with, "boxes-empty");
 }
 
+/// An element beside the line it belongs to has a box there, and the design's own is none besides.
+#[test]
+fn a_box_beside_its_line_is_told_of_once() {
+    let doc = with_boxed(&of(vec![prose(60, 1), prose(80, 2)]), &[("aside", "It is told beside it.")]);
+    let boxed = json!({"carries": {"element": "aside"}, "by": "line", "outer": -90, "width": 80});
+    let book = book(&doc, &design(json!({"pages": {"text": {"boxes": {"aside": boxed}}}})));
+    let on = map::boxes_of(&book, "aside");
+    assert_eq!((on.len(), on[0].empty), (1, false), "{on:?}");
+    for n in 0..book.pages.len() {
+        assert!(map::map(&book, n).empty.is_empty());
+    }
+}
+
 /// A document with a ground in every place that can have one.
 fn grounds(of_page: &str, of_paragraph: &str, of_box: &str, of_table: &str) -> (Document, Design) {
     let d = design(json!({
