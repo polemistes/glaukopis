@@ -71,6 +71,43 @@ describe('the form of a reference', () => {
     expect(title.style.height).toBe('30px');
   });
 
+  it('puts a title into small letters by its button, which the key undoes and writing does not', async () => {
+    const title = document.querySelector<HTMLTextAreaElement>('[data-field="title"] textarea')!;
+    const press = () =>
+      document.querySelector<HTMLButtonElement>('[data-sentence="title"]')!.click();
+    const key = (k: string, shiftKey = false) => {
+      const event = new KeyboardEvent('keydown', {
+        key: k,
+        code: `Key${k.toUpperCase()}`,
+        ctrlKey: true,
+        shiftKey,
+        bubbles: true,
+        cancelable: true,
+      });
+      title.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    await settled();
+    // A field with nothing in it has no such button, nor has one that is no title of the work.
+    expect(document.querySelectorAll('[data-sentence]')).toHaveLength(1);
+    press();
+    await settled();
+    expect(title.value).toBe('The singer of tales');
+    expect(document.activeElement).toBe(title);
+    expect(key('z')).toBe(true);
+    await settled();
+    expect(title.value).toBe('The Singer of Tales');
+    key('z', true);
+    await settled();
+    expect(title.value).toBe('The singer of tales');
+    // What is written after it is the field's own to undo.
+    title.value = 'The singer of Tales';
+    title.dispatchEvent(new Event('input', { bubbles: true }));
+    await settled();
+    expect(key('z')).toBe(false);
+    expect(props.draft.fields.title).toBe('The singer of Tales');
+  });
+
   it('brings the citation key into view where it was not taken', async () => {
     const into = vi.fn();
     Element.prototype.scrollIntoView = into;
