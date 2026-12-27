@@ -23,7 +23,7 @@ import {
 } from '../types';
 import { deleteComments } from './comments';
 import { pointAnew, renewIds } from './copied';
-import { isOfPages, keptPointed } from './designs';
+import { isOfPages, namedIn } from './designs';
 import { HELD_TYPE, heldPointed, type HeldType } from './held-types';
 import { hasBoxes } from './in-boxes';
 import { lookOf, makeLink } from './links';
@@ -86,8 +86,12 @@ export function makeNode(
 /** What is said of an element that stands in the boxes of what is typeset, or is there for them: it is of that, and not of another it comes to stand in. */
 export const OF_THE_TYPESET = ['boxes', 'given'] as const;
 
-/** What is not copied with an element: its place, its content, and what documents of before said of it. */
-const NOT_CLONED = new Set(['title', 'body', 'map', 'side']);
+/**
+ * Whether what is kept of an element under a key is not copied as it stands: its content, what documents of before said of
+ * it, and what it says of its pages, which names places in its own text (`takePages`).
+ */
+const isNotCloned = (key: string) =>
+  ['title', 'body', 'map', 'side'].includes(key) || isOfPages(key);
 
 export function cloneNode(
   p: Project,
@@ -98,7 +102,7 @@ export function cloneNode(
   const source = p.yNodes.get(from)!;
   const n = new Y.Map<unknown>();
   for (const [key, value] of source) {
-    if (NOT_CLONED.has(key)) continue;
+    if (isNotCloned(key)) continue;
     n.set(key, value instanceof Y.AbstractType ? value.clone() : structuredClone(value));
   }
   n.set('parent', change.parent);
@@ -531,6 +535,9 @@ export const elementChanges = {
       // of the one that has the type, and is the writer's own where that was not copied with it.
       const point = (id: string) => map.get(id) ?? things.get(id) ?? id;
       for (const text of texts) pointAnew(text, point);
+      const said = [...map].map(([old, id]) => [id, this.pagesCarried(old)] as const);
+      for (const [, pages] of said) for (const name of namedIn(pages)) things.set(name, newId());
+      for (const [id, pages] of said) if (pages) this.takePages(id, pages, point);
       for (const [old, id] of map) {
         const n = this.yNodes.get(id);
         const over = pathTo(tree, old).slice(0, -1);
@@ -539,7 +546,6 @@ export const elementChanges = {
         for (const [key, value] of [...(n ?? [])])
           if (key === HELD_TYPE) n!.set(key, heldPointed(value as HeldType, point));
           else if (key === 'newTextsIn' && typeof value === 'string') n!.set(key, point(value));
-          else if (isOfPages(key)) n!.set(key, keptPointed(key, value, point));
       }
       // Where what is under each copy lies on its surface, by the ids of the copies.
       for (const id of map.values()) {

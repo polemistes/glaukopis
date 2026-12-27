@@ -331,6 +331,68 @@ describe('what a document says of its pages', () => {
     expect(q.designSaid(whole)).toEqual({ 'styles/text/size': 12 });
   });
 
+  it('goes with a copy of its element in the same document, at the same words of that', () => {
+    const p = project('Top');
+    const id = p.addChild(PROJECT, { title: 'Tides' })!;
+    p.transact(() => writeBody(p.fragment(id, 'body')!, [para('One'), para('Two')]));
+    const under = p.addChild(id)!;
+    p.sayDesign(id, {
+      [`uses/#${id}`]: { page: 'opening' },
+      'pages/text/boxes/small/carries': { element: under },
+    });
+    p.sayWithin(id, { 'styles/text/size': 8 });
+    const name = { steps: ['name' as const], at: 0 };
+    p.adjust(id, { on: 'words', from: at(1, 1), to: at(1, 3), said: { italic: true } });
+    p.adjust(id, { on: 'paragraph', from: name, said: { size: 20 } });
+    // Where a page began when the pages were kept says nothing of the copy.
+    p.adjust(id, { on: 'kept', from: at(1, 0), said: { page: 2 } });
+    p.checkpoint();
+
+    const [copy] = p.copy([id], PROJECT);
+    const [child] = p.tree().children.get(copy)!;
+    const said = p.adjustmentsOf(copy).map(({ on, from, to, said }) => ({ on, from, to, said }));
+    expect(said).toHaveLength(2);
+    expect(said).toContainEqual({
+      ...{ on: 'words', from: at(1, 1), to: at(1, 3) },
+      said: { italic: true },
+    });
+    expect(said).toContainEqual({ on: 'paragraph', from: name, to: undefined, said: { size: 20 } });
+    expect(p.designSaid(copy)).toEqual({
+      [`uses/#${copy}`]: { page: 'opening' },
+      'pages/text/boxes/small/carries': { element: child },
+    });
+    expect(p.withinSaid(copy)).toEqual({ 'styles/text/size': 8 });
+    expect(p.adjustmentsOf(id)).toHaveLength(3);
+    p.undo();
+    expect(p.node(copy)).toBeUndefined();
+    p.redo();
+    expect(p.adjustmentsOf(copy)).toHaveLength(2);
+  });
+
+  it('a box that was drawn is another in each copy, since what is done with one is done by its name', () => {
+    const p = project('One');
+    const id = p.addChild(PROJECT, { body: 'Words.' })!;
+    p.adjust(id, {
+      on: 'box',
+      box: 'b1',
+      drawn: true,
+      from: at(0, 0),
+      said: { carries: 'nothing' },
+    });
+    // What is said on one page of a box that the design has is of the box of that name.
+    p.adjust(id, { on: 'box', box: 'head', from: at(0, 0), said: { ground: '#fff' } });
+    const q = project('Other');
+    const copies = [
+      ...p.copy([id], PROJECT).map((one) => p.adjustmentsOf(one)),
+      ...makePortable(q, portable(p, [id]), { under: PROJECT }).map((one) => q.adjustmentsOf(one)),
+    ];
+    const names = copies.map((all) => all.map((one) => one.box).sort());
+    expect(names.map((all) => all.length)).toEqual([2, 2]);
+    expect(names.every((all) => all.includes('head'))).toBe(true);
+    expect(new Set(['b1', ...names.flat()]).size).toBe(4);
+    expect(names.flat().filter((name) => /^b\w{8}$/.test(name!))).toHaveLength(2);
+  });
+
   it('of half of a tie names the copy of the other element where that was copied with it, and else the one it named', () => {
     const p = project('Top');
     const [a, b] = [p.addChild(PROJECT)!, p.addChild(PROJECT)!];
@@ -346,11 +408,37 @@ describe('what a document says of its pages', () => {
 
     const q = project('Other');
     const [x, y] = makePortable(q, portable(p, [a, b]), { under: PROJECT });
-    expect(q.adjustmentsOf(x)).toMatchObject([{ on: 'tie', said: { tie: 't', with: y } }]);
-    expect(q.adjustmentsOf(y)).toMatchObject([{ on: 'tie', said: { tie: 't', with: x } }]);
+    expect(q.adjustmentsOf(x)).toMatchObject([{ on: 'tie', from: at(0, 0), said: { with: y } }]);
+    expect(q.adjustmentsOf(y)).toMatchObject([{ on: 'tie', from: at(0, 0), said: { with: x } }]);
 
     // Copied alone, it names the element it named, which ties nothing here.
     const [alone] = makePortable(q, portable(p, [a]), { under: PROJECT });
-    expect(q.adjustmentsOf(alone)).toMatchObject([{ on: 'tie', said: { tie: 't', with: b } }]);
+    expect(q.adjustmentsOf(alone)).toMatchObject([{ on: 'tie', said: { with: b } }]);
+  });
+
+  it('ties two copies by a tie of their own, wherever they are, since two halves and no more make one', () => {
+    const p = project('Top');
+    const [a, b] = [p.addChild(PROJECT)!, p.addChild(PROJECT)!];
+    const inStep = (with_: string) => ({ on: 'tie' as const, said: { tie: 't', with: with_ } });
+    p.adjust(a, inStep(b));
+    p.adjust(b, inStep(a));
+    const q = project('Other');
+    const carried = portable(p, [a, b]);
+    const tieIn = (of: Project, [x, y]: string[]) => {
+      const [one, other] = [x, y].map((id) => of.adjustmentsOf(id)[0].said);
+      expect([one.with, other.with]).toEqual([y, x]);
+      expect(one.tie).toBe(other.tie);
+      return one.tie;
+    };
+    const ties = [
+      tieIn(p, [a, b]),
+      tieIn(p, p.copy([a, b], PROJECT)),
+      tieIn(q, makePortable(q, carried, { under: PROJECT })),
+      tieIn(q, makePortable(q, carried, { under: PROJECT })),
+      // One that is copied alone is tied to nothing, and leaves the two that are.
+      p.adjustmentsOf(p.copy([a], PROJECT)[0])[0].said.tie,
+    ];
+    expect(ties[0]).toBe('t');
+    expect(new Set(ties).size).toBe(5);
   });
 });

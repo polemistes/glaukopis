@@ -40,6 +40,7 @@ import {
   isOfPages,
   kindRenamed,
   kindsRenamed,
+  namedIn,
   type PagesSaid,
 } from '$lib/project/model/changing/designs';
 import { ownPartsOf, takeOwnParts, type CarriedPart } from '$lib/document/levels';
@@ -239,19 +240,6 @@ export function portableWhole(p: Project, from?: string | null): Portable {
   return carry(p, p.node(PROJECT) ? [PROJECT] : [], from);
 }
 
-/**
- * What an element says of its pages, as it goes elsewhere: not where a page
- * began when the pages were kept (`on: 'kept'`), which says nothing of the
- * pages of another document, nor of those of this one where it is a copy.
- */
-function carriedPages(said: PagesSaid | null): PagesSaid | null {
-  if (!said?.adjusted) return said;
-  const adjusted = said.adjusted.filter((one) => one.on !== 'kept');
-  const { adjusted: _all, ...rest } = said;
-  const out = { ...rest, ...(adjusted.length ? { adjusted } : {}) };
-  return Object.keys(out).length ? out : null;
-}
-
 /** The elements named, which are none under another of them, each with all under it; the top of the project among them is read as an element. */
 function carry(p: Project, tops: string[], from?: string | null): Portable {
   const empty: Portable = { elements: [], links: [], kinds: [], passageKinds: [], references: [] };
@@ -275,7 +263,7 @@ function carry(p: Project, tops: string[], from?: string | null): Portable {
     if (here?.about && facts.about === undefined) facts.about = structuredClone(here.about);
     if (here?.made && facts.made === undefined) facts.made = here.made;
     const sources = p.sourcesOf(id).map((s) => structuredClone(s));
-    const pages = carriedPages(p.pagesSaid(id));
+    const pages = p.pagesCarried(id);
     return {
       id,
       name: readTitle(p.fragment(id, 'title') ?? undefined),
@@ -577,7 +565,7 @@ export function makePortable(
   // that, as an image can. In a new document that is made of one element there are no others that it could be taken for.
   const rename = (list: PortableElement[]) => {
     for (const e of list) {
-      for (const id of [...pointedInLine(e.name), ...pointedIn(e.text)])
+      for (const id of [...pointedInLine(e.name), ...pointedIn(e.text), ...namedIn(e.pages)])
         if (!things.has(id)) things.set(id, ids.get(id) ?? newId());
       rename(e.children);
     }

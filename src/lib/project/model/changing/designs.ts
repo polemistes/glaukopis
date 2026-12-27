@@ -217,13 +217,12 @@ export function pointed<T>(value: T, point: (id: string) => string, is = false):
   return Object.fromEntries(of) as T;
 }
 
-/** What an element keeps under a key of what it says of its pages, where the elements that boxes carry are called what they are here. */
-export function keptPointed(key: string, value: unknown, point: (id: string) => string): unknown {
-  // With the places in the text as they are kept.
-  if (key.startsWith(ADJUSTED))
-    return record(value) ? { ...value, said: pointed(value.said, point) } : value;
-  return pointed(value, point, key.endsWith('/carries'));
-}
+/** What something said of the pages is told from others by, which a copy has of its own: the ties it has halves of, and the boxes that were drawn. */
+export const namedIn = (said: PagesSaid | null | undefined): string[] =>
+  (said?.adjusted ?? []).flatMap(({ on, box, drawn, said: { tie } }) => {
+    if (on === 'tie') return typeof tie === 'string' ? [tie] : [];
+    return drawn && box ? [box] : [];
+  });
 
 const partsOf = (p: Project, element: string) => ({
   title: p.fragment(element, 'title'),
@@ -455,8 +454,19 @@ export const designChanges = {
   },
 
   /**
-   * Has an element say of its pages what another said, once it has the text of that: part of the
-   * change that makes it. `point` gives the id that an element named in it has here, and `kind`
+   * The same as it goes with a copy, here or elsewhere: not where a page
+   * began when the pages were kept (`on: 'kept'`), which says nothing of the
+   * pages that the copy comes to stand on.
+   */
+  pagesCarried(this: Project, element: string): PagesSaid | null {
+    const said = this.pagesSaid(element);
+    const adjusted = said?.adjusted?.filter((one) => one.on !== 'kept') ?? [];
+    return said && saidOf(said.design ?? {}, said.within ?? {}, adjusted);
+  },
+
+  /**
+   * Has an element say of its pages what another said (`pagesCarried`), once it has the text of that: part of the
+   * change that makes it. `point` gives the id that an element, an image, a tie or a box drawn has here, and `kind`
    * that of a kind of paragraph or of words of the writer's own, whose look is said by its id.
    */
   takePages(
@@ -486,7 +496,12 @@ export const designChanges = {
       // Half of a tie names the element of the other half: its copy, where that was copied with it. Else
       // it names the one it named, and ties nothing where that is not in this document.
       if (one.on === 'tie' && typeof now.with === 'string') now.with = point(now.with);
-      const value = held(this, element, { ...one, said: now });
+      // And it is half of another tie, since two halves make one and no more.
+      if (one.on === 'tie' && typeof now.tie === 'string') now.tie = point(now.tie);
+      const id = one.drawn && one.box ? point(one.box) : one.box;
+      // The name of a box that was drawn is told from one that a writer gave by its form (`pages/told.ts`).
+      const box = id === one.box ? {} : { box: `b${id!.slice(0, 8)}` };
+      const value = held(this, element, { ...one, ...box, said: now });
       if (value) n.set(ADJUSTED + newId(), value);
     }
   },
