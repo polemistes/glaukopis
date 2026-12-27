@@ -190,7 +190,7 @@ begins to ask for something. What the rest of the engine asks for is `pub(crate)
 
 | File | |
 | --- | --- |
-| `lines.rs` | Where lines end, and every letter of a line in its place |
+| `lines.rs` | Where lines end, and every letter of a line in its place; words that are not written yet as grey lines (`UNWRITTEN`), for the pages that a type is chosen by |
 | `blocks.rs` | A thing measured, and its key |
 | `rows.rs` | The ways of the texts through the row |
 | `flow.rs` | The whole document measured (`Flow`), and `State`, `Space`, `Put` |

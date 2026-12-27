@@ -1199,6 +1199,11 @@ pub enum Bit {
     },
 }
 
+/// The letter of words that are not written: nobody's, and in no font. Where a type is shown by a page of a document
+/// that has no text yet, the window has it stand where text would (`choosing/standing-in.ts`), and it is drawn as
+/// grey lines, each as long as the words would be and about as high.
+pub(crate) const UNWRITTEN: char = '\u{10E6E0}';
+
 /// A line that is set: what stands on it, from the start of its room and from where the letters stand.
 #[derive(Debug, Clone, Default)]
 pub struct SetLine {
@@ -1227,7 +1232,9 @@ impl SetLine {
         let lift = glyphs.first().map_or(0.0, |g| f64::from(g.lift)) + look.raise * look.size;
         let source = shaped as *const Shaped as usize;
         let same = (c.face, source, piece.map_or(0, |p| p.range.start as u64), lift);
-        let at_end = matches!(self.bits.last(), Some(Bit::Text { .. }));
+        // Words that are written and words that are not stand apart, since those are drawn otherwise.
+        let goes_on = |item: &TextItem| item.text.starts_with(UNWRITTEN) == text.starts_with(UNWRITTEN) || text == " ";
+        let at_end = matches!(self.bits.last(), Some(Bit::Text { item, .. }) if goes_on(item));
         if !(at_end && self.last == Some(same)) {
             let fill: Paint = colour::paint(&look.colour);
             let item = TextItem {
@@ -1293,6 +1300,33 @@ impl SetLine {
         self.bits.extend(add);
     }
 
+    /// The grey lines for words that are not written: one for all that follow each other, with the spaces between them.
+    fn unwritten(&self) -> Vec<Bit> {
+        let mut out: Vec<Bit> = Vec::new();
+        let mut goes_on = false;
+        for b in &self.bits {
+            let Bit::Text { x, y, item } = b else {
+                goes_on = false;
+                continue;
+            };
+            if !item.text.starts_with(UNWRITTEN) {
+                goes_on = goes_on && item.text.trim().is_empty();
+                continue;
+            }
+            let upto = x + item.width().to_pt();
+            match out.last_mut() {
+                Some(Bit::Rule { x, width, .. }) if goes_on => *width = upto - *x,
+                _ => {
+                    let height = item.size.to_pt() * 0.5;
+                    let colour = "#c8c8c8".to_owned();
+                    out.push(Bit::Rule { x: *x, y: y - height, width: upto - x, height, colour, behind: false });
+                }
+            }
+            goes_on = true;
+        }
+        out
+    }
+
     /// Puts what stands on the line into a frame, its room beginning at `x` and its letters standing at `y`.
     pub fn onto(&self, frame: &mut Frame, x: f64, y: f64) {
         use typst::layout::FrameItem;
@@ -1307,8 +1341,10 @@ impl SetLine {
         for b in self.bits.iter().filter(|b| matches!(b, Bit::Rule { behind: true, .. })) {
             rule(frame, b);
         }
+        self.unwritten().iter().for_each(|b| rule(frame, b));
         for b in &self.bits {
             match b {
+                Bit::Text { item, .. } if item.text.starts_with(UNWRITTEN) => {}
                 Bit::Text { x, y, item } => frame.push(at(*x, *y), FrameItem::Text(item.clone())),
                 Bit::Thing { x, y, frame: f } => frame.push_frame(at(*x, *y), f.clone()),
                 Bit::Rule { behind: false, .. } => rule(frame, b),

@@ -470,6 +470,34 @@ fn a_page_to_look_at() {
     std::fs::write(std::path::Path::new(&to).join("lines.svg"), typst_svg::svg(&page, &Default::default())).unwrap();
 }
 
+/// Where text would stand that is not written, there are grey lines, and nothing of the letter that says so.
+#[test]
+fn words_that_are_not_written_are_one_grey_line_on_each_line() {
+    use typst::layout::{Abs, Frame, FrameItem, Size};
+    use typst::visualize::Geometry;
+    let grey = |letters: usize| UNWRITTEN.to_string().repeat(letters);
+    let words = format!("Page 7 {} {} {} end", grey(5), grey(3), grey(8));
+    let of = measured(&words, look());
+    let mut frame = Frame::hard(Size::new(Abs::pt(500.0), Abs::pt(40.0)));
+    let line = &of.lines(&want(&wide(500.0)))[0];
+    of.set(line).onto(&mut frame, 10.0, 20.0);
+    let (mut written, mut lines) = (String::new(), Vec::new());
+    for (at, item) in frame.items() {
+        match item {
+            FrameItem::Text(item) => written.push_str(&item.text),
+            FrameItem::Shape(shape, _) => {
+                let Geometry::Rect(size) = shape.geometry else { panic!("{shape:?}") };
+                lines.push((at.x.to_pt(), at.y.to_pt(), size));
+            }
+            _ => {}
+        }
+    }
+    assert_eq!(written.split_whitespace().collect::<Vec<_>>(), ["Page", "7", "end"]);
+    let [(x, y, size)] = lines[..] else { panic!("{lines:?}") };
+    // It stands on the line, after the words before it, and is no higher than small letters.
+    assert!(x > 30.0 && size.x.to_pt() > 40.0 && (y + size.y.to_pt() - 20.0).abs() < 0.01 && size.y.to_pt() < 7.0);
+}
+
 /// A paragraph of which something was asked.
 fn wished(text: &str, look: &Look, wishes: &[Wish]) -> Measured {
     let look = Arc::new(look.clone());
