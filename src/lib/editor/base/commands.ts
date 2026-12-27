@@ -576,6 +576,17 @@ function shareAt($at: ResolvedPos): number {
 }
 
 /**
+ * The place right after an image or a row, where the cursor is at the start of the paragraph that follows: it is left
+ * there when one is put in, and the next goes after that, not after the paragraph.
+ */
+function placeAfterFigure({ selection }: EditorState): { from: number; to: number } | null {
+  const { $from, empty, from } = selection;
+  if (!empty || !$from.depth || $from.parentOffset || !$from.parent.isTextblock) return null;
+  const before = $from.node(-1).maybeChild($from.index(-1) - 1)?.type.name;
+  return before === 'figure' || before === 'row' ? { from: from - 1, to: from - 1 } : null;
+}
+
+/**
  * A figure with this picture, and with a caption where the document says what
  * one begins with. `at` is where in the text, when that is not where the
  * cursor is. The cursor is put into the caption, or else into the text after
@@ -585,7 +596,10 @@ export function insertFigure(picture: FigureOf, at?: number): Command {
   return (state, dispatch) => {
     const type = state.schema.nodes.figure;
     if (!type) return false;
-    const where = at === undefined ? placeForBlock(state, type) : placeLetGo(state, type, at);
+    const where =
+      at === undefined
+        ? (placeAfterFigure(state) ?? placeForBlock(state, type))
+        : placeLetGo(state, type, at);
     if (!where) return false;
     if (dispatch) {
       // As large as it would be in the text: in a cell its width is of that.

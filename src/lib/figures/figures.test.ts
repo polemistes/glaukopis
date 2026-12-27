@@ -73,6 +73,33 @@ describe('figures and formulas in the text', () => {
     expect(v.state.selection.$from.index(0)).toBe(2);
   });
 
+  it('several that are put in one after the other stand after each other, and not among the paragraphs', () => {
+    const paragraphs = ['One', 'Two', 'Three'].map((words) =>
+      bodySchema.nodes.paragraph.create(null, bodySchema.text(words)),
+    );
+    const three = () => {
+      const v = editor();
+      v.updateState(EditorState.create({ doc: bodySchema.node('doc', null, paragraphs) }));
+      return v;
+    };
+    // Dropped in the space between two: the first says where, and the rest go after it.
+    const v = three();
+    insertFigure(picture, 5)(v.state, v.dispatch);
+    insertFigure(picture)(v.state, v.dispatch);
+    insertFigure(picture)(v.state, v.dispatch);
+    expect(shape(v)).toBe('p:One figure figure figure p:Two p:Three');
+    v.dispatch(v.state.tr.insertText('And '));
+    expect(shape(v)).toBe('p:One figure figure figure p:And Two p:Three');
+    // Where the cursor stands at the start of a paragraph after another, what is put in goes after that.
+    v.dispatch(v.state.tr.setSelection(TextSelection.atEnd(v.state.doc)));
+    v.dispatch(
+      v.state.tr.setSelection(TextSelection.create(v.state.doc, v.state.selection.$from.start())),
+    );
+    insertFigure(picture)(v.state, v.dispatch);
+    expect(shape(v)).toBe('p:One figure figure figure p:And Two p:Three figure p:');
+    v.destroy();
+  });
+
   it('a picture is set as wide as suits what it holds', () => {
     expect(widthFor({ ...picture, width: 480 })).toBe(50);
     expect(widthFor({ ...picture, width: 100 })).toBe(25);
