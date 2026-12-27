@@ -429,6 +429,7 @@
               onenter={(id) => show(id)}
               onleave={project.tree().parent.get(at) ? up : undefined}
               reveal={active ? reveal : null}
+              focused={active}
               besideProject={other}
               focused={active}
             />

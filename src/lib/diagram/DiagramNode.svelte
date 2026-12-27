@@ -182,7 +182,10 @@
           if (typed.text) view.dispatch(view.state.tr.insertText(typed.text));
           if (typed.then) onrenamed(node.id, typed.then);
         }}
-        onblur={() => onrenamed(node.id, 'blur')}
+        onblur={() => {
+          // The field of a new element that was left goes with it, and lets go of the keys as it goes.
+          if (node as NodeRecord | undefined) onrenamed(node.id, 'blur');
+        }}
         class="rename"
       />
     {:else if node.titleHtml}

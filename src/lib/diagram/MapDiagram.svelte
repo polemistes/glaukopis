@@ -340,6 +340,17 @@
 
   panZoom.follow();
 
+  // The keys are its own as it is shown, where its side has the focus and nothing else has them: when a document is
+  // new, when the text that had them has given way, and when an element is entered, which is shown by another diagram
+  // in the place of the one that had them.
+  onMount(() => {
+    if (!focused) return;
+    const frame = requestAnimationFrame(() => {
+      if (document.activeElement === document.body) viewport?.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(frame);
+  });
+
   // A diagram that goes leaves nothing to come after it (the camera is
   // seen to by the view).
   onDestroy(() => {
@@ -406,13 +417,6 @@
       select([id]);
       queueMicrotask(() => bringIntoView(id));
     });
-  });
-
-  // The keys are the diagram's as it is shown, where its side has the focus and nothing in the window has it, as
-  // when a document is new, or the text that had it has given way: as the pages take them.
-  onMount(() => {
-    if (focused && (!document.activeElement || document.activeElement === document.body))
-      viewport?.focus({ preventScroll: true });
   });
 
   // ---- the pointer on elements ----
@@ -1283,6 +1287,10 @@
       shownHere((p.data as ElementsPayload).ids),
   }}
   onpointerdown={backgroundPointerDown}
+  onclickcapture={(e) => {
+    // A button on a box is pressed, and the keys are the diagram's still.
+    if ((e.target as Element).closest('.node button')) viewport?.focus({ preventScroll: true });
+  }}
   onpointermove={(e) => (pointer = { x: e.clientX, y: e.clientY })}
   ondblclick={backgroundDoubleClick}
   {onkeydown}

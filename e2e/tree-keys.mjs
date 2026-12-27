@@ -252,6 +252,12 @@ try {
   const rootName = () =>
     app.exec(`return document.querySelector('.diagram .node.root .caption')?.textContent.trim() ?? null`);
   check('Alt+Shift+Down enters the element selected', (await rootName()) === 'Two', await rootName());
+  await app.press('ArrowRight');
+  await sleep(150);
+  check(
+    'and the keys are the diagram’s still, without a press',
+    (await app.exec(`return document.querySelector('.diagram .node.selected .caption')?.textContent.trim() ?? null`)) === 'Two',
+  );
   await app.keys(['Alt', 'Shift', 'ArrowUp']);
   await sleep(600);
   check('and Alt+Shift+Up goes up again', (await rootName()) === 'Tree', await rootName());

@@ -57,7 +57,7 @@ async function diagram(...names: string[]) {
   const view = (shown = mount(MapDiagram, {
     target: document.body,
     props: {
-      ...{ project, at: PROJECT, documentAt: PROJECT },
+      ...{ project, at: PROJECT, documentAt: PROJECT, focused: true },
       ...{ onkeep: (id: string) => kept.push(id), onenter: () => {} },
     },
   }) as Mounted);
@@ -110,6 +110,7 @@ describe('the keys', () => {
         props: { ...props, onkeep: () => {}, onenter: () => {} },
       }) as Mounted;
       flushSync();
+      await new Promise((shown) => requestAnimationFrame(shown));
       const has = document.activeElement?.classList.contains('diagram') ?? false;
       await unmount(shown);
       shown = null;
@@ -121,6 +122,18 @@ describe('the keys', () => {
     field.focus();
     expect(await show(true)).toBe(false);
     expect(document.activeElement).toBe(field);
+  });
+
+  it('are the diagram’s still after a button on a box is pressed', async () => {
+    const { ids, box } = await diagram('One');
+    const ground = document.querySelector<HTMLElement>('.diagram')!;
+    await new Promise((shown) => requestAnimationFrame(shown));
+    expect(document.activeElement).toBe(ground);
+    const enter = box(ids[0]).querySelector<HTMLElement>('.corner.enter')!;
+    enter.focus();
+    expect(document.activeElement).toBe(enter);
+    enter.click();
+    expect(document.activeElement).toBe(ground);
   });
 });
 
