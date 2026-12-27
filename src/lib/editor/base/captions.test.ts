@@ -124,6 +124,15 @@ describe('what is put in', () => {
     insertFigure({ hash: 'a'.repeat(64), extension: 'png', name: '' })(v.state, v.dispatch);
     expect(shape(v)).toMatch(/^\(The poems\) t \S+ \(Figure #\. \) p:After$/);
   });
+
+  it('never parts an image from its caption, wherever in that the cursor is', () => {
+    const v = editor(fig('a'), p('A vase', 'caption'), p('After'));
+    // Before its first letter, right after the image.
+    v.dispatch(v.state.tr.setSelection(TextSelection.create(v.state.doc, 2)));
+    said = () => [];
+    insertFigure({ hash: 'a'.repeat(64), extension: 'png', name: '' })(v.state, v.dispatch);
+    expect(shape(v)).toMatch(/^a \(A vase\) \S+ p:After$/);
+  });
 });
 
 describe('the switch', () => {

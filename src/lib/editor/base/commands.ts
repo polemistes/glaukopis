@@ -577,13 +577,15 @@ function shareAt($at: ResolvedPos): number {
 
 /**
  * The place right after an image or a row, where the cursor is at the start of the paragraph that follows: it is left
- * there when one is put in, and the next goes after that, not after the paragraph.
+ * there when one is put in, and the next goes after that, not after the paragraph. Not at the start of its caption.
  */
-function placeAfterFigure({ selection }: EditorState): { from: number; to: number } | null {
-  const { $from, empty, from } = selection;
+function placeAfterFigure(state: EditorState): { from: number; to: number } | null {
+  const { $from, empty, from } = state.selection;
   if (!empty || !$from.depth || $from.parentOffset || !$from.parent.isTextblock) return null;
-  const before = $from.node(-1).maybeChild($from.index(-1) - 1)?.type.name;
-  return before === 'figure' || before === 'row' ? { from: from - 1, to: from - 1 } : null;
+  const at = from - 1;
+  const before = state.doc.resolve(at).nodeBefore?.type.name;
+  const isAfter = (before === 'figure' || before === 'row') && outsideAt(state, at) === at;
+  return isAfter ? { from: at, to: at } : null;
 }
 
 /**
