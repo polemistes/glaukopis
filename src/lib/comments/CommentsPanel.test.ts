@@ -124,6 +124,8 @@ describe('what is written in the panel of comments and not yet sent', () => {
     // The project keeps it from then on, and nothing more is asked of the window.
     expect(kept.beginning).toEqual({ element: PROJECT, passage: null });
     expect(commentsUi.composing).toBeNull();
+    // The panel says of no choice of comments that it is empty, where there are none to choose among.
+    expect(first.target.querySelector('.nothing')).toBeNull();
     write(beginningOf(first.target)!, 'Begin with the wrath');
     first.hide();
 

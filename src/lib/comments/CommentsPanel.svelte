@@ -293,7 +293,7 @@
   <div class="body" bind:this={list}>
     {#if !threads.length && !beginning}
       <EmptyState title={t('comments-none')} text={t('comments-none-detail')} compact />
-    {:else if !shown.length}
+    {:else if threads.length && !shown.length}
       <p class="nothing">{t('comments-none-of-these')}</p>
     {:else}
       {#each shown as thread, i (thread.id)}
