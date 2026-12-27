@@ -500,8 +500,8 @@ try {
   await take(words);
   await keys(Key.Control, 'x');
   check(
-    'a box that is cut is gone, and its text stands in the main text again',
-    !(await boxOf(words)) && (await has('Notewords')) === 1,
+    'a box that is cut is gone, and its text is not printed',
+    !(await boxOf(words)) && (await has('Notewords')) === 0,
   );
   // On another page: the one that is taken.
   await at(3, 200, 300);
@@ -545,8 +545,8 @@ try {
   await take(words, true);
   await keys(Key.Delete);
   check(
-    'and deleted together, no text with them',
-    !(await boxOf(grey)) && !(await boxOf(words)) && (await has('Notewords')) === 1,
+    'and deleted together, and their text is not printed',
+    !(await boxOf(grey)) && !(await boxOf(words)) && (await has('Notewords')) === 0,
   );
   await same('several deleted', was);
   await take(grey);
