@@ -21,6 +21,7 @@ import { DOMParser as SchemaParser, type Node } from 'prosemirror-model';
 import type { InboxItem, InboxPart, NotebookFile, PageMeta } from '$lib/api/notebook';
 import { formOfText, raiseForm } from '$lib/project/model/form';
 import { bodySchema, safeHref } from '$lib/project/model/schema';
+import { PAGE_SAYS } from '$lib/project/model/sources';
 import {
   aboutOfFile,
   forFiles,
@@ -32,7 +33,6 @@ import {
   writeParagraphs,
   type ForFiles,
 } from './collecting';
-import { PAGE_SAYS } from './model/notebook.svelte';
 import type { SnippetTree } from './tree/snippets.svelte';
 import type { About, AboutPage, Way } from './model/types';
 import { inSeries } from './series';

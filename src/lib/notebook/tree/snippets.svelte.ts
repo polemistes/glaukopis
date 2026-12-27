@@ -56,7 +56,6 @@ import { newId } from '$lib/util/id';
 import { placesOf } from '$lib/project/model/changing/surface';
 import { cleanBoxName, FIRST_BOX } from '../model/boxes';
 import { nameFor, Names } from '$lib/project/model/names';
-import type { NewShapedSnippet, NewSnippet, NewTextSnippet } from '../model/notebook.svelte';
 import { beginsOf, holdsNothing, holdsOf, piecesOf, pictureOf, wordsOf } from '../model/pieces';
 import { CARD_GAP, CARD_WIDTH, cardWidth, pointOf } from '../model/places';
 import { cleanTag, compareWords } from '../model/tags';
@@ -64,7 +63,10 @@ import type {
   About,
   BoxRecord,
   HeldFile,
+  NewShapedSnippet,
+  NewSnippet,
   NewSource,
+  NewTextSnippet,
   Piece,
   Point,
   SnippetImage,
