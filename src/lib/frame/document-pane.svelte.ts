@@ -31,7 +31,7 @@ import type { DocumentTab } from '$lib/api/arrangement';
 
 /** What the document pane asks of the window: the active side and its project. */
 export interface DocumentPaneHost {
-  /** The key of the active side; none while no side is shown. */
+  /** The key of the side the pane is of: the active one, or the other where that shows no project; none while no side does. */
   readonly key: string | undefined;
   /** The id of the project of the active side. */
   readonly id: string;
@@ -67,6 +67,14 @@ export class DocumentPane {
   /** What the pane shows; none while it is closed. */
   get kind(): DocumentTab | null {
     return panes.document ? panes.tab : null;
+  }
+
+  /**
+   * The moment looked at, for the side that shows it: the one the pane is of, also while a list or a file
+   * beside it has the focus.
+   */
+  lookingIn(key: string): Looking | null {
+    return key === this.#host.key ? this.looking : null;
   }
 
   /** Shows a tab of the pane, or closes the pane where it shows that tab. */

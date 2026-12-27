@@ -154,6 +154,24 @@ try {
   check('it is not to be written in', !(await app.exists('.past .ProseMirror')) && !(await app.exists('.panes .text-view')));
   await app.screenshot('history-2-as-it-was');
 
+  // The references beside it, with the focus: the pane is still of the text, where the moment stays, and one that is chosen is shown.
+  await app.go('#/library');
+  await app.waitFor('[data-list-side="references"].focused', 8000);
+  await sleep(300);
+  check('the moment stays while the references beside it have the focus', await app.exists('.past .text .element'));
+  await app.click('.past .bar button.primary');
+  await app.waitFor('.panes .text-view', 5000);
+  const intoTheList = () =>
+    app.exec(`document.querySelector('[data-list-side="references"]').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));`);
+  await intoTheList();
+  await app.waitFor('[data-list-side="references"].focused', 3000);
+  await app.click('.history-panel .moment');
+  check('and one that is chosen then is shown in the text', await app.waitFor('.past .text .element', 5000).then(() => true, () => false));
+  await intoTheList();
+  await app.waitFor('[data-list-side="references"].focused', 3000);
+  await app.keys(['Control', 'w']);
+  await app.waitGone('[data-list-side="references"]');
+
   // Named.
   await app.click('button[aria-label="Name this moment"]');
   await app.waitFor('.past input.naming');

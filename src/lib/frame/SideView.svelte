@@ -51,8 +51,6 @@
 
   interface Props {
     spec: MapSide;
-    /** Its place among the sides. */
-    index: number;
     /** How many sides there are. */
     count: number;
     /** Whether it has the focus. */
@@ -68,7 +66,7 @@
     onclose: () => void;
   }
 
-  let { spec, index, count, active, other, grow, looking, onlooked, onclose }: Props = $props();
+  let { spec, count, active, other, grow, looking, onlooked, onclose }: Props = $props();
 
   // A side shows one project throughout: another project in its place is another side.
   // svelte-ignore state_referenced_locally
@@ -383,7 +381,7 @@
       <div class="view">
         <!-- The pages are of the document, whatever element of it is in view. -->
         {#key spec.mode === 'pages' ? `pages:${documentAt}` : `${at}:${spec.mode}`}
-          {#if looking && looking.pane === index}
+          {#if looking}
             <PastView {project} {at} {looking} onback={onlooked} />
           {:else if spec.mode === 'timeline'}
             <TimelineView

@@ -94,7 +94,6 @@
   import { aboutDocumentUi } from '$lib/sides/about-document.svelte';
   import { historyOf } from '$lib/history/history.svelte';
   import { me } from '$lib/history/me.svelte';
-  import type { Looking } from '$lib/history/looking';
   import HistoryPanel from '$lib/history/HistoryPanel.svelte';
   import { provideReviewing } from '$lib/review/context';
   import ReviewPanel from '$lib/review/ReviewPanel.svelte';
@@ -471,9 +470,6 @@
     panes.tab = 'references';
     panes.document = false;
   }
-
-  /** A moment of the history looked at, in the active side. */
-  const looking = $derived<Looking | null>(documentPane.looking);
 
   /** The element the document pane is about: that whose changes are reviewed, else the one in view. */
   const sideElement = $derived(
@@ -1277,14 +1273,13 @@
         {#if isMap(spec)}
           <SideView
             {spec}
-            index={i}
             count={sides.sides.length}
             active={i === sides.index}
             other={isMap(otherSpec) && otherSpec.project !== spec.project
               ? (openOf(otherSpec)?.project ?? null)
               : null}
             {grow}
-            looking={i === sides.index ? looking : null}
+            looking={documentPane.lookingIn(spec.key)}
             onlooked={() => (documentPane.looking = null)}
             onclose={() => closeSideOf(spec.key)}
           />
@@ -1390,7 +1385,6 @@
             {project}
             history={historyOf(project, active?.project ?? '')}
             looking={documentPane.looking}
-            pane={sides.index}
             onlook={(l) => (documentPane.looking = l)}
             head={tabs}
             onclose={() => documentPane.close()}

@@ -108,4 +108,34 @@ describe('the document pane', () => {
     expect(reviewAsk.asked).toBe(asked);
     stop();
   });
+
+  it('has a moment looked at shown in the side it is of, which it stays of while a list beside has the focus', () => {
+    // The key of the side the pane is of, as the window has it: the text, though the references have the focus.
+    let key = $state('text');
+    const pane = new DocumentPane({
+      get key() {
+        return key;
+      },
+      id: 'p1',
+      project: () => null,
+      ownPane: () => undefined,
+      holding: (element) => element,
+      show: () => {},
+      toText: () => {},
+    });
+    const stop = $effect.root(() => pane.follow());
+    panes.showTab('history');
+    flushSync();
+    const moment = { name: null } as never;
+    pane.looking = moment;
+    flushSync();
+    expect(pane.lookingIn('text')).toBe(moment);
+    expect(pane.lookingIn('references')).toBeNull();
+    // Another document takes the focus: the moment is left.
+    key = 'other';
+    flushSync();
+    expect(pane.lookingIn('text')).toBeNull();
+    expect(pane.lookingIn('other')).toBeNull();
+    stop();
+  });
 });

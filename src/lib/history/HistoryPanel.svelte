@@ -31,15 +31,13 @@
     project: Project;
     history: ProjectHistory;
     looking: Looking | null;
-    /** The pane the view is in, where a moment is shown. */
-    pane: number;
     onlook: (looking: Looking | null) => void;
     onclose: () => void;
     /** What stands at the head in place of the title: the tabs of the panel at the side. */
     head?: Snippet;
   }
 
-  let { project, history, looking, pane, onlook, onclose, head }: Props = $props();
+  let { project, history, looking, onlook, onclose, head }: Props = $props();
 
   let sessions = $state.raw<Session[] | null>(null);
   let named = $state.raw<Named[]>([]);
@@ -123,7 +121,7 @@
   function choose(row: Row) {
     if (row.kind === 'session') {
       const s = row.session;
-      onlook({ history: shown, when: s.last, since: row.since, time: s.until, name: null, pane });
+      onlook({ history: shown, when: s.last, since: row.since, time: s.until, name: null });
     } else {
       const n = row.named;
       onlook({
@@ -132,7 +130,6 @@
         since: row.since,
         time: n.moment.time,
         name: n.name,
-        pane,
       });
     }
   }

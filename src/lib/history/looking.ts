@@ -13,6 +13,4 @@ export interface Looking {
   time: number;
   /** The name it was given, where it has one. */
   name: string | null;
-  /** The pane it is shown in. */
-  pane: number;
 }
