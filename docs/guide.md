@@ -5539,9 +5539,9 @@ consumed by the writing:
   back. **Cut**, **Copy** and **Paste under it** are in the menu of an
   element, in the diagram and in the text, and **Paste here** in the menu of
   the diagram's background, which puts what is pasted under the element in
-  view, where you clicked. They go with their names, texts and notes, their
-  parts, colours and times, and all that is under them; parts the document
-  made for itself go with them, unless the other document has parts of the
+  view, where you clicked. They go with their names, texts and notes, what they are
+  set as, their labels and times, and all that is under them; the labels and the
+  parts of your own go with them, unless the other document has some of the
   same names. A clone is a clone there too where its original goes along, and
   else a name with nothing under it. Comments stay behind, and a copy in another document does not
   remember its original as a copy within a document does, but it remembers
@@ -7031,9 +7031,9 @@ note, with its paragraphs, lists, quotations, marks and tables, citations as
 their words, *(Nagy 1979, 12)*, notes in square brackets where they stand, an
 image as nothing but its caption, and an equation as its source; what is folded; how far
 the writing has come, as Freeplane's icons of an idea, a pencil and a tick,
-and as XMind's task markers; its part, the time and whether it is not printed,
+and as XMind's task markers; its label, the time and whether it is not printed,
 as attributes named *Kind*, *Time* and *Left out* in Freeplane and as labels
-in XMind, the part also in its colour in Freeplane; and the associations with
+in XMind, the label also in its colour in Freeplane; and the associations with
 their words, and in Freeplane with their arrows and colours too, a colour
 brought to the nearest of the colours labels have, and black or a grey to none.
 What does not cross: where you put elements by hand (a map opened is laid out
