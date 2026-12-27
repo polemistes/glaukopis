@@ -492,6 +492,21 @@ fn a_field_says_what_the_page_does_that_it_stands_on() {
     assert_eq!(whole(&book, &at("e3", &[Step::Block(0)])), format!("1 of {count}: First, I."));
 }
 
+/// A name that only the page can say is that of the element there, also in a box so narrow that the longest of the
+/// names, which stands in its stead until the pages are made, has no room in it.
+#[test]
+fn a_name_in_a_narrow_box_is_that_of_what_the_page_stands_under() {
+    let mut doc = of(vec![prose(20, 1)]);
+    doc.sections.push(section("e2", 1, "The transformation of the countryside", vec![prose(20, 2)]));
+    let mut design = pages_of("1");
+    let head = json!({"carries": {"element": "head"}, "outer": -100, "width": 90, "top": 0});
+    let first = json!({"pages": {"first": {"boxes": {"head": head}}}});
+    crate::read::reading_tests::over(&mut design, first);
+    design.uses.insert("all".into(), serde_json::from_value(json!({"page": "first", "then": ["text"]})).unwrap());
+    let book = made(&with_boxed(&doc, &[("head", "{name-1}")]), &design);
+    assert_eq!(whole(&book, &at("head", &[Step::Block(0)])), "First");
+}
+
 /// Several texts, each in boxes of its own, with figures in all of them.
 #[test]
 fn what_stands_in_several_texts_is_counted_in_the_order_of_the_pages() {

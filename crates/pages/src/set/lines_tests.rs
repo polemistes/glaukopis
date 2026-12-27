@@ -1,8 +1,9 @@
 use std::sync::Arc;
 
 use super::lines::*;
+use crate::read::fields::Late;
 use crate::read::letters::Kind;
-use crate::read::ready::{Ready, Thing, Wish, Wished};
+use crate::read::ready::{Came, Ready, Thing, Wish, Wished};
 use crate::read::settings::{Align, Caps, Look, Tab};
 
 const ENGLISH: &str = "The owl of Athena, which the Greeks called glaux, looked out over the sleeping city, and nothing \
@@ -664,5 +665,28 @@ fn no_line_begins_after_it_ends() {
         set("x\n\n", thing, 2);
         set("x\n\n\n", thing, 3);
         set("שלום\n\n", thing, 2);
+    }
+}
+
+/// What waits for the pages stands whole on a line, and no line ends within it: neither where a word of what stands in
+/// its stead may be divided, nor after a dash there. Else it would be found on no line, and never be put in.
+#[test]
+fn no_line_ends_within_what_waits_for_the_pages() {
+    let look = Arc::new(look());
+    for instead in ["The\u{a0}transformation\u{a0}of\u{a0}it", "000–000", "continued\u{a0}on\u{a0}page\u{a0}000"] {
+        for before in ["See ", "See", "It is told in the "] {
+            let mut r = Ready::new(look.clone());
+            r.words(before, &look, 0);
+            r.field(instead, Late::Page, &look, before.len() as u32, Came::Thing);
+            r.words(" and more of it there.", &look, before.len() as u32 + 1);
+            let m = Measured::new(r.done());
+            let field = m.ready.fields[0].range.clone();
+            for width in [40.0, 60.0, 90.0] {
+                let lines = whole(&m, width);
+                covers(&m, &lines);
+                let is_whole = |l: &Line| l.start <= field.start && field.end <= l.end;
+                assert!(lines.iter().any(is_whole), "{instead} in {width}: {lines:?}");
+            }
+        }
     }
 }

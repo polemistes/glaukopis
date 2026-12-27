@@ -1336,7 +1336,9 @@ fn takes_before(tab: &Tab) -> bool {
 fn ends(ready: &Ready) -> Vec<End> {
     let text = &ready.text;
     let mut out: Vec<End> = Vec::new();
-    let whole = |at: usize| ready.places.whole.iter().any(|w| w.start < at && at < w.end);
+    // What waits for the pages stands on one line, whatever stands in its stead.
+    let fields = || ready.fields.iter().map(|field| &field.range);
+    let whole = |at: usize| ready.places.whole.iter().chain(fields()).any(|w| w.start < at && at < w.end);
     let takes_down = ready.look.tabs.iter().any(takes_before);
     let plain = |at: usize, next: usize| End {
         at,
@@ -1376,7 +1378,7 @@ fn ends(ready: &Ready) -> Vec<End> {
         let sign = ready.notes.iter().find(|n| begin < n.1 && n.1 < begin + word.len());
         let word = sign.map_or(word, |n| &word[..n.1 - begin]);
         if word.len() >= 4 && !whole(begin + 1) {
-            divide(begin, word, ready.look_at(begin), &mut out);
+            divide(begin, word, ready.look_at(begin), &whole, &mut out);
         }
     }
     // Where it was said of some words how they are divided, that holds, whatever their language has.
@@ -1406,8 +1408,9 @@ fn ends(ready: &Ready) -> Vec<End> {
     out
 }
 
-/// The places where a word may be divided, by the patterns of its language and the look's own rules.
-fn divide(begin: usize, word: &str, look: &Look, out: &mut Vec<End>) {
+/// The places where a word may be divided, by the patterns of its language and the look's own rules, but for those that
+/// are within something `whole`.
+fn divide(begin: usize, word: &str, look: &Look, whole: &impl Fn(usize) -> bool, out: &mut Vec<End>) {
     if !look.hyphenate || !word.chars().all(|c| c.is_alphabetic() || c == '\u{2019}' || c == '\'') {
         return;
     }
@@ -1427,7 +1430,7 @@ fn divide(begin: usize, word: &str, look: &Look, out: &mut Vec<End>) {
         if after == 0 {
             break;
         }
-        if chars >= look.hyphen_before as usize && after >= look.hyphen_after as usize {
+        if chars >= look.hyphen_before as usize && after >= look.hyphen_after as usize && !whole(at) {
             // Near the ends of a word it is worse.
             let extra = 15.0 * (4usize.saturating_sub(chars) + 4usize.saturating_sub(after)) as f64;
             out.push(End { at, next: at, hyphen: true, must: false, full: false, extra, width: 0.0, forced: 0.0 });
