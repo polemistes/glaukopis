@@ -2,49 +2,39 @@
   import { open } from '@tauri-apps/plugin-dialog';
   import { onMount, untrack } from 'svelte';
   import Check from '@lucide/svelte/icons/check';
-  import Code from '@lucide/svelte/icons/code';
-  import Copy from '@lucide/svelte/icons/copy';
   import Ellipsis from '@lucide/svelte/icons/ellipsis';
   import FolderOpen from '@lucide/svelte/icons/folder-open';
   import Network from '@lucide/svelte/icons/network';
   import Map from '@lucide/svelte/icons/map';
   import FileStack from '@lucide/svelte/icons/file-stack';
   import Paperclip from '@lucide/svelte/icons/paperclip';
-  import Layers from '@lucide/svelte/icons/layers';
-  import Shrink from '@lucide/svelte/icons/shrink';
-  import Eraser from '@lucide/svelte/icons/eraser';
-  import Trash2 from '@lucide/svelte/icons/trash-2';
   import X from '@lucide/svelte/icons/x';
   import {
     attachmentAdd,
     attachmentOpen,
     attachmentRemove,
     attachmentRemoveAll,
-    attachmentReveal,
     collectionList,
     collectionRemove,
     draftOf,
     libraryGet,
-    librarySource,
     libraryUpdate,
-    libraryUpdateSource,
     type Draft,
     type Reference,
     type StoredFile,
+    type Summary,
   } from '$lib/api/library';
   import { isBackendError } from '$lib/api/backend';
   import { t } from '$lib/i18n';
   import { library } from '$lib/references/library.svelte';
   import Button from '$lib/ui/Button.svelte';
   import { confirm } from '$lib/ui/confirm.svelte';
-  import Dialog from '$lib/ui/Dialog.svelte';
   import { dropTarget } from '$lib/ui/drag.svelte';
   import { grow } from '$lib/ui/grow';
   import IconButton from '$lib/ui/IconButton.svelte';
-  import { openMenu } from '$lib/ui/menu.svelte';
+  import { openContextMenu, openMenu, type MenuItem } from '$lib/ui/menu.svelte';
   import Spinner from '$lib/ui/Spinner.svelte';
-  import { describeError, notifyError, notifyOk } from '$lib/ui/toast.svelte';
-  import { copyOut, copyReferences } from '$lib/references/copying';
+  import { describeError, notifyError } from '$lib/ui/toast.svelte';
   import { citing, showCitations } from './citing.svelte';
   import { dateWords, fileSize } from '$lib/references/format';
   import { toLines, withNoteAsItIs } from '$lib/references/shown/notes.svelte';
@@ -53,10 +43,10 @@
   import PdfMapDialog from '$lib/documents/PdfMapDialog.svelte';
   import PictureTextDialog from '$lib/ocr/PictureTextDialog.svelte';
   import FileChooser from '$lib/files/tools/FileChooser.svelte';
-  import ExternalLink from '@lucide/svelte/icons/external-link';
-  import { smallerPdf } from '$lib/files/tools/smaller.svelte';
-  import { copyWithout } from '$lib/files/tools/copy-without.svelte';
-  import { pdfPages } from '$lib/notebook/pdf-pages.svelte';
+  import { smallerItems } from '$lib/files/tools/smaller.svelte';
+  import { copyWithoutItems } from '$lib/files/tools/copy-without.svelte';
+  import { outwardItems, type Outward } from '$lib/files/tools/outward';
+  import { pagesItems } from '$lib/notebook/pdf-pages.svelte';
   import { giveFiles } from '$lib/files/tools/doing.svelte';
   import { FILES_DRAGGED, KIND_ICONS, files as filesState } from '$lib/files/store.svelte';
   import { bringInFile } from '$lib/documents/bring-in-file';
@@ -67,8 +57,8 @@
 
   interface Props {
     id: string;
-    ondelete: (id: string) => void;
-    onduplicate?: (draft: Draft) => void;
+    /** What can be done with the reference: the menu it has in the list too (`reference-items.ts`). */
+    items: (entry: Summary) => MenuItem[];
     onclose?: () => void;
     /** The project the pane stands in, where it does, with its id: a PDF can be read into it as a branch. */
     project?: Project | null;
@@ -83,8 +73,7 @@
 
   let {
     id,
-    ondelete,
-    onduplicate,
+    items,
     onclose,
     project = null,
     projectId = null,
@@ -188,7 +177,7 @@
   }
 
   /** Saves at once what is waiting to be saved, and once more what could not be. */
-  async function flush() {
+  export async function flush() {
     clearTimeout(timer);
     timer = undefined;
     if (status === 'changed' || (status === 'error' && error)) await save();
@@ -350,76 +339,66 @@
     }
   }
 
-  // ---- source ----
-
-  let source = $state<string | null>(null);
-  /** The source as it was shown: once something is written in it, it is closed by its buttons alone. */
-  let sourceShown = $state<string | null>(null);
-  let sourceError = $state<string | null>(null);
-
-  async function editSource() {
-    if (!reference) return;
-    await flush();
-    try {
-      source = sourceShown = await librarySource(reference.id);
-      sourceError = null;
-    } catch (e) {
-      notifyError(t('library-pane-source-failed'), e);
-    }
+  /** The reference written anew elsewhere, as its source: what is written here is that. */
+  export function takeUpAnew(saved: Reference) {
+    if (saved.id !== reference?.id) return;
+    clearTimeout(timer);
+    reference = saved;
+    draft = draftOf(saved);
+    error = null;
+    keyError = null;
+    status = 'saved';
   }
 
-  async function applySource() {
-    if (!reference || source === null) return;
-    try {
-      const saved = await libraryUpdateSource(reference.id, source);
-      library.put(saved);
-      reference = saved;
-      draft = draftOf(saved);
-      source = null;
-      error = null;
-      keyError = null;
-      status = 'saved';
-    } catch (e) {
-      sourceError = describeError(e) ?? t('library-source-unread');
+  /** What can be done with a file of the reference, in one menu; one that is not there can only be let go of. */
+  function fileItems(file: StoredFile): MenuItem[] {
+    const out = [{ hash: file.hash, extension: fileEnding(file.path) }];
+    const ofItsType = file.exists ? typeItems(file, out) : [];
+    return [
+      ...(file.exists ? outwardItems(out) : []),
+      ...(ofItsType.length ? [{ kind: 'separator' } as MenuItem] : []),
+      ...ofItsType,
+      ...(file.exists ? [{ kind: 'separator' } as MenuItem] : []),
+      { label: t('library-pane-unassign'), icon: X, action: () => void detach(file) },
+    ];
+  }
+
+  /** What the type of the file allows, in the order of the menu it has among the files (`files/view/tool-items.ts`). */
+  function typeItems(file: StoredFile, out: Outward[]): MenuItem[] {
+    switch (file.kind) {
+      case 'pdf':
+        return [
+          {
+            label: t('ocr-searchable-button'),
+            icon: ScanText,
+            action: () => (searchable = file),
+          },
+          { label: t('ocr-map-button'), icon: Map, action: () => (mapping = file) },
+          ...smallerItems(out),
+          ...copyWithoutItems(out),
+          ...pagesItems(out),
+        ];
+      case 'picture':
+        // A drawing has no pixels to be read.
+        return out[0].extension === 'svg'
+          ? []
+          : [{ label: t('files-read-text'), icon: ScanText, action: () => (reading = file) }];
+      case 'document':
+        return [
+          {
+            label: t('files-bring-in'),
+            icon: Network,
+            action: () => void bringInFile(file, project, at ?? PROJECT),
+          },
+        ];
+      default:
+        return [];
     }
   }
 
   function menu(event: MouseEvent) {
-    if (!reference) return;
-    const r = reference;
-    openMenu(
-      event.currentTarget as HTMLElement,
-      [
-        {
-          label: t('library-copy'),
-          icon: Copy,
-          action: () => copyReferences([r.id]),
-        },
-        {
-          label: t('library-copy-key'),
-          action: () => copyOut(() => r.key, t('library-copied-key', { key: r.key })),
-        },
-        {
-          label: t('library-copy-biblatex'),
-          action: () => copyOut(() => librarySource(r.id), t('library-copied')),
-        },
-        { kind: 'separator' },
-        {
-          label: t('library-pane-duplicate'),
-          action: () => {
-            const copy = draftOf(r);
-            copy.key = '';
-            // The keys the first had before stay its own: a work is found by them.
-            delete copy.fields.ids;
-            onduplicate?.(copy);
-          },
-        },
-        { label: t('library-pane-edit-source'), icon: Code, action: editSource },
-        { kind: 'separator' },
-        { label: t('common-delete'), icon: Trash2, danger: true, action: () => ondelete(r.id) },
-      ],
-      { align: 'end' },
-    );
+    const entry = reference && library.get(reference.id);
+    if (entry) openMenu(event.currentTarget as HTMLElement, items(entry), { align: 'end' });
   }
 </script>
 
@@ -495,12 +474,13 @@
         </div>
         {#each reference.files as file (file.path)}
           {@const KindIcon = KIND_ICONS[file.kind] ?? KIND_ICONS.other}
-          <!-- Marked as a file of the store, which the right button takes out of Glaukopis (`outward.ts`). -->
+          <!-- svelte-ignore a11y_no_static_element_interactions -->
           <div
             class="file"
             class:missing={!file.exists}
             data-store-file={file.exists ? file.hash : undefined}
             data-store-ending={fileEnding(file.path)}
+            oncontextmenu={(e) => openContextMenu(e, fileItems(file))}
           >
             <button
               type="button"
@@ -523,94 +503,14 @@
               >
             </button>
             <IconButton
-              label={t('library-pane-reveal')}
+              label={t('library-pane-more')}
               size="sm"
-              disabled={!file.exists}
-              onclick={() =>
-                attachmentReveal(file.path).catch((e) =>
-                  notifyError(t('library-pane-reveal-failed'), e),
-                )}
+              data-file-menu={file.name}
+              onclick={(e) =>
+                openMenu(e.currentTarget as HTMLElement, fileItems(file), { align: 'end' })}
             >
-              <FolderOpen size={13} />
+              <Ellipsis size={14} />
             </IconButton>
-            {#if file.exists && (file.kind === 'pdf' || file.kind === 'picture')}
-              <IconButton
-                label={t('files-open-elsewhere')}
-                size="sm"
-                onclick={() =>
-                  attachmentOpen(file.path).catch((e) =>
-                    notifyError(t('library-file-open-failed'), e),
-                  )}
-              >
-                <ExternalLink size={13} />
-              </IconButton>
-            {/if}
-            {#if file.exists && file.kind === 'pdf'}
-              <IconButton
-                label={t('files-make-smaller')}
-                size="sm"
-                data-pdf-smaller={file.name}
-                onclick={() => void smallerPdf.ask(file.hash)}
-              >
-                <Shrink size={13} />
-              </IconButton>
-              <IconButton
-                label={t('files-unclutter')}
-                size="sm"
-                data-pdf-copy-without={file.name}
-                onclick={() => void copyWithout.ask(file.hash)}
-              >
-                <Eraser size={13} />
-              </IconButton>
-              <IconButton
-                label={t('notebook-pages-to-inbox')}
-                size="sm"
-                data-pdf-pages={file.name}
-                onclick={() => void pdfPages.ask(file.hash)}
-              >
-                <Layers size={13} />
-              </IconButton>
-              <IconButton
-                label={t('ocr-searchable-button')}
-                size="sm"
-                data-searchable={file.name}
-                onclick={() => (searchable = file)}
-              >
-                <ScanText size={13} />
-              </IconButton>
-              <IconButton
-                label={t('ocr-map-button')}
-                size="sm"
-                data-pdf-map={file.name}
-                onclick={() => (mapping = file)}
-              >
-                <Map size={13} />
-              </IconButton>
-            {:else if file.exists && file.kind === 'picture' && fileEnding(file.path) !== 'svg'}
-              <IconButton
-                label={t('files-read-text')}
-                size="sm"
-                data-picture-text={file.name}
-                onclick={() => (reading = file)}
-              >
-                <ScanText size={13} />
-              </IconButton>
-            {:else if file.exists && file.kind === 'document'}
-              <IconButton
-                label={t('files-bring-in')}
-                size="sm"
-                data-bring-in={file.name}
-                onclick={() => void bringInFile(file, project, at ?? PROJECT)}
-              >
-                <Network size={13} />
-              </IconButton>
-            {/if}
-            <IconButton
-              label={t('library-pane-unassign')}
-              size="sm"
-              data-unassign={file.name}
-              onclick={() => detach(file)}><X size={13} /></IconButton
-            >
           </div>
         {:else}
           <p class="none">{t('library-pane-no-files')}</p>
@@ -672,29 +572,6 @@
     {/if}
   </div>
 </aside>
-
-{#if source !== null}
-  <Dialog
-    open
-    title={t('library-source')}
-    subtitle={t('library-pane-source-subtitle')}
-    width={680}
-    dismissable={source === sourceShown}
-    onclose={() => (source = null)}
-  >
-    <textarea
-      class="source"
-      bind:value={source}
-      spellcheck="false"
-      aria-label={t('library-source-label')}
-      oninput={() => (sourceError = null)}></textarea>
-    {#if sourceError}<p class="error selectable" role="alert">{sourceError}</p>{/if}
-    {#snippet footer()}
-      <Button variant="ghost" onclick={() => (source = null)}>{t('common-cancel')}</Button>
-      <Button variant="primary" onclick={applySource}>{t('common-apply')}</Button>
-    {/snippet}
-  </Dialog>
-{/if}
 
 {#if searchable && reference}
   <SearchableDialog
@@ -923,27 +800,5 @@
     margin-left: 14px;
     font-size: var(--text-xs);
     color: var(--ink-4);
-  }
-  .source {
-    display: block;
-    width: 100%;
-    height: 380px;
-    padding: 12px;
-    border: 1px solid var(--line-strong);
-    border-radius: var(--radius-m);
-    background: var(--paper);
-    font-family: var(--font-mono);
-    font-size: 12.5px;
-    line-height: 1.6;
-    resize: vertical;
-    outline: none;
-    white-space: pre;
-  }
-  .source:focus {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 3px var(--focus-ring);
-  }
-  .source + .error {
-    margin-top: var(--space-3);
   }
 </style>

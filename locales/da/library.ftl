@@ -469,8 +469,6 @@ library-pane-unassign-all-message = Filerne bliver blandt bibliotekets filer, hv
 library-pane-unassign-all-confirm = Fjern { $count } filer
 # Of a file that is attached, and not where it should be.
 library-pane-missing = mangler
-library-pane-reveal = Vis i filhåndteringen
-library-pane-reveal-failed = Mappen kunne ikke åbnes
 library-pane-no-files = Ingen filer. Vedhæft en PDF, eller slip en her.
 library-pane-detach-failed = Filen kunne ikke fjernes
 library-pane-unassign = Fjern fra denne reference

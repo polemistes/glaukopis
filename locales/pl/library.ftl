@@ -481,8 +481,6 @@ library-pane-attach-title = Załącz pliki
 library-pane-attach-failed = Nie udało się załączyć pliku
 # Of a file that is attached, and not where it should be.
 library-pane-missing = brak
-library-pane-reveal = Pokaż w menedżerze plików
-library-pane-reveal-failed = Nie udało się otworzyć folderu
 library-pane-no-files = Brak plików. Załącz PDF albo upuść go tutaj.
 library-pane-detach-failed = Nie udało się usunąć pliku
 library-pane-leave-collection = Usuń z { $name }

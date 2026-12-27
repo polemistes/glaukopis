@@ -144,6 +144,20 @@ try {
        return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) };`,
       selector,
     );
+  /** What the menu of the first file of the reference in the pane has. */
+  const menuOfFile = async () => {
+    await app.click('.pane [data-file-menu]');
+    await app.waitFor('.menu [role^="menuitem"]', 3000);
+    const items = await app.exec(`return Array.from(document.querySelectorAll('.menu [role^="menuitem"]')).map((b) => b.textContent.trim())`);
+    await app.press('Escape');
+    await sleep(200);
+    return items;
+  };
+  /** Chooses something in that menu. */
+  const fromMenuOfFile = async (label) => {
+    await app.click('.pane [data-file-menu]');
+    await app.clickText('.menu [role^="menuitem"]', label);
+  };
   /** Drops a file on the tabs of the maps, where it becomes a map of its own. */
   const dropOnTabs = async (path) => {
     const at = await middleOf('.pane-bar');
@@ -1015,9 +1029,9 @@ try {
   await app.click(await app.findByText('.list .item', 'The Best of the Achaeans'));
   await sleep(300);
   await app.click(await app.findByText('.list .item', 'The Singer of Tales'));
-  await app.waitFor('.pane [data-searchable]', 5000);
+  await app.waitFor('.pane [data-file-menu]', 5000);
   const before = (await invoke('library_get', { id: singer.id })).files[0];
-  await app.click('.pane [data-searchable]');
+  await fromMenuOfFile('Make searchable…');
   await app.waitFor('dialog [data-workbench="searchable"]', 15000);
   await sleep(300);
   const aboutPdf = await said();
@@ -1074,9 +1088,9 @@ try {
     );
   check(
     'the file of the reference is shown, and can be made searchable again',
-    await app.exists('.pane [data-searchable]'),
+    (await menuOfFile()).includes('Make searchable…'),
   );
-  await app.click('.pane [data-searchable]');
+  await fromMenuOfFile('Make searchable…');
   await app.waitFor('dialog [data-workbench="searchable"]', 15000);
   await sleep(300);
   check(
@@ -1125,8 +1139,8 @@ try {
     );
 
   // ---- a map from a PDF of the library ----
-  check('a PDF of the library can become a map', await app.exists('.pane [data-pdf-map]'));
-  await app.click('.pane [data-pdf-map]');
+  check('a PDF of the library can become a map', (await menuOfFile()).includes('Import its text as a map…'));
+  await fromMenuOfFile('Import its text as a map…');
   await app.waitFor('dialog [data-ocr="asking"]', 15000);
   check(
     'the dialog asks which document the map goes into',

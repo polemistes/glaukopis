@@ -46,6 +46,9 @@ const { t } = await import('$lib/i18n');
 const { menuState } = await import('$lib/ui/menu.svelte');
 const { toasts } = await import('$lib/ui/toast.svelte');
 const { default: ReferencePane } = await import('./ReferencePane.svelte');
+const { default: SourceDialog } = await import('./SourceDialog.svelte');
+const { dialogs, duplicateReference, editSource } =
+  await import('$lib/references/references.svelte');
 
 // The browser of the tests lays nothing out, and brings nothing into view.
 Element.prototype.scrollIntoView ??= () => {};
@@ -98,7 +101,7 @@ describe('the pane of a reference, while another is chosen', () => {
     api.attachmentAdd.mockImplementationOnce(
       () => new Promise<Reference>((done) => (attached = done)),
     );
-    const props = $state({ id: 'a', ondelete: vi.fn() });
+    const props = $state({ id: 'a', items: () => [] as MenuItem[] });
     const pane = mount(ReferencePane, { target: document.body, props });
     const until = (check: () => void) =>
       vi.waitFor(() => {
@@ -131,7 +134,7 @@ describe('the pane of a reference, where a save is refused', () => {
   let held: Record<string, Reference>;
   let refuse: (draft: Draft) => unknown;
   let pane: ReturnType<typeof mount>;
-  const props = $state({ id: 'a', ondelete: () => {} });
+  const props = $state({ id: 'a', items: () => [] as MenuItem[] });
 
   beforeEach(async () => {
     vi.clearAllMocks();
@@ -215,47 +218,23 @@ describe('the pane of a reference, where a save is refused', () => {
 });
 
 describe('the source of a reference', () => {
-  it('is not closed by Escape once something is written in it', async () => {
+  HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+    this.open = true;
+  };
+  beforeEach(() => {
     vi.clearAllMocks();
     document.body.innerHTML = '';
+    dialogs.source = null;
     api.libraryGet.mockImplementation(async (id: string) => reference(id));
     api.librarySource.mockResolvedValue('@book{a, title = {The work a}}');
-    HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
-      this.open = true;
-    };
+  });
+
+  it('is asked for once what was written a moment before is saved, and what is written there is taken up', async () => {
+    api.libraryUpdate.mockResolvedValue(reference('a'));
     const pane = mount(ReferencePane, {
       target: document.body,
-      props: { id: 'a', ondelete: vi.fn() },
-    });
-    const source = () => document.querySelector<HTMLTextAreaElement>('textarea.source');
-    const opened = () =>
-      vi.waitFor(() => {
-        flushSync();
-        expect(source()).toBeTruthy();
-      });
-    const escape = () => {
-      document.querySelector('dialog')!.dispatchEvent(new Event('cancel', { cancelable: true }));
-      flushSync();
-    };
-    const edit = async () => {
-      await vi.waitFor(() => {
-        flushSync();
-        expect(more().disabled).toBe(false);
-      });
-      more().click();
-      (menuState.current!.items as MenuItem[])
-        .find((item) => 'label' in item && item.label === t('library-pane-edit-source'))!
-        // @ts-expect-error: the item found is one that does something.
-        .action();
-      await opened();
-    };
-    const more = () =>
-      document.querySelector<HTMLButtonElement>(
-        `.pane button[aria-label="${t('library-pane-more')}"]`,
-      )!;
-
-    // What was written a moment before is in the source that is shown.
-    api.libraryUpdate.mockResolvedValue(reference('a'));
+      props: { id: 'a', items: () => [] },
+    }) as unknown as { flush: () => Promise<void>; takeUpAnew: (saved: Reference) => void };
     const note = await vi.waitFor(() => {
       flushSync();
       const field = document.querySelector<HTMLTextAreaElement>('textarea.note');
@@ -264,51 +243,102 @@ describe('the source of a reference', () => {
     });
     note.value = 'A note.';
     note.dispatchEvent(new Event('input', { bubbles: true }));
-    await edit();
-    const [[saved], [read]] = [api.libraryUpdate, api.librarySource].map(
-      (asked) => asked.mock.invocationCallOrder,
+    await pane.flush();
+    expect(api.libraryUpdate).toHaveBeenCalledWith(
+      'a',
+      expect.objectContaining({ fields: expect.objectContaining({ annotation: 'A note.' }) }),
     );
-    expect(saved).toBeLessThan(read);
-    escape();
-    expect(source()).toBeNull();
-    await edit();
-    source()!.value = '@book{a, title = {Another}}';
-    source()!.dispatchEvent(new Event('input', { bubbles: true }));
+    const anew = reference('a');
+    anew.fields.title = 'Another title';
+    pane.takeUpAnew(anew);
     flushSync();
-    escape();
-    expect(source()?.value).toBe('@book{a, title = {Another}}');
+    expect(
+      document.querySelector<HTMLTextAreaElement>('[data-field="title"] textarea')!.value,
+    ).toBe('Another title');
     unmount(pane);
+  });
+
+  it('is not closed by Escape once something is written in it', async () => {
+    const answered = editSource('a');
+    await vi.waitFor(() => expect(dialogs.source).toBeTruthy());
+    const onclose = vi.fn();
+    const shown = mount(SourceDialog, {
+      target: document.body,
+      props: { request: dialogs.source!, onclose },
+    });
+    flushSync();
+    const escape = () => {
+      document.querySelector('dialog')!.dispatchEvent(new Event('cancel', { cancelable: true }));
+      flushSync();
+    };
+    const source = document.querySelector<HTMLTextAreaElement>('[data-source]')!;
+    const write = (words: string) => {
+      source.value = words;
+      source.dispatchEvent(new Event('input', { bubbles: true }));
+      flushSync();
+    };
+    write('@book{a, title = {Another}}');
+    escape();
+    expect(onclose).not.toHaveBeenCalled();
+    write('@book{a, title = {The work a}}');
+    escape();
+    expect(onclose).toHaveBeenCalledOnce();
+    expect(await answered).toBeNull();
+    unmount(shown);
   });
 });
 
 describe('a reference duplicated', () => {
   it('leaves the keys that the first had before to the first', async () => {
-    vi.clearAllMocks();
-    document.body.innerHTML = '';
     const first = reference('a');
     first.fields.ids = 'nagy79,best';
     api.libraryGet.mockResolvedValue(first);
-    const onduplicate = vi.fn();
+    void duplicateReference('a');
+    await vi.waitFor(() => expect(dialogs.form).toBeTruthy());
+    expect(dialogs.form!.draft).toMatchObject({ key: '', fields: { title: 'The work a' } });
+    expect(dialogs.form!.draft.fields.ids).toBeUndefined();
+    dialogs.form = null;
+  });
+});
+
+describe('the menu of a file of a reference', () => {
+  const labels = (items: MenuItem[]) =>
+    items.map((item) => ('label' in item && item.kind !== 'heading' ? item.label : '—'));
+
+  it('has all that can be done with it, and for one that is gone only to let go of it', async () => {
+    vi.clearAllMocks();
+    document.body.innerHTML = '';
+    const held = reference('a', 'scan.pdf', 'gone.pdf');
+    held.files[1].exists = false;
+    api.libraryGet.mockResolvedValue(held);
     const pane = mount(ReferencePane, {
       target: document.body,
-      props: { id: 'a', ondelete: vi.fn(), onduplicate },
+      props: { id: 'a', items: () => [] },
     });
-    const more = await vi.waitFor(() => {
-      flushSync();
-      const button = document.querySelector<HTMLButtonElement>(
-        `.pane button[aria-label="${t('library-pane-more')}"]`,
-      )!;
-      expect(button.disabled).toBe(false);
-      return button;
-    });
-    more.click();
-    (menuState.current!.items as MenuItem[])
-      .find((item) => 'label' in item && item.label === t('library-pane-duplicate'))!
-      // @ts-expect-error: the item found is one that does something.
-      .action();
-    expect(onduplicate).toHaveBeenCalledWith(
-      expect.objectContaining({ key: '', fields: { title: 'The work a' } }),
+    const menuOf = async (name: string) => {
+      const button = await vi.waitFor(() => {
+        flushSync();
+        const found = document.querySelector<HTMLButtonElement>(`[data-file-menu="${name}"]`);
+        expect(found).toBeTruthy();
+        return found!;
+      });
+      button.click();
+      return labels(menuState.current!.items as MenuItem[]);
+    };
+    const all = await menuOf('scan.pdf');
+    expect(all).toEqual(
+      expect.arrayContaining([
+        t('files-reveal'),
+        t('files-open-elsewhere'),
+        t('ocr-searchable-button'),
+        t('ocr-map-button'),
+        t('files-make-smaller'),
+        t('files-unclutter'),
+        t('notebook-pages-to-inbox'),
+      ]),
     );
+    expect(all.at(-1)).toBe(t('library-pane-unassign'));
+    expect(await menuOf('gone.pdf')).toEqual([t('library-pane-unassign')]);
     unmount(pane);
   });
 });

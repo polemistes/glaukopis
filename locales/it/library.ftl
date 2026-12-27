@@ -500,8 +500,6 @@ library-pane-unassign-all-message = I file restano tra i file della biblioteca, 
 library-pane-unassign-all-confirm = Togli { $count } file
 # Of a file that is attached, and not where it should be.
 library-pane-missing = mancante
-library-pane-reveal = Mostra nel gestore dei file
-library-pane-reveal-failed = La cartella non si è potuta aprire
 library-pane-no-files = Nessun file. Allega un PDF, o lascialo cadere qui.
 library-pane-detach-failed = Il file non si è potuto togliere
 library-pane-unassign = Togli da questo riferimento

@@ -1,33 +1,26 @@
 <script lang="ts">
   import { save } from '@tauri-apps/plugin-dialog';
   import { onMount, tick, untrack } from 'svelte';
-  import { keysFor, shortcuts } from '$lib/shell/keys.svelte';
+  import { shortcuts } from '$lib/shell/keys.svelte';
   import ArrowDownUp from '@lucide/svelte/icons/arrow-down-up';
   import ChevronDown from '@lucide/svelte/icons/chevron-down';
   import CopyCheck from '@lucide/svelte/icons/copy-check';
   import DuplicatesDialog from './DuplicatesDialog.svelte';
-  import Copy from '@lucide/svelte/icons/copy';
   import FileDown from '@lucide/svelte/icons/file-down';
-  import FolderMinus from '@lucide/svelte/icons/folder-minus';
   import FolderPlus from '@lucide/svelte/icons/folder-plus';
   import LibraryBig from '@lucide/svelte/icons/library-big';
   import ListFilter from '@lucide/svelte/icons/list-filter';
   import Network from '@lucide/svelte/icons/network';
-  import Paperclip from '@lucide/svelte/icons/paperclip';
   import Plus from '@lucide/svelte/icons/plus';
   import Search from '@lucide/svelte/icons/search';
   import SearchX from '@lucide/svelte/icons/search-x';
-  import Trash2 from '@lucide/svelte/icons/trash-2';
   import X from '@lucide/svelte/icons/x';
   import {
-    attachmentOpen,
     collectionAdd,
     collectionList,
     collectionRemove,
     libraryExport,
-    libraryGet,
     libraryRemove,
-    librarySource,
     type Collection,
     type Summary,
   } from '$lib/api/library';
@@ -44,10 +37,8 @@
   import EmptyState from '$lib/ui/EmptyState.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';
   import { openContextMenu, openMenu, type MenuItem } from '$lib/ui/menu.svelte';
-  import { treeMenu } from '$lib/ui/tree-menu';
   import Spinner from '$lib/ui/Spinner.svelte';
   import { notifyError, notifyOk } from '$lib/ui/toast.svelte';
-  import { copyOut, copyReferences } from '$lib/references/copying';
   import { safeFileName } from '$lib/util/file-name';
   import { citing } from './citing.svelte';
   import ListRoom from '$lib/files/view/ListRoom.svelte';
@@ -57,7 +48,14 @@
   import ReferenceList from '$lib/references/shown/ReferenceList.svelte';
   import ReferencePane from './ReferencePane.svelte';
   import { addingItems } from '$lib/references/adding';
-  import { importDropped, importFile, newReference } from '$lib/references/references.svelte';
+  import {
+    duplicateReference,
+    editSource as openSource,
+    importDropped,
+    importFile,
+    newReference,
+  } from '$lib/references/references.svelte';
+  import { collectionItems, referenceItems } from './reference-items';
 
   interface Props {
     /** All that the view shows: where it is, what is selected, and how it was left. */
@@ -233,89 +231,31 @@
     }
   }
 
-  function collectionItems(ids: string[]): MenuItem[] {
-    return treeMenu(library.collections, (c) => ({ action: () => addTo(c.id, ids) }));
+  /** What is said of the reference in view, which may have something that is not saved yet. */
+  let pane = $state<ReturnType<typeof ReferencePane>>();
+
+  async function editSource(id: string) {
+    if (id === single) await pane?.flush();
+    const saved = await openSource(id);
+    if (saved) pane?.takeUpAnew(saved);
   }
 
-  function context(event: MouseEvent, entries: Summary[]) {
-    const ids = entries.map((e) => e.id);
-    const one = entries.length === 1 ? entries[0] : null;
-    const collections = collectionItems(ids);
-    openContextMenu(event, [
-      ...(one && one.attachments
-        ? [
-            {
-              label: t('library-open-file'),
-              icon: Paperclip,
-              action: async () => {
-                try {
-                  const full = await libraryGet(one.id);
-                  const file = full.files.find((f) => f.exists);
-                  if (file) await attachmentOpen(file.path);
-                } catch (error) {
-                  notifyError(t('library-file-open-failed'), error);
-                }
-              },
-            } as MenuItem,
-            { kind: 'separator' } as MenuItem,
-          ]
-        : []),
-      {
-        kind: 'submenu',
-        label: t('library-add-to-collection'),
-        icon: FolderPlus,
-        disabled: !collections.length,
-        items: collections,
-      },
-      ...(collection
-        ? [
-            {
-              label: t('library-remove-from', { name: collection.name }),
-              icon: FolderMinus,
-              // What is shown of the collections within it is taken out of them, not of this one.
-              disabled: !ids.some((id) => collection.entries.includes(id)),
-              action: () => removeFrom(collection.id, ids),
-            } as MenuItem,
-          ]
-        : []),
-      { kind: 'separator' },
-      {
-        label: t('library-copy'),
-        icon: Copy,
-        shortcut: keysFor('library-copy'),
-        action: () => copyReferences(ids),
-      },
-      ...(one
-        ? [
-            {
-              label: t('library-copy-key'),
-              action: () => copyOut(() => one.key, t('library-copied-key', { key: one.key })),
-            } as MenuItem,
-          ]
-        : []),
-      {
-        label: t('library-copy-biblatex'),
-        action: () =>
-          copyOut(
-            async () => (await Promise.all(ids.map((id) => librarySource(id)))).join('\n'),
-            t('library-copied'),
-          ),
-      },
-      {
-        label: one ? t('library-export-one') : t('library-export-many', { count: entries.length }),
-        icon: FileDown,
-        action: () => exportEntries(ids, one ? one.key : t('library-export-file-references')),
-      },
-      { kind: 'separator' },
-      {
-        label: t('common-delete'),
-        icon: Trash2,
-        danger: true,
-        shortcut: keysFor('tree-delete'),
-        action: () => remove(entries),
-      },
-    ]);
+  async function duplicate(id: string) {
+    const added = await duplicateReference(id, collectionId);
+    if (added) showing.selection = [added.id];
   }
+
+  /** The one menu of references, in the list and at the head of what is said of one. */
+  const itemsOf = (entries: Summary[]) =>
+    referenceItems(entries, {
+      collection: collection ?? null,
+      addTo,
+      removeFrom,
+      exportAs: exportEntries,
+      duplicate,
+      editSource,
+      remove,
+    });
 
   function addMenu(event: MouseEvent) {
     openMenu(
@@ -523,7 +463,7 @@
             entries={shown}
             scroll={showing.scroll}
             bind:selection={showing.selection}
-            oncontext={context}
+            oncontext={(event, entries) => openContextMenu(event, itemsOf(entries))}
             ondelete={remove}
             ongive={(entry, files) =>
               void giveFiles(files, { id: entry.id, title: entry.title || entry.key }, true)}
@@ -550,16 +490,10 @@
         <FileReader hash={showing.reading} onback={stopReading} />
       {:else if single}
         <ReferencePane
+          bind:this={pane}
           id={single}
           onshow={(hash) => (showing.reading = hash)}
-          ondelete={(id) => {
-            const entry = library.get(id);
-            if (entry) remove([entry]);
-          }}
-          onduplicate={async (draft) => {
-            const added = await newReference({ draft, collection: collectionId });
-            if (added) showing.selection = [added.id];
-          }}
+          items={(entry) => itemsOf([entry])}
         />
       {:else if showing.selection.length > 1}
         <div class="several">
@@ -567,9 +501,13 @@
             <Button
               disabled={!library.collections.length}
               onclick={(e) =>
-                openMenu(e.currentTarget as HTMLElement, collectionItems(showing.selection), {
-                  align: 'start',
-                })}
+                openMenu(
+                  e.currentTarget as HTMLElement,
+                  collectionItems(showing.selection, addTo),
+                  {
+                    align: 'start',
+                  },
+                )}
             >
               {t('library-add-to-collection')}
             </Button>

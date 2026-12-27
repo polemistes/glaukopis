@@ -450,8 +450,6 @@ library-pane-attach-title = Приложи датотеке
 library-pane-attach-failed = Датотека није могла да се приложи
 # Of a file that is attached, and not where it should be.
 library-pane-missing = недостаје
-library-pane-reveal = Прикажи у управљачу датотека
-library-pane-reveal-failed = Фасцикла није могла да се отвори
 library-pane-no-files = Нема датотека. Приложите PDF, или га спустите овде.
 library-pane-detach-failed = Датотека није могла да се уклони
 library-pane-leave-collection = Уклони из: { $name }

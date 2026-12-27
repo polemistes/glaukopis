@@ -469,8 +469,6 @@ library-pane-unassign-all-message = Filene blir verande blant filene i bibliotek
 library-pane-unassign-all-confirm = Fjern { $count } filer
 # Of a file that is attached, and not where it should be.
 library-pane-missing = manglar
-library-pane-reveal = Vis i filhandsamaren
-library-pane-reveal-failed = Mappa kunne ikkje opnast
 library-pane-no-files = Ingen filer. Legg ved ein PDF, eller slepp ein her.
 library-pane-detach-failed = Fila kunne ikkje fjernast
 library-pane-unassign = Fjern frå denne referansen

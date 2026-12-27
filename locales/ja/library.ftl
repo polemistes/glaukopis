@@ -440,8 +440,6 @@ library-pane-unassign-all-message = ファイルはライブラリのファイ�
 library-pane-unassign-all-confirm = { $count }個のファイルを外す
 # 添付されているのに、あるべき場所にないファイルについて。
 library-pane-missing = 見つかりません
-library-pane-reveal = ファイルマネージャーで表示
-library-pane-reveal-failed = フォルダーを開けませんでした
 library-pane-no-files = ファイルはありません。PDFを添付するか、ここにドロップしてください。
 library-pane-detach-failed = ファイルを外せませんでした
 library-pane-unassign = この文献から外す

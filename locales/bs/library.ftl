@@ -454,8 +454,6 @@ library-pane-attach-title = Priloži datoteke
 library-pane-attach-failed = Datoteku nije bilo moguće priložiti
 # Of a file that is attached, and not where it should be.
 library-pane-missing = nedostaje
-library-pane-reveal = Prikaži u upravitelju datoteka
-library-pane-reveal-failed = Folder nije bilo moguće otvoriti
 library-pane-no-files = Nema datoteka. Priložite PDF, ili ga ispustite ovdje.
 library-pane-detach-failed = Datoteku nije bilo moguće ukloniti
 library-pane-leave-collection = Ukloni iz { $name }

@@ -469,8 +469,6 @@ library-pane-unassign-all-message = Die Dateien bleiben unter den Dateien der Bi
 library-pane-unassign-all-confirm = { $count } Dateien entfernen
 # Of a file that is attached, and not where it should be.
 library-pane-missing = fehlt
-library-pane-reveal = Im Dateimanager zeigen
-library-pane-reveal-failed = Der Ordner konnte nicht geöffnet werden
 library-pane-no-files = Keine Dateien. Hängen Sie ein PDF an, oder lassen Sie eines hier fallen.
 library-pane-detach-failed = Die Datei konnte nicht entfernt werden
 library-pane-unassign = Von dieser Quelle entfernen

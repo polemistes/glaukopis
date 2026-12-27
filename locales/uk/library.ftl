@@ -466,8 +466,6 @@ library-pane-attach-title = Вкласти файли
 library-pane-attach-failed = Не вдалося вкласти файл
 # Of a file that is attached, and not where it should be.
 library-pane-missing = відсутній
-library-pane-reveal = Показати у файловому менеджері
-library-pane-reveal-failed = Не вдалося відкрити теку
 library-pane-no-files = Файлів немає. Вкладіть PDF або перетягніть його сюди.
 library-pane-detach-failed = Не вдалося вилучити файл
 library-pane-leave-collection = Вилучити з { $name }

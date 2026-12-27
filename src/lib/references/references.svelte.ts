@@ -11,8 +11,10 @@ import {
   emptyDraft,
   importApply,
   importBibFile,
+  draftOf,
   importBibText,
   libraryGet,
+  librarySource,
   type Draft,
   type ImportOutcome,
   type ImportPlan,
@@ -54,11 +56,19 @@ export interface PasteRequest {
   resolve: (result: ImportOutcome | null) => void;
 }
 
+export interface SourceRequest {
+  id: string;
+  /** The reference as BibLaTeX, as it is now. */
+  source: string;
+  resolve: (saved: Reference | null) => void;
+}
+
 class Dialogs {
   form = $state<FormRequest | null>(null);
   importing = $state<ImportRequest | null>(null);
   pasting = $state<PasteRequest | null>(null);
   zotero = $state<ZoteroRequest | null>(null);
+  source = $state<SourceRequest | null>(null);
   busy = $state(false);
   /** What is being done that takes a while, in words. */
   working = $state<string | null>(null);
@@ -113,6 +123,39 @@ export async function editReference(id: string): Promise<Reference | null> {
       },
       resolve,
     };
+  });
+}
+
+/** Opens the form for a new reference that has all that one of the library has. Resolves to the entry added, or null. */
+export async function duplicateReference(
+  id: string,
+  collection?: string | null,
+): Promise<Reference | null> {
+  let draft: Draft;
+  try {
+    draft = draftOf(await libraryGet(id));
+  } catch (error) {
+    notifyError(t('library-open-failed'), error);
+    return null;
+  }
+  draft.key = '';
+  // The keys the first had before stay its own: a work is found by them.
+  delete draft.fields.ids;
+  return newReference({ draft, collection });
+}
+
+/** Opens a reference as BibLaTeX, to be written in. Resolves to the entry as changed, or null. */
+export async function editSource(id: string): Promise<Reference | null> {
+  let source: string;
+  try {
+    source = await librarySource(id);
+  } catch (error) {
+    notifyError(t('library-pane-source-failed'), error);
+    return null;
+  }
+  return new Promise((resolve) => {
+    dialogs.source?.resolve(null);
+    dialogs.source = { id, source, resolve };
   });
 }
 

@@ -418,8 +418,6 @@ library-pane-attach-title = Bestanden bijvoegen
 library-pane-attach-failed = Het bestand kon niet worden bijgevoegd
 # Of a file that is attached, and not where it should be.
 library-pane-missing = ontbreekt
-library-pane-reveal = Tonen in de bestandsbeheerder
-library-pane-reveal-failed = De map kon niet worden geopend
 library-pane-no-files = Geen bestanden. Voeg een PDF bij, of laat er hier een vallen.
 library-pane-detach-failed = Het bestand kon niet worden verwijderd
 library-pane-leave-collection = Uit { $name } verwijderen

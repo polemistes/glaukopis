@@ -458,8 +458,6 @@ library-pane-attach-title = Přiložit soubory
 library-pane-attach-failed = Soubor nelze přiložit
 # Of a file that is attached, and not where it should be.
 library-pane-missing = chybí
-library-pane-reveal = Zobrazit ve správci souborů
-library-pane-reveal-failed = Složku nelze otevřít
 library-pane-no-files = Žádné soubory. Přiložte PDF, nebo je sem přetáhněte.
 library-pane-detach-failed = Soubor nelze odebrat
 library-pane-leave-collection = Odebrat ze sbírky { $name }

@@ -446,8 +446,6 @@ library-pane-attach-title = Anexar ficheiros
 library-pane-attach-failed = Não foi possível anexar o ficheiro
 # Of a file that is attached, and not where it should be.
 library-pane-missing = em falta
-library-pane-reveal = Mostrar no gestor de ficheiros
-library-pane-reveal-failed = Não foi possível abrir a pasta
 library-pane-no-files = Sem ficheiros. Anexe um PDF, ou largue um aqui.
 library-pane-detach-failed = Não foi possível remover o ficheiro
 library-pane-leave-collection = Remover de { $name }

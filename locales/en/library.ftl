@@ -479,8 +479,6 @@ library-pane-unassign-all-message = They stay among your files, where they can b
 library-pane-unassign-all-confirm = Remove { $count } files
 # Of a file that is attached, and not where it should be.
 library-pane-missing = missing
-library-pane-reveal = Show in the file manager
-library-pane-reveal-failed = The folder could not be opened
 library-pane-no-files = No files. Attach a PDF, or drop one here.
 library-pane-detach-failed = The file could not be removed
 library-pane-unassign = Remove from this reference

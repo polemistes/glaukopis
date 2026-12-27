@@ -240,9 +240,13 @@ try {
   );
   await app.go(`#/library?entry=${entry.id}`);
   await sleep(1000);
-  const button = await until(() => app.exists('[data-pdf-smaller]'), (x) => x, 8000);
-  check('the pane of the reference has Make smaller… for its PDF', button);
+  await app.waitFor('.pane [data-file-menu]', 8000);
+  await app.click('.pane [data-file-menu]');
+  await app.waitFor('.menu [role^="menuitem"]', 3000);
+  const items = await app.exec(`return Array.from(document.querySelectorAll('.menu [role^="menuitem"]')).map((b) => b.textContent.trim())`);
+  check('the menu of its PDF in the pane of the reference has Make smaller…', items.includes('Make smaller…'), items.join(' | '));
   await app.screenshot('pdf-smaller-5-reference');
+  await app.press('Escape');
 
   // ---- 6. a page of JBIG2 ----
   const jbig2 = readFileSync(new URL('../crates/core/tests/fixtures/images/text-generic.jb2', import.meta.url));

@@ -294,16 +294,20 @@ try {
   await app.go(`#/library?entry=${entry.id}`);
   await sleep(1000);
   // The reference was added behind the list's back: it is chosen by its row where the route did not choose it.
-  if (!(await app.exists('[data-pdf-copy-without]'))) {
+  if (!(await app.exists('.pane [data-file-menu]'))) {
     await app.waitFor(`[data-id="${entry.id}"]`, 5000);
     await app.click(`[data-id="${entry.id}"]`);
   }
-  const button = await until(() => app.exists('[data-pdf-copy-without]'), (x) => x, 8000);
-  check('the pane of the reference has Unclutter file… for its PDF', button);
+  await app.waitFor('.pane [data-file-menu]', 8000);
+  await app.click('.pane [data-file-menu]');
+  await app.waitFor('.menu [role^="menuitem"]', 3000);
+  const pressed = await menuItems(app);
+  check('the menu of its PDF in the pane of the reference has Unclutter file…', pressed.includes('Unclutter file…'), pressed.join(' | '));
   await app.screenshot('pdf-copy-without-5-reference');
+  await app.press('Escape');
   await app.rightClick('.pane .file');
   const right = await menuItems(app);
-  check('and so has the right button on the file there', right.includes('Unclutter file…') && right.includes('Make smaller…'), right.join(' | '));
+  check('and the right button on the file has the same', right.join('|') === pressed.join('|'), right.join(' | '));
   await app.press('Escape');
 
   // ---- 5. ----

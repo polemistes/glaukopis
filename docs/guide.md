@@ -4081,7 +4081,13 @@ Glaukopis runs, and so do the collections folded in the list.
 **New reference** opens a form with the fields that are usual for the kind of
 publication. Other fields are added from **Add field**. The entry as it
 stands in the file can be seen and changed with **Edit the source…**, in the
-menu of a reference, by those who want to.
+menu of a reference, by those who want to. That menu is the same under the right
+button in the list and at the head of the pane of a reference.
+
+**Sentence case**, the button at the title, puts an English title into small letters, as APA,
+IEEE and Harvard want it: all but its first word, the first after a colon, and what stands
+in braces. Glaukopis does not know which words are names: give those their capitals
+again. **Ctrl+Z** in the field brings back what was. The titles of the book and of the series have it too.
 
 References can be added wherever they are used: from their own list, from the
 picker that **@** opens, and from the panel of references of a document. It
@@ -4521,8 +4527,8 @@ finds them by name, several at once, and its button says how many it adds;
 files attached from your disk, by **Attach** or by dropping them on the
 pane, are asked about first where there are several. With the files beside the
 references, a file is given by dragging it onto the row of a reference or onto its pane;
-several are asked about first, and a reference that a file belonged to keeps it too. The *×* beside a file
-in the pane of a reference takes it from that reference, and **Remove all N
+several are asked about first, and a reference that a file belonged to keeps it too. **Remove from this
+reference**, in the menu of a file in the pane of a reference, takes it from that reference, and **Remove all N
 from this reference** takes them all, with one question. **Unassigned
 only**, under the filter button, shows the files that belong to none; **Type**
 there keeps one type of file within the folder in view.
@@ -4531,7 +4537,8 @@ there keeps one type of file within the folder in view.
 reference is shown by a press on its name: it is read in the place of what is said
 of the reference, with the list beside it, or in the place of the list where there is
 little room. **Back**, or **Escape**, leads back to the list. A file of another kind
-opens in its own program.
+opens in its own program. What else can be done with a file there is in its menu, by the
+three dots beside it or the right button: opened elsewhere, copied, shown in its folder, and what its type allows.
 
 **Going through the files.** Where files of the folder in view belong to no
 reference, a line at the head of the list says how many, with **Go through
@@ -5796,12 +5803,12 @@ reads text in images, in four places.
   The file is replaced by the searchable one, which the
   reference then points to, as does every other reference that had the same
   file; and the tabs beside your documents show it at the page where you were.
-- **A PDF among your files becomes elements.** Beside it, or in the pane of
+- **A PDF among your files becomes elements.** In its menu in the pane of a reference, or in the pane of
   the file, **Import its text as a map…** reads the PDF where it is stored, and makes elements of what
   is read, as of a PDF brought in, **into the document** you choose, under
   the element in view where that document is open, or into **a new document,
   named after it**, whose type you choose once the file is read. The file stays as it was.
-- **The text of an image is read.** **Read the text…**, beside an
+- **The text of an image is read.** **Read the text…**, in the menu of an
   image in the pane of a reference, shows the text, to be copied. From the images of a
   document, in the menu of a row, **Make an element of it** makes an element
   of the text there, under the element in view.

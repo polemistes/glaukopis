@@ -72,7 +72,7 @@ describe('the pane of a reference', () => {
   it('keeps the keys that the reference had before, as the core writes them, when it saves again', async () => {
     begin();
     const target = document.body.appendChild(document.createElement('div'));
-    const shown = mount(ReferencePane, { target, props: { id: 'r1', ondelete: () => {} } });
+    const shown = mount(ReferencePane, { target, props: { id: 'r1', items: () => [] } });
     await settle();
     const write = async (field: string, value: string) => {
       const input = target.querySelector<HTMLInputElement>(
@@ -97,7 +97,7 @@ describe('the pane of a reference', () => {
     begin();
     (core.held as Reference).fields.annotation = 'One\n\nTwo';
     const target = document.body.appendChild(document.createElement('div'));
-    const shown = mount(ReferencePane, { target, props: { id: 'r1', ondelete: () => {} } });
+    const shown = mount(ReferencePane, { target, props: { id: 'r1', items: () => [] } });
     await settle();
     const note = target.querySelector<HTMLTextAreaElement>('textarea.note')!;
     expect(note.value).toBe('One\nTwo');

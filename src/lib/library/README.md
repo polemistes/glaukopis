@@ -16,6 +16,8 @@ What a reference is, and how it is brought in, is `references/`. The view of the
 | `CollectionTree.svelte` | The collections, which stand in the pane at the left (`home/`) |
 | `FilterPopover.svelte`, `filters.ts` | What of them the list shows |
 | `ReferencePane.svelte` | One reference, with its files and its notes |
+| `reference-items.ts` | What can be done with references: one menu, in the list and at the head of the pane |
+| `SourceDialog.svelte` | A reference written as BibLaTeX |
 | `ReferenceForm.svelte`, `NamesField.svelte`, `Lookup.svelte`, `filling.ts` | A reference written, or filled from a lookup without writing over what the writer wrote meanwhile |
 | `ImportDialog.svelte`, `PasteDialog.svelte`, `ZoteroDialog.svelte`, `DuplicatesDialog.svelte` | Brought in, and found twice |
 | `MapDialog.svelte`, `map.ts` | The references made a tree of elements |

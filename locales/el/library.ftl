@@ -418,8 +418,6 @@ library-pane-attach-title = Επισύναψη αρχείων
 library-pane-attach-failed = Το αρχείο δεν μπόρεσε να επισυναφθεί
 # Of a file that is attached, and not where it should be.
 library-pane-missing = λείπει
-library-pane-reveal = Εμφάνιση στον διαχειριστή αρχείων
-library-pane-reveal-failed = Ο φάκελος δεν μπόρεσε να ανοίξει
 library-pane-no-files = Κανένα αρχείο. Επισυνάψτε ένα PDF, ή αφήστε ένα εδώ.
 library-pane-detach-failed = Το αρχείο δεν μπόρεσε να αφαιρεθεί
 library-pane-leave-collection = Αφαίρεση από { $name }

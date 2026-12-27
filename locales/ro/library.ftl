@@ -458,8 +458,6 @@ library-pane-attach-title = Atașează fișiere
 library-pane-attach-failed = Fișierul nu s-a putut atașa
 # Of a file that is attached, and not where it should be.
 library-pane-missing = lipsește
-library-pane-reveal = Arată în gestionarul de fișiere
-library-pane-reveal-failed = Dosarul nu s-a putut deschide
 library-pane-no-files = Niciun fișier. Atașați un PDF, sau trageți unul aici.
 library-pane-detach-failed = Fișierul nu s-a putut scoate
 library-pane-leave-collection = Scoate din { $name }

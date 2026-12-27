@@ -500,8 +500,6 @@ library-pane-unassign-all-message = Les fichiers restent parmi les fichiers de l
 library-pane-unassign-all-confirm = Retirer { $count } fichiers
 # Of a file that is attached, and not where it should be.
 library-pane-missing = manquant
-library-pane-reveal = Afficher dans le gestionnaire de fichiers
-library-pane-reveal-failed = Le dossier n’a pas pu être ouvert
 library-pane-no-files = Pas de fichiers. Joignez un PDF, ou déposez-en un ici.
 library-pane-detach-failed = Le fichier n’a pas pu être retiré
 library-pane-unassign = Retirer de cette référence

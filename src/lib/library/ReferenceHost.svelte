@@ -19,6 +19,7 @@
   import { notesUi } from '$lib/references/shown/notes.svelte';
   import NotesPanel from '$lib/references/shown/NotesPanel.svelte';
   import { dialogs, importDropped } from '$lib/references/references.svelte';
+  import SourceDialog from './SourceDialog.svelte';
   import ZoteroDialog from './ZoteroDialog.svelte';
   import SmallerDialog from '$lib/files/tools/SmallerDialog.svelte';
   import { smallerPdf } from '$lib/files/tools/smaller.svelte';
@@ -89,6 +90,12 @@
 {#if dialogs.zotero}
   {#key dialogs.zotero}
     <ZoteroDialog request={dialogs.zotero} onclose={() => (dialogs.zotero = null)} />
+  {/key}
+{/if}
+
+{#if dialogs.source}
+  {#key dialogs.source}
+    <SourceDialog request={dialogs.source} onclose={() => (dialogs.source = null)} />
   {/key}
 {/if}
 
