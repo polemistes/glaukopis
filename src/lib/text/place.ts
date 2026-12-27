@@ -94,3 +94,61 @@ export function keepPlace(scroller: HTMLElement, column: HTMLElement): () => voi
     scroller.removeEventListener('scroll', look);
   };
 }
+
+/**
+ * What the reader does in the text, other than scrolling it, that ends the
+ * holding of a place in it. Not the wheel, a touch or the pointer: WebKitGTK
+ * works out where such listeners apply from every line of text under them,
+ * and from 2.54.4 it went on doing so after they were taken away, at each
+ * redraw, which made a long text stand still for seconds at a time. That the
+ * reader scrolls is seen from the scrolling itself.
+ */
+const READING = ['mousedown', 'keydown'] as const;
+
+/** How long a place is held while what is around it is laid out. */
+const SETTLING_MS = 3000;
+
+/**
+ * Brings a place of the text in `scroller` into view, by `bring`, and holds
+ * it there. What is laid out after it, as the fonts come and the window takes
+ * its size, moves the text under it: it is brought back whenever `column`
+ * changes its height, for a moment or until the reader scrolls. One watch of
+ * the column, however long the text. Gives what stops it.
+ */
+export function holdPlace(
+  scroller: HTMLElement,
+  column: HTMLElement,
+  bring: () => void,
+): () => void {
+  /** Where the holding last put the text, and how high the text was then. */
+  let held = scroller.scrollTop;
+  let high = column.offsetHeight;
+  const align = () => {
+    bring();
+    held = scroller.scrollTop;
+    high = column.offsetHeight;
+  };
+  align();
+  const watch = new ResizeObserver(align);
+  watch.observe(column);
+  watch.observe(scroller);
+  // The text is elsewhere than the holding put it: the reader scrolled
+  // it, by the wheel, a finger, the keys or the bar. Not where it was laid
+  // out anew meanwhile: a text that has become much shorter, as when the
+  // window takes its size, is scrolled back by the browser to where it
+  // ends, and is about to be brought to its place.
+  const scrolled = () => {
+    if (column.offsetHeight !== high) return;
+    if (Math.abs(scroller.scrollTop - held) > 1) stop();
+  };
+  const stop = () => {
+    watch.disconnect();
+    clearTimeout(timer);
+    scroller.removeEventListener('scroll', scrolled);
+    for (const name of READING) scroller.removeEventListener(name, stop);
+  };
+  const timer = setTimeout(stop, SETTLING_MS);
+  scroller.addEventListener('scroll', scrolled, { passive: true });
+  for (const name of READING) scroller.addEventListener(name, stop, { passive: true });
+  return stop;
+}

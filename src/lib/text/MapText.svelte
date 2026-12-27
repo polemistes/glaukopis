@@ -11,7 +11,7 @@
   import { TextSelection } from 'prosemirror-state';
   import type { EditorView } from 'prosemirror-view';
   import { flushSync, onDestroy, onMount, tick, untrack } from 'svelte';
-  import { keepPlace, placeIn } from './place';
+  import { holdPlace, keepPlace, placeIn } from './place';
   import { prosemirrorToYXmlFragment } from 'y-prosemirror';
   import BookOpen from '@lucide/svelte/icons/book-open';
   import ChevronsDownUp from '@lucide/svelte/icons/chevrons-down-up';
@@ -169,17 +169,6 @@
 
   const KEPT_ACTIVE = 10;
 
-  /**
-   * What the reader does in the text, other than scrolling it, that ends the
-   * holding of the element it was left at. Not the wheel, a touch or the
-   * pointer: WebKitGTK works out where such listeners apply from every line
-   * of text under them, and from 2.54.4 it went on doing so after they were
-   * taken away, at each redraw, which made a long text stand still for
-   * seconds at a time. That the reader scrolls is seen from
-   * the scrolling itself.
-   */
-  const READING = ['mousedown', 'keydown'] as const;
-
   interface DropSlot {
     /** Where the elements go: under which, at which place among those under it. */
     parent: string;
@@ -285,57 +274,23 @@
     untrack(() => ontop?.(top));
   });
 
-  /** How long the element the text was left at is held at the top while what is around it is laid out. */
-  const SETTLING_MS = 3000;
-
   /**
    * As the text is first shown: the element it was read at when the view was
    * left, at the top, as the outline brings it there but neither selected nor
-   * unfolded; not where another element is to be shown. What is laid out
-   * after it, as the fonts come and the window takes its size, moves the text
-   * under it: it is brought back to the top whenever the text changes its
-   * height, for a moment or until the reader scrolls. One look-up, and one
-   * watch of the column, however long the text.
+   * unfolded; not where another element is to be shown. It is held there while
+   * what is around it is laid out.
    */
   async function readFromTop() {
     const id = untrack(() => top);
     if (!id || untrack(() => reveal)) return;
     await tick();
-    const scrolling = scroller;
-    const section = scrolling?.querySelector(`[data-section="${id}"]`);
-    if (!scrolling || !section || !column) return;
-    /** Where the holding last put the text, and how high the text was then. */
-    let held = scrolling.scrollTop;
-    let high = column.offsetHeight;
-    const align = () => {
+    const section = scroller?.querySelector(`[data-section="${id}"]`);
+    if (!scroller || !section || !column) return;
+    holdPlace(scroller, column, () => {
       heldUntil = performance.now() + 400;
       toTop(section);
       atTop = id;
-      held = scrolling.scrollTop;
-      high = column?.offsetHeight ?? 0;
-    };
-    align();
-    const watch = new ResizeObserver(align);
-    watch.observe(column);
-    watch.observe(scrolling);
-    // The text is elsewhere than the holding put it: the reader scrolled
-    // it, by the wheel, a finger, the keys or the bar. Not where it was laid
-    // out anew meanwhile: a text that has become much shorter, as when the
-    // window takes its size, is scrolled back by the browser to where it
-    // ends, and is about to be brought to its place.
-    const scrolled = () => {
-      if (column?.offsetHeight !== high) return;
-      if (Math.abs(scrolling.scrollTop - held) > 1) stop();
-    };
-    const stop = () => {
-      watch.disconnect();
-      clearTimeout(timer);
-      scrolling.removeEventListener('scroll', scrolled);
-      for (const name of READING) scrolling.removeEventListener(name, stop);
-    };
-    const timer = setTimeout(stop, SETTLING_MS);
-    scrolling.addEventListener('scroll', scrolled, { passive: true });
-    for (const name of READING) scrolling.addEventListener(name, stop, { passive: true });
+    });
   }
 
   /**
