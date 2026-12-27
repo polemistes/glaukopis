@@ -406,7 +406,10 @@ impl Table {
                 let here: usize = line
                     .iter()
                     .map(|i| match i {
-                        Inline::Text { text, .. } => text.chars().count(),
+                        // A capital is half as wide again as another letter.
+                        Inline::Text { text, .. } => {
+                            text.chars().map(|c| if c.is_uppercase() { 3 } else { 2 }).sum::<usize>().div_ceil(2)
+                        }
                         Inline::Math { tex } => tex.chars().count() / 2 + 1,
                         Inline::Citation { .. } => 14,
                         Inline::CrossRef { .. } => 8,
@@ -434,7 +437,8 @@ impl Table {
             }
         }
         let room = room.clamp(0.1, 1.0);
-        let needed: f64 = longest.iter().map(|l| *l as f64 + 1.0 + beside).sum::<f64>() / letters.max(1.0);
+        // No column is given less than four letters, below; so the table needs as much.
+        let needed: f64 = longest.iter().map(|l| (*l).max(4) as f64 + 1.0 + beside).sum::<f64>() / letters.max(1.0);
         let whole = match self.width {
             0 if needed <= room && !told => return Vec::new(),
             // As wide as what it holds needs, and no wider than its room.
@@ -1182,6 +1186,23 @@ mod tests {
         let blocks = vec![note("draft", "r1"), cites("r2"), note("k1", "r3"), note("quote", "r4")];
         doc.sections.push(Section { blocks, ..Default::default() });
         assert_eq!(doc.cited(), ["r2", "r4"]);
+    }
+
+    /// A small table whose columns are told their widths, as Word is, has room in each for the longest of its words: in
+    /// one with a column of three letters every column got less than it needs, and *High* was broken in two.
+    #[test]
+    fn no_column_that_is_told_its_width_is_narrower_than_what_it_holds() {
+        let cell =
+            |words: &str| Cell { content: vec![Block::paragraph(vec![fixtures::text(words)])], ..Default::default() };
+        let row = |words: [&str; 3]| words.map(cell).to_vec();
+        let table =
+            Table { rows: vec![row(["Month", "High", "Low"]), row(["January", "3.4", "0.2"])], ..Default::default() };
+        let (letters, beside) = (80.0, 2.5);
+        let widths = table.widths(1.0, letters, beside, true);
+        let has: Vec<f64> = widths.iter().map(|w| w * letters - beside).collect();
+        // A capital is as wide as one letter and a half.
+        assert!(has[0] >= 7.5 && has[1] >= 4.5 && has[2] >= 3.5, "{has:?}");
+        assert!(widths.iter().sum::<f64>() < 0.35, "and the table no wider than it needs: {widths:?}");
     }
 
     #[test]
