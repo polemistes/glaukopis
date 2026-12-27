@@ -19,7 +19,7 @@ core-lookup-thanks-arxiv = Takk til arXiv for at vi kan bruke det åpne grensesn
 core-lookup-thanks-sikt = Inneholder poster fra bibliotekkatalogen til Sikt, tilgjengeliggjort under norsk lisens for offentlige data (NLOD).
 core-lookup-crossref-for-book = Crossref, for boken
 
-## En tjeneste som ikke svarte som den skulle. Vises etter «nettverket: ».
+## En tjeneste som ikke svarte som den skulle.
 
 core-lookup-unreadable = { $service } svarte med noe som ikke kunne leses
 core-lookup-not-preprints = { $service } svarte med noe som ikke er en liste over forhåndstrykk

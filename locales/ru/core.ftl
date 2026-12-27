@@ -5,7 +5,6 @@
 
 error-parse = не удалось прочитать { $path }: { $message }
 error-not-found = не найдено: { $what }
-error-network = сеть: { $message }
 
 ## The programs the application works with: Pandoc, Typst, Tesseract.
 
@@ -35,12 +34,11 @@ io-backing-up = резервная копия { $path }
 io-storing = сохранение { $path } в хранилище
 io-no-directory = у { $path } нет папки
 
-## The network. Shown after "network: ".
+## The network.
 
 network-timeout = { $host } не ответил вовремя
 network-host-not-found = { $host } не найден; есть ли подключение к сети?
 network-unreachable = { $host } недоступен
-network-unreachable-because = { $host } недоступен: { $error }
 network-nothing-there = у { $host } по этому адресу ничего нет
 network-wait = { $host } просит подождать, прежде чем спрашивать снова
 network-status = { $host } ответил ошибкой ({ $status })

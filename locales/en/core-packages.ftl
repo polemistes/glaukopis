@@ -10,8 +10,7 @@ core-packages-nothing = There is no dictionary of spelling (an .aff and a .dic f
 # $name is the name a package would give its files.
 core-packages-bad-name = “{ $name }” cannot be the name of a language: a name is of letters, digits, _ and -, and begins with a language, such as nb_NO or nor.
 core-packages-empty = “{ $file }” is empty.
-# $url is the address; $message what went wrong.
-core-packages-fetch-failed = { $url } could not be fetched: { $message }
+# $url is the address; $status the number the server answered with.
 core-packages-fetch-status = { $url } could not be fetched: the server answered { $status }.
 # $server is the address of the server, or the folder.
 core-packages-index = What { $server } offers cannot be read: { $message }

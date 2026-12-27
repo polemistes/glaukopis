@@ -5,7 +5,6 @@
 
 error-parse = { $path } पढ़ा नहीं जा सका: { $message }
 error-not-found = नहीं मिला: { $what }
-error-network = नेटवर्क: { $message }
 
 ## The programs the application works with: Pandoc, Typst, Tesseract.
 
@@ -35,12 +34,11 @@ io-backing-up = { $path } की प्रति सुरक्षित कर
 io-storing = { $path } सहेजते हुए
 io-no-directory = { $path } का कोई फ़ोल्डर नहीं है
 
-## The network. Shown after "network: ".
+## The network.
 
 network-timeout = { $host } ने समय रहते उत्तर नहीं दिया
 network-host-not-found = { $host } मिल नहीं सका; क्या नेटवर्क से जुड़ाव है?
 network-unreachable = { $host } तक पहुँचा नहीं जा सका
-network-unreachable-because = { $host } तक पहुँचा नहीं जा सका: { $error }
 network-nothing-there = { $host } पर उस पते पर कुछ नहीं है
 network-wait = { $host } कहता है कि फिर पूछने से पहले रुकें
 network-status = { $host } ने त्रुटि के साथ उत्तर दिया ({ $status })

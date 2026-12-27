@@ -11,7 +11,6 @@ core-packages-nothing = Det finns ingen ordlista för stavning (en .aff- och en 
 core-packages-bad-name = ”{ $name }” kan inte vara namnet på ett språk: ett namn består av bokstäver, siffror, _ och -, och börjar med ett språk, som sv_SE eller swe.
 core-packages-empty = ”{ $file }” är tom.
 # $url is the address; $message what went wrong.
-core-packages-fetch-failed = { $url } kunde inte hämtas: { $message }
 core-packages-fetch-status = { $url } kunde inte hämtas: servern svarade { $status }.
 # $server is the address of the server, or the folder.
 core-packages-index = Det som { $server } erbjuder kan inte läsas: { $message }

@@ -11,7 +11,6 @@ core-packages-nothing = Der er hverken en ordbog til stavning (en .aff- og en .d
 core-packages-bad-name = »{ $name }« kan ikke være navnet på et sprog: et navn består af bogstaver, cifre, _ og - og begynder med et sprog, såsom da_DK eller dan.
 core-packages-empty = »{ $file }« er tom.
 # $url is the address; $message what went wrong.
-core-packages-fetch-failed = { $url } kunne ikke hentes: { $message }
 core-packages-fetch-status = { $url } kunne ikke hentes: serveren svarede { $status }.
 # $server is the address of the server, or the folder.
 core-packages-index = Det, { $server } tilbyder, kan ikke læses: { $message }

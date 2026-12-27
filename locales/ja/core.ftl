@@ -5,7 +5,6 @@
 
 error-parse = { $path }を読み取れませんでした：{ $message }
 error-not-found = 見つかりません：{ $what }
-error-network = ネットワーク：{ $message }
 
 ## アプリケーションが連携するプログラム：Pandoc、Typst、Tesseract。
 
@@ -51,7 +50,6 @@ core-set-aside = { $path }を読み込めなかったため、同じフォルダ
 network-timeout = { $host }から時間内に応答がありませんでした
 network-host-not-found = { $host }が見つかりません。ネットワークに接続していますか？
 network-unreachable = { $host }に接続できませんでした
-network-unreachable-because = { $host }に接続できませんでした：{ $error }
 network-nothing-there = { $host }のそのアドレスには何もありません
 network-wait = { $host }から、しばらく待ってから再度問い合わせるよう求められました
 network-status = { $host }がエラーを返しました（{ $status }）

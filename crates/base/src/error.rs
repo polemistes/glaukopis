@@ -34,7 +34,15 @@ pub enum Error {
         message: String,
     },
 
+    /// A server or a service was asked, and the asking or the answer failed.
     Network(String),
+
+    /// A server or a service could not be reached. `why` is what the system or the library of the
+    /// network said of it, which goes into the log and is not told the writer.
+    Unreached {
+        host: String,
+        why: String,
+    },
 
     /// A server of ours has said no. The kind is the one the server names.
     Refused {
@@ -56,7 +64,8 @@ impl fmt::Display for Error {
             Error::Program { program, message } => {
                 f.write_str(&tr!("program-failed", program = program, message = message))
             }
-            Error::Network(message) => f.write_str(&tr!("error-network", message = message)),
+            Error::Network(message) => f.write_str(message),
+            Error::Unreached { host, .. } => f.write_str(&tr!("network-unreachable", host = host)),
             Error::Json(error) => write!(f, "{error}"),
         }
     }
@@ -91,6 +100,19 @@ impl Error {
         Error::NotFound(what.into())
     }
 
+    /// Whether it is the network's, or of a server or a service that was asked.
+    pub fn of_the_network(&self) -> bool {
+        matches!(self, Error::Network(_) | Error::Unreached { .. })
+    }
+
+    /// What the log is told of it: as it is said, and what the system said where that is not told the writer.
+    pub fn for_the_log(&self) -> String {
+        match self {
+            Error::Unreached { why, .. } => format!("{self}: {why}"),
+            other => other.to_string(),
+        }
+    }
+
     /// A short machine-readable name, sent to the interface with the message.
     pub fn kind(&self) -> &'static str {
         match self {
@@ -100,7 +122,7 @@ impl Error {
             Error::NotFound(_) => "not-found",
             Error::MissingProgram { .. } => "missing-program",
             Error::Program { .. } => "program",
-            Error::Network(_) => "network",
+            Error::Network(_) | Error::Unreached { .. } => "network",
             Error::Refused { kind, .. } => kind,
             Error::Json(_) => "json",
         }

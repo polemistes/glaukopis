@@ -5,7 +5,6 @@
 
 error-parse = nije bilo moguće pročitati { $path }: { $message }
 error-not-found = nije pronađeno: { $what }
-error-network = mreža: { $message }
 
 ## The programs the application works with: Pandoc, Typst, Tesseract.
 
@@ -35,12 +34,11 @@ io-backing-up = izrada sigurnosne kopije { $path }
 io-storing = spremanje { $path }
 io-no-directory = { $path } nema folder
 
-## The network. Shown after "network: ".
+## The network.
 
 network-timeout = { $host } nije odgovorio na vrijeme
 network-host-not-found = { $host } nije bilo moguće pronaći; ima li veze s mrežom?
 network-unreachable = { $host } nije dostupan
-network-unreachable-because = { $host } nije dostupan: { $error }
 network-nothing-there = { $host } nema ništa na toj adresi
 network-wait = { $host } traži da pričekamo prije ponovnog upita
 network-status = { $host } je odgovorio greškom ({ $status })

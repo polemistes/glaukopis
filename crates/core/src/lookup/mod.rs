@@ -180,7 +180,11 @@ fn alone(service: &str, answer: Result<Vec<Hit>>) -> Result<Outcome> {
     match answer {
         Ok(hits) => Ok(Outcome { hits, failures: Vec::new() }),
         Err(Error::NotFound(_)) => Ok(Outcome::default()),
-        Err(e) => Err(Error::Network(failure(service, &e))),
+        Err(e) => {
+            let mut failures = Failures::default();
+            failures.add(service, &e);
+            Err(failures.error())
+        }
     }
 }
 
@@ -230,24 +234,24 @@ fn by_isbn(client: &Client, isbn: &str) -> Result<Outcome> {
     }
     drop(tell);
     let mut answers: Vec<Option<Result<Vec<Hit>>>> = catalogues.iter().map(|_| None).collect();
-    let mut failures = Vec::new();
+    let mut failures = Failures::default();
     let mut settled = 0;
     while let Ok((i, answer)) = told.recv() {
         answers[i] = Some(answer);
         // Those whose turn it is, in order, as far as they have answered.
         while let Some(Some(answer)) = answers.get_mut(settled).map(Option::take) {
             match answer {
-                Ok(hits) if !hits.is_empty() => return Ok(Outcome { hits, failures }),
+                Ok(hits) if !hits.is_empty() => return Ok(Outcome { hits, failures: failures.said() }),
                 Ok(_) => {}
-                Err(e) => failures.push(failure(&(catalogues[settled].name)(), &e)),
+                Err(e) => failures.add(&(catalogues[settled].name)(), &e),
             }
             settled += 1;
         }
     }
     if failures.len() == catalogues.len() {
-        return Err(Error::Network(failures.join(" ")));
+        return Err(failures.error());
     }
-    Ok(Outcome { hits: Vec::new(), failures })
+    Ok(Outcome { hits: Vec::new(), failures: failures.said() })
 }
 
 fn by_words(client: &Client, text: &str, scope: Scope) -> Result<Outcome> {
@@ -283,23 +287,23 @@ fn by_words(client: &Client, text: &str, scope: Scope) -> Result<Outcome> {
         (answers, crossref)
     });
     let mut hits: Vec<Hit> = Vec::new();
-    let mut failures = Vec::new();
+    let mut failures = Failures::default();
     for (catalogue, answer) in from_catalogues {
         match answer {
             Ok(found) => hits.extend(found),
-            Err(e) => failures.push(failure(&(catalogue.name)(), &e)),
+            Err(e) => failures.add(&(catalogue.name)(), &e),
         }
     }
     match from_crossref {
         // Crossref answers with ten records whatever is asked.
         Some(Ok(found)) => hits.extend(found.into_iter().filter(|h| agreement(h, &words) >= 0.5)),
-        Some(Err(e)) => failures.push(failure(crossref::SOURCE, &e)),
+        Some(Err(e)) => failures.add(crossref::SOURCE, &e),
         None => {}
     }
     if hits.is_empty() && failures.len() == asked {
-        return Err(Error::Network(failures.join(" ")));
+        return Err(failures.error());
     }
-    Ok(Outcome { hits: in_order(hits, &words), failures })
+    Ok(Outcome { hits: in_order(hits, &words), failures: failures.said() })
 }
 
 /// The words of a text that are worth searching for: without the small
@@ -346,21 +350,21 @@ pub fn by_page(client: &Client, page: &str) -> Result<Outcome> {
         (answers, crossref)
     });
     let mut hits: Vec<Hit> = Vec::new();
-    let mut failures = Vec::new();
+    let mut failures = Failures::default();
     match from_crossref {
         Ok(found) => hits.extend(found),
-        Err(e) => failures.push(failure(crossref::SOURCE, &e)),
+        Err(e) => failures.add(crossref::SOURCE, &e),
     }
     for (catalogue, answer) in from_catalogues {
         match answer {
             Ok(found) => hits.extend(found),
-            Err(e) => failures.push(failure(&(catalogue.name)(), &e)),
+            Err(e) => failures.add(&(catalogue.name)(), &e),
         }
     }
     if hits.is_empty() && failures.len() == catalogues.len() + 1 {
-        return Err(Error::Network(failures.join(" ")));
+        return Err(failures.error());
     }
-    Ok(Outcome { hits, failures })
+    Ok(Outcome { hits, failures: failures.said() })
 }
 
 /// How much of what was asked for a hit has: the part of the words that are
@@ -600,7 +604,6 @@ fn isbn(text: &str) -> Option<String> {
     meant.then_some(digits)
 }
 
-/// What went wrong at a service, in words for the user.
 /// What a service whose answer broke the reading of it failed with: said
 /// as an answer that could not be read, and with what broke in the log.
 fn broke(service: String, panic: &(dyn std::any::Any + Send)) -> Error {
@@ -613,12 +616,62 @@ fn broke(service: String, panic: &(dyn std::any::Any + Send)) -> Error {
     Error::Network(tr!("core-lookup-catalogue-unreadable"))
 }
 
-pub(crate) fn failure(service: &str, error: &Error) -> String {
-    let what = match error {
-        Error::Network(m) | Error::NotFound(m) | Error::Invalid(m) => m.clone(),
-        other => other.to_string(),
-    };
-    format!("{service}: {what}.")
+/// What went wrong at the services that were asked, in words for the user.
+/// Those that could not be reached are named together, each once, whatever
+/// the system said of each, which goes into the log.
+#[derive(Default)]
+pub(crate) struct Failures {
+    unreached: Vec<String>,
+    others: Vec<String>,
+}
+
+impl Failures {
+    pub(crate) fn add(&mut self, service: &str, error: &Error) {
+        match error {
+            Error::Unreached { .. } => {
+                tracing::warn!(service, error = error.for_the_log(), "a service could not be reached");
+                self.unreached.push(service.to_owned());
+            }
+            other => {
+                let said = match other {
+                    Error::NotFound(what) => what.clone(),
+                    other => other.to_string(),
+                };
+                // What is said may begin with who it is said of.
+                self.others.push(if said.starts_with(service) {
+                    format!("{said}.")
+                } else {
+                    format!("{service}: {said}.")
+                });
+            }
+        }
+    }
+
+    /// What is said of a service in a whole sentence, which names it.
+    pub(crate) fn add_said(&mut self, said: String) {
+        self.others.push(said);
+    }
+
+    /// How many services failed.
+    fn len(&self) -> usize {
+        self.unreached.len() + self.others.len()
+    }
+
+    /// A sentence of those that could not be reached, and one for each other.
+    pub(crate) fn said(self) -> Vec<String> {
+        let who = match self.unreached.as_slice() {
+            [] => None,
+            [one] => Some(one.clone()),
+            [others @ .., last] => Some(tr!("core-lookup-and", others = others.join(", "), last = last)),
+        };
+        let unreached = who.map(|who| format!("{}.", tr!("network-unreachable", host = who)));
+        unreached.into_iter().chain(self.others).collect()
+    }
+
+    /// All of it as one error, where nobody answered.
+    pub(crate) fn error(self) -> Error {
+        Error::Network(self.said().join(" "))
+    }
 }
 
 /// How XML from the network is read. PubMed's records name a DTD, which is
@@ -939,17 +992,27 @@ mod tests {
 
     #[test]
     fn failures_in_words() {
+        let away = |host: &str| Error::Unreached { host: host.into(), why: "Connection refused (os error 111)".into() };
+        let mut failures = Failures::default();
+        failures.add("doi.org", &away("doi.org"));
+        failures.add("K10plus", &Error::Network("sru.k10plus.de did not answer in time".into()));
+        failures.add("PubMed", &Error::Network("PubMed could not answer the question: Empty id list".into()));
+        failures.add("Crossref", &away("api.crossref.org"));
+        failures.add("DataCite", &away("data.crosscite.org"));
+        assert_eq!(failures.len(), 5);
+        // Those that could not be reached are named once, and nothing of what the system said.
         assert_eq!(
-            failure("K10plus", &Error::Network("sru.k10plus.de did not answer in time".into())),
-            "K10plus: sru.k10plus.de did not answer in time."
+            failures.said(),
+            [
+                "doi.org, Crossref and DataCite could not be reached.",
+                "K10plus: sru.k10plus.de did not answer in time.",
+                "PubMed could not answer the question: Empty id list.",
+            ]
         );
         let none: Result<Vec<Hit>> = Err(Error::not_found("nothing"));
         assert!(alone("arXiv", none).unwrap().hits.is_empty());
-        let failed: Result<Vec<Hit>> = Err(Error::Network("export.arxiv.org could not be reached".into()));
-        assert_eq!(
-            alone("arXiv", failed).unwrap_err().to_string(),
-            "network: arXiv: export.arxiv.org could not be reached."
-        );
+        let failed: Result<Vec<Hit>> = Err(away("export.arxiv.org"));
+        assert_eq!(alone("arXiv", failed).unwrap_err().to_string(), "arXiv could not be reached.");
     }
 
     #[test]

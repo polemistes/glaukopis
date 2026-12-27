@@ -20,7 +20,7 @@ core-lookup-thanks-sikt = Sadrži zapise iz knjižničnog kataloga Sikta, dostup
 # Crossref asked a second time, for the book a chapter is in.
 core-lookup-crossref-for-book = Crossref, za knjigu
 
-## A service that did not answer as it should. Shown after "network: ".
+## A service that did not answer as it should.
 
 core-lookup-unreadable = { $service } je odgovorio nečim što se ne može pročitati
 core-lookup-not-preprints = { $service } je odgovorio nečim što nije popis preprinta

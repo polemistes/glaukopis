@@ -5,7 +5,6 @@
 
 error-parse = { $path } পড়া গেল না: { $message }
 error-not-found = পাওয়া যায়নি: { $what }
-error-network = নেটওয়ার্ক: { $message }
 
 ## The programs the application works with: Pandoc, Typst, Tesseract.
 
@@ -35,12 +34,11 @@ io-backing-up = { $path }-এর ব্যাকআপ নেওয়া
 io-storing = { $path } রাখা
 io-no-directory = { $path }-এর কোনো ফোল্ডার নেই
 
-## The network. Shown after "network: ".
+## The network.
 
 network-timeout = { $host } সময়মতো উত্তর দিল না
 network-host-not-found = { $host } খুঁজে পাওয়া গেল না; নেটওয়ার্কের সংযোগ আছে কি?
 network-unreachable = { $host }-এ পৌঁছানো গেল না
-network-unreachable-because = { $host }-এ পৌঁছানো গেল না: { $error }
 network-nothing-there = { $host }-এর ওই ঠিকানায় কিছু নেই
 network-wait = { $host } আবার জিজ্ঞাসা করার আগে অপেক্ষা করতে বলছে
 network-status = { $host } একটি ত্রুটি দিয়ে উত্তর দিয়েছে ({ $status })

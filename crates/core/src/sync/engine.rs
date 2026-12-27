@@ -550,7 +550,7 @@ fn held<T>(lock: &Mutex<T>) -> MutexGuard<'_, T> {
 /// document of the home is in a later form than this version knows, which
 /// stops the synchronization on this device as a whole (`Sync::outdate`).
 fn ends_the_round(error: &Error) -> bool {
-    matches!(error, Error::Network(_)) || refused_entry(error) || of_a_later_form(error)
+    error.of_the_network() || refused_entry(error) || of_a_later_form(error)
 }
 
 /// A document of the home is in a later form than this version knows: as
@@ -1037,9 +1037,9 @@ impl Sync {
                 self.say(State::Outdated, Some(tr!("core-sync-update-needed")), false, Some(false));
             }
             // The server was not reached: whether what was written here waits for it is looked at on the disk.
-            Err(Error::Network(why)) => {
+            Err(error) if error.of_the_network() => {
                 let waiting = self.waits();
-                self.say(State::Offline, Some(sentence(&why)), false, Some(waiting));
+                self.say(State::Offline, Some(sentence(&error.to_string())), false, Some(waiting));
             }
             Err(error) => {
                 tracing::warn!(%error, "a round of the synchronization failed");
@@ -1056,7 +1056,7 @@ impl Sync {
     /// Whether anything was written.
     fn log_unreached(&self, failed: Option<&Error>) -> bool {
         let why = match failed {
-            Some(Error::Network(why)) => Some(why.clone()),
+            Some(error) if error.of_the_network() => Some(error.for_the_log()),
             _ => None,
         };
         let mut unreached = held(&self.unreached);
@@ -2692,10 +2692,7 @@ mod tests {
         {
             let sync = made(knows);
             assert_eq!(sync.status().state, State::Idle);
-            assert!(
-                sync.round().is_err_and(|error| matches!(error, Error::Network(_))),
-                "it asks, and nothing answers"
-            );
+            assert!(sync.round().is_err_and(|error| error.of_the_network()), "it asks, and nothing answers");
             assert_eq!(kept.noted::<Stopped>(OUTDATED), None, "what was kept of the stop is forgotten");
             // Until it meets a later form again.
             sync.outdate().unwrap();

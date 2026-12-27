@@ -5,7 +5,6 @@
 
 error-parse = 无法读取 { $path }：{ $message }
 error-not-found = 找不到：{ $what }
-error-network = 网络：{ $message }
 
 ## The programs the application works with: Pandoc, Typst, Tesseract.
 
@@ -35,12 +34,11 @@ io-backing-up = 备份 { $path }
 io-storing = 保存 { $path }
 io-no-directory = { $path } 没有所在的文件夹
 
-## The network. Shown after "network: ".
+## The network.
 
 network-timeout = { $host } 没有及时响应
 network-host-not-found = 找不到 { $host }；网络连接正常吗？
 network-unreachable = 无法连接 { $host }
-network-unreachable-because = 无法连接 { $host }：{ $error }
 network-nothing-there = { $host } 在该地址上什么也没有
 network-wait = { $host } 要求稍等后再请求
 network-status = { $host } 返回了错误（{ $status }）

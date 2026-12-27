@@ -5,7 +5,6 @@
 
 error-parse = nelze přečíst { $path }: { $message }
 error-not-found = nenalezeno: { $what }
-error-network = síť: { $message }
 
 ## The programs the application works with: Pandoc, Typst, Tesseract.
 
@@ -35,12 +34,11 @@ io-backing-up = zálohování { $path }
 io-storing = ukládání { $path }
 io-no-directory = { $path } nemá složku
 
-## The network. Shown after "network: ".
+## The network.
 
 network-timeout = { $host } neodpověděl včas
 network-host-not-found = { $host } nebyl nalezen; je počítač připojen k síti?
 network-unreachable = { $host } je nedostupný
-network-unreachable-because = { $host } je nedostupný: { $error }
 network-nothing-there = { $host } na této adrese nic nemá
 network-wait = { $host } žádá, abychom před dalším dotazem počkali
 network-status = { $host } odpověděl chybou ({ $status })

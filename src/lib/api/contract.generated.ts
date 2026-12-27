@@ -6434,7 +6434,7 @@ export const readOrg: projects.ReadOrg = {
 
 export const lookupFound: sources.Found = {
   "failures": [
-    "arXiv: export.arxiv.org could not be reached."
+    "arXiv could not be reached."
   ],
   "hits": [
     {

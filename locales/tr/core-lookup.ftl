@@ -20,7 +20,7 @@ core-lookup-thanks-sikt = Sikt kütüphane kataloğundan, Norveç Açık Kamu Ve
 # Crossref asked a second time, for the book a chapter is in.
 core-lookup-crossref-for-book = Crossref, kitap için
 
-## A service that did not answer as it should. Shown after "network: ".
+## A service that did not answer as it should.
 
 core-lookup-unreadable = { $service } okunamayan bir yanıt verdi
 core-lookup-not-preprints = { $service } ön baskı listesi olmayan bir yanıt verdi

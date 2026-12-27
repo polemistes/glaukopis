@@ -5,7 +5,6 @@
 
 error-parse = nu s-a putut citi { $path }: { $message }
 error-not-found = nu s-a găsit: { $what }
-error-network = rețea: { $message }
 
 ## The programs the application works with: Pandoc, Typst, Tesseract.
 
@@ -35,12 +34,11 @@ io-backing-up = la copierea de siguranță a { $path }
 io-storing = la păstrarea { $path }
 io-no-directory = { $path } nu are dosar
 
-## The network. Shown after "network: ".
+## The network.
 
 network-timeout = { $host } nu a răspuns la timp
 network-host-not-found = { $host } nu a putut fi găsit; există o legătură la rețea?
 network-unreachable = { $host } nu a putut fi atins
-network-unreachable-because = { $host } nu a putut fi atins: { $error }
 network-nothing-there = { $host } nu are nimic la acea adresă
 network-wait = { $host } ne cere să așteptăm înainte de a întreba din nou
 network-status = { $host } a răspuns cu o eroare ({ $status })

@@ -275,7 +275,7 @@ pub fn clear(home: &Home, doc: &HomeDoc, library: &HomeDoc, hashes: &BTreeSet<St
 
 /// Whether an error is the server's as a whole: not reached, or this device let in no more.
 fn of_the_server(error: &Error) -> bool {
-    matches!(error, Error::Network(_))
+    error.of_the_network()
         || matches!(error, Error::Refused { kind, .. } if matches!(*kind, "not-admitted" | "no-room" | "no-home" | "no-server"))
 }
 

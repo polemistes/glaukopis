@@ -561,17 +561,12 @@ pub(crate) fn get(server: &str, file: &str, limit: u64) -> Result<Vec<u8>> {
         .get(&url)
         .header("User-Agent", &crate::net::user_agent())
         .call()
-        .map_err(|e| Error::Network(tr!("core-packages-fetch-failed", url = &url, message = e.to_string())))?;
+        .map_err(|e| crate::net::failed(&url, &e))?;
     let status = response.status().as_u16();
     if status != 200 {
         return Err(Error::Network(tr!("core-packages-fetch-status", url = &url, status = status)));
     }
-    response
-        .body_mut()
-        .with_config()
-        .limit(limit)
-        .read_to_vec()
-        .map_err(|e| Error::Network(tr!("core-packages-fetch-failed", url = &url, message = e.to_string())))
+    response.body_mut().with_config().limit(limit).read_to_vec().map_err(|e| crate::net::failed(&url, &e))
 }
 
 /// What a server offers.

@@ -349,12 +349,9 @@ mod tests {
 
         // Sent with the status 200, and with the number of records given as 1.
         let e = records(samples::LOC_DIAGNOSTIC).unwrap_err();
-        assert_eq!(
-            e.to_string(),
-            "network: the catalogue could not answer the question: First record position out of range"
-        );
+        assert_eq!(e.to_string(), "the catalogue could not answer the question: First record position out of range");
         let e = records(samples::ALMA_INVALID).unwrap_err();
-        assert_eq!(e.to_string(), "network: the catalogue could not answer the question: Invalid query");
+        assert_eq!(e.to_string(), "the catalogue could not answer the question: Invalid query");
 
         for answer in ["", "Service unavailable", "<html><body>503</body></html>", "<searchRetrieveResponse>"] {
             assert!(records(answer).is_err(), "{answer}");

@@ -20,7 +20,7 @@ core-lookup-thanks-sikt = Innehåller poster från Sikts bibliotekskatalog, till
 # Crossref asked a second time, for the book a chapter is in.
 core-lookup-crossref-for-book = Crossref, om boken
 
-## A service that did not answer as it should. Shown after "network: ".
+## A service that did not answer as it should.
 
 core-lookup-unreadable = { $service } svarade med något som inte kunde läsas
 core-lookup-not-preprints = { $service } svarade med något som inte är en lista över preprints

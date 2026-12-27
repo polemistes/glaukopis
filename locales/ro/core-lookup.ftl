@@ -20,7 +20,7 @@ core-lookup-thanks-sikt = Cuprinde înregistrări din catalogul de bibliotecă a
 # Crossref asked a second time, for the book a chapter is in.
 core-lookup-crossref-for-book = Crossref, pentru carte
 
-## A service that did not answer as it should. Shown after "network: ".
+## A service that did not answer as it should.
 
 core-lookup-unreadable = { $service } a răspuns cu ceva ce nu s-a putut citi
 core-lookup-not-preprints = { $service } a răspuns cu ceva ce nu este o listă de preprinturi

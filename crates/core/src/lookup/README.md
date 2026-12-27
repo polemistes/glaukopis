@@ -17,6 +17,8 @@ for a file, and `found/` reads what Zotero wrote in a document by `csl.rs`.
 - One thing is asked at a time, through `net.rs`, which says who asks. arXiv once in three
   seconds. **Nothing about the writer is sent.**
 - What is mended in a way the writer should check is said in the remarks of the hit.
+- Who could not be reached is named once, all in one sentence, and what the system said of it is in
+  the log alone (`Failures`).
 - Nothing in an answer is taken for granted: a field may be missing, or of another shape.
 - A new service is tried out first, as those were (`docs/research/bibliographic-apis.md`).
 

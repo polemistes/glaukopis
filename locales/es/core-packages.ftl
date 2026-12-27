@@ -11,7 +11,6 @@ core-packages-nothing = En lo que se eligió no hay ningún diccionario de ortog
 core-packages-bad-name = «{ $name }» no puede ser el nombre de un idioma: un nombre se compone de letras, cifras, _ y -, y empieza por un idioma, como nb_NO o nor.
 core-packages-empty = «{ $file }» está vacío.
 # $url is the address; $message what went wrong.
-core-packages-fetch-failed = No se pudo obtener { $url }: { $message }
 core-packages-fetch-status = No se pudo obtener { $url }: el servidor respondió { $status }.
 # $server is the address of the server, or the folder.
 core-packages-index = No se puede leer lo que ofrece { $server }: { $message }

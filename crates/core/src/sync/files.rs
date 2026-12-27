@@ -477,11 +477,11 @@ pub fn bring(
             // As the network fails: the file's own failure, or the server
             // not reached? The home is asked how it stands, which is a
             // small thing to ask.
-            Err(Error::Network(why)) => {
+            Err(away) if away.of_the_network() => {
                 match home.holds_at_most() {
                     Err(error) if refused_entry(&error) => return Err(error),
                     // The server is not reached: the round ends.
-                    Err(Error::Network(_)) => return Err(Error::Network(why)),
+                    Err(error) if error.of_the_network() => return Err(away),
                     _ => {}
                 }
                 // The server answers: it was this file's own. Nothing as
@@ -493,8 +493,8 @@ pub fn bring(
                 // What goes the other way is not held back by it.
                 let times = told.failing.get(file.hash).map_or(0, |failing| failing.times) + 1;
                 let wait = passed_over(times);
-                tracing::warn!(hash = file.hash, way = ?file.way, %why, times, wait, "a file failed as the network fails while the server answers");
-                let said = failed(file, sentence(&why));
+                tracing::warn!(hash = file.hash, way = ?file.way, why = away.for_the_log(), times, wait, "a file failed as the network fails while the server answers");
+                let said = failed(file, sentence(&away.to_string()));
                 say(said.clone());
                 told.failing.insert(file.hash.to_owned(), Failing { times, again_at: look + 1 + wait, said });
                 done.again = true;
@@ -575,7 +575,7 @@ fn fetch(home: &Home, library: &Mutex<Library>, dir: &Path, hash: &str, limit: u
 /// Whether the server as a whole did not answer, or lets this computer in
 /// no more: what ends a round.
 fn of_the_server(error: &Error) -> bool {
-    matches!(error, Error::Network(_)) || refused_entry(error)
+    error.of_the_network() || refused_entry(error)
 }
 
 /// Whether the server lets this computer into its home no more.

@@ -11,7 +11,6 @@ core-packages-nothing = V tom, co bylo zvoleno, není slovník pravopisu (soubor
 core-packages-bad-name = „{ $name }“ nemůže být názvem jazyka: název se skládá z písmen, číslic, _ a - a začíná jazykem, například cs_CZ nebo ces.
 core-packages-empty = „{ $file }“ je prázdný.
 # $url is the address; $message what went wrong.
-core-packages-fetch-failed = { $url } nelze stáhnout: { $message }
 core-packages-fetch-status = { $url } nelze stáhnout: server odpověděl { $status }.
 # $server is the address of the server, or the folder.
 core-packages-index = Co nabízí { $server }, nelze přečíst: { $message }

@@ -14,7 +14,7 @@ impl From<glaukopis_core::Error> for CommandError {
         if matches!(error.kind(), "stopped" | "lacking") {
             tracing::debug!(%error, "a command was ended");
         } else {
-            tracing::warn!(%error, "command failed");
+            tracing::warn!(error = error.for_the_log(), "command failed");
         }
         CommandError { kind: error.kind(), message: error.to_string() }
     }

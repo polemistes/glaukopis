@@ -11,7 +11,6 @@ core-packages-nothing = 選んだものの中に、スペルチェックの辞�
 core-packages-bad-name = 「{ $name }」は言語の名前にできません。名前は英字、数字、_、-からなり、nb_NOやnorのように言語で始まります。
 core-packages-empty = 「{ $file }」は空です。
 # $url はアドレス。$message は何がうまくいかなかったか。
-core-packages-fetch-failed = { $url }を取得できませんでした：{ $message }
 core-packages-fetch-status = { $url }を取得できませんでした。サーバーの応答は{ $status }でした。
 # $server はサーバーのアドレス、またはフォルダー。
 core-packages-index = { $server }が提供するものを読み込めません：{ $message }

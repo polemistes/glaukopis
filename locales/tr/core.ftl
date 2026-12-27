@@ -5,7 +5,6 @@
 
 error-parse = { $path } okunamadı: { $message }
 error-not-found = bulunamadı: { $what }
-error-network = ağ: { $message }
 
 ## The programs the application works with: Pandoc, Typst, Tesseract.
 
@@ -35,12 +34,11 @@ io-backing-up = { $path } yedeklenirken
 io-storing = { $path } saklanırken
 io-no-directory = { $path } için bir klasör yok
 
-## The network. Shown after "network: ".
+## The network.
 
 network-timeout = { $host } zamanında yanıt vermedi
 network-host-not-found = { $host } bulunamadı; ağ bağlantısı var mı?
 network-unreachable = { $host } erişilemiyor
-network-unreachable-because = { $host } erişilemiyor: { $error }
 network-nothing-there = { $host } üzerinde o adreste bir şey yok
 network-wait = { $host } yeniden sormadan önce beklememizi istiyor
 network-status = { $host } bir hatayla yanıt verdi ({ $status })

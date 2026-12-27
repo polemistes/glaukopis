@@ -11,7 +11,6 @@ core-packages-nothing = In wat is gekozen, zit geen spellingwoordenboek (een .af
 core-packages-bad-name = ‘{ $name }’ kan niet de naam van een taal zijn: een naam bestaat uit letters, cijfers, _ en -, en begint met een taal, zoals nl_NL of nld.
 core-packages-empty = ‘{ $file }’ is leeg.
 # $url is the address; $message what went wrong.
-core-packages-fetch-failed = { $url } kon niet worden opgehaald: { $message }
 core-packages-fetch-status = { $url } kon niet worden opgehaald: de server antwoordde { $status }.
 # $server is the address of the server, or the folder.
 core-packages-index = Wat { $server } aanbiedt, kan niet worden gelezen: { $message }

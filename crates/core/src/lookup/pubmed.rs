@@ -289,7 +289,7 @@ mod tests {
         assert!(hits("<PubmedArticleSet><PubmedBookArticle/></PubmedArticleSet>").is_err());
         assert_eq!(
             hits("<eFetchResult><ERROR>Empty id list</ERROR></eFetchResult>").unwrap_err().to_string(),
-            "network: PubMed could not answer the question: Empty id list"
+            "PubMed could not answer the question: Empty id list"
         );
         for answer in ["", "{\"error\":\"API rate limit exceeded\"}", "<html/>"] {
             assert!(hits(answer).is_err(), "{answer}");

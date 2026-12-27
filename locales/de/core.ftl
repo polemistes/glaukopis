@@ -5,7 +5,6 @@
 
 error-parse = { $path } konnte nicht gelesen werden: { $message }
 error-not-found = nicht gefunden: { $what }
-error-network = Netzwerk: { $message }
 
 ## The programs the application works with: Pandoc, Typst, Tesseract.
 
@@ -46,12 +45,11 @@ io-not-an-archive = { $path } ist kein Zip-Archiv: { $error }
 # $path is where the file was; $aside the name it has now, in the same folder; $cause what was wrong with it.
 core-set-aside = { $path } konnte nicht gelesen werden und ist als { $aside } im selben Ordner beiseitegelegt; Glaukopis macht ohne das weiter, was darin stand. Was nicht stimmte: { $cause }
 
-## The network. Shown after "network: ".
+## The network.
 
 network-timeout = { $host } hat nicht rechtzeitig geantwortet
 network-host-not-found = { $host } wurde nicht gefunden; besteht eine Verbindung zum Netzwerk?
 network-unreachable = { $host } war nicht zu erreichen
-network-unreachable-because = { $host } war nicht zu erreichen: { $error }
 network-nothing-there = { $host } hat unter dieser Adresse nichts
 network-wait = { $host } bittet uns zu warten, bevor wir wieder fragen
 network-status = { $host } hat mit einem Fehler geantwortet ({ $status })

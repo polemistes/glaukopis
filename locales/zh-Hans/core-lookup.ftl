@@ -20,7 +20,7 @@ core-lookup-thanks-sikt = 包含来自 Sikt 图书馆目录的记录，依据挪
 # Crossref asked a second time, for the book a chapter is in.
 core-lookup-crossref-for-book = Crossref（图书）
 
-## A service that did not answer as it should. Shown after "network: ".
+## A service that did not answer as it should.
 
 core-lookup-unreadable = { $service } 返回了无法读取的内容
 core-lookup-not-preprints = { $service } 返回的不是预印本列表

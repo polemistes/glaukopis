@@ -386,7 +386,7 @@ fn what_is_sent_is_what_the_interface_declares() {
             summary: lite.clone(),
             known: Some(work.id.clone()),
         }],
-        failures: vec!["arXiv: export.arxiv.org could not be reached.".into()],
+        failures: vec!["arXiv could not be reached.".into()],
     };
     let acknowledgements: Vec<crate::commands::sources::Acknowledgement> = glaukopis_core::lookup::acknowledgements()
         .into_iter()

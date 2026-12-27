@@ -20,7 +20,7 @@ core-lookup-thanks-sikt = Περιέχει εγγραφές από τον κατ
 # Crossref asked a second time, for the book a chapter is in.
 core-lookup-crossref-for-book = Crossref, για το βιβλίο
 
-## A service that did not answer as it should. Shown after "network: ".
+## A service that did not answer as it should.
 
 core-lookup-unreadable = το { $service } απάντησε με κάτι που δεν διαβάζεται
 core-lookup-not-preprints = το { $service } απάντησε με κάτι που δεν είναι κατάλογος προδημοσιεύσεων

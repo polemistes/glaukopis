@@ -22,7 +22,7 @@ use crate::tr;
 use crate::written::identifiers::isbn;
 
 use super::csl::{self, Converted};
-use super::{Hit, Outcome, failure, text, xml_child as child, xml_child_text as child_text, xml_text as text_within};
+use super::{Failures, Hit, Outcome, text, xml_child as child, xml_child_text as child_text, xml_text as text_within};
 
 const CSL_JSON: &str = "application/vnd.citationstyles.csl+json";
 const UNIXREF: &str = "application/vnd.crossref.unixref+xml";
@@ -68,7 +68,7 @@ pub(crate) fn addresses(doi: &str) -> [(&'static str, String); 3] {
 }
 
 pub(crate) fn lookup(client: &Client, doi: &str) -> Result<Outcome> {
-    let mut failures = Vec::new();
+    let mut failures = Failures::default();
     let mut found = None;
     let mut denied = 0;
     let addresses = addresses(doi);
@@ -82,25 +82,25 @@ pub(crate) fn lookup(client: &Client, doi: &str) -> Result<Outcome> {
             // does not know it leaves the other agency to ask.
             Ok(Answer::Nothing) if *service == "doi.org" => return Ok(Outcome::default()),
             Ok(Answer::Nothing) => denied += 1,
-            Err(e) => failures.push(failure(service, &e)),
+            Err(e) => failures.add(service, &e),
         }
     }
     let Some((service, url, body)) = found else {
         if denied > 0 {
-            return Ok(Outcome { hits: Vec::new(), failures });
+            return Ok(Outcome { hits: Vec::new(), failures: failures.said() });
         }
-        return Err(Error::Network(failures.join(" ")));
+        return Err(failures.error());
     };
 
     let record: Value = match serde_json::from_str(&body) {
         Ok(v) => v,
         Err(_) => {
-            failures.push(tr!("core-lookup-not-a-record", service = service));
-            return Err(Error::Network(failures.join(" ")));
+            failures.add_said(tr!("core-lookup-not-a-record", service = service));
+            return Err(failures.error());
         }
     };
     let Some(mut converted) = csl::convert(&record) else {
-        return Ok(Outcome { hits: Vec::new(), failures });
+        return Ok(Outcome { hits: Vec::new(), failures: failures.said() });
     };
 
     if converted.in_book && converted.agency == Some("Crossref") {
@@ -112,12 +112,15 @@ pub(crate) fn lookup(client: &Client, doi: &str) -> Result<Outcome> {
             }
             Ok(Answer::Nothing) => {}
             Err(e) => {
-                failures.push(failure(&tr!("core-lookup-crossref-for-book"), &e));
+                // That it could not be fetched is said of the hit; here is what else there is to say of it.
+                if !matches!(e, Error::Unreached { .. }) {
+                    failures.add(&tr!("core-lookup-crossref-for-book"), &e);
+                }
                 converted.remarks.push(tr!("core-lookup-book-not-fetched"));
             }
         }
     }
-    Ok(Outcome { hits: vec![hit(converted, service)], failures })
+    Ok(Outcome { hits: vec![hit(converted, service)], failures: failures.said() })
 }
 
 pub(crate) fn hit(converted: Converted, service: &str) -> Hit {

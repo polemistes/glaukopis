@@ -211,7 +211,7 @@ mod tests {
                      <summary>incorrect id format for 1</summary></entry></feed>";
         assert_eq!(
             hits(error, false).unwrap_err().to_string(),
-            "network: arXiv could not answer the question: incorrect id format for 1"
+            "arXiv could not answer the question: incorrect id format for 1"
         );
     }
 

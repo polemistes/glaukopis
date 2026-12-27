@@ -11,7 +11,6 @@ core-packages-nothing = U onome što je odabrano nema ni rječnika za pravopis (
 core-packages-bad-name = „{ $name }” ne može biti naziv jezika: naziv se sastoji od slova, znamenki, _ i -, a počinje jezikom, kao nb_NO ili nor.
 core-packages-empty = „{ $file }” je prazna.
 # $url is the address; $message what went wrong.
-core-packages-fetch-failed = { $url } nije bilo moguće dohvatiti: { $message }
 core-packages-fetch-status = { $url } nije bilo moguće dohvatiti: poslužitelj je odgovorio { $status }.
 # $server is the address of the server, or the folder.
 core-packages-index = Ne može se pročitati što { $server } nudi: { $message }

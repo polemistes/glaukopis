@@ -20,8 +20,10 @@ core-lookup-thanks-sikt = Contains records from the library catalogue of Sikt, m
 # Crossref asked a second time, for the book a chapter is in.
 core-lookup-crossref-for-book = Crossref, for the book
 
-## A service that did not answer as it should. Shown after "network: ".
+## A service that did not answer as it should.
 
+# Several services that could not be reached, in what says so: “doi.org, Crossref and DataCite could not be reached.” $others is one or more, with commas between them.
+core-lookup-and = { $others } and { $last }
 core-lookup-unreadable = { $service } answered with something that could not be read
 core-lookup-not-preprints = { $service } answered with something that is not a list of preprints
 core-lookup-not-articles = { $service } answered with something that is not a list of articles

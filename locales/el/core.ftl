@@ -5,7 +5,6 @@
 
 error-parse = δεν διαβάζεται το { $path }: { $message }
 error-not-found = δεν βρέθηκε: { $what }
-error-network = δίκτυο: { $message }
 
 ## The programs the application works with: Pandoc, Typst, Tesseract.
 
@@ -35,12 +34,11 @@ io-backing-up = δημιουργία αντιγράφου ασφαλείας τ�
 io-storing = αποθήκευση του { $path }
 io-no-directory = το { $path } δεν έχει φάκελο
 
-## The network. Shown after "network: ".
+## The network.
 
 network-timeout = το { $host } δεν απάντησε εγκαίρως
 network-host-not-found = το { $host } δεν βρέθηκε· υπάρχει σύνδεση με το δίκτυο;
 network-unreachable = δεν υπάρχει πρόσβαση στο { $host }
-network-unreachable-because = δεν υπάρχει πρόσβαση στο { $host }: { $error }
 network-nothing-there = το { $host } δεν έχει τίποτα σε αυτή τη διεύθυνση
 network-wait = το { $host } μας ζητά να περιμένουμε πριν ξαναρωτήσουμε
 network-status = το { $host } απάντησε με σφάλμα ({ $status })

@@ -5,7 +5,6 @@
 
 error-parse = kunde inte läsa { $path }: { $message }
 error-not-found = hittades inte: { $what }
-error-network = nätverket: { $message }
 
 ## The programs the application works with: Pandoc, Typst, Tesseract.
 
@@ -46,12 +45,11 @@ io-not-an-archive = { $path } är inte ett zip-arkiv: { $error }
 # $path is where the file was; $aside the name it has now, in the same folder; $cause what was wrong with it.
 core-set-aside = { $path } kunde inte läsas, och har lagts undan som { $aside } i samma mapp; Glaukopis fortsätter utan det som stod i den. Det som var fel: { $cause }
 
-## The network. Shown after "network: ".
+## The network.
 
 network-timeout = { $host } svarade inte i tid
 network-host-not-found = { $host } kunde inte hittas; finns det någon förbindelse med nätet?
 network-unreachable = { $host } kunde inte nås
-network-unreachable-because = { $host } kunde inte nås: { $error }
 network-nothing-there = { $host } har inget på den adressen
 network-wait = { $host } ber oss vänta innan vi frågar igen
 network-status = { $host } svarade med ett fel ({ $status })

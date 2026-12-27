@@ -204,9 +204,9 @@ impl Client {
             .header("User-Agent", &self.user_agent)
             .header("Authorization", &format!("Bearer {bearer}"))
             .call()
-            .map_err(|e| Error::Network(describe(url, &e)))?;
+            .map_err(|e| failed(url, &e))?;
         let status = response.status().as_u16();
-        let body = bounded(response.body_mut(), limit).map_err(|e| Error::Network(describe(url, &e)))?;
+        let body = bounded(response.body_mut(), limit).map_err(|e| failed(url, &e))?;
         Ok(Bytes { status, body })
     }
 
@@ -219,9 +219,9 @@ impl Client {
             .header("Authorization", &format!("Bearer {bearer}"))
             .header("Content-Type", "application/octet-stream")
             .send(content)
-            .map_err(|e| Error::Network(describe(url, &e)))?;
+            .map_err(|e| failed(url, &e))?;
         let status = response.status().as_u16();
-        let body = bounded(response.body_mut(), 1024 * 1024).map_err(|e| Error::Network(describe(url, &e)))?;
+        let body = bounded(response.body_mut(), 1024 * 1024).map_err(|e| failed(url, &e))?;
         Ok(Bytes { status, body })
     }
 
@@ -237,9 +237,9 @@ impl Client {
             .header("Authorization", &format!("Bearer {bearer}"))
             .header("Content-Type", "application/octet-stream")
             .send(file)
-            .map_err(|e| Error::Network(describe(url, &e)))?;
+            .map_err(|e| failed(url, &e))?;
         let status = response.status().as_u16();
-        let body = bounded(response.body_mut(), 1024 * 1024).map_err(|e| Error::Network(describe(url, &e)))?;
+        let body = bounded(response.body_mut(), 1024 * 1024).map_err(|e| failed(url, &e))?;
         Ok(Bytes { status, body })
     }
 
@@ -255,10 +255,10 @@ impl Client {
             .header("User-Agent", &self.user_agent)
             .header("Authorization", &format!("Bearer {bearer}"))
             .call()
-            .map_err(|e| Error::Network(describe(url, &e)))?;
+            .map_err(|e| failed(url, &e))?;
         let status = response.status().as_u16();
         if !(200..300).contains(&status) {
-            let body = bounded(response.body_mut(), 1024 * 1024).map_err(|e| Error::Network(describe(url, &e)))?;
+            let body = bounded(response.body_mut(), 1024 * 1024).map_err(|e| failed(url, &e))?;
             return Ok(Bytes { status, body });
         }
         // The library of the network refuses to read on once its limit is
@@ -271,8 +271,8 @@ impl Client {
             let read = reader.read(&mut piece).map_err(|e| {
                 // What the library of the network found wrong comes wrapped in an error of reading.
                 match e.into_inner().map(|inner| inner.downcast::<ureq::Error>()) {
-                    Some(Ok(error)) => Error::Network(describe(url, &error)),
-                    Some(Err(other)) => Error::Network(describe(url, &ureq::Error::Io(std::io::Error::other(other)))),
+                    Some(Ok(error)) => failed(url, &error),
+                    Some(Err(other)) => failed(url, &ureq::Error::Io(std::io::Error::other(other))),
                     None => Error::Network(tr!("network-stalled", host = host(url))),
                 }
             })?;
@@ -300,9 +300,9 @@ impl Client {
             .header("Authorization", &format!("Bearer {bearer}"))
             .header("Content-Type", "application/octet-stream")
             .send(content)
-            .map_err(|e| Error::Network(describe(url, &e)))?;
+            .map_err(|e| failed(url, &e))?;
         let status = response.status().as_u16();
-        let body = bounded(response.body_mut(), limit).map_err(|e| Error::Network(describe(url, &e)))?;
+        let body = bounded(response.body_mut(), limit).map_err(|e| failed(url, &e))?;
         Ok(Bytes { status, body })
     }
 
@@ -351,7 +351,7 @@ impl Client {
         }
         let mut response = match request.call() {
             Ok(r) => r,
-            Err(e) => return (Err(Error::Network(describe(url, &e))), None),
+            Err(e) => return (Err(failed(url, &e)), None),
         };
         let status = response.status().as_u16();
         let header = |name: &str| response.headers().get(name).and_then(|v| v.to_str().ok()).map(str::to_owned);
@@ -392,7 +392,7 @@ impl Client {
             }
             other => return Err(Error::invalid(tr!("network-method", method = other))),
         };
-        let mut response = result.map_err(|e| Error::Network(describe(url, &e)))?;
+        let mut response = result.map_err(|e| failed(url, &e))?;
         let status = response.status().as_u16();
         let content_type =
             response.headers().get("content-type").and_then(|v| v.to_str().ok()).unwrap_or("").to_owned();
@@ -430,12 +430,33 @@ fn bounded(body: &mut ureq::Body, limit: u64) -> std::result::Result<Vec<u8>, ur
 
 /// As `bounded`, for an answer of text.
 fn bounded_text(body: &mut ureq::Body, limit: u64, url: &str) -> Result<String> {
-    let bytes = bounded(body, limit).map_err(|e| Error::Network(describe(url, &e)))?;
+    let bytes = bounded(body, limit).map_err(|e| failed(url, &e))?;
     String::from_utf8(bytes).map_err(|_| Error::Network(tr!("network-not-understood", host = host(url))))
 }
 
 pub fn host(url: &str) -> String {
     url.split("://").nth(1).unwrap_or(url).split(['/', '?']).next().unwrap_or(url).to_owned()
+}
+
+/// What an asking that failed failed with. Whoever is asked and cannot be
+/// reached is told from all else that may go wrong. A name that nobody has
+/// is most often one that was mistyped, and is told so; but the services are
+/// asked by names that are known, so of those it is the connection.
+pub(crate) fn failed(url: &str, error: &ureq::Error) -> Error {
+    use ureq::Timeout;
+    let unreached = match error {
+        ureq::Error::Io(_)
+        | ureq::Error::ConnectionFailed
+        | ureq::Error::ConnectProxyFailed(_)
+        | ureq::Error::Timeout(Timeout::Resolve | Timeout::Connect) => true,
+        ureq::Error::HostNotFound => service_of(url).is_some(),
+        _ => false,
+    };
+    if unreached {
+        Error::Unreached { host: host(url), why: error.to_string() }
+    } else {
+        Error::Network(describe(url, error))
+    }
 }
 
 /// What went wrong, in the words of the interface. What the library of the
@@ -446,8 +467,6 @@ fn describe(url: &str, error: &ureq::Error) -> String {
     match error {
         ureq::Error::Timeout(_) => return tr!("network-timeout", host = host),
         ureq::Error::HostNotFound => return tr!("network-host-not-found", host = host),
-        ureq::Error::ConnectionFailed => return tr!("network-unreachable", host = host),
-        ureq::Error::Io(e) => return tr!("network-unreachable-because", host = host, error = e.to_string()),
         _ => {}
     }
     tracing::warn!(%host, %error, "a question over the network failed");
@@ -597,6 +616,23 @@ mod tests {
         assert_eq!(encode("Nagy, Best of the Achaeans"), "Nagy%2C%20Best%20of%20the%20Achaeans");
         assert_eq!(encode("μῆνις"), "%CE%BC%E1%BF%86%CE%BD%CE%B9%CF%82");
         assert_eq!(host("https://api.crossref.org/works?query=x"), "api.crossref.org");
+    }
+
+    #[test]
+    fn who_cannot_be_reached_is_said_without_what_the_system_says_of_it() {
+        // Nothing listens on a port that was let go of.
+        let port = std::net::TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port();
+        let error = Client::new().send("GET", &format!("http://127.0.0.1:{port}/"), None, None).err().unwrap();
+        assert_eq!(error.to_string(), format!("127.0.0.1:{port} could not be reached"));
+        assert!(error.of_the_network() && error.kind() == "network");
+        let Error::Unreached { why, .. } = &error else { panic!("{error:?}") };
+        assert!(!why.is_empty() && error.for_the_log().ends_with(why.as_str()), "which the log is told");
+
+        // A name nobody has: mistyped, where the writer gave it, and the connection, where it is a service's.
+        let typed = failed("https://glaukopis.example.org/", &ureq::Error::HostNotFound);
+        assert!(typed.to_string().contains("could not be found"), "{typed}");
+        let service = failed("https://doi.org/10.1/x", &ureq::Error::HostNotFound);
+        assert_eq!(service.to_string(), "doi.org could not be reached");
     }
 
     #[test]

@@ -5,7 +5,6 @@
 
 error-parse = nie udało się odczytać { $path }: { $message }
 error-not-found = nie znaleziono: { $what }
-error-network = sieć: { $message }
 
 ## The programs the application works with: Pandoc, Typst, Tesseract.
 
@@ -35,12 +34,11 @@ io-backing-up = tworzenie kopii zapasowej { $path }
 io-storing = zachowywanie { $path }
 io-no-directory = { $path } nie ma folderu nadrzędnego
 
-## The network. Shown after "network: ".
+## The network.
 
 network-timeout = { $host } nie odpowiedział na czas
 network-host-not-found = nie można znaleźć { $host }; czy jest połączenie z siecią?
 network-unreachable = { $host } jest nieosiągalny
-network-unreachable-because = { $host } jest nieosiągalny: { $error }
 network-nothing-there = { $host } nie ma nic pod tym adresem
 network-wait = { $host } prosi, by odczekać, zanim zapytamy znowu
 network-status = { $host } odpowiedział błędem ({ $status })

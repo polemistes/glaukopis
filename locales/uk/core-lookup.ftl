@@ -20,7 +20,7 @@ core-lookup-thanks-sikt = Містить записи з бібліотечно�
 # Crossref asked a second time, for the book a chapter is in.
 core-lookup-crossref-for-book = Crossref, щодо книжки
 
-## A service that did not answer as it should. Shown after "network: ".
+## A service that did not answer as it should.
 
 core-lookup-unreadable = { $service } відповів чимось, чого не вдалося прочитати
 core-lookup-not-preprints = { $service } відповів чимось, що не є списком препринтів

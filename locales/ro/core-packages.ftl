@@ -11,7 +11,6 @@ core-packages-nothing = În ce s-a ales nu există niciun dicționar de ortograf
 core-packages-bad-name = „{ $name }” nu poate fi numele unei limbi: un nume are litere, cifre, _ și - și începe cu o limbă, precum nb_NO sau nor.
 core-packages-empty = „{ $file }” este gol.
 # $url is the address; $message what went wrong.
-core-packages-fetch-failed = { $url } nu s-a putut descărca: { $message }
 core-packages-fetch-status = { $url } nu s-a putut descărca: serverul a răspuns { $status }.
 # $server is the address of the server, or the folder.
 core-packages-index = Ce oferă { $server } nu se poate citi: { $message }

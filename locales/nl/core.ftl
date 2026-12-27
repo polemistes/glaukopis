@@ -5,7 +5,6 @@
 
 error-parse = { $path } kon niet worden gelezen: { $message }
 error-not-found = niet gevonden: { $what }
-error-network = netwerk: { $message }
 
 ## The programs the application works with: Pandoc, Typst, Tesseract.
 
@@ -35,12 +34,11 @@ io-backing-up = het veiligstellen van { $path }
 io-storing = het opbergen van { $path }
 io-no-directory = { $path } heeft geen map
 
-## The network. Shown after "network: ".
+## The network.
 
 network-timeout = { $host } heeft niet op tijd geantwoord
 network-host-not-found = { $host } kon niet worden gevonden; is er verbinding met het netwerk?
 network-unreachable = { $host } kon niet worden bereikt
-network-unreachable-because = { $host } kon niet worden bereikt: { $error }
 network-nothing-there = { $host } heeft niets op dat adres
 network-wait = { $host } vraagt ons te wachten voordat we het opnieuw vragen
 network-status = { $host } antwoordde met een fout ({ $status })
