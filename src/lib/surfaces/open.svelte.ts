@@ -134,7 +134,11 @@ function letGo(id: string, now: Open): Promise<void> {
  * it over more than a moment.
  */
 export async function holdSurface(id: string): Promise<HeldSurface> {
-  const now = await opened(id);
+  return hold(id, await opened(id));
+}
+
+/** Holds a surface that is open. */
+function hold(id: string, now: Open): HeldSurface {
   now.holders++;
   clearTimeout(now.idle);
   let released = false;
@@ -147,6 +151,16 @@ export async function holdSurface(id: string): Promise<HeldSurface> {
       if (open.get(id) === now) letGoSoon(id, now);
     },
   };
+}
+
+/**
+ * Holds the surface open whose tree this is: for the view that has the tree
+ * alone, while it writes on it over more than a moment. The view may be left
+ * meanwhile. Nothing, where the tree is no surface that is open here.
+ */
+export function holdTree(project: Project): HeldSurface | null {
+  for (const [id, now] of open) if (now.project === project) return hold(id, now);
+  return null;
 }
 
 /**

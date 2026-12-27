@@ -87,6 +87,7 @@
   import { Heights } from './measured.svelte';
   import { KEYS, thingMenu } from './menu';
   import { cardsSource, type Sizing } from './model/source';
+  import { holdTree } from './open.svelte';
   import { broughtBy, carriedOf, makeOn, type Brought } from './taking';
 
   interface Props {
@@ -533,9 +534,11 @@
    * Makes on the surface a copy of what was brought, where it was let go:
    * on the ground in lines from there, into the card it was dropped in, or
    * gathered with the card it was dropped on. One step of undo; nothing is
-   * written where it came from.
+   * written where it came from. The surface is held open while what is
+   * brought is read: the writer may go to something else meanwhile.
    */
   async function take(brought: Brought, drop: Drop, point: Point) {
+    const held = holdTree(project);
     try {
       const carried = await carriedOf(brought);
       if (!carried.some((c) => c.elements.length)) return;
@@ -563,6 +566,8 @@
       focus();
     } catch (error) {
       notifyError(t('surface-not-taken'), error);
+    } finally {
+      held?.release();
     }
   }
 

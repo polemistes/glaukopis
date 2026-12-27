@@ -25,12 +25,27 @@ vi.mock('$lib/api/surfaces', async () => {
   return calls(theDisk);
 });
 
+/** What the reading of what is dropped waits for, where a test holds it back. */
+const reading = vi.hoisted(() => ({ until: Promise.resolve() }));
+vi.mock('./taking', async (original) => {
+  const taking = await original<typeof import('./taking')>();
+  return {
+    ...taking,
+    carriedOf: async (brought: Parameters<typeof taking.carriedOf>[0]) => {
+      await reading.until;
+      return taking.carriedOf(brought);
+    },
+  };
+});
+
 const { flushSync, mount, tick, unmount } = await import('svelte');
 const { theDisk: disk } = await import('./fixtures');
 const { t } = await import('$lib/i18n');
+const { Project } = await import('$lib/project/model/project.svelte');
 const { PROJECT } = await import('$lib/project/model/types');
+const { outsideDrop } = await import('$lib/ui/drag.svelte');
 const { surfaces } = await import('$lib/projects/surfaces.svelte');
-const { closeSurface, LET_GO_AFTER, openedSurface } = await import('./open.svelte');
+const { closeSurface, holdSurface, LET_GO_AFTER, openedSurface } = await import('./open.svelte');
 const { default: SurfaceShown } = await import('./SurfaceShown.svelte');
 
 let done = () => {};
@@ -127,6 +142,36 @@ describe('a surface in a side', () => {
       await vi.advanceTimersByTimeAsync(LET_GO_AFTER + 10);
       expect(second.closed).toBe(true);
     } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('takes what was dropped on it also where its side is left before that has been read', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      disk.put('a', 'Letters');
+      const { target } = await setUp('a', settleByHand);
+      const from = new Project(null);
+      from.begin('A book');
+      const chapter = from.addChild(PROJECT, { title: 'A long chapter' })!;
+      let read!: () => void;
+      reading.until = new Promise((go) => (read = go));
+      const cards = target.querySelector<HTMLElement>('[data-surface-cards]')!;
+      document.elementFromPoint = () => cards;
+      const data = { project: from, ids: [chapter] };
+      expect(outsideDrop({ kind: 'elements', data, label: '' }, 10, 10)).toBe(true);
+      // The writer goes to something else, and it takes its time.
+      done();
+      await vi.advanceTimersByTimeAsync(LET_GO_AFTER + 10);
+      read();
+      await vi.advanceTimersByTimeAsync(LET_GO_AFTER + 10);
+      expect(openedSurface('a')).toBeUndefined();
+      // Opened again, it is there.
+      const again = await holdSurface('a');
+      expect([...again.project.nodes.values()].map((n) => n.title)).toContain('A long chapter');
+      again.release();
+    } finally {
+      reading.until = Promise.resolve();
       vi.useRealTimers();
     }
   });
