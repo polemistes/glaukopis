@@ -1431,6 +1431,71 @@ describe('what is held', () => {
     expect(page.boxes.side).toMatchObject({ empty: false });
   });
 
+  /** The boxes that were drawn, wherever they are kept, by their names, with what each contains. */
+  const drawnOnes = ({ project }: There) =>
+    project
+      .elementsOfPages()
+      .flatMap((id) => project.adjustmentsOf(id))
+      .flatMap((one) => (one.drawn ? [[one.box!, (one.said as BoxSaid).carries] as const] : []));
+
+  it('is one box with a text of its own each time, also where the text has the box that it was copied from', async () => {
+    const there = await setUp();
+    const { take, doing, settled, project, two, before } = there;
+    // As a box that contains an element of the text is kept, and an image in that which has a place of its own.
+    const round = { carries: { element: two }, corners: 50 };
+    before(() => {
+      project.adjust(two, { on: 'box', box: 'round', drawn: true, said: round });
+      const image = { carries: { figure: 'f' }, inner: 3 };
+      project.adjust(two, { on: 'box', box: 'image', drawn: true, said: image });
+    });
+    const [, side] = core.boxes;
+    core.boxes = [{ ...side, name: 'round', drawn: true }];
+    await doing.lent.pages.refresh(true);
+    await take({ page: 1, box: { name: 'round', nth: 0 } });
+    doing.run('copy');
+    await settled();
+    for (const n of [1, 2]) {
+      await again(there);
+      const rounds = drawnOnes(there).filter(([name]) => name !== 'image');
+      expect(rounds).toHaveLength(1 + n);
+      expect(new Set(rounds.map(([, carries]) => JSON.stringify(carries))).size).toBe(1 + n);
+      expect(drawnOnes(there)).toHaveLength(2 + n);
+    }
+    // One that was pasted is carried to another page, which is laid by hand since nothing is on it, and is there alone.
+    const [name, carries] = drawnOnes(there).find(([one]) => !['round', 'image'].includes(one))!;
+    const { element } = carries as { element: string };
+    core.boxes.push({ ...side, name, said: element, drawn: true });
+    await doing.lent.pages.refresh(true);
+    await take({ page: 1, box: { name, nth: 0 } });
+    const to = { x: 10, y: 10, width: 50, height: 50 };
+    expect(await doing.lent.adjusting.carryBox(2, to)).toBe(name);
+    expect(drawnOnes(there)).toHaveLength(3);
+    const all = [drawnOnes(there), project.designSaid(PROJECT)];
+    expect(JSON.stringify(all).split(element)).toHaveLength(2);
+  });
+
+  it('is a page with each of its boxes once, and an image with a place of its own is that of the text there', async () => {
+    const there = await setUp();
+    const { take, ways, doing, settled, project, two, before } = there;
+    const image = { carries: { figure: 'f' }, inner: 3 };
+    before(() => void project.adjust(two, { on: 'box', box: 'image', drawn: true, said: image }));
+    const [, side] = core.boxes;
+    core.boxes.unshift({ ...side, name: 'image', carries: 'figure', said: 'f', drawn: true });
+    core.made = { image: { carries: { figure: '' }, empty: true, inner: 3 }, ...MADE };
+    await doing.lent.pages.refresh(true);
+    await take(ways.page);
+    doing.run('copy');
+    await settled();
+    await again(there);
+    const [page] = Object.values(there.said().design) as { boxes: Record<string, BoxSaid> }[];
+    const { element } = page.boxes.side.carries as { element: string };
+    const [figure] = project.node(element)!.set.map((one) => one.id);
+    expect(figure).not.toBe('f');
+    expect(page.boxes.image).toEqual({ carries: { figure }, empty: false, inner: 3 });
+    expect(made(there)).toHaveLength(1);
+    expect(drawnOnes(there)).toHaveLength(1);
+  });
+
   it('comes on the pages of another document with its text', async () => {
     const from = await setUp();
     await from.take(from.ways.box);

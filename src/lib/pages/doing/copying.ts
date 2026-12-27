@@ -27,7 +27,12 @@ import {
 import type { Block } from '$lib/api/text';
 import { placeForNew } from '$lib/document/boxes';
 import { thingLeaves } from '$lib/editor/things-moved';
-import { makePortable, portable, type Portable } from '$lib/projects/portable';
+import {
+  makePortable,
+  portable,
+  type Portable,
+  type PortableElement,
+} from '$lib/projects/portable';
 import { blockElements, sayFormOf } from '$lib/project/model/blocks';
 import type { Project } from '$lib/project/model/project.svelte';
 import { readBody } from '$lib/project/model/text';
@@ -89,9 +94,35 @@ async function boxHeld(on: On, map: PageMap, box: MapBox): Promise<BoxHeld | Thi
   const isIt = (one: BoxOn) => one.name === box.name && one.page === map.number;
   const others = boxes.filter((one) => !isIt(one));
   const whole = !!box.same || (others.every((one) => one.empty) && !full);
-  const text = { id, portable: portable(project, [id]), whole, goesOn: !!others.length };
+  const text = { id, portable: textAlone(project, id), whole, goesOn: !!others.length };
   return { is: 'box', said, rect, high, carries: { element: id }, text };
 }
+
+/**
+ * An element as another project can take it, without the boxes that were drawn and are kept with it. They are not its
+ * text: one of them may be the very box that is copied, which would come with the text once more, where it stood; and an image
+ * that has a place of its own stands in its text again.
+ */
+function textAlone(project: Project, id: string): Portable {
+  const all = portable(project, [id]);
+  const alone = ({ pages, ...of }: PortableElement): PortableElement => {
+    const { adjusted, ...said } = pages ?? {};
+    const left = adjusted?.filter((one) => !one.drawn) ?? [];
+    return {
+      ...of,
+      pages: { ...said, ...(left.length ? { adjusted: left } : {}) },
+      children: of.children.map(alone),
+    };
+  };
+  return { ...all, elements: all.elements.map(alone) };
+}
+
+/** How many elements a text is, with all that is under it. */
+const manyOf = (one: BoxHeld | ThingHeld): number => {
+  const many = ({ children }: PortableElement): number =>
+    children.reduce((sum, child) => sum + many(child), 1);
+  return one.is === 'box' && one.text ? many(one.text.portable.elements[0]) : 0;
+};
 
 const ownSaid = (project: Project, at: string, map: PageMap, box: MapBox) => {
   const carried = carriedOf(project, at, map, box);
@@ -225,6 +256,8 @@ class Making {
   #under: string | null = null;
   /** The elements that something was cut from, which boxes were given again. */
   readonly #given = new Set<string>();
+  /** What the elements that were made, and the images in them, are called here, by the ids that they had. */
+  readonly ids = new Map<string, string>();
 
   constructor(project: Project, at: string) {
     this.project = project;
@@ -240,7 +273,8 @@ class Making {
   /** An element made anew, where new texts go; with `keepThings`, what stands in it is what was cut. */
   element(of: Portable, keepThings = false): string | null {
     if (!this.#under) return null;
-    return makePortable(this.project, of, { under: this.#under }, null, { keepThings })[0] ?? null;
+    const how = { keepThings, ids: this.ids };
+    return makePortable(this.project, of, { under: this.#under }, null, how)[0] ?? null;
   }
 
   /** Whether an element can be shown on these pages as it is: another of the document that is typeset by itself has not what stands here, nor this one what stands there. */
@@ -259,6 +293,22 @@ class Making {
     if (again) this.#given.add(id);
     const element = again ? id : this.element(of);
     return element ? { carries: { element } } : { carries: 'nothing', empty: true };
+  }
+
+  /**
+   * What a box of a page contains that is put there with all its boxes: where it is the same on every page, as a header, it
+   * is so on this one too; and what stands in a text that was copied to the page is that of the copy.
+   */
+  onPage(one: BoxHeld | ThingHeld, isSame: boolean): BoxSaid | null {
+    const id = one.is === 'thing' ? one.id : one.text!.id;
+    const copied = this.ids.get(id);
+    if (one.is === 'box') {
+      if (isSame && this.isHere(id)) return { carries: { element: id } };
+      return copied ? { carries: { element: copied } } : this.carries(one, false, () => false);
+    }
+    if (copied) return { carries: { figure: copied } };
+    const element = this.element(one.portable);
+    return element ? { carries: { element } } : null;
   }
 
   /** The blocks of a thing, to be put into a text of this document: with what it brings of works, kinds and files. */
@@ -419,24 +469,17 @@ async function pastePage(on: On, page: number, { design, boxes: had }: PageHeld)
   project.checkpoint();
   making.begin([...had.values()]);
   const boxes = { ...(design.boxes as Record<string, unknown> | undefined) };
-  for (const [name, said] of Object.entries(boxes)) {
-    const one = had.get(name);
+  // The texts first, those with the most in them before what may stand in one of them.
+  const many = (name: string) => manyOf(had.get(name)!);
+  const names = Object.keys(boxes).filter((name) => had.has(name));
+  for (const name of names.sort((a, b) => many(b) - many(a))) {
+    const [one, said] = [had.get(name)!, boxes[name]];
     const { carries } = (said ?? {}) as BoxSaid;
     // The core tells what named something as waiting, to be told what it contains.
     const waits = typeof carries === 'object' && Object.values(carries).includes('');
     // One that waited for something on the page that was copied waits here too.
-    if (!one || !waits || (one.is === 'box' && !one.text)) continue;
-    // What is the same on every page, as a header, is that on this one too.
-    const isSame = (said as BoxSaid).same === true && one.is === 'box' && one.text;
-    const element =
-      one.is === 'thing'
-        ? making.element(one.portable)
-        : isSame && making.isHere(isSame.id)
-          ? isSame.id
-          : null;
-    const again = element
-      ? { carries: { element } }
-      : one.is === 'box' && making.carries(one, false, () => false);
+    if (!waits || (one.is === 'box' && !one.text)) continue;
+    const again = making.onPage(one, (said as BoxSaid).same === true);
     if (again) boxes[name] = { ...(said as object), empty: false, ...again };
   }
   const say = { ...laid.say, [designPath(made)]: { ...design, boxes } };

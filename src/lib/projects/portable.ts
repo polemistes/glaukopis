@@ -173,6 +173,8 @@ export interface Making {
   keepIds?: boolean;
   /** What stands in the texts keeps the ids it had, by which it is pointed to: where it was cut, and is in the project no more. */
   keepThings?: boolean;
+  /** Is told what each element, and what stands in its text and is pointed to, is called here, by the id that it had. */
+  ids?: Map<string, string>;
 }
 
 /** The files the texts show, each hash once. */
@@ -571,6 +573,7 @@ export function makePortable(
     }
   };
   if (!how.keepIds && !how.keepThings && !how.fill) rename(carried.elements);
+  for (const [had, id] of [...things, ...ids]) how.ids?.set(had, id);
   const thing = (id: string) => things.get(id) ?? id;
   const point = (id: string) => ids.get(id) ?? thing(id);
   const made: string[] = [];
