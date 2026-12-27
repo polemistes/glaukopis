@@ -427,7 +427,6 @@
     "project/model": [
       "blocks.ts",
       "captions.ts",
-      "changing/captions.ts",
       "changing/chat.ts",
       "changing/copied.ts",
       "changing/designs.ts",

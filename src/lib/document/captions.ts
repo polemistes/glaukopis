@@ -8,8 +8,14 @@
  */
 
 import type { Inline, ParagraphBlock, Says } from '$lib/api/text';
-import { CAPTIONED, captionKind, type Captioned } from '$lib/project/model/captions';
-import type { Begins } from '$lib/project/model/changing/captions';
+import {
+  CAPTIONED,
+  captionKind,
+  givenTo,
+  type Begins,
+  type Captioned,
+  type Lacks,
+} from '$lib/project/model/captions';
 import { walkDocument } from '$lib/project/model/document';
 import type { Project } from '$lib/project/model/project.svelte';
 import { saysOf } from '$lib/project/model/schema';
@@ -121,9 +127,9 @@ export function captionsAsNow(project: Project, at: string): Begins {
   return (of) => now.get(of) ?? null;
 }
 
-/** What has no caption in the texts of elements, by what is known of each, which is another when its text is. */
-const lacking = new WeakMap<NodeRecord, Captioned[]>();
-function lackingIn(project: Project, element: string): Captioned[] {
+/** What has no caption in the texts of elements, or none with a number, by what is known of each, which is another when its text is. */
+const lacking = new WeakMap<NodeRecord, Lacks[]>();
+function lackingIn(project: Project, element: string): Lacks[] {
   const node = project.node(element);
   if (!node) return [];
   const known = lacking.get(node);
@@ -133,7 +139,7 @@ function lackingIn(project: Project, element: string): Captioned[] {
   return found;
 }
 
-/** The elements of a document in which something has no caption that its design says how begins, each with what is to stand there. */
+/** The elements of a document in which something has no caption, or no number in it, that its design says how begins, each with what is to stand there. */
 function lackCaptions(project: Project, at: string): [element: string, Begins][] {
   const begins = new Map<string, Begins>();
   const out: [string, Begins][] = [];
@@ -143,16 +149,19 @@ function lackCaptions(project: Project, at: string): [element: string, Begins][]
     const { holder } = holderOf(project, id);
     const said = begins.get(holder) ?? captionsAsNow(project, holder);
     begins.set(holder, said);
-    if (found.some((of) => said(of))) out.push([id, said]);
+    if (found.some((one) => givenTo(one, said))) out.push([id, said]);
   });
   return out;
 }
 
-/** Whether something in a document can be given a caption (`addCaptions`). */
+/** Whether something in a document can be given a caption, or its caption a number (`addCaptions`). */
 export const canAddCaptions = (project: Project, at: string): boolean =>
   lackCaptions(project, at).length > 0;
 
-/** *Add captions*: a caption to each image, table and equation in a document that has none, as its design begins them. One step of undo with what is done around it. */
+/**
+ * *Add captions*: a caption to each image, table and equation in a document that has none, as its design begins them,
+ * and the same before the words of one that has no number. One step of undo with what is done around it.
+ */
 export function addCaptions(project: Project, at: string) {
   project.transact(() => {
     for (const [element, begins] of lackCaptions(project, at)) project.addCaptions(element, begins);

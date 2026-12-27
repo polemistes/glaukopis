@@ -784,8 +784,13 @@ them. In one caption you can take the kind away, or set the words otherwise, as 
 text. The number of an equation is of no kind, and is as large as the text.
 
 **Add captions** gives a caption to every image, table and equation in the document that
-has none, and leaves those that are there as they are. It is beside the pages when
-nothing is selected, and where a document type is chosen on the pages.
+has none. A caption that is there and has no *Count*, as of a table that came from Word,
+gets what the document begins captions with before its words, which stay as they were
+written: where they say *Table 3* already, that is yours to take out. A caption with a
+*Count* is left as it is, and so is every other where the document has no *Count* in what
+captions begin with. The button can be pressed while there is something to add. It is
+beside the pages when nothing is selected, and where a document type is chosen on the
+pages.
 
 When you choose another document type, a caption in which nothing is written but what
 the old type began it with begins as the new type has it, or goes where that says

@@ -9,9 +9,16 @@
 import * as Y from 'yjs';
 import type { Block, Inline, ParagraphBlock } from '$lib/api/text';
 import type { Spot } from '$lib/api/pages';
-import { blockElements, sayFormOf } from '../blocks';
+import { beginWith, blockElements, sayFormOf } from '../blocks';
 import { formOfSaid, raiseForm } from '../form';
-import { listedOf, withCaptions, type Captioned } from '../captions';
+import {
+  givenTo,
+  listedOf,
+  withCaptions,
+  type Begins,
+  type Captioned,
+  type Lacks,
+} from '../captions';
 import { captionSide } from '../families';
 import type { Project } from '../project.svelte';
 import { blocksOfElement, paragraph } from '../text';
@@ -34,8 +41,6 @@ const WITHIN = new Set([
   'table_header',
 ]);
 type Holder = Y.XmlFragment | Y.XmlElement;
-/** What a caption begins with, for a sort of thing: nothing where it is to have none. */
-export type Begins = (of: Captioned) => ParagraphBlock | null;
 
 /** What a part of a text is, where it can have a caption: not an equation in which nothing is written. */
 const thingOf = (part: unknown): Captioned | null =>
@@ -70,6 +75,27 @@ function* thingsIn(holder: Holder): Generator<{ holder: Holder; at: number; of: 
   }
 }
 
+/** Whether a part of a paragraph is a field that counts. */
+const isCount = (part: unknown) =>
+  part instanceof Y.XmlElement &&
+  part.nodeName === 'field' &&
+  (part.getAttribute('says') as unknown) === 'count';
+
+/** Everything in a text that has no caption, or none with a number in it, and that by which a list has it where it has any. */
+function* lackingIn(
+  p: Project,
+  body: Holder,
+): Generator<Lacks & { holder: Holder; at: number; caption?: Y.XmlElement }> {
+  for (const { holder, at, of } of thingsIn(body)) {
+    const { from, to } = around(p, holder, at);
+    const parts = holder.toArray().slice(from, to) as Y.XmlElement[];
+    const [caption, ...more] = parts.filter((_, n) => from + n !== at);
+    if (!caption) yield { holder, at, of, what: 'caption' };
+    else if (![caption, ...more].some((one) => one.toArray().some(isCount)))
+      yield { holder, at, of, what: 'count', caption };
+  }
+}
+
 /** Where a thing stands: what holds it, and its place there. */
 function placeOf(p: Project, element: string, steps: Spot['steps']) {
   const body = p.fragment(element, 'body');
@@ -86,10 +112,6 @@ function captionAt(p: Project, element: string, steps: Spot['steps']): Y.XmlElem
   if (there) {
     const { from, to } = around(p, there.holder, there.at);
     const parts = there.holder.toArray().slice(from, to) as Y.XmlElement[];
-    const isCount = (part: unknown) =>
-      part instanceof Y.XmlElement &&
-      part.nodeName === 'field' &&
-      (part.getAttribute('says') as unknown) === 'count';
     const captions = parts.filter((_, n) => from + n !== there.at);
     return listedOf(captions, (caption) => caption.toArray().some(isCount)) ?? null;
   }
@@ -268,36 +290,41 @@ export const captionChanges = {
   },
 
   /**
-   * Which images, tables and equations in the text of an element have no
-   * caption: the sort of each, in their order.
+   * Which images, tables and equations in the text of an element have no caption, and which have one without a number,
+   * in their order.
    */
-  lackingCaptions(this: Project, element: string): Captioned[] {
+  lackingCaptions(this: Project, element: string): Lacks[] {
     const body = this.fragment(element, 'body');
-    if (!body) return [];
-    return [...thingsIn(body)]
-      .filter(({ holder, at }) => {
-        const { from, to } = around(this, holder, at);
-        return to - from === 1;
-      })
-      .map(({ of }) => of);
+    return body ? [...lackingIn(this, body)].map(({ of, what }) => ({ of, what })) : [];
   },
 
   /**
-   * Gives each image, table and equation in the text of an element that has no
-   * caption the one that `begins` gives for its sort, where it gives any.
+   * Gives each image, table and equation in the text of an element that has no caption the one that `begins` gives for
+   * its sort, where it gives any. One that has a caption without a number gets that before the words that are there,
+   * which stay as they were written, whatever they say.
    */
   addCaptions(this: Project, element: string, begins: Begins) {
     const body = this.fragment(element, 'body');
     if (!body) return;
-    const lacking = [...thingsIn(body)].flatMap(({ holder, at, of }) => {
-      const { from, to } = around(this, holder, at);
-      const caption = to - from > 1 ? null : begins(of);
-      return caption ? [{ holder, at, of, caption }] : [];
+    const lacking = [...lackingIn(this, body)].flatMap((one) => {
+      const given = givenTo(one, begins);
+      return given ? [{ ...one, given }] : [];
     });
     if (!lacking.length) return;
     this.transact(() => {
       // From the end, so that what is before stays where it is.
-      for (const { holder, at, of, caption } of lacking.reverse()) put(holder, at, of, caption);
+      for (const { holder, at, of, caption, given } of lacking.reverse()) {
+        if (!caption) {
+          put(holder, at, of, given);
+          continue;
+        }
+        const last = given.content.at(-1);
+        // The number of an equation, which stands alone, is parted from words that come after it.
+        const isParted = last?.kind === 'text' && /\s$/u.test(last.text);
+        const room: Inline[] =
+          isParted || !caption.length ? [] : [{ kind: 'text', text: ' ', marks: {} }];
+        beginWith(holder as Y.XmlFragment, caption, [...given.content, ...room]);
+      }
     });
   },
 

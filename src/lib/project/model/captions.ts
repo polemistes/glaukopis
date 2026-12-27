@@ -49,6 +49,28 @@ export function withCaptions(
 export const listedOf = <T>(captions: readonly T[], hasCount: (caption: T) => boolean) =>
   captions.find(hasCount) ?? captions[0];
 
+/** Whether something is counted in a caption, but in a note of it. */
+export const isCounted = (caption: Pick<ParagraphBlock, 'content'>): boolean =>
+  caption.content.some((i) => i.kind === 'field' && i.says === 'count');
+
+/** What something in a text is without: a caption, or a number in that which it has. */
+export interface Lacks {
+  of: Captioned;
+  what: 'caption' | 'count';
+}
+
+/** What a caption begins with, for a sort of thing: nothing where it is to have none. */
+export type Begins = (of: Captioned) => ParagraphBlock | null;
+
+/**
+ * What is put there for that, where the document says any. A caption that is there gets nothing but its number: where
+ * the document has none in what a caption begins with, it stays as it is.
+ */
+export function givenTo({ of, what }: Lacks, begins: Begins): ParagraphBlock | null {
+  const caption = begins(of);
+  return caption && (what === 'caption' || isCounted(caption)) ? caption : null;
+}
+
 /** What a block is, where it can have a caption. */
 export const captionedOf = (b: Block): Captioned | null =>
   b.kind === 'figure' || b.kind === 'table' || b.kind === 'equation' ? b.kind : null;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Block } from '$lib/api/text';
+import type { Block, Inline } from '$lib/api/text';
 import { cleanType } from '$lib/project/model/changing/held-types';
 import { Project } from '$lib/project/model/project.svelte';
 import { formOf } from '$lib/project/model/form';
@@ -166,7 +166,14 @@ describe('Add captions', () => {
     p.checkpoint();
     expect(canAddCaptions(p, PROJECT)).toBe(true);
     addCaptions(p, PROJECT);
-    expect(textOf(p, PROJECT)).toEqual(['a', 'caption: Mine', 'b', 'caption: Figure #. ', 'e']);
+    // One that is there gets what it lacks, before the words that are in it.
+    expect(textOf(p, PROJECT)).toEqual([
+      'a',
+      'caption: Figure #. Mine',
+      'b',
+      'caption: Figure #. ',
+      'e',
+    ]);
     expect(textOf(p, part)).toEqual([
       'row',
       'c',
@@ -176,7 +183,7 @@ describe('Add captions', () => {
       'd',
       'caption: Figure #. ',
       'text: x',
-      'table-caption: Mine too',
+      'table-caption: Table #.#: Mine too',
       'u',
     ]);
     // What is no part of the document is left.
@@ -187,6 +194,65 @@ describe('Add captions', () => {
     expect(textOf(p, PROJECT)).toEqual(['a', 'caption: Mine', 'b', 'e']);
     expect(textOf(p, part)[1]).toBe('c');
     expect(canAddCaptions(p, PROJECT)).toBe(true);
+  });
+
+  it('puts the number before what a caption says already, and changes nothing that was written', () => {
+    const p = document({ ...BEGINS, equation: { text: '({count})' } });
+    const italic: Inline = { kind: 'text', text: 'Prices', marks: { em: {} } };
+    const counted = newCaption(p, PROJECT, 'table');
+    write(
+      p,
+      PROJECT,
+      said('Table 3: Prices', 'table-caption'),
+      table('t'),
+      paragraph([italic, { kind: 'text', text: ' in Oslo', marks: {} }], 'table-caption'),
+      table('u'),
+      { ...counted, content: [...counted.content, italic] },
+      table('v'),
+      said('', 'caption'),
+      equation('e'),
+      said('The first law', 'caption'),
+      equation('f'),
+      said('The second', 'caption'),
+      said('Source: the archive', 'caption'),
+    );
+    p.checkpoint();
+    const was = textOf(p, PROJECT);
+    addCaptions(p, PROJECT);
+    p.checkpoint();
+    expect(textOf(p, PROJECT)).toEqual([
+      'table-caption: Table #.#: Table 3: Prices',
+      't',
+      'table-caption: Table #.#: Prices in Oslo',
+      'u',
+      'table-caption: Table #.#: Prices',
+      'v',
+      'caption: ',
+      'e',
+      'caption: (#) The first law',
+      'f',
+      'caption: (#) The second',
+      'caption: Source: the archive',
+    ]);
+    const [, , marked] = readBody(p.fragment(PROJECT, 'body')!);
+    expect(marked.kind === 'paragraph' && marked.content.slice(-3)).toEqual([
+      { kind: 'text', text: ': ', marks: {} },
+      italic,
+      { kind: 'text', text: ' in Oslo', marks: {} },
+    ]);
+    // There is nothing more to add, and it is one step back.
+    expect(canAddCaptions(p, PROJECT)).toBe(false);
+    p.undo();
+    expect(textOf(p, PROJECT)).toEqual(was);
+  });
+
+  it('leaves a caption as it is where the document begins them without a number', () => {
+    const p = document({ figure: { text: 'Plate.' } });
+    write(p, PROJECT, figure('a'), said('Mine', 'caption'));
+    expect(canAddCaptions(p, PROJECT)).toBe(false);
+    write(p, PROJECT, figure('a'), said('Mine', 'caption'), figure('b'));
+    addCaptions(p, PROJECT);
+    expect(textOf(p, PROJECT)).toEqual(['a', 'caption: Mine', 'b', 'caption: Plate. ']);
   });
 
   it('cannot be done where the document says nothing of captions', () => {

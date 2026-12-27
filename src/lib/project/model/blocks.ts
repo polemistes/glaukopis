@@ -392,6 +392,27 @@ function plainElements(blocks: readonly Block[]): Y.XmlElement[] {
   return out;
 }
 
+/**
+ * Puts words and fields at the beginning of a paragraph of a text, before what stands in it, which stays as it was
+ * written; but after the mark of its first line.
+ */
+export function beginWith(text: Y.XmlFragment, paragraph: Y.XmlElement, begins: readonly Inline[]) {
+  const first = paragraph.get(0);
+  const at = first instanceof Y.XmlElement && first.nodeName === 'linemark' ? 1 : 0;
+  const before = [...begins];
+  needed = 1;
+  // Words that come right before others are of the same run, as an editor has them.
+  const next = paragraph.get(at);
+  const joined: InlineText[] = [];
+  while (next instanceof Y.XmlText && before.at(-1)?.kind === 'text')
+    joined.push(before.pop() as InlineText);
+  const said = joined.map(({ text, marks }) => ({ text, marks: attributesOf(marks, BODY_MARKS) }));
+  const made = inlineChildren(before, 'text');
+  if (text.doc) raiseForm(text.doc, needed);
+  for (const { text, marks } of said) (next as Y.XmlText).insert(0, text, marks);
+  if (made.length) paragraph.insert(at, made);
+}
+
 /** A name as the element the project keeps it in: one line of text, with the marks a name can have. */
 export function nameElement(name: Inline[]): Y.XmlElement {
   const words: Inline[] = [];

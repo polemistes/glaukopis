@@ -16,7 +16,7 @@ there are, and what a document reads of the one it holds.
 | `choices.ts`, `held-choices.ts` | *Choices*: what an option says of a design and which one a design has, as plain functions; and those that a document holds with its type, made, called something, changed and chosen |
 | `words.ts` | Words in the language of the document, said with an @ (`@figure`) |
 | `laid.ts` | One design laid over another as the core lays them, and what differs between two, for what the window is to know at once |
-| `captions.ts` | What captions begin with, as the design says it (`captions/figure`, `captions/table`, `captions/equation`), words with fields and the kind of words they are of: for what is put in, for *Add captions*, and where another type is chosen |
+| `captions.ts` | What captions begin with, as the design says it (`captions/figure`, `captions/table`, `captions/equation`), words with fields and the kind of words they are of: for what is put in, for *Add captions*, which numbers those that are there too, and where another type is chosen |
 | `kinds-said.ts` | What a document says of a kind of paragraph besides how it looks: what one begins with (`kinds/<id>/begins`), whether it stands in the menu (`kinds/<id>/menu`), and which kind Ctrl+Alt with a digit gives (`keys/<digit>`) |
 | `levels.ts`, `stands.ts`, `adding-parts.ts` | Levels and parts, where they stand, and one added |
 | `own-types.ts`, `type-file.ts`, `type-carries.ts` | Types of the writer's own, also as a file |

@@ -5,7 +5,8 @@
 // text an image is given a caption in its panel, written in, and pointed to.
 // On the pages the type says what captions begin with: *Caption* gives an
 // image one and takes it away, *Add captions* gives one to all that have
-// none, each in one step of undo, and the text says the same.
+// none, and a number to one that has words alone, each in one step of undo, and
+// the text says the same.
 //
 //     node e2e/captions.mjs
 import { copyFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -215,8 +216,8 @@ try {
   await remade(app, () => app.panel.do('captions'));
   pages = await onPages();
   check(
-    'Add captions gives one to all that has none, and leaves the others',
-    pages.captions.join('|') === 'Figure 1: Harbourwords at noon|Shieldwords of bronze|Figure 2.|Table 1: Shipwords counted|(1)',
+    'Add captions gives one to all that has none, a number to one that has words alone, and leaves the others',
+    pages.captions.join('|') === 'Figure 1: Harbourwords at noon|Figure 2. Shieldwords of bronze|Figure 3.|Table 1: Shipwords counted|(1)',
     pages.captions.join('|'),
   );
   check('after which there is nothing to add', (await app.panel.can('captions')) === false);

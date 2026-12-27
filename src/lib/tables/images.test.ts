@@ -164,13 +164,14 @@ describe('an image in the cell of a table', () => {
     const v = editor(2, [], p.fragment(PROJECT, 'body')!);
     insertFigure(image)(v.state, v.dispatch);
     expect(p.usedPictures().map(({ hash }) => hash)).toEqual([FILE]);
-    expect(p.lackingCaptions(PROJECT)).toEqual(['table', 'figure']);
+    const lacks = () => p.lackingCaptions(PROJECT).map(({ of, what }) => `${of}: ${what}`);
+    expect(lacks()).toEqual(['table: caption', 'figure: caption']);
     const begins = (of: string) =>
       of === 'figure'
         ? { kind: 'paragraph' as const, name: 'caption', indent: 0, content: BEGINS }
         : null;
     p.addCaptions(PROJECT, begins);
-    expect(p.lackingCaptions(PROJECT)).toEqual(['table']);
+    expect(lacks()).toEqual(['table: caption']);
     expect(cells(v)[0]).toBe('figure “Figure ”');
   });
 });
