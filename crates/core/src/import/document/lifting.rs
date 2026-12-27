@@ -88,6 +88,10 @@ pub(super) fn prepare(path: &Path, format: Format, work: &Path) -> Prepared {
             out.copy = rtf_with_notes(path, work);
             return out;
         }
+        Format::Epub => {
+            out.properties.authors = epub_authors(path);
+            return out;
+        }
         _ => return out,
     }
     let Ok(file) = fs::File::open(path) else { return out };
@@ -179,6 +183,21 @@ fn rtf_with_notes(path: &Path, work: &Path) -> Option<PathBuf> {
     fs::create_dir_all(work.join("copy")).ok()?;
     fs::write(&copy, out).ok()?;
     Some(copy)
+}
+
+/// Who made an e-book, in the order it says them in: Pandoc gives them the
+/// other way round.
+fn epub_authors(path: &Path) -> Vec<String> {
+    let Some(mut archive) = fs::File::open(path).ok().and_then(|file| zip::ZipArchive::new(file).ok()) else {
+        return Vec::new();
+    };
+    let Some(package) = archive.file_names().find(|name| name.ends_with(".opf")).map(str::to_owned) else {
+        return Vec::new();
+    };
+    let Some(xml) = part(&mut archive, &package) else { return Vec::new() };
+    let Ok(parsed) = Document::parse(&xml) else { return Vec::new() };
+    let creators = parsed.descendants().filter(|n| n.is_element() && n.tag_name().name() == "creator");
+    creators.filter_map(|n| n.text()).map(|said| said.trim().to_owned()).filter(|said| !said.is_empty()).collect()
 }
 
 /// What is said of a document with changes that are tracked.

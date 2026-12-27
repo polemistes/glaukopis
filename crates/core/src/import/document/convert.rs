@@ -1584,6 +1584,10 @@ pub(super) fn convert_with(
             .filter(|a| !a.trim().is_empty())
             .map(|a| Author { name: a.trim().to_owned(), ..Default::default() })
             .collect();
+    } else {
+        // In the order in which the file itself says them, where it is known.
+        let place = |of: &Author| properties.authors.iter().position(|name| *name == of.name);
+        authors.sort_by_key(|author| place(author).unwrap_or(usize::MAX));
     }
 
     Imported {

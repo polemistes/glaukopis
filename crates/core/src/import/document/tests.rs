@@ -1352,6 +1352,18 @@ fn the_other_kinds_are_read() {
 }
 
 #[test]
+fn those_who_wrote_an_e_book_stand_in_its_order() {
+    let Some(s) = setup() else { return };
+    let desk = s.desk();
+    let small = "---\ntitle: Wrath\nauthor:\n- C. First\n- A. Second\n- B. Third\n---\n\n# One\n\nUnder one.\n";
+    fs::write(desk.join("three.md"), small).unwrap();
+    let made = desk.join("three.epub");
+    s.pandoc(&["three.md", "-s", "-o", made.to_str().unwrap()]);
+    let names: Vec<String> = s.read(&made).unwrap().authors.into_iter().map(|a| a.name).collect();
+    assert_eq!(names, ["C. First", "A. Second", "B. Third"]);
+}
+
+#[test]
 fn latex_with_citations_and_parts_of_its_own() {
     let Some(s) = setup() else { return };
     let desk = s.desk();
