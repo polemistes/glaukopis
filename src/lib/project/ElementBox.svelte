@@ -257,7 +257,8 @@
       >
     </header>
 
-    <div class="tools"><WritingTools {project} scope={el} at={within} /></div>
+    <!-- Come to by F6 from the text, where Tab sets a line in. -->
+    <div class="tools" data-window-part><WritingTools {project} scope={el} at={within} /></div>
     {#if searching}
       <div class="find">
         <SearchBar bind:this={bar} search={searching} compact onclose={() => closeSearch(true)} />
