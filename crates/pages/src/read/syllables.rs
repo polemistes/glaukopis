@@ -2,14 +2,15 @@
 //!
 //! Most languages are divided by a library, which has rules that were made for TeX in it (`hypher`). Of one that it
 //! lacks the rules are read here, from the file of them as it was made for TeX, where it lies among what comes with
-//! Glaukopis: `resources/hyphenation/hyph-<language>.tex`, by the code of the language (`grc`). So a language is
-//! divided as soon as its file is put there.
+//! Glaukopis: `resources/hyphenation/hyph-<language>.tex`, by the code of the language (`grc`), or from one as it was
+//! made for LibreOffice, `hyph-<language>.dic` (`ro`). So a language is divided as soon as its file is put there.
 //!
 //! The method is that of Franklin Liang, as TeX has it. A rule is some letters with numbers between them, `α2ι`, and
 //! a stop where a word begins or ends. Every rule whose letters stand in a word says its numbers there, and of all that
 //! is said of one place the highest holds: the word may be divided where that is odd. Of a file its rules are read
 //! (`\patterns`), and how many letters it wants at each end of a word, which stands in the remarks at its head
-//! (`hyphenmins`); it says no more, but for words of its own (`\hyphenation`), which none that is here has.
+//! (`hyphenmins`); it says no more, but for words of its own (`\hyphenation`), which none that is here has. One of
+//! LibreOffice has its rules line by line, after a line that says how its letters are written.
 //!
 //! A letter is what is written as one, however it is written: with its accents in it, or with these after it. One with
 //! a sign that the rules do not know, as that of a long vowel, is as that without it; and a capital is as its small
@@ -39,8 +40,12 @@ pub(crate) enum Rules {
 /// The rules of a language, by its code, where there are any; those of English where none is said.
 pub(crate) fn rules_of(language: Option<&str>) -> Option<Rules> {
     let code = language.unwrap_or("en").split(['-', '_']).next().unwrap_or("en");
-    // The two written languages of Norway are divided alike.
-    let code = if matches!(code, "no" | "nn") { "nb" } else { code };
+    // The two written languages of Norway are divided alike, and so are Bosnian and Croatian.
+    let code = match code {
+        "no" | "nn" => "nb",
+        "bs" => "hr",
+        code => code,
+    };
     let library = <[u8; 2]>::try_from(code.as_bytes()).ok().and_then(hypher::Lang::from_iso);
     library.map(Rules::Library).or_else(|| read(code).map(Rules::Read))
 }
@@ -124,8 +129,11 @@ fn read(code: &str) -> Option<Arc<Patterns>> {
     if let Some(known) = known.get(code) {
         return known.clone();
     }
-    let file = std::fs::read_to_string(resources().join(FOLDER).join(format!("hyph-{code}.tex"))).ok();
-    let read = file.map(|file| Arc::new(Patterns::read(&file)));
+    let file =
+        |ending: &str| std::fs::read_to_string(resources().join(FOLDER).join(format!("hyph-{code}.{ending}"))).ok();
+    let read =
+        file("tex").map(|file| Patterns::read(&file)).or_else(|| file("dic").map(|file| Patterns::read_lines(&file)));
+    let read = read.map(Arc::new);
     known.insert(code.to_owned(), read.clone());
     read
 }
@@ -154,6 +162,14 @@ impl Patterns {
         out
     }
 
+    /// The rules of a file that was made for LibreOffice: one on each line, after the first.
+    fn read_lines(file: &str) -> Patterns {
+        let mut out = Patterns { said: vec![Box::default()], least: [2, 2], ..Patterns::default() };
+        let rules = file.lines().skip(1).map(str::trim).filter(|line| !line.is_empty() && !line.starts_with('%'));
+        rules.for_each(|rule| out.add(rule));
+        out
+    }
+
     /// Takes in one rule, `α2ι`.
     fn add(&mut self, rule: &str) {
         let (mut at, mut said) = (0, vec![0]);
@@ -178,11 +194,13 @@ impl Patterns {
         let mut signs = letter.nfd();
         let small = |c: char| if c.to_lowercase().count() == 1 { c.to_lowercase().next().unwrap_or(c) } else { c };
         let first = signs.next().map_or(EDGE, |c| as_known(small(c)));
-        signs.fold(first, |letter, sign| {
+        let with = |letter: char, sign: char| {
             let mut with = [letter, sign].into_iter().nfc();
-            let one = with.next().filter(|one| with.next().is_none() && self.letters.contains(one));
-            one.unwrap_or(letter)
-        })
+            with.next().filter(|one| with.next().is_none() && self.letters.contains(one))
+        };
+        // The comma under a letter of Romanian is often written as a cedilla.
+        let or_comma = |letter, sign| (sign == '\u{327}').then(|| with(letter, '\u{326}')).flatten();
+        signs.fold(first, |letter, sign| with(letter, sign).or_else(|| or_comma(letter, sign)).unwrap_or(letter))
     }
 
     /// The letters of a word before which it may be divided, by their number in it; `cut` where one is left out after it.
@@ -278,8 +296,22 @@ mod tests {
         let apart: String = "différence".nfd().collect();
         assert_eq!(divided("fr", &apart, "").nfc().collect::<String>(), whole);
         assert!(whole.contains('-'));
-        for code in ["ja", "ro", "../fonts", "GRC", ""] {
+        for code in ["ja", "../fonts", "GRC", ""] {
             assert!(rules_of(Some(code)).is_none(), "{code}");
         }
+    }
+
+    #[test]
+    fn romanian_is_divided_by_the_rules_of_libreoffice_and_bosnian_as_croatian() {
+        let words = ["bibliotecă", "școală", "învățământ", "Constituție", "fereastră", "noapte"];
+        let divided_all = words.map(|word| divided("ro", word, ""));
+        assert_eq!(
+            divided_all,
+            ["bi-bli-o-te-că", "școa-lă", "în-vă-țământ", "Con-sti-tu-ție", "fe-reas-tră", "noap-te"]
+        );
+        // With the cedilla that is often written for the comma.
+        assert_eq!(divided("ro", "învăţământ", ""), "în-vă-ţământ");
+        assert_eq!(divided("bs", "književnost", ""), divided("hr", "književnost", ""));
+        assert!(divided("bs", "književnost", "").contains('-'));
     }
 }

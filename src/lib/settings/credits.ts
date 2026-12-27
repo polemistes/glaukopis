@@ -670,6 +670,13 @@ export const CREDIT_GROUPS: CreditGroup[] = [
         by: 'Dimitrios Filippou',
       },
       {
+        name: 'Hyphenation patterns for Romanian',
+        what: 'credits-what-hyphenation-ro',
+        licence: 'GPL-2.0-or-later',
+        url: 'https://github.com/LibreOffice/dictionaries',
+        by: 'Adrian Stoica, Lucian Constantin',
+      },
+      {
         name: 'Bokmålsordboka, Nynorskordboka',
         what: 'credits-what-ordboka',
         licence: 'CC-BY-4.0',

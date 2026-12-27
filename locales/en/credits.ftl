@@ -104,6 +104,7 @@ credits-what-colord-profiles = The profiles of printing presses, which say how e
 credits-what-csl-styles = The reference styles that come with Glaukopis, and those fetched from the repository.
 credits-what-csl-locales = The words of citations in each language: "page", "chapter" and the like.
 credits-what-hyphenation-grc = Where the words of ancient Greek may be divided at the end of a line.
+credits-what-hyphenation-ro = Where the words of Romanian may be divided at the end of a line.
 credits-what-ordboka = The words of the dictionaries of Norwegian Bokmål and Nynorsk, which come with Glaukopis.
 credits-what-ordbank = The inflections of the words of the dictionaries of Norwegian, and the words that Bokmålsordboka and Nynorskordboka leave out.
 credits-what-spell-norwegian = The rules of the dictionaries of Norwegian.
