@@ -7,9 +7,10 @@
  *   outline beside, where it is in no other text on them: over a box that is
  *   there, that box is marked to contain it; let go, it does. Where no box is,
  *   one is drawn that contains it, and is then taken (`dropping.ts`).
- * - **An image of the library dragged onto a box** that contains nothing, or an
- *   image: let go, an element is made of it that the box contains, or the one
- *   that is there has it. Nowhere else on the pages is it taken.
+ * - **An image dragged onto the pages**, from the files, the images of the document or
+ *   from outside Glaukopis, goes into what it is let go of over (`adding/into.ts`): into a box
+ *   that contains nothing, in an element made of it; in the place of the image that a box
+ *   shows; into a text, at the line that is shown. Beside all of these it gets a box, with an element of its own.
  * - **The boxes of a text**, while a box is taken that contains an element,
  *   or the running text where that has more boxes than one on a page: the
  *   others are outlined and numbered in the order the text runs, and the panel
@@ -29,27 +30,30 @@ import type { Project } from '$lib/project/model/project.svelte';
 import type { DragPayload, DropEvent } from '$lib/ui/drag.svelte';
 import type { Adjusting } from '../adjusting.svelte';
 import { newForBox } from '$lib/document/boxes';
-import { anotherImage, elementWith } from '../adding/picture';
+import { saidOf } from '../adding/adding';
+import { goesAt, type Goes, type On } from '../adding/into';
+import { anotherImage, blocksInto, elementWith, figureIn, type PictureOf } from '../adding/picture';
+import { ASIDE, usualAt } from '../adding/usual';
 import { elementsOf } from '../boxes/contained';
 import { pageToDrawOn } from '../boxes/following';
 import { goesOnWhereFull, sameOnMany } from '../boxes/same';
 import { takenOut } from '../boxes/staying';
-import { drawBox, type Rect } from '../drawn-boxes';
+import { drawBox, inFront, type Rect } from '../drawn-boxes';
 import type { Pages } from '../pages.svelte';
+import type { Paper } from '../snapping';
 import type { Point, Taking } from '../taking.svelte';
 import { elementName } from '../told';
 import { isPictureBox, stepOf, thereOn, type Way } from '../ways';
 import { keptOf, type BoxesOfText, type Kept } from './all-boxes';
 import { textOf } from './text-of';
+import { imagesDragged } from '$lib/files/dragged';
 import { pictures } from '$lib/files/pictures.svelte';
 import {
   boxUnder,
   elementDragged,
   giveImage,
   giveToBox,
-  imageDragged,
-  imageFileDragged,
-  takesImage,
+  imageFilesDragged,
   newBoxAt,
   newBoxSaid,
 } from './dropping';
@@ -71,6 +75,8 @@ export interface DropShown {
   name: string;
   /** The box that is there, by its name; nothing where one is to be drawn. */
   box?: string;
+  /** It goes into a text: the area is the line that it comes at. */
+  line?: boolean;
 }
 
 /** The order of the boxes of a text, as it is being said. */
@@ -329,55 +335,84 @@ export class Through implements BoxesOfText {
     return !!elementsOf(about).find((row) => row.id === id)?.free;
   }
 
-  /** The image of the library that is dragged, by its file, where it is one. */
-  image(payload: DragPayload): string | null {
-    return imageDragged(payload, (hash) => !!pictures.get(hash));
-  }
-
-  /** Whether these pages take what is dragged: an element of the document, or an image for a box that waits for one. */
+  /** Whether these pages take what is dragged: an element of the document, or images, of the library or of this computer. */
   takes(payload: DragPayload): boolean {
-    return !!this.dragged(payload) || !!this.image(payload) || !!imageFileDragged(payload);
+    return !!this.dragged(payload) || this.#isImage(payload);
   }
+  #isImage = (payload: DragPayload) =>
+    imagesDragged(payload).length > 0 || imageFilesDragged(payload).length > 0;
 
-  /**
-   * Where an image that is dragged would go at a point of a page: a box that
-   * takes one, and nowhere else. An image of the library by its file, or one
-   * of this computer, from outside Glaukopis, by its path.
-   */
+  /** Where an image that is dragged would go at a point of a page; nothing beside the pages, and while their maps are not there yet. */
   #imageAt(event: DropEvent, scale: number) {
-    const hash = this.image(event.payload);
-    const path = hash ? null : imageFileDragged(event.payload);
-    const point = (hash || path) && this.#pointOf(event.x, event.y, scale);
+    const point = this.#isImage(event.payload) && this.#pointOf(event.x, event.y, scale);
     if (!point) return null;
-    const map = this.#pages.mapNow(point.page);
-    if (!map) {
-      void this.#pages.map(point.page);
-      return null;
-    }
-    const box = boxUnder(map, point.x, point.y);
-    return box && takesImage(box) ? { hash, path, point, map, box } : null;
+    const on = this.#onNow(point.page);
+    const size = this.#pages.pages[point.page - 1];
+    return on && size
+      ? { point, on, size, goes: goesAt(this.#project, this.#at, on, point) }
+      : null;
+  }
+  /** A page and the one after it, whose maps are asked for where they are not there. */
+  #onNow(page: number): On | null {
+    const pages = this.#pages;
+    const [map, next] = [pages.mapNow(page), pages.mapNow(page + 1)];
+    const isLast = page >= pages.pages.length;
+    if (map && (next || isLast)) return { map, next: next ?? null };
+    void pages.maps(isLast ? [page] : [page, page + 1]);
+    return null;
   }
 
-  /** The box under it is given the image that was let go of over it, in an element that it contains. One step of undo; the box is taken. */
-  async #dropImage(event: DropEvent, scale: number) {
+  /** Images that were let go of are put where they were: one step of undo, and what has them is taken. Into a box goes the first alone. */
+  async #dropImages(event: DropEvent, scale: number) {
     const at = this.#imageAt(event, scale);
     if (!at) return;
-    const { point, map, box } = at;
-    // The image a figure of it would show: itself, or a copy in a kind every document holds. One from outside is
-    // taken into the library first, as one added by Add is.
-    const picture = at.hash
-      ? await pictures.forFigure(at.hash)
-      : at.path
-        ? await pictures.addFile(at.path)
-        : null;
-    if (!picture) return;
-    const [project, there] = [this.#project, box.carries === 'element' ? box.said : null];
+    // The images that figures of them would show: themselves, or copies in a kind every document holds. Those from
+    // outside are taken into the library first, as one added by Add is.
+    const all: PictureOf[] = [];
+    const took = (picture: PictureOf | null) => picture && all.push(picture);
+    for (const hash of imagesDragged(event.payload)) took(await pictures.forFigure(hash));
+    for (const path of imageFilesDragged(event.payload)) took(await pictures.addFile(path));
+    if (!all.length) return;
+    const { goes, on, point, size } = at;
+    if (goes?.into) return this.#intoText(goes, all, point.page);
+    if (!goes) return this.#boxesFor(on.map, size, point, all);
+    const [project, { box }, [picture]] = [this.#project, goes, all];
     this.#adjusting.change(() => {
-      if (there) return anotherImage(project, there, picture);
+      if (isPictureBox(box)) return anotherImage(project, box, picture);
       const id = newForBox(project, this.#at, elementWith(picture));
-      this.#giveImage(map, box, id);
+      this.#giveImage(on.map, box, id);
     });
     this.#taking.take({ page: point.page, box: { name: box.name, nth: 0 } });
+  }
+
+  /** Puts images into a text, one after the other, and takes the last of them once the pages have it. */
+  async #intoText({ into }: Goes, all: readonly PictureOf[], page: number) {
+    const project = this.#project;
+    const blocks = all.flatMap((picture) => figureIn(project, into!.element, picture));
+    this.#adjusting.change(() => blocksInto(project, into!, blocks));
+    const last = blocks.findLast((block) => block.kind === 'figure');
+    if (last) await this.#taking.takeThing(last.id, page);
+  }
+
+  /** Draws a box for each of some images, the first with its middle where it was let go of, and the others a little aside; they are taken. */
+  async #boxesFor(map: PageMap, size: Paper, point: Point, all: readonly PictureOf[]) {
+    const [project, at] = [this.#project, this.#at];
+    const on = await pageToDrawOn(project, at, this.#key, map, 'nothing');
+    const names: string[] = [];
+    this.#adjusting.change(() => {
+      on.lay();
+      all.forEach((picture, i) => {
+        const by = i * ASIDE * size.width;
+        const rect = usualAt('picture', map, size, { x: point.x + by, y: point.y + by }, picture);
+        const said = saidOf('picture', { rect }, on.map, size);
+        const element = newForBox(project, at, elementWith(picture));
+        const order = inFront(on.map) + i;
+        const name = drawBox(project, at, on.map, { ...said, carries: { element }, order });
+        if (name) names.push(name);
+      });
+    });
+    await this.#pages.refresh();
+    if (names.length) await this.#taking.takeNamed(names, point.page);
   }
 
   /** Where on which page a point of the window is, in points; nothing where no page is there. */
@@ -408,14 +443,8 @@ export class Through implements BoxesOfText {
 
   /** What is dragged is over the pages, or has left them where nothing is given. */
   dragOver(event: DropEvent | null, scale: number) {
-    const image = event && this.#imageAt(event, scale);
-    if (image) {
-      const { point, box } = image;
-      const name = image.hash
-        ? (pictures.get(image.hash)?.name ?? '')
-        : (image.path?.split(/[\\/]/).pop() ?? '');
-      const area = { x: box.x, y: box.y, width: box.width, height: box.height };
-      this.over = { page: point.page, area, name, box: box.name };
+    if (event && this.#isImage(event.payload)) {
+      this.over = this.#imageOver(event, scale);
       return;
     }
     const at = event && this.#dropAt(event, scale);
@@ -431,15 +460,31 @@ export class Through implements BoxesOfText {
     this.over = { page: point.page, area, name, ...(box ? { box: box.name } : {}) };
   }
 
+  /** Where an image that is dragged would go, as it is shown. */
+  #imageOver(event: DropEvent, scale: number): DropShown | null {
+    const at = this.#imageAt(event, scale);
+    if (!at) return null;
+    const { goes, on, point, size } = at;
+    const { page } = point;
+    const [hash] = imagesDragged(event.payload);
+    const [path] = imageFilesDragged(event.payload);
+    const known = pictures.get(hash);
+    const name = known?.name ?? path?.split(/[\\/]/).pop() ?? '';
+    if (goes?.into) return { page, area: goes.into.line, name: '', box: goes.box.name, line: true };
+    if (!goes) return { page, area: usualAt('picture', on.map, size, point, known), name };
+    const { x, y, width, height } = goes.box;
+    return { page, area: { x, y, width, height }, name, box: goes.box.name };
+  }
+
   /**
    * What is dragged is let go of over the pages: the box under it contains
    * it, or one is drawn there that does. One step of undo; once the pages
    * are made with it, that box is taken.
    */
   async drop(event: DropEvent, scale: number) {
-    if (this.image(event.payload) || imageFileDragged(event.payload)) {
+    if (this.#isImage(event.payload)) {
       this.over = null;
-      await this.#dropImage(event, scale);
+      await this.#dropImages(event, scale);
       return;
     }
     const at = this.#dropAt(event, scale);

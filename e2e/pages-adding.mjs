@@ -5,8 +5,7 @@
 // hold of an edge near it (the margin, a column, the room between two
 // columns), stands where it was drawn on that page alone, and is taken,
 // the panel being of it; Escape gives a drawing up, and nothing is drawn of it. A picture
-// is put into the text nearest to where it is drawn, and placed in a box
-// that names it, on that page. Each is undone, one step for each. And in a new
+// has a box of its own with an element in Boxes. Each is undone, one step for each. And in a new
 // project, where nothing is written yet, a page is put before the one there is.
 // Screenshots in e2e/output/adding-<what>.png.
 //
@@ -208,7 +207,7 @@ try {
   await undo();
   check('undone again, the line is gone', (await drawnNow()).length === 0);
 
-  // ==== a picture, put into the text and placed ====
+  // ==== a picture, in a box of its own ====
   const figures = (await app.exec(`return window.__glaukopisPages.figures()`)).length;
   map = await mapOf(n);
   text = textBox(map);
@@ -225,19 +224,15 @@ try {
     const now = await drawnNow();
     return now.length > were ? now.at(-1) : null;
   });
-  const ids = await app.exec(`return window.__glaukopisPages.figures()`);
-  const figure = made.said.carries?.figure;
-  check('the picture is a figure in the text', ids.length === figures + 1 && ids.includes(figure), JSON.stringify({ ids, figure }));
-  check('its box names it, and goes with its text', !!figure && !made.from, JSON.stringify(made));
-  const boxed = await app.exec(`return window.__glaukopisPages.boxed()`);
-  check('it stands on the page where it was drawn', boxed[figure]?.[0] === n, JSON.stringify(boxed[figure]));
+  const element = (await app.exec(`return window.__glaukopisPages.inBoxes()`)).find((one) => one.id === made.said.carries?.element);
+  check('the picture has a box with an element of its own, called as its file', element?.name === 'Harbour', JSON.stringify({ element, said: made.said }));
   const pictureBox = (await mapOf(n)).boxes.find((box) => box.name === made.box);
   check('where it was drawn, with the picture in it', pictureBox && near(pictureBox.x, text.x + 30, 2) && near(pictureBox.y, text.y + 160, 2) && pictureBox.things.some((thing) => thing.kind === 'picture'), JSON.stringify(pictureBox && { x: pictureBox.x, y: pictureBox.y, things: pictureBox.things.map((t) => t.kind) }));
   const takenPicture = await until('it to be taken', async () => ((await takenNow(app))?.is === 'box' ? takenNow(app) : null), 10000).catch(() => null);
   check('it is taken', !!takenPicture, says(takenPicture));
   await app.screenshot('adding-picture.png');
   await undo();
-  check('undone, the picture is out of the text and its box is gone', (await app.exec(`return window.__glaukopisPages.figures()`)).length === figures && (await drawnNow()).length === were);
+  check('undone, the picture and its box are gone', (await app.exec(`return window.__glaukopisPages.figures()`)).length === figures && (await drawnNow()).length === were);
 
   // ==== a page in two columns ====
   map = await mapOf(n);

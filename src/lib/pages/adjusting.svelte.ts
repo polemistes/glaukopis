@@ -918,9 +918,13 @@ export class Adjusting {
    * is said no more. One step of undo.
    */
   sayOfBox(more: BoxSaid) {
-    const [one, place] = [this.#one, this.place];
-    if (one?.now.there?.box && fromWay(one.now.way) === 'box')
-      this.change(() => this.#sayOfBox(more, one, place));
+    const now = this.#now;
+    if (now?.there?.box && fromWay(now.way) === 'box') this.change(() => this.isSaidOfBox(more));
+  }
+  /** The same as part of a change that is made for it. */
+  isSaidOfBox(more: BoxSaid) {
+    const one = this.#one;
+    if (one && fromWay(one.now.way) === 'box') this.#sayOfBox(more, one, this.place);
   }
 
   /** The same of a box at a place, as part of a change. */

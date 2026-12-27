@@ -5,15 +5,15 @@
  * is to contain it; elsewhere on the page a box is drawn that contains it, as
  * wide as the column of text under the pointer and as high as what is in it, and
  * the text goes round it. Nothing is dragged out of a text on the pages. An image
- * is dragged into a box that waits for one, or has one: an element is made of it.
+ * goes into what it is let go of over (`adding/into.ts`): a box that waits for one, has nothing in it or shows one, or a text;
+ * and beside all of these it gets a box of its own.
  * Plain functions over the map of a page and the project, tested on their own;
  * `through.svelte.ts` holds what goes on while it is dragged.
  */
 
 import type { BoxSaid, MapBox, PageMap } from '$lib/api/pages';
 import { sayDesignIn } from '$lib/document/designs';
-import { FILES_DRAGGED } from '$lib/files/store.svelte';
-import { PICTURE_ENDINGS, PICTURES_DRAGGED } from '$lib/files/pictures.svelte';
+import { isPicturePath } from '$lib/files/pictures.svelte';
 import { ELEMENTS_OF, elementsOf } from '$lib/projects/elements-of';
 import type { ElementsPayload } from '$lib/projects/elements-of';
 import type { Project } from '$lib/project/model/project.svelte';
@@ -21,8 +21,6 @@ import type { DragPayload } from '$lib/ui/drag.svelte';
 import { withSame } from '../boxes/contained';
 import { isOnly, sayOfBoxHere, type AsMade } from '../boxes/here';
 import { pathFor, placeSaid, sayOfDrawn, drawnOf, type Rect } from '../drawn-boxes';
-import { isOpen } from '../shapes/runs';
-import { isPictureBox } from '../ways';
 import { settingsSaid } from '../boxes/in-design';
 
 /** So far the texts of the other boxes keep from a box that is drawn for what is dropped, in points. */
@@ -56,44 +54,16 @@ export function elementDragged(
 }
 
 /**
- * The image of the library that is dragged, by the hash of its file: the first
- * of those dragged that is one, from the files of the library or the pictures
- * of the project.
+ * The images of this computer that are dragged in from outside Glaukopis, from
+ * the desktop or a program of files, by their paths. They are taken into the
+ * library as they are let go of.
  */
-export function imageDragged(
-  payload: DragPayload,
-  isImage: (hash: string) => boolean,
-): string | null {
-  if (payload.kind !== FILES_DRAGGED && payload.kind !== PICTURES_DRAGGED) return null;
-  const hashes = Array.isArray(payload.data) ? (payload.data as unknown[]) : [];
-  const hash = hashes.find((one): one is string => typeof one === 'string' && isImage(one));
-  return hash ?? null;
+export function imageFilesDragged(payload: DragPayload): string[] {
+  if (payload.kind !== 'files' || !Array.isArray(payload.data)) return [];
+  return (payload.data as unknown[]).filter(
+    (path): path is string => typeof path === 'string' && isPicturePath(path),
+  );
 }
-
-/**
- * The image of this computer that is dragged in from outside Glaukopis, from
- * the desktop or a program of files, by its path: the first of the files that
- * is one. It is taken into the library as it fills a box.
- */
-export function imageFileDragged(payload: DragPayload): string | null {
-  if (payload.kind !== 'files' || !Array.isArray(payload.data)) return null;
-  const isImage = (path: string) =>
-    PICTURE_ENDINGS.includes(path.split('.').pop()?.toLowerCase() ?? '');
-  const paths = payload.data as unknown[];
-  return paths.find((path): path is string => typeof path === 'string' && isImage(path)) ?? null;
-}
-
-/**
- * Whether a box is one that an image can be given to: one that contains nothing, an image box or any other that is there
- * to be filled, or one that contains an image and nothing else.
- */
-export const takesImage = (box: MapBox) =>
-  !!box.waits ||
-  (box.carries === 'nothing' && !box.byLine && !isOpen(box.shape)) ||
-  isImageOfItsOwn(box);
-
-/** Whether a box contains an element that is an image and nothing else: another can be given it. */
-const isImageOfItsOwn = (box: MapBox) => box.carries === 'element' && isPictureBox(box);
 
 const inside = ({ x, y, width, height }: Rect, px: number, py: number) =>
   px >= x && px <= x + width && py >= y && py <= y + height;

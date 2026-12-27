@@ -32,4 +32,10 @@ export const clipboardRead = (primary: boolean) => call<Pasted>('clipboard_read'
  * manager copies files, and one picture as a picture too. Whether it was
  * done: on Linux; elsewhere the page copies a picture itself.
  */
-export const clipboardFiles = (hashes: string[]) => call<boolean>('clipboard_files', { hashes });
+export const clipboardFiles = (hashes: string[]) => {
+  copies.count++;
+  return call<boolean>('clipboard_files', { hashes });
+};
+
+/** How many times files were put on the clipboard, of which no event of the page tells. */
+export const copies = { count: 0 };

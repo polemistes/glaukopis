@@ -9,6 +9,7 @@ import { keysFor, type Binding } from '$lib/shell/keys.svelte';
 import type { MenuItem } from '$lib/ui/menu.svelte';
 import { PT_PER } from '../adjusting';
 import { actionOf, HAS, type ActionId } from './actions';
+import { clip } from './clip.svelte';
 import type { Lent } from './lent';
 import { thingOf, type On } from './things';
 
@@ -127,7 +128,11 @@ export class Doing {
       'pages-take-all': { run: takeAllOn, when: here },
       'pages-cut': of('cut'),
       'pages-copy': of('copy'),
-      'pages-paste': of('paste'),
+      // What may have been copied elsewhere since is asked of the clipboard first, by the paste of the web view (`outside.ts`).
+      'pages-paste': {
+        run: () => void this.run('paste'),
+        when: () => here() && !clip.isOlder && this.can('paste'),
+      },
       'pages-delete': of('delete'),
       'pages-delete-back': of('delete'),
     };

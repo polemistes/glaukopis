@@ -6,6 +6,7 @@ import type { Laying, TextPlace } from '$lib/api/pages';
 import type { Project } from '$lib/project/model/project.svelte';
 import type { Adds } from '../adding/adding';
 import type { Adjusting } from '../adjusting.svelte';
+import type { Rect } from '../drawn-boxes';
 import type { Moving } from '../moving/moving.svelte';
 import type { Pages } from '../pages.svelte';
 import type { Point, Taking } from '../taking.svelte';
@@ -29,6 +30,10 @@ export interface Lent {
   pageNow: () => number;
   /** Does something to a page by hand, and goes to where it is then to be seen. */
   lay: (page: number, what: Laying) => void;
+  /** The middle of what is seen of a page, in points of it; of one that is out of view its own. */
+  middleOf: (page: number) => { x: number; y: number };
+  /** Brings a part of a page into view, where it is not. */
+  show: (page: number, area: Rect) => void;
   /** Goes to a page, and turns to the next or the one before. */
   toPage: (page: number) => void;
   turn: (way: 1 | -1) => void;

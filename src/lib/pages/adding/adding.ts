@@ -16,8 +16,7 @@
  *   that is open, of two points, in a box that is as large as the line reaches.
  * - A **freeform** shape is what its points say: closed it has a ground as a
  *   shape has, and open it is a line.
- * - A **picture** is a box that names a figure of the document, which is put
- *   into the text first (`picture.ts`).
+ * - A **picture** is a box with an element that has it and nothing else (`picture.ts`), as high as it comes to.
  * - An **image box** and an **element box** are boxes that wait for
  *   one: a dashed frame in the window, to drag one into, which prints nothing.
  */
@@ -146,20 +145,19 @@ export const isDrawn = ({ rect, ends }: Drawn) =>
 /** How long a line is. */
 const longOf = ([a, b]: [At, At]) => Math.hypot(b.x - a.x, b.y - a.y);
 
-/** What a box of a kind says, drawn where `rect` is on a page, with what it carries where it carries something. */
+/** What a box of a kind says, drawn where `rect` is on a page. */
 export function saidOf(
   added: Added,
   { rect, ends }: Pick<Drawn, 'rect' | 'ends'>,
   map: Pick<PageMap, 'left' | 'margins'>,
   page: { width: number },
-  figure?: string,
 ): BoxSaid {
   const place = placeSaid(map, page, rect);
   switch (added) {
     // It is as high as it comes to at its width.
     case 'picture': {
       const { height: _, ...wide } = place;
-      return { carries: figure ? { figure } : 'nothing', ...wide, away: AWAY.picture };
+      return { carries: 'nothing', ...wide, away: AWAY.picture };
     }
     case 'shape':
       return {

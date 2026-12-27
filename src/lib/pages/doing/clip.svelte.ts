@@ -2,9 +2,11 @@
  * What was copied or cut of the pages, to be put on them again: boxes, one or several, an image, a
  * table or an equation of a text, or a page. It is held for the whole window, so that it can be put on
  * the pages of another document, and holds nothing of the document it came from: texts are carried as
- * elements that another document can take (`projects/portable.ts`).
+ * elements that another document can take (`projects/portable.ts`). An image that was copied elsewhere is held here
+ * too, once it is pasted (`outside.ts`).
  */
 
+import { copies } from '$lib/api/clipboard';
 import type { BoxSaid, CarriesSaid } from '$lib/api/pages';
 import type { Portable } from '$lib/projects/portable';
 import type { Project } from '$lib/project/model/project.svelte';
@@ -67,11 +69,39 @@ export interface Held {
   cut: boolean;
   /** So many times it was put on the page that it came from. */
   times: number;
-  /** What it was before it was put on some pages the last time, and the boxes that came of that: where that is undone, it is this again. */
-  before?: { held: Held; project: Project; at: string; boxes: readonly string[] };
+  /** What it was before it was put on some pages the last time, and what came of that, boxes or things of a text: where that is undone, it is this again. */
+  before?: {
+    held: Held;
+    project: Project;
+    at: string;
+    boxes: readonly string[];
+    things: readonly string[];
+  };
 }
 
 class Clip {
   held = $state.raw<Held | null>(null);
+  /** What the clipboard of the system had when something was last taken from there or put there, by its sign: it is held already (`outside.ts`). */
+  sign: string | null = null;
+  /** Something may have been copied elsewhere since: in another program, or in a text of this window. */
+  #left = false;
+  #copies = 0;
+  #watches = false;
+
+  /** Holds what was copied on the pages just now. */
+  hold(held: Held) {
+    this.held = held;
+    this.#left = false;
+    this.#copies = copies.count;
+    if (this.#watches) return;
+    this.#watches = true;
+    for (const event of ['blur', 'copy', 'cut'])
+      window.addEventListener(event, () => (this.#left = true), true);
+  }
+
+  /** Whether the clipboard of the system may have something that is newer than what is held. */
+  get isOlder(): boolean {
+    return !this.held || this.#left || this.#copies !== copies.count;
+  }
 }
 export const clip = new Clip();

@@ -192,10 +192,10 @@ describe('what a box that is drawn says', () => {
     expect(open.ground).toBeUndefined();
   });
 
-  it('is an image that names its figure, as high as that comes to', () => {
+  it('is an image, as high as that comes to', () => {
     const { height: _, ...wide } = place;
-    expect(saidOf('picture', drawn, map, page, 'f1')).toEqual({
-      carries: { figure: 'f1' },
+    expect(saidOf('picture', drawn, map, page)).toEqual({
+      carries: 'nothing',
       ...wide,
       away: AWAY.picture,
     });

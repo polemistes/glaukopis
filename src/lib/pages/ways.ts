@@ -368,6 +368,19 @@ export function wayInto(map: PageMap, place: TextPlace, name?: string): Way | nu
   return found;
 }
 
+/** The way to an image, a table or an equation on a page by its place in its text; nothing where it is not there. */
+export function wayToThing(map: PageMap, place: TextPlace): Way | null {
+  for (const box of map.boxes) {
+    const thing = box.things.find((one) => !one.lines && samePlace(one.place, place));
+    if (thing)
+      return wayTo(
+        map,
+        thing.kind === 'table' ? { box, table: thing } : { box, ...inTable(box, thing), thing },
+      );
+  }
+  return null;
+}
+
 /** The way to the line of a text that stands at a height of its page; `way` leads to the text. */
 export function wayToLine(map: PageMap, way: Way, y: number): Way | null {
   for (const box of map.boxes)

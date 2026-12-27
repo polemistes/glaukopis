@@ -4,9 +4,9 @@
  * let go. A picture is chosen first, and then drawn. One thing is drawn, and
  * then the pointer is as it was; Escape gives it up. What is drawn is one step
  * of undo, and is taken as soon as the pages have been made with it, so that
- * the panel is of it; a box is then written in at once. What is drawn point by point is kept by `freeform.svelte.ts` until it is ended. What each thing says is in `adding.ts`, and how a
- * picture goes into the text in `picture.ts`; the overlay that shows it is
- * `Coming.svelte`.
+ * the panel is of it; a box is then written in at once. A picture has a box of its own wherever it is drawn, also over a text or beside one,
+ * with an element that has it and nothing else (`picture.ts`). What is drawn point by point is kept by `freeform.svelte.ts` until it is ended.
+ * What each thing says is in `adding.ts`; the overlay that shows it is `Coming.svelte`.
  */
 
 import { untrack } from 'svelte';
@@ -32,7 +32,7 @@ import {
 } from './adding';
 import { pictureFileChosen } from './chosen';
 import { Freeform } from './freeform.svelte';
-import { elementWith, figureInto, placeFor, type PictureOf } from './picture';
+import { elementWith, type PictureOf } from './picture';
 
 /** So near an edge, in pixels of the window, what is drawn takes hold of it. */
 export const NEAR = 6;
@@ -48,12 +48,11 @@ export interface Underway {
   edges: Edges;
 }
 
-/** What was drawn: its name, the page it was drawn on, with which change of the project, and of which kind it is. */
+/** What was drawn: its name, the page it was drawn on, and with which change of the project. */
 interface Made {
   name: string;
   page: number;
   said: number;
-  figure?: string;
   /** Whether it is a box for text, with nothing in it. */
   bare?: boolean;
 }
@@ -224,44 +223,22 @@ export class Drawing {
     const map = await this.#pages.map(now.page);
     const size = this.#pages.pages[now.page - 1];
     if (!map || !size) return;
+    const said = saidOf(added, now.drawn, map, size);
     if (added === 'picture') {
-      if (picture) await this.#picture(now, map, size, picture);
+      const contains = () => newForBox(this.#project, this.#at, elementWith(picture!));
+      if (picture) await this.#made(now.page, map, said, { contains });
       return;
     }
-    const said = saidOf(added, now.drawn, map, size);
     const bare = added === 'box' && !carries;
     await this.#made(now.page, map, carries ? { ...said, carries } : said, { bare });
-  }
-
-  /** A picture is put into the text nearest to where it was drawn, and placed there; on a page with no text it gets a box, with an element of its own. */
-  async #picture(now: Underway, map: PageMap, size: { width: number }, picture: PictureOf) {
-    const count = this.#pages.pages.length;
-    const next = now.page < count ? await this.#pages.map(now.page + 1) : null;
-    const into = placeFor(this.#project, map, next, now.drawn.rect);
-    if (!into) {
-      const contains = () => newForBox(this.#project, this.#at, elementWith(picture));
-      return this.#made(now.page, map, saidOf('picture', now.drawn, map, size), { contains });
-    }
-    const made: { name?: string | null; figure?: string | null } = {};
-    this.#adjusting.change(() => {
-      made.figure = figureInto(this.#project, into, picture);
-      if (!made.figure) return;
-      const said = saidOf('picture', now.drawn, map, size, made.figure);
-      const home = { element: into.element, steps: into.steps };
-      made.name = drawBox(this.#project, this.#at, map, said, home);
-    });
-    const { name, figure } = made;
-    if (name && figure)
-      this.#drawn = { name, figure, page: now.page, said: this.#project.pagesChanged };
   }
 
   /** Takes what was drawn, on its page or one near it, where the pages have been made with it. */
   async #take(drawn: Made) {
     this.#drawn = null;
     const count = this.#pages.pages.length;
-    const boxed = drawn.figure ? this.#pages.boxed[drawn.figure]?.[0] : undefined;
-    const near = [boxed ?? drawn.page, drawn.page, drawn.page + 1, drawn.page - 1, drawn.page + 2];
-    for (const n of [...new Set(near)].filter((n) => n >= 1 && n <= count)) {
+    const near = [drawn.page, drawn.page + 1, drawn.page - 1, drawn.page + 2];
+    for (const n of near.filter((n) => n >= 1 && n <= count)) {
       const map = await this.#pages.map(n);
       const box = map?.boxes.find((one) => one.name === drawn.name);
       if (!box) continue;

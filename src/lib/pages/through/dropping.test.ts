@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { MapBox, MapThing, PageMap, PageOf } from '$lib/api/pages';
+import type { MapBox, PageMap, PageOf } from '$lib/api/pages';
 import { ELEMENTS_OF } from '$lib/projects/elements-of';
 import { PROJECT } from '$lib/project/model/types';
 import { Project } from '$lib/project/model/project.svelte';
@@ -13,12 +13,10 @@ import {
   elementDragged,
   giveImage,
   giveToBox,
-  imageDragged,
-  imageFileDragged,
+  imageFilesDragged,
   newBoxAt,
   newBoxSaid,
   SHOWN_HIGH,
-  takesImage,
 } from './dropping';
 
 function document() {
@@ -242,35 +240,11 @@ describe('an image dropped on a box of a design', () => {
   });
 });
 
-describe('an image of the library dragged onto the pages', () => {
-  it('is the first of those dragged that is an image, and only a box with nothing in it or an image takes it', () => {
-    const isImage = (hash: string) => hash.startsWith('img');
-    const files = { kind: 'library-files', data: ['pdf1', 'img2'], label: '' };
-    expect(imageDragged(files, isImage)).toBe('img2');
-    expect(imageDragged({ ...files, data: ['pdf1'] }, isImage)).toBeNull();
-    expect(imageDragged({ kind: 'pictures', data: ['img3'], label: '' }, isImage)).toBe('img3');
-    expect(imageDragged({ kind: 'elements', data: ['img3'], label: '' }, isImage)).toBeNull();
-    // From outside Glaukopis, a file of this computer by its path: the first that is an image.
-    const outside = { kind: 'files', data: ['/desk/Notes.pdf', '/desk/Harbour.JPG'], label: '' };
-    expect(imageFileDragged(outside)).toBe('/desk/Harbour.JPG');
-    expect(imageFileDragged({ ...outside, data: ['/desk/Notes.pdf'] })).toBeNull();
-    expect(imageFileDragged({ ...outside, kind: 'pictures' })).toBeNull();
-    expect(takesImage(box('cover', { carries: 'figure', waits: 'image' }))).toBe(true);
-    expect(takesImage(box('aside', { carries: 'element', waits: 'element' }))).toBe(true);
-    expect(takesImage(box('empty', { carries: 'nothing' }))).toBe(true);
-    const thing = (kind: MapThing['kind']): MapThing => ({
-      kind,
-      place: { element: 'e1', steps: [{ block: 0 }] },
-      style: 'figure',
-      ...{ x: 0, y: 0, width: 10, height: 10 },
-    });
-    const [image, text] = [thing('picture'), thing('text')];
-    const of = (things: MapThing[]) => box('b', { carries: 'element', said: 'e1', things });
-    expect(takesImage(of([image]))).toBe(true);
-    expect(takesImage(of([image, text]))).toBe(false);
-    // One of the text that was placed stays what it is.
-    expect(takesImage(box('placed', { carries: 'figure', said: 'f1', things: [image] }))).toBe(
-      false,
-    );
+describe('images of this computer dragged onto the pages', () => {
+  it('are those of the files dragged in from outside Glaukopis that are images', () => {
+    const paths = ['/desk/Notes.pdf', '/desk/Harbour.JPG', '/desk/owl.png'];
+    const outside = { kind: 'files', data: paths, label: '' };
+    expect(imageFilesDragged(outside)).toEqual(['/desk/Harbour.JPG', '/desk/owl.png']);
+    expect(imageFilesDragged({ ...outside, kind: 'pictures' })).toEqual([]);
   });
 });

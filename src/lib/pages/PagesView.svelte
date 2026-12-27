@@ -60,6 +60,7 @@
   import { Adjusting } from './adjusting.svelte';
   import Asked from './Asked.svelte';
   import { Doing } from './doing/doing.svelte';
+  import { watchPastes } from './doing/outside';
   import { rightClick } from './doing/right-click';
   import type { On } from './doing/things';
   import Panel from './panel/Panel.svelte';
@@ -365,6 +366,19 @@
     if (!laid.tops[page - 1]) return false;
     const top = laid.tops[page - 1] + area.y * scale;
     return top + area.height * scale > scrolled && top < scrolled + room.height;
+  }
+  /** The middle of what is seen of a page, in points of it; of one that is out of view its own. */
+  function middleOf(n: number) {
+    const { width, height } = pages.pages[n - 1];
+    const along = (from: number, long: number, scrolled: number, room: number) => {
+      const [first, last] = [Math.max(from, scrolled), Math.min(from + long, scrolled + room)];
+      return first < last ? ((first + last) / 2 - from) / scale : long / 2 / scale;
+    };
+    if (!laid.tops[n - 1]) return { x: width / 2, y: height / 2 };
+    return {
+      x: along(laid.lefts[n - 1], laid.widths[n - 1], scrolledLeft, room.width),
+      y: along(laid.tops[n - 1], laid.heights[n - 1], scrolled, room.height),
+    };
   }
   $effect(() => {
     // Read again as another thing is taken, as it is scrolled, and once all has come of pages made
@@ -1310,6 +1324,10 @@
     tying,
     moving,
     pageNow: () => page,
+    middleOf,
+    show: (n, area) => {
+      if (!inView(n, area)) bringIntoView(n, area);
+    },
     lay: (n, what) => allPages.lay(n, what),
     goingOn,
     points,
@@ -1328,7 +1346,17 @@
     press: (point) => press(point, 1, false),
     toText: (place, from, to) => void toText(place, from, to),
   });
-  onMount(() => shortcuts.bind(doing.keys(() => here() && !allPages.shown && !choosing.shown)));
+  /** The keys are those of the pages as they are read. */
+  const isRead = () => here() && !allPages.shown && !choosing.shown;
+  onMount(() => shortcuts.bind(doing.keys(isRead)));
+  onMount(() =>
+    watchPastes(
+      doing.lent,
+      isRead,
+      () => doing.on.way?.page ?? page,
+      () => void doing.run('paste'),
+    ),
+  );
 
   /** How a page is added, last in the menu *Add* of the bar: after the page that is taken, or that in view. */
   export function pagesToAdd(): MenuItem[] {

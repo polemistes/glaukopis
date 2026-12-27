@@ -17,6 +17,7 @@ import type {
 } from '$lib/api/pages';
 import { EditorState, type Transaction } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';
+import type * as Y from 'yjs';
 
 // What is done is followed, so with the browser's Svelte: the tests otherwise run with the
 // server's, in which nothing is followed. What ties words is had by a view through its context,
@@ -397,6 +398,8 @@ async function setUp() {
       moving,
       points,
       pageNow: () => 2,
+      middleOf: () => ({ x: 200, y: 300 }),
+      show: () => {},
       toPage: () => {},
       turn: (way) => void turned.push(way),
       takeAllOn: () => {},
@@ -623,15 +626,15 @@ const texts =
   (...left: string[]): Case['changes'] =>
   ({ said }) =>
     expect(said().text.slice(1)).toEqual(left);
-/** An image, a table or an equation put on a text is in that text, once more, with a place of its own. */
+/** An image, a table or an equation that is put on a page is there once more, in a box of its own, and the text as it was. */
 const twice =
   (id: string): Case['changes'] =>
   (there) => {
     const [first] = drawn(there);
-    const { figure } = first.carries as { figure: string };
-    const { text } = there.said();
-    expect(text).toHaveLength(5);
-    expect([text.includes(id), text.includes(figure), figure === id]).toEqual([true, true, false]);
+    const { element } = first.carries as { element: string };
+    const [block] = there.project.blocksOf(element);
+    expect(there.said().text.slice(1)).toEqual(['f', 't', 'e']);
+    expect(['id' in block && !!block.id, 'id' in block && block.id === id]).toEqual([true, false]);
   };
 
 /** A point of a shape by its key, dragged so far. */
@@ -1342,15 +1345,22 @@ describe('what is held', () => {
     expect([said().text.slice(1), picture()]).toEqual([['t', 'e'], []]);
     await take(ways.page);
     await again(there);
-    expect(said().text).toContain('f');
-    expect(drawn(there).map((one) => one.carries)).toEqual([{ figure: 'f' }]);
-    const steps = [{ block: said().text.indexOf('f') }];
-    expect(picture()).toMatchObject([{ from: { steps }, said: { turn: 10 } }]);
+    // It has a box of its own, with an element that has it and nothing else.
+    expect(said().text).not.toContain('f');
+    const has = () =>
+      drawn(there).map((one) => {
+        const { element } = one.carries as { element: string };
+        const [block] = project.blocksOf(element);
+        return { element, id: 'id' in block ? block.id : '' };
+      });
+    const [{ element, id }] = has();
+    expect(id).toBe('f');
+    const of = (id: string) => project.adjustmentsOf(id).filter((one) => one.on === 'picture');
+    expect(of(element)).toMatchObject([{ said: { turn: 10 } }]);
     // What was put there again is a copy, and nothing of what was said of the first is said of it.
     await again(there);
-    expect(said().text.filter((one) => one === 'f')).toHaveLength(1);
-    expect(said().text).toHaveLength(5);
-    expect(picture()).toHaveLength(1);
+    const copies = has().filter((one) => one.id !== 'f');
+    expect([has().length, copies.map((one) => of(one.element))]).toEqual([2, [[]]]);
     project.undo();
     project.undo();
     expect([said().text.slice(1), picture()]).toEqual([['t', 'e'], []]);
@@ -1372,11 +1382,73 @@ describe('what is held', () => {
     expect(drawn(there)).toEqual([]);
     await take(ways.page);
     await again(there);
-    expect(drawn(there)).toMatchObject([{ carries: { figure: 'f' }, turn: 10, corners: 4 }]);
+    expect(drawn(there)).toMatchObject([{ turn: 10, corners: 4 }]);
     await again(there);
-    const [copy, ...more] = drawn(there).filter((one) => !('corners' in one));
+    const [, ...more] = drawn(there).filter((one) => !('corners' in one));
     expect([drawn(there).length, more.length]).toEqual([2, 0]);
-    expect(copy.carries).not.toEqual({ figure: 'f' });
+  });
+
+  it('is an image, a table or an equation in the box that is selected: in its text, after what stands of that there', async () => {
+    const there = await setUp();
+    const { take, ways, doing, settled, said, project, one } = there;
+    const texts = () => project.blocksOf(one).map((block) => block.kind);
+    for (const [way, kind] of [
+      [ways.image, 'figure'],
+      [ways.table, 'table'],
+    ] as const) {
+      await take(way);
+      doing.run('cut');
+      await settled();
+      await take({ page: 1, box: { name: 'text', nth: 0 } });
+      await again(there);
+      expect(texts()).toEqual(['paragraph', kind]);
+      expect(drawn(there)).toEqual([]);
+      // It is the same again, and one undo takes it out.
+      expect(project.whereIsThing(kind === 'figure' ? 'f' : 't')?.element).toBe(one);
+      project.undo();
+      expect(texts()).toEqual(['paragraph']);
+      project.undo();
+      expect(said().text.slice(1)).toEqual(['f', 't', 'e']);
+    }
+  });
+
+  it('is an image in a box that has nothing in it, and in the place of another; the same once more has a box of its own', async () => {
+    const there = await setUp();
+    const { take, ways, doing, settled, project, two, before } = there;
+    const [, side] = core.boxes;
+    core.boxes.push({ ...side, name: 'b1', carries: 'nothing', said: undefined, things: [] });
+    core.boxes.at(-1)!.drawn = true;
+    const bare = { carries: 'nothing', inner: 3, order: 7 } as const;
+    before(() => void project.adjust(two, { on: 'box', box: 'b1', drawn: true, said: bare }));
+    await doing.lent.pages.refresh(true);
+    await take(ways.image);
+    doing.run('copy');
+    await settled();
+    const box = { page: 1, box: { name: 'b1', nth: 0 } };
+    await take(box);
+    await again(there);
+    const [{ carries }] = drawn(there);
+    const { element } = carries as { element: string };
+    const file = () => project.blocksOf(element).map((block) => 'file' in block && block.file);
+    expect(file()).toEqual(['f']);
+    // The box as the pages have it then, with another image.
+    const [image] = side.things.filter((one) => one.kind === 'picture');
+    const place = { element, steps: [{ block: 0 }] };
+    Object.assign(core.boxes.at(-1)!, {
+      carries: 'element',
+      said: element,
+      things: [{ ...image, place }],
+    });
+    await doing.lent.pages.refresh(true);
+    await take(box);
+    await again(there);
+    expect(drawn(there)).toHaveLength(2);
+    project.undo();
+    const body = project.fragment(element, 'body')!;
+    before(() => (body.get(0) as Y.XmlElement).setAttribute('file', 'other'));
+    await take(box);
+    await again(there);
+    expect([drawn(there).length, file()]).toEqual([1, ['f']]);
   });
 
   it('comes with a copy of its text on the pages of another element of the document that is typeset by itself', async () => {

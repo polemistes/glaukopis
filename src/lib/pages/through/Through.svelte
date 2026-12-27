@@ -1,6 +1,6 @@
 <script lang="ts">
   /**
-   * What is shown on the pages of an element dragged onto them, and of the
+   * What is shown on the pages of an element or an image dragged onto them, and of the
    * boxes a text runs through (`through.svelte.ts`): where what is dragged
    * would go, marked and named; the other boxes of the text of the box that
    * is taken, outlined and numbered in the order it runs, with a line between
@@ -182,10 +182,12 @@
   <div
     class="drop"
     class:new={!over.box}
+    class:line={over.line}
     data-drop-box={over.box ?? ''}
+    data-drop-line={over.line || undefined}
     style={placed(over.page, over.area)}
   >
-    <span class="name">{over.name}</span>
+    {#if over.name}<span class="name">{over.name}</span>{/if}
   </div>
 {/if}
 
@@ -280,6 +282,11 @@
   .drop.new {
     border-style: dashed;
     background: color-mix(in srgb, var(--mark) 8%, transparent);
+  }
+  /* Between two paragraphs of a text. */
+  .drop.line {
+    border-width: 2px 0 0;
+    margin-top: -1px;
   }
   .drop .name {
     max-width: 90%;

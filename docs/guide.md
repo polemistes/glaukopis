@@ -1615,9 +1615,8 @@ another project in the same window:
 - **A box** stands there with all that is said of it, a little aside where that is the page it came from.
   A text that stood whole in it is copied, as an element of its own in *Boxes*; a text that goes through more
   boxes goes on in the copy. What was cut is put there with the same text again.
-- **An image**, a table or an equation goes into the text that it is put on, with its caption, and stands
-  where it stood on its page. Beside all texts it gets a box with an element of its own. It can be put into a text
-  where you write, too.
+- **An image**, a table or an equation goes with its caption into the box that is selected, or into a text where you write, and else gets a box of its own
+  where it stood on its page (see *Images put on the pages*).
 - **A page** is put after the one that is selected or in view, with its boxes and copies of their texts.
 
 **Bring to front** and **Send to back** put a box, or several, in front of all else on the page, or behind it, on that
@@ -1885,10 +1884,9 @@ movement too.
   you put in it follows the shape (see *Text in a shape*).
 - **Freeform** is a shape that you draw point by point (see *Shapes of your own*).
 - An **image** is chosen first among the files of your computer, and then drawn, and
-  keeps its form. It is put into the text that stands nearest to where you drew it, after the
-  paragraph there, and placed where you drew it. It goes with that text if the
-  text comes to another page. Where the page has no text of yours, as a poster may have none, the image gets a box there, with an element
-  of its own in *Boxes* that is called as its file.
+  keeps its form. It has a box of its own, also where you draw it over a text or beside one, with an element
+  of its own in *Boxes* that is called as its file. To have an image stand in the text, paste it there or drop it there
+  (see *Images put on the pages*).
 - An **image box** waits for an image, which stands in no text, and an **element box** for an element
   of the document (see *Boxes that wait*).
 
@@ -1896,7 +1894,7 @@ A text goes round what lies in front of it, and stands on what lies behind it, a
 front of everything that is on the page already, an image behind the text or a box drawn before it: so the text goes
 round it, and you can select it by a click wherever it is. To put it further back, and have the text printed on it, choose **Send to back**, drag its line in
 **Layers**, or write a number at **In front of others**, under *Place* in the panel. **Ctrl+Z** takes back
-what was drawn, and an image with it out of the text.
+what was drawn.
 
 What is drawn stands on that page alone, and goes with the text of that page if
 that comes to another: where most of that text stands after something was
@@ -1905,6 +1903,21 @@ written or taken out before it, there it stands too. **Page**, in the panel of t
 before it; the page is then one laid by hand (see *Pages laid one by one*). On a page with no text
 beside the box there is none to follow. Where the text beside it is given to a box itself, or its box is deleted, what was drawn stays on
 its page; where that text is made **Not printed**, it goes along with what is in it, and is there again with the text. How it comes on other pages too is under *A box on many pages*.
+
+#### Images put on the pages
+
+Drag an image onto the pages from your desktop or a program of files, from your files, or from the images of the document pane,
+and it goes into what you let go of it on:
+
+- **on a text** it stands in that, between the two paragraphs where a line shows while you drag, and has a caption where the document
+  says what one begins with;
+- **on a box** that has nothing in it, or waits for something, that box has it; and on a box that shows an image it takes the place of that;
+- **beside all of these** it gets a box of its own there.
+
+An image that you **paste** (**Ctrl+V**) follows the same rule. It goes into the text where the cursor is. With a box selected it goes into that:
+into the text there, after what stands of it in that box; in the place of another image; or as what the box has, where that was nothing. With neither it
+gets a box of its own, in the middle of what you see of the page. It can come from another program, as an image or as a file, from a text of yours or from
+the pages. The same image pasted again gets a box of its own, a little aside.
 
 #### Moving a box and an image
 
@@ -2163,12 +2176,9 @@ letter has them from its document type, or as you draw them, wait for what is to
 dashed frame with **Drag an image here** or **Drag an element here** in
 it. Such a frame is only on the screen: it prints nothing, and no text goes round
 it. Drag an element onto it, by its row in the list at the left, and it contains
-that element. Drag an image onto it from your desktop or a program of files, from your files,
-or from the images of the document pane: an element is made of it in
+that element. Drag an image onto it, or select it and paste one (see *Images put on the pages*): an element is made of it in
 *Boxes*, called as its file, and the box shows that. One from outside Glaukopis is taken
-in among your images as it is. Any box with nothing in it takes an image so; and
-dragged onto a box that shows an image, the new one takes the place of that. Delete one
-that you do not need as any box.
+in among your images as it is. Delete one that you do not need as any box.
 
 #### A text through several boxes
 

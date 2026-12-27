@@ -53,7 +53,9 @@ async function pasteAgain(target: EventTarget | null, primary: boolean) {
   const at = target instanceof Node ? target : null;
   if (!at?.isConnected) return;
   const data = dataOf(pasted);
-  if (!data.types.length) return;
+  // Where nothing can be written an empty clipboard is told of too: what was copied there may be put there again.
+  const writes = editable(document.activeElement ?? at);
+  if (!data.types.length && (primary || writes)) return;
   if (primary) data.setData(MIDDLE, '1');
   const event = new ClipboardEvent('paste', {
     clipboardData: data,

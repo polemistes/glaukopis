@@ -206,11 +206,15 @@ that have a name (`ROWS`). Each is found by its name and by the words in `.also`
 size* leads to *Size*, and *header* to *Add text box*. What is called just what was written stands first, then what has it in
 its name. The palette of Ctrl+K is another search, of what has keys.
 
+**Where an image goes that is put on the pages** is one rule, in `adding/into.ts`: into a text where the cursor is, or where it is let go of; into a box
+that is selected, or that it is let go of on; and else into a box of its own, with an element in *Boxes*, as one that is drawn has wherever that is. So are a table and an equation
+pasted. In a text it stands between two paragraphs, and never in a place of its own on the page, which it is given by dragging it there.
+
 **What is copied** (`copying.ts`) is held for the whole window (`clip.svelte.ts`), and holds nothing of the project it came
 from: a text is held as what another project can take in (`Portable`), and a page as the design that the engine gives a copy of it. So it can be put on
 the pages of any document that the window shows. An image, a table or an equation that was cut is the same one where it is put,
 with its id and what was said of it; a copy is another. Where the putting is undone, what is held is again what it was before that (`asNow`). They are on the clipboard of the system as well, for a
-text; what is on that is never put on the pages.
+text. An image that was copied elsewhere since, or one thing of a text with its captions, is taken from there as it is pasted, and is held from then on (`outside.ts`).
 
 ## The panel beside the pages
 
@@ -255,8 +259,8 @@ in them.
 - **What was drawn beside a text that is given to a box stays on its page** (`boxes/staying.ts`): its letter goes with the text, and it is
   given another, or its page. `Adjusting.contain` and what is dragged onto the pages see to it, before the change.
 - **Something new for a box** is made by `Adjusting.containNew`, in the step of undo that has the box
-  contain it. An image that is dropped on a box makes an element with that; on one that has an image it
-  takes the place of that in the element.
+  contain it. An image that is put in a box makes an element with that; in one that shows an image it
+  takes the place of that, in the element or in the text that it is of.
 - **On the next page** the text of a box that comes on many goes on, or is the same (`same`). It begins as the same where all of it has
   room (`boxes/same.ts`): as a box is put on more pages than one, as the first letter is written in one that is on many, and as such a box is
   given an element. That is said once, and is the writer's from then on. It can be
@@ -462,8 +466,8 @@ Lengths are in points from the top left corner of the page, pages are counted fr
 | `fields/` | The fields that a setting is changed in |
 | `boxes/` | What a box contains, and which elements are free for it; where new texts go; the style of its text, whether it can be taken away; what is said of one for its page alone; whether pages are added for its text; on which page an element has its box |
 | `moving/` | What is moved, by the pointer, the keys or to the middle of its page: boxes, to another page too, and an image of a text to a place of its own, or by its *Position*; a box made another size; the number of a heading off its name; how near text comes |
-| `through/` | An element or an image dragged onto the pages from beside them; the boxes a text runs through, their order, and another box that it goes on in |
-| `adding/` | Drawing a box, a picture, a line or a shape, and a shape point by point |
+| `through/` | An element or images dragged onto the pages from beside them; the boxes a text runs through, their order, and another box that it goes on in |
+| `adding/` | Drawing a box, a picture, a line or a shape, and a shape point by point; what an image goes into that is put on the pages, and how large one is there that was not drawn |
 | `images/` | A colour picked in an image on the page |
 | `shapes/` | The points of a shape, and what is done to them: `runs.ts` as plain functions; *Edit points* on the page |
 | `writing/` | Writing on the pages: the editor that is not seen, the cursor and what is marked, the keys that go by lines, copying, an element made in a box |
@@ -580,7 +584,7 @@ What several tests use is in `fixtures.ts` (a table and its lines, as a map tell
 `fields/testing.ts` (a field mounted as the panel has it).
 
 What the real program does is tried by the scripts of `e2e/`: those called `pages*.mjs`;
-`writing`, `alike`, `wishes`, `taking`, `drawn-boxes`, `boxes-and-texts`, `laid-pages`, `rows-of-pages`, `reach` (where what is said holds, and several boxes), `poster-boxes`, `magazine-by-hand` and
+`writing`, `alike`, `wishes`, `taking`, `drawn-boxes`, `boxes-and-texts`, `laid-pages`, `rows-of-pages`, `reach` (where what is said holds, and several boxes), `poster-boxes`, `boxes-put` (images put on the pages), `magazine-by-hand` and
 `keeping-the-pages`; `everything`, `adjusting`, `tables-adjusted`, `captions`, `levels` and `number-at-the-name` for what is said in the panel;
 and `choosing-a-type`, `new-document` and `type-of-ones-own`. They find words
 on the pages and look into the project by `window.__glaukopisPages`, which `PagesView.svelte` has

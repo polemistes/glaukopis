@@ -29,7 +29,10 @@ import {
   renewed,
   same,
   stepOf,
+  thereOn,
   waysAt,
+  wayToThing,
+  type Area,
   type Way,
 } from './ways';
 
@@ -346,6 +349,20 @@ export class Taking {
       return on ? [{ page: on, box: { name, nth: 0 } }] : [];
     });
     if (ways.length) this.takeAll(ways);
+  }
+
+  /** Takes an image, a table or an equation of a text by its id, once the pages have it, the nearest to a page, unless something else was taken meanwhile. Gives where it stands. */
+  async takeThing(id: string, page: number): Promise<{ page: number; area: Area } | null> {
+    const { takes } = this;
+    const place = this.#project.whereIsThing(id);
+    const found = place && (await this.#pages.find({ ...place, at: 0 }, page));
+    const map = found && (await this.#pages.map(found.page));
+    const way = map && wayToThing(map, place);
+    const size = found && this.#pages.pages[found.page - 1];
+    if (!way || !size || takes !== this.takes) return null;
+    void this.take(way);
+    const [there] = thereOn(way, map, size);
+    return there ? { page: found.page, area: there.area } : null;
   }
 
   #hold(way: Way, pages: readonly PageOf[]) {

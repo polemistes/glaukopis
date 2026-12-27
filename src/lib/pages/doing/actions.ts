@@ -339,8 +339,13 @@ export const ACTIONS = {
     keys: 'pages-paste',
     can: (lent, on) => canPaste(lent, pageOf(lent, on)),
     run: (lent, on) => {
-      void pasteOn(lent, pageOf(lent, on)).then(async (made) => {
+      const box = on.way && stepOf(on.way) === 'box' ? on.way.box!.name : undefined;
+      void pasteOn(lent, pageOf(lent, on), box).then(async (made) => {
         if (!made) return;
+        if (made.thing) {
+          const there = await lent.taking.takeThing(made.thing, made.page);
+          return there && lent.show(there.page, there.area);
+        }
         await lent.pages.refresh();
         if (made.boxes.length) return lent.taking.takeNamed(made.boxes, made.page);
         void lent.taking.take({ page: made.page });

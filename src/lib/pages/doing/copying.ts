@@ -4,10 +4,11 @@
  * - **A box** is copied with all that is said of it. A text that stands whole in it is copied, as a
  *   new element where new texts go; one that goes through more boxes goes on in the copy, as one more
  *   box of it. What was cut is the same element again, where it is in no other box by then.
- * - **An image, a table or an equation** goes into the text that it is put on, with a place of its own
- *   on the page, and into a box of its own beside all texts. What was cut is the same again, with what was said of it
+ * - **An image, a table or an equation** goes into the box that is selected (`adding/into.ts`): what that contains, where
+ *   it has nothing in it; in the place of another image that it shows; or in its text, after what stands of that in the box. Where
+ *   none is selected that can have it, it gets a box of its own. What was cut is the same again, with what was said of it
  *   and of its box; a copy is another, of which nothing is said. It is on the clipboard of the system as well,
- *   to be put into a text where one writes.
+ *   to be put into a text where one writes; and one that was copied elsewhere comes from there (`outside.ts`).
  * - **A page** is put after the one that is taken, or in view, with the boxes it had and what they contained.
  *
  * Each is one step of undo, and what was put there is taken.
@@ -24,7 +25,7 @@ import {
   type PageMap,
   type Step,
 } from '$lib/api/pages';
-import type { Block } from '$lib/api/text';
+import type { Block, Inline } from '$lib/api/text';
 import { placeForNew } from '$lib/document/boxes';
 import { thingLeaves } from '$lib/editor/things-moved';
 import {
@@ -33,12 +34,13 @@ import {
   type Portable,
   type PortableElement,
 } from '$lib/projects/portable';
-import { blockElements, sayFormOf } from '$lib/project/model/blocks';
 import type { Project } from '$lib/project/model/project.svelte';
 import { readBody } from '$lib/project/model/text';
 import { letGo, putWithin, saidWithin, thingsOf } from '$lib/project/model/things-said';
 import { putWritten } from '$lib/references/copying';
-import { placeFor } from '../adding/picture';
+import { goesInto, type Goes } from '../adding/into';
+import { anotherImage, blocksInto, imageOf, nameOfFile, type PictureOf } from '../adding/picture';
+import { ASIDE } from '../adding/usual';
 import { pageToDrawOn } from '../boxes/following';
 import { boxSaidAt, pagesSaid } from '../boxes/in-design';
 import {
@@ -53,7 +55,7 @@ import {
 } from '../drawn-boxes';
 import { designPath, laying, ownDesignIn, writeFollowing, writeLaid } from '../laying';
 import { AWAY } from '../moving/placing';
-import { heldBy, stepOf, type Way } from '../ways';
+import { heldBy, isPictureBox, stepOf, type Way } from '../ways';
 import { blocksCopied } from '../writing/copying';
 import type { Lent } from './lent';
 import { clip, type BoxHeld, type Held, type PageHeld, type ThingHeld } from './clip.svelte';
@@ -148,7 +150,7 @@ const carriesOf = ({ carries, said }: MapBox): CarriesSaid => {
 };
 
 /** An image, a table or an equation of a text, with its captions, as an element that has nothing else. */
-function thingHeld(
+export function thingHeld(
   project: Project,
   element: string,
   steps: readonly Step[],
@@ -158,7 +160,7 @@ function thingHeld(
   const all = portable(project, [element]);
   const [of] = all.elements;
   if (!text.length || !of) return null;
-  const alone = { id: of.id, name: [], text, facts: {}, children: [] };
+  const alone = { id: of.id, name: nameFor(text), text, facts: {}, children: [] };
   const id = idOf(text);
   const node = nodeOf(project, element, id);
   return {
@@ -170,8 +172,14 @@ function thingHeld(
   };
 }
 
+/** What an element is called that has an image and nothing else but its captions: as the file of that, as any that is made of one. */
+export const nameFor = (blocks: readonly Block[]): Inline[] => {
+  const figure = blocks.find((block) => block.kind === 'figure');
+  return figure ? [{ kind: 'text', text: nameOfFile(figure.name), marks: {} }] : [];
+};
+
 /** The id of an image, a table or an equation, among its captions; empty where it has none. */
-const idOf = (blocks: readonly Block[]): string =>
+export const idOf = (blocks: readonly Block[]): string =>
   blocks.flatMap((block) => ('id' in block ? [block.id] : []))[0] ?? '';
 
 /** One in the text of an element, by its id. */
@@ -199,7 +207,7 @@ export async function copyWays(on: On, ways: readonly Way[], cut = false): Promi
   const from = { project, at, page: first.page };
   const hold = (all: (BoxHeld | ThingHeld)[] | PageHeld) => {
     // What was cut is put where it stood the first time.
-    clip.held = { all, from, cut, times: cut ? -1 : 0 };
+    clip.hold({ all, from, cut, times: cut ? -1 : 0 });
     return true;
   };
   if (stepOf(first) === 'page') {
@@ -235,10 +243,11 @@ export function copyForTexts({ project, at }: On, way: Way) {
   const place = heldBy(way)?.place;
   if (!place?.element) return;
   const blocks = project.thingAt(place.element, place.steps);
-  if (blocks.length)
-    putWritten(Promise.resolve(blocksCopied(project, at, blocks))).catch((error) =>
-      console.warn('it was not put on the clipboard', error),
-    );
+  if (!blocks.length) return;
+  clip.sign = idOf(blocks);
+  putWritten(Promise.resolve(blocksCopied(project, at, blocks))).catch((error) =>
+    console.warn('it was not put on the clipboard', error),
+  );
 }
 
 /** A page as it is held: the design that a copy of it would have, and what its boxes contain. */
@@ -343,20 +352,6 @@ function sayAgain(
   if (from === project) letGo(project, of.element, of.within.ids);
 }
 
-/** Whether a text of a page is under some of it, which an image that is put there goes into. */
-const textUnder = (map: PageMap, at: Rect) =>
-  map.boxes.some(
-    (box) =>
-      ['text', 'element'].includes(box.carries) &&
-      box.things.some((one) => one.kind === 'text' && !!one.lines) &&
-      at.x < box.x + box.width &&
-      at.x + at.width > box.x &&
-      at.y < box.y + box.height &&
-      at.y + at.height > box.y,
-  );
-
-/** So far aside a copy is put on the page that it came from, as a part of how wide that is. */
-const ASIDE = 0.045;
 /** So much of what is put on a page is within it at least, in points. */
 const WITHIN = 20;
 
@@ -367,15 +362,19 @@ export function canPaste({ pages }: Pick<On, 'pages'>, page: number): boolean {
   return Array.isArray(held.all) ? page <= pages.pages.length : !!pages.pages[page - 1]?.laid;
 }
 
-/** Puts what is held on a page, or after it. Gives what was put there, by the names of the boxes, and the page to be seen. */
-export async function pasteOn(
-  on: On,
-  page: number,
-): Promise<{ page: number; boxes: string[] } | null> {
+/** What was put on the pages: boxes, by their names, or an image, a table or an equation in a text, by its id; and the page to be seen. */
+export interface Put {
+  page: number;
+  boxes: string[];
+  thing?: string;
+}
+
+/** Puts what is held on a page, into the box of that which is selected (`into`, by its name), or after the page. */
+export async function pasteOn(on: On, page: number, into?: string): Promise<Put | null> {
   const { held } = clip;
   if (!held) return null;
   const { all } = held;
-  return Array.isArray(all) ? pasteThings(on, page, all) : pastePage(on, page, all);
+  return Array.isArray(all) ? pasteThings(on, page, all, into) : pastePage(on, page, all);
 }
 
 /**
@@ -401,15 +400,75 @@ async function lastOf({ pages }: On, map: PageMap, carries: BoxSaid['carries']):
 function asNow(held: Held): Held {
   const { before } = held;
   if (!before) return held;
-  const { project, at, boxes } = before;
+  const { project, at, boxes, things } = before;
   const said = pagesSaid(project, at);
   const isThere = (name: string) =>
     !!drawnBy(project, name) ||
     Object.keys(said).some((design) => !!boxSaidAt(said, design, name, false));
-  return boxes.some(isThere) ? held : asNow(before.held);
+  const isStill = boxes.some(isThere) || things.some((id) => !!project.whereIsThing(id));
+  return isStill ? held : asNow(before.held);
 }
 
-async function pasteThings(on: On, page: number, all: readonly (BoxHeld | ThingHeld)[]) {
+/** Whether an image, a table or an equation that is put somewhere is the one that was cut, with what was said of it: not where it is there by now. */
+const isSame = (project: Project, held: Held, one: ThingHeld) =>
+  held.cut && !!one.id && !project.whereIsThing(one.id);
+
+/** The image that is held, where it is one. */
+function pictureOf({ portable: { elements } }: ThingHeld): PictureOf | null {
+  const figure = elements[0].text.find((block) => block.kind === 'figure');
+  return figure ? { ...figure, hash: figure.file, width: null } : null;
+}
+
+/** The box that is selected, where what is held goes into that: not an image into the box that shows the same, which is one more of it. */
+function goesFor(
+  project: Project,
+  at: string,
+  on: { map: PageMap; next: PageMap | null },
+  name: string,
+  one: ThingHeld,
+): Goes | null {
+  const box = on.map.boxes.find((box) => box.name === name);
+  const goes = box ? goesInto(project, at, on, box) : null;
+  if (!goes || goes.into || !isPictureBox(goes.box)) return goes;
+  const [is, has] = [pictureOf(one), imageOf(project, goes.box)?.node.getAttribute('file')];
+  return is && has !== is.hash ? goes : null;
+}
+
+/** Puts an image, a table or an equation into a box, or into the text that stands in it. One step of undo. */
+function pasteInto(on: On, page: number, { box, into }: Goes, one: ThingHeld, held: Held): Put {
+  const { project, at, adjusting } = on;
+  const same = isSame(project, held, one);
+  const making = new Making(project, at);
+  const again = (element: string) =>
+    same && sayAgain({ project, from: held.from.project }, element, one);
+  let thing: string | undefined;
+  project.checkpoint();
+  making.begin([one]);
+  if (into) {
+    const blocks = making.blocks(one.portable, same);
+    blocksInto(project, into, blocks);
+    again(into.element);
+    thing = idOf(blocks);
+  } else if (isPictureBox(box)) anotherImage(project, box, pictureOf(one)!);
+  else {
+    const element = making.element(one.portable, same);
+    if (element) {
+      again(element);
+      project.transact(() => adjusting.isSaidOfBox({ carries: { element } }));
+    }
+  }
+  project.checkpoint();
+  const things = [thing ?? making.ids.get(one.id) ?? one.id];
+  clip.held = { ...held, cut: false, before: { held, project, at, boxes: [], things } };
+  return { page, boxes: thing ? [] : [box.name], thing };
+}
+
+async function pasteThings(
+  on: On,
+  page: number,
+  all: readonly (BoxHeld | ThingHeld)[],
+  into?: string,
+): Promise<Put | null> {
   const { project, at, pages } = on;
   // Which elements are in a box, and where all stands, is told by the pages: those with what was done last.
   if (pages.madeWith < project.pagesChanged) await pages.refresh();
@@ -417,8 +476,13 @@ async function pasteThings(on: On, page: number, all: readonly (BoxHeld | ThingH
   const there = await pages.map(page);
   const size = pages.pages[page - 1];
   if (!there || !size) return null;
+  const [only] = all;
+  if (into && all.length === 1 && only.is === 'thing') {
+    const next = page < pages.pages.length ? await pages.map(page + 1) : null;
+    const goes = goesFor(project, at, { map: there, next }, into, only);
+    if (goes) return pasteInto(on, page, goes, only, held);
+  }
   const { map, lay } = await pageToDrawOn(project, at, pages.key, there);
-  const next = page < pages.pages.length ? await pages.map(page + 1) : null;
   const isBack = held.from.project === project && held.from.at === at && held.from.page === page;
   const times = isBack ? held.times + 1 : 0;
   const by = size.width * ASIDE * times;
@@ -440,13 +504,12 @@ async function pasteThings(on: On, page: number, all: readonly (BoxHeld | ThingH
   all.forEach((one, i) => {
     const rect = stands(one.rect);
     const order = inFront(map) + i;
-    // An image that was cut is the same again, with what was said of it, unless it is there by now.
-    const same = one.is === 'thing' && held.cut && !!one.id && !project.whereIsThing(one.id);
+    const same = one.is === 'thing' && isSame(project, held, one);
     const box = one.is === 'box' ? one : same ? one.box : null;
     const room = box ? roomOf(rect, box.said.turn, box.high) : rect;
     const { height, ...place } = placeSaid(map, size, room);
-    const draw = (said: BoxSaid, home?: Parameters<typeof drawBox>[4]) => {
-      const name = drawBox(project, at, map, { ...said, order }, home);
+    const draw = (said: BoxSaid) => {
+      const name = drawBox(project, at, map, { ...said, order });
       if (name) boxes.push(name);
     };
     if (one.is === 'box') {
@@ -456,36 +519,25 @@ async function pasteThings(on: On, page: number, all: readonly (BoxHeld | ThingH
       const order = goesOn ? last[i] : {};
       return draw({ ...one.said, ...place, ...(one.high ? { height } : {}), ...carries, ...order });
     }
-    const of = { project, from: held.from.project };
     const look = { away: AWAY, ...box?.said, ...place, ...(box?.high ? { height } : {}) };
-    const into = textUnder(map, rect) ? placeFor(project, map, next, rect) : null;
-    const body = into && project.fragment(into.element, 'body');
-    const blocks = into ? making.blocks(one.portable, same) : [];
-    const thing = blocks.find((block) => 'id' in block);
-    if (into && body && thing && 'id' in thing) {
-      project.transact(() => {
-        const elements = blockElements(blocks) as Y.XmlElement[];
-        sayFormOf(body, elements);
-        body.insert(Math.min(into.index, body.length), elements);
-        if (same) sayAgain(of, into.element, one);
-      });
-      const home = { element: into.element, steps: into.steps };
-      return draw({ ...look, carries: { figure: thing.id } }, home);
-    }
     const element = making.element(one.portable, same);
     if (!element) return;
-    if (same) sayAgain(of, element, one);
+    if (same) sayAgain({ project, from: held.from.project }, element, one);
     draw({ ...look, carries: { element } });
   });
   project.checkpoint();
   // What was cut is a copy from then on.
-  const before = { held, project, at, boxes };
+  const before = { held, project, at, boxes, things: [] };
   clip.held = { ...held, cut: false, times: isBack ? times : held.times, before };
   return { page, boxes };
 }
 
 /** A page put after another, with the design that it had, and its texts copied. */
-async function pastePage(on: On, page: number, { design, boxes: had }: PageHeld) {
+async function pastePage(
+  on: On,
+  page: number,
+  { design, boxes: had }: PageHeld,
+): Promise<Put | null> {
   const { project, at, pages } = on;
   const what = laying('after');
   const laid = await pagesLay(pages.key, page, what);
