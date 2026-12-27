@@ -570,7 +570,7 @@
       if (body && target) moveSaidOfRest(project, id, newId);
       return newId;
     });
-    if (made && heading.cutFrom < TextSelection.atEnd(state.doc).from) {
+    if (made && heading.cutFrom < state.doc.content.size) {
       view.dispatch(state.tr.delete(heading.cutFrom, state.doc.content.size));
     }
     project.checkpoint();
