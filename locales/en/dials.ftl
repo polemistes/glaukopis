@@ -25,6 +25,20 @@ dials-name-formula = Formulas
 dials-name-accent = Accent
 # A light colour, for what stands behind words.
 dials-name-pale = Pale
+# Nearly black, for the words of a magazine.
+dials-name-ink = Dark
+# The colour of what is said beside the text, as a caption and a date.
+dials-name-soft = Secondary text
+dials-name-grey = Grey
+dials-name-white = White
+# The colour of the whole of a cover.
+dials-name-ground = Background
+# Colours that are seen through, over an image and behind words: a dark one, and a light.
+dials-name-shade = Dark overlay
+dials-name-veil = Light overlay
+# The font without serifs, and that of a title.
+dials-name-sans = Sans serif
+dials-name-title = Title
 # A field in which the writer gives a colour, a font or a level of the document a name.
 dials-name = Name
 # A small button at the end of a line: what stands on it is taken out of the list.

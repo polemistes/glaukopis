@@ -5,7 +5,7 @@
 
 import { t } from '$lib/i18n';
 
-/** Those that come with the program, which are said in the language of the window. */
+/** Those that come with the program and its document types, which are said in the language of the window. */
 const KNOWN: Record<string, () => string> = {
   text: () => t('dials-name-text'),
   heading: () => t('dials-name-heading'),
@@ -13,6 +13,15 @@ const KNOWN: Record<string, () => string> = {
   formula: () => t('dials-name-formula'),
   accent: () => t('dials-name-accent'),
   pale: () => t('dials-name-pale'),
+  ink: () => t('dials-name-ink'),
+  soft: () => t('dials-name-soft'),
+  grey: () => t('dials-name-grey'),
+  white: () => t('dials-name-white'),
+  ground: () => t('dials-name-ground'),
+  shade: () => t('dials-name-shade'),
+  veil: () => t('dials-name-veil'),
+  sans: () => t('dials-name-sans'),
+  title: () => t('dials-name-title'),
 };
 
 /** A name as it is told; one of the writer's own is told as it is. */
