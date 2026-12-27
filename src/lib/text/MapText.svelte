@@ -75,6 +75,7 @@
   import {
     bracketsOf,
     marginHead,
+    DEPTH_GAP,
     depthAt,
     dropChoices,
     dropIndent,
@@ -1561,18 +1562,24 @@
 
   let anchors = $state.raw(new Map<string, number>());
   let columnHeight = $state(0);
+  /** How far out the numbers or the dots of how deep the elements stand reach: the associations stand outside them. */
+  let depthWidth = $state(0);
 
   function measure() {
     if (!column) return;
     const base = column.getBoundingClientRect().top;
     const next = new Map<string, number>();
+    let widest = 0;
     for (const el of column.querySelectorAll<HTMLElement>('[data-section]')) {
       const heading = el.querySelector<HTMLElement>('[data-part="title"]');
       if (!heading) continue;
       const r = heading.getBoundingClientRect();
       next.set(el.dataset.section!, Math.round(r.top - base + Math.min(r.height / 2, 16)));
+      if (project.links.length)
+        widest = Math.max(widest, el.querySelector<HTMLElement>('.depth')?.offsetWidth ?? 0);
     }
     anchors = next;
+    depthWidth = widest;
     columnHeight = column.offsetHeight;
   }
 
@@ -1599,7 +1606,8 @@
     bracketsOf(project.linksOf(at), anchors, (id) => folding.hiddenUnder(tree, id) ?? id),
   );
 
-  const marginWidth = $derived(marginFor(brackets));
+  const past = $derived(depthWidth && brackets.length ? depthWidth + DEPTH_GAP : 0);
+  const marginWidth = $derived(marginFor(brackets, past));
 
   let hoveredLink = $state<string | null>(null);
 
@@ -1687,7 +1695,7 @@
       <div class="margin" aria-label={t('text-associations')}>
         <svg width={marginWidth} height={columnHeight} aria-hidden="true">
           <!-- Drawn from the edge of the text outwards: mirrored, so that the edge is at nought. -->
-          <g transform="translate({marginWidth} 0) scale(-1 1)">
+          <g transform="translate({marginWidth - past} 0) scale(-1 1)">
             {#each brackets as b (b.id)}
               <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
               <g

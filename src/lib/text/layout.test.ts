@@ -326,6 +326,7 @@ describe('the brackets of associations', () => {
       ['long', 2],
     ]);
     expect(marginWidth(out)).toBe(10 + 3 * 9 + 12);
+    expect(marginWidth(out, 25)).toBe(25 + 10 + 3 * 9 + 12);
   });
 
   it('those apart share a lane, those within six pixels of each other do not', () => {

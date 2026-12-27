@@ -338,9 +338,18 @@ export function bracketsOf(
   return out;
 }
 
-/** How wide the margin is for the brackets: room for every lane taken, and never narrower than 40. */
-export function marginWidth(brackets: Bracket[]): number {
-  return Math.max(40, FIRST + (Math.max(-1, ...brackets.map((b) => b.lane)) + 1) * LANE + 12);
+/** The room between a section and what says how deep it stands, and between that and the end of a bracket: see `TextSection`. */
+export const DEPTH_GAP = 7;
+
+/**
+ * How wide the margin is for the brackets: room for every lane taken, outside what says how deep the sections stand
+ * (`past`), and never narrower than 40.
+ */
+export function marginWidth(brackets: Bracket[], past = 0): number {
+  return Math.max(
+    40,
+    past + FIRST + (Math.max(-1, ...brackets.map((b) => b.lane)) + 1) * LANE + 12,
+  );
 }
 
 /** The nearest element that stood before one that is gone, of those that are left; the first of them where none did. */
