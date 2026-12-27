@@ -97,10 +97,17 @@ describe('a text as HTML', () => {
         '<ol><li value="3"><p data-kind="numbered" data-indent="1" style="--indent: 1" data-number="3">' +
         '<span class="linemark" data-number="3"></span>three</p></li></ol>' +
         '</li><li><p data-kind="item">two</p></li></ul>' +
-        '<div class="pagebreak" data-what="column"></div>' +
+        '<div class="pagebreak" data-what="column" data-label="Column break"></div>' +
         '<ul><li><p data-kind="item">again</p></li></ul>' +
         '<ul><li><p data-kind="item" data-new>anew</p></li></ul>',
     );
+  });
+
+  it('says of a paragraph that its last line has nothing in it, which is as high as any', () => {
+    const blank = [[], [linemark({ number: '3' })], [t('one'), br]].map((c) => paragraph(c));
+    const words = [[t('one')], [br, t('two')]].map((c) => paragraph(c));
+    const drawn = (list: ParagraphBlock[]) => blocksHtml(list).match(/ data-blank>/g)?.length ?? 0;
+    expect([drawn(blank), drawn(words)]).toEqual([3, 0]);
   });
 
   it('draws points to tick as points of a list, ticked where they are', () => {

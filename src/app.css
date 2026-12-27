@@ -734,7 +734,9 @@ body.dragging * {
    empty one, or after a break within it: the sign would stand on a line of
    its own there, and ::before is the bullet's and the kind's. Nor in a
    parenthetical, which ends in its parenthesis. */
-:root[data-marks='on'] .prose.body p:not(td p, th p, figure p, [data-kind='parenthetical'])::after {
+:root[data-marks='on']
+  .prose.body
+  p:not(td p, th p, figure p, [data-kind='parenthetical'], [data-blank])::after {
   content: '¶';
   display: inline-block;
   width: 0;
@@ -755,6 +757,11 @@ body.dragging * {
 }
 :root[data-marks='on'] .prose.body p:has(> br.ProseMirror-trailingBreak)::after {
   content: none;
+}
+/* What an editor holds open by a break, the drawn text by a space without width: the last line of a paragraph where
+   that is empty, so that the text does not move when it is pressed. */
+.prose.static p[data-blank]::after {
+  content: '\200b';
 }
 /* The words a cross-reference is the page of, between brackets, which stand
    in the spaces beside the words: these stand as they would without. */
@@ -1539,7 +1546,8 @@ span.math.selected {
 }
 
 /* A break of the page or of the column: a dashed line across the text with
-   its name on it, which the node view gives (editor/views.svelte.ts). */
+   its name on it, which the node view gives (editor/views.svelte.ts), and
+   where the text is drawn without an editor the attribute. */
 .prose .pagebreak {
   position: relative;
   margin: 1.4em 0;
@@ -1554,7 +1562,8 @@ span.math.selected {
 .prose .pagebreak[data-what='column'] {
   border-top-style: dotted;
 }
-.prose .pagebreak-label {
+.prose .pagebreak-label,
+.prose.static .pagebreak::before {
   position: relative;
   top: -0.05em;
   padding: 0 0.6em;
@@ -1566,6 +1575,9 @@ span.math.selected {
   line-height: 1;
   letter-spacing: 0.02em;
   color: var(--ink-3);
+}
+.prose.static .pagebreak::before {
+  content: attr(data-label);
 }
 .prose .pagebreak.ProseMirror-selectednode {
   border-top-color: var(--accent);
@@ -1617,7 +1629,7 @@ span.math.selected {
   content: '(';
 }
 /* Not in an empty one, where it would stand on a line of its own. */
-.prose p[data-kind='parenthetical']:not(:has(> br.ProseMirror-trailingBreak))::after {
+.prose p[data-kind='parenthetical']:not(:has(> br.ProseMirror-trailingBreak), [data-blank])::after {
   content: ')';
 }
 .prose p[data-kind='character'] + p[data-kind='dialogue'],

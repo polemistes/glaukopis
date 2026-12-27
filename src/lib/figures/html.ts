@@ -13,7 +13,7 @@ import { citationLabel, isMissing } from '$lib/editor/base/references.svelte';
 import { figureWidth, foundAttrs, groundStyle, tableWidth } from '$lib/project/model/schema';
 import { isPictureName } from '$lib/files/pictures.svelte';
 import { fieldShown } from './fields';
-import { languageName } from '$lib/i18n';
+import { languageName, t } from '$lib/i18n';
 import { colourOf } from '$lib/util/colours';
 import { groupingOf, type BasedKind } from '$lib/project/model/families';
 import { linesOf, stretches, stretchNumbers, type Shown } from '$lib/project/model/lines';
@@ -281,7 +281,9 @@ function paragraphHtml(
     .join(BREAK);
   const words = all.some((line) => !!line.mark?.margin?.trim());
   const numbered = number === null ? '' : ` data-number="${number}"`;
-  return `<p${paragraphAttrs(p)}${sidesAttrs(p, !!shown, words, said)}${numbered}>${lines}</p>`;
+  // Its last line has nothing in it, and is as high as any: an editor keeps a break there, and the style sheet a space here.
+  const blank = all.at(-1)?.content.length ? '' : ' data-blank';
+  return `<p${paragraphAttrs(p)}${sidesAttrs(p, !!shown, words, said)}${numbered}${blank}>${lines}</p>`;
 }
 
 /** What the lines of each numbered paragraph of a text show, by its index among the blocks. */
@@ -362,7 +364,10 @@ function blocks(list: Block[], notes: Notes, own: readonly BasedKind[], said: Li
         break;
       }
       case 'break':
-        out += `<div class="pagebreak" data-what="${b.what === 'column' ? 'column' : 'page'}"></div>`;
+        // Its name, which an editor writes in it, is the style sheet's here, so that the drawn text holds the words of the text alone.
+        out +=
+          `<div class="pagebreak" data-what="${b.what === 'column' ? 'column' : 'page'}"` +
+          ` data-label="${escape(t(b.what === 'column' ? 'editor-column-break' : 'editor-page-break'))}"></div>`;
         break;
       case 'parallel':
         out +=
