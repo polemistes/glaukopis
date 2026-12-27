@@ -19,6 +19,7 @@ import {
   type Transaction,
 } from 'prosemirror-state';
 import { TableMap } from 'prosemirror-tables';
+import type { EditorView } from 'prosemirror-view';
 import { captionSide, renamed, type BasedKind } from '$lib/project/model/families';
 import type { InlineField, RefForm } from '$lib/api/text';
 import { newId } from '$lib/util/id';
@@ -567,6 +568,19 @@ export function edgeOf(doc: Node, edge: 'start' | 'end'): Selection {
   const at = edge === 'start' ? Selection.atStart(doc) : Selection.atEnd(doc);
   if (!(at instanceof NodeSelection)) return at;
   return gapAt(doc.resolve(edge === 'start' ? 0 : doc.content.size)) ?? at;
+}
+
+/**
+ * Goes on in the text after something that stands in a line, as what was opened of it is left: with the cursor right
+ * after it, also where it was selected meanwhile, so that what is written does not take its place.
+ */
+export function goOnAfter(view: EditorView, pos: number | undefined) {
+  if (view.isDestroyed) return;
+  const { doc, tr } = view.state;
+  const node = pos === undefined ? null : doc.nodeAt(pos);
+  if (node?.isInline && !node.isText)
+    view.dispatch(tr.setSelection(TextSelection.create(doc, pos! + node.nodeSize)));
+  view.focus();
 }
 
 /** An equation on a line of its own, with its number where the document says one. It is left selected, which opens it. */

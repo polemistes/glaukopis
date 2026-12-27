@@ -13,7 +13,7 @@ import { t } from '$lib/i18n';
 import { isTab } from '$lib/ui/reached';
 import { place } from '$lib/ui/floating';
 import { keepsPlace } from '$lib/ui/panel';
-import { insertMath, splitCitation, toggle, updateCitation } from './base/commands';
+import { goOnAfter, insertMath, splitCitation, toggle, updateCitation } from './base/commands';
 import { dashes, openSelected, passes, placeholder } from './plugins';
 import {
   anchorOf,
@@ -118,7 +118,7 @@ export class CitationView implements NodeView {
         if (at !== undefined) splitCitation(at)(view.state, view.dispatch);
       },
       oncopy: (items, mode) => hooksOf.get(view)?.copyCitation?.({ items, mode }),
-      onclose: () => view.focus(),
+      onclose: () => goOnAfter(view, this.#getPos()),
     });
   };
 

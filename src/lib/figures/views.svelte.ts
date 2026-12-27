@@ -17,7 +17,7 @@ import {
   setShortCaption,
   shortCaptionAt,
 } from '$lib/editor/base/captions';
-import { textAfter } from '$lib/editor/base/commands';
+import { goOnAfter, textAfter } from '$lib/editor/base/commands';
 import { figureWidth, flow, stand, tableWidth } from '$lib/project/model/schema';
 import { hooksOf, OPEN, passing, standing } from '$lib/editor/base/ui.svelte';
 import type { FigureOf } from '$lib/project/model/picture-width';
@@ -863,7 +863,7 @@ export class CrossRefView implements NodeView {
         },
         { label: t('common-remove'), action: () => this.#set(null) },
       ],
-      { align: 'start' },
+      { align: 'start', onclose: () => goOnAfter(this.#view, this.#getPos()) },
     );
   };
 

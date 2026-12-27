@@ -5,7 +5,7 @@ import { NodeSelection } from 'prosemirror-state';
 import type { EditorView, NodeView } from 'prosemirror-view';
 import { untrack } from 'svelte';
 import type { Says } from '$lib/api/text';
-import { insertField } from '$lib/editor/base/commands';
+import { goOnAfter, insertField } from '$lib/editor/base/commands';
 import { eachField, FIELD, fieldsIn } from '$lib/editor/base/field-marks';
 import { currentProject } from '$lib/editor/base/references.svelte';
 import { anchorOf, editorUi, OPEN } from '$lib/editor/base/ui.svelte';
@@ -234,7 +234,7 @@ export class FieldView implements NodeView {
         { label: t('figures-field-words'), action: () => this.#words() },
         { label: t('common-remove'), action: () => this.#set(null) },
       ],
-      { align: 'start' },
+      { align: 'start', onclose: () => goOnAfter(view, this.#getPos()) },
     );
   };
 

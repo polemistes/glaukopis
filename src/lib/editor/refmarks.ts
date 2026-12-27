@@ -9,6 +9,7 @@
 import type { Node } from 'prosemirror-model';
 import { NodeSelection, TextSelection, type Command, type EditorState } from 'prosemirror-state';
 import type { EditorView, NodeView } from 'prosemirror-view';
+import { goOnAfter } from './base/commands';
 import { OPEN, editorUi, rectAt } from './base/ui.svelte';
 
 /**
@@ -88,16 +89,14 @@ export function askRefMark(view: EditorView, pos?: number): boolean {
       } else insertRefMark(label)(view.state, view.dispatch);
       focusAfter(view);
     },
-    oncancel: () => focusAfter(view),
+    oncancel: () => focusAfter(view, pos),
   });
   return true;
 }
 
-/** Gives the editor the cursor again once the dialog is gone: while it is open, what is outside it cannot have it. */
-function focusAfter(view: EditorView) {
-  setTimeout(() => {
-    if (!view.isDestroyed) view.focus();
-  }, 0);
+/** Gives the editor the cursor again once the dialog is gone, after the mark at `pos`: while it is open, what is outside it cannot have it. */
+function focusAfter(view: EditorView, pos?: number) {
+  setTimeout(() => goOnAfter(view, pos), 0);
 }
 
 /** The key of a new reference mark. */
