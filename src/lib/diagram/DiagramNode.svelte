@@ -585,6 +585,10 @@
   .mark.comments.open {
     background: var(--accent-soft);
   }
+  /* On the element in view, which is of the colour of the buttons, no sign has a colour of its own: it could not be read. */
+  .node.root .mark:not(:hover, .open) {
+    color: inherit;
+  }
 
   .fold {
     position: absolute;
