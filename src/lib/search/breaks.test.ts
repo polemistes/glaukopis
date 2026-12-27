@@ -13,13 +13,13 @@ import * as Y from 'yjs';
 import { bodySchema } from '$lib/project/model/schema';
 import { HASH, cell, note, p, project, t } from '$lib/found/testing';
 import { blocksHtml } from '$lib/figures/html';
-import { linemark, paragraph, readBody } from '$lib/project/model/text';
+import { linemark, pagebreak, paragraph, readBody } from '$lib/project/model/text';
 import type { Block, Inline } from '$lib/api/text';
 import { readProject, searchProject } from './everything';
 import { Matcher, NO_OPTIONS, type SearchOptions } from './matching';
 import { PARAGRAPH, bodyPassages, joined } from './passages';
 import { positionOf, readBodyDoc } from './prosemirror';
-import { replaceAll, type Replacing } from './replacing';
+import { readBodyY, replaceAll, type Replacing } from './replacing';
 import { Texts, search, type Match } from './searching';
 
 let views: EditorView[] = [];
@@ -201,6 +201,33 @@ describe('paragraphs read as one', () => {
     // Nothing is found from one side into the other.
     expect(search(new Texts(pr), elements, matcher('two\\.\\pRight'))).toEqual([]);
     expect(search(new Texts(pr), elements, matcher('one\\.\\pLeft')).length).toBe(1);
+  });
+
+  it('part at a break of the page or of the column, which stays where paragraphs are replaced', () => {
+    const { pr, elements } = project([
+      p(t('One.')),
+      p(),
+      p(),
+      pagebreak(),
+      p(t('Two.')),
+      pagebreak('column'),
+      p(t('Three.')),
+    ]);
+    const fragment = pr.fragment(elements[0], 'body')!;
+    const runs = [`One.${PARAGRAPH}${PARAGRAPH}`, 'Two.', 'Three.'];
+    expect(joined(bodyPassages(readBody(fragment))).map((j) => j.text)).toEqual(runs);
+    expect(joined(readBodyY(fragment).passages).map((j) => j.text)).toEqual(runs);
+    const { doc } = editor(fragment).state;
+    expect(joined(readBodyDoc(doc, null).passages).map((j) => j.text)).toEqual(runs);
+    expect(replaceIn(pr, elements, '\\p\\p', '\\p')).toBe(1);
+    expect(readBody(fragment)).toEqual([
+      p(t('One.')),
+      p(),
+      pagebreak(),
+      p(t('Two.')),
+      pagebreak('column'),
+      p(t('Three.')),
+    ]);
   });
 
   it('are searched where \\p is searched for, and found across', () => {

@@ -5982,7 +5982,8 @@ paragraph; replacing `; ` with `;\p` begins a new paragraph after every
 semicolon, and `\n` in what replaces breaks the line there. A search with
 `\p` reads across the paragraphs of the text of one element, not into its
 name, its notes, the cells of a table, or
-from one side of a parallel text to the other. (`\p{L}` and the other
+from one side of a parallel text to the other, nor across an image or a break
+of the page or of the column. (`\p{L}` and the other
 classes of Unicode keep their meaning.)
 
 The magnifying glass in the bar of each side, beside undo and redo, does what

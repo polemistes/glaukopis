@@ -124,9 +124,6 @@ class Reader {
         case 'parallel':
           this.blocks(child);
           break;
-        case 'pagebreak':
-          // A break of the page or the column holds no text.
-          break;
         case 'passage':
           // As texts were once written: the paragraphs it holds, or, of the oldest shape, a paragraph.
           if (child.toArray().some((c) => c instanceof Y.XmlElement && c.nodeName === 'paragraph'))
@@ -142,6 +139,7 @@ class Reader {
           this.table(child);
           break;
         case 'figure':
+        case 'pagebreak':
           this.maker.part();
           break;
         default:

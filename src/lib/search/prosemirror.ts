@@ -64,6 +64,7 @@ class Reader {
           this.line(child, pos + 1, 'line');
           break;
         case 'figure':
+        case 'pagebreak':
           this.maker.part();
           break;
         case 'tabular':

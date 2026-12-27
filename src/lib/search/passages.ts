@@ -19,8 +19,9 @@
  * Where a search crosses paragraphs, the lines of a text that
  * follow one another are read as one, joined by a paragraph separator
  * (`joined`). The name, a note, an equation and the paragraphs of a cell
- * stand apart, and are never joined; and an image, which is no line, parts
- * what is before it from what is after.
+ * stand apart, and are never joined; and an image, or a break of the page or
+ * of the column, which are no lines, part what is before them from what is
+ * after.
  */
 
 import type { CiteItem, CiteMode } from '$lib/api/text';
@@ -168,7 +169,8 @@ export class PassageMaker<Ref = undefined> {
    * Parts the lines before from those after, in a search across paragraphs:
    * the sides of a parallel text are each read by themselves, and what
    * follows the parallel text is not joined to its last side; nor what
-   * follows an image to what is before it.
+   * follows an image, or a break of the page or of the column, to what is
+   * before it.
    */
   part() {
     this.#parted = true;
@@ -262,6 +264,7 @@ function blocks(maker: PassageMaker, list: Block[]): void {
         maker.part();
         break;
       case 'figure':
+      case 'break':
         maker.part();
         break;
       case 'table':
