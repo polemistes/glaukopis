@@ -234,8 +234,7 @@
             : undefined}
         >
           <span class:truncate={item.kind === 'submenu' || !item.whole}>{item.label}</span>
-          {#if item.kind !== 'submenu' && item.hint}<span class="hint truncate">{item.hint}</span
-            >{/if}
+          {#if item.kind !== 'submenu' && item.hint}<span class="hint">{item.hint}</span>{/if}
         </span>
         {#if item.kind === 'submenu'}
           <span class="chevron"><ChevronRight size={14} /></span>
@@ -337,7 +336,14 @@
     flex: 1;
     min-width: 0;
   }
+  /* Whole, on a second line where one has no room for it. */
   .hint {
+    display: -webkit-box;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
     font-size: var(--text-xs);
     color: var(--ink-3);
   }
