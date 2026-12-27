@@ -1581,6 +1581,26 @@ describe('what is dragged', () => {
     expect(drawn(there)).toMatchObject([{ carries: { figure: 'f' }, inner: 90, top: 180 }]);
     expect(there.said().text.slice(1)).toEqual(['f', 't', 'e']);
   });
+
+  it('is an image that is as high as it comes to, until a corner gives it another form', async () => {
+    const { take, moving, doing, settled, project, two, before, ...there } = await setUp();
+    const b1 = { page: 1, box: { name: 'b1', nth: 0 } };
+    const look = { carries: { figure: 'f' }, inner: 150, top: 0, width: 100 };
+    before(() => void project.adjust(two, { on: 'box', box: 'b1', drawn: true, said: look }));
+    const [, side] = core.boxes;
+    core.boxes.push({ ...side, name: 'b1', carries: 'figure', said: 'f', things: [], drawn: true });
+    await doing.lent.pages.refresh(true);
+    await take(b1);
+    const thing = moving.thingOf(b1)!;
+    const size = async (width: number, height: number) => {
+      await moving.stand([{ thing, to: { ...thing.rect, width, height } }]);
+      await settled();
+      const said = there.said().adjusted.find((one) => one.box === 'b1')!.said as BoxSaid;
+      return [said.width, said.height];
+    };
+    expect(await size(50, 150)).toEqual([50, undefined]);
+    expect(await size(200, 310)).toEqual([200, 310]);
+  });
 });
 
 describe('a box turned a quarter', () => {

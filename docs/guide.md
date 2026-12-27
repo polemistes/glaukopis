@@ -1916,7 +1916,7 @@ there. Where several are moved, it is said of their pages alone. **Escape** whil
 **An image** in the text can be dragged out of it: drag it where it is to stand.
 There it has a box of its own, as wide as it was, and the text closes up where it stood. It
 keeps that place on the page, and if the text it was in comes to another page, it goes along.
-It keeps its form when it is made larger. A table and an equation are selected first, and then dragged out
+It keeps its form when it is made larger, unless you hold **Shift**: then the box is as you draw it, and what is outside it is cut off. A table and an equation are selected first, and then dragged out
 in the same way. One that stands beside others is dragged out too, with its own caption, and the others
 stay: where one is left, it stands alone. So is an image in the cell of a table, and the cell stays, with what
 else is in it.

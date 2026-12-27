@@ -27,7 +27,7 @@
   import { lengthTold, mmBoth } from '../told';
   import { isPictureBox, stepOf } from '../ways';
   import { awayEdges, awayLine, goingOfBox, goingOfPicture } from './around';
-  import { canMove, NEAR, placeTold, STILL, type Moving } from './moving.svelte';
+  import { canMove, NEAR, placeTold, STILL, type Moving, type Thing } from './moving.svelte';
   import { areaWithCaptions } from './placing';
   import { dragged, handlesOf, type Handle } from './sizing';
 
@@ -158,7 +158,15 @@
     left = { to: was.to, of: now.map };
     if (was.what === 'away') adjusting.fix(was.to as number, was.dial);
     else if (was.what === 'number') void apart(was.to as Rect);
-    else if (thing) void moving.stand([{ thing, to: was.to as Rect }]);
+    else if (thing) void stand(thing, was.to as Rect);
+  }
+
+  /** The box is made as large as it was dragged; where nothing could be said, no other pages come that show it. */
+  async function stand(thing: Thing, to: Rect) {
+    const { project } = adjusting.about;
+    const said = project.pagesChanged;
+    await moving.stand([{ thing, to }]);
+    if (project.pagesChanged === said) left = null;
   }
 
   function onkeydown(event: KeyboardEvent) {
