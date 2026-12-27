@@ -416,6 +416,21 @@ describe('working across the trees of the project', () => {
     expect(p.setInclude(holder, null)).toBe(true);
     expect(p.node(holder)!.include).toBeNull();
   });
+
+  it('a clone takes nothing into a text of its own, and nothing under it', () => {
+    const { p, root } = project();
+    const [chapter, other, clone] = ['Chapter', 'Another', 'Clone'].map((title) =>
+      p.addChild(root, { title })!,
+    );
+    p.setInclude(clone, chapter);
+    p.cite(clone, ['nagy']);
+    p.addFigure(clone, { hash: 'a'.repeat(64), extension: 'png', name: 'Achilles' });
+    expect(p.buildBranch(clone, 'A letter', [], () => {})).toBeNull();
+    expect(p.node(clone)!.empty).toBe(true);
+    expect(p.tree().children.get(clone) ?? []).toEqual([]);
+    // It can still be made a clone of another.
+    expect(p.setInclude(clone, other)).toBe(true);
+  });
 });
 
 describe('what is told of changes', () => {

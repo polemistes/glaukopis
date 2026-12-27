@@ -691,7 +691,7 @@ export const elementChanges = {
    * stands after it. `fill` writes the name and the text of each; without
    * parts, one element is made, named `name`. `document` is said of the top.
    * With `itself` no top is made: `under` is it, and has its name and its text.
-   * Returns the top and every element, in the order of the parts.
+   * A clone has nothing under it, so nothing is made there. Returns the top and every element, in the order of the parts.
    */
   buildBranch(
     this: Project,
@@ -703,7 +703,7 @@ export const elementChanges = {
     itself = false,
   ): { top: string; nodes: string[] } | null {
     const there = this.node(under);
-    if (!there) return null;
+    if (!there || there.include) return null;
     const tree = this.tree();
     const siblings = tree.children.get(under) ?? [];
     const nodes = parts.length ? parts.map(() => newId()) : [newId()];

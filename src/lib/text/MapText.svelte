@@ -1376,11 +1376,11 @@
     });
   }
 
-  /** For a picture or a reference: the element it is dropped on, whose text takes it. */
+  /** For a picture or a reference: the element it is dropped on, whose text takes it. A clone has none. */
   function targetAt(event: DropEvent): { id: string; where: 'before' | 'after' | 'inside' } | null {
     const el = document.elementFromPoint(event.x, event.y)?.closest<HTMLElement>('[data-section]');
     const id = el?.dataset.section;
-    return el && id ? { id, where: 'after' } : null;
+    return el && id && !project.node(id)?.include ? { id, where: 'after' } : null;
   }
 
   /**

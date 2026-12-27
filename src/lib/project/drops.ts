@@ -4,7 +4,8 @@
  * dropped, in a text that is being written, or else at the end of the
  * element they were dropped on. Documents become trees of their own, under
  * the element in view. The rest is taken into the library, and where it was
- * dropped on an element, what it is is cited at the end of its text.
+ * dropped on an element, what it is is cited at the end of its text. A clone
+ * has no text of its own: what is dropped on one is dropped on no element.
  */
 
 import { isDocumentPath, isPlainTextPath } from '$lib/api/imported';
@@ -43,10 +44,11 @@ export const mapOfIt = (path: string) =>
 export async function filesDropped(event: DropEvent, into: Dropping) {
   const under = document.elementFromPoint(event.x, event.y);
   const at = under?.closest<HTMLElement>('[data-node], [data-section]');
-  const element = at?.dataset.node ?? at?.dataset.section ?? null;
+  const p = into.project;
+  const over = at?.dataset.node ?? at?.dataset.section ?? null;
+  const element = over && p?.node(over)?.include ? null : over;
   const all = event.payload.data as string[];
   const shown = all.filter(isPicturePath);
-  const p = into.project;
   if (shown.length && p) {
     // Pictures become figures: where they were dropped, in a text that is
     // being written; otherwise at the end of the element they were dropped on.

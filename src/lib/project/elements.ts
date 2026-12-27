@@ -707,6 +707,7 @@ export function elementMenu(
       {
         label: t('project-document-into'),
         icon: FileInput,
+        disabled: clone,
         action: () =>
           actions.documentInto ? actions.documentInto(one.id) : void documentInto(project, one.id),
       },

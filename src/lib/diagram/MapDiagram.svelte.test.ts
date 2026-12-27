@@ -1,0 +1,92 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+// The diagram is mounted and written beside, so with the browser's Svelte: see `Outline.svelte.test.ts`.
+vi.mock(
+  'svelte',
+  // @ts-expect-error: the browser's Svelte, as a file, has no types of its own.
+  () => import('../../../node_modules/svelte/src/index-client.js'),
+);
+vi.mock(
+  'svelte/reactivity',
+  // @ts-expect-error: the same.
+  () => import('../../../node_modules/svelte/src/reactivity/index-client.js'),
+);
+// jsdom lays nothing out: every box is as large as the next, and the diagram is a square with the element in view in its middle.
+const HALF = 1000;
+const sized = (value: number) => ({ configurable: true, get: () => value });
+Object.defineProperties(HTMLElement.prototype, {
+  ...{ offsetWidth: sized(100), offsetHeight: sized(30) },
+  ...{ clientWidth: sized(2 * HALF), clientHeight: sized(2 * HALF) },
+});
+class Observer {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+Object.assign(globalThis, { ResizeObserver: Observer });
+
+const { flushSync, mount, tick, unmount } = await import('svelte');
+const { outsideDrop, outsideLeave, outsideOver } = await import('$lib/ui/drag.svelte');
+const { Project } = await import('$lib/project/model/project.svelte');
+const { PROJECT } = await import('$lib/project/model/types');
+const { default: MapDiagram } = await import('./MapDiagram.svelte');
+
+type Mounted = ReturnType<typeof MapDiagram>;
+let shown: Mounted | null = null;
+afterEach(async () => {
+  outsideLeave();
+  if (shown) await unmount(shown);
+  shown = null;
+  document.body.innerHTML = '';
+});
+
+/** The diagram of a document with these elements right under its top. */
+async function diagram(...names: string[]) {
+  const project = new Project(null);
+  project.begin('Book');
+  const ids = names.map((title) => project.addChild(PROJECT, { title })!);
+  const kept: string[] = [];
+  const view = (shown = mount(MapDiagram, {
+    target: document.body,
+    props: {
+      ...{ project, at: PROJECT, documentAt: PROJECT },
+      ...{ onkeep: (id: string) => kept.push(id), onenter: () => {} },
+    },
+  }) as Mounted);
+  flushSync();
+  await tick();
+  flushSync();
+  const ground = document.querySelector<HTMLElement>('.diagram')!;
+  ground.getBoundingClientRect = () => new DOMRect(0, 0, 2 * HALF, 2 * HALF);
+  document.elementFromPoint = () => ground;
+  const box = (id: string) => document.querySelector<HTMLElement>(`[data-node="${id}"]`)!;
+  /** The middle of a box, in the window. */
+  const middle = (id: string) => {
+    const [x, y] = box(id).style.transform.match(/-?\d+/g)!.map(Number);
+    return [HALF + x + 50, HALF + y + 15] as const;
+  };
+  return { project, ids, kept, view, box, middle };
+}
+
+describe('what is let go of on a box', () => {
+  it('goes into the text of the element, but into no text of a clone, which does not light up either', async () => {
+    const { project, ids, kept, view, box, middle } = await diagram('Chapter', 'Clone', 'Another');
+    const [chapter, clone, other] = ids;
+    project.setInclude(clone, other);
+    const work = { kind: 'references', data: ['nagy'], label: '' };
+    const lit = (id: string) => {
+      outsideOver(work, ...middle(id));
+      flushSync();
+      return box(id).classList.contains('target');
+    };
+    expect([lit(chapter), lit(clone)]).toEqual([true, false]);
+    outsideDrop(work, ...middle(clone));
+    expect([project.node(clone)!.empty, kept, view.chosen()]).toEqual([true, [], []]);
+    outsideDrop(work, ...middle(chapter));
+    expect([project.node(chapter)!.empty, kept, view.chosen()]).toEqual([
+      false,
+      ['nagy'],
+      [chapter],
+    ]);
+  });
+});

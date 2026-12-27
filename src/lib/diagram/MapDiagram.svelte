@@ -254,7 +254,8 @@
     if (!panZoom.pointerInside(drag.x, drag.y)) return null;
     const world = toWorld(drag.x, drag.y);
     const target = hit(world, p.kind === 'elements' ? lifted : new Set());
-    // No promise of a move the project would refuse.
+    // No promise of what the project would refuse: a clone has nothing but its name, and takes nothing.
+    if (target && project.node(target)?.include) return null;
     if (target && p.kind === 'elements' && underItself(p.data as ElementsPayload, target))
       return null;
     return target;
@@ -560,7 +561,7 @@
 
     if (payload.kind === 'references') {
       const target = hit(world);
-      if (!target) return;
+      if (!target || project.node(target)?.include) return;
       // A reference dropped on an element is cited at the end of its text.
       const refs = payload.data as string[];
       project.checkpoint();
@@ -574,7 +575,7 @@
     const hashes = imagesDragged(payload);
     if (hashes.length) {
       const target = hit(world);
-      if (!target) return;
+      if (!target || project.node(target)?.include) return;
       // A picture dropped on an element is a figure at the end of its text,
       // of the file a figure shows: itself, or a copy made of it.
       void (async () => {
