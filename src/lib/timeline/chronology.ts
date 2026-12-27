@@ -13,17 +13,14 @@ import type { Project } from '$lib/project/model/project.svelte';
 import { paragraph } from '$lib/project/model/text';
 import type { Block, Inline, TableCell } from '$lib/api/text';
 import { newId } from '$lib/util/id';
-import { timelineOf, type Event } from './lanes';
+import { allOn, timelineOf } from './lanes';
 import { describeWhen } from '$lib/project/model/solve';
 
 /** Adds the chronology of the element in view under it. Returns the id of the element made. */
 export function addChronology(project: Project, at: string): string | null {
   if (!project.node(at)) return null;
   const timeline = timelineOf(project, at, () => null);
-  const events: Event[] = [
-    ...timeline.lanes.flatMap((l) => l.events),
-    ...timeline.elsewhere,
-  ].filter((e) => Number.isFinite(e.placed.from));
+  const events = allOn(timeline).filter((e) => Number.isFinite(e.placed.from));
   events.sort((a, b) => a.placed.from - b.placed.from || a.placed.to - b.placed.to);
   const text = (words: string): Inline[] => [{ kind: 'text', text: words, marks: {} }];
   const cell = (content: Inline[], header = false): TableCell => ({
@@ -38,10 +35,13 @@ export function addChronology(project: Project, at: string): string | null {
       cell(text(t('timeline-chronology-when')), true),
       cell(text(t('timeline-chronology-what')), true),
     ],
-    ...events.map((e) => [
-      cell(text(e.node.when ? describeWhen(e.node.when, nameOf, saidWords()) : '')),
-      cell(text(e.name || t('project-untitled'))),
-    ]),
+    ...events.map((e) => {
+      const when = project.node(e.id)?.when;
+      return [
+        cell(text(when ? describeWhen(when, nameOf, saidWords()) : '')),
+        cell(text(e.name || t('project-untitled'))),
+      ];
+    }),
   ];
   const table: Block = {
     kind: 'table',

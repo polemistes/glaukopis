@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
 import { addChronology } from './chronology';
-import { timelineOf } from './lanes';
+import { allOn, timelineOf } from './lanes';
 import { describeWhen, solve, type When } from '$lib/project/model/solve';
 import {
   precisionOf,
@@ -183,6 +183,20 @@ describe('a time dragged along the axis', () => {
     expect(writeDuration(0.5, 'dates', '7')).toBe('6 months');
   });
 });
+
+/** The rows of the chronology of an element, made under it: when, and what. */
+function chronologyOf(p: Project, at: string): string[][] {
+  const made = addChronology(p, at)!;
+  const table = p.blocksOf(made).find((b) => b.kind === 'table');
+  const rows = table && table.kind === 'table' ? table.rows.slice(1) : [];
+  return rows.map((row) =>
+    row.map(({ content: [cell] }) =>
+      cell.kind === 'paragraph'
+        ? cell.content.map((i) => ('text' in i ? i.text : '')).join('')
+        : '',
+    ),
+  );
+}
 
 describe('where elements stand in time', () => {
   const at = (at: string): When => ({ start: { at } });
@@ -493,20 +507,31 @@ describe('where elements stand in time', () => {
       ['Sources', true],
       ['Thucydides', true],
     ]);
-    // The chronology lists only what the writer placed (and, as it stands, not
-    // the lane's own element, whose placement is the span of the lane).
-    const chronology = addChronology(p, root)!;
-    const table = p.blocksOf(chronology).find((b) => b.kind === 'table');
-    const rows = table && table.kind === 'table' ? table.rows.slice(1) : [];
-    const what = rows.map((r) => {
-      const cell = r[1].content[0];
-      return cell.kind === 'paragraph'
-        ? cell.content.map((i) => ('text' in i ? i.text : '')).join('')
-        : '';
-    });
-    expect(what).toEqual(['Athens', 'The peace']);
+    // The chronology lists only what the writer placed, the war too, which is a lane.
+    const what = chronologyOf(p, root).map(([, name]) => name);
+    expect(what).toEqual(['Athens', 'The war', 'The peace']);
     for (const name of ['The plague', 'The funeral oration', 'Sources', 'Thucydides'])
       expect(what).not.toContain(name);
+  });
+
+  it('is a chronology of the lanes themselves where the events stand right under the element in view', () => {
+    const { p, root } = cities();
+    for (const [title, at] of [
+      ['Salamis', '480 BC'],
+      ['Marathon', '490 BC'],
+      ['Plataea', 'Day 3'],
+      ['Sources', ''],
+    ])
+      p.setWhen(p.addChild(root, { title })!, at ? { start: { at } } : null);
+    expect(chronologyOf(p, root)).toEqual([
+      ['490 BC', 'Marathon'],
+      ['480 BC', 'Salamis'],
+    ]);
+    // A lane that cannot be placed is among what is told to be so.
+    const all = allOn(timelineOf(p, root, () => null));
+    expect(all.filter((e) => !Number.isFinite(e.placed.from)).map((e) => e.name)).toEqual([
+      'Plataea',
+    ]);
   });
 
   it('says a placement in words', () => {

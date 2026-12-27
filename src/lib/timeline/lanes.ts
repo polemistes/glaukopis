@@ -262,3 +262,14 @@ export function timelineOf(
     waitingElsewhere,
   };
 }
+
+/** All that says when it is on a timeline, the elements that the lanes are among them; also what could not be placed. */
+export function allOn(timeline: Timeline): Pick<Event, 'id' | 'name' | 'placed'>[] {
+  return [
+    ...timeline.lanes.flatMap(({ id, name, own, events }) => [
+      ...(own ? [{ id, name, placed: own }] : []),
+      ...events,
+    ]),
+    ...timeline.elsewhere,
+  ];
+}

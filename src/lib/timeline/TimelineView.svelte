@@ -39,7 +39,7 @@
   import IconButton from '$lib/ui/IconButton.svelte';
   import { openContextMenu } from '$lib/ui/menu.svelte';
   import { tooltip } from '$lib/ui/tooltip';
-  import { timelineOf, type Event, type Waiting } from './lanes';
+  import { allOn, timelineOf, type Event, type Waiting } from './lanes';
   import LanesDialog from './LanesDialog.svelte';
   import { describeWhen, type Placed, type When } from '$lib/project/model/solve';
   import {
@@ -380,11 +380,7 @@
     return laid;
   });
 
-  const unplaced = $derived(
-    [...timeline.lanes.flatMap((l) => l.events), ...timeline.elsewhere].filter(
-      (e) => !Number.isFinite(e.placed.from),
-    ),
-  );
+  const unplaced = $derived(allOn(timeline).filter((e) => !Number.isFinite(e.placed.from)));
 
   // ---- what is chosen, and said of it ----
 
