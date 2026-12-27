@@ -7,12 +7,12 @@
 
 import * as Y from 'yjs';
 import type { CarriesSaid, Spot } from '$lib/api/pages';
-import { t } from '$lib/i18n';
+import { languageName, t } from '$lib/i18n';
 import type { Adjustable, Adjusted } from '$lib/project/model/changing/designs';
 import type { Project } from '$lib/project/model/project.svelte';
 import { sharedAt } from '$lib/project/model/spots';
-import { GROUPS, settingName, type Kind } from '../everything/groups';
-import { namesOf, SETTINGS } from '../everything/settings';
+import { GROUPS, settingName, shareTold, type Kind } from '../everything/groups';
+import { namesOf, SETTINGS, type Setting } from '../everything/settings';
 import { endsThePage } from '../ending/ending';
 import { isHalf, tieWith } from '../ties/ties';
 import { elementName, lengthTold, type About } from '../told';
@@ -180,11 +180,32 @@ function calledOf(kind: Kind, name: string): string {
   return setting ? settingName(setting.id, kind) : name;
 }
 
-/** A value of a setting in words, where it is said as a number or a word. */
-function valueOf(value: unknown, unit: 'mm' | 'pt' | undefined): string | null {
-  if (typeof value === 'number') return unit ? lengthTold(value, unit) : String(value);
-  if (typeof value === 'string' && value.trim()) return value;
-  return null;
+/** What has a name in the design, or is told by how it looks: no words are said of which it is. */
+const NAMELESS: ReadonlySet<string> = new Set(['textStyle', 'breakStyle']);
+
+/** A value of a setting in the words that its row has for it; nothing where that shows it otherwise, as a colour. */
+function valueOf(
+  value: unknown,
+  setting: Setting | undefined,
+  unit = setting?.unit,
+): string | null {
+  const { of, choices = [], none, zero } = setting ?? {};
+  if (value === null) return none ? t(none) : null;
+  if (typeof value === 'boolean')
+    return of === 'switch' ? t(value ? 'adjust-on' : 'adjust-off') : null;
+  if (typeof value === 'number') {
+    if (value === 0 && zero) return t(zero);
+    if (of === 'share') return shareTold(value);
+    if (of === 'degrees') return t('adjust-degrees', { degrees: value });
+    return unit ? lengthTold(value, unit) : String(value);
+  }
+  if (typeof value !== 'string' || !value.trim()) return null;
+  const chosen = choices.find(([one]) => one === value)?.[1];
+  if (chosen) return t(chosen);
+  if (of === 'language') return languageName(value);
+  // The name of a font, and words that the writer wrote; what is said by a name of the document's begins with `@`.
+  const isWords = of === 'font' || (of === 'words' && !NAMELESS.has(setting!.id));
+  return isWords && !value.startsWith('@') ? value : null;
 }
 
 /** On which of its pages a box is, as it is said on one (`boxes/on-pages.ts`). */
@@ -223,7 +244,7 @@ function saidOf(one: Adjusted): string {
       const by = Number((value as { by: unknown }).by);
       return t(by < 0 ? 'pages-told-less' : 'pages-told-more', { setting: called });
     }
-    const told = valueOf(value, setting?.unit ?? (one.on === 'space' ? 'pt' : undefined));
+    const told = valueOf(value, setting, one.on === 'space' ? 'pt' : undefined);
     // What a space is, is its width: that is not said.
     if (told && one.on === 'space' && name === 'width')
       return t('pages-told-fixed', { value: told });

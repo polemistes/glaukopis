@@ -106,6 +106,23 @@ describe('what was adjusted by hand, in words', () => {
     expect(here({ here: 'begins', carries: 'nothing', textOrder: 2 })).toBe(
       'Begins here, Contains, Order of the text',
     );
+    // A value is told as its row in the panel has it, and one that is shown there and not written by the name alone.
+    const values = {
+      stands: 'end',
+      shrink: 0.6,
+      turn: 30,
+      even: false,
+      away: null,
+      onFacing: 'left',
+    };
+    expect(Object.entries(values).map(([name, value]) => here({ [name]: value }))).toEqual([
+      ...['Vertical alignment: At the foot', 'Shrink to fit, down to: 60 %', 'Rotation: 30°'],
+      ...['Balance columns: Off', 'Distance: Over the text', 'On facing pages: Left page only'],
+    ]);
+    const shown = { ground: '@accent', shape: 'round', textStyle: 'quote', borderSides: 'top' };
+    expect(Object.entries(shown).map(([name, value]) => here({ [name]: value }))).toEqual([
+      ...['Background', 'Shape', 'Text style', 'Sides'],
+    ]);
     // A picture placed on a page is told as that, whatever letter keeps its box.
     const placed = {
       ...box,
