@@ -422,6 +422,7 @@ library-zotero-not-found = No Zotero was found on this computer in the places wh
 library-zotero-lead = What is imported is copied here, with its files. Zotero is only read, and nothing of it is changed; it may be running meanwhile.
 library-zotero-choose = The data directory of Zotero
 library-zotero-none-there = There is no Zotero there.
+library-zotero-look = Look for Zotero on this computer
 library-zotero-unread = Zotero could not be read.
 # Looking in the places where Zotero usually keeps its data failed; the reason is shown under it.
 library-zotero-find-failed = The places where Zotero usually keeps its data could not be looked through. If you know where it keeps it, show where.

@@ -4202,7 +4202,8 @@ The arrow beside **New reference** has the ways to bring references in; the
 reference**. **Import Bib(La)TeX…** reads `.bib` files, BibLaTeX or BibTeX.
 
 **Import from Zotero…**, under it, reads the library that Zotero keeps on
-this computer: all of it, or one collection, with the files and the notes if
+this computer, once you press **Look for Zotero on this computer**, or show
+where it is: all of it, or one collection, with the files and the notes if
 you wish. Zotero is only read; it may be running meanwhile. Its collections
 become collections here.
 

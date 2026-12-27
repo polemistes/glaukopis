@@ -28,7 +28,7 @@ ask `pdf.rs` for the text of a page and what a file says of itself.
   other files is read in `includes.rs`, from its own folder and below only. A document from
   someone else may name any file on this computer.
 - Nothing is fetched from the network because a file names it.
-- Zotero's database is copied and the copy is read.
+- Zotero is looked for when the writer asks for it, and not before. Its database is copied and the copy is read.
 - A PDF and OneNote's files are read in a child process.
 - A key says something in its own file alone. A chapter that is added names its book by the key
   that the book has here, or has what it had from the book, where that is left out.

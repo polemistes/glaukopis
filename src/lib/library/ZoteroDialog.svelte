@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onDestroy, onMount } from 'svelte';
+  import { onDestroy } from 'svelte';
   import FolderOpen from '@lucide/svelte/icons/folder-open';
   import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
   import { open as chooseFolder } from '@tauri-apps/plugin-dialog';
@@ -24,6 +24,8 @@
 
   let { request, onclose }: { request: ZoteroRequest; onclose: () => void } = $props();
 
+  /** Whether Zotero is being looked for, or was: not before the writer asks for it. */
+  let looking = $state(false);
   let found = $state.raw<ZoteroInfo[] | null>(null);
   let info = $state.raw<ZoteroInfo | null>(null);
   let collections = $state.raw<ZoteroCollection[]>([]);
@@ -45,17 +47,19 @@
       : (chosen?.items ?? info?.items ?? 0),
   );
 
-  onMount(async () => {
+  async function look() {
+    looking = true;
     try {
       found = await zoteroFind();
-      if (found.length) await take(found[0]);
+      // Where it was shown meanwhile, that is what is imported from.
+      if (found.length && !info) await take(found[0]);
     } catch (e) {
       console.error('Zotero could not be looked for', e);
       found = [];
       findFailed = true;
       error = describeError(e) ?? t('library-zotero-unread');
     }
-  });
+  }
 
   // Each step of the dialog reads one copy of the database, made at the
   // first; it is removed when the dialog closes, however it closes.
@@ -125,7 +129,9 @@
 
 <Dialog open title={t('library-zotero-title')} width={520} dismissable={!reading} onclose={close}>
   <div class="content">
-    {#if found === null}
+    {#if !looking && !info}
+      <p class="lead">{t('library-zotero-lead')}</p>
+    {:else if found === null && !info}
       <div class="waiting"><Spinner size={18} /></div>
     {:else if !info && findFailed}
       <p class="lead">{t('library-zotero-find-failed')}</p>
@@ -204,13 +210,17 @@
       </Button>
     </div>
     <Button variant="ghost" disabled={reading} onclick={close}>{t('common-cancel')}</Button>
-    <Button variant="primary" disabled={!info || reading || !count} onclick={read}>
-      {#if reading}
-        {t('library-zotero-reading')}
-      {:else}
-        {t('library-zotero-read', { count })}
-      {/if}
-    </Button>
+    {#if !looking && !info}
+      <Button variant="primary" onclick={look} data-zotero-look>{t('library-zotero-look')}</Button>
+    {:else}
+      <Button variant="primary" disabled={!info || reading || !count} onclick={read}>
+        {#if reading}
+          {t('library-zotero-reading')}
+        {:else}
+          {t('library-zotero-read', { count })}
+        {/if}
+      </Button>
+    {/if}
   {/snippet}
 </Dialog>
 

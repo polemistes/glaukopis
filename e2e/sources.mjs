@@ -5,7 +5,7 @@
 // a connection to the network those checks are passed over, and said to be.
 
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
@@ -277,6 +277,13 @@ try {
   // ---- Zotero ----
   await app.click('.split-more');
   await app.clickText('[role^="menuitem"]', 'Import from Zotero');
+  await app.waitFor('dialog [data-zotero-look]', 8000);
+  await sleep(1500);
+  const copies = join(app.dataDir, 'work', 'zotero');
+  const copied = existsSync(copies) ? readdirSync(copies) : [];
+  check('nothing is looked for before it is asked for', !(await app.exists('dialog .where')) && !copied.length, copied.join(', '));
+  await app.screenshot('sources-6a-zotero-asked');
+  await app.click('dialog [data-zotero-look]');
   await app.waitFor('dialog .where', 8000);
   await sleep(300);
   await app.screenshot('sources-6-zotero');
@@ -307,6 +314,7 @@ try {
   // A second time, nothing is new.
   await app.click('.split-more');
   await app.clickText('[role^="menuitem"]', 'Import from Zotero');
+  await app.click('dialog [data-zotero-look]');
   await app.waitFor('dialog .where', 8000);
   await sleep(300);
   await app.clickText('dialog footer button', 'Read 3 references');
