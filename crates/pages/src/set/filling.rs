@@ -146,6 +146,17 @@ struct Then {
     before: Option<(usize, State)>,
 }
 
+impl Then {
+    /// Has all be as it was then.
+    fn back(
+        self,
+        (out, even, down): (&mut Poured, &mut Even, &mut f64),
+        (over, before): (&mut Option<usize>, &mut Option<(usize, State)>),
+    ) {
+        (*out, *even, *down, *over, *before) = (self.out, self.even, self.down, self.over, self.before);
+    }
+}
+
 /// Where text is poured, and what it is to keep to.
 #[derive(Debug, Clone, Copy)]
 struct Into<'b> {
@@ -2194,6 +2205,8 @@ impl Maker<'_> {
         // A picture over all columns that comes is put off, and the band in columns before it, with how all was then.
         let mut passing = false;
         let mut last: Option<Then> = None;
+        // The same of what goes over all columns, with nothing under it yet.
+        let mut last_over: Option<Then> = None;
         let before_all = into.lines;
         loop {
             let under = over.is_some();
@@ -2214,8 +2227,17 @@ impl Maker<'_> {
             let item = late.or(beside).or(is_next.then_some(state.at.item));
             let apart = over.zip(item).map_or(0.0, |(a, b)| self.flow.between(Of::Item(a), Of::Item(b)));
             let rest = Rect { y: room.y + down + apart, height: room.height - down - apart, ..room };
+            // Notes that wait are to have room under a picture over all columns, or it waits for the next page, as one in
+            // a column does.
+            let gives_way = |over: Option<usize>| {
+                let may_wait = over.and_then(|item| self.flow.standing(item)).is_some_and(|stands| stands.put_off);
+                may_wait && !passing && !into.later && state.owed.is_some() && waits.is_none() && state.at.at == 0
+            };
             if under && rest.height < into.text.line {
-                break;
+                let Some(then) = last_over.take().filter(|_| gives_way(over)) else { break };
+                then.back((&mut out, even, &mut down), (&mut over, &mut before));
+                (passing, owing) = (true, None);
+                continue;
             }
             if item.is_some_and(|item| self.flow.is_across(item)) {
                 let (rest, away) = self.clear(rest, into, false);
@@ -2241,14 +2263,14 @@ impl Maker<'_> {
                     passed_by |= put_off;
                     match last.take().filter(|_| put_off && !passing) {
                         Some(then) => {
-                            (out, *even, down, over, before) = (then.out, then.even, then.down, then.over, then.before);
+                            then.back((&mut out, even, &mut down), (&mut over, &mut before));
                             (passing, owing) = (true, None);
                         }
                         None => out.next = filled.next,
                     }
                     continue;
                 }
-                (before, last) = (Some((out.pieces.len(), state)), None);
+                (before, last_over) = (Some((out.pieces.len(), state)), last.take());
                 (over, out.next) = (filled.last, filled.next.clone());
                 down = rest.y - room.y + filled.end;
                 let by_itself = filled.turned.is_some();
@@ -2277,7 +2299,23 @@ impl Maker<'_> {
                 passed_by = true;
                 continue;
             }
+            // None of the notes that waited came to stand under it.
+            let first = |state: &State| state.owed.as_ref().map(|owed| (owed.notes[0], owed.at));
+            let is_waiting = !across && first(&state).is_some() && first(&state) == first(&band.next);
+            if let Some(then) = last_over.take().filter(|_| is_waiting && gives_way(over)) {
+                then.back((&mut out, even, &mut down), (&mut over, &mut before));
+                (passing, owing) = (true, None);
+                continue;
+            }
             if band.pieces.iter().all(|p| p.filled.last.is_none()) && before.is_some() {
+                // Under what goes over all columns has nothing room but notes, which stand there where that stays.
+                let has_notes = band.pieces.iter().any(|p| !p.filled.things.is_empty());
+                let is_parted = !self.ends(&state) && over.is_some_and(|n| self.flow.look(Of::Item(n)).with_next);
+                if has_notes && !is_parted {
+                    out.next = band.next;
+                    out.lines.extend(band.lines);
+                    out.pieces.extend(band.pieces);
+                }
                 break;
             }
             (before, last) = (None, Some(then));

@@ -227,6 +227,65 @@ fn a_picture_over_all_columns_that_has_no_room_leaves_no_hole() {
 }
 
 #[test]
+fn notes_stand_under_what_goes_over_all_columns_where_no_text_comes_after_it() {
+    let d = |begins: &str| {
+        plain(json!({
+            "pages": {"text": {"width": 520, "boxes": {"text": {"columns": 2, "gap": 12}}}},
+            "styles": {"figure": {"across": true}, "heading-1": {"across": true, "begins": begins}}
+        }))
+    };
+    let Block::Paragraph { content, .. } = noted(8, 2, &[(5, 9)]) else { panic!() };
+    let over = || captioned(shot(40, None, None, ""), content.clone());
+    // As the last of all, with a note in the text over it, in its caption, and in both; and before a chapter whose name
+    // goes over all columns too.
+    let all = [
+        vec![noted(60, 1, &[(10, 6)]), shot(40, None, None, "It is said.")],
+        vec![over()],
+        vec![noted(60, 1, &[(10, 6), (30, 40)]), over()],
+    ];
+    for blocks in all {
+        for (begins, more) in [("page", false), ("page", true), ("text", true)] {
+            let mut doc = of(blocks.clone());
+            if more {
+                doc.sections.push(section("e2", 1, "The second", vec![prose(30, 4)]));
+            }
+            let (flow, pages) = made(&doc, &d(begins));
+            assert_eq!(pages.len(), if more && begins == "page" { 2 } else { 1 });
+            let flow = &flow;
+            let notes = pieces(&pages[0]).flat_map(|(_, piece)| {
+                let notes = piece.filled.things.iter().filter(|put| matches!(put.of, Of::Note { .. }));
+                notes.map(move |put| (flow.note(put.of), piece.at(put).1))
+            });
+            let (_, picture) = pictures(&pages[0])[0];
+            let notes: Vec<_> = notes.collect();
+            assert!(!notes.is_empty() && notes.iter().all(|(_, y)| *y > picture.foot()), "{notes:?} {picture:?}");
+        }
+    }
+}
+
+#[test]
+fn what_goes_over_all_columns_waits_where_the_notes_over_it_have_no_room_under_it() {
+    let d = |high: f64| {
+        plain(json!({
+            "pages": {"text": {"width": 520, "height": high, "boxes": {"text": {"columns": 2, "gap": 12}}}},
+            "styles": {"figure": {"across": true}}
+        }))
+    };
+    let mut waited = 0;
+    for (high, goes_on) in (330..400).step_by(4).flat_map(|high| [(f64::from(high), false), (f64::from(high), true)]) {
+        let mut blocks = vec![noted(60, 1, &[(10, 6)]), shot(60, None, None, "It is said.")];
+        blocks.extend(goes_on.then(|| prose(80, 3)));
+        let (_, pages) = made(&of(blocks), &d(high));
+        let is_note = |put: &Put| matches!((put.of, &put.what), (Of::Note { .. }, Stands::Line(_)));
+        let noted: Vec<bool> =
+            pages.iter().map(|page| pieces(page).any(|(_, piece)| piece.filled.things.iter().any(is_note))).collect();
+        assert!(noted[0] && !noted[1..].contains(&true), "{high} {goes_on}: {noted:?}");
+        waited += usize::from(pictures(&pages[0]).is_empty());
+    }
+    assert!(waited > 0 && waited < 36, "{waited}");
+}
+
+#[test]
 fn a_note_that_goes_on_from_a_chapter_in_columns_is_printed_before_one_whose_name_goes_over_them_all() {
     let d = plain(json!({
         "pages": {"text": {"width": 520, "boxes": {"text": {"columns": 2, "gap": 12}}}},
