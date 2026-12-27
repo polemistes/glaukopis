@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import * as Y from 'yjs';
 import type { Template } from '$lib/api/templates';
 import type { Inline, InlineText } from '$lib/api/text';
-import { writeBody } from './blocks';
+import { blockElements, writeBody } from './blocks';
 import type { HeldType } from './changing/held-types';
 import { Project, type Persistence, type Summary } from './project.svelte';
 import { bodyFacts, fillBody, paragraph } from './text';
@@ -306,11 +306,44 @@ describe('working across the trees of the project', () => {
     expect([...ids(a), ...ids(a1)]).toEqual(['f1', 'c1', 'w1']);
     expect(pointed(a)).toEqual(['c1', 'f1', 'w1', a1, b, 'gone']);
 
-    // So also where a copy takes the text of its original again.
+    // So also where a copy takes the text of its original again: what stands in it is what it was to those that point there.
+    p.setTitle(a, 'A, revised');
     p.takeOriginal(copy);
-    const [again, counted] = ids(copy);
-    expect([again, counted]).not.toContain('f1');
-    expect(pointed(copy)).toEqual([counted, again, 'w1', copy1, b, 'gone']);
+    expect(p.node(copy)!.title).toBe('A, revised');
+    expect(ids(copy)).toEqual([figure, count]);
+    expect(pointed(copy)).toEqual([count, figure, target1, copy1, b, 'gone']);
+    expect(pointed(copy1)).toEqual([figure]);
+    // What is gone from the copy is pointed to where it was copied from.
+    const text = p.fragment(copy1, 'body')!;
+    p.transact(() => text.delete(0, text.length));
+    p.takeOriginal(copy);
+    expect(pointed(copy)).toEqual([count, figure, 'w1', copy1, b, 'gone']);
+  });
+
+  it('a count that a copy has of its original is the same after it took the text of that again', () => {
+    const { p, root } = project();
+    const a = p.addChild(root, { title: 'A' })!;
+    const theorem = (words: string) =>
+      paragraph([
+        { kind: 'text', text: 'Theorem ', marks: {} },
+        { kind: 'field', says: 'count' },
+        { kind: 'text', text: words, marks: {} },
+      ]);
+    p.transact(() => writeBody(p.fragment(a, 'body')!, [theorem('One.'), theorem('Two.')]));
+    const [copy] = p.copy([a], root);
+    // Something points to it in the copy, and to nothing in the original.
+    const two = p.countId(copy, 1);
+    expect(two).toBeTruthy();
+    // The original gets another before it, and the copy takes that.
+    p.transact(() => p.fragment(a, 'body')!.insert(0, blockElements([theorem('Nought.')])));
+    p.takeOriginal(copy);
+    expect(bodyFacts(p.blocksOf(copy)).set.map(({ words }) => words)).toEqual([
+      'Nought.',
+      'One.',
+      'Two.',
+    ]);
+    expect(p.countId(copy, 2)).toBe(two);
+    expect(p.countId(a, 1)).not.toBe(two);
   });
 
   it('a move to another tree under the project takes the branch along', () => {

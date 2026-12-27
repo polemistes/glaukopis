@@ -8,7 +8,7 @@
 import { generateKeyBetween, generateNKeysBetween } from 'fractional-indexing';
 import * as Y from 'yjs';
 import { newId } from '$lib/util/id';
-import { str, type YNode } from '../origins';
+import { RECORD, str, type YNode } from '../origins';
 import type { Project } from '../project.svelte';
 import { fillBody, fillTitle } from '../text';
 import { isAncestor, pathTo, subtree, topmost } from '../tree';
@@ -22,7 +22,7 @@ import {
   type TimelineSettings,
 } from '../types';
 import { deleteComments } from './comments';
-import { pointAnew, renewIds, timelinePointed, whenPointed } from './copied';
+import { copiedId, nameCounts, pointAnew, renewIds, timelinePointed, whenPointed } from './copied';
 import { isOfPages, namedIn } from './designs';
 import { HELD_TYPE, heldPointed, type HeldType } from './held-types';
 import { hasBoxes } from './in-boxes';
@@ -130,6 +130,12 @@ function copiedWith(p: Project, id: string): Map<string, string> {
   while (from(over(top)) && from(over(top)) === over(from(top))) top = over(top);
   return new Map(subtree(tree, top).flatMap((one) => (from(one) ? [[from(one), one]] : [])));
 }
+
+/** Has every count in what is copied be known by an id: no change of the writer's, and not undone, as when something comes to point to one. */
+const countsKnown = (p: Project, ids: Iterable<string>) =>
+  p.doc.transact(() => {
+    for (const id of ids) nameCounts(p.fragment(id, 'body'));
+  }, RECORD);
 
 /** Copies the links among a set of copied elements. */
 export function cloneLinks(p: Project, ids: Map<string, string>) {
@@ -496,6 +502,10 @@ export const elementChanges = {
       ids.filter((id) => this.node(id) && id !== PROJECT),
     );
     const made: string[] = [];
+    countsKnown(
+      this,
+      tops.flatMap((top) => subtree(tree, top)),
+    );
 
     this.transact(() => {
       const list = tree.children.get(parentId) ?? [];
@@ -529,8 +539,13 @@ export const elementChanges = {
       }
       cloneLinks(this, map);
       const things = new Map<string, string>();
-      const texts = [...map.values()].flatMap((id) => TEXTS.map((of) => this.fragment(id, of)));
-      for (const text of texts) renewIds(text, things);
+      const texts = [...map.values()].flatMap((id) =>
+        TEXTS.map((of) => {
+          const text = this.fragment(id, of);
+          renewIds(text, things, id);
+          return text;
+        }),
+      );
       // The boxes of what was copied show the copies of the elements and images that they showed; and what a document type gave is
       // of the one that has the type, and is the writer's own where that was not copied with it.
       const point = (id: string) => map.get(id) ?? things.get(id) ?? id;
@@ -626,6 +641,17 @@ export const elementChanges = {
     const origin = this.node(id)?.origin;
     if (!origin || !this.node(origin.node)) return;
     const copies = copiedWith(this, id);
+    countsKnown(this, [origin.node]);
+    // What the others that were copied with it have, by the ids of what they have it of.
+    const others = [...copies.values()].filter((one) => one !== id);
+    const there = new Set(
+      others.flatMap((one) => {
+        const { set, targets } = this.node(one)!;
+        return [...set, ...targets].map((thing) => thing.id);
+      }),
+    );
+    const inOthers = (to: string) =>
+      others.map((one) => copiedId(one, to)).find((one) => there.has(one));
     this.transact(() => {
       const things = new Map<string, string>();
       const texts = TEXTS.flatMap((which) => {
@@ -637,10 +663,11 @@ export const elementChanges = {
           0,
           from.toArray().map((part) => (part as Y.XmlElement | Y.XmlText).clone()),
         );
-        renewIds(to, things);
+        renewIds(to, things, id);
         return [to];
       });
-      for (const text of texts) pointAnew(text, (to) => copies.get(to) ?? things.get(to) ?? to);
+      const point = (to: string) => copies.get(to) ?? things.get(to) ?? inOthers(to) ?? to;
+      for (const text of texts) pointAnew(text, point);
     });
     // Then it is no longer behind its original.
     this.settleCopy(id);
