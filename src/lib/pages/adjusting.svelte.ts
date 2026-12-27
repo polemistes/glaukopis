@@ -114,7 +114,8 @@ import { optionChanged } from './choosing/changing.svelte';
 import { facedBy } from './sides';
 import { comesAgain, holdOnAll } from './boxes/again';
 import { canFollow, followText, laidByHand, pageToDrawOn, stayOnPage } from './boxes/following';
-import { boxSaidIn, settingsSaid } from './boxes/in-design';
+import { isOnly } from './boxes/here';
+import { boxSaidIn, inEveryDesign, settingsSaid } from './boxes/in-design';
 import { keepInPlace, sheetOf } from './boxes/mirrored';
 import {
   aloneFromHereOn,
@@ -216,18 +217,13 @@ export class Adjusting {
     return {
       ...{ way, page, map, there, told: this.#taking.look, whole },
       ...(drawn ? { drawn } : {}),
-      ...(map && (box || fromWay(way) === 'page') ? { among: this.#among(map) } : {}),
+      ...(map && (box || fromWay(way) === 'page') ? { only: this.#isOnly(map) } : {}),
       ...(map && box ? this.#ofPages(map, box) : {}),
     };
   });
-  /** Whether pages before one are made of the design that it is, or of that which its own is made on; and whether it is the only one. */
-  #among({ number, design, own }: PageMap): Taken['among'] {
-    const pages = this.#pages.pages;
-    const of = own ? (pages[number - 1]?.laid?.based ?? 'text') : design;
-    const all = pages.flatMap(({ laid }, i) => (laid?.design === of ? [i + 1] : []));
-    // What is said while an option of a choice is changed is of that, and so of all pages that it is of.
-    const only = !own && (all.length === 1 || optionChanged(this.#project, this.#at));
-    return { after: all.some((n) => n < number), only };
+  /** Whether a page is the only one of its design yet, or what is said is of all pages of that: while an option of a choice is changed it is of all that this is of. */
+  #isOnly(map: PageMap): boolean {
+    return isOnly(this.#pages.pages, map) || (!map.own && optionChanged(this.#project, this.#at));
   }
   /** On which of its pages a box is that a design has, or that its page alone has it. */
   #ofPages(map: PageMap, box: MapBox): Pick<Taken, 'on' | 'alone'> {
@@ -510,8 +506,7 @@ export class Adjusting {
   choose(to: Place) {
     const from = this.place;
     if (!from || to.off || keyOf(from) === keyOf(to)) return;
-    if (this.#now?.page?.laid?.noneLike && this.#now.alone && (to.at === 'again' || to.at === 'on'))
-      return void this.#onAllLikeIt();
+    if (to.at === 'again') return void this.#onAllLikeIt();
     if (this.#chooseOfBox(from, to)) return this.#choose(keyOf(to));
     const isIn = (one: string, over: string) => this.#project.pathTo(one).includes(over);
     const goes = (isWider(to, from, isIn) ? this.dials : []).flatMap((dial) => {
@@ -581,27 +576,28 @@ export class Adjusting {
         'drawn' in was
           ? { drawn: { ...was.drawn, said: { ...withSame(project, was.drawn.said) } } }
           : { ...was, said: withSame(project, was.said) };
-      // Where its page comes again for another already, it does for this too.
-      const alone = now.page?.laid?.repeats && hasPages(box) ? adding(same) : same;
       const there = pathFor(path, to.at === 'within' ? map.design : to.of);
+      // On those that follow it is on the pages that are there. Else, where its page comes again for another already, it
+      // does for this too.
+      const adds = to.at !== 'on' && now.page?.laid?.repeats && hasPages(box);
       this.change(() =>
-        to.at === 'on' && now.among?.after
-          ? aloneFromHereOn(project, at, map, box, alone, there)
-          : holdElsewhere(project, at, alone, to.element, there),
+        to.at === 'on'
+          ? aloneFromHereOn(project, at, map, box, same, there)
+          : holdElsewhere(project, at, adds ? adding(same) : same, to.element, there),
       );
       return true;
     }
     if (to.at === 'on' && !to.begun) {
-      const after = this.#pages.pages.slice(map.number);
-      const later = new Set(after.flatMap((page) => page.adjusted ?? []));
-      let name: string | null = null;
-      this.change(() => (name = fromHereOn(project, at, map, box, later)));
-      if (name) this.#taking.becomes(name);
+      let name = box.name;
+      this.change(() => (name = fromHereOn(project, at, this.#pages.pages, map, box)));
+      this.#taking.becomes(name);
       this.#since = { takes: -1, dials: new Map() };
       return true;
     }
     // On the first of its pages it is from there on as it is on all, and what was said goes along as any other.
     if (from.at !== 'on' || to.at !== 'everywhere' || !now.on?.begins) return false;
+    // It stays where it begins where those chosen are of a design that is not all that it is of.
+    if (to.of !== undefined && to.of !== from.of) return false;
     this.change(() => fromTheStart(project, at, box.name));
     return true;
   }
@@ -776,11 +772,19 @@ export class Adjusting {
     }
     const path = pathFor(box.path, place.at === 'within' ? now.map?.design : place.of);
     const said = withSame(this.#project, more, box) as Record<string, unknown>;
-    const changes = settingsSaid(this.#project, this.#at, path, said, place.alone);
+    const changes = this.#fromHere(
+      place,
+      settingsSaid(this.#project, this.#at, path, said, place.alone),
+    );
     this.change(() => {
       sayDesignIn(this.#project, this.#at, changes, place.element);
       this.#keepInPlace(changes, place);
     });
+  }
+
+  /** What is said of a box from its page on, so that it holds on all that follow and have it. */
+  #fromHere(place: Place, changes: Record<string, unknown>) {
+    return place.at === 'on' ? inEveryDesign(this.#project, this.#at, changes) : changes;
   }
 
   /** What was said of the place of a box in the design is said anew of the other side of the spine, where it stands at the same place on every page. */
@@ -1141,7 +1145,8 @@ export class Adjusting {
       const changes: Record<string, unknown> = {};
       for (const say of ofDesign)
         for (const name of namesOf(say)) changes[name] = say.saying.said[name];
-      sayDesignIn(project, this.#at, changes, this.#keeps(place));
+      const all = this.#fromHere(place, changes);
+      sayDesignIn(project, this.#at, all, this.#keeps(place));
       // Whether it is mirrored is said there itself.
       if (!says.some(({ dial }) => dial.id === 'mirror')) this.#keepInPlace(changes, place);
     }

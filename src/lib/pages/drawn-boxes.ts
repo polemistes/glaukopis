@@ -343,6 +343,16 @@ export function sayOfDrawn(
 export const letDrawnGo = (project: Project, box: Adjusted) =>
   project.letAdjustmentGo(box.element, box.id);
 
+/** What is said of a box, by the paths under that where a design is to say it: what it says of its text setting by setting, as what is said of that later is. */
+export const saidAs = (path: string, said: Readonly<Record<string, unknown>>) =>
+  Object.fromEntries(
+    Object.entries(said).flatMap(([name, value]): [string, unknown][] =>
+      name === 'style' && isRecord(value)
+        ? Object.entries(value).map(([of, said]) => [`${path}/style/${asStep(of)}`, said])
+        : [[`${path}/${asStep(name)}`, value]],
+    ),
+  );
+
 /**
  * Has a box that one page alone has hold elsewhere: in an element, or
  * everywhere, on all pages that are made as this one; one that was drawn, or
@@ -357,21 +367,10 @@ export function holdElsewhere(
   element: string,
   path: string,
 ) {
-  // What it says of its text is said setting by setting, as what is said of that later is.
-  const each = ([name, value]: [string, unknown]): [string, unknown][] =>
-    name === 'style' && value && typeof value === 'object'
-      ? Object.entries(value).map(([of, said]) => [`${path}/style/${asStep(of)}`, said])
-      : [[`${path}/${asStep(name)}`, value]];
-  const said = 'drawn' in carried ? carried.drawn.said : carried.said;
-  const changes = Object.fromEntries(Object.entries(said).flatMap(each));
+  const changes = saidAs(path, 'drawn' in carried ? carried.drawn.said : carried.said);
   project.transact(() => {
     if ('drawn' in carried) project.letAdjustmentGo(carried.drawn.element, carried.drawn.id);
-    else {
-      const gone = unsaidIn(project, at, carried.design, carried.name).changes;
-      // The page has it as all others like it do: where its own design said it as a whole, it says nothing of it now.
-      const has = Object.entries(gone).map(([one, value]) => [one, value === null ? {} : value]);
-      sayDesignIn(project, at, Object.fromEntries(has) as Record<string, unknown>);
-    }
+    else sayDesignIn(project, at, asAllOthers(project, at, carried.design, carried.name));
     sayDesignIn(project, at, changes, element);
   });
 }
@@ -496,6 +495,14 @@ function unsaidIn(project: Project, at: string, design: string, name: string) {
   // Said within all of that page, as a page whose boxes were copied is, it is said to be gone.
   if (saidIn(left, path) !== undefined) changes[path] = null;
   return { path, isOf, changes };
+}
+
+/** The changes by which a page laid by hand has a box as all others that have it do: where its own design said it as a whole, it says nothing of it. */
+export function asAllOthers(project: Project, at: string, design: string, name: string) {
+  const { changes } = unsaidIn(project, at, design, name);
+  return Object.fromEntries(
+    Object.entries(changes).map(([path, value]) => [path, value === null ? {} : value]),
+  );
 }
 
 /** Of a box with something of a text in it, whether a page has the text before that or after it; nothing where it has neither. */

@@ -439,7 +439,7 @@ describe('where it can hold', () => {
     expect(first(onPage({}))).toBe('This page');
     expect(first(onPage({}), 'All pages')).toBe('This page');
     // Where no other page is of its design yet, what is said is of all that come to be.
-    const only = { ...onPage({}), among: { after: false, only: true } };
+    const only = { ...onPage({}), only: true };
     expect(first(only)).toBe('All pages');
     expect(first(only, 'This page')).toBe('This page');
     // Of those that are made as it is, and not of all others: also of an empty one that repeats.
@@ -547,23 +547,25 @@ describe('where it can hold', () => {
     const names = (places: Place[]) => places.map((place) => place.name);
     const usual = names(at());
     // On the first of them it is the same as on every one.
-    const first = at({ begins: false, ends: false, first: true });
+    const first = at({ begins: false, ends: false, first: true, of: 'text' });
     expect(names(first)).toEqual([usual[0], 'From here on', ...usual.slice(1)]);
     expect([first[1].of, first[1].begun]).toEqual(['text', true]);
-    const later = at({ begins: false, ends: false, first: false });
+    const later = at({ begins: false, ends: false, first: false, of: 'text' });
     expect(names(later)).toEqual([usual[0], 'From here on', ...usual.slice(1)]);
     expect([later[1].of, later[1].begun, keyOf(later[1])]).toEqual(['text', undefined, 'on']);
     // Until that box is on the pages nothing is said of it; and then it is said by where it is in the design.
     const paths = ['pages/text/boxes/text/top'];
     const dial = { id: 'fromTop', here: ['top'], paths } as unknown as Dial;
     expect([namesAt(dial, later[1]), placeFor(dial, later, later[1])]).toEqual([[], undefined]);
-    const begun = at({ begins: true, ends: false, first: false });
+    const begun = at({ begins: true, ends: false, first: false, of: 'text' });
     expect(namesAt(dial, begun[1])).toEqual(paths);
-    const taken = { ...onPage(box), on: { begins: true, ends: false, first: false } };
+    const taken = { ...onPage(box), on: { begins: true, ends: false, first: false, of: 'text' } };
     expect(firstPlace(taken, begun, () => false)?.name).toBe('From here on');
-    // One that this page alone has comes to be of the design of those after it.
-    const alone = at(undefined, { alone: true, among: { after: true, only: false } });
+    // One that this page alone has comes to be on those after it whatever their design, by that which all are based on.
+    const opening = page({ design: 'opening' });
+    const alone = at(undefined, { alone: true, map: opening });
     expect(names(alone)).toContain('From here on');
+    expect(alone.find(({ at }) => at === 'on')?.of).toBe('text');
     const none = page({ design: 'page-a', own: true });
     const laid = { design: 'page-a', based: 'text', own: true, once: true };
     const own = (more: object) => ({ ...size, begins: null, laid: { ...laid, ...more } }) as never;
@@ -572,14 +574,14 @@ describe('where it can hold', () => {
     expect(again.slice(0, 3).map(({ at }) => at)).toEqual(['everywhere', 'on', 'again']);
     expect(names(again).slice(0, 3)).toEqual(['This page', 'From here on', 'Every page like this']);
     expect(namesAt(dial, again[2])).toEqual([]);
-    // They come only for a text: with a box that has none it cannot be chosen.
+    // They come only for a text: with a box that has none it cannot be chosen. From this page on adds none.
     expect(again.map(({ off }) => !!off)).not.toContain(true);
     const bare = { ...onPage(box), alone: true, map: none, page: own({ noneLike: true }) };
     const shape = { ...bare.there!.box!, carries: 'nothing' as const };
     const there = { ...bare.there!, box: shape };
     const places = placesOf({ ...bare, there } as Taken, about());
-    expect(places.filter(({ off }) => off).map(({ at }) => at)).toEqual(['on', 'again']);
-    // One that follows the text has none like it, and none that come after it.
+    expect(places.filter(({ off }) => off).map(({ at }) => at)).toEqual(['again']);
+    // One that follows the text is on no page that a box can begin on.
     const follows = at(undefined, { alone: true, map: none, page: own({ follows: 'a' }) });
     expect(names(follows)).not.toContain('From here on');
   });

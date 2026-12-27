@@ -348,6 +348,8 @@ async function atWork() {
   const dialAt = (path: string) => {
     const all = adjusting.dials.flatMap((dial) =>
       adjusting.places.flatMap((place) => {
+        // From a page on it is said in every design, and here of one at a time.
+        if (place.at === 'on') return [];
         const names = place.at === 'here' ? [] : namesAt(dial, place);
         return withParts(names).includes(path) ? [{ dial, place, names }] : [];
       }),

@@ -155,6 +155,8 @@ export interface OnPages {
   ends: boolean;
   /** This is the first whose design has it: it can begin on none before. */
   first: boolean;
+  /** The design that it is of, which the others that have it have it from. */
+  of: string;
 }
 
 /** What is taken, with what is known of it: the page it stands on and its map, what stands there, and how its text is set. */
@@ -169,8 +171,8 @@ export interface Taken {
   on?: OnPages | null;
   /** Of a box: its page alone has it, and it can be one of more pages, as one that was drawn there can. */
   alone?: boolean;
-  /** Of a page or a box on it: pages before this one are of its design; or this is the only one that is. */
-  among?: { after: boolean; only: boolean };
+  /** Of a page or a box on it: no other page is of its design yet. */
+  only?: boolean;
   /** All that can be said of it, as it is now. */
   told?: LookTold | AllTold | null;
   /** The same of the document, with its colours and its fonts, once that is asked for. */
@@ -330,7 +332,7 @@ export function shortOf(
 
 export interface Place {
   /**
-   * `on`: of a box, from this page on, on the pages of its design (`boxes/on-pages.ts`). `again`: of one that its page
+   * `on`: of a box, from this page on, on all that have it, whatever their design (`boxes/on-pages.ts`). `again`: of one that its page
    * alone has, every page like that, of which there are none yet: it comes again from then on (`boxes/again.ts`).
    * `through`: all boxes that the text of an element runs through, each where it is kept (`through/all-boxes.ts`).
    * `after`: of a paragraph, all of its kind that stand right after such as it stands after; `of` is where that is said.
@@ -537,28 +539,24 @@ export function placesOf(taken: Taken, about: About): Place[] {
   const own = ofPage && map?.own && map.design ? map.design : null;
   if (own) out.push({ ...everywhere('pages-only-this-page'), of: own, alone: true });
   else if (target) here(ofPage ? 'pages-only-this-page' : 'pages-only-here');
-  const { on, among } = taken;
+  const { on } = taken;
   const laid = taken.page?.laid;
   const boxPath = there?.box?.path;
   // Its page comes again from then on, where there is none like it yet.
   const again = !!taken.alone && !!laid?.noneLike;
-  // The first of its pages, where that was laid by hand: what is on it by the design of them all is on every one.
-  const isFirst = !!own && !!laid?.repeats && !!boxPath && designIn(boxPath) === laid.based;
-  // One that this page alone has is said with a letter to begin on it, where there are others like it before.
-  const begins = !!taken.alone && !laid?.follows && (!among?.after || !!map?.from);
-  const from = !!on || isFirst || again || begins;
-  const off = again && !hasPages(there?.box) ? { off: true } : {};
+  const from = !!on || (!!taken.alone && !laid?.follows);
   // An image of a text stands in it once.
   if (step === 'box' && from && boxPath && there?.box?.carries !== 'figure') {
     out.push({
       at: 'on',
       element: about.at,
-      of: on || isFirst ? designIn(boxPath) : ((own ? laid?.based : map?.design) ?? TEXT),
+      // One that this page alone has comes to be of the design that all others are based on.
+      of: on?.of ?? TEXT,
       name: t('pages-from-here-on'),
       // From the first of its pages on is the same as on every one of them.
-      ...(on?.begins || on?.first || isFirst ? { begun: true } : {}),
-      ...off,
+      ...(on?.begins || on?.first ? { begun: true } : {}),
     });
+    const off = hasPages(there.box) ? {} : { off: true };
     if (again) out.push({ at: 'again', element: about.at, name: t('pages-every-page'), ...off });
   }
   // What is the same on every page runs through no boxes.
@@ -663,7 +661,7 @@ export function placeFor(
  * for what is one of many, and everywhere for the rest, or in a text that stands in a box of its own, that text.
  */
 export function firstPlace(
-  { way, among, drawn, on, there }: Taken,
+  { way, only, drawn, on, there }: Taken,
   places: readonly Place[],
   isSaid: (place: Place) => boolean,
 ): Place | undefined {
@@ -674,7 +672,7 @@ export function firstPlace(
       places.find((place) => place.at === 'everywhere' && !place.alone) ?? places.at(-1);
     if (on?.begins) return places.find((place) => place.at === 'on') ?? here;
     if (!here) return alike;
-    return among?.only && !drawn && !here.alone && !isSaid(here) ? alike : here;
+    return only && !drawn && !here.alone && !isSaid(here) ? alike : here;
   }
   const one = ['line', 'word', 'space', 'table', 'cell'].includes(step);
   const first = one || way.thing?.kind === 'picture';

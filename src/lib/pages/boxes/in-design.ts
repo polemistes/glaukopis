@@ -100,6 +100,46 @@ export const boxSaidAt = (
   return isRecord(said) ? said : null;
 };
 
+/**
+ * The design that a box is of on pages of a design: of those that this is based on, the one furthest out that says
+ * anything of it, which the others have it from.
+ */
+export function homeOf(
+  project: Project,
+  at: string,
+  design: string,
+  name: string,
+  pages = pagesSaid(project, at),
+): string {
+  const says = (one: string) =>
+    [false, true].some((left) => boxSaidAt(pages, one, name, left) !== null);
+  return chainOf(pages, design).findLast(says) ?? design;
+}
+
+/**
+ * Some changes of a box, each by its path, so that they hold on all pages that have it, whatever their design: they are
+ * said in each design too that says that very thing of it itself. What a page laid by hand says of it alone stays.
+ */
+export function inEveryDesign(
+  project: Project,
+  at: string,
+  changes: Readonly<Said>,
+): Record<string, unknown> {
+  const pages = pagesSaid(project, at);
+  const others = Object.keys(pages).filter((name) => saidAt(pages, name, 'own') !== true);
+  return Object.fromEntries(
+    Object.entries(changes).flatMap(([path, value]) => {
+      const [, design, ...rest] = path.split('/');
+      const says = (name: string) => saidAt(pages, name, ...rest.map(fromStep)) !== undefined;
+      const also = others.filter((name) => asStep(name) !== design && says(name));
+      return [design, ...also.map(asStep)].map((name): [string, unknown] => [
+        ['pages', name, ...rest].join('/'),
+        value,
+      ]);
+    }),
+  );
+}
+
 /** Where some changes say something of a box as a whole, by the path of that; with what they say deeper in it by its path. */
 function placesOf(changes: Readonly<Said>, name: string): Map<string, unknown> {
   const out = new Map<string, unknown>();

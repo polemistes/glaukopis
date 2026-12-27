@@ -2015,8 +2015,9 @@ A header, the number of the page and any other box of the design come on every p
 it. What you say of such a box holds for **This page** alone, until you choose more in **Applies
 to**:
 
-- **From here on**: from this page on it is another box, which begins as this one is, while the
-  pages before stay as they were. A new header from the second part on is made so;
+- **From here on**: this page and those that follow, whatever their design. From this page on it is another
+  box, which begins as this one is, while the pages before stay as they were. A new header from the second
+  part on is made so;
 - **Every page of “Opening”**, the pages of the same design by what that is called, or **All pages**.
   Where the design has no name it is **Every page like this**. Chosen for a box that
   was made from a page on, the pages before have it too, in the place of the one they had.
@@ -2024,10 +2025,11 @@ to**:
 Where a document has only one page of a design yet, what you say is of all that come to be.
 
 A box that you have drawn is on its page alone. Choose **From here on**, every page of its design or
-**All pages**, and it comes on those too. A page that you have added has none like it: chosen for a box
-there, **Every page like this** has pages added for its text from then on (see *Pages that repeat*), together with
-the one that faces it where that repeats already. What else is on the page stays on it alone. A box with
-no text has no pages to come on there, and the choice is grey.
+**All pages**, and it comes on those too. **From here on** adds no page and changes nothing else on those
+that follow; a page that you add after them later has the box as well. A page that you have added has none
+like it: chosen for a box there, **Every page like this** has pages added for its text from then on (see
+*Pages that repeat*), together with the one that faces it where that repeats already. What else is on the page
+stays on it alone. A box with no text has no pages to come on there, and that choice is grey.
 
 A box stands as far from the spine on a left page as on a right one, and so the two are each other's
 mirror image. Turn off **Mirror on facing pages**, under *Place*, and it stands at the same place on every

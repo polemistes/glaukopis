@@ -466,8 +466,9 @@ and not explained.
   and is on from the start.
 - **What is said holds for this page alone until more is chosen.** *Applies to* has *From here on* and *Every
   page like this* besides, and for the header, the number and the page itself *All pages*. A box has these on
-  every page, also on one that does not repeat, where the box has a text: pages are added for it from then on, with the one
-  it faces where that repeats already, and what else is on it stays on this page alone. Where there is only
+  every page. *From here on* is this page and those that follow, whatever their design, and adds none (the owner,
+  2026-12-27). *Every page like this*, on a page that does not repeat, where the box has a text: pages are added for it from
+  then on, with the one it faces where that repeats already, and what else is on it stays on this page alone. Where there is only
   one page yet, what is said is of all that come of it: the owner deleted all the boxes of the only page, and
   got a new page with all of them again.
 - **Where a box that comes on many pages begins, ends, and is left out** is said at the boxes, and not by the
@@ -920,13 +921,14 @@ Each in a sentence or two, in plain words: what was not settled, what was chosen
 - **An element is dragged onto the pages from the list, the text or the outline**, and no longer by its heading on the page, since a drag there marks.
 - **What is said of a page or a box holds for *This page* first**, and where only one page has that design, for every page like it. It is *This page* everywhere,
   where it was *Only this page* in some places.
-- ***From here on*** puts another box, alike, in the place of the first from that page on. It is there on the first page that has
+- ***From here on*** puts another box, alike, in the place of the first from that page on, on all that follow and have it, whatever
+  their design. A box that one page alone has comes on all that follow. It is there on the first page that has
   the box too, where it is the same as every page.
 - **The red sign at a full box** is for a text that can go on. What cannot, as a word that is too wide, has the mark it had.
 - **Whether *Line between boxes* is on** stays on this computer.
 - **A box that is empty**, with no ground and no border, is a dashed frame on the screen.
 - ***Every page like this* for a box on a page that does not repeat** turns on *Add pages* where the box has a text, together with the page that faces it where that repeats
-  already; for any other box it is grey. The look of the page goes along, and what else stands on it stays there alone. On the first of them *Begins here* and *Ends here* are not offered.
+  already; for any other box it is grey. The look of the page goes along, and what else stands on it stays there alone.
 - **A page that repeats and was changed by hand** belongs to the run still. A copy of it, and a page that is pasted, are the writer's own, and can be deleted alone.
 - **The only text box of a page that the program added** cannot be deleted from that page alone.
 - **Under each page stands its number as a tab**: pale where the program added the page, with a grip where it can be moved, and a sign where it repeats. The page is dragged by it.

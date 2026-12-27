@@ -7,7 +7,7 @@ import { Project } from '$lib/project/model/project.svelte';
 import { drawBox, drawnBy } from '../drawn-boxes';
 import { lineOf } from '../fixtures';
 import type { Kept } from '../through/all-boxes';
-import { boxSaidIn, copyBox, letBoxGoAll, settingsSaid } from './in-design';
+import { boxSaidIn, copyBox, inEveryDesign, letBoxGoAll, settingsSaid } from './in-design';
 import {
   aloneFromHereOn,
   beginHere,
@@ -170,9 +170,10 @@ describe('the pages that a box is on', () => {
     expect(pagesWith(project, PROJECT, pages(), 'mark')).toEqual([1, 2, 3, 4, 5, 6]);
     expect(pagesWith(project, PROJECT, pages(), 'crest')).toEqual([1]);
     expect([on(1), on(3)]).toEqual([
-      { begins: false, ends: false, first: true },
-      { begins: false, ends: false, first: false },
+      { begins: false, ends: false, first: true, of: 'text' },
+      { begins: false, ends: false, first: false, of: 'text' },
     ]);
+    expect(on(1, 'crest')?.of).toBe('opening');
     const box = (n: number) => map(n).boxes[1];
     beginHere(project, PROJECT, map(4), box(4), true);
     // It begins on one page alone.
@@ -293,12 +294,12 @@ describe('the pages that a box is on', () => {
     expect(said(PROJECT)).toEqual([['crest', { top: 9, onPage: 3 }]]);
   });
 
-  it('are said nothing of where a page alone has it', () => {
+  it('are said nothing of where a page alone has it, and else of any page, laid by hand too', () => {
     const { project, map, pages } = setUp();
     const here = (more: Partial<PageMap>, box: Partial<MapBox> = {}) =>
       onPages(project, PROJECT, pages(), { ...map(3), ...more }, { ...map(3).boxes[1], ...box });
     expect(here({})).not.toBeNull();
-    expect(here({ own: true })).toBeNull();
+    expect(here({ own: true })).not.toBeNull();
     expect(here({ from: undefined, boxes: [] })).not.toBeNull();
     expect(here({}, { drawn: true })).toBeNull();
   });
@@ -312,10 +313,9 @@ describe('from a page on', () => {
       project.adjust(map(n).from!.element!, { on: 'box', box: 'mark', from: spot, said: more })!;
     at(2, { width: 2 });
     at(3, { width: 3 });
-    const later = at(5, { width: 5 });
+    at(5, { width: 5 });
     endHere(project, PROJECT, map(6), map(6).boxes[1], true);
-    const ends = marksOf(project, 'mark', 'ends')[0].id;
-    const name = fromHereOn(project, PROJECT, map(3), map(3).boxes[1], new Set([later, ends]))!;
+    const name = fromHereOn(project, PROJECT, pages(), map(3), map(3).boxes[1]);
     expect(boxSaidIn(project, PROJECT, 'text', name)).toEqual({
       carries: { element: mark },
       same: true,
@@ -343,7 +343,7 @@ describe('from a page on', () => {
     project.undo();
 
     // Once more from a later page, of that which came: and that goes with the first again.
-    const second = fromHereOn(project, PROJECT, map(5), map(5, name).boxes[1], new Set([ends]))!;
+    const second = fromHereOn(project, PROJECT, pages(), map(5), map(5, name).boxes[1]);
     expect(boxSaidIn(project, PROJECT, 'text', second)?.width).toBe(5);
     fromTheStart(project, PROJECT, second);
     expect([marksOf(project, second, 'begins').length, on(3, second)?.begins]).toEqual([1, true]);
@@ -360,6 +360,50 @@ describe('from a page on', () => {
     ]);
   });
 
+  it('it is on all that have it, whatever their design, and what is said of it is said of all', () => {
+    const { project, mark, map, pages } = setUp();
+    const name = fromHereOn(project, PROJECT, pages(), map(1), map(1).boxes[1]);
+    const of = (design: string) => boxSaidIn(project, PROJECT, design, name)?.width;
+    // As it was on each of them, until something is said of it.
+    expect([of('text'), of('opening')]).toEqual([20, 40]);
+    project.sayDesign(PROJECT, {
+      'pages/page-a': { own: true, boxes: { [name]: { width: 7 } } },
+    });
+    const said = inEveryDesign(project, PROJECT, {
+      [`pages/text/boxes/${name}/width`]: 30,
+      [`pages/text/boxes/${name}/top`]: 4,
+    });
+    expect(said).toEqual({
+      [`pages/text/boxes/${name}/width`]: 30,
+      [`pages/opening/boxes/${name}/width`]: 30,
+      [`pages/text/boxes/${name}/top`]: 4,
+    });
+    expect(boxSaidIn(project, PROJECT, 'text', name)?.carries).toEqual({ element: mark });
+  });
+
+  it('from a page laid by hand it is as that has it, which has it then as those after it do', () => {
+    const { project, mark, map, box, pages } = setUp();
+    const path = 'pages/page-a/boxes/mark';
+    project.sayDesign(PROJECT, { 'pages/page-a': { own: true }, [`${path}/width`]: 7 });
+    const own = { ...map(3), own: true, design: 'page-a', boxes: [box('mark', { path })] };
+    const name = fromHereOn(project, PROJECT, pages(), own, own.boxes[0]);
+    const usual = { carries: { element: mark }, same: true };
+    const of = (design: string, name: string) => boxSaidIn(project, PROJECT, design, name);
+    expect(of('text', name)).toEqual({ ...usual, width: 7 });
+    expect([of('page-a', name), of('page-a', 'mark')]).toEqual([
+      { ...usual, width: 7 },
+      { ...usual, width: 20 },
+    ]);
+    // It has no letter but those of what is on others too: it is said by its number.
+    const marks = project.adjustmentsOf(PROJECT).map((one) => [one.box, one.said]);
+    expect(new Map(marks as [string, unknown][])).toEqual(
+      new Map([
+        [name, { here: 'begins', onPage: 3 }],
+        ['mark', { here: 'stops', onPage: 3 }],
+      ]),
+    );
+  });
+
   it('a box that was drawn is of the design, and begins there', () => {
     const { project, texts, map, said } = setUp();
     const name = drawBox(project, PROJECT, map(4), { carries: 'nothing', inner: 0, empty: true })!;
@@ -371,6 +415,13 @@ describe('from a page on', () => {
     expect(boxSaidIn(project, PROJECT, 'text', name)).toMatchObject({ inner: 0, empty: true });
     expect(said()[3]).toEqual([[name, { here: 'begins' }]]);
     expect(project.adjustmentsOf(texts[3])).toHaveLength(1);
+    // From the first page on it is on every one.
+    const first = { ...there, number: 1 };
+    const drawn = drawBox(project, PROJECT, first, { carries: 'nothing', empty: true })!;
+    const other = { ...box, name: drawn };
+    const carried = { drawn: drawnBy(project, drawn)! };
+    aloneFromHereOn(project, PROJECT, first, other, carried, `pages/text/boxes/${drawn}`);
+    expect(marksOf(project, drawn, 'begins')).toEqual([]);
   });
 });
 

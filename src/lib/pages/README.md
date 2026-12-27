@@ -282,10 +282,13 @@ one, that is the last it is on (*ends*), it is on none from there on (*stops*), 
 (*out*). Each is an adjustment with a letter of the text beside the box, `said: { here: … }`, so that it
 goes along with that; or, where the writer has it always on that page or the page has no letter, one of the
 document with the number of the page, `said: { here: …, onPage: 3 }` (`goWithText`). A text that comes again in
-several boxes ends in all of them at once (`besidesOf`). *From here on* makes another box of it, by the same name with a full stop and an id
-after it, which begins there while the first stops; chosen to hold for all pages again, it takes the
+several boxes ends in all of them at once (`besidesOf`). *From here on* means this page and all that follow and have the box, whatever their design: it makes another box of it, by the
+same name with a full stop and an id after it, which begins there while the first stops, and what is said of that is said in every
+design that says the same thing of it (`inEveryDesign`); chosen to hold for all pages again, it takes the
 place of that. A box that one page alone has, drawn there or in the design of a page laid by hand, becomes one
-of the design (`holdElsewhere`); where its page has none like it, that comes again from then on (`boxes/again.ts`). What was taken out of one page stands last in *Layers*, to be put
+of a design (`holdElsewhere`): *From here on* of `text`, which all others are based on, so that it is on every page after it, also one
+that is made later, and no page comes of it; for every page like its own, where there is none like that, the page comes again from then
+on (`boxes/again.ts`). What was taken out of one page stands last in *Layers*, to be put
 back (`takenOut`). `boxes/in-design.ts` says what a design has of a box, and makes and takes away all of it.
 
 **A box that one page alone has** follows the text there, or is always on that page
