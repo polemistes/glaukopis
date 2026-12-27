@@ -467,15 +467,39 @@ impl PageDesign {
         folds
     }
 
+    /// Where the margins at its folds end, from its left edge: one at each side of every fold.
+    pub(crate) fn fold_margins(&self, left: bool) -> Vec<f64> {
+        let count = self.panels.len();
+        let mut at: Vec<f64> = (1..=count as u32)
+            .filter_map(|nth| self.panel(nth, left))
+            .flat_map(|panel| {
+                let (x, wide) = panel;
+                let (from, to) = self.margins_across(left, Some(panel));
+                let is_edge = |at: f64| at <= Self::NEAR || at >= self.width - Self::NEAR;
+                [(x, x + from), (x + wide, x + wide - to)]
+                    .into_iter()
+                    .filter(move |&(side, _)| !is_edge(side))
+                    .map(|(_, at)| at)
+                    .collect::<Vec<_>>()
+            })
+            .collect();
+        at.sort_by(f64::total_cmp);
+        at
+    }
+
+    /// So near an edge of the page is at that.
+    const NEAR: f64 = 0.01;
+
     /// The margins at the left and the right of what is placed in a panel, or on the whole page where that is none:
     /// at an edge of the page that edge's own, at a fold the margin there.
     fn margins_across(&self, left: bool, panel: Option<(f64, f64)>) -> (f64, f64) {
         let (at_left, at_right) = if left { (self.outer, self.inner) } else { (self.inner, self.outer) };
         let Some((x, wide)) = panel else { return (at_left, at_right) };
         let fold = self.fold.unwrap_or(self.outer);
-        const NEAR: f64 = 0.01;
-        let sides =
-            (if x <= NEAR { at_left } else { fold }, if x + wide >= self.width - NEAR { at_right } else { fold });
+        let sides = (
+            if x <= Self::NEAR { at_left } else { fold },
+            if x + wide >= self.width - Self::NEAR { at_right } else { fold },
+        );
         // A panel narrower than its margins keeps what is placed in it within itself, its margins as much less.
         let both = sides.0 + sides.1;
         if both <= wide || both <= 0.0 { sides } else { (sides.0 * wide / both, sides.1 * wide / both) }

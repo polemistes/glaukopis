@@ -67,7 +67,7 @@ const STRAIGHT = 12;
 
 /**
  * The edges of a page: where it is cut or folded and how far past that it is printed, those of the page that
- * faces it too; its margins, and the sides of its boxes, of the
+ * faces it too; its margins, those at its folds among them, and the sides of its boxes, of the
  * columns in them, and of the pictures and tables that stand in them; and the
  * middles of the page and of the boxes. A line that was drawn has its two ends
  * and its sides, where it lies or stands upright; else none, since the room of
@@ -85,6 +85,7 @@ export function edgesOn(map: PageMap, page: Paper, ...but: readonly (string | un
   };
   of({ x: 0, y: 0, width: page.width, height: page.height });
   if (page.facing) xs.push(page.facing.left ? -page.facing.width : page.width + page.facing.width);
+  xs.push(...(map.foldMargins ?? []));
   if (map.margins) {
     const { inner, outer, top, foot } = map.margins;
     const [left, right] = map.left ? [outer, inner] : [inner, outer];

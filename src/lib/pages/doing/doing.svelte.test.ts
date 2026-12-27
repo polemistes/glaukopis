@@ -50,6 +50,8 @@ const core = {
   looks: {} as Record<string, object>,
   /** There is the first page alone. */
   only: false,
+  /** The second page is one that is left empty. */
+  blank: false,
   none: false,
   /** A text goes on from page to page on them. */
   runs: false,
@@ -86,7 +88,8 @@ vi.mock('$lib/api/pages', () => ({
     await core.making;
     const laid = { ...page.laid!, ...(core.runs ? { runs: true } : {}) };
     const first = { ...page, laid, adjusted: core.adjusted };
-    const pages = core.none ? [] : core.only ? [first] : [first, page];
+    const other = { ...page, laid: core.blank ? undefined : page.laid };
+    const pages = core.none ? [] : core.only ? [first] : [first, other];
     return { pages, single: false, trouble: [], boxed: core.boxed };
   },
   pagesDrawn: async () => [],
@@ -285,6 +288,7 @@ async function setUp() {
     runs: false,
     boxed: {},
     only: false,
+    blank: false,
     none: false,
     adjusted: [],
     looks: {},
@@ -1155,6 +1159,22 @@ describe('where a box stands', () => {
       [`pages/page-${id}/boxes/b1`]: kept,
     });
     expect(taking.taken?.box?.name).toBe('b1');
+  });
+});
+
+describe('a page added while one that is left empty is in view', () => {
+  it('comes after the nearest page before that, where the empty one stood', async () => {
+    const { doing, settled } = await setUp();
+    core.blank = true;
+    await doing.lent.pages.refresh(true);
+    await settled();
+    for (const on of [doing.on, { thing: 'page' as const, way: { page: 2 } }]) {
+      expect(doing.can('add', on)).toBe(true);
+      doing.run('add', on);
+      expect(core.laid.at(-1)).toMatchObject([1, { do: 'after' }]);
+    }
+    // Nothing else is done to it.
+    expect(doing.can('duplicate', { thing: 'page', way: { page: 2 } })).toBe(false);
   });
 });
 

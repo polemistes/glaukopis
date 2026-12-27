@@ -81,6 +81,14 @@ describe('the edges of a page', () => {
     expect(reachOf(cover)).toEqual({ left: -9, right: 409, top: -9, foot: 609 });
   });
 
+  it('are the margins at its folds too', () => {
+    const { xs } = edgesOn(
+      { ...map, boxes: [], foldMargins: [190, 210] },
+      { ...page, folds: [200] },
+    );
+    expect([190, 200, 210].every((at) => xs.includes(at))).toBe(true);
+  });
+
   it('are those of the page that faces it too, and at the spine nothing is printed past them', () => {
     const bare = { ...map, boxes: [], margins: undefined };
     const at = (left: boolean, width: number, past?: number) =>

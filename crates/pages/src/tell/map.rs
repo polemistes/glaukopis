@@ -245,6 +245,9 @@ pub struct PageMap {
     /// None of a page that is left empty, which has no design.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub margins: Option<Margins>,
+    /// Of a folded page, where the margins at its folds end, from its left edge: one at each side of every fold.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub fold_margins: Vec<f64>,
     /// Where the design says its size and its margins, each by its name, as the paths of changes.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub paths: BTreeMap<String, String>,
@@ -449,6 +452,7 @@ fn alone(book: &Book, n: usize) -> PageMap {
             design: None,
             own: false,
             margins: None,
+            fold_margins: Vec::new(),
             paths,
             within,
             begins_in,
@@ -495,6 +499,7 @@ fn alone(book: &Book, n: usize) -> PageMap {
         design: Some(name.to_string()),
         own: super::laying::is_its_own(book, n),
         margins: Some(Margins { inner, outer, top, foot }),
+        fold_margins: shape.fold_margins(left).into_iter().map(near).collect(),
         paths: said.map(|of| (of.to_owned(), design.where_said(name, left, &[of]))).into(),
         within: within(book, n),
         begins_in: begins_in(book, n),

@@ -776,6 +776,8 @@ export interface PageMap {
   own?: boolean;
   /** How wide its margins are, the inner being that at the spine. None of a page that is left empty. */
   margins?: Record<Margin, number>;
+  /** Of a folded page, where the margins at its folds end, from its left edge: one at each side of every fold. */
+  foldMargins?: number[];
   /** Where the design says its size and its margins, each by its path: `pages/text/inner`. Those of `pages/text/` hold for all pages that say nothing else. */
   paths?: Record<Margin | 'width' | 'height', string>;
   /**

@@ -8234,6 +8234,10 @@ export const pageMaps: pages.PageMap[] = [
         "y": 30.0
       }
     ],
+    "foldMargins": [
+      190.0,
+      210.0
+    ],
     "from": {
       "at": 4,
       "element": "e1",

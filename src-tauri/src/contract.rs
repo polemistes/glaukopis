@@ -941,6 +941,7 @@ fn what_is_sent_is_what_the_interface_declares() {
                 design: Some("page-a1".into()),
                 own: true,
                 margins: Some(margins),
+                fold_margins: vec![190.0, 210.0],
                 paths: ["width", "height", "inner", "outer", "top", "foot"]
                     .map(|of| (of.into(), format!("pages/text/{of}")))
                     .into(),
@@ -958,6 +959,7 @@ fn what_is_sent_is_what_the_interface_declares() {
                 design: None,
                 own: false,
                 margins: None,
+                fold_margins: Vec::new(),
                 paths: Default::default(),
                 within: Vec::new(),
                 begins_in: Vec::new(),

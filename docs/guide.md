@@ -1928,10 +1928,11 @@ while you drag. The box of the text of the document is selected first, by a clic
 them. Several that are selected are moved together. A box that you have selected has small squares at its corners and sides: drag
 one to make it larger or smaller. A box that stands turned is moved and made larger as it stands.
 
-What you drag takes hold of the edges of what is near: the page and its bleed, the margins, the other boxes and
+What you drag takes hold of the edges of what is near: the page and its bleed, the margins, the folds and the margins at them, the other boxes and
 their columns, the images; and its middle of the middle of the page and of the others. Thin lines show what
 it stands at. Drag it up or down, and it keeps its place across until you take it well aside, and the other
-way about; with **Shift** it always does. The **arrow keys** move what is selected a millimetre, and with **Shift**
+way about; with **Shift** it always does. While you hold **Alt** it takes hold of nothing, whether you move it or make it larger or smaller: it stands just where the
+pointer has it. On some desktops the window itself is moved by **Alt** and a press: there, press **Alt** once you have begun to drag. The **arrow keys** move what is selected a millimetre, and with **Shift**
 ten. **Centre on page**, in the panel under *Place*, puts it in the middle, **Horizontally** or **Vertically**, and
 several as one.
 
@@ -2265,7 +2266,8 @@ one that the program added, since a text went on, is pale.
 **Add page**, in the panel of a page or of the document, adds a page, and so does the menu **Add** of the
 bar, last, under **Page**. Where a text goes on from page to page, you are asked where: **After this page**, or after the text by its name, as **After “The
 aurora”**. The first keeps its place among the pages; the other comes after all the
-pages that the text fills, however many they become.
+pages that the text fills, however many they become. While the page in view is one that is left empty before a chapter that begins at the other side, the new
+one comes where that stood.
 
 A page that you add is laid by hand. It has what the document type puts on all pages, as the header and
 the number, and what you have said of all pages of the chapter it stands in, as a header that **Applies to** *In “The tides”*; and

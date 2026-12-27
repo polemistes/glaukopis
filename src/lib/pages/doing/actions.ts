@@ -34,7 +34,7 @@ import SquareDashed from '@lucide/svelte/icons/square-dashed';
 import Trash2 from '@lucide/svelte/icons/trash-2';
 import Undo2 from '@lucide/svelte/icons/undo-2';
 import Unlink from '@lucide/svelte/icons/unlink';
-import type { MapBox, TextPlace } from '$lib/api/pages';
+import type { Laying, MapBox, TextPlace } from '$lib/api/pages';
 import { addCaptions, canAddCaptions, newCaption } from '$lib/document/captions';
 import { t } from '$lib/i18n';
 import type { Project } from '$lib/project/model/project.svelte';
@@ -85,11 +85,24 @@ export interface Action {
 const pageOf = (lent: Lent, { way }: On) => (way ? way.page : lent.pageNow());
 const laidOf = (lent: Lent, on: On) => lent.pages.pages[pageOf(lent, on) - 1]?.laid;
 /** Something done to a page by hand, where the page can be laid by hand. */
-const lays = (what: 'after' | 'before' | 'copy'): Pick<Action, 'can' | 'run'> => ({
-  // Where there are no pages one can be added all the same.
-  can: (lent, on) => !!laidOf(lent, on) || (what === 'after' && lent.pages.hasNone),
+const lays = (what: 'before' | 'copy'): Pick<Action, 'can' | 'run'> => ({
+  can: (lent, on) => !!laidOf(lent, on),
   run: (lent, on) => lent.lay(pageOf(lent, on), laying(what)),
 });
+/** The page that one is added after: the one that is taken or in view; nothing where there is none such. */
+const addedAfter = (lent: Lent, on: On): number | null =>
+  lent.pages.pages.slice(0, pageOf(lent, on)).findLastIndex(({ laid }) => !!laid) + 1 || null;
+/**
+ * Where a page is added, and how. A page that is left empty, so that what comes after it begins at its side of the spine, is
+ * no page of anything: the new one comes after the nearest before it, where the empty one stood, or before the first that there is.
+ */
+function adding(lent: Lent, on: On): { page: number; what: Laying } | null {
+  const { pages, hasNone } = lent.pages;
+  const after = hasNone ? pageOf(lent, on) : addedAfter(lent, on);
+  if (after !== null) return { page: after, what: laying('after') };
+  const next = pages.findIndex(({ laid }) => !!laid);
+  return next < 0 ? null : { page: next + 1, what: laying('before') };
+}
 /** A page goes unless a text needs it. */
 const pageCanGo = (lent: Lent, on: On) => !!on.way && canGo(lent.pages.pages, on.way.page);
 /** A page is put before the one before it, or after the one after it. */
@@ -106,9 +119,9 @@ const moves = (way: 1 | -1): Pick<Action, 'can' | 'run'> => {
 };
 /** A page is added after this one, or after all that the text goes on on, where it does so on the pages that this is one of. */
 const addsWhere: NonNullable<Action['asks']> = (lent, on) => {
-  const page = pageOf(lent, on);
+  const page = addedAfter(lent, on);
   const { pages } = lent.pages;
-  if (!pages[page - 1]?.laid?.runs) return [];
+  if (!page || !pages[page - 1]?.laid?.runs) return [];
   const lays = (what: 'after' | 'afterRun') => () => lent.lay(page, laying(what));
   const name = runName(lent.adjusting.about, pages, page, lent.pages.mapNow(page));
   return [
@@ -325,7 +338,17 @@ const DELETE: Pick<Action, 'can' | 'run'> = {
 };
 
 export const ACTIONS = {
-  add: { name: 'doing-add', icon: FilePlus, ...lays('after'), asks: addsWhere },
+  add: {
+    name: 'doing-add',
+    icon: FilePlus,
+    // Where there are no pages one can be added all the same.
+    can: (lent, on) => !!adding(lent, on),
+    run: (lent, on) => {
+      const added = adding(lent, on);
+      if (added) lent.lay(added.page, added.what);
+    },
+    asks: addsWhere,
+  },
   addBefore: { name: 'doing-add-before', icon: FilePlusCorner, ...lays('before') },
   duplicate: { name: 'doing-duplicate', icon: CopyPlus, ...lays('copy') },
   cut: {
