@@ -15,6 +15,7 @@ and by what is taken in.
 
 - Each change goes to `homeUndo` with its way back. One that cannot be undone now says why and is
   kept (`NotNow`).
+- Elements carried between two documents are on the disk where they went before they are taken away where they were.
 - A document that is open is closed and saved before it goes to the trash.
 - The core keeps the Inbox: it cannot be renamed, moved or deleted.
 

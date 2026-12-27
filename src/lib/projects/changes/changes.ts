@@ -13,13 +13,23 @@ import { INBOX, projectTrash } from '$lib/api/projects';
 import { sharingRename } from '$lib/api/sharing';
 import { t } from '$lib/i18n';
 import {
-  carryAcross,
   closeHere,
   goneHere,
+  lastStep,
+  makeCarried,
   openedHere,
   openElsewhere,
+  readElsewhere,
+  removeCarried,
+  saidOf,
+  takeMoveBack,
   writeElsewhere,
+  type Elsewhere,
+  type Move,
 } from '../elsewhere';
+import { portable } from '../portable';
+import { topmost as topmostOf } from '$lib/project/model/tree';
+import { PROJECT } from '$lib/project/model/types';
 import { projects } from '../projects.svelte';
 import { router } from '$lib/state/router.svelte';
 import { confirm } from '$lib/ui/confirm.svelte';
@@ -368,11 +378,20 @@ function askProjects(list: ProjectInfo[]): Promise<boolean> {
   });
 }
 
+/** Elements that were carried: the topmost of what was made there, what they are as they were made, and the move. */
+interface Carried {
+  made: string[];
+  as: string;
+  move: Move;
+}
+
 /**
  * Carries elements from one project to another, each with all under it,
  * as a drop from one pane onto the other does: made there under the
  * element given, removed here. Both are opened to be written in, and let
- * go. Undone, they are carried back to where they stood.
+ * go. Undone, they are given back as they were where they stood, with all
+ * that hung on them; where they have been written in since, they are carried
+ * back as they are.
  */
 export async function carryElements(
   fromId: string,
@@ -382,35 +401,44 @@ export async function carryElements(
   back: { parent: string; before: string | null },
   message: string,
 ) {
-  let made: string[] = [];
   const carry = async (
     a: string,
     these: string[],
     b: string,
     place: { parent: string; before: string | null },
-  ) => {
+  ): Promise<Carried | null> => {
     const from = await openElsewhere(a);
     // The first is let go where the second cannot be opened.
     const to = await openElsewhere(b).catch(async (error: unknown) => {
       await from.close();
       throw error;
     });
+    const onDisk = async (side: Elsewhere) => {
+      if (!side.here) side.project.undoManager.clear();
+      await side.project.written();
+    };
     const done = (async () => {
       try {
+        const going = topmostOf(
+          from.project.tree(),
+          these.filter((id) => id !== PROJECT && from.project.node(id)),
+        );
         const list = to.project.tree().children.get(place.parent) ?? [];
         const at = place.before ? list.indexOf(place.before) : -1;
-        const result = carryAcross(
-          from.project,
-          these,
+        const made = makeCarried(
+          portable(from.project, going),
           to.project,
           { under: place.parent, keepFolded: true, index: at < 0 ? undefined : at },
           true,
         );
-        for (const side of [from, to]) {
-          if (!side.here) side.project.undoManager.clear();
-          await side.project.flush();
-        }
-        return result;
+        if (!made.length) return null;
+        const step = to.here ? lastStep(to.project) : undefined;
+        const as = saidOf(portable(to.project, made));
+        // They are taken away only when they are on the disk where they went: whatever fails, they are in one of the two.
+        await onDisk(to);
+        const move = removeCarried(to.project, step, from.project, going);
+        await onDisk(from);
+        return { made, as, move };
       } finally {
         await from.close();
         await to.close();
@@ -423,20 +451,34 @@ export async function carryElements(
     closedTrees.again(b);
     return result;
   };
+  let carried: Carried | null;
   try {
-    made = await carry(fromId, ids, toId, { parent: under, before: null });
+    carried = await carry(fromId, ids, toId, { parent: under, before: null });
   } catch (error) {
     notifyError(t('home-failed'), error);
     return;
   }
-  if (!made.length) return;
+  if (!carried) return;
   homeUndo.remember({
     message,
     undo: async () => {
-      made = await carry(toId, made, fromId, back);
+      if (!carried) return;
+      const { made, as, move } = carried;
+      const asMade = await readElsewhere(
+        toId,
+        (p) => !made.some((id) => p.node(id)) || saidOf(portable(p, made)) === as,
+      );
+      if (!asMade) {
+        ids = (await carry(toId, made, fromId, back))?.made ?? [];
+        return;
+      }
+      await takeMoveBack(move);
+      await writeElsewhere(toId, (p) => p.remove(made));
+      closedTrees.again(fromId);
+      closedTrees.again(toId);
     },
     redo: async () => {
-      made = await carry(fromId, made, toId, { parent: under, before: null });
+      carried = await carry(fromId, ids, toId, { parent: under, before: null });
     },
   });
 }

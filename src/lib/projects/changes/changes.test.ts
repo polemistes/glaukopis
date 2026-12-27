@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import * as Y from 'yjs';
 import type { ProjectInfo } from '$lib/api/projects';
 import { closedHere, closesHere, openedHere, openHere } from '../elsewhere';
 import { Project } from '$lib/project/model/project.svelte';
+import { PROJECT } from '$lib/project/model/types';
 import { toasts } from '$lib/ui/toast.svelte';
 
 const api = vi.hoisted(() => ({
@@ -153,6 +155,91 @@ describe('the name of a project', () => {
 });
 
 describe('elements carried between two projects that are not open', () => {
+  /** The disk: each project as it was last saved, what is written on it in the order it is, and whether one is full. */
+  const disk = new Map<string, Uint8Array>();
+  let written: string[] = [];
+  let full: string | null = null;
+  const kept = (id: string) => {
+    const p = new Project(null);
+    p.load(disk.get(id)!, []);
+    return p;
+  };
+  function put(id: string, name: string, make: (p: Project) => void = () => {}) {
+    const p = new Project(null);
+    p.begin(name);
+    make(p);
+    disk.set(id, Y.encodeStateAsUpdate(p.doc));
+  }
+  function open() {
+    written = [];
+    full = null;
+    api.openProject.mockImplementation(async (id: string) => {
+      const write = async (state: Uint8Array | null) => {
+        if (full === id) throw new Error('disk full');
+        written.push(id);
+        if (state) disk.set(id, state);
+      };
+      const p = new Project({ append: () => write(null), saveState: write });
+      p.load(disk.get(id)!, []);
+      return { project: p };
+    });
+  }
+
+  it('are on the disk where they went before they are taken away where they were', async () => {
+    let e = '';
+    put('a', 'Iliad', (p) => (e = p.addChild(PROJECT, { title: 'Achilles' })!));
+    put('b', 'Odyssey');
+    open();
+    const back = { parent: PROJECT, before: null };
+    // No room there: nothing is taken away, and nothing is said to be moved.
+    full = 'b';
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const shown = vi.spyOn(toasts, 'show');
+    await carryElements('a', [e], 'b', PROJECT, back, 'carried');
+    expect(written).toEqual([]);
+    expect(shown.mock.lastCall?.[0]).toMatchObject({ kind: 'error' });
+    expect(homeUndo.done).toEqual([]);
+    expect(kept('a').node(e)?.title).toBe('Achilles');
+    error.mockRestore();
+
+    full = null;
+    await carryElements('a', [e], 'b', PROJECT, back, 'carried');
+    expect(written[0]).toBe('b');
+    expect(kept('a').node(e)).toBeUndefined();
+    expect(kept('b').tree().children.get(PROJECT)).toHaveLength(1);
+  });
+
+  it('are what they were when the move is undone, with all that hung on them', async () => {
+    let [e, h, link] = ['', '', ''];
+    put('a', 'Iliad', (p) => {
+      e = p.addChild(PROJECT, { title: 'Achilles', body: 'Sing' })!;
+      h = p.addChild(PROJECT, { title: 'Hector' })!;
+      link = p.addLink(h, e)!;
+      p.comment(e, null, 'Look here');
+    });
+    put('b', 'Odyssey');
+    open();
+    await carryElements('a', [e], 'b', PROJECT, { parent: PROJECT, before: h }, 'carried');
+    expect(kept('a').node(e)).toBeUndefined();
+    await homeUndo.undo();
+    const a = kept('a');
+    expect(a.tree().children.get(PROJECT)).toEqual([e, h]);
+    expect(a.comments.on(e)).toHaveLength(1);
+    expect(a.links.map((l) => l.id)).toEqual([link]);
+    expect(kept('b').tree().children.get(PROJECT) ?? []).toEqual([]);
+
+    // Done again, and written in where it went: undone then, it comes back with what was written.
+    await homeUndo.redo();
+    expect(kept('a').node(e)).toBeUndefined();
+    const there = kept('b');
+    const [made] = there.tree().children.get(PROJECT)!;
+    there.setTitle(made, 'Achilles, son of Peleus');
+    disk.set('b', Y.encodeStateAsUpdate(there.doc));
+    await homeUndo.undo();
+    expect([...kept('a').nodes.values()].map((n) => n.title)).toContain('Achilles, son of Peleus');
+    expect(kept('b').tree().children.get(PROJECT) ?? []).toEqual([]);
+  });
+
   it('let the first go where the second cannot be opened', async () => {
     const first = new Project(null);
     first.begin('Iliad');
