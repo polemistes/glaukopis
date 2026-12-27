@@ -787,8 +787,11 @@
           closeSearch(false);
           return true;
         }
-        // The text as a whole then has it: it is scrolled by the keys, and Enter goes in again.
+        // The text as a whole then has it: it is scrolled by the keys, which would move the cursor still if there were
+        // one, and Enter goes in again.
+        leftAt = view;
         scroller?.focus({ preventScroll: true });
+        document.getSelection()?.removeAllRanges();
         return true;
     }
     return false;
@@ -1125,8 +1128,18 @@
     void go(root, 'body', 'start');
   }
 
+  /** What was written in as Escape left it: Enter goes back there, where that is in view still. */
+  let leftAt: EditorView | null = null;
+
   /** The cursor into the text, come to by the keys: to where it was, in view still, or to the paragraph at the top of the view. */
   function enter() {
+    const was = leftAt;
+    leftAt = null;
+    if (was && !was.isDestroyed && scroller?.contains(was.dom)) {
+      const box = scroller.getBoundingClientRect();
+      const { top } = was.coordsAtPos(was.state.selection.from);
+      if (top >= box.top && top <= box.bottom) return was.focus();
+    }
     const spot = spotInView();
     const name = spot?.steps[0] === 'name';
     void go(
