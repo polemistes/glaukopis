@@ -46,6 +46,12 @@ const LETTERS = new Set([
 /** The inputs that nothing is written in. */
 const UNWRITTEN = 'checkbox radio range color file button submit reset image hidden'.split(' ');
 
+/**
+ * A field of a panel that undoes by itself what is said in its fields, as that of the pages does, where nothing is
+ * being written in it that is not said: the key is the panel's then.
+ */
+const SAID = '[data-undoes] :not([data-being-written], [data-find])';
+
 const histories = new WeakMap<Field, History>();
 /** What is written now is written by the history itself. */
 let replaying = false;
@@ -122,9 +128,10 @@ function write(field: Field, value: string) {
 }
 
 function replay(field: Field, again: boolean) {
+  if (field.readOnly) return;
   const history = historyOf(field);
   const to = (again ? history.taken : history.past).pop();
-  if (!to || field.readOnly) return;
+  if (!to) return;
   (again ? history.past : history.taken).push(history.now);
   replaying = true;
   try {
@@ -142,6 +149,7 @@ function onkeydown(event: KeyboardEvent) {
   if (!field || !(event.ctrlKey || event.metaKey) || event.altKey) return;
   const key = keyOf(event);
   if (key !== 'z' && !(key === 'y' && !event.shiftKey)) return;
+  if (field.matches(SAID)) return;
   // Also where there is nothing left to take back: it is not taken back in the text behind instead.
   event.preventDefault();
   event.stopPropagation();

@@ -71,6 +71,17 @@ it('is of the field that has the cursor, and the key goes to nothing behind it',
   expect(behind).not.toHaveBeenCalled();
 });
 
+it('leaves the key to a panel that undoes what was said in its fields, but while one is written in', () => {
+  document.body.innerHTML = '<div data-undoes><input id="a" data-being-written /></div>';
+  const a = field('a');
+  type(a, '12');
+  press(a, 'z');
+  expect(a.value).toBe('');
+  a.removeAttribute('data-being-written');
+  expect(press(a, 'z').defaultPrevented).toBe(false);
+  expect(behind).toHaveBeenCalledOnce();
+});
+
 it('forgets what the field held before the program gave it other words', () => {
   const a = field('a');
   type(a, 'Lord 1960');

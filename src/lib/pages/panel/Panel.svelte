@@ -396,6 +396,7 @@
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <section
   class="panel"
+  data-undoes
   aria-label={name}
   data-panel-of={is === 'taken' ? stepOf(now.way) : is}
   {onkeydown}
