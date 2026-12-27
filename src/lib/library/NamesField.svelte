@@ -64,6 +64,7 @@
     const [p] = people.splice(i, 1);
     people.splice(j, 0, p);
     onchange();
+    stay(j);
   }
 
   function isEmpty(p: Person) {
@@ -72,7 +73,12 @@
 
   function onkeydown(event: KeyboardEvent, i: number) {
     const input = event.currentTarget as HTMLInputElement;
-    if (event.key === 'Enter') {
+    if (event.key === 'ContextMenu' || (event.key === 'F10' && event.shiftKey)) {
+      // The button is passed over by Tab, from name to name: its menu has the key for a menu.
+      event.preventDefault();
+      const more = input.closest('.row')?.querySelector<HTMLElement>('.more');
+      menu(more ?? input, i);
+    } else if (event.key === 'Enter') {
       event.preventDefault();
       if (!isEmpty(rows[i])) add(i);
     } else if (
@@ -113,10 +119,18 @@
     return { family: words[words.length - 1], given: words.slice(0, -1).join(' ') };
   }
 
-  function menu(event: MouseEvent, i: number) {
+  /** What was done from the keys to a name leaves the cursor in it, where its fields are others or it stands elsewhere. */
+  function stay(i: number) {
+    void tick().then(() => {
+      const at = document.activeElement;
+      if (!at || at === document.body || (at.matches('input') && root?.contains(at))) focusRow(i);
+    });
+  }
+
+  function menu(anchor: HTMLElement, i: number) {
     const person = ensure()[i];
     openMenu(
-      event.currentTarget as HTMLElement,
+      anchor,
       [
         {
           label: t('library-names-kept-whole'),
@@ -136,6 +150,7 @@
               people[i] = { family: whole, given: '', literal: true };
             }
             onchange();
+            stay(i);
           },
         },
         {
@@ -206,7 +221,7 @@
         class="more"
         aria-label={t('library-names-more')}
         tabindex="-1"
-        onclick={(e) => menu(e, i)}
+        onclick={(e) => menu(e.currentTarget, i)}
       >
         <Ellipsis size={14} />
       </button>

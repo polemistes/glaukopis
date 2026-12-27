@@ -107,6 +107,24 @@ describe('a name of a reference', () => {
     });
   });
 
+  it('has its menu by the key for one in its field, which Tab does not come to, and the cursor stays in it', async () => {
+    props.draft = book('Strength to Love');
+    await settled();
+    const field = document.querySelector<HTMLInputElement>('[data-field="author"] input')!;
+    field.focus();
+    const init = { key: 'F10', shiftKey: true, bubbles: true, cancelable: true };
+    field.dispatchEvent(new KeyboardEvent('keydown', init));
+    const { items } = menuState.current!;
+    const whole = (items as MenuItem[]).find(
+      (one) => 'label' in one && one.label === t('library-names-kept-whole'),
+    ) as Extract<MenuItem, { action: () => void }>;
+    menuState.close();
+    whole.action();
+    flushSync();
+    await settled();
+    expect(document.activeElement).toBe(document.querySelector('.whole'));
+  });
+
   it('is divided where it was one field from the first', async () => {
     props.draft = book('Homer', { family: 'Gregory Nagy', given: '', literal: true });
     await settled();
