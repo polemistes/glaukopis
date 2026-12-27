@@ -1,7 +1,6 @@
 /** What can be done to tables, as ProseMirror commands. */
 
 import { Fragment, type Node, type ResolvedPos, type Schema } from 'prosemirror-model';
-import { GapCursor } from 'prosemirror-gapcursor';
 import {
   NodeSelection,
   Selection,
@@ -26,7 +25,7 @@ import {
   splitCell,
   toggleHeader,
 } from 'prosemirror-tables';
-import { placeForBlock, placeLetGo } from '$lib/editor/base/commands';
+import { gapAt, placeForBlock, placeLetGo } from '$lib/editor/base/commands';
 import {
   captionNode,
   groupAt,
@@ -469,10 +468,7 @@ function beside(state: EditorState, around: Around, dir: -1 | 1): Selection | nu
     if (found && (dir < 0 ? found.from >= edge - next.nodeSize : found.to <= edge + next.nodeSize))
       return found;
   }
-  // What GapCursor knows of a place it is not told of here: see prosemirror-gapcursor.
-  const valid = (GapCursor as unknown as { valid: ($pos: ResolvedPos) => boolean }).valid;
-  if (valid($edge)) return new GapCursor($edge);
-  return Selection.findFrom($edge, dir, true);
+  return gapAt($edge) ?? Selection.findFrom($edge, dir, true);
 }
 
 /** The arrows up and down at the edges of a table: the cursor goes where the eye goes. */

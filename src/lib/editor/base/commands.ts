@@ -1,6 +1,7 @@
 /** What can be done to the text, as ProseMirror commands. */
 
 import { toggleMark } from 'prosemirror-commands';
+import { GapCursor } from 'prosemirror-gapcursor';
 import {
   Fragment,
   type Mark,
@@ -549,6 +550,23 @@ export function textAfter(state: EditorState, tr: Transaction, end: number): Tra
   if (!$at.nodeAfter?.isTextblock && $at.parent.canReplaceWith($at.index(), $at.index(), paragraph))
     tr.insert(at, paragraph.create());
   return tr.setSelection(Selection.near(tr.doc.resolve(Math.min(at + 1, tr.doc.content.size)), 1));
+}
+
+/** The cursor beside what stands at a place, between or outside what has no text; nothing where there is text to stand in. */
+export function gapAt($at: ResolvedPos): GapCursor | null {
+  // What GapCursor knows of a place it is not told of here: see prosemirror-gapcursor.
+  const { valid } = GapCursor as unknown as { valid: ($at: ResolvedPos) => boolean };
+  return valid($at) ? new GapCursor($at) : null;
+}
+
+/**
+ * The cursor before all that a text holds, or after it. Where an image or an equation stands there it is beside that, and
+ * does not select it: selected, it is opened, and what is written takes its place.
+ */
+export function edgeOf(doc: Node, edge: 'start' | 'end'): Selection {
+  const at = edge === 'start' ? Selection.atStart(doc) : Selection.atEnd(doc);
+  if (!(at instanceof NodeSelection)) return at;
+  return gapAt(doc.resolve(edge === 'start' ? 0 : doc.content.size)) ?? at;
 }
 
 /** An equation on a line of its own, with its number where the document says one. It is left selected, which opens it. */

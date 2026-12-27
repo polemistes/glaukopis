@@ -155,6 +155,30 @@ describe('a text that is written in', () => {
     }
   });
 
+  it('has the cursor beside an equation that it begins or ends with, and does not open it', () => {
+    const { view } = editor();
+    const { equation, paragraph } = view.state.schema.nodes;
+    const [text, tex] = [view.state.schema.text('So'), { tex: 'E' }];
+    const blocks = [equation.create(tex), paragraph.create(null, text), equation.create(tex)];
+    view.dispatch(view.state.tr.replaceWith(0, view.state.doc.content.size, blocks));
+    for (const [where, at] of [
+      ['end', 6],
+      ['start', 0],
+      [{ block: 0 }, 0],
+      [{ block: 2 }, 5],
+    ] as const) {
+      (shown as Asked).focus(where);
+      expect([where, view.state.selection.from]).toEqual([where, at]);
+      expect(document.querySelector('.note-panel')).toBeNull();
+    }
+    (shown as Asked).focus('end');
+    view.dispatch(view.state.tr.insertText('on'));
+    expect(view.state.doc.children.map((n) => n.type.name).slice(-2)).toEqual([
+      'equation',
+      'paragraph',
+    ]);
+  });
+
   it('has the cursor in the line that was pressed beside, as in the margin of a quotation', () => {
     const { view } = editor();
     const { paragraph } = view.state.schema.nodes;

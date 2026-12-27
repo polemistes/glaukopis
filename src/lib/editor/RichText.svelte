@@ -22,7 +22,7 @@
   import { library } from '$lib/references/library.svelte';
   import type { ResolvedPos, Slice } from 'prosemirror-model';
   import { languages, t } from '$lib/i18n';
-  import { insertCitation } from './base/commands';
+  import { edgeOf, gapAt, insertCitation } from './base/commands';
   import {
     bodyPlugins,
     OPENED,
@@ -778,7 +778,9 @@
       const block = Math.min(where.block, state.doc.childCount - 1);
       let at = 0;
       for (let i = 0; i < block; i++) at += state.doc.child(i).nodeSize;
-      put(Selection.near(state.doc.resolve(at)));
+      const there = state.doc.resolve(at);
+      // An image that stands there is come to by the keys, and not opened.
+      quietly(v, () => put(gapAt(there) ?? Selection.near(there)));
     } else if (typeof where === 'object') {
       const point = pressedNow(where);
       const at = v.posAtCoords(point);
@@ -796,18 +798,16 @@
       const isBeside = pos !== null && !state.doc.resolve(pos).parent.isTextblock && !on?.isAtom;
       const selection =
         pos === null
-          ? Selection.atEnd(state.doc)
+          ? edgeOf(state.doc, 'end')
           : Selection.near(state.doc.resolve((isBeside ? besideLine(v, point) : null) ?? pos));
       if (quiet) quietly(v, () => put(selection));
       else put(selection);
     } else if (where !== 'keep') {
       const selection =
-        where === 'start'
-          ? Selection.atStart(state.doc)
-          : where === 'end' || state.doc.content.size <= 2
-            ? Selection.atEnd(state.doc)
-            : new AllSelection(state.doc);
-      put(selection);
+        where === 'all' && state.doc.content.size > 2
+          ? new AllSelection(state.doc)
+          : edgeOf(state.doc, where === 'start' ? 'start' : 'end');
+      quietly(v, () => put(selection));
     }
     if (!quiet) v.focus();
   }
