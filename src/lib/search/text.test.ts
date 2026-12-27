@@ -84,3 +84,14 @@ describe('replacing only in the text that was selected', () => {
     expect(lines()).toEqual(['a;', 'b;', 'c;', 'd', 'e; f']);
   });
 });
+
+describe('replacing one at a time', () => {
+  it('goes on past the word that a paragraph break was put before', () => {
+    const { search, lines } = searching([p(t('a Item b Item c'))], 'Item', '\\p$&');
+    search.now(true);
+    search.replace();
+    expect(lines()).toEqual(['a ', 'Item b Item c']);
+    search.replace();
+    expect(lines()).toEqual(['a ', 'Item b ', 'Item c']);
+  });
+});

@@ -494,16 +494,16 @@ export class TextSearch {
     }
     const [change] = this.#replacing([m]);
     if (!change) return;
+    const moved = this.#moving(m, [change]);
     const moveScope = this.#movingScope([change]);
     const done = replaceAll(this.project, [change]);
     if (done) moveScope();
-    // On from where it was, past what was put in its place.
-    this.#origin = orderOf(this.#elements, {
-      ...m,
-      start: m.start + (done ? change.text.length : 1),
-      end: m.end,
-      within: m.within,
-    });
+    // On from where it was, past what was put in its place, which may end in another paragraph.
+    const past =
+      done && !m.within
+        ? moved({ passage: m.last ?? m.passage, offset: m.end })
+        : { passage: m.passage, offset: m.start + (done ? change.text.length : 1) };
+    this.#origin = orderOf(this.#elements, { ...m, passage: past.passage, start: past.offset });
     this.now(false);
     this.index = -1;
     this.#mark();
