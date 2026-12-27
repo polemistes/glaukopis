@@ -353,10 +353,6 @@ function within(path: Place['path'], block: Place['path']): boolean {
   return block.every((step, i) => path[i] === step);
 }
 
-function placeKey(place: Place): string {
-  return `${place.element}/${place.part}/${pathKey(place.path)}`;
-}
-
 /** The first item of the changes among some pieces, which stays while more is written after it. */
 function firstItem(pieces: Piece[]): string {
   let best: [number, number] | null = null;
@@ -657,11 +653,12 @@ export function group(changes: BranchChanges, options: Options = {}): Change[] {
   return order(shown, options.sequence ?? []);
 }
 
+/** By the block it is in and not by its path, which is another as soon as something is put in above it. */
 function keyOf(c: Change): string {
   if (c.change) return `element:${c.element}:${c.change.kind}`;
-  if (c.object) return `object:${placeKey(c.object.place)}:${c.object.status}`;
+  if (c.object) return `object:${c.object.block}:${c.object.status}`;
   const last = c.stretches[c.stretches.length - 1];
-  return `${c.kind === 'moved' ? 'moved' : 'text'}:${placeKey(last.passage.place)}:${firstItem(last.pieces)}`;
+  return `${c.kind === 'moved' ? 'moved' : 'text'}:${last.passage.block}:${firstItem(last.pieces)}`;
 }
 
 /** Where a change is: the element, the part and the path it begins at, where it stands now. */

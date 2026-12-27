@@ -303,6 +303,31 @@ describe('a review', () => {
     expect(review.changes).toEqual([]);
   });
 
+  it('an image accepted is not shown again where a paragraph is put in above it', async () => {
+    const { review, root, element, history } = setUp();
+    let at = 3;
+    history.said.set(root, () => ({
+      at: root,
+      passages: [],
+      objects: [
+        {
+          place: { element, part: 'body', path: [at] },
+          block: '7:12',
+          kind: 'figure',
+          status: 'added',
+          after: { file: 'x' },
+          by: 'anna',
+        },
+      ],
+      elements: [{ element, kind: 'printed', was: null, by: 'anna' }],
+    }));
+    await review.refresh();
+    await review.accept(review.changes.find((c) => c.object)!);
+    at = 4;
+    await review.refresh();
+    expect(review.changes.map((c) => c.kind)).toEqual(['element']);
+  });
+
   it('one’s own changes are shown only when asked for', async () => {
     const { review, root, element, history } = setUp();
     history.said.set(root, () => ({

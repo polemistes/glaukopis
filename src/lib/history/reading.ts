@@ -718,6 +718,7 @@ function readBlocks(
       if (status !== 'changed' || !same(attrsNow, attrsThen) || !same(shapeNow, shapeThen)) {
         reading.objects.push({
           place,
+          block: idWord(item.id),
           kind: OBJECTS[name],
           status,
           ...(b ? { before: { ...attrsThen, ...(shapeThen ?? {}) } } : {}),

@@ -354,11 +354,11 @@ export class Review {
     // The one that is now where it was: in the same passage, or the next after it.
     let at = -1;
     if (was?.stretches.length) {
-      const place = was.stretches[was.stretches.length - 1].passage.place;
+      const { block } = was.stretches[was.stretches.length - 1].passage;
       at = next.findIndex((c) =>
         c.stretches.some(
           (s) =>
-            samePlace(s.passage.place, place) &&
+            s.passage.block === block &&
             s.now.to >= was.stretches[was.stretches.length - 1].now.from,
         ),
       );

@@ -143,6 +143,8 @@ export interface Passage {
 /** A figure, an equation, or a table as a whole: added, removed, or changed in what is not its text. */
 export interface ObjectChange {
   place: Place;
+  /** The block of Yjs it is, as that of a `Passage`. */
+  block: string;
   kind: 'figure' | 'equation' | 'table' | string;
   status: 'added' | 'removed' | 'changed';
   before?: Record<string, unknown>;

@@ -218,16 +218,13 @@ describe('a sentence', () => {
     expect(found.map(shown)).toEqual(['The cat sat{ and t}[. T]he dog ran.']);
   });
 
-  it('keeps its key while more is written in it', () => {
+  it('keeps its key while more is written in it, and above it', () => {
     const first = group(
       changes([passage('a', [0], [same('The '), added('black '), same('cat sat.')])]),
     );
-    const more = first[0].stretches[0].pieces[1];
-    const later = group(
-      changes([
-        passage('a', [0], [same('The '), more, same('cat sat on the '), added('mat'), same('.')]),
-      ]),
-    );
+    const { passage: was, pieces } = first[0].stretches[0];
+    const written = [same('The '), pieces[1], same('cat sat on the '), added('mat'), same('.')];
+    const later = group(changes([{ ...passage('a', [1], written), block: was.block }]));
     expect(later[0].key).toBe(first[0].key);
   });
 });
@@ -388,6 +385,7 @@ describe('objects', () => {
         objects: [
           {
             place: place('a', [2]),
+            block: '1:99',
             kind: 'figure',
             status: 'added',
             after: { file: 'x' },
