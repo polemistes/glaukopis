@@ -132,8 +132,9 @@ const marks: Record<string, MarkSpec> = {
     parseDOM: [{ tag: 'u' }, { style: 'text-decoration=underline' }],
     toDOM: () => ['u', 0],
   },
-  /** Words kept letter for letter, in letters of equal width. */
+  /** Words kept letter for letter, in letters of equal width: `code` says that no sign is made of what is typed in them. */
   code: {
+    code: true,
     parseDOM: [{ tag: 'code' }],
     toDOM: () => ['code', 0],
   },

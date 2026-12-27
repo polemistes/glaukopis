@@ -1,7 +1,7 @@
 import { EditorState, NodeSelection, TextSelection } from 'prosemirror-state';
 import { EditorView } from 'prosemirror-view';
 import { afterEach, describe, expect, it } from 'vitest';
-import { kindOf, setKind } from './base/commands';
+import { kindOf, setKind, toggle } from './base/commands';
 import { bodyPlugins } from './plugins';
 import { DOMSerializer } from 'prosemirror-model';
 import { bodySchema, safeHref } from '$lib/project/model/schema';
@@ -168,6 +168,20 @@ describe('what is put right as it is typed', () => {
     const v = editor();
     type(v, 'pp. 12--14 --- so...');
     expect(written(v)).toBe('pp. 12–14 — so…');
+  });
+
+  it('leaves what is code letter for letter', () => {
+    const own = [{ id: 'listing', name: 'Listing', family: 'paragraph' as const, basedOn: 'code' }];
+    for (const kind of ['code', 'listing']) {
+      const v = editorOf([`${kind}: |`], { passageKinds: () => own });
+      type(v, 'git commit --amend --- f(...args)');
+      expect(shapeOf(v)).toEqual([`${kind}: git commit --amend --- f(...args)|`]);
+      v.destroy();
+    }
+    const v = editor();
+    toggle('code')(v.state, v.dispatch);
+    type(v, 'f(...args) --');
+    expect(written(v)).toBe('<code>f(...args) --</>');
   });
 
   it('begins a quotation and a list at the start of a line, a numbered list from its number', () => {

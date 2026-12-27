@@ -30,6 +30,7 @@ import { Mapping, ReplaceAroundStep, ReplaceStep } from 'prosemirror-transform';
 import { ySyncPluginKey } from 'y-prosemirror';
 import { rows } from '$lib/figures/placing';
 import { tablePlugins } from '$lib/tables/plugins';
+import type { BasedKind } from '$lib/project/model/families';
 import { THINGS } from '$lib/project/model/things-said';
 import { newId } from '$lib/util/id';
 import { keyWent, OPEN } from './base/ui.svelte';
@@ -57,7 +58,7 @@ import {
   lineEnterKey,
   lineMarks,
 } from './base/keys';
-import { kindName } from './base/kinds';
+import { catalogueKindOf, kindName } from './base/kinds';
 import { kindKeyOf } from '$lib/shell/keys.svelte';
 import { settings } from '$lib/state/settings.svelte';
 import { pastedInName } from './clipboard';
@@ -214,13 +215,21 @@ const besideSelected = (): Plugin =>
     },
   });
 
-const dashes = [
+/** The signs that are made of others as they are typed; not in code, in a paragraph or in words, which is kept letter for letter. */
+export function dashes(own: () => readonly BasedKind[] = () => []): InputRule[] {
+  const rule = (typed: RegExp, sign: string) =>
+    new InputRule(
+      typed,
+      (state, _match, from, to) =>
+        catalogueKindOf(kindOf(state), own()) === 'code'
+          ? null
+          : state.tr.insertText(sign, from, to),
+      { inCodeMark: false },
+    );
   // Three hyphens make an em dash, two an en dash. The third hyphen finds the
   // en dash that the first two made.
-  new InputRule(/–-$/, '—'),
-  new InputRule(/--$/, '–'),
-  new InputRule(/\.\.\.$/, '…'),
-];
+  return [rule(/–-$/, '—'), rule(/--$/, '–'), rule(/\.\.\.$/, '…')];
+}
 
 /** What prosemirror-inputrules puts for a leaf, such as a line mark, in the text it matches. */
 const LEAF = '\uFFFC';
@@ -491,7 +500,7 @@ export function bodyPlugins(schema: Schema, hooks: EditorHooks): Plugin[] {
     keysOfItsOwn(),
     besideSelected(),
     passes(),
-    inputRules({ rules: [...dashes, ...blockRules(schema)] }),
+    inputRules({ rules: [...dashes(own), ...blockRules(schema)] }),
     kindKeys,
     cite,
     ids(isElsewhere),
@@ -572,7 +581,7 @@ export function titlePlugins(hooks: EditorHooks): Plugin[] {
   return [
     keysOfItsOwn(),
     passes(),
-    inputRules({ rules: dashes }),
+    inputRules({ rules: dashes() }),
     pastesInName(),
     hardSpaces(),
     keymap(keys),

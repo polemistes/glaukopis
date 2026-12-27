@@ -1,7 +1,7 @@
 /** How citations and notes appear in the text. */
 
 import { baseKeymap } from 'prosemirror-commands';
-import { inputRules, InputRule } from 'prosemirror-inputrules';
+import { inputRules } from 'prosemirror-inputrules';
 import { keymap } from 'prosemirror-keymap';
 import { movesDragged } from './base/dragged';
 import { keysOfItsOwn } from './base/keys';
@@ -12,7 +12,7 @@ import { EditorView, type NodeView } from 'prosemirror-view';
 import { t } from '$lib/i18n';
 import { place } from '$lib/ui/floating';
 import { insertMath, splitCitation, toggle, updateCitation } from './base/commands';
-import { openSelected, passes, placeholder } from './plugins';
+import { dashes, openSelected, passes, placeholder } from './plugins';
 import {
   anchorOf,
   type EditorHooks,
@@ -148,9 +148,7 @@ const PLACES = (): [string, string][] => [
   ['end', t('editor-note-place-end')],
 ];
 
-const noteRules = inputRules({
-  rules: [new InputRule(/–-$/, '—'), new InputRule(/--$/, '–'), new InputRule(/\.\.\.$/, '…')],
-});
+const noteRules = inputRules({ rules: dashes() });
 
 /** The notes of each editor's text, by what is drawn of them. */
 const noteViews = new WeakMap<HTMLElement, FootnoteView>();
