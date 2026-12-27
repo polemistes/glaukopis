@@ -71,6 +71,12 @@ try {
     'a new document has one map with its centre',
     JSON.stringify(await titles(app)) === '["Wrath and the hero"]',
   );
+  await app.press('ArrowRight');
+  await sleep(150);
+  check(
+    'the keys are the diagram’s as it is turned to, without a press in it',
+    await app.exists('.diagram .node.root.selected'),
+  );
   await app.screenshot('maps-2-new-project');
 
   // --- Building the map from the keyboard ---

@@ -335,8 +335,9 @@
               side: 'bottom',
             }}
             onmousedown={(e) => {
-              // Pressed by the pointer, the button does not take the focus: the pages do, so that their keys hold.
-              if (view.mode === 'pages') e.preventDefault();
+              // Pressed by the pointer, the button does not take the focus: the pages and the diagram do, so that their
+              // keys hold.
+              if (view.mode === 'pages' || view.mode === 'diagram') e.preventDefault();
             }}
             onclick={() => onview(view.mode)}
           >
