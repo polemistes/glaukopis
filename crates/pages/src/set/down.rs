@@ -300,7 +300,7 @@ impl Flow {
                     return ended(item, line.next, line.carry);
                 }
                 if let Some(initial) = self.initial(of).filter(|_| c.from.0 == 0) {
-                    c.y = c.y.max(open.top + initial.lines as f64 * look.line_spacing);
+                    c.y = c.y.max(open.top + initial.lines as f64 * self.apart(of, space));
                 }
                 if !self.next(item).is_some_and(|next| self.joined(of, Of::Item(next))) {
                     c.y += block.pad.foot;
@@ -490,7 +490,7 @@ impl Flow {
         }
         // Large letters need their lines, however few the paragraph has.
         let initial = self.initial(of).filter(|_| c.from.0 == 0 && open.nth == 0);
-        let under = initial.map_or(0.0, |i| (i.lines - 1) as f64 * look.line_spacing);
+        let under = initial.map_or(0.0, |i| (i.lines - 1) as f64 * self.apart(of, space));
         // The next line stands at its height, on the other side of what is in the way.
         let holds = open.nth + 1 < open.set.lines.len() && open.set.level.get(open.nth + 1).copied().unwrap_or(false);
         let row = Row {

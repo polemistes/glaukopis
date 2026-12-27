@@ -93,7 +93,8 @@ fn of_text(book: &Book, place: &Place) -> Vec<LettersLine> {
     for n in 0..book.pages.len() {
         for of in &book.pages[n].boxes {
             for piece in of.holds.pieces() {
-                let is = |put: &Put| all.contains(&put.of) && matches!(put.what, Stands::Line(_) | Stands::Initial);
+                let is =
+                    |put: &Put| all.contains(&put.of) && matches!(put.what, Stands::Line(_) | Stands::Initial { .. });
                 if !piece.filled.things.iter().any(is) {
                     continue;
                 }

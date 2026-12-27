@@ -90,6 +90,10 @@
       "title-page-authors": {"before": 28},
       "half-title": {"weight": 400, "scale": 1, "caps": "small", "tracking": 0.06},
       "dedication": {"before": 126},
+      "abstract": {"grid": false},
+      "code": {"grid": false},
+      "quote": {"grid": false},
+      "reference": {"grid": false},
       "contents": {"grid": false},
       "contents-1": {"weight": 400, "before": 3},
       "contents-2": {"indentStart": 0, "before": 3}

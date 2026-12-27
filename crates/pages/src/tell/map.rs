@@ -1183,11 +1183,12 @@ fn thing<'a>(
                 }
             }
         }
-        Stands::Initial => {
+        Stands::Initial { scale } => {
             let Some((initial, source)) = flow.initial(of).zip(source_of(flow, of)) else { return };
             let letters = initial.letters.set.set(&initial.letters.line).places;
             let standing = text(of, &source, out);
-            standing.initial = letters.into_iter().map(|of| Placed { x: x + of.x, ..of }).collect();
+            let at = |of: Placed| Placed { x: x + of.x * scale, width: of.width * scale, ..of };
+            standing.initial = letters.into_iter().map(at).collect();
         }
         Stands::Whole { scale, broken } => {
             let item = flow.shown(of).or_else(|| flow.in_cell_of(of)).or_else(|| flow.read.items.get(of.item()));

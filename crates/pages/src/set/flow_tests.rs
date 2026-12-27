@@ -63,6 +63,7 @@ pub(crate) fn novel() -> Design {
         }},
         "styles": {
             "text": {"grid": true, "figures": "oldstyle"},
+            "quote": {"grid": false}, "abstract": {"grid": false}, "code": {"grid": false}, "reference": {"grid": false},
             "heading-1": {
                 "align": "middle", "weight": 400, "size": 12, "lineSpacing": 14, "caps": "upper", "tracking": 0.14,
                 "before": 98, "after": 42, "begins": "page"
@@ -384,8 +385,8 @@ fn lines_stand_on_the_grid_and_the_room_over_is_before_a_heading() {
     let styles = json!({
         "text": {"grid": true},
         "heading-1": {"begins": "text"},
-        "heading-2": {"before": 15, "after": 4, "lineSpacing": 17},
-        "quote": {"before": 5, "after": 5, "lineSpacing": 12},
+        "heading-2": {"before": 15, "after": 4, "lineSpacing": 17, "grid": false},
+        "quote": {"before": 5, "after": 5, "lineSpacing": 12, "grid": false},
     });
     let mut design = small(240.0, 500.0, styles);
     say(&mut design, json!({"grid": 14}));
@@ -408,6 +409,60 @@ fn lines_stand_on_the_grid_and_the_room_over_is_before_a_heading() {
     assert!((over + under) % 14.0 < 0.01 && over > 30.0 && (under - 19.0).abs() < 0.8, "{over} {under}");
     let (over, under) = about("quote");
     assert!((over - under).abs() < 0.8, "{over} {under}");
+}
+
+#[test]
+fn lines_are_as_many_steps_of_the_grid_apart_as_they_need_and_so_level_in_every_column() {
+    let long = |n: usize| match prose(70, n) {
+        Block::Paragraph { content, .. } => kind("quote", content),
+        _ => unreachable!(),
+    };
+    for (spacing, steps) in [(9.0, 1.0), (13.0, 1.0), (14.0, 1.0), (14.1, 1.0), (17.0, 2.0), (28.0, 2.0), (30.0, 3.0)] {
+        let quote = json!({"lineSpacing": spacing, "before": 5, "after": 3, "inset": 0});
+        let mut design = small(300.0, 400.0, json!({"text": {"grid": true}, "quote": quote}));
+        say(&mut design, json!({"grid": 14, "boxes": {"text": {"columns": 2, "gap": 12}}}));
+        let doc = of((0..8).flat_map(|n| [prose(30 + 13 * n, n), long(n)]).collect());
+        let (flow, pages) = crate::page_tests::made(&doc, &design);
+        assert!(pages.len() > 1);
+        let mut columns = 0;
+        for piece in pages.iter().flat_map(Page::text) {
+            let first = piece.space.grid.unwrap().0;
+            let of_it = |put: &Put| matches!(put.what, Stands::Line(_)) && flow.look(put.of).grid;
+            let lines: Vec<&Put> = piece.filled.things.iter().filter(|put| of_it(put)).collect();
+            for put in &lines {
+                let on = (put.y - first) / 14.0;
+                assert!((on - on.round()).abs() < 0.001, "{spacing}: {on}");
+            }
+            for two in lines.windows(2).filter(|two| two[0].of == two[1].of) {
+                let apart = if flow.read.items[two[0].of.item()].style == "quote" { steps } else { 1.0 };
+                assert!((two[1].y - two[0].y - apart * 14.0).abs() < 0.001, "{spacing}");
+            }
+            columns += 1;
+        }
+        assert!(columns > 2);
+    }
+}
+
+#[test]
+fn a_first_letter_is_as_high_as_its_lines_on_the_grid() {
+    for spacing in [10, 14, 20] {
+        let first = json!({"lineSpacing": spacing, "dropLines": 3});
+        let styles = json!({"text": {"grid": true}, "text-after-heading-1": first});
+        let mut design = small(240.0, 400.0, styles);
+        say(&mut design, json!({"grid": 14}));
+        let (flow, pages) = set(&of(vec![prose(80, 1)]), &design);
+        let letter = put(&pages[0]).iter().find(|p| matches!(p.what, Stands::Initial { .. })).unwrap();
+        let Stands::Initial { scale } = letter.what else { panic!() };
+        let initial = flow.initial(letter.of).unwrap();
+        let body: Vec<_> = lines_of(&pages[0]).into_iter().filter(|l| Of::Item(l.0) == letter.of).collect();
+        assert_eq!(letter.y, body[2].1);
+        // Its top is as high as that of the letters of the first line, and the lines keep from it as it is seen.
+        let look = flow.look(letter.of);
+        let high = crate::read::letters::capital(&initial.letters.set.ready.look) * scale;
+        let there = body[2].1 - body[0].1 + crate::read::letters::capital(look);
+        assert!((high - there).abs() < 0.01, "{spacing}: {high} for {there}");
+        assert!((body[1].2.room.x - initial.width_at(scale)).abs() < 0.01 && body[3].2.room.x == 0.0);
+    }
 }
 
 #[test]
@@ -436,7 +491,7 @@ fn a_first_letter_stands_beside_the_lines_it_is_high() {
     let design = small(240.0, 300.0, styles);
     let (flow, pages) = set(&of(vec![prose(80, 1), prose(40, 2)]), &design);
     let things = put(&pages[0]);
-    let letter = things.iter().find(|p| p.what == Stands::Initial).unwrap();
+    let letter = things.iter().find(|p| matches!(p.what, Stands::Initial { .. })).unwrap();
     let initial = flow.initial(letter.of).unwrap();
     let body: Vec<_> = lines_of(&pages[0]).into_iter().filter(|l| Of::Item(l.0) == letter.of).collect();
     // It stands on the third line, and is as high as from there to the top of the first.
@@ -451,12 +506,12 @@ fn a_first_letter_stands_beside_the_lines_it_is_high() {
     let second = body_text.text.find(' ').unwrap() + 1;
     let third = second + body_text.text[second..].find(' ').unwrap() + 1;
     assert!(caps(1) && caps(second) && !caps(third));
-    assert_eq!(things.iter().filter(|p| p.what == Stands::Initial).count(), 1);
+    assert_eq!(things.iter().filter(|p| matches!(p.what, Stands::Initial { .. })).count(), 1);
 
     // One that is nothing more has the letter alone.
     let (flow, pages) = set(&of(vec![para(vec![text("A")]), prose(30, 2)]), &design);
     assert_eq!(words(&flow, &pages[0])[1], "");
-    let letter = put(&pages[0]).iter().find(|p| p.what == Stands::Initial).unwrap();
+    let letter = put(&pages[0]).iter().find(|p| matches!(p.what, Stands::Initial { .. })).unwrap();
     assert!((lines_of(&pages[0])[2].1 - letter.y - 14.0).abs() < 2.0);
 
     // A paragraph of one line has the room of three under it, with a sign that opens, and is not parted from it.
@@ -464,8 +519,8 @@ fn a_first_letter_stands_beside_the_lines_it_is_high() {
     for lines in 10..24 {
         let first = of_(lines, short.clone());
         let (flow, pages) = set(&first, &small(240.0, 200.0, json!({"text-after-heading-2": {"dropLines": 3}})));
-        let page = pages.iter().find(|p| put(p).iter().any(|p| p.what == Stands::Initial)).unwrap();
-        let letter = put(page).iter().find(|p| p.what == Stands::Initial).unwrap();
+        let page = pages.iter().find(|p| put(p).iter().any(|p| matches!(p.what, Stands::Initial { .. }))).unwrap();
+        let letter = put(page).iter().find(|p| matches!(p.what, Stands::Initial { .. })).unwrap();
         assert_eq!(flow.initial(letter.of).unwrap().letters.set.ready.text, "“A");
         assert!(letter.y <= column(page).space.height);
         let on = lines_of(page);

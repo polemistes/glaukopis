@@ -266,6 +266,29 @@ pub struct Space {
     pub grows: f64,
 }
 
+/// How the first line of a paragraph begins.
+#[derive(Debug, Clone, Copy)]
+pub(super) struct First {
+    /// So far in.
+    pub within: f64,
+    /// With so much to give and to take of what stands before it on its line.
+    pub beside: (f64, f64),
+    /// Beside its first letters, made so much larger than they were measured (`Flow::enlarged`).
+    pub large: f64,
+}
+
+impl Default for First {
+    fn default() -> Self {
+        First { within: 0.0, beside: (0.0, 0.0), large: 1.0 }
+    }
+}
+
+impl First {
+    pub fn at(within: f64) -> First {
+        First { within, ..First::default() }
+    }
+}
+
 /// What a thing in a box is of: one of the row, by its number in
 /// [`Read::items`]; the `nth` of the pictures and other things that one is,
 /// and what is said of it; the `nth` of the paragraphs that go along with one; the `nth` of what is in the cells of those that are
@@ -315,7 +338,7 @@ impl Put {
             | (Stands::Whole { .. }, Of::Item(n)) => n == item,
             (Stands::Table { begins, .. }, of) => *begins && of.item() == item,
             // The large letters that a paragraph begins with are before its lines.
-            (Stands::Initial, Of::Item(n)) => n == item && at == 0,
+            (Stands::Initial { .. }, Of::Item(n)) => n == item && at == 0,
             _ => false,
         }
     }
@@ -326,8 +349,11 @@ pub enum Stands {
     Line(Line),
     /// The sign before a paragraph, or the number of a formula.
     Sign,
-    /// The first letters of a paragraph, made larger.
-    Initial,
+    /// The first letters of a paragraph, made larger; and so much larger still, where its lines stand further apart on
+    /// the grid than its look says.
+    Initial {
+        scale: f64,
+    },
     /// A formula, made so much smaller where it is wider than its room: 1 for one that is as it was set. One
     /// that the writer said may break and that has no room whole is broken in a room so wide.
     Whole {
@@ -1266,19 +1292,18 @@ impl Flow {
 
     /// The lines of a paragraph or a note from a place in it on, as wide as the box lets them be.
     pub(super) fn lines(&self, of: Of, from: (usize, Carry), width: f64, bounds: Bounds) -> Arc<Vec<Line>> {
-        self.lines_in(of, from, &[(0.0, width)], bounds, (self.first_indent(of), (0.0, 0.0)))
+        self.lines_in(of, from, &[(0.0, width)], bounds, First::at(self.first_indent(of)))
     }
 
     /// The same, each in a room of its own, the last being that of all the
-    /// rest; and the first of all beginning so far in, with so much to give
-    /// and to take of what stands before it on its line.
+    /// rest; and the first of all beginning as is said.
     pub(super) fn lines_in(
         &self,
         of: Of,
         (at, carry): (usize, Carry),
         rooms: &[(f64, f64)],
         Bounds { whole, stop }: Bounds,
-        (first, beside): (f64, (f64, f64)),
+        First { within, beside, large }: First,
     ) -> Arc<Vec<Line>> {
         let block = self.block(of);
         let Kind::Text(paragraph) = &block.kind else { return Arc::default() };
@@ -1290,7 +1315,7 @@ impl Flow {
             width: (width - indent - look.indent_end - pad.end).max(1.0),
         };
         let mut rooms: Vec<Room> = rooms.iter().map(room).collect();
-        let (mut start, mut first) = (at, (at == 0).then_some(first));
+        let (mut start, mut first) = (at, (at == 0).then_some(within));
         if let Some(initial) = initial.as_ref().filter(|_| at == 0) {
             (start, first) = (initial.rest, Some(0.0));
             let last = *rooms.last().expect("a paragraph has a room");
@@ -1298,7 +1323,8 @@ impl Flow {
                 rooms.resize(initial.lines + 1, last);
             }
             for room in &mut rooms[..initial.lines] {
-                (room.x, room.width) = (room.x + initial.width, (room.width - initial.width).max(1.0));
+                let width = initial.width_at(large);
+                (room.x, room.width) = (room.x + width, (room.width - width).max(1.0));
             }
         }
         // What is said of a paragraph, and what it is given while a page is made, is of all its lines: so it

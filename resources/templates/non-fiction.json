@@ -138,7 +138,9 @@
         "after": 8
       },
       "heading-appendix": {"sign": "A"},
-      "quote": {"scale": 0.9091, "lineScale": 0.8667, "indentStart": 22, "indentEnd": 22, "before": 8, "after": 8},
+      "abstract": {"grid": false},
+      "code": {"grid": false},
+      "quote": {"scale": 0.9091, "lineScale": 0.8667, "grid": false, "indentStart": 22, "indentEnd": 22, "before": 8, "after": 8},
       "epigraph": {"indentStart": 60},
       "figure": {"before": 15, "after": 15, "grid": false},
       "table": {"before": 15, "after": 15, "grid": false},

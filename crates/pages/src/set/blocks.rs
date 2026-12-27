@@ -189,8 +189,9 @@ pub struct Initial {
     pub lines: usize,
     /// How far the letters are moved, so that what is seen of them begins at the side.
     pub shift: f64,
-    /// What the lines beside them stand in.
+    /// What the lines beside them do not stand in: what is seen of them, and the room after that.
     pub width: f64,
+    pub gap: f64,
 }
 
 /// What is to be measured.
@@ -577,6 +578,17 @@ impl Single {
 }
 
 impl Initial {
+    /// So much larger they are to be, where the lines beside them stand so far apart.
+    pub fn scale_for(&self, look: &Look, apart: f64) -> f64 {
+        let high = |apart: f64| (self.lines - 1) as f64 * apart + letters::capital(look);
+        high(apart) / high(look.line_spacing)
+    }
+
+    /// How much of the width they take when they are so much larger, with the room after them.
+    pub fn width_at(&self, scale: f64) -> f64 {
+        self.width * scale + self.gap
+    }
+
     fn of(ready: &Ready) -> Option<Initial> {
         let look = &ready.look;
         let lines = look.drop_lines as usize;
@@ -629,7 +641,7 @@ impl Initial {
         }
         let after = ready.text[end..].trim_start_matches(' ');
         let apart = if after.len() < ready.text.len() - end { look.size * 0.25 } else { 0.0 };
-        let width = to - from + look.drop_gap + apart;
-        Some(Initial { letters, rest: ready.text.len() - after.len(), lines, shift: -from, width })
+        let rest = ready.text.len() - after.len();
+        Some(Initial { letters, rest, lines, shift: -from, width: to - from, gap: look.drop_gap + apart })
     }
 }

@@ -19,7 +19,7 @@
 use std::sync::Arc;
 
 use super::blocks::{Block, Kind};
-use super::flow::{Flow, Of, Space};
+use super::flow::{First, Flow, Of, Space};
 use super::lines::{Bounds, Carry, Line};
 use super::runs::Run;
 use crate::read::letters;
@@ -83,10 +83,23 @@ struct Slot {
     level: bool,
 }
 
-/// Lines so far apart stand all on lines of a grid, where the first does.
-fn on_lines_of(spacing: f64, step: f64) -> bool {
-    let of = spacing / step;
-    step > 0.0 && of > 0.5 && (of - of.round()).abs() < 0.001
+/// What is this little over a step of the grid, as a part of one, takes no more of them for it.
+const STEP: f64 = 0.01;
+
+impl Space {
+    /// The grid, for what stands on that.
+    fn grid_for(&self, look: &Look) -> Option<(f64, f64)> {
+        self.grid.filter(|grid| look.grid && grid.1 > 0.0)
+    }
+
+    /// How much of the height something takes that is so high in lines of a look: as many steps of the grid as it needs,
+    /// where those stand on that.
+    fn stepped(&self, look: &Look, high: f64) -> f64 {
+        match self.grid_for(look) {
+            Some((_, step)) => (high / step - STEP).ceil().max(1.0) * step,
+            None => high,
+        }
+    }
 }
 
 /// The room that a paragraph leaves at its sides.
@@ -95,6 +108,19 @@ fn sides(block: &Block) -> f64 {
 }
 
 impl Flow {
+    /// How far apart the lines of a paragraph stand: as its look says, or as many steps of the grid as that needs. The
+    /// notes stand from the foot up, on no grid.
+    pub(super) fn apart(&self, of: Of, space: &Space) -> f64 {
+        let look = self.look(of);
+        if matches!(of, Of::Note { .. }) { look.line_spacing } else { space.stepped(look, look.line_spacing) }
+    }
+
+    /// So much larger the first letters of a paragraph are than they were measured, to be as high as the lines beside
+    /// them where these stand on the grid.
+    pub(super) fn enlarged(&self, of: Of, space: &Space) -> f64 {
+        self.initial(of).map_or(1.0, |initial| initial.scale_for(self.look(of), self.apart(of, space)))
+    }
+
     /// Where a line of a thing stands under what is over it, `top` where that is the top of the box.
     pub(super) fn base(&self, block: &Block, line: Option<&Line>, y: f64, top: bool, space: &Space) -> Base {
         let (mut up, down, deep) = block.takes(line);
@@ -108,9 +134,9 @@ impl Flow {
     /// The same of a line that takes so much, and stands as some look says.
     pub(super) fn on_grid(&self, look: &Look, y: f64, (up, down, deep): (f64, f64, f64), space: &Space) -> Base {
         let y = y + up;
-        match space.grid.filter(|g| look.grid && on_lines_of(look.line_spacing, g.1)) {
+        match space.grid_for(look) {
             Some((first, step)) => {
-                let on = first + ((y - first) / step - 0.01).ceil().max(0.0) * step;
+                let on = first + ((y - first) / step - STEP).ceil().max(0.0) * step;
                 Base { y: on, up, down, deep, on_grid: Some(on - y) }
             }
             None => Base { y, up, down, deep, on_grid: None },
@@ -131,7 +157,11 @@ impl Flow {
         let in_the_way =
             |o: &Outline| o.room.foot() > way.y && o.room.x < way.x + way.width && o.room.x + o.room.width > way.x;
         let block = self.block(of);
-        let first = way.run.map_or_else(|| (self.first_indent(of), (0.0, 0.0)), |run| (0.0, run.beside));
+        let large = self.enlarged(of, space);
+        let first = match way.run {
+            Some(run) => First { beside: run.beside, ..First::default() },
+            None => First { large, ..First::at(self.first_indent(of)) },
+        };
         if !away.iter().any(in_the_way) || !matches!(block.kind, Kind::Text(_)) {
             let on = way.run.map(|run| (run.x - way.x, run.width));
             let rooms: Vec<(f64, f64)> = on.into_iter().chain([(0.0, way.width)]).collect();
@@ -163,7 +193,7 @@ impl Flow {
             while out.len() < 10_000 {
                 let nth = out.len();
                 let line = lines.get(nth);
-                let more = if nth == 0 { (beside - 1) as f64 * block.look.line_spacing } else { 0.0 };
+                let more = if nth == 0 { (beside - 1) as f64 * self.apart(of, space) } else { 0.0 };
                 // Lines beside a large first letter have one room each, as far in as each other.
                 let sides = beside == 1;
                 let least = more_wide.get(nth).map_or(least, |wide| wide.max(least));
@@ -268,6 +298,23 @@ impl Flow {
         }
     }
 
+    /// How much of the height a line takes, and some of them together.
+    fn line_high(&self, block: &Block, line: &Line, space: &Space) -> f64 {
+        let (up, down, _) = block.takes(Some(line));
+        space.stepped(&block.look, up + down)
+    }
+
+    fn high(&self, of: Of, lines: &[Line], space: &Space) -> f64 {
+        let block = self.block(of);
+        lines.iter().map(|line| self.line_high(block, line, space)).sum()
+    }
+
+    /// The lines of a paragraph from a place in it on, all in one room, where they stand in a box.
+    fn lines_on(&self, of: Of, from: (usize, Carry), width: f64, whole: Bounds, space: &Space) -> Arc<Vec<Line>> {
+        let first = First { large: self.enlarged(of, space), ..First::at(self.first_indent(of)) };
+        self.lines_in(of, from, &[(0.0, width)], whole, first)
+    }
+
     /// The lines of a paragraph that stands on a ground within a shape. It has the part of that where all of it has room
     /// and ends the furthest up; and where it has room in none, the largest there is from there down, and what is too
     /// much for that goes on in the next box.
@@ -284,9 +331,6 @@ impl Flow {
     ) -> Round {
         let block = self.block(of);
         let (pad, column) = (&block.pad, (way.x, way.width));
-        let high = |lines: &[Line]| -> f64 {
-            lines.iter().map(|l| block.takes(Some(l))).map(|(up, down, _)| up + down).sum::<f64>()
-        };
         let top = way.y - pad.top;
         let step = (block.look.line_spacing / 2.0).max(1.0);
         let mut best: Option<(f64, f64, (f64, f64))> = None;
@@ -296,7 +340,11 @@ impl Flow {
             }
             let mut room = column;
             for _ in 0..AGAIN_WITHIN {
-                let foot = top + down + high(&self.lines(of, from, room.1, whole)) + pad.top + pad.foot;
+                let foot = top
+                    + down
+                    + self.high(of, &self.lines_on(of, from, room.1, whole, space), space)
+                    + pad.top
+                    + pad.foot;
                 let now = free(away, column, top + down, foot);
                 if now.1 < least || foot > space.height + 0.01 {
                     break;
@@ -311,20 +359,19 @@ impl Flow {
             }
         }
         if let Some((_, down, room)) = best {
-            let lines = self.lines(of, from, room.1, whole);
+            let lines = self.lines_on(of, from, room.1, whole, space);
             return Round { lines, down: vec![down], shift: 0.0, whole: Some(room), level: Vec::new() };
         }
         // Past the foot nothing has room.
         let past = space.height.max(way.y) - way.y + 1.0;
         let Some(there) = largest(away, column, (top, space.height), least) else {
-            let lines = self.lines(of, from, way.width, whole);
+            let lines = self.lines_on(of, from, way.width, whole, space);
             return Round { lines, down: vec![past], shift: 0.0, whole: Some(column), level: Vec::new() };
         };
-        let lines = self.lines(of, from, there.width, whole);
+        let lines = self.lines_on(of, from, there.width, whole, space);
         let mut foot = there.y + pad.top;
         let down = lines.iter().enumerate().map(|(n, line)| {
-            let (up, under, _) = block.takes(Some(line));
-            foot += up + under;
+            foot += self.line_high(block, line, space);
             match n {
                 _ if foot + pad.foot > there.foot() + 0.01 => past,
                 0 => there.y - top,
@@ -355,8 +402,8 @@ impl Flow {
             let mut room = (way.x, way.width);
             let mut lines: Arc<Vec<Line>>;
             for _ in 0..AGAIN {
-                lines = self.lines(of, from, room.1, whole);
-                let high: f64 = lines.iter().map(|l| block.takes(Some(l))).map(|(up, down, _)| up + down).sum();
+                lines = self.lines_on(of, from, room.1, whole, space);
+                let high = self.high(of, &lines, space);
                 let top = way.y + down - pad.top;
                 let foot = (top + high + pad.top + pad.foot).min(space.height);
                 let now = free(away, (way.x, way.width), top, foot);
@@ -371,7 +418,7 @@ impl Flow {
             match next.filter(|_| room.1 < least && way.y + down < space.height) {
                 Some(foot) => down = foot + pad.top - way.y,
                 None => {
-                    lines = self.lines(of, from, room.1, whole);
+                    lines = self.lines_on(of, from, room.1, whole, space);
                     return Round { lines, down: vec![down], shift: 0.0, whole: Some(room), level: Vec::new() };
                 }
             }

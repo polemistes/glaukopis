@@ -1645,7 +1645,9 @@ beside its name, and **Fix** where it was asked for.
   *(CONT'D)*. *{character}* in them stands for the paragraph of that style before it, and
   *@more* and *@continued* for those words in the language of the document. A page break
   between two paragraphs that say the same words has them too. They are not part of
-  your text.
+  your text. **Align to baseline grid** sets its lines on the grid of the page, one step of it apart, or as many as its
+  line spacing needs: so the lines of columns beside each other are level, though their paragraphs have different line spacing.
+  Said of the text it holds for lists, quotations and verse too, and not for large headings, notes, captions and headers.
 - **A heading** can have its text begin on the same line, and another, shorter name at
   the top of the pages. *Text on the same line* is grey where it does nothing: where
   the heading or the text after it has a ground, the text has a large first letter,

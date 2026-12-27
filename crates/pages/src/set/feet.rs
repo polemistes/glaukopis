@@ -16,7 +16,7 @@
 use std::ops::Range;
 
 use super::down::Laid;
-use super::flow::{Aside, Called, Filled, Flow, Of, Owed, Put, Row, Space, Stands, State};
+use super::flow::{Aside, Called, Filled, First, Flow, Of, Owed, Put, Row, Space, Stands, State};
 use super::lines::{Bounds, Carry, Line};
 use super::runs::Opened;
 use crate::read::design::Notes;
@@ -196,8 +196,8 @@ impl Flow {
             Some((*last, self.note_beside(&there, of, before + sign)?))
         });
         let rooms: Vec<(f64, f64)> = on.iter().map(|(_, on)| on.room).chain([(0.0, width)]).collect();
-        let usual = (self.first_indent(of) + before, (0.0, 0.0));
-        let first = on.as_ref().map_or(usual, |(_, on)| (before + sign, on.beside));
+        let usual = First::at(self.first_indent(of) + before);
+        let first = on.as_ref().map_or(usual, |(_, on)| First { beside: on.beside, ..First::at(before + sign) });
         let lines = self.lines_in(of, from, &rooms, Bounds::default(), first);
         let mut y = 0.0;
         let mut joined = false;

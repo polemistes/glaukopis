@@ -154,7 +154,10 @@
       "cell": {"scale": 0.88, "lineScale": 0.8846},
       "cell-head": {"colour": "@accent", "weight": 700},
       "note": {"scale": 0.8, "lineScale": 0.7692, "align": "start", "grid": false},
-      "code": {"ground": "@pale", "inset": 6},
+      "abstract": {"grid": false},
+      "quote": {"grid": false},
+      "reference": {"grid": false},
+      "code": {"ground": "@pale", "inset": 6, "grid": false},
       "contents-part": {
         "weight": 600,
         "before": 7,

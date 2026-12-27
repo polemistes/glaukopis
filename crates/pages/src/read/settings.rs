@@ -273,7 +273,7 @@ pub struct Look {
     /// after the one and before the other.
     pub between: Option<f64>,
     pub tabs: Vec<Tab>,
-    /// Its lines stand on the lines of the page's grid, where they are as far apart as those.
+    /// Its lines stand on the lines of the page's grid, one step of that apart or as many as their distance needs.
     pub grid: bool,
     /// Over all the columns.
     pub across: bool,

@@ -212,14 +212,16 @@ fn thing(with: Drawn, put: &Put, x: f64, y: f64, frame: &mut Frame) {
                 press(leads, ready, &set, sign.set.reach(&sign.line), (x, y), frame);
             }
         }
-        Stands::Initial => {
+        Stands::Initial { scale } => {
             let Some(initial) = flow.initial(put.of) else { return };
             let letters = &initial.letters;
             let set = letters.set.set(&letters.line);
-            set.onto(frame, x, y);
-            if let Some((leads, read)) = read() {
-                press(leads, &read.ready, &set, letters.set.reach(&letters.line), (x, y), frame);
-            }
+            measured(frame, (x, y), *scale, |(x, y), frame| {
+                set.onto(frame, x, y);
+                if let Some((leads, read)) = read() {
+                    press(leads, &read.ready, &set, letters.set.reach(&letters.line), (x, y), frame);
+                }
+            });
         }
         Stands::Whole { scale, broken } => {
             if let Some(whole) = flow.whole_as(put.of, *broken) {

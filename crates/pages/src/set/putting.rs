@@ -201,8 +201,9 @@ impl Flow {
                     out.push(put(x - look.sign_room - sign.width, row.y, Stands::Sign));
                 }
                 if let Some(initial) = initial.as_ref().filter(|_| first) {
-                    let y = row.y + (initial.lines - 1) as f64 * look.line_spacing;
-                    out.push(put(x + initial.shift, y, Stands::Initial));
+                    let (y, scale) = (self.apart(row.of, space), self.enlarged(row.of, space));
+                    let y = row.y + (initial.lines - 1) as f64 * y;
+                    out.push(put(x + initial.shift * scale, y, Stands::Initial { scale }));
                 }
                 if let Some(line) = row.line {
                     out.push(put(line.room.x, row.y, Stands::Line(line)));

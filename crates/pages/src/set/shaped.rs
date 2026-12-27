@@ -194,7 +194,7 @@ impl Maker<'_> {
                 | Stands::Panel { .. }
                 | Stands::Rule { .. }
                 | Stands::Scaled { .. } => Some(put.y),
-                Stands::Whole { .. } | Stands::Sign | Stands::Initial | Stands::Aside { .. } => None,
+                Stands::Whole { .. } | Stands::Sign | Stands::Initial { .. } | Stands::Aside { .. } => None,
             };
             piece.filled.things.iter().filter_map(top).map(|y| piece.on_page((0.0, y)).1)
         });

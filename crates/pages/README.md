@@ -421,7 +421,10 @@ has:
 - its size and its margins, *inner* being at the spine; how far *past* the edge it
   is printed; a ground, which may be an image, as that of a box may;
 - a *grid* that lines stand on, and whether two that face each other end at one
-  height (*even*);
+  height (*even*). The lines of what is said to stand on it (`Look::grid`) are one step of it apart, or as many as
+  their distance needs (`Space::stepped`), and a large first letter is as high as those beside it are then
+  (`Flow::enlarged`). In the plain design headers, notes, captions, headings of another height and what stands on a title page say
+  that they stand on none, as what is based on the text would. The notes at the foot, and what is in a table or goes along with an image, stand on no grid;
 - *panels*, the parts between its folds, one of which may be the spine;
 - its *boxes* by name. There is always one named `text`, with the running text
   within the margins, until a `null` lets it go;

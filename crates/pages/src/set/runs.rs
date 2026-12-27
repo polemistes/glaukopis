@@ -20,7 +20,7 @@
 
 use super::around::{Base, Way};
 use super::down::Chosen;
-use super::flow::{At, Flow, Of, Row, Space};
+use super::flow::{At, First, Flow, Of, Row, Space};
 use super::lines::{Bounds, Line, Room};
 use crate::read::letters;
 use crate::read::ready::Ready;
@@ -254,8 +254,8 @@ impl Flow {
         let room = (x - last.x, width);
         let gives = there.iter().filter_map(|row| Some(self.text(row.of)?.gives(row.line.as_ref()?)));
         let beside = gives.fold((0.0, 0.0), |all, of| (all.0 + of.0, all.1 + of.1));
-        let lines =
-            self.lines_in(of, Default::default(), &[room, (0.0, last.width)], Bounds::default(), (before, beside));
+        let first = First { beside, ..First::at(before) };
+        let lines = self.lines_in(of, Default::default(), &[room, (0.0, last.width)], Bounds::default(), first);
         let first = lines.first().filter(begins_well)?;
         // What is higher in it than letters are, and what was asked for over it.
         let lower = block.takes(Some(first)).0 - block.band.0 + (block.reach.0 - last.up).max(0.0);

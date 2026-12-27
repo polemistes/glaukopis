@@ -29,8 +29,8 @@
       "after": 7,
       "signRoom": 8
     },
-    "heading-1": {"scale": 1.7143, "lineScale": 1.6429, "before": 42, "after": 21, "sign": "1"},
-    "heading-2": {"scale": 1.2381, "lineScale": 1.2143, "before": 21, "after": 7, "sign": "1.1"},
+    "heading-1": {"grid": false, "scale": 1.7143, "lineScale": 1.6429, "before": 42, "after": 21, "sign": "1"},
+    "heading-2": {"grid": false, "scale": 1.2381, "lineScale": 1.2143, "before": 21, "after": 7, "sign": "1.1"},
     "heading-3": {"scale": 1.0952, "lineScale": 1, "sign": "1.1.1"},
     "heading-4": {"italic": true, "weight": 400, "sign": "1.1.1.1"},
     "heading-appendix": {"sign": "A", "signRoom": 12},
@@ -118,8 +118,8 @@
     },
     "break": {"align": "middle", "indentFirst": 0, "sign": "* * *", "before": 14, "after": 14, "withNext": true},
     "continued": {"based": "running", "align": "end", "italic": true},
-    "running": {"scale": 0.8571, "lineScale": 0.8571, "align": "start", "indentFirst": 0, "hyphenate": false},
-    "note": {"scale": 0.8095, "lineScale": 0.7857, "indentFirst": 0, "sign": "1", "numbered": true, "signRoom": 4},
+    "running": {"grid": false, "scale": 0.8571, "lineScale": 0.8571, "align": "start", "indentFirst": 0, "hyphenate": false},
+    "note": {"grid": false, "scale": 0.8095, "lineScale": 0.7857, "indentFirst": 0, "sign": "1", "numbered": true, "signRoom": 4},
     "note-sign": {"scale": 0.7, "raise": 0.45, "figures": "lining"},
     "note-call": {"scale": 0.65, "raise": 0.5, "figures": "lining", "italic": false, "weight": 400, "caps": "none"},
     "note-apart": {"sign": "a"},
@@ -144,6 +144,7 @@
       "cellSides": 6
     },
     "caption": {
+      "grid": false,
       "scale": 0.8571,
       "lineScale": 0.8571,
       "align": "start",
@@ -162,6 +163,7 @@
       "captionAt": "beside"
     },
     "cell": {
+      "grid": false,
       "scale": 0.8571,
       "lineScale": 0.8571,
       "align": "start",
@@ -174,10 +176,11 @@
     "abstract": {"scale": 0.9048, "lineScale": 0.9286, "indentStart": 14, "indentEnd": 14},
     "own-page": {"align": "middle", "indentFirst": 0, "hyphenate": false},
     "dedication": {"based": "own-page", "italic": true},
-    "copyright": {"scale": 0.8095, "lineScale": 0.7857, "align": "start", "indentFirst": 0, "between": 5.5},
+    "copyright": {"grid": false, "scale": 0.8095, "lineScale": 0.7857, "align": "start", "indentFirst": 0, "between": 5.5},
     "standfirst": {"italic": true, "indentFirst": 0, "after": 14},
     "title-page": {"based": "text", "align": "middle", "indentFirst": 0, "hyphenate": false},
     "title-page-title": {
+      "grid": false,
       "font": "@heading",
       "scale": 2.2857,
       "lineScale": 2.1429,
@@ -187,14 +190,15 @@
       "begins": "page",
       "withNext": true
     },
-    "title-page-subtitle": {"font": "@heading", "scale": 1.3333, "lineScale": 1.3571},
-    "title-page-authors": {"scale": 1.2381, "lineScale": 1.2857, "before": 42},
-    "title-page-affiliation": {"scale": 0.9048, "lineScale": 0.9286, "before": 4},
+    "title-page-subtitle": {"grid": false, "font": "@heading", "scale": 1.3333, "lineScale": 1.3571},
+    "title-page-authors": {"grid": false, "scale": 1.2381, "lineScale": 1.2857, "before": 42},
+    "title-page-affiliation": {"grid": false, "scale": 0.9048, "lineScale": 0.9286, "before": 4},
     "title-page-roles": {"before": 14},
     "title-page-date": {"before": 42},
     "text-after-title-page": {"before": 28},
     "byline": {"italic": true, "align": "start", "indentFirst": 0, "hyphenate": false, "withNext": true, "after": 14},
     "half-title": {
+      "grid": false,
       "font": "@heading",
       "scale": 1.4286,
       "lineScale": 1.4286,

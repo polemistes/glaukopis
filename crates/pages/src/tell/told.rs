@@ -819,7 +819,7 @@ fn thing(flow: &Flow, running: &Running, put: &Put, name: &str, h: &mut DefaultH
             1u8.hash(h);
             running.in_sign(flow, put.of, name).for_each(|said| said.hash(h));
         }
-        Stands::Initial => 2u8.hash(h),
+        Stands::Initial { scale } => (2u8, scale.to_bits()).hash(h),
         Stands::Whole { scale, broken } => (3u8, scale.to_bits(), broken.map(f64::to_bits)).hash(h),
         Stands::Picture { width, height, framed } => {
             4u8.hash(h);

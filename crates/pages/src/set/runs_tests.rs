@@ -244,7 +244,7 @@ fn a_heading_and_its_text_are_never_parted() {
 
 #[test]
 fn text_that_is_run_in_keeps_to_the_grid() {
-    let mut styles = heading(json!({"size": 12, "lineSpacing": 15, "before": 18}));
+    let mut styles = heading(json!({"size": 12, "lineSpacing": 15, "before": 18, "grid": false}));
     styles["text"] = json!({"grid": true});
     let mut design = small(240.0, 420.0, styles);
     say(&mut design, json!({"grid": 14}));
