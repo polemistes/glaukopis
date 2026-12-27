@@ -98,6 +98,31 @@ describe('what is let go of on a box', () => {
   });
 });
 
+describe('the keys', () => {
+  it('are the diagram’s as it is shown, where its side has the focus and nothing else has it', async () => {
+    const project = new Project(null);
+    project.begin('Book');
+    const show = async (focused: boolean) => {
+      const props = { project, at: PROJECT, documentAt: PROJECT, focused };
+      shown = mount(MapDiagram, {
+        target: document.body,
+        props: { ...props, onkeep: () => {}, onenter: () => {} },
+      }) as Mounted;
+      flushSync();
+      const has = document.activeElement?.classList.contains('diagram') ?? false;
+      await unmount(shown);
+      shown = null;
+      return has;
+    };
+    expect([await show(true), await show(false)]).toEqual([true, false]);
+    // One who writes in a field elsewhere is not taken from it.
+    const field = document.body.appendChild(document.createElement('input'));
+    field.focus();
+    expect(await show(true)).toBe(false);
+    expect(document.activeElement).toBe(field);
+  });
+});
+
 describe('the layout', () => {
   it('is made anew where an element is moved, folded, made or deleted, and not for what is written in one', async () => {
     const { project, ids, box } = await diagram('One', 'Two');

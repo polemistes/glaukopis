@@ -1,6 +1,6 @@
 <script lang="ts">
   import ClipboardPaste from '@lucide/svelte/icons/clipboard-paste';
-  import { onDestroy, tick, untrack } from 'svelte';
+  import { onDestroy, onMount, tick, untrack } from 'svelte';
   import { save } from '@tauri-apps/plugin-dialog';
   import { fileWrite } from '$lib/api/system';
   import { safeFileName } from '$lib/util/file-name';
@@ -85,6 +85,8 @@
     besideProject?: Project | null;
     /** The element that files from the desktop are held over: it lights up, and takes them. */
     filesOver?: string | null;
+    /** Whether its side has the focus: the keys are then the diagram's as it is shown. */
+    focused?: boolean;
   }
 
   let {
@@ -99,6 +101,7 @@
     reveal = null,
     besideProject = null,
     filesOver = null,
+    focused = false,
   }: Props = $props();
 
   /** Whether what is dragged is elements this map takes: its own, or those of the project beside. */
@@ -403,6 +406,13 @@
       select([id]);
       queueMicrotask(() => bringIntoView(id));
     });
+  });
+
+  // The keys are the diagram's as it is shown, where its side has the focus and nothing in the window has it, as
+  // when a document is new, or the text that had it has given way: as the pages take them.
+  onMount(() => {
+    if (focused && (!document.activeElement || document.activeElement === document.body))
+      viewport?.focus({ preventScroll: true });
   });
 
   // ---- the pointer on elements ----

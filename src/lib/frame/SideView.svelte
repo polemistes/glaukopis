@@ -430,6 +430,7 @@
               onleave={project.tree().parent.get(at) ? up : undefined}
               reveal={active ? reveal : null}
               besideProject={other}
+              focused={active}
             />
           {:else}
             <MapText
