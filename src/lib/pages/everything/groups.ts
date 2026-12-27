@@ -724,6 +724,15 @@ function special(
     case 'borderSides':
     case 'borderDash':
       return nothingTo(!BORDERS.some((name) => look[name]));
+    // An image is printed in it only where it is said to be in one colour.
+    case 'ink':
+      return nothingTo(look.tone !== undefined && look.tone !== 'ink');
+    // It is the text of a box that is made smaller: of one with an image that is the caption.
+    case 'shrink': {
+      const box = taken.there?.box;
+      const isWords = ({ kind }: { kind: string }) => kind !== 'picture';
+      return nothingTo(isPictureBox(box) && !box?.things.some(isWords));
+    }
     // A box whose height is said is so high whatever is in it.
     case 'boxMost':
       return nothingTo(isHigh(look));

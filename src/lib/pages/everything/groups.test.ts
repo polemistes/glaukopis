@@ -740,6 +740,12 @@ describe('everything about one thing', () => {
     // One that is not placed says no height: as much of the page as its text takes.
     expect(of({}).sort()).toEqual([...columns, ...border].sort());
     expect(of({ columns: 2, border: '#000000', height: 90 })).toEqual(['boxMost']);
+    // An image has no text to make smaller but its caption.
+    const picture = { ...thing(), kind: 'picture' as const, lines: undefined };
+    const image = { carries: 'figure', said: 'f' } as const;
+    const bordered = { columns: 2, border: '#000000' };
+    expect(of(bordered, { ...image, things: [picture] })).toEqual(['shrink']);
+    expect(of(bordered, { ...image, things: [picture, thing()] })).toEqual([]);
     // With nothing in it there is no line that it belongs to, nor one on each page that has the same.
     const two = { columns: 2, border: '#000000' };
     expect(of(two, { carries: 'nothing', said: undefined })).toEqual(['asContent', 'by']);
