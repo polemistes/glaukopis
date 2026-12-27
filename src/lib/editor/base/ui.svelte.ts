@@ -287,7 +287,7 @@ export interface EditorHooks {
   cite?: (view: EditorView, typed: boolean) => void;
   /** Has what holds the text keep the works that something pasted cites, and gives it back as it is. */
   keepsCited?: (slice: Slice) => Slice;
-  /** Asks for a picture, and puts a figure with it where the cursor is. */
+  /** Asks for a picture, and puts a figure with it where the cursor is: *Image* in the menu +, and its key. */
   picture?: (view: EditorView) => void;
   /** Whether the text holds tables and formulas: where it does not, they are not offered. */
   tablesAndFormulas?: boolean;

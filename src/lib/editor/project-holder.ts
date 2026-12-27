@@ -9,6 +9,7 @@ import type { TextHolder } from './holder';
 import { captionBegins } from '$lib/document/captions';
 import { kindBegins, kindKeysAt } from '$lib/document/kinds-said';
 import { kindKeysOf } from './base/kinds';
+import { showPictures } from '$lib/figures/images.svelte';
 import { topOf } from '$lib/figures/numbering.svelte';
 import { pictures } from '$lib/files/pictures.svelte';
 import { citationWrittenIn } from '$lib/references/copying';
@@ -72,6 +73,7 @@ function made(project: Project): TextHolder {
     // An image of a text of a project is one of the library's images.
     pictureFromFile: (path) => pictures.addFile(path),
     pictureFromBlob: (blob, name) => pictures.addBlob(blob, name),
+    showPictures: () => showPictures('library'),
     // What was said on the pages of a table, an image or a formula goes with it where it is moved.
     plugins: () => [thingsMoved(project)],
   };

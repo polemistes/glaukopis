@@ -446,8 +446,14 @@
     });
   }
 
-  /** Asks for a picture among the files, and puts a figure with it where the cursor is. */
+  /** Asks for a picture, and puts a figure with it where the cursor is: from the pane of images, which has a file of the computer too, or among the files. */
   async function picture(v: EditorView) {
+    if (holder.showPictures) {
+      holder.showPictures();
+      // The cursor stays where the image is to go.
+      v.focus();
+      return;
+    }
     const chosen = await choosePicture((path) => holder.pictureFromFile(path));
     if (!chosen || v.isDestroyed) return;
     insertFigure(chosen)(v.state, v.dispatch);

@@ -18,12 +18,13 @@ vi.mock(
 
 const { flushSync, mount, unmount } = await import('svelte');
 const { t } = await import('$lib/i18n');
+const { keysFor } = await import('$lib/shell/keys.svelte');
 const { Project } = await import('$lib/project/model/project.svelte');
 const { PROJECT } = await import('$lib/project/model/types');
 const { titleSchema } = await import('$lib/project/model/schema');
 const { titlePlugins } = await import('./plugins');
 const { menuState } = await import('$lib/ui/menu.svelte');
-const { editorUi } = await import('./base/ui.svelte');
+const { editorUi, hooksOf } = await import('./base/ui.svelte');
 const { ownKindsUi } = await import('./own-kinds.svelte');
 const { editorOf, shapeOf } = await import('./testing');
 const { default: WritingTools } = await import('./WritingTools.svelte');
@@ -78,6 +79,33 @@ describe('a kind of paragraph that is made from the menu', () => {
 });
 
 describe('the menu +', () => {
+  it('asks for an image as its key does, which stands beside it', () => {
+    const project = new Project(null);
+    project.begin('Book');
+    const asked: EditorView[] = [];
+    const hooks = {
+      undo: () => {},
+      redo: () => {},
+      picture: (v: EditorView) => void asked.push(v),
+    };
+    view = editorOf(['text: a|'], hooks);
+    hooksOf.set(view, hooks);
+    const rect = new DOMRect();
+    editorUi.selection = { view, empty: true, rect, marks: {}, kind: 'body' };
+    shown = mount(WritingTools, { target: document.body, props: { project } });
+    flushSync();
+    document.querySelector<HTMLElement>('[data-insert]')!.click();
+    const image = find(menuState.current!.items, t('editor-image')) as {
+      action: () => void;
+      shortcut: string;
+    };
+    expect(image.shortcut).toBe(keysFor('writing-picture'));
+    image.action();
+    const key = { key: 'p', ctrlKey: true, altKey: true, bubbles: true, cancelable: true };
+    view.dom.dispatchEvent(new KeyboardEvent('keydown', key));
+    expect(asked).toEqual([view, view]);
+  });
+
   it('puts a part after the element whose name the cursor is in, and has the rest grey there', () => {
     const project = new Project(null);
     project.begin('Book');

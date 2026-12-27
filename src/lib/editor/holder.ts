@@ -104,6 +104,11 @@ export interface TextHolder {
   pictureFromFile(path: string): Promise<FigureOf | null>;
   pictureFromBlob(blob: Blob, name: string): Promise<FigureOf | null>;
   /**
+   * Shows the images that one for its texts is chosen among, where it has a place for them: one asked for from
+   * the menu + or by the key is put in from there. Else one is asked for among the files of this computer.
+   */
+  showPictures?(): void;
+  /**
    * What the holder makes of what is pasted into one of its texts: the
    * text to put in, at once or when it has been made; nothing, where what
    * was pasted goes in as it is. Not there where the holder makes nothing

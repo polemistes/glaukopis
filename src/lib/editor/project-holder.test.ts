@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { picturesUi } from '$lib/figures/images.svelte';
 import { holderOf } from './project-holder';
 import { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
@@ -54,6 +55,14 @@ describe('a project as the holder of its texts', () => {
     expect(holder.languageOf(PROJECT)).toBe('nb');
     expect(holder.languageOf(null)).toBeNull();
     expect(holder.languageOf('nothing')).toBeNull();
+  });
+
+  it('has an image chosen in its pane of images, from the menu and by the key alike', () => {
+    const holder = holderOf(project().p);
+    picturesUi.wanted = null;
+    holder.showPictures!();
+    expect(picturesUi.wanted).toEqual({ scope: 'library' });
+    picturesUi.wanted = null;
   });
 
   it('gives text for the digit 0 where the type of the document is not known', () => {

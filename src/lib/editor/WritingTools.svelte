@@ -66,7 +66,6 @@
   import { languageName, newTextLanguage, t, TEXT_LANGUAGES } from '$lib/i18n';
   import { keysFor } from '$lib/shell/keys.svelte';
   import { fieldItems } from '$lib/figures/field-view.svelte';
-  import { showPictures } from '$lib/figures/images.svelte';
   import { documents } from '$lib/document/documents.svelte';
   import { insertPartItems } from '$lib/document/adding-parts';
   import { panes } from '$lib/sides/panes.svelte';
@@ -321,14 +320,9 @@
             {
               label: t('editor-image'),
               icon: Images,
+              shortcut: keysFor('writing-picture'),
               disabled: !body,
-              action: () => {
-                // Where there is no project, there is no pane of images: one is asked for among the files.
-                if (!project) return hooks?.picture?.(view);
-                // The cursor stays where the image is to go.
-                showPictures('library');
-                view.focus();
-              },
+              action: () => hooks?.picture?.(view),
             },
           ]
         : []),
