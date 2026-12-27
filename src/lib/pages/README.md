@@ -269,7 +269,9 @@ most in the first group, which has no name.
 **A place** (`Place`) is where what is said holds: here alone, from this page on, all boxes that a text runs
 through, within one element, or everywhere (`placesOf`). Of a page and a box on it that is this page
 alone, until more is chosen, unless no other page is of its design yet (`firstPlace`). One is shown as chosen; where a dial
-cannot be said there, the nearest where it can is used (`placeFor`).
+cannot be said there, the nearest where it can is used (`placeFor`). Where another is chosen, what was just said goes along to a
+wider one alone, which has all that the other has (`isWider`); else it stays, and what is said next holds at the one that was chosen
+(`Adjusting.choose`).
 
 A length is asked to be so much more than it would be, `{ by: 2 }`, or fixed as a number.
 

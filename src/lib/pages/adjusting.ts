@@ -364,6 +364,50 @@ const MARGINS: ReadonlySet<DialId> = new Set(['inner', 'outer', 'top', 'foot'] a
 export const keyOf = ({ at, element, of }: Place) =>
   at === 'within' ? element : at === 'on' ? at : (of ?? at);
 
+/** How much a place has, against others that what is taken can hold at; of an element, and of a text in several boxes, see `isWider`. */
+function reachOf({ at, of, alone }: Place): number {
+  if (alone) return 0;
+  switch (at) {
+    // Of a cell its row and its column have more.
+    case 'here':
+      return /^(row|column)-/.test(of ?? '') ? 1 : 0;
+    case 'after':
+    case 'on':
+      return 1;
+    case 'within':
+      return 2;
+    case 'again':
+      return 3;
+    default:
+      return of === undefined ? 4 : 3;
+  }
+}
+
+/**
+ * Whether a place has all that another has, and more: then what was just said there can come to hold here, and nothing
+ * that had it is without it. *Only here* is within *After …*, that within *In “…”*, and that within *Everywhere like
+ * this*; *This page* within *From here on*, that within *Every page like this*, and that within *All pages*. Of two
+ * elements the one that the other stands in is the wider. Where neither has all of the other, as an element and the pages
+ * from one on, neither is wider. `isIn` says whether an element stands in another.
+ */
+export function isWider(
+  to: Place,
+  than: Place,
+  isIn: (element: string, over: string) => boolean,
+): boolean {
+  // All boxes of a text have the one that is taken, and are of whatever pages.
+  if (than.at === 'through') return false;
+  if (to.at === 'through') return reachOf(than) === 0;
+  const both = [to.at, than.at];
+  if (both.includes('within') && both.includes('on')) return false;
+  if (to.at === 'within' && than.at === 'within')
+    return to.element !== than.element && isIn(than.element, to.element);
+  // From a page on it is on all pages that have it, of whatever design.
+  if (than.at === 'on' && to.at === 'everywhere' && to.of !== undefined && to.of !== than.of)
+    return false;
+  return reachOf(to) > reachOf(than);
+}
+
 /** What an adjustment of what is taken is made at. */
 export type Target = Pick<Adjustment, 'on' | 'from' | 'to' | 'box' | 'drawn'> & { element: string };
 

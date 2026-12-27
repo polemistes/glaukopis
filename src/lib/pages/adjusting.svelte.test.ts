@@ -395,6 +395,36 @@ describe('asking, fixing and letting go', () => {
   });
 });
 
+describe('holding elsewhere', () => {
+  it('goes along to a wider place, and stays where it was said as a narrower one is chosen', async () => {
+    const { project, take, to, paragraph, settled, all, row } = await setUp();
+    await take(paragraph);
+    const [a, b] = [text('size', { by: 0.5 }), text('size', { by: 1 })];
+    // From fewer to more, and no longer where it was.
+    to('In “The tides”');
+    row.ask(1);
+    to('In “Part One”');
+    expect(all()).toEqual({ part: a });
+    to('Everywhere like this');
+    expect(all()).toEqual({ everywhere: a });
+    // From more to fewer nothing is taken from the rest, and what is said next is of the fewer.
+    to('In “The tides”');
+    await settled();
+    expect([all(), row.said]).toEqual([{ everywhere: a }, false]);
+    row.ask(1);
+    row.ask(1);
+    expect(all()).toEqual({ everywhere: a, tides: b });
+    to('Only here');
+    expect(all()).toEqual({ everywhere: a, tides: b });
+    // Each is taken back by itself.
+    project.undo();
+    project.undo();
+    expect(all()).toEqual({ everywhere: a });
+    project.undo();
+    expect(all()).toEqual({ part: a });
+  });
+});
+
 describe('a table', () => {
   it('has its width and those of its columns in one adjustment, whichever of its cells was taken', async () => {
     const { project, tides, adjusting, taking, take, to, settled, all, row } = await setUp();

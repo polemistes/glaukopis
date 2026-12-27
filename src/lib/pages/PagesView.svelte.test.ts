@@ -1226,8 +1226,12 @@ describe('the panel beside the pages', () => {
     closeMenu();
     flushSync();
     expect(holds().dataset.holds).toBe(core.element);
-    expect(project.designSaid(PROJECT)).toEqual({});
-    expect(project.withinSaid(core.element)).toEqual({ 'styles/text/size': { by: 0.5 } });
+    // What was said of all stays, and what is said now is of that element.
+    const size = { 'styles/text/size': { by: 0.5 } };
+    expect([project.designSaid(PROJECT), project.withinSaid(core.element)]).toEqual([size, {}]);
+    press(more(target, 'size'));
+    expect(project.designSaid(PROJECT)).toEqual(size);
+    expect(project.withinSaid(core.element)).toEqual(size);
   });
 
   it('what is taken is followed where it moves as it is adjusted there, and not where one scrolls', async () => {

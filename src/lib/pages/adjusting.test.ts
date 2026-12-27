@@ -11,6 +11,7 @@ import {
   firstPlace,
   fixed,
   isFixed,
+  isWider,
   keyOf,
   lengthRead,
   madeOf,
@@ -445,6 +446,56 @@ describe('where it can hold', () => {
     const title = page({ design: 'title', from: undefined });
     expect(first({ ...only, map: page({ design: 'title' }) })).toBe('Every page like this');
     expect(first({ ...onPage({}), map: title })).toBe('Every page like this');
+  });
+
+  it('is wider where it has all that another has, and more; and of two that each have some of their own neither is', () => {
+    const isIn = (one: string, over: string) => p.pathTo(one).includes(over);
+    const at = (at: Place['at'], more: Partial<Place> = {}): Place => ({
+      ...{ at, element: PROJECT, name: '' },
+      ...more,
+    });
+    const chains = {
+      'a paragraph': [
+        at('here'),
+        at('after', { of: 'styles/text-after-quote' }),
+        at('within', { element: tides }),
+        at('within', { element: part }),
+        at('everywhere'),
+      ],
+      'a box': [
+        at('here'),
+        at('on', { of: 'opening' }),
+        at('everywhere', { of: 'opening' }),
+        at('everywhere'),
+      ],
+      'a page laid by hand': [
+        at('everywhere', { of: 'page-a', alone: true }),
+        at('on', { of: 'text' }),
+        at('again'),
+        at('everywhere'),
+      ],
+      'a page of an element': [
+        at('here'),
+        at('within', { element: tides }),
+        at('everywhere', { of: 'opening' }),
+      ],
+      'a cell': [at('here', { of: 'cell-1-2' }), at('here', { of: 'row-1' })],
+      'a box of a text in several': [at('here'), at('through', { element: tides })],
+    };
+    for (const [what, chain] of Object.entries(chains))
+      chain.forEach((one, i) =>
+        chain.forEach((other, j) =>
+          expect(isWider(one, other, isIn), `${what}: ${i} than ${j}`).toBe(i > j),
+        ),
+      );
+    const neither: [Place, Place][] = [
+      [at('on', { of: 'text' }), at('within', { element: part })],
+      [at('on', { of: 'text' }), at('everywhere', { of: 'opening' })],
+      [at('through', { element: tides }), at('everywhere')],
+      [at('here', { of: 'row-1' }), at('here', { of: 'column-2' })],
+    ];
+    for (const [one, other] of neither)
+      expect([isWider(one, other, isIn), isWider(other, one, isIn)]).toEqual([false, false]);
   });
 
   it('of a box is from this page on where pages before have it, and another box is there then', () => {

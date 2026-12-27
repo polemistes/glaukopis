@@ -1482,9 +1482,9 @@ several paragraphs it is of the one the cursor is in, and what you say **Only he
   that stand after such; or **Everywhere like this**, which is
   **All images**, **All tables** or **All equations** of those, and
   **All pages** of a page. A box has more to choose from (see *A box on many pages*).
-  What you have just adjusted goes along when you choose
-  another. What Glaukopis makes, as an entry in the contents, is adjusted in an
-  element or everywhere, and not alone.
+  What you have just adjusted goes along when you choose one that has more, as from **Only here** to **In “The
+  tides”**. When you choose one that has less it stays, and what you adjust next holds there. What
+  Glaukopis makes, as an entry in the contents, is adjusted in an element or everywhere, and not alone.
 
 Each of these is undone with **Ctrl+Z** and done again with **Ctrl+Shift+Z**.
 

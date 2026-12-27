@@ -7,7 +7,7 @@
  * taken stays taken (`Taking`).
  *
  * What was said since something was taken is remembered, so that it can go
- * along where another place to hold is chosen. It is known by what stands in
+ * along where a wider place to hold is chosen. It is known by what stands in
  * the project and not by what was pressed: where it was undone meanwhile, or
  * another has said otherwise, nothing goes along.
  *
@@ -45,6 +45,7 @@ import {
   isFixed,
   isOfDesign,
   isSaid,
+  isWider,
   keepersOf,
   keyOf,
   lookOf,
@@ -501,9 +502,10 @@ export class Adjusting {
   }
 
   /**
-   * Has it hold elsewhere: what was said since it was taken goes along, and
-   * where it was said stands what stood there before. What was said earlier
-   * stays where it is.
+   * Has it hold elsewhere. To a wider place (`isWider`) what was said since it
+   * was taken goes along, and where it was said stands what stood there
+   * before; to any other nothing goes, and what is said next holds there. What
+   * was said earlier stays where it is.
    */
   choose(to: Place) {
     const from = this.place;
@@ -511,7 +513,8 @@ export class Adjusting {
     if (this.#now?.page?.laid?.noneLike && this.#now.alone && (to.at === 'again' || to.at === 'on'))
       return void this.#onAllLikeIt();
     if (this.#chooseOfBox(from, to)) return this.#choose(keyOf(to));
-    const goes = this.dials.flatMap((dial) => {
+    const isIn = (one: string, over: string) => this.#project.pathTo(one).includes(over);
+    const goes = (isWider(to, from, isIn) ? this.dials : []).flatMap((dial) => {
       const since = this.#sinceNow().get(dial.id);
       if (since?.place !== keyOf(from)) return [];
       const said = since.states.get(sign(this.#saying(from, dial)));
@@ -597,7 +600,8 @@ export class Adjusting {
       this.#since = { takes: -1, dials: new Map() };
       return true;
     }
-    if (from.at !== 'on' || to.at !== 'everywhere') return false;
+    // On the first of its pages it is from there on as it is on all, and what was said goes along as any other.
+    if (from.at !== 'on' || to.at !== 'everywhere' || !now.on?.begins) return false;
     this.change(() => fromTheStart(project, at, box.name));
     return true;
   }
