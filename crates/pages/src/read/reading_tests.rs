@@ -312,6 +312,14 @@ fn headings_have_their_numbers_and_words_point_to_them() {
     leads_back(&doc, &Design::plain(), &read);
     // Where headings have no numbers, what points to one has its name.
     assert_eq!(printed(&read_plain(&doc))[3], "See Third, Third, Third, Before all and [?].");
+    // So also where they are to have numbers and nothing is written as these, or a word alone.
+    for sign in ["", "@part"] {
+        let mut design = numbered_headings();
+        design.styles.entry("heading-2".into()).or_default().insert("sign".into(), sign.into());
+        let read = read_in(&doc, &design, "chicago-author-date");
+        assert_eq!(printed(&read)[3], "See Third, Third, Third, Before all and [?].", "{sign:?}");
+        assert_eq!(read.said.len(), 1, "{:?}", read.said);
+    }
 }
 
 /// A book that has parts, with what stands beside them: elements that are set as a level or an other part, what stands

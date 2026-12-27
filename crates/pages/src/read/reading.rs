@@ -2725,7 +2725,11 @@ impl<'a> Reader<'a> {
                 let words = words.clone();
                 self.made(ready, &words, &under.look, here);
             }
-            Some(Target::Element { number: Some(written), .. }) if form != RefForm::Name => {
+            // A level may be written so that it has no number, by nothing or by a word alone: then it is its name that tells
+            // which is meant.
+            Some(Target::Element { number: Some(written), .. })
+                if form != RefForm::Name && !written.number.is_empty() =>
+            {
                 let words = if form == RefForm::Number { &written.number } else { &written.called };
                 let words = words.clone();
                 self.made(ready, &words, &under.look, here);
