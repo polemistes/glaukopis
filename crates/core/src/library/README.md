@@ -38,7 +38,8 @@ with it (`writes`), and gives the file with its references.
   `refresh` first, which reads the file again where it differs from what was last read.
 - **Nothing that could not be read is lost.** What the file holds besides entries, and what
   could not be understood, is written back as it stood. A file not in UTF-8 is copied aside
-  first.
+  first. Where the files cannot be read again, as while their disk is away, what is held
+  stays as it was (`load`).
 - All or nothing: an import that fails halfway adds no entry, and a merge that is refused keeps
   both.
 - Whatever is written goes through `save`, `save_collections` or `save_files`. They count the

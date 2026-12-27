@@ -150,24 +150,41 @@ impl Library {
         &self.file
     }
 
+    /// Reads the files of the library. What is held stays as it was until all of
+    /// them are read: where one cannot be, as while the disk they lie on is away,
+    /// nothing is taken for gone, which the next change would write over them.
     fn load(&mut self) -> Result<()> {
-        self.entries.clear();
-        self.warnings.clear();
-        let mut needs_saving = false;
-
+        // As the file was before it was read: one written meanwhile is read again.
+        let stamp = stamp_of(&self.file);
         let text = match fs::read(&self.file) {
-            Ok(bytes) => match String::from_utf8(bytes) {
-                Ok(text) => text,
-                Err(e) => self.read_in_part(e)?,
-            },
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+            Ok(bytes) => Some(bytes),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => None,
+            Err(e) => return Err(e).context(|| tr!("io-reading", path = &self.file)),
+        };
+        let (collections, collections_aside, missing) = Collections::load(&self.collections_file)?;
+        self.damaged.collections |= collections_aside.is_some();
+        self.missing.collections |= missing;
+        let (files, files_aside, missing) = Files::load(&self.files_file)?;
+        self.damaged.files |= files_aside.is_some();
+        self.missing.files |= missing;
+        let mut unread = None;
+        let text = match text.map(String::from_utf8) {
+            Some(Ok(text)) => text,
+            Some(Err(e)) => {
+                let (text, said) = self.read_in_part(e)?;
+                unread = Some(said);
+                text
+            }
+            None => {
                 self.missing.references = true;
                 String::new()
             }
-            Err(e) => return Err(e).context(|| tr!("io-reading", path = &self.file)),
         };
-        self.stamp = stamp_of(&self.file);
 
+        self.entries.clear();
+        self.warnings = unread.into_iter().collect();
+        self.stamp = stamp;
+        let mut needs_saving = false;
         let mut parsed = bib::parse(&text);
         for w in &parsed.warnings {
             self.warnings.push(tr!("core-library-line", line = w.line, message = &w.message));
@@ -202,12 +219,11 @@ impl Library {
             self.entries.push(entry);
         }
         self.reindex();
-        let (collections, aside, missing) = Collections::load(&self.collections_file)?;
         self.collections = collections;
-        self.damaged.collections |= aside.is_some();
-        self.missing.collections |= missing;
-        self.warnings.extend(aside.map(|a| a.message()));
-        self.load_files()?;
+        self.warnings.extend(collections_aside.map(|a| a.message()));
+        self.files = files;
+        self.warnings.extend(files_aside.map(|a| a.message()));
+        self.enter_unknown_files();
 
         if needs_saving {
             self.save()?;
@@ -219,34 +235,26 @@ impl Library {
     /// A library file with bytes that are not UTF-8, as an editor that
     /// saves in Latin-1 writes them: read with those bytes as U+FFFD, which
     /// the next save writes. The file as it was is kept beside it, and the
-    /// writer is told where.
-    fn read_in_part(&mut self, e: std::string::FromUtf8Error) -> Result<String> {
+    /// writer is told where, in the words given with what was read.
+    fn read_in_part(&mut self, e: std::string::FromUtf8Error) -> Result<(String, String)> {
         let cause = e.utf8_error().to_string();
         let aside = sidefile::copy_aside(&self.file, &cause)?;
         let (path, name) = (self.file.clone(), aside.file_name().unwrap_or_default().to_string_lossy().into_owned());
         let said = move || tr!("core-library-not-utf8", path = &path, aside = &name);
         self.damaged.references = true;
-        self.warnings.push(said());
+        let words = said();
         notices::tell(said);
-        Ok(String::from_utf8_lossy(e.as_bytes()).into_owned())
+        Ok((String::from_utf8_lossy(e.as_bytes()).into_owned(), words))
     }
 
-    /// Reads the record of the files, and enters what the store has that it
-    /// lacks. A record that cannot be read is set aside, not written over,
-    /// and said to be.
-    fn load_files(&mut self) -> Result<()> {
-        let (files, aside, missing) = Files::load(&self.files_file)?;
-        self.files = files;
-        self.damaged.files |= aside.is_some();
-        self.missing.files |= missing;
-        self.warnings.extend(aside.map(|a| a.message()));
+    /// Enters into the record of the files what the store has that it lacks.
+    fn enter_unknown_files(&mut self) {
         if self.files.reconcile(&self.dir) {
             self.files_dirty = true;
             // The store held files the record did not know of: what the
             // record says of them now is made of their names on this disk.
             self.damaged.files = true;
         }
-        Ok(())
     }
 
     fn reindex(&mut self) {
@@ -2312,6 +2320,27 @@ mod tests {
             reopened.get(&e.id).unwrap().get("author"),
             Some("van Beethoven, Ludwig and {British Museum} and King, Jr., Martin Luther")
         );
+    }
+
+    /// The disk that the library lies on falls out for a moment and comes back as it was.
+    #[test]
+    fn a_file_that_cannot_be_read_for_a_moment_empties_nothing() {
+        let (_tmp, mut lib) = library();
+        for n in 1..=3 {
+            lib.add(&draft(&format!("@book{{b{n}, title={{Book {n}}}, date={{199{n}}}}}"))).unwrap();
+        }
+        let there = lib.file().to_owned();
+        let away = there.with_file_name("away.bib");
+        fs::rename(&there, &away).unwrap();
+        fs::create_dir(&there).unwrap();
+        assert!(lib.refresh().is_err());
+        assert_eq!(lib.len(), 3, "what was read before stands");
+        assert!(lib.add(&draft("@book{b4, title={Book 4}, date={1994}}")).is_err(), "nothing is written meanwhile");
+
+        fs::remove_dir(&there).unwrap();
+        fs::rename(&away, &there).unwrap();
+        lib.add(&draft("@book{b4, title={Book 4}, date={1994}}")).unwrap();
+        assert_eq!(Library::open_at(lib.dir()).unwrap().len(), 4);
     }
 
     #[test]
