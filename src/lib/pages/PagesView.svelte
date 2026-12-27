@@ -41,6 +41,7 @@
   import { sayDesignIn } from '$lib/document/designs';
   import { t } from '$lib/i18n';
   import type { PagesLeft } from '$lib/api/pages';
+  import { RECORD } from '$lib/project/model/origins';
   import { isMade } from '$lib/project/model/spots';
   import { sideWidth } from '$lib/sides/layout';
   import { panes } from '$lib/sides/panes.svelte';
@@ -715,7 +716,8 @@
   /** Elements made in a box that prints the name of what it contains, which would have their first words twice. */
   const headed = new Set<string>();
   writing.leaves = (element) => {
-    if (!headed.has(element)) project.transact(() => nameByWords(project, element));
+    // It is no step of undo: that takes back what was written, and with the first letter of it the element and its name.
+    if (!headed.has(element)) project.transact(() => nameByWords(project, element), RECORD);
   };
 
   /** Whether a way leads to a text, or to the words that are marked in one. */

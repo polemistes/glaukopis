@@ -573,7 +573,7 @@ describe('a box that has no text', () => {
     ...{ x: 160, y: 40, width: 30, height: 60, things: [] },
   };
   it('is written in: an element is made in Boxes with the first letter, and named by its first words when it is left', async () => {
-    const { click, target, project, cursor, settled, type, panel, key } = await setUp([box]);
+    const { click, target, project, cursor, settled, type, panel, key, text } = await setUp([box]);
     const made = () => project.tree().children.get(project.boxesOf(PROJECT) ?? '') ?? [];
     await click(1, 170, 60);
     await click(1, 170, 60);
@@ -596,8 +596,22 @@ describe('a box that has no text', () => {
     expect(cursor()).toEqual([1, 165, 40]);
     await type('h, the sea, and all that is in it');
     expect(project.node(id)?.title).toBe('');
+    // The name is no step of undo, however long one waits: what was undone before can be redone, and the first then takes
+    // back what was written last.
+    const all = 'Oh, the sea, and all that is in it';
+    project.checkpoint();
+    await type(' of it');
+    project.undo();
+    project.checkpoint();
     await key('Escape');
     expect([project.node(id)?.title, panel().at(-1)]).toEqual(['Oh, the sea, and all', 'Text box']);
+    expect(project.canRedo).toBe(true);
+    project.redo();
+    expect(text(id)).toEqual([`${all} of it`]);
+    project.undo();
+    expect(text(id)).toEqual([all]);
+    project.undo();
+    expect(text(id)).not.toEqual([all]);
   });
 
   it('has what is written in it once where it prints the name of what it contains: that gets no name', async () => {
