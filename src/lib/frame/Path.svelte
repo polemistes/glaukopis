@@ -33,6 +33,7 @@
   import { t } from '$lib/i18n';
   import { projects } from '$lib/projects/projects.svelte';
   import { openContextMenu, openMenu, type MenuItem } from '$lib/ui/menu.svelte';
+  import { notifyError } from '$lib/ui/toast.svelte';
   import { tooltip } from '$lib/ui/tooltip';
   import type { Project } from '$lib/project/model/project.svelte';
   import { PROJECT } from '$lib/project/model/types';
@@ -196,12 +197,22 @@
     return project.node(at)?.title ?? '';
   }
 
-  function beginRename() {
-    renaming = nameNow();
+  function beginRename(name = nameNow()) {
+    renaming = name;
     void tick().then(() => {
       field?.focus();
       field?.select();
     });
+  }
+
+  /** The project is renamed; a name that will not do is said to be so, and stands in the field yet, to be mended. */
+  async function renameTo(name: string) {
+    try {
+      await renameProject(info, name);
+    } catch (error) {
+      notifyError(t('home-failed'), error);
+      if (at === PROJECT && renaming === null) beginRename(name);
+    }
   }
 
   /**
@@ -215,7 +226,7 @@
     if (!keep || written === null) return;
     const name = written.replace(/\s+/g, ' ').trim();
     if (!name || name === nameNow()) return;
-    if (at === PROJECT) void renameProject(info, name);
+    if (at === PROJECT) void renameTo(name);
     else {
       project.checkpoint();
       project.setTitle(at, name);
@@ -229,7 +240,7 @@
     const asked = pathRenaming.asked;
     if (!asked || asked.count <= seen) return;
     seen = asked.count;
-    if (asked.side === side) untrack(beginRename);
+    if (asked.side === side) untrack(() => beginRename());
   });
 
   function menuOfLast(event: MouseEvent) {
