@@ -18,7 +18,7 @@
 import * as Y from 'yjs';
 import { figureWidth, flow, saysOf, stand, tableWidth } from './schema';
 import type { CiteItem, Numbering, Side } from '$lib/api/text';
-import { factsOf, NUMBERINGS, renamed, type BasedKind } from './families';
+import { baseOf, factsOf, NUMBERINGS, renamed, type BasedKind } from './families';
 import { asksOf, joinedOutline, outlineOf } from './outline';
 import type {
   InlineField,
@@ -486,6 +486,17 @@ export function readBasedKinds(map: Y.Map<unknown> | undefined): BasedKind[] {
 }
 
 /**
+ * Whether a text holds a break of a kind of the writer's own, by the map the
+ * project keeps those in: its facts are told without them, and it is not
+ * empty, though they may say so.
+ */
+export function holdsOwnBreak(facts: BodyFacts, kinds: Y.Map<unknown> | undefined): boolean {
+  if (!facts.uses.length) return false;
+  const own = readBasedKinds(kinds);
+  return facts.uses.some((id) => baseOf(id, own) === 'break');
+}
+
+/**
  * The kind of paragraph a text begins in when a kind is given: the kind as
  * it is now named; `text` for nothing, and for a kind of words only, which
  * no paragraph is of. `own` are the kinds of the writer's own.
@@ -666,7 +677,7 @@ export function bodyFacts(blocks: Block[]): BodyFacts {
   let placedNotes = 0;
   /** What the notes say. */
   let noted = '';
-  /** Figures, formulas, tables, fields and breaks: what is part of a document without being words. */
+  /** Figures, formulas, tables, fields, reference marks and breaks: what is part of a document without being words. */
   let set = 0;
   const setOff: SetOff[] = [];
   const targets = new Map<string, string>();
@@ -704,7 +715,8 @@ export function bodyFacts(blocks: Block[]): BodyFacts {
             words: afterCount(inlines, at),
             before: inlineText(inlines.slice(0, at)).replace(/\s+/g, ' ').trimStart(),
           });
-      } else if (i.kind === 'citation') {
+      } else if (i.kind === 'refmark') set++;
+      else if (i.kind === 'citation') {
         for (const item of i.items) if (!cited.includes(item.id)) cited.push(item.id);
       } else if (i.kind === 'footnote') {
         notes++;
@@ -719,6 +731,8 @@ export function bodyFacts(blocks: Block[]): BodyFacts {
   };
   const visitParagraph = (p: ParagraphBlock) => {
     use(p.name);
+    // It has no words, and prints its sign.
+    if (p.name === 'break') set++;
     visitInlines(p.content);
   };
   const visit = (list: Block[]) => {

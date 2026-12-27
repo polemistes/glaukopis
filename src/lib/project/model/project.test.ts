@@ -663,6 +663,17 @@ describe('undo takes in the whole of a change', () => {
     expect(p.heldType('mine')).toBeTruthy();
   });
 
+  it('an element is not empty where all its text is a break, of the catalogue or of the writer`s own', () => {
+    const { p, root } = project();
+    const stars = p.createPassageKind({ name: 'Stars', family: 'paragraph', basedOn: 'break' })!;
+    const empty = (kind: string) => {
+      const id = p.addChild(root, { title: 'A' })!;
+      p.transact(() => fillBody(p.fragment(id, 'body')!, '', kind, p.passageKinds));
+      return p.node(id)!.empty;
+    };
+    expect([empty('quote'), empty('break'), empty(stars)]).toEqual([true, false, false]);
+  });
+
   it('an element removed and undone has its comments again', () => {
     const { p, root } = project();
     p.setMe({ id: 'robert', name: 'Robert' });

@@ -43,7 +43,7 @@ import type {
   TableCell,
 } from '$lib/api/text';
 import { captioned, captionedOf, captionKind, type Captioned } from '$lib/project/model/captions';
-import { groupingOf, KIND_FACTS, type BasedKind } from '$lib/project/model/families';
+import { baseOf, groupingOf, KIND_FACTS, type BasedKind } from '$lib/project/model/families';
 import type { Numbering } from '$lib/api/text';
 import {
   escapeCodeLine,
@@ -167,8 +167,11 @@ function makeParagraph(
   };
 }
 
+/** Whether a kind is a break, which has no words and prints its sign: that of the catalogue, or one of the writer's own. */
+const isBreak = (kind: string, ctx: TextContext) => baseOf(kind, ctx.own) === 'break';
+
 /** Whether a paragraph holds anything: an empty one is not written, as Org has none, but for a break. */
-const holds = (p: ParagraphBlock) => p.content.length > 0 || p.name === 'break';
+const holds = (p: ParagraphBlock, ctx: TextContext) => p.content.length > 0 || isBreak(p.name, ctx);
 
 // ---- writing ----
 
@@ -200,7 +203,7 @@ function formOf(
   | { t: 'block'; form: Form; name: string; kindAttr: string | null } {
   if (kind === 'text') return { t: 'text' };
   if (SD.has(kind)) return { t: 'sd' };
-  if (kind === 'break') return { t: 'break' };
+  if (isBreak(kind, ctx)) return { t: 'break' };
   if (LIST.has(kind)) return { t: 'list' };
   if (kind === 'headword' || kind === 'gloss') return { t: 'glossary' };
   if (kind === 'line') return { t: 'block', form: 'verse', name: 'VERSE', kindAttr: null };
@@ -309,7 +312,7 @@ function proseBlockLines(
   const out: string[] = [];
   let firstReal = true;
   for (const p of ps) {
-    if (!holds(p)) continue;
+    if (!holds(p, ctx)) continue;
     // The first paragraph's new run is said of the block.
     const isNew = !isSD(p) && firstReal ? null : p.new ? true : null;
     if (!isSD(p)) firstReal = false;
@@ -328,7 +331,7 @@ function verseLines(ps: ParagraphBlock[], ctx: TextContext, blockLang: string | 
   let last: ParagraphBlock | null = null;
   let firstReal = true;
   for (const p of ps) {
-    if (!holds(p)) continue;
+    if (!holds(p, ctx)) continue;
     const isNew = !isSD(p) && firstReal ? null : p.new ? true : null;
     if (!isSD(p)) firstReal = false;
     const said = attrLine(paragraphSaid(p, { lang: !blockLang, indent: true, isNew }));
@@ -347,7 +350,7 @@ function verseLines(ps: ParagraphBlock[], ctx: TextContext, blockLang: string | 
 function srcLines(ps: ParagraphBlock[]): string[] | null {
   const out: string[] = [];
   for (const p of ps) {
-    if (!holds(p)) continue;
+    if (!p.content.length) continue;
     if (p.indent || p.short) return null;
     const content = normalInlines(p.content);
     if (content.length !== 1 || content[0].kind !== 'text') return null;
@@ -368,7 +371,7 @@ function listLines(ps: ParagraphBlock[], ctx: TextContext): string[] {
   const out: string[] = [];
   const counters: number[] = [];
   ps.forEach((p, k) => {
-    if (!holds(p)) return;
+    if (!holds(p, ctx)) return;
     out.push(
       ...attrLine(
         paragraphSaid(p, {
@@ -419,7 +422,7 @@ function glossaryLines(ps: ParagraphBlock[], ctx: TextContext): string[] {
   let k = 0;
   while (k < ps.length) {
     const p = ps[k];
-    if (!holds(p)) {
+    if (!holds(p, ctx)) {
       k++;
       continue;
     }
@@ -432,7 +435,7 @@ function glossaryLines(ps: ParagraphBlock[], ctx: TextContext): string[] {
       glosses = [];
     } else glosses = [];
     while (k < ps.length && ps[k].name === 'gloss') glosses.push(ps[k++]);
-    glosses = glosses.filter(holds);
+    glosses = glosses.filter((g) => holds(g, ctx));
     // The first gloss goes on the headword's line, unless something is said of it.
     const first = glosses[0] && !said(glosses[0]).length ? glosses.shift()! : null;
     const gloss = first ? words(first) : [];
@@ -456,7 +459,7 @@ const STAND: readonly string[] = ['left', 'center', 'right'];
 const isPlainCaption = (b: Block | undefined, of: Captioned): b is ParagraphBlock =>
   b?.kind === 'paragraph' &&
   b.name === captionKind(of) &&
-  holds(b) &&
+  b.content.length > 0 &&
   !settingsKey(b) &&
   !b.indent &&
   !b.new &&
@@ -495,7 +498,7 @@ function equationLines(e: EquationBlock): string[] {
 /** The cell of a simple table as one line; null where it would not be one. */
 function simpleCell(cell: TableCell, ctx: TextContext): string | null {
   if (cell.colspan !== 1 || cell.rowspan !== 1) return null;
-  const ps = cell.content.filter((b) => b.kind !== 'paragraph' || holds(b));
+  const ps = cell.content.filter((b) => b.kind !== 'paragraph' || holds(b, ctx));
   if (!ps.length) return '';
   if (ps.length !== 1 || ps[0].kind !== 'paragraph') return null;
   const p = ps[0];
@@ -570,16 +573,18 @@ function tableLines(t: TableBlock, ctx: TextContext): string[] {
 function checked(lines: string[], ps: ParagraphBlock[], ctx: TextContext): string[] | null {
   const plain = (q: ParagraphBlock[]) =>
     stableJson(
-      q.filter(holds).map((p) => ({
-        ...p,
-        content: normalInlines(p.content),
-        numbering: undefined,
-        every: undefined,
-        side: undefined,
-        only: undefined,
-        from: undefined,
-        new: undefined,
-      })),
+      q
+        .filter((p) => holds(p, ctx))
+        .map((p) => ({
+          ...p,
+          content: normalInlines(p.content),
+          numbering: undefined,
+          every: undefined,
+          side: undefined,
+          only: undefined,
+          from: undefined,
+          new: undefined,
+        })),
     );
   const back = readBody(lines, ctx).filter((b): b is ParagraphBlock => b.kind === 'paragraph');
   return plain(back) === plain(ps) ? lines : null;
@@ -654,6 +659,7 @@ function unitLines(
           lines: [
             ...attrLine([
               ...outer,
+              ['kind', p.name === 'break' ? undefined : (ctx.ownName(p.name) ?? p.name)],
               ...paragraphSaid(p, { lang: false, indent: true, isNew: p.new ? true : null }),
             ]),
             '-----',
@@ -661,7 +667,10 @@ function unitLines(
           after: null,
         };
       return unitLines(
-        { t: 'block', form: 'generic', name: 'break', kindAttr: null, kind: 'break', ps: [p] },
+        {
+          ...{ t: 'block', form: 'generic', name: ctx.ownName(p.name) ?? p.name },
+          ...{ kindAttr: null, kind: p.name, ps: [p] },
+        },
         ctx,
         before,
         outer,
@@ -676,7 +685,7 @@ function unitLines(
       };
     }
     case 'block': {
-      const real = u.ps.filter((p) => !isSD(p) && holds(p));
+      const real = u.ps.filter((p) => !isSD(p) && holds(p, ctx));
       const first = real[0];
       const inferred = !!(
         first &&
@@ -685,7 +694,7 @@ function unitLines(
         before.settings === settingsKey(first)
       );
       const firstNew = first ? (!!first.new === inferred ? null : !!first.new) : null;
-      const langs = u.ps.filter(holds).map(wholeLang);
+      const langs = u.ps.filter((p) => holds(p, ctx)).map(wholeLang);
       const blockLang = langs.length && langs.every((l) => l && l === langs[0]) ? langs[0] : null;
       const said = attrLine([
         ...outer,
@@ -724,7 +733,10 @@ function stretchLines(
   ctx: TextContext,
   before: Before | null,
 ): { items: string[][]; after: Before | null } {
-  const units = unitsOf(ps.filter(holds), ctx);
+  const units = unitsOf(
+    ps.filter((p) => holds(p, ctx)),
+    ctx,
+  );
   const key = settingsKey(ps[0]);
   if (!units.length) return { items: [], after: before };
   if (!key) {
@@ -1406,7 +1418,8 @@ export function readBody(lines: readonly string[], ctx: TextContext): Block[] {
     }
 
     if (construct && /^-{5,}\s*$/.test(t)) {
-      const p = sayOn(makeParagraph([], 'break'), pending.said, {
+      const own = str(pending.said.get('kind'));
+      const p = sayOn(makeParagraph([], own ? ctx.kindOf(own) : 'break'), pending.said, {
         stretch: true,
         lang: false,
         indent: true,

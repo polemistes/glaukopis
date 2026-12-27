@@ -758,6 +758,14 @@ describe('the Org form of a text', () => {
     );
   });
 
+  it('writes a break of a kind of the writer`s own, which has no words either', () => {
+    const paragraphKinds: PassageKindRecord[] = [
+      { id: 'k9', name: 'Stars', family: 'paragraph', basedOn: 'break', order: 'a' },
+    ];
+    const blocks = [p([t('One')]), p([], 'k9'), p([t('Two')])];
+    expect(readBlocks(writeBlocks(blocks, { paragraphKinds }), { paragraphKinds })).toEqual(blocks);
+  });
+
   it('has the headings of a table whose cells span as they were', () => {
     const cell = (words: Inline[], more = {}) => ({
       content: [p(words)] as Block[],

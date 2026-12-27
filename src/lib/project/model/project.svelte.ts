@@ -83,7 +83,15 @@ import {
 import { Copying } from './copying';
 import { REQUIRED, requiredOtherwise, type CompositionChanges, type Required } from './composition';
 import { migrate, needsMigration } from './migrate';
-import { BodyReading, inlineText, readBody, readTitle, titleHtml, type BodyFacts } from './text';
+import {
+  BodyReading,
+  holdsOwnBreak,
+  inlineText,
+  readBody,
+  readTitle,
+  titleHtml,
+  type BodyFacts,
+} from './text';
 import type { Block } from '$lib/api/text';
 import { isOfMarks } from './table-parts';
 import { buildTree, pathTo, viewOf, type FlatNode, type Tree } from './tree';
@@ -1206,7 +1214,7 @@ export class Project {
       timeline: readRecord<TimelineSettings>(n.get('timeline')),
       title: inlineText(title).trim(),
       titleHtml: titleHtml(title),
-      empty: facts.empty,
+      empty: facts.empty && !holdsOwnBreak(facts, this.doc.getMap('passageKinds')),
       words: facts.words,
       cited: facts.cited,
       notes: facts.notes,

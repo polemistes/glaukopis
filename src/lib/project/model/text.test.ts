@@ -267,6 +267,13 @@ describe('what a text says of itself', () => {
     expect(bodyFacts([pagebreak()]).words).toBe(0);
   });
 
+  it('nor is one of a break that is a paragraph, which prints its sign, or of a reference mark', () => {
+    expect(bodyFacts([paragraph([], 'break')]).empty).toBe(false);
+    expect(bodyFacts([paragraph([{ kind: 'refmark', label: '3:16' }])]).empty).toBe(false);
+    expect(bodyFacts([paragraph([], 'break')]).words).toBe(0);
+    expect(bodyFacts([paragraph([], 'quote')]).empty).toBe(true);
+  });
+
   it('a text is filled in the kind of paragraph an element begins in', () => {
     const doc = new Y.Doc();
     const own = [
