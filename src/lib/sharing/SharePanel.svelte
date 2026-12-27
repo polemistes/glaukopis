@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import Check from '@lucide/svelte/icons/check';
   import Copy from '@lucide/svelte/icons/copy';
   import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
@@ -101,21 +102,32 @@
 
   async function refresh() {
     if (!shared.shared) return;
+    const shown = fresh;
     try {
-      room = await sharingRoom(projectId);
+      const told = await sharingRoom(projectId);
+      room = told;
       roomProblem = null;
+      // A code that was used up, or can be used no more, is not one to send.
+      if (shown && fresh?.id === shown.id) {
+        const now = told.invitations.find((i) => i.id === shown.id);
+        fresh = now?.open ? { ...now, code: shown.code } : null;
+      }
     } catch (error) {
       // The connection hears of it too, and tells the user why the sharing has ended.
       if (isBackendError(error) && FINAL.includes(error.kind)) connection?.retry();
-      roomProblem = describeError(error) ?? null;
+      // Who was here when it was last told is not known to be here now.
+      room = null;
+      roomProblem = describeError(error) ?? t('sharing-unreachable');
     }
   }
 
+  const connected = $derived(connection?.status === 'connected');
   $effect(() => {
     if (!shared.shared) return;
-    // Again when someone comes or goes.
+    // Again when someone comes or goes, oneself too, and when the server does.
     void shared.others.length;
-    void refresh();
+    void connected;
+    untrack(() => void refresh());
   });
 
   function invitationText(code: string): string {
