@@ -18,7 +18,9 @@
 
 import { receiving } from '$lib/projects/changes/inbox';
 import { documentOf } from '$lib/projects/changes/document-of';
+import { t } from '$lib/i18n';
 import { settings } from '$lib/state/settings.svelte';
+import { notifyError } from '$lib/ui/toast.svelte';
 import { filesIntoLibrary } from './to-library';
 import { treeKeptNowhere, type SnippetTree } from './tree/snippets.svelte';
 
@@ -30,7 +32,9 @@ import { treeKeptNowhere, type SnippetTree } from './tree/snippets.svelte';
  * and never where there is nothing: for a folder that is made for what
  * comes. Gives the ids of the documents, in the order of the things. A
  * thing whose files could not be put among the library's is not made a
- * document, which is said where the files are put, and to `left`.
+ * document, which is said where the files are put, and to `left`. One that
+ * cannot be written stops no other: that is said, or thrown where nothing
+ * was made.
  */
 export async function documentsOf(
   take: (tree: SnippetTree) => readonly string[] | Promise<readonly string[]>,
@@ -46,14 +50,21 @@ export async function documentsOf(
     const into =
       typeof folder === 'function' ? await folder() : folder === undefined ? receiving() : folder;
     const made: string[] = [];
+    const failed: unknown[] = [];
     for (const id of tops) {
       if (!(await filesIntoLibrary(tree, [id]))) {
         left?.(id);
         continue;
       }
-      // Not a copy of anything: the tree it was made in is no document.
-      made.push(await documentOf(tree.project, id, { folder: into, quiet: true, came: null }));
+      try {
+        // Not a copy of anything: the tree it was made in is no document.
+        made.push(await documentOf(tree.project, id, { folder: into, quiet: true, came: null }));
+      } catch (error) {
+        failed.push(error);
+      }
     }
+    if (failed.length && !made.length) throw failed[0];
+    if (failed.length) notifyError(t('notebook-files-not-taken'), failed[0]);
     return made;
   } finally {
     await tree.close();

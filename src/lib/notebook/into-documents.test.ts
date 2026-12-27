@@ -3,6 +3,7 @@ import type { ProjectInfo } from '$lib/api/projects';
 import { closedHere, openHere } from '$lib/projects/elsewhere';
 import { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
+import type { SnippetTree } from './tree/snippets.svelte';
 
 const api = vi.hoisted(() => ({
   projects: {
@@ -32,6 +33,7 @@ vi.mock('$lib/state/settings.svelte', () => ({
 vi.mock('./to-library', () => ({ filesIntoLibrary: api.filesIntoLibrary }));
 
 const { documentsOf } = await import('./into-documents');
+const { toasts } = await import('$lib/ui/toast.svelte');
 
 /** The elements under an element, by name, with all under them. */
 function branch(p: Project, id: string = PROJECT): string[] {
@@ -114,6 +116,21 @@ describe('what is taken in', () => {
     ).toEqual([]);
     expect(asked).toHaveLength(1);
     expect(left).toHaveBeenCalledTimes(1);
+  });
+
+  it('goes on past one that cannot be written, and says so; where none could be, that is thrown', async () => {
+    const three = (tree: SnippetTree) =>
+      ['One', 'Two', 'Three'].map((name) => tree.addTextSnippet({ name }));
+    const make = api.projects.create.getMockImplementation()!;
+    api.projects.create
+      .mockImplementationOnce(make)
+      .mockRejectedValueOnce(new Error('no disk'))
+      .mockImplementationOnce(make);
+    expect(await documentsOf(three)).toHaveLength(2);
+    expect(asked.map((one) => one.name)).toEqual(['One', 'Three']);
+    expect(toasts.list.at(-1)).toMatchObject({ kind: 'error', detail: 'no disk' });
+    api.projects.create.mockRejectedValue(new Error('no disk'));
+    await expect(documentsOf(three)).rejects.toThrow('no disk');
   });
 
   it('asks for a folder that is made for what comes once there is something to make, and never for nothing', async () => {
