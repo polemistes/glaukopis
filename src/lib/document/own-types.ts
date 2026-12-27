@@ -36,6 +36,7 @@ import type { Project } from '$lib/project/model/project.svelte';
 import { namedInBoxes } from '$lib/project/model/changing/in-boxes';
 import { documentWord } from '$lib/i18n';
 import { partOf } from '$lib/project/model/parts';
+import { subtree } from '$lib/project/model/tree';
 import { elementOf } from './boxes';
 import { savedChoices } from './choices';
 import { asStep } from './design-paths';
@@ -94,34 +95,39 @@ const GENERATED: ReadonlySet<string> = new Set<GeneratedPart>([
 
 /**
  * The other parts a document can be saved as a type with (sketch 36): those it
- * has, in the order they stand directly under it, and after them those its type
- * has and it has not. `order` is the same with `body` where its text begins, the
- * first element that is a level or no part at all. `is` is what the core told
- * each element is.
+ * has, in the order they stand, and after them those its type has and it has
+ * not. It has one wherever it stands, under a chapter too, and though it is not
+ * printed for the moment: the document holds the type afterwards, and an element
+ * set as a part that is gone would be set as nothing. `order` is the same with
+ * `body` where its text begins, the first element right under it that is a level
+ * or no part at all. `is` is what the core told each element is.
  */
 export function partsForType(
   project: Project,
   at: string,
   is: Readonly<Record<string, string>>,
 ): { parts: PartOffered[]; order: string[] } {
-  const { levels, others, called } = levelsAt(project, at);
+  const { levels, others, called, has } = levelsAt(project, at);
   const isLevel = (id: string) => levels.some((level) => level.id === id);
   const order: string[] = standsText(project, at) ? ['body'] : [];
-  for (const child of project.tree(at).children.get(at) ?? []) {
-    const node = project.node(child);
-    if (!node || node.excluded) continue;
-    const what = is[child];
-    const one = what && !isLevel(what) ? what : 'body';
-    if (!order.includes(one)) order.push(one);
+  const tree = project.tree(at);
+  for (const id of subtree(tree, at).slice(1)) {
+    const node = project.node(id);
+    if (!node) continue;
+    // The core tells nothing of what is not printed.
+    const what = is[id] ?? (node.as && has(node.as) ? node.as : undefined);
+    if (what && !isLevel(what)) order.push(what);
+    else if (!node.excluded && tree.parent.get(id) === at) order.push('body');
   }
-  const had = order.filter((id) => id !== 'body');
+  const stands = [...new Set(order)];
+  const had = stands.filter((id) => id !== 'body');
   const parts = [
     ...had.map((id) => ({ id, called: called(id), has: true })),
     ...others
       .filter(({ id }) => !had.includes(id))
       .map(({ id, called }) => ({ id, called, has: false })),
   ];
-  return { parts, order: [...order, ...parts.filter((p) => !p.has).map((p) => p.id)] };
+  return { parts, order: [...stands, ...parts.filter((p) => !p.has).map((p) => p.id)] };
 }
 
 /** What a type lists of the parts it is saved with, in their order, and the notes where it had them. */

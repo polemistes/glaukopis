@@ -110,6 +110,7 @@ const { documents } = await import('./documents.svelte');
 const { designOf } = await import('./designs');
 const { chooseType } = await import('./held-types.svelte');
 const { newForBox } = await import('./boxes');
+const { levelsAt } = await import('./levels');
 const { changedOption } = await import('./choices');
 const { choicesOf, designNow, newChoice, newOption, sayChoice } = await import('./held-choices');
 const {
@@ -391,5 +392,27 @@ describe('a type of the writer’s own (step 22 of the typesetting)', () => {
     ]);
     expect(made.design?.others).toEqual(['contents', 'preface']);
     expect(made.contents).toEqual([{ part: 'contents' }, { part: 'body' }, { kind: 'preface' }]);
+  });
+
+  it('has the parts that stand under a chapter, and those that are not printed: the document keeps them', async () => {
+    const { p } = await aManuscript();
+    p.sayDesign(PROJECT, { levels: ['chapter'], others: ['preface', 'k3x9', 'afterword'] });
+    const one = p.addChild(PROJECT, { title: 'One' })!;
+    const exercises = p.addChild(one, { title: 'Exercises' })!;
+    const after = p.addChild(PROJECT, { title: 'After' })!;
+    p.setAs([exercises], 'k3x9');
+    p.setAs([after], 'afterword');
+    p.setExcluded(after, true);
+    const { parts, order } = partsForType(p, PROJECT, { [one]: 'chapter', [exercises]: 'k3x9' });
+    expect(parts.map(({ id, has }) => [id, has])).toEqual([
+      ['k3x9', true],
+      ['afterword', true],
+      ['preface', false],
+    ]);
+    expect(order).toEqual(['body', 'k3x9', 'afterword', 'preface']);
+    const checked = order.filter((id) => !parts.some((part) => part.id === id && !part.has));
+    await saveOwnType(p, PROJECT, 'Textbook', undefined, checked);
+    const { has } = levelsAt(p, PROJECT);
+    expect(['k3x9', 'afterword', 'preface'].map(has)).toEqual([true, true, false]);
   });
 });
