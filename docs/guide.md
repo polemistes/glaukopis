@@ -5325,12 +5325,12 @@ rest.
 The timeline has an **axis**: the dates of the world, or **units of your
 own** for an invented one — years, days, cycles, whatever you call them — in
 which times are numbers: `Year 12`, `Day 3`, or just `12`. Choose the axis
-under the lanes: it is set on the element in view, and holds for everything
+in the window of the lanes: it is set on the element in view, and holds for everything
 under it that sets none.
 
 Scroll with Shift or drag the timeline to move along it; Ctrl with the
 wheel, or the buttons, change the scale. A click chooses an element; a
-double click opens **When it is** for it; the right button gives its menu,
+double click opens **Time stamp** for it; the right button gives its menu,
 in which **Write its text** opens it in the text.
 
 Nothing moves by mistake: the arrows button among the controls, **Move by
@@ -5344,8 +5344,8 @@ is placed relative to another element is not dragged; it stands where it
 was solved.
 
 Press the name of a lane to fold its elements away and press it again to
-open them; its own span stays. A double click on the name opens **When it
-is** for the lane's element.
+open them; its own span stays. A double click on the name opens **Time
+stamp** for the lane's element.
 
 An element that says nothing of its time is not on the timeline, and a
 child's time need not lie within its parent's. When **Elements without a
@@ -7090,6 +7090,7 @@ finds a command by its name, and does it.
 | **Ctrl+Shift+R** | The references |
 | **Ctrl+Shift+P** | The images of the document |
 | **Ctrl+Shift+M** | The comments |
+| **Ctrl+Shift+T** | The loose citations |
 | **Ctrl+Alt+C** | A comment on the passage selected, or on the element |
 | **Ctrl+Shift+T** | The loose citations |
 | **Ctrl+Shift+H** | The history of the document |
