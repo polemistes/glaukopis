@@ -345,8 +345,14 @@
     transform-origin: center;
     user-select: none;
   }
+  /* The reason may hold a long path, which is broken rather than run out of the view. */
   .failed {
+    box-sizing: border-box;
+    max-width: 100%;
     margin: auto;
+    padding: 24px;
+    overflow-wrap: anywhere;
+    text-align: center;
     color: var(--ink-3);
     font-size: var(--text-sm);
   }

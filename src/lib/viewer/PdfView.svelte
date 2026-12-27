@@ -564,6 +564,7 @@
     justify-content: center;
     margin: 0;
     padding: 24px;
+    overflow-wrap: anywhere;
     color: var(--ink-3);
     font-size: var(--text-sm);
     text-align: center;
