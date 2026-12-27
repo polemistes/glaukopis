@@ -182,11 +182,21 @@ const caption = await app.exec(`const r = document.querySelector('[data-cursor]'
   } else check('the number of a page is in view', false);
 
   // --- while one writes, and in a narrow side ---
+  // Opened anew, so that no image has been read for the text yet.
+  await app.exec('location.reload();');
+  await sleep(1000);
+  await app.installErrorHook();
+  await drawn(app);
   const there = await wordAt(app, 'Paragraph1x3');
   await toText(app, there);
   await until('the text beside', () => app.exec(`return document.querySelectorAll('[data-side-key]').length === 2 && !!document.querySelector('.text-view .ProseMirror')`), 10000);
   await sleep(600);
   check('Go to the text leaves nothing taken', !(await takenNow(app)));
+  const [at, high, image] = await app.exec(
+    `const s = document.querySelector('.text-view .scroller').getBoundingClientRect(); const r = document.getSelection().getRangeAt(0).getBoundingClientRect();
+     return [r.top - s.top, s.height, document.querySelector('.text-view .figure img')?.naturalWidth];`,
+  );
+  check('and the word stays in the middle of the text as the image over it comes', image > 0 && Math.abs(at - high / 2) < 2, `${at} of ${high}`);
   await clickInto(app, await wordAt(app, 'Paragraph2x1'));
   b = await takenNow(app);
   await app.screenshot('taking-narrow');

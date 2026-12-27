@@ -285,12 +285,20 @@
     if (!id || untrack(() => reveal)) return;
     await tick();
     const section = scroller?.querySelector(`[data-section="${id}"]`);
-    if (!scroller || !section || !column) return;
-    holdPlace(scroller, column, () => {
+    if (!section) return;
+    hold(() => {
       heldUntil = performance.now() + 400;
       toTop(section);
       atTop = id;
     });
+  }
+
+  /** Lets go of the place that is held, where one is. */
+  let letPlaceGo = () => {};
+  /** Goes to a place, and holds it there: the images over it may come only after it, and would push it out of view. */
+  function hold(bring: () => void) {
+    letPlaceGo();
+    if (scroller && column) letPlaceGo = holdPlace(scroller, column, bring);
   }
 
   /**
@@ -309,6 +317,7 @@
   /** From the outline: the element, at the top of the view, unfolded where it was folded away. */
   export async function goTo(id: string) {
     if (folding.reveal(tree, id)) await tick();
+    letPlaceGo();
     heldUntil = performance.now() + 400;
     toTop(scroller?.querySelector(`[data-section="${id}"]`));
     atTop = id;
@@ -1013,16 +1022,20 @@
     const view = await editorFor(id, part);
     if (!view || view.isDestroyed || !scroller) return;
     if (to === null) {
-      const block = view.dom.children[blockNumber(spot)] ?? view.dom;
-      toTop(block);
+      hold(() => toTop(view.dom.children[blockNumber(spot)] ?? view.dom));
       return;
     }
     if (!selectPlace(view, spot.steps, spot.at, to)) return;
     const { top, bottom } = view.coordsAtPos(view.state.selection.from);
     const box = scroller.getBoundingClientRect();
     const margin = Math.min(80, box.height / 4);
-    if (top < box.top + margin || bottom > box.bottom - margin)
-      scroller.scrollTop += top - (box.top + box.height / 2);
+    const isSeen = top >= box.top + margin && bottom <= box.bottom - margin;
+    const under = isSeen ? top - box.top : box.height / 2;
+    hold(() => {
+      if (view.isDestroyed || !scroller) return;
+      const now = view.coordsAtPos(view.state.selection.from).top;
+      scroller.scrollTop += now - scroller.getBoundingClientRect().top - under;
+    });
   }
 
   /** The number of the block a place is in, among those of its element. */
