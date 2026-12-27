@@ -305,7 +305,7 @@ wider one alone, which has all that the other has (`isWider`); else it stays, an
 
 **The document has the size and the margins of its pages**, as a page has them (`dialOfAll` in `everything/groups.ts`): they are said
 in the design that all pages are based on, or, where none of those of the document has them from there, as in a poster that
-lies, in each that they have them from. What a page of another design says of itself stands.
+lies, in each that they have them from. *Landscape* turns each as it is. What a page of another design says of itself stands.
 
 A length is asked to be so much more than it would be, `{ by: 2 }`, or fixed as a number.
 

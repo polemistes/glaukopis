@@ -263,7 +263,7 @@ export const GROUPS: Readonly<Record<Kind, readonly In[]>> = {
     group('fonts', 'fonts'),
     group(
       'pages',
-      'paper pageWidth pageHeight inner outer top foot single firstLeft boundRight usesPage usesThen',
+      'paper lying pageWidth pageHeight inner outer top foot single firstLeft boundRight usesPage usesThen',
     ),
     set('notes'),
     set('contents'),
@@ -324,7 +324,7 @@ export const settingName = (id: string, kind?: Kind) => t(messageOf(id, kind));
 /** Where the settings of the columns of a page are, which are those of the box of its text. */
 const OF_COLUMNS = 'boxes/text/';
 /** What a page has of its size and its margins, which is said of all pages of the document too. */
-const OF_ALL_PAGES = new Set('paper pageWidth pageHeight inner outer top foot'.split(' '));
+const OF_ALL_PAGES = new Set('paper lying pageWidth pageHeight inner outer top foot'.split(' '));
 /** What is said of the whole document though a page is taken. */
 const OF_WHOLE = ['single'];
 const IN_COLUMNS = new Set(SETS.columns.split(' '));
@@ -617,8 +617,7 @@ function special(
     }
     case 'lying': {
       const { width, height } = look as Record<string, number>;
-      const sides = [Math.min(width, height), Math.max(width, height)];
-      return { value: width > height, spread: (lies) => (lies ? [sides[1], sides[0]] : sides) };
+      return { value: width > height, spread: (lies) => turnedTo(lies === true, width, height) };
     }
     case 'notesAt': {
       const there = typeof look['boxes/notes'] === 'string';
@@ -876,6 +875,10 @@ function edgeAt(id: string, { told }: Taken, look: Record<string, unknown>): Edg
   };
 }
 
+/** The two sides of a page that is to lie, or to stand. */
+const turnedTo = (lies: boolean, ...sides: number[]): number[] =>
+  sides.sort((a, b) => (lies ? b - a : a - b));
+
 /** A setting that does nothing as things are now, and is grey. */
 const nothingTo = (is: boolean): Partial<Dial> => (is ? { off: true } : {});
 /** The colours of a border: of all of it, and of each side by itself. */
@@ -996,12 +999,17 @@ function dialOfAll(setting: Setting, taken: Taken, about: About): Dial | null {
   const ofPage = Object.fromEntries(names.map((name, i) => [name, look[paths[i][0]]]));
   const dial = dialFrom(setting, { ...taken, told: { look: ofPage, named } as AllTold }, about);
   if (!dial) return null;
-  const each = (value: unknown) => dial.spread?.(value) ?? names.map(() => value);
+  const each = (value: unknown, path: string): readonly unknown[] => {
+    if (setting.id !== 'lying') return dial.spread?.(value) ?? names.map(() => value);
+    // Each is turned as it is, where they are not all of one size.
+    const sides = names.map((name) => look[path.replace(/[^/]+$/, name)] ?? ofPage[name]);
+    return turnedTo(value === true, ...(sides as number[]));
+  };
   return {
     ...dial,
     here: [],
     paths: paths.flat(),
-    spread: (value) => paths.flatMap((some, i) => some.map(() => each(value)[i])),
+    spread: (value) => paths.flatMap((some, i) => some.map((path) => each(value, path)[i])),
   };
 }
 

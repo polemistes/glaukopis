@@ -382,11 +382,17 @@ describe('everything about one thing', () => {
     const pages = groupsOf(usual, about).find(({ id }) => id === 'pages')!;
     // By the names that they have of a page, and in the same order.
     const names = (kind: 'page' | 'document') => {
-      const has = Object.keys(margins).concat('paper', 'pageWidth', 'pageHeight', 'single');
+      const has = Object.keys(margins).concat(
+        'paper',
+        'lying',
+        'pageWidth',
+        'pageHeight',
+        'single',
+      );
       const settings = GROUPS[kind].find((group) => group.includes('paper'))!;
       return settings.filter((id) => has.includes(id)).map((id) => settingName(id, kind));
     };
-    expect(pages.dials.slice(0, 8).map(({ name }) => name)).toEqual(names('page'));
+    expect(pages.dials.slice(0, 9).map(({ name }) => name)).toEqual(names('page'));
     expect(names('document')).toEqual(names('page'));
     expect(pages.told).toBe('A5');
     expect(dial(usual, 'outer').value).toBe(50);
@@ -410,9 +416,25 @@ describe('everything about one thing', () => {
       'pages/lying/height': 419.5276,
     });
     // What is folded is as wide as its panels, and says nothing of a width.
+    // All of them lie, or stand: each is turned as it is.
+    expect(dial(usual, 'lying').value).toBe(false);
+    expect(saidAt(usual, 'lying', true)[1]).toEqual({
+      'pages/text/width': 595.28,
+      'pages/text/height': 419.53,
+    });
+    const two = of({
+      ...{ 'pages/lying/width': 300, 'pages/lying/height': 200 },
+      ...{ 'pages/more/width': 100, 'pages/more/height': 150 },
+    });
+    expect(dial(two, 'lying').value).toBe(true);
+    expect(saidAt(two, 'lying', false)[1]).toEqual({
+      ...{ 'pages/lying/width': 200, 'pages/lying/height': 300 },
+      ...{ 'pages/more/width': 100, 'pages/more/height': 150 },
+    });
     const folded = of({ 'pages/fold/height': 595.28, ...sides });
     const has = dials(folded).map(({ id }) => id);
     expect([has.includes('pageHeight'), has.includes('pageWidth'), has.includes('paper')]).toEqual([
+    expect(has).not.toContain('lying');
       true,
       false,
       false,

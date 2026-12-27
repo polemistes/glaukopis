@@ -1744,7 +1744,7 @@ where the font has one width, as all that come with Glaukopis have.
   stay round where the lines differ: the one goes over into the other in the corner, and a line that is dashed is
   whole there. A box that is cut to a shape has one line about it, as is said of all sides.
 - **A page** has its size and its margins, its columns, its ground and the grid its lines
-  stand on. **Page size**, **Width**, **Height** and the margins stand under **Pages** in the panel too when nothing is
+  stand on. **Page size**, **Landscape**, **Width**, **Height** and the margins stand under **Pages** in the panel too when nothing is
   selected, and are there those of the whole document. A page that says otherwise of itself, as one where a chapter
   opens or one you have made larger, keeps what it says. Where its design is another than that of the other pages, as of those that
   a chapter opens with, you choose between **Every page of “Opening”** and **All pages**.
