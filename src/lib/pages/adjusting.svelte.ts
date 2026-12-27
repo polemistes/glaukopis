@@ -111,7 +111,14 @@ import { newId } from '$lib/util/id';
 import { placedFrom, placeOf } from './moving/sizing';
 import type { Pages } from './pages.svelte';
 import type { Taking } from './taking.svelte';
-import { keptOf, saidOf, sayOfAll, type BoxesOfText, type Kept } from './through/all-boxes';
+import {
+  eachOnce,
+  keptOf,
+  saidOf,
+  sayOfAll,
+  type BoxesOfText,
+  type Kept,
+} from './through/all-boxes';
 import type { About } from './told';
 import { optionChanged } from './choosing/changing.svelte';
 import { facedBy } from './sides';
@@ -199,6 +206,15 @@ const FROM_SIDES = {
   ...{ inner: 'fromInner', outer: 'fromOuter', top: 'fromTop', foot: 'fromFoot' },
 } as const;
 
+/**
+ * How large a box is and where it stands: of all boxes that a text runs through less and more are asked of each, from what
+ * it has itself, and another edge that they are placed from leaves each where it is. A number that is written goes for all.
+ */
+const OF_EACH: ReadonlySet<DialId> = new Set([
+  ...['boxWidth', 'boxHeight', 'from', ...Object.values(FROM_SIDES)],
+  ...['boxMost', 'order', 'textOrder', 'turn'],
+]);
+
 const NOTHING: Saying = { said: {} };
 const sign = (saying: Saying) => JSON.stringify(saying);
 const without = (said: Record<string, unknown>, names: readonly string[]) =>
@@ -251,9 +267,8 @@ export class Adjusting {
     return this.#asTaken(way, this.#taking.look);
   });
   /** What is known of something by the way to it, with how it is. */
-  #asTaken(way: Way, told: Taken['told']): Taken {
+  #asTaken(way: Way, told: Taken['told'], map = this.#taking.maps.get(way.page)): Taken {
     const page = this.#pages.pages[way.page - 1];
-    const map = this.#taking.maps.get(way.page);
     const there = map && page ? thereOn(way, map, page)[0] : undefined;
     const box = fromWay(way) === 'box' ? there?.box : undefined;
     const drawn = drawnOf(this.#project, box);
@@ -504,6 +519,7 @@ export class Adjusting {
     if (this.#all.length) return this.#askAll(way, of);
     const { dial, place, before } = this.#where(of);
     if (!place || isChosen(dial)) return;
+    if (this.#isOfEach(dial, place)) return this.#askEach(way, dial, place);
     if (way < 0 && !canLess(dial, place, this.#now?.told)) return;
     const around = this.#askedIn();
     const line = this.#lineNow(around);
@@ -536,6 +552,10 @@ export class Adjusting {
     // Where it may be nothing, that is said as any other.
     if (to === null ? dial.none === undefined : !this.#can(dial, place, to)) return false;
     if (this.#turnOver(dial, to)) return true;
+    if (dial.id === 'from' && this.#isOfEach(dial, place)) {
+      this.#sayOfEach(dial, place, (one) => ({ to, saying: fixed(one, place, to) }));
+      return true;
+    }
     // The words of a line are kept where they stand, and nowhere else.
     const since = dial.of === 'spaces' ? null : { to };
     this.#say(dial, place, fixed(dial, place, to), since, dial.of === 'spaces' ? undefined : to);
@@ -563,6 +583,78 @@ export class Adjusting {
     const said = this.#turned(dial, to, this.#now);
     if (said) this.sayOfBox(said);
     return !!said;
+  }
+
+  // ---- all boxes that a text runs through, each by how it is ----
+
+  /** Whether a dial is said of each of the boxes of a text by how that is itself, and not the same of all. */
+  readonly #isOfEach = ({ id }: Dial, { at }: Place) => at === 'through' && OF_EACH.has(id);
+
+  /** Asks for less, or for more, of each box of a text than it has itself. Where one of them cannot have that, nothing is asked. */
+  #askEach(way: -1 | 1, of: Dial, place: Place) {
+    this.#sayOfEach(of, place, (dial, { now }, before) => {
+      const to = rounded(((dial.value as number | null) ?? dial.from ?? 0) + way * dial.step);
+      const can = way < 0 ? canLess(dial, place, now.told) : within(dial, to);
+      return can ? { to, saying: asked(dial, place, before, way) } : null;
+    });
+  }
+
+  /**
+   * Says something of each box that the text of the box that is taken runs through: what `say` makes of its dial, of how it is
+   * and of what is said of it already, all in one step of undo. How each is, is asked first: one time after another.
+   */
+  #sayOfEach(
+    of: Dial,
+    place: Place,
+    say: (dial: Dial, one: One, before: Saying) => { to: unknown; saying: Saying } | null,
+  ) {
+    const { takes } = this.#taking;
+    this.#line = this.#line
+      .then(async () => {
+        const taken = this.#takenBox();
+        const all = (await this.#eachThrough()).flatMap(({ box, one }) => {
+          const dial = one.dials.find((dial) => dial.id === of.id);
+          if (!dial) return [];
+          const names = withParts(namesAt(dial, place));
+          const said = say(dial, one, { said: saidOf(this.#project, this.#at, box, names) });
+          return [{ box, one, dial, said }];
+        });
+        if (takes !== this.#taking.takes || !all.every(({ said }) => said)) return;
+        this.change(() => {
+          for (const { box, one, dial, said } of all) {
+            const { to, saying } = said!;
+            const turned = this.#turned(dial, to, one.now);
+            const says = [{ dial, saying }, ...this.#goesWith(dial, place, to, one)];
+            if (turned) sayOfAll(this.#project, this.#at, [box], turned);
+            else this.#writeThrough([box], place, says);
+          }
+        });
+        this.#choose(keyOf(place));
+        this.#sinceNow().delete(of.id);
+        const own = all.find(({ box }) => box.page === taken?.page && box.name === taken.name);
+        this.#ahead = own?.said
+          ? { dial: of.id, value: own.said.to, said: this.#project.pagesChanged }
+          : null;
+      })
+      .catch((error) => console.warn('the boxes of a text were not changed', error));
+  }
+  #line: Promise<void> = Promise.resolve();
+
+  /** The boxes that the text of the box that is taken runs through, each as if it were taken by itself. */
+  async #eachThrough(): Promise<{ box: Kept; one: OneOfAll }[]> {
+    const boxes = eachOnce(this.#allThrough());
+    await this.#pages.maps(boxes.map(({ page }) => page));
+    const all = await Promise.all(
+      boxes.map(async (box) => {
+        const { page, name } = box;
+        const told = await this.#pages.all({ page, box: name });
+        const way: Way = { page, box: { name, nth: 0 } };
+        const one = this.#oneOf(this.#asTaken(way, told, this.#pages.mapNow(page)));
+        const dials = groupsOf(withNames(one.now, one.made), this.about);
+        return { box, one: { ...one, dials: dials.flatMap((of) => of.dials), place: undefined } };
+      }),
+    );
+    return all.filter(({ one }) => one.now.there?.box);
   }
 
   /** Asks for less, or for more, of each of several boxes than it has itself. Where one of them cannot have that, nothing is asked. */
@@ -1382,15 +1474,8 @@ export class Adjusting {
   /** Says of some dials at a place what is given, and nothing else of them. */
   #write(place: Place, says: readonly Say[], of: One | null = this.#one) {
     const project = this.#project;
-    // What says a length as a part of what it would be goes with it where it is fixed or let go of.
-    const namesOf = ({ dial, saying }: Say) => writtenNames(namesAt(dial, place), saying.said);
-    if (place.at === 'through') {
-      const said = says.flatMap((say) =>
-        namesOf(say).map((name) => [name, say.saying.said[name]] as const),
-      );
-      sayOfAll(project, this.#at, this.#allThrough(), Object.fromEntries(said));
-      return;
-    }
+    if (place.at === 'through') return this.#writeThrough(this.#allThrough(), place, says);
+    const namesOf = (say: Say) => this.#namesOf(place, say);
     const [ofDesign, all] = [true, false].map((of) =>
       says.filter(({ dial }) => isOfDesign(dial, place) === of),
     );
@@ -1410,6 +1495,18 @@ export class Adjusting {
       const other: Target = { on: 'paragraph', element, from: { steps, at: 0 } };
       this.#writeAt(other, this.#madeAt(other, this.#now?.map), all, all.flatMap(namesOf));
     }
+  }
+
+  /** The names that a dial is written by at a place: what says a length as a part of what it would be goes with it where it is fixed or let go of. */
+  readonly #namesOf = (place: Place, { dial, saying }: Say) =>
+    writtenNames(namesAt(dial, place), saying.said);
+
+  /** The same of some of the boxes that a text runs through. */
+  #writeThrough(boxes: readonly Kept[], place: Place, says: readonly Say[]) {
+    const said = says.flatMap((say) =>
+      this.#namesOf(place, say).map((name) => [name, say.saying.said[name]] as const),
+    );
+    sayOfAll(this.#project, this.#at, boxes, Object.fromEntries(said));
   }
 
   /** The same of one thing, by the names it is said by there, over what was adjusted of that. */

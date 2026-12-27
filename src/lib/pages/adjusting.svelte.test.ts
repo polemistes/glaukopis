@@ -44,6 +44,8 @@ const core = {
   paths: {} as Record<string, string>,
   /** The boxes that lie on it besides that of the text; and which of them have no room, by what they contain. */
   more: [] as MapBox[],
+  /** What is said of how large some of them are and where they stand, by their names; of any other the same is told of each. */
+  sides: {} as Record<string, Record<string, number>>,
   /** The design that the page is told to be of; where it is not told, no other is of its design yet. */
   laid: undefined as { design: string } | undefined,
   full: () => [] as string[],
@@ -52,6 +54,7 @@ const core = {
   /** Those who wait for the pages, while they are held back. */
   waits: null as (() => void)[] | null,
 };
+const OF_SIDES = { inner: null, outer: null, top: null, foot: null, width: null, height: null };
 const steps = [{ block: 0 }];
 /** What a length comes to that is said so, over what it is. */
 const over = (length: number, said: unknown): number =>
@@ -171,9 +174,11 @@ vi.mock('$lib/api/pages', () => ({
             inner: map().margins!.inner,
             width: 400,
             height: 600,
-            ...(asked.box ? { same: false } : {}),
+            ...(asked.box ? { same: false, from: 'margins' } : {}),
+            ...(asked.box && core.sides[asked.box] ? OF_SIDES : {}),
+            ...(asked.box ? core.sides[asked.box] : {}),
           },
-          paths: map().paths,
+          ...(asked.box ? {} : { paths: map().paths }),
         }
       : { look: { colours: { text: '#000000' } } },
   pagesStop: async () => {},
@@ -298,6 +303,7 @@ beforeEach(() => {
     found: null,
     things: null,
     more: [],
+    sides: {},
     laid: undefined,
     full: () => [],
     paths: {},
@@ -605,6 +611,101 @@ describe('where a box stands', () => {
     adjusting.fix(10, adjusting.dialOf('fromInner')!);
     adjusting.fix(null, adjusting.dialOf('fromOuter')!);
     expect(said()).toEqual([{ inner: 10, outer: null }]);
+  });
+});
+
+describe('where a box is placed from', () => {
+  it('leaves it where it is, and says how far it is from there, one step of undo, also for all pages afterwards', async () => {
+    const { project, tides, take, to, adjusting, settled } = await setUp();
+    const path = 'pages/text/boxes/head';
+    const head = { name: 'head', carries: 'element' as const, said: tides, path, things: [] };
+    core.more = [{ ...head, x: 60, y: 90, width: 100, height: 12 }];
+    const carries = { [`${path}/carries`]: { element: tides } };
+    sayDesignIn(project, PROJECT, carries);
+    await settled();
+    await take({ box: { name: 'head', nth: 0 } });
+    to('This page');
+    const said = () => project.adjustmentsOf(tides).map((one) => one.said);
+    adjusting.fix('page', adjusting.dialOf('from')!);
+    // From the edges, and no more from the margins, which are 50 of each side.
+    const sides = { inner: 60, top: 90, outer: 240, foot: 498 };
+    expect(said()).toEqual([{ from: 'page', ...sides }]);
+    to('All pages');
+    expect(said()).toEqual([]);
+    const all = Object.entries({ from: 'page', ...sides }).map(([name, so]) => [
+      `${path}/${name}`,
+      so,
+    ]);
+    expect(project.designSaid(PROJECT)).toEqual({ ...carries, ...Object.fromEntries(all) });
+    project.undo();
+    project.undo();
+    expect([said(), project.designSaid(PROJECT)]).toEqual([[], carries]);
+  });
+});
+
+describe('all boxes that a text runs through', () => {
+  /** Two boxes with one text, the one wider than the other and further from the inner margin; the first is taken. */
+  async function both() {
+    const set = await setUp();
+    const { project, tides, take, to, adjusting, settled } = set;
+    const carries = { element: tides };
+    const of = (box: string, inner: number, width: number) =>
+      project.adjust(PROJECT, {
+        on: 'box',
+        box,
+        drawn: true,
+        said: { carries, inner, top: 100, width },
+      });
+    of('b1', 0, 90);
+    of('b2', 100, 200);
+    const box = { carries: 'element' as const, said: tides, drawn: true, things: [] };
+    const at = (name: string, x: number, width: number) =>
+      ({ ...box, name, path: `pages/text/boxes/${name}`, x, y: 150, width, height: 12 }) as const;
+    core.more = [at('b1', 50, 90), at('b2', 150, 200)];
+    core.sides = {
+      b1: { inner: 0, top: 100, width: 90 },
+      b2: { inner: 100, top: 100, width: 200 },
+    };
+    await settled();
+    await take({ box: { name: 'b1', nth: 0 } });
+    adjusting.through = {
+      boxes: ['b1', 'b2'].map((name) => ({ page: 1, name, drawn: true })),
+    } as never;
+    to('All boxes of “The tides”');
+    const said = (name: string) =>
+      Object.fromEntries(project.adjustmentsOf(PROJECT).map(({ box, said }) => [box, said[name]]));
+    return { ...set, said };
+  }
+
+  it('are made wider and moved each from what it has itself, and a number that is written goes for all', async () => {
+    const { adjusting, project, settled, said } = await both();
+    const step = PT_PER.mm;
+    adjusting.ask(1, adjusting.dialOf('boxWidth')!);
+    adjusting.ask(1, adjusting.dialOf('boxWidth')!);
+    await settled();
+    expect(said('width')).toEqual({
+      ...{ b1: expect.closeTo(90 + 2 * step, 2), b2: expect.closeTo(200 + 2 * step, 2) },
+    });
+    adjusting.ask(-1, adjusting.dialOf('fromInner')!);
+    await settled();
+    expect(said('inner')).toEqual({
+      ...{ b1: expect.closeTo(-step, 2), b2: expect.closeTo(100 - step, 2) },
+    });
+    project.undo();
+    expect(said('inner')).toEqual({ b1: 0, b2: 100 });
+    adjusting.fix(30, adjusting.dialOf('fromInner')!);
+    expect(said('inner')).toEqual({ b1: 30, b2: 30 });
+  });
+
+  it('stay each where it is, placed from other edges', async () => {
+    const { adjusting, settled, said } = await both();
+    adjusting.fix('page', adjusting.dialOf('from')!);
+    await settled();
+    expect([said('from'), said('inner'), said('top')]).toEqual([
+      { b1: 'page', b2: 'page' },
+      { b1: 50, b2: 150 },
+      { b1: 150, b2: 150 },
+    ]);
   });
 });
 
