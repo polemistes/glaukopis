@@ -109,7 +109,8 @@
       node.style.height = `${Math.min(Math.max(node.scrollHeight + 2, 84), 320)}px`;
     };
     fit();
-    return { update: fit };
+    // Told before the words are in the field: it is measured when they are.
+    return { update: () => void tick().then(fit) };
   }
 </script>
 

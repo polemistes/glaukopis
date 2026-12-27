@@ -1,0 +1,70 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Draft } from '$lib/api/library';
+
+// Mounted and followed, so with the browser's Svelte.
+vi.mock(
+  'svelte',
+  // @ts-expect-error: the browser's Svelte, as a file, has no types of its own.
+  () => import('../../../node_modules/svelte/src/index-client.js'),
+);
+vi.mock(
+  'svelte/reactivity',
+  // @ts-expect-error: the same.
+  () => import('../../../node_modules/svelte/src/reactivity/index-client.js'),
+);
+
+const { flushSync, mount, tick, unmount } = await import('svelte');
+const { default: ReferenceForm } = await import('./ReferenceForm.svelte');
+
+const LONG = 'Concepts of the hero in archaic Greek poetry, in two lines';
+const book = (title: string, author = {}): Draft => ({
+  key: '',
+  type: 'book',
+  fields: { title },
+  names: { author: [{ family: 'King', given: 'Martin', ...author }] },
+});
+
+let shown: Record<string, unknown> | null = null;
+const props = $state<{ draft: Draft; onchange: () => void; keyError: string | null }>({
+  draft: book(''),
+  onchange: () => {},
+  keyError: null,
+});
+
+const settled = async () => {
+  flushSync();
+  await tick();
+  flushSync();
+};
+
+beforeEach(() => {
+  document.body.innerHTML = '';
+  // One line is as high as the field is at least; the long title takes two.
+  vi.spyOn(HTMLTextAreaElement.prototype, 'scrollHeight', 'get').mockImplementation(function (
+    this: HTMLTextAreaElement,
+  ) {
+    return this.value === LONG ? 49 : 28;
+  });
+  props.draft = book('The Singer of Tales');
+  props.keyError = null;
+  shown = mount(ReferenceForm, { target: document.body, props });
+});
+afterEach(() => {
+  if (shown) void unmount(shown);
+  shown = null;
+  vi.restoreAllMocks();
+});
+
+describe('the form of a reference', () => {
+  it('gives a field the room of its own words when another reference comes into it', async () => {
+    const title = document.querySelector<HTMLTextAreaElement>('[data-field="title"] textarea')!;
+    await settled();
+    expect(title.style.height).toBe('30px');
+    props.draft = book(LONG);
+    await settled();
+    expect(title.style.height).toBe('51px');
+    props.draft = book('The Singer of Tales');
+    await settled();
+    expect(title.style.height).toBe('30px');
+  });
+});

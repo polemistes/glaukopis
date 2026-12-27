@@ -163,7 +163,8 @@
       node.style.height = `${Math.min(node.scrollHeight + 2, 260)}px`;
     };
     fit();
-    return { update: fit };
+    // Told before the words are in the field: it is measured when they are.
+    return { update: () => void tick().then(fit) };
   }
 
   function dateProblem(value: string): string | null {

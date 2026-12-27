@@ -1,6 +1,6 @@
 <script lang="ts">
   import { open } from '@tauri-apps/plugin-dialog';
-  import { onMount, untrack } from 'svelte';
+  import { onMount, tick, untrack } from 'svelte';
   import Check from '@lucide/svelte/icons/check';
   import Code from '@lucide/svelte/icons/code';
   import Copy from '@lucide/svelte/icons/copy';
@@ -159,7 +159,8 @@
       node.style.height = `${Math.min(Math.max(node.scrollHeight + 2, 72), 360)}px`;
     };
     fit();
-    return { update: fit };
+    // Told before the words are in the field: it is measured when they are.
+    return { update: () => void tick().then(fit) };
   }
 
   // Save what is pending when the pane goes away.
