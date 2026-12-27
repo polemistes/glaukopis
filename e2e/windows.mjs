@@ -194,6 +194,8 @@ try {
   await toText(app);
   await app.switchTo(left);
   await app.click('.text-view .section .body');
+  // The cursor is there a moment after the press, and what is typed before that goes nowhere.
+  await app.waitFor('.text-view .ProseMirror-focused');
   await app.press('End');
   await app.keys(' The last of it.');
   await app.switchTo(first);
