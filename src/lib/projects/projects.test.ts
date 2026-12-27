@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import * as Y from 'yjs';
 import type { LoadedProject, ProjectInfo } from '$lib/api/projects';
-import { projectLoad, projectSaveState } from '$lib/api/projects';
+import { projectCreate, projectLoad, projectSaveState } from '$lib/api/projects';
 import { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
 
@@ -22,6 +22,7 @@ const titles = (p: Project) =>
 
 vi.mock('$lib/api/projects', async (original) => ({
   ...(await original<typeof import('$lib/api/projects')>()),
+  projectCreate: vi.fn(),
   projectLoad: vi.fn(async (id: string) => onDisk(id)),
   projectKept: vi.fn(async () => null),
   projectAppend: vi.fn(async () => {}),
@@ -46,6 +47,22 @@ describe('the name in the list', () => {
     expect(projects.list).toBe(before);
     projects.called('two', 'Second');
     expect(projects.list.map((p) => p.name)).toEqual(['one', 'Second']);
+    projects.list = [];
+  });
+});
+
+describe('a project that is made', () => {
+  it('stands once in the list, also where the list was read again before it was told of', async () => {
+    projects.list = [];
+    vi.mocked(projectCreate).mockImplementationOnce(async (name) => {
+      // It lies on the disk, and what was written there is told and read again first.
+      listed = ['new'];
+      await projects.load();
+      return { id: 'new', name } as ProjectInfo;
+    });
+    await projects.create('New');
+    expect(projects.list).toEqual([{ id: 'new', name: 'New' }]);
+    listed = [];
     projects.list = [];
   });
 });

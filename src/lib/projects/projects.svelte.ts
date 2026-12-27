@@ -113,7 +113,8 @@ class ProjectsState {
   /** Makes a project, in the folder given or in none; under an id, where one is given. */
   async create(name: string, folder: string | null = null, id?: string): Promise<ProjectInfo> {
     const info = await projectCreate(name, id, folder);
-    this.list = [info, ...this.list];
+    // The list may have been read again meanwhile, with the project in it.
+    this.put(info);
     return info;
   }
 
@@ -144,7 +145,7 @@ class ProjectsState {
 
   async duplicate(id: string, name: string): Promise<ProjectInfo> {
     const info = await projectDuplicate(id, name);
-    this.list = [info, ...this.list];
+    this.put(info);
     return info;
   }
 
@@ -191,7 +192,7 @@ class ProjectsState {
 
   async createFolder(name: string, parent: string | null, id?: string): Promise<Folder> {
     const folder = await folderCreate(name, parent, id);
-    this.#stored = [...this.#stored, folder];
+    this.#stored = [...this.#stored.filter((f) => f.id !== folder.id), folder];
     return folder;
   }
 
