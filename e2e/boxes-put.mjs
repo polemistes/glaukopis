@@ -459,15 +459,19 @@ try {
   await click(app, await at(empty, 30, 300));
   await until('the empty page to be selected', async () => (await takenNow(app))?.is === 'page');
   check('Add page can be done with it', await app.panel.can('add'));
-  await remade(app, async () => {
-    await app.panel.do('add');
-    await sleep(200);
-    if (await app.exists('.menu')) await app.clickText('.menu [role^="menuitem"]', 'After this page');
+  // It looks as the empty one did: whether it is there is told by what each page is.
+  await app.panel.do('add');
+  await sleep(200);
+  if (await app.exists('.menu')) await app.clickText('.menu [role^="menuitem"]', 'After this page');
+  const more = await until('the new page', async () => {
+    const now = await laidNow();
+    return now.join() !== all2.join() ? now : null;
   });
-  const more = await laidNow();
-  check('and the new page stands where the empty one stood', more[empty - 1] === true, JSON.stringify(more));
+  check('and the new page stands where the empty one stood', more[empty - 1] === true && more.length === all2.length, JSON.stringify([all2, more]));
+  await drawn(app);
   await shot('after-an-empty-page');
-  await undo();
+  await app.keys(['Control', 'z']);
+  await until('the empty page again', async () => (await laidNow()).join() === all2.join());
 
   await letGo(app);
   await app.keys(['Control', 'Shift', 'a']);
@@ -487,24 +491,23 @@ try {
   // Two pages of one's own, of which the first is moved past the second.
   const own = async () => (await app.exec(`return window.__glaukopisPages.laid().map((one) => !!one?.own)`)).flatMap((is, i) => (is ? [i + 1] : []));
   const designs = async () => (await maps(app, await own())).map((map) => map.design);
-  for (let i = 0; i < 2; i++)
-    await remade(app, () => app.exec(`return window.__glaukopisPages.lay(3, { do: 'after', id: arguments[0] })`, `mine${i}`));
+  for (let i = 0; i < 2; i++) {
+    await app.exec(`window.__glaukopisPages.lay(3, { do: 'after', id: arguments[0] })`, `mine${i}`);
+    await until('the page', async () => (await own()).length === i + 1);
+  }
   const [mine, order] = [await own(), await designs()];
-  const reached = async (n) => {
-    for (let i = 0; i < 20 && (await markedNow()) !== n; i++) {
-      await app.press((await markedNow()) < n ? 'ArrowRight' : 'ArrowLeft');
-      await sleep(80);
-    }
-  };
-  await reached(mine[0]);
-  await remade(app, () => app.keys([Key.Alt, Key.ArrowRight]));
-  check(
-    'Alt with an arrow moves the page there, which has the keys still',
-    mine.length === 2 && (await designs()).join() === [...order].reverse().join() && (await markedNow()) === mine[1],
-    JSON.stringify([mine, order, await designs(), await markedNow()]),
-  );
-  await undo();
-  check('one undo has it where it was', (await designs()).join() === order.join());
+  for (let i = 0; i < 20 && (await markedNow()) !== mine[0]; i++) {
+    await app.press((await markedNow()) < mine[0] ? 'ArrowRight' : 'ArrowLeft');
+    await sleep(80);
+  }
+  await app.keys([Key.Alt, Key.ArrowRight]);
+  const other2 = [...order].reverse().join();
+  const moved = await until('the page to be moved', async () => (await designs()).join() === other2, 8000).catch(() => false);
+  await sleep(300);
+  check('Alt with an arrow moves the page there, which has the keys still', moved && (await markedNow()) === mine[1], JSON.stringify([mine, order, await designs(), await markedNow()]));
+  await app.keys(['Control', 'z']);
+  const back = await until('it to be back', async () => (await designs()).join() === order.join(), 8000).catch(() => false);
+  check('one undo has it where it was', back);
 
   // Of a long document the page in the middle stays there as the window is made narrower and wider again.
   await app.home();
