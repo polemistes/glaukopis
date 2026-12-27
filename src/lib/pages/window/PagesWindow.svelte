@@ -34,6 +34,7 @@
   import { keepFocus } from '$lib/ui/focus-kept';
   import MenuHost from '$lib/ui/MenuHost.svelte';
   import Spinner from '$lib/ui/Spinner.svelte';
+  import { followRing } from '$lib/ui/ring';
   import Toaster from '$lib/ui/Toaster.svelte';
   import { followParts, toPart } from '$lib/ui/window-parts';
   import { wantOnPages } from '../going.svelte';
@@ -203,6 +204,7 @@
     }),
   );
   onMount(followParts);
+  onMount(followRing);
   onMount(keepFocus);
   onMount(followArrows);
 </script>

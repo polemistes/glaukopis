@@ -521,6 +521,7 @@
       "panel.ts",
       "pieces.ts",
       "reached.ts",
+      "ring.ts",
       "rows.ts",
       "selecting.ts",
       "settings/Settings.svelte",

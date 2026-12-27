@@ -11,7 +11,8 @@ drags, a view that pans and zooms, a list that draws only the rows in view.
   rest.
 - **About the window without the pointer**, followed once in each window: `window-parts.ts` goes from part to
   part (F6), and a part is marked where it is drawn with `data-window-part`; `arrows.ts` has the arrows on a button;
-  `menu-key.ts` the key for a menu; `rows.ts` is for a list that is gone through.
+  `menu-key.ts` the key for a menu; `ring.ts` shows where they have come to; `rows.ts` is for a list that is gone
+  through.
 - `folders.ts`, `tree-menu.ts`, `pieces.ts`, `pages.ts`, `selecting.ts`, `camera.ts` and `zoom.ts`
   are plain functions that several views share.
 - **What moves without end moves in steps** (`moving.test.ts`). The web view draws every frame before it comes to

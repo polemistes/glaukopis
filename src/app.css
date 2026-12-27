@@ -278,7 +278,9 @@ a:hover {
 :focus {
   outline: none;
 }
-:focus-visible {
+/* The second: what the keys have come to, where the web view does not say so (`ui/ring.ts`). */
+:focus-visible,
+:where([data-by-keys]):focus {
   outline: 2px solid var(--focus-ring);
   outline-offset: 1px;
 }

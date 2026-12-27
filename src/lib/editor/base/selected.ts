@@ -3,6 +3,7 @@
 import { NodeSelection } from 'prosemirror-state';
 import { CellSelection } from 'prosemirror-tables';
 import type { EditorView } from 'prosemirror-view';
+import { isByKeys } from '$lib/ui/ring';
 import { markActive } from './commands';
 import { editorUi, rectAt, type ActiveSelection } from './ui.svelte';
 
@@ -56,8 +57,7 @@ export function letGoSelected(view: EditorView, fromTools = false) {
   setTimeout(() => {
     if (view.hasFocus() || editorUi.selection?.view !== view) return;
     const at = document.activeElement;
-    const atTools =
-      !!at?.closest('[data-bar], [data-writing-tools]') && at.matches(':focus-visible');
+    const atTools = !!at?.closest('[data-bar], [data-writing-tools]') && isByKeys(at);
     if (at && (atTools || (fromTools && at.closest('.menu')))) {
       at.addEventListener('focusout', () => letGoSelected(view, true), { once: true });
       return;

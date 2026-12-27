@@ -54,6 +54,7 @@
   import MenuHost from '$lib/ui/MenuHost.svelte';
   import Toaster from '$lib/ui/Toaster.svelte';
   import { describeError } from '$lib/ui/toast.svelte';
+  import { followRing } from '$lib/ui/ring';
   import { followParts, toPart } from '$lib/ui/window-parts';
   import { tooltip } from '$lib/ui/tooltip';
   import { pastedFiles, pastedPaths } from '$lib/shell/paste';
@@ -334,6 +335,7 @@
   const NOT_MADE = new Set(['f', 'm', 'e', 'r', 'k', 't']);
 
   onMount(followParts);
+  onMount(followRing);
 
   function onkeydown(event: KeyboardEvent) {
     const mod = event.ctrlKey || event.metaKey;
