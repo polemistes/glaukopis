@@ -1601,7 +1601,8 @@
   }
   .panes {
     flex: 1;
-    min-width: 240px;
+    /* Of a narrow window the pane beside them takes the larger share, or it would stand out of the window. */
+    min-width: min(240px, 29%);
     display: flex;
   }
   .surface-side {
@@ -1625,7 +1626,7 @@
     flex-direction: column;
     width: 340px;
     max-width: 70%;
-    flex: none;
+    flex: 0 1 auto;
     min-height: 0;
   }
   .side > :global(.panel) {

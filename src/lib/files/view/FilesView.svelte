@@ -897,6 +897,13 @@
     padding: 0 12px 0 14px;
     border-bottom: 1px solid var(--line);
   }
+  /* Every button is in the row, also where the view is as narrow as it can be. */
+  @container view (max-width: 300px) {
+    header {
+      gap: 2px;
+      padding: 0 8px;
+    }
+  }
   .search {
     flex: 1;
     display: flex;

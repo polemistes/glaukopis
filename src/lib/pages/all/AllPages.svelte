@@ -744,12 +744,15 @@
   }
   .showing {
     display: flex;
+    flex-wrap: wrap;
     flex: none;
     gap: 6px;
     padding: 10px 24px 4px;
   }
   .showing button {
     display: inline-flex;
+    flex: none;
+    white-space: nowrap;
     align-items: center;
     gap: 5px;
     height: 26px;

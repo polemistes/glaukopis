@@ -276,6 +276,8 @@
   }
   .row {
     display: flex;
+    /* In a narrow side what has no room stands on a line of its own. */
+    flex-wrap: wrap;
     align-items: center;
     gap: 4px;
     min-width: 0;
