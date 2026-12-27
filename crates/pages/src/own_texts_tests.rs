@@ -3,7 +3,7 @@
 use serde_json::{Value, json};
 
 use super::laid_tests::{doc, element, stands_in, told};
-use super::page_tests::{STYLE, design, in_box, made, pieces};
+use super::page_tests::{STYLE, design, figure_with, in_box, made, pieces};
 use crate::read::adjusting::Nearer;
 use crate::read::asked::questions;
 use crate::read::design::Design;
@@ -507,6 +507,33 @@ fn what_is_the_same_on_every_page_is_found_on_the_page_that_is_asked_for() {
     assert!(second.x > first.x && second.y == first.y && first.y > 300.0, "{first:?} {second:?}");
     // It says the number of the page, and so the window shows that beside the page.
     assert_eq!(pages_told(&book, &[]).pages[2].label, "3");
+}
+
+#[test]
+fn a_text_that_is_the_same_on_every_page_is_found_on_the_page_asked_for_whatever_stands_first_in_it() {
+    let words = |words: &str| vec![para(vec![text(words)])];
+    let two = vec![Block::Parallel { left: words("Its name"), right: words("Its part") }];
+    let seal = figure_with(&("no file".into(), "png"), "", |of| {
+        if let Block::Figure { id, .. } = of {
+            *id = "seal".into();
+        }
+    });
+    let taken_out = vec![seal, para(vec![text("Its name")])];
+    let side = |n: u32| vec![Step::Block(0), Step::Side(n), Step::Block(0)];
+    for (blocks, steps) in [(two.clone(), side(0)), (two, side(1)), (taken_out, vec![Step::Block(1)])] {
+        let all = with(vec![told("a", 1, 700)], vec![Section { blocks, ..beside("head", 0, 0) }]);
+        let boxes = json!({
+            "head": element("head", json!({"foot": -30, "same": true})),
+            "seal": {"carries": {"figure": "seal"}, "top": -20, "width": 10, "height": 10}
+        });
+        let book = book(&all, &design(json!({"pages": {"text": {"boxes": boxes}}})));
+        let place = crate::read::reading::Place { element: Some("head".into()), steps };
+        let spot = crate::set::source::Spot { place: place.clone(), at: 5 };
+        let found = [1, 3].map(|from| crate::tell::map::find(&book, &spot, from).map(|found| found.page));
+        assert_eq!(found, [Some(1), Some(3)], "{place:?}");
+        let lines = [1, 3].map(|page| crate::tell::letters::letters(&book, &place, page));
+        assert_eq!(lines.map(|lines| lines.iter().map(|line| line.page).collect::<Vec<_>>()), [[1], [3]], "{place:?}");
+    }
 }
 
 #[test]

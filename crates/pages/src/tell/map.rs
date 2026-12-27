@@ -1484,12 +1484,11 @@ fn find_in_same(book: &Book, spot: &Spot, from: usize) -> Option<Found> {
 
 /// The element of a text that is the same on every page, where a place is in one.
 pub(super) fn same_of<'a>(book: &'a Book, place: &Place) -> Option<&'a str> {
-    let read = &book.flow.read;
-    let there = read.items.iter().find(|item| item.place.element == place.element).and_then(|item| match item.lane {
-        Lane::Box(of) => Some(&read.carried[of]).filter(|carried| carried.same),
-        _ => None,
-    });
-    there?.cargo.id()
+    let flow = &book.flow;
+    let of_it = |(_, item): &(usize, &Item)| item.place.element == place.element;
+    let carried = |(n, _): (usize, &Item)| flow.read.carried.get(flow.carried_by(n)?).filter(|of| of.same);
+    // What stands first in it may be in a box of its own, as an image that was taken out of its line.
+    flow.read.items.iter().enumerate().filter(of_it).find_map(carried)?.cargo.id()
 }
 
 /// A text that is the same on every page, by its element, as a document that has nothing but this page, with nothing on

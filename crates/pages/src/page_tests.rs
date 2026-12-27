@@ -303,8 +303,8 @@ pub(super) fn may_be_left_out(flow: &Flow, pages: &[Page], element: usize) -> bo
 
 /// An element is, or stands in, one that is the same on every page that has its box.
 pub(super) fn is_the_same(flow: &Flow, element: usize) -> bool {
-    let of = flow.read.elements[element].items.clone().find_map(|item| flow.carried_by(item));
-    of.is_some_and(|of| flow.read.carried[of].same)
+    let mut of = flow.read.elements[element].items.clone().filter_map(|item| flow.carried_by(item));
+    of.any(|of| flow.read.carried[of].same)
 }
 
 /// Holds that nothing stands past the foot of a box that left out what it had no room for: no line, by where its
