@@ -1288,7 +1288,8 @@ another. Put one in with **Insert** › **Field**:
 - **Count**, a number that counts;
 - for each level of the document its name and its number, by what the document
   calls the level: **Chapter name** and **Chapter number**, **Scene name** and
-  **Scene number**. It is the chapter or the scene that the field stands in. A
+  **Scene number**. It is the chapter or the scene that the field stands in; and in a text that is the same on every page of
+  its box, as a header, the one that the page is of, wherever in the tree the words of the header are kept. A
   document without levels has **Level 1 name** and **Level 1 number**.
 
 Where you write, a field shows what it says where that is known without the

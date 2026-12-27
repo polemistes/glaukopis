@@ -279,6 +279,28 @@ fn a_header_is_the_same_on_every_page_with_what_each_says_of_itself() {
 }
 
 #[test]
+fn a_header_says_the_name_of_the_chapter_that_its_page_is_of_wherever_its_words_are_kept() {
+    // Its words stand in the first chapter, as a text of that and under one that is.
+    let mut words = told("head", 2, 0);
+    words.blocks = vec![para(vec![field_of(Says::Name, "chapter"), text(", "), field_of(Says::Name, "1")])];
+    let all = doc(vec![told("a", 1, 300), words, told("b", 1, 300)]);
+    let shown = |more: Value| {
+        let mut d = design(
+            json!({"pages": {"text": {"boxes": {"head": element("head", more)}}}, "uses": {"chapter": {"begins": "page"}}}),
+        );
+        d.levels = vec!["chapter".into(), "section".into()];
+        book(&all, &d)
+    };
+    let said = on_each(&shown(json!({"top": -30, "same": true, "heading": false})), "head");
+    assert!(said.len() > 3, "{said:?}");
+    assert_eq!(said[0].as_deref(), Some("Of a, Of a"));
+    assert_eq!(said.last().unwrap().as_deref(), Some("Of b, Of b"));
+    // One that goes on from page to page is a text of the chapter that it stands in.
+    let book = shown(json!({"top": -30, "heading": false}));
+    assert_eq!(in_box(&book.flow, &book.pages[0], "head"), "Of a, Of a");
+}
+
+#[test]
 fn a_change_in_either_of_two_texts_beside_each_other_in_a_header_is_seen_on_every_page() {
     let header = |left: &str, right: &str| {
         let [left, right] = [left, right].map(|words| vec![para(vec![text(words)])]);

@@ -195,7 +195,9 @@ impl<'a> Reader<'a> {
         if let Some(told) = self.out.about.says(says) {
             return Some(Ok(told.to_owned()));
         }
-        if let Some(m) = of.and_then(|id| self.in_own_text(n, id)) {
+        // What is the same on every page that has it, as a header, tells of the page, wherever its words are kept in the tree.
+        let of_page = self.boxed_so(n).is_some_and(|how| how.same);
+        if let Some(m) = of.filter(|_| !of_page).and_then(|id| self.in_own_text(n, id)) {
             return Some(Ok(self.told_of(m, says == Says::Name)));
         }
         let whose = match says {
@@ -208,7 +210,7 @@ impl<'a> Reader<'a> {
             _ => return None,
         };
         let is_name = says == Says::Name;
-        if let Some(m) = self.stands_in(n, whose) {
+        if let Some(m) = self.stands_in(n, whose).filter(|_| !of_page) {
             return Some(Ok(self.told_of(m, is_name)));
         }
         // As wide as the widest that it may come to be, on one line, as a number is.

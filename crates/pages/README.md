@@ -552,7 +552,8 @@ that. It can do what the running text can: a page that ends in it, lines that ar
 where its own design says so, pages of its own for an element in it (`uses/#<id>`, where those
 have a box for it), and the rules of how pages end. What an element of it is by the tree is
 kept for a contents that lists it from outside (`ByTree`). It is there where its name is printed, in the order of the row; but
-what is the same on many pages is a header (`How::is_header`), and is in none (`is_listed` in `made.rs`).
+what is the same on many pages is a header (`How::is_header`), and is in none (`is_listed` in `made.rs`), and what a field in such a text says of a
+chapter is said of the page.
 
 **What is kept with a picture, a table or a formula goes along with it** (`kept.rs`): the
 paragraphs right after it that keep with what is before them (`withBefore`), and those right
