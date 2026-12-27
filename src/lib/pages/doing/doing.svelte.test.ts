@@ -52,6 +52,8 @@ const core = {
   none: false,
   /** A text goes on from page to page on them. */
   runs: false,
+  /** The boxes in the design of a page that is made, as the core tells them. */
+  made: {} as Record<string, object>,
   /** On which pages what boxes name stands, by its id. */
   boxed: {} as Record<string, [number, number]>,
   /** How often something was put on the clipboard of the system. */
@@ -59,12 +61,8 @@ const core = {
   /** The pages are being made until this is over. */
   making: null as Promise<void> | null,
 };
-/** The design of a page that is made, as the core tells it: what named something waits to be told what. */
-const MADE = {
-  own: true,
-  based: 'text',
-  boxes: { side: { carries: { element: '' }, empty: true } },
-};
+/** The boxes of a page that is made, as the core tells them: what named something waits to be told what. */
+const MADE = { side: { carries: { element: '' }, empty: true } };
 const page: PageOf = {
   stamp: 1,
   width: 400,
@@ -112,7 +110,8 @@ vi.mock('$lib/api/pages', () => ({
     // One that is given a design has one of its own from then on, called after what it was made with.
     if (what.do === 'design')
       return { say: { [`pages/page-${what.id}`]: { own: true, based: what.name } }, page: number };
-    const made = what.do === 'copy' || what.do === 'after' ? MADE : 'laid';
+    const page = { own: true, based: 'text', boxes: core.made };
+    const made = what.do === 'copy' || what.do === 'after' ? page : 'laid';
     return { say: { [`pages/${what.do}`]: made }, page: number };
   },
   pagesStop: async () => {},
@@ -151,6 +150,7 @@ const { tie } = await import('../ties/ties');
 const { Moving } = await import('../moving/moving.svelte');
 const { EditingPoints } = await import('../shapes/points.svelte');
 const { clip } = await import('./clip.svelte');
+const { pasteOn } = await import('./copying');
 const { ACTIONS, actionOf, ADDS, HAS } = await import('./actions');
 const { Doing } = await import('./doing.svelte');
 const { putInPile } = await import('./pile');
@@ -268,6 +268,7 @@ async function setUp() {
   });
   Object.assign(core, {
     laid: [],
+    made: MADE,
     runs: false,
     boxed: {},
     only: false,
@@ -1371,6 +1372,42 @@ describe('what is held', () => {
     const [copy, ...more] = drawn(there).filter((one) => !('corners' in one));
     expect([drawn(there).length, more.length]).toEqual([2, 0]);
     expect(copy.carries).not.toEqual({ figure: 'f' });
+  });
+
+  it('comes with a copy of its text on the pages of another element of the document that is typeset by itself', async () => {
+    const there = await setUp();
+    const { take, ways, doing, settled, project, two } = there;
+    const leaflet = project.addChild(PROJECT, { title: 'Leaflet' })!;
+    project.setDocument(leaflet, { template: 'essay' });
+    const on = { ...doing.lent, at: leaflet };
+    const elements = () => {
+      const all = project
+        .elementsOfPages()
+        .flatMap((id) => project.adjustmentsOf(id).map((one) => (one.said as BoxSaid).carries));
+      return all.flatMap((of) => (typeof of === 'object' && 'element' in of ? [of.element] : []));
+    };
+    for (const way of ['cut', 'copy'] as const) {
+      await take(ways.box);
+      doing.run(way);
+      await settled();
+      const before = elements();
+      await pasteOn(on, 1);
+      const [element] = elements().filter((id) => !before.includes(id));
+      expect(project.tree(leaflet).sequence).toContain(element);
+      expect(wordsOf(project, element)).toBe(wordsOf(project, two));
+      expect(project.node(two)).toBeDefined();
+    }
+    // So is a page with it, also where the box is the same on every page.
+    await take(ways.page);
+    core.made = { side: { carries: { element: '' }, same: true } };
+    doing.run('copy');
+    await settled();
+    await pasteOn(on, 1);
+    const [page] = Object.values(project.designSaid(leaflet)) as {
+      boxes: Record<string, BoxSaid>;
+    }[];
+    const { element } = page.boxes.side.carries as { element: string };
+    expect(project.tree(leaflet).sequence).toContain(element);
   });
 
   it('comes on the pages of another document with its text', async () => {

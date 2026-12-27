@@ -238,11 +238,16 @@ class Making {
     return makePortable(this.project, of, { under: this.#under }, null, { keepThings })[0] ?? null;
   }
 
+  /** Whether an element can be shown on these pages as it is: another of the document that is typeset by itself has not what stands here, nor this one what stands there. */
+  isHere(id: string): boolean {
+    return this.project.tree(this.at).depth.has(id);
+  }
+
   /** What a box contains again. */
   carries({ carries, text }: BoxHeld, cut: boolean, free: (id: string) => boolean): BoxSaid {
     if (!text) return { carries };
     const { id, portable: of, whole, goesOn } = text;
-    const isHere = !!this.project.node(id);
+    const isHere = this.isHere(id);
     // What was cut is the same again, where nothing else has got it since; a text that goes on, goes on.
     const back = cut && (goesOn || free(id)) && !this.#given.has(id);
     const again = isHere && (!whole || back);
@@ -420,7 +425,7 @@ async function pastePage(on: On, page: number, { design, boxes: had }: PageHeld)
     const element =
       one.is === 'thing'
         ? making.element(one.portable)
-        : isSame && project.node(isSame.id)
+        : isSame && making.isHere(isSame.id)
           ? isSame.id
           : null;
     const again = element
