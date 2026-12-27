@@ -1214,13 +1214,13 @@ describe('the panel beside the pages', () => {
     await into(all, 60, 70);
     press(more(target, 'size'));
     const holds = () => target.querySelector<HTMLElement>('[data-holds]')!;
-    expect(holds().textContent!.trim()).toBe('Every Text paragraph');
+    expect(holds().textContent!.trim()).toBe('All text');
     press(holds());
     const items = menuState.current!.items as { label: string; checked: boolean; action(): void }[];
     expect(items.map(({ label, checked }) => [label, checked])).toEqual([
       ['Only here', false],
       ['In “Two”', false],
-      ['Every Text paragraph', true],
+      ['All text', true],
     ]);
     items[1].action();
     closeMenu();

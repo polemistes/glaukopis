@@ -318,8 +318,8 @@ pages-from-here-on = From here on
 pages-in = In “{ $name }”
 # All of the same kind in the document. $style is what the kind is called in the lists of kinds: Every Byline.
 pages-every = Every { $style }
-# The same of the kind that is called Text: Every Text paragraph.
-pages-every-paragraph = Every { $style } paragraph
+# The same of the kind that is called Text: all others have what they say nothing of from it.
+pages-every-text = All text
 # The same of a kind that is called as several already: All Foreign words.
 pages-every-several = All { $style }
 # The same of words that are given a mark, by the name of that: All words in Italic.

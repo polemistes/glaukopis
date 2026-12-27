@@ -347,21 +347,16 @@ describe('of a table', () => {
 describe('where it can hold', () => {
   it('is here, in each element it stands in, the nearest first, and everywhere', () => {
     const taken = onPage(textOf());
-    expect(names(taken)).toEqual([
-      'Only here',
-      'In “The tides”',
-      'In “Part One”',
-      'Every Text paragraph',
-    ]);
-    expect(names(taken, part)).toEqual(['Only here', 'In “The tides”', 'Every Text paragraph']);
+    expect(names(taken)).toEqual(['Only here', 'In “The tides”', 'In “Part One”', 'All text']);
+    expect(names(taken, part)).toEqual(['Only here', 'In “The tides”', 'All text']);
     // One element alone, as a poster is.
-    expect(names(taken, tides)).toEqual(['Only here', 'Every Text paragraph']);
+    expect(names(taken, tides)).toEqual(['Only here', 'All text']);
     expect(placesOf(taken, about(part)).at(-1)).toMatchObject({ at: 'everywhere', element: part });
   });
 
   it('is all that stand after such as it stands after, where that is of another kind', () => {
     const taken = onPage(textOf(), page(), { ...told, after: 'styles/text-after-quote' });
-    expect(names(taken).slice(-2)).toEqual(['After Quotation', 'Every Text paragraph']);
+    expect(names(taken).slice(-2)).toEqual(['After Quotation', 'All text']);
     const place = placesOf(taken, about()).find(({ at }) => at === 'after')!;
     const size = dialOf(taken, 'size')!;
     expect(namesAt(size, place)).toEqual(['styles/text-after-quote/size']);
@@ -376,7 +371,7 @@ describe('where it can hold', () => {
     const place: TextPlace = { element: tides, steps: ['name'] };
     const heading = thing({ place, style: 'heading-1' });
     const taken = onPage(textOf(heading), page({ boxes: [box([heading])] }));
-    expect(names(taken)).toEqual(['Only here', 'In “Part One”', 'Every Text paragraph']);
+    expect(names(taken)).toEqual(['Only here', 'In “Part One”', 'All text']);
   });
 
   it('of a space is here alone, and of a word that looks as its text', () => {
@@ -448,13 +443,7 @@ describe('where it can hold', () => {
     const taken = onPage(textOf({ place }), page({ boxes: [box([thing({ place })])] }));
     const called = () =>
       placesOf(taken, { ...about(), called: { [own]: 'Scene 2' } }).map((x) => x.name);
-    const all = [
-      'Only here',
-      'In “Scene 2”',
-      'In “The tides”',
-      'In “Part One”',
-      'Every Text paragraph',
-    ];
+    const all = ['Only here', 'In “Scene 2”', 'In “The tides”', 'In “Part One”', 'All text'];
     expect(called()).toEqual(all);
     p.setDocument(own, { template: 'article' });
     expect(called()).toEqual(all);
@@ -464,10 +453,10 @@ describe('where it can hold', () => {
   it('is first this page for what is of one, else where something is said, here for one of many, or everywhere', () => {
     const first = (taken: Taken, said?: string) =>
       firstPlace(taken, placesOf(taken, about()), (x) => x.name === said)?.name;
-    expect(first(onPage(textOf()))).toBe('Every Text paragraph');
+    expect(first(onPage(textOf()))).toBe('All text');
     expect(first(onPage(textOf()), 'In “Part One”')).toBe('In “Part One”');
     expect(first(onPage(inLine))).toBe('Only here');
-    expect(first(onPage(inLine), 'Every Text paragraph')).toBe('Every Text paragraph');
+    expect(first(onPage(inLine), 'All text')).toBe('All text');
     expect(first(onPage({}))).toBe('This page');
     expect(first(onPage({}), 'All pages')).toBe('This page');
     // Where no other page is of its design yet, what is said is of all that come to be.
@@ -539,6 +528,7 @@ describe('where it can hold', () => {
     const all = {
       [`styles/${byline}`]: 'Every Byline',
       'styles/quote': 'Every Quotation',
+      'styles/text': 'All text',
       'styles/heading-chapter': 'Every Chapter heading',
       'styles/heading-chapter-sign': 'Every Chapter number',
       'styles/heading-2': 'Every heading of level 2',
@@ -566,9 +556,9 @@ describe('where it can hold', () => {
     const taken = onPage(way, page({ boxes: [box([thing()]), quote] }));
     const first = (said?: string) =>
       firstPlace(taken, placesOf(taken, about()), (x) => x.name === said)?.name;
-    expect(names(taken)).toEqual(['Only here', 'In “Pull quote”', 'Every Text paragraph']);
+    expect(names(taken)).toEqual(['Only here', 'In “Pull quote”', 'All text']);
     expect(first()).toBe('In “Pull quote”');
-    expect(first('Every Text paragraph')).toBe('In “Pull quote”');
+    expect(first('All text')).toBe('In “Pull quote”');
     expect(first('Only here')).toBe('Only here');
   });
 

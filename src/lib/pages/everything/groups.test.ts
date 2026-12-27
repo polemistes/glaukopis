@@ -424,7 +424,7 @@ describe('everything about one thing', () => {
     const [here, , , everywhere] = places(of);
     expect(saidAt(of, 'weight', 700, here)).toEqual(['Only here', { weight: 700 }]);
     expect(saidAt(of, 'weight', 700, everywhere)).toEqual([
-      'Every Text paragraph',
+      'All text',
       { 'styles/text/weight': 700 },
     ]);
     // Nothing is a value, where it may be that: a ground is taken away, and not let go of.
@@ -591,7 +591,7 @@ describe('everything about one thing', () => {
     // What is of all of them holds nowhere else, whatever place is chosen.
     for (const place of places(of))
       expect(saidAt(of, 'notesBefore', 9, place)).toEqual([
-        'Every Text paragraph',
+        'All text',
         { 'notes/before': 9 },
       ]);
   });

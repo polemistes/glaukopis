@@ -252,7 +252,7 @@ try {
   const loose = await spacesNow();
   check('asked to be looser it is', loose > tight.line.spaces + 0.04 && b?.is === 'line' && b.said, `${tight.line.spaces} and then ${loose}; ${says(b)}`);
   const placesOfLine = await places();
-  check('it can hold here, in each element it stands in by its name, and everywhere', placesOfLine.join(' | ').replace(/[“”]/g, '') === 'Only here | In The tides | In The Sea | Every Text paragraph', placesOfLine.join(' | '));
+  check('it can hold here, in each element it stands in by its name, and everywhere', placesOfLine.join(' | ').replace(/[“”]/g, '') === 'Only here | In The tides | In The Sea | All text', placesOfLine.join(' | '));
   await undo();
   check('undone it is as tight as it was', near(await spacesNow(), tight.line.spaces, 0.02));
   await redo();
@@ -279,7 +279,7 @@ try {
   // --- a paragraph ---
   const usual = await sizeOf('Paragraph0x3');
   b = await take('Paragraph0x2');
-  check('of a paragraph its size is among what is asked for first', b?.on === 'size' && b.holds === 'Every Text paragraph', says(b));
+  check('of a paragraph its size is among what is asked for first', b?.on === 'size' && b.holds === 'All text', says(b));
   await hold('Only here');
   await more();
   await more();
@@ -392,7 +392,7 @@ try {
   });
   b = await take('Spoken0x1');
   const ofPlay = await places();
-  check('in a play a paragraph can hold in its scene, its act and the play, each by its name', ofPlay.join(' | ').replace(/[“”]/g, '') === 'Only here | In At the market 0 | In Act of dusk | In The Night | After Scene heading | Every Text paragraph', ofPlay.join(' | '));
+  check('in a play a paragraph can hold in its scene, its act and the play, each by its name', ofPlay.join(' | ').replace(/[“”]/g, '') === 'Only here | In At the market 0 | In Act of dusk | In The Night | After Scene heading | All text', ofPlay.join(' | '));
   await hold('In “Act of dusk”');
   await more();
   await app.screenshot('adjusting-play');
@@ -489,7 +489,7 @@ try {
   });
   b = await take('Detailed1x0');
   const ofParts = await places();
-  check('in a book in parts it can hold in each that it stands in', ofParts.join(' | ').replace(/[“”]/g, '') === 'Only here | In Southern detail 0 | In Southern study 0 | In Southern things | In The Whole | After detail heading | Every Text paragraph', ofParts.join(' | '));
+  check('in a book in parts it can hold in each that it stands in', ofParts.join(' | ').replace(/[“”]/g, '') === 'Only here | In Southern detail 0 | In Southern study 0 | In Southern things | In The Whole | After detail heading | All text', ofParts.join(' | '));
   await hold('In “Southern things”');
   await more();
   await app.screenshot('adjusting-parts');
@@ -503,7 +503,7 @@ try {
   await design({ 'pages/text/width': 420, 'pages/text/height': 595, 'pages/text/inner': 40, 'pages/text/outer': 40, 'styles/text/size': 20, 'styles/text/lineSpacing': 26, 'pages/text/boxes/side': { ...(await boxWords(app, 'At the quay')), foot: -40, inner: 0, width: 120 }, single: true });
   b = await take('Friday');
   const ofPoster = await places();
-  check('on a poster there is no division to hold in', !ofPoster.some((p) => /division|chapter|section|scene/i.test(p)) && ofPoster[0] === 'Only here' && ofPoster.at(-1) === 'Every Text paragraph' && ofPoster.length <= 4, ofPoster.join(' | '));
+  check('on a poster there is no division to hold in', !ofPoster.some((p) => /division|chapter|section|scene/i.test(p)) && ofPoster[0] === 'Only here' && ofPoster.at(-1) === 'All text' && ofPoster.length <= 4, ofPoster.join(' | '));
   await more();
   b = await takenNow(app);
   check('and its letters are larger all the same', b?.value === '20.5 pt', says(b));

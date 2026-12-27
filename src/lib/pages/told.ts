@@ -209,7 +209,8 @@ const OF_DEPTH = /^heading(?:-(\d+))?(-sign)?$/;
 
 /**
  * All that a style of the design is of, by the name that it has in the lists of kinds and of levels: *Every Byline*,
- * *Every Chapter heading*, *Every Text paragraph*; and of one that stands after another, *After Quotation*.
+ * *Every Chapter heading*; of the text itself, which all others are based on in the end, *All text*; and of one that
+ * stands after another, *After Quotation*.
  */
 export function everyTold(about: Pick<About, 'project' | 'at'>, style: string): string {
   const after = /-after-(.+)$/.exec(style)?.[1];
@@ -226,8 +227,8 @@ export function everyTold(about: Pick<About, 'project' | 'at'>, style: string): 
     if (isNumber) return t('pages-every-number', { level });
     return t(of === 'heading' ? 'pages-every-heading' : 'pages-every-entry', { level });
   }
+  if (style === 'text') return t('pages-every-text');
   const told = { style: styleTold(about, style) };
-  if (style === 'text') return t('pages-every-paragraph', told);
   if (MARKS.has(style)) return t('pages-every-word', told);
   return t(SEVERAL.has(style) ? 'pages-every-several' : 'pages-every', told);
 }

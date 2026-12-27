@@ -98,7 +98,7 @@ try {
   // ==== what it reaches is named, and a narrower choice takes nothing away ====
   await clickInto(app, await wordAt(app, 'Bear3'));
   let now = await until('the paragraph', async () => ((await takenNow(app))?.holds ? takenNow(app) : null));
-  check('of a paragraph it is every one of its kind, by the name of that', now.holds === 'Every Text paragraph', says(now));
+  check('of a paragraph it is every one of its kind, by the name of that', now.holds === 'All text', says(now));
   const places = await app.panel.places();
   check('with all of a long name in the list', places.some((one) => one.includes('over the ice of the northern sea')), places.join(' | '));
   await app.click(app.panel.within('[data-holds]'));
@@ -118,7 +118,7 @@ try {
   await undo();
   await app.panel.applies('Only here');
   await remade(app, () => app.panel.more('size'));
-  await remade(app, () => app.panel.applies('Every Text paragraph'));
+  await remade(app, () => app.panel.applies('All text'));
   check('what was set for one goes along to all', (await sizeOf('Log2')) === usual + 0.5, `${await sizeOf('Log2')}`);
   await undo();
   await undo();

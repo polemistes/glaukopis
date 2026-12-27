@@ -100,7 +100,7 @@ try {
   // ---- the text: its font, its size and its line spacing, everywhere ----
   await clickInto(app, await wordAt(app, 'Paragraph0x2'));
   await sleep(500);
-  await hold('Every Text paragraph');
+  await hold('All text');
   await app.panel.fonts();
   await app.keys('Liberation Sans');
   await sleep(300);

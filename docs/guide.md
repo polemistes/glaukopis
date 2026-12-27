@@ -1558,8 +1558,9 @@ several paragraphs it is of the one the cursor is in, and what you say **Only he
   element it stands in, as **In “The tides”**, and then it
   holds in that and in all under it; of a paragraph that stands right after one of
   another kind, **After Quotation**, or whatever that is, and then it holds for all
-  that stand after such; or all of its kind, which is called by its name, as **Every Quotation**, **Every Chapter
-  heading** or **Every Text paragraph**. It is **All images**, **All tables** or **All equations** of those, and
+  that stand after such; or all of its kind, which is called by its name, as **Every Quotation** or **Every Chapter
+  heading**. Of the text itself it is **All text**: headings, quotations, captions, lists and notes go along in all that
+  is not said of them. It is **All images**, **All tables** or **All equations** of those, and
   of a page **Every page of “Opening”**, those that have the same design, and **All pages**. A box has more to
   choose from (see *A box on many pages*). In a text that stands in a box of its own it is at first **In
   “…”**, that text, until you choose more. What you say of an element holds over what a document type says of the box that it

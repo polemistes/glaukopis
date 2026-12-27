@@ -411,8 +411,8 @@ function reachOf({ at, of, alone }: Place): number {
 
 /**
  * Whether a place has all that another has, and more: then what was just said there can come to hold here, and nothing
- * that had it is without it. *Only here* is within *After …*, that within *In “…”*, and that within *Every Text
- * paragraph*; *This page* within *From here on*, that within *Every page of “Opening”*, and that within *All pages*. Of two
+ * that had it is without it. *Only here* is within *After …*, that within *In “…”*, and that within *All
+ * text*; *This page* within *From here on*, that within *Every page of “Opening”*, and that within *All pages*. Of two
  * elements the one that the other stands in is the wider. Where neither has all of the other, as an element and the pages
  * from one on, neither is wider. `isIn` says whether an element stands in another.
  */

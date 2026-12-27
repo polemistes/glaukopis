@@ -294,7 +294,7 @@ Both are in `special` of `groups.ts`.
 **A place** (`Place`) is where what is said holds: here alone, from this page on, all boxes that a text runs
 through, within one element, or everywhere (`placesOf`). Of a page and a box on it that is this page
 alone, until more is chosen, unless no other page is of its design yet (`firstPlace`); of a text in a box of its own it is that
-text. All of a kind are called by the name that the lists of kinds and of levels have (`everyTold`, `everyPageTold` in `told.ts`), and a
+text. All of a kind are called by the name that the lists of kinds and of levels have, and the text, which all others are based on, *All text* (`everyTold`, `everyPageTold` in `told.ts`); and a
 design that was made by hand and has no name by the page that is taken. One is shown as chosen; where a dial
 cannot be said there, the nearest where it can is used (`placeFor`). Where another is chosen, what was just said goes along to a
 wider one alone, which has all that the other has (`isWider`); else it stays, and what is said next holds at the one that was chosen
