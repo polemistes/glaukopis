@@ -397,8 +397,8 @@
         />
       {/if}
 
-      <!-- Over a text there is nothing left between the two, once all of the tools are in More. -->
-      {#if !f.kinds || spec.mode === 'pages'}
+      <!-- There is little or nothing left between the two, once all of the tools are in More. -->
+      {#if !f.kinds}
         <span class="rule" role="separator"></span>
       {/if}
     </div>

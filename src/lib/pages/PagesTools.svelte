@@ -415,8 +415,10 @@
   {/if}
 
   <!-- Its place is kept where there is nothing to know, so that what stands after it is never moved. -->
-  <span class="rule" class:none={!lines} role="separator"></span>
-  <span class="place">
+  {#if !tuck.zoom}
+    <span class="rule" class:none={!lines} role="separator"></span>
+  {/if}
+  <span class="place" class:close={tuck.zoom}>
     {#if lines}
       <button
         type="button"
@@ -584,6 +586,9 @@
     flex: none;
     min-width: calc(27px + 2ch);
     font-variant-numeric: tabular-nums;
+  }
+  .place.close {
+    min-width: calc(27px + 1ch);
   }
   .levels {
     display: inline-flex;
