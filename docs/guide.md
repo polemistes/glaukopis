@@ -1852,6 +1852,11 @@ way about; with **Shift** it always does. The **arrow keys** move what is select
 ten. **Centre on page**, in the panel under *Place*, puts it in the middle, **Horizontally** or **Vertically**, and
 several as one.
 
+Under **Place** a box is said to stand so far **From the inner side**, **From the outer side**, **From the
+top** and **From the foot**. Write a number at the outer side of a box that stands from the inner side, and it
+goes from the one to the other: its **Width** is let go of, and follows from the two. So it is with the
+foot and the **Height**.
+
 A box you have drawn can be dragged by its inside to another page:
 near the top or the foot of the pages they scroll, and where you let go it stands, on that page,
 as far from its margins as it was dropped. From then on it goes with the text of that page;

@@ -504,6 +504,32 @@ describe('a box that is on the pages of one element alone', () => {
   });
 });
 
+describe('where a box stands', () => {
+  it('is from the far side once that is written, and it is no longer said to be so wide or so high', async () => {
+    const { project, tides, take, to, adjusting, settled, all } = await setUp();
+    const path = 'pages/text/boxes/head';
+    const head = { name: 'head', carries: 'element' as const, said: tides, path, things: [] };
+    core.more = [{ ...head, x: 50, y: 10, width: 90, height: 12 }];
+    sayDesignIn(project, PROJECT, { [`${path}/carries`]: { element: tides } });
+    await settled();
+    await take({ box: { name: 'head', nth: 0 } });
+    to('This page');
+    const said = () => all().here?.map((one) => one.said);
+    // It stands from the inner side and is so wide: the outer side would say nothing beside these.
+    adjusting.fix(30, adjusting.dialOf('fromOuter')!);
+    expect(said()).toEqual([{ outer: 30, width: null }]);
+    adjusting.fix(20, adjusting.dialOf('fromFoot')!);
+    expect(said()).toEqual([{ outer: 30, width: null, foot: 20, height: null }]);
+    // Each is one step of undo; and the near side takes nothing away.
+    project.undo();
+    expect(said()).toEqual([{ outer: 30, width: null }]);
+    project.undo();
+    adjusting.fix(10, adjusting.dialOf('fromInner')!);
+    adjusting.fix(null, adjusting.dialOf('fromOuter')!);
+    expect(said()).toEqual([{ inner: 10, outer: null }]);
+  });
+});
+
 describe('the pages of an element', () => {
   it('are said of it alone in the design of the document, as its own pages are', async () => {
     const { tides, take, to, adjusting, settled, all } = await setUp();

@@ -159,6 +159,15 @@ const ALWAYS = { colours: ['text'], fonts: ['text', 'heading', 'code', 'formula'
 /** A dial and what is to be said of it at a place. */
 type Say = { dial: Dial; saying: Saying };
 
+/**
+ * How far a box is from the outer side, or from the foot, is nothing to one that stands from the other side and is said
+ * to be so wide, or so high: where the one is written, the last is let go of. By the dial of the first, those of the two.
+ */
+const GIVES_WAY: Readonly<Record<DialId, readonly [near: string, size: string, dial: DialId]>> = {
+  fromOuter: ['inner', 'width', 'boxWidth'],
+  fromFoot: ['top', 'height', 'boxHeight'],
+};
+
 const NOTHING: Saying = { said: {} };
 const sign = (saying: Saying) => JSON.stringify(saying);
 const without = (said: Record<string, unknown>, names: readonly string[]) =>
@@ -689,19 +698,36 @@ export class Adjusting {
   }
 
   #say(dial: Dial, place: Place, next: Saying, since: SaidSince | null, value?: unknown) {
-    const of = this.#sinceOf(dial, place, this.#saying(place, dial));
+    const goes = typeof value === 'number' ? this.#givesWay(dial, place) : [];
+    const [of, ofThem] = [
+      this.#sinceOf(dial, place, this.#saying(place, dial)),
+      goes.map((one) => this.#sinceOf(one.dial, place, this.#saying(place, one.dial))),
+    ];
     const shown = this.place;
     const back = dial.id === 'setTogether' ? this.#apartAt(dial, place, next) : null;
     this.change(() => {
-      this.#write(place, [{ dial, saying: next }]);
+      this.#write(place, [{ dial, saying: next }, ...goes]);
       if (back) backFrom(this.#project, this.#at, back.design, back.element);
     });
     // The place stays, also where what is said makes another the nearest with something in it.
     this.#choose(keyOf(shown ?? place));
     if (since) of.states.set(sign(this.#saying(place, dial)), since);
     else this.#sinceNow().delete(dial.id);
+    goes.forEach((one, i) =>
+      ofThem[i].states.set(sign(this.#saying(place, one.dial)), { to: null }),
+    );
     const said = this.#project.pagesChanged;
     this.#ahead = value === undefined ? null : { dial: dial.id, value, said };
+  }
+
+  /** What is let go of as a number is written that would else say nothing of a box (`GIVES_WAY`). */
+  #givesWay({ id }: Dial, place: Place): Say[] {
+    const [near, size, other] = GIVES_WAY[id] ?? [];
+    const look = (this.#now?.told?.look ?? {}) as Record<string, unknown>;
+    if (!near || !size || typeof look[near] !== 'number' || typeof look[size] !== 'number')
+      return [];
+    const dial = other && this.dialOf(other);
+    return dial ? [{ dial, saying: fixed(dial, place, null) }] : [];
   }
 
   /** Every place where something is said of the numbers of pages (`numbers/`). */

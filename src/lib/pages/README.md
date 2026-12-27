@@ -300,6 +300,9 @@ has alone, being laid by hand. The one is made the other by *Follows the text* a
 (*Mirror on facing pages*) is said to stand elsewhere at the left, and is said so anew whenever its place is
 (`boxes/mirrored.ts`, `Adjusting`).
 
+**How far a box is from its outer side or from the foot** is nothing to one that is said to stand from the other side and to be so
+wide or so high: as a number is written there, the width or the height is let go of, in the same step (`GIVES_WAY`, `Adjusting`).
+
 **What is of a box on all its pages, or of none**, as whether its text goes on, is marked `ofAll` in
 `everything/settings.ts`: it is said in the design whatever place is shown, or in the element that alone has the box
 (`Place.has`).
