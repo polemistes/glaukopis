@@ -70,8 +70,8 @@
   const styles = new SvelteMap<number, StyleChoice>();
   /** The type that a new document is to have. */
   const type = new TypeOfFile();
-  /** Whether the numbers written into the names of its headings are left out. */
-  let numbersOut = $state(true);
+  /** Whether the numbers written into names and before captions are left out: not until the writer says so. */
+  let numbersOut = $state(false);
   /**
    * Whether a name that is nothing but its number goes, since what the document is divided into may be without one. Of
    * a document that is not open it is not known, and such a name stays.
