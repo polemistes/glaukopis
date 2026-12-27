@@ -678,7 +678,8 @@ export function elementMenu(
       {
         label: t(isProject ? 'about-menu' : 'about-menu-element'),
         icon: FileCog,
-        shortcut: keysFor('document-settings'),
+        // The key is of what is typeset where one is: of another element it opens the document's.
+        shortcut: one.id === document ? keysFor('document-settings') : undefined,
         action: () => aboutDocumentUi.open({ project, at: one.id }),
       },
       // Checked on an element that is typeset, where choosing it turns that off, and always at the top;
@@ -950,7 +951,8 @@ export function elementMenu(
       label: withChildren ? t('project-delete-with') : t('common-delete'),
       icon: Trash2,
       danger: true,
-      shortcut: keysFor('tree-delete'),
+      // In the text the key takes away a letter.
+      shortcut: where === 'text' ? undefined : keysFor('tree-delete'),
       action: () => removeElements(project, ids),
     });
   }

@@ -437,6 +437,26 @@ describe('an element typeset from', () => {
   });
 });
 
+describe('the keys that the menu of an element says', () => {
+  it('are those that do the same there', () => {
+    const p = new Project(null);
+    p.begin('Book');
+    const a = p.addChild(PROJECT, { title: 'A' })!;
+    const keyOf = (id: string, label: string, where: 'diagram' | 'text') => {
+      const entry = elementMenu(p, [id], {}, null, where).find(
+        (i) => 'label' in i && i.label === label,
+      );
+      return (entry as { shortcut?: string } | undefined)?.shortcut;
+    };
+    // Ctrl+Shift+D is of the document, whatever is chosen in it.
+    expect(keyOf(PROJECT, 'Document properties…', 'diagram')).toBe('Ctrl+Shift+D');
+    expect(keyOf(a, 'Properties…', 'diagram')).toBeUndefined();
+    // In the text Delete takes away a letter.
+    expect(keyOf(a, 'Delete', 'diagram')).toBe('Delete');
+    expect(keyOf(a, 'Delete', 'text')).toBeUndefined();
+  });
+});
+
 describe('the menu of the top of the document', () => {
   it('puts a part in, the first, set as it, and does not make the top one', () => {
     const { p, a } = project();
