@@ -514,6 +514,7 @@
       "floating.ts",
       "focus-kept.ts",
       "folders.ts",
+      "grow.ts",
       "menu.svelte.ts",
       "over.ts",
       "pages.ts",

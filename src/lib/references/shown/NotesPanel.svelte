@@ -4,6 +4,7 @@
   import { currentProject, keepReference, lookup } from '$lib/editor/base/references.svelte';
   import { t } from '$lib/i18n';
   import { library } from '../library.svelte';
+  import { grow } from '$lib/ui/grow';
   import Popover from '$lib/ui/Popover.svelte';
   import Spinner from '$lib/ui/Spinner.svelte';
   import { notifyError } from '$lib/ui/toast.svelte';
@@ -102,16 +103,6 @@
     void saveGlobal();
     onclose();
   }
-
-  function grow(node: HTMLTextAreaElement, _value: string) {
-    const fit = () => {
-      node.style.height = '0';
-      node.style.height = `${Math.min(Math.max(node.scrollHeight + 2, 84), 320)}px`;
-    };
-    fit();
-    // Told before the words are in the field: it is measured when they are.
-    return { update: () => void tick().then(fit) };
-  }
 </script>
 
 <Popover
@@ -142,7 +133,7 @@
           <span class="overline">{t('library-notes-this-project')}</span>
           <textarea
             bind:value={local}
-            use:grow={local}
+            use:grow={{ value: local, least: 84, most: 320 }}
             spellcheck="true"
             data-scope="project"
             data-autofocus
@@ -175,7 +166,7 @@
           >
           <textarea
             bind:value={global}
-            use:grow={global}
+            use:grow={{ value: global, least: 84, most: 320 }}
             spellcheck="true"
             data-scope="all"
             oninput={writeGlobal}

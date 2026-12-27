@@ -1,6 +1,6 @@
 <script lang="ts">
   import { open } from '@tauri-apps/plugin-dialog';
-  import { onMount, tick, untrack } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import Check from '@lucide/svelte/icons/check';
   import Code from '@lucide/svelte/icons/code';
   import Copy from '@lucide/svelte/icons/copy';
@@ -39,6 +39,7 @@
   import { confirm } from '$lib/ui/confirm.svelte';
   import Dialog from '$lib/ui/Dialog.svelte';
   import { dropTarget } from '$lib/ui/drag.svelte';
+  import { grow } from '$lib/ui/grow';
   import IconButton from '$lib/ui/IconButton.svelte';
   import { openMenu } from '$lib/ui/menu.svelte';
   import Spinner from '$lib/ui/Spinner.svelte';
@@ -151,16 +152,6 @@
     else delete draft.fields.annotation;
     written = { text, field: draft.fields.annotation };
     onchange();
-  }
-
-  function growNote(node: HTMLTextAreaElement, _value: string) {
-    const fit = () => {
-      node.style.height = '0';
-      node.style.height = `${Math.min(Math.max(node.scrollHeight + 2, 72), 360)}px`;
-    };
-    fit();
-    // Told before the words are in the field: it is measured when they are.
-    return { update: () => void tick().then(fit) };
   }
 
   // Save what is pending when the pane goes away.
@@ -477,7 +468,7 @@
         <textarea
           class="note"
           value={note}
-          use:growNote={note}
+          use:grow={{ value: note, least: 72, most: 360 }}
           aria-label={t('library-notes-on-work')}
           spellcheck="true"
           oninput={(e) => writeNote(e.currentTarget.value)}></textarea>

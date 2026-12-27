@@ -4,6 +4,7 @@
   import X from '@lucide/svelte/icons/x';
   import type { Draft } from '$lib/api/library';
   import { t } from '$lib/i18n';
+  import { grow } from '$lib/ui/grow';
   import { openMenu, type MenuItem } from '$lib/ui/menu.svelte';
   import Select from '$lib/ui/Select.svelte';
   import NamesField from './NamesField.svelte';
@@ -157,16 +158,6 @@
     });
   }
 
-  function grow(node: HTMLTextAreaElement, _value: string) {
-    const fit = () => {
-      node.style.height = '0';
-      node.style.height = `${Math.min(node.scrollHeight + 2, 260)}px`;
-    };
-    fit();
-    // Told before the words are in the field: it is measured when they are.
-    return { update: () => void tick().then(fit) };
-  }
-
   function dateProblem(value: string): string | null {
     const v = value.trim();
     if (!v) return null;
@@ -211,7 +202,7 @@
           {id}
           rows="2"
           value={draft.fields[name] ?? ''}
-          use:grow={draft.fields[name] ?? ''}
+          use:grow={{ value: draft.fields[name] ?? '', most: 260 }}
           oninput={(e) => setField(name, e.currentTarget.value)}></textarea>
       {:else if def.kind === 'select' && def.options}
         <select
@@ -235,7 +226,7 @@
           rows="1"
           value={draft.fields[name] ?? ''}
           spellcheck={def.kind !== 'list'}
-          use:grow={draft.fields[name] ?? ''}
+          use:grow={{ value: draft.fields[name] ?? '', most: 260 }}
           oninput={(e) => setField(name, e.currentTarget.value.replace(/\s*\n\s*/g, ' '))}
           onkeydown={(e) => {
             if (e.key === 'Enter') e.preventDefault();
