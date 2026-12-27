@@ -234,6 +234,27 @@ describe('what is put right as it is typed', () => {
     expect(written(v)).toBe('<code>f(...args) --</>');
   });
 
+  it('opens the search for a work to cite by @ where a word could begin, but not in code, where it is a letter', () => {
+    const said: string[] = [];
+    const cite = () => void said.push('cite');
+    const own = () => [{ id: 'shell', basedOn: 'code' }] as never;
+    for (const [before, opens] of [
+      ['text: See |', true],
+      ['text: a|', false],
+      ['code: |', false],
+      ['shell: run |', false],
+    ] as const) {
+      const v = editorOf([before], { cite, passageKinds: own });
+      typeIn(v, '@');
+      expect([before, said.splice(0).length > 0]).toEqual([before, opens]);
+      expect(shapeOf(v)).toEqual([opens ? before : before.replace('|', '@|')]);
+    }
+    const v = editorOf(['text: See |'], { cite });
+    toggle('code')(v.state, v.dispatch);
+    typeIn(v, '@media');
+    expect([said, v.state.doc.textContent]).toEqual([[], 'See @media']);
+  });
+
   it('begins a quotation and a list at the start of a line, a numbered list from its number', () => {
     const v = editor();
     type(v, '> Sing, goddess');

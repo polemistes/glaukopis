@@ -231,6 +231,32 @@ export function dashes(own: () => readonly BasedKind[] = () => []): InputRule[] 
   return [rule(/–-$/, '—'), rule(/--$/, '–'), rule(/\.\.\.$/, '…')];
 }
 
+/**
+ * `@`, typed where a word could begin, opens the search for a work to cite. It is a letter in an address, *a@b*,
+ * and in code, in a paragraph or in words: *@media*.
+ */
+export function citesByAt(
+  cite: () => ((view: EditorView, typed: boolean) => void) | undefined,
+  own: () => readonly BasedKind[] = () => [],
+): Plugin {
+  return new Plugin({
+    props: {
+      handleTextInput(view, from, _to, text) {
+        const opens = cite();
+        if (text !== '@' || !opens) return false;
+        const { state } = view;
+        const before = state.doc.textBetween(Math.max(0, from - 1), from, '\n', ' ');
+        if (before && !/[\s(\[{“"'‘—–;,]/.test(before)) return false;
+        const marks = state.storedMarks ?? state.doc.resolve(from).marks();
+        if (marks.some((mark) => mark.type.spec.code)) return false;
+        if (catalogueKindOf(kindOf(state), own()) === 'code') return false;
+        opens(view, true);
+        return true;
+      },
+    },
+  });
+}
+
 /** What prosemirror-inputrules puts for a leaf, such as a line mark, in the text it matches. */
 const LEAF = '\uFFFC';
 
@@ -497,19 +523,6 @@ export function bodyPlugins(schema: Schema, hooks: EditorHooks): Plugin[] {
     },
   });
 
-  const cite = new Plugin({
-    props: {
-      handleTextInput(view, from, _to, text) {
-        if (text !== '@' || !hooks.cite) return false;
-        // Only where a word could begin: an address such as a@b is left alone.
-        const before = view.state.doc.textBetween(Math.max(0, from - 1), from, '\n', ' ');
-        if (before && !/[\s(\[{“"'‘—–;,]/.test(before)) return false;
-        hooks.cite(view, true);
-        return true;
-      },
-    },
-  });
-
   const isElsewhere = (id: string) => hooks.isElsewhere?.(id) ?? false;
   return [
     noControls(),
@@ -518,7 +531,7 @@ export function bodyPlugins(schema: Schema, hooks: EditorHooks): Plugin[] {
     passes(),
     inputRules({ rules: [...dashes(own), ...blockRules(schema)] }),
     kindKeys,
-    cite,
+    citesByAt(() => hooks.cite, own),
     ids(isElsewhere),
     targetCopies(isElsewhere),
     // What a field says of its marks: see `base/field-marks.ts`.

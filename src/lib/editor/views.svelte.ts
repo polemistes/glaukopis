@@ -14,7 +14,7 @@ import { isTab } from '$lib/ui/reached';
 import { place } from '$lib/ui/floating';
 import { keepsPlace } from '$lib/ui/panel';
 import { goOnAfter, insertMath, splitCitation, toggle, updateCitation } from './base/commands';
-import { dashes, openSelected, passes, placeholder } from './plugins';
+import { citesByAt, dashes, openSelected, passes, placeholder } from './plugins';
 import {
   anchorOf,
   type EditorHooks,
@@ -423,17 +423,6 @@ export class FootnoteView implements NodeView {
       Enter: leave,
       'Mod-Enter': leave,
     };
-    const cite = new Plugin({
-      props: {
-        handleTextInput: (v, from, _to, text) => {
-          if (text !== '@' || !hooks?.cite) return false;
-          const before = v.state.doc.textBetween(Math.max(0, from - 1), from, '\n', ' ');
-          if (before && !/[\s(\[{“"'‘—–;,]/.test(before)) return false;
-          hooks.cite(v, true);
-          return true;
-        },
-      },
-    });
 
     this.#inner = new EditorView(body, {
       state: EditorState.create({
@@ -443,7 +432,7 @@ export class FootnoteView implements NodeView {
           passes(),
           noteRules,
           spaces(),
-          cite,
+          citesByAt(() => hooks?.cite),
           keymap({ Enter: openSelected }),
           keymap(keys),
           keymap(baseKeymap),

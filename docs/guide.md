@@ -496,7 +496,7 @@ Everything the tools do can be done from the keys, and much of it by typing:
 
 | To | Do this |
 | --- | --- |
-| Cite a reference | **Insert** › **Citation**, or type **@**, and begin to type an author or a title |
+| Cite a reference | **Insert** › **Citation**, or type **@**, and begin to type an author or a title. In code **@** is a letter |
 | Give the page | Type it when the citation has been chosen: `73`, `73–75` |
 | Write a note | **Insert** › **Note**, or **Ctrl+Alt+F** |
 | Put in an image | **Insert** › **Image**, or **Ctrl+Alt+P**; or drop the file on the text; or paste |
