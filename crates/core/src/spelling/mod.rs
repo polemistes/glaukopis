@@ -386,14 +386,29 @@ impl Spelling {
         let key = words_language(language);
         let word = words::prepared(word.trim());
         self.own.add(&key, &word)?;
-        for read in self.read_of(&key) {
-            take_in(&mut read.dictionary.write().unwrap_or_else(PoisonError::into_inner), &word);
-            if let Some(Some(held)) = read.held.get() {
-                take_in(&mut held.write().unwrap_or_else(PoisonError::into_inner), &word);
-            }
-        }
+        self.own_changed(&key, &word, true);
         crate::changes::changed(crate::changes::Area::Words);
         Ok(())
+    }
+
+    /// A word was added to the writer's own of a language (`en`), or taken
+    /// away from them: here, or in the list itself, as by the
+    /// synchronization. The dictionaries of the language that have been read
+    /// take it in at once.
+    pub fn own_changed(&self, language: &str, word: &str, added: bool) {
+        if !added {
+            // A dictionary cannot be made to forget a word it was given,
+            // without forbidding it where it had the word itself: those of
+            // the language are read anew when next needed.
+            lock(&self.read).retain(|_, slot| !of_language(slot, language));
+            return;
+        }
+        for read in self.read_of(language) {
+            take_in(&mut read.dictionary.write().unwrap_or_else(PoisonError::into_inner), word);
+            if let Some(Some(held)) = read.held.get() {
+                take_in(&mut held.write().unwrap_or_else(PoisonError::into_inner), word);
+            }
+        }
     }
 
     /// Takes a word away from the writer's own words of a language (`en`).
@@ -401,10 +416,7 @@ impl Spelling {
         let _writing = lock(&self.writing);
         let key = words_language(Some(language));
         if self.own.remove(&key, word)? {
-            // A dictionary cannot be made to forget a word it was given,
-            // without forbidding it where it had the word itself: those of
-            // the language are read anew when next needed.
-            lock(&self.read).retain(|_, slot| !of_language(slot, &key));
+            self.own_changed(&key, word, false);
             crate::changes::changed(crate::changes::Area::Words);
         }
         Ok(())

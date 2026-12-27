@@ -54,7 +54,9 @@ pub struct AppState {
     pub styles: Styles,
     pub templates: Templates,
     /// The dictionaries, and the writer's own words.
-    pub spelling: Spelling,
+    /// Shared with the engine of the synchronization, which tells them of the words
+    /// that come from the writer's other computers.
+    pub spelling: Arc<Spelling>,
     /// Shared with the engine of the synchronization, which keeps in it the
     /// images that come from the writer's other computers.
     library: Arc<Mutex<Library>>,
@@ -194,7 +196,7 @@ impl AppState {
             resources,
             styles,
             templates,
-            spelling,
+            spelling: Arc::new(spelling),
             library: Arc::new(Mutex::new(library)),
             tools: RwLock::new(Tools::default()),
             making: Mutex::new(()),

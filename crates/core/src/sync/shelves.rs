@@ -11,10 +11,12 @@
 use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
 use crate::changes::{self, Area};
 use crate::error::{IoContext, Result};
 use crate::fsutil::write_atomic;
+use crate::spelling::Spelling;
 use crate::spelling::own::OwnWords;
 use crate::tr;
 
@@ -123,6 +125,9 @@ impl Store for Folder {
 /// the word (`en/mênis`), so that words added apart are all kept.
 pub struct SpellingWords {
     pub own: OwnWords,
+    /// The dictionaries the texts are checked with, which are told of a word
+    /// that came or went elsewhere: none where nothing is checked.
+    pub spelling: Option<Arc<Spelling>>,
 }
 
 impl Store for SpellingWords {
@@ -154,7 +159,13 @@ impl Store for SpellingWords {
                 None => self.own.remove(language, word),
             };
             match written {
-                Ok(changed) => wrote |= changed,
+                Ok(true) => {
+                    wrote = true;
+                    if let Some(spelling) = &self.spelling {
+                        spelling.own_changed(language, word, value.is_some());
+                    }
+                }
+                Ok(false) => {}
                 Err(error) => tracing::warn!(%error, name, "a word of spelling from elsewhere was not written"),
             }
         }
@@ -269,7 +280,7 @@ mod tests {
     #[test]
     fn the_words_of_spelling_are_each_a_name() {
         let tmp = tempfile::tempdir().unwrap();
-        let store = SpellingWords { own: OwnWords::new(tmp.path()) };
+        let store = SpellingWords { own: OwnWords::new(tmp.path()), spelling: None };
         store.own.add("en", "mênis").unwrap();
         store.own.add("nb", "skolion").unwrap();
         assert_eq!(
@@ -289,12 +300,29 @@ mod tests {
         assert!(store.own.list("nb").unwrap().is_empty());
     }
 
+    #[test]
+    fn a_word_that_comes_or_goes_holds_at_once_for_the_dictionaries_that_are_read_already() {
+        use crate::spelling::{Case, Place, Source};
+        let tmp = tempfile::tempdir().unwrap();
+        fs::write(tmp.path().join("en.aff"), "SET UTF-8\nTRY aeilnorstw\n").unwrap();
+        fs::write(tmp.path().join("en.dic"), "1\nowl\n").unwrap();
+        let words = tmp.path().join("words");
+        let spelling = Arc::new(Spelling::new(vec![Place::new(tmp.path(), Source::Own)], &words));
+        let right = |word: &str| spelling.check(Some("en"), &[word.to_owned()], Case::Kept).unwrap()[0];
+        assert!(right("owl") && !right("aoidos"));
+        let store = SpellingWords { own: OwnWords::new(&words), spelling: Some(spelling.clone()) };
+        store.write(&set(&[("en/aoidos", Some("1"))])).unwrap();
+        assert!(right("aoidos"), "the word that another computer has");
+        store.write(&set(&[("en/aoidos", None)])).unwrap();
+        assert!(!right("aoidos") && right("owl"), "taken away there");
+    }
+
     /// A list of words that cannot be read is set aside (`spelling::own`), and one can be lost: neither was
     /// taken out by the writer.
     #[test]
     fn words_that_were_lost_are_not_taken_out_of_the_home() {
         let tmp = tempfile::tempdir().unwrap();
-        let store = SpellingWords { own: OwnWords::new(tmp.path().join("words")) };
+        let store = SpellingWords { own: OwnWords::new(tmp.path().join("words")), spelling: None };
         let (home, kept) = (HomeDoc::new(), Kept::at(tmp.path().join("sync")));
         let meet = || {
             let (outward, _) = mirror::outward(&home, &kept, &store).unwrap();

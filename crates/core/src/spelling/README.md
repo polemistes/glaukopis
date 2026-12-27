@@ -9,7 +9,8 @@ The words of a text checked against Hunspell's dictionaries, which the crate `sp
 - `own.rs`: the writer's own words, a list for each language.
 - `words.rs`: what is a word to be checked, and what is not.
 
-The shell uses `Spelling`, and `sync/` the lists of own words. `ocr/` is handed a function that
+The shell uses `Spelling`, and `sync/` the lists of own words, of which it tells `Spelling` what
+came or went (`own_changed`). `ocr/` is handed a function that
 knows words, and does not know this.
 
 ## What must be kept

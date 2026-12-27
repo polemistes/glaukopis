@@ -97,6 +97,7 @@ use crate::paths::DataDir;
 use crate::projects::history::{Record, now_ms};
 use crate::projects::whole::{self, Lies};
 use crate::projects::{ProjectInfo, Projects, keep_whole};
+use crate::spelling::Spelling;
 use crate::surfaces::Surfaces;
 use crate::tr;
 use crate::written::times::now;
@@ -482,6 +483,8 @@ pub struct Sync {
     styles: PathBuf,
     types: PathBuf,
     words: PathBuf,
+    /// The dictionaries, told of the words that come (`with_spelling`).
+    spelling: Option<Arc<Spelling>>,
     kept: Kept,
     /// What the role that made the engine takes of a home: the application
     /// everything, the phone the notes. What a round does is the narrower
@@ -599,6 +602,13 @@ impl Sync {
         self
     }
 
+    /// The same, with the dictionaries that texts are checked with, so that a
+    /// word added on another computer is right here at once.
+    pub fn with_spelling(mut self, spelling: Arc<Spelling>) -> Self {
+        self.spelling = Some(spelling);
+        self
+    }
+
     /// The engine as a version of the application that knows the forms
     /// `knows` would make it: this version's own (`new`), or, for the tests
     /// that try one version against another, those of a version before it
@@ -642,6 +652,7 @@ impl Sync {
             styles: data.styles(),
             types: data.types(),
             words: data.words(),
+            spelling: None,
             kept,
             takes,
             knows,
@@ -1596,7 +1607,8 @@ impl Sync {
         // version kept in `templates` were types of another form.
         let styles = Folder { map: "styles", dir: self.styles.clone(), ending: ".csl", told: None };
         let types = Folder { map: "types", dir: self.types.clone(), ending: ".json", told: Some(Area::Types) };
-        let spelling = SpellingWords { own: crate::spelling::own::OwnWords::new(&self.words) };
+        let spelling =
+            SpellingWords { own: crate::spelling::own::OwnWords::new(&self.words), spelling: self.spelling.clone() };
         let interface = InterfaceWords { dir: self.words.clone() };
         // The folders before what is put in them; the styles before the
         // types and the settings that name one.

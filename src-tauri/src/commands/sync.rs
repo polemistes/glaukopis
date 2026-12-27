@@ -91,7 +91,8 @@ pub fn engine_for(windows: Windows, state: &AppState, takes: Takes) -> Arc<Sync>
     // What the role says this device takes of its home.
     let sync =
         Sync::new(&state.data, state.projects.clone(), state.notebook.clone(), state.library_shared(), takes, hears)
-            .with_snippets(state.snippets.clone());
+            .with_snippets(state.snippets.clone())
+            .with_spelling(state.spelling.clone());
     // What another computer wrote into a surface: a computer's alone, since the app that collects holds none.
     #[cfg(desktop)]
     let sync = sync.with_surfaces(move |id, update| {
