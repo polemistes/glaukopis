@@ -1059,7 +1059,10 @@ export class App {
 
   /** Shows one of the three lists of the pane at the left, by its name: Documents, References or Files. */
   async list(name) {
-    await this.click(`[data-list-names] [role="radio"][aria-label="${name}"]`);
+    const one = `[data-list-names] [role="radio"][aria-label="${name}"]`;
+    // On a busy computer the lists may not be there yet, as where the window was opened just now.
+    await this.click(await this.waitFor(one, 10000));
+    await this.waitFor(`${one}[aria-checked="true"]`);
     await sleep(200);
   }
 

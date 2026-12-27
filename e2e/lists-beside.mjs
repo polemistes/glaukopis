@@ -54,14 +54,14 @@ const stands = async (name, want) => {
 };
 const press = async (list, row) => {
   await app.list(list);
-  if (list === 'Documents') await app.clickText('[data-projects-pane] .row.project', row);
-  else await app.clickText(`[data-projects-pane] [data-list] .item`, row);
+  const rows = list === 'Documents' ? '[data-projects-pane] .row.project' : '[data-projects-pane] [data-list] .item';
+  await app.click(await app.waitForText(rows, row));
   await sleep(150);
 };
 /** Chooses in the menu of a row of the lists at the left. */
 const fromMenu = async (list, row, item) => {
   await app.list(list);
-  await app.rightClick(await app.findByText(list === 'Documents' ? '[data-projects-pane] .row.project' : '[data-projects-pane] [data-list] .item', row));
+  await app.rightClick(await app.waitForText(list === 'Documents' ? '[data-projects-pane] .row.project' : '[data-projects-pane] [data-list] .item', row));
   await app.waitFor('.menu [role="menuitem"]', 3000);
   await sleep(200);
   await app.clickText('.menu [role="menuitem"]', item);
