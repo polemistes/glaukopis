@@ -7078,10 +7078,11 @@ finds a command by its name, and does it.
 | **Ctrl+Shift+L** | The pane at the left: hide it, or show it again; also the button after the house in the row at the top |
 | **Ctrl+P** | Print: what is typeset in the side you are in, or the file shown in it |
 | **Ctrl+E** | Export: what is typeset in the side you are in, as a file |
-| **Ctrl++**, **Ctrl+-**, **Ctrl+0** | In the pages of a document: larger, smaller, as large as on paper where there is room. In a file: larger pages, smaller pages, pages as wide as the pane |
+| **Ctrl++**, **Ctrl+-**, **Ctrl+0** | In the pages of a document: larger, smaller, as large as on paper where there is room. In a file: larger pages, smaller pages, pages as wide as the pane. In the diagram and on a surface: larger, smaller, all of it |
 | **↑**, **↓**, **←**, **→** | In the pages of a document: what is selected is moved a millimetre, and with **Shift** ten; where nothing is selected, **←** and **→** turn the pages |
-| **Ctrl+A** | In the pages of a document: all boxes of the page |
-| **Ctrl+X**, **Ctrl+C**, **Ctrl+V**, **Delete** | In the pages of a document: what is selected is cut, copied, put there, deleted |
+| **↑**, **↓**, **←**, **→** | In the diagram and on a surface: from one element or card to another; in the diagram with **Shift**, that one selected too. In the list of documents, from row to row |
+| **Ctrl+A** | In the pages of a document: all boxes of the page. In the diagram and on a surface: everything |
+| **Ctrl+X**, **Ctrl+C**, **Ctrl+V**, **Delete** or **Backspace** | In the pages of a document: what is selected is cut, copied, put there, deleted; in the diagram, the elements selected, with all under them |
 | **Home**, **End** | In the pages of a document: the first page, the last; where you write there, the ends of the line |
 | **Ctrl+Shift+A** | In the pages of a document: all pages, small, and back again |
 | **PageDown**, **PageUp**, **Home**, **End** | In a file: the next page, the one before, the first, the last |
@@ -7090,6 +7091,7 @@ finds a command by its name, and does it.
 | **Ctrl+Shift+J** | In a file: to the Inbox, the words selected, or a part of the page that you then mark |
 | **Ctrl+J** | In the diagram: join what is chosen |
 | **Ctrl+G** | On a surface: gather what is chosen under a new element |
+| **Enter** | On a surface: expand the cards chosen, or collapse them |
 | **Ctrl+Shift+S** | Split view: this element as diagram and text, another element or another document beside it, the references, the files or a surface, switch sides, or one at a time |
 | **Ctrl+W** | Close the side you are in; with one side, the document. In the tabs of files, the tab shown, and the side with its last |
 | **Ctrl+Shift+D** | Document properties: the details, the document type, the reference style, the language and the checklist of what is typeset in the side you are in |
@@ -7102,20 +7104,26 @@ finds a command by its name, and does it.
 | **Ctrl+Alt+C** | A comment on the passage selected, or on the element |
 | **Ctrl+Shift+T** | The loose citations |
 | **Ctrl+Shift+H** | The history of the document |
-| **Ctrl+Z**, **Ctrl+Shift+Z** | Undo, redo; in the list of documents, what was done to folders and documents |
+| **Ctrl+Z**, **Ctrl+Shift+Z** or **Ctrl+Y** | Undo, redo; in the list of documents, what was done to folders and documents, and on a surface what was done there |
 | **Alt+Enter** | In the diagram: a new element after the one selected; in the text, the paragraph at the cursor (its line, where it has line breaks), or the words selected, made a new element |
 | **Alt+Shift+Enter** | In the diagram: a new element under the one selected, the first; in the text, the same, with the new element under the one the cursor is in |
 | **Tab** | In the diagram, and in a name in the text: fold or unfold the element |
 | **Shift+Tab** | In the diagram, and in a name in the text: unfold all that is folded under the element in view, or fold everything at the first level |
 | **Enter** | In the diagram: write the text of the element selected |
 | **Alt+Shift+Down** | In the diagram and the text: enter the element, to see it alone with what is under it |
-| **Alt+Up**, **Alt+Down** | In the diagram and the text: move the element up or down among those beside it |
+| **Alt+Up**, **Alt+Down** | In the diagram and the text: move the element up or down among those beside it; on a surface, with **Alt+Left** and **Alt+Right** too, a card inside another |
 | **Alt+Right**, **Alt+Left** | In the text: the element deeper, or less deep; in the diagram, as the arrow points |
-| **Shift+F10** | In the diagram and on a surface: the menu of what is selected |
+| **Shift+F10**, or the key for a menu | The menu that a right-click has, of what is selected or has the focus |
 | **F2** | Rename; in the text, go to the name of the element the cursor is in |
-| **@** | In the text: cite |
+| **@**, or **Ctrl+Shift+C** | In the text: cite |
 | **Ctrl+I**, **Ctrl+B**, **Ctrl+U** | In the text: italics, bold, underlined |
 | **Ctrl+.**, **Ctrl+,** | In the text: superscript, subscript |
+| **Ctrl+Shift+K**, **Ctrl+Shift+X**, **Ctrl+Alt+H** | In the text: small capitals, struck through, highlighted |
+| **Ctrl+Alt+0** to **Ctrl+Alt+9** | In the text: a kind of paragraph, as the document type gives them; 0 is always *Text* |
+| **Ctrl+'**, **Ctrl+Shift+8**, **Ctrl+Shift+7**, **Ctrl+Shift+9** | In the text: a quotation, a list, a numbered list, a point to do |
+| **Ctrl+Enter** | In the text: check or uncheck a point to do |
+| **Tab**, **Shift+Tab** | In the text: the paragraph, the point or the line of verse a step further in, or back |
+| **Shift+Enter** | In the text: a line break |
 | **Enter**, **Shift+Enter**, **Escape** | In the field of the chat: send, a new line, give up an answer, a quote or a change; the marks by the keys of the text, and **Ctrl+Z** for what was written there |
 | **Ctrl+Alt+F** | In the text: a note |
 | **Ctrl+Alt+P** | In the text: an image |
@@ -7131,7 +7139,8 @@ finds a command by its name, and does it.
 | **Ctrl+Alt+Y**, **Ctrl+Alt+N** | In a review: accept the change, reject it |
 | **F8**, **Shift+F8** | In a review: the next change (leaving this one for later), the one before |
 | **F7**, **Shift+F7** | In the text: the menu of the next misspelt word, or of the one before |
-| **Ctrl+F**, **Ctrl+N**, **Ctrl+C** | Among the references: search, new reference, copy the references selected |
+| **Ctrl+F**, **Ctrl+N**, **Ctrl+C** | Among the references: search, new reference, copy the references selected. Among the files, **Ctrl+F**: search |
+| **Ctrl+S** | In the window *Quick document*: to the Inbox |
 
 ## What Glaukopis needs
 

@@ -67,6 +67,30 @@ describe('the keys', () => {
     }
   });
 
+  it('stand in the guide, every one of them', () => {
+    const table = guide.slice(guide.indexOf('\n## Keys\n')).split('\n## ')[1];
+    const rows = table.split('\n');
+    const words: Record<string, string> = { '↑': 'Up', '↓': 'Down', '←': 'Left', '→': 'Right' };
+    // Several arrows are one entry, and several keys; = is where some keyboards have the +.
+    const written = ({ keys }: { keys: string }) => {
+      const [, held, arrows] = /^(.*?)([↑↓←→]+)$/.exec(keys) ?? [];
+      if (!arrows) return [[keys.replace(/=$/, '+')]];
+      return [...arrows].map((sign) => [`${held}${sign}`, `${held}${words[sign]}`]);
+    };
+    const missing = KEYS.filter((e) => e.keys && !/^Ctrl\+Alt\+[1-8]$/.test(e.keys)).flatMap((e) =>
+      written(e)
+        .filter((ways) => !ways.some((way) => table.includes(`**${way}**`)))
+        // With Shift, the arrows are told of beside what they do without it.
+        .filter(
+          ([way]) =>
+            !/^Shift\+[↑↓←→]$/.test(way) ||
+            !rows.some((row) => row.includes(`**${way.slice(-1)}**`) && row.includes('**Shift**')),
+        )
+        .map((ways) => `${e.id}: ${ways[0]}`),
+    );
+    expect(missing).toEqual([]);
+  });
+
   it('find a clash that is not declared', () => {
     const found = clashes([
       { id: 'a', keys: 'Ctrl+,', place: 'everywhere' },

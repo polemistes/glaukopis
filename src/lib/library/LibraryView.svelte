@@ -311,7 +311,7 @@
         label: t('common-delete'),
         icon: Trash2,
         danger: true,
-        shortcut: 'Del',
+        shortcut: keysFor('tree-delete'),
         action: () => remove(entries),
       },
     ]);

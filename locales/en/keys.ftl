@@ -169,6 +169,11 @@ keys-surface-gather = Gather what is chosen under a new element
 keys-surface-rename = Rename
 keys-surface-shift = Move a card inside another up or down
 keys-surface-menu = The menu of what is chosen
+keys-surface-go = Move the selection
+keys-surface-all = Select all
+keys-surface-whole = Show it all
+keys-surface-closer = Zoom in
+keys-surface-farther = Zoom out
 keys-surface-undo = Undo
 keys-surface-redo = Redo
 

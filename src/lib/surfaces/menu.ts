@@ -27,7 +27,7 @@ import { copyInto, saveAsDocuments } from './leaving';
 export const KEYS = {
   gather: keysFor('surface-gather'),
   rename: keysFor('surface-rename'),
-  fit: keysFor('diagram-whole'),
+  fit: keysFor('surface-whole'),
 } as const;
 
 /** What the menu asks of the surface that shows it. */

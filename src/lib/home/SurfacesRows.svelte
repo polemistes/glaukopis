@@ -35,6 +35,7 @@
     type TrashedSurface,
   } from '$lib/api/surfaces';
   import { t } from '$lib/i18n';
+  import { keysFor } from '$lib/shell/keys.svelte';
   import { router } from '$lib/state/router.svelte';
   import { settings } from '$lib/state/settings.svelte';
   import { deleteSurface, makeSurface, renameSurface } from '$lib/surfaces/changes';
@@ -203,14 +204,14 @@
       {
         label: t('common-rename'),
         icon: Pencil,
-        shortcut: 'F2',
+        shortcut: keysFor('tree-rename'),
         action: () => void nameInPlace(s.id, s.name),
       },
       {
         label: t('common-delete'),
         icon: Trash2,
         danger: true,
-        shortcut: 'Del',
+        shortcut: keysFor('tree-delete'),
         action: () => void deleteSurface(s),
       },
     ];

@@ -39,6 +39,7 @@ import Trash2 from '@lucide/svelte/icons/trash-2';
 import type { Component } from 'svelte';
 import { fileWithoutDetails, type FileView } from '$lib/api/files';
 import { t } from '$lib/i18n';
+import { keysFor } from '$lib/shell/keys.svelte';
 import { pagesItems } from '$lib/notebook/pdf-pages.svelte';
 import type { MenuItem } from '$lib/ui/menu.svelte';
 import { notifyError, notifyOk } from '$lib/ui/toast.svelte';
@@ -204,7 +205,7 @@ export function fileTools(file: FileView, host: ToolsHost): ToolGroup[] {
         id: 'rename',
         label: t('files-rename'),
         icon: PenLine,
-        shortcut: 'F2',
+        shortcut: keysFor('tree-rename'),
         run: () => host.rename(file.hash),
       },
       ...(file.references.length
@@ -228,7 +229,7 @@ export function fileTools(file: FileView, host: ToolsHost): ToolGroup[] {
         label: t('files-remove'),
         icon: Trash2,
         danger: true,
-        shortcut: 'Del',
+        shortcut: keysFor('tree-delete'),
         run: () =>
           void removeFile(file).then((removed) => {
             if (removed) host.removed?.();

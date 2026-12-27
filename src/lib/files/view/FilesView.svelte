@@ -38,7 +38,7 @@
   import { printFile } from '../printing';
   import PrintRangeDialog from '$lib/viewer/PrintRangeDialog.svelte';
   import { t } from '$lib/i18n';
-  import { shortcuts } from '$lib/shell/keys.svelte';
+  import { keysFor, shortcuts } from '$lib/shell/keys.svelte';
   import { library } from '$lib/references/library.svelte';
   import { projects } from '$lib/projects/projects.svelte';
   import { settings } from '$lib/state/settings.svelte';
@@ -365,7 +365,7 @@
         label: t('files-remove'),
         icon: Trash2,
         danger: true,
-        shortcut: 'Del',
+        shortcut: keysFor('tree-delete'),
         action: () => void removeFiles(chosen),
       },
     ];
