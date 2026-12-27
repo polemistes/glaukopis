@@ -1315,7 +1315,7 @@ The cross-reference then says what the document calls the thing:
 - any of them by **the number of the page** it stands on, for *see page 47*:
   tick **By its page number** as you put it in, or choose **Its page
   number** afterwards. In the text, which has no pages, it is shown as *page of
-  Figure 2*. On the pages it is the number, and follows the image when that
+  Figure [2]*. On the pages it is the number, and follows the image when that
   comes to another page.
 
 **A place in the text** can be referred to when its words are made a target: select them, and choose

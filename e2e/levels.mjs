@@ -579,6 +579,18 @@ try {
       labels.join(' '),
     );
     await follows(() => app.click(`${P} [data-numbers-let-go]`));
+    // Not shown, its box is there with nothing in it, and is where the number is shown again.
+    const theBox = async () => (await maps(app, [pageNumber.page]))[0].boxes.find((box) => box.name === 'number');
+    const dashed = () => app.exists(`[data-page="${pageNumber.page}"] [data-bare="number"]`);
+    await follows(() => app.click(`${P} [data-numbers-shown]`));
+    await letGo();
+    const empty = await theBox();
+    check('a number that is not shown leaves its box there, dashed', !!empty && !empty.things.length && (await dashed()), JSON.stringify(empty?.things));
+    await app.screenshot('levels-32-not-shown');
+    await takeBox(pageNumber.page, empty);
+    await follows(() => app.click(`${P} [data-numbers-shown]`));
+    check('where it is shown again', !!(await theBox())?.things.length && !(await dashed()));
+    await follows(() => app.click(`${P} [data-numbers-let-go]`));
     await letGo();
     check('let go of, they are as they were', (await hook('labels()')).every((label) => !/^[ivxlc]+$/.test(label)), (await hook('labels()')).join(' '));
   }
@@ -587,6 +599,13 @@ try {
   await rowMenu('Winds by name');
   await menuItem('Page numbers…');
   await app.waitFor('[data-page-numbers-of]', 5000);
+  // It has them as they are on the page where the element begins, though nothing is said of them there.
+  const itsPage = (await thingsOn(app)).find((thing) => thing.style.startsWith('heading') && thing.words.endsWith('Winds by name'))?.page;
+  const has = await until('the numbers of its first page', async () => {
+    const all = await app.exec(`return ['from', 'written'].map((of) => document.querySelector('[data-page-numbers-of] [data-numbers-' + of + ']').value).concat(['shown', 'counted'].map((of) => document.querySelector('[data-page-numbers-of] [data-numbers-' + of + ']').getAttribute('aria-checked')))`);
+    return all[0] ? all : null;
+  }).catch(() => []);
+  check('Page numbers… shows how the numbers are where the element begins', has.join() === `${(await hook('labels()'))[itsPage - 1]},1,true,true`, `${has.join()} on ${itsPage}`);
   const setNumbers = (selector, value) =>
     follows(() =>
       app.exec(

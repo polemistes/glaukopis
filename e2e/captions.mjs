@@ -228,6 +228,13 @@ try {
   text = await inText();
   check('the text says the same', text.join('|') === pages.captions.join('|'), text.join('|'));
   check('each beside its own', await beside());
+  const numbers = await app.exec(
+    `return [...document.querySelectorAll('.text-view .doc-field[data-field="count"], .text-view .crossref')].map((e) => {
+       const n = e.querySelector('.counted'); const drawn = (of) => getComputedStyle(n, of).content.replaceAll('"', '');
+       return n ? drawn('::before') + n.textContent + drawn('::after') : e.textContent; })`,
+  );
+  check('where one writes each number is in brackets, which are no part of the text', numbers.length > 5 && numbers.every((one) => /^\[\d+\]$/.test(one)), numbers.join(' '));
+  await app.screenshot('captions-4-text');
   await app.view('pages');
   await drawn(app);
   await remade(app, undo);

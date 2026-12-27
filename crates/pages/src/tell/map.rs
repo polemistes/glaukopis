@@ -1044,13 +1044,14 @@ pub(super) fn boxes_with(book: &Book, style: &str) -> BTreeMap<String, Vec<Strin
     };
     let mut out = BTreeMap::new();
     for (name, said) in &design.pages {
+        // One that is on the pages at one side alone is not on those at the other.
+        let there = [false, true].map(|left| design.page(name, left).boxes);
         for left in [false, true] {
             let said = if left { said.get(LEFT).and_then(Value::as_object) } else { Some(said) };
             let Some(boxes) = said.and_then(|said| said.get(BOXES)?.as_object()) else { continue };
-            let there = design.page(name, left).boxes;
             for (of, said) in boxes {
                 let Some(says) = said.get("style").and_then(Value::as_object) else { continue };
-                if !there.get(of).is_some_and(has_such) {
+                if !there.iter().filter_map(|boxes| boxes.get(of)).any(has_such) {
                     continue;
                 }
                 let steps = ["pages", name].into_iter().chain(left.then_some(LEFT)).chain([BOXES, of, "style"]);

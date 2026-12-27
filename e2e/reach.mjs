@@ -4,7 +4,8 @@
 // head of the left pages and the chapter's name at that of the right ones, made by hand in a plain document, and no page has
 // both; a number at the far side of a box lets go of its width; several boxes have the settings of one, where one number
 // has them stand in line; and what is said within a header, a page number or a text in a box is nearer to it than what its box
-// says, so that every row does something at every place. Screenshots in e2e/output/reach-<what>.png.
+// says, so that every row does something at every place; and what is said of all headers and footers holds for each, whatever
+// its box says. Screenshots in e2e/output/reach-<what>.png.
 //
 //     node e2e/reach.mjs
 //     GLAUKOPIS_ROWS=all node e2e/reach.mjs     the rows of all groups, and not only those that are asked for most: ten minutes more
@@ -268,6 +269,19 @@ try {
   await undo();
   await undo();
   check('and undone it stands as it did', (await stand()).join() === first, (await stand()).join());
+
+  // ==== all headers and footers, whatever the box of one says of itself ====
+  /** How far from the left side of its box the first word of each header and of each page number stands. */
+  const allStand = async () =>
+    (await maps(app)).flatMap((map) => map.boxes.filter((box) => /^(head|number)/.test(box.name) && box.things.length).map((box) => Math.round(box.things[0].lines[0].words[0][0] - box.x)));
+  const stood = (await allStand()).join();
+  await app.panel.applies('All Header and footer');
+  await remade(app, () => app.panel.choose('align', 'Left'));
+  const left = await allStand();
+  check('what is said of all headers and footers holds for every one', left.length > 12 && left.every((x) => x === 0) && /[1-9]/.test(stood), `${left.join()} of ${stood}`);
+  await app.screenshot('reach-12-all-headers.png');
+  await remade(app, () => app.panel.reset('align'));
+  check('and Reset brings back what the document type said of each', (await allStand()).join() === stood && !(await app.panel.whole()).rows.some((row) => row.id === 'align' && row.said), (await allStand()).join());
 
   // ==== every row does something at every place, whatever the box says of its text ====
   /** Another thing said in a row, by its own field: a number one step more, a switch turned, another of its choices. Nothing where it is grey. */

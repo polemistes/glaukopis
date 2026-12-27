@@ -1258,6 +1258,12 @@ fn what_is_said_within_a_text_that_several_boxes_have_holds_in_each_of_them() {
         paths.map(|path| (path.to_owned(), says.iter().map(|&says| says.to_owned()).collect::<Vec<_>>())).to_vec()
     };
     assert_eq!(boxes(&d), (of(&["align"]), vec!["middle", "left", "right"]));
+    // One that is on the left pages alone is among them.
+    let mut facing = d.clone();
+    let said = json!({"foot": -30, "same": true, "textStyle": "running", "onFacing": "left", "style": {"size": 7}});
+    facing.pages.get_mut("text").unwrap()["boxes"]["facing"] = element("folio", said);
+    let path = "pages/text/boxes/facing/style".to_owned();
+    assert!(boxes(&facing).0.contains(&(path, vec!["size".to_owned()])));
     let mut all_left = d;
     all_left.styles.insert("running".into(), json!({"align": "start"}).as_object().cloned().unwrap());
     for name in ["text", "opening"] {
