@@ -797,3 +797,23 @@ fn a_point_of_a_list_and_a_note_have_the_sign_that_was_said_of_them_alone() {
     ]);
     assert_eq!(signs(of_them), ("First •|one –|one 1.|one b)|one onea two2".into(), "a2".into()));
 }
+
+#[test]
+fn what_is_said_of_a_name_after_a_text_is_of_those_that_stand_so() {
+    let mut doc = Document { language: Some("en".into()), ..Default::default() };
+    let one = |id: &str, level: u8, blocks: Vec<Block>| section(id, level, "One", blocks);
+    doc.sections = vec![one("a", 1, vec![]), one("b", 2, vec![prose(9, 1)]), one("c", 2, vec![prose(9, 2)])];
+    let style = |id: usize| ["heading-2", "heading-part"][id];
+    for (n, levels) in [json!([]), json!(["chapter", "part"])].into_iter().enumerate() {
+        let styles = json!({format!("{}-after-text", style(n)): {"size": 21, "before": 3}});
+        let design =
+            with(json!({"pages": {"text": {"width": 300, "height": 440}}, "levels": levels, "styles": styles}));
+        let book = made(&doc, &design, &Nearer::default());
+        let name = |id: &str| Place { element: Some(id.into()), steps: vec![Step::Name] };
+        let told = ["a", "b", "c"].map(|id| ask(&book, &name(id), 0, None, false));
+        assert_eq!(told.each_ref().map(|told| told.look["size"] == json!(21.0)), [false, false, true]);
+        // What the panel offers is what holds, and what is said there is told of there.
+        assert_eq!(told[2].after, Some(format!("styles/{}-after-text", style(n))));
+        assert_eq!(told[2].paths["size"], format!("styles/{}-after-text/size", style(n)));
+    }
+}

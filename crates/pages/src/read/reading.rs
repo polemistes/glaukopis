@@ -1604,14 +1604,19 @@ impl<'a> Reader<'a> {
             let read = |reader: &mut Self| {
                 let (style, depth, _) = heading_style(stretch);
                 let place = place.to(Step::Name);
-                let stands = Stands { depth, ..Stands::of(&style) };
+                let at_depth = reader.design.at_depth(&style, depth);
+                let after = reader.after(&at_depth, reader.before());
+                let stands = Stands { depth, after: &after, ..Stands::of(&style) };
                 // How the number stands to the name is said of its level; each by itself stands over it where the
                 // first page of the element has no box for the number.
                 reader.together = Some(if together == Together::Apart { Together::Over } else { together });
                 let text = reader.paragraph(&place, stands, heading, number.as_ref(), None, false);
                 reader.together = None;
-                let at_depth = reader.design.at_depth(&style, depth);
-                text.map(|text| Item { style: at_depth, opens: true, ..reader.item(place, style, What::Text(text)) })
+                let paired = !after.is_empty();
+                text.map(|text| {
+                    let item = reader.item(place, style, What::Text(text));
+                    Item { style: at_depth, opens: true, paired, after, ..item }
+                })
             };
             let read = match &here.name {
                 Some(taken) => self.carry(taken, Cargo::Name, here.on, read),
