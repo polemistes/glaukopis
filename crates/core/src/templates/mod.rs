@@ -931,7 +931,7 @@ impl Templates {
         let of = self.design_of(&base.id);
         let mut captions = of["captions"].clone();
         for text in captions.as_object_mut()?.values_mut().filter_map(|said| said.get_mut("text")) {
-            *text = text.as_str().unwrap_or_default().replace("{number-chapter}.", "").into();
+            *text = text.as_str().unwrap_or_default().replace("{number-chapter||.}", "").into();
         }
         let mut kept = serde_json::json!({"captions": captions});
         if let Some(authors) = of["parts"].as_object().and_then(|parts| parts.values().find_map(|p| p.get("authors"))) {

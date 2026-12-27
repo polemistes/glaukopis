@@ -839,7 +839,7 @@ describe('everything about one thing', () => {
   it('of the document says what captions begin with, read in its language, and of which kind of words that is', () => {
     const look = {
       ...whole.look,
-      'captions/figure': { text: '@figure {number-chapter}.{count}', kind: 'caption-number' },
+      'captions/figure': { text: '@figure {number-chapter||.}{count}', kind: 'caption-number' },
       'captions/table': { text: '@table {count}. ', kind: '' },
       'captions/equation': { text: '({count})', kind: '' },
     };
@@ -849,7 +849,7 @@ describe('everything about one thing', () => {
     const captions = groupsOf(of, about).find((group) => group.id === 'captions')!;
     expect(captions.told).toBe('Figure 1.1, Table 1.');
     const [figure] = captions.dials;
-    const now = { text: 'Figure {number-chapter}.{count}', kind: 'caption-number' };
+    const now = { text: 'Figure {number-chapter||.}{count}', kind: 'caption-number' };
     expect(figure.value).toEqual(now);
     expect(figure.choices!.slice(0, 2).map((one) => one.label)).toEqual([
       'Plain words',
@@ -858,7 +858,7 @@ describe('everything about one thing', () => {
     // The word stays that of whatever language the document is in, until something else is written.
     const path = 'captions/figure';
     expect(saidAt(of, 'captionFigure', { ...now, kind: '' })[1]).toEqual({
-      [path]: { text: '@figure {number-chapter}.{count}', kind: '' },
+      [path]: { text: '@figure {number-chapter||.}{count}', kind: '' },
     });
     expect(saidAt(of, 'captionFigure', { ...now, text: 'Plate {count}' })[1]).toEqual({
       [path]: { text: 'Plate {count}', kind: 'caption-number' },

@@ -402,7 +402,7 @@ for a `/` within a name.
 | `single`, `firstLeft`, `boundRight` | Whether pages face each other, and which side the first page and the spine are at. All ask `at_left`, `opens` and `faced_by` (`sheet.rs`) |
 | `numbering` | How pages are numbered: of `all`, from where the `levels` begin, in each element of an id |
 | `notes`, `contents`, `lines`, `spine` | Notes, contents, the numbers of lines, the spine of a cover |
-| `captions` | What the caption of a picture, a table and a formula begins with (`figure`, `table`, `equation`): its `text`, and the `kind` of words that is of, by which it has its look. The window puts it in as something is added; nothing here reads it |
+| `captions` | What the caption of a picture, a table and a formula begins with (`figure`, `table`, `equation`): its `text`, with fields in it (`{number-chapter||.}{count}`: after the upright lines the words before a field and after it, printed where it says something), and the `kind` of words that is of, by which it has its look. The window puts it in as something is added; nothing here reads it |
 | `keys`, `kinds` | Which kind of paragraph Ctrl+Alt with a digit gives; and of a kind, what a paragraph that is given it `begins` with, as `captions` says it, and whether it stands in the `menu`. The window reads both, and nothing here |
 
 **A style** is based on the one it names (`based`), or else on what follows from its

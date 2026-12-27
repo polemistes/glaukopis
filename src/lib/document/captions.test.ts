@@ -13,6 +13,7 @@ import {
   captionBegins,
   captionsAsNow,
   newCaption,
+  wordsOfFields,
   wordsWithFields,
 } from './captions';
 import { sayDesignIn } from './designs';
@@ -98,12 +99,14 @@ describe('what a caption begins with', () => {
     const begins = (id: string) => {
       p.holdType(PROJECT, { type: cleanType(typeOf(id))!, design: designOfType(id) } as never);
       return captionBegins(p, PROJECT, 'figure')
-        .map((one) => (one.kind === 'text' ? one.text : one.kind === 'field' ? one.says : ''))
+        .map((one) =>
+          one.kind === 'text' ? one.text : one.kind === 'field' ? one.says + (one.after ?? '') : '',
+        )
         .join('|');
     };
     expect(begins('article')).toBe('Figure |count|.|\u2002');
     expect(begins('classical-quarterly')).toBe('Figure |count|.|\u2002');
-    expect(begins('book')).toBe('Figure |number|.|count|\u2002');
+    expect(begins('book')).toBe('Figure |number.|count|\u2002');
     // The pages of a manuscript number no chapters.
     expect(begins('brill-books')).toBe('Figure |count|\u2002');
   });
@@ -116,6 +119,13 @@ describe('what a caption begins with', () => {
       { kind: 'field', says: 'count', written: 'i' },
       { kind: 'text', text: ' ', marks: {} },
     ]);
+    // With the words that go with a field, which are printed only where it says something.
+    const words = '{number-chapter||.}{count| no. |}';
+    expect(wordsWithFields(words, 'en')).toEqual([
+      { kind: 'field', says: 'number', of: 'chapter', after: '.' },
+      { kind: 'field', says: 'count', before: ' no. ' },
+    ]);
+    expect(wordsOfFields(wordsWithFields(words, 'en'))).toBe(words);
     sayDesignIn(p, PROJECT, { 'captions/figure': { text: '' } });
     expect(captionBegins(p, PROJECT, 'figure')).toEqual([]);
   });

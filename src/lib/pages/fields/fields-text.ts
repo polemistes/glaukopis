@@ -34,14 +34,16 @@ export const schema = new Schema({
   },
 });
 
-const within = (said: string) => said.replace(/^\{|\}$/g, '').trim();
+/** What stands in a field: what it says, and the words right before it and right after it, `{number||.}`. */
+const within = (said: string) => said.replace(/^\{|\}$/g, '').split('|');
 
-/** One field, by the name it has among those offered; another is told by what stands in it. */
+/** One field, by the name it has among those offered, with the words that go with it; another is told by what stands in it. */
 export function fieldNode(said: string, fields: readonly FieldOf[]): Node {
-  const known = fields.find((of) => of.said === said || within(of.said) === within(said));
+  const [what, before = '', after = ''] = within(said);
+  const known = fields.find((of) => of.said === said || within(of.said)[0].trim() === what.trim());
   const name =
     said === TAB ? (fields.find((of) => of.said === TAB) ?? tabField()).name : known?.name;
-  return schema.nodes.field.create({ said, name: name || within(said) });
+  return schema.nodes.field.create({ said, name: before + (name || what.trim()) + after });
 }
 
 /** Words with the fields in them as things of their own, on one line. */

@@ -441,8 +441,9 @@ export function beginsRead({ text, kind }: CaptionSaid, about: Pick<About, 'proj
 /** The same in a few words, with a number where it has one, and without the space that comes before what is written after it. */
 export const beginsTold = ({ text }: CaptionSaid): string =>
   text
-    .replace(/\{(count|number)[^{}]*\}/g, '1')
-    .replace(/\{[^{}]*\}/g, '…')
+    .replace(/\{([^{}|]*)\|?([^{}|]*)\|?([^{}]*)\}/g, (_, says: string, before, after) =>
+      [before, /^\s*(count|number)/.test(says) ? '1' : '…', after].join(''),
+    )
     .trim();
 
 /** What can be chosen of those settings whose choices are the document's. */

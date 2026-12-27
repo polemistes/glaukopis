@@ -98,9 +98,9 @@
     },
     "notes": {"again": "chapter"},
     "captions": {
-      "figure": {"text": "@figure {number-chapter}.{count}.\u2002"},
-      "table": {"text": "@table {number-chapter}.{count}.\u2002"},
-      "equation": {"text": "({number-chapter}.{count})"}
+      "figure": {"text": "@figure {number-chapter||.}{count}.\u2002"},
+      "table": {"text": "@table {number-chapter||.}{count}.\u2002"},
+      "equation": {"text": "({number-chapter||.}{count})"}
     },
     "styles": {
       "text": {"size": 10, "lineSpacing": 13, "indentFirst": 13, "grid": true},
@@ -186,8 +186,7 @@
         {
           "kind": "paragraph",
           "content": [
-            {"kind": "field", "says": "number", "of": "section"},
-            {"kind": "text", "text": "   "},
+            {"kind": "field", "says": "number", "of": "section", "after": "   "},
             {"kind": "field", "says": "name", "of": "section"}
           ]
         }
@@ -200,8 +199,7 @@
         {
           "kind": "paragraph",
           "content": [
-            {"kind": "field", "says": "number", "of": "chapter"},
-            {"kind": "text", "text": "   "},
+            {"kind": "field", "says": "number", "of": "chapter", "after": "   "},
             {"kind": "field", "says": "name", "of": "chapter"}
           ]
         }

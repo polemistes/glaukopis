@@ -2,7 +2,9 @@
  * What a caption begins with. The design of a document says it, for images,
  * for tables and for equations (`captions/figure` and the others): words with
  * fields in them, as `@figure {count}.`, where a word after `@` is one in the
- * language of the document; and the kind of words they are of, which says how
+ * language of the document, and with the words that go with a field, as
+ * `{number-chapter||.}{count}`, whose stop is printed only where the chapter has a
+ * number; and the kind of words they are of, which says how
  * they look. What is added gets it as a caption where the design says any, and
  * from then on it is the writer's own.
  */
@@ -40,12 +42,16 @@ export function captionRead(said: unknown): CaptionSaid {
 export const captionSaid = (project: Project, element: string, of: Captioned): CaptionSaid =>
   captionRead(designReader(project, holderOf(project, element).holder)(`captions/${of}`));
 
-/** The field that stands so in the words of a design: `page`, `count`, `count-i`, `number-chapter`. */
-function fieldNamed(name: string): Inline | null {
-  const [, first, rest] = /^([a-z]+)(?:-(.+))?$/.exec(name) ?? [];
+/**
+ * The field that stands so in the words of a design: `page`, `count`, `count-i`, `number-chapter`; and after an upright
+ * line each the words right before it and right after it.
+ */
+function fieldNamed(said: string): Inline | null {
+  const [name, before, after] = said.split('|');
+  const [, first, rest] = /^([a-z]+)(?:-(.+))?$/.exec(name.trim()) ?? [];
   const says: Says | null = saysOf(first);
   if (!says || (rest && !['count', 'name', 'number'].includes(says))) return null;
-  return field(says === 'count' ? { says, written: rest } : { says, of: rest });
+  return field({ says, ...(says === 'count' ? { written: rest } : { of: rest }), before, after });
 }
 
 /** Words of a design with fields in them, as a text has them. What stands in braces and is no field is words. */
@@ -56,7 +62,7 @@ export function wordsWithFields(said: string, language: string | null | undefine
   };
   let from = 0;
   for (const found of said.matchAll(/\{([^{}]+)\}/g)) {
-    const one = fieldNamed(found[1].trim());
+    const one = fieldNamed(found[1]);
     if (!one) continue;
     words(said.slice(from, found.index));
     out.push(one);
@@ -73,7 +79,8 @@ export const wordsOfFields = (content: readonly Inline[]): string =>
       if (one.kind === 'text') return one.text;
       if (one.kind !== 'field') return '';
       const more = one.says === 'count' ? one.written : one.of;
-      return `{${one.says}${more ? `-${more}` : ''}}`;
+      const words = one.before || one.after ? `|${one.before ?? ''}|${one.after ?? ''}` : '';
+      return `{${one.says}${more ? `-${more}` : ''}${words}}`;
     })
     .join('');
 

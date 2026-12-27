@@ -795,7 +795,9 @@ you say something else there. Where nothing is said, what you put in has no capt
 The journal article, the paper, the report, the thesis, the academic book and the
 textbook say it, *Figure 1.* in some and *Figure 2.1*, by chapter, in others, as do the
 types of journals, publishers and style guides that are based on them; those of
-publishers number no chapters, and have *Figure 1*, counted through the whole.
+publishers number no chapters, and have *Figure 1*, counted through the whole. In a preface or a part,
+which has no number, an image by chapter is *Figure 1*, without the stop: that goes with the number of the
+chapter, as the words **After** it (see *Fields*).
 
 **Short caption** is what a list of figures or of tables has for a caption, instead of all that
 it says. It stands under **Caption** in the panel of the image or the table, and beside the pages when
@@ -1359,8 +1361,8 @@ without one, which is not printed.
 in its paragraph. *Figure* and a *Count* after it is *Figure 1* the first time and
 *Figure 2* the next, and *Plate* and a *Count* is *Plate 1*. So you write what is
 counted, and each is counted by itself. For numbers within a chapter, put
-**Chapter number** and a stop before the *Count*: *Figure 2.1*, *Figure 2.2*, and in
-the next chapter *Figure 3.1*. A cross-reference can refer to it (see above).
+**Chapter number** before the *Count*, with a stop **After** it (see below): *Figure 2.1*, *Figure 2.2*, in
+the next chapter *Figure 3.1*, and *Figure 1* in a preface. A cross-reference can refer to it (see above).
 
 Press a field for its menu. A *Count* has there how it is written: *1, 2, 3*;
 *i, ii, iii*; *I, II, III*; *a, b, c*; *A, B, C*. **Shows** makes it another field, and

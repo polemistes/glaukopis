@@ -24,7 +24,9 @@ const put = (said: string) => press(all('[data-put]').find((el) => el.dataset.pu
 
 describe('words with fields in them', () => {
   it('are read and written as they are', () => {
-    for (const words of ['', '{number} {name}\t{page}', 'a {b', '{}', '  x  ', '{name-1}'])
+    for (const words of [
+      ...['', '{number} {name}\t{page}', 'a {b', '{}', '  x  ', '{name-1}', '{number||.}{page}'],
+    ])
       expect(wordsWritten(wordsRead(words, fields)), words).toBe(words);
   });
 
@@ -33,6 +35,11 @@ describe('words with fields in them', () => {
     expect(pieces()).toEqual(['Number', 'name-1', 'Tab', 'Page']);
     expect(editor().textContent).toBe('Number of name-1TabPage');
     expect(editor().getAttribute('aria-label')).toBe('Field');
+  });
+
+  it('show with a field the words that go with it', () => {
+    show(FieldsText, { value: '{number||.}{page|(|)}', fields });
+    expect(pieces()).toEqual(['Number.', '(Page)']);
   });
 
   it('have a field put in by its button, which is told at once', async () => {

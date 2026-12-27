@@ -381,7 +381,8 @@ pub struct Captions {
 #[serde(rename_all = "camelCase", default)]
 pub struct Begins {
     /// Words with fields in them, `@figure {count}.`, where a word after `@` is
-    /// one in the language of the document. Nothing is added where it is empty.
+    /// one in the language of the document, and a field can have the words that go with it, before it and
+    /// after it: `{number-chapter||.}`. Nothing is added where it is empty.
     pub text: String,
     /// The kind of words that they are of, which says how they look; none where it is empty.
     pub kind: String,
