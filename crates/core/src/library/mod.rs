@@ -24,7 +24,7 @@ use crate::files::attachments::{self, StoredFile};
 use crate::files::{self, Bookmark, FileKind, FileRecord, Files, figures, small};
 use crate::fsutil::{clean_file_name, write_atomic_with_backup};
 use crate::paths::DataDir;
-use crate::references::{Collection, Collections, Draft, Entry, Summary, draft_from_source, entry, keys};
+use crate::references::{Collection, Collections, Draft, Entry, Summary, draft_from_source, entry, inherited, keys};
 use crate::sidefile;
 use crate::written::times::now;
 use crate::{notices, tr};
@@ -399,6 +399,26 @@ impl Library {
         self.keys().get(&key.to_lowercase()).is_some_and(|&(i, now)| now && Some(self.entries[i].id.as_str()) != except)
     }
 
+    /// The entry that another says it is in (`crossref`).
+    fn whole_of(&self, part: &Entry) -> Option<&Entry> {
+        self.by_key(part.get("crossref")?).filter(|whole| whole.id != part.id)
+    }
+
+    /// An entry with what it has from the work it is in, and that from the one it is in itself: so that it says the
+    /// same where the others are not. It is as new as the newest of them.
+    pub fn by_itself(&self, entry: &Entry) -> Entry {
+        let mut whole = entry.clone();
+        let mut next = self.whole_of(entry);
+        // Two that say they are in one another are followed no further than there are works.
+        for _ in 0..self.entries.len() {
+            let Some(over) = next else { break };
+            inherited::take_in(&mut whole, over);
+            whole.modified = whole.modified.max(over.modified.clone());
+            next = self.whole_of(over);
+        }
+        whole
+    }
+
     pub fn summaries(&self) -> Vec<Summary> {
         self.entries.iter().map(Entry::summary).collect()
     }
@@ -609,7 +629,8 @@ impl Library {
 
     /// Removes entries. Their files stay in the store, belonging to no entry,
     /// unless `with_files` is asked for: then those that no other entry has
-    /// are removed from the store with them.
+    /// are removed from the store with them. A chapter that has the title of
+    /// its book from the book, and more, keeps what it has where the book goes.
     pub fn remove(&mut self, ids: &[String], with_files: bool) -> Result<usize> {
         self.refresh()?;
         let doomed: HashSet<&String> = ids.iter().filter(|id| self.by_id.contains_key(*id)).collect();
@@ -624,6 +645,13 @@ impl Library {
         }
         let count = doomed.len();
         let doomed: HashSet<String> = doomed.into_iter().cloned().collect();
+        let loses = |e: &Entry| self.whole_of(e).is_some_and(|whole| doomed.contains(&whole.id));
+        let left = self.entries.iter().enumerate().filter(|(_, e)| !doomed.contains(&e.id) && loses(e));
+        let left: Vec<(usize, Entry)> = left.map(|(at, e)| (at, self.by_itself(e))).collect();
+        for (at, mut entry) in left {
+            entry.modified = now();
+            self.entries[at] = entry;
+        }
         self.entries.retain(|e| !doomed.contains(&e.id));
         self.reindex();
         self.save()?;
@@ -2424,6 +2452,51 @@ mod tests {
         assert!(lib.file_view(&one.hash).unwrap().exists);
         assert!(lib.attachments_of(&e.id).unwrap()[0].exists);
         assert!(Library::open_at(lib.dir()).unwrap().file_view(&one.hash).unwrap().exists);
+    }
+
+    #[test]
+    fn a_chapter_keeps_what_it_has_from_its_book_where_the_book_is_removed() {
+        let (_tmp, mut lib) = library();
+        let add = |lib: &mut Library, bib: &str| lib.add(&draft(bib)).unwrap().id;
+        let set = add(&mut lib, "@mvcollection{set, title={Companions}, publisher={Cambridge University Press}}");
+        let book = add(
+            &mut lib,
+            "@collection{fowler2004, editor={Fowler, Robert}, title={The Cambridge Companion to Homer}, \
+             date={2004}, annotation={Mine}, crossref={set}}",
+        );
+        let chapter = add(
+            &mut lib,
+            "@incollection{foley2004, author={Foley, John Miles}, title={Epic as Genre}, crossref={Fowler2004}}",
+        );
+        let own =
+            add(&mut lib, "@incollection{own, title={Own}, date={2010}, booktitle={Other}, crossref={fowler2004}}");
+        let said = |lib: &Library, id: &str, names: &[&str]| -> Vec<Option<String>> {
+            names.iter().map(|name| lib.get(id).unwrap().get(name).map(str::to_owned)).collect()
+        };
+        let some = |of: &[&str]| of.iter().map(|s| (!s.is_empty()).then(|| s.to_string())).collect::<Vec<_>>();
+
+        // The book goes, and later the set that it was in.
+        lib.remove(&[book], false).unwrap();
+        let names = ["title", "booktitle", "maintitle", "editor", "date", "publisher", "annotation", "crossref"];
+        let has = ["Epic as Genre", "The Cambridge Companion to Homer", "Companions", "Fowler, Robert", "2004"];
+        assert_eq!(
+            said(&lib, &chapter, &names),
+            some(&[&has[..], &["Cambridge University Press", "", ""][..]].concat())
+        );
+        // What it says itself stays as it is.
+        assert_eq!(said(&lib, &own, &["booktitle", "date", "editor"]), some(&["Other", "2010", "Fowler, Robert"]));
+        lib.remove(&[set], false).unwrap();
+        assert_eq!(lib.get(&chapter).unwrap().get("maintitle"), Some("Companions"));
+        // As it is written, too.
+        let read = Library::open_at(lib.dir()).unwrap();
+        assert_eq!(read.get(&chapter).unwrap().get("booktitle"), Some("The Cambridge Companion to Homer"));
+        // Two that say they are in one another.
+        let (a, b) = (
+            add(&mut lib, "@book{a, title={A}, crossref={b}}"),
+            add(&mut lib, "@book{b, title={B}, crossref={a}, date={1}}"),
+        );
+        lib.remove(&[b], false).unwrap();
+        assert_eq!(said(&lib, &a, &["title", "date", "crossref"]), some(&["A", "1", ""]));
     }
 
     #[test]

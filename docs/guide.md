@@ -4014,6 +4014,7 @@ references, as every document does of what it cites.
 
 A document keeps its own copy of every work it cites. A reference that is deleted therefore leaves the citations of it as they are; before it is
 deleted, Glaukopis says how many documents cite it.
+A chapter that has the title, the editors and the publisher of its book from the reference of the book keeps them where that is deleted.
 
 ### What is already there
 

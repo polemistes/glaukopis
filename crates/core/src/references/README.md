@@ -8,6 +8,7 @@ lookup, the imports and the search for duplicates need only this.
 | `entry.rs` | `Entry`, a reference as the library keeps it; `Draft`, one that is being made or changed, with its names taken apart; `Summary` and `EntryView`, as the window has them |
 | `schema.rs` | The types and fields there are, from `resources/biblatex/schema.json`, which the window reads too |
 | `keys.rs` | The key a work is cited by: which are good, and which is made for one that has none |
+| `inherited.rs` | What a work has from the one it is in, which it names by its key (`crossref`): a chapter the title of its book, its editors, the year and the publisher. As BibLaTeX has it, and Pandoc |
 | `collections.rs` | The collections: names with the ids of entries, one within another (`collections.json`) |
 | `mod.rs` | `draft_from_source`: one entry from BibLaTeX that the writer typed |
 

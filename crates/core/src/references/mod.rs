@@ -1,10 +1,11 @@
 //! What a reference is, and nothing of where it is kept: the type, the fields and
 //! the names of a work (`entry`), the types and fields there are (`schema`), the
-//! key it is cited by (`keys`), and the collections it may be in (`collections`).
-//! They are kept in the library (`library/`).
+//! key it is cited by (`keys`), what it has from the work it is in (`inherited`),
+//! and the collections it may be in (`collections`). They are kept in the library (`library/`).
 
 pub mod collections;
 pub mod entry;
+pub mod inherited;
 pub mod keys;
 pub mod schema;
 

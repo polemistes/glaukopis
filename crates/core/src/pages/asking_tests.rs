@@ -12,6 +12,8 @@ use serde_json::Value;
 use super::asking::{Means, ask};
 use crate::document::fixtures::{cite, para, reference, text};
 use crate::document::{Block, CarriedReference, Document, Inline, Made, Part, Placed, Section};
+use crate::library::Library;
+use crate::references::draft_from_source;
 use crate::testing::{passed_over, side_by_side};
 use crate::tools::discover;
 use glaukopis_pages::{Answers, Design, Questions, Range, Work, citations_of, questions};
@@ -152,6 +154,60 @@ fn a_title_is_listed_as_it_was_written_but_for_what_the_style_says() {
         listed(&own, "en"),
         &["The rise of the greek epic", "Homo sapiens at NASA, and the iPhone", "Letters from rome"],
     );
+}
+
+/// What Pandoc has a part of a work inherit is what it keeps of it where the work is removed (`references/inherited.rs`).
+#[test]
+fn what_is_in_a_work_that_is_removed_is_listed_as_it_was() {
+    let tools = discover(&Default::default());
+    if tools.pandoc.is_none() {
+        return passed_over("Pandoc is not installed");
+    }
+    let resources = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../resources");
+    let (work, stop) = (tempfile::tempdir().unwrap(), AtomicBool::new(false));
+    let mut library = Library::open_at(&work.path().join("library")).unwrap();
+    let whole = "author={Weil, S.}, editor={Fowler, Robert}, title={The Whole of It}, subtitle={A Subtitle}, \
+                 titleaddon={An Addition}, date={2004}, publisher={A Press}, location={Cambridge}, series={Series}, \
+                 volume={3}, number={2}, issn={0000-0001}, doi={10.1/x}, pages={1--400}, note={A note}";
+    let pairs = [
+        ("collection", "incollection"),
+        ("reference", "inreference"),
+        ("book", "inbook"),
+        ("proceedings", "inproceedings"),
+        ("periodical", "article"),
+        ("mvbook", "book"),
+        ("mvcollection", "collection"),
+        ("mvproceedings", "inproceedings"),
+        ("collection", "misc"),
+    ];
+    let (mut wholes, mut parts) = (Vec::new(), Vec::new());
+    for (n, (over, part)) in pairs.iter().enumerate() {
+        let mut add = |bib: String| library.add(&draft_from_source(&bib).unwrap()).unwrap().id;
+        wholes.push(add(format!("@{over}{{whole{n}, {whole}}}")));
+        parts.push(add(format!("@{part}{{part{n}, title={{Part {n}}}, pages={{7--9}}, crossref={{whole{n}}}}}")));
+    }
+    let doc = Document {
+        language: Some("en".into()),
+        sections: vec![Section {
+            blocks: vec![para(parts.iter().map(|id| cite(id, None)).collect())],
+            ..Default::default()
+        }],
+        ..Default::default()
+    };
+    let listed = |library: &Library, style: &str| -> Vec<(String, String)> {
+        let style = &resources.join(format!("csl/styles/{style}.csl"));
+        let (tools, resources, work, stop) = (&tools, &resources, work.path(), &stop);
+        let Block::Paragraph { content, .. } = &doc.sections[0].blocks[0] else { unreachable!() };
+        let ranges = vec![Range { lists: vec![0], lines: content.iter().collect(), also: vec![] }];
+        let means = Means { tools, resources, library: Some(library), style, work, stop };
+        let answers = ask(&doc, &Questions { ranges, ..Default::default() }, &means).unwrap().0;
+        answers.works(0).iter().map(|w| (w.key.to_string(), words(&w.words))).collect()
+    };
+    let styles = ["chicago-notes-bibliography", "apa", "din-1505-2"];
+    let before = styles.map(|style| listed(&library, style));
+    assert!(before[0].iter().any(|(_, words)| words.contains("The Whole of It")), "{:?}", before[0]);
+    library.remove(&wholes, false).unwrap();
+    assert_eq!(styles.map(|style| listed(&library, style)), before);
 }
 
 /// The words of what Pandoc answered, without what they are set in.

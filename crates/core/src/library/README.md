@@ -46,6 +46,8 @@ with it (`writes`), and gives the file with its references.
   writing, by which `sync/` sees that something was written, and tell the windows (`changes.rs`).
 - What is looked up by key and by likeness is worked out once (`keys`, `index`) and thrown away
   by `reindex` and `save`. A new way of changing the entries must do the same.
+- A work that names the one it is in (`crossref`) says little by itself. Where the other is
+  removed it is given what it had from it (`by_itself`).
 - Removing a reference leaves its files, unless that is asked for. A file leaves the store by
   `remove_file` and `remove_files`, and one that the notebook holds stays there. Besides these,
   only the sweep of `notebook.rs` and `replace_file` take a file away.
