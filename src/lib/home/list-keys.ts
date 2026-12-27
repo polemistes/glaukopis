@@ -6,6 +6,8 @@
  * can be tested without the interface.
  */
 
+import { isTab } from '$lib/ui/reached';
+
 /** A row of the list as the keys see it. */
 export interface ListRow {
   key: string;
@@ -98,8 +100,7 @@ export function pressed(event: KeyboardEvent, list: ListSurface): boolean {
     return true;
   }
 
-  // Under X, Shift+Tab arrives by another name: Tab is known by where it is on the keyboard.
-  const key = event.code === 'Tab' ? 'Tab' : event.key;
+  const key = isTab(event) ? 'Tab' : event.key;
   switch (key) {
     // With Shift, up and down choose from the row chosen last to the one gone to.
     case 'ArrowUp':
@@ -107,6 +108,12 @@ export function pressed(event: KeyboardEvent, list: ListSurface): boolean {
       break;
     case 'ArrowDown':
       go(row ? rows[at + 1]?.key : rows[0]?.key, event.shiftKey);
+      break;
+    case 'Home':
+      go(rows[0]?.key, event.shiftKey);
+      break;
+    case 'End':
+      go(rows[rows.length - 1]?.key, event.shiftKey);
       break;
     case 'ArrowLeft':
       if (row?.parent) go(row.parent);

@@ -323,6 +323,7 @@
     <button
       type="button"
       class="row-menu"
+      tabindex="-1"
       aria-label={t('surfaces-new')}
       title={t('surfaces-new')}
       data-new-surface
@@ -377,6 +378,7 @@
             <button
               type="button"
               class="row-menu"
+              tabindex="-1"
               aria-label={t('home-more-for', { name: s.name })}
               onclick={(e) => {
                 e.stopPropagation();

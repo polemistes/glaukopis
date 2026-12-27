@@ -47,6 +47,7 @@
   import { tick, untrack } from 'svelte';
   import { rowKey, rows as makeRows } from './folders';
   import { ancestors, folderOf } from '$lib/ui/folders';
+  import { isTab } from '$lib/ui/reached';
   import { FAVOURITES, listPane, listUi } from '$lib/sides/list.svelte';
   import { surfaceKey } from './surfaces-rows';
   import { moveThings, thingsOf, wouldMove } from '$lib/projects/changes/changes';
@@ -896,8 +897,7 @@
     !event.metaKey &&
     (event.altKey
       ? event.shiftKey && event.key === 'ArrowDown'
-      : ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab', 'Enter'].includes(event.key) ||
-        event.code === 'Tab');
+      : /^(Arrow(Up|Down|Left|Right)|Home|End|Enter)$/.test(event.key) || isTab(event));
 
   function onlistkey(event: KeyboardEvent) {
     // The field that finds a project keeps its keys, and what it found in the projects has its own.
@@ -916,6 +916,8 @@
       void (event.shiftKey ? homeUndo.redo() : homeUndo.undo());
       return;
     }
+    // The buttons over the rows are pressed and left as any button.
+    if ((event.target as HTMLElement).closest('.tools')) return;
     // Where the list chooses, it is gone through, folded and chosen from, and nothing is changed.
     if (choose && !choosing(event)) return;
     if (!selected) {
@@ -1052,6 +1054,7 @@
             <button
               type="button"
               class="row-menu"
+              tabindex="-1"
               aria-label={t('home-more-for', { name: p.name })}
               onclick={(e) => {
                 e.stopPropagation();
@@ -1112,6 +1115,7 @@
             <button
               type="button"
               class="row-menu"
+              tabindex="-1"
               aria-label={t('home-more-for', { name: f.name })}
               onclick={(e) => {
                 e.stopPropagation();
@@ -1141,6 +1145,7 @@
           role="treeitem"
           tabindex={tabOf(pk)}
           aria-selected={selected === pk}
+          aria-expanded={unfolded}
           data-row={pk}
           data-row-kind="project"
           data-row-parent={pf ? `f:${pf}` : undefined}
@@ -1192,6 +1197,7 @@
             <button
               type="button"
               class="row-menu"
+              tabindex="-1"
               aria-label={t('home-more-for', { name: p.name })}
               onclick={(e) => {
                 e.stopPropagation();

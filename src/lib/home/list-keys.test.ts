@@ -52,6 +52,15 @@ const key = (k: string, mods: Partial<KeyboardEvent> = {}) =>
   }) as KeyboardEvent;
 
 describe('the keys of the list of projects', () => {
+  it('goes to the first row and to the last', () => {
+    const s = surface('p:1');
+    pressed(key('End'), s);
+    expect(s.selected).toBe('e:2:a');
+    pressed(key('Home'), s);
+    expect(s.selected).toBe('f:g');
+    expect(s.bringIntoView.mock.calls.flat()).toEqual(['e:2:a', 'f:g']);
+  });
+
   it('goes up and down with Shift as without, and where several can be chosen asks for all from the one chosen last', () => {
     const plain = surface('p:1');
     pressed(key('ArrowDown', { shiftKey: true }), plain);

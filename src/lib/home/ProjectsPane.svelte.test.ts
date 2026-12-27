@@ -28,7 +28,15 @@ const { flushSync, mount, tick, unmount } = await import('svelte');
 const { homeUndo } = await import('$lib/projects/changes/undo.svelte');
 const { projects } = await import('$lib/projects/projects.svelte');
 const { listPane } = await import('$lib/sides/list.svelte');
+const { library } = await import('$lib/references/library.svelte');
+const { files } = await import('$lib/files/store.svelte');
 const { default: ProjectsPane } = await import('./ProjectsPane.svelte');
+
+/** Two folders or collections, the second in the first. */
+const tree = [
+  { id: 'loaves', name: 'Loaves', parent: null, order: 'a', entries: [] },
+  { id: 'ovens', name: 'Ovens', parent: 'loaves', order: 'b', entries: [] },
+];
 
 let done = () => {};
 /** The keys that go on to the window, which does them in the document beside. */
@@ -121,5 +129,69 @@ describe('the focus in the list of documents', () => {
     await settled();
     expect(document.activeElement).toBe(document.body);
     projects.list = [];
+  });
+});
+
+describe('the lists gone through by the keys', () => {
+  const press = (key: string, init: KeyboardEventInit = {}) => {
+    const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...init });
+    document.activeElement!.dispatchEvent(event);
+    flushSync();
+    return event.defaultPrevented;
+  };
+  const words = () => document.activeElement!.querySelector('.name')?.textContent;
+
+  it('leaves the buttons over the documents to be pressed, and Tab to go on from them', async () => {
+    projects.list = [{ id: 'a', name: 'Aeneid', maps: [] } as never];
+    shown('documents', '.list[role="tree"]');
+    flushSync();
+    document.querySelector<HTMLElement>('[data-row="p:a"]')!.focus();
+    document.querySelector<HTMLElement>('[data-projects-sort]')!.focus();
+    expect(['Tab', 'Enter', 'ArrowDown', 'x'].map((key) => press(key))).toEqual(
+      Array(4).fill(false),
+    );
+    // What stands in a row is done by its keys, and is not come to by itself.
+    expect(document.querySelector<HTMLElement>('[data-row] .row-menu')!.tabIndex).toBe(-1);
+    projects.list = [];
+  });
+
+  it.each([
+    ['references', 'collection', () => library.setCollections(tree as never)],
+    ['files', 'folder', () => files.setFolders(tree as never)],
+  ] as const)('goes from row to row in the list of %s, and folds and unfolds', (which, of, put) => {
+    put();
+    shown(which, '[data-place-row]');
+    const row = (id: string) => document.querySelector<HTMLElement>(`[data-${of}="${id}"]`);
+    row('loaves')!.focus();
+    expect(row('loaves')!.getAttribute('aria-expanded')).toBe('true');
+    press('ArrowDown');
+    expect(words()).toBe('Ovens');
+    // At the last it stays, and the key is not left to the text beside.
+    expect(press('ArrowDown')).toBe(true);
+    expect(words()).toBe('Ovens');
+    press('Home');
+    expect(document.activeElement).toBe(document.querySelector('[data-place-row]'));
+    press('End');
+    press('ArrowUp');
+    expect(words()).toBe('Loaves');
+    press('ArrowLeft');
+    expect(row('ovens')).toBeNull();
+    expect(row('loaves')!.getAttribute('aria-expanded')).toBe('false');
+    press('ArrowRight');
+    expect(row('ovens')).not.toBeNull();
+  });
+
+  it('gives the row the focus again where the name of it was not changed', async () => {
+    library.setCollections(tree as never);
+    shown('references', '[data-place-row]');
+    const loaves = () => document.querySelector<HTMLElement>('[data-collection="loaves"]');
+    for (const key of ['Escape', 'Enter']) {
+      loaves()!.focus();
+      press('F2');
+      await vi.waitFor(() => expect(document.querySelector('.naming input')).not.toBeNull());
+      document.querySelector<HTMLElement>('.naming input')!.focus();
+      press(key);
+      await vi.waitFor(() => expect(document.activeElement).toBe(loaves()));
+    }
   });
 });

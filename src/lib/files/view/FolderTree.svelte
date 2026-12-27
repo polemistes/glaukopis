@@ -38,6 +38,7 @@
   import { dropTarget, startDrag, type DropEvent } from '$lib/ui/drag.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';
   import { openContextMenu, type MenuItem } from '$lib/ui/menu.svelte';
+  import { rowsByKeys } from '$lib/ui/rows';
   import { notifyError, notifyOk } from '$lib/ui/toast.svelte';
   import { openItems } from '$lib/sides/opening';
   import type { FolderShown } from '$lib/sides/viewing.svelte';
@@ -176,21 +177,41 @@
     input?.select();
   }
 
-  async function commit() {
+  let root = $state<HTMLElement>();
+
+  /** The row of what was named by the keys has the focus again; where nothing was made, that of all the files. */
+  function back(id: string | undefined) {
+    void tick().then(() =>
+      (
+        root?.querySelector<HTMLElement>(`[data-folder="${id}"]`) ??
+        root?.querySelector<HTMLElement>('[data-place-row]')
+      )?.focus(),
+    );
+  }
+
+  /** Keeps the name that is written; `keyed`, where Enter did, the focus then goes to its row. */
+  async function commit(keyed = false) {
     const n = naming;
     if (!n) return;
     naming = null;
     const name = n.value.trim();
-    if (!name) return;
+    if (!name) {
+      if (keyed) back(n.id);
+      return;
+    }
     try {
       if (n.id === 'new') {
         const created = await filesFolderCreate(name, n.parent);
         await refresh();
         // Where the files are in view, it is shown at once.
         if (shown.length) onselect(created.id);
-      } else if (files.folder(n.id)?.name !== name) {
-        await filesFolderRename(n.id, name);
-        await refresh();
+        if (keyed) back(created.id);
+      } else {
+        if (files.folder(n.id)?.name !== name) {
+          await filesFolderRename(n.id, name);
+          await refresh();
+        }
+        if (keyed) back(n.id);
       }
     } catch (error) {
       notifyError(t('files-folder-name-failed'), error);
@@ -256,6 +277,7 @@
       if (selected && files.descendants(f.id).has(selected)) onselect(f.parent ?? null);
       await files.reload();
       if (withFiles && assigned) await library.reload();
+      if (document.activeElement === document.body) back(f.parent ?? undefined);
       if (removed) notifyOk(t('files-removed', { count: removed }));
     } catch (error) {
       notifyError(t('files-folder-delete-failed'), error);
@@ -364,8 +386,16 @@
     else collapsed.add(id);
   }
 
-  function onkeydown(event: KeyboardEvent, f: FileFolder) {
-    if (event.key === 'F2' && !choosing) {
+  /** The keys of every row: from row to row. */
+  function through(event: KeyboardEvent) {
+    rowsByKeys(event, root?.querySelectorAll<HTMLElement>('[data-place-row]') ?? []);
+  }
+
+  function onkeydown(event: KeyboardEvent, f: FileFolder, children: number) {
+    if (children && event.key === (collapsed.has(f.id) ? 'ArrowRight' : 'ArrowLeft')) {
+      event.preventDefault();
+      toggle(f.id);
+    } else if (event.key === 'F2' && !choosing) {
       event.preventDefault();
       rename(f);
     } else if (event.key === 'Delete' && !choosing) {
@@ -374,7 +404,7 @@
     } else if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
       onselect(f.id);
-    }
+    } else through(event);
   }
 </script>
 
@@ -386,10 +416,14 @@
       bind:value={naming!.value}
       placeholder={t('files-folder-name')}
       aria-label={t('files-folder-name')}
-      onblur={commit}
+      onblur={() => void commit()}
       onkeydown={(e) => {
-        if (e.key === 'Enter') commit();
-        else if (e.key === 'Escape') naming = null;
+        if (e.key === 'Enter') void commit(true);
+        else if (e.key === 'Escape') {
+          const id = naming?.id;
+          naming = null;
+          back(id);
+        }
         e.stopPropagation();
       }}
     />
@@ -397,6 +431,7 @@
 {/snippet}
 
 <div
+  bind:this={root}
   class="tree"
   data-file-folders
   use:dropTarget={{
@@ -412,9 +447,11 @@
     data-folder=""
     data-place-row
     data-marked={shown.some((s) => isAt(s, null, null)) || undefined}
+    aria-current={inFocus(null) || undefined}
     oncontextmenu={(e) => menu(e, () => opening(null))}
     use:dropTarget={{ accepts: accepts(null), ondrop: (e) => void drop(e, null) }}
     onclick={() => onselect(null)}
+    onkeydown={through}
   >
     <Files size={15} strokeWidth={1.6} />
     <span class="name truncate">{t('files-all')}</span>
@@ -431,7 +468,9 @@
       data-file-type={kind}
       data-place-row
       data-marked={shown.some((s) => isAt(s, null, kind)) || undefined}
+      aria-current={inFocus(null, kind) || undefined}
       onclick={() => ontype(kind)}
+      onkeydown={through}
       oncontextmenu={(e) => menu(e, () => opening(null, kind))}
     >
       <Icon size={15} strokeWidth={1.6} />
@@ -477,7 +516,9 @@
         onclick={() => onselect(f.id)}
         ondblclick={() => !choosing && rename(f)}
         oncontextmenu={(e) => menu(e, () => folderItems(f))}
-        onkeydown={(e) => onkeydown(e, f)}
+        aria-expanded={node.children ? !collapsed.has(f.id) : undefined}
+        aria-current={inFocus(f.id) || undefined}
+        onkeydown={(e) => onkeydown(e, f, node.children)}
         onpointerdown={(e) =>
           !choosing && startDrag(e, () => ({ kind: FOLDER_DRAGGED, data: f.id, label: f.name }))}
       >

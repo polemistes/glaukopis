@@ -38,6 +38,7 @@
   import { dropTarget, startDrag, type DropEvent } from '$lib/ui/drag.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';
   import { openContextMenu, openMenu, type MenuItem } from '$lib/ui/menu.svelte';
+  import { rowsByKeys } from '$lib/ui/rows';
   import { treeMenu } from '$lib/ui/tree-menu';
   import { notifyError, notifyOk } from '$lib/ui/toast.svelte';
 
@@ -119,21 +120,41 @@
     input?.select();
   }
 
-  async function commit() {
+  let root = $state<HTMLElement>();
+
+  /** The row of what was named by the keys has the focus again; where nothing was made, that of all the references. */
+  function back(id: string | undefined) {
+    void tick().then(() =>
+      (
+        root?.querySelector<HTMLElement>(`[data-collection="${id}"]`) ??
+        root?.querySelector<HTMLElement>('[data-place-row]')
+      )?.focus(),
+    );
+  }
+
+  /** Keeps the name that is written; `keyed`, where Enter did, the focus then goes to its row. */
+  async function commit(keyed = false) {
     const n = naming;
     if (!n) return;
     naming = null;
     const name = n.value.trim();
-    if (!name) return;
+    if (!name) {
+      if (keyed) back(n.id);
+      return;
+    }
     try {
       if (n.id === 'new') {
         const created = await collectionCreate(name, n.parent);
         await refresh();
         // Where the references are in view, it is shown at once.
         if (shown.length) onselect(created.id);
-      } else if (library.collection(n.id)?.name !== name) {
-        await collectionRename(n.id, name);
-        await refresh();
+        if (keyed) back(created.id);
+      } else {
+        if (library.collection(n.id)?.name !== name) {
+          await collectionRename(n.id, name);
+          await refresh();
+        }
+        if (keyed) back(n.id);
       }
     } catch (error) {
       notifyError(t('library-collection-name-failed'), error);
@@ -153,6 +174,7 @@
       // What showed it shows all the references.
       await collectionDelete(c.id);
       await refresh();
+      if (document.activeElement === document.body) back(c.parent ?? undefined);
     } catch (error) {
       notifyError(t('library-collection-delete-failed'), error);
     }
@@ -276,8 +298,16 @@
     else collapsed.add(id);
   }
 
-  function onkeydown(event: KeyboardEvent, c: Collection) {
-    if (event.key === 'F2' && !choosing) {
+  /** The keys of every row: from row to row. */
+  function through(event: KeyboardEvent) {
+    rowsByKeys(event, root?.querySelectorAll<HTMLElement>('[data-place-row]') ?? []);
+  }
+
+  function onkeydown(event: KeyboardEvent, c: Collection, children: number) {
+    if (children && event.key === (collapsed.has(c.id) ? 'ArrowRight' : 'ArrowLeft')) {
+      event.preventDefault();
+      toggle(c.id);
+    } else if (event.key === 'F2' && !choosing) {
       event.preventDefault();
       rename(c);
     } else if (event.key === 'Delete' && !choosing) {
@@ -286,7 +316,7 @@
     } else if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
       onselect(c.id);
-    }
+    } else through(event);
   }
 </script>
 
@@ -298,10 +328,14 @@
       bind:value={naming!.value}
       placeholder={t('library-collection-name')}
       aria-label={t('library-collection-name')}
-      onblur={commit}
+      onblur={() => void commit()}
       onkeydown={(e) => {
-        if (e.key === 'Enter') commit();
-        else if (e.key === 'Escape') naming = null;
+        if (e.key === 'Enter') void commit(true);
+        else if (e.key === 'Escape') {
+          const id = naming?.id;
+          naming = null;
+          back(id);
+        }
         e.stopPropagation();
       }}
     />
@@ -309,6 +343,7 @@
 {/snippet}
 
 <div
+  bind:this={root}
   class="tree"
   data-collections
   use:dropTarget={{
@@ -323,9 +358,11 @@
     class:shown={inOther(null)}
     data-place-row
     data-marked={shown.some((s) => !s.collection) || undefined}
+    aria-current={inFocus(null) || undefined}
     oncontextmenu={(e) => (choosing ? e.preventDefault() : openContextMenu(e, opening(null)))}
     use:dropTarget={{ accepts: ['collection'], ondrop: (e) => drop(e, null) }}
     onclick={() => onselect(null)}
+    onkeydown={through}
   >
     <LibraryBig size={15} strokeWidth={1.6} />
     <span class="name truncate">{t('library-all-references')}</span>
@@ -371,7 +408,9 @@
         onclick={() => onselect(c.id)}
         ondblclick={() => !choosing && rename(c)}
         oncontextmenu={(e) => context(e, c)}
-        onkeydown={(e) => onkeydown(e, c)}
+        aria-expanded={node.children ? !collapsed.has(c.id) : undefined}
+        aria-current={inFocus(c.id) || undefined}
+        onkeydown={(e) => onkeydown(e, c, node.children)}
         onpointerdown={(e) =>
           !choosing && startDrag(e, () => ({ kind: 'collection', data: c.id, label: c.name }))}
       >
