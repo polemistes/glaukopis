@@ -143,6 +143,58 @@ try {
   await sleep(300);
   check('Escape closes a menu where the text has the focus', !(await app.exists('.menu')));
 
+  // --- Without the pointer: out of the text to the bar and back, out of the list, and never to nowhere ---
+  const on = (css) => app.exec(`return !!document.activeElement?.closest(arguments[0])`, css);
+  const go = (css) => app.exec(`document.querySelector(arguments[0]).focus()`, css);
+  await app.click('.text-view .section .body p');
+  await sleep(400);
+  await app.keys(['Shift', 'F6']);
+  await sleep(300);
+  check('Shift+F6 goes from the text to the bar', await on('[data-bar]'));
+  for (let i = 0; i < 6 && !(await on('[data-paragraph-kind]')); i++) await app.press('Tab');
+  await app.press('Enter');
+  await app.waitFor('.menu', 3000);
+  await app.press('ArrowDown');
+  await app.press('ArrowDown');
+  await app.press('Enter');
+  await sleep(400);
+  check('where the tools act on the text, which has the cursor again', (await kindNow()) === 'quote' && (await on('.text-view .ProseMirror')), await kindNow());
+  await app.press('Escape');
+  await sleep(200);
+  check('Escape leaves the writing, and the keys are the text’s still', await on('.text-view .scroller') && !(await on('.ProseMirror')));
+  await app.press('Enter');
+  await sleep(400);
+  check('Enter goes in again', await on('.text-view .ProseMirror'));
+
+  await go('[data-projects-sort]');
+  await app.press('Tab');
+  await app.press('Tab');
+  check('Tab goes on from the buttons over the list to its rows', await on('[data-projects-pane] [role="treeitem"]'));
+  await app.press('F6');
+  check('and F6 out of the list, to the row at the top', await on('[data-top]'));
+
+  await go('[data-path-files]');
+  await app.press('Enter');
+  await app.waitFor('.popover input', 3000);
+  await app.keys(['Shift', 'Tab']);
+  check('Tab goes round in what is open', await on('.popover'));
+  await app.press('Escape');
+  await sleep(300);
+  check('and Escape gives the focus back to what opened it', await on('[data-path-files]'));
+
+  await go('[data-crumb-last]');
+  await app.keys(['Shift', 'F10']);
+  await app.waitFor('.menu', 3000);
+  check('Shift+F10 has the menu of what has the focus', await on('.menu'));
+  await app.press('Escape');
+  await sleep(200);
+  await app.press('Enter');
+  await app.waitFor('[data-crumb-rename]', 3000);
+  await app.press('Escape');
+  await sleep(300);
+  check('a name that is left as it was gives the focus to the name', await on('[data-crumb-last]'));
+  await app.screenshot('keys-4-focus');
+
   const errors = await app.pageErrors();
   check('no errors in the page', errors.length === 0, errors.join(' | '));
 } catch (error) {

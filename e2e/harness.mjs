@@ -49,6 +49,7 @@ export const Key = {
   Shift: '',
   Alt: '',
   F2: '',
+  F6: '\uE036',
   F10: '\uE03A',
   PageUp: '\uE00E',
   PageDown: '\uE00F',
