@@ -35,6 +35,7 @@
     "words",
     "spelling",
     "languages",
+    "references/doing",
     "search",
     "tables",
     "figures",
@@ -89,12 +90,7 @@
       "export.svelte.ts",
       "short.svelte.ts"
     ],
-    "library": [
-      "CollectionTree.svelte",
-      "LibraryView.svelte",
-      "ReferenceHost.svelte",
-      "citing.svelte.ts"
-    ],
+    "library": ["CollectionTree.svelte", "LibraryView.svelte", "ReferenceHost.svelte"],
     "files/view": [
       "FileReader.svelte",
       "FilesHost.svelte",
@@ -259,6 +255,7 @@
       "spelling.svelte.ts"
     ],
     "languages": ["LanguagePackages.svelte", "LanguageRows.svelte", "languages.ts"],
+    "references/doing": ["citing.svelte.ts", "reference-items.ts"],
     "search": [
       "FoundList.svelte",
       "SearchBar.svelte",

@@ -32,7 +32,7 @@ vi.mock('$lib/api/library', async (actual) => ({
     return structuredClone(core.held);
   },
 }));
-vi.mock('./citing.svelte', () => ({
+vi.mock('$lib/references/doing/citing.svelte', () => ({
   citing: { of: () => [], fill: async () => {} },
   showCitations: () => {},
 }));

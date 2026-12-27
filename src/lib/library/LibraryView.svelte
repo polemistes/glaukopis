@@ -40,7 +40,7 @@
   import Spinner from '$lib/ui/Spinner.svelte';
   import { notifyError, notifyOk } from '$lib/ui/toast.svelte';
   import { safeFileName } from '$lib/util/file-name';
-  import { citing } from './citing.svelte';
+  import { citing } from '$lib/references/doing/citing.svelte';
   import ListRoom from '$lib/files/view/ListRoom.svelte';
   import FilterPopover from './FilterPopover.svelte';
   import { activeFilters, applyFilters } from './filters';
@@ -55,7 +55,7 @@
     importFile,
     newReference,
   } from '$lib/references/references.svelte';
-  import { collectionItems, referenceItems } from './reference-items';
+  import { collectionItems, referenceItems } from '$lib/references/doing/reference-items';
 
   interface Props {
     /** All that the view shows: where it is, what is selected, and how it was left. */

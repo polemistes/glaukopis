@@ -35,7 +35,7 @@
   import { openContextMenu, openMenu, type MenuItem } from '$lib/ui/menu.svelte';
   import Spinner from '$lib/ui/Spinner.svelte';
   import { describeError, notifyError } from '$lib/ui/toast.svelte';
-  import { citing, showCitations } from './citing.svelte';
+  import { citing, showCitations } from '$lib/references/doing/citing.svelte';
   import { dateWords, fileSize } from '$lib/references/format';
   import { toLines, withNoteAsItIs } from '$lib/references/shown/notes.svelte';
   import ReferenceForm from './ReferenceForm.svelte';
@@ -57,7 +57,7 @@
 
   interface Props {
     id: string;
-    /** What can be done with the reference: the menu it has in the list too (`reference-items.ts`). */
+    /** What can be done with the reference: the menu it has in the list too (`references/doing/reference-items.ts`). */
     items: (entry: Summary) => MenuItem[];
     onclose?: () => void;
     /** The project the pane stands in, where it does, with its id: a PDF can be read into it as a branch. */

@@ -1,6 +1,6 @@
 /**
  * What can be done with references: the one menu they have, in the list and
- * at the head of what is said of one (`ReferencePane.svelte`). What belongs to
+ * at the head of what is said of one (`library/ReferencePane.svelte`). What belongs to
  * one reference alone is there for one, and the rest for as many as are
  * chosen. What the view does itself it hands in.
  */
@@ -20,8 +20,8 @@ import {
   type Summary,
 } from '$lib/api/library';
 import { t } from '$lib/i18n';
-import { copyOut, copyReferences } from '$lib/references/copying';
-import { library } from '$lib/references/library.svelte';
+import { copyOut, copyReferences } from '../copying';
+import { library } from '../library.svelte';
 import { keysFor } from '$lib/shell/keys.svelte';
 import type { MenuItem } from '$lib/ui/menu.svelte';
 import { notifyError } from '$lib/ui/toast.svelte';

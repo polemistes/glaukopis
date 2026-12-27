@@ -45,7 +45,7 @@
   import { surfaces } from '$lib/projects/surfaces.svelte';
   import SurfaceShown from '$lib/surfaces/SurfaceShown.svelte';
   import { jumpFor } from '$lib/search/everything.svelte';
-  import { takeCitations } from '$lib/library/citing.svelte';
+  import { takeCitations } from '$lib/references/doing/citing.svelte';
   import { formatRoute, router } from '$lib/state/router.svelte';
   import { madeAfterTheFirst } from '$lib/state/window-place';
   import { listPane, toggleProjectsPane } from '$lib/sides/list.svelte';

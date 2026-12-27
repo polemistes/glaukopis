@@ -12,7 +12,7 @@ The works of the library as the window holds them, and what can be done with one
 | `schema.ts`, `TypeIcon.svelte`, `columns.svelte.ts` | Types and fields, their icons, and the widths of the columns |
 
 It lies over `files/`, and the view is `library/`. How a work stands in a list is
-`references/shown/`.
+`references/shown/`, and what is done with one, with the menu for it, `references/doing/`.
 
 - Only summaries are held. The whole of a work is asked for when it is opened.
 - *Copied* is said only when it was.

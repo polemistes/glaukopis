@@ -36,7 +36,7 @@ vi.mock('$lib/ui/confirm.svelte', async (original) => ({
   ...(await original<typeof import('$lib/ui/confirm.svelte')>()),
   confirm: async () => true,
 }));
-vi.mock('./citing.svelte', () => ({
+vi.mock('$lib/references/doing/citing.svelte', () => ({
   citing: { of: () => [], fill: async () => {}, reading: false },
   showCitations: vi.fn(),
 }));
