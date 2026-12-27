@@ -658,6 +658,25 @@
     });
   });
 
+  /** Where the row that has the focus stood among the rows. */
+  let focusedAt = 0;
+  // A row that goes while it has the focus, as a document that is deleted, or is put elsewhere among the others,
+  // as one that is renamed, loses it. The list keeps it: the row itself, or the one that came in its place, so
+  // that the keys go on from there, and Ctrl+Z is the list's. It depends on the rows alone.
+  $effect.pre(() => {
+    void rows;
+    untrack(() => {
+      if (!listEl?.contains(document.activeElement)) return;
+      void tick().then(() => {
+        if (document.activeElement && document.activeElement !== document.body) return;
+        const now = rowsNow();
+        const row = now.find((r) => r.key === selected) ?? now[Math.min(focusedAt, now.length - 1)];
+        if (row) selectRow(row.key);
+        else listEl?.focus({ preventScroll: true });
+      });
+    });
+  });
+
   /**
    * The rows as they stand, top to bottom, those not drawn too: the
    * surfaces first, as their rows know them, and the rest as they are
@@ -920,7 +939,9 @@
   onfocusin={(e) => {
     // The row that takes the focus, by a click or Tab, is the one the keys act on.
     const focusedRow = (e.target as HTMLElement).closest<HTMLElement>('[data-row]');
-    if (focusedRow) selected = focusedRow.dataset.row!;
+    if (!focusedRow) return;
+    selected = focusedRow.dataset.row!;
+    focusedAt = rowsNow().findIndex((r) => r.key === selected);
   }}
   bind:this={listEl}
   use:dropTarget={{ accepts: accepts(null), ondrop: (e) => drop(e, null) }}

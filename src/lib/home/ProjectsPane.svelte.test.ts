@@ -24,7 +24,7 @@ vi.stubGlobal(
   },
 );
 
-const { flushSync, mount, unmount } = await import('svelte');
+const { flushSync, mount, tick, unmount } = await import('svelte');
 const { homeUndo } = await import('$lib/projects/changes/undo.svelte');
 const { projects } = await import('$lib/projects/projects.svelte');
 const { listPane } = await import('$lib/sides/list.svelte');
@@ -85,4 +85,41 @@ describe('undo in the pane at the left', () => {
       expect(passed).toHaveBeenCalledTimes(1);
     },
   );
+});
+
+describe('the focus in the list of documents', () => {
+  const info = (id: string, name: string) =>
+    ({ id, name, created: '', modified: '', maps: [], words: 0, references: 0 }) as never;
+  const row = (id: string) => document.querySelector<HTMLElement>(`[data-row="p:${id}"]`);
+  const settled = async () => {
+    flushSync();
+    await tick();
+    flushSync();
+    await tick();
+  };
+
+  it('stays in the list where the row that has it goes, so that Ctrl+Z is the list’s', async () => {
+    projects.list = [info('a', 'Aeneid'), info('b', 'Iliad'), info('c', 'Odyssey')];
+    shown('documents', '.list[role="tree"]');
+    await settled();
+    row('b')!.focus();
+    projects.list = projects.list.filter((p) => p.id !== 'b');
+    await settled();
+    expect(document.activeElement).toBe(row('c'));
+    // The last of them gone, the one that is last then has it.
+    projects.list = projects.list.filter((p) => p.id !== 'c');
+    await settled();
+    expect(document.activeElement).toBe(row('a'));
+    projects.list = [];
+  });
+
+  it('is not taken where something else has it', async () => {
+    projects.list = [info('a', 'Aeneid'), info('b', 'Iliad')];
+    shown('documents', '.list[role="tree"]');
+    await settled();
+    projects.list = projects.list.slice(1);
+    await settled();
+    expect(document.activeElement).toBe(document.body);
+    projects.list = [];
+  });
 });
