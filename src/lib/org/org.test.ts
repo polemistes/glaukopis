@@ -758,6 +758,41 @@ describe('the Org form of a text', () => {
     );
   });
 
+  it('has the headings of a table whose cells span as they were', () => {
+    const cell = (words: Inline[], more = {}) => ({
+      content: [p(words)] as Block[],
+      colspan: 1,
+      rowspan: 1,
+      header: false,
+      ...more,
+    });
+    const table = (rows: ReturnType<typeof cell>[][]): Block => ({
+      kind: 'table',
+      id: '',
+      rows,
+      width: 0,
+    });
+    // A heading that is one with the cell under it, across the rule.
+    written([
+      table([
+        [cell([t('A')], { header: true, rowspan: 2 }), cell([t('B')], { header: true })],
+        [cell([t('C')])],
+        [cell([t('D')]), cell([t('E')])],
+      ]),
+    ]);
+    // A sign of a rule in the words of a cell, level with the line between two rows.
+    written([
+      table([[cell([t('one'), br, t('x = 5')], { rowspan: 2 }), cell([t('b')])], [cell([t('c')])]]),
+    ]);
+    written([
+      table([
+        [cell([t('H')], { header: true }), cell([t('I')], { header: true })],
+        [cell([t('one'), br, t('==')], { rowspan: 2 }), cell([t('b')])],
+        [cell([t('c')])],
+      ]),
+    ]);
+  });
+
   it('keeps a space at the end or the start of a line from being trimmed, unless nothing trims the lines', () => {
     const plain = { trimmedLines: false };
     expect(writeBlocks([p([t('words ')])])).toBe('words\\ {}\n');

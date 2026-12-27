@@ -24,7 +24,7 @@ export interface GridCell {
   rowspan: number;
   colspan: number;
   lines: string[];
-  /** Whether it stands above the rule of `=`. */
+  /** Whether it begins above the rule of `=`: one that is a heading can reach across it. */
   header: boolean;
 }
 
@@ -168,8 +168,9 @@ export function readGrid(lines: string[]): GridCell[] | null {
 
   const xs = [...new Set(found.flatMap((c) => [c.x0, c.x1]))].sort((a, b) => a - b);
   const ys = [...new Set(found.flatMap((c) => [c.y0, c.y1]))].sort((a, b) => a - b);
-  // The rule of `=`: the first line of borders that has one.
-  const ruleY = ys.find((y) => rows[y].includes('='));
+  // The rule of `=`: the first that cells end at. The words of a cell that spans rows can have one on the same line.
+  const ended = found.filter((c) => rows[c.y1].slice(c.x0 + 1, c.x1).includes('='));
+  const ruleY = Math.min(...ended.map((c) => c.y1));
   const out: GridCell[] = found.map((c) => {
     const inner: string[] = [];
     for (let y = c.y0 + 1; y < c.y1; y++) {
@@ -187,7 +188,7 @@ export function readGrid(lines: string[]): GridCell[] | null {
       rowspan: ys.indexOf(c.y1) - ys.indexOf(c.y0),
       colspan: xs.indexOf(c.x1) - xs.indexOf(c.x0),
       lines: inner,
-      header: ruleY !== undefined && c.y1 <= ruleY,
+      header: ended.length > 0 && c.y0 < ruleY,
     };
   });
   return out.sort((a, b) => a.row - b.row || a.col - b.col);
