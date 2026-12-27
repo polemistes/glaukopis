@@ -12,10 +12,10 @@ spelling-suggest-failed = Suggestions could not be found
 ## What the menu says where there is no misspelt word (F7).
 
 spelling-nothing = Nothing is misspelt here.
-# $language is the name of the language of the map: Latin.
-# $language is the name of the language of the map: Latin.
+# $language is the name of the language of the document: Latin.
+# $language is the name of the language of the document: Latin.
 spelling-no-dictionary = There is no dictionary for { $language }: its spelling is not checked. Dictionaries are imported under Settings › Language › Spelling.
-# $language is the name of the language of the map: Latin.
+# $language is the name of the language of the document: Latin.
 spelling-failed = The dictionary for { $language } could not be read, so its spelling is not checked.
 spelling-not-ready = The dictionary is being read. Try again in a moment.
 spelling-off = Spelling is not checked. It is turned on in the settings.

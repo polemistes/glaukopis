@@ -115,7 +115,7 @@ editor-kinds-change-own = Change a kind of your own…
 # A submenu of the kinds: each opens everything that can be said of how that kind looks, on the pages.
 editor-kinds-look = Look
 editor-words-make = Make a kind of words…
-# Beside the language of the map, first among the languages foreign words may be in.
+# Beside the language of the document, first among the languages foreign words may be in.
 editor-foreign-of-text = The language of the text
 # What a kind of words is based on when it is based on no kind in particular.
 editor-plain-words = Plain words

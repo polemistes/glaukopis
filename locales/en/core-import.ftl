@@ -91,7 +91,7 @@ core-import-table-rows = The table has { $rows } rows. A table in a text can hav
 core-import-table-columns = The table has { $columns } columns. A table in a text can have { $most } at most: it is not a spreadsheet.
 core-import-table-more-than = more than { $count }
 
-## Files brought in, to become maps.
+## Files brought in, to become documents.
 
 core-import-document-stopped = The reading was stopped.
 core-import-pdfs-stopped = Finding out what the files are was stopped. Nothing was added.
@@ -101,7 +101,7 @@ core-import-document-too-deep = “{ $file }” is nested too deep to be brought
 # The kind is the kind of file: Word (DOCX), plain text.
 core-import-document-unreadable = “{ $file }” could not be read as { $kind }. It may be damaged, or of another kind than its name says. Pandoc, which reads it, said: { $message }
 core-import-document-pandoc-unreadable = what Pandoc made of “{ $file }” could not be read: { $error }
-# The title of a map made of a file that has none, nor a name.
+# The title of a document made of a file that has none, nor a name.
 core-import-document-untitled = Untitled
 core-import-document-plain-text = plain text
 core-import-document-notebook = Jupyter notebook

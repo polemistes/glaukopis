@@ -348,7 +348,7 @@ try {
 
   // --- A map of all references: a new document ---
   await app.click('.split-more');
-  await app.clickText('[role^="menuitem"]', 'A map of all references');
+  await app.clickText('[role^="menuitem"]', 'All references as elements');
   await app.waitFor('dialog .map-of', 3000);
   await sleep(200);
   check(
@@ -368,7 +368,7 @@ try {
     JSON.stringify(mapFacts),
   );
   await app.screenshot('library-7b-map-dialog');
-  await app.clickText('dialog footer button', 'Make the map');
+  await app.clickText('dialog footer button', 'Make the elements');
   await app.waitFor('.text-view .section', 15000);
   await sleep(600);
   const projectName = await app.exec(`return document.title.replace(/^Glaukopis – /, '')`);

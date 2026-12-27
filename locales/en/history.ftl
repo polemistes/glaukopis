@@ -2,7 +2,7 @@
 # See locales/README.md.
 
 history-title = History
-history-between = Between the maps and the history
+history-between = Between the document and the history
 history-settings = Settings of the history
 history-failed = The history could not be read.
 history-reading = Reading the history…
@@ -33,7 +33,7 @@ history-removed = { $count ->
    *[other] −{ $count } characters
 }
 
-## The map as it was
+## The document as it was
 
 history-back = Back to the present
 history-as-it-was = As it was { $when }

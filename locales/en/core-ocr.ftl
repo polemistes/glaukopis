@@ -30,11 +30,11 @@ ocr-child-not-started = “{ $file }” could not be read, since no process coul
 
 ## Making a PDF searchable.
 
-ocr-searchable-locked = The PDF is locked, and cannot be made searchable. Its text can still be brought into a document as a map.
+ocr-searchable-locked = The PDF is locked, and cannot be made searchable. Its text can still be brought into a document as elements.
 ocr-searchable-unreadable = The PDF could not be made searchable: { $message }
 ocr-not-whole = what was made did not read back whole, and was not kept.
 
-## What the one who reads a PDF should know, before the map is made.
+## What the one who reads a PDF should know, before the elements are made.
 
 ocr-remark-failed = Page { $page } could not be read: { $message }
 ocr-remark-more-failed = { $count ->

@@ -1,7 +1,7 @@
 # The chat of a shared document (record 0092): a tab of the document pane.
 
 chat-title = Chat
-chat-between = Between the map and the chat
+chat-between = Between the document and the chat
 chat-none = No messages yet
 chat-none-detail = What is written here is seen by everyone who shares the document, and kept with it. It is never part of the text.
 chat-write = Write a message

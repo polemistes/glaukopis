@@ -135,7 +135,7 @@ try {
   now = await shown(app);
   check('a chapter pressed in the contents is shown', now?.chapter === 'references' && now.heading === 'References', JSON.stringify(now));
   const parts = await app.exec(`return Array.from(document.querySelectorAll('[data-help-part]')).map((p) => p.textContent.trim())`);
-  check('its parts stand under it in the contents', parts.includes('A map of all references') && parts.includes('Importing'), parts.join(' | '));
+  check('its parts stand under it in the contents', parts.includes('All references as elements') && parts.includes('Importing'), parts.join(' | '));
   check('its foot names the chapter after it', (await app.text('[data-help-next]')).includes('Snippets'));
   await app.exec(`document.querySelector('[data-help] .page').scrollTop = 700; return null;`);
   await sleep(300);

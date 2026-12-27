@@ -427,7 +427,7 @@ try {
   );
   check(
     'a lane chosen stands alone, the rest elsewhere',
-    chosen[0] === 'Athens' && chosen[1] === 'Elsewhere in the map',
+    chosen[0] === 'Athens' && chosen[1] === 'Elsewhere in the document',
     chosen.join('|'),
   );
 
@@ -488,7 +488,7 @@ try {
   await app.click('.timeline button[aria-label="Move by dragging"]');
 
   // --- A chronology is added to the map ---
-  await app.click('.timeline button[aria-label="Add a chronology to the map"]');
+  await app.click('.timeline button[aria-label="Add a chronology to the document"]');
   await app.waitFor('.text-view .section', 5000);
   await sleep(600);
   const chronology = await app.exec(

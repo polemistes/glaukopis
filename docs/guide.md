@@ -17,7 +17,7 @@ it; a double-click on the title puts it back in the middle.
 ## The idea
 
 You do not write a document in Glaukopis from the top of a page down. You
-make a **map** of your ideas, and write into it, and the map *is* the
+make a **diagram** of your ideas, and write into it, and the diagram *is* the
 document.
 
 Every idea is an **element** of the document. An element has a name and may
@@ -32,7 +32,7 @@ is the same element in all of them:
 
 | View | What it is for |
 | --- | --- |
-| **Diagram** | Seeing the whole, and moving ideas about. The element stands at the centre, and what is under it about it: this is its map. |
+| **Diagram** | Seeing the whole, and moving ideas about. The element stands at the centre, and what is under it about it. |
 | **Text** | Writing. The name of the element is the title, and the names of those under it are the headings. |
 | **Pages** | Seeing it as it is printed, page by page, and adjusting it there. |
 
@@ -52,7 +52,7 @@ own (see *One tree, entered anywhere*).
 1. Choose **Begin a document** and give it the working title of the book or
    article. **Document type**, under the name, is *Plain document* until you
    choose another, a novel, an article, a thesis (see *What you are writing*).
-   Press **Create**, and it opens on its diagram, a map with one element, the document
+   Press **Create**, and it opens on its diagram, with one element, the document
    itself. Press **Ctrl+D** for its text, a sheet with one heading, named
    after the document, and write under the heading. To have new documents
    open on their text, choose **Text** for **Default view for new
@@ -190,7 +190,7 @@ the arrows go from row to row, **Home** and **End** to the first and the last, *
 **Alt+Enter** makes a document and **Alt+Shift+Enter** a folder, in the
 folder selected or beside the document selected; **Alt** and the arrows move
 a document into the folder before it or out, and an element of an open
-document as in its map; **Enter** and **Alt+Shift+Down** do what a click
+document as in its diagram; **Enter** and **Alt+Shift+Down** do what a click
 does; **F2** renames, a letter begins a new name, **Delete** deletes, and
 **Shift+F10** opens the menu. **F6** leaves the list. In the lists of references and
 of files the arrows go from row to row too, and there **Right** unfolds and **Left** folds.
@@ -291,7 +291,7 @@ makes a new document of the documents themselves: the folders as elements,
 nested as the folders are, and under each the documents in it, with their
 descriptions as text. With **everything in them**, each document has its
 whole tree of elements under it, names and texts, so that all your work can
-be seen and searched as one map. The citations keep their references; a
+be seen and searched as one. The citations keep their references; a
 cross-reference points at nothing in the new document, and comments stay
 behind. The new document opens in the view new documents open in.
 
@@ -308,11 +308,11 @@ behind. The new document opens in the view new documents open in.
 | Rename an element | **F2**, or begin to type |
 | Read its text without opening it | Rest the pointer on it |
 | Move an element, with all that is under it | Drag it onto another element |
-| Put an element somewhere on the map; it keeps its place in the order | Drag it to the background |
+| Put an element somewhere in the diagram; it keeps its place in the order | Drag it to the background |
 | Move an element to another place among those beside it | Drag it between two of them: a line shows where it goes |
 | Move an element without moving what is under it, which stays where it stood, still its own | Drag it with **Shift** held |
 | Move it up or down among those beside it | **Alt+Up**, **Alt+Down** |
-| Move it sideways, as the arrow points: deeper on the right of the map, less deep on the left | **Alt+Right**, **Alt+Left** |
+| Move it sideways, as the arrow points: deeper on the right of the diagram, less deep on the left | **Alt+Right**, **Alt+Left** |
 | Copy elements, with all under them; paste them under the element selected, or, where none is, under the element in view, where the pointer is | **Ctrl+C**, **Ctrl+V**; or the menu |
 | Cut elements, to move them where they are pasted: elsewhere in the document, or in another document | **Ctrl+X**, then **Ctrl+V**; or the menu |
 | Go from element to element | The arrows |
@@ -321,21 +321,21 @@ behind. The new document opens in the view new documents open in.
 | Undo, redo | **Ctrl+Z**, **Ctrl+Shift+Z** |
 | Enter an element: it comes to the centre, with what is under it, and the rest is out of the way | The small round button at its corner, which shows when the pointer is on it or it is selected; **Alt+Shift+Down**; or **Enter** in its menu |
 | Go up, to the element over the one in view | **Alt+Shift+Up**; the small round button at the corner of the element in view; or its name, small, at the left of the bar |
-| Move about the map | Drag the background, or turn the wheel; **Ctrl** with the wheel zooms, a small step for each notch |
+| Move about the diagram | Drag the background, or turn the wheel; **Ctrl** with the wheel zooms, a small step for each notch |
 | Everything else | Right-click an element, or **Shift+F10** |
 
-The element in view stands at the centre of the map, never folded, and what
+The element in view stands at the centre of the diagram, never folded, and what
 is under it is laid out to both sides of it. Each branch stands as close
 beside the one before it as the two allow, box against box and box against
 line: an element with little under it stands close beside one with much,
 whose children fan out past it, and an element stands midway between its
 first child and its last. From the second level down the boxes are smaller.
 Where the element in view has one thing under it with things of its own,
-that stands under it, and the map spreads from there: a document that holds
+that stands under it, and the diagram spreads from there: a document that holds
 one book is laid out about the book, with the document's name over it.
 
-The map reads in the order of the document: down the right side of the element
-the map spreads from, then down the left, and each branch from the top down.
+The diagram reads in the order of the document: down the right side of the element
+it spreads from, then down the left, and each branch from the top down.
 Where an element stands says nothing of where it comes in the document. Drag
 one to the background and it is placed there by hand, the rest flowing around
 it, and it keeps its place in the order; **Place automatically** in its menu
@@ -343,7 +343,7 @@ puts it back into the flow. To move an element to another place in the order,
 drag it between two of those beside it, or over the first or under the last: a
 line shows across them where it will go, and it flows there with the rest.
 Where no numbers are printed on the headings, **Of every element** in the
-settings numbers every box of the map from the element in view, so that the
+settings numbers every box of the diagram from the element in view, so that the
 order is read off it (see *The text*). A document opens with the document
 itself in view, and its whole tree about it. With nothing selected,
 **Alt+Enter** adds an element under the element in view, and **Enter** selects
@@ -377,17 +377,17 @@ and the next box opened opens there.
 whether it is an idea, a draft or done; for several at once, select them
 first. It is shown lightly beside the name, as an empty ring, half a dot or a
 whole one, with the words of a draft or of what is done. The foot of the
-diagram then says how far the map has come, as *2 done · 3 drafts · 1 idea ·
+diagram then says how far the document has come, as *2 done · 3 drafts · 1 idea ·
 4,210 words written*, and the foot of the text says it too.
 
 **The diagram as an image.** **Save the diagram as SVG…** and **Save the
-diagram as an image…**, in the menu of the background, write the map as it
+diagram as an image…**, in the menu of the background, write the diagram as it
 stands: folded as it is folded, in the colours of your theme, named after
-the element in view. What belongs to working on the map is left out: what
+the element in view. What belongs to working on it is left out: what
 is selected, the buttons, the others who are there, the comments and the
 sign of what is typeset by itself. The SVG keeps the names as text, to be found and
 copied, and carries its fonts with it. The image is a PNG at twice the size
-of the map on the screen.
+of the diagram on the screen.
 
 ### Join
 
@@ -423,8 +423,8 @@ write, from those that come with Glaukopis and those of your computer, and the s
 exported. Under it, **Heading numbers** says what number stands before
 a name. **In the text view**, the number the heading has on the pages, **As the
 document prints them**, unless **Hidden**: 3 for what is printed as *Chapter 3*. **In the diagram** the same, or
-**Of every element**: every box of the map numbered from the element in view,
-1, 2, 3 and 1.1, 1.2, whatever is printed, so that the order of the map is
+**Of every element**: every box of the diagram numbered from the element in view,
+1, 2, 3 and 1.1, 1.2, whatever is printed, so that the order of the document is
 read off it. The outline has the printed numbers always.
 
 Write as in any editor. Each side has a bar of its own, of icons, each named
@@ -633,7 +633,7 @@ for the menu it has in the diagram, with the two ends to go to before it.
 
 ### The outline
 
-**Ctrl+Shift+O**, or the button at the left of the bar over the map, shows
+**Ctrl+Shift+O**, or the button at the left of the bar over the document, shows
 the outline of what is in view beside whatever view is open: every element by its name, as deep as it stands, and in
 the text the one at the top marked; the line beside it can be dragged.
 Press a name to go there; what it is folded under is opened. An entry with
@@ -4179,16 +4179,16 @@ and by the **year**, from one year to another. The filters work together
 with the search and with the collection in view; the button says how many
 are on, and **Clear the filters** takes them all off.
 
-### A map of all references
+### All references as elements
 
-**A map of all references…**, in the menu beside *New reference*, makes a tree
+**All references as elements…**, in the menu beside *New reference*, makes a tree
 of elements of them: each collection an element, nested as the
 collections are, and under it every reference as an element of its own,
 named as the list shows it. The text of each is a citation of the reference,
 so the bibliography of the tree lists them all, in the reference style
 chosen. References in no collection stand at the top. The tree goes **into
 the document** you choose, or into **a new document, named after it**. While
-a collection is in view, the item is **A map of “…”**, and the tree holds
+a collection is in view, the item is **“…” as elements…**, and the tree holds
 that collection and what lies within it. The document keeps copies of the
 references, as every document does of what it cites.
 
@@ -5139,7 +5139,7 @@ A file read only to make its reference is read among the files themselves: see
 
 A view of tabs shows the tabs of the document beside it. Its cell in the top
 row names the file alone; the pointer over the name says whose tabs these
-are. When the map is closed, the view keeps its document: with only the PDF
+are. When the document is closed, the view keeps its document: with only the PDF
 open, the tabs are still that document's, and a file you add goes to it.
 When another document is opened beside it, the view shows that document's
 tabs instead. A file added with no document open goes among the tabs of the
@@ -5151,7 +5151,7 @@ pointer over it shows the title and the file's name.
 The tabs are kept with the document, on this computer alone: they are not
 shared with those who share the document, and a copy of the document takes
 them along. While the tabs have the focus, the document pane is of the
-other view, and says so; with no map shown, it closes.
+other view, and says so; with no document shown, it closes.
 
 **A document comes back as it was shown.** A document remembers whether its
 tabs stood beside it when you left it, or the document itself the other way,
@@ -5161,7 +5161,7 @@ where the other view is free: left alone, it comes alone, and the tabs or the
 second view of the document it takes the place of go with that document. So it is
 with the references and the files, at the collection or the folder they showed; but
 where they stand in the window already, they stay as they are.
-Beside another document's map, it comes alone, and that map stays; the tabs
+Beside another document, it comes alone, and that one stays; the tabs
 or the second view are one press away in Split view. When Glaukopis starts, the window is laid out
 as you left it, two documents side by side as well.
 
@@ -5363,7 +5363,7 @@ after, with no scale.
 
 A label can be lanes too: under the lanes, **Lanes by label** makes every
 element that has the same label — each character, each place — a lane of
-its own. **Add a chronology to the map**, among the timeline's controls,
+its own. **Add a chronology to the document**, among the timeline's controls,
 adds an element under the element in view with a table of everything
 placed, in the order of time, with when and what: a copy of what the
 timeline knows at the moment, to be written on and printed with the
@@ -5401,7 +5401,7 @@ box at the foot of the area of the nearest placed element over it: under
 that element's row, from its left edge, an element deeper down with its path
 before its name; what has no placed element over it in its lane stands in
 a box at the foot of the lane. The box says where the element is in the
-map, not when it is: nothing is written on it, the chronology does not list
+document, not when it is: nothing is written on it, the chronology does not list
 it, and it is not counted among what could not be placed. Press a card to
 say when it is in words, or drag it along the lane to place it at that time.
 
@@ -5795,14 +5795,14 @@ reads text in images, in four places.
 
 - **A PDF or an image becomes a tree of elements.** In a document, choose
   **A file into it…** in the menu of the element in view, and choose
-  the file, or drop the file on the bar over the map; dropped elsewhere in a
+  the file, or drop the file on the bar over the document; dropped elsewhere in a
   document, a PDF is taken in among your references and an image becomes a figure.
   Among the documents, **Import a document…**, or drop the file
   there. An element is made for the PDF under the element in view, named by
   the title found on its pages, else as the PDF names itself, else after its
   file. What is made of it is chosen after the reading, under **Structure**,
   when the headings of the book are known: with the shape of
-  the pages kept (below), the PDF becomes a map **by its headings**:
+  the pages kept (below), the PDF becomes elements **by its headings**:
   the headings of the text are elements under it, each level under the one
   above, holding what follows each; what stands before the first heading,
   an author or a date, is the own text of the element made for it; and a mark with
@@ -6650,7 +6650,7 @@ The panel lists the moments, the newest first:
 - **Moments with a name**, marked with a bookmark.
 - **The history begins**, at the bottom.
 
-**Choosing a moment** shows the map as it was then, in the place of the map
+**Choosing a moment** shows the document as it was then, in the place of the document
 as it is; it cannot be written in. What changed since the moment before is
 marked in the colour of who changed it: what was added is underlined and lies
 on their colour, what was removed is struck through, and what only had its
@@ -7080,17 +7080,17 @@ as attributes named *Kind*, *Time* and *Left out* in Freeplane and as labels
 in XMind, the label also in its colour in Freeplane; and the associations with
 their words, and in Freeplane with their arrows and colours too, a colour
 brought to the nearest of the colours labels have, and black or a grey to none.
-What does not cross: where you put elements by hand (a map opened is laid out
+What does not cross: where you put elements by hand (a mind map opened is laid out
 anew), images, comments, the document type, and the
 records of the works cited. Where something of the document has no place in
 the file, Glaukopis says what and how much.
 
 **Import a mind map…**, in the **+** at the head of the list of documents, or
-a map dropped on the start screen, makes a new document of a file of
+a mind map dropped on the start screen, makes a new document of a file of
 Freeplane, FreeMind or XMind: named after the topic in the middle, the
 topics under it its elements, read as above. A file of XMind with several
 sheets gives an element for each sheet; floating topics stand under the
-topic in the middle. What the map holds that has no place in a document
+topic in the middle. What the mind map holds that has no place in a document
 (images, clouds, summaries, boundaries, links to web pages, icons of other
 meaning) is left out, and you are told what and how much. An OPML file is
 made a document with **Import a document…**.

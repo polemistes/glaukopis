@@ -1,4 +1,4 @@
-# Timelines: when elements are, and a map seen along an axis of time.
+# Timelines: when elements are, and a document seen along an axis of time.
 
 timeline-title = Timeline
 timeline-view = The timeline
@@ -22,12 +22,12 @@ timeline-no-branches = The element in view has nothing under it yet.
 timeline-lanes-by-kind = Lanes by label
 timeline-lanes-by-kind-hint = Every element that has the same label a lane of its own: each character, each place.
 timeline-each-of-kind = Each a lane
-timeline-chronology = Add a chronology to the map
+timeline-chronology = Add a chronology to the document
 timeline-chronology-title = Chronology
 timeline-chronology-when = When
 timeline-chronology-what = What
-timeline-chronology-made = A chronology was added to the map
-timeline-elsewhere = Elsewhere in the map
+timeline-chronology-made = A chronology was added to the document
+timeline-elsewhere = Elsewhere in the document
 timeline-elsewhere-chosen = The lanes are chosen: what stands in none of them stands here. Press to choose the lanes anew.
 timeline-ordered = In order, without dates
 timeline-unplaced = { $count ->

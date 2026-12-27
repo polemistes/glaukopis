@@ -29,7 +29,7 @@ found-nothing-not-looked = No loose citation made by a program, and no tag, is l
 found-list-label = Loose citations
 found-untitled = Untitled
 found-in-a-note = In a note
-# The element of the map a citation stands in.
+# The element of the document a citation stands in.
 found-in = In “{ $element }”
 found-in-note-of = In a note of “{ $element }”
 # Set small and high after the words a note stands after.

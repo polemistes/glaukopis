@@ -59,7 +59,7 @@ ocr-language-vertical = { $language }, vertical
 
 ocr-searchable-button = Make searchable…
 ocr-searchable-title = Make the PDF searchable
-ocr-searchable-damaged = The PDF could not be taken apart to be changed: it may be damaged. Its text can still be brought into a document as a map.
+ocr-searchable-damaged = The PDF could not be taken apart to be changed: it may be damaged. Its text can still be brought into a document as elements.
 ocr-searchable-make = Make searchable
 ocr-searchable-done = { $count ->
     [one] The PDF is searchable: one page was read
@@ -133,7 +133,7 @@ ocr-searchable-readable-done = { $count ->
 
 ocr-shape = Keep the shape of the pages
 ocr-shape-hint = Headings, lines kept as lines, numbers in the margin, and the running heads left out. Off, the pages become plain paragraphs.
-# How a PDF read with its shape kept becomes a map: the PDF's own tree, or an element for each page.
+# How a PDF read with its shape kept becomes elements: the PDF's own tree, or an element for each page.
 ocr-structure = Elements
 ocr-structure-headings = By its headings
 ocr-page-marks = Mark where each page begins
@@ -150,7 +150,7 @@ ocr-made-pages = { $count ->
    *[other] By its { $count } pages
 }
 ocr-made-failed = The elements could not be made anew
-# The outline shown before a PDF read by its headings is made into a map.
+# The outline shown before a PDF read by its headings is made into elements.
 ocr-outline-title = Preview
 ocr-outline-all = Show all { $count }
 

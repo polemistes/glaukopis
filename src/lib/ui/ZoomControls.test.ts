@@ -32,13 +32,13 @@ function shown(props: Record<string, unknown>) {
 }
 
 describe('the buttons of zoom', () => {
-  it('show the scale, and show the whole map where the view gives no other words for it', () => {
+  it('show the scale, and show the whole diagram where the view gives no other words for it', () => {
     const { buttons, fits } = shown({});
     expect(buttons.map((b) => b.getAttribute('aria-label'))).toEqual([
       'Zoom out',
       'Actual size',
       'Zoom in',
-      'Show the whole map',
+      'Show the whole diagram',
     ]);
     expect(buttons[1].textContent?.trim()).toBe('150%');
     buttons[3].click();

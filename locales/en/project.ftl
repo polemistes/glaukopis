@@ -1,4 +1,4 @@
-# A document: its view, the bar over the map, what is done to elements, and
+# A document: its view, the bar over it, what is done to elements, and
 # the panels at the side with the references and the pictures.
 
 project-list-unreadable = The documents could not be read
@@ -35,7 +35,7 @@ project-not-saved = Not saved
 # Said where a document that is shown no longer cannot be written to the disk.
 project-kept-open = The last changes in “{ $name }” could not be saved. It stays open until they are.
 project-redo = Redo
-project-view-this = View of this map
+project-view-this = View of this document
 project-diagram = Diagram
 project-text = Text
 project-one-at-a-time = One at a time
@@ -51,7 +51,7 @@ project-close-side = Close view
 project-references = References
 project-pictures = Images
 project-side-tabs = What the document pane shows
-project-between-maps = Between the two maps
+project-between-maps = Between the two sides
 project-between-pictures = Between the sides and the images
 project-between-references = Between the sides and the document pane
 
@@ -79,7 +79,7 @@ project-cited-in-element = { $count ->
    *[other] { $count } references are cited in “the element”
 }
 
-## The bar over the map: where one is, and what is done with the element in view
+## The bar over a document: where one is, and what is done with the element in view
 
 # The name of an element that has none.
 project-untitled = Untitled
@@ -298,7 +298,7 @@ status-count-draft = { $count ->
    *[other] { $count } drafts
 }
 status-count-done = { $count } done
-# The words of the drafts and of what is done, in a map.
+# The words of the drafts and of what is done, in a document.
 status-words-written = { $count ->
     [one] { $count } word written
    *[other] { $count } words written

@@ -31,7 +31,7 @@ settings-own-weak = Hard to read: the ink stands at { $ink } to 1 on the paper a
 settings-text-size = Editor text size
 settings-editor-font = Editor font
 settings-editor-font-default = As the interface (Literata)
-# How the text of a map shows how deep each element stands: on the screen only.
+# How the text of a document shows how deep each element stands: on the screen only.
 # How the text editor shows how deep each element stands: on the screen only.
 settings-text-depth = Document structure
 settings-text-depth-numbers = Numbers
@@ -40,7 +40,7 @@ settings-text-depth-indent = Indented
 # Whether the number a heading will print stands before its name in the text view and the diagram: the outline has it always.
 settings-heading-numbers = Heading numbers
 settings-heading-numbers-printed = As the document prints them
-# Every box of the map numbered from the element in view, whatever the look prints (record 0083).
+# Every box of the diagram numbered from the element in view, whatever the look prints (record 0083).
 settings-heading-numbers-tree = Of every element
 settings-heading-numbers-hidden = Hidden
 settings-heading-numbers-text = In the text view

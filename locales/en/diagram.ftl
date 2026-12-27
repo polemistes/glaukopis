@@ -1,11 +1,11 @@
-# A map as a diagram: the elements on a canvas, their branches and associations.
+# A document as a diagram: the elements on a canvas, their branches and associations.
 
-diagram-map = Map
+diagram-map = Diagram
 diagram-idea = Name
 diagram-new-here = New element here
 diagram-open-as-map = Enter
-diagram-show-all = Show the whole map
-diagram-tidy = Tidy the whole map
+diagram-show-all = Show the whole diagram
+diagram-tidy = Tidy the whole diagram
 # The keys are shown as keys, where the variables stand.
 diagram-hint-empty = { $alt }+{ $enter } adds an element after the one selected · { $alt }+{ $shift }+{ $enter } one under it · double-click to write
 diagram-hint-linking = Click the element to associate with, or go to it with the arrows and press { $enter } · { $esc } to leave it
@@ -17,7 +17,7 @@ diagram-view = View
 diagram-zoom-out = Zoom out
 diagram-zoom-in = Zoom in
 diagram-actual-size = Actual size
-# How large the map is shown, in hundredths of its size.
+# How large the diagram is shown, in hundredths of its size.
 diagram-zoom = { $percent }%
 
 ## Copying and pasting elements.
@@ -53,4 +53,4 @@ diagram-saved = The diagram was saved as “{ $name }”
 diagram-saved-size = The diagram was saved as “{ $name }”, { $width } × { $height } pixels
 diagram-saved-no-fonts = The fonts could not be put into the file: it is shown in the fonts of whoever opens it.
 diagram-save-failed = The diagram could not be saved
-diagram-too-large-for-image = The map is too large for an image: save it as SVG.
+diagram-too-large-for-image = The diagram is too large for an image: save it as SVG.

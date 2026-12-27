@@ -1,7 +1,7 @@
 # Comments: threads of notes on an element, or on a passage of its text, at the side of a document.
 
 comments-title = Comments
-comments-between = Between the map and the comments
+comments-between = Between the document and the comments
 comments-comment-on = Comment…
 comments-comment = Comment
 comments-write = Write a comment. Enter sends it; Shift+Enter is a new line.

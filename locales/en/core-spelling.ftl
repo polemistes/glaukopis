@@ -3,7 +3,7 @@
 # $name is the name of the dictionary's files: nb_NO. $message says why.
 spelling-unreadable = The dictionary { $name } could not be read: { $message }
 spelling-encoding = The dictionary { $name } is written in an encoding that cannot be read.
-# Stands after "not found:". $language is the language of a map: nb, en-GB.
+# Stands after "not found:". $language is the language of a document: nb, en-GB.
 spelling-dictionary-for = a dictionary for “{ $language }”
 spelling-not-a-word = “{ $word }” cannot be added to your words.
 spelling-not-a-language = Words of your own cannot be kept for “{ $language }”.

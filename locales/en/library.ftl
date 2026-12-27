@@ -246,8 +246,8 @@ library-paste = Paste references…
 library-add-pdfs = Add PDF files…
 library-import-zotero = Import from Zotero…
 library-find-duplicates = Find duplicates…
-library-map-library = A map of all references…
-library-map-collection = A map of “{ $name }”…
+library-map-library = All references as elements…
+library-map-collection = “{ $name }” as elements…
 library-export-library = Export all references…
 library-export-collection = Export “{ $name }”…
 library-export-one = Export…
@@ -344,19 +344,19 @@ library-collection-count = { $count ->
    *[other] { $count } collections
 }
 
-## A map of the library, or of a collection: a tree of elements at the top of a document, new or chosen.
+## The library, or a collection, as elements: a tree of elements at the top of a document, new or chosen.
 
-library-map-title-library = A map of all references
-library-map-title-collection = A map of a collection
+library-map-title-library = All references as elements
+library-map-title-collection = A collection as elements
 # The name a document made of the whole library is given.
 library-map-library-name = References
 library-map-name = Name
-library-map-name-hint = The name of the element at the top of the map, and of a new document made for it.
+library-map-name-hint = The name of the element at the top, and of a new document made for it.
 library-map-into = Into the document
 library-map-new-project = A new document, named after it
 library-map-what-library = The collections become elements, nested as they are, and every reference an element under its collection, whose text is a citation of it. References in no collection stand at the top.
 library-map-what-collection = The collections within it become elements, nested as they are, and every reference an element under its collection, whose text is a citation of it.
-# What the map is made of, under the number of them.
+# What they are made of, under the number of them.
 library-map-collections = { $count ->
     [one] Collection
    *[other] Collections
@@ -365,10 +365,10 @@ library-map-references = { $count ->
     [one] Reference
    *[other] References
 }
-library-map-nothing = There are no references to put on the map.
-library-map-make = Make the map
-library-map-making = Making the map…
-library-map-failed = The map could not be made.
+library-map-nothing = There are no references to make elements of.
+library-map-make = Make the elements
+library-map-making = Making the elements…
+library-map-failed = The elements could not be made.
 
 ## Bringing references in, from anywhere in the application.
 
