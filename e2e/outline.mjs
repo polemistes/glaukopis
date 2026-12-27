@@ -3,7 +3,9 @@
 // the line that shows the place and the mark on the element they would go
 // under; a drop where an element stands, which changes nothing; an element
 // dragged from the text onto the outline; and the outline beside the
-// diagram, where it moves elements as well.
+// diagram, where it moves elements as well. And the menu of one name, beside
+// the text and beside the pages; and that an element that was made and named
+// in the text is gone by one Ctrl+Z.
 
 import { App, sleep } from './harness.mjs';
 
@@ -121,11 +123,43 @@ try {
   let list = await sections();
   check('the tree is made', same(list, made), list.join(' | '));
 
+  // ==== An element and its name are one step of undo, however long one waits ====
+  await app.keys(['Alt', 'Enter']);
+  await sleep(1000);
+  await app.keys('Four');
+  await sleep(1000);
+  await app.press('Enter');
+  await sleep(300);
+  const four = await sections();
+  await app.keys(['Control', 'z']);
+  await sleep(500);
+  list = await sections();
+  check('one Ctrl+Z takes back an element with the name it was given', four.includes('Four:1') && same(list, made), `${four.join(' | ')} -> ${list.join(' | ')}`);
+
   await app.keys(['Control', 'Shift', 'o']);
   await app.waitFor('.outline', 3000);
   await sleep(300);
   list = await rows();
   check('the outline lists it, each as deep as it stands', same(list, made), list.join(' | '));
+
+  // ==== The menu of one name ====
+  const menuOf = async (name) => {
+    await app.rightClick(
+      await app.exec(
+        `return Array.from(document.querySelectorAll('.outline [data-outline]')).find((e) => e.querySelector('.name').textContent.trim() === arguments[0]);`,
+        name,
+      ),
+    );
+    await app.waitFor('.menu [role^="menuitem"]', 3000);
+    await sleep(200);
+    const items = await app.exec(`return Array.from(document.querySelectorAll('.menu [role^="menuitem"]')).map((m) => m.textContent.trim())`);
+    await app.press('Escape');
+    await app.waitGone('.menu [role^="menuitem"]', 3000);
+    return items;
+  };
+  const has = (items, words) => words.every((word) => items.some((item) => item.startsWith(word)));
+  const besideText = await menuOf('Two A');
+  check('a right click on one name has the menu of the element', has(besideText, ['Enter', 'Rename', 'Write its text', 'Set as', 'Status', 'Move to', 'Copy to surface', 'Delete']), besideText.join(', '));
 
   // ==== A name dragged: the height says where, the way sideways how deep ====
   const two = await row('Two');
@@ -361,6 +395,14 @@ try {
   );
   await app.cmd('POST', '/window/rect', { width: 1360, height: 900 }).catch(() => {});
   await sleep(500);
+
+  // ==== Its menu beside the pages ====
+  await app.view('pages');
+  await app.waitFor('.outline [data-outline]', 8000);
+  await sleep(1500);
+  const besidePages = await menuOf('Two A');
+  await app.screenshot('outline-6-pages');
+  check('beside the pages it has its menu too, and not what it is set as alone', has(besidePages, ['Add child element', 'Write its text', 'Set as', 'Page numbers', 'Move to', 'Delete']), besidePages.join(', '));
 
   const errors = await app.pageErrors();
   check('no errors in the page', errors.length === 0, errors.join(' | '));

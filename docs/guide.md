@@ -4089,7 +4089,7 @@ publication. Other fields are added from **Add field**. The entry as it
 stands in the file can be seen and changed with **Edit the source…**, in the
 menu of a reference, by those who want to. That menu is the same under the right
 button in the list, at the head of the pane of a reference, and beside a document, where it
-begins with **Edit reference** and **Show file**.
+begins with **Edit the reference…** and **Show the file**.
 
 **Sentence case**, the button at the title, puts an English title into small letters, as APA,
 IEEE and Harvard want it: all but its first word, the first after a colon, and what stands
