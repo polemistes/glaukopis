@@ -34,6 +34,15 @@ import { fileChanges } from './changing/files';
 import { heldFileOf, type HeldFile } from './files';
 import { textChanges } from './changing/texts';
 import { thingChanges } from './changing/things';
+import {
+  changedBy,
+  stoodAt,
+  undoneAt,
+  type Changed,
+  type Popped,
+  type Selected,
+  type Undone,
+} from './undone';
 import { placesOf, surfaceChanges } from './changing/surface';
 import { aboutOf, sourceOf, sourcesIn, type Source } from './sources';
 import { cleanStyle, styleChanges, type HeldStyle } from './changing/styles';
@@ -441,6 +450,8 @@ export class Project {
   readonly #copy: Copying | null;
   /** Those who are told that the project has changed: see `onChange`. */
   #listeners = new Set<() => void>();
+  /** Those who go where an undo or a redo changed something: see `onUndone`. */
+  #goers = new Set<(undone: Undone) => void>();
   /** Whether what was on disk has been read. */
   #loaded = false;
   #trees = new Map<string, { structure: number; tree: Tree }>();
@@ -518,16 +529,23 @@ export class Project {
       this.canRedo = this.undoManager.redoStack.length > 0;
     };
     this.undoManager.on('stack-item-added', stacks);
-    this.undoManager.on('stack-item-popped', () => {
+    let changed: Changed | null = null;
+    this.undoManager.on('stack-item-popped', (popped: Popped) => {
       stacks();
       renewPlaces(this);
+      const stood = stoodAt(this.undoManager, popped);
+      if (changed) this.#undone(stood, changed);
+      changed = null;
     });
     this.undoManager.on('stack-cleared', stacks);
     this.naming = new Naming(
       this.undoManager,
       (id) => readTitle(this.fragment(id, 'title') ?? undefined).length > 0,
     );
-    this.doc.on('afterTransaction', (change: Y.Transaction) => followWords(this, change));
+    this.doc.on('afterTransaction', (change: Y.Transaction) => {
+      followWords(this, change);
+      if (change.origin === this.undoManager && this.#goers.size) changed = changedBy(this, change);
+    });
 
     this.yMeta.observe(() => this.#readMeta());
     this.yLinks.observeDeep(() => this.#readLinks());
@@ -1080,6 +1098,25 @@ export class Project {
     };
   }
 
+  /**
+   * Tells `listener` where an undo or a redo changed something, when all has
+   * been told of the change itself, so that it can go there. The function
+   * returned stops it.
+   */
+  onUndone(listener: (undone: Undone) => void): () => void {
+    const goer = (undone: Undone) => listener(undone);
+    this.#goers.add(goer);
+    return () => void this.#goers.delete(goer);
+  }
+
+  /** Tells them, once the editors have shown what was undone. */
+  #undone(stood: Selected | null, changed: Changed) {
+    queueMicrotask(() => {
+      const undone = this.#closed ? null : undoneAt(this, stood, changed);
+      if (undone) for (const goer of this.#goers) goer(undone);
+    });
+  }
+
   /** Whether the project is closed, and its document let go. */
   get closed(): boolean {
     return this.#closed;
@@ -1111,6 +1148,7 @@ export class Project {
     this.#closed = true;
     this.#releaseClose?.();
     this.#listeners.clear();
+    this.#goers.clear();
     this.#saving.stop();
     this.undoManager.destroy();
     this.#presence.destroy();

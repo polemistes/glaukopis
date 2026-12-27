@@ -591,6 +591,12 @@ they had and set in as they were; a single line that begins with a number, as
 *17. mai 1814*, is no list. In a name, which is one line, there is a space where a
 line ended.
 
+**Undo** and **Redo**, **Ctrl+Z** and **Ctrl+Shift+Z** or the two arrows in
+the bar, go to the place of what is undone or done again: the cursor stands
+there, and what was selected is selected again, also in another element or out
+of view. On the pages it is so as well, and in the diagram the elements are
+selected.
+
 **What you copy** is what you selected, as it is seen. Pasted into another
 program as plain text, it is the words: a line break is a new line, an empty
 line stands between paragraphs and none between the points of a list, each

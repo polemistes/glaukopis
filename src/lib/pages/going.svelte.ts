@@ -150,7 +150,7 @@ export function showInText(side: string, spot: Spot, to: number): void {
   if (!isMap(pages) || !project || !spot.element) return;
   const there = beside(pages);
   if (!there && sides.sides.length < 2) {
-    ask(project, spot, to);
+    wantInText(project, spot, to);
     // Beside the pages, at the same element, so that the whole of the document is there to write in.
     sides.textBeside(pages.key);
     return;
@@ -158,7 +158,8 @@ export function showInText(side: string, spot: Spot, to: number): void {
   showInTextOf(there ?? pages, project, spot, to);
 }
 
-function ask(project: Project, spot: Spot, to: number) {
+/** Asks the text that shows the element of a spot, or is about to, to show the letters from there. */
+export function wantInText(project: Project, spot: Spot, to: number) {
   const what = inWriting(spot);
   inText = { project, spot: what, to: what === spot ? to : what.at };
 }
@@ -166,7 +167,7 @@ function ask(project: Project, spot: Spot, to: number) {
 /** Shows the same letters in the text of one side, which turns to it and has the focus. */
 export function showInTextOf(side: MapSide, project: Project, spot: Spot, to: number): void {
   if (!spot.element) return;
-  ask(project, spot, to);
+  wantInText(project, spot, to);
   const holds = sideApis.get(side.key)?.holding(spot.element) ?? side.at;
   if (holds) sides.show(side.key, holds, 'text');
   sides.focus(side.key);

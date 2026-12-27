@@ -19,6 +19,7 @@ reads it.
 | `time.ts`, `solve.ts`, `said-words.ts` | When an element is |
 | `spots.ts`, `things-said.ts` | A place in a text as the pages know it, and what was said there |
 | `naming.ts` | An element that was just made and the name it is given, as one step of undo |
+| `undone.ts` | Where an undo or a redo changed something, told to whoever asks by `Project.onUndone`: the text, the diagram and the pages each go there while they have the focus |
 | `renewed.ts` | The places that comments and adjustments are kept at, where an undo or the editor has written their text anew |
 | `saving.svelte.ts`, `copying.ts` | Written to the disk, and the readable copy after |
 | `sources.ts`, `files.ts`, `whence.ts` | Where a thing came from, and what is known of its files |

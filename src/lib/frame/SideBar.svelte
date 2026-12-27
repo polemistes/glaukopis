@@ -252,6 +252,7 @@
 
 {#snippet history()}
   <!-- In the project of this side. -->
+  <!-- The text keeps the focus, so that the cursor is seen where something was undone. -->
   {#if !f.undo}
     <IconButton
       label={t('common-undo')}
@@ -259,6 +260,7 @@
       size="sm"
       disabled={!project?.canUndo}
       data-undo
+      onmousedown={(e) => e.preventDefault()}
       onclick={() => project?.undo()}
     >
       <Undo2 size={15} />
@@ -269,6 +271,7 @@
       size="sm"
       disabled={!project?.canRedo}
       data-redo
+      onmousedown={(e) => e.preventDefault()}
       onclick={() => project?.redo()}
     >
       <Redo2 size={15} />

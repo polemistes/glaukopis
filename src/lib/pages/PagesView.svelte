@@ -46,6 +46,7 @@
   import { sideWidth } from '$lib/sides/layout';
   import { panes } from '$lib/sides/panes.svelte';
   import type { Project } from '$lib/project/model/project.svelte';
+  import type { Undone } from '$lib/project/model/undone';
   import { shortcuts } from '$lib/shell/keys.svelte';
   import { testHook } from '$lib/shell/testing';
   import Button from '$lib/ui/Button.svelte';
@@ -1083,19 +1084,32 @@
   let asking = 0;
 
   /** Goes to where a letter of the text stands. */
-  async function show(spot: Spot) {
+  async function show(spot: Spot, lights = true) {
     const mine = ++asking;
     const found = await pages.find(spot, page);
-    if (found) await showAt(found, mine);
+    if (found) await showAt(found, mine, lights);
   }
 
+  /** An undo or a redo goes to where something was undone in the text: with the cursor, where one writes. */
+  async function toUndone({ spot }: Undone) {
+    if (!spot?.element || !project.tree(at).depth.has(spot.element)) return;
+    if (!document.activeElement?.closest('[data-pen]')) return show(spot, false);
+    // In the text that is written in the editor has put the cursor there.
+    const part = spot.steps[0] === 'name' ? 'title' : 'body';
+    if (writing.isIn(spot.element, part)) return;
+    await pages.refresh();
+    if (!gone) writing.goTo(spot);
+  }
+  onMount(() => project.onUndone((undone) => focused && void toUndone(undone)));
+
   /** Brings a place on the pages into view, and lights it; `mine` tells it from those that were asked for after it. */
-  async function showAt(found: Found, mine: number) {
+  async function showAt(found: Found, mine: number, lights = true) {
     if (gone || mine !== asking) return;
     if (!standing) await new Promise<void>((told) => waiting.push(told));
     if (gone || mine !== asking || !scroller) return;
     flushSync();
     bringIntoView(found.page, found);
+    if (!lights) return;
     clearTimeout(lighting);
     lit = null;
     flushSync();

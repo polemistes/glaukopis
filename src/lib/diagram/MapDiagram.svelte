@@ -76,6 +76,8 @@
     onenter: (id: string) => void;
     /** Goes up, to the element over the one in view, where there is one to go up to. */
     onleave?: () => void;
+    /** Goes to an element that is not under the one in view. */
+    onelsewhere?: (id: string) => void;
     /** An element to select and bring into view when the map appears. */
     reveal?: string | null;
     /**
@@ -93,6 +95,7 @@
     project,
     at,
     documentAt,
+    onelsewhere,
     camera = null,
     oncamera,
     onkeep,
@@ -417,6 +420,21 @@
     const id = reveal;
     if (id) untrack(() => show(id));
   });
+
+  // An undo or a redo goes to what was undone: the elements are selected, the first in view, or that which it is folded
+  // away under.
+  onMount(() =>
+    project.onUndone(({ elements: [first, ...rest] }) => {
+      if (!focused || editing || renaming) return;
+      if (!project.tree(at).depth.has(first)) return onelsewhere?.(first);
+      void tick().then(() => {
+        const shown = [...project.pathTo(first)].reverse().find((id) => lay.placed.has(id));
+        if (!shown || shown === tree.root) return;
+        select([shown, ...rest.filter((id) => id !== shown && lay.placed.has(id))]);
+        bringIntoView(shown);
+      });
+    }),
+  );
 
   // ---- the pointer on elements ----
 

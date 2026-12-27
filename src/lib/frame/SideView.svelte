@@ -452,6 +452,7 @@
               onkeep={keep}
               onenter={(id) => show(id)}
               onleave={project.tree().parent.get(at) ? up : undefined}
+              onelsewhere={(id) => goTo(id)}
               reveal={active ? reveal : null}
               besideProject={other}
               focused={active}

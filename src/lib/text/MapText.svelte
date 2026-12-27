@@ -98,7 +98,9 @@
   import { settings } from '$lib/state/settings.svelte';
   import { reviewing } from '$lib/review/context';
   import type { Spot } from '$lib/api/pages';
-  import { takeForText, type WantedInText } from '$lib/pages';
+  import { takeForText, wantInText, type WantedInText } from '$lib/pages';
+  import { goBackTo } from '$lib/editor/undo';
+  import type { Undone } from '$lib/project/model/undone';
   import type { Change } from '$lib/review/grouping';
 
   interface Props {
@@ -1070,10 +1072,49 @@
       hold(() => toTop(view.dom.children[blockNumber(spot)] ?? view.dom));
       return;
     }
-    if (!selectPlace(view, spot.steps, spot.at, to)) return;
+    if (selectPlace(view, spot.steps, spot.at, to)) bringSelected(view, 80);
+  }
+
+  /**
+   * An undo or a redo goes to where something was undone: with the cursor, unless a panel has the keys, as that of an
+   * image whose size was undone there; to the element, where it was not in a text.
+   */
+  async function toUndone({ elements: [element], text, spot }: Undone) {
+    if (!project.tree(at).depth.has(element)) {
+      if (spot) wantInText(project, spot, spot.to);
+      return onelsewhere?.(element);
+    }
+    // The name of the element in view is in the path over the side.
+    if (text?.part === 'title' && element === tree.root) return;
+    if (text) {
+      const now = document.activeElement;
+      const writes = !now || now === document.body || !!now.closest('.ProseMirror');
+      const view = await editorFor(element, text.part);
+      if (!view || view.isDestroyed || !goBackTo(view, text.selected)) return;
+      if (writes) view.focus();
+      return bringSelected(view, 16);
+    }
+    if (folding.reveal(tree, element)) await tick();
+    const section = scroller?.querySelector(`[data-section="${element}"]`);
+    if (!section || !scroller || inWindow(section, scroller)) return;
+    hold(() => section.scrollIntoView({ block: 'center' }));
+    current = element;
+  }
+  onMount(() => project.onUndone((undone) => focused && void toUndone(undone)));
+
+  /** Whether the beginning of an element is seen in what scrolls. */
+  function inWindow(section: Element, within: HTMLElement): boolean {
+    const { top } = section.getBoundingClientRect();
+    const box = within.getBoundingClientRect();
+    return top >= box.top && top <= box.bottom - 24;
+  }
+
+  /** Brings what is selected in an editor to the middle of the view, unless it is seen so far from the edges, and holds it there. */
+  function bringSelected(view: EditorView, room: number) {
+    if (!scroller) return;
     const { top, bottom } = view.coordsAtPos(view.state.selection.from);
     const box = scroller.getBoundingClientRect();
-    const margin = Math.min(80, box.height / 4);
+    const margin = Math.min(room, box.height / 4);
     const isSeen = top >= box.top + margin && bottom <= box.bottom - margin;
     const under = isSeen ? top - box.top : box.height / 2;
     hold(() => {

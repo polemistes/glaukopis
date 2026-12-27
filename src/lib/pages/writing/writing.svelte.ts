@@ -266,6 +266,11 @@ export class Writing implements Writer, Follows {
     return { view, element: part.element };
   }
 
+  /** Whether the name or the text of an element is what is written in. */
+  isIn(element: string, part: 'title' | 'body'): boolean {
+    return !!this.part && samePart(this.part, { element, part });
+  }
+
   /** Whether it is a note that is written in: the cursor is then in its panel, and not on the page. */
   get inNote(): boolean {
     return !!this.#noted;
@@ -692,6 +697,12 @@ export class Writing implements Writer, Follows {
       : edge;
     quietly(view, () => view.dispatch(view.state.tr.setSelection(selection)));
     view.focus();
+    void this.#letters().then(() => this.#follow());
+  }
+
+  /** The cursor at a place that was not pressed, as that of something that was undone in another text. */
+  goTo(spot: Spot) {
+    this.#go(spot, null);
     void this.#letters().then(() => this.#follow());
   }
 

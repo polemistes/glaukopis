@@ -15,7 +15,7 @@ caption, a note and the text of a snippet are all written in it.
 | `clipboard.ts` | What is copied and pasted |
 | `brackets.ts`, `numbers.ts`, `point-numbers.ts`, `continues.ts`, `parallel.ts`, `ticking.ts`, `refmarks.ts`, `ground.ts`, `spaces.ts` | One thing each that a text can have |
 | `continued.ts` | The lines that begin where the one before ended, in a text drawn without an editor |
-| `undo.ts` | Undo by the project's own history, and where the cursor is when what was selected is taken away |
+| `undo.ts` | Undo by the project's own history: a step remembers where the cursor was before it and after it, and it is put there again. And where the cursor is when what was selected is taken away |
 
 Commands, kinds and keys are under it, in `editor/base/`. What a text may hold is
 `project/model/schema.ts`.

@@ -31,7 +31,7 @@ export { showInText } from './going.svelte';
 /** Turns a side from its text to its pages, and back, each at the place where the other was read. */
 export { readInText, readOnPage } from './going.svelte';
 /** What the text of an element is asked to show from the pages; it is taken by the text that shows it. */
-export { takeForText, type WantedInText } from './going.svelte';
+export { takeForText, wantInText, type WantedInText } from './going.svelte';
 /** Shows the levels and the other parts of a document beside its pages. */
 export { levelsOnPages } from './levels/asked.svelte';
 /** Opens the choosing of a document type on the pages, where each type is seen as a page of the document. */

@@ -217,7 +217,8 @@
       "pressed.ts",
       "project-holder.ts",
       "spaces.ts",
-      "things-moved.ts"
+      "things-moved.ts",
+      "undo.ts"
     ],
     "review": [
       "ReviewPanel.svelte",
@@ -466,7 +467,8 @@
       "things-said.ts",
       "time.ts",
       "tree.ts",
-      "types.ts"
+      "types.ts",
+      "undone.ts"
     ],
     "state": [
       "changes.svelte.ts",
