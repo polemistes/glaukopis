@@ -30,6 +30,8 @@
     nothing?: boolean;
     /** As wide as there is room for, and not as what it tells. */
     wide?: boolean;
+    /** The spaces at its ends are of what is written, and one more or less is another. */
+    exact?: boolean;
     el?: HTMLInputElement;
   }
 
@@ -47,6 +49,7 @@
     quiet = false,
     nothing = false,
     wide = false,
+    exact = false,
     el = $bindable(),
   }: Props = $props();
 
@@ -72,7 +75,7 @@
   /** Tells what was written, where something was; whether it could be read. */
   function tell(): boolean {
     const text = said;
-    if (text === null || text.trim() === stands.trim()) {
+    if (text === null || (exact ? text === stands : text.trim() === stands.trim())) {
       said = null;
       return true;
     }

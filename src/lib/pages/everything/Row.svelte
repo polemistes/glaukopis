@@ -381,10 +381,13 @@
           })}
       />
     {:else if dial.of === 'words'}
+      <!-- What is printed between two others has the spaces about it that are written. -->
+      {@const exact = dial.id === 'contentsBetween'}
       <Written
         {label}
         told={String(dial.value ?? '')}
-        onsay={(written) => fix(written.trim())}
+        onsay={(written) => fix(exact ? written : written.trim())}
+        {exact}
         wide
       />
     {:else if dial.of === 'fields'}
