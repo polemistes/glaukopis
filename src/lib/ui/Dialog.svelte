@@ -6,6 +6,7 @@
   import IconButton from './IconButton.svelte';
   import { focusAgain } from './focus-again';
   import { over } from './over';
+  import { reached } from './reached';
   import { dialogClosed, dialogOpened } from './top';
 
   interface Props {
@@ -68,7 +69,10 @@
         field?.closest('[role="radiogroup"]')?.querySelector<HTMLElement>('input:checked') ??
         field ??
         el.querySelector<HTMLElement>('footer .button.primary:not(:disabled)');
-      (first ?? el).focus();
+      // Where there is nothing to write or to choose, as in the sheet of keys, the keys scroll what is read.
+      const read = el.querySelector<HTMLElement>('.body');
+      if (!first && read && !reached(read).length) read.tabIndex = 0;
+      (first ?? (read?.tabIndex === 0 ? read : el)).focus();
     }
     if (!open && el.open) el.close();
   });
@@ -330,6 +334,7 @@
     min-height: 0;
     overflow: auto;
     scroll-padding-block: 8px;
+    outline: none;
   }
   .body.padded {
     padding: var(--space-2) var(--space-5) var(--space-5);
