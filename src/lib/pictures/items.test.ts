@@ -66,10 +66,10 @@ describe('the tools of pictures in the menu of an element', () => {
     );
   });
 
-  it('offers the splitting of the pages on one group alone: not on a picture, pictures chosen, or two groups', () => {
+  it('offers the splitting of the pages on one group and on pictures chosen: not on a picture alone, or two groups', () => {
     const { p, chapter, one, two } = project();
     expect(labels(p, [one])).not.toContain('Split the pages…');
-    expect(labels(p, [one, two])).not.toContain('Split the pages…');
+    expect(labels(p, [one, two])).toContain('Split the pages…');
     const other = p.addChild(PROJECT, { title: 'Other' })!;
     p.addPicture(scan(3), { under: other }, {});
     expect(labels(p, [chapter, other])).not.toContain('Split the pages…');
