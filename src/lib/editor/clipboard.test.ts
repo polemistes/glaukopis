@@ -254,6 +254,52 @@ describe('text pasted as Org', () => {
     expect(cited).toEqual([{ id: 'W1' }]);
   });
 
+  /** The numbers given by hand to the first line of each paragraph pasted. */
+  function numbersByHand(text: string): (string | null)[] {
+    const state = EditorState.create({ schema: bodySchema });
+    const { doc } = state.tr.replaceSelection(
+      pastedTextSlice(text, state.doc.resolve(1), bodySchema),
+    );
+    return doc.children.map((block) => {
+      const first = block.firstChild;
+      return first?.type.name === 'linemark' ? ((first.attrs.number as string) ?? null) : null;
+    });
+  }
+
+  it('is text as it was written where a line of it only begins as a point of a list does', () => {
+    expect(kinds('They met.\n17. mai 1814 they signed.')).toEqual([
+      'text: They met.⏎17. mai 1814 they signed.',
+    ]);
+    expect(kinds('1945. After that\nall was over.')).toEqual([
+      'text: 1945. After that⏎all was over.',
+    ]);
+    expect(kinds('17. mai 1814 they signed.')).toEqual(['text: 17. mai 1814 they signed.']);
+    expect(kinds('the man\n- who was old -\ncame')).toEqual(['text: the man⏎- who was old -⏎came']);
+    expect(kinds('A title\n-----\nand\n* a note\n| it')).toEqual([
+      'text: A title⏎-----⏎and⏎* a note⏎| it',
+    ]);
+    expect(looksLikeOrg('They met.\n17. mai 1814 they signed.')).toBe(false);
+  });
+
+  it('keeps the numbers of a list that begins at another than one', () => {
+    expect(kinds('3. Third\n4. Fourth')).toEqual(['numbered: Third', 'numbered: Fourth']);
+    expect(numbersByHand('3. Third\n4. Fourth')).toEqual(['3', null]);
+    expect(numbersByHand('1. First\n2. Second')).toEqual([null, null]);
+  });
+
+  it('has a list among its lines as a list, and the lines about it as they are', () => {
+    expect(kinds('As follows,\nin two:\n- One\n- Two\n\nThen\nhe went.')).toEqual([
+      'text: As follows,⏎in two:',
+      'item: One',
+      'item: Two',
+      'text: Then⏎he went.',
+    ]);
+    expect(kinds('1. First\n   and on\n\n2. Second')).toEqual([
+      'numbered: First and on',
+      'numbered: Second',
+    ]);
+  });
+
   it('is text as before where it holds no sign of Org', () => {
     expect(kinds('One\ntwo\n\nThree')).toEqual(['text: One⏎two', 'text: Three']);
     expect(kinds('> quoted mail\n> more')).toEqual(['text: > quoted mail⏎> more']);

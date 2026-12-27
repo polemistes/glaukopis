@@ -6854,9 +6854,10 @@ yourself, or one from Org mode, is read as well as it can be, and what has
 no place in a document is kept as a draft paragraph, so that nothing is lost.
 
 **Text pasted that is written in Org** (a block, a list, a citation) comes
-in with its kinds and marks. Text that is not Org is pasted as before, line
-by line. What you copy is not Org, but as it is seen (see *What you copy*,
-under *The text*).
+in with its kinds and marks. Text that is not Org is pasted line by line. A
+list among such lines comes in as a list, with the numbers that it had; a
+single line that begins with a number, as *17. mai 1814*, is no list. What you
+copy is not Org, but as it is seen (see *What you copy*, under *The text*).
 
 **The history and the review** can show what changed as Org: tick **Show as
 Org** to see the text as it was and as it is, the lines taken out and put in

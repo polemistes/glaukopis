@@ -6,11 +6,13 @@
  * for other programs, and says all of each paragraph, so that a paste into
  * Glaukopis is what was copied: its kinds, indents, numbering, citations
  * and notes. Text pasted as text
- * is read as Org where it holds a sign of Org at the start of a line, a
- * block of Org, a citation or a note; otherwise it keeps every line break:
- * a lone one is a break in the paragraph, a blank line parts paragraphs,
- * and each further blank line is an empty paragraph. Where only inline text
- * can stand, as in a note, every line break is a break.
+ * is read as Org where it holds what only Org has: a block, a citation or a
+ * note of Org's, or a headline to begin with; otherwise it keeps every line
+ * break: a lone one is a break in the paragraph, a blank line parts
+ * paragraphs, and each further blank line is an empty paragraph. A list or a
+ * table among such lines comes as one all the same, where it can be nothing
+ * else (`orgEnd`). Where only inline text can stand, as in a note, every line
+ * break is a break.
  */
 
 import {
@@ -33,16 +35,95 @@ import type { Block, CiteItem, CiteMode } from '$lib/api/text';
 import { fieldsMarked } from './base/field-marks';
 import { citationLabel } from './base/references.svelte';
 
-/**
- * Whether pasted text is Org: a block of Org, a headline, an item of a
- * list, a line of a table, a speaker, a citation or a note of Org's.
- * A line that begins "> " is not taken for a sign: mail quotes so.
- */
-const ORG_SIGN =
-  /^(?:[ \t]*#\+(?:begin_|attr_glaukopis|caption|name)|\*+ |[ \t]*[-+] |[ \t]*\d+[.)] |[ \t]*\|.*\|[ \t]*$|@ |-{5,}[ \t]*$)|\[cite[:/]|\[fn:/im;
+/** What only Org has: a block of Org, a citation or a note of Org's. Text that holds one is Org as a whole. */
+const ORG_SIGN = /^[ \t]*#\+(?:begin_|attr_glaukopis|caption|name)|\[cite[:/]|\[fn:/im;
 
+/** Whether a pasted text is Org as a whole: by such a sign, or by the headline that it begins with. */
+const isOrg = (text: string) => ORG_SIGN.test(text) || /^(?:[ \t]*\n)*\*+ /.test(text);
+
+const isBlank = (line: string | undefined) => !line?.trim();
+
+/** A line that begins a point of a list: how far it is set in, and its bullet or its number. */
+const POINT = /^([ \t]*)(?:[-+]|(\d+)[.)])[ \t]/;
+
+/**
+ * Where the list ends that begins at a line of plain text; that line where
+ * none does. A line of plain text can begin with a number and a full stop or
+ * with a dash and be no point, *17. mai 1814*, as where a PDF has broken its
+ * lines: so the points of a list are two at the least, one after the other,
+ * and their numbers count on. A lone point with a bullet, with nothing right
+ * over or under it, is one.
+ */
+function listEnd(lines: readonly string[], from: number): number {
+  const first = POINT.exec(lines[from]);
+  if (!first) return from;
+  const setIn = first[1].length;
+  let number = first[2] ? Number(first[2]) : null;
+  let points = 1;
+  let end = from + 1;
+  while (end < lines.length) {
+    // One blank line can stand within a list.
+    const at = isBlank(lines[end]) ? end + 1 : end;
+    const line = lines[at];
+    if (isBlank(line)) break;
+    const point = POINT.exec(line);
+    if (point?.[1].length === setIn) {
+      const next = point[2] ? Number(point[2]) : null;
+      const follows =
+        next === null || number === null
+          ? next === number
+          : next === number + 1 || (next === 1 && number === 1);
+      if (!follows) break;
+      number = next;
+      points++;
+    } else if (/^[ \t]*/.exec(line)![0].length <= setIn) break;
+    end = at + 1;
+  }
+  const alone = number === null && isBlank(lines[from - 1]) && isBlank(lines[end]);
+  return points > 1 || alone ? end : from;
+}
+
+/**
+ * Where what can be nothing but Org ends among lines of plain text, where such
+ * begins at a line; that line where none does. A list; and with nothing right
+ * over it, a table, a rule, and a speaker with what is said. A line that
+ * begins "> " is no sign: mail quotes so.
+ */
+function orgEnd(lines: readonly string[], from: number): number {
+  const list = listEnd(lines, from);
+  if (list > from || !isBlank(lines[from - 1])) return list;
+  let end = from;
+  while (!isBlank(lines[end])) end++;
+  const part = lines.slice(from, end);
+  const table = part.every((line) => /^[ \t]*\|.*\|[ \t]*$/.test(line));
+  const rule = part.length === 1 && /^-{5,}[ \t]*$/.test(part[0]);
+  return part.length && (table || rule || part[0].startsWith('@ ')) ? end : from;
+}
+
+/** Pasted text in its parts: what is Org, and between them the lines of plain text. */
+function partsOf(text: string): { org: boolean; lines: string[] }[] {
+  const lines = text.replace(/\r\n?/g, '\n').replace(/\n+$/, '').split('\n');
+  if (isOrg(text)) return [{ org: true, lines }];
+  const parts: { org: boolean; lines: string[] }[] = [];
+  let plain: string[] = [];
+  for (let i = 0; i < lines.length;) {
+    const end = orgEnd(lines, i);
+    if (end === i) {
+      plain.push(lines[i++]);
+      continue;
+    }
+    if (plain.length) parts.push({ org: false, lines: plain });
+    plain = [];
+    parts.push({ org: true, lines: lines.slice(i, end) });
+    i = end;
+  }
+  if (plain.length) parts.push({ org: false, lines: plain });
+  return parts;
+}
+
+/** Whether pasted text is Org, or has something in it that is. */
 export function looksLikeOrg(text: string): boolean {
-  return ORG_SIGN.test(text);
+  return partsOf(text).some((part) => part.org);
 }
 
 /** Blocks as an editor holds them. */
@@ -52,10 +133,37 @@ function blocksNode(blocks: Block[], schema: Schema): Node {
   return fieldsMarked(yXmlFragmentToProseMirrorRootNode(held, schema));
 }
 
+/** Lines of plain text as paragraphs, parted by blank lines, each further blank line an empty one. */
+function plainParagraphs(
+  lines: readonly string[],
+  schema: Schema,
+  marks: ReturnType<ResolvedPos['marks']>,
+): Node[] {
+  const out: Node[] = [];
+  let words: Node[] = [];
+  let blanks = 0;
+  const close = () => {
+    if (words.length) out.push(schema.nodes.paragraph.create(null, words));
+    words = [];
+  };
+  for (const line of lines) {
+    if (isBlank(line)) {
+      close();
+      if (++blanks > 1) out.push(schema.nodes.paragraph.create());
+      continue;
+    }
+    blanks = 0;
+    if (words.length) words.push(schema.nodes.hard_break.create());
+    words.push(schema.text(line, marks));
+  }
+  close();
+  return out;
+}
+
 /**
- * Text pasted as text, as an editor takes it: read as Org where it is
- * (`looksLikeOrg`), with `org` saying the kinds of the writer's own and
- * the works cited; otherwise line by line.
+ * Text pasted as text, as an editor takes it: what is Org in it
+ * (`partsOf`) read as that, with `org` saying the kinds of the writer's own
+ * and the works cited; the rest line by line.
  */
 export function pastedTextSlice(
   text: string,
@@ -64,11 +172,17 @@ export function pastedTextSlice(
   org?: () => OrgTextOptions,
 ): Slice {
   const inline = $context.depth === 0 && $context.parent.inlineContent;
-  if (!inline && schema.nodes.paragraph && looksLikeOrg(text)) {
+  const parts = !inline && schema.nodes.paragraph ? partsOf(text) : [];
+  if (parts.some((part) => part.org)) {
     try {
-      const blocks = readBlocks(text.replace(/\r\n?/g, '\n'), org?.() ?? {});
-      if (blocks.length) {
-        const open = Slice.maxOpen(blocksNode(blocks, schema).content);
+      const options = org?.() ?? {};
+      const nodes = parts.flatMap((part) => {
+        if (!part.org) return plainParagraphs(part.lines, schema, $context.marks());
+        const blocks = readBlocks(part.lines.join('\n'), options);
+        return blocks.length ? blocksNode(blocks, schema).children : [];
+      });
+      if (nodes.length) {
+        const open = Slice.maxOpen(Fragment.from(nodes));
         // Into an empty paragraph, the first paragraph pasted comes whole, of its own kind.
         return $context.parent.isTextblock && !$context.parent.content.size
           ? new Slice(open.content, 0, open.openEnd)
@@ -93,13 +207,13 @@ export function pastedTextSlice(
     lines(dom, given);
   } else {
     // Between the parts stand the runs of newlines that part them.
-    const parts = given.split(/(\n{2,})/);
-    for (let i = 0; i < parts.length; i++) {
+    const runs = given.split(/(\n{2,})/);
+    for (let i = 0; i < runs.length; i++) {
       if (i % 2) {
-        for (let n = 2; n < parts[i].length; n++) dom.appendChild(document.createElement('p'));
+        for (let n = 2; n < runs[i].length; n++) dom.appendChild(document.createElement('p'));
         continue;
       }
-      lines(dom.appendChild(document.createElement('p')), parts[i]);
+      lines(dom.appendChild(document.createElement('p')), runs[i]);
     }
   }
   return DOMParser.fromSchema(schema).parseSlice(dom, {

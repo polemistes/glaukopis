@@ -1106,6 +1106,8 @@ function listOf(
   ctx: TextContext,
 ): { blocks: ParagraphBlock[]; end: number } {
   const out: ParagraphBlock[] = [];
+  /** How far the numbers have come at each step in, as they are written (`listLines`). */
+  const counters: number[] = [];
   let i = from;
   let said: Map<string, unknown> | null = null;
   let saidAt = -1;
@@ -1201,13 +1203,20 @@ function listOf(
         if (c.length) out.push(apply(makeParagraph(c, 'gloss'), m2.said, true));
       }
     } else {
+      const indent = Math.min(8, Math.floor(col / 2));
       let cookie: string | null = null;
+      counters.length = indent + 1;
       if (numbered) {
+        const counted = (counters[indent] ?? 0) + 1;
         const c = /^\[@(\d+)\]\s*/.exec(first[0]);
         if (c) {
           cookie = c[1];
           first[0] = first[0].slice(c[0].length);
+        } else if (Number.parseInt(marker) !== counted && Number.parseInt(marker) !== 1) {
+          // Another number than the list has come to is the writer's own, and is kept.
+          cookie = String(Number.parseInt(marker));
         }
+        counters[indent] = cookie ? Number(cookie) : counted;
       }
       // A box at the head of a point of a bullet list, as Org has it: a point to tick, ticked
       // by an X; `[-]`, which Org gives a point whose points are partly ticked, is not ticked.
@@ -1223,7 +1232,7 @@ function listOf(
       }
       const kind = numbered ? 'numbered' : box ? 'todo' : 'item';
       const done = box && (box[1] === 'x' || box[1] === 'X') ? true : undefined;
-      const p = makeParagraph(content, kind, { indent: Math.min(8, Math.floor(col / 2)), done });
+      const p = makeParagraph(content, kind, { indent, done });
       out.push(apply(p, said, false));
       // A further paragraph of a point stands as a point of its kind; of a point to tick, as a
       // point, which has no box of its own.
