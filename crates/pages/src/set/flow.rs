@@ -66,6 +66,11 @@ impl At {
     pub fn start(item: usize) -> At {
         At { item, ..At::default() }
     }
+
+    /// Something of a thing stands before it.
+    pub(super) fn is_past(&self, item: usize) -> bool {
+        item < self.item || (item == self.item && self.at > 0)
+    }
 }
 
 /// A note that was called: by which thing, which of its notes it is, and on

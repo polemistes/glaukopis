@@ -277,7 +277,7 @@ pub fn of(read: &Read, pages: &[Page], design: &Design) -> Vec<Numbered> {
         }
         // A page left empty so that an element begins at the other side is still of what came before.
         if !page.is_left_empty() {
-            while let Some(element) = coming.next_if(|&e| read.elements[e].items.start < page.next.at.item) {
+            while let Some(element) = coming.next_if(|&e| page.next.at.is_past(read.elements[e].items.start)) {
                 for (said, by, until) in at_element(design, read, element, &ends, levels, Some(n)) {
                     lay(&said, by, until);
                 }

@@ -193,7 +193,7 @@ pub fn of(flow: &Flow, pages: &[Page], design: &Design) -> Vec<Running> {
         let mut begun = [false; DEEP];
         let mut here_divisions = divisions.clone();
         let mut begun_divisions = vec![false; divisions.len()];
-        while let Some((n, element)) = coming.next_if(|(_, e)| e.items.start < page.next.at.item) {
+        while let Some((n, element)) = coming.next_if(|(_, e)| page.next.at.is_past(e.items.start)) {
             // What it stands in is found in the tree, and not by what came before it.
             divisions.fill(None);
             for n in std::iter::successors(Some(n), |&n| read.elements[n].over) {

@@ -628,6 +628,39 @@ fn a_name_begins_on_the_page_it_is_the_first_of() {
     assert_eq!((under(last).as_deref(), says[last].under[0].is_some()), (Some("C"), true));
 }
 
+/// So does one whose name is not printed, also where the first page of it ends in its first paragraph.
+#[test]
+fn an_element_whose_name_is_not_printed_begins_on_the_page_that_its_text_does() {
+    let d = textbook_design();
+    let one = |id: &str, name: &str, words: usize| {
+        // The name is known, and not printed.
+        let named = section(id, 2, name, vec![prose(words, 1)]);
+        Section { printed: Some(false), ..named }
+    };
+    let under = |sections: Vec<Section>, numbered: bool| {
+        let mut d = d.clone();
+        if numbered {
+            d.numbering.insert("#b".into(), numbers(json!({"written": "a", "from": 1})));
+        }
+        let doc = Document { language: Some("en".into()), sections, ..Default::default() };
+        let (flow, pages) = made(&doc, &d);
+        let says = running(&flow, &pages, &d);
+        let has = |page: &Page, element: usize| {
+            let things = pieces(page).flat_map(|(_, piece)| &piece.filled.things);
+            let mut items = things.filter_map(|put| if let Of::Item(item) = put.of { Some(item) } else { None });
+            items.any(|item| flow.read.items[item].element == element)
+        };
+        for (page, says) in pages.iter().zip(&says) {
+            let first = (0..flow.read.elements.len()).find(|&n| has(page, n)).unwrap();
+            assert_eq!(says.under[1], Some(first), "page {}", page.number);
+            // It is numbered as it says from the page that it begins on.
+            assert_eq!(says.page.starts_with('a'), numbered && page.number == 2, "{}", says.page);
+        }
+        pages.len()
+    };
+    assert!(under(vec![one("a", "A", 500)], false) > 1);
+}
+
 #[test]
 fn a_page_says_the_levels_it_stands_under() {
     let head = |id: &str, top: i32| shows(id, json!({"top": top, "style": {"size": 8}}));
