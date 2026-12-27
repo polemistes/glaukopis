@@ -738,6 +738,6 @@ fn what_does_nothing_where_a_text_stands_is_told_so() {
     assert_eq!(idle(&[block(2)], false), [true, true, true, false, false]);
     assert_eq!(idle(&[block(3)], false), [false; 5]);
     assert_eq!(idle(&[block(3), Step::Cell(0, 1), block(0)], false), [true, true, true, false, true]);
-    assert_eq!(idle(&[block(0), called.clone()], false), [true, true, true, false, false]);
+    assert_eq!(idle(&[block(0), called], false), [true, true, true, false, false]);
     assert_eq!(idle(&[block(0), called], true), [true, true, false, false, false]);
 }

@@ -305,7 +305,7 @@ fn how_wide_the_letters_of_the_text_are_is_nothing_to_an_image_or_a_table() {
     let row = |of: [&str; 2]| of.map(|of| cell(vec![words(of)])).to_vec();
     let doc = of(vec![figure(&all[0], ""), table(vec![row(["Place", "Depth"]), row(["Deepwater", "140"])])]);
     let made = |styles: Value| book(&doc, &plain(styles), json!([]), folder.path());
-    let of_it = |book: &Book| (pictures(&book.pages[0])[0].1.clone(), cells(book, 0).iter().map(|c| c.width).collect());
+    let of_it = |book: &Book| (pictures(&book.pages[0])[0].1, cells(book, 0).iter().map(|c| c.width).collect());
     let usual: (Rect, Vec<f64>) = of_it(&made(json!({})));
     assert_eq!(of_it(&made(json!({"text": {"width": 1.05}}))), usual);
     // How wide an image is itself is said in its own style.
