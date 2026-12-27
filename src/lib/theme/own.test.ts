@@ -22,6 +22,10 @@ describe('a colouring of one’s own', () => {
         expect(contrast(tokens[name], start.ink)).toBeGreaterThan(4.5);
     }
   });
+  it('darkens what lies behind a window, also where the ink is light', () => {
+    expect(derive(STARTS.dark)['--scrim']).toBe('rgba(0, 0, 0, 0.5)');
+    expect(derive(STARTS.light)['--scrim']).toBe('rgba(31, 37, 40, 0.32)');
+  });
   it('judges the contrast of ink and accent on the paper, as WCAG counts it', () => {
     expect(contrast('#000000', '#ffffff')).toBeCloseTo(21, 0);
     for (const start of Object.values(STARTS)) expect(judge(start).fine).toBe(true);

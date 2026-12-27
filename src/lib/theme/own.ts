@@ -116,7 +116,7 @@ export function derive(own: OwnTheme): Record<string, string> {
     '--picture-ground-2': dark ? '#a7acaa' : mix(paper, ink, 0.09),
     '--selection': alpha(accent, dark ? 0.28 : 0.24),
     '--focus-ring': alpha(accent, 0.5),
-    '--scrim': alpha(ink, dark ? 0.5 : 0.32),
+    '--scrim': dark ? 'rgba(0, 0, 0, 0.5)' : alpha(ink, 0.32),
     '--shadow-1': dark
       ? '0 1px 2px rgba(0, 0, 0, 0.3)'
       : `0 1px 2px ${alpha(ink, 0.06)}, 0 1px 1px ${alpha(ink, 0.04)}`,
