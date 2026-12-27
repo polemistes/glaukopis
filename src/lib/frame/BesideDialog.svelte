@@ -58,6 +58,9 @@
   .beside {
     height: min(440px, 58vh);
     overflow-y: auto;
+    /* Room for the ring of the field, and for the bar of the scroll beside what stands at the right of the rows. */
+    margin: 0 -10px 0 -4px;
+    padding: 4px 10px 0 4px;
   }
   .centre {
     display: flex;
