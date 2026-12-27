@@ -604,8 +604,17 @@ impl<'a> Maker<'a> {
 
     /// Notes of the text, pictures it has passed, or the other of two texts in the same box.
     pub fn holds_text(&self, state: &State) -> bool {
-        let beside = state.beside.is_some_and(|at| !self.flow.is_done(&at));
-        state.owed.is_some() || !state.put_off.is_empty() || beside
+        state.owed.is_some() || self.holds_lines(state)
+    }
+
+    /// The same but for its notes.
+    pub(super) fn holds_lines(&self, state: &State) -> bool {
+        !state.put_off.is_empty() || self.has_other(state)
+    }
+
+    /// The other of two texts beside each other has more to come where the first has ended, or goes on with it.
+    pub(super) fn has_other(&self, state: &State) -> bool {
+        state.beside.is_some_and(|at| !self.flow.is_done(&at))
     }
 
     /// What other boxes carry of the element: not what they name, which may go on elsewhere.

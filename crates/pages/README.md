@@ -323,7 +323,8 @@ have been answered in `Running` before. *Else* it is cut off at the spine.
 **Nothing is left out unsaid.** What a box has no room for, with no box after it to
 take the rest, is not printed: nothing is printed past the foot of a box. That is
 counted (`PageBox::over`, `PageBox::left`) and told (`Trouble::Over`), and so is a
-text that has no box at all (`Page::boxless`), but not the name alone of an element
+text that has no box at all, or of which something is left where no page that comes has one
+(`Page::boxless`), but not the name alone of an element
 whose texts are in boxes (`is_left` in `paging.rs`). Only in the running text, what no
 page can hold stands past the foot, and that is told too (`Trouble::Past`). *Else*
 the writer loses words without knowing.
@@ -333,7 +334,9 @@ and the like), and the last that came out is taken. Every page must bring its
 state further, or be one that is left empty. Where one does not, making stops with
 *pages hold nothing* in the log, and the rest of the document has no pages. What is
 new and lets a text wait must also say when it waits no more (`comes` in `ties.rs`
-is an example).
+is an example). Whether a text has ended on a page is asked of `Maker::has_ended` in `filling.rs`: where what
+comes next is to stand is not enough, since something of what has come may be left, the other of two texts beside each
+other, an image that waits or the rest of a note. *Else* that is left out unsaid, or no page after it is made.
 
 **One value that cannot be read takes nothing else with it.** `settings::read` leaves
 out that value alone, and `Design::changed` that change, and it is told. Every

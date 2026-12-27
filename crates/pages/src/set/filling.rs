@@ -629,6 +629,15 @@ impl Maker<'_> {
             page.next.begins = Begins::Page;
             page.boxless = Some(first);
         }
+        // Nor what is left of what has come: it would have page after page made for it, and find no place on any.
+        if flows && !texts && !goes_on && self.holds_text(&page.next) {
+            let has_notes = pages.later(nth, |of| of.carries == Carries::Notes);
+            let next = &mut page.next;
+            let owed = next.owed.take_if(|_| !has_notes);
+            let (beside, put_off) = (next.beside.take(), std::mem::take(&mut next.put_off));
+            let left = Rest { at: self.flow.end(), page: false, beside, owed, put_off };
+            page.boxless = page.boxless.or(self.flow.left_of(&left));
+        }
         // Nor is what was to stand on pages that there are none of.
         page.boxless = self.first_left(page.boxless, self.pass_by(&mut page.next));
         if turned.is_some() {
@@ -1668,8 +1677,7 @@ impl Maker<'_> {
         let goal = self.limit(Way::Text);
         let turns = sheet.in_turn(|there| there.of.carries == Carries::Text);
         for (turn, &n) in turns.iter().enumerate() {
-            let ended = self.ends(&state) && state.put_off.is_empty();
-            if !flows || (!first && ended) {
+            if !flows || (!first && self.has_ended(&state, later)) {
                 continue;
             }
             let others = self.in_its_way(sheet, boxes, n, noted);
@@ -1720,16 +1728,18 @@ impl Maker<'_> {
             // Where no box comes after this for the text of the element, what has no room is made smaller here.
             let mut left = None;
             let last = turn + 1 == turns.len() && !goes_on;
-            if last && (of.shrink < 1.0 || ends) && !self.ends_in(&poured) {
+            if last && (of.shrink < 1.0 || ends) && !self.ends_in(&poured, later) {
                 (poured, left) = self.made_smaller(sheet, &into, &from, of.shrink.min(1.0), even);
             }
-            // Where the text ends in it, it may stand in the middle of what it has, or at its foot.
+            // Where the text ends in it, it may stand in the middle of what it has, or at its foot, also where an image
+            // waits for another page.
             let by_itself = poured.pieces.iter().any(|piece| piece.filled.turned.is_some());
             let mut stands = with.room;
-            if in_shape && self.ends(&poured.next) && left.is_none() && !by_itself {
+            let ended = self.ends(&poured.next) && !self.has_other(&poured.next);
+            if in_shape && ended && left.is_none() && !by_itself {
                 (poured, stands) =
                     self.settled_in_shape(sheet, there, (&into, &others), &from, (with.room, poured, back));
-            } else if self.ends(&poured.next) && poured.needs <= poured.height && !by_itself {
+            } else if ended && poured.needs <= poured.height && !by_itself {
                 let over = part_of(there.of.stands) * (room.height - poured.height).max(0.0);
                 let lower = |over: f64| Rect { y: room.y + over, height: room.height - over, ..room };
                 if over > 0.0 && away.iter().any(|o| o.meets(&lower(over))) {
@@ -1834,14 +1844,12 @@ impl Maker<'_> {
         poured
     }
 
-    /// All of the text that was to stand in a box has room there: no picture waits, and no word is wider than its line.
-    fn ends_in(&self, poured: &Poured) -> bool {
+    /// All of the text that was to stand in a box has room there, and no word is wider than its line. Its notes may stand
+    /// in a box of their own (`later`).
+    fn ends_in(&self, poured: &Poured, later: bool) -> bool {
         let too_full = |put: &Put| matches!(&put.what, Stands::Line(line) if line.too_wide());
         let things = || poured.pieces.iter().flat_map(|piece| &piece.filled.things);
-        self.ends(&poured.next)
-            && poured.next.put_off.is_empty()
-            && poured.needs <= poured.height + 0.01
-            && !things().any(too_full)
+        self.has_ended(&poured.next, later) && poured.needs <= poured.height + 0.01 && !things().any(too_full)
     }
 
     /// The running text of a box, made as much smaller as it must be to end in it, and no smaller than `least` of its
@@ -1864,7 +1872,7 @@ impl Maker<'_> {
         };
         let found = fitted(least, |scale| {
             let made = at(scale, into.room);
-            let fits = self.ends_in(&made.0);
+            let fits = self.ends_in(&made.0, into.later);
             (made, fits)
         });
         let ((mut poured, then), fits) = (found.made, found.fits);
@@ -1879,9 +1887,17 @@ impl Maker<'_> {
         (poured, Some(left))
     }
 
-    /// Nothing more of the text stands on the page where it has come to this.
+    /// What comes next of the text, where there is more, is to begin on another page. Something of what has come may
+    /// still be left: whether the text has ended on the page is asked of [`Maker::has_ended`].
     fn ends(&self, state: &State) -> bool {
         state.begins >= Begins::Page || self.flow.is_done(&state.at)
+    }
+
+    /// The text has ended on the page: nothing more of it begins there, and nothing of what has come is left, be it the
+    /// other of two texts beside each other, an image that waits or the rest of a note. Its notes are none of what is
+    /// left where they stand `later`, in a box of their own.
+    fn has_ended(&self, state: &State, later: bool) -> bool {
+        self.ends(state) && !self.holds_lines(state) && (later || state.owed.is_none())
     }
 
     /// What the text gives room for about a box, as that stands on the page.

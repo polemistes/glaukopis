@@ -8,8 +8,10 @@ use crate::read::adjusting::Nearer;
 use crate::read::design::Design;
 use crate::read::reading_tests::{read_in, read_whole, shows, with_boxed};
 use crate::set::book::Book;
+use crate::set::feet_tests::note;
 use crate::tell::map_tests::maps_are_right;
-use glaukopis_document::fixtures::boxed;
+use crate::tell::told::Trouble;
+use glaukopis_document::fixtures::{boxed, para, text};
 use glaukopis_document::{Document, Section};
 
 /// Pages with designs by their names, each with these boxes and no other for the text but where one is said, and the row
@@ -166,6 +168,38 @@ fn what_has_no_room_on_pages_of_which_none_comes_again_is_left_out_and_told() {
     assert_eq!(designs(&all), "own-one own-two");
     let left = all.pages[0].boxes.iter().find(|of| &*of.name == "text").unwrap();
     assert!(left.over && left.left != Default::default());
+}
+
+#[test]
+fn a_note_that_has_no_room_on_the_last_page_for_a_text_is_made_smaller_with_it_or_left_out_and_told() {
+    let mut a = told("a", 1, 0);
+    a.blocks.push(para(vec![text("It is said"), note(150, 3)]));
+    let all = doc(vec![a, told("b", 1, 30)]);
+    let text = |shrink: f64| json!({"text": {"top": 0, "height": 100, "shrink": shrink}});
+    let made = |shrink: f64, then: Value| {
+        let pages = json!({"own-one": text(shrink), "own-two": {}, "more": {}});
+        let d = row(pages, json!({"#a": {"page": "own-one", "then": then}}));
+        let book = book(&all, &d);
+        let first = book.pages[0].boxes.iter().find(|of| &*of.name == "text").unwrap().clone();
+        assert_eq!(stands_in(&book.flow, &book.pages, "b29").len(), 1);
+        (designs(&book), first.over, first.holds.pieces()[0].scale(), book)
+    };
+    // One after it without a box for the text, laid by hand, and none.
+    let once = |name: &str| json!({"design": name, "repeats": "not"});
+    let (names, over, scale, _) = made(1.0, json!([once("own-two")]));
+    assert_eq!((names.as_str(), over, scale), ("own-one own-two text", true, 1.0));
+    // Pages that would come for more of it, but have no box for it.
+    let (names, over, scale, _) = made(0.7, json!(["more"]));
+    assert_eq!((names.as_str(), over), ("own-one text", true));
+    assert!((scale - 0.7).abs() < 0.01, "{scale}");
+    let (names, over, scale, _) = made(0.3, json!(["more"]));
+    assert_eq!((names.as_str(), over), ("own-one text", false));
+    assert!(scale < 1.0 && scale > 0.3, "{scale}");
+    let (names, _, _, book) = made(1.0, json!(["more"]));
+    assert_eq!(names, "own-one more text");
+    let is_told =
+        |of: &Trouble| matches!(of, Trouble::Over { page: 2, contains, .. } if contains.as_deref() == Some("a"));
+    assert!(book.told(&[], &[]).trouble.iter().any(is_told));
 }
 
 #[test]

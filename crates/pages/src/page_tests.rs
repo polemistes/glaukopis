@@ -265,6 +265,7 @@ pub(super) fn may_be_left_out(flow: &Flow, pages: &[Page], element: usize) -> bo
     }
     // Of the running text where no page has a box for it from a page on, nothing is printed from there, which is told.
     if let Some(first) = pages.iter().find_map(|page| page.boxless) {
+        left_out.push(items[first].element);
         let text = items.iter().skip(first).filter(|item| item.lane == crate::read::reading::Lane::Text);
         left_out.extend(text.map(|item| item.element));
     }
@@ -846,6 +847,46 @@ fn two_texts_beside_each_other_begin_and_end_together() {
             assert!((foot[0] - foot[1]).abs() < 3.1 * 14.0, "{foot:?} on {}", page.number);
         }
     }
+}
+
+/// Two texts beside each other of so many words, the longer at the right or at the left.
+fn one_longer(short: usize, long: usize, at_right: bool) -> Block {
+    let (short, long) = (vec![prose(short, 1)], vec![prose(long, 5)]);
+    let (left, right) = if at_right { (short, long) } else { (long, short) };
+    Block::Parallel { left, right }
+}
+
+#[test]
+fn the_longer_of_two_texts_beside_each_other_has_room_or_is_left_out_whichever_side_it_is_at() {
+    let on_one = |shrink: Value| {
+        let text = json!({"top": 0, "height": 120, "shrink": shrink});
+        design(json!({
+            "pages": {"slide": {"boxes": {"text": text}}, "more": {"boxes": {"text": null}}},
+            "uses": {"level-1": {"page": "slide", "then": ["more"]}}
+        }))
+    };
+    let slides = |long: usize, shrink: Value| {
+        let of_side = |at_right: bool| {
+            let mut doc = of(vec![one_longer(3, long, at_right)]);
+            doc.sections.push(section("e2", 1, "Second", vec![prose(8, 2)]));
+            let (flow, pages) = made(&doc, &on_one(shrink.clone()));
+            // What comes after it is there, on a page of its own.
+            assert!(in_box(&flow, pages.last().unwrap(), "text").starts_with("Second"));
+            let first = pages[0].boxes.iter().find(|of| &*of.name == "text").unwrap().clone();
+            (pages.len(), first.holds.pieces()[0].scale(), first.over, first.left, pages)
+        };
+        let (right, left) = (of_side(true), of_side(false));
+        // It is so many pages, and as large, whichever side the longer is at.
+        assert_eq!((right.0, right.1, right.2), (left.0, left.1, left.2));
+        right
+    };
+    let (count, scale, over, ..) = slides(60, json!(0.5));
+    assert!(count == 2 && scale < 1.0 && scale > 0.5 && !over, "{count} {scale} {over}");
+    let (count, scale, over, left, _) = slides(400, json!(0.5));
+    assert!(count == 2 && (scale - 0.5).abs() < 0.01 && over && left.lines > 0, "{count} {scale} {left:?}");
+    // Where it is to be as large as it is, the page after it says that the rest has no box.
+    let (count, scale, .., pages) = slides(400, json!(1));
+    assert!(count == 3 && scale == 1.0 && pages[1].boxless.is_some(), "{count} {scale}");
 }
 
 #[test]
