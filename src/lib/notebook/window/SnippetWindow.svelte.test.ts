@@ -40,6 +40,7 @@ const api = vi.hoisted(() => ({
   noteWindowSend: vi.fn(async (_text: unknown) => {}),
   noteWindowAddFiles: vi.fn(),
   noteWindowAddBytes: vi.fn(),
+  noteWindowAddStored: vi.fn(async (_hashes: string[]) => [] as string[]),
   noteWindowFilePath: vi.fn(),
   noteWindowStart: vi.fn(),
 }));
@@ -55,6 +56,7 @@ const { editorUi, viewsByDom } = await import('$lib/editor/base/ui.svelte');
 const { default: SnippetWindow } = await import('./SnippetWindow.svelte');
 
 const { closeMenu } = await import('$lib/ui/menu.svelte');
+const { toasts } = await import('$lib/ui/toast.svelte');
 
 let done = () => {};
 afterEach(() => {
@@ -117,8 +119,54 @@ async function setUp(unsent: NoteText | null = null) {
     found.click();
     flushSync();
   };
-  return { target, dom, view, button, write, press, name, typeName, focused, choose };
+  /** Pastes HTML into the text, as what is copied in a document of Glaukopis is pasted. */
+  const paste = async (html: string) => {
+    const event = new Event('paste', { bubbles: true, cancelable: true });
+    const getData = (type: string) => (type === 'text/html' ? html : '');
+    Object.assign(event, { clipboardData: { files: [], types: ['text/html'], getData } });
+    dom.dispatchEvent(event);
+    await settle();
+  };
+  return { target, dom, view, button, write, press, name, typeName, focused, choose, paste };
 }
+
+describe('what is pasted from a document of Glaukopis', () => {
+  const OWL = 'a'.repeat(64);
+  const COIN = 'b'.repeat(64);
+  const figure = (hash: string, name: string) =>
+    `<figure data-picture="${hash}.png" data-name="${name}" class="figure"></figure>`;
+  const sent = () => (api.noteWindowSend.mock.calls[0][0] as NoteText).files.map((f) => f.hash);
+
+  it('has its images copied beside the snippet, so that it can be sent', async () => {
+    const { button, paste, view } = await setUp();
+    api.noteWindowAddStored.mockImplementationOnce(async (hashes) => hashes);
+    await paste(`<p>Words</p>${figure(OWL, 'owl.png')}<p>after</p>`);
+    expect(api.noteWindowAddStored).toHaveBeenCalledWith([OWL]);
+    expect(view.state.doc.textContent).toBe('Wordsafter');
+    button().click();
+    await settle();
+    expect(sent()).toEqual([OWL]);
+  });
+
+  it('is pasted without an image that is not to be had here, also in a cell of a table', async () => {
+    const { button, paste, view } = await setUp();
+    api.noteWindowAddStored.mockImplementationOnce(async () => [OWL]);
+    const cell = (html: string) => `<td>${html}</td>`;
+    const table = `<table><tbody><tr>${cell('<p>Owl</p>')}${cell(figure(COIN, 'coin.png'))}</tr></tbody></table>`;
+    await paste(
+      `<p>Words</p>${figure(OWL, 'owl.png')}${figure(COIN, 'coin.png')}` +
+        `<div data-row="">${figure(COIN, 'coin.png')}</div>` +
+        `<figure data-table="" class="tabular">${table}</figure><p>after</p>`,
+    );
+    view.state.doc.check();
+    expect(view.state.doc.textContent).toBe('WordsOwlafter');
+    // What was left out is said by its name.
+    expect(toasts.list.at(-1)?.detail).toBe('coin.png');
+    button().click();
+    await settle();
+    expect(sent()).toEqual([OWL]);
+  });
+});
 
 describe('the window of a snippet', () => {
   it('is shown with its title, the field and the row, and sends nothing while empty', async () => {

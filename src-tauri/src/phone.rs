@@ -180,6 +180,7 @@ pub fn run() {
             commands::notewindow::note_window_keep,
             commands::notewindow::note_window_send,
             commands::notewindow::note_window_add_bytes,
+            commands::notewindow::note_window_add_stored,
             commands::notewindow::note_window_file_path,
             // The documents and folders of the Inbox, and their changes, as a computer's list makes them.
             commands::projects::project_list,
@@ -339,6 +340,7 @@ mod tests {
             "note_window_keep",
             "note_window_send",
             "note_window_add_bytes",
+            "note_window_add_stored",
             "note_window_file_path",
             "sharing_server",
             "sync_status",

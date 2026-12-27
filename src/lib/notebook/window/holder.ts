@@ -10,10 +10,16 @@
  * there (`files/pictures.svelte.ts`).
  */
 
+import { Fragment, Slice, type Node } from 'prosemirror-model';
 import { Awareness } from 'y-protocols/awareness';
 import { ySyncPluginKey } from 'y-prosemirror';
 import * as Y from 'yjs';
-import { noteWindowAddBytes, noteWindowAddFiles, type Added } from '$lib/api/notewindow';
+import {
+  noteWindowAddBytes,
+  noteWindowAddFiles,
+  noteWindowAddStored,
+  type Added,
+} from '$lib/api/notewindow';
 import type { FigureOf } from '$lib/project/model/picture-width';
 import type { TextHolder } from '$lib/editor/holder';
 import { kindKeysOf } from '$lib/editor/base/kinds';
@@ -63,6 +69,59 @@ export async function addBlob(blob: Blob, name: string): Promise<Added | null> {
   }
 }
 
+/** The file that a node of a text shows or holds, by what it holds; none for one that has none. */
+const fileOf = (node: Node): string =>
+  String((node.type.name === 'figure' ? node.attrs.file : node.attrs.hash) ?? '');
+
+/** What was pasted without the images and the files that could not be added to the snippet. */
+function without(content: Fragment, gone: ReadonlySet<string>): Fragment {
+  const kept: Node[] = [];
+  content.forEach((node) => {
+    if (gone.has(fileOf(node))) return;
+    if (node.isText || node.isAtom || node.isTextblock) return void kept.push(node);
+    const inner = without(node.content, gone);
+    if (inner.eq(node.content)) return void kept.push(node);
+    // A cell of a table that has lost its image is an empty one; a row of images that has lost them all is none.
+    const filled = inner.size ? inner : node.type.contentMatch.fillBefore(inner, true);
+    if (node.type.name === 'row' && !inner.size) return;
+    kept.push(node.copy(filled ?? inner));
+  });
+  return Fragment.from(kept);
+}
+
+/**
+ * What is pasted, with the images it shows copied beside the snippet: what
+ * was copied in a document of Glaukopis names them as the library does,
+ * and the snippet cannot be sent with an image that is not beside it. One
+ * that the library here does not have is left out, which is said. Nothing,
+ * where what is pasted shows none.
+ */
+function withItsFiles(slice: Slice): Promise<Slice> | null {
+  const names = new Map<string, string>();
+  slice.content.descendants((node) => {
+    if (fileOf(node)) names.set(fileOf(node), String(node.attrs.name || fileOf(node)));
+  });
+  if (!names.size) return null;
+  return (async () => {
+    let added: string[] = [];
+    try {
+      added = await noteWindowAddStored([...names.keys()]);
+    } catch (error) {
+      console.warn('the images of what was pasted could not be added', error);
+    }
+    const gone = new Set([...names.keys()].filter((hash) => !added.includes(hash)));
+    if (!gone.size) return slice;
+    sayNotAdded([...gone].map((hash) => names.get(hash)!));
+    const content = without(slice.content, gone);
+    const most = Slice.maxOpen(content);
+    return new Slice(
+      content,
+      Math.min(slice.openStart, most.openStart),
+      Math.min(slice.openEnd, most.openEnd),
+    );
+  })();
+}
+
 /**
  * What the snippet is cleared by in its name: the name is typed
  * in a field, with its own undo, and is undone with the text only where the
@@ -110,5 +169,6 @@ export function snippetHolder(doc: Y.Doc, fragment: Y.XmlFragment, name?: Y.Text
     tablesAndFormulas: false,
     pictureFromFile: async (path) => pictured((await addPaths([path]))[0] ?? null),
     pictureFromBlob: async (blob, name) => pictured(await addBlob(blob, name)),
+    received: withItsFiles,
   };
 }

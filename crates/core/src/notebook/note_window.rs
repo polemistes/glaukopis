@@ -38,7 +38,7 @@ use serde_json::{Map, Value};
 
 use super::inbox::{Collected, HeldFile, Inbox, Kind, MAX_FILE, MAX_TEXT, file_too_large, is_hash};
 use crate::error::{Error, IoContext, Result};
-use crate::files::attachments::{hash_bytes, hash_file};
+use crate::files::attachments::{absolute, find_by_hash, hash_bytes, hash_file};
 use crate::fsutil::write_atomic;
 use crate::paths::{self, DataDir};
 use crate::tr;
@@ -366,6 +366,30 @@ impl NoteWindow {
         Ok(Added { hash, name: name.to_owned(), extension, size: bytes.len() as u64, width })
     }
 
+    /// Adds files of the library to the note by what they hold, as the images
+    /// of what was copied in a document, which names them so; one that is
+    /// beside the note already stays. Gives those that are beside it now: one
+    /// that the library here does not have, or is larger than `MAX_FILE`, is
+    /// left out.
+    pub fn add_stored(&self, hashes: &[String]) -> Vec<String> {
+        let library = self.data.library();
+        let there = |hash: &str| -> Result<()> {
+            if self.file_path(hash).is_ok() {
+                return Ok(());
+            }
+            let stored = find_by_hash(&library, hash).ok_or_else(|| Error::not_found(hash.to_owned()))?;
+            self.add_file(&absolute(&library, &stored)?).map(|_| ())
+        };
+        let mut added = Vec::new();
+        for hash in hashes {
+            match there(hash) {
+                Ok(()) => added.push(hash.clone()),
+                Err(error) => tracing::warn!(%error, hash, "a file of the library could not be added to a note"),
+            }
+        }
+        added
+    }
+
     /// Where a file added to the note lies, by what it holds.
     pub fn file_path(&self, hash: &str) -> Result<PathBuf> {
         let path = self.unsent_dir()?.join(hash);
@@ -517,6 +541,25 @@ mod tests {
         assert!(window.file_path("../note.json").is_err());
         assert!(window.file_path(&"0".repeat(64)).is_err());
         assert!(window.add_file(tmp.path()).is_err(), "a folder is no file");
+    }
+
+    #[test]
+    fn a_file_of_the_library_is_added_by_what_it_holds_and_goes_with_the_note() {
+        let (_tmp, window) = window();
+        let library = window.data().library();
+        let stored = crate::files::attachments::store_bytes(&library, &png(), "owl.png").unwrap();
+        let hash = hash_bytes(&png());
+        let gone = "0".repeat(64);
+        // Asked for twice, it is added once; what the library has not is left out.
+        assert_eq!(window.add_stored(&[hash.clone(), gone.clone()]), vec![hash.clone()]);
+        assert_eq!(window.add_stored(&[gone, "../owl.png".into(), hash.clone()]), vec![hash.clone()]);
+        assert_eq!(fs::read(window.file_path(&hash).unwrap()).unwrap(), png());
+        assert!(absolute(&library, &stored).unwrap().is_file(), "copied, not moved");
+        let doc = serde_json::json!({"type": "doc", "content": [
+            {"type": "figure", "attrs": {"file": hash, "extension": "png", "name": "owl.png"}}]});
+        let files = vec![HeldFile { hash: hash.clone(), name: "owl.png".into(), facts: None }];
+        let id = window.send(&NoteText { doc, words: String::new(), files, title: String::new() }).unwrap();
+        assert!(window.inbox().file_of(&id, &hash).is_ok());
     }
 
     #[test]

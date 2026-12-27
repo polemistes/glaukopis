@@ -106,6 +106,14 @@ pub async fn note_window_add_bytes(app: AppHandle, name: String, content: String
     .await
 }
 
+/// Adds files of the library to the note by what they hold: the images of
+/// what was copied in a document of Glaukopis. Gives those that are beside
+/// the note now.
+#[tauri::command]
+pub async fn note_window_add_stored(app: AppHandle, hashes: Vec<String>) -> CommandResult<Vec<String>> {
+    blocking(move || Ok(app.state::<NoteWindowState>().window()?.add_stored(&hashes))).await
+}
+
 /// Where a file added to the note lies, by what it holds: where the
 /// pictures of its text are read from (`files/pictures.svelte.ts`).
 #[tauri::command(async)]

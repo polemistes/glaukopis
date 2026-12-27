@@ -63,6 +63,7 @@ pub fn run() {
             commands::notewindow::note_window_send,
             commands::notewindow::note_window_add_files,
             commands::notewindow::note_window_add_bytes,
+            commands::notewindow::note_window_add_stored,
             commands::notewindow::note_window_file_path,
             commands::system::languages,
             commands::system::log_page,

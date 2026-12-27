@@ -63,5 +63,9 @@ export const noteWindowAddFiles = (paths: string[]) =>
 export const noteWindowAddBytes = (name: string, content: string) =>
   call<Added>('note_window_add_bytes', { name, content });
 
+/** Adds files of the library to the note by what they hold: those that could be, and are beside it now. */
+export const noteWindowAddStored = (hashes: string[]) =>
+  call<string[]>('note_window_add_stored', { hashes });
+
 /** Where a file added to the note lies, by what it holds. */
 export const noteWindowFilePath = (hash: string) => call<string>('note_window_file_path', { hash });
