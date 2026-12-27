@@ -6680,6 +6680,11 @@ export const madeBook: ocr.MadeBook = {
   "withWords": true
 };
 
+export const fileReplaced: files.FileReplaced = {
+  "from": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "to": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+};
+
 export const synced: files.Synced = {
   "fetched": 0,
   "problems": [

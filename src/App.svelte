@@ -15,6 +15,7 @@
   import { projects } from '$lib/projects/projects.svelte';
   import { surfaces } from '$lib/projects/surfaces.svelte';
   import { asItCloses } from '$lib/ui/closing';
+  import { onFileReplaced } from '$lib/api/files';
   import { followChanges } from '$lib/state/changes.svelte';
   import { readAgain } from '$lib/opened/read-again';
   import { madeAfterTheFirst, placeWindow, windowPlace, windowSays } from '$lib/state/window-place';
@@ -307,6 +308,10 @@
   // What another window writes is read again here.
   onMount(() => {
     const stop = followChanges(readAgain);
+    return () => void stop.then((f) => f());
+  });
+  onMount(() => {
+    const stop = onFileReplaced(({ from, to }) => sides.fileReplaced(from, to));
     return () => void stop.then((f) => f());
   });
 

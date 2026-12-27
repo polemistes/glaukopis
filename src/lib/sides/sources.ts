@@ -123,6 +123,12 @@ export const zoomed = (s: Sources, id: string, zoom: number | null): Sources =>
 export const replaced = (s: Sources, id: string, file: string): Sources =>
   changedTab(s, id, (t) => ({ ...t, file, place: { ...START }, zoom: null }));
 
+/** Every tab of a file that is gone showing the one that took its stead, at the place it was read at: a PDF made searchable. */
+export const following = (s: Sources, from: string, to: string): Sources =>
+  s.tabs.some((t) => t.file === from)
+    ? { ...s, tabs: s.tabs.map((t) => (t.file === from ? { ...t, file: to } : t)) }
+    : s;
+
 /**
  * The tabs of a side that belonged to no project, given to one: after its
  * own, each keeping its place; the one shown there is shown. A file the

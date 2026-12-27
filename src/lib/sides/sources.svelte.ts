@@ -28,6 +28,8 @@ export interface SourcesOf {
     change: (s: Sources) => Sources,
     then?: (before: Sources, after: Sources) => void,
   ): void;
+  /** A change of the tabs of every project that is held, and of those that are coming. */
+  changeHeld(change: (s: Sources) => Sources): void;
   /** A tab's place, kept without telling. */
   place(project: string, id: string, place: Place): void;
   forget(project: string): void;
@@ -103,6 +105,11 @@ export class SourcesStore implements SourcesOf {
     if (!tab || (tab.place.page === place.page && tab.place.at === place.at)) return;
     tab.place = { ...place };
     this.#later(project);
+  }
+
+  changeHeld(change: (s: Sources) => Sources) {
+    for (const project of new Set([...this.#by.keys(), ...this.#loading]))
+      this.change(project, change);
   }
 
   forget(project: string) {

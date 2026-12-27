@@ -644,6 +644,19 @@ export async function onFilesProgress(
   });
 }
 
+/** That a file took the stead of another, which is gone from the library: a PDF made searchable. */
+export interface FileReplaced {
+  /** The hash of the file that is gone, and of the one in its stead. */
+  from: string;
+  to: string;
+}
+
+/** Listens to files that take the stead of others, in this window or another. Gives what ends the listening. */
+export async function onFileReplaced(told: (what: FileReplaced) => void): Promise<() => void> {
+  if (!inTauri) return () => {};
+  return listen<FileReplaced>('file-replaced', (event) => told(event.payload));
+}
+
 // ---- export ----
 
 /**

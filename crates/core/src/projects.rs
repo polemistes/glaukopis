@@ -532,6 +532,27 @@ impl Projects {
         Ok(info)
     }
 
+    /// Has the tabs beside every project that show the file `from` of the
+    /// library show `to` in its stead, each at the place it was read at: a PDF
+    /// made searchable is a new file, and the scan it was made of is gone
+    /// (`Library::replace_file`). A window that has a project open holds its
+    /// tabs itself, and is told by the shell.
+    pub fn replace_in_tabs(&self, from: &str, to: &str) -> Result<()> {
+        let shows = |tab: &serde_json::Value| tab["file"] == from;
+        for info in self.list()? {
+            if !info.sources["tabs"].as_array().is_some_and(|tabs| tabs.iter().any(shows)) {
+                continue;
+            }
+            self.update_info(&info.id, |info| {
+                let tabs = info.sources.get_mut("tabs").and_then(serde_json::Value::as_array_mut);
+                for tab in tabs.into_iter().flatten().filter(|tab| shows(tab)) {
+                    tab["file"] = to.into();
+                }
+            })?;
+        }
+        Ok(())
+    }
+
     /// Says when a project was made and last changed, where that is another
     /// day than the one it was written on this computer: a thing collected
     /// then and made a document now (`docs/plans/the-inbox-and-surfaces.md`,
@@ -1421,6 +1442,16 @@ mod tests {
         assert_eq!(p.info(&id).unwrap().sources, sources);
         let copy = p.duplicate(&id, "Copy").unwrap();
         assert_eq!(p.info(&copy.id).unwrap().sources, sources);
+
+        // The file made searchable, which is another file: every tab of it follows, at its place.
+        let other = p.create("Other").unwrap().id;
+        p.replace_in_tabs("abc", "def").unwrap();
+        for id in [&id, &copy.id] {
+            let now = p.info(id).unwrap().sources;
+            assert_eq!((&now["tabs"][0]["file"], &now["tabs"][0]["place"]["page"]), (&"def".into(), &3.into()));
+            assert_eq!(now["active"], "t1");
+        }
+        assert!(p.info(&other).unwrap().sources.is_null());
     }
 
     #[test]

@@ -5651,7 +5651,7 @@ reads text in images, in four places.
   text can be searched, selected and copied in any program that shows PDFs.
   The file is replaced by the searchable one, which the
   reference then points to, as does every other reference that had the same
-  file.
+  file; and the tabs beside your documents show it at the page where you were.
 - **A PDF among your files becomes elements.** Beside it, or in the pane of
   the file, **Import its text as a map…** reads the PDF where it is stored, and makes elements of what
   is read, as of a PDF brought in, **into the document** you choose, under

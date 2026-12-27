@@ -41,6 +41,7 @@ import {
   activated,
   activeTab,
   emptySources,
+  following,
   merged,
   moved,
   placed,
@@ -843,6 +844,18 @@ export class Sides {
   setFile(key: string, file: string) {
     const id = this.activeTab(key)?.id;
     if (id) this.#changeOf(key, (s) => replaced(s, id, file));
+  }
+
+  /**
+   * A file of the library took the stead of another, which is gone: a PDF
+   * made searchable, here or in another window. Every tab of it that the
+   * window holds shows the new one, at the place it was read at; those of the
+   * projects that it does not hold the core has seen to.
+   */
+  fileReplaced(from: string, to: string) {
+    this.#sources.changeHeld((s) => following(s, from, to));
+    for (const side of this.sides)
+      if (isTabs(side) && side.own) side.own = following(side.own, from, to);
   }
 
   /**

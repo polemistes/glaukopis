@@ -18,7 +18,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Mutex, PoisonError};
 
 use serde::{Deserialize, Serialize};
-use tauri::{AppHandle, Manager, State};
+use tauri::{AppHandle, Emitter, Manager, State};
 
 use glaukopis_core::document::Block;
 use glaukopis_core::error::IoContext;
@@ -30,7 +30,7 @@ use glaukopis_core::ocr::{self, Asked, Looked, Making, Progress};
 use glaukopis_core::spelling::Case;
 
 use crate::commands::library::{EntryFull, full};
-use glaukopis_core::files::attachments::StoredFile;
+use glaukopis_core::files::attachments::{self, StoredFile};
 use glaukopis_core::library::FileView;
 use glaukopis_core::tr;
 
@@ -262,6 +262,11 @@ pub fn ocr_searchable(
         Some(pdf) => library.replace_file(&path, pdf)?.0,
         None => path.clone(),
     };
+    if now != path {
+        drop(library);
+        tabs_follow(&app, &state, &path, &now);
+        library = state.library();
+    }
     // Gone while the work was done, it is not given: the file was made searchable all the same.
     let reference = id.as_deref().and_then(|id| library.resolve(id)).map(|entry| full(&library, entry));
     Ok(MadeSearchable {
@@ -273,6 +278,31 @@ pub fn ocr_searchable(
         remapped: made.remapped,
         poorly: made.poorly,
     })
+}
+
+/// The event that tells the windows that a file took the stead of another.
+const REPLACED: &str = "file-replaced";
+
+/// That a file of the library took the stead of another, which is gone.
+#[derive(Debug, Clone, Serialize)]
+pub struct FileReplaced {
+    /// The hash of the file that is gone, and of the one in its stead.
+    pub from: String,
+    pub to: String,
+}
+
+/// Has the tabs beside the documents that show a file show the one that took
+/// its stead: those that are kept, and, by telling the windows, those that
+/// are held open. The file was replaced all the same where they cannot be written.
+fn tabs_follow(app: &AppHandle, state: &AppState, from: &str, to: &str) {
+    let hash = |path: &str| attachments::hash_of_path(path).unwrap_or_default().to_owned();
+    let replaced = FileReplaced { from: hash(from), to: hash(to) };
+    if let Err(error) = state.projects.replace_in_tabs(&replaced.from, &replaced.to) {
+        tracing::warn!(%error, "the tabs of a file that was made searchable could not be led to the new one");
+    }
+    if let Err(error) = app.emit(REPLACED, replaced) {
+        tracing::warn!(%error, "the windows could not be told that a file took the stead of another");
+    }
 }
 
 /// What came of making a PDF of the images and texts of a stack.

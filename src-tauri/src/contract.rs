@@ -1650,6 +1650,8 @@ fn what_is_sent_is_what_the_interface_declares() {
     put("suggestions", "found.Suggestion[][]", &suggestions);
     put("madeSearchable", "ocr.MadeSearchable", &searchable);
     put("madeBook", "ocr.MadeBook", &book);
+    let replaced = crate::commands::ocr::FileReplaced { from: "a".repeat(64), to: "b".repeat(64) };
+    put("fileReplaced", "files.FileReplaced", &replaced);
     put("synced", "files.Synced", &synced);
     put("pagePictures", "ocr.PagePicture[]", &page_pictures);
     put("fileFacts", "viewer.FileFacts", &file_facts);

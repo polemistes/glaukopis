@@ -15,6 +15,9 @@ class FakeSources implements SourcesOf {
   change(project: string, change: (s: Sources) => Sources) {
     this.by.set(project, change(this.of(project)));
   }
+  changeHeld(change: (s: Sources) => Sources) {
+    for (const project of this.by.keys()) this.change(project, change);
+  }
   place(project: string, id: string, place: Place) {
     const tab = this.by.get(project)?.tabs.find((t) => t.id === id);
     if (tab) tab.place = { ...place };
@@ -430,6 +433,21 @@ describe('the sides of the window', () => {
     twice.beside('a', 'y');
     twice.open('b');
     expect(twice.active).toMatchObject({ project: 'b', freed: true });
+  });
+
+  it('show the file that took the stead of another in its tabs, of a project and of none, at the place', () => {
+    const { s, store } = withSources();
+    const alone = s.showFile('old', { page: 143, at: 0.5 });
+    s.fileReplaced('old', 'new');
+    expect(s.activeTab(alone)).toMatchObject({ file: 'new', place: { page: 143, at: 0.5 } });
+    store.change('a', () => ({
+      tabs: [{ id: 't', file: 'old', place: { page: 7, at: 0 }, zoom: 2 }],
+      active: 't',
+    }));
+    s.fileReplaced('old', 'new');
+    expect(store.of('a').tabs).toEqual([
+      { id: 't', file: 'new', place: { page: 7, at: 0 }, zoom: 2 },
+    ]);
   });
 
   it('close the sides of a project that is gone, its side with tabs too, and forget its sources', () => {
