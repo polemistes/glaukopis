@@ -2,9 +2,6 @@
 
 ## The place in the row, and the page
 
-notebook-title = スニペット
-# Said under notebook-unreadable where a later version of Glaukopis has written in Snippets, in a form of the texts this version does not know.
-notebook-later = スニペットは、より新しいバージョンのGlaukopisで書かれています。開くにはGlaukopisを更新してください。
 notebook-redo = やり直す
 notebook-name = 名前
 notebook-write = 書くか、見つけたものを貼り付けてください
@@ -78,8 +75,6 @@ notebook-way-import = インポート
 
 ## Folders and tags (the folders are the boxes of the code: record 0159)
 
-# The first folder, where everything lands, until it is given a name.
-notebook-box-unsorted = 未整理
 
 ## Finding, and starting texts
 

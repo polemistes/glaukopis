@@ -1,7 +1,7 @@
 // Languages of spelling and of OCR imported: the server is a
 // folder holding the packages that scripts/make-language-packages.py makes;
 // Norwegian Bokmål is imported from it in the settings of spelling and is
-// then what Norwegian is checked with; Danish is imported from a file; the
+// then what Norwegian is checked with, and Danish beside it; the
 // Norwegian of Tesseract is imported in the settings of Tesseract, and
 // Tesseract is given it before its own, with its own languages still there;
 // taken away, Tesseract has its own again.
@@ -70,10 +70,10 @@ try {
   check('and judges as it should', JSON.stringify(judged) === '[true,false]', JSON.stringify(judged));
   await app.screenshot('language-packages-1-spelling');
 
-  // ---- spelling: Danish from a file ----
-  const danish = execFileSync('sh', ['-c', `ls ${server}/spelling-da_DK-*.zip`]).toString().trim();
-  const imported = await invoke(app, 'languages_import', { paths: [danish] });
-  check('Danish is imported from a file', imported[0]?.name === 'da_DK', JSON.stringify(imported));
+  // ---- spelling: Danish beside it ----
+  await press(app, '[data-packages="spelling"] [data-offered-name="da_DK"]', 'Import');
+  await app.waitFor('[data-dictionaries] [data-language="da_DK"][data-source="imported"]', 15000);
+  check('Danish is imported too', true);
   const da = await invoke(app, 'spelling_check', { language: 'da', words: ['sprogværktøjer', 'A/S'], caseSensitive: false });
   check('and judges as it should', JSON.stringify(da) === '[true,true]', JSON.stringify(da));
 

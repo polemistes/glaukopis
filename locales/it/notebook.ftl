@@ -2,9 +2,6 @@
 
 ## The place in the row, and the page
 
-notebook-title = Ritagli
-# Said under notebook-unreadable where a later version of Glaukopis has written in Snippets, in a form of the texts this version does not know.
-notebook-later = I ritagli sono stati scritti da una versione più recente di Glaukopis. Aggiorna Glaukopis per aprirli.
 notebook-redo = Ripeti
 notebook-name = Nome
 notebook-write = Scrivi, o incolla ciò che hai trovato
@@ -78,8 +75,6 @@ notebook-way-import = Importato
 
 ## Folders and tags (the folders are the boxes of the code: record 0159)
 
-# The first folder, where everything lands, until it is given a name.
-notebook-box-unsorted = Da ordinare
 
 ## Finding, and starting texts
 

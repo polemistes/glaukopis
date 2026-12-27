@@ -1,7 +1,6 @@
 # What the core says of Snippets, in English.
 # See locales/README.md.
 
-core-notebook-reading = läsningen av Snuttar
 # Of a snippet written in a window of its own (record 0109).
 core-notebook-file-too-large = { $name } är större än { $most } MB
 # What was handed over by another app on a phone held neither words nor files; said after other words, so it begins with a small letter.

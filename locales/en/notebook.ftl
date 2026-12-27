@@ -2,11 +2,8 @@
 
 ## What is said of it, and of what arrives
 
-notebook-title = Snippets
 # Said where what waits to be taken in could not be made documents.
 notebook-unreadable = What came in could not be read
-# Said under notebook-unreadable where a later version of Glaukopis has written in Snippets, in a form of the texts this version does not know.
-notebook-later = The snippets were written by a later version of Glaukopis. Update Glaukopis to open them.
 notebook-redo = Redo
 notebook-name = Name
 notebook-write = Write, or paste what you have found
@@ -91,8 +88,6 @@ notebook-way-import = Imported
 
 ## Folders and tags (the folders are the boxes of the code: record 0159)
 
-# The first folder, where everything lands, until it is given a name.
-notebook-box-unsorted = Unsorted
 
 ## The words read in pictures, and what is made of them
 
@@ -329,17 +324,3 @@ notebook-edit-all-left = { $count ->
     [one] One image could not be edited, and is as it was.
    *[other] { $count } images could not be edited, and are as they were.
 }
-
-## Snippets converted into the Inbox, asked at the first start of a version that has no Snippets (`notebook/converting.ts`)
-
-notebook-converting-title = Snippets becomes the Inbox
-# $count is how many snippets and stacks there are.
-notebook-converting-message = { $count ->
-    [one] What comes from outside is a document now, in the folder Inbox. The one thing in Snippets is made a document there.
-   *[other] What comes from outside is a document now, in the folder Inbox. The { $count } snippets and stacks in Snippets are made documents there: a snippet a document, a stack a document with its snippets as elements.
-}
-notebook-converting-not-kept = Their tags, the starting texts, the associations between snippets and where they lay on the surface are not kept. Every text, image and source is.
-notebook-converting-looking = Reading Snippets
-notebook-converting-waiting = Waiting for your other computers, so that nothing is converted twice
-notebook-converting-go-on = Convert without waiting
-notebook-converting-going = Converting Snippets: { $done } of { $count }

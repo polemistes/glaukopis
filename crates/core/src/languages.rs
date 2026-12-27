@@ -6,9 +6,7 @@
 //! dictionary of Hunspell's (an `.aff` and a `.dic` file), for OCR the data
 //! of a language for Tesseract (a `.traineddata` file); and the licences
 //! that go with them. How a package is made is told in
-//! `docs/language-packages.md`. A file without a manifest is taken as well:
-//! a LibreOffice or Firefox extension of dictionaries (`.oxt`, `.xpi`), a
-//! zip of dictionaries, the `.aff` and `.dic` of one, or a `.traineddata`.
+//! `docs/language-packages.md`.
 //!
 //! Packages are offered by a server, by default the project's own
 //! ([`DEFAULT_SERVER`]), whose list [`INDEX`] names them with their size and
@@ -95,8 +93,7 @@ pub struct Manifest {
     pub language: String,
     /// The name its files are given: for spelling the name of the
     /// dictionary (`nb_NO`), for OCR Tesseract's name of the language
-    /// (`nor`). Where none is said, it is taken from the files, or for
-    /// spelling from the language.
+    /// (`nor`).
     pub name: String,
     /// What the package is called, in the language itself: "Norsk bokmål".
     pub title: String,
@@ -335,129 +332,50 @@ impl Languages {
         self.installed().iter().any(|i| i.kind == Kind::Ocr)
     }
 
-    /// Imports the files chosen: each zip (`.zip`, `.oxt`, `.xpi`) as a
-    /// package of its own, and the other files together, so that the `.aff`
-    /// and the `.dic` of a dictionary may be chosen side by side.
-    pub fn import_paths(&self, paths: &[PathBuf]) -> Result<Vec<Installed>> {
-        let mut loose = Bundle::default();
-        let mut bundles = Vec::new();
-        for path in paths {
-            let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
-            let size = fs::metadata(path).context(|| tr!("io-reading", path = path))?.len();
-            if size > LIMIT {
-                return Err(Error::invalid(tr!("core-packages-too-large", file = &name)));
-            }
-            let bytes = fs::read(path).context(|| tr!("io-reading", path = path))?;
-            if matches!(ending(&name).as_str(), "zip" | "oxt" | "xpi") {
-                bundles.push(Bundle::from_zip(&bytes, &name)?);
-            } else {
-                loose.add(&name, bytes)?;
-            }
-        }
-        if !loose.files.is_empty() {
-            bundles.push(loose);
-        }
-        let mut installed = Vec::new();
-        for bundle in bundles {
-            installed.extend(self.install_bundle(bundle, None)?);
-        }
-        Ok(installed)
-    }
-
     /// Imports a package that was fetched from a server, as the server
-    /// offered it.
-    pub fn install(&self, offered: &Offered, bytes: &[u8]) -> Result<Vec<Installed>> {
-        let bundle = Bundle::from_zip(bytes, &offered.file)?;
-        self.install_bundle(bundle, Some(offered))
-    }
-
-    fn install_bundle(&self, bundle: Bundle, offered: Option<&Offered>) -> Result<Vec<Installed>> {
-        let Bundle { files, manifest } = bundle;
-        let mut meta = manifest.clone().unwrap_or_default();
-        if let Some(o) = offered {
-            meta.kind = Some(o.kind);
-            meta.language = o.language.clone();
-            meta.name = o.name.clone();
-            meta.title = if o.title.is_empty() { meta.title } else { o.title.clone() };
-            meta.version = o.version.clone();
-            meta.licence = if o.licence.is_empty() { meta.licence } else { o.licence.clone() };
-            meta.source = if o.source.is_empty() { meta.source } else { o.source.clone() };
+    /// offered it: what the server says of it goes before what it says itself.
+    pub fn install(&self, offered: &Offered, bytes: &[u8]) -> Result<Installed> {
+        let Bundle { files, manifest } = Bundle::from_zip(bytes, &offered.file)?;
+        let own = manifest.unwrap_or_default();
+        let said = |offered: &str, own: String| if offered.is_empty() { own } else { offered.to_owned() };
+        let (kind, name) = (offered.kind, offered.name.as_str());
+        if !good_name(name) || (kind == Kind::Spelling && tag_of_name(name).is_none()) {
+            return Err(Error::invalid(tr!("core-packages-bad-name", name = name)));
         }
-        let licences: Vec<&(String, Vec<u8>)> = files.iter().filter(|(n, _)| is_licence(n)).collect();
-
-        // The dictionaries: an .aff and a .dic of the same name.
-        let mut pairs: Vec<(&str, &[u8], &[u8])> = files
-            .iter()
-            .filter(|(n, _)| ending(n) == "aff")
-            .filter_map(|(n, aff)| {
-                let s = stem(n);
-                let dic = files.iter().find(|(m, _)| ending(m) == "dic" && stem(m) == s)?;
-                Some((s, aff.as_slice(), dic.1.as_slice()))
-            })
-            .collect();
-        pairs.sort_by(|a, b| a.0.cmp(b.0));
-        let trained: Vec<(&str, &[u8])> =
-            files.iter().filter(|(n, _)| ending(n) == "traineddata").map(|(n, b)| (stem(n), b.as_slice())).collect();
-
-        let kind = match meta.kind {
-            Some(kind) => kind,
-            None if !pairs.is_empty() => Kind::Spelling,
-            None if !trained.is_empty() => Kind::Ocr,
-            None => return Err(Error::invalid(tr!("core-packages-nothing"))),
+        // Its files, whatever they are called in the package: one alone of the first ending of its kind, and
+        // of the others those of the same name, since the word lists of hyphenation end as a dictionary does.
+        let ends = kind.endings();
+        let mut first = files.iter().filter(|(file, _)| ending(file) == ends[0]);
+        let (Some((called, _)), None) = (first.next(), first.next()) else {
+            return Err(Error::invalid(tr!("core-packages-nothing")));
         };
-        // A package that names its language holds one; one that does not may hold several.
-        let one = |items: usize| (meta.name.is_empty() && meta.language.is_empty()) || items == 1;
-        let mut installed = Vec::new();
-        match kind {
-            Kind::Spelling => {
-                if pairs.is_empty() || !one(pairs.len()) {
-                    return Err(Error::invalid(tr!("core-packages-nothing")));
-                }
-                for (file_stem, aff, dic) in &pairs {
-                    let name = if !meta.name.is_empty() {
-                        meta.name.clone()
-                    } else if !meta.language.is_empty() {
-                        meta.language.replace('-', "_")
-                    } else {
-                        (*file_stem).to_owned()
-                    };
-                    let Some(tag) = tag_of_name(&name).filter(|_| good_name(&name)) else {
-                        return Err(Error::invalid(tr!("core-packages-bad-name", name = &name)));
-                    };
-                    let language = if meta.language.is_empty() { tag } else { meta.language.clone() };
-                    let entry = Manifest { kind: Some(kind), language, name: name.clone(), format: 1, ..meta.clone() };
-                    self.write(kind, &name, &[("aff", aff), ("dic", dic)], &entry, &licences)?;
-                    installed.push(self.installed_one(kind, &name, entry));
-                }
-            }
-            Kind::Ocr => {
-                if trained.is_empty() || !one(trained.len()) {
-                    return Err(Error::invalid(tr!("core-packages-nothing")));
-                }
-                for (file_stem, data) in &trained {
-                    let name = if meta.name.is_empty() { (*file_stem).to_owned() } else { meta.name.clone() };
-                    if !good_name(&name) {
-                        return Err(Error::invalid(tr!("core-packages-bad-name", name = &name)));
-                    }
-                    let entry = Manifest { kind: Some(kind), name: name.clone(), format: 1, ..meta.clone() };
-                    self.write(kind, &name, &[("traineddata", data)], &entry, &licences)?;
-                    installed.push(self.installed_one(kind, &name, entry));
-                }
-            }
+        let mut taken: Vec<(&str, &[u8])> = Vec::new();
+        for end in ends {
+            let of_it = files.iter().find(|(file, _)| ending(file) == *end && stem(file) == stem(called));
+            let (_, bytes) = of_it.ok_or_else(|| Error::invalid(tr!("core-packages-nothing")))?;
+            taken.push((end, bytes));
         }
-        Ok(installed)
-    }
-
-    fn installed_one(&self, kind: Kind, name: &str, m: Manifest) -> Installed {
-        Installed {
-            kind,
+        let entry = Manifest {
+            format: 1,
+            kind: Some(kind),
+            language: offered.language.clone(),
             name: name.to_owned(),
-            language: m.language,
-            title: m.title,
-            version: m.version,
-            licence: m.licence,
-            source: m.source,
-        }
+            title: said(&offered.title, own.title),
+            version: offered.version.clone(),
+            licence: said(&offered.licence, own.licence),
+            source: said(&offered.source, own.source),
+        };
+        let licences: Vec<&(String, Vec<u8>)> = files.iter().filter(|(file, _)| is_licence(file)).collect();
+        self.write(kind, name, &taken, &entry, &licences)?;
+        Ok(Installed {
+            kind,
+            name: entry.name,
+            language: entry.language,
+            title: entry.title,
+            version: entry.version,
+            licence: entry.licence,
+            source: entry.source,
+        })
     }
 
     /// Writes the files of a language, its manifest and its licences. Each

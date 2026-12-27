@@ -57,7 +57,7 @@ export const languagesOffered = (server: string | null) =>
 
 /** Fetches a package from the server and imports it. */
 export const languagesInstall = (server: string | null, offered: OfferedLanguage) =>
-  call<InstalledLanguage[]>('languages_install', { server, offered });
+  call<InstalledLanguage>('languages_install', { server, offered });
 
 export const languagesRemove = (kind: LanguageKind, name: string) =>
   call<void>('languages_remove', { kind, name });

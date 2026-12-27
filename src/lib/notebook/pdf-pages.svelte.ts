@@ -144,7 +144,7 @@ class PdfPages {
       // The pages are laid as they always were, in a tree kept nowhere, and what they make is one document.
       let stack: StackMade | null = null;
       const [document] = await documentsOf((tree) => {
-        stack = stackOfPages(tree, made, pdf, tree.receiving);
+        stack = stackOfPages(tree, made, pdf);
         return stack ? [stack.stack] : [];
       });
       const pages = stack as StackMade | null;

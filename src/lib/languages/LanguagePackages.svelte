@@ -90,19 +90,13 @@
     }
   }
 
-  async function done(imported: InstalledLanguage[]) {
-    await reload();
-    onchanged();
-    const names = new Intl.ListFormat(languages.current, { type: 'conjunction' }).format(
-      imported.map(named),
-    );
-    notifyOk(t('packages-imported', { count: imported.length, names }));
-  }
-
   async function install(p: OfferedLanguage) {
     busy = p.name;
     try {
-      await done(await languagesInstall(offer?.server ?? null, p));
+      const imported = await languagesInstall(offer?.server ?? null, p);
+      await reload();
+      onchanged();
+      notifyOk(t('packages-imported', { name: named(imported) }));
     } catch (error) {
       notifyError(t('packages-import-failed', { name: named(p) }), error);
     } finally {

@@ -24,6 +24,22 @@ fn manifest(json: &str) -> Vec<u8> {
     json.as_bytes().to_vec()
 }
 
+/// A package as a server offers it, with what must be said of one.
+fn offered(kind: Kind, name: &str, language: &str) -> Offered {
+    Offered {
+        kind,
+        name: name.into(),
+        language: language.into(),
+        title: String::new(),
+        version: String::new(),
+        file: format!("{name}.zip"),
+        size: 0,
+        sha256: String::new(),
+        licence: String::new(),
+        source: String::new(),
+    }
+}
+
 #[test]
 fn names_give_languages() {
     assert_eq!(tag_of_name("en_US").as_deref(), Some("en-US"));
@@ -54,21 +70,19 @@ fn a_package_of_spelling_is_imported_under_the_name_of_its_language() {
         ),
         ("dictionaries/whatever.aff", AFF),
         ("dictionaries/whatever.dic", DIC),
+        // Words for hyphenation, which are no dictionary of spelling.
+        ("hyph_whatever.dic", b"UTF-8\n"),
         ("LICENSE.txt", b"CC BY 4.0"),
         ("description.xml", b"<x/>"),
     ]);
-    let path = tmp.path().join("nb.zip");
-    fs::write(&path, package).unwrap();
-    let installed = languages.import_paths(&[path]).unwrap();
-    assert_eq!(installed.len(), 1);
-    assert_eq!(installed[0].name, "nb_NO");
-    assert_eq!(installed[0].language, "nb-NO");
-    assert_eq!(installed[0].title, "Norsk bokmål");
+    let installed = languages.install(&offered(Kind::Spelling, "nb_NO", "nb-NO"), &package).unwrap();
+    assert_eq!((installed.name.as_str(), installed.language.as_str()), ("nb_NO", "nb-NO"));
+    assert_eq!(installed.title, "Norsk bokmål", "what the server does not say, the package does");
     let dir = languages.dir(Kind::Spelling);
     assert_eq!(fs::read(dir.join("nb_NO.dic")).unwrap(), DIC);
     assert!(tmp.path().join("languages/licences/spelling-nb_NO/LICENSE.txt").is_file());
     assert!(!tmp.path().join("languages/licences/spelling-nb_NO/description.xml").exists());
-    assert_eq!(languages.installed(), installed);
+    assert_eq!(languages.installed(), [installed]);
 
     // Spelling finds it where it looks for what is imported.
     let found = found::find(&[Place::new(&dir, Source::Imported)]);
@@ -77,59 +91,16 @@ fn a_package_of_spelling_is_imported_under_the_name_of_its_language() {
 }
 
 #[test]
-fn an_extension_of_dictionaries_gives_each_of_its_languages() {
-    let tmp = tempfile::tempdir().unwrap();
-    let languages = Languages::new(tmp.path());
-    let oxt = zip(&[
-        ("en_US.aff", AFF),
-        ("en_US.dic", DIC),
-        ("en_GB.aff", AFF),
-        ("en_GB.dic", DIC),
-        // Hyphenation and a thesaurus, which are not dictionaries of spelling.
-        ("hyph_en_US.dic", b"UTF-8\n"),
-        ("th_en_US_v2.dat", b"x"),
-        ("README_en_US.txt", b"SCOWL"),
-    ]);
-    let path = tmp.path().join("dict-en.oxt");
-    fs::write(&path, oxt).unwrap();
-    let installed = languages.import_paths(&[path]).unwrap();
-    let names: Vec<(&str, &str)> = installed.iter().map(|i| (i.name.as_str(), i.language.as_str())).collect();
-    assert_eq!(names, [("en_GB", "en-GB"), ("en_US", "en-US")]);
-    assert!(!languages.dir(Kind::Spelling).join("hyph_en_US.dic").exists());
-}
-
-#[test]
-fn the_files_of_a_dictionary_may_be_chosen_side_by_side() {
-    let tmp = tempfile::tempdir().unwrap();
-    let languages = Languages::new(tmp.path().join("languages"));
-    let aff = tmp.path().join("de_DE_frami.aff");
-    let dic = tmp.path().join("de_DE_frami.dic");
-    fs::write(&aff, AFF).unwrap();
-    fs::write(&dic, DIC).unwrap();
-    let installed = languages.import_paths(&[aff, dic]).unwrap();
-    assert_eq!(installed[0].name, "de_DE_frami");
-    assert_eq!(installed[0].language, "de-DE");
-}
-
-#[test]
 fn what_is_not_a_language_is_refused() {
     let tmp = tempfile::tempdir().unwrap();
     let languages = Languages::new(tmp.path().join("languages"));
-    let path = tmp.path().join("nothing.zip");
-    fs::write(&path, zip(&[("README.txt", b"hello")])).unwrap();
-    assert!(languages.import_paths(&[path]).is_err());
-
-    // A name that would reach outside the folder.
-    let path = tmp.path().join("bad.zip");
-    let bad = manifest(r#"{"kind":"spelling","name":"../x","language":"en"}"#);
-    fs::write(&path, zip(&[(MANIFEST, &bad), ("a.aff", AFF), ("a.dic", DIC)])).unwrap();
-    assert!(languages.import_paths(&[path]).is_err());
-
+    let dictionary = zip(&[("a.aff", AFF), ("a.dic", DIC)]);
+    let spelling = |name: &str| offered(Kind::Spelling, name, "nb");
+    assert!(languages.install(&spelling("nb"), &zip(&[("README.txt", b"hello")])).is_err());
+    assert!(languages.install(&spelling("../x"), &dictionary).is_err(), "a name that would reach outside the folder");
+    assert!(languages.install(&spelling("médical"), &dictionary).is_err(), "a name that begins with no language");
     // A package that says it is of spelling and holds no dictionary.
-    let path = tmp.path().join("ocr-as-spelling.zip");
-    let wrong = manifest(r#"{"kind":"spelling","language":"nb"}"#);
-    fs::write(&path, zip(&[(MANIFEST, &wrong), ("nor.traineddata", b"data")])).unwrap();
-    assert!(languages.import_paths(&[path]).is_err());
+    assert!(languages.install(&spelling("nb"), &zip(&[("nor.traineddata", b"data")])).is_err());
     assert!(languages.installed().is_empty());
 }
 
@@ -145,10 +116,7 @@ fn tesseract_is_given_its_own_data_and_the_languages_imported_before_it() {
     fs::write(base.join("pdf.ttf"), "font").unwrap();
 
     let languages = Languages::new(tmp.path().join("languages"));
-    let file = tmp.path().join("nor.traineddata");
-    fs::write(&file, "new nor").unwrap();
-    let installed = languages.import_paths(&[file]).unwrap();
-    assert_eq!((installed[0].kind, installed[0].name.as_str()), (Kind::Ocr, "nor"));
+    languages.install(&offered(Kind::Ocr, "nor", "nb"), &zip(&[("nor.traineddata", b"new nor")])).unwrap();
     assert!(languages.has_ocr());
 
     let merged = languages.tessdata();
@@ -184,18 +152,13 @@ fn a_server_may_be_a_folder_and_what_is_fetched_must_be_what_it_says() {
         ("nor.traineddata", b"data"),
         ("LICENSE", b"Apache-2.0"),
     ]);
-    fs::write(server.join("ocr-nor.zip"), &package).unwrap();
+    fs::write(server.join("nor.zip"), &package).unwrap();
     let offered = Offered {
-        kind: Kind::Ocr,
-        name: "nor".into(),
-        language: "nb".into(),
         title: "Norsk".into(),
         version: "4.1.0".into(),
-        file: "ocr-nor.zip".into(),
         size: package.len() as u64,
         sha256: hex(&Sha256::digest(&package)),
-        licence: "Apache-2.0".into(),
-        source: "tessdata_best".into(),
+        ..offered(Kind::Ocr, "nor", "nb")
     };
     let index = Index { format: 1, packages: vec![offered.clone()] };
     fs::write(server.join(INDEX), serde_json::to_vec(&index).unwrap()).unwrap();
@@ -206,8 +169,7 @@ fn a_server_may_be_a_folder_and_what_is_fetched_must_be_what_it_says() {
     let bytes = fetch(&named, &offered).unwrap();
     let languages = Languages::new(tmp.path().join("languages"));
     let installed = languages.install(&offered, &bytes).unwrap();
-    assert_eq!(installed[0].version, "4.1.0");
-    assert_eq!(installed[0].language, "nb");
+    assert_eq!((installed.version.as_str(), installed.language.as_str()), ("4.1.0", "nb"));
 
     let wrong = Offered { sha256: "0".repeat(64), ..offered.clone() };
     assert!(fetch(&named, &wrong).is_err());
@@ -233,9 +195,7 @@ fn what_a_language_says_of_itself_is_set_aside_when_it_cannot_be_read() {
         ("dictionaries/nb.aff", AFF),
         ("dictionaries/nb.dic", DIC),
     ]);
-    let path = tmp.path().join("nb.zip");
-    fs::write(&path, package).unwrap();
-    languages.import_paths(&[path]).unwrap();
+    languages.install(&offered(Kind::Spelling, "nb_NO", "nb-NO"), &package).unwrap();
     let dir = languages.dir(Kind::Spelling);
     fs::write(dir.join("nb_NO.json"), "{ \"title\": ").unwrap();
 

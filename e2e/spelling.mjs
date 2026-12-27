@@ -6,19 +6,15 @@
 // Check spelling turns it off and on, and Case sensitive
 // turned off lets a name written in small letters be right.
 
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { App, root, sleep } from './harness.mjs';
 
 // The dictionaries are imported, from the packages that
 // scripts/make-language-packages.py makes.
 const packages = join(root, 'packaging/languages/out');
-const dictionaries = existsSync(packages)
-  ? readdirSync(packages)
-      .filter((f) => /^spelling-(en_US|en_GB|nb_NO|nn_NO)-/.test(f))
-      .map((f) => join(packages, f))
-  : [];
-if (dictionaries.length !== 4) {
+const DICTIONARIES = ['en_US', 'en_GB', 'nb_NO', 'nn_NO'];
+if (!existsSync(join(packages, 'languages.txt'))) {
   console.error('No language packages: run scripts/make-language-packages.py first.');
   process.exit(1);
 }
@@ -106,8 +102,12 @@ async function newProject(name) {
 try {
   await app.installErrorHook();
   await app.execAsync(
-    `return await window.__TAURI_INTERNALS__.invoke('languages_import', { paths: arguments[0] });`,
-    dictionaries,
+    `const invoke = window.__TAURI_INTERNALS__.invoke, [server, names] = arguments;
+     const { packages } = await invoke('languages_offered', { server });
+     for (const offered of packages.filter((p) => p.kind === 'spelling' && names.includes(p.name)))
+       await invoke('languages_install', { server, offered });`,
+    packages,
+    DICTIONARIES,
   );
 
   // ---- the settings list the dictionaries ----

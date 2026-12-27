@@ -36,9 +36,8 @@ use crate::paths::DataDir;
 /// The form of the texts this version of the application writes and reads,
 /// as the interface says it in `src/lib/project/model/form.ts`; a
 /// test holds the two to be the same. The server is told it with every
-/// exchange, and sends nothing of a project in a later form. The third is
-/// the notebook reshaped into snippets: a device of an earlier version stops
-/// when it meets the notebook of a device that has reshaped it. The fourth is
+/// exchange, and sends nothing of a project in a later form. The third was
+/// that of Snippets, which is no more (`converter/`), and no project says it. The fourth is
 /// the fields in a text, the fifth the captions that are paragraphs, where
 /// a text has a table or things beside each other, the sixth the words that
 /// are made a target, and the seventh an image in the cell of a table, what a list has for

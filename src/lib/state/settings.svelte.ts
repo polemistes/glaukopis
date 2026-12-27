@@ -119,8 +119,6 @@ export interface MoreSettings {
   versionTold: string;
   /** The last pass that brought every project on this computer into shape (`home/shaping.ts`); 0 for none. */
   projectsShaped: number;
-  /** The conversion of Snippets into the Inbox this computer has made (`notebook/converting.ts`): nought for none. */
-  snippetsConverted: number;
   /**
    * Whether the favourites are unfolded in the list when the program
    * starts, as a folder says of itself (*Unfolded at start*): folded, where
@@ -287,7 +285,6 @@ const more = (kept: Partial<AllSettings> = {}): MoreSettings => ({
   newVersions: typeof kept.newVersions === 'boolean' ? kept.newVersions : true,
   versionTold: typeof kept.versionTold === 'string' ? kept.versionTold : '',
   projectsShaped: typeof kept.projectsShaped === 'number' ? kept.projectsShaped : 0,
-  snippetsConverted: typeof kept.snippetsConverted === 'number' ? kept.snippetsConverted : 0,
   favouritesUnfolded: kept.favouritesUnfolded === true,
   inboxReceives: typeof kept.inboxReceives === 'string' ? kept.inboxReceives : '',
   inboxPrefix: typeof kept.inboxPrefix === 'string' ? kept.inboxPrefix : '',

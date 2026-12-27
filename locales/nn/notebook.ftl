@@ -2,9 +2,6 @@
 
 ## The place in the row, and the page
 
-notebook-title = Snuttar
-# Said under notebook-unreadable where a later version of Glaukopis has written in Snippets, in a form of the texts this version does not know.
-notebook-later = Snuttane er skrivne av ein nyare versjon av Glaukopis. Oppdater Glaukopis for å opne dei.
 notebook-redo = Gjer om
 notebook-name = Namn
 notebook-write = Skriv, eller lim inn det du har funne
@@ -78,8 +75,6 @@ notebook-way-import = Importert
 
 ## Folders and tags (the folders are the boxes of the code: record 0159)
 
-# The first folder, where everything lands, until it is given a name.
-notebook-box-unsorted = Usortert
 
 ## Finding, and starting texts
 

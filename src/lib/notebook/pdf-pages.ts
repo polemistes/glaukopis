@@ -41,8 +41,8 @@ export interface StackMade {
 }
 
 /**
- * Lays the pages as image snippets in a new stack named as the PDF, in the
- * box given, one step of undo. Each snippet holds the picture the core made
+ * Lays the pages as image snippets in a new stack named as the PDF, one
+ * step of undo. Each snippet holds the picture the core made
  * of its page; its source is the PDF's reference where the file belongs to
  * one (to the one chosen where it belongs to several, else to the file
  * itself), with the page as its place. Nothing where no page has a picture
@@ -52,7 +52,6 @@ export function stackOfPages(
   notebook: SnippetTree,
   made: PdfPages,
   pdf: Pick<FileView, 'hash' | 'name' | 'references'>,
-  box: string,
 ): StackMade | null {
   const pages = made.pages.filter((page) => page.taken.shown);
   if (!pages.length) return null;
@@ -60,7 +59,7 @@ export function stackOfPages(
   const chosen = referenceChosen.get(pdf.hash);
   notebook.checkpoint();
   const { stack, count } = notebook.transact(() => {
-    const stack = notebook.addStack({ name: stackNameOf(pdf.name), box });
+    const stack = notebook.addStack({ name: stackNameOf(pdf.name) });
     const ids = pages.map((page) => {
       const place = page.label?.trim() || String(page.number);
       const file = { name: pdf.name, references };
@@ -78,7 +77,6 @@ export function stackOfPages(
         },
         {
           name: pageName(page),
-          box,
           seen: false,
           sources: source ? [source] : [],
           about: aboutOf('read', aboutOfFile(page.taken)),

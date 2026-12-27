@@ -8,7 +8,7 @@
  * schema cannot make, the block or the words with the mark, and what it
  * takes out is gone for everyone who shares the project. So a document of a
  * later form is never given to an editor of this version: it is not opened
- * (`projects/projects.svelte.ts`, `notebook/tree/open.svelte.ts`), and what the
+ * (`projects/projects.svelte.ts`), and what the
  * others send of it is not taken in (`sharing/connection.svelte.ts`).
  *
  * A document says its form in a map of its own, `form`, with the number as
@@ -27,13 +27,8 @@ import * as Y from 'yjs';
  * The form of the texts this version writes and reads. The second came with
  * the ground of words, a highlight, and the sheets of rich text,
  * which are no more: one in a document is made ordinary text before a text
- * is shown (`project/model/sheets.ts`). The third is the notebook reshaped into
- * snippets (`docs/plans/snippets-and-stacks.md`, stage 3): no mark
- * came with it, so nothing below names it; the document of Snippets says it
- * before the first snippet of the new shape is in it
- * (`notebook/model/notebook.svelte.ts`, `SNIPPETS_FORM`), since what an
- * earlier version must not do is write notes of the old shape into such a
- * document, or read its snippets as notes. A project never says it. The
+ * is shown (`project/model/sheets.ts`). The third was that of Snippets, which
+ * is no more (`converter/`): a project never says it. The
  * fourth came with the fields in a text: the number of the page, the title, a count.
  * The fifth came with captions that are paragraphs: a table without what was said
  * of it in it, and a row that has them among its things. The sixth came with words

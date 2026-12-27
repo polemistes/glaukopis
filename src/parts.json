@@ -165,14 +165,12 @@
       "split-pages.svelte.ts"
     ],
     "notebook": [
-      "ConvertingFirst.svelte",
       "FirefoxSettings.svelte",
       "ImportNotesDialog.svelte",
       "PdfPagesDialog.svelte",
       "about-words.ts",
       "arriving.svelte.ts",
       "collecting.ts",
-      "converting.ts",
       "from-file.ts",
       "into-documents.ts",
       "model/pieces.ts",

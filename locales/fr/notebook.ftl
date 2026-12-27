@@ -2,9 +2,6 @@
 
 ## The place in the row, and the page
 
-notebook-title = Extraits
-# Said under notebook-unreadable where a later version of Glaukopis has written in Snippets, in a form of the texts this version does not know.
-notebook-later = Les extraits ont été écrits par une version plus récente de Glaukopis. Mettez Glaukopis à jour pour les ouvrir.
 notebook-redo = Rétablir
 notebook-name = Nom
 notebook-write = Écrivez, ou collez ce que vous avez trouvé
@@ -78,8 +75,6 @@ notebook-way-import = Importé
 
 ## Folders and tags (the folders are the boxes of the code: record 0159)
 
-# The first folder, where everything lands, until it is given a name.
-notebook-box-unsorted = Non classés
 
 ## Finding, and starting texts
 

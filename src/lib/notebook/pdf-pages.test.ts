@@ -81,25 +81,20 @@ describe('the names of a stack of pages and of each page', () => {
 });
 
 describe('the pages made a stack', () => {
-  it('a snippet to each page, in the order of the pages, in a stack named as the file, in the box given', () => {
+  it('a snippet to each page, in the order of the pages, in a stack named as the file', () => {
     const nb = treeKeptNowhere();
-    const box = nb.addBox('Plates');
     const done = stackOfPages(
       nb,
       made([page(1, { label: 'i' }), page(2, { label: 'ii' }), page(3, { label: 'A-1' })]),
       book(),
-      box,
     )!;
     expect(done.count).toBe(3);
     expect(done.leftOut).toBe(0);
     const stack = nb.stacks.get(done.stack)!;
     expect(stack.name).toBe('Book');
-    expect(stack.box).toBe(box);
     const snippets = stack.snippets.map((id) => nb.snippet(id)!);
     expect(snippets.map((s) => s.name)).toEqual(['i', 'ii', 'A-1']);
-    expect(snippets.every((s) => s.kind === 'image' && s.box === box && s.in === stack.id)).toBe(
-      true,
-    );
+    expect(snippets.every((s) => s.kind === 'image' && s.in === stack.id)).toBe(true);
     expect(snippets.map((s) => s.image?.hash)).toEqual([hashOf(1), hashOf(2), hashOf(3)]);
     // Not looked at, and collected from a file read here, with what the core read of it.
     expect(snippets.every((s) => s.seen === false)).toBe(true);
@@ -110,14 +105,14 @@ describe('the pages made a stack', () => {
 
   it('a page the file gives no number in print is called Page and its count', () => {
     const nb = treeKeptNowhere();
-    const done = stackOfPages(nb, made([page(11), page(12)]), book(), 'first')!;
+    const done = stackOfPages(nb, made([page(11), page(12)]), book())!;
     const names = nb.stacks.get(done.stack)!.snippets.map((id) => nb.snippet(id)!.name);
     expect(names).toEqual(['Page 11', 'Page 12']);
   });
 
   it('the source is the file with the page as its place, where it belongs to no reference', () => {
     const nb = treeKeptNowhere();
-    const done = stackOfPages(nb, made([page(11), page(12, { label: 'iv' })]), book(), 'first')!;
+    const done = stackOfPages(nb, made([page(11), page(12, { label: 'iv' })]), book())!;
     const [one, two] = nb.stacks.get(done.stack)!.snippets.map((id) => nb.snippet(id)!);
     expect(nb.sources.get(one.sources[0]!)).toMatchObject({
       sort: 'file',
@@ -131,12 +126,7 @@ describe('the pages made a stack', () => {
 
   it('the source is the reference the file belongs to, with the page as its locator', () => {
     const nb = treeKeptNowhere();
-    const done = stackOfPages(
-      nb,
-      made([page(7, { label: 'vii' })]),
-      book([{ id: 'ref1' }]),
-      'first',
-    )!;
+    const done = stackOfPages(nb, made([page(7, { label: 'vii' })]), book([{ id: 'ref1' }]))!;
     const snippet = nb.snippet(nb.stacks.get(done.stack)!.snippets[0])!;
     expect(nb.sources.get(snippet.sources[0]!)).toMatchObject({
       sort: 'reference',
@@ -148,11 +138,11 @@ describe('the pages made a stack', () => {
   it('a file of several references gives the one chosen, else itself', () => {
     const nb = treeKeptNowhere();
     const two = [{ id: 'ref1' }, { id: 'ref2' }];
-    const first = stackOfPages(nb, made([page(1)]), book(two), 'first')!;
+    const first = stackOfPages(nb, made([page(1)]), book(two))!;
     const alone = nb.snippet(nb.stacks.get(first.stack)!.snippets[0])!;
     expect(nb.sources.get(alone.sources[0]!)).toMatchObject({ sort: 'file', name: 'Book.pdf' });
     referenceChosen.set(PDF, 'ref2');
-    const second = stackOfPages(nb, made([page(1)]), book(two), 'first')!;
+    const second = stackOfPages(nb, made([page(1)]), book(two))!;
     const chosen = nb.snippet(nb.stacks.get(second.stack)!.snippets[0])!;
     expect(nb.sources.get(chosen.sources[0]!)).toMatchObject({
       sort: 'reference',
@@ -166,7 +156,6 @@ describe('the pages made a stack', () => {
       nb,
       made([page(1, { words: 'In the beginning\nwas the word' }), page(2)]),
       book(),
-      'first',
     )!;
     expect(nb.files.get(hashOf(1))!.text).toBe('In the beginning\nwas the word');
     // A page with none has not been read: it is read when asked.
@@ -179,7 +168,7 @@ describe('the pages made a stack', () => {
     const upright = view(hashOf(90), 'Book 1.jpg');
     const one = page(1, { words: 'Words', turned: 6 });
     one.taken = { ...one.taken, shown: { ...upright, madeFrom: hashOf(1) } };
-    const done = stackOfPages(nb, made([one]), book(), 'first')!;
+    const done = stackOfPages(nb, made([one]), book())!;
     const snippet = nb.snippet(nb.stacks.get(done.stack)!.snippets[0])!;
     expect(snippet.image?.hash).toBe(hashOf(90));
     expect(nb.files.get(hashOf(90))!.text).toBe('Words');
@@ -192,7 +181,7 @@ describe('the pages made a stack', () => {
     const nb = treeKeptNowhere();
     const earlier = nb.addSnippet({ made: '2020-01-01T00:00:00.000Z' });
     nb.checkpoint();
-    stackOfPages(nb, made([page(1, { words: 'Words' }), page(2), page(3)]), book(), 'first');
+    stackOfPages(nb, made([page(1, { words: 'Words' }), page(2), page(3)]), book());
     expect(nb.stacks.size).toBe(1);
     expect(nb.list.length).toBe(4);
     nb.undo();
@@ -208,18 +197,18 @@ describe('the pages made a stack', () => {
     const nb = treeKeptNowhere();
     const bare = page(2);
     bare.taken = { ...bare.taken, shown: null };
-    const done = stackOfPages(nb, made([page(1), bare], [3, 4]), book(), 'first')!;
+    const done = stackOfPages(nb, made([page(1), bare], [3, 4]), book())!;
     expect(done.count).toBe(1);
     expect(done.leftOut).toBe(3);
-    expect(stackOfPages(nb, made([bare], [1]), book(), 'first')).toBeNull();
-    expect(stackOfPages(nb, made([]), book(), 'first')).toBeNull();
+    expect(stackOfPages(nb, made([bare], [1]), book())).toBeNull();
+    expect(stackOfPages(nb, made([]), book())).toBeNull();
   });
 
   it('a stack of hundreds of pages is made at once', () => {
     const nb = treeKeptNowhere();
     const started = performance.now();
     const pages = Array.from({ length: 600 }, (_, i) => page(i + 1));
-    const done = stackOfPages(nb, made(pages), book(), 'first')!;
+    const done = stackOfPages(nb, made(pages), book())!;
     expect(done.count).toBe(600);
     expect(nb.stacks.get(done.stack)!.snippets.length).toBe(600);
     expect(performance.now() - started).toBeLessThan(10_000);

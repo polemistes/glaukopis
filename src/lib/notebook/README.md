@@ -15,7 +15,7 @@ once was.
 | `whence.svelte.ts`, `about-words.ts`, `sources.ts` | What is known of where a thing came from |
 | `to-library.ts` | Its files, which are the library's, given where they came from |
 | `window/` | The window *Quick document*, mounted where the window is labelled `note` |
-| `converting.ts`, `ConvertingFirst.svelte`, `model/` | What Snippets held, converted at the first start. `model/` is the notebook of before, which the conversion alone reads |
+| `tree/`, `model/` | The tree in which things are taken in, and what it is made of. Surfaces and images read a text by its pieces, `model/pieces.ts`, too |
 
 ## What must be kept
 
@@ -28,10 +28,7 @@ once was.
   (`notebookInboxMade`). What cannot be made stays, stops no other, and is tried again with the next
   that comes and when the application starts. What the core cannot read it sets aside, and the window
   says so.
-- Read the head of `model/reshape.ts` before anything of it is changed. Two devices must read the
-  same thing the same way.
-- The old notebook is read, and never written. What makes one in `model/` is for the tests.
 - `plugin.test.ts` holds the plugin (`extension/firefox/`) and the program to the same.
 
 Tests beside the files. Scripts: `inbox-taking`, `note-window`, `notebook-plugin`,
-`notebook-from-file`, `notes-import`, `pdf-pages-inbox`, `converting`, `cut`.
+`notebook-from-file`, `notes-import`, `pdf-pages-inbox`, `cut`.

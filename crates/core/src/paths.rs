@@ -119,18 +119,10 @@ impl DataDir {
         self.projects().join(id)
     }
 
-    /// The notebook, one document kept as a project's is (`notebook`): made
-    /// when it is first written to.
+    /// What is collected from outside, until it is taken in (`notebook`):
+    /// made when it is first written to.
     pub fn notebook(&self) -> PathBuf {
         self.root.join("notebook")
-    }
-
-    /// Snippets as a tree of elements, kept as the notebook is (`notebook`),
-    /// made when it is first written to: what the notebook became (stage 5 of
-    /// `docs/plans/a-general-writing-program.md`). The notebook's own folder
-    /// is left as it was, the folder from before.
-    pub fn snippets(&self) -> PathBuf {
-        self.root.join("snippets")
     }
 
     /// The surfaces (`surfaces`), each a document in a folder of its own,

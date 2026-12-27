@@ -2,11 +2,12 @@
 
 What comes in from Firefox, from a part of the screen, from a small window for a note, or from
 another app on a phone. It lands in the inbox on the disk, and becomes a document in the writer's
-Inbox. The notebook was a document by itself once, and stays on the disk as it was.
+Inbox. The notebook was a document by itself once, and so was Snippets, which it became. What they
+held stays on the disk as it was, in `notebook/` and `snippets/` of the data folder, and nothing here
+reads or writes it: what does is kept apart, in `converter/` at the root of the sources.
 
 | File | What it does |
 | --- | --- |
-| `../notebook.rs` | The documents of the notebook and of Snippets on the disk, which are only read, to be converted |
 | `inbox.rs` | **The inbox**: a folder for each thing, whole or not there at all |
 | `host.rs`, `firefox.rs` | The helper that Firefox starts, which is the application in another role, and setting it up |
 | `cut.rs`, `note_window.rs` | The application in two more roles: a part of the screen, and a note in a window of its own |
@@ -17,7 +18,7 @@ Inbox. The notebook was a document by itself once, and stays on the disk as it w
 ## What others use
 
 The shell uses all of it: `main.rs` asks `host`, `note_window` and `cut` first whether the program
-was started for them. `sync/` uses the inbox, `Notebook` and `into_document`; `import/notes/`
+was started for them. `sync/` uses the inbox and `into_document`; `import/notes/`
 uses `facts`.
 
 ## What must be kept

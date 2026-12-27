@@ -18,9 +18,7 @@ packages-server = { $server }から
 packages-server-label = 言語をインポートするサーバー：アドレスまたはフォルダー
 packages-server-change = 変更
 # $count は言語の数。$names はその名前をつないだもの。
-packages-imported = { $count ->
-   *[other] { $names }をインポートしました。
-}
+packages-imported = { $name }をインポートしました。
 packages-list-failed = インポートした言語を一覧にできませんでした
 packages-look-failed = { $server }が提供するものを取得できませんでした
 packages-import-failed = { $name }をインポートできませんでした

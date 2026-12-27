@@ -18,10 +18,7 @@ packages-server = From { $server }
 packages-server-label = Server or folder
 packages-server-change = Change
 # $count is how many languages; $names their names, joined.
-packages-imported = { $count ->
-    [one] { $names } is imported.
-   *[other] { $names } are imported.
-}
+packages-imported = { $name } is imported.
 packages-list-failed = The imported languages could not be listed
 packages-look-failed = What { $server } offers could not be fetched
 packages-import-failed = { $name } could not be imported

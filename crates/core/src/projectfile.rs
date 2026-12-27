@@ -49,7 +49,7 @@ use crate::written::times::now;
 /// as a file every version opens, and one whose words have colours behind
 /// them, of the second form, as a file that a version which would lose them
 /// refuses, by the guard it has always had. The third form
-/// is the notebook's reshaped into snippets, which no project says: a file
+/// was that of Snippets, which is no more (`converter/`), and no project says it: a file
 /// is never written in it, and is read in it as in the second. The fourth is
 /// said by a project with a field in a text, the fifth by one with a table
 /// or with things beside each other, whose captions are paragraphs, the

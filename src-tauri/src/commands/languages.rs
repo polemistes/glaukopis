@@ -1,9 +1,7 @@
 //! Commands for the languages of spelling and of OCR that are imported:
 //! those there are, those a server offers, importing one from
-//! the server or from files, and taking one away. What fetches or writes is
+//! the server, and taking one away. What fetches or writes is
 //! done away from the window.
-
-use std::path::PathBuf;
 
 use serde::Serialize;
 use tauri::State;
@@ -29,15 +27,14 @@ fn server(state: &AppState, asked: Option<String>) -> String {
     }
 }
 
-/// After languages are imported or taken away: spelling looks for its
-/// dictionaries anew, and Tesseract is given its languages anew.
-fn changed(state: &AppState, kinds: impl IntoIterator<Item = Kind>) {
-    let kinds: Vec<Kind> = kinds.into_iter().collect();
-    if kinds.contains(&Kind::Spelling) {
-        state.spelling.forget();
-    }
-    if kinds.contains(&Kind::Ocr) {
-        state.discover_tools();
+/// After a language is imported or taken away: spelling looks for its
+/// dictionaries anew, or Tesseract is given its languages anew.
+fn changed(state: &AppState, kind: Kind) {
+    match kind {
+        Kind::Spelling => state.spelling.forget(),
+        Kind::Ocr => {
+            state.discover_tools();
+        }
     }
     // The other windows read the languages again.
     glaukopis_core::changes::changed(glaukopis_core::changes::Area::Languages);
@@ -63,21 +60,11 @@ pub fn languages_install(
     state: State<'_, AppState>,
     server: Option<String>,
     offered: Offered,
-) -> CommandResult<Vec<Installed>> {
+) -> CommandResult<Installed> {
     let server = self::server(&state, server);
     let bytes = languages::fetch(&server, &offered)?;
     let installed = state.languages().install(&offered, &bytes)?;
-    changed(&state, installed.iter().map(|i| i.kind));
-    Ok(installed)
-}
-
-/// Imports the files chosen: packages, extensions of dictionaries, the
-/// files of a dictionary, or data for Tesseract.
-#[tauri::command(async)]
-pub fn languages_import(state: State<'_, AppState>, paths: Vec<String>) -> CommandResult<Vec<Installed>> {
-    let paths: Vec<PathBuf> = paths.into_iter().map(PathBuf::from).collect();
-    let installed = state.languages().import_paths(&paths)?;
-    changed(&state, installed.iter().map(|i| i.kind));
+    changed(&state, installed.kind);
     Ok(installed)
 }
 
@@ -85,6 +72,6 @@ pub fn languages_import(state: State<'_, AppState>, paths: Vec<String>) -> Comma
 #[tauri::command(async)]
 pub fn languages_remove(state: State<'_, AppState>, kind: Kind, name: String) -> CommandResult<()> {
     state.languages().remove(kind, &name)?;
-    changed(&state, [kind]);
+    changed(&state, kind);
     Ok(())
 }

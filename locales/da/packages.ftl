@@ -18,10 +18,7 @@ packages-server = Fra { $server }
 packages-server-label = Den server, sprog importeres fra: en adresse eller en mappe
 packages-server-change = Skift
 # $count is how many languages; $names their names, joined.
-packages-imported = { $count ->
-    [one] { $names } er importeret.
-   *[other] { $names } er importeret.
-}
+packages-imported = { $name } er importeret.
 packages-list-failed = De importerede sprog kunne ikke vises
 packages-look-failed = Det, { $server } tilbyder, kunne ikke hentes
 packages-import-failed = { $name } kunne ikke importeres

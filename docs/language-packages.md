@@ -3,7 +3,7 @@
 Glaukopis checks spelling with dictionaries of Hunspell's, and reads text in
 scans and pictures with Tesseract. The languages of both are imported, under
 *Settings* › *Spelling* and *Settings* › *Programs* › *Tesseract*: from a
-server, by default `https://robertemilberge.no/glaukopis/`, or from files.
+server, by default `https://robertemilberge.no/glaukopis/`.
 This page says how a package is made, for a language the server does not
 offer, or for a server of one's own. ADR 0032 says why it is done so.
 
@@ -68,7 +68,7 @@ Whatever else the zip holds is left out.
 | `format` | | 1 |
 | `kind` | needed | `spelling` or `ocr` |
 | `language` | needed | the language, as a tag of BCP 47: `nb-NO`, `en-GB`, `de`, `grc`, `sr-Latn` |
-| `name` | | the name the files are given when imported: for spelling the name of a dictionary, `nb_NO`, `de_DE`, `fr`, which must begin with the language; for OCR Tesseract's name of the language, `nor`, `grc`, `chi_sim`. Without it, spelling takes the language with `_` for `-`, and OCR the name of the `.traineddata` file |
+| `name` | needed | the name the files are given when imported: for spelling the name of a dictionary, `nb_NO`, `de_DE`, `fr`, which must begin with the language; for OCR Tesseract's name of the language, `nor`, `grc`, `chi_sim` |
 | `title` | | what the package is called, in its own language; for a model of type, what it is: `Fraktur` |
 | `version` | | a version of one's own choosing; a language whose version differs from the one the server offers can be updated |
 | `licence` | | the licences of the files, as SPDX names them where they can be |
@@ -76,17 +76,6 @@ Whatever else the zip holds is left out.
 
 A name is of letters, digits, `_` and `-`. A language imported under the
 same name as one imported before takes its place.
-
-## Files without a manifest
-
-Glaukopis also takes, under *Import from files…*:
-
-- a dictionary extension of LibreOffice (`.oxt`) or of Firefox (`.xpi`), or
-  any zip of dictionaries: every `.aff` and `.dic` of the same name in it is
-  a language of its own, named by its files (`en_US`, `en_GB`), and the
-  files of hyphenation and of thesauri are left out;
-- the `.aff` and the `.dic` file of a dictionary, chosen together;
-- a `.traineddata` file.
 
 ## A server
 

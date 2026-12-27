@@ -500,25 +500,17 @@ describe('things the plugin handed over, made snippets', () => {
 });
 
 describe('where what arrives lies', () => {
-  it('in the first box, and in the box that receives once one is made that', () => {
+  it('in the first box, put nowhere on its surface', () => {
     const nb = treeKeptNowhere();
-    const [first] = snippetsOfInbox(nb, [item({ text: 'one' })]);
-    expect(nb.snippet(first)!.box).toBe(nb.boxes[0].id);
-    const box = nb.addBox('From outside');
-    nb.receiveIn(box);
     const ids = snippetsOfInbox(nb, [
       item({ text: 'two' }),
       item({ kind: 'page', text: 'three' }),
       item({ kind: 'region', image: picture }),
       item({ kind: 'note', url: '', title: '', text: 'four' }),
     ]);
-    expect(ids.map((id) => nb.snippet(id)!.box)).toEqual([box, box, box, box]);
-    // Not yet put anywhere on the surface of the box.
+    const first = nb.boxes[0].id;
+    expect(ids.map((id) => nb.snippet(id)!.box)).toEqual([first, first, first, first]);
     expect(ids.map((id) => nb.snippet(id)!.at)).toEqual([null, null, null, null]);
-    // The box deleted, the first receives again.
-    nb.deleteBox(box);
-    const [last] = snippetsOfInbox(nb, [item({ text: 'five' })]);
-    expect(nb.snippet(last)!.box).toBe(nb.boxes[0].id);
   });
 });
 
@@ -622,7 +614,7 @@ describe('a snippet written in a window of its own', () => {
     const stack = nb.stacks.get(id)!;
     const name = timeName('2026-11-15T12:00:00.000Z');
     expect(stack.name).toBe(name);
-    expect(stack.box).toBe(nb.receiving);
+    expect(stack.box).toBe(nb.boxes[0].id);
     expect(stack.at).toBe(null);
     expect(stack.snippets.length).toBe(4);
     const parts = stack.snippets.map((s) => nb.snippet(s)!);
@@ -947,7 +939,7 @@ describe('what another app handed over on a phone', () => {
     expect(snippet.first).toBe('First line\nSecond line\nThird');
     expect(snippet.sources).toEqual([]);
     expect(nb.sources.size).toBe(0);
-    expect(snippet.box).toBe(nb.receiving);
+    expect(snippet.box).toBe(nb.boxes[0].id);
   });
 
   it('a subject does not name the snippet and is nowhere in it, however it reads', () => {
@@ -1163,17 +1155,14 @@ describe('what another app handed over on a phone', () => {
     expect(others).toHaveBeenCalledTimes(1);
   });
 
-  it('is a snippet for each thing, in the box that receives, all in one step of undo', () => {
+  it('is a snippet for each thing, all in one step of undo', () => {
     const nb = treeKeptNowhere();
-    const box = nb.addBox('From outside');
-    nb.receiveIn(box);
     const ids = snippetsOfInbox(nb, [
       shared({ text: 'one' }),
       shared({ files: [photograph] }),
       shared({ text: 'https://example.org/owls', title: 'Owls' }),
     ]);
-    expect(ids.map((id) => nb.snippet(id)!.box)).toEqual([box, box, box]);
-    expect(ids.map((id) => nb.snippet(id)!.at)).toEqual([null, null, null]);
+    expect(ids).toHaveLength(3);
     nb.undo();
     expect(nb.list).toEqual([]);
     expect(nb.sources.size).toBe(0);

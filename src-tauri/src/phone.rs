@@ -389,9 +389,6 @@ mod tests {
         .to_vec();
         want.sort();
         assert_eq!(have, want);
-        for refused in ["notebook_load", "snippets_load"] {
-            assert!(!have.iter().any(|c| c == refused), "{refused} is not the phone's: it holds no Snippets");
-        }
         assert!(!have.iter().any(|c| c.starts_with("surface_")), "the surfaces are a computer's");
     }
 

@@ -18,10 +18,7 @@ packages-server = Von { $server }
 packages-server-label = Der Server, von dem Sprachen importiert werden: eine Adresse oder ein Ordner
 packages-server-change = Ändern
 # $count is how many languages; $names their names, joined.
-packages-imported = { $count ->
-    [one] { $names } ist importiert.
-   *[other] { $names } sind importiert.
-}
+packages-imported = { $name } ist importiert.
 packages-list-failed = Die importierten Sprachen konnten nicht aufgelistet werden
 packages-look-failed = Was { $server } anbietet, konnte nicht geholt werden
 packages-import-failed = { $name } konnte nicht importiert werden

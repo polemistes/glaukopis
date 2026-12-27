@@ -14,7 +14,6 @@ use std::time::Duration;
 
 use glaukopis_core::files::figures::Images;
 use glaukopis_core::library::Library;
-use glaukopis_core::notebook::Notebook;
 use glaukopis_core::paths::DataDir;
 use glaukopis_core::projects::Projects;
 use glaukopis_core::projects::history::now_ms;
@@ -39,7 +38,6 @@ struct Computer {
     _tmp: tempfile::TempDir,
     data: DataDir,
     projects: Projects,
-    notebook: Arc<Notebook>,
     library: Arc<Mutex<Library>>,
     sync: Sync,
     heard: Arc<Mutex<Heard>>,
@@ -50,7 +48,6 @@ impl Computer {
         let tmp = tempfile::tempdir().unwrap();
         let data = DataDir::open(tmp.path().join("data")).unwrap();
         let projects = Projects::new(&data);
-        let notebook = Arc::new(Notebook::new(&data));
         let heard = Arc::new(Mutex::new(Heard::default()));
         let (of_projects, of_apart) = (heard.clone(), heard.clone());
         let hears = Hears {
@@ -61,9 +58,8 @@ impl Computer {
             apart: Box::new(move |id, name| of_apart.lock().unwrap().apart.push((id.to_owned(), name.to_owned()))),
         };
         let library = Arc::new(Mutex::new(Library::open(&data).unwrap()));
-        let sync =
-            Sync::new(&data, projects.clone(), notebook.clone(), library.clone(), sync::Takes::Everything, hears);
-        Computer { _tmp: tmp, data, projects, notebook, library, sync, heard }
+        let sync = Sync::new(&data, projects.clone(), library.clone(), sync::Takes::Everything, hears);
+        Computer { _tmp: tmp, data, projects, library, sync, heard }
     }
 
     /// A round, in which nothing is to go wrong.
@@ -142,56 +138,6 @@ impl Computer {
         let mut changed = Map::new();
         changed.insert(name.to_owned(), value);
         glaukopis_core::settings::merge(&self.data.settings_file(), &changed).unwrap();
-    }
-
-    /// Writes into the notebook, as its page would.
-    fn note(&self, words: &str) {
-        let doc = Doc::new();
-        if let Some(whole) = whole::read(self.notebook.dir()).unwrap() {
-            doc.transact_mut().apply_update(Update::decode_v1(&whole).unwrap()).unwrap();
-        }
-        let before = doc.transact().state_vector();
-        let notes = doc.get_or_insert_map("notes");
-        notes.insert(&mut doc.transact_mut(), uuid(), words);
-        self.notebook.append_change(&doc.transact().encode_state_as_update_v1(&before), true, now_ms()).unwrap();
-    }
-
-    /// Writes into the tree of Snippets, as its page would.
-    fn snippet(&self, words: &str) {
-        let tree = Notebook::at(self.data.snippets());
-        let doc = Doc::new();
-        if let Some(whole) = whole::read(tree.dir()).unwrap() {
-            doc.transact_mut().apply_update(Update::decode_v1(&whole).unwrap()).unwrap();
-        }
-        let before = doc.transact().state_vector();
-        let nodes = doc.get_or_insert_map("nodes");
-        nodes.insert(&mut doc.transact_mut(), uuid(), words);
-        tree.append_change(&doc.transact().encode_state_as_update_v1(&before), true, now_ms()).unwrap();
-    }
-
-    /// What the tree of Snippets holds, sorted.
-    fn snippets(&self) -> Vec<String> {
-        let doc = Doc::new();
-        let nodes = doc.get_or_insert_map("nodes");
-        if let Some(whole) = whole::read(&self.data.snippets()).unwrap() {
-            doc.transact_mut().apply_update(Update::decode_v1(&whole).unwrap()).unwrap();
-        }
-        let txn = doc.transact();
-        let mut out: Vec<String> = nodes.iter(&txn).map(|(_, value)| value.to_string(&txn)).collect();
-        out.sort();
-        out
-    }
-
-    fn notes(&self) -> Vec<String> {
-        let doc = Doc::new();
-        let notes = doc.get_or_insert_map("notes");
-        if let Some(whole) = whole::read(self.notebook.dir()).unwrap() {
-            doc.transact_mut().apply_update(Update::decode_v1(&whole).unwrap()).unwrap();
-        }
-        let txn = doc.transact();
-        let mut out: Vec<String> = notes.iter(&txn).map(|(_, value)| value.to_string(&txn)).collect();
-        out.sort();
-        out
     }
 }
 
@@ -441,47 +387,24 @@ async fn the_settings_follow_the_writer_and_the_homes_stand_at_the_first_meeting
     .await;
 }
 
+/// A computer that never converted Snippets of an earlier version loses nothing of it: it lies there for the converter.
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn the_tree_of_snippets_is_exchanged_and_the_notebook_left_once_a_computer_has_one() {
+async fn what_an_earlier_version_kept_snippets_in_is_neither_sent_nor_touched() {
     with_server(|address, _| {
         let (a, b) = two(&address);
-        a.note("an old note");
+        let old = ["notebook/state.bin", "notebook/updates.log", "snippets/state.bin", "snippets/updates.log"];
+        for file in old {
+            let path = a.data.root().join(file);
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            std::fs::write(path, format!("what stood in {file}")).unwrap();
+        }
         a.round();
         b.round();
-        assert_eq!(b.notes(), vec!["an old note".to_owned()], "without a tree the notebook is exchanged");
-        // The desk makes the tree of Snippets: from then on it exchanges that, and not the notebook.
-        a.snippet("a snippet");
-        a.note("written into the notebook after");
-        a.round();
-        b.round();
-        assert_eq!(b.snippets(), vec!["a snippet".to_owned()], "the tree comes to the laptop, which had none");
-        assert_eq!(b.notes(), vec!["an old note".to_owned()], "the notebook is no longer sent by the desk");
-        b.snippet("from the laptop");
-        b.round();
-        a.round();
-        assert_eq!(a.snippets(), vec!["a snippet".to_owned(), "from the laptop".to_owned()]);
-    })
-    .await;
-}
-
-#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn the_notebooks_of_two_computers_become_one() {
-    with_server(|address, _| {
-        let (a, b) = (Computer::new(), Computer::new());
-        a.note("from the desk");
-        b.note("from the laptop");
-        a.sync.start(&address, "The desk", None).unwrap();
-        a.round();
-        b.sync.join(&address, &a.sync.code().unwrap().code, "The laptop").unwrap();
-        b.round();
-        a.round();
-        let both = vec!["from the desk".to_owned(), "from the laptop".to_owned()];
-        assert_eq!(a.notes(), both, "everything of both is kept");
-        assert_eq!(b.notes(), both);
-        b.note("a third");
-        b.round();
-        a.round();
-        assert_eq!(a.notes().len(), 3);
+        for file in old {
+            let kept = std::fs::read_to_string(a.data.root().join(file)).unwrap();
+            assert_eq!(kept, format!("what stood in {file}"));
+            assert!(!b.data.root().join(file).exists(), "{file} is not sent");
+        }
     })
     .await;
 }
@@ -747,7 +670,6 @@ async fn the_home_lists_what_the_computers_brought() {
     with_server(|address, _| {
         let (a, b) = two(&address);
         let iliad = a.project("The Iliad", "Sing, goddess");
-        a.note("a note");
         a.round();
         b.round();
         let (joined, token) = sync::kept::Kept::new(&b.data).joined().unwrap().unwrap();
@@ -758,10 +680,7 @@ async fn the_home_lists_what_the_computers_brought() {
         };
         let names: BTreeMap<String, String> =
             docs.into_iter().map(|d| (format!("{}/{}", d.kind, d.id), d.digest)).collect();
-        assert_eq!(
-            names.keys().cloned().collect::<Vec<_>>(),
-            vec!["home/the".to_owned(), "notebook/the".to_owned(), format!("project/{iliad}")]
-        );
+        assert_eq!(names.keys().cloned().collect::<Vec<_>>(), vec!["home/the".to_owned(), format!("project/{iliad}")]);
         assert_eq!(home.list(Some(&stamp)).unwrap(), sync::remote::Listing::Same);
     })
     .await;

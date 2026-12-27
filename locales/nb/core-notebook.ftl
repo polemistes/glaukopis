@@ -1,7 +1,6 @@
 # Det kjernen sier om Snutter, på bokmål.
 # Se locales/README.md.
 
-core-notebook-reading = kunne ikke lese Snutter
 core-notebook-picture-too-large = et bilde gitt til Glaukopis er større enn { $most } MB
 # Om en snutt skrevet i et eget vindu (record 0109).
 core-notebook-note-empty = en tom tekst sendes ikke

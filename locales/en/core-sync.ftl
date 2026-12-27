@@ -24,7 +24,6 @@ core-sync-remove-self = This device is taken out by stopping the synchronization
 ## What could not be synchronized. The reason is a sentence of its own.
 
 core-sync-problem-project = “{ $name }” could not be synchronized. { $why }
-core-sync-problem-notebook = What was collected could not be synchronized. { $why }
 core-sync-problem-library = The references and files could not be synchronized. { $why }
 # A file of the library, by the name it has there.
 core-sync-file-too-large = “{ $name }” is larger than the server takes ({ $most } MB at the most), and is not on your other devices.

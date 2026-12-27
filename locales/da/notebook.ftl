@@ -2,9 +2,6 @@
 
 ## The place in the row, and the page
 
-notebook-title = Udklip
-# Said under notebook-unreadable where a later version of Glaukopis has written in Snippets, in a form of the texts this version does not know.
-notebook-later = Udklippene er skrevet af en nyere version af Glaukopis. Opdater Glaukopis for at åbne dem.
 notebook-redo = Gentag
 notebook-name = Navn
 notebook-write = Skriv, eller sæt ind, hvad du har fundet
@@ -78,8 +75,6 @@ notebook-way-import = Importeret
 
 ## Folders and tags (the folders are the boxes of the code: record 0159)
 
-# The first folder, where everything lands, until it is given a name.
-notebook-box-unsorted = Usorteret
 
 ## Finding, and starting texts
 

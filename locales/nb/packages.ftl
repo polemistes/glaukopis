@@ -18,10 +18,7 @@ packages-server = Fra { $server }
 packages-server-label = Tjener eller mappe
 packages-server-change = Endre
 # $count is how many languages; $names their names, joined.
-packages-imported = { $count ->
-    [one] { $names } er importert.
-   *[other] { $names } er importert.
-}
+packages-imported = { $name } er importert.
 packages-list-failed = De importerte språkene kunne ikke listes opp
 packages-look-failed = Det { $server } tilbyr, kunne ikke hentes
 packages-import-failed = { $name } kunne ikke importeres

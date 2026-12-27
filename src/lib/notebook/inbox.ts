@@ -7,8 +7,7 @@
  * text snippet that keeps how they first read (`first`) and the page they
  * came from as its source; no passage is made and no word marked. A picture
  * is an image snippet. A thing that holds several is a stack of them in
- * their order; a file that is neither text nor image goes to Files. Each
- * lies in the box that receives (`model/boxes.ts`), not looked at.
+ * their order; a file that is neither text nor image goes to Files.
  *
  * The HTML the plugin gives is not to be trusted. It is read without being
  * run, in a document of its own that is never put into the page; every
@@ -405,9 +404,9 @@ interface Making {
   others: ForFiles[];
 }
 
-/** What every snippet made of the inbox lies in: the box that receives, not looked at. */
+/** What every snippet made of the inbox is made with: it is not looked at. */
 function lying(m: Making) {
-  return { made: m.made, box: m.notebook.receiving, seen: false, id: m.next() };
+  return { made: m.made, seen: false, id: m.next() };
 }
 
 /**
@@ -575,7 +574,7 @@ function ofWindow(m: Making, item: InboxItem): Made {
 
 /**
  * Of what another app handed over on a phone, snippets of one
- * kind each, in the box that receives, not looked at.
+ * kind each, not looked at.
  *
  * What the words are is read in one case: an address and nothing else, and
  * no file beside it. It is then a text snippet of the address, taken from

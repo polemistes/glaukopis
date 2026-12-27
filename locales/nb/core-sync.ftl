@@ -24,7 +24,6 @@ core-sync-remove-self = Denne enheten tas ut ved å stoppe synkroniseringen her.
 ## Det som ikke lot seg synkronisere. Grunnen er en setning for seg.
 
 core-sync-problem-project = «{ $name }» lot seg ikke synkronisere. { $why }
-core-sync-problem-notebook = Det som er samlet, lot seg ikke synkronisere. { $why }
 core-sync-problem-library = Referansene og filene lot seg ikke synkronisere. { $why }
 # En fil i biblioteket, med navnet den har der.
 core-sync-file-too-large = «{ $name }» er større enn tjeneren tar imot (høyst { $most } MB), og finnes ikke på de andre enhetene dine.
