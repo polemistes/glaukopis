@@ -23,9 +23,8 @@ use super::adjusting::{DESIGN, DRAWN, ORDER};
 use super::behind::Behind;
 use super::design::{Design, TEXT, step_of};
 use super::heads::Head;
-use super::settings::{Align, Begins, Edge, Edges, Look, Pad, Said, asked, edges, more, over, read};
+use super::settings::{Align, Begins, Edge, Edges, Look, Pad, Said, asked, edges, more, read};
 use super::shapes::{Around, Shape};
-use glaukopis_document::kinds::OwnKind;
 use glaukopis_document::{Document, Inline};
 
 /// The style that the text in a box is of, by its name, among what the box says of its letters.
@@ -812,15 +811,6 @@ impl BoxDesign {
 }
 
 impl Design {
-    /// All that is said of a paragraph of a kind in a box: running text is of the style that the box says it is, and
-    /// what the box says of its letters holds over that.
-    pub fn in_box(&self, of: &BoxDesign, kind: &str, own: &[OwnKind]) -> Said {
-        let style = of.text_style.as_deref().filter(|_| kind == TEXT).unwrap_or(kind);
-        let mut said = self.paragraph(style, 0, own);
-        over(&mut said, &of.style);
-        said
-    }
-
     /// The design of pages by a name, for a page at the left or at the
     /// right, with all that it is based on. What has no design of that name
     /// is as `text`.

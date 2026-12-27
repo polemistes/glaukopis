@@ -12,6 +12,9 @@ use crate::read::reading_tests::{printed as lines_of, read_in, read_whole};
 use crate::set::book::Book;
 use crate::set::feet_tests::note;
 use crate::set::flow::{Aside, Of, Stands};
+use crate::set::source::{Kind, Spot};
+use crate::tell::everything::known;
+use crate::tell::map::{Asked, LookTold, look};
 use crate::tell::map_tests::maps_are_right;
 use crate::tell::on_pages::Rule;
 use crate::tell::told::{Trouble, told as pages_told};
@@ -1037,4 +1040,163 @@ fn the_name_of_an_element_that_only_a_box_shows_is_printed_where_the_box_has_its
         let book = Book::new(read_whole(&all, &d, &nearer, STYLE, None), d);
         assert_eq!(in_box(&book.flow, &book.pages[0], "drawn-1").contains("Of b"), heading, "drawn");
     }
+}
+
+/// A header, the number of a page and a text in a box, each an element in *Boxes*, on pages whose boxes say of the text in
+/// them what `of_box` has, and what is said within elements. Gives back the document, its design and its pages.
+fn of_their_own(of_box: &Value, within: &[(&str, Value)]) -> (Document, Design, Book) {
+    let one = |id: &str, blocks: Vec<Block>| Section { blocks, ..beside(id, 1, 0) };
+    let boxes = Section { blocks: Vec::new(), ..beside("boxes", 0, 0) };
+    let shown = vec![
+        boxes,
+        one("head", vec![para(vec![field(Says::Title)])]),
+        one("folio", vec![para(vec![field(Says::Page)])]),
+        one("aside", vec![para(vec![text("One of two.")]), para(vec![text("The other.")])]),
+    ];
+    let all = Document { title: vec![text("The Sea")], ..with(vec![told("a", 1, 200)], shown) };
+    let of = |id: &str, more: Value| {
+        let mut said = json!({"style": of_box, "heading": false});
+        said.as_object_mut().unwrap().extend(more.as_object().cloned().unwrap());
+        element(id, said)
+    };
+    let d = design(json!({"pages": {"text": {"boxes": {
+        "head": of("head", json!({"top": -15, "same": true, "textStyle": "running"})),
+        "folio": of("folio", json!({"foot": -15, "same": true, "textStyle": "running"})),
+        "aside": of("aside", json!({"outer": -90, "width": 80, "top": 0, "height": 200})),
+    }}}}));
+    let within = within.iter().map(|(id, said)| ((*id).to_owned(), said.as_object().cloned().unwrap())).collect();
+    let nearer = Nearer { within, ..Nearer::default() };
+    let book = Book::new(read_whole(&all, &d, &nearer, STYLE, None), d.clone());
+    (all, d, book)
+}
+
+/// How the first paragraph of an element is, with where it is said.
+fn look_of(book: &Book, id: &str) -> LookTold {
+    let place = book.flow.read.items.iter().map(|item| &item.place).find(|place| place.element.as_deref() == Some(id));
+    let spot = Spot { place: place.unwrap().clone(), at: 0 };
+    let asked = Asked { kind: Kind::Text, style: String::new(), spot, letter: false, to: None, cell: None };
+    look(book, &asked).unwrap()
+}
+
+#[test]
+fn what_is_said_within_a_text_in_a_box_holds_over_what_the_box_says() {
+    let of_box = json!({"align": "middle", "size": 20});
+    let said = |within: &[(&str, Value)], id: &str, name: &str| {
+        look_of(&of_their_own(&of_box, within).2, id).look.get(name).cloned().unwrap_or_default()
+    };
+    let align = |within: &[(&str, Value)], id: &str| said(within, id, "align");
+    assert_eq!((align(&[], "head"), align(&[], "aside")), (json!("middle"), json!("middle")));
+    // As it is in the design, too, where that says it already of the style.
+    let left = json!({"styles/running/align": "start"});
+    assert_eq!(
+        (align(&[("head", left.clone())], "head"), align(&[("head", left)], "folio")),
+        (json!("start"), json!("middle"))
+    );
+    // What the texts stand in is nearer to them than their boxes, and the nearest of all holds.
+    let outer = || json!({"styles/running/align": "outer"});
+    let both = [("boxes", outer()), ("folio", json!({"styles/running/align": "end"}))];
+    assert_eq!((align(&both, "head"), align(&both, "folio")), (json!("outer"), json!("end")));
+    // But what is said there of another style than that of the paragraph is not of it, though that is based on it.
+    assert_eq!(align(&[("boxes", json!({"styles/text/align": "outer"}))], "head"), json!("middle"));
+    // More is so much more than what the box says, and a part a part of that; in one within another both.
+    let more = |by: f64| json!({"styles/text/size": {"by": by}});
+    assert_eq!(said(&[("aside", more(2.0))], "aside", "size"), json!(22.0));
+    assert_eq!(said(&[("boxes", more(1.0)), ("aside", more(2.0))], "aside", "size"), json!(23.0));
+    assert_eq!(said(&[("aside", json!({"styles/text/scale": 0.5}))], "aside", "size"), json!(10.0));
+    // Where the box says only how much more, both are of what it is without them, each once.
+    let (_, _, book) = of_their_own(&json!({"size": {"by": 3}}), &[("aside", more(2.0))]);
+    assert_eq!(look_of(&book, "aside").look["size"], 15.0);
+}
+
+/// All that can be said of a text can be said of one in a box, whatever that says of its text, by the element that it is,
+/// by the one over it and by the box: so nothing in the panel beside the pages does nothing there but what is told to.
+#[test]
+fn whatever_is_said_of_a_text_in_a_box_holds_within_it_and_over_it_and_of_the_box() {
+    let known = &known()["text"];
+    // Two things that can be said of each, which are not the same.
+    let two = |name: &str, usual: &Value| match (name, usual) {
+        ("tabs", _) => (json!([]), json!([{"at": 30.0}])),
+        ("forms", _) => (json!([]), json!(["ss01"])),
+        ("borderDash", _) => (json!([]), json!([2.0])),
+        ("language", _) => (json!("de"), json!("nb")),
+        ("behind" | "ground" | "border" | "borderTop" | "borderBottom" | "borderStart" | "borderEnd", _) => {
+            (json!("#123456"), json!("#654321"))
+        }
+        (_, Value::Null) => (json!(2.0), json!(3.0)),
+        (_, Value::Bool(is)) => (json!(is), json!(!is)),
+        (_, Value::Number(n)) => {
+            (json!(n), n.as_i64().map_or_else(|| json!(n.as_f64().unwrap() + 1.0), |n| json!(n + 1)))
+        }
+        _ => {
+            let options = known["options"][name].as_array();
+            let other = options.and_then(|all| all.iter().find(|one| *one != usual)).cloned();
+            (usual.clone(), other.unwrap_or_else(|| json!("x")))
+        }
+    };
+    let all: Vec<(&String, (Value, Value))> =
+        known["usual"].as_object().unwrap().iter().map(|(name, usual)| (name, two(name, usual))).collect();
+    let of_box = Value::Object(all.iter().map(|(name, (one, _))| ((*name).clone(), one.clone())).collect());
+    let usual = of_their_own(&of_box, &[]).2;
+    for id in ["head", "folio", "aside"] {
+        let before = look_of(&usual, id);
+        for (name, _) in &all {
+            let path = before.paths.get(*name).cloned().unwrap_or_default();
+            assert!(path.starts_with(&format!("pages/text/boxes/{id}/style/")), "{name} of {id}: {path}");
+        }
+        let own = before.path.as_deref().unwrap();
+        let within =
+            Value::Object(all.iter().map(|(name, (_, other))| (format!("{own}/{name}"), other.clone())).collect());
+        for place in [id, "boxes"] {
+            let after = look_of(&of_their_own(&of_box, &[(place, within.clone())]).2, id);
+            let nothing: Vec<&String> =
+                all.iter().map(|(name, _)| *name).filter(|name| after.look[*name] == before.look[*name]).collect();
+            // No page begins within a box, and that is told.
+            assert_eq!(nothing, ["begins"], "{id} within {place}");
+            assert_eq!(after.idle.iter().filter(|name| *name == "begins").count(), 1);
+        }
+    }
+}
+
+/// A page number that stands in the middle where a chapter opens, and at the outer side on the pages after that, is one
+/// text: what is said within it holds on all of them.
+#[test]
+fn what_is_said_within_a_text_that_several_boxes_have_holds_in_each_of_them() {
+    let folio = Section { blocks: vec![para(vec![field(Says::Page)])], ..beside("folio", 0, 0) };
+    let all = with(vec![told("a", 1, 900)], vec![folio]);
+    let number = |align: &str| {
+        json!({"boxes": {"number": element("folio", json!({
+            "foot": -15, "same": true, "textStyle": "running", "heading": false, "style": {"align": align}
+        }))}})
+    };
+    let d = design(json!({
+        "pages": {"text": number("outer"), "opening": number("middle")}, "levels": ["chapter"],
+        "uses": {"chapter": {"page": "opening", "then": ["text"]}}
+    }));
+    let read = |within: Value| {
+        let nearer = Nearer { within: serde_json::from_value(within).unwrap(), ..Nearer::default() };
+        read_whole(&all, &d, &nearer, STYLE, None)
+    };
+    let stands = |book: &Book| {
+        let look = |n: usize| {
+            let map = crate::tell::map::map(book, n);
+            let there = map.boxes.iter().find(|of| of.name == "number").unwrap();
+            let words = &there.things[0].lines.as_ref().unwrap()[0].words[0];
+            let share = (words.0 + words.1 / 2.0 - there.x) / there.width;
+            if share < 0.2 {
+                "left"
+            } else if share > 0.8 {
+                "right"
+            } else {
+                "middle"
+            }
+        };
+        (0..3).map(look).collect::<Vec<_>>()
+    };
+    let mut book = Book::new(read(json!({})), d.clone());
+    assert_eq!(stands(&book), ["middle", "left", "right"]);
+    let left = json!({"folio": {"styles/running/align": "start"}});
+    assert_eq!(stands(&Book::new(read(left.clone()), d.clone())), ["left"; 3]);
+    assert_eq!(stands(&Book::after(read(left.clone()), d.clone(), Some(&book))), ["left"; 3]);
+    book.follow(read(left));
+    assert_eq!(stands(&book), ["left"; 3]);
 }

@@ -113,6 +113,29 @@ fn a_head_says_what_is_written_in_its_element() {
     assert!(f.header.is_empty());
 }
 
+/// Where the box of a header has a look of its own, what the writer says within the header is nearer, as on the pages.
+#[test]
+fn a_head_stands_as_is_said_within_it_over_what_its_box_says() {
+    let design = laid_over(
+        &of_type("plain"),
+        &json!({"pages": {"text": {"boxes": {"head": {
+            "carries": {"element": "head"}, "same": true, "top": -40, "foot": null, "textStyle": "running",
+            "style": {"align": "middle", "size": 9}
+        }}}}}),
+    );
+    let design: Design = serde_json::from_value(design).unwrap();
+    let head = |within: Value| {
+        let blocks = vec![Block::paragraph(words("At the head"))];
+        let mut doc = Document { boxed: vec![Section { blocks, ..boxed("head", "") }], ..Document::default() };
+        let within = serde_json::from_value(json!({"head": within})).unwrap();
+        let f = Form::of(&mut doc, &design, &Nearer { within, ..Nearer::default() });
+        let sides = [&f.header.right.left, &f.header.right.center, &f.header.right.right].map(|side| side.len());
+        (sides, f.header.set.size)
+    };
+    assert_eq!(head(json!({})), ([0, 1, 0], 9.0));
+    assert_eq!(head(json!({"styles/running/align": "end", "styles/running/size": {"by": 1}})), ([0, 0, 1], 10.0));
+}
+
 /// How the pages are numbered, as the engine works it out by elements, is what the form is told: from the first, and
 /// where an element begins that has them numbered otherwise. Where the design says nothing of it, nothing is told.
 #[test]

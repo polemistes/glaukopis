@@ -28,6 +28,7 @@ import {
   placesOf,
   PT_PER,
   rounded,
+  withinOf,
   type Choice,
   type Dial,
   type Taken,
@@ -875,6 +876,7 @@ function dialFrom(setting: Setting, taken: Taken, about: About): Dial | null {
     ...(own ? { own } : {}),
     ...(ofText ? { ofText: names } : {}),
     paths: only === 'here' ? null : pathsOf(from, names),
+    ...withinOf(from, names),
     ...(only === 'whole' || ofWhole ? { whole: true } : {}),
     ...(given ? { choices: given } : {}),
     ...(per ? { per } : {}),
@@ -1073,6 +1075,7 @@ function lineSpaces({ there, told }: Taken): Dial | null {
     more: t('pages-looser'),
     here: ['spaces', 'whole'],
     paths: pathsOf(told, ['spaceMin', 'spaceBest', 'spaceMax']),
+    ...withinOf(told, ['spaceMin', 'spaceBest', 'spaceMax']),
   };
 }
 

@@ -891,6 +891,10 @@ fn tell_more(book: &Book, of: Of, told: &mut LookTold) {
     if let Of::Item(item) = of {
         let across = all_put(&book.pages).find(|at| at.put.of == of).and_then(|at| at.piece.space.across);
         told.idle = book.flow.idle(item, across);
+        // No page begins within a box.
+        if matches!(book.flow.read.items[item].lane, Lane::Box(_)) {
+            told.idle.push("begins".into());
+        }
     }
 }
 

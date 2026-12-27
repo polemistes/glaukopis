@@ -64,10 +64,11 @@ pub(super) fn settle(
         let typed = row[top].element.and_then(|id| nearer.types.get(id));
         let place = settled[top].over.map_or(0, |over| within.nth(over));
         let by = match typed {
-            Some(design) => within.add(design.clone()),
-            None => {
-                *known.entry(place).or_insert_with(|| within.add(without_levels(within.design(place).unwrap_or(whole))))
-            }
+            Some(design) => within.add(design.clone(), None),
+            None => *known.entry(place).or_insert_with(|| {
+                let own = without_levels(within.design(place).unwrap_or(whole));
+                within.add(own, Some(place))
+            }),
         };
         let usual = within.nth(top);
         within.hold(row, reach.clone(), by, whole, &nearer.within);

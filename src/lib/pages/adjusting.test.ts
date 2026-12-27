@@ -149,9 +149,15 @@ describe('what can be adjusted', () => {
     expect([size.value, size.paths]).toEqual([10.5, ['styles/text/size']]);
     expect([spacing.value, spacing.paths]).toEqual([14, ['styles/text/lineSpacing']]);
     const nearer = { ...told, paths: { size: 'pages/text/boxes/side/style/size' } };
-    expect(dialOf(onPage(textOf(), page(), nearer), 'size')!.paths).toEqual([
-      'pages/text/boxes/side/style/size',
-    ]);
+    const boxed = dialOf(onPage(textOf(), page(), nearer), 'size')!;
+    expect(boxed.paths).toEqual(['pages/text/boxes/side/style/size']);
+    // Within an element it is said of the style of the text, which holds over what the box says.
+    const at = (at: Place['at']) => namesAt(boxed, { at, element: tides, name: '' });
+    expect(at('within')).toEqual(['styles/text/size']);
+    expect(at('everywhere')).toEqual(['pages/text/boxes/side/style/size']);
+    const by = { ...told, paths: { size: 'styles/text-after-quote/size' } };
+    const after = dialOf(onPage(textOf(), page(), by), 'size')!;
+    expect(namesAt(after, { at: 'within', element: tides, name: '' })).toEqual(after.paths);
   });
 
   it('of an image is how wide it stands, where nobody has said how wide it is to be', () => {

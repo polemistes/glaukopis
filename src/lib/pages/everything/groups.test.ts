@@ -5,7 +5,15 @@ import { has } from '$lib/i18n';
 import { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
 import { cleanType } from '$lib/project/model/changing/held-types';
-import { fixed, placeFor, placesOf, type Dial, type Place, type Taken } from '../adjusting';
+import {
+  fixed,
+  namesAt,
+  placeFor,
+  placesOf,
+  type Dial,
+  type Place,
+  type Taken,
+} from '../adjusting';
 import { tableAt } from '../fixtures';
 import type { About } from '../told';
 import { thereOn, type Way } from '../ways';
@@ -389,6 +397,39 @@ describe('everything about one thing', () => {
     const short = taken(textOf(), told({ shortestLast: 2, size: 10 }));
     expect(dial(short, 'shortestLast').value).toBe(20);
     expect(saidAt(short, 'shortestLast', 30, here)[1]).toEqual({ shortestLast: 3 });
+  });
+
+  it('of a text in a box that has a look of its own is at each place said where it holds over that', () => {
+    const boxes = p.addChild(PROJECT, { title: 'Boxes', body: '' })!;
+    const folio = p.addChild(boxes, { title: 'Page number', body: '1' })!;
+    const words = thing({ place: { element: folio, steps }, style: 'running' });
+    const number = box([words], { name: 'number', carries: 'element', said: folio });
+    const text = Object.keys(pagesKnown.text.usual);
+    const byBox = (name: string) => `pages/text/boxes/number/style/${name}`;
+    const of = taken(
+      { ...textOf(words), box: { name: 'number', nth: 0 } },
+      told(
+        {},
+        { path: 'styles/running', paths: Object.fromEntries(text.map((n) => [n, byBox(n)])) },
+      ),
+      page({ boxes: [number] }),
+    );
+    expect(places(of).map(({ name }) => name)).toEqual([
+      'Only here',
+      'In “Page number”',
+      'In “Boxes”',
+      'All Header and footer',
+    ]);
+    // As the engine reads them: `whatever_is_said_of_a_text_in_a_box_holds_…` in `own_texts_tests.rs`.
+    const [, inIt, inBoxes, everywhere] = places(of);
+    const ofText = dials(of).filter(({ here, paths }) => here.length && paths);
+    expect(ofText.length).toBeGreaterThan(50);
+    for (const one of ofText) {
+      const names = namesOf(SETTINGS[one.id]);
+      expect(namesAt(one, inIt)).toEqual(names.map((name) => `styles/running/${name}`));
+      expect(namesAt(one, inBoxes)).toEqual(namesAt(one, inIt));
+      expect(namesAt(one, everywhere)).toEqual(names.map(byBox));
+    }
   });
 
   it('holds where it can be said, where that is not the place that is chosen', () => {

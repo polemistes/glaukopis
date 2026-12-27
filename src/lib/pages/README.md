@@ -285,6 +285,9 @@ cannot be said there, the nearest where it can is used (`placeFor`). Where anoth
 wider one alone, which has all that the other has (`isWider`); else it stays, and what is said next holds at the one that was chosen
 (`Adjusting.choose`).
 
+**Of a text in a box that says something of all text in it**, as that a page number is centred, *Every …* is said of the box, and
+*In “…”* of the style of the text, which is nearer to it and holds over what the box says (`withinOf`).
+
 A length is asked to be so much more than it would be, `{ by: 2 }`, or fixed as a number.
 
 **A box is on all pages of its design, or on some of them** (`boxes/on-pages.ts`): it *begins* on

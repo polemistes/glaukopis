@@ -8,14 +8,21 @@
 //! another has both. Where it says something of its pages, it has pages of its
 //! own, and begins one: but not where that is only their margins, which hold
 //! for its text where it stands, on the pages it stands on (`Sheet::insets`).
+//!
+//! What is said of a style there is nearer to a text than what a box says of
+//! all text in it ([`over_box`]).
 
 use std::collections::BTreeMap;
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::sync::Arc;
 
-use super::design::Design;
+use serde_json::Value;
+
+use super::design::{Design, TEXT, of_step};
 use super::order::Stretch;
-use super::settings::Said;
+use super::settings::{Look, Said, is_whole, length_of, over};
+use super::sheet::BoxDesign;
+use glaukopis_document::kinds::OwnKind;
 
 /// Where the changes of pages are in a design, and of which pages are used.
 const OF_PAGES: [&str; 2] = ["pages/", "uses/"];
@@ -37,12 +44,82 @@ fn makes_pages(path: &str) -> bool {
     !margin
 }
 
+/// What is said of styles within one element, each by its name.
+type OfStyles = BTreeMap<String, Said>;
+
+/// What of some changes is said of a style: `styles/text/size`.
+fn of_styles(changes: &Said) -> OfStyles {
+    let mut out = OfStyles::new();
+    for (path, value) in changes {
+        if let ["styles", style, name] = path.split('/').collect::<Vec<_>>().as_slice() {
+            out.entry(of_step(style)).or_default().insert(of_step(name), value.clone());
+        }
+    }
+    out
+}
+
 /// A design that holds within an element.
 #[derive(Debug)]
 pub struct Holds {
     pub design: Design,
     /// Tells it from every other.
     pub mark: u64,
+    /// What was said of styles in the elements that it is made of, the nearest last. It is in the design already.
+    of_styles: Vec<OfStyles>,
+}
+
+impl Holds {
+    fn of(design: Design, of_styles: Vec<OfStyles>) -> Arc<Holds> {
+        let mut h = DefaultHasher::new();
+        serde_json::to_string(&design).unwrap_or_default().hash(&mut h);
+        Arc::new(Holds { design, mark: h.finish(), of_styles })
+    }
+
+    /// A design with the changes of one more element laid on it. Gives back what of them could not be read too.
+    fn with(about: &Design, of_styles_about: &[OfStyles], changes: &Said) -> Option<(Arc<Holds>, Vec<String>)> {
+        let about = serde_json::to_value(about).unwrap_or_default();
+        let (design, left_out) = Design::changed(about, changes).ok()?;
+        let read = changes.iter().filter(|(path, _)| !left_out.contains(path));
+        let said = of_styles(&read.map(|(path, value)| (path.clone(), value.clone())).collect());
+        let mut all = of_styles_about.to_vec();
+        if !said.is_empty() {
+            all.push(said);
+        }
+        Some((Holds::of(design, all), left_out))
+    }
+}
+
+/// Lays over what a box says of all text in it what is said of the very styles that a paragraph there is of, within the
+/// elements that it stands in, the nearest last: that is nearer to it than the box. What the box says nothing of the
+/// paragraph has already; and also what is only so much more, or a part, of what it is laid over, where the box says no
+/// more than that itself. No page begins within a box, whatever is said.
+fn over_box(within: &[OfStyles], under: &mut Said, of_box: &Said, styles: &[&str]) {
+    let is_hidden = |name: &str, value: &Value| {
+        let mut by_box = of_box.iter().filter(|(other, _)| length_of(other) == length_of(name));
+        name != "begins" && by_box.any(|(other, there)| is_whole(name, value) || is_whole(other, there))
+    };
+    for said in within {
+        for said in styles.iter().filter_map(|style| said.get(*style)) {
+            let hidden = said.iter().filter(|(name, value)| is_hidden(name, value));
+            over(under, &hidden.map(|(name, value)| (name.clone(), value.clone())).collect());
+        }
+    }
+}
+
+impl Design {
+    /// How a paragraph of a kind looks in a box: running text is of the style that the box says it is, and what the box says
+    /// of its letters holds over that; and `within`, what is said within the element that it stands in, over both.
+    pub fn in_box(&self, of: &BoxDesign, kind: &str, own: &[OwnKind], within: Option<&Said>) -> Look {
+        let holds = within.and_then(|within| Some(Holds::with(self, &[], within)?.0));
+        let design = holds.as_ref().map_or(self, |holds| &holds.design);
+        let style = of.text_style.as_deref().filter(|_| kind == TEXT).unwrap_or(kind);
+        let mut said = design.paragraph(style, 0, own);
+        over(&mut said, &of.style);
+        if let Some(holds) = &holds {
+            over_box(&holds.of_styles, &mut said, &of.style, &[style]);
+        }
+        design.look(&said)
+    }
 }
 
 /// Which design holds in each element of a document.
@@ -72,11 +149,10 @@ impl Within {
             }
             let mut holds = open.last().map_or(0, |over| over.1);
             if let Some(changes) = stretch.element.and_then(|id| said.get(id)).filter(|changes| !changes.is_empty()) {
-                let about = serde_json::to_value(out.design(holds).unwrap_or(whole)).unwrap_or_default();
-                if let Ok((design, left_out)) = Design::changed(about, changes) {
-                    let mut h = DefaultHasher::new();
-                    serde_json::to_string(&design).unwrap_or_default().hash(&mut h);
-                    out.designs.push(Arc::new(Holds { design, mark: h.finish() }));
+                if let Some((with, left_out)) =
+                    Holds::with(out.design(holds).unwrap_or(whole), out.of_styles(holds), changes)
+                {
+                    out.designs.push(with);
                     out.left_out.extend(left_out);
                     holds = out.designs.len();
                 }
@@ -97,11 +173,11 @@ impl Within {
         }
     }
 
-    /// Takes in one more design, and gives back its number.
-    pub(super) fn add(&mut self, design: Design) -> usize {
-        let mut h = DefaultHasher::new();
-        serde_json::to_string(&design).unwrap_or_default().hash(&mut h);
-        self.designs.push(Arc::new(Holds { design, mark: h.finish() }));
+    /// Takes in one more design, and gives back its number. `made_of` is the number of the one that it was made of, in
+    /// whose elements it holds too, where it was made of any.
+    pub(super) fn add(&mut self, design: Design, made_of: Option<usize>) -> usize {
+        let of_styles = made_of.map_or(Vec::new(), |nth| self.of_styles(nth).to_vec());
+        self.designs.push(Holds::of(design, of_styles));
         self.designs.len()
     }
 
@@ -127,10 +203,11 @@ impl Within {
             }
             let mut holds = open.last().map_or(by, |over| over.1);
             if let Some(changes) = row[n].element.and_then(|id| said.get(id)).filter(|changes| !changes.is_empty()) {
-                let about = serde_json::to_value(self.design(holds).unwrap_or(whole)).unwrap_or_default();
                 // What could not be read was told of already.
-                if let Ok((design, _)) = Design::changed(about, changes) {
-                    holds = self.add(design);
+                let with = Holds::with(self.design(holds).unwrap_or(whole), self.of_styles(holds), changes);
+                if let Some((with, _)) = with {
+                    self.designs.push(with);
+                    holds = self.designs.len();
                 }
             }
             open.push((row[n].depth, holds));
@@ -141,6 +218,17 @@ impl Within {
     /// A design by its number; none for that of the document.
     pub fn design(&self, nth: usize) -> Option<&Design> {
         self.designs.get(nth.checked_sub(1)?).map(|holds| &holds.design)
+    }
+
+    /// What was said of styles in the elements that a design is made of, by its number, the nearest last.
+    fn of_styles(&self, nth: usize) -> &[OfStyles] {
+        nth.checked_sub(1).and_then(|nth| self.designs.get(nth)).map_or(&[], |holds| &holds.of_styles)
+    }
+
+    /// Lays what is said within the elements that a design holds in, by its number, over what a box says of all text in it
+    /// ([`over_box`]): of a paragraph of these styles.
+    pub(super) fn over_box(&self, nth: usize, under: &mut Said, of_box: &Said, styles: &[&str]) {
+        over_box(self.of_styles(nth), under, of_box, styles);
     }
 
     /// The number of the design that holds in an element.

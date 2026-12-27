@@ -1526,7 +1526,8 @@ several paragraphs it is of the one the cursor is in, and what you say **Only he
   heading** or **Every Text paragraph**. It is **All images**, **All tables** or **All equations** of those, and
   of a page **Every page of “Opening”**, those that have the same design, and **All pages**. A box has more to
   choose from (see *A box on many pages*). In a text that stands in a box of its own it is at first **In
-  “…”**, that text, until you choose more.
+  “…”**, that text, until you choose more. What you say of an element holds over what a document type says of the box that it
+  stands in, as that the page number is in the middle.
   What you have just adjusted goes along when you choose one that has more, as from **Only here** to **In “The
   tides”**. When you choose one that has less it stays, and what you adjust next holds there. What
   Glaukopis makes, as an entry in the contents, is adjusted in an element or everywhere, and not alone.

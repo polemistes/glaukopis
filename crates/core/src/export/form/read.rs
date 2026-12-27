@@ -23,6 +23,8 @@ const MARKS: [&str; 10] = ["em", "strong", "smallcaps", "underline", "strike", "
 struct Reading<'a> {
     design: &'a Design,
     own: &'a [OwnKind],
+    /// What is said within elements, by their ids: of a header, which is one that a box shows.
+    within: &'a BTreeMap<String, Said>,
     language: Option<&'a str>,
     told: &'a [Told],
     /// The images that boxes show on every page, for a file that can have them.
@@ -205,7 +207,8 @@ impl Reading<'_> {
             }
             let texts: Vec<_> = repeated(&of, &doc.boxed).collect();
             let Some((kind, _)) = texts.first() else { continue };
-            let look = self.design.look(&self.design.in_box(&of, kind, self.own));
+            let within = of.repeats().and_then(|id| self.within.get(id));
+            let look = self.design.in_box(&of, kind, self.own, within);
             let high = look.line_spacing * texts.len() as f64;
             let rect = of.place(&page, left, Some(high));
             let Some(at) = at_edge(&rect, &page) else { continue };
@@ -545,7 +548,7 @@ impl Form {
         let images = pictures.map(|folder| Repeated::read(doc, design, nearer, folder)).unwrap_or_default();
         name_all(doc);
         let (told, in_texts) = glaukopis_pages::told(doc, design, nearer);
-        let mut form = Form::told(doc, design, &told, in_texts.things, &images);
+        let mut form = Form::told(doc, design, nearer, &told, in_texts.things, &images);
         form.theres = settle(doc, design, &told, &images);
         form
     }
@@ -564,12 +567,13 @@ impl Form {
     fn told(
         doc: &Document,
         design: &Design,
+        nearer: &Nearer,
         told: &[Told],
         things: HashMap<String, Written>,
         images: &Repeated,
     ) -> Form {
         let language = doc.language.as_deref().map(str::trim).filter(|l| !l.is_empty());
-        let r = Reading { design, own: &doc.kinds, language, told, images };
+        let r = Reading { design, own: &doc.kinds, within: &nearer.within, language, told, images };
         let mut page = r.page();
         let first = told
             .first()

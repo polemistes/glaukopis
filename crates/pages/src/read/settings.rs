@@ -56,6 +56,16 @@ pub fn scale_of(length: &str) -> Option<&'static str> {
     SCALES.iter().find(|(name, _)| *name == length).map(|(_, scale)| *scale)
 }
 
+/// The length that a name says a part of (`scale` of `size`); of any other the name itself.
+pub fn length_of(name: &str) -> &str {
+    SCALES.iter().find(|(_, scale)| *scale == name).map_or(name, |(length, _)| length)
+}
+
+/// Whether what is said is all of what it comes to, and not how much more it is, or which part, of what it is laid over.
+pub fn is_whole(name: &str, value: &Value) -> bool {
+    length_of(name) == name && asked(value).is_none()
+}
+
 /// What one of the lengths that can be said as a part of another is where nothing is said.
 fn usual(length: &str) -> f64 {
     let look = Look::default();

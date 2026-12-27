@@ -385,6 +385,11 @@ One set is laid over another, the nearest last (`over` in `settings.rs`):
   what they would else be;
 - `@name` is a colour or a font of the design.
 
+What is nearer to a text holds. Over what its style says lies what is said for what it stands after; over that what its
+box says of all text in it (`style` of a box); over that what is said of its style within an element that it stands in, the
+nearest last (`over_box` in `within.rs`); and over all of it what was said by hand of the paragraph alone. So where a box says
+something, *everywhere* is said of the box (`nearer` in `map.rs`), and *within an element* of the style.
+
 A path says where something stands in it, `pages/text/boxes/number/foot`, with `~1`
 for a `/` within a name.
 

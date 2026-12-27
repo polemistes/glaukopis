@@ -953,7 +953,14 @@ impl<'a> Reader<'a> {
         if !after.is_empty() {
             self.design.words(&mut said, after, self.own);
         }
-        over(&mut said, &self.given[self.box_]);
+        let of_box = &self.given[self.box_];
+        over(&mut said, of_box);
+        if self.box_ > 0 {
+            let deeper = self.design.at_depth(style, depth);
+            let deeper = Some(&*deeper).filter(|deeper| *deeper != style);
+            let styles: Vec<&str> = [Some(style), deeper, Some(after)].into_iter().flatten().collect();
+            self.within.over_box(self.by, &mut said, of_box, &styles);
+        }
         if let Some(language) = self.language {
             said.entry("language").or_insert_with(|| language.into());
         }

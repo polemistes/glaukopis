@@ -2,10 +2,12 @@
 // a box of its own it is that text at first; what was just set goes along to more, and stays as less is chosen; a header drawn
 // on a page that was added is on that and all that follow, whatever their design, and no page comes of it; the title at the
 // head of the left pages and the chapter's name at that of the right ones, made by hand in a plain document, and no page has
-// both; a number at the far side of a box lets go of its width; and several boxes have the settings of one, where one number
-// has them stand in line. Screenshots in e2e/output/reach-<what>.png.
+// both; a number at the far side of a box lets go of its width; several boxes have the settings of one, where one number
+// has them stand in line; and what is said within a header, a page number or a text in a box is nearer to it than what its box
+// says, so that every row does something at every place. Screenshots in e2e/output/reach-<what>.png.
 //
 //     node e2e/reach.mjs
+//     GLAUKOPIS_ROWS=all node e2e/reach.mjs     the rows of all groups, and not only those that are asked for most: ten minutes more
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -238,10 +240,88 @@ try {
   const wanted = were.map((one) => (one.of !== right.of || !one.heads.length ? one : { ...one, heads: one.page % 2 ? [] : [{ name: 'head' }, { name: 'head-left' }] }));
   check('said in one chapter, it is of the pages of that alone', names_(then).join(' ') === names_(wanted).join(' ') && names_(then).join() !== names_(were).join(), names_(then).join(' '));
   await undo();
+
+  // ==== the number of a page, whose box says where it stands ====
+  const folios = async () => (await thingsOn(app)).filter((one) => one.box === 'number' && one.lines);
+  /** Where the number stands in its box on each page: at the left, in the middle, at the right. */
+  const stand = async () => {
+    const boxes = (await maps(app)).map((map) => map.boxes.find((box) => box.name === 'number')).filter((box) => box?.things.length);
+    return boxes.map((box) => {
+      const [x, width] = box.things[0].lines[0].words[0];
+      const [before, after] = [x - box.x, box.x + box.width - x - width];
+      return Math.abs(before - after) < 1 ? 'middle' : before < after ? 'left' : 'right';
+    });
+  };
+  await toPage(right.page);
+  const folio = (await folios()).find((one) => one.page === right.page);
+  await clickInto(app, await at(right.page, folio.x + folio.width - 3, folio.y + folio.height / 2));
+  now = await until('the number to be taken', async () => ((await takenNow(app))?.is === 'thing' ? takenNow(app) : null));
+  check('of the number of a page it is that text at first', now.holds === 'In “Page number”', says(now));
+  const first = (await stand()).join();
+  check('it stands at the outer side, and in the middle where a chapter opens', ['left', 'middle', 'right'].every((is) => first.includes(is)), first);
+  for (const [chosen, is] of [['Left', 'left'], ['Centred', 'middle']]) {
+    await remade(app, () => app.panel.choose('align', chosen));
+    const now = await stand();
+    check(`${chosen}, said within it, holds over what the box says of it on each page`, now.length > 6 && now.every((one) => one === is) && (await app.panel.value('align')) === chosen, now.join());
+  }
+  await app.screenshot('reach-10-page-number.png');
+  await undo();
+  await undo();
+  check('and undone it stands as it did', (await stand()).join() === first, (await stand()).join());
+
+  // ==== every row does something at every place, whatever the box says of its text ====
+  /** Another thing said in a row, by its own field: a number one step more, a switch turned, another of its choices. Nothing where it is grey. */
+  const turnRow = (id) =>
+    app.exec(
+      `const row = document.querySelector('[data-panel-of] [data-setting="' + arguments[0] + '"]');
+       if (!row || row.dataset.idle) return false;
+       const more = row.querySelector('.field [data-more]'), radios = [...row.querySelectorAll('[role=radio]')];
+       const select = row.querySelector('.field select'), check = row.querySelector('.field input[type=checkbox]');
+       if (more && !more.disabled) more.click();
+       else if (check) check.click();
+       else if (radios.length) radios[(radios.findIndex((r) => r.getAttribute('aria-checked') === 'true') + 1) % radios.length].click();
+       else if (select) {
+         const others = [...select.options].filter((o) => !o.selected && !o.disabled);
+         select.value = others.at(-1).value;
+         select.dispatchEvent(new Event('change', { bubbles: true }));
+       } else return false;
+       return true;`,
+      id,
+    );
+  const nothing = [];
+  let tried = 0;
+  for (const [what, name] of [['the header', 'head'], ['the page number', 'number']]) {
+    await letGo(app).catch(() => {});
+    await toPage(right.page);
+    const box = (await maps(app, [right.page]))[0].boxes.find((one) => one.name === name);
+    const [thing] = box.things;
+    await clickInto(app, await at(right.page, thing.x + thing.width / 2, thing.y + thing.height / 2));
+    await until(what, async () => (await takenNow(app))?.is === 'thing');
+    if (process.env.GLAUKOPIS_ROWS === 'all')
+      for (const head of await app.exec(`return [...document.querySelectorAll('[data-panel-of] [data-group-head]')].map((h) => h.dataset.groupHead)`)) await app.panel.group(head);
+    for (const place of await app.panel.places()) {
+      await app.panel.applies(place);
+      await sleep(300);
+      for (const { id } of (await app.panel.whole()).rows) {
+        const before = await app.panel.value(id);
+        if (!(await turnRow(id))) continue;
+        tried++;
+        await sleep(700);
+        await drawn(app);
+        const then = await app.panel.value(id);
+        if (then === before) nothing.push(`${id} of ${what}, ${place}: ${then}`);
+        await app.exec(`${scroller}.focus()`);
+        await app.keys(['Control', 'z']);
+        await sleep(350);
+      }
+    }
+  }
+  check('every row of a header and a page number does something at every place', tried > 30 && !nothing.length, `${tried} tried; ${nothing.join('; ')}`);
+
   await toPage(right.page);
   await letGo(app).catch(() => {});
   await takeBox(right.page, 'head');
-  await app.screenshot('reach-10-in-one-chapter.png');
+  await app.screenshot('reach-11-in-one-chapter.png');
   // The panel as narrow as it goes, with a long name in the row.
   const line = await app.exec(`const r = document.querySelector('[data-panel-of]').getBoundingClientRect(); return { x: Math.round(r.left) - 1, y: Math.round(r.top + r.height / 2) }`);
   await pointer(app, [{ type: 'pointerMove', origin: 'viewport', ...line }, { type: 'pointerDown', button: 0 }, ...[40, 90, 160].map((by) => ({ type: 'pointerMove', origin: 'viewport', x: line.x + by, y: line.y, duration: 60 })), { type: 'pointerUp', button: 0 }]);
@@ -249,7 +329,7 @@ try {
   await sleep(500);
   const cut = await app.exec(`const p = document.querySelector('[data-panel-of]'); return p.querySelector('.body').scrollWidth - p.querySelector('.body').clientWidth`);
   check('nothing stands past the side of a narrow panel', cut <= 1, String(cut));
-  await app.screenshot('reach-11-narrow.png');
+  await app.screenshot('reach-12-narrow.png');
 } catch (err) {
   check('the script ran to its end', false, String(err.stack ?? err).slice(0, 1200));
   await app.screenshot('reach-failed.png').catch(() => {});

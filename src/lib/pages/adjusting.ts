@@ -147,6 +147,8 @@ export interface Dial {
   off?: boolean;
   /** Where the design says it, each by its path; nothing where it is said at its place alone. */
   paths: readonly string[] | null;
+  /** The same where it is said within an element, where that is another place ({@link withinOf}). */
+  within?: readonly string[];
 }
 
 /** Whether a thing is the name of an element. */
@@ -299,6 +301,20 @@ export const pathOf = (told: Taken['told'], name: string): string | undefined =>
 export function pathsOf(told: Taken['told'], names: readonly string[]): string[] | null {
   const all = names.map((name) => pathOf(told, name));
   return all.every((path) => path !== undefined) ? all : null;
+}
+
+/** What a box says of all text in it. */
+const BY_BOX = /^pages\/[^/]+(\/left)?\/boxes\/[^/]+\/style\//;
+/**
+ * Where the same is said within an element, where that is another place: of a text in a box that says it of all text in
+ * it, by the style of that text, which is nearer to it than the box.
+ */
+export function withinOf(told: Taken['told'], names: readonly string[]): { within?: string[] } {
+  const paths = pathsOf(told, names);
+  if (told?.path === undefined || !paths?.some((path) => BY_BOX.test(path))) return {};
+  return {
+    within: paths.map((path, i) => (BY_BOX.test(path) ? `${told.path}/${names[i]}` : path)),
+  };
 }
 
 // ---- what can have a caption ----
@@ -741,7 +757,8 @@ export function namesAt(dial: Dial, place: Place): readonly string[] {
     return paths.every((path) => path.startsWith('styles/'))
       ? paths.map((path) => path.replace(/^styles\/[^/]+/, of!))
       : [];
-  if (place.at === 'within' || !paths.every((path) => path.startsWith('pages/'))) return paths;
+  if (place.at === 'within') return dial.within ?? paths;
+  if (!paths.every((path) => path.startsWith('pages/'))) return paths;
   // Of these pages alone it can always be said; of all, only where no nearer design says it.
   if (of) return paths.map((path) => path.replace(/^pages\/[^/]+\//, `pages/${asStep(of)}/`));
   return paths.every((path) => path.startsWith(OF_TEXT)) ? paths : [];

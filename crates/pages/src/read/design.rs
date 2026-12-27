@@ -907,13 +907,18 @@ pub fn step_of(name: &str) -> String {
     name.replace('~', "~0").replace('/', "~1")
 }
 
+/// The name that a step of a path says ([`step_of`]).
+pub(super) fn of_step(step: &str) -> String {
+    step.replace("~1", "/").replace("~0", "~")
+}
+
 /// Puts a value at a path, with what is not there yet on the way to it: what
 /// was asked to be more is so much more than what is there, and a size that is
 /// fixed is that, and no part of another. Says whether it could: not where
 /// there is something else on the way.
 fn put_at(of: &mut Value, path: &str, value: &Value) -> bool {
     let mut at = of;
-    let mut names = path.split('/').map(|name| name.replace("~1", "/").replace("~0", "~")).peekable();
+    let mut names = path.split('/').map(of_step).peekable();
     while let Some(name) = names.next() {
         let Value::Object(there) = at else { return false };
         if names.peek().is_none() {
