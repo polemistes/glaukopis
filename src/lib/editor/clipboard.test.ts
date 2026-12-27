@@ -418,7 +418,7 @@ describe('a citation selected alone', () => {
       .descendants((n) => {
         if (n.type.name === 'citation') found.push(n.attrs);
       });
-    expect(found).toEqual([said]);
+    expect(found).toEqual([{ ...said, marks: null }]);
   });
 });
 

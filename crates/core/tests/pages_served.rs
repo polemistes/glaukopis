@@ -293,7 +293,7 @@ fn the_pages_that_were_there_stay_where_new_ones_cannot_be_made() {
     assert_eq!(stopped.unwrap_err().kind(), "stopped");
     // A citation, and no program to ask of it.
     let item = CiteItem { id: "r1".into(), ..Default::default() };
-    let cited = Inline::Citation { items: vec![item], mode: CiteMode::Normal };
+    let cited = Inline::cites(vec![item], CiteMode::Normal);
     wanted.document.sections[0].blocks.push(Block::paragraph(vec![cited]));
     wanted.document.references.push(glaukopis_core::document::CarriedReference {
         id: "r1".into(),
@@ -503,9 +503,8 @@ fn an_anonymized_document_names_nobody_on_its_pages_nor_in_its_pdf() {
 
 /// A paragraph with the inline numbers given, each before some words.
 fn numbered(labels: &[&str]) -> Block {
-    let content = labels
-        .iter()
-        .flat_map(|label| [Inline::RefMark { label: (*label).into() }, text("Some words that the number stands at. ")]);
+    let content =
+        labels.iter().flat_map(|label| [Inline::refmark(*label), text("Some words that the number stands at. ")]);
     Block::paragraph(content.collect())
 }
 

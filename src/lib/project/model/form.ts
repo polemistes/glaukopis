@@ -38,7 +38,8 @@ import * as Y from 'yjs';
  * The fifth came with captions that are paragraphs: a table without what was said
  * of it in it, and a row that has them among its things. The sixth came with words
  * that are made a target. The seventh came with images in the cells of a table,
- * with what a list has for a caption, with words that go with a field, and with the marks of a cross-reference.
+ * with what a list has for a caption, with words that go with a field, and with the marks of what stands
+ * among the words and is none: a cross-reference, a citation, a formula, an inline number.
  *
  * The core has the same number in two places, `FORMAT` in `projectfile.rs` and
  * `FORM` in `sync/mod.rs`, and both are raised with it.

@@ -355,8 +355,7 @@ export function insertCitation(items: CiteItem[], mode: CiteMode = 'normal'): Co
     if (!$from.parent.canReplaceWith($from.index(), $from.index(), type)) return false;
     if (dispatch) {
       const node = type.create({ items, mode });
-      const tr = state.tr.replaceSelectionWith(node, false);
-      dispatch(tr.scrollIntoView());
+      dispatch(state.tr.replaceSelectionWith(node).scrollIntoView());
     }
     return true;
   });
@@ -369,7 +368,7 @@ export function updateCitation(pos: number, items: CiteItem[], mode: CiteMode): 
     if (!node || node.type.name !== 'citation') return false;
     if (dispatch) {
       const tr = items.length
-        ? state.tr.setNodeMarkup(pos, undefined, { items, mode })
+        ? state.tr.setNodeMarkup(pos, undefined, { ...node.attrs, items, mode })
         : state.tr.delete(pos, pos + node.nodeSize);
       dispatch(tr);
     }
@@ -465,7 +464,7 @@ export const insertMath = inParagraph((state, dispatch) => {
   if (!$from.parent.canReplaceWith($from.index(), $to.index(), type)) return false;
   if (dispatch) {
     const tex = empty ? '' : state.doc.textBetween($from.pos, $to.pos, ' ').trim();
-    const tr = state.tr.replaceSelectionWith(type.create({ tex }), false);
+    const tr = state.tr.replaceSelectionWith(type.create({ tex }));
     const at = tr.mapping.map($from.pos, -1);
     // Left selected, which opens it.
     if (tr.doc.nodeAt(at)?.type === type) tr.setSelection(NodeSelection.create(tr.doc, at));

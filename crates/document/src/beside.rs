@@ -525,6 +525,7 @@ mod tests {
         let named = Inline::Citation {
             items: vec![super::super::CiteItem { id: "nagy1979".into(), ..Default::default() }],
             mode: CiteMode::Intext,
+            marks: Default::default(),
         };
         assert_eq!(placed(vec![text("As "), named, text(" says.")], true), "As [c] says.");
         // After a note.

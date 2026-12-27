@@ -213,13 +213,13 @@ fn a_name_in_a_contents_has_its_marks_and_no_notes() {
             text("On the "),
             marked("Iliad", &["em"]),
             note(vec![text("Not here.")]),
-            Inline::RefMark { label: "a".into() },
+            Inline::refmark("a"),
             text(","),
             Inline::Break,
             text("and after"),
         ],
     );
-    name(&mut doc, 1, vec![text("Where "), Inline::Math { tex: "x".into() }]);
+    name(&mut doc, 1, vec![text("Where "), Inline::math("x")]);
     let shown = |entry: Value, more: Value| {
         let mut design = with(json!({"styles": {"heading-1": {"sign": "Chapter 1:", "numbered": true}}}));
         super::reading_tests::over(&mut design, json!({"styles": {"contents": {"entry": entry}}, "parts": more}));
@@ -720,7 +720,7 @@ fn a_work_that_the_style_sets_in_lines_of_its_own_is_in_lines() {
     let mut doc = cited();
     let several = |id: &str| glaukopis_document::CiteItem { id: id.into(), ..Default::default() };
     let items = vec![several("r1"), several("r3")];
-    doc.sections[4].blocks = vec![para(vec![Inline::Citation { items, mode: Default::default() }])];
+    doc.sections[4].blocks = vec![para(vec![Inline::cites(items, Default::default())])];
     let read = read_in(&doc, &Design::plain(), "american-anthropological-association");
     let works = lines(&read, "Of all");
     assert_eq!(works[0], "reference| Dodds, E. R.\n1951 Greeks.");

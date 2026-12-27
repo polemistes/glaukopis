@@ -11,7 +11,7 @@ fn text(s: &str) -> Inline {
 }
 
 fn cite(items: Vec<CiteItem>, mode: CiteMode) -> Block {
-    Block::paragraph(vec![Inline::Citation { items, mode }])
+    Block::paragraph(vec![Inline::cites(items, mode)])
 }
 
 fn item(id: &str) -> CiteItem {
@@ -41,7 +41,7 @@ pub fn document(references: &[CarriedReference], language: Option<&str>) -> Docu
             blocks.push(cite(vec![item(at(1)), item(at(2))], CiteMode::Normal));
         }
         blocks.push(Block::paragraph(vec![
-            Inline::Citation { items: vec![item(at(ids.len().min(3) - 1))], mode: CiteMode::Intext },
+            Inline::cites(vec![item(at(ids.len().min(3) - 1))], CiteMode::Intext),
             text(&format!(" {}", term(language, "document-sample-argues"))),
         ]));
         // The rest, so that the bibliography shows every kind of work given.

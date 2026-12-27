@@ -127,7 +127,7 @@ fn chars_of(words: &[Inline]) -> usize {
         .iter()
         .map(|i| match i {
             Inline::Text { text, .. } => text.chars().count(),
-            Inline::Math { tex } => tex.chars().count(),
+            Inline::Math { tex, .. } => tex.chars().count(),
             _ => 0,
         })
         .sum()
@@ -146,7 +146,7 @@ fn code_text(content: &[Inline]) -> String {
         match i {
             Inline::Text { text, .. } => out.push_str(text),
             Inline::Break => out.push('\n'),
-            Inline::Math { tex } => out.push_str(tex),
+            Inline::Math { tex, .. } => out.push_str(tex),
             _ => {}
         }
     }

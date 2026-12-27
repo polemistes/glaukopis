@@ -800,7 +800,7 @@ fn the_shape_of_a_file_is_found() {
                 Block::Paragraph { content, .. } => content.clone(),
                 _ => Vec::new(),
             })
-            .filter_map(|i| if let Inline::RefMark { label } = i { Some(label) } else { None })
+            .filter_map(|i| if let Inline::RefMark { label, .. } = i { Some(label) } else { None })
             .collect()
     };
     assert_eq!(page_marks(&imported.sections), ["1", "2", "3", "4"]);
@@ -901,7 +901,7 @@ fn the_structure_of_a_file_with_an_outline() {
             .iter()
             .map(|i| match i {
                 Inline::Text { text, .. } => text.clone(),
-                Inline::RefMark { label } => format!("[{label}]"),
+                Inline::RefMark { label, .. } => format!("[{label}]"),
                 _ => String::new(),
             })
             .collect()

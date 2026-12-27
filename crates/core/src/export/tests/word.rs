@@ -173,7 +173,7 @@ fn whole(s: &Setup, of: &str) -> Request {
         text(", some "),
         marked("code", &["code"]),
         text(", a formula "),
-        Inline::Math { tex: "\\frac{x_i}{2} \\leq \\alpha".into() },
+        Inline::math("\\frac{x_i}{2} \\leq \\alpha"),
         text(" and a note"),
         note("The first of the notes, with enough words in it that it must go on to another line of the page where it stands at the foot."),
         text(". More of it, "),
@@ -305,7 +305,7 @@ fn the_lines_are_as_far_apart_as_the_design_says_and_higher_where_something_high
     let mut r = request("chicago-author-date");
     // Some text with room for its letters, and a quotation set too close for them.
     r.says(json!({"styles": {"text": {"size": 11, "lineSpacing": 14.5}, "quote": {"size": 11, "lineSpacing": 12}}}));
-    let formula = Inline::Math { tex: "\\frac{a}{b}".into() };
+    let formula = Inline::math("\\frac{a}{b}");
     r.document.sections[1].blocks.push(kind("quote", vec![text("As high as "), formula.clone()]));
     r.document.sections[1].blocks.push(Block::paragraph(vec![text("And so here: "), formula]));
     let m = made(&s, &r, "lines");

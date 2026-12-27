@@ -249,7 +249,7 @@ impl<'a> Reader<'a> {
         for inline in name {
             match inline {
                 Inline::Text { text, .. } => said.push_str(text),
-                Inline::Math { tex } => said.push_str(tex),
+                Inline::Math { tex, .. } => said.push_str(tex),
                 Inline::Break => said.push(' '),
                 _ => {}
             }
@@ -785,7 +785,7 @@ fn said_of(words: &[Inline]) -> String {
     for inline in words {
         match inline {
             Inline::Text { text, .. } => out.push_str(text),
-            Inline::Math { tex } => out.push_str(tex),
+            Inline::Math { tex, .. } => out.push_str(tex),
             _ => out.push(' '),
         }
     }

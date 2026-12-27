@@ -489,13 +489,13 @@ impl Converter<'_> {
                         out.push(json!({"t": "Space"}));
                     }
                 }
-                Inline::Citation { items, mode } => match self.citation(items, *mode) {
-                    Some(c) => out.push(c),
+                Inline::Citation { items, mode, marks } => match self.citation(items, *mode) {
+                    Some(c) => out.extend(self.cited(c, marks)),
                     None => out.push(json!({"t": "Strong", "c": [{"t": "Str", "c": crate::document::term(self.language, "document-reference-not-found")}]})),
                 },
-                Inline::Math { tex } => {
+                Inline::Math { tex, marks } => {
                     if !tex.trim().is_empty() {
-                        out.push(json!({"t": "Math", "c": [{"t": "InlineMath"}, self.formula(tex.trim())]}));
+                        out.extend(self.marked_formula(tex.trim(), marks));
                     }
                 }
                 Inline::CrossRef { target, form, marks } => out.extend(self.wrap(self.pointer(target, *form), marks)),
@@ -513,14 +513,25 @@ impl Converter<'_> {
                     }
                 }
                 Inline::Break => out.push(json!({"t": "LineBreak"})),
-                Inline::RefMark { label } => self.refmark(label.trim(), &mut out),
+                Inline::RefMark { label, marks } => {
+                    let mut mark = Vec::new();
+                    self.refmark(label.trim(), &mut mark);
+                    if !mark.is_empty() {
+                        out.extend(self.wrap(mark, marks));
+                    }
+                }
                 // What is said of a line stands beside it, where the paragraph is written.
                 Inline::LineMark { .. } => {}
                 // Not written yet (`docs/plans/the-rest-of-the-program.md`).
                 Inline::Field { .. } => {}
             }
         }
-        out
+        if self.is_markdown() { joined(out) } else { out }
+    }
+
+    /// Whether it is for Markdown, which has the words, and of how they are set only what its own signs say.
+    fn is_markdown(&self) -> bool {
+        self.extras.flavour == Flavour::Plain && !self.extras.classes
     }
 
     /// A reference mark, raised: in Word and Writer in a
@@ -1104,6 +1115,44 @@ impl Converter<'_> {
         self.grounded(current, marks)
     }
 
+    /// A citation with the marks of the words about it.
+    fn cited(&self, citation: Value, marks: &std::collections::BTreeMap<String, Value>) -> Vec<Value> {
+        let is = |name: &str| marks.get(name) == Some(&Value::Bool(true));
+        let latex = self.extras.flavour == Flavour::Latex;
+        let cited = match latex {
+            // In italics it is told apart, for the filter that sets the titles in it upright.
+            false if is("em") && !self.is_markdown() => {
+                vec![json!({"t": "Span", "c": [["", ["gk-cited"], []], [citation]]})]
+            }
+            // What draws a line under words, or through them, takes it as a whole or not at all.
+            true if is("underline") || is("strike") || is("em") && self.extras.form.text.underlined => {
+                within("latex", "\\mbox{".into(), vec![citation], "}")
+            }
+            _ => vec![citation],
+        };
+        self.wrap(cited, &without_code(marks))
+    }
+
+    /// A formula with the marks of the words about it. Word and Writer take nothing from the words, and LaTeX no bold:
+    /// what it can have of them the formula says itself.
+    fn marked_formula(&self, tex: &str, marks: &std::collections::BTreeMap<String, Value>) -> Vec<Value> {
+        let is = |name: &str| marks.get(name) == Some(&Value::Bool(true));
+        let mut tex = self.formula(tex).into_owned();
+        if matches!(self.extras.flavour, Flavour::Docx | Flavour::Odt) {
+            for (name, command) in [("strong", "boldsymbol"), ("underline", "underline")] {
+                if is(name) {
+                    tex = format!("\\{command}{{{tex}}}");
+                }
+            }
+        }
+        let made = self.wrap(vec![json!({"t": "Math", "c": [{"t": "InlineMath"}, tex]})], &without_code(marks));
+        if is("strong") && self.extras.flavour == Flavour::Latex {
+            within("latex", "{\\boldmath ".into(), made, "}")
+        } else {
+            made
+        }
+    }
+
     /// Words in a font or a colour of their own, as their kind says: in LaTeX
     /// about the words; a page of the web and a book for e-readers have it by
     /// the kind's class, Word and Writer by its style.
@@ -1138,6 +1187,30 @@ impl Converter<'_> {
             Flavour::Plain => current,
         }
     }
+}
+
+/// What stands right beside each other in the same marks as one: Markdown has the same sign for where italics begin
+/// and end, and `*a**b*` is not two words in italics.
+fn joined(list: Vec<Value>) -> Vec<Value> {
+    let mut out: Vec<Value> = Vec::with_capacity(list.len());
+    for mut node in list {
+        let is_marked =
+            matches!(node["t"].as_str(), Some("Emph" | "Strong" | "Strikeout" | "Superscript" | "Subscript"));
+        match out.last_mut() {
+            Some(last) if is_marked && last["t"] == node["t"] => {
+                let both = [last["c"].take(), node["c"].take()];
+                last["c"] =
+                    joined(both.into_iter().flat_map(|c| c.as_array().cloned().unwrap_or_default()).collect()).into();
+            }
+            _ => out.push(node),
+        }
+    }
+    out
+}
+
+/// The marks of what is not words: as code only its letters would be left.
+fn without_code(marks: &std::collections::BTreeMap<String, Value>) -> std::collections::BTreeMap<String, Value> {
+    marks.iter().filter(|(name, _)| *name != "code").map(|(name, value)| (name.clone(), value.clone())).collect()
 }
 
 /// Inlines between two pieces that are written as they are.
@@ -1222,6 +1295,7 @@ mod tests {
         let cited = [Inline::Citation {
             items: vec![CiteItem { id: "gone".into(), ..Default::default() }],
             mode: CiteMode::Normal,
+            marks: Default::default(),
         }];
         let said = |language: Option<&str>| {
             let c = Converter { language, ..converter(&keys) };
@@ -1289,7 +1363,7 @@ mod tests {
     fn reference_marks_are_set_as_the_format_says() {
         let keys = HashMap::new();
         let mut c = converter(&keys);
-        let mark = |label: &str| Inline::RefMark { label: label.into() };
+        let mark = |label: &str| Inline::refmark(label);
         let line = [text("earth. "), mark("2"), text("And"), mark(" ")];
         // Raised, in a span that a page of the web or an e-book can style.
         assert_eq!(

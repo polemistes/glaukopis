@@ -153,7 +153,7 @@ fn whole(s: &Setup, design: &str) -> Request {
                 verse.numbered(Numbering::Counted, Some(2), None).counting_from("1"),
                 para(vec![
                     text("After the verse, where "),
-                    Inline::Math { tex: "x_i \\leq \\frac{\\alpha}{2}".into() },
+                    Inline::math("x_i \\leq \\frac{\\alpha}{2}"),
                     text(" holds in a line. "),
                     text(LONG),
                 ]),

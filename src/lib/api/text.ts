@@ -38,6 +38,8 @@ export interface InlineCitation {
   kind: 'citation';
   items: CiteItem[];
   mode: CiteMode;
+  /** The marks it has, as words have them. */
+  marks?: InlineText['marks'];
 }
 
 export interface InlineFootnote {
@@ -55,6 +57,8 @@ export interface InlineBreak {
 export interface InlineMath {
   kind: 'math';
   tex: string;
+  /** The marks it has, as words have them. */
+  marks?: InlineText['marks'];
 }
 
 /** How words point to what they point to: as it is called, by its number alone, by its name, or by the number of the page it stands on. */
@@ -80,6 +84,8 @@ export interface InlineCrossRef {
 export interface InlineRefMark {
   kind: 'refmark';
   label: string;
+  /** The marks it has, as words have them. */
+  marks?: InlineText['marks'];
 }
 
 /** What a field says: `Says` in `crates/document/`, which tells what each is. */

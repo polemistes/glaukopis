@@ -258,11 +258,7 @@ fn with_figures(s: &Setup) -> Request {
     let mut said = counted("Figure", "The shield, as ");
     said.extend([cite_of("r2"), text(" has it")]);
     blocks.extend(loose(vec![captioned(shield, said)]));
-    blocks.push(Block::paragraph(vec![
-        text("Where "),
-        Inline::Math { tex: "x_i \\leq \\alpha".into() },
-        text(" holds:"),
-    ]));
+    blocks.push(Block::paragraph(vec![text("Where "), Inline::math("x_i \\leq \\alpha"), text(" holds:")]));
     let equation = |id: &str, tex: &str| Block::Equation { align: None, id: id.into(), tex: tex.into() };
     let number = || vec![text("("), count("", "1"), text(")")];
     blocks.extend(loose(vec![
@@ -298,6 +294,7 @@ fn cite_of(id: &str) -> Inline {
     Inline::Citation {
         items: vec![crate::document::CiteItem { id: id.into(), ..Default::default() }],
         mode: Default::default(),
+        marks: Default::default(),
     }
 }
 

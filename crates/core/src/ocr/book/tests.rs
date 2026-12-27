@@ -463,7 +463,7 @@ fn a_text_that_cannot_be_set_is_left_out_and_counted_among_the_items() {
     let with_formula = |name: &str, tex: &str| {
         Item::Text(Text {
             name: name.into(),
-            blocks: vec![Block::paragraph(vec![fixtures::text("Some words."), Inline::Math { tex: tex.into() }])],
+            blocks: vec![Block::paragraph(vec![fixtures::text("Some words."), Inline::math(tex)])],
         })
     };
     let items = [with_formula("One", "l_{eft} + o_{ut}"), Item::Image(image), with_formula("Two", "o_{ut} + l_{eft}")];

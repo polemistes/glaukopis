@@ -368,6 +368,10 @@ const kinds: Block[] = [
     t('see ', { em: true }),
     { kind: 'crossref', target: 'hull', form: 'number', marks: { em: true, strong: true } },
     t(' in italics', { em: true }),
+    t(', '),
+    { kind: 'math', tex: 'a^2', marks: { strong: true } },
+    t(' and ', { underline: true }),
+    { kind: 'refmark', label: '3:16', marks: { underline: true, strike: true } },
     t('.'),
   ]),
   p([

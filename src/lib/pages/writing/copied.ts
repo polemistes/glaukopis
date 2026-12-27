@@ -76,7 +76,7 @@ function grouped(stretches: readonly Stretch[]): Stretch[][] {
   const isOfText = ({ place: { element, steps } }: Stretch) =>
     !!element && steps[0] !== 'name' && !isMade(steps) && !inNote(steps);
   /** The group of the text of an element that the last stretch was in; none after anything else. */
-  let text: Stretch[] | null = null;
+  let text = null as Stretch[] | null;
   for (const [n, one] of stretches.entries()) {
     const { element, steps } = one.place;
     const goesOn = (other: Stretch) => isOfText(other) && other.place.element === element;

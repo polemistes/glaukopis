@@ -912,7 +912,8 @@ math {
   font-variant-numeric: normal;
   font-variant-caps: normal;
   font-style: normal;
-  font-weight: normal;
+  /* But it is bold where the words are, as on the pages. */
+  font-weight: inherit;
   letter-spacing: normal;
   hanging-punctuation: none;
   white-space: nowrap;

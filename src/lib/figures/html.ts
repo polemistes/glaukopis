@@ -120,14 +120,23 @@ function inlines(list: Inline[], notes: Notes): string {
         out += BREAK;
         break;
       case 'citation':
-        out += `<span class="citation${isMissing(i.items) ? ' missing' : ''}">${escape(citationLabel(i.items, i.mode, speaking))}</span>`;
+        out += marked(
+          `<span class="citation${isMissing(i.items) ? ' missing' : ''}">${escape(citationLabel(i.items, i.mode, speaking))}</span>`,
+          i.marks ?? {},
+        );
         break;
       case 'math':
         // Shown as it was written until it is shown as mathematics: see `figures/hydrate.ts`.
-        out += `<span class="math" data-math="${escape(i.tex)}">${escape(i.tex)}</span>`;
+        out += marked(
+          `<span class="math" data-math="${escape(i.tex)}">${escape(i.tex)}</span>`,
+          i.marks ?? {},
+        );
         break;
       case 'refmark':
-        out += `<span class="refmark" data-refmark="${escape(i.label)}">${escape(i.label)}</span>`;
+        out += marked(
+          `<span class="refmark" data-refmark="${escape(i.label)}">${escape(i.label)}</span>`,
+          i.marks ?? {},
+        );
         break;
       case 'crossref':
         // What the words say is put in where they are shown: see `figures/hydrate.svelte.ts`.

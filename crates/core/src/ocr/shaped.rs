@@ -374,7 +374,7 @@ pub fn structure(pages: Vec<(String, Vec<Shaped>)>, marks: bool) -> Vec<Section>
     for (k, (label, pieces)) in pages.into_iter().enumerate() {
         let mut pieces: Vec<Shaped> =
             pieces.into_iter().filter(|p| !matches!(p, Shaped::Heading { level: 0, .. })).collect();
-        let mark = marks.then(|| Inline::RefMark { label: label.clone() });
+        let mark = marks.then(|| Inline::refmark(label.clone()));
         if k > 0 {
             join_across(&mut row, &mut pieces, mark.as_ref());
         }
@@ -389,7 +389,7 @@ pub fn structure(pages: Vec<(String, Vec<Shaped>)>, marks: bool) -> Vec<Section>
 
 /// Whether the row's last piece holds the mark of this page within it.
 fn row_holds_mark(row: &[Item], label: &str) -> bool {
-    let has = |content: &[Inline]| content.iter().any(|i| matches!(i, Inline::RefMark { label: l } if l == label));
+    let has = |content: &[Inline]| content.iter().any(|i| matches!(i, Inline::RefMark { label: l, .. } if l == label));
     row.iter().rev().take(8).any(|item| match item {
         Item::Piece(Shaped::Paragraph { content, .. }) => has(content),
         Item::Piece(Shaped::Kept { lines, .. }) => lines.iter().any(|(l, _)| has(l)),
@@ -472,7 +472,7 @@ fn cut(row: Vec<Item>) -> Vec<Section> {
     let mut waiting: Vec<Inline> = Vec::new();
     for item in row {
         match item {
-            Item::Page(label) => waiting.push(Inline::RefMark { label }),
+            Item::Page(label) => waiting.push(Inline::refmark(label)),
             Item::Piece(Shaped::Heading { level, content }) => {
                 out.push(Section { level: level + 1 - least, heading: content, ..Default::default() })
             }
@@ -583,7 +583,7 @@ mod tests {
             .iter()
             .map(|i| match i {
                 Inline::Text { text, .. } => text.clone(),
-                Inline::RefMark { label } => format!("[{label}]"),
+                Inline::RefMark { label, .. } => format!("[{label}]"),
                 Inline::Break => " / ".into(),
                 _ => String::new(),
             })

@@ -131,7 +131,7 @@ pub(super) fn something_of_everything(s: &Setup, of: &str) -> Request {
         captioned(Block::Table(table), counted("Table", "The poems and how long they are")),
         para(1),
         Block::Equation { id: "eq".into(), tex: "a^2 + b^2 = c^2".into(), align: None },
-        Block::paragraph(vec![text("Where "), Inline::Math { tex: "x_i \\leq \\alpha".into() }, text(" holds.")]),
+        Block::paragraph(vec![text("Where "), Inline::math("x_i \\leq \\alpha"), text(" holds.")]),
         match figure("f-vase", &picture, "png", "A vase, with the text around it", 40) {
             Block::Row { mut items } => {
                 if let Block::Figure { align, wrap, .. } = &mut items[0] {
@@ -431,4 +431,57 @@ fn kinds_of_words_on_the_web() {
     assert!(h.contains("<span lang=\"la\">Arma virumque cano.</span>"), "{h}");
     assert!(h.contains("<u>underlined</u>") && h.contains("<pre"), "{h}");
     assert!(!h.contains("Zzdraftzz"));
+}
+
+/// A citation, a formula and an inline number have the marks of the words about them, and a title that the style has in
+/// italics stands upright in a citation that is in italics itself.
+#[test]
+fn what_stands_among_marked_words_is_marked_as_they_are() {
+    use crate::document::fixtures::{reference, text, with_marks};
+    let Some(s) = setup() else { return };
+    let mut r = request("chicago-author-date");
+    r.document.references.push(reference("r9", "greeks", "@book{greeks, title={Greeks}, date={1951}}"));
+    let em = |thing| with_marks(thing, [("em".to_owned(), Value::Bool(true))].into());
+    let strong = |thing| with_marks(thing, [("strong".to_owned(), Value::Bool(true))].into());
+    r.document.sections[1].blocks = vec![Block::paragraph(vec![
+        text("Plain "),
+        cite_of("r9"),
+        text(", slanted "),
+        em(cite_of("r9")),
+        text(", bold "),
+        strong(cite_of("r9")),
+        strong(Inline::math("x")),
+        strong(Inline::refmark("3:16")),
+        text("."),
+    ])];
+    let h = page(&s, &r);
+    let line = &h[h.find("Plain ").unwrap()..];
+    let line = &line[..line.find("</p>").unwrap()];
+    assert!(line.contains(">(<em>Greeks</em> 1951)</span>"), "{line}");
+    assert!(line.contains("<em>(</em>Greeks<em> 1951)</em>"), "{line}");
+    assert!(line.contains("<strong><span class=\"citation\""), "{line}");
+    assert!(line.contains("<strong><span class=\"refmark\">"), "{line}");
+    assert!(!line.contains("gk-cited"), "{line}");
+    let md = s.work.join("marked.md");
+    export(&s.ctx(), &r, Target::Markdown, &md, &ExportOptions::default()).unwrap();
+    let said = fs::read_to_string(&md).unwrap();
+    // What stands together is in one pair of signs.
+    assert!(said.contains("*[@greeks]*") && said.contains("**[@greeks]$x$[^3:16^]{.refmark}**"), "{said}");
+    // Word takes nothing from the words about a formula, and LaTeX no bold: the formula says it itself. A citation
+    // among words that are code is still one.
+    r.document.sections[1].blocks.push(Block::paragraph(vec![
+        text("And "),
+        with_marks(
+            cite_of("r9"),
+            [("code".to_owned(), Value::Bool(true)), ("underline".to_owned(), Value::Bool(true))].into(),
+        ),
+    ]));
+    let tex = s.work.join("marked.tex");
+    export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions::default()).unwrap();
+    let said = fs::read_to_string(&tex).unwrap();
+    assert!(said.contains("{\\boldmath \\textbf{\\(x\\)}}"), "{said}");
+    assert!(said.contains("\\ul{\\mbox{") && said.matches("Greeks").count() >= 4, "{said}");
+    let word = s.work.join("marked.docx");
+    export(&s.ctx(), &r, Target::Docx, &word, &ExportOptions::default()).unwrap();
+    assert!(unzip(&word, "word/document.xml").contains("<m:sty m:val=\"bi\""));
 }

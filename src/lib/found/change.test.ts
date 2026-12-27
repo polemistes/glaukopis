@@ -622,7 +622,10 @@ describe('while the text is being written in', () => {
     const shown = v.state.doc.child(1);
     expect(shown.textContent).toBe('As was said  and sung (Lord 1960).');
     expect(shown.child(1).type.name).toBe('citation');
-    expect(shown.child(1).attrs).toEqual({ items: [{ id: 'r1', locator: '73' }], mode: 'normal' });
+    expect(shown.child(1).attrs).toMatchObject({
+      items: [{ id: 'r1', locator: '73' }],
+      mode: 'normal',
+    });
     expect(() => v.state.doc.check()).not.toThrow();
     // The one who writes goes on writing, and the project has both.
     v.dispatch(v.state.tr.insertText('Indeed. ', 10));

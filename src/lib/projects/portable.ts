@@ -196,9 +196,8 @@ const targetIn = (marks: InlineText['marks'] | undefined): string[] => {
 const pointedInLine = (line: Inline[]): string[] =>
   line.flatMap((i) => {
     if (i.kind === 'footnote') return pointedInLine(i.content);
-    if (i.kind === 'text') return targetIn(i.marks);
-    if (i.kind === 'crossref') return targetIn(i.marks);
-    return i.kind === 'field' ? [...(i.id ? [i.id] : []), ...targetIn(i.marks)] : [];
+    const id = i.kind === 'field' && i.id ? [i.id] : [];
+    return [...id, ...('marks' in i ? targetIn(i.marks) : [])];
   });
 
 /** What stands in a text and is pointed to, by its id: beside those the images, the equations and the tables. */
@@ -489,14 +488,9 @@ function retold(
           ...(i.id ? { id: thing(i.id) } : {}),
           ...(i.marks ? { marks: marks(i.marks) } : {}),
         };
-      if (i.kind === 'crossref')
-        return {
-          ...i,
-          target: point(i.target),
-          ...(i.marks ? { marks: marks(i.marks) } : {}),
-        };
       if (i.kind === 'footnote') return { ...i, content: line(i.content) };
-      return i;
+      const said = i.kind === 'crossref' ? { ...i, target: point(i.target) } : i;
+      return 'marks' in said && said.marks ? { ...said, marks: marks(said.marks) } : said;
     });
   const list = (bs: Block[]): Block[] => bs.map(block);
   function block(b: Block): Block {

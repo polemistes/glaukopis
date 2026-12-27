@@ -21,7 +21,7 @@ fn written(count: usize, longer: usize, seed: usize, marked: bool) -> Vec<Block>
     let one = |n: usize| {
         let Block::Paragraph { mut content, .. } = prose((20 + n * 37 % 90) * longer / 10, n + seed) else { panic!() };
         if marked {
-            content.insert(0, Inline::RefMark { label: format!("{n}") });
+            content.insert(0, Inline::refmark(format!("{n}")));
         }
         para(content)
     };

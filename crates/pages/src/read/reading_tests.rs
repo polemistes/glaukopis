@@ -13,7 +13,7 @@ use super::ready::{THING, To};
 use crate::answers_tests::answered;
 use crate::set::flow_tests::with;
 use glaukopis_document::fixtures::{
-    boxed, captioned, cite, count, counted, kind, lines, loose, mark, marked, para, reference, sample, text,
+    boxed, captioned, cite, count, counted, kind, lines, loose, mark, marked, para, reference, sample, text, with_marks,
 };
 use glaukopis_document::parts::entry_of;
 use glaukopis_document::{
@@ -1155,6 +1155,47 @@ fn citations_are_what_the_style_makes_of_them() {
     leads_back(&doc, &Design::plain(), &read);
 }
 
+/// What stands among words and is none has the marks that they have, and a title that the style has in italics stands
+/// upright in a citation that is in italics itself.
+#[test]
+fn a_citation_a_formula_and_an_inline_number_have_the_marks_of_the_words_about_them() {
+    let marks = |names: &[&str]| names.iter().map(|name| ((*name).to_owned(), Value::Bool(true))).collect();
+    let mut doc = sample();
+    doc.references.push(reference("r3", "x", "@book{x, title={Greeks}, date={1951}}"));
+    let with = |names: &[&str]| {
+        let marked = |thing| with_marks(thing, marks(names));
+        para(vec![
+            text("See "),
+            marked(cite("r3", None)),
+            text(" and "),
+            marked(Inline::math("x_1")),
+            text(" at "),
+            marked(Inline::refmark("3:16")),
+            text("."),
+        ])
+    };
+    doc.sections[1].blocks = vec![with(&[]), with(&["em"]), with(&["strong", "underline"])];
+    let read = read_plain(&doc);
+    let looks: Vec<_> = (read.items.iter())
+        .filter_map(|item| if let What::Text(t) = &item.what { Some(&t.ready) } else { None })
+        .filter(|ready| ready.text.starts_with("See (Greeks"))
+        .map(|ready| {
+            ["See", "(", "Greeks", "1951", &THING.to_string(), "3:16"].map(|words| {
+                let look = ready.look_at(ready.text.find(words).unwrap());
+                (look.italic, look.weight, look.underline)
+            })
+        })
+        .collect();
+    let [plain, slanted, bold] = looks[..] else { panic!("{}", looks.len()) };
+    let usual = (false, 400, false);
+    assert_eq!(plain[..4], [usual, usual, (true, 400, false), usual]);
+    assert_eq!(slanted[..4], [usual, (true, 400, false), usual, (true, 400, false)]);
+    assert!(slanted[5].0 && !plain[5].0);
+    let all = (false, 700, true);
+    assert_eq!(bold, [usual, all, (true, 700, true), all, all, all]);
+    leads_back(&doc, &Design::plain(), &read);
+}
+
 #[test]
 fn formulas_stand_in_the_line_and_on_lines_of_their_own() {
     let equation = |id: &str, tex: &str, numbered: bool| {
@@ -1164,7 +1205,7 @@ fn formulas_stand_in_the_line_and_on_lines_of_their_own() {
     let doc = of(vec![
         para(vec![
             text("Let "),
-            Inline::Math { tex: "x_1".into() },
+            Inline::math("x_1"),
             text(" be as in "),
             Inline::refers("q", RefForm::Full),
             text("."),
@@ -1188,7 +1229,7 @@ fn formulas_stand_in_the_line_and_on_lines_of_their_own() {
 
 #[test]
 fn formulas_are_set_in_the_font_of_the_document_for_them_and_in_its_bold_in_bold_words() {
-    let math = || Inline::Math { tex: "x_1".into() };
+    let math = || Inline::math("x_1");
     let mut doc = of(vec![
         para(vec![text("Let "), math(), text(" be.")]),
         Block::Equation { id: "q".into(), tex: "a^2 + b^2 = c^2".into(), align: None },
@@ -1224,10 +1265,10 @@ fn formulas_are_set_in_the_font_of_the_document_for_them_and_in_its_bold_in_bold
 fn a_formula_that_may_break_is_read_in_its_parts() {
     let equation = |tex: &str| Block::Equation { id: "q".into(), tex: tex.into(), align: None };
     let doc = of(vec![
-        para(vec![text("So "), Inline::Math { tex: "a + b \\allowbreak = c \\allowbreak + d".into() }, text(".")]),
+        para(vec![text("So "), Inline::math("a + b \\allowbreak = c \\allowbreak + d"), text(".")]),
         equation("x^2 + y^2 \\allowbreak = \\frac{1 \\allowbreak + z}{2}"),
         // A part that cannot be read by itself: it is set whole, and nothing is said of it.
-        para(vec![Inline::Math { tex: "a ^ \\allowbreak b".into() }]),
+        para(vec![Inline::math("a ^ \\allowbreak b")]),
         equation("a = b"),
     ]);
     let read = read_plain(&doc);
@@ -1278,7 +1319,7 @@ pub(crate) fn book(name: &str, language: &str) -> Option<Document> {
                                     place: None,
                                 },
                                 "i" => marked(said, &["em"]),
-                                _ => Inline::RefMark { label: said.into() },
+                                _ => Inline::refmark(said),
                             });
                             words
                         }

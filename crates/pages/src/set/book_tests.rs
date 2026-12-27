@@ -2297,7 +2297,7 @@ fn with_formulas(doc: &mut Document, dice: &mut Dice) {
                 blocks.insert(block + 2, kind("caption", vec![text("("), count("", "1"), text(")")]));
             }
         } else if let Block::Paragraph { content, .. } = &mut blocks[block] {
-            content.extend([text(" so that "), Inline::Math { tex }, text(" holds")]);
+            content.extend([text(" so that "), Inline::math(tex), text(" holds")]);
         }
     }
 }

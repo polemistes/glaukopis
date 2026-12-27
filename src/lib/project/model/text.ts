@@ -150,6 +150,12 @@ function marksOf(held: unknown): InlineText['marks'] {
   return marks;
 }
 
+/** The marks that something in a line which is no words says it has; nothing where it says none. */
+function marksSaid(thing: Y.XmlElement): { marks?: InlineText['marks'] } {
+  const marks = marksOf(thing.getAttribute('marks') as unknown);
+  return Object.keys(marks).length ? { marks } : {};
+}
+
 /** A field with what it says and no more; nothing where it says what no field does. */
 export function field(said: {
   says: unknown;
@@ -207,6 +213,7 @@ function inlinesOf(parent: Y.XmlElement | Y.XmlFragment): Inline[] {
               ? (items as CiteItem[]).filter((i) => i && typeof i.id === 'string')
               : [],
             mode: (child.getAttribute('mode') as unknown) === 'intext' ? 'intext' : 'normal',
+            ...marksSaid(child),
           });
           break;
         }
@@ -224,24 +231,23 @@ function inlinesOf(parent: Y.XmlElement | Y.XmlFragment): Inline[] {
           break;
         case 'math': {
           const tex = text(child.getAttribute('tex') as unknown).trim();
-          if (tex) out.push({ kind: 'math', tex });
+          if (tex) out.push({ kind: 'math', tex, ...marksSaid(child) });
           break;
         }
         case 'crossref': {
           const target = text(child.getAttribute('target') as unknown);
-          const marks = marksOf(child.getAttribute('marks') as unknown);
           if (target)
             out.push({
               kind: 'crossref',
               target,
               form: refForm(child.getAttribute('form')),
-              ...(Object.keys(marks).length ? { marks } : {}),
+              ...marksSaid(child),
             });
           break;
         }
         case 'refmark': {
           const label = text(child.getAttribute('label') as unknown).trim();
-          if (label) out.push({ kind: 'refmark', label });
+          if (label) out.push({ kind: 'refmark', label, ...marksSaid(child) });
           break;
         }
         case 'field': {
@@ -752,10 +758,8 @@ export function bodyFacts(blocks: Block[], own: readonly BasedKind[] = []): Body
         // A formula in the line stands for a word, and so do words that point.
         text += ' x ';
         set++;
-        if (i.kind === 'crossref') {
-          if (i.target) pointed.add(i.target);
-          targeted(i.marks, '');
-        }
+        if (i.kind === 'crossref' && i.target) pointed.add(i.target);
+        targeted(i.marks, '');
       } else if (i.kind === 'field') {
         // No word, but part of the document.
         set++;
@@ -771,8 +775,11 @@ export function bodyFacts(blocks: Block[], own: readonly BasedKind[] = []): Body
             before: inlineText(inlines.slice(0, at)).replace(/\s+/g, ' ').trimStart(),
             ...(draft ? { draft: true as const } : {}),
           });
-      } else if (i.kind === 'refmark') set++;
-      else if (i.kind === 'citation') {
+      } else if (i.kind === 'refmark') {
+        set++;
+        targeted(i.marks, '');
+      } else if (i.kind === 'citation') {
+        targeted(i.marks, '');
         for (const { id } of i.items) {
           if (!cited.includes(id)) cited.push(id);
           if (!draft) inText.add(id);

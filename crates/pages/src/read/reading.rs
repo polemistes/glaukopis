@@ -1122,11 +1122,33 @@ impl<'a> Reader<'a> {
         if marks.is_empty() && by_hand.is_empty() {
             return under.look.clone();
         }
+        self.marked_look(under, None, marks, by_hand)
+    }
+
+    /// The look of what one style says by itself over a text, as of a formula, with the marks that the thing has among
+    /// the words.
+    fn thing_look(&mut self, under: &Under, style: &str, marks: &BTreeMap<String, Value>) -> Arc<Look> {
+        if marks.is_empty() { self.named_look(under, style) } else { self.marked_look(under, Some(style), marks, &[]) }
+    }
+
+    fn marked_look(
+        &mut self,
+        under: &Under,
+        style: Option<&str>,
+        marks: &BTreeMap<String, Value>,
+        by_hand: &[&Said],
+    ) -> Arc<Look> {
         let mut key = serde_json::to_string(marks).unwrap_or_default();
+        if let Some(style) = style {
+            key = format!("@{style} {key}");
+        }
         if !by_hand.is_empty() {
             key += &serde_json::to_string(by_hand).unwrap_or_default();
         }
         self.look_over(under, key, |said, reader| {
+            if let Some(style) = style {
+                reader.design.lay(said, style);
+            }
             if let Some(kind) = kind_of(marks) {
                 reader.design.words(said, kind, reader.own);
             }
@@ -2336,20 +2358,25 @@ impl<'a> Reader<'a> {
                     }
                     continue;
                 }
-                Inline::Citation { .. } => match self.asked.citation(inline).map(<[Value]>::to_vec) {
-                    Some(made) => {
-                        self.listed = self.asked.listed(inline);
-                        taken = self.cited(ready, under, &made, next, here);
-                        self.listed = None;
+                Inline::Citation { marks, .. } => {
+                    let begin = ready.text.len();
+                    match self.asked.citation(inline).map(<[Value]>::to_vec) {
+                        Some(made) => {
+                            self.listed = self.asked.listed(inline);
+                            taken = self.cited(ready, under, (&made, marks), next, here);
+                            self.listed = None;
+                        }
+                        None if here.made => {}
+                        None => {
+                            let look = self.words_look(under, &mark("strong"));
+                            self.made(ready, &term(self.language, "document-reference-not-found"), &look, here);
+                        }
                     }
-                    None if here.made => {}
-                    None => {
-                        let look = self.words_look(under, &mark("strong"));
-                        self.made(ready, &term(self.language, "document-reference-not-found"), &look, here);
-                    }
-                },
-                Inline::Math { tex } => {
-                    let look = self.named_look(under, "formula");
+                    stands_at(ready, begin, marks, here);
+                }
+                Inline::Math { tex, marks } => {
+                    let begin = ready.text.len();
+                    let look = self.thing_look(under, "formula", marks);
                     let family = self.design.formulas();
                     let parts = self.asked.parts(false, tex);
                     let parts = parts.and_then(|parts| formula::parts(&parts, &look, family, false));
@@ -2359,7 +2386,6 @@ impl<'a> Reader<'a> {
                         // Its parts, where the writer said it may break: a line ends between two of them only where
                         // no line has room for it whole.
                         (Some(parts), Some(_)) => {
-                            let begin = ready.text.len();
                             parts.into_iter().for_each(|part| ready.thing(part, &look, here.source));
                             ready.places.close.push(begin..ready.text.len());
                             here.fresh = false;
@@ -2370,6 +2396,7 @@ impl<'a> Reader<'a> {
                         }
                         (_, None) => self.made(ready, tex.trim(), &without_capitals(&look), here),
                     }
+                    stands_at(ready, begin, marks, here);
                 }
                 Inline::CrossRef { target, form, marks } => self.pointer(ready, under, (target, *form, marks), here),
                 Inline::Footnote { .. } | Inline::RefMark { .. } if here.made => continue,
@@ -2379,10 +2406,12 @@ impl<'a> Reader<'a> {
                     }
                 }
                 Inline::Field { .. } => self.field(ready, under, inline, here),
-                Inline::RefMark { label } => {
-                    let look = self.named_look(under, "refmark");
-                    ready.marks.push((label.trim().to_owned(), ready.text.len()));
+                Inline::RefMark { label, marks } => {
+                    let begin = ready.text.len();
+                    let look = self.thing_look(under, "refmark", marks);
+                    ready.marks.push((label.trim().to_owned(), begin));
                     self.made(ready, label.trim(), &look, here);
+                    stands_at(ready, begin, marks, here);
                 }
                 Inline::Break if here.made => {
                     self.words(ready, " ", &under.look, here);
@@ -2956,7 +2985,8 @@ impl<'a> Reader<'a> {
         out
     }
 
-    /// What the reference style made of a citation: words, a note, or both.
+    /// What the reference style made of a citation, words, a note, or both, with the marks that the citation has
+    /// among the words: of those a note has none.
     /// Gives back how much of the text that follows was printed with it, or
     /// is not to be printed: the sign of a note stands after the stop that
     /// ends the sentence, close to it, and after a citation that ends with a
@@ -2965,7 +2995,7 @@ impl<'a> Reader<'a> {
         &mut self,
         ready: &mut Ready,
         under: &Under,
-        made: &[Value],
+        (made, marks): (&[Value], &BTreeMap<String, Value>),
         next: Option<&Inline>,
         here: &mut Here,
     ) -> usize {
@@ -2976,7 +3006,7 @@ impl<'a> Reader<'a> {
         let note = made.iter().position(|v| v["t"] == "Note");
         let words = &made[..note.unwrap_or(made.len())];
         let words = if note.is_some() { trimmed(words) } else { words };
-        self.printed(ready, under, words, &BTreeMap::new(), here);
+        self.printed(ready, under, words, marks, here);
         // A name that is printed again has its notes where it stands.
         if here.made && note.is_some() {
             ready.close_up();
@@ -3005,7 +3035,7 @@ impl<'a> Reader<'a> {
                 }
                 self.note(ready, under, Contents::Made(&list), None, here);
             } else {
-                self.printed(ready, under, std::slice::from_ref(node), &BTreeMap::new(), here);
+                self.printed(ready, under, std::slice::from_ref(node), marks, here);
             }
         }
         taken
@@ -3211,13 +3241,16 @@ pub(super) fn stands_at(ready: &mut Ready, begin: usize, marks: &BTreeMap<String
     }
 }
 
-/// The targets among the words of a line, a field and a cross-reference among them, and of the notes in it.
+/// The targets among the words of a line, a field, a citation and the like among them, and of the notes in it.
 fn targets_in<'a>(line: &'a [Inline], out: &mut Vec<&'a str>) {
     for inline in line {
         match inline {
-            Inline::Text { marks, .. } | Inline::Field { marks, .. } | Inline::CrossRef { marks, .. } => {
-                out.extend(target_of(marks));
-            }
+            Inline::Text { marks, .. }
+            | Inline::Field { marks, .. }
+            | Inline::CrossRef { marks, .. }
+            | Inline::Citation { marks, .. }
+            | Inline::Math { marks, .. }
+            | Inline::RefMark { marks, .. } => out.extend(target_of(marks)),
             Inline::Footnote { content, .. } => targets_in(content, out),
             _ => {}
         }

@@ -163,6 +163,20 @@ describe('a text as HTML', () => {
     );
   });
 
+  it('draws a citation, a formula and an inline number among them as they are too', () => {
+    const marks = { strong: true } as const;
+    const root = document.createElement('div');
+    root.innerHTML = blocksHtml([
+      paragraph([
+        { kind: 'citation', items: [{ id: 'x' }], mode: 'normal', marks },
+        { kind: 'math', tex: 'a^2', marks },
+        { kind: 'refmark', label: '3:16', marks },
+      ]),
+    ]);
+    const bold = [...root.querySelectorAll('strong > span')].map((one) => one.classList[0]);
+    expect(bold).toEqual(['citation', 'math', 'refmark']);
+  });
+
   it('draws words that are made a target as one, though some of them are in italics', () => {
     const target = { id: 'wrath' };
     const root = document.createElement('div');

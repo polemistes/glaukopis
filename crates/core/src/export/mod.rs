@@ -1249,6 +1249,10 @@ fn arguments(
         args.push(bib.display().to_string());
     }
     let filters = ctx.resources.join("pandoc");
+    if prepared.has_citations && !matches!(target, Target::Latex | Target::Markdown) {
+        args.push("--lua-filter".into());
+        args.push(filters.join("cited.lua").display().to_string());
+    }
     if notes_are_placed(&request.document, &prepared.form) {
         args.push("--lua-filter".into());
         args.push(filters.join("notes.lua").display().to_string());
@@ -1603,7 +1607,7 @@ pub fn style_written(
     let cite = |items: Vec<CiteItem>, mode: CiteMode| Section {
         level: 0,
         heading: None,
-        blocks: vec![Block::paragraph(vec![Inline::Citation { items, mode }])],
+        blocks: vec![Block::paragraph(vec![Inline::cites(items, mode)])],
         ..Default::default()
     };
     let sections = match citation {
@@ -1657,6 +1661,7 @@ pub fn style_entries(
             blocks: vec![Block::paragraph(vec![Inline::Citation {
                 items: vec![CiteItem { id: id.clone(), ..Default::default() }],
                 mode: CiteMode::Normal,
+                marks: Default::default(),
             }])],
             ..Default::default()
         })

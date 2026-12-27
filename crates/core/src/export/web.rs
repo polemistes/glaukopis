@@ -295,6 +295,8 @@ impl<'a> Sheet<'a> {
             ".display.math {{ display: block; text-align: center; text-indent: 0; }}\n\
              .display.math, math[display=\"block\"] {{ margin: {over} 0 {under}; }}"
         ));
+        // Bold where the words about it are.
+        self.say("math { font-weight: inherit; }");
         self.say(".gk-equation.gk-left { text-align: left; padding-left: 2em; }\n.gk-equation.gk-right { text-align: right; }");
         self.say(".gk-equation .math.display { display: inline-block; }");
     }

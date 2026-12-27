@@ -628,11 +628,7 @@ fn formulas_that_may_break() -> Document {
     let inline = "a + b + c + d \\allowbreak = e + f + g + h \\allowbreak = i + j + k + l \\allowbreak = m + n";
     let display = "x_1 + x_2 + x_3 + x_4 \\allowbreak = y_1 + y_2 + y_3 \\allowbreak = \\frac{z_1 + z_2}{2} + z_3";
     of(vec![
-        para(vec![
-            text("When the owl looked out it saw that "),
-            Inline::Math { tex: inline.into() },
-            text(", and flew."),
-        ]),
+        para(vec![text("When the owl looked out it saw that "), Inline::math(inline), text(", and flew.")]),
         captioned(
             Block::Equation { id: "q".into(), tex: display.into(), align: None },
             vec![text("("), count("", "1"), text(")")],
@@ -767,7 +763,7 @@ pub(crate) fn put_to_look_at(flow: &Flow, pages: &[Page], design: &Design, name:
 fn a_document_to_look_at() {
     let mut doc = sample();
     doc.sections[1].blocks.extend([
-        para(vec![text("A thing of "), marked("weight", &["strong"]), text(" is "), Inline::Math { tex: "\\frac{a}{b}".into() }, text(", said "), cite("r1", None), text(".")]),
+        para(vec![text("A thing of "), marked("weight", &["strong"]), text(" is "), Inline::math("\\frac{a}{b}"), text(", said "), cite("r1", None), text(".")]),
         Block::Equation { id: "q".into(), tex: "\\sum_{i=1}^n i = \\frac{n(n+1)}{2}".into(), align: None },
         kind("caption", vec![text("("), count("", "1"), text(")")]),
         kind("numbered", vec![text("The first thing that is said of it, which is long enough to fill more lines than one when it is set as narrow as this.")]),

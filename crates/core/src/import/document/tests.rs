@@ -359,7 +359,7 @@ fn mathematics_in_the_line_and_by_itself() {
     assert_eq!(
         read.sections[0].blocks,
         vec![
-            paragraph(vec![text("Where "), Inline::Math { tex: "x_i \\leq \\alpha".into() }, text(" and")]),
+            paragraph(vec![text("Where "), Inline::math("x_i \\leq \\alpha"), text(" and")]),
             Block::Equation { id: String::new(), tex: "a^2 + b^2 = c^2".into(), align: None },
             paragraph(vec![text("holds.")]),
         ]
@@ -709,6 +709,7 @@ fn citations_by_key() {
                     ..Default::default()
                 }],
                 mode: CiteMode::Normal,
+                marks: Default::default()
             },
             text(" "),
             Inline::Citation {
@@ -719,6 +720,7 @@ fn citations_by_key() {
                     ..Default::default()
                 }],
                 mode: CiteMode::Intext,
+                marks: Default::default()
             },
             text(" "),
         ]
@@ -1107,6 +1109,7 @@ fn markdown_with_everything_in_it() {
         Inline::Citation {
             items: vec![CiteItem { id: "r1".into(), locator: Some("73".into()), ..Default::default() }],
             mode: CiteMode::Normal,
+            marks: Default::default()
         }
     );
     assert_eq!(
@@ -1119,6 +1122,7 @@ fn markdown_with_everything_in_it() {
                 ..Default::default()
             }],
             mode: CiteMode::Intext,
+            marks: Default::default()
         }
     );
     assert_eq!(content[4], text(" knows and "));
@@ -1131,7 +1135,7 @@ fn markdown_with_everything_in_it() {
     assert_eq!(found[0].0, "[@nokey, 12]");
     assert_eq!(found[0].1.by, By::Key);
     assert_eq!(found[0].1.items, vec![FoundItem { locator: Some("12".into()), ..by_key("nokey") }]);
-    assert!(content.contains(&Inline::Math { tex: "x_i \\leq \\alpha".into() }));
+    assert!(content.contains(&Inline::math("x_i \\leq \\alpha")));
     assert_eq!(kinds(&read.sections[2].blocks), vec!["caption", "table", "figure", "caption"]);
     let Block::Figure { alt, width, file, extension, name, .. } = &read.sections[2].blocks[2] else { panic!() };
     assert_eq!(read.sections[2].blocks[3], Block::of_kind("caption", vec![text("The shield of Achilles")]));
@@ -1384,6 +1388,7 @@ fn latex_with_citations_and_parts_of_its_own() {
         Inline::Citation {
             items: vec![CiteItem { id: "r1".into(), locator: Some("73".into()), ..Default::default() }],
             mode: CiteMode::Normal,
+            marks: Default::default()
         }
     );
     let found = found_in(content);
@@ -2056,7 +2061,9 @@ fn tags_that_the_library_has_and_has_not_in_files_of_text() {
         let cited: Vec<(&str, Option<&str>, CiteMode)> = content
             .iter()
             .filter_map(|i| match i {
-                Inline::Citation { items, mode } => Some((items[0].id.as_str(), items[0].locator.as_deref(), *mode)),
+                Inline::Citation { items, mode, .. } => {
+                    Some((items[0].id.as_str(), items[0].locator.as_deref(), *mode))
+                }
                 _ => None,
             })
             .collect();

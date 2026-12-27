@@ -157,12 +157,19 @@ function inlineChildren(inlines: Inline[], line: Line, known = BODY_MARKS): Chil
         out.push(element('hard_break'));
         break;
       case 'math':
-        if (i.tex.trim()) out.push(element('math', { tex: i.tex.trim() }));
+        if (i.tex.trim())
+          out.push(element('math', { tex: i.tex.trim(), marks: marksSaid(i.marks, known) }));
         break;
       case 'citation': {
         const items = i.items.filter((item) => item && typeof item.id === 'string' && item.id);
         if (items.length)
-          out.push(element('citation', { items, mode: i.mode === 'intext' ? 'intext' : 'normal' }));
+          out.push(
+            element('citation', {
+              items,
+              mode: i.mode === 'intext' ? 'intext' : 'normal',
+              marks: marksSaid(i.marks, known),
+            }),
+          );
         break;
       }
       case 'crossref':
@@ -177,7 +184,7 @@ function inlineChildren(inlines: Inline[], line: Line, known = BODY_MARKS): Chil
         break;
       case 'refmark':
         if (line !== 'name' && i.label.trim())
-          out.push(element('refmark', { label: i.label.trim() }));
+          out.push(element('refmark', { label: i.label.trim(), marks: marksSaid(i.marks, known) }));
         break;
       case 'field':
         out.push(fieldElement(i, known));
@@ -197,7 +204,7 @@ function inlineChildren(inlines: Inline[], line: Line, known = BODY_MARKS): Chil
   return out;
 }
 
-/** The marks of a field or a cross-reference as the plugin of the editors keeps them (`editor/base/field-marks.ts`). */
+/** The marks of what is no words, as a field or a citation, as the plugin of the editors keeps them (`editor/base/field-marks.ts`). */
 function marksSaid(said: InlineText['marks'] | undefined, known: Set<string>) {
   const marks = Object.entries(attributesOf(said ?? {}, known)).map(([name, held]) => [
     name,

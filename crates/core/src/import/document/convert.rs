@@ -310,7 +310,7 @@ fn line_of(blocks: Vec<Block>, aside: &mut Vec<Block>) -> Vec<Inline> {
                 }
                 Block::Equation { tex, .. } => {
                     apart(out);
-                    out.push(Inline::Math { tex });
+                    out.push(Inline::math(tex));
                 }
                 Block::Table(table) => {
                     for row in table.rows {
@@ -355,7 +355,7 @@ fn paragraphs_of(blocks: Vec<Block>, aside: &mut Vec<Block>) -> Vec<Block> {
                 out.extend(paragraphs_of(left, aside));
                 out.extend(paragraphs_of(right, aside));
             }
-            Block::Equation { tex, .. } => out.push(Block::paragraph(vec![Inline::Math { tex }])),
+            Block::Equation { tex, .. } => out.push(Block::paragraph(vec![Inline::math(tex)])),
             Block::Row { items } => out.extend(paragraphs_of(items, aside)),
             other => {
                 let line = line_of(vec![other], aside);
@@ -517,7 +517,7 @@ impl Reading<'_, '_> {
                     if tag(&c[0]) == "DisplayMath" {
                         out.push(Piece::Block(Block::Equation { id: String::new(), tex, align: None }));
                     } else {
-                        out.push(Piece::Inline(Inline::Math { tex }));
+                        out.push(Piece::Inline(Inline::math(tex)));
                     }
                 }
                 "RawInline" => self.tally.raw += 1,
@@ -677,7 +677,7 @@ impl Reading<'_, '_> {
                 Some(CiteItem { id: id?, locator, label, prefix, suffix, suppress_author })
             })
             .collect();
-        out.push(Piece::Inline(Inline::Citation { items, mode }));
+        out.push(Piece::Inline(Inline::cites(items, mode)));
     }
 
     /// A picture of the document as a figure, if it can be taken in.
@@ -1081,7 +1081,7 @@ impl Reading<'_, '_> {
                     line.push(Inline::Text { text, marks });
                 }
                 Piece::Inline(Inline::Break) => line.push(text_of(" ")),
-                Piece::Inline(Inline::Math { tex }) | Piece::Block(Block::Equation { tex, .. }) => {
+                Piece::Inline(Inline::Math { tex, .. }) | Piece::Block(Block::Equation { tex, .. }) => {
                     line.push(text_of(&tex));
                 }
                 Piece::Inline(note @ Inline::Footnote { .. }) => {

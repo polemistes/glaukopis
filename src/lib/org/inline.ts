@@ -223,9 +223,19 @@ const citeItem = (c: CiteItem): CiteItem => ({
   ...(c.suppressAuthor ? { suppressAuthor: true } : {}),
 });
 
-/** The marks of what can have some: of words, of a field and of a cross-reference. */
-const marksOf = (i: Inline): Marks | null =>
-  i.kind === 'text' || i.kind === 'field' || i.kind === 'crossref' ? (i.marks ?? {}) : null;
+/** What stands in a line and can have marks: words, a field, a citation, but no note, and no break. */
+type Marked = Extract<Inline, { marks?: InlineText['marks'] }>;
+const MARKED: readonly string[] = ['text', 'field', 'crossref', 'citation', 'math', 'refmark'];
+const canHaveMarks = (i: { kind: string }): i is Marked => MARKED.includes(i.kind);
+
+/** The marks of what can have some. */
+const marksOf = (i: Inline): Marks | null => (canHaveMarks(i) ? (i.marks ?? {}) : null);
+
+/** The marks that something in a line which is no words has, in their plain form; nothing where it has none. */
+function marksSaid(had: Marks | undefined): { marks?: Marks } {
+  const marks = canonicalMarks(had);
+  return Object.keys(marks).length ? { marks } : {};
+}
 
 /**
  * Inline content as it is written and read: marks in their plain form,
@@ -252,18 +262,23 @@ export function normalInlines(items: readonly Inline[]): Inline[] {
       const mark = lineMark(i);
       if (mark) out.push(mark);
     } else if (i.kind === 'math') {
-      if (i.tex.trim()) out.push({ kind: 'math', tex: i.tex.trim() });
+      if (i.tex.trim()) out.push({ kind: 'math', tex: i.tex.trim(), ...marksSaid(i.marks) });
     } else if (i.kind === 'refmark') {
-      if (i.label.trim()) out.push({ kind: 'refmark', label: i.label.trim() });
+      if (i.label.trim())
+        out.push({ kind: 'refmark', label: i.label.trim(), ...marksSaid(i.marks) });
     } else if (i.kind === 'citation') {
-      out.push({ kind: 'citation', items: i.items.map(citeItem), mode: i.mode });
+      out.push({
+        kind: 'citation',
+        items: i.items.map(citeItem),
+        mode: i.mode,
+        ...marksSaid(i.marks),
+      });
     } else if (i.kind === 'field') {
       const field = fieldSaid(i);
       if (field) out.push(field);
     } else if (i.kind === 'crossref') {
-      const { marks: had, ...said } = i;
-      const marks = canonicalMarks(had);
-      out.push({ ...said, ...(Object.keys(marks).length ? { marks } : {}) });
+      const { marks, ...said } = i;
+      out.push({ ...said, ...marksSaid(marks) });
     } else out.push({ ...i });
   }
   return out;
@@ -712,10 +727,10 @@ function signBefore(s: string, at: number): string {
   return s[at - 1];
 }
 
-/** Adds a mark to every run of words given, every field and every cross-reference, not to what is within a note. */
+/** Adds a mark to all that can have some among what is given, and not to what is within a note. */
 function withMark(items: Item[], name: string, value: Record<string, unknown> | true): Item[] {
   return items.map((i) =>
-    (i.kind === 'text' || i.kind === 'field' || i.kind === 'crossref') && !(name in (i.marks ?? {}))
+    canHaveMarks(i) && !(name in (i.marks ?? {}))
       ? { ...i, marks: { ...i.marks, [name]: value } }
       : i,
   );

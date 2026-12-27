@@ -837,7 +837,7 @@ fn two_texts(count: usize, marks: bool) -> (Vec<Block>, Vec<Block>) {
                 panic!()
             };
             if marks {
-                content.insert(0, Inline::RefMark { label: format!("§{n}") });
+                content.insert(0, Inline::refmark(format!("§{n}")));
             }
             para(content)
         };
@@ -1292,7 +1292,7 @@ pub(super) mod tried {
                 match block {
                     Block::Paragraph { mut content, .. } if n % 3 == 0 => {
                         let label = format!("{}{}", 17 + n / 12, ["a", "b", "c", "d"][n / 3 % 4]);
-                        content.insert(0, Inline::RefMark { label });
+                        content.insert(0, Inline::refmark(label));
                         out.push(para(content));
                     }
                     block => out.push(block),

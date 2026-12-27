@@ -50,9 +50,7 @@ export function insertRefMark(label: string): Command {
     if (!$from.sameParent($to) || !$from.parent.inlineContent) return false;
     if (!$from.parent.canReplaceWith($from.index(), $to.index(), type)) return false;
     if (dispatch)
-      dispatch(
-        state.tr.replaceSelectionWith(type.create({ label: given }), false).scrollIntoView(),
-      );
+      dispatch(state.tr.replaceSelectionWith(type.create({ label: given })).scrollIntoView());
     return true;
   });
 }
@@ -82,7 +80,7 @@ export function askRefMark(view: EditorView, pos?: number): boolean {
         const node = view.state.doc.nodeAt(pos);
         if (node?.type.name !== 'refmark') return;
         const tr = label.trim()
-          ? view.state.tr.setNodeMarkup(pos, undefined, { label: label.trim() })
+          ? view.state.tr.setNodeMarkup(pos, undefined, { ...editing?.attrs, label: label.trim() })
           : view.state.tr.delete(pos, pos + node.nodeSize);
         // The writing goes on after the mark, or where it was.
         const after = label.trim() ? pos + node.nodeSize : pos;

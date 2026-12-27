@@ -461,7 +461,7 @@ mod tests {
         let line = said(vec![text(&format!("{MARK}The shield of Achilles"))], &mut taken);
         assert_eq!((line, taken.found.len()), (vec![text("The shield of Achilles")], 1));
         // Something that is not text stands before the number is ended.
-        said(vec![text("Figure "), Inline::Math { tex: "1".into() }, text(": x")], &mut taken);
+        said(vec![text("Figure "), Inline::math("1"), text(": x")], &mut taken);
         assert_eq!(taken.found.len(), 1);
     }
 

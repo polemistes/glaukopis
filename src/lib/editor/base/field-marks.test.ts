@@ -7,7 +7,14 @@ import { blockElements } from '$lib/project/model/blocks';
 import { bodySchema } from '$lib/project/model/schema';
 import { paragraph, readBody } from '$lib/project/model/text';
 import type { Inline } from '$lib/api/text';
-import { insertCrossRef, insertField, toggle, toggleKind } from './commands';
+import {
+  insertCitation,
+  insertCrossRef,
+  insertField,
+  toggle,
+  toggleKind,
+  updateCitation,
+} from './commands';
 import { fieldMarks, fieldsIn } from './field-marks';
 
 let views: EditorView[] = [];
@@ -125,6 +132,46 @@ describe('the marks of a field', () => {
         ),
       ),
     );
+  });
+
+  it('a citation, a formula and an inline number have too, and keep them where what they say is changed', () => {
+    const items = [{ id: 'nagy' }];
+    const text = textOf(
+      words('As '),
+      { kind: 'citation', items, mode: 'normal' },
+      { kind: 'math', tex: 'a^2' },
+      { kind: 'refmark', label: '3:16' },
+      words('.'),
+    );
+    const view = open(text);
+    view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 1, 8)));
+    run(view, toggle('em'));
+    run(view, toggle('underline'));
+    const marks = { em: true, underline: true };
+    const things = () => {
+      const [block] = readBody(text);
+      return block.kind === 'paragraph' ? block.content.filter((i) => i.kind !== 'text') : [];
+    };
+    const [, formula, number] = things();
+    expect(things()).toEqual([
+      { kind: 'citation', items, mode: 'normal', marks },
+      { kind: 'math', tex: 'a^2', marks },
+      { kind: 'refmark', label: '3:16', marks },
+    ]);
+    updateCitation(4, [{ id: 'west' }], 'intext')(view.state, view.dispatch);
+    expect(things()).toEqual([
+      { kind: 'citation', items: [{ id: 'west' }], mode: 'intext', marks },
+      ...[formula, number],
+    ]);
+    // One that is put in among the words is marked as they are.
+    view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 3)));
+    insertCitation([{ id: 'homer' }])(view.state, view.dispatch);
+    expect(things()[0]).toEqual({
+      kind: 'citation',
+      items: [{ id: 'homer' }],
+      mode: 'normal',
+      marks,
+    });
   });
 
   it('are looked for only where fields stand', () => {

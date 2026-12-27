@@ -451,7 +451,7 @@ fn an_element_without_a_name_is_marked_by_what_its_level_is_called_and_one_whose
     let heading = [
         Inline::Text { text: "Mor".into(), marks: [("em".to_owned(), json!({}))].into() },
         text("gen  "),
-        Inline::Math { tex: "x^2".into() },
+        Inline::math("x^2"),
         note(5, 1),
     ];
     doc.sections[0].heading = Some(heading.into());

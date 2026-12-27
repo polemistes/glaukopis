@@ -37,7 +37,7 @@ reads it.
 - **A project is not closed over what is not on the disk**: `close` fails then, and the project stays open
   with all it holds. `close(true)` is for one that nothing of the writer's was written in, or where the
   writer was told already.
-- The shared document keeps marks of words alone. A field, which has marks too, says them itself (`marks`).
+- The shared document keeps marks of words alone. What stands among them and has marks too, as a field, a citation or a formula, says them itself (`marks`).
 - Every change is made in `Project.transact` with an origin (`origins.ts`), which says how it is
   saved and undone. One action is one step of undo, and so are the making of an element and its name:
   whoever makes one and puts the cursor in its name says so (`Project.naming.begin`) in the place of ending the step.

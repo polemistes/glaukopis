@@ -1153,7 +1153,11 @@ brought in, from Markdown or Word, comes in as points to do.
 paragraphs: **Italic** (**Ctrl+I**) and **Bold** (**Ctrl+B**), each a button
 of its own in the bar, and, in the menu **Marks**, **Small capitals**,
 **Underlined** (**Ctrl+U**), **Superscript**, **Subscript**, **Struck
-through** and **Code in the line**. They are only looks.
+through** and **Code in the line**. They are only looks. What stands among the
+words has them too, in the text, on the pages and in the files: a citation, a formula, an inline
+number, a cross-reference. In a citation that is in italics a title that the reference style has in
+italics is upright, as is the custom. A formula in a file for Word or Writer can be bold and underlined,
+and has none of the others.
 
 **Words kind**, beside it, has the kinds of words, which say what the words
 are, and whose look the document type gives: **Foreign words**, with their

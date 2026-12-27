@@ -565,9 +565,11 @@ const bodyNodes: Record<string, NodeSpec> = {
     inline: true,
     atom: true,
     draggable: true,
+    // `marks` are the marks it has, as a field has them; so of a formula, a reference mark and a cross-reference.
     attrs: {
       items: { default: [] },
       mode: { default: 'normal' },
+      marks: { default: null },
     },
     parseDOM: [
       {
@@ -637,7 +639,7 @@ const bodyNodes: Record<string, NodeSpec> = {
     inline: true,
     atom: true,
     draggable: true,
-    attrs: { label: { default: '' } },
+    attrs: { label: { default: '' }, marks: { default: null } },
     parseDOM: [
       {
         tag: 'span[data-refmark]',
@@ -755,7 +757,7 @@ const figureNodes: Record<string, NodeSpec> = {
     inline: true,
     atom: true,
     draggable: true,
-    attrs: { tex: { default: '' } },
+    attrs: { tex: { default: '' }, marks: { default: null } },
     parseDOM: [
       {
         tag: 'span[data-math]',
@@ -800,7 +802,6 @@ const figureNodes: Record<string, NodeSpec> = {
     inline: true,
     atom: true,
     draggable: true,
-    // `marks` are the marks it has, as a field has them.
     attrs: { target: { default: '' }, form: { default: 'full' }, marks: { default: null } },
     parseDOM: [
       {

@@ -81,7 +81,7 @@ fn a_break_of_the_column_begins_the_next_column_of_the_same_page() {
 
 #[test]
 fn a_reference_mark_is_small_and_raised_in_its_line() {
-    let doc = of(vec![para(vec![text("Sing, "), Inline::RefMark { label: "1a".into() }, text("goddess")])]);
+    let doc = of(vec![para(vec![text("Sing, "), Inline::refmark("1a"), text("goddess")])]);
     let read = read_plain(&doc);
     let ready = read.items.iter().find_map(|item| match &item.what {
         What::Text(of) if of.ready.text.contains("goddess") => Some(&of.ready),

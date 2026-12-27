@@ -165,7 +165,7 @@ pub fn questions<'a>(doc: &'a Document, design: &Design) -> Questions<'a> {
     fn inline(line: &[Inline], wanted: &mut Vec<(bool, String)>) {
         for i in line {
             match i {
-                Inline::Math { tex } => wanted.push((false, tex.trim().to_owned())),
+                Inline::Math { tex, .. } => wanted.push((false, tex.trim().to_owned())),
                 Inline::Footnote { content, .. } => inline(content, wanted),
                 _ => {}
             }

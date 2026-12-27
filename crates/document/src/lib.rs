@@ -74,10 +74,16 @@ pub enum Inline {
         items: Vec<CiteItem>,
         #[serde(default)]
         mode: CiteMode,
+        /// The marks it has, as words have them.
+        #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+        marks: BTreeMap<String, serde_json::Value>,
     },
     /// Mathematics in the line, in the notation of TeX.
     Math {
         tex: String,
+        /// The marks it has, as words have them.
+        #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+        marks: BTreeMap<String, serde_json::Value>,
     },
     /// Words that point to something that stands in the document: a figure,
     /// an equation, or a part of it. What they say is what the document
@@ -104,6 +110,9 @@ pub enum Inline {
     /// set.
     RefMark {
         label: String,
+        /// The marks it has, as words have them.
+        #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+        marks: BTreeMap<String, serde_json::Value>,
     },
     /// A name or a number that follows when what it says is another: the
     /// number of the page, the title, the name of the chapter, how many
@@ -161,6 +170,21 @@ pub enum Inline {
 }
 
 impl Inline {
+    /// A citation of these works, with no marks.
+    pub fn cites(items: Vec<CiteItem>, mode: CiteMode) -> Inline {
+        Inline::Citation { items, mode, marks: BTreeMap::new() }
+    }
+
+    /// A formula in the line, with no marks.
+    pub fn math(tex: impl Into<String>) -> Inline {
+        Inline::Math { tex: tex.into(), marks: BTreeMap::new() }
+    }
+
+    /// A reference mark, with no marks.
+    pub fn refmark(label: impl Into<String>) -> Inline {
+        Inline::RefMark { label: label.into(), marks: BTreeMap::new() }
+    }
+
     /// Words that point to what has this id, with no marks.
     pub fn refers(target: &str, form: RefForm) -> Inline {
         Inline::CrossRef { target: target.into(), form, marks: BTreeMap::new() }
@@ -410,7 +434,7 @@ impl Table {
                         Inline::Text { text, .. } => {
                             text.chars().map(|c| if c.is_uppercase() { 3 } else { 2 }).sum::<usize>().div_ceil(2)
                         }
-                        Inline::Math { tex } => tex.chars().count() / 2 + 1,
+                        Inline::Math { tex, .. } => tex.chars().count() / 2 + 1,
                         Inline::Citation { .. } => 14,
                         Inline::CrossRef { .. } => 8,
                         _ => 1,
@@ -1259,7 +1283,7 @@ mod tests {
         assert_eq!(doc.cited(), vec!["r1"]);
         match &doc.sections[0].blocks[0] {
             Block::Paragraph { content, .. } => match &content[1] {
-                Inline::Citation { items, mode } => {
+                Inline::Citation { items, mode, .. } => {
                     assert_eq!(*mode, CiteMode::Intext);
                     assert!(items[0].suppress_author);
                     assert_eq!(items[0].label.as_deref(), Some("chapter"));
