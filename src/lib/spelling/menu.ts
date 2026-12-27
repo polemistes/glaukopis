@@ -149,12 +149,16 @@ function rectOf(view: EditorView, pos: number): RectLike {
   }
 }
 
-/** Puts a word in place of a misspelt one in an editor, if it still stands there. */
+/**
+ * Puts a word in place of a misspelt one in an editor, if it still stands there. It has the marks of the first letter of
+ * that, as what the search replaces has: a word that is all of a target or of a link is one still.
+ */
 export function replaceIn(view: EditorView, at: Misspelt, by: string) {
   if (view.isDestroyed) return;
-  const { doc } = view.state;
+  const { doc, schema } = view.state;
   if (at.to > doc.content.size || doc.textBetween(at.from, at.to) !== at.word) return;
-  const tr = view.state.tr.insertText(by, at.from, at.to);
+  const put = schema.text(by, doc.nodeAt(at.from)?.marks);
+  const tr = view.state.tr.replaceWith(at.from, at.to, put);
   view.dispatch(
     tr.setSelection(TextSelection.create(tr.doc, at.from + by.length)).scrollIntoView(),
   );

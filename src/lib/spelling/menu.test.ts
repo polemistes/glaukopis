@@ -30,7 +30,7 @@ vi.mock('$lib/api/spelling', () => ({
 }));
 
 const { spelling } = await import('./spelling.svelte');
-const { openWhyMenu, openWordMenu, spellingFor } = await import('./menu');
+const { openWhyMenu, openWordMenu, replaceIn, spellingFor } = await import('./menu');
 const { spellingPlugin } = await import('./plugin');
 const { menuState } = await import('$lib/ui/menu.svelte');
 const { spellingAddWord, spellingSuggest } = await import('$lib/api/spelling');
@@ -182,5 +182,32 @@ describe('a misspelt word in a passage of another language', () => {
     marks.destroy();
     el.remove();
     vi.unstubAllGlobals();
+
+describe('a word put in place of a misspelt one', () => {
+  it('has the marks that the word had, also where it is all of a target or of a link', () => {
+    const { marks, nodes } = bodySchema;
+    for (const mark of [
+      marks.target.create({ id: 'w1' }),
+      marks.link.create({ href: 'https://example.org/' }),
+    ]) {
+      const { doc, paragraph } = nodes;
+      const text = (words: string, ...on: (typeof mark)[]) => bodySchema.text(words, on);
+      const words = [text('The '), text('Achiles', mark), text(' sang.')];
+      const view = new EditorView(document.body.appendChild(document.createElement('div')), {
+        state: EditorState.create({ doc: doc.create(null, [paragraph.create(null, words)]) }),
+      });
+      replaceIn(view, { from: 5, to: 12, word: 'Achiles' }, 'Achilles');
+      const now: unknown[] = [];
+      view.state.doc.descendants((node) => {
+        if (node.isText) now.push([node.text, node.marks]);
+      });
+      expect(now).toEqual([
+        ['The ', []],
+        ['Achilles', [mark]],
+        [' sang.', []],
+      ]);
+      expect(view.state.selection.from).toBe(13);
+      view.destroy();
+    }
   });
 });
