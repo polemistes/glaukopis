@@ -9,7 +9,8 @@
  * After the paragraph, so that the picture is where the text comes to it on
  * the page where it was drawn: where that paragraph goes on to the next
  * page, the picture is put before it instead, since after it would be on
- * the next.
+ * the next. A caption stays with what it is of: near one, or near what has
+ * one, the picture is beside all that belongs together.
  */
 
 import * as Y from 'yjs';
@@ -91,7 +92,8 @@ function blockOf(body: Y.XmlFragment, first: Step): Y.XmlElement | null {
 /**
  * Where a picture drawn on a page goes into the text: after the paragraph
  * nearest to it, or before that where it goes on in `next`, the map of the
- * page after; after the name of an element, at the start of its text.
+ * page after, or stands over something as the caption of that; after the name
+ * of an element, at the start of its text.
  * Nothing where the page has no text of the writer's.
  */
 export function placeFor(
@@ -112,8 +114,10 @@ export function placeFor(
   const goesOn = !!next?.boxes.some((box) =>
     box.things.some((other) => samePlace(other.place, thing.place)),
   );
-  const index = body.toArray().indexOf(node) + (goesOn ? 0 : 1);
-  return { element, index, steps: [{ block: first.block + (goesOn ? 0 : 1) }] };
+  const nearest = body.toArray().indexOf(node);
+  const { from, to, at } = project.belongsWith(element, nearest);
+  const index = goesOn || nearest < at ? from : to;
+  return { element, index, steps: [{ block: first.block + index - nearest }] };
 }
 
 /** A picture of the library as it stands in a text. */

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { MapThing, PageMap } from '$lib/api/pages';
+import type { Block } from '$lib/api/text';
+import { writeBody } from '$lib/project/model/blocks';
 import { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
 import { drawBox, drawnIn } from '../drawn-boxes';
@@ -70,6 +72,40 @@ describe('where a picture that is drawn goes into the text', () => {
       element: b,
       index: 0,
     });
+  });
+
+  it('is beside something and its captions, and parts none of them from it', () => {
+    const project = new Project(null);
+    project.begin('The North');
+    const a = project.addChild(PROJECT, { title: 'The aurora', body: 'One.' })!;
+    const paragraph = (name: string, text: string): Block => ({
+      kind: 'paragraph',
+      name,
+      content: [{ kind: 'text', text, marks: {} }],
+      indent: 0,
+    });
+    const cell = { content: [paragraph('text', 'A cell.')], colspan: 1, rowspan: 1, header: false };
+    const rows = [[cell]];
+    const table: Block = { kind: 'table', id: 't1', rows, width: 100 };
+    const blocks = [
+      paragraph('table-caption', 'Table 1. '),
+      table,
+      paragraph('text', 'Two.'),
+      elementWith(picture).blocks[0],
+      paragraph('caption', 'Figure 1. '),
+      paragraph('caption', 'Source. '),
+      paragraph('text', 'Three.'),
+    ];
+    project.transact(() => writeBody(project.fragment(a, 'body')!, blocks));
+    const map = page([0, 4, 5].map((block) => text(a, [{ block }], 100 + 50 * block)));
+    const at = (y: number, next: PageMap | null = null) =>
+      placeFor(project, map, next, { x: 60, y, width: 100, height: 10 });
+    // Near the caption of the table it goes before that, and near those of the image after both.
+    expect(at(90)).toEqual({ element: a, index: 0, steps: [{ block: 0 }] });
+    for (const y of [310, 360])
+      expect(at(y)).toEqual({ element: a, index: 6, steps: [{ block: 6 }] });
+    // Where they go on on the next page it is before the image itself.
+    expect(at(360, page([text(a, [{ block: 5 }], 60)]))?.index).toBe(3);
   });
 
   it('is never in what is the same on every page, as its number, however near that is', () => {

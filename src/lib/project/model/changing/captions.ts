@@ -47,14 +47,16 @@ const thingOf = (part: unknown): Captioned | null =>
 
 const kindOfPart = (part: Y.XmlElement) => String((part.getAttribute('kind') as unknown) ?? '');
 
+/** Tells the kinds of the paragraphs among some parts of a text, by their places; nothing of what is none. */
+const kindsOf = (parts: readonly unknown[]) => (n: number) => {
+  const part = parts[n];
+  return part instanceof Y.XmlElement && part.nodeName === 'paragraph' ? kindOfPart(part) : null;
+};
+
 /** The captions of what stands among the parts of a text, by their places: from the first of them up to the place after the last, itself among them. */
 function around(p: Project, holder: Holder, at: number) {
   const parts = holder.toArray();
-  const kindOf = (n: number) => {
-    const part = parts[n];
-    return part instanceof Y.XmlElement && part.nodeName === 'paragraph' ? kindOfPart(part) : null;
-  };
-  return withCaptions(parts.length, at, kindOf, p.passageKinds);
+  return withCaptions(parts.length, at, kindsOf(parts), p.passageKinds);
 }
 
 /** Everything in a text that can have a caption, with what holds it and its place there, a table before the images in its cells. */
@@ -154,6 +156,25 @@ export const captionChanges = {
     if (!there) return null;
     const { from, to } = around(this, there.holder, there.at);
     return to - from > 1;
+  },
+
+  /**
+   * What a part of the text of an element belongs with, by their places in it: `at`, itself, or what it is a caption of;
+   * and from the first caption of that up to the place after the last.
+   */
+  belongsWith(
+    this: Project,
+    element: string,
+    part: number,
+  ): { from: number; to: number; at: number } {
+    const body = this.fragment(element, 'body')!;
+    const parts = body.toArray();
+    const kindOf = kindsOf(parts);
+    const side = (n: number) => captionSide(kindOf(n) ?? '', this.passageKinds);
+    let at = part;
+    while (at + 1 < parts.length && side(at) === 'before') at++;
+    while (at > 0 && side(at) === 'after') at--;
+    return { ...around(this, body, at), at };
   },
 
   /** The ways to the captions that one has. */
