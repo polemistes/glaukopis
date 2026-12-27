@@ -367,7 +367,7 @@ export function holdElsewhere(
   project.transact(() => {
     if ('drawn' in carried) project.letAdjustmentGo(carried.drawn.element, carried.drawn.id);
     else {
-      const gone = goneFrom(project, at, carried.design, carried.name);
+      const gone = unsaidIn(project, at, carried.design, carried.name).changes;
       // The page has it as all others like it do: where its own design said it as a whole, it says nothing of it now.
       const has = Object.entries(gone).map(([one, value]) => [one, value === null ? {} : value]);
       sayDesignIn(project, at, Object.fromEntries(has) as Record<string, unknown>);
@@ -471,20 +471,31 @@ export function aloneOf(
   return box.carries === 'text' ? null : carriedOf(project, at, map, box);
 }
 
-/** The changes that take a box away from the design of a page laid by hand. */
+/**
+ * The changes that take a box away from the design of a page laid by hand: what that says of it is said no more, and
+ * where the page has it from the design that its own is made on too, it is said to be gone.
+ */
 export function goneFrom(project: Project, at: string, design: string, name: string) {
+  const { path, isOf, changes } = unsaidIn(project, at, design, name);
+  if (boxSaidIn(project, at, design, name, false, pagesSaid(project, at, isOf)))
+    changes[path] = null;
+  return changes;
+}
+
+/** The changes by which the design of a page laid by hand says nothing of a box itself. */
+function unsaidIn(project: Project, at: string, design: string, name: string) {
   const path = boxPath(design, name);
   const both = Object.values(pathsOfBox(path));
-  const said = designSaidIn(project, at);
+  const isOf = (said: string) => both.some((one) => said === one || said.startsWith(`${one}/`));
   const changes: Record<string, unknown> = {};
   const left: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(said)) {
-    if (both.some((one) => key === one || key.startsWith(`${one}/`))) changes[key] = undefined;
+  for (const [key, value] of Object.entries(designSaidIn(project, at))) {
+    if (isOf(key)) changes[key] = undefined;
     else left[key] = value;
   }
   // Said within all of that page, as a page whose boxes were copied is, it is said to be gone.
   if (saidIn(left, path) !== undefined) changes[path] = null;
-  return changes;
+  return { path, isOf, changes };
 }
 
 /** Of a box with something of a text in it, whether a page has the text before that or after it; nothing where it has neither. */
