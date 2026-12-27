@@ -164,7 +164,7 @@ function walk(project: Project, id: string, visit: (placed: Placed) => void, box
       const inBox = boxed && isRoot && isTop;
       if (!node || (node.excluded && !inBox)) return;
       const printed = !isRoot && node.titleHtml.length > 0;
-      const clone = (!isRoot || inBox) && !!node.include;
+      const clone = !!node.include;
       visit({
         ...(node.printed !== null ? { said: node.printed } : {}),
         id: nodeId,
@@ -173,7 +173,7 @@ function walk(project: Project, id: string, visit: (placed: Placed) => void, box
         printed,
         ...(clone ? { clone } : {}),
         root: isRoot,
-        top: isRoot && isTop,
+        top: isRoot && isTop && !standsFor,
         ...(kind ? { kind } : {}),
         ...(part ? { part } : {}),
         ...(made ? { made } : {}),
@@ -187,6 +187,9 @@ function walk(project: Project, id: string, visit: (placed: Placed) => void, box
         if (node.include && !within.has(node.include) && project.node(node.include)) {
           const inner = new Set(within);
           inner.add(node.include);
+          // Of a clone that is typeset by itself, the original is what is typeset.
+          if (isRoot && isTop && !boxed)
+            return walkBranch(node.include, 0, inner, true, undefined, undefined, 0, nodeId);
           walkBranch(
             node.include,
             Math.max(next, 1),
@@ -206,7 +209,7 @@ function walk(project: Project, id: string, visit: (placed: Placed) => void, box
       const over: { over?: string; about?: string } =
         !isRoot || inBox
           ? { over: nodeId, about: nodeId }
-          : standsFor
+          : standsFor && !isTop
             ? { over: standsFor, about: nodeId }
             : {};
       for (const child of childrenPrinted(project, tree.children.get(nodeId) ?? [])) {

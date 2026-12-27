@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import type { ExportSection } from '$lib/api/documents';
 import { buildDocument, countWords, documentMark, leanDocument } from './document';
 import { Project } from './project.svelte';
-import { fillBody, inlineText } from './text';
+import { blocksText, fillBody, inlineText } from './text';
 import { PROJECT } from './types';
 
 function project(): Project {
@@ -104,6 +105,44 @@ describe('an element as a document', () => {
       '2 First section +text',
     ]);
     // The words are the original's, counted where the clone stands.
+    expect(countWords(p, book)).toEqual(countWords(p, chapter));
+  });
+
+  it('a clone that is an other part, or is typeset by itself, prints its original as well', () => {
+    const p = project();
+    const book = p.addChild(PROJECT, { title: 'The book' })!;
+    const chapter = p.addChild(PROJECT, { title: 'Chapter one', body: 'It begins.' })!;
+    p.addChild(chapter, { title: 'First section', body: 'Text.' });
+    const abstract = p.addChild(chapter, { title: 'In short', body: 'Wrath.' })!;
+    p.setAs([abstract], 'abstract');
+    const clone = p.addChild(book, { title: 'Wrath' })!;
+    p.setInclude(clone, chapter);
+    const said = (all: ExportSection[]) =>
+      all.map(({ level, heading, element }) => [
+        level,
+        heading && inlineText(heading),
+        blocksText(p.blocksOf(element!)),
+      ]);
+
+    // By itself it is as its original is by itself, under its own name.
+    const [alone, own] = [buildDocument(p, clone), buildDocument(p, chapter)];
+    expect(inlineText(alone.title)).toBe('Wrath');
+    expect(said(alone.sections)).toEqual([
+      [0, null, 'It begins.'],
+      [1, 'First section', 'Text.'],
+    ]);
+    const { title: _a, ...rest } = alone;
+    const { title: _b, ...as } = own;
+    expect(rest).toEqual(as);
+
+    p.setAs([clone], 'appendix');
+    const [part] = buildDocument(p, book).parts;
+    expect([part.element, inlineText(part.title)]).toEqual([clone, 'Wrath']);
+    expect(said(part.sections)).toEqual([
+      [1, null, 'It begins.'],
+      [1, 'First section', 'Text.'],
+      [1, 'In short', 'Wrath.'],
+    ]);
     expect(countWords(p, book)).toEqual(countWords(p, chapter));
   });
 
