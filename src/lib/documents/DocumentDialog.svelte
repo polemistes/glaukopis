@@ -10,6 +10,7 @@
   import { SvelteMap } from 'svelte/reactivity';
   import { depthsIn, makeImported, titleOf, type StyleChoice } from '$lib/project/model/import';
   import { PROJECT } from '$lib/project/model/types';
+  import { projectMade } from '$lib/projects/changes/changes';
   import { writeElsewhere } from '$lib/projects/elsewhere';
   import { projects } from '$lib/projects/projects.svelte';
   import { truncate } from '$lib/references/format';
@@ -167,6 +168,7 @@
         return made;
       });
       if (!made) throw new Error(t('documents-failed'));
+      projectMade(info);
       done({ top: made.top, project: info, goThrough });
     } catch (error) {
       failure = describeError(error) ?? t('documents-failed');

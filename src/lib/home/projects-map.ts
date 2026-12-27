@@ -11,6 +11,7 @@ import * as Y from 'yjs';
 import { projectLoad, type Folder, type ProjectInfo } from '$lib/api/projects';
 import { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
+import { projectMade } from '$lib/projects/changes/changes';
 import { writeElsewhere } from '$lib/projects/elsewhere';
 import { projects } from '$lib/projects/projects.svelte';
 import { byName } from '$lib/ui/tree-menu';
@@ -127,5 +128,6 @@ export async function makeProjectsMap(
     };
     await write(outline(options.folders, options.list), PROJECT);
   });
+  projectMade({ id: made.id, name: made.name });
   return { project: made.id, at: PROJECT };
 }

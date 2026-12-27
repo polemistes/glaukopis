@@ -42,6 +42,7 @@ vi.mock('$lib/ui/toast.svelte', async (original) => ({
   notifyError,
 }));
 
+import { homeUndo } from '$lib/projects/changes/undo.svelte';
 import { aboutDocumentUi } from '$lib/sides/about-document.svelte';
 import { namingAction, namingTitle, ofFolder, ProjectActions } from './project-actions.svelte';
 
@@ -134,6 +135,16 @@ describe('what is done with a project from a list of them', () => {
     expect(actions.naming).toMatchObject({ purpose: 'rename', value: 'O' });
     actions.renameFolder(folder, 'R');
     expect(actions.naming).toMatchObject({ purpose: 'folder-rename', value: 'R' });
+  });
+
+  it('makes a document of a file, which is undone in the list as any that was made', async () => {
+    const made = { info: project('x', 'Iliad'), added: 0, pictures: 0, problems: [] };
+    await actions.makeOf('/iliad.glaukopis', async () => made, 'It failed');
+    expect(open).toHaveBeenCalledWith(made.info, undefined);
+    const [change] = homeUndo.done.slice(-1);
+    expect(change.message).toBe(t('home-file-opened', { name: 'Iliad' }));
+    await change.undo();
+    expect(projects.remove).toHaveBeenCalledWith('x');
   });
 
   it('makes a folder inside another, and renames one', async () => {

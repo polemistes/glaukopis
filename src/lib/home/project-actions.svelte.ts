@@ -70,6 +70,7 @@ import {
   makeFolder,
   makeProject,
   moveThings,
+  projectMade,
   renameFolder,
   renameProject,
 } from '$lib/projects/changes/changes';
@@ -680,7 +681,8 @@ export class ProjectActions {
       );
       if (!made) return;
       const name = made.info.name;
-      notifyOk(
+      projectMade(
+        made.info,
         made.added
           ? t('home-file-opened-added', { name, count: made.added })
           : t('home-file-opened', { name }),

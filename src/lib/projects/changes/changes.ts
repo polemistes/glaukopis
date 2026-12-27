@@ -110,6 +110,21 @@ export async function trash(id: string) {
 }
 
 /**
+ * Says that a project was made, of whatever it was, and remembers it with its way back, as every change of the
+ * list: `message` where more is to be said than that.
+ */
+export function projectMade(
+  made: Pick<ProjectInfo, 'id' | 'name'>,
+  message = t('home-project-made', { name: made.name }),
+  options: { quietly?: boolean } = {},
+) {
+  homeUndo.remember(
+    { message, undo: () => trash(made.id), redo: () => bringBack(made.id) },
+    options,
+  );
+}
+
+/**
  * Makes a project, in a folder or in none, with what `begun` writes in it
  * there from the beginning: where that fails there is no project. With
  * `quietly` it is remembered for the undo of the list and not said: whoever
@@ -130,14 +145,7 @@ export async function makeProject(
     }
   }
   shown(folder);
-  homeUndo.remember(
-    {
-      message: t('home-project-made', { name: made.name }),
-      undo: () => trash(made.id),
-      redo: () => bringBack(made.id),
-    },
-    options,
-  );
+  projectMade(made, undefined, options);
   return made;
 }
 
@@ -155,11 +163,7 @@ export async function copyProject(p: ProjectInfo, name: string): Promise<Project
   await openedHere(p.id)?.written();
   const made = await projects.duplicate(p.id, name);
   await nameCopy(made);
-  homeUndo.remember({
-    message: t('home-project-made', { name: made.name }),
-    undo: () => trash(made.id),
-    redo: () => bringBack(made.id),
-  });
+  projectMade(made);
   return made;
 }
 

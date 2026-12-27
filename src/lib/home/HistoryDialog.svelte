@@ -7,7 +7,7 @@
     type ProjectInfo,
   } from '$lib/api/projects';
   import { languages, t } from '$lib/i18n';
-  import { nameCopy } from '$lib/projects/changes/changes';
+  import { nameCopy, projectMade } from '$lib/projects/changes/changes';
   import { projects } from '$lib/projects/projects.svelte';
   import Button from '$lib/ui/Button.svelte';
   import Dialog from '$lib/ui/Dialog.svelte';
@@ -63,6 +63,7 @@
       );
       projects.put(copy);
       await nameCopy(copy);
+      projectMade(copy);
       onopened(copy);
     } catch (error) {
       notifyError(t('home-history-open-failed'), error);

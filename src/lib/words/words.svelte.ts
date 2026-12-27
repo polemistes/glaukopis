@@ -8,6 +8,7 @@ import { projectCreate } from '$lib/api/projects';
 import { wordsRead, wordsWrite } from '$lib/api/words';
 import { languageName, localeSources, t } from '$lib/i18n';
 import type { Project } from '$lib/project/model/project.svelte';
+import { projectMade } from '$lib/projects/changes/changes';
 import { writeElsewhere } from '$lib/projects/elsewhere';
 import { projects } from '$lib/projects/projects.svelte';
 import { router } from '$lib/state/router.svelte';
@@ -21,6 +22,7 @@ export async function makeWordsProject(tag: string): Promise<void> {
   const info = await projectCreate(t('words-project-name', { language: languageName(tag) }));
   await writeElsewhere(info.id, (project) => fillWords(project, tag, english, own));
   await projects.load();
+  projectMade(info);
   router.go({ view: 'project', project: info.id });
 }
 

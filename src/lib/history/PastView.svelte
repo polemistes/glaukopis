@@ -15,7 +15,7 @@
   import { languages, t } from '$lib/i18n';
   import type { Project } from '$lib/project/model/project.svelte';
   import { colourOf } from '$lib/sharing/connection.svelte';
-  import { nameCopy } from '$lib/projects/changes/changes';
+  import { nameCopy, projectMade } from '$lib/projects/changes/changes';
   import { projects } from '$lib/projects/projects.svelte';
   import { router } from '$lib/state/router.svelte';
   import Button from '$lib/ui/Button.svelte';
@@ -184,6 +184,7 @@
       const info = await projectSaveState(copy.id, state, null);
       projects.put(info);
       await nameCopy(info);
+      projectMade(info);
       router.go({ view: 'project', project: copy.id });
     } catch (error) {
       notifyError(t('history-copy-failed'), error);

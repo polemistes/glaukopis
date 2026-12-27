@@ -18,6 +18,7 @@
   import { depthsIn, makeImported, titleOf, type StyleChoice } from '$lib/project/model/import';
   import type { Project } from '$lib/project/model/project.svelte';
   import { PROJECT } from '$lib/project/model/types';
+  import { projectMade } from '$lib/projects/changes/changes';
   import { writeElsewhere } from '$lib/projects/elsewhere';
   import { projects } from '$lib/projects/projects.svelte';
   import { router } from '$lib/state/router.svelte';
@@ -135,7 +136,8 @@
         return;
       }
       const fresh = into === NEW;
-      const id = fresh ? (await projects.create(title)).id : into;
+      const info = fresh ? await projects.create(title) : null;
+      const id = info?.id ?? into;
       let made: ReturnType<typeof makeImported> = null;
       try {
         made = await writeElsewhere(id, async (project) => {
@@ -155,6 +157,7 @@
             );
       }
       if (!made) throw new Error(t('ocr-map-failed'));
+      if (info) projectMade(info);
       onclose();
       router.go({ view: 'project', project: id, at: made.top, mode: 'text' });
     } catch (error) {
