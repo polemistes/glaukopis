@@ -38,7 +38,7 @@
         },
       }}
       {used}
-      onclose={(cancelled) => editorUi.closePicker(cancelled)}
+      onclose={(back) => editorUi.closePicker(true, back)}
     />
   {/key}
 {/if}

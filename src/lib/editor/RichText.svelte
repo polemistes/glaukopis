@@ -433,10 +433,10 @@
           });
         }
       },
-      oncancel: () => {
+      oncancel: (back) => {
         v.focus();
-        // The sign that was typed is wanted as a sign after all.
-        if (typed) v.dispatch(v.state.tr.insertText('@'));
+        // The sign that was typed is wanted as a sign after all, but where it was taken back.
+        if (typed && !back) v.dispatch(v.state.tr.insertText('@'));
       },
     });
   }

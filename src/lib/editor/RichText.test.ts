@@ -36,7 +36,7 @@ function paste(view: EditorView, html: string) {
   view.dom.dispatchEvent(event);
 }
 
-describe('what is pasted into a text', () => {
+describe('a text that is written in', () => {
   let shown: ReturnType<typeof mount> | undefined;
   afterEach(() => {
     if (shown) unmount(shown);
@@ -85,5 +85,25 @@ describe('what is pasted into a text', () => {
     await Promise.resolve();
     expect(note.dom.querySelectorAll('.citation')).toHaveLength(1);
     expect(oncite.mock.calls).toEqual([['r1']]);
+  });
+
+  it('has the cursor again where the choice of a work is left, and the sign only where it was not taken back', async () => {
+    const { editorUi } = await import('./base/ui.svelte');
+    const { view } = editor();
+    view.coordsAtPos = () => ({ left: 0, right: 0, top: 0, bottom: 0 });
+    const sign = () => {
+      const { from, to } = view.state.selection;
+      view.someProp('handleTextInput', (typed) => typed(view, from, to, '@', () => view.state.tr));
+      expect(editorUi.picking).toBeTruthy();
+      view.dom.blur();
+    };
+    sign();
+    editorUi.closePicker(true, true);
+    expect(document.activeElement).toBe(view.dom);
+    expect(view.state.doc.textContent).toBe('');
+    sign();
+    editorUi.closePicker();
+    expect(document.activeElement).toBe(view.dom);
+    expect(view.state.doc.textContent).toBe('@');
   });
 });

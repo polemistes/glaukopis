@@ -16,7 +16,8 @@
     request: PickRequest;
     /** Ids of references the project uses already: offered first. */
     used: string[];
-    onclose: (cancelled: boolean) => void;
+    /** It is left with nothing chosen; `back` where that is by Backspace in the empty field. */
+    onclose: (back: boolean) => void;
   }
 
   let { request, used, onclose }: Props = $props();
@@ -108,7 +109,7 @@
       case 'Backspace':
         // Backspace in the empty field takes the sign back.
         if (query) return;
-        onclose(false);
+        onclose(true);
         break;
       default:
         return;
@@ -125,7 +126,7 @@
   gap={8}
   width={460}
   label={t('editor-picker')}
-  onclose={() => onclose(true)}
+  onclose={() => onclose(false)}
 >
   <div class="picker">
     <div class="field">

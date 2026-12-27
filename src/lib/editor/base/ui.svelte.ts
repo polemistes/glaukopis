@@ -24,7 +24,8 @@ export interface PickRequest {
   /** Words that are written in the search already, to be changed. */
   query?: string;
   onpick: (id: string) => void;
-  oncancel?: () => void;
+  /** It was left with nothing chosen: by Escape or a press beside it, or, where `back` is said, by Backspace in its empty field, which takes back what opened it. */
+  oncancel?: (back: boolean) => void;
 }
 
 /** A request for something to point to, in the document of an element. */
@@ -95,14 +96,14 @@ class EditorUi {
   selecting = $state(false);
 
   pick(request: PickRequest) {
-    this.picking?.oncancel?.();
+    this.picking?.oncancel?.(false);
     this.picking = request;
   }
 
-  closePicker(cancelled = true) {
+  closePicker(cancelled = true, back = false) {
     const p = this.picking;
     this.picking = null;
-    if (cancelled) p?.oncancel?.();
+    if (cancelled) p?.oncancel?.(back);
   }
 
   pickTarget(request: TargetRequest) {
