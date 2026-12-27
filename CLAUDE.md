@@ -150,7 +150,7 @@ after (`cargo fmt --all`, `pnpm format`).
 - What was not asked for is put as a question, not built.
 - A plan has only what is to be built, as it stood when the talk ended.
 - In long work, say now and then where you are.
-- Agents that write code run on Opus, up to four at a time.
+- Never more than four agents at a time, whatever they do (the owner, 2026-12-27). Those that write code run on Opus.
 - GitHub is asked seldom: `gh run watch --interval 60`, never in a loop.
 - A standing word of the owner's about the work is written here, since the
   other computer does not have this one's memory.
