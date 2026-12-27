@@ -35,7 +35,8 @@ way. Three things decide it:
 | 8, done | The whole gone through: trials with real publications, the code, the interface | `going-through-the-whole.md` | |
 | 9, built | What the owner chose of what the trials showed | `chosen-from-the-trials.md` | |
 | 10, built | What the owner chose of what the check of the whole led to | `chosen-from-the-check.md` | |
-| 11 | The translations, and the owner's own trial | | |
+| 11, being built | The numbering of a text, made anew | `numbering-a-text.md` | |
+| 12 | The translations, and the owner's own trial | | |
 
 - **5 is done**: the owner has tried it (2026-12-26). **6 is built** the same day, and goes into `main` when
   the owner has tried it.
