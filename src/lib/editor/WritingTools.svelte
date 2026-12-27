@@ -213,6 +213,7 @@
     return selection;
   });
   const body = $derived(s?.kind === 'body');
+  const name = $derived(s?.kind === 'title');
   /** The kinds of the writer's own: those of the project, none where there is no project. */
   const ownKinds = $derived(project?.passageKinds ?? NO_KINDS);
   /** The kinds of paragraph of the writer's own, as much as the shape of a text needs of them. */
@@ -283,7 +284,7 @@
   const marked = $derived(!!s && MARKS.some((m) => s.marks[m.name]));
 
   /** The element whose text has the cursor, or, where none has it, the one in view: its document sets the tools. */
-  const element = $derived(elementOf(s?.view) ?? at ?? null);
+  const element = $derived(elementOf(s?.view) ?? s?.element ?? at ?? null);
   /** What is said of that element as a document, with what it inherits, and from where. */
   const ofDocument = $derived(
     element && project?.node(element) ? project.documentOf(element) : null,
@@ -374,20 +375,22 @@
    */
   function insertItems(view: EditorView): MenuItem[] {
     const hooks = hooksOf.get(view);
-    const element = elementOf(view);
+    // A name can have none of what stands in a text, which is grey there; a part of the document goes after its element.
+    const inName = name && !!project;
     const ofDocuments = (items: MenuItem[]): MenuItem[] => (project ? items : []);
     // Not where the text holds none, as a snippet of the window of a snippet or of the phone does not.
     const ofFormal = (items: MenuItem[]): MenuItem[] =>
-      hooks?.tablesAndFormulas === false ? [] : items;
+      hooks?.tablesAndFormulas === false && !inName ? [] : items;
     return [
       // Not where the text cites nothing.
-      ...(hooks?.cite
+      ...(hooks?.cite || inName
         ? [
             {
               label: t('editor-citation'),
               icon: Quote,
               shortcut: keysFor('writing-cite-keys'),
-              action: () => hooks.cite?.(view, false),
+              disabled: name,
+              action: () => hooks?.cite?.(view, false),
             },
           ]
         : []),
@@ -444,6 +447,7 @@
           label: t('editor-formula'),
           icon: Sigma,
           shortcut: keysFor('writing-formula'),
+          disabled: name,
           action: () => void insertMath(view.state, view.dispatch, view),
         },
         {
@@ -481,6 +485,7 @@
           label: t('editor-inline-number'),
           icon: Milestone,
           shortcut: keysFor('writing-refmark'),
+          disabled: name,
           action: () => void askRefMark(view),
         },
         {
@@ -494,7 +499,7 @@
           label: t('editor-tab'),
           icon: ArrowRightToLine,
           shortcut: keysFor('writing-tab'),
-          disabled: s?.kind === 'title',
+          disabled: name,
           action: () => run(insertTab, view),
         },
         {
@@ -587,7 +592,6 @@
   function more(event: MouseEvent) {
     if (!s) return;
     const view = s.view;
-    const name = s.kind === 'title';
     groundsOpenedIn(view);
     const inserts = insertItems(view);
     open(event, [
@@ -617,7 +621,7 @@
               kind: 'submenu' as const,
               label: t('editor-insert'),
               icon: Plus,
-              disabled: name,
+              disabled: name && !project,
               items: inserts,
             },
           ]
@@ -1131,7 +1135,7 @@
     <button
       type="button"
       class="opens"
-      disabled={!s || s.kind === 'title'}
+      disabled={!s || (name && !project)}
       data-insert
       aria-haspopup="menu"
       aria-label={t('editor-insert')}

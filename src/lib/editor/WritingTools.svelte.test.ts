@@ -1,5 +1,5 @@
-import { TextSelection } from 'prosemirror-state';
-import type { EditorView } from 'prosemirror-view';
+import { EditorState, TextSelection } from 'prosemirror-state';
+import { EditorView } from 'prosemirror-view';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { MenuItem } from '$lib/ui/menu.svelte';
 
@@ -19,6 +19,9 @@ vi.mock(
 const { flushSync, mount, unmount } = await import('svelte');
 const { t } = await import('$lib/i18n');
 const { Project } = await import('$lib/project/model/project.svelte');
+const { PROJECT } = await import('$lib/project/model/types');
+const { titleSchema } = await import('$lib/project/model/schema');
+const { titlePlugins } = await import('./plugins');
 const { menuState } = await import('$lib/ui/menu.svelte');
 const { editorUi } = await import('./base/ui.svelte');
 const { ownKindsUi } = await import('./own-kinds.svelte');
@@ -34,6 +37,16 @@ afterEach(() => {
   editorUi.selection = null;
   document.body.innerHTML = '';
 });
+
+/** An editor of a name. */
+function titleEditorOf(name: string): EditorView {
+  const doc = titleSchema.node('doc', null, [
+    titleSchema.node('title', null, [titleSchema.text(name)]),
+  ]);
+  const plugins = titlePlugins({ undo: () => {}, redo: () => {} });
+  const place = document.body.appendChild(document.createElement('div'));
+  return new EditorView(place, { state: EditorState.create({ doc, plugins }) });
+}
 
 /** The item of a menu by what it is called, in its submenus too. */
 const find = (items: readonly MenuItem[], label: string): MenuItem | undefined =>
@@ -61,5 +74,30 @@ describe('a kind of paragraph that is made from the menu', () => {
     const id = project.createPassageKind({ name: 'Errand', family: 'paragraph', basedOn: 'todo' })!;
     ownKindsUi.editing!.apply!(id);
     expect(shapeOf(view)).toEqual([`${id} done: a`, `${id}>1: b`, `${id}>2 done: c`]);
+  });
+});
+
+describe('the menu +', () => {
+  it('puts a part after the element whose name the cursor is in, and has the rest grey there', () => {
+    const project = new Project(null);
+    project.begin('Book');
+    const chapter = project.addChild(PROJECT, { title: 'One' })!;
+    project.addChild(PROJECT, { title: 'Two' });
+    view = titleEditorOf('One');
+    const rect = new DOMRect();
+    editorUi.selection = { view, empty: true, rect, marks: {}, kind: 'title', element: chapter };
+    const props = { project, at: PROJECT };
+    shown = mount(WritingTools, { target: document.body, props });
+    flushSync();
+    document.querySelector<HTMLElement>('[data-insert]')!.click();
+    const { items } = menuState.current!;
+    const open = items.filter((item) => 'label' in item && !item.disabled);
+    expect(open.map((item) => 'label' in item && item.label)).toEqual([t('editor-insert-part')]);
+    (find(items, 'Preface') as { action: () => void }).action();
+    const names = project
+      .tree()
+      .children.get(PROJECT)!
+      .map((id) => project.node(id)!.title);
+    expect(names).toEqual(['One', 'Preface', 'Two']);
   });
 });

@@ -492,7 +492,7 @@ Everything the tools do can be done from the keys, and much of it by typing:
 | Give the page | Type it when the citation has been chosen: `73`, `73–75` |
 | Write a note | **Insert** › **Note**, or **Ctrl+Alt+F** |
 | Put in an image | **Insert** › **Image**, or **Ctrl+Alt+P**; or drop the file on the text; or paste |
-| Add a part of the document | **Insert** › **Part** |
+| Add a part of the document, after the element that the cursor is in the text or the name of | **Insert** › **Part** |
 | Put in a page number, the name of the chapter, or a number that counts | **Insert** › **Field** (see *Fields*) |
 | Write a formula in the line | **Insert**, or **Ctrl+Alt+M** |
 | Write an equation on a line of its own | **Insert**, or **Ctrl+Alt+E** |
