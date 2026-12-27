@@ -2261,7 +2261,7 @@ impl<'a> Reader<'a> {
                     }
                     self.marked(ready, under, &text[lead..], marks, here);
                     link(ready, begin, marks);
-                    stands_at(ready, begin, marks);
+                    stands_at(ready, begin, marks, here);
                     if let Some(style) = self.style_of(marks).filter(|_| begin < ready.text.len()) {
                         ready.styles.push((begin..ready.text.len(), style.to_owned()));
                     }
@@ -3119,8 +3119,9 @@ fn target_of(marks: &BTreeMap<String, Value>) -> Option<&str> {
 }
 
 /// Keeps where words that are made a target begin: where the first of them do, though some of them have another look.
-pub(super) fn stands_at(ready: &mut Ready, begin: usize, marks: &BTreeMap<String, Value>) {
-    let Some(id) = target_of(marks).filter(|_| begin < ready.text.len()) else { return };
+/// They stand where they were written, and not in a list that the program makes of the same words.
+pub(super) fn stands_at(ready: &mut Ready, begin: usize, marks: &BTreeMap<String, Value>, here: &Here) {
+    let Some(id) = target_of(marks).filter(|_| begin < ready.text.len() && !here.made) else { return };
     let to = To::Thing(id.into());
     if !ready.stands.iter().any(|(of, _)| *of == to) {
         ready.stands.push((to, begin));

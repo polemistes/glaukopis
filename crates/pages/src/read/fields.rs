@@ -265,7 +265,9 @@ impl<'a> Reader<'a> {
         let mut something = false;
         if let Some(&n) = self.counts.of.get(&std::ptr::from_ref(inline)) {
             self.made(ready, before, &look, here);
-            ready.stands.push((To::Count(n), ready.text.len()));
+            if !here.made {
+                ready.stands.push((To::Count(n), ready.text.len()));
+            }
             self.count_said(ready, n, &look, here);
             self.made(ready, after, &look, here);
             something = true;
@@ -298,7 +300,7 @@ impl<'a> Reader<'a> {
                 None => {}
             }
         }
-        stands_at(ready, begin, marks);
+        stands_at(ready, begin, marks, here);
         ready.says = Some(something || ready.says == Some(true));
     }
 

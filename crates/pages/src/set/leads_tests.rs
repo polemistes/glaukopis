@@ -710,6 +710,32 @@ fn a_note_in_what_is_the_same_on_every_page_is_counted_there_on_each() {
     }
 }
 
+/// Words in a caption, and what is counted in it besides the image, are on the page of the caption, and not on that of
+/// the list of figures, which has the words of the caption too.
+#[test]
+fn the_page_of_words_in_a_caption_is_that_of_the_caption_and_not_of_the_list_that_has_them() {
+    let mut said = counted("Figure", "The ");
+    said.extend([target("wrath of Achilles", "wrath"), text(", scene "), count("scene", "1"), text(".")]);
+    let owl = captioned(called("owl", shot(40, None, None, "")), said);
+    let points = para(vec![text("See page "), page_of("wrath"), text(" and "), page_of("scene"), text(".")]);
+    let mut doc = of(vec![points]);
+    let list = Section {
+        as_: Some("list-of-figures".into()),
+        made: Some(Default::default()),
+        ..section("figures", 1, "", vec![])
+    };
+    doc.sections.insert(0, list);
+    doc.sections.push(section("e2", 1, "How it flies", loose(vec![owl])));
+    let book = made(&doc, &pages_of("1"));
+    let steps = [Step::Block(1)];
+    let is_caption = |of: &source::At| {
+        source::source_of(&book.flow, of.put.of).is_some_and(|source| source.place == at("e2", &steps))
+    };
+    let page = 1 + source::all_put(&book.pages).find(is_caption).unwrap().page;
+    assert!(whole(&book, &at("figures", &[Step::Made(0)])).contains("The wrath of Achilles, scene 1."));
+    assert_eq!(whole(&book, &at("e1", &[Step::Block(0)])), format!("See page {page} and {page}."));
+}
+
 /// The page of an image is that which it stands on, also where it was written beside a long table that has it stand under
 /// that, some pages on. So is that of its count.
 #[test]
