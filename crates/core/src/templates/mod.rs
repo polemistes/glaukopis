@@ -857,7 +857,11 @@ impl Templates {
             let in_menu = first.passage_kinds.iter().map(|kind| (kind.clone(), serde_json::json!({"menu": true})));
             own.insert("kinds".into(), Value::Object(in_menu.collect()));
         }
-        let designs = self.designed(first).into_iter().rev().filter_map(|t| Some((t.id, t.design?)));
+        let kept = self.kept_of_base(&first);
+        let mut designed = self.designed(first);
+        let of_itself = designed.iter().position(|t| !t.group.is_sent()).unwrap_or(designed.len());
+        kept.into_iter().for_each(|kept| designed.insert(of_itself, kept));
+        let designs = designed.into_iter().rev().filter_map(|t| Some((t.id, t.design?)));
         for (id, said) in designs.chain((!own.is_empty()).then(|| (id.to_owned(), own.into()))) {
             let with = laid_over(&design, &said);
             match Design::deserialize(&with) {
@@ -918,6 +922,32 @@ impl Templates {
         }
         let of_it = |t: &Template| plain || t.id != PLAIN;
         chain.into_iter().filter(|t| t.design.is_some() && of_it(t)).collect()
+    }
+
+    /// What a type that something is sent in by has of the design of the type it is based on, with the pages of the
+    /// manuscript ([`Templates::designed`]): what captions begin with, and that the names of those who wrote an
+    /// element stand by its name. They are of what is written, and not of the pages. The manuscript has levels of its
+    /// own: a chapter is of its first, or of its second where there are parts, so that all of them have the names;
+    /// and it numbers none, so that what is counted by chapter is counted through the whole.
+    fn kept_of_base(&self, first: &Template) -> Option<Template> {
+        if !first.group.is_sent() {
+            return None;
+        }
+        let mut base = self.chain(first.clone()).ok()?.into_iter().find(|t| !t.group.is_sent())?;
+        let of = self.design_of(&base.id);
+        let mut captions = of["captions"].clone();
+        for text in captions.as_object_mut()?.values_mut().filter_map(|said| said.get_mut("text")) {
+            *text = text.as_str().unwrap_or_default().replace("{number-chapter}.", "").into();
+        }
+        let mut kept = serde_json::json!({"captions": captions});
+        if let Some(authors) = of["parts"].as_object().and_then(|parts| parts.values().find_map(|p| p.get("authors"))) {
+            let levels = self.design_of(MANUSCRIPT)["levels"].clone();
+            for level in levels.as_array().into_iter().flatten().filter_map(Value::as_str) {
+                kept["parts"][level] = serde_json::json!({"authors": authors});
+            }
+        }
+        base.design = Some(kept);
+        Some(base)
     }
 
     /// What a list says of the pages of a type, as its design has them.
@@ -1117,11 +1147,10 @@ mod tests {
             for of_the_window in ["keys", "kinds"] {
                 whole.as_object_mut().unwrap().remove(of_the_window);
             }
-            let besides = [("lines", &whole["lines"]), ("notes", &whole["notes"])];
-            let besides: serde_json::Map<String, Value> = besides
+            let besides: serde_json::Map<String, Value> = ["lines", "notes", "captions", "parts"]
                 .into_iter()
-                .filter(|(name, said)| under[*name] != **said)
-                .map(|(name, said)| (name.to_owned(), said.clone()))
+                .filter(|name| under[*name] != whole[*name])
+                .map(|name| (name.to_owned(), whole[name].clone()))
                 .collect();
             let besides = (!besides.is_empty()).then_some(Value::Object(besides));
             assert_eq!(besides.iter().fold(under, |d, said| laid_over(&d, said)), whole, "{}", t.id);
@@ -1140,6 +1169,34 @@ mod tests {
         }
         let kept: Value = serde_json::from_slice(&fs::read(&kept).unwrap()).unwrap();
         assert!(kept == now, "a type stands on others than it did: see over this test");
+    }
+
+    /// Its pages are the manuscript's, but what captions begin with and that the names of its authors stand under that
+    /// of a chapter are said by the article, the paper or the book.
+    #[test]
+    fn what_is_sent_in_has_the_captions_and_the_authors_of_the_type_it_is_based_on() {
+        let there = Templates::new(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../resources"));
+        let begins = |id: &str, of: &str| there.design_of(id)["captions"][of]["text"].clone();
+        for of in ["figure", "table", "equation"] {
+            assert_eq!(begins("classical-quarterly", of), begins("article", of));
+            assert_eq!(begins("apa-7-student", of), begins("paper", of));
+        }
+        // The manuscript numbers no chapters.
+        assert_eq!(begins("brill-books", "figure"), "@figure {count}\u{2002}");
+        assert_eq!(begins("brill-books", "equation"), "({count})");
+        for t in there.all().into_iter().filter(|t| t.group.is_sent()) {
+            let (of, its) = (there.chain(t.clone()).unwrap(), there.design_of(&t.id));
+            let base = there.design_of(&of.iter().find(|t| !t.group.is_sent()).unwrap().id);
+            for of in ["figure", "table", "equation"] {
+                let said = its["captions"][of]["text"].as_str().unwrap_or_default();
+                assert!(!said.is_empty() && !said.contains("{number"), "{}: {said}", t.id);
+            }
+            let authors = |of: &Value| {
+                let parts = of["parts"].as_object().unwrap().values();
+                parts.filter_map(|part| part["authors"].as_str().map(str::to_owned)).next()
+            };
+            assert_eq!(authors(&its), authors(&base), "{}", t.id);
+        }
     }
 
     #[test]

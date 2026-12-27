@@ -5,9 +5,11 @@
 //! types_books_tests` writes them as PDFs, to be looked at.
 
 use super::page_tests::{figure, gallery};
-use super::types_tests::{of_style, of_type, tried};
+use super::types_tests::{of_style, of_type, said_of, tried};
 use super::whole_tests::{self, works};
 use crate::read::reading_tests::{book, section};
+use crate::set::flow::Flow;
+use crate::set::paging::Page;
 use crate::set::table_tests::table;
 use glaukopis_document::fixtures::{captioned, cite, counted, kind, para, text};
 use glaukopis_document::{About, Block, Contributor, Document, Inline, Made, Placed, Role, Section, Stand, Table};
@@ -326,12 +328,27 @@ fn a_book(
 }
 
 /// A book of a type made, to be looked at, and held to what every type holds.
-fn made(id: &str, words: &Words, real: Option<&str>, front: &[&str], hands: bool) {
+fn made(id: &str, words: &Words, real: Option<&str>, front: &[&str], hands: bool) -> (Flow, Vec<Page>) {
     let (folder, pictures) = gallery();
     let real = real.and_then(|name| book(name, words.language));
     let doc = a_book(words, &pictures, real, front, hands);
     let design = of_type(id);
-    tried(&doc, &design, &format!("type-{id}-{}", words.language), &of_style(id), Some(folder.path()));
+    tried(&doc, &design, &format!("type-{id}-{}", words.language), &of_style(id), Some(folder.path()))
+}
+
+/// The pages that a publisher is sent are those of a manuscript, and have who wrote a chapter under its name as the
+/// book itself has.
+#[test]
+fn a_book_for_a_publisher_says_who_wrote_its_chapters() {
+    let (flow, pages) = made("brill-books", &NORWEGIAN, None, &["list-of-figures", "list-of-tables"], true);
+    for (chapter, names) in HANDS {
+        let id = format!("c{chapter}");
+        let at = flow.read.elements.iter().position(|e| e.id.as_deref() == Some(id.as_str())).unwrap();
+        let said = said_of(&flow, &pages, at);
+        for name in names {
+            assert!(said.contains(name), "{name} is not on the pages of chapter {chapter}: {said}");
+        }
+    }
 }
 
 #[test]

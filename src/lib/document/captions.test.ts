@@ -16,6 +16,7 @@ import {
   wordsWithFields,
 } from './captions';
 import { sayDesignIn } from './designs';
+import { designOfType, typeOf } from './typed';
 
 /** What a caption begins with, and captions given to a whole document (`captions.ts`). */
 
@@ -89,6 +90,22 @@ describe('what a caption begins with', () => {
     ]);
     // Of which the design says no words.
     expect(captionBegins(p, PROJECT, 'equation')).toEqual([]);
+  });
+
+  it('is with a type of a journal or a publisher what it is with the type that it is based on', () => {
+    const p = new Project(null);
+    p.begin('The sea');
+    const begins = (id: string) => {
+      p.holdType(PROJECT, { type: cleanType(typeOf(id))!, design: designOfType(id) } as never);
+      return captionBegins(p, PROJECT, 'figure')
+        .map((one) => (one.kind === 'text' ? one.text : one.kind === 'field' ? one.says : ''))
+        .join('|');
+    };
+    expect(begins('article')).toBe('Figure |count|.|\u2002');
+    expect(begins('classical-quarterly')).toBe('Figure |count|.|\u2002');
+    expect(begins('book')).toBe('Figure |number|.|count|\u2002');
+    // The pages of a manuscript number no chapters.
+    expect(begins('brill-books')).toBe('Figure |count|\u2002');
   });
 
   it('is what the document says otherwise, where it does', () => {

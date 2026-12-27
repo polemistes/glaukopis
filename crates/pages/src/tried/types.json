@@ -1,6 +1,20 @@
 {
   "american-anthropologist": {
-    "besides": null,
+    "besides": {
+      "captions": {
+        "equation": {
+          "text": "({count})"
+        },
+        "figure": {
+          "kind": "caption-number",
+          "text": "@figure {count}. "
+        },
+        "table": {
+          "kind": "caption-number",
+          "text": "@table {count}. "
+        }
+      }
+    },
     "choices": "manuscript",
     "designs": [
       "manuscript"
@@ -8,7 +22,21 @@
     "style": "chicago-author-date"
   },
   "american-economic-review": {
-    "besides": null,
+    "besides": {
+      "captions": {
+        "equation": {
+          "text": "({count})"
+        },
+        "figure": {
+          "kind": "caption-number",
+          "text": "@figure {count}. "
+        },
+        "table": {
+          "kind": "caption-number",
+          "text": "@table {count}. "
+        }
+      }
+    },
     "choices": "manuscript",
     "designs": [
       "manuscript"
@@ -16,7 +44,21 @@
     "style": "chicago-author-date"
   },
   "american-historical-review": {
-    "besides": null,
+    "besides": {
+      "captions": {
+        "equation": {
+          "text": "({count})"
+        },
+        "figure": {
+          "kind": "caption-number",
+          "text": "@figure {count}. "
+        },
+        "table": {
+          "kind": "caption-number",
+          "text": "@table {count}. "
+        }
+      }
+    },
     "choices": "manuscript",
     "designs": [
       "manuscript"
@@ -24,7 +66,21 @@
     "style": "chicago-notes-bibliography-17th-edition"
   },
   "american-political-science-review": {
-    "besides": null,
+    "besides": {
+      "captions": {
+        "equation": {
+          "text": "({count})"
+        },
+        "figure": {
+          "kind": "caption-number",
+          "text": "@figure {count}. "
+        },
+        "table": {
+          "kind": "caption-number",
+          "text": "@table {count}. "
+        }
+      }
+    },
     "choices": "manuscript",
     "designs": [
       "manuscript"
@@ -33,6 +89,19 @@
   },
   "american-sociological-review": {
     "besides": {
+      "captions": {
+        "equation": {
+          "text": "({count})"
+        },
+        "figure": {
+          "kind": "caption-number",
+          "text": "@figure {count}. "
+        },
+        "table": {
+          "kind": "caption-number",
+          "text": "@table {count}. "
+        }
+      },
       "notes": {
         "after": 5,
         "again": 0,
@@ -51,7 +120,21 @@
     "style": "american-sociological-association"
   },
   "apa-7-professional": {
-    "besides": null,
+    "besides": {
+      "captions": {
+        "equation": {
+          "text": "({count})"
+        },
+        "figure": {
+          "kind": "caption-number",
+          "text": "@figure {count}. "
+        },
+        "table": {
+          "kind": "caption-number",
+          "text": "@table {count}. "
+        }
+      }
+    },
     "choices": "manuscript",
     "designs": [
       "manuscript"
@@ -59,7 +142,21 @@
     "style": "apa"
   },
   "apa-7-student": {
-    "besides": null,
+    "besides": {
+      "captions": {
+        "equation": {
+          "text": "({count})"
+        },
+        "figure": {
+          "kind": "caption-number",
+          "text": "@figure {count}. "
+        },
+        "table": {
+          "kind": "caption-number",
+          "text": "@table {count}. "
+        }
+      }
+    },
     "choices": "manuscript",
     "designs": [
       "manuscript"
@@ -67,7 +164,21 @@
     "style": "apa"
   },
   "art-bulletin": {
-    "besides": null,
+    "besides": {
+      "captions": {
+        "equation": {
+          "text": "({count})"
+        },
+        "figure": {
+          "kind": "caption-number",
+          "text": "@figure {count}. "
+        },
+        "table": {
+          "kind": "caption-number",
+          "text": "@table {count}. "
+        }
+      }
+    },
     "choices": "manuscript",
     "designs": [
       "manuscript"
@@ -91,7 +202,73 @@
     "style": "chicago-notes-bibliography"
   },
   "bloomsbury-academic": {
-    "besides": null,
+    "besides": {
+      "captions": {
+        "equation": {
+          "text": "({count})"
+        },
+        "figure": {
+          "kind": "caption-number",
+          "text": "@figure {count} "
+        },
+        "table": {
+          "kind": "caption-number",
+          "text": "@table {count} "
+        }
+      },
+      "parts": {
+        "abstract": {
+          "text": "abstract"
+        },
+        "appendix": {
+          "numbered": "always"
+        },
+        "copyright": {
+          "named": false,
+          "text": "copyright"
+        },
+        "cover": {
+          "named": false,
+          "text": "own-page"
+        },
+        "dedication": {
+          "named": false,
+          "text": "dedication"
+        },
+        "epigraph": {
+          "named": false,
+          "text": "own-page"
+        },
+        "half-title": {
+          "named": false
+        },
+        "keywords": {
+          "named": false
+        },
+        "section": {
+          "authors": "under",
+          "numbered": "never"
+        },
+        "signature": {
+          "named": false
+        },
+        "standfirst": {
+          "named": false,
+          "text": "standfirst"
+        },
+        "subsection": {
+          "authors": "under",
+          "numbered": "never"
+        },
+        "subsubsection": {
+          "authors": "under",
+          "numbered": "never"
+        },
+        "title-page": {
+          "named": false
+        }
+      }
+    },
     "choices": "manuscript",
     "designs": [
       "manuscript"
@@ -115,7 +292,73 @@
     "style": "chicago-notes-bibliography"
   },
   "brill-books": {
-    "besides": null,
+    "besides": {
+      "captions": {
+        "equation": {
+          "text": "({count})"
+        },
+        "figure": {
+          "kind": "caption-number",
+          "text": "@figure {count} "
+        },
+        "table": {
+          "kind": "caption-number",
+          "text": "@table {count} "
+        }
+      },
+      "parts": {
+        "abstract": {
+          "text": "abstract"
+        },
+        "appendix": {
+          "numbered": "always"
+        },
+        "copyright": {
+          "named": false,
+          "text": "copyright"
+        },
+        "cover": {
+          "named": false,
+          "text": "own-page"
+        },
+        "dedication": {
+          "named": false,
+          "text": "dedication"
+        },
+        "epigraph": {
+          "named": false,
+          "text": "own-page"
+        },
+        "half-title": {
+          "named": false
+        },
+        "keywords": {
+          "named": false
+        },
+        "section": {
+          "authors": "under",
+          "numbered": "never"
+        },
+        "signature": {
+          "named": false
+        },
+        "standfirst": {
+          "named": false,
+          "text": "standfirst"
+        },
+        "subsection": {
+          "authors": "under",
+          "numbered": "never"
+        },
+        "subsubsection": {
+          "authors": "under",
+          "numbered": "never"
+        },
+        "title-page": {
+          "named": false
+        }
+      }
+    },
     "choices": "manuscript",
     "designs": [
       "manuscript"
@@ -123,7 +366,73 @@
     "style": "chicago-notes-bibliography"
   },
   "cappelen-damm-kunst-og-kultur": {
-    "besides": null,
+    "besides": {
+      "captions": {
+        "equation": {
+          "text": "({count})"
+        },
+        "figure": {
+          "kind": "caption-number",
+          "text": "@figure {count} "
+        },
+        "table": {
+          "kind": "caption-number",
+          "text": "@table {count} "
+        }
+      },
+      "parts": {
+        "abstract": {
+          "text": "abstract"
+        },
+        "appendix": {
+          "numbered": "always"
+        },
+        "copyright": {
+          "named": false,
+          "text": "copyright"
+        },
+        "cover": {
+          "named": false,
+          "text": "own-page"
+        },
+        "dedication": {
+          "named": false,
+          "text": "dedication"
+        },
+        "epigraph": {
+          "named": false,
+          "text": "own-page"
+        },
+        "half-title": {
+          "named": false
+        },
+        "keywords": {
+          "named": false
+        },
+        "section": {
+          "authors": "under",
+          "numbered": "never"
+        },
+        "signature": {
+          "named": false
+        },
+        "standfirst": {
+          "named": false,
+          "text": "standfirst"
+        },
+        "subsection": {
+          "authors": "under",
+          "numbered": "never"
+        },
+        "subsubsection": {
+          "authors": "under",
+          "numbered": "never"
+        },
+        "title-page": {
+          "named": false
+        }
+      }
+    },
     "choices": "manuscript",
     "designs": [
       "manuscript"
@@ -131,7 +440,73 @@
     "style": "apa"
   },
   "cappelen-damm-libelli": {
-    "besides": null,
+    "besides": {
+      "captions": {
+        "equation": {
+          "text": "({count})"
+        },
+        "figure": {
+          "kind": "caption-number",
+          "text": "@figure {count} "
+        },
+        "table": {
+          "kind": "caption-number",
+          "text": "@table {count} "
+        }
+      },
+      "parts": {
+        "abstract": {
+          "text": "abstract"
+        },
+        "appendix": {
+          "numbered": "always"
+        },
+        "copyright": {
+          "named": false,
+          "text": "copyright"
+        },
+        "cover": {
+          "named": false,
+          "text": "own-page"
+        },
+        "dedication": {
+          "named": false,
+          "text": "dedication"
+        },
+        "epigraph": {
+          "named": false,
+          "text": "own-page"
+        },
+        "half-title": {
+          "named": false
+        },
+        "keywords": {
+          "named": false
+        },
+        "section": {
+          "authors": "under",
+          "numbered": "never"
+        },
+        "signature": {
+          "named": false
+        },
+        "standfirst": {
+          "named": false,
+          "text": "standfirst"
+        },
+        "subsection": {
+          "authors": "under",
+          "numbered": "never"
+        },
+        "subsubsection": {
+          "authors": "under",
+          "numbered": "never"
+        },
+        "title-page": {
+          "named": false
+        }
+      }
+    },
     "choices": "manuscript",
     "designs": [
       "manuscript"
@@ -139,7 +514,21 @@
     "style": "chicago-shortened-notes-bibliography"
   },
   "chicago-turabian-paper": {
-    "besides": null,
+    "besides": {
+      "captions": {
+        "equation": {
+          "text": "({count})"
+        },
+        "figure": {
+          "kind": "caption-number",
+          "text": "@figure {count}. "
+        },
+        "table": {
+          "kind": "caption-number",
+          "text": "@table {count}. "
+        }
+      }
+    },
     "choices": "manuscript",
     "designs": [
       "manuscript"
@@ -147,7 +536,21 @@
     "style": "chicago-notes-bibliography-17th-edition"
   },
   "classical-philology": {
-    "besides": null,
+    "besides": {
+      "captions": {
+        "equation": {
+          "text": "({count})"
+        },
+        "figure": {
+          "kind": "caption-number",
+          "text": "@figure {count}. "
+        },
+        "table": {
+          "kind": "caption-number",
+          "text": "@table {count}. "
+        }
+      }
+    },
     "choices": "manuscript",
     "designs": [
       "manuscript"
@@ -155,7 +558,21 @@
     "style": "chicago-notes-bibliography"
   },
   "classical-quarterly": {
-    "besides": null,
+    "besides": {
+      "captions": {
+        "equation": {
+          "text": "({count})"
+        },
+        "figure": {
+          "kind": "caption-number",
+          "text": "@figure {count}. "
+        },
+        "table": {
+          "kind": "caption-number",
+          "text": "@table {count}. "
+        }
+      }
+    },
     "choices": "manuscript",
     "designs": [
       "manuscript"
@@ -163,7 +580,21 @@
     "style": "chicago-notes-bibliography"
   },
   "history-and-theory": {
-    "besides": null,
+    "besides": {
+      "captions": {
+        "equation": {
+          "text": "({count})"
+        },
+        "figure": {
+          "kind": "caption-number",
+          "text": "@figure {count}. "
+        },
+        "table": {
+          "kind": "caption-number",
+          "text": "@table {count}. "
+        }
+      }
+    },
     "choices": "manuscript",
     "designs": [
       "manuscript"
@@ -171,7 +602,21 @@
     "style": "chicago-notes-bibliography"
   },
   "journal-of-biblical-literature": {
-    "besides": null,
+    "besides": {
+      "captions": {
+        "equation": {
+          "text": "({count})"
+        },
+        "figure": {
+          "kind": "caption-number",
+          "text": "@figure {count}. "
+        },
+        "table": {
+          "kind": "caption-number",
+          "text": "@table {count}. "
+        }
+      }
+    },
     "choices": "manuscript",
     "designs": [
       "manuscript"
@@ -179,7 +624,21 @@
     "style": "society-of-biblical-literature-fullnote-bibliography"
   },
   "journal-of-hellenic-studies": {
-    "besides": null,
+    "besides": {
+      "captions": {
+        "equation": {
+          "text": "({count})"
+        },
+        "figure": {
+          "kind": "caption-number",
+          "text": "@figure {count}. "
+        },
+        "table": {
+          "kind": "caption-number",
+          "text": "@table {count}. "
+        }
+      }
+    },
     "choices": "manuscript",
     "designs": [
       "manuscript"
@@ -187,7 +646,21 @@
     "style": "the-journal-of-hellenic-studies"
   },
   "language-accepted": {
-    "besides": null,
+    "besides": {
+      "captions": {
+        "equation": {
+          "text": "({count})"
+        },
+        "figure": {
+          "kind": "caption-number",
+          "text": "@figure {count}. "
+        },
+        "table": {
+          "kind": "caption-number",
+          "text": "@table {count}. "
+        }
+      }
+    },
     "choices": "manuscript",
     "designs": [
       "manuscript"
@@ -195,7 +668,21 @@
     "style": "language"
   },
   "language-submission": {
-    "besides": null,
+    "besides": {
+      "captions": {
+        "equation": {
+          "text": "({count})"
+        },
+        "figure": {
+          "kind": "caption-number",
+          "text": "@figure {count}. "
+        },
+        "table": {
+          "kind": "caption-number",
+          "text": "@table {count}. "
+        }
+      }
+    },
     "choices": "manuscript",
     "designs": [
       "manuscript"
@@ -235,7 +722,21 @@
     "style": "chicago-notes-bibliography"
   },
   "mhra-4": {
-    "besides": null,
+    "besides": {
+      "captions": {
+        "equation": {
+          "text": "({count})"
+        },
+        "figure": {
+          "kind": "caption-number",
+          "text": "@figure {count}. "
+        },
+        "table": {
+          "kind": "caption-number",
+          "text": "@table {count}. "
+        }
+      }
+    },
     "choices": "manuscript",
     "designs": [
       "manuscript"
@@ -244,6 +745,19 @@
   },
   "mind": {
     "besides": {
+      "captions": {
+        "equation": {
+          "text": "({count})"
+        },
+        "figure": {
+          "kind": "caption-number",
+          "text": "@figure {count}. "
+        },
+        "table": {
+          "kind": "caption-number",
+          "text": "@table {count}. "
+        }
+      },
       "lines": {
         "every": 1,
         "pages": true,
@@ -257,7 +771,21 @@
     "style": "chicago-notes-bibliography"
   },
   "mla-9": {
-    "besides": null,
+    "besides": {
+      "captions": {
+        "equation": {
+          "text": "({count})"
+        },
+        "figure": {
+          "kind": "caption-number",
+          "text": "@figure {count}. "
+        },
+        "table": {
+          "kind": "caption-number",
+          "text": "@table {count}. "
+        }
+      }
+    },
     "choices": "manuscript",
     "designs": [
       "manuscript"
@@ -266,6 +794,19 @@
   },
   "nature": {
     "besides": {
+      "captions": {
+        "equation": {
+          "text": "({count})"
+        },
+        "figure": {
+          "kind": "caption-number",
+          "text": "@figure {count}. "
+        },
+        "table": {
+          "kind": "caption-number",
+          "text": "@table {count}. "
+        }
+      },
       "lines": {
         "every": 1,
         "pages": true,
@@ -320,7 +861,21 @@
     "style": "chicago-notes-bibliography"
   },
   "past-and-present": {
-    "besides": null,
+    "besides": {
+      "captions": {
+        "equation": {
+          "text": "({count})"
+        },
+        "figure": {
+          "kind": "caption-number",
+          "text": "@figure {count}. "
+        },
+        "table": {
+          "kind": "caption-number",
+          "text": "@table {count}. "
+        }
+      }
+    },
     "choices": "manuscript",
     "designs": [
       "manuscript"
@@ -353,6 +908,19 @@
   },
   "plos-one": {
     "besides": {
+      "captions": {
+        "equation": {
+          "text": "({count})"
+        },
+        "figure": {
+          "kind": "caption-number",
+          "text": "@figure {count}. "
+        },
+        "table": {
+          "kind": "caption-number",
+          "text": "@table {count}. "
+        }
+      },
       "lines": {
         "every": 1,
         "pages": true,
@@ -390,7 +958,21 @@
     "style": "chicago-notes-bibliography"
   },
   "psychological-review": {
-    "besides": null,
+    "besides": {
+      "captions": {
+        "equation": {
+          "text": "({count})"
+        },
+        "figure": {
+          "kind": "caption-number",
+          "text": "@figure {count}. "
+        },
+        "table": {
+          "kind": "caption-number",
+          "text": "@table {count}. "
+        }
+      }
+    },
     "choices": "manuscript",
     "designs": [
       "manuscript"
@@ -406,7 +988,73 @@
     "style": "chicago-notes-bibliography"
   },
   "routledge-books": {
-    "besides": null,
+    "besides": {
+      "captions": {
+        "equation": {
+          "text": "({count})"
+        },
+        "figure": {
+          "kind": "caption-number",
+          "text": "@figure {count} "
+        },
+        "table": {
+          "kind": "caption-number",
+          "text": "@table {count} "
+        }
+      },
+      "parts": {
+        "abstract": {
+          "text": "abstract"
+        },
+        "appendix": {
+          "numbered": "always"
+        },
+        "copyright": {
+          "named": false,
+          "text": "copyright"
+        },
+        "cover": {
+          "named": false,
+          "text": "own-page"
+        },
+        "dedication": {
+          "named": false,
+          "text": "dedication"
+        },
+        "epigraph": {
+          "named": false,
+          "text": "own-page"
+        },
+        "half-title": {
+          "named": false
+        },
+        "keywords": {
+          "named": false
+        },
+        "section": {
+          "authors": "under",
+          "numbered": "never"
+        },
+        "signature": {
+          "named": false
+        },
+        "standfirst": {
+          "named": false,
+          "text": "standfirst"
+        },
+        "subsection": {
+          "authors": "under",
+          "numbered": "never"
+        },
+        "subsubsection": {
+          "authors": "under",
+          "numbered": "never"
+        },
+        "title-page": {
+          "named": false
+        }
+      }
+    },
     "choices": "manuscript",
     "designs": [
       "manuscript"
@@ -414,7 +1062,73 @@
     "style": "chicago-notes-bibliography"
   },
   "sage-books": {
-    "besides": null,
+    "besides": {
+      "captions": {
+        "equation": {
+          "text": "({count})"
+        },
+        "figure": {
+          "kind": "caption-number",
+          "text": "@figure {count} "
+        },
+        "table": {
+          "kind": "caption-number",
+          "text": "@table {count} "
+        }
+      },
+      "parts": {
+        "abstract": {
+          "text": "abstract"
+        },
+        "appendix": {
+          "numbered": "always"
+        },
+        "copyright": {
+          "named": false,
+          "text": "copyright"
+        },
+        "cover": {
+          "named": false,
+          "text": "own-page"
+        },
+        "dedication": {
+          "named": false,
+          "text": "dedication"
+        },
+        "epigraph": {
+          "named": false,
+          "text": "own-page"
+        },
+        "half-title": {
+          "named": false
+        },
+        "keywords": {
+          "named": false
+        },
+        "section": {
+          "authors": "under",
+          "numbered": "never"
+        },
+        "signature": {
+          "named": false
+        },
+        "standfirst": {
+          "named": false,
+          "text": "standfirst"
+        },
+        "subsection": {
+          "authors": "under",
+          "numbered": "never"
+        },
+        "subsubsection": {
+          "authors": "under",
+          "numbered": "never"
+        },
+        "title-page": {
+          "named": false
+        }
+      }
+    },
     "choices": "manuscript",
     "designs": [
       "manuscript"
@@ -422,7 +1136,21 @@
     "style": "apa"
   },
   "sbl-2-student": {
-    "besides": null,
+    "besides": {
+      "captions": {
+        "equation": {
+          "text": "({count})"
+        },
+        "figure": {
+          "kind": "caption-number",
+          "text": "@figure {count}. "
+        },
+        "table": {
+          "kind": "caption-number",
+          "text": "@table {count}. "
+        }
+      }
+    },
     "choices": "manuscript",
     "designs": [
       "manuscript"
@@ -430,7 +1158,21 @@
     "style": "society-of-biblical-literature-fullnote-bibliography"
   },
   "science": {
-    "besides": null,
+    "besides": {
+      "captions": {
+        "equation": {
+          "text": "({count})"
+        },
+        "figure": {
+          "kind": "caption-number",
+          "text": "@figure {count}. "
+        },
+        "table": {
+          "kind": "caption-number",
+          "text": "@table {count}. "
+        }
+      }
+    },
     "choices": "manuscript",
     "designs": [
       "manuscript"
@@ -464,7 +1206,21 @@
     "style": "chicago-notes-bibliography"
   },
   "taylor-francis-journals": {
-    "besides": null,
+    "besides": {
+      "captions": {
+        "equation": {
+          "text": "({count})"
+        },
+        "figure": {
+          "kind": "caption-number",
+          "text": "@figure {count}. "
+        },
+        "table": {
+          "kind": "caption-number",
+          "text": "@table {count}. "
+        }
+      }
+    },
     "choices": "manuscript",
     "designs": [
       "manuscript"
@@ -488,7 +1244,73 @@
     "style": "chicago-notes-bibliography"
   },
   "universitetsforlaget-books": {
-    "besides": null,
+    "besides": {
+      "captions": {
+        "equation": {
+          "text": "({count})"
+        },
+        "figure": {
+          "kind": "caption-number",
+          "text": "@figure {count} "
+        },
+        "table": {
+          "kind": "caption-number",
+          "text": "@table {count} "
+        }
+      },
+      "parts": {
+        "abstract": {
+          "text": "abstract"
+        },
+        "appendix": {
+          "numbered": "always"
+        },
+        "copyright": {
+          "named": false,
+          "text": "copyright"
+        },
+        "cover": {
+          "named": false,
+          "text": "own-page"
+        },
+        "dedication": {
+          "named": false,
+          "text": "dedication"
+        },
+        "epigraph": {
+          "named": false,
+          "text": "own-page"
+        },
+        "half-title": {
+          "named": false
+        },
+        "keywords": {
+          "named": false
+        },
+        "section": {
+          "authors": "under",
+          "numbered": "never"
+        },
+        "signature": {
+          "named": false
+        },
+        "standfirst": {
+          "named": false,
+          "text": "standfirst"
+        },
+        "subsection": {
+          "authors": "under",
+          "numbered": "never"
+        },
+        "subsubsection": {
+          "authors": "under",
+          "numbered": "never"
+        },
+        "title-page": {
+          "named": false
+        }
+      }
+    },
     "choices": "manuscript",
     "designs": [
       "manuscript"
@@ -496,7 +1318,73 @@
     "style": "apa"
   },
   "universitetsforlaget-open-access": {
-    "besides": null,
+    "besides": {
+      "captions": {
+        "equation": {
+          "text": "({count})"
+        },
+        "figure": {
+          "kind": "caption-number",
+          "text": "@figure {count} "
+        },
+        "table": {
+          "kind": "caption-number",
+          "text": "@table {count} "
+        }
+      },
+      "parts": {
+        "abstract": {
+          "text": "abstract"
+        },
+        "appendix": {
+          "numbered": "always"
+        },
+        "copyright": {
+          "named": false,
+          "text": "copyright"
+        },
+        "cover": {
+          "named": false,
+          "text": "own-page"
+        },
+        "dedication": {
+          "named": false,
+          "text": "dedication"
+        },
+        "epigraph": {
+          "named": false,
+          "text": "own-page"
+        },
+        "half-title": {
+          "named": false
+        },
+        "keywords": {
+          "named": false
+        },
+        "section": {
+          "authors": "under",
+          "numbered": "never"
+        },
+        "signature": {
+          "named": false
+        },
+        "standfirst": {
+          "named": false,
+          "text": "standfirst"
+        },
+        "subsection": {
+          "authors": "under",
+          "numbered": "never"
+        },
+        "subsubsection": {
+          "authors": "under",
+          "numbered": "never"
+        },
+        "title-page": {
+          "named": false
+        }
+      }
+    },
     "choices": "manuscript",
     "designs": [
       "manuscript"
@@ -504,7 +1392,73 @@
     "style": "chicago-notes-bibliography"
   },
   "university-of-chicago-press-books": {
-    "besides": null,
+    "besides": {
+      "captions": {
+        "equation": {
+          "text": "({count})"
+        },
+        "figure": {
+          "kind": "caption-number",
+          "text": "@figure {count} "
+        },
+        "table": {
+          "kind": "caption-number",
+          "text": "@table {count} "
+        }
+      },
+      "parts": {
+        "abstract": {
+          "text": "abstract"
+        },
+        "appendix": {
+          "numbered": "always"
+        },
+        "copyright": {
+          "named": false,
+          "text": "copyright"
+        },
+        "cover": {
+          "named": false,
+          "text": "own-page"
+        },
+        "dedication": {
+          "named": false,
+          "text": "dedication"
+        },
+        "epigraph": {
+          "named": false,
+          "text": "own-page"
+        },
+        "half-title": {
+          "named": false
+        },
+        "keywords": {
+          "named": false
+        },
+        "section": {
+          "authors": "under",
+          "numbered": "never"
+        },
+        "signature": {
+          "named": false
+        },
+        "standfirst": {
+          "named": false,
+          "text": "standfirst"
+        },
+        "subsection": {
+          "authors": "under",
+          "numbered": "never"
+        },
+        "subsubsection": {
+          "authors": "under",
+          "numbered": "never"
+        },
+        "title-page": {
+          "named": false
+        }
+      }
+    },
     "choices": "manuscript",
     "designs": [
       "manuscript"
@@ -512,7 +1466,73 @@
     "style": "chicago-notes-bibliography"
   },
   "yale-university-press": {
-    "besides": null,
+    "besides": {
+      "captions": {
+        "equation": {
+          "text": "({count})"
+        },
+        "figure": {
+          "kind": "caption-number",
+          "text": "@figure {count} "
+        },
+        "table": {
+          "kind": "caption-number",
+          "text": "@table {count} "
+        }
+      },
+      "parts": {
+        "abstract": {
+          "text": "abstract"
+        },
+        "appendix": {
+          "numbered": "always"
+        },
+        "copyright": {
+          "named": false,
+          "text": "copyright"
+        },
+        "cover": {
+          "named": false,
+          "text": "own-page"
+        },
+        "dedication": {
+          "named": false,
+          "text": "dedication"
+        },
+        "epigraph": {
+          "named": false,
+          "text": "own-page"
+        },
+        "half-title": {
+          "named": false
+        },
+        "keywords": {
+          "named": false
+        },
+        "section": {
+          "authors": "under",
+          "numbered": "never"
+        },
+        "signature": {
+          "named": false
+        },
+        "standfirst": {
+          "named": false,
+          "text": "standfirst"
+        },
+        "subsection": {
+          "authors": "under",
+          "numbered": "never"
+        },
+        "subsubsection": {
+          "authors": "under",
+          "numbered": "never"
+        },
+        "title-page": {
+          "named": false
+        }
+      }
+    },
     "choices": "manuscript",
     "designs": [
       "manuscript"

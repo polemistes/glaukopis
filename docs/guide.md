@@ -756,7 +756,8 @@ a caption that begins so, and from then on it is your own text: it is not change
 you say something else there. Where nothing is said, what you put in has no caption.
 The journal article, the paper, the report, the thesis, the academic book and the
 textbook say it, *Figure 1.* in some and *Figure 2.1*, by chapter, in others, as do the
-types that are based on them.
+types of journals, publishers and style guides that are based on them; those of
+publishers number no chapters, and have *Figure 1*, counted through the whole.
 
 **Short caption** is what a list of figures or of tables has for a caption, instead of all that
 it says. It stands under **Caption** in the panel of the image or the table, and beside the pages when
