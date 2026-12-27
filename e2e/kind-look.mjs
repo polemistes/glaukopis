@@ -55,9 +55,9 @@ const onScreen = (words) =>
 /** Chooses an item of the menu that is open by its words, in a submenu where one is named. */
 const menuItem = async (...path) => {
   for (const words of path) {
-    await app.waitFor('.menu [role="menuitem"]');
+    await app.waitFor('.menu [role^="menuitem"]');
     const done = await app.exec(
-      `const item = Array.from(document.querySelectorAll('.menu [role="menuitem"]'))
+      `const item = Array.from(document.querySelectorAll('.menu [role^="menuitem"]'))
          .filter((i) => i.offsetParent !== null)
          .reverse()
          .find((i) => (i.querySelector('.label > .truncate') ?? i).textContent.replace(/\\s+/g, ' ').trim() === arguments[0]);

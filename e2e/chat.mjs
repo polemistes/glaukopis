@@ -218,7 +218,7 @@ try {
   await owner.rightClick(mine);
   await owner.waitFor('.menu', 3000);
   await sleep(150);
-  await owner.clickText('.menu [role="menuitem"]', 'Delete');
+  await owner.clickText('.menu [role^="menuitem"]', 'Delete');
   await until('the message to go for the owner', async () => (await messages(owner)).length === 1);
   await until('and for the guest', async () => (await messages(guest)).length === 1, 10000);
   check('a message deleted goes for both', (await messages(guest))[0].startsWith('Yes, with the wrath.'));

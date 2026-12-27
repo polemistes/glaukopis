@@ -62,16 +62,16 @@ const press = async (list, row) => {
 const fromMenu = async (list, row, item) => {
   await app.list(list);
   await app.rightClick(await app.waitForText(list === 'Documents' ? '[data-projects-pane] .row.project' : '[data-projects-pane] [data-list] .item', row));
-  await app.waitFor('.menu [role="menuitem"]', 3000);
+  await app.waitFor('.menu [role^="menuitem"]', 3000);
   await sleep(200);
-  await app.clickText('.menu [role="menuitem"]', item);
+  await app.clickText('.menu [role^="menuitem"]', item);
   await sleep(200);
 };
 const split = async (item) => {
   await app.click('.top [data-side-by-side]');
-  await app.waitFor('.menu [role="menuitem"]', 3000);
+  await app.waitFor('.menu [role^="menuitem"]', 3000);
   await sleep(200);
-  await app.clickText('.menu [role="menuitem"]', item);
+  await app.clickText('.menu [role^="menuitem"]', item);
   await sleep(200);
 };
 /** Presses in a side, so that it has the focus: 'text', 'tabs', 'references' or 'files'. */
@@ -101,7 +101,7 @@ try {
   await app.go('#/library');
   await app.waitFor('.split-more', 8000);
   await app.click('.split-more');
-  await app.clickText('[role="menuitem"]', 'Paste references');
+  await app.clickText('[role^="menuitem"]', 'Paste references');
   await app.waitFor('dialog textarea');
   await app.exec(
     `const t = document.querySelector('dialog textarea'); t.value = arguments[0]; t.dispatchEvent(new Event('input', { bubbles: true }));`,
@@ -341,9 +341,9 @@ try {
   await press('Documents', 'Mills');
   await stands('a document takes its place in its turn', 'References › Loaves › Ovens | [Mills]');
   await app.rightClick(`[data-surface-row="${table.id}"]`);
-  await app.waitFor('.menu [role="menuitem"]', 3000);
+  await app.waitFor('.menu [role^="menuitem"]', 3000);
   await sleep(200);
-  await app.clickText('.menu [role="menuitem"]', 'Open beside');
+  await app.clickText('.menu [role^="menuitem"]', 'Open beside');
   await stands('a surface opened beside a document', '[The table] | Mills');
   check('its row is marked, and that of the document quietly', (await app.exists(`[data-surface-row="${table.id}"].current`)) && (await app.exists('[data-projects-pane] .row.project[data-shown].shown:not(.current)')));
   await app.drag('[data-projects-pane] .row.project[data-shown]', '[data-surface-side]');
@@ -356,8 +356,8 @@ try {
   check('Ctrl+Z on it takes back what was done there', (await app.count('[data-surface-side] [data-card]')) === 0);
   await into('text');
   await split('A surface');
-  await app.waitForText('.menu [role="menuitem"]', 'The table', 3000);
-  await app.clickText('.menu [role="menuitem"]', 'The table');
+  await app.waitForText('.menu [role^="menuitem"]', 'The table', 3000);
+  await app.clickText('.menu [role^="menuitem"]', 'The table');
   await stands('Split view has the surfaces, and one that is shown is gone to', '[The table] | Mills');
   await app.click('[data-surface-path] [data-path-all]');
   await app.waitFor('[data-path-tree] [data-surfaces-row]', 3000);

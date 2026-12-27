@@ -43,9 +43,9 @@ try {
   await app.rightClick(await app.findByText('.diagram .node', 'Achilles'));
   await app.waitFor('.menu');
   await sleep(150);
-  await app.clickText('.menu [role="menuitem"]', 'Label');
+  await app.clickText('.menu [role^="menuitem"]', 'Label');
   await sleep(200);
-  await app.clickText('.menu [role="menuitem"]', 'New label…');
+  await app.clickText('.menu [role^="menuitem"]', 'New label…');
   await app.waitForText('dialog[open] h2', 'New label', 3000);
   await sleep(200);
   await app.keys('Character');
@@ -99,17 +99,17 @@ try {
   await app.rightClick(await app.findByText('.diagram .node', 'Troy'));
   await app.waitFor('.menu');
   await sleep(150);
-  await app.clickText('.menu [role="menuitem"]', 'Label');
+  await app.clickText('.menu [role^="menuitem"]', 'Label');
   await sleep(200);
-  await app.clickText('.menu [role="menuitem"]', 'Character');
+  await app.clickText('.menu [role^="menuitem"]', 'Character');
   await sleep(300);
   check('a kind is given from the list', (await app.exec(`return document.querySelectorAll('.diagram .node.kinded').length`)) === 2);
   await app.rightClick(await app.findByText('.diagram .node', 'Troy'));
   await app.waitFor('.menu');
   await sleep(150);
-  await app.clickText('.menu [role="menuitem"]', 'Label');
+  await app.clickText('.menu [role^="menuitem"]', 'Label');
   await sleep(200);
-  await app.clickText('.menu [role="menuitem"]', 'None');
+  await app.clickText('.menu [role^="menuitem"]', 'None');
   await sleep(300);
   check('and taken away', (await app.exec(`return document.querySelectorAll('.diagram .node.kinded').length`)) === 1);
 
@@ -134,9 +134,9 @@ try {
   await app.rightClick(await app.findByText('.diagram .node', 'Troy'));
   await app.waitFor('.menu');
   await sleep(150);
-  await app.clickText('.menu [role="menuitem"]', 'Label');
+  await app.clickText('.menu [role^="menuitem"]', 'Label');
   await sleep(200);
-  await app.clickText('.menu [role="menuitem"]', 'Labels of this document…');
+  await app.clickText('.menu [role^="menuitem"]', 'Labels of this document…');
   await app.waitForText('dialog[open] h2', 'Labels', 3000);
   const listed = await app.exec(`return document.querySelector('dialog[open] .kind').textContent.replace(/\\s+/g, ' ').trim()`);
   check('the kinds are listed with how many are of them', listed === 'Character 1 element', listed);
@@ -158,9 +158,9 @@ try {
   await app.rightClick(await app.findByText('.diagram .node', 'Achilles'));
   await app.waitFor('.menu');
   await sleep(150);
-  await app.clickText('.menu [role="menuitem"]', 'Label');
+  await app.clickText('.menu [role^="menuitem"]', 'Label');
   await sleep(200);
-  await app.clickText('.menu [role="menuitem"]', 'Labels of this document…');
+  await app.clickText('.menu [role^="menuitem"]', 'Labels of this document…');
   await app.waitForText('dialog[open] h2', 'Labels', 3000);
   await app.click('dialog[open] .kind');
   await app.waitForText('dialog[open] h2', 'Change the label', 3000);

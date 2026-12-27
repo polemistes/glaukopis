@@ -112,7 +112,7 @@ function written(words: string) {
 
 /** The words of the items of the menu that is open. */
 const menuItems = () =>
-  [...document.querySelectorAll<HTMLElement>('.menu [role="menuitem"]')].map((i) =>
+  [...document.querySelectorAll<HTMLElement>('.menu [role^="menuitem"]')].map((i) =>
     i.textContent!.trim(),
   );
 
@@ -123,12 +123,12 @@ const paper = () => new File([new Uint8Array([4, 5])], 'paper.pdf', { type: 'app
 const menus = () => [...document.querySelectorAll<HTMLElement>('.menu')];
 /** The words of the items of a menu. */
 const itemsOf = (menu: HTMLElement) =>
-  [...menu.querySelectorAll<HTMLElement>(':scope > [role="menuitem"]')].map((i) =>
+  [...menu.querySelectorAll<HTMLElement>(':scope > [role^="menuitem"]')].map((i) =>
     i.textContent!.trim(),
   );
 /** Presses the item of a menu that begins with these words. */
 function pressItem(menu: HTMLElement, words: string) {
-  const item = [...menu.querySelectorAll<HTMLElement>(':scope > [role="menuitem"]')].find((i) =>
+  const item = [...menu.querySelectorAll<HTMLElement>(':scope > [role^="menuitem"]')].find((i) =>
     i.textContent?.trim().startsWith(words),
   );
   if (!item) throw new Error(`no ${words} in ${itemsOf(menu).join(' | ')}`);
@@ -234,7 +234,7 @@ describe('the row of tools over the keyboard', () => {
     const [more] = menus();
     expect(itemsOf(more)).toEqual(['Words kind', 'Marks', 'Highlight colour']);
     const down = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
-    more.querySelector('[role="menuitem"]')!.dispatchEvent(down);
+    more.querySelector('[role^="menuitem"]')!.dispatchEvent(down);
     expect(down.defaultPrevented).toBe(true);
     // A press opens the submenu at once, not only a pointer resting on it.
     pressItem(more, 'Marks');
@@ -249,7 +249,7 @@ describe('the row of tools over the keyboard', () => {
         not,
       ).toBe(false);
     const press = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
-    marks.querySelector('[role="menuitem"]')!.dispatchEvent(press);
+    marks.querySelector('[role^="menuitem"]')!.dispatchEvent(press);
     expect(press.defaultPrevented).toBe(true);
     pressItem(marks, 'Underlined');
     expect(marked(view, 'underline')).toBe('Under');
@@ -279,7 +279,7 @@ describe('the row of tools over the keyboard', () => {
     target.querySelector<HTMLButtonElement>('[data-paragraph-kind]')!.click();
     flushSync();
     expect(menuItems().some((i) => i.startsWith('List'))).toBe(true);
-    [...document.querySelectorAll<HTMLElement>('.menu [role="menuitem"]')]
+    [...document.querySelectorAll<HTMLElement>('.menu [role^="menuitem"]')]
       .find((item) => item.textContent?.trim().startsWith('To do'))!
       .click();
     flushSync();

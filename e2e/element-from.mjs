@@ -29,7 +29,7 @@ const app = await App.launch({ width: 1440, height: 900 });
 
 /** The words of the items of the menu open now. */
 const items = () =>
-  app.exec(`return Array.from(document.querySelectorAll('.menu [role="menuitem"]')).map((m) => m.textContent.replace(/\\s+/g, ' ').trim())`);
+  app.exec(`return Array.from(document.querySelectorAll('.menu [role^="menuitem"]')).map((m) => m.textContent.replace(/\\s+/g, ' ').trim())`);
 /** A document's row in the list at the left. */
 const row = (name) =>
   app
@@ -106,7 +106,7 @@ try {
   await app.waitFor('.menu');
   await sleep(200);
   check('the copy’s menu has Where it came from…', (await items()).includes('Where it came from…'), (await items()).join(' | '));
-  await app.clickText('.menu [role="menuitem"]', 'Where it came from…');
+  await app.clickText('.menu [role^="menuitem"]', 'Where it came from…');
   await app.waitFor('[data-element-from]', 3000);
   await sleep(300);
   const said = await app.exec(

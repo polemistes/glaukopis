@@ -145,9 +145,9 @@ try {
 
   // Two sides, in the three themes, the list hidden.
   await app.click('.top [data-side-by-side]');
-  await app.waitFor('.menu [role="menuitem"]', 3000);
+  await app.waitFor('.menu [role^="menuitem"]', 3000);
   await sleep(150);
-  await app.clickText('.menu [role="menuitem"]', 'This element, as diagram and text');
+  await app.clickText('.menu [role^="menuitem"]', 'This element, as diagram and text');
   await app.waitUntil(`return document.querySelectorAll('.pane').length === 2`, 5000, 'two sides');
   await sleep(500);
   check('two sides: Split view on the join of the cells', (await app.exists('.top .join [data-side-by-side]')) && !(await app.exists('.top .cell [data-side-by-side]')));

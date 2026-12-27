@@ -217,7 +217,7 @@ try {
   // What Insert in the row offers.
   await win.click(`${ROW} [data-insert]`);
   await win.waitFor('.menu', 3000).catch(() => {});
-  const inserts = await win.exec(`return Array.from(document.querySelectorAll('.menu [role="menuitem"]')).map((e) => e.textContent.trim())`);
+  const inserts = await win.exec(`return Array.from(document.querySelectorAll('.menu [role^="menuitem"]')).map((e) => e.textContent.trim())`);
   check(
     'Insert offers what a text of the window holds, and no citation, table or formula',
     inserts.some((i) => i.startsWith('Image')) && !inserts.some((i) => /^(Citation|Table|Formula|Equation)/.test(i)),
@@ -237,9 +237,9 @@ try {
   await sleep(250);
   await win.click(`${ROW} [data-highlight]`);
   await win.waitFor('.menu', 3000).catch(() => {});
-  const highlights = await win.exec(`return Array.from(document.querySelectorAll('.menu [role="menuitem"]')).map((e) => e.textContent.trim())`);
+  const highlights = await win.exec(`return Array.from(document.querySelectorAll('.menu [role^="menuitem"]')).map((e) => e.textContent.trim())`);
   check('the row has the highlighter, which opens its colours', highlights[0] === 'None' && highlights.includes('Yellow') && highlights.at(-1) === 'More colours…', highlights.join(' | '));
-  await win.clickText('.menu [role="menuitem"]', 'Green');
+  await win.clickText('.menu [role^="menuitem"]', 'Green');
   await sleep(300);
   check('a colour chosen there stands behind the words selected', (await win.exec(`const m = document.querySelector('${FIELD} mark[data-ground]'); return m ? m.textContent + ' ' + m.dataset.ground : ''`)) === 'word #b7eb8f');
   // Clear: everything is taken away in one step, and undo brings it back.

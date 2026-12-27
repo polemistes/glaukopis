@@ -248,7 +248,7 @@ try {
   await sleep(300);
   await app.click('.pane-bar [data-insert]');
   await app.waitFor('.menu');
-  await app.clickText('.menu [role="menuitem"]', 'Image');
+  await app.clickText('.menu [role^="menuitem"]', 'Image');
   await app.waitFor('.panel[aria-label="Images"] .list .row', 5000);
   const chosen = await app.exec(`return document.querySelector('.panel [role="radio"][aria-checked="true"]').textContent.trim()`);
   check('Insert › Image opens the panel on all the images', chosen === 'All', chosen);
@@ -268,9 +268,9 @@ try {
   await sleep(300);
   await app.rightClick(await row('Rings.png'));
   await app.waitFor('.menu');
-  const offered = await app.exec(`return Array.from(document.querySelectorAll('.menu [role="menuitem"] .label')).map((m) => m.textContent.trim()).join('|')`);
+  const offered = await app.exec(`return Array.from(document.querySelectorAll('.menu [role^="menuitem"] .label')).map((m) => m.textContent.trim()).join('|')`);
   check('the menu of a row opens it, puts it where the cursor is, and reads its text', offered === 'Open…|Put it into the text|Read the text…|Open in another program|Open with…|Copy|Show in the file manager', offered);
-  await app.clickText('.menu [role="menuitem"]', 'Put it into the text');
+  await app.clickText('.menu [role^="menuitem"]', 'Put it into the text');
   await until('the fifth figure', async () => (await app.count('.text-view figure')) === 5, 8000);
   check('which makes a figure there', true);
   await app.screenshot('picture-panel-3-text');
@@ -278,7 +278,7 @@ try {
   // ---- opened among the files ----
   await app.rightClick(await row('The shield.png'));
   await app.waitFor('.menu');
-  await app.clickText('.menu [role="menuitem"]', 'Open…');
+  await app.clickText('.menu [role^="menuitem"]', 'Open…');
   await app.waitFor(`.file-pane[data-file="${shield.hash}"]`, 8000);
   check('an image is opened among the files of the library', (await app.exec('return location.hash')).startsWith('#/files'));
   const usedIn = await until('the document to be said', async () => {

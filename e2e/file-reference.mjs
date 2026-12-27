@@ -76,7 +76,7 @@ try {
     );
   const menuItems = () =>
     app.exec(
-      `return Array.from(document.querySelectorAll('[role="menu"] [role="menuitem"]')).map((e) => e.textContent.trim())`,
+      `return Array.from(document.querySelectorAll('[role="menu"] [role^="menuitem"]')).map((e) => e.textContent.trim())`,
     );
   /** Waits until the window has found what it finds; the services may be asked. */
   const found = () => app.waitFor('dialog [data-find-reference][data-finding="no"] [data-proposals]', 40000);
@@ -86,7 +86,7 @@ try {
   await app.waitForText('h3', 'No references yet');
   const bib = readFileSync(join(root, 'e2e/fixtures/sample.bib'), 'utf8');
   await app.click('.split-more');
-  await app.clickText('[role="menuitem"]', 'Paste references');
+  await app.clickText('[role^="menuitem"]', 'Paste references');
   await app.waitFor('dialog textarea');
   await app.exec(
     `const t = document.querySelector('dialog textarea');
@@ -225,9 +225,9 @@ try {
 
   // ---- dragged onto a reference that stands beside the files ----
   await app.click('.top [data-side-by-side]');
-  await app.waitFor('.menu [role="menuitem"]', 3000);
+  await app.waitFor('.menu [role^="menuitem"]', 3000);
   await sleep(200);
-  await app.clickText('.menu [role="menuitem"]', 'References');
+  await app.clickText('.menu [role^="menuitem"]', 'References');
   await app.waitFor('[data-list-side="references"] [role="option"]', 8000);
   await sleep(300);
   const filesOf = async (id) => (await invoke('library_get', { id })).files.map((f) => f.name).sort();

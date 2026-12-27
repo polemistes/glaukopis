@@ -53,9 +53,9 @@ try {
   await app.rightClick(await app.findByText('.diagram .node', 'The word menis'));
   await app.waitFor('.menu');
   await sleep(150);
-  await app.clickText('.menu [role="menuitem"]', 'Copy to');
+  await app.clickText('.menu [role^="menuitem"]', 'Copy to');
   await sleep(200);
-  await app.clickText('.menu [role="menuitem"]', 'Article');
+  await app.clickText('.menu [role^="menuitem"]', 'Article');
   await sleep(400);
   check('an element is copied to another tree', true);
 
@@ -127,7 +127,7 @@ try {
   await app.rightClick(await app.findByText('.diagram .node', 'The word menis'));
   await app.waitFor('.menu');
   await sleep(150);
-  await app.clickText('.menu [role="menuitem"]', 'Compare with the original…');
+  await app.clickText('.menu [role^="menuitem"]', 'Compare with the original…');
   await app.waitForText('dialog[open] h2', 'The copy and its original', 3000);
   await app.clickText('dialog[open] footer button', 'Keep this copy as it is');
   await app.waitGone('dialog[open]', 3000);

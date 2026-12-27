@@ -56,7 +56,7 @@ try {
     await app.waitFor('.menu');
     await sleep(150);
     const offered = await app.exec(
-      `return Array.from(document.querySelectorAll('.menu [role="menuitem"]')).some((m) => m.textContent.includes(arguments[0]))`,
+      `return Array.from(document.querySelectorAll('.menu [role^="menuitem"]')).some((m) => m.textContent.includes(arguments[0]))`,
       item,
     );
     await app.press('Escape');
@@ -86,7 +86,7 @@ try {
     await app.waitFor('.menu');
     await sleep(150);
     const offered = await app.exec(
-      `return Array.from(document.querySelectorAll('.menu [role="menuitem"]')).some((m) => m.textContent.includes(arguments[0]))`,
+      `return Array.from(document.querySelectorAll('.menu [role^="menuitem"]')).some((m) => m.textContent.includes(arguments[0]))`,
       item,
     );
     await app.press('Escape');

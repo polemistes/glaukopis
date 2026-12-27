@@ -71,7 +71,7 @@ try {
   await app.click('[data-projects-more]');
   await app.waitFor('.menu');
   await sleep(150);
-  await app.clickText('.menu [role="menuitem"]', 'New window');
+  await app.clickText('.menu [role^="menuitem"]', 'New window');
   const two = await app.waitForWindows(2);
   check('New window in the ⋯ of the list opens a second window', two.length === 2);
   const second = two.find((h) => h !== first);
@@ -178,7 +178,7 @@ try {
   );
   await app.waitFor('.menu');
   await sleep(150);
-  await app.clickText('.menu [role="menuitem"]', 'Open in a new window');
+  await app.clickText('.menu [role^="menuitem"]', 'Open in a new window');
   const last = await app.waitForWindows(2);
   await app.switchTo(last.find((h) => h !== first));
   await toText(app);
@@ -204,7 +204,7 @@ try {
   );
   await app.waitFor('.menu');
   await sleep(150);
-  await app.clickText('.menu [role="menuitem"]', 'Delete');
+  await app.clickText('.menu [role^="menuitem"]', 'Delete');
   await app.waitForText('dialog h2', 'Delete');
   await app.clickText('dialog footer button', 'Delete document');
   await app.waitGone('.text-view');

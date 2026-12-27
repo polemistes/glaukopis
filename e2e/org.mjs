@@ -110,9 +110,9 @@ try {
   await app.rightClick(await app.findByText('.diagram .node', 'Nurse'));
   await app.waitFor('.menu');
   await sleep(150);
-  await app.clickText('.menu [role="menuitem"]', 'Label');
+  await app.clickText('.menu [role^="menuitem"]', 'Label');
   await sleep(200);
-  await app.clickText('.menu [role="menuitem"]', 'New label…');
+  await app.clickText('.menu [role^="menuitem"]', 'New label…');
   await app.waitForText('dialog[open] h2', 'New label', 3000);
   await sleep(200);
   await app.keys('Character');
@@ -251,7 +251,7 @@ try {
   await app.list('Documents');
   await app.click('[data-projects-new]');
   await sleep(200);
-  check('the home offers to import an Org file', (await app.findByText('[role="menuitem"]', 'Import an Org file…').catch(() => null)) !== null);
+  check('the home offers to import an Org file', (await app.findByText('[role^="menuitem"]', 'Import an Org file…').catch(() => null)) !== null);
   await app.press('Escape');
   await app.exec(`void window.__glaukopisOrg.open(arguments[0])`, first.dir);
   // The work is in the library already: what to do with it may be asked.

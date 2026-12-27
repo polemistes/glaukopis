@@ -37,7 +37,7 @@ const atEndOf = async (words, nth = 0) => {
 const field = async (name) => {
   await app.insert('Field');
   await sleep(250);
-  await app.clickText('.menu [role="menuitem"]', name);
+  await app.clickText('.menu [role^="menuitem"]', name);
   await sleep(250);
 };
 /** The paragraphs of the text, as they read there. */

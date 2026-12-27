@@ -276,7 +276,7 @@ try {
 
   // ---- Zotero ----
   await app.click('.split-more');
-  await app.clickText('[role="menuitem"]', 'Import from Zotero');
+  await app.clickText('[role^="menuitem"]', 'Import from Zotero');
   await app.waitFor('dialog .where', 8000);
   await sleep(300);
   await app.screenshot('sources-6-zotero');
@@ -306,7 +306,7 @@ try {
 
   // A second time, nothing is new.
   await app.click('.split-more');
-  await app.clickText('[role="menuitem"]', 'Import from Zotero');
+  await app.clickText('[role^="menuitem"]', 'Import from Zotero');
   await app.waitFor('dialog .where', 8000);
   await sleep(300);
   await app.clickText('dialog footer button', 'Read 3 references');

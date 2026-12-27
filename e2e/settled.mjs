@@ -98,7 +98,7 @@ try {
   // ==== every page like one that does not repeat ====
   await takePage(2);
   await app.click(app.panel.action('add'));
-  await remade(app, () => app.clickText('.menu [role="menuitem"]', 'After this page'));
+  await remade(app, () => app.clickText('.menu [role^="menuitem"]', 'After this page'));
   let run, mark;
   await remade(app, async () => (run = await pages('draw(arguments[0], arguments[1])', 3, { carries: { element: bear }, inner: 0, top: 0, width: 200, height: 220, ...letters })));
   await remade(app, async () => (mark = await pages('draw(arguments[0], arguments[1])', 3, { carries: 'nothing', empty: true, outer: 0, top: 300, width: 80, height: 80, ground: '#b0412f', shape: 'round' })));

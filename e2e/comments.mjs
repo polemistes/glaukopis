@@ -129,7 +129,7 @@ try {
   await app.rightClick(await app.findByText('.diagram .node', 'The word menis'));
   await app.waitFor('.menu');
   await sleep(150);
-  await app.clickText('.menu [role="menuitem"]', 'Comment…');
+  await app.clickText('.menu [role^="menuitem"]', 'Comment…');
   await app.waitFor('.beginning textarea', 3000);
   check('the menu begins a comment on the element', !(await app.exists('.beginning .passage')));
   await app.keys('Needs a section on the scholia.');

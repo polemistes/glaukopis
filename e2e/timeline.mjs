@@ -59,7 +59,7 @@ try {
     await app.waitFor('.menu');
     await sleep(150);
     await app.exec(
-      `Array.from(document.querySelectorAll('.menu [role="menuitem"]')).find((m) => /time stamp…/i.test(m.textContent)).click()`,
+      `Array.from(document.querySelectorAll('.menu [role^="menuitem"]')).find((m) => /time stamp…/i.test(m.textContent)).click()`,
     );
     await app.waitForText('dialog[open] h2', 'Time stamp', 3000);
     await sleep(200);

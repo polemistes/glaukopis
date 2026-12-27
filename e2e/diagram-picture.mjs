@@ -51,18 +51,18 @@ try {
   await app.rightClick(await app.findByText('.diagram .node', 'Achilles and Apollo'));
   await app.waitFor('.menu');
   await sleep(150);
-  await app.clickText('.menu [role="menuitem"]', 'Status');
+  await app.clickText('.menu [role^="menuitem"]', 'Status');
   await sleep(200);
-  await app.clickText('.menu [role="menuitem"]', 'Draft');
+  await app.clickText('.menu [role^="menuitem"]', 'Draft');
   await sleep(200);
 
   // A label of its own.
   await app.rightClick(await app.findByText('.diagram .node', 'The word mênis'));
   await app.waitFor('.menu');
   await sleep(150);
-  await app.clickText('.menu [role="menuitem"]', 'Label');
+  await app.clickText('.menu [role^="menuitem"]', 'Label');
   await sleep(200);
-  await app.clickText('.menu [role="menuitem"]', 'New label…');
+  await app.clickText('.menu [role^="menuitem"]', 'New label…');
   await app.waitForText('dialog[open] h2', 'New label', 3000);
   await sleep(200);
   await app.keys('Theme');
@@ -75,7 +75,7 @@ try {
   await app.rightClick(await app.findByText('.diagram .node', 'Achilles and Apollo'));
   await app.waitFor('.menu');
   await sleep(150);
-  await app.clickText('[role="menuitem"]', 'Associate with');
+  await app.clickText('[role^="menuitem"]', 'Associate with');
   await sleep(150);
   await app.click(await app.findByText('.diagram .node', 'Virgil'));
   await sleep(300);
@@ -119,10 +119,10 @@ try {
        return false;`,
     );
     if (!opened) throw new Error('no free place on the background');
-    await app.waitFor('.menu [role="menuitem"]', 3000);
+    await app.waitFor('.menu [role^="menuitem"]', 3000);
     await sleep(150);
     const offered = await app.exec(
-      `return Array.from(document.querySelectorAll('.menu [role="menuitem"]')).find((m) => m.textContent.includes(arguments[0]) && !m.disabled && m.getAttribute('aria-disabled') !== 'true') ? true : false`,
+      `return Array.from(document.querySelectorAll('.menu [role^="menuitem"]')).find((m) => m.textContent.includes(arguments[0]) && !m.disabled && m.getAttribute('aria-disabled') !== 'true') ? true : false`,
       item,
     );
     await app.screenshot('diagram-picture-menu');

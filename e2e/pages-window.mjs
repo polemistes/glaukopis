@@ -164,7 +164,7 @@ try {
   await inText('Paragraph0x3');
   await sleep(300);
   await app.rightClick(await inText('Paragraph0x3'));
-  await app.clickText('.menu [role="menuitem"]', 'Show on the page');
+  await app.clickText('.menu [role^="menuitem"]', 'Show on the page');
   await app.switchTo(second);
   const lit = await until('the place to be lit', () => app.exec(`const l = document.querySelector('[data-lit]'); return l && Number(l.closest('[data-page]').dataset.page);`), 5000).catch(() => 0);
   await app.screenshot('pages-window-6-shown-on-page');

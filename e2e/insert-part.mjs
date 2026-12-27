@@ -38,14 +38,14 @@ try {
     return app.exec(
       `const menus = document.querySelectorAll('.menu');
        const menu = menus[menus.length - 1];
-       return Array.from(menu.querySelectorAll('[role="menuitem"], [role="separator"], .heading, hr')).map((i) => i.matches('[role="menuitem"]') ? i.querySelector('.label .truncate')?.textContent.trim() ?? i.textContent.trim() : i.matches('.heading') ? '# ' + i.textContent.trim() : '—');`,
+       return Array.from(menu.querySelectorAll('[role^="menuitem"], [role="separator"], .heading, hr')).map((i) => i.matches('[role^="menuitem"]') ? i.querySelector('.label .truncate')?.textContent.trim() ?? i.textContent.trim() : i.matches('.heading') ? '# ' + i.textContent.trim() : '—');`,
     );
   };
   const choosePart = async (name) => {
     await app.click(
       await app.exec(
         `const menus = document.querySelectorAll('.menu');
-         return Array.from(menus[menus.length - 1].querySelectorAll('[role="menuitem"]')).find((i) => i.querySelector('.label .truncate')?.textContent.trim() === arguments[0])`,
+         return Array.from(menus[menus.length - 1].querySelectorAll('[role^="menuitem"]')).find((i) => i.querySelector('.label .truncate')?.textContent.trim() === arguments[0])`,
         name,
       ),
     );

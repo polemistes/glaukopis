@@ -359,9 +359,9 @@ try {
   // ---- The folder that receives what comes from outside ----
   // Made from the menu of the Inbox, as the writer makes one.
   await app.rightClick(await boxRow(app, 'Inbox'));
-  await app.waitFor('.menu [role="menuitem"]', 3000);
+  await app.waitFor('.menu [role^="menuitem"]', 3000);
   await sleep(200);
-  await app.clickText('.menu [role="menuitem"]', 'New folder here');
+  await app.clickText('.menu [role^="menuitem"]', 'New folder here');
   await app.waitFor('dialog input');
   await app.type('dialog input', 'From the web');
   await app.clickText('dialog footer button', 'Create');
@@ -373,10 +373,10 @@ try {
     JSON.stringify(column),
   );
   await app.rightClick(await boxRow(app, 'From the web'));
-  await app.waitFor('.menu [role="menuitem"]', 3000);
+  await app.waitFor('.menu [role^="menuitem"]', 3000);
   await sleep(200);
   await app.screenshot('notebook-plugin-7-menu-of-a-folder');
-  await app.clickText('.menu [role="menuitem"]', 'Receive here');
+  await app.clickText('.menu [role^="menuitem"]', 'Receive here');
   column = await until(() => boxes(app), (b) => b.find((x) => x.name === 'From the web')?.tray === true);
   check(
     'made the one that receives, it has the tray, and the Inbox has not',
@@ -389,12 +389,12 @@ try {
     JSON.stringify(column),
   );
   await app.rightClick(await boxRow(app, 'From the web'));
-  await app.waitFor('.menu [role="menuitem"]', 3000);
+  await app.waitFor('.menu [role^="menuitem"]', 3000);
   await sleep(200);
   check(
     'its menu says so with a tick',
     await app.exec(
-      `return Array.from(document.querySelectorAll('.menu [role="menuitem"]')).some((m) => m.textContent.includes('Receive here') && !!m.querySelector('.check svg'))`,
+      `return Array.from(document.querySelectorAll('.menu [role^="menuitem"]')).some((m) => m.textContent.includes('Receive here') && !!m.querySelector('.check svg'))`,
     ),
   );
   await app.screenshot('notebook-plugin-8-receiving');

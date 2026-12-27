@@ -210,7 +210,7 @@ try {
   // --- A second window, where the ⋯ menu has New window ---
   await app.click('[data-projects-more]');
   await sleep(300);
-  const item = await app.findByText('[role="menuitem"]', 'New window').catch(() => null);
+  const item = await app.findByText('[role^="menuitem"]', 'New window').catch(() => null);
   if (item) {
     await app.click(item);
     await sleep(3000);

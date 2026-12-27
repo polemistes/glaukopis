@@ -52,7 +52,7 @@ const crumbs = (app, side = 0) =>
 /** The labels of the menus that are open, the innermost last. */
 const menus = (app) =>
   app.exec(
-    `return Array.from(document.querySelectorAll('.menu')).map((m) => Array.from(m.querySelectorAll('[role="menuitem"]')).map((i) => (i.querySelector('.label') ?? i).textContent.trim()))`,
+    `return Array.from(document.querySelectorAll('.menu')).map((m) => Array.from(m.querySelectorAll('[role^="menuitem"]')).map((i) => (i.querySelector('.label') ?? i).textContent.trim()))`,
   );
 /** The rows of the tree under the chevron, as `kind:name`, ` *` after the one marked. */
 const treeRows = (app) =>
@@ -68,7 +68,7 @@ const treeRow = (app, kind, name) =>
   );
 const menuItem = (app, label) =>
   app.exec(
-    `const all = Array.from(document.querySelectorAll('.menu [role="menuitem"]'));
+    `const all = Array.from(document.querySelectorAll('.menu [role^="menuitem"]'));
      return all.reverse().find((i) => (i.querySelector('.label') ?? i).textContent.trim() === arguments[0]) ?? null`,
     label,
   );
@@ -76,9 +76,9 @@ const cellClasses = (app) =>
   app.exec(`return Array.from(document.querySelectorAll('.top .cell')).map((c) => c.dataset.side + ':' + (c.classList.contains('active') ? 'active' : c.classList.contains('other') ? 'other' : 'plain'))`);
 const splitMenu = async (app, item) => {
   await app.click('.top button[data-side-by-side]');
-  await app.waitFor('.menu [role="menuitem"]', 3000);
+  await app.waitFor('.menu [role^="menuitem"]', 3000);
   await sleep(150);
-  await app.clickText('.menu [role="menuitem"]', item);
+  await app.clickText('.menu [role^="menuitem"]', item);
   await sleep(500);
 };
 /** Puts the focus in a side, as a press in it does. */
@@ -258,14 +258,14 @@ try {
   check('and fits its cell', fits.room <= fits.cell && fits.scroll, JSON.stringify(fits));
   await app.screenshot('path-3-elided');
   await app.click('.top [data-crumb="more"]');
-  await app.waitFor('.menu [role="menuitem"]', 3000);
+  await app.waitFor('.menu [role^="menuitem"]', 3000);
   await sleep(150);
   const folders = (await menus(app)).filter((m) => m.length).at(-1) ?? [];
   await app.press('Escape');
   await sleep(200);
   const mores = await app.exec(`return Array.from(document.querySelectorAll('.top [data-crumb="more"]'))`);
   await app.click(mores[mores.length - 1]);
-  await app.waitFor('.menu [role="menuitem"]', 3000);
+  await app.waitFor('.menu [role^="menuitem"]', 3000);
   await sleep(150);
   const hidden = (await menus(app)).filter((m) => m.length).at(-1) ?? [];
   check('… opens a menu of the hidden crumbs: the folders before the document, the elements after it', JSON.stringify(folders) === JSON.stringify(['Epic']) && hidden.includes(NAMES[0]), `${JSON.stringify(folders)} | ${JSON.stringify(hidden)}`);
@@ -480,9 +480,9 @@ try {
   await app.waitFor('.top [data-path]', 10000);
   await sleep(400);
   await app.rightClick(await app.findByText('[data-projects-pane] .row.project', PROJECT));
-  await app.waitFor('.menu [role="menuitem"]', 3000);
+  await app.waitFor('.menu [role^="menuitem"]', 3000);
   await sleep(150);
-  await app.clickText('.menu [role="menuitem"]', 'Close');
+  await app.clickText('.menu [role^="menuitem"]', 'Close');
   await app.waitFor('[data-start]', 8000);
   check('Close in the list closes the document: the start screen', await app.exists('[data-start]'));
 

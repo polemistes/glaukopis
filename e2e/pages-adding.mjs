@@ -77,7 +77,7 @@ async function choose(item) {
   await app.click('[data-pages-add]');
   await app.waitFor('.menu');
   await sleep(150);
-  await app.clickText('.menu [role="menuitem"]', item);
+  await app.clickText('.menu [role^="menuitem"]', item);
   await sleep(150);
 }
 
@@ -318,7 +318,7 @@ try {
     await letGo();
     await app.panel.do('field');
     await app.waitFor('.menu');
-    await remade(app, () => app.clickText('.menu [role="menuitem"]', field));
+    await remade(app, () => app.clickText('.menu [role^="menuitem"]', field));
   }
   await inMargin(1);
   const layers = await until('the boxes in Layers', async () => {
@@ -339,7 +339,7 @@ try {
       await app.panel.do('add');
       await sleep(300);
       if (await app.exists('.menu'))
-        await app.clickText('.menu [role="menuitem"]', 'After “The winter”');
+        await app.clickText('.menu [role^="menuitem"]', 'After “The winter”');
     });
   }
   await takenLetGo(app);

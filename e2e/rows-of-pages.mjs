@@ -86,10 +86,10 @@ try {
   const tab = (n) => app.exec(`const t = document.querySelector('[data-page-tab="' + arguments[0] + '"]'); return t ? { added: !!t.querySelector('.added'), grip: !!t.querySelector('[data-grip]'), repeats: !!t.querySelector('[data-repeats]') } : null`, n);
   check('and seen so under them', (await tab(2))?.added && !(await tab(2)).grip, JSON.stringify(await tab(2)));
   await app.click(app.panel.action('add'));
-  await app.waitFor('.menu [role="menuitem"]');
-  const asked = await app.exec(`return [...document.querySelectorAll('.menu [role="menuitem"]')].map((e) => e.textContent.trim())`);
+  await app.waitFor('.menu [role^="menuitem"]');
+  const asked = await app.exec(`return [...document.querySelectorAll('.menu [role^="menuitem"]')].map((e) => e.textContent.trim())`);
   check('it is asked where a page is added', asked.length === 2 && asked[0] === 'After this page' && asked[1] === 'After “Winter”', asked.join(' | '));
-  await remade(app, () => app.clickText('.menu [role="menuitem"]', 'After this page'));
+  await remade(app, () => app.clickText('.menu [role^="menuitem"]', 'After this page'));
   now = await laid(app);
   check('a page is added after this one', now.length === first.length + 1 && now[2].own && now[2].once, JSON.stringify(now[2]));
   check('and is taken', (await app.panel.read())?.is === 'page');
@@ -98,7 +98,7 @@ try {
   // From a page after it, on which the text goes on as far as it is long.
   await take(app, 4);
   await app.click(app.panel.action('add'));
-  await remade(app, () => app.clickText('.menu [role="menuitem"]', 'After “Winter”'));
+  await remade(app, () => app.clickText('.menu [role^="menuitem"]', 'After “Winter”'));
   now = await laid(app);
   const last = now.at(-1).design;
   check('a page is added after all of the text', now.at(-1).own && last !== own, last);

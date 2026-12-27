@@ -254,7 +254,7 @@ try {
   await intoParagraph('Book', 'Of Achilles', 6);
   await app.textMenuAtCursor();
   let items = await app.exec(
-    `return Array.from(document.querySelectorAll('.menu [role="menuitem"]')).map((e) => e.textContent.replace(/\\s+/g, ' ').trim())`,
+    `return Array.from(document.querySelectorAll('.menu [role^="menuitem"]')).map((e) => e.textContent.replace(/\\s+/g, ' ').trim())`,
   );
   check(
     'the menu of the text says Make the paragraph an element, and no longer Split here',
@@ -263,7 +263,7 @@ try {
     JSON.stringify(items),
   );
   await app.screenshot('paragraph-element-4-menu');
-  await app.clickText('.menu [role="menuitem"]', 'Make the paragraph an element');
+  await app.clickText('.menu [role^="menuitem"]', 'Make the paragraph an element');
   await sleep(600);
   list = await sections();
   check(
@@ -278,7 +278,7 @@ try {
   await select('son of'.length);
   await app.textMenuAtCursor();
   items = await app.exec(
-    `return Array.from(document.querySelectorAll('.menu [role="menuitem"]')).map((e) => e.textContent.replace(/\\s+/g, ' ').trim())`,
+    `return Array.from(document.querySelectorAll('.menu [role^="menuitem"]')).map((e) => e.textContent.replace(/\\s+/g, ' ').trim())`,
   );
   check(
     'with words selected, it says Make the selection an element',
@@ -286,7 +286,7 @@ try {
       !items.some((t) => t.includes('Make the paragraph')),
     JSON.stringify(items),
   );
-  await app.clickText('.menu [role="menuitem"]', 'Make the selection an element');
+  await app.clickText('.menu [role^="menuitem"]', 'Make the selection an element');
   await sleep(600);
   list = await sections();
   check(

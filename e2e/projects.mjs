@@ -69,7 +69,7 @@ try {
   await app.click('[data-projects-new]');
   await sleep(250);
   const plus = await app.exec(
-    `return Array.from(document.querySelectorAll('[role="menuitem"]')).map((b) => b.textContent.trim())`,
+    `return Array.from(document.querySelectorAll('[role^="menuitem"]')).map((b) => b.textContent.trim())`,
   );
   check(
     'the plus makes a document or a folder, and joins and opens them',
@@ -115,12 +115,12 @@ try {
   await app.rightClick(await app.findByText('.row.project', 'Alpha'));
   await sleep(200);
   const menu = await app.exec(
-    `return Array.from(document.querySelectorAll('[role="menuitem"]')).map((b) => b.textContent.trim())`,
+    `return Array.from(document.querySelectorAll('[role^="menuitem"]')).map((b) => b.textContent.trim())`,
   );
   check('the menu of a document begins with Open', menu[0]?.startsWith('Open'), JSON.stringify(menu));
-  await app.clickText('[role="menuitem"]', 'Move to folder');
+  await app.clickText('[role^="menuitem"]', 'Move to folder');
   await sleep(350);
-  await app.clickText('[role="menuitem"]', 'Greek');
+  await app.clickText('[role^="menuitem"]', 'Greek');
   await app.waitFor('.row.project[data-depth="1"]', 5000);
   await sleep(200);
   let rows = await rowsOf(app);
@@ -187,11 +187,11 @@ try {
   check(
     'the trash is in the menu, and offers nothing while it is empty',
     await app.exec(
-      `const i = Array.from(document.querySelectorAll('[role="menuitem"]')).find((b) => /deleted document/.test(b.textContent)); return !!i && i.getAttribute('aria-disabled') === 'true';`,
+      `const i = Array.from(document.querySelectorAll('[role^="menuitem"]')).find((b) => /deleted document/.test(b.textContent)); return !!i && i.getAttribute('aria-disabled') === 'true';`,
     ),
   );
   await app.screenshot('projects-5-more');
-  await app.clickText('[role="menuitem"]', 'A document of all the documents');
+  await app.clickText('[role^="menuitem"]', 'A document of all the documents');
   await app.waitFor('dialog input');
   await sleep(200);
   await app.screenshot('projects-6-map-dialog');

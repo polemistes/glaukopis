@@ -40,7 +40,7 @@ const folderOfRow = (app, name) =>
   );
 /** The labels of the menu that is open. */
 const menuLabels = (app) =>
-  app.exec(`return Array.from(document.querySelectorAll('.menu [role="menuitem"]')).map((m) => m.querySelector('.label')?.textContent.trim() ?? m.textContent.trim())`);
+  app.exec(`return Array.from(document.querySelectorAll('.menu [role^="menuitem"]')).map((m) => m.querySelector('.label')?.textContent.trim() ?? m.textContent.trim())`);
 const selectedRow = (app) =>
   app.exec(`return document.querySelector('${LIST} [data-row][aria-selected="true"]')?.dataset.row ?? null`);
 const projectId = async (app, name) => (await invoke(app, 'project_list')).find((p) => p.name === name)?.id;
@@ -73,7 +73,7 @@ try {
   // ---- a folder unfolded at the start, as its menu says ----
   await app.rightClick(await rowEl(app, 'folder', 'Greek'));
   await app.waitFor('.menu');
-  await app.clickText('.menu [role="menuitem"]', 'Unfolded at start');
+  await app.clickText('.menu [role^="menuitem"]', 'Unfolded at start');
   await until(async () => (await invoke(app, 'folders_list')).some((f) => f.name === 'Greek' && f.open));
   await app.exec('location.reload();');
   await app.waitFor(`${LIST} .row.project`, 10000);
@@ -81,7 +81,7 @@ try {
   check('a folder said to be unfolded at the start is, and the others are folded', (await hasRow(app, 'project', 'Iliad')) && (await folderOfRow(app, 'Iliad')) === 'Greek' && (await hasRow(app, 'project', 'Odyssey')));
   await app.rightClick(await rowEl(app, 'folder', 'Greek'));
   await app.waitFor('.menu');
-  check('its menu says so', await app.exec(`return !![...document.querySelectorAll('.menu [role="menuitem"]')].find((b) => b.textContent.includes('Unfolded at start'))?.querySelector('.check svg')`));
+  check('its menu says so', await app.exec(`return !![...document.querySelectorAll('.menu [role^="menuitem"]')].find((b) => b.textContent.includes('Unfolded at start'))?.querySelector('.check svg')`));
   await app.press('Escape');
   await sleep(150);
   check('a document stands under its folder', (await folderOfRow(app, 'Iliad')) === 'Greek' && (await folderOfRow(app, 'Notes')) === null);
@@ -170,7 +170,7 @@ try {
   await app.waitFor('.menu');
   const otherMenu = await menuLabels(app);
   check('another is opened, or opened beside', otherMenu[0] === 'Open' && otherMenu[1] === 'Open beside', JSON.stringify(otherMenu));
-  await app.clickText('.menu [role="menuitem"]', 'Open beside');
+  await app.clickText('.menu [role^="menuitem"]', 'Open beside');
   await until(() => app.exec(`return document.querySelectorAll('.pane').length === 2`), 10000);
   await sleep(800);
   check(
@@ -192,13 +192,13 @@ try {
   // Close on the document of the side without the focus closes that side.
   await app.rightClick(await rowEl(app, 'project', 'Notes'));
   await app.waitFor('.menu');
-  await app.clickText('.menu [role="menuitem"]', 'Close');
+  await app.clickText('.menu [role^="menuitem"]', 'Close');
   await until(async () => (await app.count('.pane')) === 1, 5000);
   check('Close in the list closes the side of either document', JSON.stringify(await sideProjects()) === JSON.stringify(['Odyssey']), JSON.stringify(await sideProjects()));
   // Notes again beside, for what follows.
   await app.rightClick(await rowEl(app, 'project', 'Notes'));
   await app.waitFor('.menu');
-  await app.clickText('.menu [role="menuitem"]', 'Open beside');
+  await app.clickText('.menu [role^="menuitem"]', 'Open beside');
   await until(async () => (await app.count('.pane')) === 2, 10000);
   await sleep(500);
 
@@ -251,7 +251,7 @@ try {
     await app.clickText('dialog footer button', 'Rename');
   };
   const menuState = () =>
-    app.exec(`return Array.from(document.querySelectorAll('.menu [role="menuitem"]')).map((m) => [m.querySelector('.label')?.textContent.trim() ?? m.textContent.trim(), !!(m.disabled || m.getAttribute('aria-disabled') === 'true')])`);
+    app.exec(`return Array.from(document.querySelectorAll('.menu [role^="menuitem"]')).map((m) => [m.querySelector('.label')?.textContent.trim() ?? m.textContent.trim(), !!(m.disabled || m.getAttribute('aria-disabled') === 'true')])`);
   await sleep(500);
   await app.rightClick(await rowEl(app, 'project', 'Notes'));
   await app.waitFor('.menu');
@@ -259,7 +259,7 @@ try {
   const openState = await menuState();
   const stateOf = (word) => openState.find(([l]) => l.startsWith(word))?.[1];
   check('the menu of the open document renames and deletes it, and does not open it again', stateOf('Open') === true && stateOf('Rename') === false && stateOf('Delete') === false, JSON.stringify(openState));
-  await app.clickText('.menu [role="menuitem"]', 'Rename');
+  await app.clickText('.menu [role^="menuitem"]', 'Rename');
   await nameIn('Notebook');
   await until(() => hasRow(app, 'project', 'Notebook'));
   check('the open document is renamed in the list', await hasRow(app, 'project', 'Notebook'));
@@ -279,7 +279,7 @@ try {
   // A document that is not open is renamed in its element too: the name holds when it is opened.
   await app.rightClick(await rowEl(app, 'project', 'Iliad'));
   await app.waitFor('.menu');
-  await app.clickText('.menu [role="menuitem"]', 'Rename');
+  await app.clickText('.menu [role^="menuitem"]', 'Rename');
   await nameIn('The Iliad');
   await until(() => hasRow(app, 'project', 'The Iliad'));
   // The list has the new name a moment before the dialog that asked for it is gone, and a row under a dialog takes no click.
@@ -292,7 +292,7 @@ try {
   // Deleting the open document closes its side first; with no side left, the window shows the start screen.
   await app.rightClick(await rowEl(app, 'project', 'The Iliad'));
   await app.waitFor('.menu');
-  await app.clickText('.menu [role="menuitem"]', 'Delete');
+  await app.clickText('.menu [role^="menuitem"]', 'Delete');
   await app.waitForText('dialog h2', 'Delete');
   await sleep(250);
   await app.clickText('dialog footer button', 'Delete document');

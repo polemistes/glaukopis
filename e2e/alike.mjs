@@ -724,7 +724,7 @@ try {
   await app.click('[data-pages-add]');
   await app.waitFor('.menu');
   await sleep(150);
-  await app.clickText('.menu [role="menuitem"]', 'Shape');
+  await app.clickText('.menu [role^="menuitem"]', 'Shape');
   await sleep(200);
   check(
     'what is added is drawn with a cross',

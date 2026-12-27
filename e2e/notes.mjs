@@ -106,7 +106,7 @@ try {
   await sleep(250);
   await app.keys('The poem is composed in performance ');
   await app.click('.box [data-insert]');
-  await app.clickText('.menu [role="menuitem"]', 'Citation');
+  await app.clickText('.menu [role^="menuitem"]', 'Citation');
   await app.waitFor('.picker input');
   await app.keys('singer');
   await sleep(300);

@@ -151,7 +151,7 @@ export const toText = async (app, at, { marked = true } = {}) => {
     at.x + 2,
     at.y,
   );
-  await app.clickText('.menu [role="menuitem"]', 'Go to the text');
+  await app.clickText('.menu [role^="menuitem"]', 'Go to the text');
 };
 
 /** What is taken, as the panel beside the pages tells it (`Panel.read` in `harness.mjs`); nothing where nothing is. */

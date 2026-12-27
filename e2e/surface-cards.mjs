@@ -181,10 +181,10 @@ async function letGo() {
 
 /** Presses an entry of the menu that is open; one that opens another menu first, where two are named. */
 async function choose(...entries) {
-  await app.waitFor('.menu [role="menuitem"]', 3000);
+  await app.waitFor('.menu [role^="menuitem"]', 3000);
   for (const entry of entries) {
     await sleep(200);
-    await app.clickText('.menu [role="menuitem"]', entry);
+    await app.clickText('.menu [role^="menuitem"]', entry);
   }
   await sleep(300);
 }

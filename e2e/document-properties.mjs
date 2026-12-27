@@ -64,7 +64,7 @@ const menuOf = async (name) => {
   await app.rightClick(await row(name));
   await app.waitFor('.menu');
   await sleep(200);
-  return app.exec(`return Array.from(document.querySelectorAll('.menu [role="menuitem"] .label')).map((l) => l.textContent.trim())`);
+  return app.exec(`return Array.from(document.querySelectorAll('.menu [role^="menuitem"] .label')).map((l) => l.textContent.trim())`);
 };
 
 try {
@@ -80,7 +80,7 @@ try {
   const at = items.findIndex((i) => i.startsWith('Rename'));
   check('Document properties… stands after Rename in the menu of a document', items[at + 1]?.startsWith('Document properties…'), items.join(' · '));
   await app.screenshot('document-properties-1-menu');
-  await app.clickText('.menu [role="menuitem"]', 'Document properties…');
+  await app.clickText('.menu [role^="menuitem"]', 'Document properties…');
   check('it opens the document and the window with it', (await opened()) === 'Iliad', String(await about()));
   check('the document is open under the window', await app.exists('.project .pane'));
   await app.closeAbout();
@@ -130,7 +130,7 @@ try {
 
   // ---- from the list, on the document that is open: the window alone, of the document whole ----
   await menuOf('Iliad');
-  await app.clickText('.menu [role="menuitem"]', 'Document properties…');
+  await app.clickText('.menu [role^="menuitem"]', 'Document properties…');
   check('from the list it is of the document whole', (await opened()) === 'Iliad', String(await about()));
   await app.closeAbout();
   check('and what was in view is in view still', (await app.exec('return location.hash')) === hash, `${hash} → ${await app.exec('return location.hash')}`);
@@ -139,7 +139,7 @@ try {
   await app.click('.top [data-side-by-side]');
   await app.waitFor('.menu');
   await sleep(200);
-  await app.clickText('.menu [role="menuitem"]', 'Another document…');
+  await app.clickText('.menu [role^="menuitem"]', 'Another document…');
   await app.waitFor('dialog [data-beside-chooser] .row.project', 5000);
   await app.clickText('dialog [data-beside-chooser] .row.project', 'Odyssey');
   await app.waitUntil(`return document.querySelectorAll('.pane [data-bar]').length === 2`, 8000, 'two sides');
@@ -161,12 +161,12 @@ try {
   await app.click(await app.exec(`return document.querySelectorAll('.pane')[1].querySelector('[data-view="text"]')`));
   await sleep(300);
   await menuOf('Iliad');
-  await app.clickText('.menu [role="menuitem"]', 'Document properties…');
+  await app.clickText('.menu [role^="menuitem"]', 'Document properties…');
   check('of the document in the other side, the window is of it', (await opened()) === 'Iliad', String(await about()));
   check('and that side has the focus, so that what is pressed in the window opens there', await app.exec(`return document.querySelectorAll('.pane')[0].classList.contains('focused')`));
   await app.closeAbout();
   await menuOf('Notes');
-  await app.clickText('.menu [role="menuitem"]', 'Document properties…');
+  await app.clickText('.menu [role^="menuitem"]', 'Document properties…');
   check('one that is not open is opened with the window', (await opened()) === 'Notes', String(await about()));
   await app.closeAbout();
 

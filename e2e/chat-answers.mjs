@@ -179,7 +179,7 @@ async function menuOn(app, words, item) {
   await app.rightClick(row);
   await app.waitFor('.menu', 3000);
   await sleep(150);
-  await app.clickText('.menu [role="menuitem"]', item);
+  await app.clickText('.menu [role^="menuitem"]', item);
   await sleep(200);
 }
 

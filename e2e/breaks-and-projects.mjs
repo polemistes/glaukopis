@@ -203,13 +203,13 @@ try {
   await app.rightClick(await app.findByText('.diagram .node', 'One'));
   await app.waitFor('.menu');
   await sleep(200);
-  await app.clickText('.menu [role="menuitem"]', 'Copy to');
+  await app.clickText('.menu [role^="menuitem"]', 'Copy to');
   await sleep(400);
-  const offered = await app.exec(`return Array.from(document.querySelectorAll('.menu [role="menuitem"]')).map((m) => m.textContent.trim())`);
+  const offered = await app.exec(`return Array.from(document.querySelectorAll('.menu [role^="menuitem"]')).map((m) => m.textContent.trim())`);
   check('Copy to offers the document itself', offered.some((m) => m === 'Odyssey'), offered.join(' | '));
   check('and the other documents', offered.some((m) => m.includes('Wrath')), offered.join(' | '));
   // Another document chosen: the element goes there at once, under its document element.
-  await app.clickText('.menu [role="menuitem"]', 'Wrath');
+  await app.clickText('.menu [role^="menuitem"]', 'Wrath');
   const toast = await until('the toast of the copy', () => app.exec(`return Array.from(document.querySelectorAll('.toast, [role="status"]')).map((t) => t.textContent).find((t) => /copied/i.test(t)) ?? null`), 15000);
   check('and copies the element there', !!toast, toast);
   await app.screenshot('breaks-5-copied');

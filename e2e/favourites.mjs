@@ -44,7 +44,7 @@ const favourites = (app) =>
 const rowKeys = (app) =>
   app.exec(`return Array.from(document.querySelectorAll('${LIST} [data-row]')).map((r) => r.dataset.row).filter((k) => k !== 'h:surfaces' && k !== 'f:inbox' && !/^s[a-z]*:/.test(k))`);
 const menuLabels = (app) =>
-  app.exec(`return Array.from(document.querySelectorAll('.menu [role="menuitem"]')).map((m) => m.querySelector('.label')?.textContent.trim() ?? m.textContent.trim())`);
+  app.exec(`return Array.from(document.querySelectorAll('.menu [role^="menuitem"]')).map((m) => m.querySelector('.label')?.textContent.trim() ?? m.textContent.trim())`);
 /** The names of the cards of a strip of the start screen. */
 const cards = (app, strip) =>
   app.exec(`return Array.from(document.querySelectorAll('[data-start] [${strip}] [data-start-project] .name')).map((n) => n.textContent.trim())`);
@@ -61,7 +61,7 @@ async function fromMenu(app, target, label) {
   await app.rightClick(target);
   await app.waitFor('.menu');
   await sleep(150);
-  await app.clickText('.menu [role="menuitem"]', label);
+  await app.clickText('.menu [role^="menuitem"]', label);
   await sleep(300);
 }
 
@@ -95,15 +95,15 @@ try {
     menu.indexOf('Add to favourites') === menu.indexOf('Unfold') + 1 && menu.indexOf('Add to favourites') < menu.indexOf('Rename…'),
     JSON.stringify(menu),
   );
-  await app.clickText('.menu [role="menuitem"]', 'Add to favourites');
+  await app.clickText('.menu [role^="menuitem"]', 'Add to favourites');
   await until(() => app.exists(HEADING));
   await fromMenu(app, await app.exec(`return ${treeRow('Iliad')}`), 'Add to favourites');
   await until(async () => (await favourites(app)).length === 2);
   check('the heading Favourites stands at the top, under the Inbox', (await app.exec(`return document.querySelector('${HEADING} .name')?.textContent.trim()`)) === 'Favourites' && (await rowKeys(app))[0] === 'h:favourites', JSON.stringify((await rowKeys(app)).slice(0, 4)));
   await app.rightClick(await app.exec(`return document.querySelector('${HEADING}')`));
-  await app.waitFor('.menu [role="menuitem"]', 3000);
+  await app.waitFor('.menu [role^="menuitem"]', 3000);
   await sleep(150);
-  const headingMenu = await app.exec(`return Array.from(document.querySelectorAll('.menu [role="menuitem"]')).map((m) => (m.querySelector('.label')?.textContent.trim() ?? m.textContent.trim()) + (m.querySelector('svg.lucide-check') ? '✓' : ''))`);
+  const headingMenu = await app.exec(`return Array.from(document.querySelectorAll('.menu [role^="menuitem"]')).map((m) => (m.querySelector('.label')?.textContent.trim() ?? m.textContent.trim()) + (m.querySelector('svg.lucide-check') ? '✓' : ''))`);
   check('the heading has a folder’s Fold and Unfolded at start, ticked here by the harness', JSON.stringify(headingMenu) === JSON.stringify(['Fold', 'Unfolded at start✓']), JSON.stringify(headingMenu));
   await app.press('Escape');
   await sleep(150);

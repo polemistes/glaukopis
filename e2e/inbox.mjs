@@ -43,7 +43,7 @@ const rowOf = (app, kind, name) => app.exec(`return ${row(kind, name)} ?? null`)
 const holderOf = (app, kind, name) =>
   app.exec(`return ${row(kind, name)}?.dataset.rowParent?.slice(2) ?? null`);
 const menuLabels = (app) =>
-  app.exec(`return Array.from(document.querySelectorAll('.menu [role="menuitem"]')).map((m) => m.querySelector('.label')?.textContent.trim() ?? m.textContent.trim())`);
+  app.exec(`return Array.from(document.querySelectorAll('.menu [role^="menuitem"]')).map((m) => m.querySelector('.label')?.textContent.trim() ?? m.textContent.trim())`);
 /** The folder whose row is marked as the one that receives, by its name. */
 const receives = (app) =>
   app.exec(`return document.querySelector('${FOLDER}[data-receives] .name')?.textContent.trim() ?? null`);
@@ -109,7 +109,7 @@ try {
   await sleep(200);
   await app.rightClick(await rowOf(app, 'folder', 'From the phone'));
   await app.waitFor('.menu');
-  await app.clickText('.menu [role="menuitem"]', 'Receive here');
+  await app.clickText('.menu [role^="menuitem"]', 'Receive here');
   check('Receive here makes a folder in the Inbox the one that receives', (await until(() => receives(app), (r) => r === 'From the phone')) === 'From the phone');
   await app.screenshot('inbox-2-a-folder-receives');
   await sleep(1200);

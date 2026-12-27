@@ -55,7 +55,7 @@ const clickTab = (app, id) => app.click(`[data-tabs-side] [data-tab="${id}"]`);
 const anotherProject = async (app, name) => {
   await app.click('.top button[data-side-by-side]');
   await sleep(300);
-  await app.clickText('.menu [role="menuitem"]', 'Another document…');
+  await app.clickText('.menu [role^="menuitem"]', 'Another document…');
   await app.waitFor('dialog [data-beside-chooser] .row.project', 5000);
   await app.clickText('dialog [data-beside-chooser] .row.project', name);
   await app.waitGone('dialog [data-beside-chooser]', 3000);
@@ -199,7 +199,7 @@ try {
   await app.click('[data-tabs-side] [data-viewer-places]');
   await app.waitFor('[data-viewer-places-list] [data-bookmark-menu]', 3000);
   await app.click('[data-viewer-places-list] [data-bookmark-menu]');
-  await app.clickText('.menu [role="menuitem"]', 'Rename');
+  await app.clickText('.menu [role^="menuitem"]', 'Rename');
   await app.waitFor('[data-bookmark-rename]', 3000);
   await app.exec(`const i = document.querySelector('[data-bookmark-rename]'); i.value = 'The second section'; i.dispatchEvent(new Event('input', { bubbles: true }));`);
   await app.press('Enter');
@@ -228,7 +228,7 @@ try {
   await app.click('[data-tabs-side] [data-viewer-places]');
   await app.waitFor('[data-viewer-places-list] [data-bookmark-menu]', 3000);
   await app.click('[data-viewer-places-list] [data-bookmark-menu]');
-  await app.clickText('.menu [role="menuitem"]', 'Remove');
+  await app.clickText('.menu [role^="menuitem"]', 'Remove');
   await until('no bookmarks', async () => !(await app.exists('[data-viewer-places-list] [data-bookmark]')), 5000);
   check('a bookmark removed from its menu is gone', (await app.exec(`return document.querySelector('[data-viewer-places-list]')?.textContent.includes('No bookmarks yet')`)) === true);
   await app.press('Escape');
@@ -274,7 +274,7 @@ try {
   await until('the map alone', async () => (await shown(app)).kinds.join() === 'map');
   await app.click('.top button[data-side-by-side]');
   await sleep(300);
-  await app.clickText('.menu [role="menuitem"]', "The document's tabs");
+  await app.clickText('.menu [role^="menuitem"]', "The document's tabs");
   s = await until('the tabs again', async () => {
     const got = await shown(app);
     return got.tabs.length === 4 && got.drawn ? got : null;
@@ -328,7 +328,7 @@ try {
   check('left alone, it comes back alone', shape.length === 1 && /:Wrath$/.test(shape[0]), shape.join());
   await app.click('.top button[data-side-by-side]');
   await sleep(300);
-  await app.clickText('.menu [role="menuitem"]', 'This element, as diagram and text');
+  await app.clickText('.menu [role^="menuitem"]', 'This element, as diagram and text');
   await until('Wrath both ways', async () => (await layout()).length === 2);
   await sleep(600);
   await fromStart('Odyssey');

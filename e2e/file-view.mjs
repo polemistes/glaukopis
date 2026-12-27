@@ -215,9 +215,9 @@ try {
   // The menu offers the steps, and fitting to the width.
   await app.click('[data-viewer-zoom]');
   await sleep(300);
-  const items = await app.exec(`return Array.from(document.querySelectorAll('[role="menuitem"]')).map((m) => m.textContent.trim())`);
+  const items = await app.exec(`return Array.from(document.querySelectorAll('[role^="menuitem"]')).map((m) => m.textContent.trim())`);
   check('the menu offers steps from an eighth to four times', ['12.5%', '25%', '50%', '100%', '200%', '400%'].every((p) => items.some((i) => i.startsWith(p))), items.join(' | '));
-  await app.clickText('[role="menuitem"]', 'Fit width');
+  await app.clickText('[role^="menuitem"]', 'Fit width');
   await sleep(300);
   const fitted = await tabsSide(app);
   check('fitted again from the menu', fitted.width > eighth && (await app.exec(`return document.querySelector('[data-viewer-zoom]').textContent.trim()`)) === 'Fit width');
@@ -366,7 +366,7 @@ try {
     await app.click('.file-pane [data-action="show"]');
     await app.waitFor('[role="menu"]', 3000);
     await sleep(250); // the menu slides in
-    await app.clickText('[role="menuitem"]', 'Wrath and the hero');
+    await app.clickText('[role^="menuitem"]', 'Wrath and the hero');
   };
   await toProject(shapeHash);
   check('a PDF is added to the tabs of the document chosen', !!(await notice(/^Added to the tabs of Wrath and the hero$/)));
@@ -406,7 +406,7 @@ try {
   await sleep(250);
   await app.keys('The poem is composed in performance ');
   await app.click('.box [data-insert]');
-  await app.clickText('.menu [role="menuitem"]', 'Citation');
+  await app.clickText('.menu [role^="menuitem"]', 'Citation');
   await app.waitFor('.picker input');
   await app.keys('singer');
   await sleep(400);
@@ -434,8 +434,8 @@ try {
 
   // ---- the plus of the tabs: files of the library, several chosen by name; Split view offers none ----
   await app.click('.top button[data-side-by-side]');
-  await app.waitFor('.menu [role="menuitem"]', 3000);
-  const offered = await app.exec(`return Array.from(document.querySelectorAll('.menu [role="menuitem"]')).map((m) => m.textContent.trim())`);
+  await app.waitFor('.menu [role^="menuitem"]', 3000);
+  const offered = await app.exec(`return Array.from(document.querySelectorAll('.menu [role^="menuitem"]')).map((m) => m.textContent.trim())`);
   check("Split view offers the document's tabs, the references and the files", ["The document's tabs", 'References', 'Files'].every((name) => offered.includes(name)), offered.join(' | '));
   await app.press('Escape');
   await sleep(200);

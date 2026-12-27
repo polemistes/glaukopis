@@ -67,7 +67,7 @@ const underlined = (within = '.text-view') =>
 async function choose(label) {
   const item = await until(`the item “${label}”`, () =>
     app.exec(
-      `return Array.from(document.querySelectorAll('.menu [role="menuitem"]')).find((e) => e.textContent.replace(/\\s+/g, ' ').trim().startsWith(arguments[0])) || null`,
+      `return Array.from(document.querySelectorAll('.menu [role^="menuitem"]')).find((e) => e.textContent.replace(/\\s+/g, ' ').trim().startsWith(arguments[0])) || null`,
       label,
     ),
   );
@@ -232,7 +232,7 @@ try {
   const checked = await app.exec(
     `const menus = Array.from(document.querySelectorAll('.menu'));
      const last = menus[menus.length - 1];
-     return Array.from(last.querySelectorAll('[role="menuitem"]')).filter((e) => e.querySelector('.check svg')).map((e) => e.textContent.trim());`,
+     return Array.from(last.querySelectorAll('[role^="menuitem"]')).filter((e) => e.querySelector('.check svg')).map((e) => e.textContent.trim());`,
   );
   check('the menu checks German in a German paragraph', checked.length === 1 && checked[0].startsWith('German'), JSON.stringify(checked));
   await app.press('Escape');

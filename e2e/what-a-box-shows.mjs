@@ -174,7 +174,7 @@ try {
   await app.click('[data-pages-add]');
   await app.waitFor('.menu');
   await sleep(150);
-  await app.clickText('.menu [role="menuitem"]', 'Text box');
+  await app.clickText('.menu [role^="menuitem"]', 'Text box');
   await sleep(150);
   await drawOn(app, 1, { x: 40, y: 12 }, { x: width - 40, y: 40 });
   await until('the box to be written in', () => app.exec(`return !!document.activeElement?.closest?.('[data-pen]')`));

@@ -56,7 +56,7 @@ try {
     await app.click(
       await app.exec(
         `const menus = document.querySelectorAll('.menu');
-         return Array.from(menus[menus.length - 1].querySelectorAll('[role="menuitem"]')).find((i) => i.querySelector('.label .truncate')?.textContent.trim() === arguments[0])`,
+         return Array.from(menus[menus.length - 1].querySelectorAll('[role^="menuitem"]')).find((i) => i.querySelector('.label .truncate')?.textContent.trim() === arguments[0])`,
         name,
       ),
     );
@@ -95,7 +95,7 @@ try {
   await app.rightClick('.text-view .section.level-0 .body p');
   await app.waitFor('.menu');
   await sleep(200);
-  await app.clickText('.menu [role="menuitem"]', 'Part');
+  await app.clickText('.menu [role^="menuitem"]', 'Part');
   await choosePart('Title block');
   now = await sections();
   check('Part in the menu of the document’s text puts it in too', isBefore(now) && (await inView('Title block')), said(now));
@@ -127,7 +127,7 @@ try {
   await app.elementMenu('A heading');
   await sleep(300);
   await app.screenshot('delete-keeping-2-menu');
-  await app.clickText('.menu [role="menuitem"]', 'Delete, keep the text');
+  await app.clickText('.menu [role^="menuitem"]', 'Delete, keep the text');
   await sleep(600);
   now = await sections();
   check('deleted, its text is the document’s own', now.length === 1 && now[0].first === 'Its first words.' && now[0].count === 2, said(now));

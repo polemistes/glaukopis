@@ -110,8 +110,8 @@ const design = (changes) => follows(() => hook('design(arguments[0])', changes))
 /** Chooses in the menus that are open, the latest first, by the whole of what an entry says; a submenu where one is named. What is not in a menu is looked for under More…. */
 const menuItem = async (...path) => {
   for (const words of path) {
-    await app.waitFor('.menu [role="menuitem"]');
-    const find = `const item = [...document.querySelectorAll('.menu')].reverse().flatMap((m) => [...m.querySelectorAll('[role="menuitem"]')])
+    await app.waitFor('.menu [role^="menuitem"]');
+    const find = `const item = [...document.querySelectorAll('.menu')].reverse().flatMap((m) => [...m.querySelectorAll('[role^="menuitem"]')])
          .find((i) => i.offsetParent !== null && (i.querySelector('.label > .truncate') ?? i).textContent.replace(/\\s+/g, ' ').trim() === arguments[0]);
        if (!item) return false;
        item.click();
@@ -129,7 +129,7 @@ const menuItem = async (...path) => {
 const menuWords = () =>
   app.exec(
     `const m = [...document.querySelectorAll('.menu')].at(-1);
-     return m ? [...m.querySelectorAll('[role="menuitem"]')].map((i) => (i.querySelector('.label > .truncate') ?? i).textContent.trim()) : [];`,
+     return m ? [...m.querySelectorAll('[role^="menuitem"]')].map((i) => (i.querySelector('.label > .truncate') ?? i).textContent.trim()) : [];`,
   );
 const shut = async () => {
   for (let n = 0; n < 3 && (await app.exists('.menu')); n++) await app.press('Escape');
@@ -351,7 +351,7 @@ try {
   await rowMenu('Introduction');
   const offered = await menuWords();
   check('the menu of a row has As it stands, the levels by what they are called, and the other parts', ['As it stands', 'Part', 'Chapter', 'Section'].every((w) => offered.includes(w)) && offered.includes('A part of your own…'), offered.join(' | '));
-  check('As it stands says what it is by its place', (await app.exec(`return [...document.querySelectorAll('.menu [role="menuitem"]')].find((i) => i.textContent.includes('As it stands'))?.querySelector('[data-aside]')?.textContent.trim() ?? ''`)) === 'Part');
+  check('As it stands says what it is by its place', (await app.exec(`return [...document.querySelectorAll('.menu [role^="menuitem"]')].find((i) => i.textContent.includes('As it stands'))?.querySelector('[data-aside]')?.textContent.trim() ?? ''`)) === 'Part');
   await follows(() => menuItem('Chapter'));
   said = await rowsSay();
   check('Introduction is set as a chapter, and its row says so in green', said['Introduction']?.word === 'Chapter' && said['Introduction'].byHand && said['Introduction'].is === chapter, JSON.stringify(said['Introduction']));

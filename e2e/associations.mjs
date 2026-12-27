@@ -79,19 +79,19 @@ try {
     );
 
   const menuItems = async () => {
-    await app.waitFor('.menu [role="menuitem"]', 3000);
+    await app.waitFor('.menu [role^="menuitem"]', 3000);
     await sleep(150);
     return app.exec(
-      `return Array.from(document.querySelectorAll('.menu [role="menuitem"]')).map((m) => m.textContent.trim())`,
+      `return Array.from(document.querySelectorAll('.menu [role^="menuitem"]')).map((m) => m.textContent.trim())`,
     );
   };
   /** Chooses an item of the menu of the association, in a submenu where one is named. */
   const choose = async (submenu, item) => {
     if (submenu) {
-      await app.clickText('.menu [role="menuitem"]', submenu);
+      await app.clickText('.menu [role^="menuitem"]', submenu);
       await sleep(200);
     }
-    await app.clickText('.menu [role="menuitem"]', item);
+    await app.clickText('.menu [role^="menuitem"]', item);
     await sleep(300);
   };
   const curveMenu = async () => {
@@ -123,7 +123,7 @@ try {
   await app.rightClick(await app.findByText('.diagram .node', 'Achilles'));
   await app.waitFor('.menu');
   await sleep(150);
-  await app.clickText('[role="menuitem"]', 'Associate with');
+  await app.clickText('[role^="menuitem"]', 'Associate with');
   await sleep(150);
   await app.click(await app.findByText('.diagram .node', 'Hector'));
   await sleep(300);
@@ -185,15 +185,15 @@ try {
   check('the arrowhead stands at the element it points to', tip < 8, `${tip} px away`);
   await curveMenu();
   const arrows = await app.exec(
-    `return Array.from(document.querySelectorAll('.menu [role="menuitem"]')).map((m) => m.textContent.trim())`,
+    `return Array.from(document.querySelectorAll('.menu [role^="menuitem"]')).map((m) => m.textContent.trim())`,
   );
-  await app.clickText('.menu [role="menuitem"]', 'Arrow');
+  await app.clickText('.menu [role^="menuitem"]', 'Arrow');
   await sleep(200);
   const checked = await app.exec(
-    `return Array.from(document.querySelectorAll('.menu [role="menuitem"]')).filter((m) => m.querySelector('.check svg')).map((m) => m.textContent.trim())`,
+    `return Array.from(document.querySelectorAll('.menu [role^="menuitem"]')).filter((m) => m.querySelector('.check svg')).map((m) => m.textContent.trim())`,
   );
   check('the arrow that holds is checked', checked.includes('To “Hector”'), `${checked.join(', ')}; ${arrows.length} items`);
-  await app.clickText('.menu [role="menuitem"]', 'Both ways');
+  await app.clickText('.menu [role^="menuitem"]', 'Both ways');
   await sleep(300);
   check('both ways, two arrowheads', (await look()).heads === 2);
 

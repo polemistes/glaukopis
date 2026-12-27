@@ -146,7 +146,7 @@ const add = async (what) => {
   await app.click('[data-pages-add]');
   await app.waitFor('.menu');
   await sleep(150);
-  await app.clickText('.menu [role="menuitem"]', what);
+  await app.clickText('.menu [role^="menuitem"]', what);
   await sleep(200);
 };
 /** What the box that is taken is to contain, chosen in the list at *Contains*. */
@@ -854,7 +854,7 @@ try {
           await press(2, 415, 300);
           await app.panel.do('add');
           await app.waitFor('.menu');
-          await then(() => app.clickText('.menu [role="menuitem"]', 'After this page'));
+          await then(() => app.clickText('.menu [role^="menuitem"]', 'After this page'));
           await box(3, [80, 120], [330, 440], { what: 'Image box' });
           await drop(owl, 3, 200, 280);
         },
@@ -922,7 +922,7 @@ try {
           await app.panel.do('field');
           await app.waitFor('.menu');
           await app.screenshot('wish-empty-field.png');
-          await then(() => app.clickText('.menu [role="menuitem"]', 'Title'));
+          await then(() => app.clickText('.menu [role^="menuitem"]', 'Title'));
         },
         async () => {
           const words = (await thingsOn(app)).map((one) => [one.page, one.words]);

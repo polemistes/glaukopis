@@ -446,7 +446,7 @@ try {
   await sleep(200);
   await app.click('[data-projects-new]');
   await app.waitFor('.menu', 3000);
-  await app.click('.menu [role="menuitem"]:nth-of-type(2)');
+  await app.click('.menu [role^="menuitem"]:nth-of-type(2)');
   await app.waitFor('dialog input', 3000);
   await app.type('dialog input', 'Gresk');
   await app.click('dialog footer button:last-child');
@@ -463,7 +463,7 @@ try {
   await app.waitFor('.menu', 3000);
   await sleep(300);
   await english('the menu of a document in the list');
-  await app.clickText('.menu [role="menuitem"]', 'Legg til i favoritter');
+  await app.clickText('.menu [role^="menuitem"]', 'Legg til i favoritter');
   await app.waitFor('[data-projects-pane] [data-favourites]', 3000);
   await app.waitFor('[data-start-favourites]', 3000);
   await sleep(300);
@@ -624,7 +624,7 @@ try {
   await phone.click('[data-phone-inbox-more]');
   await phone.waitFor('.menu', 3000);
   await english('the phone: the menu of the Inbox', phone);
-  await phone.click('.menu [role="menuitem"]');
+  await phone.click('.menu [role^="menuitem"]');
   await phone.waitFor('[data-phone-name-field]', 5000);
   await sleep(300);
   await english('the phone: a name asked', phone);

@@ -218,9 +218,9 @@ try {
   await sleep(250);
   await app.waitFor('.figure-panel [data-figure-versions]', 5000);
   await app.click('.figure-panel [data-figure-versions]');
-  await app.waitFor('.menu [role="menuitem"]', 3000);
+  await app.waitFor('.menu [role^="menuitem"]', 3000);
   const versions = await app.exec(
-    `return Array.from(document.querySelectorAll('.menu [role="menuitem"]')).map((i) => (i.querySelector('.check svg') ? '* ' : '') + i.querySelector('.label').textContent.trim())`,
+    `return Array.from(document.querySelectorAll('.menu [role^="menuitem"]')).map((i) => (i.querySelector('.check svg') ? '* ' : '') + i.querySelector('.label').textContent.trim())`,
   );
   check(
     'the panel of the figure lists the versions of its image, the one shown marked',
@@ -228,7 +228,7 @@ try {
     versions.join(' | '),
   );
   await app.screenshot('image-editing-4-versions');
-  await app.clickText('.menu [role="menuitem"]', 'The shield (edited).png');
+  await app.clickText('.menu [role^="menuitem"]', 'The shield (edited).png');
   await until('the figure to show the copy', async () => (await figureFile()) === 'The shield (edited).png', 5000);
   check('a version chosen is what the figure shows', true);
   await app.press('Escape');

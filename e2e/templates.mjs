@@ -273,11 +273,11 @@ try {
   await app.rightClick(await app.findByText('.diagram .node', 'The word'));
   await app.waitFor('.menu');
   await sleep(150);
-  await app.clickText('.menu [role="menuitem"]', 'Set as');
+  await app.clickText('.menu [role^="menuitem"]', 'Set as');
   await sleep(250);
   const offered = await app.exec(
     `const menus = document.querySelectorAll('.menu');
-     return Array.from(menus[menus.length - 1].querySelectorAll('[role="menuitem"]')).map((i) => i.textContent.replace(/\\s+/g, ' ').trim())`,
+     return Array.from(menus[menus.length - 1].querySelectorAll('[role^="menuitem"]')).map((i) => i.textContent.replace(/\\s+/g, ' ').trim())`,
   );
   check(
     "Set as offers As it stands, the levels of the type, its other parts, then More… and a part of one's own",
@@ -292,7 +292,7 @@ try {
   await app.click(
     await app.exec(
       `const menus = document.querySelectorAll('.menu');
-       return Array.from(menus[menus.length - 1].querySelectorAll('[role="menuitem"]')).find((i) => i.textContent.trim().startsWith('Abstract'))`,
+       return Array.from(menus[menus.length - 1].querySelectorAll('[role^="menuitem"]')).find((i) => i.textContent.trim().startsWith('Abstract'))`,
     ),
   );
   await sleep(400);

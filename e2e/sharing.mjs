@@ -182,7 +182,7 @@ try {
     await app.waitFor('.menu');
     await sleep(200);
     const has = await app.exec(
-      `return Array.from(document.querySelectorAll('.menu [role="menuitem"]')).some((m) => m.textContent.includes('Where it came from…'))`,
+      `return Array.from(document.querySelectorAll('.menu [role^="menuitem"]')).some((m) => m.textContent.includes('Where it came from…'))`,
     );
     // The pointer may lie on an entry with a menu of its own, which Escape would close first.
     for (let i = 0; i < 3 && (await app.exists('.menu')); i++) {
@@ -405,7 +405,7 @@ try {
   await owner.waitFor('.box .text .prose');
   await sleep(300);
   await owner.click('.box [data-insert]');
-  await owner.clickText('.menu [role="menuitem"]', 'Citation');
+  await owner.clickText('.menu [role^="menuitem"]', 'Citation');
   await owner.waitFor('.picker input');
   await owner.keys('singer');
   await sleep(400);

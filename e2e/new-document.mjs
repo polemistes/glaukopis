@@ -98,7 +98,7 @@ try {
   // ==== the head of the list, and a folder ====
   await app.click('[data-projects-new]');
   await app.waitFor('.menu', 3000);
-  await app.clickText('.menu [role="menuitem"]', 'New document');
+  await app.clickText('.menu [role^="menuitem"]', 'New document');
   await app.waitFor('dialog[open] [data-type-choose]:not(:disabled)', 5000);
   const inList = await asked();
   check('the plus over the list asks for the same, a plain document again', isAsked(inList), JSON.stringify(inList));

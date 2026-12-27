@@ -76,12 +76,12 @@ async function written(file, ms = 20000) {
 /** Opens More at the end of the bar of the side, and chooses in it where told; gives the labels of its rows. */
 async function fromMore(item) {
   await app.click('[data-side-key] [data-bar] [data-bar-more]');
-  await app.waitFor('.menu [role="menuitem"]', 3000);
+  await app.waitFor('.menu [role^="menuitem"]', 3000);
   await sleep(150);
   const rows = await app.exec(
-    `return Array.from(document.querySelectorAll('.menu [role="menuitem"]')).map((m) => m.querySelector('.label')?.textContent.trim() ?? m.textContent.trim())`,
+    `return Array.from(document.querySelectorAll('.menu [role^="menuitem"]')).map((m) => m.querySelector('.label')?.textContent.trim() ?? m.textContent.trim())`,
   );
-  if (item) await app.clickText('.menu [role="menuitem"]', item);
+  if (item) await app.clickText('.menu [role^="menuitem"]', item);
   return rows;
 }
 
@@ -348,9 +348,9 @@ try {
   await app.rightClick(`[data-file-list] [data-hash="${pdfHash}"]`);
   await app.waitFor('[role="menu"]', 3000);
   await sleep(250);
-  const fileMenu = await app.exec(`return Array.from(document.querySelectorAll('[role="menu"] [role="menuitem"]')).map((m) => m.textContent.trim())`);
+  const fileMenu = await app.exec(`return Array.from(document.querySelectorAll('[role="menu"] [role^="menuitem"]')).map((m) => m.textContent.trim())`);
   check('the menu of a PDF among the files has Print…', fileMenu.includes('Print…'), fileMenu.join(' | '));
-  await app.clickText('[role="menuitem"]', 'Print…');
+  await app.clickText('[role^="menuitem"]', 'Print…');
   const askedInLibrary = await app.waitForText('dialog[open] h2', 'Pages to print', 5000).then(() => true, () => false);
   check('which asks its pages, as a file in a view does', askedInLibrary);
   if (askedInLibrary) {

@@ -91,13 +91,13 @@ try {
     );
   const items = () =>
     app.exec(
-      `return Array.from(document.querySelectorAll('.menu [role="menuitem"], .menu [role="menuitemcheckbox"], .menu button')).map((b) => b.textContent.replace(/\\s+/g, ' ').trim())`,
+      `return Array.from(document.querySelectorAll('.menu [role^="menuitem"], .menu [role="menuitemcheckbox"], .menu button')).map((b) => b.textContent.replace(/\\s+/g, ' ').trim())`,
     );
   const choose = async (words) => {
     await app.waitFor('.menu');
     await sleep(120);
     await app.clickText(
-      '.menu [role="menuitem"], .menu [role="menuitemcheckbox"], .menu button',
+      '.menu [role^="menuitem"], .menu [role="menuitemcheckbox"], .menu button',
       words,
     );
     await sleep(200);
@@ -111,7 +111,7 @@ try {
   const insert = async (words) => {
     await app.click('.pane-bar [data-insert]');
     await app.waitFor('.menu');
-    await app.clickText('.menu [role="menuitem"], .menu button', words);
+    await app.clickText('.menu [role^="menuitem"], .menu button', words);
   };
   const focusIn = () =>
     app.exec(
@@ -448,7 +448,7 @@ try {
     await app.exists('.pane-bar [data-marks]:not(:disabled)'),
   );
   await app.click('.pane-bar [data-insert]');
-  await app.clickText('.menu [role="menuitem"]', 'Note');
+  await app.clickText('.menu [role^="menuitem"]', 'Note');
   await app.waitFor('.note-panel .prose');
   await sleep(150);
   await app.keys('Counted by hand.');

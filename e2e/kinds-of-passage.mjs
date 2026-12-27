@@ -150,7 +150,7 @@ try {
     await sleep(150);
     const pick = () =>
       app.exec(
-        `const item = Array.from(document.querySelectorAll('.menu [role="menuitem"]'))
+        `const item = Array.from(document.querySelectorAll('.menu [role^="menuitem"]'))
            .filter((i) => i.offsetParent !== null)
            .reverse()
            .find((i) => (i.querySelector('.label > .truncate') ?? i).textContent.replace(/\\s+/g, ' ').trim() === arguments[0]);
@@ -160,7 +160,7 @@ try {
         name,
       );
     if (!(await pick())) {
-      await app.clickText('.menu [role="menuitem"]', 'More…');
+      await app.clickText('.menu [role^="menuitem"]', 'More…');
       await sleep(250);
       if (!(await pick())) throw new Error('no kind ' + name + ' in the menu');
     }
@@ -264,7 +264,7 @@ try {
   await app.click('.pane-bar [data-words-kind]');
   await app.waitFor('.menu');
   await sleep(150);
-  await app.clickText('.menu [role="menuitem"]', 'Term');
+  await app.clickText('.menu [role^="menuitem"]', 'Term');
   await sleep(300);
   const term = await app.exec(
     `return Array.from(document.querySelectorAll('.text-view .body span.kind[data-kind="term"]')).map((s) => s.textContent).join('|')`,
@@ -277,12 +277,12 @@ try {
   check(
     'the Words kind menu lists a speaker and a stage direction after the kinds of words',
     await app.exec(
-      `const words = Array.from(document.querySelectorAll('.menu [role="menuitem"]')).map((i) => (i.querySelector('.label > .truncate') ?? i).textContent.trim());
+      `const words = Array.from(document.querySelectorAll('.menu [role^="menuitem"]')).map((i) => (i.querySelector('.label > .truncate') ?? i).textContent.trim());
        const term = words.indexOf('Term'), speaker = words.indexOf('Speaker'), direction = words.indexOf('Stage direction');
        return term >= 0 && speaker > term && direction > speaker;`,
     ),
   );
-  await app.clickText('.menu [role="menuitem"]', 'Speaker');
+  await app.clickText('.menu [role^="menuitem"]', 'Speaker');
   await sleep(300);
   const speaker = await app.exec(
     `return Array.from(document.querySelectorAll('.text-view .body span.kind[data-kind="speaker"]')).map((s) => s.textContent + ':' + getComputedStyle(s).fontVariantCaps).join('|')`,
@@ -295,9 +295,9 @@ try {
   await app.click('.pane-bar [data-paragraph-kind]');
   await app.waitFor('.menu');
   await sleep(150);
-  await app.clickText('.menu [role="menuitem"]', 'More…');
+  await app.clickText('.menu [role^="menuitem"]', 'More…');
   await sleep(250);
-  await app.clickText('.menu [role="menuitem"]', 'Make a kind…');
+  await app.clickText('.menu [role^="menuitem"]', 'Make a kind…');
   await app.waitForText('dialog[open]', 'A kind of your own', 3000);
   await sleep(300);
   await app.exec(`const i = document.querySelector('dialog[open] input'); i.focus(); i.select();`);

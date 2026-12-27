@@ -54,7 +54,7 @@ const choose = async (item) => {
   await app.click('[data-pages-add]');
   await app.waitFor('.menu');
   await sleep(150);
-  await app.clickText('.menu [role="menuitem"]', item);
+  await app.clickText('.menu [role^="menuitem"]', item);
   await sleep(150);
 };
 /** Presses at one point of the window and moves to another; tells which edges are held then, before it is let go of. */

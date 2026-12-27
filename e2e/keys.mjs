@@ -69,7 +69,7 @@ try {
   await app.keys('split view');
   await app.press('Enter');
   await app.waitGone('dialog[open]');
-  await app.clickText('.menu [role="menuitem"]', 'This element, as diagram and text');
+  await app.clickText('.menu [role^="menuitem"]', 'This element, as diagram and text');
   await sleep(300);
   check('Split view, from the palette, opens its menu', (await app.count('.pane')) === 2);
 

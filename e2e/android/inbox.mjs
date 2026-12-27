@@ -485,7 +485,7 @@ if (device === 'new') {
 
   // ---- 5. choosing, and Move to… into a new folder ----
   await press('[data-phone-inbox-more]');
-  await press('.menu [role="menuitem"]', { expression: byText('.menu [role="menuitem"]', 'New folder') });
+  await press('.menu [role^="menuitem"]', { expression: byText('.menu [role^="menuitem"]', 'New folder') });
   await press('[data-phone-name-field]');
   await shell('input text Letters');
   await sleep(500);

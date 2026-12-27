@@ -333,7 +333,7 @@ try {
   await desk.home();
   await desk.rightClick(await desk.findByText('[data-projects-pane] [data-row-kind="project"]', 'Scraps'));
   await desk.waitFor('.menu');
-  await desk.clickText('.menu [role="menuitem"]', 'Delete');
+  await desk.clickText('.menu [role^="menuitem"]', 'Delete');
   await desk.waitForText('dialog h2', 'Delete');
   await sleep(250);
   await desk.clickText('dialog footer button', 'Delete document');

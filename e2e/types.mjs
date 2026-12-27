@@ -85,7 +85,7 @@ const partMenu = async (name, choice) => {
   await app.elementMenu(name, 'Set as');
   await sleep(300);
   const all = await app.exec(
-    `const menus = document.querySelectorAll('.menu'); return [...menus[menus.length - 1].querySelectorAll('[role="menuitem"]')].map((i) => i.textContent.trim())`,
+    `const menus = document.querySelectorAll('.menu'); return [...menus[menus.length - 1].querySelectorAll('[role^="menuitem"]')].map((i) => i.textContent.trim())`,
   );
   await app.choosePart(choice);
   await sleep(400);

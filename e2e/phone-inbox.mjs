@@ -174,7 +174,7 @@ async function giveName(phone, name) {
 async function chosenMenu(phone, item) {
   await phone.click('[data-phone-chosen-more]');
   await phone.waitFor('.menu', 3000);
-  await phone.clickText('.menu [role="menuitem"]', item);
+  await phone.clickText('.menu [role^="menuitem"]', item);
 }
 
 /** To a folder of the phone's Inbox: up to the Inbox by the path, then into the folder by its row. */
@@ -232,7 +232,7 @@ try {
   // ---- 1. folders ----
   await phone.click('[data-phone-inbox-more]');
   await phone.waitFor('.menu', 3000);
-  await phone.clickText('.menu [role="menuitem"]', 'New folder');
+  await phone.clickText('.menu [role^="menuitem"]', 'New folder');
   await giveName(phone, 'Letters');
   const letters = await until('Letters on the phone', () => folderNamed(phone, 'Letters'), 8000).catch(() => null);
   check('a folder made on the phone stands in its Inbox', letters?.parent === 'inbox' && (await phone.exists(`[data-phone-row="f:${letters?.id}"]`)), JSON.stringify(letters));
@@ -326,7 +326,7 @@ try {
   await reloadDesk(desk);
   await desk.rightClick(`${LIST} .row.folder[data-folder="${recipes.id}"]`);
   await desk.waitFor('.menu', 3000);
-  await desk.clickText('.menu [role="menuitem"]', 'Receive here');
+  await desk.clickText('.menu [role^="menuitem"]', 'Receive here');
   const marked = await bothUntil(desk, phone, 'Kitchen marked on the phone', async () =>
     (await phone.exists(`[data-phone-row="f:${recipes.id}"] [data-phone-receives]`)) && !(await phone.exists(`[data-phone-row="f:${letters?.id}"] [data-phone-receives]`)) ? true : null);
   check('a folder chosen to receive on the computer is marked on the phone', !!marked);
@@ -469,7 +469,7 @@ try {
   await reloadDesk(desk);
   await desk.rightClick(`${LIST} .row.folder[data-folder="${recipes.id}"]`);
   await desk.waitFor('.menu', 3000);
-  await desk.clickText('.menu [role="menuitem"]', 'Delete');
+  await desk.clickText('.menu [role^="menuitem"]', 'Delete');
   await desk.waitFor('dialog[open]', 5000);
   await desk.clickText('dialog[open] button', 'Delete folder');
   const kitchenGone = await bothUntil(desk, phone, 'Kitchen gone on the phone', async () =>

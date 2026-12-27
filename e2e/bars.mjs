@@ -46,12 +46,12 @@ const barNow = (app) =>
 /** Opens More, and gives the labels of its rows; chooses one where told, else closes it. */
 async function more(app, item) {
   await app.click(`${BAR} [data-bar-more]`);
-  await app.waitFor('.menu [role="menuitem"]', 3000);
+  await app.waitFor('.menu [role^="menuitem"]', 3000);
   await sleep(150);
   const rows = await app.exec(
-    `return Array.from(document.querySelector('.menu').querySelectorAll('[role="menuitem"]')).map((m) => m.querySelector('.label')?.textContent.trim() ?? m.textContent.trim())`,
+    `return Array.from(document.querySelector('.menu').querySelectorAll('[role^="menuitem"]')).map((m) => m.querySelector('.label')?.textContent.trim() ?? m.textContent.trim())`,
   );
-  if (item) await app.clickText('.menu [role="menuitem"]', item);
+  if (item) await app.clickText('.menu [role^="menuitem"]', item);
   else {
     await app.press('Escape');
     await sleep(150);

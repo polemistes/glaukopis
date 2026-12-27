@@ -237,7 +237,7 @@ try {
   check(
     'in the menu of the element in view, a file can be brought into it',
     await app.exec(
-      `return Array.from(document.querySelectorAll('.menu [role="menuitem"]')).some((m) => m.textContent.includes('A file into it'))`,
+      `return Array.from(document.querySelectorAll('.menu [role^="menuitem"]')).some((m) => m.textContent.includes('A file into it'))`,
     ),
   );
   await app.closeMenu();
@@ -831,7 +831,7 @@ try {
   check(
     'where documents are made, one can be made from a file',
     await app.exec(
-      `return Array.from(document.querySelectorAll('[role="menuitem"]')).some((b) => b.textContent.includes('Import a document…'))`,
+      `return Array.from(document.querySelectorAll('[role^="menuitem"]')).some((b) => b.textContent.includes('Import a document…'))`,
     ),
   );
   await app.press('Escape');

@@ -66,11 +66,11 @@ async function chooseKind(name, more = false) {
   await app.waitFor('.menu', 3000);
   await sleep(150);
   if (more) {
-    await app.clickText('[role="menuitem"]', 'More…');
+    await app.clickText('[role^="menuitem"]', 'More…');
     await sleep(200);
   }
   await app.exec(
-    `const item = Array.from(document.querySelectorAll('.menu [role="menuitem"], .menu [role="menuitemradio"], .menu [role="menuitemcheckbox"]'))
+    `const item = Array.from(document.querySelectorAll('.menu [role^="menuitem"], .menu [role="menuitemradio"], .menu [role="menuitemcheckbox"]'))
        .filter((i) => i.offsetParent !== null)
        .reverse()
        .find((i) => (i.querySelector('.label > .truncate') ?? i).textContent.replace(/\\s+/g, ' ').trim() === arguments[0]);
@@ -109,7 +109,7 @@ async function numberHere() {
   await sleep(150);
   await app.exec(
     `const names = ['Line numbering from here…', 'Number these lines…'];
-     const item = Array.from(document.querySelectorAll('.menu [role="menuitem"]'))
+     const item = Array.from(document.querySelectorAll('.menu [role^="menuitem"]'))
        .find((i) => names.includes((i.querySelector('.label > .truncate') ?? i).textContent.replace(/\\s+/g, ' ').trim()));
      if (!item) throw new Error('no item for the numbering of lines in the menu of the text');
      item.click();`,

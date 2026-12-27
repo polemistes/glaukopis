@@ -44,10 +44,10 @@ async function until(probe, ok, ms = 6000) {
 
 /** The menu open now: its items as they stand, each its words and whether ticked, a line as '—'. */
 async function menu(app) {
-  await app.waitFor('.menu [role="menuitem"]', 3000);
+  await app.waitFor('.menu [role^="menuitem"]', 3000);
   await sleep(200);
   return app.exec(
-    `return Array.from(document.querySelectorAll('.menu [role="menuitem"], .menu [role="separator"]')).map((m) =>
+    `return Array.from(document.querySelectorAll('.menu [role^="menuitem"], .menu [role="separator"]')).map((m) =>
        m.getAttribute('role') === 'separator' ? '—' : (m.querySelector('svg.lucide-check') ? '✓ ' : '') + m.textContent.trim())`,
   );
 }
@@ -58,7 +58,7 @@ async function openSort(app, button) {
 }
 /** Chooses an item of the menu open now. */
 async function choose(app, item) {
-  await app.clickText('.menu [role="menuitem"]', item);
+  await app.clickText('.menu [role^="menuitem"]', item);
   await app.waitGone('.menu', 3000).catch(() => {});
   await sleep(300);
 }

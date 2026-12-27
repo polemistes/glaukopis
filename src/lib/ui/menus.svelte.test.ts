@@ -28,7 +28,7 @@ describe('a menu gone through by the keys', () => {
     shown.push(mount(MenuHost, { target: document.body, props: {} }));
     openMenu(document.body, [
       { label: 'Alpha', action: () => does('Alpha') },
-      { label: 'Beta', action: () => does('Beta') },
+      { label: 'Beta', checked: false, action: () => does('Beta') },
       { kind: 'submenu', label: 'More', items: [{ label: 'Alder', action: () => {} }] },
       { label: 'Apple', action: () => does('Apple') },
     ]);
@@ -85,8 +85,12 @@ describe('a menu gone through by the keys', () => {
     expect(document.querySelector('.menu')).toBeNull();
   });
 
-  it('says of an item that it opens another menu, and whether that is open', () => {
+  it('says of an item whether it is chosen, that it opens another menu, and whether that is open', () => {
     const at = menu();
+    const chosen = [...at.querySelectorAll('[role="menuitemcheckbox"]')];
+    expect(
+      chosen.map((one) => [one.textContent!.trim(), one.getAttribute('aria-checked')]),
+    ).toEqual([['Beta', 'false']]);
     const more = at.querySelector('[data-index="2"]')!;
     expect([more.getAttribute('aria-haspopup'), more.getAttribute('aria-expanded')]).toEqual([
       'menu',

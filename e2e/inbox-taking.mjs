@@ -188,9 +188,9 @@ try {
   /** The documents of a folder, by its id, as the core lists them. */
   const documentsIn = async (folder) => (await invoke('project_list')).filter((p) => p.folder === folder).map((p) => ({ id: p.id, name: p.name }));
   const menuItems = async () => {
-    await app.waitFor('.menu [role="menuitem"]', 3000);
+    await app.waitFor('.menu [role^="menuitem"]', 3000);
     await sleep(150);
-    return app.exec(`return Array.from(document.querySelectorAll('.menu [role="menuitem"]')).map((m) => m.querySelector('.label')?.textContent.trim() ?? m.textContent.trim())`);
+    return app.exec(`return Array.from(document.querySelectorAll('.menu [role^="menuitem"]')).map((m) => m.querySelector('.label')?.textContent.trim() ?? m.textContent.trim())`);
   };
   /** The message that says these words, once it is there: its words, and its button. */
   const told = (words, ms = 30000) =>
@@ -315,7 +315,7 @@ try {
   // ---- 4. a paste, where no text takes it ----
   await app.rightClick(folderRow(fromDesk));
   await menuItems();
-  await app.clickText('.menu [role="menuitem"]', 'Receive here');
+  await app.clickText('.menu [role^="menuitem"]', 'Receive here');
   const receives = await until(() => app.exec(`return window.__glaukopisTakingIn.receiving()`), (r) => r === fromDesk, 5000);
   check('From the desk is the folder that receives', receives === fromDesk, String(receives));
   await app.go(`#/project/${encodeURIComponent(owl?.document ?? '')}?mode=text`);
@@ -371,7 +371,7 @@ try {
   await app.rightClick(await app.find(fileRow));
   items = await menuItems();
   check('the menu of a PDF in Files has Pages to the Inbox…', items.includes('Pages to the Inbox…'), items.join(' | '));
-  await app.clickText('.menu [role="menuitem"]', 'Pages to the Inbox…');
+  await app.clickText('.menu [role^="menuitem"]', 'Pages to the Inbox…');
   await app.waitFor('[data-pdf-pages]', 5000);
   await until(() => app.exec(`return document.querySelector('[data-pdf-pages]')?.textContent.replace(/\\s+/g, ' ') ?? ''`), (w) => w.includes('All 2 pages'));
   await sleep(400);

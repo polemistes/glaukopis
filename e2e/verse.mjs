@@ -61,11 +61,11 @@ async function chooseKind(name, more = false) {
   await app.waitFor('.menu', 3000);
   await sleep(150);
   if (more) {
-    await app.clickText('[role="menuitem"]', 'More…');
+    await app.clickText('[role^="menuitem"]', 'More…');
     await sleep(200);
   }
   await app.exec(
-    `const item = Array.from(document.querySelectorAll('.menu [role="menuitem"], .menu [role="menuitemradio"], .menu [role="menuitemcheckbox"]'))
+    `const item = Array.from(document.querySelectorAll('.menu [role^="menuitem"], .menu [role="menuitemradio"], .menu [role="menuitemcheckbox"]'))
        .filter((i) => i.offsetParent !== null)
        .reverse()
        .find((i) => (i.querySelector('.label > .truncate') ?? i).textContent.replace(/\\s+/g, ' ').trim() === arguments[0]);
@@ -253,11 +253,11 @@ try {
   await cursorAfter('It is.');
   await app.textMenuAtCursor();
   const continues = await app.exec(
-    `const item = Array.from(document.querySelectorAll('.menu [role="menuitem"]')).find((i) => i.textContent.includes('Begins where the line before ended'));
+    `const item = Array.from(document.querySelectorAll('.menu [role^="menuitem"]')).find((i) => i.textContent.includes('Begins where the line before ended'));
      return item ? { checked: !!item.querySelector('.check svg'), off: item.disabled || item.getAttribute('aria-disabled') === 'true' } : null;`,
   );
   check('the right-click menu offers to begin the line where the line before ended', !!continues && !continues.checked && !continues.off, JSON.stringify(continues));
-  await app.clickText('.menu [role="menuitem"]', 'Begins where the line before ended');
+  await app.clickText('.menu [role^="menuitem"]', 'Begins where the line before ended');
   await app.waitGone('.menu', 3000);
   await sleep(600);
   /** Where words stand in the text view: the left and right of the first place they are found. */
@@ -390,7 +390,7 @@ try {
   // --- Two texts side by side ---
   await app.click('.pane-bar [data-insert]');
   await app.waitFor('.menu');
-  await app.clickText('.menu [role="menuitem"]', 'Two texts side by side');
+  await app.clickText('.menu [role^="menuitem"]', 'Two texts side by side');
   await sleep(300);
   await app.keys('Εἴθ᾽ ὤφελ᾽ Ἀργοῦς');
   await app.press('Tab');

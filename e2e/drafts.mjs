@@ -201,7 +201,7 @@ try {
     await app.rightClick(await app.findByText('.diagram .node', 'The word mênis'));
     await app.waitFor('.menu');
     await sleep(150);
-    await app.clickText('.menu [role="menuitem"]', 'Comment…');
+    await app.clickText('.menu [role^="menuitem"]', 'Comment…');
     await app.waitFor(beginning, 3000);
     await sleep(150);
   };

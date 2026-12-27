@@ -37,10 +37,10 @@ try {
   };
   /** Chooses the item of an open menu that says exactly this. */
   const choose = async (label) => {
-    await app.waitFor('[role="menuitem"]', 3000);
+    await app.waitFor('[role^="menuitem"]', 3000);
     await app.click(
       await app.exec(
-        `return Array.from(document.querySelectorAll('[role="menuitem"]')).find((e) => e.textContent.replace(/\\s+/g, ' ').trim().startsWith(arguments[0] + ' ') || e.textContent.trim() === arguments[0]) ?? null`,
+        `return Array.from(document.querySelectorAll('[role^="menuitem"]')).find((e) => e.textContent.replace(/\\s+/g, ' ').trim().startsWith(arguments[0] + ' ') || e.textContent.trim() === arguments[0]) ?? null`,
         label,
       ),
     );
@@ -52,7 +52,7 @@ try {
   await app.waitForText('h3', 'No references yet');
   const bib = readFileSync(join(root, 'e2e/fixtures/sample.bib'), 'utf8');
   await app.click('.split-more');
-  await app.clickText('[role="menuitem"]', 'Paste references');
+  await app.clickText('[role^="menuitem"]', 'Paste references');
   await app.waitFor('dialog textarea');
   await app.exec(
     `const t = document.querySelector('dialog textarea');
@@ -94,7 +94,7 @@ try {
   await app.rightClick(await app.findByText('.list .item', 'The Singer of Tales'));
   await app.waitFor('[role="menu"]', 3000);
   const items = await app.exec(
-    `return Array.from(document.querySelectorAll('[role="menuitem"]')).map((e) => e.textContent.replace(/\\s+/g, ' ').trim()).filter((s) => s.startsWith('Copy'))`,
+    `return Array.from(document.querySelectorAll('[role^="menuitem"]')).map((e) => e.textContent.replace(/\\s+/g, ' ').trim()).filter((s) => s.startsWith('Copy'))`,
   );
   await app.screenshot('copying-2-menu');
   check(

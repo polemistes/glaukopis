@@ -143,7 +143,7 @@ try {
   await app.keys(', and by ');
   await app.click('.pane-bar [data-insert]');
   await app.waitFor('.menu');
-  await app.clickText('.menu [role="menuitem"], .menu button', 'Cross-reference');
+  await app.clickText('.menu [role^="menuitem"], .menu button', 'Cross-reference');
   await app.waitFor('.targets input', 3000);
   await sleep(250);
   await app.keys('a^2');
@@ -182,10 +182,10 @@ try {
   await app.exec(`document.querySelector('.text-view .crossref').click()`);
   await app.waitFor('.menu');
   await sleep(150);
-  const forms = await app.exec(`return Array.from(document.querySelectorAll('.menu [role="menuitem"], .menu [role="menuitemcheckbox"], .menu button')).map((b) => b.textContent.replace(/\\s+/g, ' ').replace(/\\u00a0/g, ' ').trim())`);
+  const forms = await app.exec(`return Array.from(document.querySelectorAll('.menu [role^="menuitem"], .menu [role="menuitemcheckbox"], .menu button')).map((b) => b.textContent.replace(/\\s+/g, ' ').replace(/\\u00a0/g, ' ').trim())`);
   check('how the words point can be chosen', forms.some((f) => /The number alone/.test(f) && /2/.test(f)), forms.join(' | '));
   await app.screenshot('pointers-3-forms');
-  await app.clickText('.menu [role="menuitem"], .menu [role="menuitemcheckbox"], .menu button', 'The number alone');
+  await app.clickText('.menu [role^="menuitem"], .menu [role="menuitemcheckbox"], .menu button', 'The number alone');
   await until('the number alone', async () => (await pointers())[0] === '2');
   check('by the number alone', true);
 
@@ -195,7 +195,7 @@ try {
   await app.exec(`document.querySelector('.text-view .ProseMirror .crossref').click()`);
   await app.waitFor('.menu');
   await sleep(150);
-  await app.clickText('.menu [role="menuitem"], .menu button', 'Go to what it refers to');
+  await app.clickText('.menu [role^="menuitem"], .menu button', 'Go to what it refers to');
   await app.waitFor(`${section('The word')} figure`, 5000);
   check('what they point to is unfolded where it is gone to', true);
 
@@ -247,7 +247,7 @@ try {
   await app.exec(`document.querySelector(arguments[0]).click()`, `${section('The shield')} .ProseMirror .crossref`);
   await app.waitFor('.menu');
   await sleep(150);
-  await app.clickText('.menu [role="menuitem"], .menu button', 'Refer to something else');
+  await app.clickText('.menu [role^="menuitem"], .menu button', 'Refer to something else');
   await app.waitFor('.targets input', 3000);
   await sleep(250);
   await app.press('Enter');

@@ -75,7 +75,7 @@ const tool = async (name, words) => {
   await app.waitFor('.menu');
   await sleep(120);
   await app.clickText(
-    '.menu [role="menuitem"], .menu [role="menuitemcheckbox"], .menu button',
+    '.menu [role^="menuitem"], .menu [role="menuitemcheckbox"], .menu button',
     words,
   );
   await sleep(200);

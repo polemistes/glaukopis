@@ -116,7 +116,7 @@ const foldersIn = async (app) =>
     .map((f) => ({ id: f.id, name: f.name }));
 /** What the items of the menu that is open say. */
 const menuItems = (app) =>
-  app.exec(`return Array.from(document.querySelectorAll('.menu [role="menuitem"]')).map((m) => m.querySelector('.label')?.textContent.trim() ?? m.textContent.trim())`);
+  app.exec(`return Array.from(document.querySelectorAll('.menu [role^="menuitem"]')).map((m) => m.querySelector('.label')?.textContent.trim() ?? m.textContent.trim())`);
 /** Hands a folder or a file to the window of the import, as the system's dialog would. */
 const hand = (app, path) => app.exec(`window.__glaukopisNotes.import(arguments[0]); return null;`, path);
 /** The message that the notes were imported: its words and the label of its button. */
@@ -145,12 +145,12 @@ try {
 
   // ---- the menu of the Inbox ----
   await app.rightClick(`${LIST} [data-folder="inbox"]`);
-  await app.waitFor('.menu [role="menuitem"]', 3000);
+  await app.waitFor('.menu [role^="menuitem"]', 3000);
   const offered = await menuItems(app);
   check('the menu of the Inbox has Import notes…, and Add files…', offered.includes('Import notes…') && offered.includes('Add files…'), offered.join(' | '));
   await sleep(300);
   await app.screenshot('notes-import-0-menu');
-  await app.clickText('.menu [role="menuitem"]', 'Import notes…');
+  await app.clickText('.menu [role^="menuitem"]', 'Import notes…');
   await app.waitFor('dialog[open] [data-import-notes]', 5000);
   check('the window asks for a folder or a file', (await app.exists('[data-import-folder]')) && (await app.exists('[data-import-file]')));
   check('with nothing found yet, and nothing to import', !(await app.exists('[data-import-found]')) && (await app.exec(`return document.querySelector('[data-import-do]')?.disabled ?? null`)) === true);

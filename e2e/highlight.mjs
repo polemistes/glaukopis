@@ -91,10 +91,10 @@ try {
   await selectWord('beta');
   await sleep(250);
   await app.barMenu('data-highlight');
-  const offered = await app.exec(`return Array.from(document.querySelectorAll('.menu [role="menuitem"]')).map((e) => e.textContent.trim())`);
+  const offered = await app.exec(`return Array.from(document.querySelectorAll('.menu [role^="menuitem"]')).map((e) => e.textContent.trim())`);
   check('the highlighter in the bar has None, the colours of marker pens and More colours…', offered[0] === 'None' && offered[1] === 'Yellow' && offered.includes('Green') && offered.includes('Pink') && offered.at(-1) === 'More colours…', offered.join(' | '));
   await app.screenshot('highlight-1-menu');
-  await app.clickText('.menu [role="menuitem"]', 'Green');
+  await app.clickText('.menu [role^="menuitem"]', 'Green');
   let now = await until(grounds, (g) => g.length === 1, 3000);
   check('a colour chosen there stands behind the words selected', now.length === 1 && now[0].words === 'beta' && now[0].colour === '#b7eb8f', JSON.stringify(now));
   check('drawn in its colour, with dark words on it', now[0]?.drawn === 'rgb(183, 235, 143)' && (await app.exec(`return getComputedStyle(document.querySelector('${PROSE} mark[data-ground]')).color`)) === 'rgb(31, 37, 40)', now[0]?.drawn);
@@ -122,7 +122,7 @@ try {
   now = await until(grounds, (g) => g.some((m) => m.words === 'gamma'), 3000);
   check('Ctrl+Alt+H highlights in the colour chosen last', now.find((m) => m.words === 'gamma')?.colour === '#ffe066', JSON.stringify(now));
   await app.barMenu('data-marks');
-  const marks = await app.exec(`return Array.from(document.querySelectorAll('.menu [role="menuitem"]')).map((e) => ({ words: e.textContent.replace(/\s+/g, ' ').trim(), checked: !!e.querySelector('svg.lucide-check') || e.getAttribute('aria-checked') === 'true' }))`);
+  const marks = await app.exec(`return Array.from(document.querySelectorAll('.menu [role^="menuitem"]')).map((e) => ({ words: e.textContent.replace(/\s+/g, ' ').trim(), checked: !!e.querySelector('svg.lucide-check') || e.getAttribute('aria-checked') === 'true' }))`);
   check('Marks has Highlight, with its key', marks.some((m) => /^Highlight\b.*Ctrl\+Alt\+H$/.test(m.words)), marks.map((m) => m.words).join(' | '));
   await app.press('Escape');
   await sleep(200);
@@ -132,7 +132,7 @@ try {
   now = await until(grounds, (g) => !g.some((m) => m.words === 'gamma'), 3000);
   check('and takes a highlight away', now.length === 1 && now[0].words === 'delta', JSON.stringify(now));
   await app.barMenu('data-words-kind');
-  const kinds = await app.exec(`return Array.from(document.querySelectorAll('.menu [role="menuitem"]')).map((e) => e.textContent.trim())`);
+  const kinds = await app.exec(`return Array.from(document.querySelectorAll('.menu [role^="menuitem"]')).map((e) => e.textContent.trim())`);
   check('the highlight that was a kind of words is no longer under Words kind', kinds.length > 3 && !kinds.some((k) => /^Highlight/.test(k)), kinds.join(' | ').slice(0, 200));
   await app.press('Escape');
   await sleep(200);

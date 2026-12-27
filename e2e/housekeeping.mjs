@@ -47,7 +47,7 @@ try {
   await app.waitFor('.split-more', 8000);
   await sleep(300);
   await app.click('.split-more');
-  await app.clickText('[role="menuitem"]', 'Find duplicates');
+  await app.clickText('[role^="menuitem"]', 'Find duplicates');
   await app.waitFor('dialog .group', 8000);
   await sleep(300);
   await app.screenshot('housekeeping-1-duplicates');
@@ -115,7 +115,7 @@ try {
   await sleep(400);
 
   await app.rightClick('[data-projects-pane] .row.project');
-  await app.clickText('[role="menuitem"]', 'Earlier versions');
+  await app.clickText('[role^="menuitem"]', 'Earlier versions');
   await app.waitFor('dialog li', 8000);
   await sleep(200);
   await app.screenshot('housekeeping-3-versions');
@@ -139,14 +139,14 @@ try {
   check('beside the one it was taken from', (await app.count('[data-projects-pane] .row.project')) === 2);
 
   await app.rightClick(await app.findByText('[data-projects-pane] .row.project', 'as of'));
-  await app.clickText('[role="menuitem"]', 'Delete');
+  await app.clickText('[role^="menuitem"]', 'Delete');
   await app.waitForText('dialog h2', 'Delete');
   await sleep(250);
   await app.clickText('dialog footer button', 'Delete document');
   await until(async () => (await app.count('[data-projects-pane] .row.project')) === 1);
   check('a document that is deleted is in the trash', (await app.count('[data-projects-pane] .row.project')) === 1);
   await app.click('[data-projects-more]');
-  await app.clickText('[role="menuitem"]', '1 deleted document');
+  await app.clickText('[role^="menuitem"]', '1 deleted document');
   await app.waitFor('dialog li', 5000);
   await sleep(250);
   await app.screenshot('housekeeping-4-trash');
@@ -158,7 +158,7 @@ try {
   check(
     'after which the trash is empty, and offered no more',
     await app.exec(
-      `const i = Array.from(document.querySelectorAll('[role="menuitem"]')).find((b) => /deleted document/.test(b.textContent)); return !!i && (i.disabled || i.getAttribute('aria-disabled') === 'true');`,
+      `const i = Array.from(document.querySelectorAll('[role^="menuitem"]')).find((b) => /deleted document/.test(b.textContent)); return !!i && (i.disabled || i.getAttribute('aria-disabled') === 'true');`,
     ),
   );
   await app.press('Escape');

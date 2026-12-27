@@ -99,7 +99,7 @@ const heading = (name) =>
   );
 /** What the menu that is open has, from the top. */
 const menu = async () => {
-  await app.waitFor('.menu [role="menuitem"], .menu [role="menuitemcheckbox"]', 4000);
+  await app.waitFor('.menu [role^="menuitem"], .menu [role="menuitemcheckbox"]', 4000);
   return app.exec(
     `return [...document.querySelectorAll('.menu')].at(-1) && [...[...document.querySelectorAll('.menu')].at(-1).querySelectorAll('[role^="menuitem"]')].map((i) => i.querySelector('.label .truncate')?.textContent.trim() ?? i.textContent.trim())`,
   );
@@ -173,7 +173,7 @@ try {
   // The sign of the paragraph's end does not take the place of the parenthesis it ends in.
   await app.paragraphKind('More…');
   await sleep(300);
-  await app.clickText('.menu [role="menuitem"]', 'Parenthetical');
+  await app.clickText('.menu [role^="menuitem"]', 'Parenthetical');
   await sleep(300);
   const ends = await app.exec(`return getComputedStyle(arguments[0], '::after').content`, await paragraph('Soupwords'));
   check('a parenthetical ends in its parenthesis while the signs are shown', ends.includes(')'), ends);

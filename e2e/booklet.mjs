@@ -124,12 +124,12 @@ let app = app0;
 /** Opens More at the end of the bar of the side, and chooses in it what is told. */
 async function fromMore(item) {
   await app.click('[data-side-key] [data-bar] [data-bar-more]');
-  await app.waitFor('.menu [role="menuitem"]', 3000);
+  await app.waitFor('.menu [role^="menuitem"]', 3000);
   await sleep(150);
   const rows = await app.exec(
-    `return Array.from(document.querySelectorAll('.menu [role="menuitem"]')).map((m) => m.querySelector('.label')?.textContent.trim() ?? m.textContent.trim())`,
+    `return Array.from(document.querySelectorAll('.menu [role^="menuitem"]')).map((m) => m.querySelector('.label')?.textContent.trim() ?? m.textContent.trim())`,
   );
-  if (item) await app.clickText('.menu [role="menuitem"]', item);
+  if (item) await app.clickText('.menu [role^="menuitem"]', item);
   return rows;
 }
 /** What the booklet comes to, as the dialog says it, once it says it. */

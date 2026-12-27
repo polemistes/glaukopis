@@ -117,13 +117,13 @@ function pdfOf(pages, labels = null) {
 }
 
 async function menuItems(app) {
-  await app.waitFor('.menu [role="menuitem"]', 3000);
+  await app.waitFor('.menu [role^="menuitem"]', 3000);
   await sleep(150);
-  return app.exec(`return Array.from(document.querySelectorAll('.menu [role="menuitem"]')).map((m) => m.textContent.trim())`);
+  return app.exec(`return Array.from(document.querySelectorAll('.menu [role^="menuitem"]')).map((m) => m.textContent.trim())`);
 }
 async function choose(app, words) {
   const item = await app.exec(
-    `return Array.from(document.querySelectorAll('.menu [role="menuitem"]')).find((m) => m.textContent.trim().startsWith(arguments[0])) ?? null`,
+    `return Array.from(document.querySelectorAll('.menu [role^="menuitem"]')).find((m) => m.textContent.trim().startsWith(arguments[0])) ?? null`,
     words,
   );
   if (!item) throw new Error(`no item ${words} in the menu`);
@@ -350,7 +350,7 @@ try {
   await app.screenshot('pdf-pages-inbox-6-in-files');
   await app.click('[data-files-filter]');
   await app.waitFor('[role="menu"]', 3000);
-  const filterItems = await app.exec(`return Array.from(document.querySelectorAll('[role="menuitem"]')).map((m) => m.textContent.trim())`);
+  const filterItems = await app.exec(`return Array.from(document.querySelectorAll('[role^="menuitem"]')).map((m) => m.textContent.trim())`);
   check('the filter of the files says nothing of Snippets', !filterItems.some((w) => /Snippets|Left out|Only these/.test(w)), filterItems.join(' | '));
   await app.keys(['Escape']);
   await sleep(200);

@@ -58,7 +58,7 @@ try {
     await app.rightClick(await node(name));
     await app.waitFor('.menu');
     await sleep(150);
-    await app.clickText('.menu [role="menuitem"]', 'Set as');
+    await app.clickText('.menu [role^="menuitem"]', 'Set as');
     await sleep(250);
     await app.choosePart(kind);
     await sleep(400);

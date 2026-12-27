@@ -56,7 +56,7 @@ const design = (app, changes) => remade(app, () => app.exec(`window.__glaukopisP
 /** The pages shown small, from the menu of the zoom. */
 async function open(app) {
   await app.click('[data-pages-zoom]');
-  await app.clickText('.menu [role="menuitem"]', 'All pages');
+  await app.clickText('.menu [role^="menuitem"]', 'All pages');
   await app.waitFor('[data-all-pages]', 5000);
   await allDrawn(app);
 }
@@ -84,7 +84,7 @@ async function fromMenu(app, n, item) {
   await app.hover(`[data-all-page="${n}"]`);
   await sleep(150);
   await app.click(`[data-all-menu="${n}"]`);
-  await app.clickText('.menu [role="menuitem"]', item);
+  await app.clickText('.menu [role^="menuitem"]', item);
   return at;
 }
 /** Does something to the pages, and waits until they are made with it and the small ones in view are drawn. */
@@ -141,7 +141,7 @@ try {
   await laidAnew(app, async () => {
     await pageAt(app, 2);
     await app.rightClick(`[data-all-page="2"] button`);
-    await app.clickText('.menu [role="menuitem"]', 'Duplicate');
+    await app.clickText('.menu [role^="menuitem"]', 'Duplicate');
   });
   ofPages = await laid(app);
   const copied = ofPages[2].design;

@@ -71,7 +71,7 @@ const labels = () =>
 /** The words of the items of the menu that is open, with whether each can be chosen. */
 const menuItems = () =>
   app.exec(
-    `return Array.from(document.querySelectorAll('.menu [role="menuitem"]')).map((i) => (i.querySelector('.label > .truncate') ?? i).textContent.replace(/\\s+/g, ' ').trim() + (i.disabled || i.getAttribute('aria-disabled') === 'true' ? ' (off)' : ''))`,
+    `return Array.from(document.querySelectorAll('.menu [role^="menuitem"]')).map((i) => (i.querySelector('.label > .truncate') ?? i).textContent.replace(/\\s+/g, ' ').trim() + (i.disabled || i.getAttribute('aria-disabled') === 'true' ? ' (off)' : ''))`,
   );
 
 /** Opens the menu of a run from its label: the first run, or the one given. */
@@ -84,7 +84,7 @@ async function runMenu(n = 0) {
 
 /** Chooses in the menu that is open, and waits for it to go. */
 async function choose(words) {
-  await app.clickText('.menu [role="menuitem"]', words);
+  await app.clickText('.menu [role^="menuitem"]', words);
   await app.waitGone('.menu', 3000);
   await sleep(300);
 }
@@ -138,9 +138,9 @@ try {
   await sleep(200);
   await app.keys(['Control', 'a']);
   await app.click('.pane-bar [data-paragraph-kind]');
-  await app.clickText('[role="menuitem"]', 'More…');
+  await app.clickText('[role^="menuitem"]', 'More…');
   await sleep(200);
-  await app.clickText('[role="menuitem"]', 'Verse');
+  await app.clickText('[role^="menuitem"]', 'Verse');
   await sleep(300);
   check('the three stanzas are one run of verse', (await shape()) === 'line@line*:2 line@line:2 line@line:2', await shape());
 
@@ -266,7 +266,7 @@ try {
     textItems.includes('Line numbering from here…') && textItems.includes('Numbering of this line…'),
     textItems.join(' | '),
   );
-  await app.clickText('.menu [role="menuitem"]', 'Line numbering from here…');
+  await app.clickText('.menu [role^="menuitem"]', 'Line numbering from here…');
   await app.waitForText('dialog[open] h2', 'Line numbering from here', 3000);
   check('no hints in the window', !(await app.exists('dialog[open] .hint, dialog[open] small, dialog[open] .field .message:not(.error)')));
   await app.press('Escape');

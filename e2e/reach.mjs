@@ -56,7 +56,7 @@ const boxWithField = async (n, from, to, field) => {
   await app.click('[data-pages-add]');
   await app.waitFor('.menu');
   await sleep(150);
-  await app.clickText('.menu [role="menuitem"]', 'Text box');
+  await app.clickText('.menu [role^="menuitem"]', 'Text box');
   await sleep(150);
   const [a, b] = [await at(n, ...from), await at(n, ...to)];
   const way = [1, 2, 3, 4, 5, 6].map((i) => ({ type: 'pointerMove', origin: 'viewport', x: Math.round(a.x + ((b.x - a.x) * i) / 6), y: Math.round(a.y + ((b.y - a.y) * i) / 6), duration: 40 }));
@@ -65,7 +65,7 @@ const boxWithField = async (n, from, to, field) => {
   await app.cmd('DELETE', '/actions');
   await app.panel.do('field');
   await app.waitFor('.menu');
-  await remade(app, () => app.clickText('.menu [role="menuitem"]', field));
+  await remade(app, () => app.clickText('.menu [role^="menuitem"]', field));
   await app.panel.step('box');
   return until('the box taken', async () => ((await takenNow(app))?.is === 'box' ? takenNow(app) : null));
 };

@@ -1236,7 +1236,7 @@ export class App {
     await this.click(await this.exec(`return ${this.bar}?.querySelector('[${button}]') ?? null`));
     await this.waitFor('.menu');
     await sleep(150);
-    if (item) await this.clickText('.menu [role="menuitem"]', item);
+    if (item) await this.clickText('.menu [role^="menuitem"]', item);
   }
 
   /** Chooses in Insert: "Citation", "Note", "Comment", "Image", "Table…", "Inline number…" … */
@@ -1274,7 +1274,7 @@ export class App {
     await this.rightClick(target);
     await this.waitFor('.menu');
     await sleep(150);
-    if (item) await this.clickText('.menu [role="menuitem"]', item);
+    if (item) await this.clickText('.menu [role^="menuitem"]', item);
   }
 
   /** Has the element in view typeset by itself, by *Typeset from here* in its menu: what is shown and printed from then on is its own pages. */
@@ -1303,19 +1303,19 @@ export class App {
     await this.rightClick(target);
     await this.waitFor('.menu');
     await sleep(150);
-    if (item) await this.clickText('.menu [role="menuitem"]', item);
+    if (item) await this.clickText('.menu [role^="menuitem"]', item);
   }
 
   /** Opens Line numbering from here, by its item in the right-click menu of the text where the cursor is. */
   async lineNumberingFromHere() {
     await this.textMenuAtCursor();
-    await this.clickText('.menu [role="menuitem"]', 'Line numbering from here…');
+    await this.clickText('.menu [role^="menuitem"]', 'Line numbering from here…');
   }
 
   /** Opens Numbering of this line, by its item in the right-click menu of the text where the cursor is. */
   async numberingOfThisLine() {
     await this.textMenuAtCursor();
-    await this.clickText('.menu [role="menuitem"]', 'Numbering of this line…');
+    await this.clickText('.menu [role^="menuitem"]', 'Numbering of this line…');
   }
 
   /** Opens the right-click menu of the text where the cursor is, as a right press there does. */
@@ -1384,7 +1384,7 @@ export class App {
     await this.rightClick(row);
     await this.waitFor('.menu');
     await sleep(150);
-    await this.clickText('.menu [role="menuitem"]', 'Share…');
+    await this.clickText('.menu [role^="menuitem"]', 'Share…');
   }
 
   /** Closes the menu that is open by Escape, given to the menu where the text took the cursor from it. */
@@ -1428,7 +1428,7 @@ export class App {
    */
   async choosePart(name) {
     const find = `const menus = document.querySelectorAll('.menu');
-       return Array.from(menus[menus.length - 1].querySelectorAll('[role="menuitem"]')).find((i) => i.querySelector('.label .truncate')?.textContent.trim() === arguments[0]) ?? null`;
+       return Array.from(menus[menus.length - 1].querySelectorAll('[role^="menuitem"]')).find((i) => i.querySelector('.label .truncate')?.textContent.trim() === arguments[0]) ?? null`;
     let item = await this.exec(find, name);
     if (!item) {
       const more = await this.exec(find, 'More…');

@@ -190,9 +190,9 @@ try {
   await sleep(200);
   await app.keys(['Control', 'a']);
   await app.click('.pane-bar [data-paragraph-kind]');
-  await app.clickText('[role="menuitem"]', 'More…');
+  await app.clickText('[role^="menuitem"]', 'More…');
   await sleep(200);
-  await app.clickText('[role="menuitem"]', 'Verse');
+  await app.clickText('[role^="menuitem"]', 'Verse');
   await sleep(300);
   check(
     'two paragraphs of verse, of five lines each',
@@ -243,7 +243,7 @@ try {
   await rightClickLine(3);
   await app.waitFor('.menu', 3000);
   await sleep(150);
-  await app.clickText('.menu [role="menuitem"]', 'Numbering of this line…');
+  await app.clickText('.menu [role^="menuitem"]', 'Numbering of this line…');
   await app.waitForText('dialog[open] h2', 'Numbering of this line', 3000);
   await sleep(200);
   check(
@@ -351,7 +351,7 @@ try {
   await app.keys('In the beginning God created the heaven. ');
   await app.click('.pane-bar [data-insert]');
   await app.waitFor('.menu');
-  await app.clickText('.menu [role="menuitem"]', 'Inline number');
+  await app.clickText('.menu [role^="menuitem"]', 'Inline number');
   await app.waitForText('dialog[open] h2', 'Inline number', 3000);
   await sleep(150);
   const proposed = await app.exec(`return document.querySelector('dialog[open] input').value`);
@@ -552,14 +552,14 @@ try {
   for (const [n, kind] of [[3, 'Verse'], [1, 'Verse']]) {
     await last(n);
     await app.click('.pane-bar [data-paragraph-kind]');
-    await app.clickText('[role="menuitem"]', 'More…');
+    await app.clickText('[role^="menuitem"]', 'More…');
     await sleep(200);
-    await app.clickText('[role="menuitem"]', kind);
+    await app.clickText('[role^="menuitem"]', kind);
     await sleep(300);
   }
   await last(2);
   await app.click('.pane-bar [data-paragraph-kind]');
-  await app.clickText('[role="menuitem"]', 'Quotation');
+  await app.clickText('[role^="menuitem"]', 'Quotation');
   await sleep(300);
   // The three selected, from the start of the first to the end of the last.
   await app.exec(

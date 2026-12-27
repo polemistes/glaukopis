@@ -17,8 +17,8 @@ const titles = (app) =>
 
 // Split view: the items of the menu that is open, what each side shows (the element by the last crumb of its path), and where the button stands: on the join of two cells, or in the cell of one side.
 const offered = async () => {
-  await app.waitFor('.menu [role="menuitem"]', 3000);
-  return app.exec(`return Array.from(document.querySelectorAll('.menu [role="menuitem"]')).map((m) => m.textContent.trim())`);
+  await app.waitFor('.menu [role^="menuitem"]', 3000);
+  return app.exec(`return Array.from(document.querySelectorAll('.menu [role^="menuitem"]')).map((m) => m.textContent.trim())`);
 };
 const shownIn = () =>
   app.exec(
@@ -37,7 +37,7 @@ const unfoldRow = (list, name) =>
 const beside = async (item) => {
   await app.click('.top button[data-side-by-side]');
   await offered();
-  await app.clickText('.menu [role="menuitem"]', item);
+  await app.clickText('.menu [role^="menuitem"]', item);
 };
 
 let kept = [];
@@ -249,9 +249,9 @@ try {
   await app.click(await app.findByText('.diagram .node', 'The word mênis'));
   await sleep(100);
   await app.keys(['Shift', 'F10']);
-  await app.waitFor('[role="menuitem"]', 3000);
-  check('the menu of an element opens from the keys', await app.exists('[role="menuitem"]'));
-  await app.clickText('[role="menuitem"]', 'Associate with');
+  await app.waitFor('[role^="menuitem"]', 3000);
+  check('the menu of an element opens from the keys', await app.exists('[role^="menuitem"]'));
+  await app.clickText('[role^="menuitem"]', 'Associate with');
   await sleep(150);
   await app.press('ArrowDown');
   await app.press('Enter');
@@ -502,7 +502,7 @@ try {
     await written(),
   );
   await app.click('.pane-bar [data-insert]');
-  await app.clickText('.menu [role="menuitem"]', 'Citation');
+  await app.clickText('.menu [role^="menuitem"]', 'Citation');
   await app.waitFor('.picker input', 3000);
   await app.keys('lord singer');
   await sleep(250);
@@ -519,7 +519,7 @@ try {
   );
   // The tool for notes opens a note that stays open to be written in.
   await app.click('.pane-bar [data-insert]');
-  await app.clickText('.menu [role="menuitem"]', 'Note');
+  await app.clickText('.menu [role^="menuitem"]', 'Note');
   await app.waitFor('.note-panel .prose', 3000);
   await sleep(700);
   check(
@@ -575,7 +575,7 @@ try {
   await app.waitGone('.note-panel');
 
   await app.click('.pane-bar [data-paragraph-kind]');
-  await app.clickText('[role="menuitem"]', 'Quotation');
+  await app.clickText('[role^="menuitem"]', 'Quotation');
   await sleep(200);
   // A paragraph set to a quotation is labelled so, and seen as a run of quotations.
   check(
@@ -587,7 +587,7 @@ try {
   check('and shown', true);
   await app.screenshot('maps-11b-tools');
   await app.click('.pane-bar [data-paragraph-kind]');
-  await app.clickText('[role="menuitem"]', 'Text');
+  await app.clickText('[role^="menuitem"]', 'Text');
   await sleep(200);
   check('and changed back', !/data-run=|data-kind="quote"/.test(await written()), await written());
 
@@ -739,7 +739,7 @@ try {
   );
   check('and the button stands in the cell of the one side', !(await onJoin()) && (await app.exists('.top .cell button[data-side-by-side]')));
   await app.screenshot('maps-13a-beside-menu');
-  await app.clickText('.menu [role="menuitem"]', 'This element, as diagram and text');
+  await app.clickText('.menu [role^="menuitem"]', 'This element, as diagram and text');
   await sleep(500);
   check('two sides, from Split view', (await app.count('.pane')) === 2);
   check('and the button stands on the join of the two cells while two sides are shown', await onJoin());
@@ -772,12 +772,12 @@ try {
   await app.click('.top button[data-side-by-side]');
   const two = await offered();
   check('with two sides the menu ends in One at a time', two[two.length - 1] === 'One at a time', two.join(' | '));
-  await app.clickText('.menu [role="menuitem"]', 'One at a time');
+  await app.clickText('.menu [role^="menuitem"]', 'One at a time');
   await sleep(300);
   check('one at a time', (await app.count('.pane')) === 1);
   await app.keys(['Control', 'Shift', 's']);
   check('Ctrl+Shift+S opens the menu of Split view', (await offered()).includes('Another element…'));
-  await app.clickText('.menu [role="menuitem"]', 'This element, as diagram and text');
+  await app.clickText('.menu [role^="menuitem"]', 'This element, as diagram and text');
   await sleep(500);
   const both = await shownIn();
   check(
@@ -794,7 +794,7 @@ try {
   // Another element of the document, chosen in its tree, in the other side.
   await app.click('.top button[data-side-by-side]');
   await offered();
-  await app.clickText('.menu [role="menuitem"]', 'Another element…');
+  await app.clickText('.menu [role^="menuitem"]', 'Another element…');
   await app.waitFor('dialog [data-pick]', 3000);
   await app.clickText('dialog [data-pick]', 'Article');
   await app.clickText('dialog footer button', 'Show beside');
@@ -811,7 +811,7 @@ try {
   await app.exec(`document.querySelector('.pane').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))`);
   await app.click('.top button[data-side-by-side]');
   await offered();
-  await app.clickText('.menu [role="menuitem"]', 'This element, as diagram and text');
+  await app.clickText('.menu [role^="menuitem"]', 'This element, as diagram and text');
   await sleep(500);
   check('this element again on both sides', new Set((await shownIn()).map((t) => t.split(':')[1])).size === 1, (await shownIn()).join(' | '));
 
@@ -924,7 +924,7 @@ try {
   await app.waitForText('[data-projects-pane] [data-closed-tree] .row.element', 'Ithaca', 5000);
   await app.rightClick(await app.findByText('[data-projects-pane] [data-closed-tree] .row.element', 'Ithaca'));
   await offered();
-  await app.clickText('.menu [role="menuitem"]', 'Enter beside');
+  await app.clickText('.menu [role^="menuitem"]', 'Enter beside');
   await app.waitUntil(`return document.querySelector('.top .cell[data-side="1"] [data-crumb-last] .name')?.textContent.trim() === 'Ithaca'`, 8000, 'Ithaca beside').catch(() => {});
   sides = await shownIn();
   check('Enter beside, in the menu of an element of a tree in the list, shows it beside', sides.length === 2 && sides[1].endsWith(':Ithaca'), sides.join(' | '));
@@ -934,7 +934,7 @@ try {
   await sleep(400);
   await app.rightClick(await app.findByText('[data-projects-pane] .row.project', 'Odyssey'));
   await offered();
-  await app.clickText('.menu [role="menuitem"]', 'Open beside');
+  await app.clickText('.menu [role^="menuitem"]', 'Open beside');
   await app.waitUntil(`return document.querySelector('.top .cell[data-side="1"] [data-crumb-last] .name')?.textContent.trim() === 'Ithaca'`, 8000, 'Odyssey beside, where it was left').catch(() => {});
   sides = await shownIn();
   check('and Open beside, in the menu of a document, where it was left', sides.length === 2 && sides[1].endsWith(':Ithaca'), sides.join(' | '));

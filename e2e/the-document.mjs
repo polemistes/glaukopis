@@ -124,7 +124,7 @@ try {
   await inText(app);
   await app.thisElement();
   const item = await app.exec(
-    `const item = Array.from(document.querySelectorAll('.menu [role="menuitem"]')).find((i) => i.textContent.trim() === 'Typeset from here');
+    `const item = Array.from(document.querySelectorAll('.menu [role^="menuitem"]')).find((i) => i.textContent.trim() === 'Typeset from here');
      return item && { checked: !!item.querySelector('.check svg'), grey: !!item.disabled || item.getAttribute('aria-disabled') === 'true' };`,
   );
   check('at the top the item is checked, and grey', !!item?.checked && item.grey, JSON.stringify(item));

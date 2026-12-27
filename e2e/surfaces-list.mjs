@@ -66,9 +66,9 @@ const focusedRow = (app) => app.exec(`return document.activeElement?.closest?.('
 const onDisk = () => (existsSync(join(dataDir, 'surfaces')) ? readdirSync(join(dataDir, 'surfaces')).filter((n) => !n.startsWith('.')) : []);
 
 async function menuItems(app) {
-  await app.waitFor('.menu [role="menuitem"]', 3000);
+  await app.waitFor('.menu [role^="menuitem"]', 3000);
   await sleep(150);
-  return app.exec(`return Array.from(document.querySelectorAll('.menu [role="menuitem"]')).map((m) => m.textContent.trim())`);
+  return app.exec(`return Array.from(document.querySelectorAll('.menu [role^="menuitem"]')).map((m) => m.textContent.trim())`);
 }
 /** Names what is being named in the row, and waits for it to stand among the surfaces. */
 async function nameIt(app, name) {
@@ -104,7 +104,7 @@ try {
   await app.click('[data-projects-new]');
   const offered = await menuItems(app);
   check('the menu at the head of the list offers New surface', offered.includes('New surface'), offered.join(', '));
-  await app.clickText('.menu [role="menuitem"]', 'New surface');
+  await app.clickText('.menu [role^="menuitem"]', 'New surface');
   await app.waitFor(NAMING, 3000);
   check('the row unfolds and the new surface is named at once, in its row', await app.exec(`return document.activeElement === document.querySelector('${NAMING}')`));
   await app.screenshot('surfaces-list-1-naming');
@@ -122,7 +122,7 @@ try {
   await app.rightClick(SURFACES);
   const ofRow = await menuItems(app);
   check('the menu of the row offers New surface, those deleted, folding and Unfolded at start', ['New surface', '0 deleted surfaces', 'Fold', 'Unfolded at start'].every((label) => ofRow.includes(label)), ofRow.join(', '));
-  await app.clickText('.menu [role="menuitem"]', 'New surface');
+  await app.clickText('.menu [role^="menuitem"]', 'New surface');
   await nameIt(app, 'The order of part two');
   await until(() => shownName(app), (n) => n === 'The order of part two');
   check('a second is made from the menu of the row, and shown in its turn', (await shownName(app)) === 'The order of part two');
@@ -191,7 +191,7 @@ try {
   await app.rightClick(await rowOf(app, 'An overview'));
   const ofSurface = await menuItems(app);
   check('the menu of a surface offers Rename and Delete', ofSurface.some((m) => m.startsWith('Rename')) && ofSurface.some((m) => m.startsWith('Delete')), ofSurface.join(', '));
-  await app.clickText('.menu [role="menuitem"]', 'Rename');
+  await app.clickText('.menu [role^="menuitem"]', 'Rename');
   await app.waitFor(NAMING, 3000);
   await app.keys('Birds, an overview');
   await app.press('Enter');
@@ -221,14 +221,14 @@ try {
   // Deleted from the menu, and brought back as a deleted document is.
   await app.rightClick(await rowOf(app, 'The order of part two'));
   await menuItems(app);
-  await app.clickText('.menu [role="menuitem"]', 'Delete');
+  await app.clickText('.menu [role^="menuitem"]', 'Delete');
   await app.clickText('dialog[open] footer button', 'Delete surface');
   await until(() => names(app), (n) => !n.includes('part two'));
   check('a surface is deleted from its menu', (await names(app)) === 'Birds, an overview|Zoology letters', await names(app));
   await app.rightClick(SURFACES);
   const after = await menuItems(app);
   check('the menu of the row says that one is deleted', after.includes('1 deleted surface'), after.join(', '));
-  await app.clickText('.menu [role="menuitem"]', '1 deleted surface');
+  await app.clickText('.menu [role^="menuitem"]', '1 deleted surface');
   await app.waitForText('dialog[open]', 'Deleted surfaces', 5000);
   const listed = await until(() => app.exec(`return document.querySelector('dialog[open] li .name')?.textContent.trim() ?? null`), (name) => name === 'The order of part two');
   check('the deleted surface is listed, by its name', listed === 'The order of part two', String(listed));

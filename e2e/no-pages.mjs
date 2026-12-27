@@ -80,10 +80,10 @@ try {
   await app.screenshot('no-pages-none.png');
   await app.click('[data-pages-add]');
   await sleep(300);
-  const menu = await app.exec(`return [...document.querySelectorAll('[role="menuitem"]')].map((one) => [one.textContent.trim(), one.getAttribute('aria-disabled') === 'true' || one.disabled])`);
+  const menu = await app.exec(`return [...document.querySelectorAll('[role^="menuitem"]')].map((one) => [one.textContent.trim(), one.getAttribute('aria-disabled') === 'true' || one.disabled])`);
   check('that is a page, and nothing that is drawn on one', !menu.at(-1)[1] && menu.slice(0, -1).every(([, off]) => off), JSON.stringify(menu));
   await app.screenshot('no-pages-add.png');
-  await app.clickText('[role="menuitem"]', menu.at(-1)[0]);
+  await app.clickText('[role^="menuitem"]', menu.at(-1)[0]);
   await comes(app, 1);
   await sleep(300);
   now = await laid(app);
@@ -124,7 +124,7 @@ try {
   await comes(app, 0);
   await app.click('[data-pages-add]');
   await sleep(300);
-  await app.clickText('[role="menuitem"]', menu.at(-1)[0]);
+  await app.clickText('[role^="menuitem"]', menu.at(-1)[0]);
   await comes(app, 1);
   await sleep(300);
   check('and the page that is added then has no box', (await onFirst()).length === 0, (await onFirst()).join());

@@ -67,7 +67,7 @@ const choose = async (item) => {
   await app.click('[data-pages-add]');
   await app.waitFor('.menu');
   await sleep(150);
-  await app.clickText('.menu [role="menuitem"]', item);
+  await app.clickText('.menu [role^="menuitem"]', item);
   await sleep(150);
 };
 const undo = () => remade(app, () => app.keys(['Control', 'z']));

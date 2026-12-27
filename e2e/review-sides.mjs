@@ -55,9 +55,9 @@ try {
 
   // Two sides of the document, as diagram and text.
   await app.click('.top button[data-side-by-side]');
-  await app.waitFor('.menu [role="menuitem"]', 3000);
+  await app.waitFor('.menu [role^="menuitem"]', 3000);
   await sleep(150);
-  await app.clickText('.menu [role="menuitem"]', 'This element, as diagram and text');
+  await app.clickText('.menu [role^="menuitem"]', 'This element, as diagram and text');
   check('two sides are shown', await until(async () => (await app.count('.pane')) === 2));
 
   for (const [from, to] of [

@@ -146,8 +146,8 @@ try {
 
   // The second side: the whole book, beside, in its text.
   await app.click('button[data-side-by-side]');
-  await app.waitFor('.menu [role="menuitem"]', 3000);
-  await app.clickText('.menu [role="menuitem"]', 'Another element…');
+  await app.waitFor('.menu [role^="menuitem"]', 3000);
+  await app.clickText('.menu [role^="menuitem"]', 'Another element…');
   await app.waitFor('dialog [data-pick]', 3000);
   await app.clickText('dialog [data-pick]', 'A long book');
   await app.clickText('dialog[open] footer button', 'Show beside');
@@ -277,7 +277,7 @@ try {
   await app.list('Documents');
   await app.waitFor('[data-projects-pane] .row.project', 8000);
   await app.rightClick(await app.findByText('[data-projects-pane] .row.project', 'long book'));
-  await app.clickText('[role="menuitem"]', 'Delete');
+  await app.clickText('[role^="menuitem"]', 'Delete');
   await app.waitForText('dialog h2', 'Delete');
   await sleep(250);
   await app.clickText('dialog[open] footer button', 'Delete document');

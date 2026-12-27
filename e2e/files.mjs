@@ -148,7 +148,7 @@ try {
     await app.click('[data-files-view]');
     await app.waitFor('[role="menu"]', 3000);
     await sleep(250);
-    await app.clickText('[role="menuitem"]', label);
+    await app.clickText('[role^="menuitem"]', label);
     await app.waitGone('[role="menu"]', 3000).catch(() => {});
     await sleep(250);
   };
@@ -157,7 +157,7 @@ try {
     await app.click('.files-view button[aria-label="Sort"]');
     await app.waitFor('[role="menu"]', 3000);
     await sleep(250);
-    await app.clickText('[role="menuitem"]', label);
+    await app.clickText('[role^="menuitem"]', label);
     await app.waitGone('[role="menu"]', 3000).catch(() => {});
     await sleep(250);
   };
@@ -166,7 +166,7 @@ try {
     await app.click('[data-files-filter]');
     await app.waitFor('[role="menu"]', 3000);
     await sleep(250); // the menu slides in: a click before it stands is caught by what is under it
-    await app.clickText('[role="menuitem"]', label);
+    await app.clickText('[role^="menuitem"]', label);
     await app.waitGone('[role="menu"]', 3000).catch(() => {});
     await sleep(200);
   };
@@ -178,7 +178,7 @@ try {
   await app.waitForText('h3', 'No references yet');
   const bib = readFileSync(join(root, 'e2e/fixtures/sample.bib'), 'utf8');
   await app.click('.split-more');
-  await app.clickText('[role="menuitem"]', 'Paste references');
+  await app.clickText('[role^="menuitem"]', 'Paste references');
   await app.waitFor('dialog textarea');
   await app.exec(
     `const t = document.querySelector('dialog textarea');
@@ -211,9 +211,9 @@ try {
   await app.waitForText('h3', 'No files yet', 5000);
   check('All files opens the files, and is marked', (await app.exec('return location.hash')) === '#/files' && (await app.exists('[data-file-folders] .item.all.selected')));
   await app.rightClick('[data-file-folders] [data-file-type="pdf"]');
-  await app.waitFor('.menu [role="menuitem"]', 3000);
+  await app.waitFor('.menu [role^="menuitem"]', 3000);
   await sleep(150);
-  const ofType = await app.exec(`return Array.from(document.querySelectorAll('.menu [role="menuitem"] .label')).map((n) => n.textContent.trim())`);
+  const ofType = await app.exec(`return Array.from(document.querySelectorAll('.menu [role^="menuitem"] .label')).map((n) => n.textContent.trim())`);
   check('the menu of a type opens it, here, beside or in a new window', ofType.join(' | ') === 'Open | Open beside | Open in a new window', ofType.join(' | '));
   await app.press('Escape');
   await app.screenshot('files-0-empty');
@@ -389,7 +389,7 @@ try {
   await app.rightClick(`.list [data-id="${id}"]`);
   await app.waitFor('[role="menu"]', 3000);
   await sleep(250); // the menu slides in: a click before it stands is caught by what is under it
-  await app.clickText('[role="menuitem"]', 'Delete');
+  await app.clickText('[role^="menuitem"]', 'Delete');
   await app.waitForText('dialog footer button', 'Delete, keep the files', 3000);
   const asked = await app.exec(`return document.querySelector('dialog[open]')?.textContent.replace(/\\s+/g, ' ') ?? ''`);
   check(
@@ -531,16 +531,16 @@ try {
   check('pressed again, the other way, those of none still last', (await headings()).includes('reference:descending') && (await rows())[0]?.hash === plate.hash);
   // A column taken out and put back from the menu of a right press on the headings.
   await app.rightClick(await app.exec(`return document.querySelector('[data-file-heads] [data-column="size"]')`));
-  await app.waitFor('.menu [role="menuitem"]', 3000);
+  await app.waitFor('.menu [role^="menuitem"]', 3000);
   await sleep(150);
-  const offered = await app.exec(`return Array.from(document.querySelectorAll('.menu [role="menuitem"]')).map((m) => (m.querySelector('.label')?.textContent.trim() ?? m.textContent.trim()) + (m.querySelector('svg.lucide-check') ? ' ✓' : ''))`);
+  const offered = await app.exec(`return Array.from(document.querySelectorAll('.menu [role^="menuitem"]')).map((m) => (m.querySelector('.label')?.textContent.trim() ?? m.textContent.trim()) + (m.querySelector('svg.lucide-check') ? ' ✓' : ''))`);
   check('the menu of the headings offers six columns, the four shown ticked', JSON.stringify(offered) === JSON.stringify(['Folder ✓', 'File name ✓', 'Size ✓', 'Reference ✓', 'Date added', 'Type']), JSON.stringify(offered));
-  await app.clickText('.menu [role="menuitem"]', 'Size');
+  await app.clickText('.menu [role^="menuitem"]', 'Size');
   await sleep(300);
   check('Size taken out, it is gone from the headings and the lines', !(await headings()).some((h) => h.startsWith('size')) && !(await app.exists('[data-file-list] [data-cell="size"]')));
   await app.rightClick(await app.exec(`return document.querySelector('[data-file-heads] [data-column="name"]')`));
-  await app.waitFor('.menu [role="menuitem"]', 3000);
-  await app.clickText('.menu [role="menuitem"]', 'Date added');
+  await app.waitFor('.menu [role^="menuitem"]', 3000);
+  await app.clickText('.menu [role^="menuitem"]', 'Date added');
   await sleep(300);
   check('Date added put back comes at the end', (await headings()).at(-1) === 'added', JSON.stringify(await headings()));
   await app.screenshot('files-2h-headings');
@@ -553,12 +553,12 @@ try {
   check('the border of a heading dragged makes its column wider', wider > narrower + 40, `${narrower} → ${wider}`);
   // The columns as they were for the rest of the script.
   await app.rightClick(await app.exec(`return document.querySelector('[data-file-heads] [data-column="name"]')`));
-  await app.waitFor('.menu [role="menuitem"]', 3000);
-  await app.clickText('.menu [role="menuitem"]', 'Date added');
+  await app.waitFor('.menu [role^="menuitem"]', 3000);
+  await app.clickText('.menu [role^="menuitem"]', 'Date added');
   await sleep(200);
   await app.rightClick(await app.exec(`return document.querySelector('[data-file-heads] [data-column="name"]')`));
-  await app.waitFor('.menu [role="menuitem"]', 3000);
-  await app.clickText('.menu [role="menuitem"]', 'Size');
+  await app.waitFor('.menu [role^="menuitem"]', 3000);
+  await app.clickText('.menu [role^="menuitem"]', 'Size');
   await sleep(200);
   await sortBy('By name');
   // Two files chosen, one of no reference: one is named, the other keeps its name.
@@ -574,9 +574,9 @@ try {
   await app.rightClick(`[data-file-list] [data-hash="${plate.hash}"]`);
   await app.waitFor('[role="menu"]', 3000);
   await sleep(250);
-  const namingItem = () => app.exec(`const e = Array.from(document.querySelectorAll('[role="menu"] [role="menuitem"]')).find((e) => e.textContent.trim() === 'Name by their references'); return e ? e.getAttribute('aria-disabled') ?? 'false' : null`);
+  const namingItem = () => app.exec(`const e = Array.from(document.querySelectorAll('[role="menu"] [role^="menuitem"]')).find((e) => e.textContent.trim() === 'Name by their references'); return e ? e.getAttribute('aria-disabled') ?? 'false' : null`);
   check('the menu of two, one of a reference, names them by their references', (await namingItem()) === 'false', await namingItem());
-  await app.clickText('[role="menuitem"]', 'Name by their references');
+  await app.clickText('[role^="menuitem"]', 'Name by their references');
   const namedWords = await toastWith(/One file of no reference kept its name/);
   check('one is named, and the other, of no reference, keeps its name', /One file named by its reference/.test(namedWords) && nameOf(plate.hash) === 'Lord 1960 - The Singer of Tales.png' && nameOf(kept.hash) === kept.name, `${namedWords} | ${nameOf(plate.hash)} | ${nameOf(kept.hash)}`);
   await app.click(`[data-file-list] [data-hash="${kept.hash}"] [data-cell="name"]`);
@@ -689,7 +689,7 @@ try {
   await app.rightClick(await app.findByText('[data-file-folders] [data-folder]', 'Greek'));
   await app.waitFor('[role="menu"]', 3000);
   await sleep(250);
-  await app.clickText('[role="menuitem"]', 'Delete folder');
+  await app.clickText('[role^="menuitem"]', 'Delete folder');
   await app.waitForText('dialog', 'The folder contains one subfolder', 3000);
   const within = await app.exec(
     `const d = document.querySelector('dialog[open]').getBoundingClientRect();
@@ -706,7 +706,7 @@ try {
   await app.rightClick(await app.findByText('[data-file-folders] [data-folder]', 'Homer'));
   await app.waitFor('[role="menu"]', 3000);
   await sleep(250); // the menu slides in: a click before it stands is caught by what is under it
-  await app.clickText('[role="menuitem"]', 'Delete folder');
+  await app.clickText('[role^="menuitem"]', 'Delete folder');
   await app.waitForText('dialog', 'The folder contains one file', 3000);
   await app.clickText('dialog footer button', 'Place in parent folder');
   await app.waitGone('dialog', 3000);
@@ -731,7 +731,7 @@ try {
   await app.waitFor('.list .item', 5000);
   const nagyEntry = /@book\{nagy1979,[\s\S]*?\n\}/.exec(bib)[0];
   await app.click('.split-more');
-  await app.clickText('[role="menuitem"]', 'Paste references');
+  await app.clickText('[role^="menuitem"]', 'Paste references');
   await app.waitFor('dialog textarea');
   await app.exec(
     `const t = document.querySelector('dialog textarea');
@@ -790,7 +790,7 @@ try {
   await app.waitFor('[role="menu"]', 3000);
   await sleep(250);
   const menuOfTwo = await app.exec(
-    `return Array.from(document.querySelectorAll('[role="menu"] [role="menuitem"]')).map((e) => e.textContent.trim())`,
+    `return Array.from(document.querySelectorAll('[role="menu"] [role^="menuitem"]')).map((e) => e.textContent.trim())`,
   );
   check(
     'and their menu has the going-through first, and no assignment',
@@ -871,7 +871,7 @@ try {
   await app.waitFor('[role="menu"]', 3000);
   await sleep(250);
   const headMenu = await app.exec(
-    `return Array.from(document.querySelectorAll('[role="menu"] [role="menuitem"]')).map((e) => e.textContent.trim())`,
+    `return Array.from(document.querySelectorAll('[role="menu"] [role^="menuitem"]')).map((e) => e.textContent.trim())`,
   );
   check(
     'the menu of the head can undo it too',
@@ -923,7 +923,7 @@ try {
   await app.click('[data-files-more]');
   await app.waitFor('[role="menu"]', 3000);
   await sleep(250); // the menu slides in: a click before it stands is caught by what is under it
-  await app.clickText('[role="menuitem"]', 'Export all files');
+  await app.clickText('[role^="menuitem"]', 'Export all files');
   await app.waitFor('dialog [data-export]', 5000);
   const asks = await app.exec(`return document.querySelector('dialog[open]')?.textContent.replace(/\\s+/g, ' ') ?? ''`);
   check('the export says how many and how', /Export 5 files/.test(asks) && /Author Year - Title/.test(asks), asks.replace(/\s+/g, ' '));
@@ -987,7 +987,7 @@ try {
   await app.waitFor('[role="menu"]', 3000);
   await sleep(250);
   // One file has its reference found as one file; the window may ask the services by the folder's words.
-  await app.clickText('[role="menuitem"]', 'Find its reference');
+  await app.clickText('[role^="menuitem"]', 'Find its reference');
   await app.waitFor('dialog [data-find-reference][data-finding="no"] [data-proposals]', 40000);
   const byFolder = await app
     .exec(

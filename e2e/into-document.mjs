@@ -204,7 +204,7 @@ try {
   await app.waitFor(`${TEXT} [data-section]`, 8000);
   await app.rightClick(await rowOf(app, 'Right'));
   await app.waitFor('.menu');
-  await app.clickText('.menu [role="menuitem"]', 'Open beside');
+  await app.clickText('.menu [role^="menuitem"]', 'Open beside');
   await until(() => app.count('.panes > .pane'), (n) => n === 2);
   await until(() => inSide(1), (names) => names.includes('Stays'));
   check('two documents stand side by side', (await inSide(0)).includes('Goes') && (await inSide(1)).includes('Stays'), `${await inSide(0)} | ${await inSide(1)}`);

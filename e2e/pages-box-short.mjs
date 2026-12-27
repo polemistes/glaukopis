@@ -162,9 +162,9 @@ try {
 
   // ==== a booklet ====
   await app.click('[data-side-key] [data-bar] [data-bar-more]');
-  await app.waitFor('.menu [role="menuitem"]', 3000);
+  await app.waitFor('.menu [role^="menuitem"]', 3000);
   await sleep(150);
-  await app.clickText('.menu [role="menuitem"]', 'Print as a booklet…');
+  await app.clickText('.menu [role^="menuitem"]', 'Print as a booklet…');
   await app.waitFor('dialog[open] [data-booklet]', 10000);
   said = await shortShown();
   check('printing as a booklet says it too', said.length === 1 && said[0] === expected, said.join(' | '));

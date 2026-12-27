@@ -34,14 +34,14 @@ try {
   await app.waitFor('[role="menu"]', 3000);
   await sleep(200);
   const over = await app.exec(
-    `const item = Array.from(document.querySelectorAll('[role="menuitem"]')).find((e) => e.textContent.includes('Series'));
+    `const item = Array.from(document.querySelectorAll('[role^="menuitem"]')).find((e) => e.textContent.includes('Series'));
      const r = item.getBoundingClientRect();
      const at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
      return !!at && (at === item || item.contains(at));`,
   );
   check('the menu of fields lies over the dialog', over);
   await app.screenshot('library-2b-field-menu');
-  await app.clickText('[role="menuitem"]', 'Series');
+  await app.clickText('[role^="menuitem"]', 'Series');
   await app.waitFor('dialog [data-field="series"]', 3000);
   check('and a field can be chosen from it', true);
   await sleep(600);
@@ -60,7 +60,7 @@ try {
   // --- Import by pasting ---
   const bib = readFileSync(join(root, 'e2e/fixtures/sample.bib'), 'utf8');
   await app.click('.split-more');
-  await app.clickText('[role="menuitem"]', 'Paste references');
+  await app.clickText('[role^="menuitem"]', 'Paste references');
   await app.waitFor('dialog textarea');
   // Typing thousands of characters through WebDriver is slow; set the value as a paste would.
   await app.exec(
@@ -87,7 +87,7 @@ try {
 
   // --- Importing the same again adds nothing ---
   await app.click('.split-more');
-  await app.clickText('[role="menuitem"]', 'Paste references');
+  await app.clickText('[role^="menuitem"]', 'Paste references');
   await app.waitFor('dialog textarea');
   await app.exec(
     `const t = document.querySelector('dialog textarea');
@@ -269,7 +269,7 @@ try {
 
   // A reference of a collection within another is shown there too, and is taken out of its own alone.
   await app.rightClick(await app.findByText('[data-collections] .item', 'Oral poetry'));
-  await app.clickText('[role="menuitem"]', 'New collection inside');
+  await app.clickText('[role^="menuitem"]', 'New collection inside');
   await app.waitFor('[data-collections] .naming input');
   await app.type('[data-collections] .naming input', 'Formulas');
   await app.press('Enter');
@@ -288,7 +288,7 @@ try {
     await app.rightClick(await app.findByText('.list .item', title));
     await sleep(250);
     takenOut[title] = !(await app.exec(
-      `return Array.from(document.querySelectorAll('[role="menuitem"]')).find((e) => e.textContent.includes('Remove from')).getAttribute('aria-disabled') === 'true'`,
+      `return Array.from(document.querySelectorAll('[role^="menuitem"]')).find((e) => e.textContent.includes('Remove from')).getAttribute('aria-disabled') === 'true'`,
     ));
     await app.press('Escape');
     await sleep(100);
@@ -348,7 +348,7 @@ try {
 
   // --- A map of all references: a new document ---
   await app.click('.split-more');
-  await app.clickText('[role="menuitem"]', 'A map of all references');
+  await app.clickText('[role^="menuitem"]', 'A map of all references');
   await app.waitFor('dialog .map-of', 3000);
   await sleep(200);
   check(

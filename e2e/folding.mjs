@@ -222,16 +222,16 @@ try {
   await fold('One A');
   await app.thisElement();
   const offered = await app.exec(
-    `return Array.from(document.querySelectorAll('.menu [role="menuitem"]')).map((e) => e.textContent.replace(/\\s+/g, ' ').trim()).filter((t) => /old/.test(t))`,
+    `return Array.from(document.querySelectorAll('.menu [role^="menuitem"]')).map((e) => e.textContent.replace(/\\s+/g, ' ').trim()).filter((t) => /old/.test(t))`,
   );
   check('the menu of the element in view offers it, and not to fold itself', offered.some((t) => t.startsWith('Unfold all sub-elements')) && !offered.some((t) => t.startsWith('Fold this element')), JSON.stringify(offered));
-  await app.clickText('.menu [role="menuitem"]', 'Unfold all sub-elements');
+  await app.clickText('.menu [role^="menuitem"]', 'Unfold all sub-elements');
   await sleep(300);
   check('from the title, all of the text is opened', JSON.stringify(await shown()) === JSON.stringify(ALL) && (await folded()).length === 0, JSON.stringify(await shown()));
 
   // ---- all under an element is folded ----
   await app.thisElement();
-  await app.clickText('.menu [role="menuitem"]', 'Fold all sub-elements');
+  await app.clickText('.menu [role^="menuitem"]', 'Fold all sub-elements');
   await sleep(300);
   check('all under the title folded, the parts are shown by their names and nothing deeper', JSON.stringify(await shown()) === JSON.stringify(['The book', 'One', 'Two', 'Three']) && (await folded()).length === 3, JSON.stringify(await folded()));
   check('the text of the title itself is shown', await app.exec(`return document.querySelector('.text-view .section .body').textContent.includes('Before the parts')`));

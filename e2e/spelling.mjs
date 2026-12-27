@@ -72,7 +72,7 @@ async function rightClickWord(word, within = '.text-view') {
 
 const menuItems = () =>
   app.exec(
-    `return Array.from(document.querySelectorAll('.menu [role="menuitem"]')).map((e) => e.textContent.trim())`,
+    `return Array.from(document.querySelectorAll('.menu [role^="menuitem"]')).map((e) => e.textContent.trim())`,
   );
 
 /** Right-clicks a point of the window, as the harness right-clicks an element. */
@@ -163,7 +163,7 @@ try {
 
   // What it may be.
   await rightClickWord('recieved');
-  await app.waitFor('.menu [role="menuitem"]', 4000);
+  await app.waitFor('.menu [role^="menuitem"]', 4000);
   await until('what it may be', async () => (await menuItems()).includes('received'));
   const items = await menuItems();
   check('the menu of a word says what it may be', items[0] === 'received', items.join(' | '));
@@ -172,7 +172,7 @@ try {
     items.includes('Add to my words') && items.includes('Ignore in this document'),
   );
   await app.screenshot('spelling-3-menu');
-  await app.clickText('.menu [role="menuitem"]', 'received');
+  await app.clickText('.menu [role^="menuitem"]', 'received');
   await until('the word to be put in', async () =>
     (await app.text('.text-view .section .body')).includes('is received by'),
   );
@@ -180,8 +180,8 @@ try {
 
   // Added to one's own words: kept, and right everywhere.
   await rightClickWord('Glaukopis');
-  await app.waitFor('.menu [role="menuitem"]', 4000);
-  await app.clickText('.menu [role="menuitem"]', 'Add to my words');
+  await app.waitFor('.menu [role^="menuitem"]', 4000);
+  await app.clickText('.menu [role^="menuitem"]', 'Add to my words');
   await until('the word to be right', async () => !(await underlined()).includes('Glaukopis'));
   const own = join(app.dataDir, 'words', 'en.txt');
   await until(
@@ -192,8 +192,8 @@ try {
 
   // Ignored in the document.
   await rightClickWord('colour');
-  await app.waitFor('.menu [role="menuitem"]', 4000);
-  await app.clickText('.menu [role="menuitem"]', 'Ignore in this document');
+  await app.waitFor('.menu [role^="menuitem"]', 4000);
+  await app.clickText('.menu [role^="menuitem"]', 'Ignore in this document');
   await until('the word to be ignored', async () => !(await underlined()).includes('colour'));
   check('a word ignored in the document is not underlined', true);
 
@@ -243,7 +243,7 @@ try {
   );
   await rightClickAt(at.x, at.y);
   await until('the menu of the drawn word', async () => (await menuItems()).includes('the'));
-  await app.clickText('.menu [role="menuitem"]', 'the');
+  await app.clickText('.menu [role^="menuitem"]', 'the');
   await until('the word to be put in there', async () =>
     (await app.text('.text-view .section .body')).includes('by the gods'),
   );
@@ -307,10 +307,10 @@ try {
   /** The items of the menu of spelling, each with ✓ where it is ticked. */
   const spellingMenu = async () => {
     await app.click(button);
-    await app.waitFor('.menu [role="menuitem"]', 3000);
+    await app.waitFor('.menu [role^="menuitem"]', 3000);
     await sleep(150);
     return app.exec(
-      `return Array.from(document.querySelector('.menu').querySelectorAll(':scope [role="menuitem"]')).map((m) => (m.querySelector('.label')?.textContent.trim() ?? m.textContent.trim()) + (m.querySelector('svg.lucide-check') ? ' ✓' : ''))`,
+      `return Array.from(document.querySelector('.menu').querySelectorAll(':scope [role^="menuitem"]')).map((m) => (m.querySelector('.label')?.textContent.trim() ?? m.textContent.trim()) + (m.querySelector('svg.lucide-check') ? ' ✓' : ''))`,
     );
   };
   const offered = await spellingMenu();
@@ -323,7 +323,7 @@ try {
     'the button is lit while spelling is on',
     await app.exec(`return document.querySelector(arguments[0]).classList.contains('on')`, button),
   );
-  await app.clickText('.menu [role="menuitem"]', 'Check spelling');
+  await app.clickText('.menu [role^="menuitem"]', 'Check spelling');
   await until(
     'nothing to be underlined',
     async () => (await drawnUnderlined()).length === 0 && (await underlined()).length === 0,
@@ -333,7 +333,7 @@ try {
     !(await app.exec(`return document.querySelector(arguments[0]).classList.contains('on')`, button)),
   );
   await spellingMenu();
-  await app.clickText('.menu [role="menuitem"]', 'Check spelling');
+  await app.clickText('.menu [role^="menuitem"]', 'Check spelling');
   await until('the words to be marked again', async () =>
     (await drawnUnderlined()).includes('Achilees'),
   );
@@ -350,7 +350,7 @@ try {
   await until('london underlined', async () => (await underlined()).includes('london'), 15000);
   check('held to case, a name in small letters is wrong', (await underlined()).includes('london'));
   await spellingMenu();
-  await app.clickText('.menu [role="menuitem"]', 'Case sensitive');
+  await app.clickText('.menu [role^="menuitem"]', 'Case sensitive');
   // The words are asked anew: what is wrong still comes back underlined, the name does not.
   await until('london no longer underlined', async () => {
     const words = await underlined();
@@ -362,7 +362,7 @@ try {
     (await underlined()).join(' '),
   );
   await spellingMenu();
-  await app.clickText('.menu [role="menuitem"]', 'Case sensitive');
+  await app.clickText('.menu [role^="menuitem"]', 'Case sensitive');
   await until('london underlined again', async () => (await underlined()).includes('london'), 15000);
   check('held to case again, it is wrong again', (await underlined()).includes('london'));
 
@@ -386,7 +386,7 @@ try {
     words.join(' '),
   );
   await rightClickWord('forsjell');
-  await app.waitFor('.menu [role="menuitem"]', 4000);
+  await app.waitFor('.menu [role^="menuitem"]', 4000);
   await until('what it may be', async () => (await menuItems()).includes('forskjell'), 8000);
   check(
     'what a Norwegian word may be',

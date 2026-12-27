@@ -113,7 +113,7 @@ async function setUp(unsent: NoteText | null = null) {
   const choose = (button: string, item: string) => {
     target.querySelector<HTMLButtonElement>(button)!.click();
     flushSync();
-    const items = [...document.querySelectorAll<HTMLElement>('.menu [role="menuitem"]')];
+    const items = [...document.querySelectorAll<HTMLElement>('.menu [role^="menuitem"]')];
     const found = items.find((i) => i.textContent?.trim().startsWith(item));
     if (!found) throw new Error(`no ${item} in ${items.map((i) => i.textContent).join(' | ')}`);
     found.click();
@@ -228,7 +228,7 @@ describe('the window of a snippet', () => {
     focused();
     target.querySelector<HTMLButtonElement>('[data-insert]')!.click();
     flushSync();
-    const items = [...document.querySelectorAll('.menu [role="menuitem"]')].map((i) =>
+    const items = [...document.querySelectorAll('.menu [role^="menuitem"]')].map((i) =>
       i.textContent!.trim(),
     );
     expect(items.some((i) => i.startsWith('Image'))).toBe(true);
@@ -387,7 +387,7 @@ describe('the window of a snippet', () => {
     // Marks holds the other marks, and not bold and italic, which are buttons.
     target.querySelector<HTMLButtonElement>('[data-marks]')!.click();
     flushSync();
-    const marks = [...document.querySelectorAll('.menu [role="menuitem"]')].map((i) =>
+    const marks = [...document.querySelectorAll('.menu [role^="menuitem"]')].map((i) =>
       i.textContent!.trim(),
     );
     for (const not of ['Bold', 'Italic'])

@@ -69,14 +69,14 @@ async function addElement(app, name, under = null) {
 }
 /** The items of the menu open now. */
 async function menuItems(app) {
-  await app.waitFor('.menu [role="menuitem"]', 3000);
+  await app.waitFor('.menu [role^="menuitem"]', 3000);
   await sleep(150);
-  return app.exec(`return Array.from(document.querySelectorAll('.menu [role="menuitem"]')).map((m) => m.textContent.trim())`);
+  return app.exec(`return Array.from(document.querySelectorAll('.menu [role^="menuitem"]')).map((m) => m.textContent.trim())`);
 }
 /** Chooses an item of the menu open now, by the words it begins with. */
 async function choose(app, words) {
   const item = await app.exec(
-    `return Array.from(document.querySelectorAll('.menu [role="menuitem"]')).find((m) => m.textContent.trim().startsWith(arguments[0])) ?? null`,
+    `return Array.from(document.querySelectorAll('.menu [role^="menuitem"]')).find((m) => m.textContent.trim().startsWith(arguments[0])) ?? null`,
     words,
   );
   if (!item) throw new Error(`no item ${words} in the menu`);

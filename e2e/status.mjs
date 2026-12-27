@@ -47,9 +47,9 @@ try {
     await app.rightClick(await app.findByText('.diagram .node', name));
     await app.waitFor('.menu');
     await sleep(150);
-    await app.clickText('.menu [role="menuitem"]', 'Status');
+    await app.clickText('.menu [role^="menuitem"]', 'Status');
     await sleep(200);
-    await app.clickText('.menu [role="menuitem"]', status);
+    await app.clickText('.menu [role^="menuitem"]', status);
     await sleep(300);
   };
   await say('The quarrel', 'Done');

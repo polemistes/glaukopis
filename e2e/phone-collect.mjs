@@ -181,12 +181,12 @@ try {
   await sleep(300);
   await phone.click('[data-phone-tools] [data-more]');
   await phone.waitFor('.menu', 3000).catch(() => {});
-  const more = await phone.exec(`return Array.from(document.querySelectorAll('.menu [role="menuitem"]')).map((e) => e.textContent.trim())`);
+  const more = await phone.exec(`return Array.from(document.querySelectorAll('.menu [role^="menuitem"]')).map((e) => e.textContent.trim())`);
   check('More holds Words kind, Marks and Highlight colour, and the text keeps the cursor', more.join(' | ') === 'Words kind | Marks | Highlight colour' && (await inText()), more.join(' | '));
-  await phone.clickText('.menu [role="menuitem"]', 'Highlight colour');
+  await phone.clickText('.menu [role^="menuitem"]', 'Highlight colour');
   await until('the colours of the highlight', async () => (await phone.exec(`return document.querySelectorAll('.menu').length`)) === 2, 3000).catch(() => {});
   check('a press opens its submenu', (await phone.exec(`return document.querySelectorAll('.menu').length`)) === 2);
-  await phone.clickText('.menu [role="menuitem"]', 'Green');
+  await phone.clickText('.menu [role^="menuitem"]', 'Green');
   await sleep(300);
   check('a colour chosen there stands behind the word, and the text still has the cursor',
     (await phone.exec(`const m = document.querySelector('[data-phone-write-place] .ProseMirror mark[data-ground]'); return m ? m.textContent : ''`)) === 'Grey' && (await inText()));

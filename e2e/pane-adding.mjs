@@ -150,7 +150,7 @@ try {
   await app.click('.panel button[aria-label="Add references"]');
   await app.waitFor('.menu');
   const shape = await app.exec(
-    `return Array.from(document.querySelectorAll('.menu [role="menuitem"], .menu [role="separator"]')).map((e) => e.getAttribute('role') === 'separator' ? '—' : e.querySelector('.label').textContent.trim()).join('|')`,
+    `return Array.from(document.querySelectorAll('.menu [role^="menuitem"], .menu [role="separator"]')).map((e) => e.getAttribute('role') === 'separator' ? '—' : e.querySelector('.label').textContent.trim()).join('|')`,
   );
   check(
     'the plus opens the menu of the Library page: a new reference, a line, and the four ways of bringing references in',
@@ -160,7 +160,7 @@ try {
   await app.screenshot('pane-adding-1-menu');
 
   // ---- a new reference ----
-  await app.clickText('.menu [role="menuitem"]', 'New reference');
+  await app.clickText('.menu [role^="menuitem"]', 'New reference');
   await app.waitFor('dialog .form');
   check('New reference opens the form', true);
   await app.type(`dialog [data-field="author"] input[aria-label="Author: family name"]`, 'Hubert');

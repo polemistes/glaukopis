@@ -225,9 +225,12 @@
         class:danger={item.kind !== 'submenu' && item.danger}
         class:open={sub?.index === i}
         id="{uid}-{i}"
-        role="menuitem"
+        role={item.kind !== 'submenu' && item.checked !== undefined
+          ? 'menuitemcheckbox'
+          : 'menuitem'}
         tabindex="-1"
         aria-disabled={item.disabled}
+        aria-checked={item.kind !== 'submenu' ? item.checked : undefined}
         aria-haspopup={item.kind === 'submenu' ? 'menu' : undefined}
         aria-expanded={item.kind === 'submenu' ? sub?.index === i : undefined}
         data-index={i}

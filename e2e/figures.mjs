@@ -99,7 +99,7 @@ try {
     // The box's own Insert while it is open; the bar's is disabled over the diagram.
     await app.click((await app.exists('.box [data-insert]')) ? '.box [data-insert]' : '.pane-bar [data-insert]');
     await app.waitFor('.menu');
-    await app.clickText('.menu [role="menuitem"], .menu button', words);
+    await app.clickText('.menu [role^="menuitem"], .menu button', words);
   };
 
   await app.beginProject();

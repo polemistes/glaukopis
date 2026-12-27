@@ -226,7 +226,7 @@ try {
   await app.click(await app.exec(`return [...document.querySelectorAll('.text-view p')].find((p) => p.textContent.startsWith('Paragraph1x2'))`));
   await sleep(400);
   await app.rightClick(await app.exec(`return [...document.querySelectorAll('.text-view p')].find((p) => p.textContent.startsWith('Paragraph1x2'))`));
-  await app.clickText('.menu [role="menuitem"]', 'Show on the page');
+  await app.clickText('.menu [role^="menuitem"]', 'Show on the page');
   await until('the page of the paragraph', () => wordAt(app, 'Paragraph1x2'), 10000);
   await sleep(150);
   check('the place is lit', await app.exec(`return !!document.querySelector('[data-lit]')`));

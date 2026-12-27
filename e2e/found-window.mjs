@@ -263,7 +263,7 @@ try {
     );
   const menu = () =>
     app.exec(
-      `return Array.from(document.querySelectorAll('.menu [role="menuitem"], .menu .item')).map((e) => e.textContent.replace(/\\s+/g, ' ').trim())`,
+      `return Array.from(document.querySelectorAll('.menu [role^="menuitem"], .menu .item')).map((e) => e.textContent.replace(/\\s+/g, ' ').trim())`,
     );
   /** Finds the work that is looked at in the library, by the words that are written in the search already. */
   const find = async (expected) => {
