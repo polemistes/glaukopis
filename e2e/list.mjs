@@ -267,6 +267,14 @@ try {
   check('and in its own element, as the path shows', (await sideProjects())[0] === 'Notebook', JSON.stringify(await sideProjects()));
   check('and the window is named after it', (await app.exec('return document.title')) === 'Glaukopis – Notebook', await app.exec('return document.title'));
   await app.screenshot('list-5-renamed-open');
+  // The list names it as its own element does, also where that is undone in the document.
+  await app.exec(`document.activeElement?.blur();`);
+  await app.keys(['Control', 'z']);
+  await until(() => hasRow(app, 'project', 'Notes'), 2000);
+  check('what is undone in the document is undone in the list at once', await hasRow(app, 'project', 'Notes'));
+  await app.keys(['Control', 'Shift', 'z']);
+  await until(() => hasRow(app, 'project', 'Notebook'), 2000);
+  check('and done again', await hasRow(app, 'project', 'Notebook'));
 
   // A document that is not open is renamed in its element too: the name holds when it is opened.
   await app.rightClick(await rowEl(app, 'project', 'Iliad'));

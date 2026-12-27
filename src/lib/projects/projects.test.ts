@@ -36,6 +36,20 @@ let listed: string[] = [];
 
 const { fromAnotherWindow, openProject, projects } = await import('./projects.svelte');
 
+describe('the name in the list', () => {
+  it('is that of the project where it is open, which has always one', () => {
+    projects.list = ['one', 'two'].map((id) => ({ id, name: id }) as ProjectInfo);
+    const before = projects.list;
+    projects.called('two', '');
+    projects.called('two', 'two');
+    projects.called('three', 'Three');
+    expect(projects.list).toBe(before);
+    projects.called('two', 'Second');
+    expect(projects.list.map((p) => p.name)).toEqual(['one', 'Second']);
+    projects.list = [];
+  });
+});
+
 describe('a project open in two windows', () => {
   it('takes what the other window wrote, where it is open here, and leaves the rest', async () => {
     const { project: here } = await openProject('one');

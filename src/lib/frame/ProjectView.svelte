@@ -425,6 +425,15 @@
     closesHere(closeAllOf);
   });
 
+  // The list names an open project as the project names itself, at once: also where it is renamed in its diagram,
+  // and where that or a renaming in the list is undone. It depends on the names alone.
+  $effect(() => {
+    for (const { id, project } of viewing.sides) {
+      const name = project?.name ?? '';
+      untrack(() => projects.called(id, name));
+    }
+  });
+
   // What asks for the project in view is told it also while a list or a file has the focus.
   $effect(() => {
     router.inView = active ? { project: active.project, at: active.at } : null;

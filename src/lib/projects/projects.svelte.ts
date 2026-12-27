@@ -136,6 +136,12 @@ class ProjectsState {
     this.list = this.list.map((p) => (p.id === id ? info : p));
   }
 
+  /** Names a project in the list as it is named where it is open. What is on disk follows as it is saved. */
+  called(id: string, name: string) {
+    if (!name.trim() || !this.list.some((p) => p.id === id && p.name !== name)) return;
+    this.list = this.list.map((p) => (p.id === id ? { ...p, name } : p));
+  }
+
   async duplicate(id: string, name: string): Promise<ProjectInfo> {
     const info = await projectDuplicate(id, name);
     this.list = [info, ...this.list];
