@@ -127,6 +127,37 @@ export function moveThreads(
 }
 
 /**
+ * The same of the rest of a text, which is to be an element of its own and has been written there, before it is taken out
+ * of the one it was in: the comments on words of it go along. Where in the other a place is, is counted from the end of
+ * what holds it, since the two are the same from there on. What began before the rest begins where that does.
+ */
+export function moveThreadsOfRest(p: Project, from: string, into: string) {
+  const [source, target] = [p.fragment(from, 'body'), p.fragment(into, 'body')];
+  if (!source || !target) return;
+  const inRest = (stand: Stand | null): Stand | null => {
+    if (!stand) return null;
+    const way: number[] = [];
+    let [all, rest]: unknown[] = [source, target];
+    for (const place of stand.way) {
+      if (!(all instanceof Y.XmlFragment && rest instanceof Y.XmlFragment)) return null;
+      const there = place - (all.length - rest.length);
+      if (there < 0) return null;
+      way.push(there);
+      [all, rest] = [all.get(place), rest.get(there)];
+    }
+    if (!(all instanceof Y.AbstractType && rest instanceof Y.AbstractType)) return null;
+    const index = stand.index - (all._length - rest._length);
+    return index < 0 ? null : { ...stand, way, index };
+  };
+  const moved = threadsOn(p, from, source, false).flatMap((one) => {
+    const [begins, ends] = [inRest(one.begins), inRest(one.ends)];
+    const isIn = ends && (ends.index > 0 || ends.way.some((place) => place > 0));
+    return isIn ? [{ ...one, begins: begins ?? { way: [], index: 0, assoc: 0 }, ends }] : [];
+  });
+  moveThreads(moved, into, target, 0);
+}
+
+/**
  * The element whose text stands right before an element's name in the
  * document: the last of all that is under the one before it at its level,
  * or that one itself; where none is before it, the one it stands under.

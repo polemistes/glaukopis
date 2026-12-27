@@ -5277,7 +5277,8 @@ and is there when the program is opened again, until you send it or press
 sent.
 
 When an element is deleted, its comments go with it; where its text is kept,
-the comments on the text are kept too. When the words a
+the comments on the text are kept too, and those on text that is made an element
+of its own go there. When the words a
 comment was on are deleted, the comment stays on the element, with the
 words it was on quoted. Comments travel with a shared document, and are kept
 in its history like everything else.

@@ -1,5 +1,6 @@
-import { NodeSelection, type EditorState, type Selection } from 'prosemirror-state';
+import { NodeSelection, TextSelection, type EditorState, type Selection } from 'prosemirror-state';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import * as Y from 'yjs';
 import type { Block } from '$lib/api/text';
 
 // The text is mounted and written in, so with the browser's Svelte: see `Outline.svelte.test.ts`.
@@ -27,6 +28,7 @@ class Observer {
 Object.assign(globalThis, { IntersectionObserver: Observer, ResizeObserver: Observer });
 
 const { flushSync, mount, tick, unmount } = await import('svelte');
+const { passageGone, selectedPassage } = await import('$lib/comments/marks');
 const { viewsByDom } = await import('$lib/editor/base/ui.svelte');
 const { Folding } = await import('$lib/opened/folding.svelte');
 const { writeBody } = await import('$lib/project/model/blocks');
@@ -85,7 +87,7 @@ async function written(...blocks: Block[]) {
       .children.get(PROJECT)!
       .find((one) => one !== id)!;
   };
-  return { project, id, press };
+  return { project, id, view, press };
 }
 
 describe('a paragraph made an element', () => {
@@ -94,5 +96,38 @@ describe('a paragraph made an element', () => {
     const made = await press((state) => NodeSelection.create(state.doc, 9));
     const kinds = (of: string) => project.blocksOf(of).map((b) => b.kind);
     expect([kinds(id), kinds(made)]).toEqual([['paragraph'], ['figure']]);
+  });
+
+  it('takes along the comments on the words that go into its text', async () => {
+    const texts = ['One two three', 'Four five', 'Six seven'].map(para);
+    const { project, id, view, press } = await written(...texts);
+    const doc = view.state.doc;
+    const on = (from: number, to: number) => {
+      view.dispatch(view.state.tr.setSelection(TextSelection.create(doc, from, to)));
+      return project.comment(id, selectedPassage(view)!, 'Is it?')!;
+    };
+    // On *One*, on *three*, on *Four five*, on *seven*, and on the element itself.
+    const [first, third, whole, last] = [on(1, 4), on(9, 14), on(16, 25), on(31, 36)];
+    const itself = project.comment(id, null, 'All of it.')!;
+    // And one that begins in what stays: it goes with the rest of its words.
+    const across = on(1, 20);
+    // Two is selected, and becomes the name.
+    const made = await press((state) => TextSelection.create(state.doc, 5, 8));
+    expect(project.node(made)!.title).toBe('two');
+    const of = (thread: string) => {
+      const { element, passage } = project.comments.get(thread)!;
+      if (!passage) return [element === made, null];
+      const [from, to] = [passage.from, passage.to].map((place) =>
+        Y.createAbsolutePositionFromRelativePosition(Y.decodeRelativePosition(place), project.doc)!,
+      );
+      expect(passageGone(project.doc, passage)).toBe(false);
+      return [element === made, from.type.toString().slice(from.index, to.index)];
+    };
+    expect(of(first)).toEqual([false, 'One']);
+    expect(of(third)).toEqual([true, 'three']);
+    expect(of(whole)).toEqual([true, 'Four five']);
+    expect(of(last)).toEqual([true, 'seven']);
+    expect(of(itself)).toEqual([false, null]);
+    expect(of(across)[0]).toBe(true);
   });
 });

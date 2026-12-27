@@ -53,7 +53,7 @@
   import { associationMenu, linkHolderOf } from '$lib/project/associations';
   import { kindColour } from '$lib/project/model/kinds';
   import { endsWritten } from '$lib/project/model/changing/links';
-  import { holdsNothing } from '$lib/project/model/changing/texts';
+  import { holdsNothing, moveThreadsOfRest } from '$lib/project/model/changing/texts';
   import { moveSaidOfRest } from '$lib/project/model/things-said';
   import {
     elementMenu,
@@ -566,8 +566,11 @@
       if (name && title) prosemirrorToYXmlFragment(nameDoc(name), title);
       const target = body ? project.fragment(newId, 'body') : null;
       if (body && target) prosemirrorToYXmlFragment(body, target);
-      // What was adjusted in it on the pages goes with it.
-      if (body && target) moveSaidOfRest(project, id, newId);
+      // What was adjusted in it on the pages goes with it, and the comments on its words.
+      if (body && target) {
+        moveSaidOfRest(project, id, newId);
+        moveThreadsOfRest(project, id, newId);
+      }
       return newId;
     });
     if (made && heading.cutFrom < state.doc.content.size) {
