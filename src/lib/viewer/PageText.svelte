@@ -81,6 +81,8 @@
   .text {
     position: absolute;
     inset: 0;
+    /* What stands at the end of a line is outside the page, which is not to be scrolled to. */
+    overflow: clip;
     line-height: 1;
     font-family: var(--font-text);
     color: transparent;

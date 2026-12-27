@@ -103,6 +103,9 @@ try {
   }, 3000).catch(async () => app.exec('return location.hash'));
   check('the place names the file', placeNow.startsWith(`#/file/${pdfHash}`), placeNow);
   check('the document pane stays closed', !(await app.exists('[data-document-pane]')));
+  await app.waitFor('[data-page-text] br', 8000);
+  const wide = await app.exec(`const e = document.querySelector('[data-viewer-pages]'); return [e.scrollWidth, e.clientWidth];`);
+  check('the pages that fit the width are not scrolled sideways', wide[0] === wide[1], wide.join(' of '));
   await app.screenshot('file-view-1-pdf');
 
   // ---- turning and zooming, from the keys ----
