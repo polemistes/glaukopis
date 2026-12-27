@@ -78,4 +78,31 @@ describe('a note that is open', () => {
     const words = `So ${citationLabel(cited, 'normal', 'en')}`;
     expect([dom.textContent, text]).toEqual([words, words]);
   });
+
+  it.each([
+    ['a press elsewhere', () => document.body.dispatchEvent(new Event('pointerdown'))],
+    [
+      'Escape',
+      () =>
+        document
+          .querySelector('.note-panel .prose')!
+          .dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })),
+    ],
+  ])('is taken away again by %s where nothing was written in it, and else stays', (_by, leave) => {
+    view = editorOf(['text: See|']);
+    view.posAtCoords = () => null;
+    view.setProps({
+      nodeViews: { footnote: (node, v, getPos) => new FootnoteView(node, v, getPos) },
+    });
+    insertFootnote(view.state, view.dispatch);
+    leave();
+    expect(document.querySelector('.note-panel')).toBeNull();
+    expect(shapeOf(view)).toEqual(['text: See|']);
+    insertFootnote(view.state, view.dispatch);
+    const inner = viewsByDom.get(document.querySelector('.note-panel .prose')!)!;
+    inner.dispatch(inner.state.tr.insertText('x'));
+    leave();
+    expect(document.querySelector('.note-panel')).toBeNull();
+    expect(shapeOf(view)[0]).toContain('See[footnote]');
+  });
 });

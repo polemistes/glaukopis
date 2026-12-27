@@ -507,21 +507,27 @@ export class FootnoteView implements NodeView {
     if (this.#panel.contains(target) || this.dom.contains(target)) return;
     if (target.closest('.popover, .menu, dialog, .backdrop')) return;
     this.#close();
+    this.#keep();
   };
+
+  /** A note left empty was not wanted, and goes. Returns whether it is still there. */
+  #keep(): boolean {
+    const pos = this.#getPos();
+    if (pos === undefined) return false;
+    if (this.#node.content.size) return true;
+    const outer = this.#outer;
+    outer.dispatch(outer.state.tr.delete(pos, pos + this.#node.nodeSize));
+    return false;
+  }
 
   /** Closes the panel and puts the cursor after the note, where writing goes on. */
   #leave(focus = true) {
     const pos = this.#getPos();
     const outer = this.#outer;
     this.#close();
-    if (pos !== undefined) {
+    if (this.#keep() && pos !== undefined) {
       const after = Math.min(pos + this.#node.nodeSize, outer.state.doc.content.size);
-      // A note left empty was not wanted.
-      if (this.#node.content.size === 0) {
-        outer.dispatch(outer.state.tr.delete(pos, pos + this.#node.nodeSize));
-      } else {
-        outer.dispatch(outer.state.tr.setSelection(TextSelection.create(outer.state.doc, after)));
-      }
+      outer.dispatch(outer.state.tr.setSelection(TextSelection.create(outer.state.doc, after)));
     }
     if (focus) outer.focus();
   }
