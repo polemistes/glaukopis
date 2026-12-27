@@ -259,11 +259,88 @@ const DEEPEST: usize = 64;
 
 /// Raw to text.
 pub fn decode(raw: &str) -> String {
-    decode_at(raw, 0)
+    let text = decode_at(raw, 0);
+    if text.contains([MATHS, '$']) { with_dollars(&text) } else { text }
+}
+
+/// Stands for the sign that begins and that ends mathematics in a value of a file while it is read. No text has it.
+const MATHS: char = '\u{fdd0}';
+
+/// Where the mathematics ends that a dollar sign of a text begins, or nothing where the sign is one as any other: what
+/// is typed is in no file yet, where every one of them begins or ends a formula. As Pandoc has it in its own notation,
+/// nothing blank stands within the two signs beside them, and they are not those of two prices, `$5-$10`. A sign in
+/// the middle of a word begins only what can be nothing else, as in `H$_2$O`.
+fn mathematics(text: &[char], at: usize) -> Option<usize> {
+    let first = *text.get(at + 1)?;
+    let within_a_word = at > 0 && text[at - 1].is_alphanumeric() && first.is_alphanumeric();
+    if first.is_whitespace() || first == '$' || within_a_word {
+        return None;
+    }
+    let (mut n, mut depth) = (at + 1, 0usize);
+    while let Some(&c) = text.get(n) {
+        match c {
+            '\\' => n += 1,
+            '{' => depth += 1,
+            '}' => depth = depth.checked_sub(1)?,
+            '$' if depth == 0 => {
+                let price = first.is_ascii_digit() && text.get(n + 1).is_some_and(char::is_ascii_digit);
+                return (!text[n - 1].is_whitespace() && !price).then_some(n);
+            }
+            _ => {}
+        }
+        n += 1;
+    }
+    None
+}
+
+/// The mathematics of a text, from the one sign to the other.
+fn formulas(text: &[char]) -> Vec<(usize, usize)> {
+    let (mut out, mut n) = (Vec::new(), 0);
+    while let Some(&c) = text.get(n) {
+        let end = if c == '$' { mathematics(text, n) } else { None };
+        out.extend(end.map(|end| (n, end)));
+        n = if c == '\\' { n + 2 } else { end.unwrap_or(n) + 1 };
+    }
+    out
+}
+
+/// A text as it is read, whose mathematics stands between two [`MATHS`]: with dollar signs, each as it was typed. Where
+/// they would be taken for something else than they are, those that are no mathematics keep their backslash, and what
+/// is mathematics stands in braces.
+fn with_dollars(text: &str) -> String {
+    let mut typed = Vec::new();
+    let mut maths = Vec::new();
+    let mut chars = text.chars().peekable();
+    while let Some(c) = chars.next() {
+        match c {
+            '\\' if chars.peek() == Some(&'$') => {}
+            '\\' => typed.extend([Some(c), chars.next()].into_iter().flatten()),
+            MATHS => {
+                maths.push(typed.len());
+                typed.push('$');
+            }
+            _ => typed.push(c),
+        }
+    }
+    if formulas(&typed).into_iter().flat_map(|(from, to)| [from, to]).eq(maths) {
+        return typed.into_iter().collect();
+    }
+    let mut out = String::with_capacity(text.len());
+    for (n, part) in text.split(MATHS).enumerate() {
+        let formula = part.trim();
+        if n % 2 == 0 {
+            out.push_str(part);
+        } else if formula.starts_with(['\\', '^', '_', '{']) {
+            out.push_str(&format!("${formula}$"));
+        } else {
+            out.push_str(&format!("${{{formula}}}$"));
+        }
+    }
+    out
 }
 
 fn decode_at(raw: &str, depth: usize) -> String {
-    if !raw.contains(['\\', '{', '~', '-', '`', '\'']) {
+    if !raw.contains(['\\', '{', '~', '-', '`', '\'', '$']) {
         return raw.nfc().collect();
     }
     let mut cur = Cursor::new(raw);
@@ -314,18 +391,20 @@ fn decode_at(raw: &str, depth: usize) -> String {
                 out.push('}');
             }
             '$' => {
-                // Mathematics is left as it is.
-                out.push('$');
+                // Mathematics is left as it is. A sign that nothing ends is one as any other.
                 cur.pos += 1;
-                while let Some(m) = cur.next() {
-                    out.push(m);
-                    if m == '\\' {
-                        if let Some(e) = cur.next() {
-                            out.push(e);
-                        }
-                    } else if m == '$' {
-                        break;
-                    }
+                let from = cur.pos;
+                let mut end = from;
+                while cur.chars.get(end).is_some_and(|m| *m != '$') {
+                    end += if cur.chars[end] == '\\' { 2 } else { 1 };
+                }
+                if end < cur.chars.len() {
+                    out.push(MATHS);
+                    out.extend(&cur.chars[from..end]);
+                    out.push(MATHS);
+                    cur.pos = end + 1;
+                } else {
+                    out.push_str("\\$");
                 }
             }
             '~' => {
@@ -368,32 +447,34 @@ fn decode_at(raw: &str, depth: usize) -> String {
 }
 
 /// Text to raw: what is written to a `.bib` file. What the text says is read
-/// back as it was: a tilde, which is a hard space in TeX, by its name, and two
+/// back as it was: a tilde, which is a hard space in TeX, by its name, two
 /// hyphens or two quotation marks side by side, which are one sign there, with
-/// an empty group between them. Between two pages, two hyphens are a dash.
+/// an empty group between them, and a dollar sign that begins no mathematics
+/// (`mathematics`) with a backslash. Between two pages, two hyphens are a dash.
 pub fn encode(text: &str, range_field: bool) -> String {
     let mut out = String::with_capacity(text.len() + 8);
-    let mut chars = text.chars().peekable();
-    let mut in_math = false;
-    while let Some(c) = chars.next() {
+    let all: Vec<char> = if text.contains('$') { text.chars().collect() } else { Vec::new() };
+    let mut formulas = formulas(&all).into_iter().peekable();
+    let mut chars = text.chars().enumerate().peekable();
+    while let Some((at, c)) = chars.next() {
+        formulas.next_if(|(_, to)| *to < at);
+        let formula = formulas.peek().filter(|(from, _)| *from <= at);
+        let in_math = formula.is_some();
         match c {
             '\\' => {
                 out.push('\\');
-                if let Some(next) = chars.next() {
+                if let Some((_, next)) = chars.next() {
                     out.push(next);
                 }
             }
-            '$' => {
-                in_math = !in_math;
-                out.push('$');
-            }
+            '$' if !in_math => out.push_str("\\$"),
             '&' | '%' | '#' | '_' if !in_math => {
                 out.push('\\');
                 out.push(c);
             }
             '–' if range_field => out.push_str("--"),
             '~' if !in_math => out.push_str("\\textasciitilde{}"),
-            '-' | '`' | '\'' if !in_math && !range_field && chars.peek() == Some(&c) => {
+            '-' | '`' | '\'' if !in_math && !range_field && chars.peek().is_some_and(|(_, next)| *next == c) => {
                 out.push(c);
                 out.push_str("{}");
             }
@@ -509,6 +590,8 @@ pub fn plain(text: &str) -> String {
 /// value of thousands of braces does not run the stack out.
 fn plain_into(cur: &mut Cursor, out: &mut String, depth: usize) {
     let mut flat = 0usize;
+    // Where the mathematics ends that we are in.
+    let mut formula = None;
     while let Some(c) = cur.peek() {
         match c {
             '\\' => {
@@ -586,6 +669,12 @@ fn plain_into(cur: &mut Cursor, out: &mut String, depth: usize) {
                 }
             }
             '$' => {
+                if formula != Some(cur.pos) {
+                    formula = mathematics(&cur.chars, cur.pos);
+                    if formula.is_none() {
+                        out.push(c);
+                    }
+                }
                 cur.pos += 1;
             }
             _ => {
@@ -687,6 +776,16 @@ mod tests {
             assert_eq!(decode(&encode(text, false)), text, "{text}");
         }
         // Signs that are others in TeX: a hard space, dashes and quotation marks.
+        for text in [
+            "From $5 to $10",
+            "$5-$10, or US$5 and a $x_1$ & $\\alpha$-decay",
+            "A$AP, Ke$ha & 5$",
+            "La$_2$CuO$_4$, and $n$-grams for 5 $",
+            "{$5} or {$x$ and 10$}",
+            "$",
+        ] {
+            assert_eq!(decode(&encode(text, false)), text);
+        }
         for text in ["~40 of 100", "about ~ 40", "~", "a -- b --- c ---- d", "--", "5'' and ``so''", "$x~y$ -- ~"] {
             assert_eq!(decode(&encode(text, false)), text, "{text}");
         }
@@ -736,6 +835,7 @@ mod tests {
         assert_eq!(plain(r#"On \mkbibquote{Wrath} in Homer"#), "On “Wrath” in Homer");
         assert_eq!(plain(r#"\textsc{nasa} report"#), "nasa report");
         assert_eq!(plain(r#"$\alpha$-decay"#), "α-decay");
+        assert_eq!(plain("From $5 to $10, {A$AP} and \\$3"), "From $5 to $10, A$AP and $3");
     }
 
     #[test]
