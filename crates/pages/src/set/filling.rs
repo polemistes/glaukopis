@@ -522,7 +522,6 @@ impl Maker<'_> {
         let for_notes = sheet.boxes.iter().position(|b| b.of.carries == Carries::Notes);
         let beside_lines = for_notes.is_some_and(|n| sheet.boxes[n].of.by == By::Line);
         self.notes_apart.set(for_notes.is_some() && !beside_lines);
-        self.owed_by.borrow_mut().clear();
         let stays = for_notes.map(|n| &sheet.boxes[n]).filter(|there| there.stays()).map(|there| there.of.pad());
         let mut high = stays.map_or(0.0, |pad| pad.top + pad.foot);
         let (mut boxes, mut left_over, mut next);
@@ -1061,7 +1060,9 @@ impl Maker<'_> {
             let mut begun: Vec<usize> = Vec::new();
             // How many lines of each text stand on the page already, where they are counted.
             let mut lines: HashMap<usize, usize> = HashMap::new();
+            self.owed_by.borrow_mut().clear();
             for (turn, &n) in carriers.iter().enumerate() {
+                self.filling.set(n);
                 let of = &sheet.boxes[n].of;
                 let mut mine = Vec::new();
                 if sheet.boxes[n].same.is_some() {
@@ -1091,7 +1092,6 @@ impl Maker<'_> {
                 let pass = begun.contains(&item);
                 let of_text = self.flow.carried_by(item).filter(|_| self.flow.lines_counted(item).is_some());
                 let before = of_text.map(|of| lines.get(&of).copied().unwrap_or(0));
-                self.filling.set(n);
                 let how = Pouring { on: later, pass, lines: before, apart: [0.0; 2] };
                 let (filled, rest) = self.carried_onward(sheet, &sheet.boxes[n], &mine, how, &away, here);
                 if let Some(of) = of_text {

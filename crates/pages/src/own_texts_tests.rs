@@ -550,20 +550,32 @@ fn the_notes_of_a_text_in_a_box_stand_in_the_box_for_notes_after_those_of_the_te
     let mut d = leveled(json!({"foot": 60}));
     crate::read::reading_tests::over(&mut d, json!({"pages": {"text": {"boxes": {"notes": notes}}}}));
     let book = book(&three(), &d);
-    let on = |name: &str| {
-        let things =
-            pieces(&book.pages[0]).filter(|(of, _)| &*of.name == name).flat_map(|(_, piece)| &piece.filled.things);
-        let notes = things.filter(|put| matches!((&put.what, put.of), (Stands::Line(_), Of::Note { .. })));
-        notes
-            .map(|put| book.flow.read.items[put.of.item()].place.element.as_deref().unwrap().to_owned())
-            .collect::<Vec<_>>()
-    };
+    let on = |name: &str| noted_in(&book, name);
     assert_eq!(on("notes"), ["a", "d", "e", "b", "c"]);
     assert!(on("small").is_empty() && on("text").is_empty());
     // Where the page has none, they stand in the box of the text that calls them.
     let without = self::book(&three(), &leveled(json!({})));
     let small = pieces(&without.pages[0]).filter(|(of, _)| &*of.name == "small").flat_map(|(_, p)| &p.filled.things);
     assert_eq!(small.filter(|put| matches!(put.of, Of::Note { .. }) && matches!(put.what, Stands::Line(_))).count(), 2);
+}
+
+/// Which elements the notes in each box of the first page are of, as they come there.
+fn noted_in(book: &Book, name: &str) -> Vec<String> {
+    let things = pieces(&book.pages[0]).filter(|(of, _)| &*of.name == name).flat_map(|(_, piece)| &piece.filled.things);
+    let notes = things.filter(|put| matches!((&put.what, put.of), (Stands::Line(_), Of::Note { .. })));
+    let of = |put: &crate::set::flow::Put| book.flow.read.items[put.of.item()].place.element.as_deref().unwrap();
+    notes.map(|put| of(put).to_owned()).collect()
+}
+
+#[test]
+fn the_notes_of_a_text_in_a_box_are_printed_though_a_header_is_filled_after_it() {
+    // The text goes round both, so that they are filled among the others: the text box first, as it lies in front.
+    let notes = json!({"carries": "notes", "foot": 0, "away": 8});
+    let header = element("head", json!({"top": -30, "same": true, "away": 8, "order": 0}));
+    let mut d = leveled(json!({"foot": 60, "away": 8, "order": 1}));
+    crate::read::reading_tests::over(&mut d, json!({"pages": {"text": {"boxes": {"notes": notes, "head": header}}}}));
+    let all = Document { boxed: vec![head(vec![text("On every page")])], ..three() };
+    assert_eq!(noted_in(&book(&all, &d), "notes"), ["a", "d", "e", "b", "c"]);
 }
 
 #[test]
