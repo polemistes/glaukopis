@@ -473,7 +473,8 @@ try {
     (await takenNow(app)) &&
     (await app.exec(`return Number(document.querySelector('[data-layers]').dataset.layers)`));
   check('one that was drawn follows the text', (await stands()) === 'text');
-  await remade(app, () => stand('page'));
+  // The page looks as it did, with the text of the boxes before it going on in this one: no picture of it is made anew.
+  await stand('page');
   await until('the page laid by hand', async () => (await pages('laid()'))[on - 1]?.own);
   check(
     'Always this page: the page is laid by hand, and its design says the box',
@@ -481,14 +482,19 @@ try {
       (await boxOf(on, three[2].name)),
   );
   await until('the box taken still', async () => (await stands()) === 'page');
-  await remade(app, () => stand('text'));
-  check(
-    'Follows the text: it is as it was drawn again',
+  await stand('text');
+  await until('the box drawn again', async () =>
     (await pages('drawn()')).some((one) => one.box === three[2].name),
   );
+  check(
+    'Follows the text: it is as it was drawn again',
+    (await stands()) === 'text' && !!(await boxOf(on, three[2].name)),
+  );
   // The page is one of those that repeat again.
-  await undo();
-  await undo();
+  await app.keys(['Control', 'z']);
+  await until('the page that has the box itself', async () => !(await pages('drawn()')).some((one) => one.box === three[2].name));
+  await app.keys(['Control', 'z']);
+  await until('the page as the others', async () => !(await pages('laid()'))[on - 1]?.own);
 
   // ==== a mark that every page has ====
   await letGo(app).catch(() => {});
