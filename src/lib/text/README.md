@@ -29,6 +29,8 @@ sides show it.
 - WebKit gives the same HTML back with the marks of the last time on it: marks are taken off before
   new ones are put.
 - The keys are the same as in the diagram.
+- What scrolls the text has the focus as it is shown and after Escape, without a cursor; F6 and Enter put the cursor
+  in (`enter`).
 
 ## Tests
 
