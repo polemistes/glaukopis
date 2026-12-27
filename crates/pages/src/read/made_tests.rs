@@ -5,6 +5,7 @@ use super::fields::Late;
 use super::reading::*;
 use super::reading_tests::{IN_PARTS, in_parts, printed, read_in, tree};
 use super::ready::{Ready, To};
+use super::settings::Begins;
 use crate::page_tests::made_of;
 use crate::set::flow_tests::{look_at, prose, small, with};
 use crate::tell::in_files::Byline;
@@ -805,6 +806,30 @@ fn the_authors_of_a_chapter_stand_where_its_level_puts_them() {
 
     let over = self::read(&doc, &design("over".into()));
     assert_eq!(own(&over, "One"), ["byline| Ann Owl", "name| One", "text| Text 0."]);
+    // Where a chapter begins on a new page, the first of it does, and what stands after that on the same: its name,
+    // or the authors that stand over it.
+    for (at, first) in [("over", 0), ("under", 1)] {
+        let mut design = design(at.into());
+        design.uses.insert("chapter".into(), serde_json::from_value(json!({"begins": "page"})).unwrap());
+        let read = self::read(&doc, &design);
+        let begins = |element: &str| {
+            let of = read.items.iter().filter(|item| item.place.element.as_deref() == Some(element));
+            of.map(|item| ready(item).look.begins).collect::<Vec<_>>()
+        };
+        assert_eq!(begins("One"), [Begins::Page, Begins::Text, Begins::Text], "{at}");
+        assert_eq!(begins("Two"), [Begins::Page, Begins::Text], "{at}");
+        // Each stands with the name on its page, and those that have no pages of ours are told where that begins.
+        let (_, pages) = made_of(read.clone(), &design);
+        for id in ["One", "Four"] {
+            let of = |n: &usize| read.items[*n].place.element.as_deref() == Some(id);
+            let items: Vec<usize> = (0..read.items.len()).filter(of).collect();
+            let on = |item: usize| pages.iter().position(|page| page.has(item, 0)).unwrap();
+            assert!(items.iter().all(|&item| on(item) == on(items[first])), "{at}: {id}");
+        }
+        let (told, _) = crate::tell::in_files::told(&doc, &design, &Default::default());
+        let one = told.iter().find(|of| of.element.as_deref() == Some("One")).unwrap();
+        assert_eq!(one.begins, Some(Begins::Page), "{at}");
+    }
     for nowhere in [design("nowhere".into()), design(Value::Null), Design::plain()] {
         let read = self::read(&doc, &nowhere);
         assert!(read.items.iter().all(|item| item.kind != "authors"));

@@ -59,7 +59,7 @@ const BESIDE_TEXT: f64 = 0.45;
 
 /// What is laid under what is said by hand of a name: where an element begins
 /// is said by its level alone (`uses/<id>/begins`), and never by the style of its name.
-fn name_begins(begins: Begins) -> Said {
+pub(super) fn name_begins(begins: Begins) -> Said {
     let begins = serde_json::to_value(begins).unwrap_or_else(|_| "text".into());
     Said::from_iter([("begins".to_owned(), begins)])
 }
@@ -889,8 +889,8 @@ pub(super) struct Reader<'a> {
     pub(super) ends: Rc<[(End, Option<usize>)]>,
     /// How the number of the name that is read now stands to it, where its level says.
     together: Option<Together>,
-    /// Where the name that is read now begins.
-    begins: Begins,
+    /// Where the first of an element begins that is read now, its name or the authors over that.
+    pub(super) begins: Begins,
     /// The room before an element whose name is not printed, until something has come of it, and the text it is of.
     room: Option<(Lane, f64)>,
     /// The same for what is read now, which is the first that comes of it.
@@ -1507,7 +1507,9 @@ impl<'a> Reader<'a> {
             let begins = pages.begins.unwrap_or_default().max(Begins::Page);
             items.push(self.item(place.clone(), "opening".into(), What::Opening(begins)));
         }
-        // The authors that stand over its name are the first of it.
+        // Where it has no pages of its own, the first of it begins where its level says: its name, or the authors that
+        // stand over that.
+        self.begins = here.begins.filter(|_| here.pages.is_none()).unwrap_or_default();
         self.authors(n, AuthorsAt::Over, &place, &mut items);
         let said = self.design.part(stretch.names());
         // Each by itself, the number stands in a box of its own on the first page of the element, where that has one,
@@ -1537,10 +1539,8 @@ impl<'a> Reader<'a> {
                 // How the number stands to the name is said of its level; each by itself stands over it where the
                 // first page of the element has no box for the number.
                 reader.together = Some(if together == Together::Apart { Together::Over } else { together });
-                // Where it has no pages of its own, its name begins where its level says.
-                reader.begins = here.begins.filter(|_| here.pages.is_none()).unwrap_or_default();
                 let text = reader.paragraph(&place, stands, heading, number.as_ref(), None, false);
-                (reader.together, reader.begins) = (None, Begins::Text);
+                reader.together = None;
                 let at_depth = reader.design.at_depth(&style, depth);
                 text.map(|text| Item { style: at_depth, opens: true, ..reader.item(place, style, What::Text(text)) })
             };
@@ -1552,6 +1552,7 @@ impl<'a> Reader<'a> {
             items.extend(read);
             self.over = None;
         }
+        self.begins = Begins::Text;
         self.authors(n, AuthorsAt::Under, &place, &mut items);
         if !headed && !items.iter().any(|item| item.kind == AUTHORS) {
             let own = said.room.filter(|room| *room > 0.0);

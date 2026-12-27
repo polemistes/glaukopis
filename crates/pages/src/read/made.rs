@@ -36,9 +36,9 @@ use super::design::{AuthorsAt, AuthorsIn, BYLINE, Contents, ENTRY_AUTHORS, Lists
 use super::fields::Late;
 use super::letters;
 use super::order::Stretch;
-use super::reading::{Here, Item, Place, Reader, Stands, Step, Text, Under, What};
+use super::reading::{Here, Item, Place, Reader, Stands, Step, Text, Under, What, name_begins};
 use super::ready::{Came, Ready, THING, To};
-use super::settings::{Look, Said, key_of};
+use super::settings::{Begins, Look, Said, key_of};
 use super::sheet::Carries;
 use glaukopis_document::kinds::{OwnKind, facts};
 use glaukopis_document::{
@@ -633,7 +633,12 @@ impl<'a> Reader<'a> {
         }
         // A line of a title block under a chapter's name can look otherwise than those of the document's own title page.
         let after = self.after(style, items.last().or_else(|| self.before()));
-        let under = self.under(Stands::after(style, &after));
+        let mut under = self.under(Stands::after(style, &after));
+        // What stands over a name begins where that would, and the name after it.
+        let begins = std::mem::take(&mut self.begins);
+        if begins != Begins::Text {
+            under = self.laid(&under, &[&name_begins(begins)]);
+        }
         let mut ready = Ready::new(under.look.clone());
         let sign = self.worded(&mut ready, &under, style, &Sign::words(&under.look.sign, self.language));
         self.words(&mut ready, words.trim(), &under.look, &mut Here::made(place));
