@@ -584,10 +584,10 @@ try {
     await quietly(Key.Control, 'c');
     await keys(Key.Control, 'v');
     check(
-      `the ${is} is put there again, in a box of its own${caption ? ' with its caption' : ''}`,
+      `the ${is} is put there again, in the text after itself${caption ? ', with its caption' : ''}`,
       (await count(kind)) === n + 1 &&
         (!caption || (await has(caption)) === m + 1) &&
-        (await takenNow(app))?.is === 'box',
+        (await takenNow(app))?.is === of,
       `${await count(kind)}`,
     );
     await app.screenshot(`alike-${is}-copied.png`);

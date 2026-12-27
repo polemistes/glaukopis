@@ -1442,6 +1442,7 @@ describe('the panel beside the pages', () => {
     it('is all that a thing has, and what cannot be done now is grey', async () => {
       const { target } = await taken();
       expect(actions(target)).toEqual([
+        ['paste', false],
         ['field', false],
         ['tie', false],
         ['untie', false],

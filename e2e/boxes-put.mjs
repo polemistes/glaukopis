@@ -12,7 +12,7 @@
 import { copyFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { App, root, sleep } from './harness.mjs';
+import { App, Key, root, sleep } from './harness.mjs';
 import { broughtIn, click, drawn, letGo, maps, pointer, remade, takenNow, until, wordAt, writeAt } from './on-pages.mjs';
 
 const checks = [];
@@ -28,6 +28,8 @@ let sea = '---\ntitle: The Sea\n---\n\n';
 for (const [n, name] of ['Tides', 'Winds', 'Shores'].entries())
   sea += `# ${name}\n\n${Array.from({ length: 6 }, (_, p) => `Para${n}x${p} ${prose(n + p)}.\n\n`).join('')}`;
 writeFileSync(join(desk, 'sea.md'), sea);
+const chapter = (n) => `# Part ${n}\n\n${Array.from({ length: 30 }, (_, p) => `${prose(n + p)}.\n\n`).join('')}`;
+writeFileSync(join(desk, 'long.md'), `---\ntitle: The Long Sea\n---\n\n${Array.from({ length: 30 }, (_, n) => chapter(n)).join('')}`);
 const files = ['Harbour.jpg', 'Beach.svg'].map((name) => join(desk, name));
 copyFileSync(join(root, 'e2e/fixtures/photograph.jpg'), files[0]);
 writeFileSync(files[1], '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="90"><rect width="120" height="90" fill="#d9b382"/></svg>');
@@ -195,7 +197,7 @@ try {
   check('pasted with a page selected it has a box of its own', (await drawnNow()).length === 1 && (await inBoxes()).join() === 'Harbour', JSON.stringify([await drawnNow(), await inBoxes()]));
   await shot('pasted');
   await paste();
-  const two = await Promise.all((await drawnNow()).map((other) => boxOf(1, other.box)));
+  const two = (await Promise.all((await drawnNow()).map((other) => boxOf(1, other.box)))).sort((a, b) => a.x - b.x);
   check('pasted again it is there once more, a little aside', two.length === 2 && two[1].x > two[0].x + 5 && two[1].y > two[0].y + 5, JSON.stringify(two.map(({ x, y }) => [x, y])));
   await undo();
   await undo();
@@ -350,7 +352,7 @@ try {
   // ==== a line of Layers (64) ====
 
   await letGo(app);
-  for (let i = 0; i < 5; i++) await app.keys(['Control', '+']);
+  for (let i = 0; i < 14; i++) await app.keys(['Control', '+']);
   await app.exec(`document.querySelector('.pages-view .scroller').scrollTop = 0`);
   await sleep(300);
   await drawn(app);
@@ -368,6 +370,171 @@ try {
   await sleep(300);
   check('a line of Layers that is pressed brings its box into view', outOfView && (await isSeen()), JSON.stringify([outOfView, await isSeen()]));
   await shot('layers');
+
+  // ==== Enter puts what is chosen in Add in the middle (78), and Alt lets go of all that takes hold (80) ====
+
+  await letGo(app);
+  await app.keys(['Control', '0']);
+  await sleep(400);
+  await drawn(app);
+  const names = async () => (await drawnNow()).map((one) => one.box);
+  const were = await names();
+  await choose('Shape');
+  await remade(app, () => app.press('Enter'));
+  const [put] = (await names()).filter((name) => !were.includes(name));
+  const shape = put && (await boxOf(1, put));
+  const middleSeen = await app.exec(
+    `const s = document.querySelector('.pages-view .scroller').getBoundingClientRect(), p = document.querySelector('[data-page="1"]').getBoundingClientRect();
+     const size = window.__glaukopisPages.sizes()[0], scale = p.height / size[1];
+     return { x: size[0] / 2, y: ((Math.max(p.top, s.top) + Math.min(p.bottom, s.bottom)) / 2 - p.top) / scale };`,
+  );
+  check(
+    'Enter after Add › Shape puts one in the middle of what is seen of the page, half as wide as the text',
+    shape && near(shape.x + shape.width / 2, middleSeen.x, 3) && near(shape.y + shape.height / 2, middleSeen.y, 3) && near(shape.width, text.width / 2),
+    JSON.stringify([shape && [shape.x, shape.y, shape.width, shape.height], middleSeen]),
+  );
+  await until('it to be selected', async () => (await takenNow(app))?.is === 'box');
+  await shot('by-enter');
+
+  /** The box that was put there dragged so that its left side comes so near the left margin, with a key held. */
+  const nearMargin = async (key) => {
+    const box = await boxOf(1, put);
+    const from = await at(1, box.x + box.width / 2, box.y + box.height / 2);
+    const to = await at(1, text.x + 3 + box.width / 2, box.y + box.height / 2 + 60);
+    const hold = (type) => app.cmd('POST', '/actions', { actions: [{ type: 'key', id: 'held', actions: [{ type, value: key }] }] });
+    if (key) await hold('keyDown');
+    await press(from, to);
+    const lines = await app.exec(`return document.querySelectorAll('[data-held-x], [data-held-y]').length`);
+    await shot(key ? 'free' : 'held');
+    await remade(app, () => pointer(app, [{ type: 'pointerUp', button: 0 }]));
+    if (key) await hold('keyUp');
+    await app.cmd('DELETE', '/actions');
+    return { x: (await boxOf(1, put)).x, lines };
+  };
+  let far = await nearMargin();
+  check('dragged near the margin it takes hold of that', near(far.x, text.x, 0.1) && far.lines > 0, JSON.stringify([far, text.x]));
+  await undo();
+  far = await nearMargin(Key.Alt);
+  check('and with Alt held it does not', near(far.x, text.x + 3, 1) && !near(far.x, text.x, 0.5) && far.lines === 0, JSON.stringify([far, text.x]));
+  await undo();
+  await undo();
+
+  // ==== the margins at a fold (65) ====
+
+  await remade(app, () => app.exec(`window.__glaukopisPages.design({ 'pages/text/panels': [300, 295], 'pages/text/fold': 30 })`));
+  map = await mapOf(1);
+  check('a folded page tells of the margins at its folds', map.foldMargins?.length === 2 && near(map.foldMargins[0], map.foldMargins[1] - 60, 0.1), JSON.stringify(map.foldMargins));
+  await letGo(app);
+  await choose('Text box');
+  const [before_] = map.foldMargins;
+  await press(await at(1, before_ - 120, 300), await at(1, before_ + 3, 380));
+  check('what is drawn takes hold of them', (await app.exec(`return document.querySelectorAll('[data-held-x]').length`)) > 0);
+  await shot('at-a-fold');
+  await remade(app, release);
+  const last2 = (await names()).at(-1);
+  const folded = (await mapOf(1)).boxes.find((box) => box.drawn && box.y > 290 && near(box.y, 300, 3));
+  check('and its side stands there', folded && near(folded.x + folded.width, before_, 0.1), JSON.stringify([last2, folded && [folded.x, folded.width], before_]));
+  await letGo(app);
+  await undo();
+  await undo();
+
+  // ==== a page added while an empty one is in view (65), and all pages (67, 78) ====
+
+  await remade(app, () => app.exec(`window.__glaukopisPages.design({ 'uses/level-2/begins': 'right' })`));
+  const laidNow = () => app.exec(`return window.__glaukopisPages.laid().map((one) => !!one)`);
+  const goTo = async (n) => {
+    await app.exec(
+      `const f = document.querySelector('[data-pages-tools] input'); f.focus(); f.value = arguments[0];
+       f.dispatchEvent(new Event('input', { bubbles: true })); f.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));`,
+      String(n),
+    );
+    await sleep(500);
+    await drawn(app);
+  };
+  const all2 = await laidNow();
+  const empty = all2.indexOf(false) + 1;
+  check('there is a page that is left empty before a chapter', empty > 1, JSON.stringify(all2));
+  await letGo(app);
+  await goTo(empty);
+  await click(app, await at(empty, 30, 300));
+  await until('the empty page to be selected', async () => (await takenNow(app))?.is === 'page');
+  check('Add page can be done with it', await app.panel.can('add'));
+  await remade(app, async () => {
+    await app.panel.do('add');
+    await sleep(200);
+    if (await app.exists('.menu')) await app.clickText('.menu [role^="menuitem"]', 'After this page');
+  });
+  const more = await laidNow();
+  check('and the new page stands where the empty one stood', more[empty - 1] === true, JSON.stringify(more));
+  await shot('after-an-empty-page');
+  await undo();
+
+  await letGo(app);
+  await app.keys(['Control', 'Shift', 'a']);
+  await app.waitFor('[data-all-pages]');
+  await sleep(500);
+  const markedNow = () => app.exec(`return window.__glaukopisAllPages.marked()`);
+  const first = await markedNow();
+  await app.press('ArrowRight');
+  await sleep(150);
+  const second = await markedNow();
+  const focused = await app.exec(`return document.activeElement?.closest('[data-all-page]')?.dataset.allPage`);
+  check('in All pages an arrow goes to the next page, which has the keys', second === first + 1 && Number(focused) === second, JSON.stringify([first, second, focused]));
+  await app.press('ArrowLeft');
+  await sleep(150);
+  check('and back', (await markedNow()) === first);
+  await shot('all-pages');
+  // Two pages of one's own, of which the first is moved past the second.
+  const own = async () => (await app.exec(`return window.__glaukopisPages.laid().map((one) => !!one?.own)`)).flatMap((is, i) => (is ? [i + 1] : []));
+  const designs = async () => (await maps(app, await own())).map((map) => map.design);
+  for (let i = 0; i < 2; i++)
+    await remade(app, () => app.exec(`return window.__glaukopisPages.lay(3, { do: 'after', id: arguments[0] })`, `mine${i}`));
+  const [mine, order] = [await own(), await designs()];
+  const reached = async (n) => {
+    for (let i = 0; i < 20 && (await markedNow()) !== n; i++) {
+      await app.press((await markedNow()) < n ? 'ArrowRight' : 'ArrowLeft');
+      await sleep(80);
+    }
+  };
+  await reached(mine[0]);
+  await remade(app, () => app.keys([Key.Alt, Key.ArrowRight]));
+  check(
+    'Alt with an arrow moves the page there, which has the keys still',
+    mine.length === 2 && (await designs()).join() === [...order].reverse().join() && (await markedNow()) === mine[1],
+    JSON.stringify([mine, order, await designs(), await markedNow()]),
+  );
+  await undo();
+  check('one undo has it where it was', (await designs()).join() === order.join());
+
+  // Of a long document the page in the middle stays there as the window is made narrower and wider again.
+  await app.home();
+  await broughtIn(app, 'The Long Sea', join(desk, 'long.md'));
+  await app.keys(['Control', 'Shift', 'a']);
+  await app.waitFor('[data-all-pages]');
+  await sleep(500);
+  const inMiddle = () =>
+    app.exec(
+      `const s = document.querySelector('[data-all-scroller]').getBoundingClientRect(), y = s.top + s.height / 2;
+       const off = (p) => { const b = p.getBoundingClientRect(); return Math.abs(b.top + b.height / 2 - y); };
+       const all = [...document.querySelectorAll('[data-all-page]')].map((p) => [Number(p.dataset.allPage), off(p)]);
+       const least = Math.min(...all.map(([, so]) => so));
+       return all.filter(([, so]) => so < least + 2).map(([n]) => n);`,
+    );
+  await app.exec(`const s = document.querySelector('[data-all-scroller]'); s.scrollTop = s.scrollHeight * 0.6;`);
+  await sleep(600);
+  const rowOf = await inMiddle();
+  const kept = [];
+  for (const width of [1100, 900, 1300]) {
+    await app.cmd('POST', '/window/rect', { width, height: 900 });
+    await sleep(700);
+    kept.push(await inMiddle());
+    if (width === 900) await shot('all-pages-narrow');
+  }
+  check(
+    'the page in the middle of All pages stays there as the window is made narrower and wider',
+    kept.every((row) => row.some((n) => rowOf.includes(n))) && kept.some((row) => row.length !== rowOf.length),
+    JSON.stringify([rowOf, kept]),
+  );
 
   const errors = await app.pageErrors();
   check('no errors in the page', !errors.length, errors.join(' | '));
