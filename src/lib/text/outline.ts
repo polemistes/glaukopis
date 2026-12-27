@@ -102,7 +102,7 @@ export function depthWanted(
  * no places for themselves; `above` is the place among them of the row
  * over the pointer's. `dragged` are the elements dragged where they are of
  * this project: they go under none of themselves, wherever in the project
- * they stand. Nothing where the place allows none.
+ * they stand, and nothing goes under a clone. Nothing where the place allows none.
  */
 export function outlinePlace(
   project: Project,
@@ -113,9 +113,10 @@ export function outlinePlace(
   dragged: string[] | null,
 ): DropChoice | null {
   const whole = project.tree();
-  const inside = (id: string) =>
-    !!dragged && dragged.some((d) => d === id || isAncestor(whole, d, id));
-  const choices = dropChoices(project.tree(at), rows[above], rows[above + 1] ?? null, inside);
+  const refuses = (id: string) =>
+    !!project.node(id)?.include ||
+    (!!dragged && dragged.some((d) => d === id || isAncestor(whole, d, id)));
+  const choices = dropChoices(project.tree(at), rows[above], rows[above + 1] ?? null, refuses);
   return choices.length ? nearestChoice(choices, wanted) : null;
 }
 

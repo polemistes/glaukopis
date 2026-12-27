@@ -1393,7 +1393,7 @@
    */
   function slotAt(event: DropEvent): DropSlot | null {
     if (!column) return null;
-    // Elements of this project are not put into themselves; snippets go anywhere.
+    // Elements of this project are not put into themselves, and nothing goes under a clone.
     const payload =
       event.payload.kind === 'elements' ? (event.payload.data as ElementsPayload) : null;
     const sections = [...column.querySelectorAll<HTMLElement>(':scope > [data-section]')];
@@ -1402,11 +1402,12 @@
     const above = placeAt(event.y, sections.length, (i) => sections[i].getBoundingClientRect());
     const a = sections[above].dataset.section!;
     const b = sections[above + 1]?.dataset.section ?? null;
-    const inside = (id: string) =>
-      !!payload &&
-      payload.project === project &&
-      payload.ids.some((d) => d === id || isAncestor(tree, d, id));
-    const choices = dropChoices(tree, a, b, inside);
+    const refuses = (id: string) =>
+      !!project.node(id)?.include ||
+      (!!payload &&
+        payload.project === project &&
+        payload.ids.some((d) => d === id || isAncestor(tree, d, id)));
+    const choices = dropChoices(tree, a, b, refuses);
     if (!choices.length) return null;
     const box = column.getBoundingClientRect();
     const chosen = nearestChoice(choices, depthAt(event.x, box.left + GUTTER));

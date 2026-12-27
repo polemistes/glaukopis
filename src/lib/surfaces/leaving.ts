@@ -14,7 +14,7 @@ import { makePortable, portable } from '$lib/projects/portable';
 import type { Project } from '$lib/project/model/project.svelte';
 import { topmost } from '$lib/project/model/tree';
 import { PROJECT } from '$lib/project/model/types';
-import { pickElement } from '$lib/project/picker.svelte';
+import { cloneRefuses, pickElement } from '$lib/project/picker.svelte';
 import { projects } from '$lib/projects/projects.svelte';
 import { router } from '$lib/state/router.svelte';
 import { notifyError, toasts } from '$lib/ui/toast.svelte';
@@ -91,6 +91,7 @@ export async function copyInto(
       const target = await pickElement(there.project, {
         title: t('project-pick-copy-title', { count: tops.length, name: nameOf(tops[0]) }),
         action: t('project-pick-copy'),
+        refuse: (id) => cloneRefuses(there.project, id),
         at: PROJECT,
       });
       if (!target || !there.project.node(target)) return 0;

@@ -67,7 +67,7 @@ import type { Project } from './model/project.svelte';
 import { PROJECT, STATUSES, type NodeRecord } from './model/types';
 import { subtree, topmost, type Tree } from './model/tree';
 import { elementFrom, saysWhence } from './from.svelte';
-import { carriedWithin, pickElement } from './picker.svelte';
+import { carriedWithin, cloneRefuses, pickElement } from './picker.svelte';
 import { sideApis } from '$lib/opened/side-api.svelte';
 import { sides } from '$lib/sides/sides.svelte';
 import { pictureItems } from '$lib/pictures/items';
@@ -160,7 +160,8 @@ export function indent(project: Project, tree: Tree, id: string): boolean {
   if (!parent) return false;
   const siblings = tree.children.get(parent) ?? [];
   const i = siblings.indexOf(id);
-  if (i <= 0) return false;
+  // Nothing goes under a clone.
+  if (i <= 0 || project.node(siblings[i - 1])?.include) return false;
   project.checkpoint();
   project.move([id], siblings[i - 1], undefined, { pos: null });
   project.checkpoint();
@@ -513,10 +514,11 @@ export function elementMenu(
   const movable = topmost(tree, ids).filter((id) => id !== PROJECT);
   const nodes = ids.map((id) => project.node(id)!).filter(Boolean);
   // The trees of the project, under its own element: those the elements
-  // can go to, which is every one but the one they stand in.
+  // can go to, which is every one but the one they stand in and the clones,
+  // which can have nothing under them.
   const holding = project.pathTo(first.id)[1];
   const trees = (tree.children.get(PROJECT) ?? []).filter(
-    (id) => id !== holding && !ids.includes(id),
+    (id) => id !== holding && !ids.includes(id) && !project.node(id)?.include,
   );
   const nameOf = (id: string) =>
     id === PROJECT ? project.name : project.node(id)?.title || t('project-untitled');
@@ -549,14 +551,14 @@ export function elementMenu(
     }
   };
 
-  // Any element of the project, chosen in its tree: not one carried, nor one under it.
+  // Any element of the project, chosen in its tree: not one carried, nor one under it, nor a clone.
   const chooseWhere = async (copy: boolean) => {
     const carried = carriedWithin(project.tree(), movable);
     const words = { count: movable.length, name: nameOf(movable[0]) };
     const target = await pickElement(project, {
       title: copy ? t('project-pick-copy-title', words) : t('project-pick-move-title', words),
       action: copy ? t('project-pick-copy') : t('project-pick-move'),
-      refuse: (id) => (carried.has(id) ? t('project-pick-itself') : null),
+      refuse: (id) => (carried.has(id) ? t('project-pick-itself') : cloneRefuses(project, id)),
       at: inView,
     });
     if (target) sendHere(target, copy);

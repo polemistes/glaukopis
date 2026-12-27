@@ -174,26 +174,27 @@ export interface DropChoice {
  * there; no `below` after the last) allows, from the deepest to the
  * shallowest: under the element above, after it, or after the one over
  * it at each depth out, as far out as beside the element below. Where
- * that is beside the element below, it is said to be before it. `inside`
- * says of an element that what is dragged would go into itself there.
+ * that is beside the element below, it is said to be before it. `refuses`
+ * says of an element that what is dragged cannot go under it: it would go
+ * into itself there, or the element is a clone.
  */
 export function dropChoices(
   tree: Tree,
   above: string,
   below: string | null,
-  inside: (id: string) => boolean,
+  refuses: (id: string) => boolean,
 ): DropChoice[] {
   const deepest = depthUnder(tree, above) + 1;
   const belowDepth = below ? depthUnder(tree, below) : null;
   const shallowest = belowDepth ?? 1;
   const choices: DropChoice[] = [];
-  if (!inside(above))
+  if (!refuses(above))
     choices.push({ depth: deepest, parent: above, index: 0, say: 'under', name: above });
   let x: string | undefined = above;
   for (let depth = deepest - 1; depth >= shallowest && x && x !== tree.root; depth--) {
     const parent = tree.parent.get(x);
     if (!parent) break;
-    if (!inside(parent)) {
+    if (!refuses(parent)) {
       const list = tree.children.get(parent) ?? [];
       const before = below !== null && belowDepth === depth ? below : null;
       choices.push({

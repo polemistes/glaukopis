@@ -96,4 +96,17 @@ describe('elements cut', () => {
     expect(cutElements(p, [PROJECT])).toBe(0);
     expect(clipboard.held).toBeNull();
   });
+
+  it('stay cut where they are pasted under a clone, which can have nothing under it', () => {
+    const p = new Project(null);
+    p.begin('Iliad');
+    const [a, one, clone] = ['Achilles', 'One', 'Clone'].map((title) =>
+      p.addChild(PROJECT, { title })!,
+    );
+    p.setInclude(clone, one);
+    cutElements(p, [a]);
+    expect(pasteElements(p, { under: clone })).toEqual([]);
+    expect(isCut(p, a)).toBe(true);
+    expect(pasteElements(p, { under: one })).toEqual([a]);
+  });
 });

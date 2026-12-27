@@ -4,6 +4,7 @@
  * for. Asked by `pickElement`, answered by a promise; the host in App shows it.
  */
 
+import { t } from '$lib/i18n';
 import { fold } from '$lib/search/matching';
 import type { Project } from './model/project.svelte';
 import { subtree, type Tree } from './model/tree';
@@ -107,6 +108,15 @@ export function findElements(
     for (let p = tree.parent.get(id) ?? null; p !== null; p = tree.parent.get(p) ?? null)
       path.unshift(nameOf(p));
     return { id, path };
+  });
+}
+
+/** Why nothing can be put under an element: it is a clone, which has nothing of its own. Null where something can. */
+export function cloneRefuses(project: Project, id: string): string | null {
+  const original = project.node(id)?.include;
+  if (!original) return null;
+  return t('project-clone-of', {
+    name: project.node(original)?.title || t('project-untitled'),
   });
 }
 

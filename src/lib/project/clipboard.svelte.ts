@@ -128,10 +128,12 @@ export function pastesUnderItself(project: Project, under: string): boolean {
  * Pastes what is held under the element given, at the end of what is under
  * it: at the position given, relative to that element, or placed
  * automatically. Within the project they came from as copies; in another,
- * or where they are gone, made anew.
+ * or where they are gone, made anew. Nothing goes under a clone: what was cut
+ * stays cut then.
  */
 export function pasteElements(project: Project, place: Place): string[] {
-  if (!canPaste(project) || !project.node(place.under)) return [];
+  const under = project.node(place.under);
+  if (!canPaste(project) || !under || under.include) return [];
   const held = clipboard.held!;
   if (held.cut) return pasteCut(held, project, place);
   if (!asCopies(held, project))

@@ -119,4 +119,14 @@ describe('elements dragged over the outline', () => {
     expect(outlinePlace(p, a, [a, a1], 1, 2, [a2])).toMatchObject({ parent: a1, index: 0 });
     expect(outlinePlace(p, a, [a, a1], 1, 1, [a2])).toMatchObject({ parent: a, index: 1 });
   });
+
+  it('go under no clone, which can have nothing under it', () => {
+    const { p, b, c } = book();
+    p.setInclude(c, b);
+    // As deep as under it, or not: after it.
+    for (const wanted of [1, 2])
+      expect(outlinePlace(p, PROJECT, [PROJECT, c], 1, wanted, [b])).toMatchObject({
+        ...{ parent: PROJECT, say: 'after', name: c },
+      });
+  });
 });

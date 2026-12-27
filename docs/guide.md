@@ -5408,7 +5408,7 @@ consumed by the writing:
   belongs. Enter the tree to work in it alone. **Choose where…**, first in
   both, shows the whole tree, with a field that finds an element by its
   name, so that the elements can be put under any element of the document;
-  what cannot take them, they themselves and what is under them, is grey.
+  what cannot take them, they themselves, what is under them and clones, is grey.
 - **To another document** as well: below them, **Copy to** and **Move to**
   list the other documents; the elements go in under the top of the document
   chosen, without its having to be open, and **Show** in the message that

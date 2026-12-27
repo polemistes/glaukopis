@@ -14,6 +14,7 @@ import {
 import type { ElementsPayload } from '$lib/projects/elements-of';
 import { closedHere, openHere } from '$lib/projects/elsewhere';
 import { Project } from './model/project.svelte';
+import { picker } from './picker.svelte';
 import { PROJECT } from './model/types';
 import type { MenuItem } from '$lib/ui/menu.svelte';
 import { levelsAt } from '$lib/document/levels';
@@ -70,6 +71,13 @@ describe('moving an element by the keys', () => {
     expect(outdent(p, p.tree(), a)).toBe(false);
   });
 
+  it('not under a clone, which can have nothing under it', () => {
+    const { p, a, b, c, names } = project();
+    p.setInclude(b, a);
+    expect(indent(p, p.tree(), c)).toBe(false);
+    expect(names()).toBe('Wrath -A -B -C');
+  });
+
   it('leaves the element in view where it is, and what is under it within it', () => {
     const { p, a, b, c, names } = project();
     indent(p, p.tree(), b);
@@ -92,6 +100,23 @@ describe('moving an element by the keys', () => {
     indent(p, p.tree(), b);
     p.undo();
     expect(names()).toBe('Wrath -A -B -C');
+  });
+});
+
+describe('the places in the menu that an element can be moved or copied to', () => {
+  it('have no clone among them, which can have nothing under it, and it is grey in the tree', () => {
+    const { p, a, b, c } = project();
+    p.setInclude(b, c);
+    for (const label of ['Move to', 'Copy to']) {
+      const menu = elementMenu(p, [a], {}).find((i) => i.kind === 'submenu' && i.label === label);
+      if (menu?.kind !== 'submenu') throw new Error('no such menu');
+      const places = menu.items.flatMap((i) => ('action' in i && 'label' in i ? [i] : []));
+      expect(places.map((i) => i.label)).toEqual(['Choose where…', 'Wrath', 'C']);
+      places[0].action();
+      const refused = [PROJECT, a, b, c].map((id) => !!picker.current!.refuse!(id));
+      expect(refused).toEqual([false, true, true, false]);
+      picker.answer(null);
+    }
   });
 });
 
