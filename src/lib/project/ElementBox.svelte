@@ -22,6 +22,7 @@
   import SearchBar from '$lib/search/SearchBar.svelte';
   import { TextSearch, type Surface } from '$lib/search/text.svelte';
   import { place, type RectLike } from '$lib/ui/floating';
+  import { keepsPlace } from '$lib/ui/panel';
   import IconButton from '$lib/ui/IconButton.svelte';
   import type { Project } from './model/project.svelte';
   import { PROJECT } from './model/types';
@@ -84,9 +85,7 @@
     if (!el) return;
     void anchor;
     position();
-    const observer = new ResizeObserver(() => requestAnimationFrame(position));
-    observer.observe(el);
-    return () => observer.disconnect();
+    return keepsPlace(el, () => requestAnimationFrame(position));
   });
 
   /**
