@@ -530,6 +530,64 @@ describe('the page as it reads', () => {
   });
 });
 
+describe('the headings of a page whole', () => {
+  const words =
+    '<p>The little owl was the bird of Athena, and its picture stood on the coins of the city for centuries, as anyone who has held a tetradrachm knows. </p>';
+  const partsOf = (html: string) => {
+    (globalThis as { Readability?: unknown }).Readability = new Function(
+      `${readabilitySource}; return Readability;`,
+    )();
+    document.title = 'Owls';
+    document.body.innerHTML = `<article>${words.repeat(3)}${html}</article>`;
+    for (const img of document.images) {
+      Object.defineProperty(img, 'complete', { value: true });
+      Object.defineProperty(img, 'naturalWidth', { value: 300 });
+      Object.defineProperty(img, 'naturalHeight', { value: 200 });
+    }
+    const context = vi
+      .spyOn(HTMLCanvasElement.prototype, 'getContext')
+      .mockImplementation(() => ({ drawImage: () => {} }) as never);
+    const toData = vi
+      .spyOn(HTMLCanvasElement.prototype, 'toDataURL')
+      .mockImplementation(() => `data:image/png;base64,${btoa('coin')}`);
+    try {
+      return alone(page.readPage)().parts.map((p) => [p.kind, p.name, 'text' in p && !!p.text]);
+    } finally {
+      context.mockRestore();
+      toData.mockRestore();
+    }
+  };
+
+  it('are all there, also one that another follows at once, and the last with nothing under it', () => {
+    expect(
+      partsOf(
+        `<h2>History</h2><h3>Early years</h3>${words.repeat(2)}<h2>Later</h2>${words.repeat(2)}<h2>See also</h2>`,
+      ),
+    ).toEqual([
+      ['text', '', true],
+      ['text', 'History', false],
+      ['text', 'Early years', true],
+      ['text', 'Later', true],
+      ['text', 'See also', false],
+    ]);
+  });
+
+  it('stand before the images that alone are under them, and once where a text is', () => {
+    const image = (name: string) => `<p><img src="/${name}" width="300" height="200"></p>`;
+    expect(
+      partsOf(
+        `<h2>Coins</h2>${image('coin.jpg')}<h2>Vases</h2>${image('vase.jpg')}${words.repeat(2)}`,
+      ),
+    ).toEqual([
+      ['text', '', true],
+      ['text', 'Coins', false],
+      ['image', 'coin.jpg', false],
+      ['image', 'vase.jpg', false],
+      ['text', 'Vases', true],
+    ]);
+  });
+});
+
 describe('the image the right button was pressed on', () => {
   it('is where it is shown, with what it says it shows, where it cannot be drawn', () => {
     document.body.innerHTML = '<img id="i" src="https://example.org/owl.jpg" alt=" An owl ">';

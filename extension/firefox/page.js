@@ -112,7 +112,9 @@ export function readSelection() {
  * The page as it reads: by Mozilla's Readability, put into the tab before
  * this, its article as HTML and as words, and as its parts in their order:
  * a text for what stands under each heading between the images, its heading
- * as its name, and each image the page lets be drawn, as PNG. An image it
+ * as its name, and each image the page lets be drawn, as PNG. A heading with
+ * no text under it before the next is a text of no words, so that every
+ * heading of the article is there. An image it
  * does not let be drawn (from another site, or not loaded), or past what
  * one message holds, is left out and counted (`left`). Where Readability
  * finds no article, the words of the whole body, and no parts.
@@ -159,6 +161,9 @@ export function readPage() {
     let left = 0;
     let room = MOST;
     let heading = '';
+    // Where among the parts the heading came, and whether a text under it has it for its name.
+    let headingAt = 0;
+    let named = true;
     let held = document.createElement('template');
     // The images of the page as it is shown, by their addresses: the article's are copies, never loaded.
     const shown = new Map();
@@ -167,8 +172,16 @@ export function readPage() {
     const said = (node) => (node ? node.textContent.replace(/\s+/g, ' ').trim() : '');
     const flush = () => {
       const text = wordsOf(held.content);
-      if (text) parts.push({ kind: 'text', name: heading, text, html: held.innerHTML });
+      if (text) {
+        parts.push({ kind: 'text', name: heading, text, html: held.innerHTML });
+        named = true;
+      }
       held = document.createElement('template');
+    };
+    // What stood under a heading has ended: one that no text has for its name stands alone, before its images.
+    const endHeading = () => {
+      flush();
+      if (heading && !named) parts.splice(headingAt, 0, { kind: 'text', name: heading, text: '', html: '' });
     };
     const fileOf = (src) => {
       try {
@@ -223,8 +236,10 @@ export function readPage() {
       }
       if (node.nodeType !== 1) return;
       if (HEADINGS.includes(node.tagName)) {
-        flush();
+        endHeading();
         heading = said(node);
+        headingAt = parts.length;
+        named = false;
         return;
       }
       if (node.tagName === 'IMG') {
@@ -244,7 +259,7 @@ export function readPage() {
       for (const child of node.childNodes) visit(child);
     };
     visit(root);
-    flush();
+    endHeading();
     return { parts, left };
   };
   let article = null;

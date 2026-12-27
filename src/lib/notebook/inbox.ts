@@ -635,15 +635,19 @@ function ofShared(m: Making, item: InboxItem, sourceOf: SourceOf, way: Way = 'sh
  * their order, in a stack named by the page's title: a text with the page
  * as its source, named by the heading it stands under (else by its time),
  * keeping how it first read; an image an image snippet, named by the name
- * of its file on the page, with its own address and its caption. One part
+ * of its file on the page, with its own address and its caption. A text of
+ * no words is a heading that nothing stands under before the next: an
+ * element of that name, with no text. One part
  * alone is a snippet alone, named by the page's title where it is a text.
  * None where no part holds anything.
  */
 function ofPageWhole(m: Making, item: InboxItem, source: string | null): Made {
-  const holding = (item.parts ?? []).filter((part: InboxPart) =>
-    part.kind === 'image' ? !!part.image?.shown : !!plainLines(part.text),
+  const words = (part: InboxPart) => !!plainLines(part.text);
+  const heading = (part: InboxPart) => part.kind === 'text' && !words(part) && !!part.name.trim();
+  const holding = (item.parts ?? []).filter((part) =>
+    part.kind === 'image' ? !!part.image?.shown : words(part) || heading(part),
   );
-  if (!holding.length) return null;
+  if (holding.every(heading)) return null;
   const sources = source ? [source] : [];
   const stack = holding.length > 1 ? m.notebook.addStack({ ...lying(m), name: item.title }) : null;
   const made = holding.flatMap((part): string[] => {
@@ -655,6 +659,12 @@ function ofPageWhole(m: Making, item: InboxItem, source: string | null): Made {
         about,
       });
       return id ? [id] : [];
+    }
+    if (heading(part)) {
+      const { name } = part;
+      return [
+        m.notebook.addTextSnippet({ ...lying(m), name, sources, about: aboutOf('page', about) }),
+      ];
     }
     const paragraphs = part.html.trim() ? paragraphsOfHtml(part.html, item.url) : [];
     const name = holding.length > 1 ? part.name : item.title;

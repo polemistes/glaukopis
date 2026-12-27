@@ -326,15 +326,17 @@ describe('things the plugin handed over, made snippets', () => {
           }),
           // An image whose picture did not come, and a text of no words, are left out.
           part({ kind: 'image', name: 'gone.jpg' }),
-          part({ name: 'Empty', text: ' \n ' }),
+          part({ text: ' \n ' }),
+          // A heading that another follows at once: an element with no text.
+          part({ name: 'History' }),
           part({ name: 'Later', text: 'For centuries.\nAnd more.' }),
         ],
       }),
     ]);
     const stack = nb.stacks.get(stackId)!;
     expect(stack.name).toBe('Owls in Greek coins');
-    expect(stack.snippets.length).toBe(3);
-    const [first, image, last] = stack.snippets.map((s) => nb.snippet(s)!);
+    expect(stack.snippets.length).toBe(4);
+    const [first, image, history, last] = stack.snippets.map((s) => nb.snippet(s)!);
     expect(first.kind).toBe('text');
     expect(first.name).toBe(timeName('2026-11-15T12:00:00.000Z'));
     expect(first.first).toBe('Struck in Athens.');
@@ -348,6 +350,8 @@ describe('things the plugin handed over, made snippets', () => {
       page: { author: 'A. Glaux', image: 'https://example.org/i/tetradrachm.jpg' },
       caption: 'A tetradrachm',
     });
+    expect(history.name).toBe('History');
+    expect(docOf(nb, history.id).textContent).toBe('');
     expect(last.name).toBe('Later');
     expect(docOf(nb, last.id).childCount).toBe(2);
     // Each has the page as its source, the one source of the page.
