@@ -36,6 +36,7 @@
   import MenuHost from '$lib/ui/MenuHost.svelte';
   import { openMenu } from '$lib/ui/menu.svelte';
   import Spinner from '$lib/ui/Spinner.svelte';
+  import { followFields } from '$lib/ui/field-undo';
   import { followRing } from '$lib/ui/ring';
   import Toaster from '$lib/ui/Toaster.svelte';
   import { followParts, toPart } from '$lib/ui/window-parts';
@@ -213,6 +214,7 @@
   );
   onMount(followParts);
   onMount(followRing);
+  onMount(followFields);
   onMount(keepFocus);
   onMount(followArrows);
 </script>

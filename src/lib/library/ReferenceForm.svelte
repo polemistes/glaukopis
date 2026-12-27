@@ -5,7 +5,7 @@
   import X from '@lucide/svelte/icons/x';
   import type { Draft } from '$lib/api/library';
   import { t } from '$lib/i18n';
-  import { keyOf } from '$lib/shell/keys.svelte';
+  import { writeAnew } from '$lib/ui/field-undo';
   import { grow } from '$lib/ui/grow';
   import { openMenu, type MenuItem } from '$lib/ui/menu.svelte';
   import Select from '$lib/ui/Select.svelte';
@@ -64,9 +64,6 @@
     return out;
   }
 
-  /** The title that was put into small letters last, as it was and as it became: for the keys that undo it and do it again. */
-  let sentenced: { name: string; was: string; made: string } | null = null;
-
   // A draft that comes into the form, at first or in the place of the one
   // before (filled from a lookup, read back from its source), brings its
   // fields with it. Only the draft itself is followed, not what is written in it.
@@ -77,7 +74,6 @@
       if (current === seeded) return;
       seeded = current;
       added = present(current);
-      sentenced = null;
     });
   });
 
@@ -127,27 +123,13 @@
     'series',
   ]);
 
+  /** Puts the title into small letters, as if one had written it so: Ctrl+Z in the field takes it back. */
   function toSentence(name: string) {
-    const was = draft.fields[name] ?? '';
-    const made = sentenceCase(was);
-    root?.querySelector<HTMLElement>(`[data-field="${name}"] textarea`)?.focus();
-    if (made === was) return;
-    sentenced = { name, was, made };
-    setField(name, made);
-  }
-
-  /** Ctrl+Z in the title just put into small letters, and Ctrl+Shift+Z or Ctrl+Y after it; whether the key was taken. */
-  function undoSentence(event: KeyboardEvent, name: string): boolean {
-    if (!(event.ctrlKey || event.metaKey) || event.altKey || sentenced?.name !== name) return false;
-    const key = keyOf(event);
-    const again = (key === 'z' && event.shiftKey) || (key === 'y' && !event.shiftKey);
-    if (!again && key !== 'z') return false;
-    // Once something is written in it, it is no longer what the button made.
-    const [from, to] = again ? [sentenced.was, sentenced.made] : [sentenced.made, sentenced.was];
-    if (draft.fields[name] !== from) return false;
-    event.preventDefault();
-    setField(name, to);
-    return true;
+    const field = root?.querySelector<HTMLTextAreaElement>(`[data-field="${name}"] textarea`);
+    if (!field) return;
+    const made = sentenceCase(field.value);
+    if (made === field.value) field.focus();
+    else writeAnew(field, made);
   }
 
   function removeField(name: string) {
@@ -266,7 +248,6 @@
           oninput={(e) => setField(name, e.currentTarget.value.replace(/\s*\n\s*/g, ' '))}
           onkeydown={(e) => {
             if (e.key === 'Enter') e.preventDefault();
-            else undoSentence(e, name);
           }}></textarea>
         {#if SENTENCED.has(name) && draft.fields[name]?.trim()}
           <button

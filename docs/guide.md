@@ -7151,7 +7151,7 @@ leads back to where you were. In the text it leaves the writing, so that the arr
 | **Ctrl+Alt+C** | A comment on the passage selected, or on the element |
 | **Ctrl+Shift+T** | The loose citations |
 | **Ctrl+Shift+H** | The history of the document |
-| **Ctrl+Z**, **Ctrl+Shift+Z** or **Ctrl+Y** | Undo, redo; in the list of documents, what was done to folders and documents, and on a surface what was done there |
+| **Ctrl+Z**, **Ctrl+Shift+Z** or **Ctrl+Y** | Undo, redo; in the list of documents, what was done to folders and documents, on a surface what was done there, and in a field what was written in it |
 | **Alt+Enter** | In the diagram: a new element after the one selected; in the text, the paragraph at the cursor (its line, where it has line breaks), or the words selected, made a new element |
 | **Alt+Shift+Enter** | In the diagram: a new element under the one selected, the first; in the text, the same, with the new element under the one the cursor is in |
 | **Tab** | In the diagram, and in a name in the text: fold or unfold the element |

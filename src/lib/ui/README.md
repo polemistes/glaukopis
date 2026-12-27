@@ -13,6 +13,8 @@ drags, a view that pans and zooms, a list that draws only the rows in view.
   part (F6), and a part is marked where it is drawn with `data-window-part`; `arrows.ts` has the arrows on a button;
   `menu-key.ts` the key for a menu; `ring.ts` shows where they have come to; `rows.ts` is for a list that is gone
   through.
+- `field-undo.ts` is Ctrl+Z in a plain field, which the web view on Linux does not have: each field has its own history, and
+  the key never goes on to what lies behind. Where a button writes in a field for the writer, `writeAnew` makes it a step.
 - `folders.ts`, `tree-menu.ts`, `pieces.ts`, `pages.ts`, `selecting.ts`, `camera.ts` and `zoom.ts`
   are plain functions that several views share.
 - **What moves without end moves in steps** (`moving.test.ts`). The web view draws every frame before it comes to

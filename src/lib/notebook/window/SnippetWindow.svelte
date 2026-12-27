@@ -54,6 +54,7 @@
   import MenuHost from '$lib/ui/MenuHost.svelte';
   import Toaster from '$lib/ui/Toaster.svelte';
   import { describeError } from '$lib/ui/toast.svelte';
+  import { followFields } from '$lib/ui/field-undo';
   import { followRing } from '$lib/ui/ring';
   import { followParts, toPart } from '$lib/ui/window-parts';
   import { tooltip } from '$lib/ui/tooltip';
@@ -336,6 +337,7 @@
 
   onMount(followParts);
   onMount(followRing);
+  onMount(followFields);
 
   function onkeydown(event: KeyboardEvent) {
     const mod = event.ctrlKey || event.metaKey;

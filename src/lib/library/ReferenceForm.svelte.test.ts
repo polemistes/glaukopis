@@ -17,6 +17,7 @@ vi.mock(
 const { flushSync, mount, tick, unmount } = await import('svelte');
 const { t } = await import('$lib/i18n');
 const { menuState } = await import('$lib/ui/menu.svelte');
+const { followFields } = await import('$lib/ui/field-undo');
 const { default: ReferenceForm } = await import('./ReferenceForm.svelte');
 
 const LONG = 'Concepts of the hero in archaic Greek poetry, in two lines';
@@ -71,7 +72,8 @@ describe('the form of a reference', () => {
     expect(title.style.height).toBe('30px');
   });
 
-  it('puts a title into small letters by its button, which the key undoes and writing does not', async () => {
+  it('puts a title into small letters by its button, a step of its own that Ctrl+Z undoes', async () => {
+    const done = followFields();
     const title = document.querySelector<HTMLTextAreaElement>('[data-field="title"] textarea')!;
     const press = () =>
       document.querySelector<HTMLButtonElement>('[data-sentence="title"]')!.click();
@@ -100,12 +102,15 @@ describe('the form of a reference', () => {
     key('z', true);
     await settled();
     expect(title.value).toBe('The singer of tales');
-    // What is written after it is the field's own to undo.
-    title.value = 'The singer of Tales';
-    title.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(props.draft.fields.title).toBe('The singer of tales');
+    // What it held before is not put into another reference.
+    await new Promise((later) => setTimeout(later));
+    props.draft = book('The Homeric Hymns');
     await settled();
-    expect(key('z')).toBe(false);
-    expect(props.draft.fields.title).toBe('The singer of Tales');
+    key('z');
+    await settled();
+    expect(title.value).toBe('The Homeric Hymns');
+    done();
   });
 
   it('brings the citation key into view where it was not taken', async () => {

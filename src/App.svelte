@@ -45,6 +45,7 @@
   import { openContextMenu } from '$lib/ui/menu.svelte';
   import { followArrows } from '$lib/ui/arrows';
   import { keepFocus } from '$lib/ui/focus-kept';
+  import { followFields } from '$lib/ui/field-undo';
   import { followRing } from '$lib/ui/ring';
   import { followParts, toPart } from '$lib/ui/window-parts';
   import ReadingLine from '$lib/pictures/ReadingLine.svelte';
@@ -419,6 +420,7 @@
   };
   onMount(followParts);
   onMount(followRing);
+  onMount(followFields);
   onMount(keepFocus);
   onMount(followArrows);
   /** Whether what the window shows has the keys, and not something that is open over it. */
