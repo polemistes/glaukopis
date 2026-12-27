@@ -3709,8 +3709,8 @@ under it:
   element of the words read in it (see *Text and a PDF of images* below).
 - **Make a PDF**, on an element with elements under it, makes a PDF of all
   under it, in the order of the tree.
-- **Split the pages…** splits scans of double pages under an element, or
-  chosen, into single pages, under a new element after it (see *The pages
+- **Split the pages…**, on an element with images under it, splits scans of
+  double pages into single pages, under a new element after it (see *The pages
   split together* below).
 - **Pages to the Inbox…**, on an element whose text holds a PDF, makes its
   pages a document in the Inbox (see *The pages of a PDF*, under *The
@@ -3788,9 +3788,8 @@ there: a split makes two pages of one image, and is done to one.
 ### The pages split together
 
 Scans of double pages are made single pages with **Split the pages…**, in
-the menu of the right button on an element with images under it, or on
-images chosen. A single image is split in the editor (see *A double
-page split in two*). Nothing is done to what is there: the pages are made
+the menu of the right button on an element with images under it. A single
+image is split in the editor (see *A double page split in two*). Nothing is done to what is there: the pages are made
 under **a new element after it**, named as it with *(pages)* after. The old
 images stay as they were.
 
