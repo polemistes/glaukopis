@@ -12,7 +12,8 @@
    *
    * The type, the style, the language and what is required are written as
    * they are chosen, each a step of undo of its own; the details are written together when the window is
-   * saved, and where something in it leads out of it: only *Cancel* and the cross let go of them.
+   * saved, by a press beside it too, and where something in it leads out of it: only *Cancel*, the cross and Escape
+   * let go of them.
    */
   import { untrack } from 'svelte';
   import Plus from '@lucide/svelte/icons/plus';
@@ -286,6 +287,7 @@
   tall
   padded={false}
   {onclose}
+  onbeside={save}
 >
   <div class="window">
     <nav aria-label={t('about-sections')}>

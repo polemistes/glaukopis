@@ -19,8 +19,8 @@ reference style, limits. `AboutDocumentWindow.svelte` is the window, opened by
   element. A type chosen for one that was not typeset has it be so; which type is in use, its levels, and
   what is saved as a type are of the document it is in.
 - What an element does not say, it takes from the nearest over it that does.
-- What was written under *Details* is let go of by *Cancel* and the cross alone. Whatever else closes the
-  window keeps it (`save`).
+- What was written under *Details* is let go of by *Cancel*, the cross and Escape alone. Whatever else closes the
+  window keeps it (`save`), a press beside it too.
 - What `names-in-text.ts` goes through is all that `buildDocument` hands over (`project/model/document.ts`), and the
   words that the design prints. *Else* the writer is told that nobody is named where a header does it. What comes
   to be printed besides is put in there too.

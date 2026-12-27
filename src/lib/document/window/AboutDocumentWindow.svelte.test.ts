@@ -120,6 +120,20 @@ describe('Document properties', () => {
     expect(project.node(PROJECT)!.document.template).toBe('novel');
   });
 
+  it('keep what was written under Details at a press beside the window, and let go of it by Escape', async () => {
+    const beside = await written('plain');
+    const dialog = one('dialog');
+    dialog.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    press(dialog);
+    expect(beside.onclose).toHaveBeenCalledOnce();
+    expect(details(beside.project)).toEqual(['Wrath', ['Anna Berge']]);
+    clear();
+    const escaped = await written('plain');
+    one('dialog').dispatchEvent(new Event('cancel', { cancelable: true }));
+    expect(escaped.onclose).toHaveBeenCalledOnce();
+    expect(details(escaped.project)[0]).toBeUndefined();
+  });
+
   it('make no step of undo of their own where nothing was written', async () => {
     const { project } = await written('plain');
     save();
