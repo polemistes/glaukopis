@@ -445,13 +445,29 @@ impl Converter<'_> {
         Some(json!({"t": "Cite", "c": [citations, []]}))
     }
 
+    /// A tab: that of Word and of Writer, and a wide space where there is none.
+    fn tab(&self) -> Value {
+        let raw = |format: &str, tab: &str| json!({"t": "RawInline", "c": [format, tab]});
+        match self.extras.flavour {
+            Flavour::Docx => raw("openxml", "<w:r><w:tab/></w:r>"),
+            Flavour::Odt => raw("opendocument", "<text:tab/>"),
+            Flavour::Latex => raw("latex", "\\quad{}"),
+            Flavour::Plain => json!({"t": "Str", "c": "\u{2003}"}),
+        }
+    }
+
     pub fn inlines(&self, list: &[Inline]) -> Vec<Value> {
         let mut out = Vec::new();
         for inline in list {
             match inline {
                 Inline::Text { text, marks } => {
                     let mut inner = Vec::new();
-                    tokens(text, &mut inner);
+                    for (n, words) in text.split('\t').enumerate() {
+                        if n > 0 {
+                            inner.push(self.tab());
+                        }
+                        tokens(words, &mut inner);
+                    }
                     if inner.is_empty() {
                         continue;
                     }
@@ -1254,6 +1270,19 @@ mod tests {
             let out = Value::Array(c.inlines(&[Inline::Text { text: "Argo".into(), marks }])).to_string();
             assert!(out.contains("»") && out.contains("«"), "{kind}: {out}");
         }
+    }
+
+    #[test]
+    fn a_tab_is_that_of_word_and_a_wide_space_where_there_is_none() {
+        let keys = HashMap::new();
+        let mut c = converter(&keys);
+        let soup = json!({"t":"Str","c":"Soup"});
+        let price = json!({"t":"Str","c":"90"});
+        let list = [text("Soup\t90")];
+        assert_eq!(Value::Array(c.inlines(&list)), json!([soup, {"t":"Str","c":"\u{2003}"}, price]));
+        c.extras.flavour = Flavour::Docx;
+        let tab = json!({"t":"RawInline","c":["openxml", "<w:r><w:tab/></w:r>"]});
+        assert_eq!(Value::Array(c.inlines(&list)), json!([soup, tab, price]));
     }
 
     #[test]

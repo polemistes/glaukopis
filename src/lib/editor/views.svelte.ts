@@ -27,6 +27,7 @@ import {
 import { pressedFound } from '$lib/sides/found.svelte';
 import { copiedHtml, pastedInNote, pastedTextSlice, seenText } from './clipboard';
 import { refMarkKey, RefMarkView } from './refmarks';
+import { insertTab, spaces } from './spaces';
 import { citationLabel, currentProject, isMissing, languageOf } from './base/references.svelte';
 import { notePlace } from '$lib/project/model/schema';
 import type { CiteItem, CiteMode } from '$lib/api/text';
@@ -378,6 +379,7 @@ export class FootnoteView implements NodeView {
       'Shift-Mod-k': toggle('smallcaps'),
       'Mod-Alt-m': insertMath,
       'Mod-Alt-k': refMarkKey,
+      'Ctrl-Tab': insertTab,
       'Mod-Alt-r': (_s, _d, v) => {
         if (v && hooks?.point) hooks.point(v);
         return true;
@@ -409,6 +411,7 @@ export class FootnoteView implements NodeView {
           keysOfItsOwn(),
           passes(),
           noteRules,
+          spaces(),
           cite,
           keymap({ Enter: openSelected }),
           keymap(keys),

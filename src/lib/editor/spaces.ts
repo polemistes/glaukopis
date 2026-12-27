@@ -1,13 +1,13 @@
 /**
- * The hard space: a space at which a line does not break. It is
- * the character U+00A0 itself, and nothing more is kept of it: it goes into
- * every document as it is, the Org form holds it as it is, search takes it
- * for a space, and one that comes in by pasting is one. The editor rings
- * each, so that the style sheet can show it with the marks of whitespace
- * (`app.css`); a text drawn without an editor has the ring from
- * `blocksHtml`. The rings are found once when a text is opened, and then
- * only where a change touched it, so that a keystroke does not go through
- * the whole text.
+ * The two spaces that are more than a space. The hard space is one at which a
+ * line does not break, the character U+00A0; the tab leads to the next tab stop
+ * of its paragraph on the pages. Each is the character itself, and nothing more
+ * is kept of it: it goes into every document as it is, the Org form holds it as
+ * it is, search takes it for a space, and one that comes in by pasting is one.
+ * The editor marks each, so that the style sheet can show it with the marks of
+ * whitespace (`app.css`); a text drawn without an editor is marked alike by
+ * `blocksHtml`. They are found once when a text is opened, and then only where a
+ * change touched it, so that a keystroke does not go through the whole text.
  */
 
 import type { Node } from 'prosemirror-model';
@@ -16,24 +16,37 @@ import { Decoration, DecorationSet } from 'prosemirror-view';
 import { changedRanges } from './base/changes';
 
 /** The hard space, a space at which a line does not break. */
-export const HARD_SPACE = ' ';
+export const HARD_SPACE = '\u00a0';
+/** The tab, which leads to the next tab stop. */
+export const TAB = '\t';
 
-/** Writes a hard space where the cursor is, in the place of what is selected. */
-export const insertHardSpace: Command = (state, dispatch) => {
-  if (dispatch) dispatch(state.tr.insertText(HARD_SPACE).scrollIntoView());
-  return true;
+/** By which class the style sheet knows each. */
+const CLASSES: Readonly<Record<string, string>> = {
+  [HARD_SPACE]: 'hard-space',
+  [TAB]: 'tab-space',
 };
 
-/** The rings of the hard spaces between two places of a text. */
-export function ringsIn(doc: Node, from: number, to: number): Decoration[] {
+/** Writes one of them where the cursor is, in the place of what is selected. */
+const insert =
+  (space: string): Command =>
+  (state, dispatch) => {
+    if (!state.selection.$from.parent.inlineContent) return false;
+    if (dispatch) dispatch(state.tr.insertText(space).scrollIntoView());
+    return true;
+  };
+
+export const insertHardSpace = insert(HARD_SPACE);
+export const insertTab = insert(TAB);
+
+/** The marks of the hard spaces and the tabs between two places of a text. */
+export function spacesIn(doc: Node, from: number, to: number): Decoration[] {
   const out: Decoration[] = [];
   doc.nodesBetween(from, to, (node, pos) => {
     if (!node.isText) return true;
-    const text = node.text ?? '';
-    for (let i = text.indexOf(HARD_SPACE); i >= 0; i = text.indexOf(HARD_SPACE, i + 1)) {
-      const at = pos + i;
+    for (const { 0: space, index } of (node.text ?? '').matchAll(/[\u00a0\t]/g)) {
+      const at = pos + index;
       if (at >= from && at < to)
-        out.push(Decoration.inline(at, at + 1, { class: 'hard-space' }, { hardSpace: true }));
+        out.push(Decoration.inline(at, at + 1, { class: CLASSES[space] }, { space }));
     }
     return false;
   });
@@ -47,29 +60,29 @@ function blockAround(doc: Node, at: number, side: -1 | 1): number {
   return side < 0 ? $at.start() : $at.end();
 }
 
-const hardSpacesKey = new PluginKey<DecorationSet>('hard-spaces');
+const spacesKey = new PluginKey<DecorationSet>('spaces');
 
-/** Rings every hard space of a text: see the top of this file. */
-export function hardSpaces(): Plugin {
+/** Marks every hard space and tab of a text: see the top of this file. */
+export function spaces(): Plugin {
   return new Plugin<DecorationSet>({
-    key: hardSpacesKey,
+    key: spacesKey,
     state: {
       init: (_config, state) =>
-        DecorationSet.create(state.doc, ringsIn(state.doc, 0, state.doc.content.size)),
+        DecorationSet.create(state.doc, spacesIn(state.doc, 0, state.doc.content.size)),
       apply(tr, set) {
         if (!tr.docChanged) return set;
         let next = set.map(tr.mapping, tr.doc);
-        // Within the paragraphs that were written in, the rings are found anew.
+        // Within the paragraphs that were written in, they are found anew.
         for (const [a, b] of changedRanges([tr])) {
           const from = blockAround(tr.doc, a, -1);
           const to = blockAround(tr.doc, b, 1);
-          next = next.remove(next.find(from, to)).add(tr.doc, ringsIn(tr.doc, from, to));
+          next = next.remove(next.find(from, to)).add(tr.doc, spacesIn(tr.doc, from, to));
         }
         return next;
       },
     },
     props: {
-      decorations: (state) => hardSpacesKey.getState(state),
+      decorations: (state) => spacesKey.getState(state),
     },
   });
 }

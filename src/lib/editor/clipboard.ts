@@ -229,8 +229,19 @@ function paragraphsIn({ content }: Slice): Node[] {
   return out;
 }
 
+/** The same with a space for each tab, which a name has none of. */
+function withoutTabs(fragment: Fragment): Fragment {
+  const nodes = fragment.content.map((node) =>
+    node.isText
+      ? node.type.schema.text(node.text!.replaceAll('\t', ' '), node.marks)
+      : node.copy(withoutTabs(node.content)),
+  );
+  return Fragment.from(nodes);
+}
+
 /** What is pasted into a name, which is one line: the paragraphs after each other, with a space where one ended. */
-export function pastedInName(slice: Slice): Slice {
+export function pastedInName(pasted: Slice): Slice {
+  const slice = new Slice(withoutTabs(pasted.content), pasted.openStart, pasted.openEnd);
   const [first, ...rest] = paragraphsIn(slice).filter((line) => line.content.size);
   if (!first || slice.content.childCount < 2) return slice;
   const words = [...first.children];

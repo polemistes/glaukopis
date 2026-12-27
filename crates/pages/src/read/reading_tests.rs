@@ -1335,3 +1335,16 @@ fn capitals_are_of_the_numbers_and_of_what_is_made_too() {
     let read = read_in(&doc, &upper, "chicago-author-date");
     assert_eq!(printed(&read), ["CHAPTER 1_FIRST", "AS IN FIG. A OF CHAPTER 1.", "FIG. A", "\\frac{1}{"]);
 }
+
+/// A tab that the writer has put in goes to the next place that the paragraph has, and where nothing is said of any to
+/// the next half inch, as after the last of those that are said. In a name, and where that is printed again, it is a
+/// space; and what the program sets together has none where its style has no tabs.
+#[test]
+fn a_tab_is_one_in_any_text_and_a_space_in_a_name() {
+    let mut doc = tree("Lunch\n", |_| vec![para(vec![text("Soup\t90")])]);
+    doc.sections[0].heading = Some(vec![text("Lunch\tat noon")]);
+    let read = read_in(&doc, &with(json!({"contents": {"on": true}})), "chicago-author-date");
+    let printed = printed(&read);
+    assert!(printed.contains(&"Soup\t90".to_owned()), "{printed:?}");
+    assert!(printed.contains(&"Lunch at noon".to_owned()), "{printed:?}");
+}

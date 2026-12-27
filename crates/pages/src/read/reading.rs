@@ -740,6 +740,9 @@ pub(super) struct Here<'a> {
     pub(super) source: u32,
     /// Spaces stand as they were written.
     spaces: bool,
+    /// These are the words of a name, or of a caption that is printed again: a tab in them is a space, since the tabs
+    /// of a list are those that its style says.
+    pub(super) of_name: bool,
     /// Nothing is in the line yet.
     pub(super) fresh: bool,
     /// The numbers its lines show, line by line.
@@ -770,6 +773,7 @@ impl Here<'_> {
             place: place.clone(),
             source: 0,
             spaces: false,
+            of_name: false,
             fresh: true,
             shown: &[],
             side: Side::default(),
@@ -2121,6 +2125,7 @@ impl<'a> Reader<'a> {
             place: place.clone(),
             source: 0,
             spaces: kinds::facts(style, self.own).base == "code",
+            of_name: place.steps == [Step::Name],
             fresh: true,
             shown,
             side,
@@ -2637,7 +2642,8 @@ impl<'a> Reader<'a> {
             here.source += c.len_utf16() as u32;
             let space = match c {
                 ' ' | '\r' | '\n' | '\u{b}' | '\u{c}' | '\u{85}' | '\u{2028}' | '\u{2029}' => true,
-                '\t' => ready.look.tabs.is_empty(),
+                // One that the program puts in is a space where its style has no tabs.
+                '\t' => here.of_name || ((here.spaces || here.made) && ready.look.tabs.is_empty()),
                 _ => false,
             };
             let printed = match c {

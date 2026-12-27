@@ -568,7 +568,9 @@ impl<'a> Reader<'a> {
     pub(super) fn name(&mut self, ready: &mut Ready, under: &Under, name: &[Inline], here: &mut Here) {
         // What points to nothing was told of where the name stands.
         let astray = self.astray;
+        let of_name = std::mem::replace(&mut here.of_name, true);
         self.inlines(ready, under, name, here);
+        here.of_name = of_name;
         self.astray = astray;
         ready.close_up();
     }

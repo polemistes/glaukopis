@@ -4,8 +4,8 @@
  * accents alike, regular expressions, and what is put in the place of what
  * is found.
  *
- * In a regular expression, `\n` is a break within a paragraph and `\p` a
- * paragraph break, in what is searched for and in what replaces
+ * In a regular expression, `\n` is a break within a paragraph, `\p` a
+ * paragraph break and `\t` a tab, in what is searched for and in what replaces
  * it. Where what is searched for holds `\p`, the paragraphs of a text are
  * read as one passage, joined by the sign `\p` stands for (`PARAGRAPH`).
  */
@@ -163,6 +163,14 @@ function paragraphs(source: string): { source: string; across: boolean } {
   return { source: across ? joined : out, across };
 }
 
+/** What stands for a sign that is written with a backslash before it, in what replaces. */
+const WRITTEN: Readonly<Record<string, string>> = {
+  n: '\n',
+  p: PARAGRAPH,
+  t: '\t',
+  '\\': '\\',
+};
+
 export type Made = { matcher: Matcher } | { error: string } | null;
 
 export class Matcher {
@@ -259,16 +267,16 @@ export class Matcher {
    * What is put in the place of what was found. Plain words are put as they
    * are; of a regular expression, `$1`, `$<name>` and `$&` are what the
    * groups and the whole found, and `$$` is a dollar; `\n` is a break within
-   * the paragraph, `\p` a paragraph break, and `\\` a backslash.
+   * the paragraph, `\p` a paragraph break, `\t` a tab, and `\\` a backslash.
    */
   replacement(text: string, hit: Hit, words: string): string {
     if (!this.options.regex) return words;
     const part = (range: [number, number] | undefined) =>
       range ? text.slice(range[0], range[1]) : '';
     const groups = hit.groups ?? [];
-    const signs = /\$(\$|&|`|'|\d{1,2}|<([^>]*)>)|\\([\\np])/g;
+    const signs = /\$(\$|&|`|'|\d{1,2}|<([^>]*)>)|\\([\\npt])/g;
     return words.replace(signs, (all, what?: string, name?: string, escaped?: string) => {
-      if (escaped) return escaped === 'n' ? '\n' : escaped === 'p' ? PARAGRAPH : '\\';
+      if (escaped) return WRITTEN[escaped];
       if (what === undefined) return all;
       if (what === '$') return '$';
       if (what === '&') return text.slice(hit.start, hit.end);

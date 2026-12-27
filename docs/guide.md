@@ -500,6 +500,7 @@ Everything the tools do can be done from the keys, and much of it by typing:
 | Underline words | **Marks**, or **Ctrl+U** |
 | Highlight words | The highlighter beside **Marks**, for a colour; or **Ctrl+Alt+H**, for the colour chosen last |
 | Write a space no line breaks at | **Ctrl+Shift+Space** |
+| Write a tab, as before a price or a page number at the end of the line | **Insert** › **Tab**, or **Ctrl+Tab** |
 | Move words to another place | Select them and drag them there; with **Ctrl** held when you let go, a copy is put there |
 | Choose the kind of a paragraph, or make a kind of your own | **Paragraph kind**; **Make a kind…** under **More…** in its menu |
 | Say how a kind looks, for the whole document | **Look** under **More…** in the menu of **Paragraph kind** or **Words kind**, or **Look** in the dialog of a kind of your own |
@@ -566,7 +567,7 @@ at once. It is so in every text, and stays as you choose it.
 every paragraph, **↵** at a break
 within a paragraph, and a small ring over a **hard space**, a space that no
 line is broken at, as between a number and its unit, written with
-**Ctrl+Shift+Space**, and thin brackets around words that are the target of a
+**Ctrl+Shift+Space**, a small **→** over a tab, and thin brackets around words that are the target of a
 cross-reference. The marks are on the screen only: they are not
 printed, copied or searched. The button hides them and shows them again,
 everywhere.
@@ -1002,6 +1003,15 @@ without lines.
 new page, or at the top of the next column. Where you write each is a dashed
 line across the text with its name on it; every kind of file sets it. Where
 the text stands in no columns, a column break begins a new page.
+
+**Tab**, under *Insert* too, or **Ctrl+Tab**, writes a tab: what follows it on
+the line begins at the next tab stop, on the pages and in Word and Writer. By
+the pages, **Tabs** in the panel of a paragraph has its stops: how far in each
+stands, whether what comes there begins, ends or has its middle at it, and what
+fills the room before it, as dots. After the last of them, and where a paragraph
+has none, there is one at every half inch. In LaTeX and on a page of the web a
+tab is a wide space. The key **Tab** alone sets the paragraph in. A name has no
+tabs.
 
 ### Kinds of paragraph and of words
 
@@ -6042,8 +6052,8 @@ taken back at once, by **Undo** or by **Ctrl+Z** in the text. With a
 regular expression, `$1` in what replaces stands for what its first group
 found, `$2` for the second, and so on.
 
-In a regular expression, `\n` is a break within a paragraph and `\p` a
-paragraph break, both in what is searched for and in what replaces it.
+In a regular expression, `\n` is a break within a paragraph, `\p` a
+paragraph break and `\t` a tab, in what is searched for and in what replaces it.
 `ends\.\pIt` finds a paragraph that ends with *ends.* and the one after it
 that begins with *It*, and replacing it with `ends. It` makes the two one
 paragraph; replacing `; ` with `;\p` begins a new paragraph after every
@@ -7022,6 +7032,7 @@ finds a command by its name, and does it.
 | **Ctrl+W** | Close the side you are in; with one side, the document. In the tabs of files, the tab shown, and the side with its last |
 | **Ctrl+Shift+D** | Document properties: the details, the document type, the reference style, the language and the checklist of what is typeset in the side you are in |
 | **Ctrl+Shift+Space** | In the text: a hard space |
+| **Ctrl+Tab** | In the text: a tab |
 | **Ctrl+Shift+R** | The references |
 | **Ctrl+Shift+P** | The images of the document |
 | **Ctrl+Shift+M** | The comments |

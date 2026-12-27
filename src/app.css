@@ -783,11 +783,11 @@ body.dragging * {
   margin-inline-start: 0;
   text-align: start;
 }
-/* A hard space: a small ring over it, as word processors show one. */
-:root[data-marks='on'] .hard-space {
+/* A hard space: a small ring over it, as word processors show one; and a tab an arrow. */
+:root[data-marks='on'] :is(.hard-space, .tab-space) {
   position: relative;
 }
-:root[data-marks='on'] .hard-space::after {
+:root[data-marks='on'] :is(.hard-space, .tab-space)::after {
   content: '°';
   position: absolute;
   top: -0.05em;
@@ -802,10 +802,16 @@ body.dragging * {
   user-select: none;
   -webkit-user-select: none;
 }
+:root[data-marks='on'] .tab-space::after {
+  content: '→';
+  top: 0.6em;
+  font-size: 0.8em;
+  line-height: 1;
+}
 @media print {
   .hard-break::before,
   .prose.body p::after,
-  .hard-space::after {
+  :is(.hard-space, .tab-space)::after {
     content: none !important;
   }
 }

@@ -219,6 +219,7 @@
       "own-kinds.svelte.ts",
       "pressed.ts",
       "project-holder.ts",
+      "spaces.ts",
       "things-moved.ts"
     ],
     "review": [

@@ -107,6 +107,7 @@ export const TRAPS: string[] = [
   ']{sc}',
   '[',
   '\t a tab first',
+  'soup\t90 and\t',
   '@foot is not a place',
   'see [cite:prefix @key] here',
 ];

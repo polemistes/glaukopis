@@ -218,6 +218,8 @@ const ENTRIES = [
   { id: 'writing-line', keys: 'Shift+Enter', place: 'writing' },
   // A space at which a line does not break, as every word processor has it.
   { id: 'writing-hard-space', keys: 'Ctrl+Shift+Space', place: 'writing' },
+  // Tab alone sets a paragraph in. With Control on a Mac too (`formatKeys`).
+  { id: 'writing-tab', keys: 'Ctrl+Tab', place: 'writing' },
   { id: 'writing-note', keys: 'Ctrl+Alt+F', place: 'writing' },
   { id: 'writing-picture', keys: 'Ctrl+Alt+P', place: 'writing' },
   { id: 'writing-table', keys: 'Ctrl+Alt+T', place: 'writing' },
@@ -400,6 +402,8 @@ const MAC_NAMES: Record<string, string> = {
 export function formatKeys(keys: string, mac: boolean): string {
   const m = MODIFIERS.exec(keys);
   if (!mac || !m) return keys;
+  // Cmd+Tab is the system's own, so that this one is with Control there too.
+  if (keys === 'Ctrl+Tab') return '⌃⇥';
   const mods = m[1].split('+');
   const has = (...names: string[]) => names.some((n) => mods.includes(n));
   // The order of a Mac's menus: Control, Option, Shift, Command.

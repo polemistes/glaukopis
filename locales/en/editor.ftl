@@ -96,6 +96,7 @@ editor-transition = Transition
 editor-transition-hint = How one scene gives way to the next: CUT TO:
 editor-comment = Comment
 editor-parallel = Two texts side by side
+editor-tab = Tab
 editor-page-break = Page break
 editor-column-break = Column break
 editor-paragraph-kind = Paragraph kind

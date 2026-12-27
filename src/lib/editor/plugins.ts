@@ -78,7 +78,7 @@ import { toggleGround } from './ground';
 import { LAYOUT_NUMBERS, stretchNumbersPlugin } from './numbers';
 import { acrossParallel, backOutOfParallel } from './parallel';
 import { refMarkKey } from './refmarks';
-import { hardSpaces, insertHardSpace } from './spaces';
+import { insertHardSpace, insertTab, spaces } from './spaces';
 import type { EditorHooks, KeyAction } from './base/ui.svelte';
 
 /**
@@ -391,6 +391,8 @@ export function bodyPlugins(schema: Schema, hooks: EditorHooks): Plugin[] {
     // The highlight, in the colour last chosen: see `ground.ts`.
     'Mod-Alt-h': toggleGround,
     'Shift-Mod-Space': insertHardSpace,
+    // The key Control on a Mac too, where the system has Cmd+Tab.
+    'Ctrl-Tab': insertTab,
     "Mod-'": (state, dispatch, view) =>
       setKind(kindOf(state) === 'quote' ? 'text' : 'quote', own())(state, dispatch, view),
     'Shift-Mod-8': (state, dispatch, view) =>
@@ -514,8 +516,8 @@ export function bodyPlugins(schema: Schema, hooks: EditorHooks): Plugin[] {
       kindBegins: (kind) => hooks.kindBegins?.(kind) ?? [],
       own,
     }),
-    // The rings of the hard spaces: see `spaces.ts`.
-    hardSpaces(),
+    // The signs of the hard spaces and the tabs: see `spaces.ts`.
+    spaces(),
     // The marks of lines kept at the start of their lines: see `base/keys.ts`.
     lineMarks(),
     // The lines that begin where the line before ended, set in by measuring it: see `continues.ts`.
@@ -583,7 +585,7 @@ export function titlePlugins(hooks: EditorHooks): Plugin[] {
     passes(),
     inputRules({ rules: dashes() }),
     pastesInName(),
-    hardSpaces(),
+    spaces(),
     keymap(keys),
     keymap(baseKeymap),
     movesDragged(),

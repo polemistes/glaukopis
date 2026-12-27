@@ -128,6 +128,7 @@ keys-switch-sides = Switch sides
 ## Stage 3 of the sides, the panes and the bars (agent "bars")
 keys-writing-marks = Show or hide the marks of whitespace
 keys-writing-hard-space = Non-breaking space
+keys-writing-tab = Tab
 
 ## The settings in plain words, stage 4: the keys of the kinds
 keys-writing-kind = Paragraph kind by number

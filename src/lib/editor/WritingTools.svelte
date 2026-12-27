@@ -29,6 +29,7 @@
    */
   import type { Snippet } from 'svelte';
   import AlignLeft from '@lucide/svelte/icons/align-left';
+  import ArrowRightToLine from '@lucide/svelte/icons/arrow-right-to-line';
   import Bold from '@lucide/svelte/icons/bold';
   import BookType from '@lucide/svelte/icons/book-type';
   import Brackets from '@lucide/svelte/icons/brackets';
@@ -128,6 +129,7 @@
   import { askRefMark } from './refmarks';
   import { groundAt, groundItems, groundsOpenedIn, toggleGround } from './ground';
   import { insertParallel } from './parallel';
+  import { insertTab } from './spaces';
 
   interface Props {
     /** The project whose texts the tools are for; none, where the text is in no project: a snippet of the notebook. */
@@ -488,6 +490,13 @@
           action: () => run(insertParallel, view),
         },
         { kind: 'separator' },
+        {
+          label: t('editor-tab'),
+          icon: ArrowRightToLine,
+          shortcut: keysFor('writing-tab'),
+          disabled: s?.kind === 'title',
+          action: () => run(insertTab, view),
+        },
         {
           label: t('editor-page-break'),
           icon: FileMinus,
@@ -1084,7 +1093,7 @@
       </button>
     {/if}
     {#if !tuck.breaks}
-      <!-- The breaks of a text: the marks of whitespace, ¶ ↵ and the ring of a hard space, shown or not in
+      <!-- The breaks of a text: the marks of whitespace, ¶ ↵ → and the ring of a hard space, shown or not in
        every text of the window; and which of the two breaks the Enter key makes. -->
       <button
         type="button"

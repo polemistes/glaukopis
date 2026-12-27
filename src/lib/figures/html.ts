@@ -35,7 +35,10 @@ type Notes = { n: number };
 const BREAK = '<span class="hard-break"><br></span>';
 
 /** A hard space, ringed as the editor rings it. */
-const HARD_SPACE_HTML = '<span class="hard-space">\u00a0</span>';
+const SPACES: Readonly<Record<string, string>> = {
+  '\u00a0': 'hard-space',
+  '\t': 'tab-space',
+};
 
 function escape(text: string): string {
   return text
@@ -98,8 +101,11 @@ function inlines(list: Inline[], notes: Notes): string {
     }
     switch (i.kind) {
       case 'text': {
-        // A hard space is ringed as the editor rings it, for the marks of whitespace (`editor/spaces.ts`).
-        const html = escape(i.text).replace(/\u00a0/g, HARD_SPACE_HTML);
+        // A hard space and a tab are marked as the editor marks them, for the marks of whitespace (`editor/spaces.ts`).
+        const html = escape(i.text).replace(
+          /[\u00a0\t]/g,
+          (space) => `<span class="${SPACES[space]}">${space}</span>`,
+        );
         out += marked(html, i.marks);
         break;
       }

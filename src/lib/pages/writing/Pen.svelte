@@ -8,6 +8,7 @@
    * The keys that go by lines are taken before the editor sees them (`Writing.key`).
    */
   import { keepReference } from '$lib/editor/base/references.svelte';
+  import { TAB } from '$lib/editor/spaces';
   import RichText from '$lib/editor/RichText.svelte';
   import { holderOf } from '$lib/editor/project-holder';
   import type { Project } from '$lib/project/model/project.svelte';
@@ -68,6 +69,12 @@
       event.stopPropagation();
       if (key === 'y' || event.shiftKey) project.redo();
       else project.undo();
+      return;
+    }
+    if (event.key === 'Tab' && event.ctrlKey && !event.altKey && !event.shiftKey) {
+      event.preventDefault();
+      event.stopPropagation();
+      writing.first(TAB);
       return;
     }
     // Nothing is there yet that these could do something to.

@@ -101,6 +101,12 @@ describe('the two breaks in a regular expression', () => {
     expect(matcher('a\\nb').acrossParagraphs).toBe(false);
   });
 
+  it('finds a tab by \\t, and puts one in', () => {
+    expect(found('p\\t9', 'soup\t90 and soup 90')).toEqual(['p\t9']);
+    const hit = matcher(' (\\d+)').find('soup 90')[0];
+    expect(matcher(' (\\d+)').replacement('soup 90', hit, '\\t$1')).toBe('\t90');
+  });
+
   it('keeps \\p{…}, the classes of Unicode, and an escaped backslash', () => {
     expect(found('\\p{Lu}', 'aBc', { regex: true, caseSensitive: true })).toEqual(['B']);
     expect(matcher('\\p{L}+').acrossParagraphs).toBe(false);
@@ -129,7 +135,7 @@ describe('the two breaks in a regular expression', () => {
     expect(m.replacement(text, hit, '$1\\n$2')).toBe('wrath\nsing');
     expect(m.replacement(text, hit, '$1\\p$2')).toBe(`wrath${PARAGRAPH}sing`);
     expect(m.replacement(text, hit, '$1\\\\$2')).toBe('wrath\\sing');
-    expect(m.replacement(text, hit, '\\t')).toBe('\\t');
+    expect(m.replacement(text, hit, '\\q')).toBe('\\q');
     // Plain words are put as they are.
     expect(matcher('wrath', {}).replacement(text, hit, 'a\\pb')).toBe('a\\pb');
   });

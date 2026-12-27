@@ -197,6 +197,8 @@ describe('the keys', () => {
     expect(mac('Alt+Shift+↓')).toBe('⌥⇧↓');
     expect(mac('Ctrl+Enter')).toBe('⌘↩');
     expect(mac('Shift+Tab')).toBe('⇧⇥');
+    // Cmd+Tab is the system's own.
+    expect(mac('Ctrl+Tab')).toBe('⌃⇥');
     expect(mac('Ctrl+/')).toBe('⌘/');
     expect(mac('Ctrl+=')).toBe('⌘=');
     expect(mac('Ctrl+-')).toBe('⌘-');

@@ -54,9 +54,9 @@ pub(super) fn plain(text: &str, stem: &str) -> Imported {
     Imported { title: vec![text_of(stem)], sections, counts, ..Default::default() }
 }
 
-/// Without the signs that are not text.
+/// Without the signs that are not text. A tab is.
 pub(super) fn clean(text: &str) -> String {
-    text.chars().filter(|c| !c.is_control() || *c == '\t').map(|c| if c == '\t' { ' ' } else { c }).collect()
+    text.chars().filter(|c| !c.is_control() || *c == '\t').collect()
 }
 
 pub(super) fn text_of(text: &str) -> Inline {
