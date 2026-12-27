@@ -890,6 +890,45 @@ fn the_longer_of_two_texts_beside_each_other_has_room_or_is_left_out_whichever_s
 }
 
 #[test]
+fn the_longer_of_two_texts_beside_each_other_goes_through_all_columns_and_boxes() {
+    let columns = json!({"pages": {"text": {"width": 520, "boxes": {"text": {"columns": 2, "gap": 12}}}}});
+    let boxes = json!({"pages": {"text": {"width": 520, "boxes": {
+        "text": {"width": 194, "inner": 0}, "next": {"carries": "text", "width": 194, "inner": 206}
+    }}}});
+    // Nothing after them, a chapter that begins a page, and what goes over all columns.
+    let across = json!({"heading-1": {"across": true, "begins": "text"}});
+    let begins = json!({"heading-1": {"begins": "page"}});
+    for (more, styles, after) in
+        [(&columns, json!({}), false), (&columns, begins, true), (&columns, across, true), (&boxes, json!({}), false)]
+    {
+        let mut said = more.clone();
+        said["styles"] = styles;
+        for long in [150, 400, 900] {
+            let mut doc = of(vec![one_longer(10, long, true)]);
+            if after {
+                doc.sections.push(section("e2", 1, "The second", vec![prose(40, 2)]));
+            }
+            let (flow, pages) = made(&doc, &design(said.clone()));
+            nothing_stands_over_another(&pages, &["text", "next"]);
+            for (n, page) in pages.iter().enumerate() {
+                let pieces: Vec<&Piece> = page.text().collect();
+                let is_long = |piece: &&&Piece| {
+                    piece.filled.things.iter().any(|put| flow.read.items[put.of.item()].pair.is_some())
+                };
+                let last = |page: &Page| page.text().any(|piece| is_long(&&piece));
+                assert!(pieces.iter().any(|piece| !piece.filled.things.is_empty()), "nothing on {}", page.number);
+                // Where it goes on on the next page, both columns of this are full of it.
+                if pages.get(n + 1).is_some_and(last) {
+                    let full = pieces.iter().filter(is_long).filter(|piece| piece.filled.height > 240.0).count();
+                    assert_eq!(full, 2, "{long} on {}", page.number);
+                }
+                assert!(pieces.iter().filter(is_long).all(|piece| piece.space.width < 200.0));
+            }
+        }
+    }
+}
+
+#[test]
 fn notes_stand_in_a_box_of_their_own() {
     let doc = of((0..14).map(|n| crate::set::feet_tests::noted(40 + n * 5, n, &[(9, 6 + n), (30, 12)])).collect());
     // In the outer margin, where they take nothing from the text.

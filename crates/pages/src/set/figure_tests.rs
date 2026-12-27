@@ -227,6 +227,18 @@ fn a_picture_over_all_columns_that_has_no_room_leaves_no_hole() {
 }
 
 #[test]
+fn a_note_that_goes_on_from_a_chapter_in_columns_is_printed_before_one_whose_name_goes_over_them_all() {
+    let d = plain(json!({
+        "pages": {"text": {"width": 520, "boxes": {"text": {"columns": 2, "gap": 12}}}},
+        "styles": {"heading-1": {"across": true, "begins": "page"}}
+    }));
+    let mut doc = of(vec![noted(300, 1, &[(290, 900)])]);
+    doc.sections.push(section("e2", 1, "The second", vec![prose(30, 4)]));
+    let (flow, pages) = made(&doc, &d);
+    assert!(in_box(&flow, pages.last().unwrap(), "text").starts_with("The second"));
+}
+
+#[test]
 fn a_picture_is_never_higher_than_the_page() {
     let (folder, all) = gallery();
     // Half again as high as it is wide: on a page that is lower than that it is made less.

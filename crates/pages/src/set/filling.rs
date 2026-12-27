@@ -2202,12 +2202,16 @@ impl Maker<'_> {
             let here: usize = out.pieces.iter().map(|p| p.filled.lines).sum();
             let into = &Into { lines: before_all.map(|lines| lines + here), whole: room.height, passing, ..*into };
             let waits = state.put_off.first().map(|at| at.item);
-            let ended = waits.is_none() && self.ends(&state);
-            if (under && ended) || (waits.is_none() && self.flow.is_done(&state.at) && state.owed.is_none()) {
+            let all = self.flow.is_done(&state.at) && self.has_ended(&state, false);
+            if all || (under && self.has_ended(&state, into.later)) {
                 break;
             }
             let late = waits.filter(|_| !passed_by);
-            let item = late.or((!self.flow.is_done(&state.at)).then_some(state.at.item));
+            // What is left of what has come is before what comes next, and has the page to itself where that is to begin
+            // another: nothing of the row comes where only notes are left.
+            let beside = state.beside.filter(|_| self.has_other(&state)).map(|at| at.item);
+            let is_next = !self.flow.is_done(&state.at) && !(self.ends(&state) && self.holds_text(&state));
+            let item = late.or(beside).or(is_next.then_some(state.at.item));
             let apart = over.zip(item).map_or(0.0, |(a, b)| self.flow.between(Of::Item(a), Of::Item(b)));
             let rest = Rect { y: room.y + down + apart, height: room.height - down - apart, ..room };
             if under && rest.height < into.text.line {
@@ -2330,9 +2334,10 @@ impl Maker<'_> {
         most - least > into.measure.line * HOLE
     }
 
-    /// What comes next goes over all columns.
+    /// What comes next goes over all columns, and not the other of two texts, which goes on in them.
     fn comes_across(&self, next: &State) -> bool {
-        !self.ends(next) && next.begins == Begins::Text && next.at.at == 0 && self.flow.is_across(next.at.item)
+        let comes = !self.ends(next) && next.begins == Begins::Text && next.at.at == 0 && !self.has_other(next);
+        comes && self.flow.is_across(next.at.item)
     }
 
     /// Fills columns one after another, no further down than is said where
@@ -2388,8 +2393,7 @@ impl Maker<'_> {
             let next = &out.next;
             // A page that begins after a break has not ended in a column that passed on what came first: it goes on
             // to the next column, which may not.
-            let ended = self.flow.is_done(&next.at) || (next.begins >= Begins::Page && next != from);
-            let done = ended && next.owed.is_none() && next.put_off.is_empty();
+            let done = self.has_ended(next, false) && (self.flow.is_done(&next.at) || next != from);
             if done || self.comes_across(next) {
                 break;
             }
