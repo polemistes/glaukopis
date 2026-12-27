@@ -132,13 +132,18 @@ impl Same {
         items.next().is_some_and(is_one) && items.next().is_none()
     }
 
-    /// The numbers of its things in the row, where it is there. Every page that has it asks for them at every change:
-    /// so they are gone through from the first of them on, and nothing else of the document is.
+    /// The numbers of its things in the row, where it is there; with the first of two texts beside each other all of the
+    /// other. Every page that has it asks for them at every change: so they are gone through from the first of them on,
+    /// and nothing else of the document is.
     pub fn items<'a>(&self, flow: &'a Flow) -> impl Iterator<Item = usize> + 'a {
         let of = carried_as(&flow.read, &self.id, &self.of);
         let first = of.and_then(|of| flow.rows.carried(of));
-        let all = std::iter::successors(first, |&n| flow.rows.after(n));
-        all.take_while(move |&n| of.is_some_and(|of| flow.read.items[n].lane == Lane::Box(of)))
+        let from = |first: Option<usize>| std::iter::successors(first, |&n| flow.rows.after(n));
+        let all = from(first).take_while(move |&n| of.is_some_and(|of| flow.read.items[n].lane == Lane::Box(of)));
+        all.flat_map(move |n| {
+            let other = flow.two(n).filter(|(_, two)| two.0 == n).map(|(_, two)| two.1);
+            std::iter::once(n).chain(from(other))
+        })
     }
 }
 
@@ -349,8 +354,8 @@ pub(super) fn alone<'a>(read: &'a Read, own: &dyn Fn(&Item) -> bool, says: &'a d
 /// The elements that boxes show and that say the number of the page, by their ids.
 pub(crate) fn saying_the_number(flow: &Flow) -> HashSet<&str> {
     let mut out = HashSet::new();
-    for item in &flow.read.items {
-        let Lane::Box(of) = item.lane else { continue };
+    for (n, item) in flow.read.items.iter().enumerate() {
+        let Some(of) = flow.carried_by(n) else { continue };
         let Some(id) = flow.read.carried[of].cargo.id() else { continue };
         each_text(item, &mut |text| {
             if text.ready.fields.iter().any(|field| field.of == Late::Page) {

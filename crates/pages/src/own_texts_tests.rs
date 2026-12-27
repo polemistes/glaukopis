@@ -211,6 +211,37 @@ fn a_header_is_the_same_on_every_page_with_what_each_says_of_itself() {
 }
 
 #[test]
+fn a_change_in_either_of_two_texts_beside_each_other_in_a_header_is_seen_on_every_page() {
+    let header = |left: &str, right: &str| {
+        let [left, right] = [left, right].map(|words| vec![para(vec![text(words)])]);
+        Section { blocks: vec![Block::Parallel { left, right }], ..beside("head", 0, 0) }
+    };
+    let same = element("head", json!({"top": -30, "same": true}));
+    let d = design(json!({"pages": {"text": {"boxes": {"head": same}}}}));
+    let read = |header: Section| read_in(&with(vec![told("a", 1, 500)], vec![header]), &d, STYLE);
+    let mut book = Book::new(read(header("One", "Two")), d.clone());
+    let stamps = |book: &Book| pages_told(book, &[]).pages.iter().map(|page| page.stamp).collect::<Vec<_>>();
+    for (left, right) in [("One", "Three"), ("Four", "Three")] {
+        let before = stamps(&book);
+        book.follow(read(header(left, right)));
+        assert!(before.iter().zip(&stamps(&book)).all(|(a, b)| a != b), "{left} {right}");
+    }
+    // The number of the page in either is one that the page has printed, and that is another with a page before it.
+    let mut numbered = header("One", "Two");
+    let Block::Parallel { right, .. } = &mut numbered.blocks[0] else { panic!() };
+    right.push(para(vec![field(Says::Page)]));
+    let mut book = Book::new(read(numbered.clone()), d.clone());
+    let before = pages_told(&book, &[]).pages;
+    let labels = before.iter().map(|page| page.label.as_str()).collect::<Vec<_>>();
+    assert!(labels.starts_with(&["1", "2"]), "{labels:?}");
+    let mut first = told("z", 1, 10);
+    first.blocks.push(Block::Break { what: BreakKind::Page });
+    book.follow(read_in(&with(vec![first, told("a", 1, 500)], vec![numbered]), &d, STYLE));
+    let after = pages_told(&book, &[]).pages;
+    assert!(before.iter().all(|page| after.iter().all(|now| now.stamp != page.stamp)));
+}
+
+#[test]
 fn an_element_without_a_name_is_called_what_its_fields_say_where_that_is_the_same_on_every_page() {
     let one = |id: &str, content| Section { blocks: vec![para(content)], ..beside(id, 0, 0) };
     let boxed = vec![
