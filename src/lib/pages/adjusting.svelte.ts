@@ -848,10 +848,13 @@ export class Adjusting {
   #givesWay({ id }: Dial, place: Place, to: unknown, one?: OneOfAll): Say[] {
     const [near, size, other] = GIVES_WAY[id] ?? [];
     if (!near || !size || typeof to !== 'number') return [];
-    const look = ((one?.now ?? this.#now)?.told?.look ?? {}) as Record<string, unknown>;
+    const now = one?.now ?? this.#now;
+    const look = (now?.told?.look ?? {}) as Record<string, unknown>;
     if (typeof look[near] !== 'number' || typeof look[size] !== 'number') return [];
     const dial = (one?.dials ?? this.dials).find((dial) => dial.id === other);
-    return dial ? [{ dial, saying: fixed(dial, place, null) }] : [];
+    if (!dial) return [];
+    // One that was drawn says all of it itself; of any other it may be said further out too.
+    return [{ dial, saying: now?.drawn ? NOTHING : fixed(dial, place, null) }];
   }
 
   /** Every place where something is said of the numbers of pages (`numbers/`). */

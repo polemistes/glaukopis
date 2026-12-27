@@ -568,6 +568,8 @@ describe('where a box stands', () => {
     // It stands from the inner side and is so wide: the outer side would say nothing beside these.
     adjusting.fix(30, adjusting.dialOf('fromOuter')!);
     expect(said()).toEqual([{ outer: 30, width: null }]);
+    // What is let go of is not shown as fixed.
+    expect(adjusting.stands(adjusting.dialOf('boxWidth')!)).toMatchObject({ fixed: false });
     adjusting.fix(20, adjusting.dialOf('fromFoot')!);
     expect(said()).toEqual([{ outer: 30, width: null, foot: 20, height: null }]);
     // Each is one step of undo; and the near side takes nothing away.

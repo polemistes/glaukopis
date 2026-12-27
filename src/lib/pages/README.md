@@ -556,7 +556,7 @@ What several tests use is in `fixtures.ts` (a table and its lines, as a map tell
 `fields/testing.ts` (a field mounted as the panel has it).
 
 What the real program does is tried by the scripts of `e2e/`: the twenty called `pages*.mjs`;
-`writing`, `alike`, `wishes`, `taking`, `drawn-boxes`, `boxes-and-texts`, `laid-pages`, `rows-of-pages`, `poster-boxes`, `magazine-by-hand` and
+`writing`, `alike`, `wishes`, `taking`, `drawn-boxes`, `boxes-and-texts`, `laid-pages`, `rows-of-pages`, `reach` (where what is said holds, and several boxes), `poster-boxes`, `magazine-by-hand` and
 `keeping-the-pages`; `everything`, `adjusting`, `tables-adjusted`, `captions`, `levels` and `number-at-the-name` for what is said in the panel;
 and `choosing-a-type`, `new-document` and `type-of-ones-own`. They find words
 on the pages and look into the project by `window.__glaukopisPages`, which `PagesView.svelte` has

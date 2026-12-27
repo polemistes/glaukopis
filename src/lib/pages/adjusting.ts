@@ -714,12 +714,12 @@ const moreOf = (value: unknown): number | null =>
     ? (value as { by: number }).by
     : null;
 
-/** Whether it is fixed: so much, or the words of a line as they were, whatever else is said. */
+/** Whether it is fixed: so much, or the words of a line as they were, whatever else is said; not where it is said to be nothing. */
 export const isFixed = ({ said }: Saying): boolean =>
   'whole' in said
     ? said.whole === true
     : !('spaces' in said) &&
-      isSaid({ said }) &&
+      Object.values(said).some((v) => v !== null) &&
       Object.values(said).every((v) => moreOf(v) === null);
 
 /** The names a dial is said by at a place; none where it cannot be said there. */
