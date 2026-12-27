@@ -298,8 +298,13 @@ const DELETE: Pick<Action, 'can' | 'run'> = {
     if (on.thing === 'page') return lent.lay(pageOf(lent, on), laying('away'));
     if (on.thing === 'several') return void severalGo(lent);
     const box = boxOf(lent, on);
-    // An image that was placed is what is deleted, and its box with it.
-    if (box) return void adjusting.letBoxGo(() => imageOut(project, box));
+    // An image that was placed is what is deleted, and its box with it. Nothing is taken then: the box of the main text
+    // would else be found on the page that its text has come to, and the key pressed again would delete that too.
+    if (box) {
+      const { taken } = taking;
+      const went = adjusting.letBoxGo(() => imageOut(project, box));
+      return void went.then(() => taking.taken === taken && taking.letGo());
+    }
     const it = thingIn(lent, on.way);
     if (!it) return;
     adjusting.change(() => project.removeThing(it.element, it.steps));

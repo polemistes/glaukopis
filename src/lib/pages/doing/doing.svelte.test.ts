@@ -1176,6 +1176,15 @@ describe('the box of the main text', () => {
     expect(JSON.stringify(said())).toBe(was);
   });
 
+  it('is not selected on the page that its text comes to, once it is deleted', async () => {
+    const { doing, take, taking, settled } = await setUp();
+    await take({ page: 1, box: { name: 'text', nth: 0 } });
+    doing.run('delete');
+    await settled();
+    expect(core.laid).toHaveLength(1);
+    expect(taking.taken).toBeNull();
+  });
+
   it('is deleted with all others of the only page for those that come, too', async () => {
     const { doing, said, settled, takeAll } = await setUp();
     core.only = true;
