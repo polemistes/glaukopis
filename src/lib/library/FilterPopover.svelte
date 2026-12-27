@@ -178,6 +178,8 @@
     margin: -3px;
     padding: 3px;
     max-height: 200px;
+    /* The bar stands beside the numbers, not on them. */
+    padding-right: 10px;
     overflow-y: auto;
   }
   .check {
