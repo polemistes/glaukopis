@@ -30,7 +30,8 @@ project.
 - **The log goes only after the state that holds it is written**, and after the full history has
   taken it in where that is on. A save cut short leaves the same change in both, and that is seen
   when it is read again.
-- A record cut short or damaged ends the reading there. What follows cannot be trusted.
+- A record cut short or damaged ends the reading there. What follows cannot be trusted. So it is taken off the
+  end of a log before anything is added after it (`open_to_add`).
 - What a document holds is read, added to and saved by one at a time (`HELD_LOCK`): two windows may have it open.
 - `project.json` and `folders.json` are each read, changed and written under a lock of their
   own; `FOLDERS_LOCK` is taken first where both are.

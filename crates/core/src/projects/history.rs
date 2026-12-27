@@ -25,13 +25,15 @@
 //! earlier versions, which are the length (without that bit), the checksum and
 //! the change, are read as they were.
 
+use std::collections::BTreeSet;
 use std::fs::{self, File, OpenOptions};
-use std::io::{Read, Write};
-use std::path::Path;
+use std::io::{Read, Seek, SeekFrom, Write};
+use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
 use crate::error::{Error, IoContext, Result};
 use crate::fsutil::write_atomic;
+use crate::sidefile;
 use crate::tr;
 
 use super::{LOG, Projects};
@@ -48,6 +50,10 @@ const TIMED: u32 = 0x8000_0000;
 /// Changes to a history are made one at a time: moving the log in when the
 /// state is saved, merging, taking out.
 static WRITING: Mutex<()> = Mutex::new(());
+
+/// The histories that are known to end in a whole record: looked through
+/// since the program began, and added to since without a fault.
+static LOOKED_THROUGH: Mutex<BTreeSet<PathBuf>> = Mutex::new(BTreeSet::new());
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -142,27 +148,60 @@ pub(crate) fn checksum(bytes: &[u8]) -> u32 {
     hash
 }
 
+/// Why a record cannot be read, nor what follows it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Broken {
+    /// It ends before it should: it was being written when a crash came, or the disk was full.
+    CutShort,
+    /// It does not hold what was written.
+    Damaged,
+}
+
+impl Broken {
+    fn said(self) -> &'static str {
+        match self {
+            Broken::CutShort => "a log ends in a record that was cut short",
+            Broken::Damaged => "a log holds a damaged record; what follows it is left out",
+        }
+    }
+}
+
+/// A record as it stands among others: its head, its body, and where the next begins.
+struct Standing<'a> {
+    head: u32,
+    body: &'a [u8],
+    next: usize,
+}
+
+/// The record that begins at `pos`; none at the end.
+fn record_at(bytes: &[u8], pos: usize) -> std::result::Result<Option<Standing<'_>>, Broken> {
+    if pos == bytes.len() {
+        return Ok(None);
+    }
+    let number = |at: usize| bytes.get(at..at + 4).map(|n| u32::from_le_bytes(n.try_into().unwrap()));
+    let (Some(head), Some(sum)) = (number(pos), number(pos + 4)) else { return Err(Broken::CutShort) };
+    let start = pos + 8;
+    let end = start.checked_add((head & !TIMED) as usize).filter(|&e| e <= bytes.len()).ok_or(Broken::CutShort)?;
+    let body = &bytes[start..end];
+    if checksum(body) == sum { Ok(Some(Standing { head, body, next: end })) } else { Err(Broken::Damaged) }
+}
+
 /// Reads records one after another. A record cut short by a crash, or
 /// damaged, is left out with all that follows it: what follows cannot be
 /// trusted to begin where it seems to.
 pub fn decode(bytes: &[u8], path: &Path) -> Vec<Record> {
     let mut out = Vec::new();
     let mut pos = 0;
-    while pos + 8 <= bytes.len() {
-        let head = u32::from_le_bytes(bytes[pos..pos + 4].try_into().unwrap());
-        let sum = u32::from_le_bytes(bytes[pos + 4..pos + 8].try_into().unwrap());
-        let len = (head & !TIMED) as usize;
-        let start = pos + 8;
-        let Some(end) = start.checked_add(len).filter(|&e| e <= bytes.len()) else {
-            tracing::warn!(path = %path.display(), "a log ends in a record that was cut short");
-            break;
+    loop {
+        let Standing { head, body, next } = match record_at(bytes, pos) {
+            Ok(Some(record)) => record,
+            Ok(None) => break,
+            Err(why) => {
+                tracing::warn!(path = %path.display(), "{}", why.said());
+                break;
+            }
         };
-        let body = &bytes[start..end];
-        if checksum(body) != sum {
-            tracing::warn!(path = %path.display(), "a log holds a damaged record; what follows it is left out");
-            break;
-        }
-        pos = end;
+        pos = next;
         if head & TIMED == 0 {
             // Written by an earlier version: the change alone.
             out.push(Record::change(body.to_vec(), true, 0));
@@ -199,13 +238,48 @@ pub(crate) fn read_records(path: &Path) -> Result<Vec<Record>> {
     Ok(decode(&bytes, path))
 }
 
+/// Opens a file of records to be added to, made where it is not there, and
+/// takes off its end what cannot be read there, cut short by a full disk or
+/// a crash: what is added after that would not be read either. Of a file that
+/// is damaged, and not only cut short, a copy is kept. `heading` is what
+/// stands before the records; a file that does not begin with it is left as
+/// it is.
+fn open_to_add(path: &Path, heading: &[u8]) -> Result<File> {
+    let mut file = OpenOptions::new()
+        .create(true)
+        .read(true)
+        .write(true)
+        .truncate(false)
+        .open(path)
+        .context(|| tr!("io-opening", path = path))?;
+    let mut bytes = Vec::new();
+    file.read_to_end(&mut bytes).context(|| tr!("io-reading", path = path))?;
+    if !bytes.starts_with(heading) {
+        return Ok(file);
+    }
+    let mut whole = heading.len();
+    let broken = loop {
+        match record_at(&bytes, whole) {
+            Ok(Some(record)) => whole = record.next,
+            Ok(None) => return Ok(file),
+            Err(why) => break why,
+        }
+    };
+    if broken == Broken::Damaged {
+        sidefile::copy_aside(path, broken.said())?;
+    }
+    tracing::warn!(path = %path.display(), cut = bytes.len() - whole, "what cannot be read at the end of a log is taken off it");
+    file.set_len(whole as u64).context(|| tr!("io-writing", path = path))?;
+    file.seek(SeekFrom::End(0)).context(|| tr!("io-writing", path = path))?;
+    Ok(file)
+}
+
 /// Adds a record to the end of a file. It is on disk when this returns.
+/// Whoever adds sees to it that nobody else does at the same time.
 pub(crate) fn append_record(path: &Path, record: &Record) -> Result<()> {
-    let mut file =
-        OpenOptions::new().create(true).append(true).open(path).context(|| tr!("io-opening", path = path))?;
+    let mut file = open_to_add(path, b"")?;
     file.write_all(&record.encode()).context(|| tr!("io-writing", path = path))?;
-    file.sync_data().context(|| tr!("io-flushing", path = path))?;
-    Ok(())
+    file.sync_data().context(|| tr!("io-flushing", path = path))
 }
 
 /// Reads a file of history: a store or an archive. Something else is refused.
@@ -247,7 +321,6 @@ pub fn encode_all(records: &[Record]) -> Vec<u8> {
 /// The last `most` bytes of a file, or all of it where it is shorter, read
 /// from its end alone.
 fn read_tail(path: &Path, most: usize) -> Result<Vec<u8>> {
-    use std::io::{Seek, SeekFrom};
     let mut file = File::open(path).context(|| tr!("io-opening", path = path))?;
     let len = file.metadata().context(|| tr!("io-reading", path = path))?.len();
     let from = len.saturating_sub(most as u64);
@@ -319,16 +392,23 @@ impl Projects {
         if records.is_empty() {
             return Ok(());
         }
+        // Nor is a part of a record left there by one, after which nothing
+        // would be read. The history may be long: it is gone through once.
+        let mut looked = LOOKED_THROUGH.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+        if !looked.contains(&path) {
+            open_to_add(&path, HEADING)?;
+        }
         // What a save cut short took in already is not taken in again.
         let whole = encode_all(&records);
         let skip = taken_in(&read_tail(&path, whole.len())?, &records);
-        if skip == records.len() {
-            return Ok(());
+        looked.remove(&path);
+        if skip < records.len() {
+            let bytes = encode_all(&records[skip..]);
+            let mut file = OpenOptions::new().append(true).open(&path).context(|| tr!("io-opening", path = &path))?;
+            file.write_all(&bytes).context(|| tr!("io-writing", path = &path))?;
+            file.sync_data().context(|| tr!("io-flushing", path = &path))?;
         }
-        let bytes = encode_all(&records[skip..]);
-        let mut file = OpenOptions::new().append(true).open(&path).context(|| tr!("io-opening", path = &path))?;
-        file.write_all(&bytes).context(|| tr!("io-writing", path = &path))?;
-        file.sync_data().context(|| tr!("io-flushing", path = &path))?;
+        looked.insert(path);
         Ok(())
     }
 
@@ -459,6 +539,31 @@ mod tests {
         bytes.truncate(whole);
         bytes[whole - 1] ^= 1;
         assert_eq!(decode(&bytes, Path::new("x")), records[..1]);
+    }
+
+    #[test]
+    fn what_is_written_after_a_record_cut_short_is_read() {
+        let (_tmp, p) = projects();
+        let a = p.create("A").unwrap();
+        let dir = p.dir(&a.id).unwrap();
+        let cut_short = |file: &str| {
+            let mut file = OpenOptions::new().append(true).open(dir.join(file)).unwrap();
+            file.write_all(&Record::change(b"cut".to_vec(), true, 2).encode()[..12]).unwrap();
+        };
+        // The disk was full as it was written, or the power went.
+        p.append_change(&a.id, b"one", true, 1).unwrap();
+        cut_short(LOG);
+        p.append_change(&a.id, b"two", true, 3).unwrap();
+        assert_eq!(p.load(&a.id).unwrap().updates, vec![b"one".to_vec(), b"two".to_vec()]);
+
+        // And in the full history, as the log was taken in.
+        p.save_state_keeping(&a.id, b"STATE 1", None, true).unwrap();
+        cut_short(CHANGES);
+        for (n, update) in [b"three", b"four.", b"five."].iter().enumerate() {
+            p.append_change(&a.id, *update, true, 10 + n as i64).unwrap();
+            p.save_state_keeping(&a.id, b"STATE 2", None, true).unwrap();
+        }
+        assert_eq!(updates(&p.changes(&a.id).unwrap()), vec![&b"STATE 1"[..], b"three", b"four.", b"five."]);
     }
 
     #[test]
