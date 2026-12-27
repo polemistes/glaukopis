@@ -760,6 +760,7 @@
     justify-content: start;
   }
   .grid .item {
+    display: flex;
     flex-direction: column;
     align-items: stretch;
     gap: 4px;

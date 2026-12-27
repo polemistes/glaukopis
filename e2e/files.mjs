@@ -657,6 +657,14 @@ try {
   check('in the middle size', (await side()) === 160, String(await side()));
   const tile = await app.exec(`const e = document.querySelector('[data-file-list] [data-hash="${plate.hash}"]'); return e ? { words: e.querySelector('.name')?.textContent.trim(), title: e.title } : null`);
   check('a tile is named as the tabs name it, its own name in the tooltip', tile?.words === 'Lord 1960' && tile?.title === 'Lord 1960 - The Singer of Tales.png', JSON.stringify(tile));
+  const under = await app.exec(
+    `const list = document.querySelector('[data-file-list]');
+     return Array.from(list.querySelectorAll('[data-hash]')).every((e) => {
+       const [frame, name] = ['.frame', '.name'].map((s) => e.querySelector(s).getBoundingClientRect());
+       return name.top >= frame.bottom && name.left >= frame.left - 1 && name.right <= frame.right + 1;
+     }) && list.scrollWidth <= list.clientWidth;`,
+  );
+  check('and the name stands under its thumbnail, within its width', under);
   await app.screenshot('files-2e-grid-medium');
   await view('Large');
   check('large', (await side()) === 240, String(await side()));
