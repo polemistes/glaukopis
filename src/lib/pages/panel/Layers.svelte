@@ -3,7 +3,7 @@
    * *Layers*, at the foot of the panel beside the pages, and always in view: all that lies on the
    * page of what is taken, or on the one in view, from front to back, each with its name and its
    * first words (`doing/layers.ts`). The list is the same whatever is taken there, which is marked in
-   * it. A line takes its thing, however well hidden that is, and shows where it is while it is
+   * it. A line takes its thing, however well hidden that is, and brings it into view, and shows where it is while it is
    * pointed at.
    *
    * What a design has on the page and was taken out of it alone is there last, grey, to be put back
@@ -19,6 +19,7 @@
   import { layersOf, outOf, type Layer, type OutLayer } from '../doing/layers';
   import type { Lent } from '../doing/lent';
   import { putInPile } from '../doing/pile';
+  import { aroundOf } from '../snapping';
   import { nameOf } from '../told';
   import { same, type Way } from '../ways';
   import SmallImage from './SmallImage.svelte';
@@ -83,6 +84,7 @@
   }
   function take(layer: Layer) {
     void taking.take(layer.way);
+    if (layer.box) lent.show(layer.way.page, aroundOf(layer.box, layer.box.turn));
     onkeys();
   }
 

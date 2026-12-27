@@ -501,7 +501,10 @@ export const elementChanges = {
       // of the one that has the type, and is the writer's own where that was not copied with it.
       const point = (id: string) => map.get(id) ?? things.get(id) ?? id;
       for (const text of texts) pointAnew(text, point);
-      const said = [...map].map(([old, id]) => [id, this.pagesCarried(old)] as const);
+      const said = [...map].map(([old, id]) => {
+        const pages = tops.includes(old) ? this.pagesAside(old, list) : this.pagesCarried(old);
+        return [id, pages] as const;
+      });
       for (const [, pages] of said) for (const name of namedIn(pages)) things.set(name, newId());
       for (const [id, pages] of said) if (pages) this.takePages(id, pages, point);
       for (const [old, id] of map) {

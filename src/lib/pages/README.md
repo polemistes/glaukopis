@@ -99,7 +99,7 @@ What can be taken is a page, a box, an image, a table, an equation, a cell, seve
 in a text. A margin is a setting of its page, and is dragged by its edge while that is taken.
 
 The way in at the head of the panel (`pathOf`) leads outwards again, to the page, an element or the whole
-document; and *Layers* takes any box of a page.
+document; and *Layers* takes any box of a page, and brings it into view.
 
 `thereOn` goes the other way, from a way to where it stands on a page. What is marked
 (`Marked.svelte`) and what can be dragged is worked out by it.
@@ -268,7 +268,8 @@ in them.
   no boxes: it has no *Box 2 of 3*, and its letters say of no page which it is (`isTheSame` in `drawn-boxes.ts`).
 - **A text goes on in another box** by *Go on in another box*, or the red sign at a box that is full
   (`told/Marks.svelte`): `through/going-on.ts` says in which it can, never back, and what is said for it.
-- Whoever deletes a box leaves its element where it is in the tree.
+- Whoever deletes a box leaves its element where it is in the tree. A copy of an element for which a box was drawn has one too, a little
+  aside of the first (`pagesAside` in `project/model/changing/designs.ts`).
 - **It is a box that has pages added** for its text (*Add pages*, `boxes/add-pages.ts`; `MapBox.adds`), and a page repeats for
   that: the engine tells of none as repeating that has no such box. Where the last goes from all pages like it, `comesNoMore` in `boxes/going.ts` has the page left as one that
   repeats no more.

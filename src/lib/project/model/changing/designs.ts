@@ -224,6 +224,20 @@ export const namedIn = (said: PagesSaid | null | undefined): string[] =>
     return drawn && box ? [box] : [];
   });
 
+/** So far aside of the box of the first that of a copy stands, across and down, in points. */
+const ASIDE = 24;
+/** What a box says of how far it is from each side, once it stands so much further from the inner side and from the top. */
+const movedAside = (said: Record<string, unknown>) => {
+  const by = { inner: ASIDE, top: ASIDE, outer: -ASIDE, foot: -ASIDE };
+  const sides = Object.entries(by).flatMap(([side, far]) => {
+    const now = said[side];
+    return typeof now === 'number' ? [[side, now + far]] : [];
+  });
+  return { ...said, ...(Object.fromEntries(sides) as Record<string, number>) };
+};
+const placeOf = ({ said }: Pick<Adjusted, 'said'>) =>
+  JSON.stringify([said.inner, said.outer, said.top, said.foot]);
+
 const partsOf = (p: Project, element: string) => ({
   title: p.fragment(element, 'title'),
   body: p.fragment(element, 'body'),
@@ -465,6 +479,29 @@ export const designChanges = {
     const said = this.pagesSaid(element);
     const adjusted = said?.adjusted?.filter((one) => one.on !== 'kept') ?? [];
     return said && saidOf(said.design ?? {}, said.within ?? {}, adjusted);
+  },
+
+  /**
+   * The same for a copy that comes among some elements (`beside`), as the first does: a box that was drawn for the element
+   * itself would lie over that of the first where both come on one page, and stands a little aside of it, and of those of
+   * other copies.
+   */
+  pagesAside(this: Project, element: string, beside: readonly string[]): PagesSaid | null {
+    const said = this.pagesCarried(element);
+    const own = (id: string) => (one: Pick<Adjusted, 'drawn' | 'said'>) =>
+      !!one.drawn && (one.said.carries as { element?: unknown } | undefined)?.element === id;
+    if (!said?.adjusted?.some(own(element))) return said;
+    const there = new Set(
+      beside.flatMap((id) => this.adjustmentsOf(id).filter(own(id)).map(placeOf)),
+    );
+    const adjusted = said.adjusted.map((one) => {
+      if (!own(element)(one)) return one;
+      let now = one;
+      do now = { ...now, said: movedAside(now.said) };
+      while (there.has(placeOf(now)));
+      return now;
+    });
+    return { ...said, adjusted };
   },
 
   /**

@@ -101,7 +101,7 @@
   import { Taking, type Point } from './taking.svelte';
   import { newForBox } from '$lib/document/boxes';
   import { elementWith, type PictureOf } from './adding/picture';
-  import { drawBox, drawnIn } from './drawn-boxes';
+  import { drawBox, drawnIn, type Rect } from './drawn-boxes';
   import { layPage } from './laying';
   import GoingOnShown from './through/GoingOn.svelte';
   import { GoingOn } from './through/going-on.svelte';
@@ -366,6 +366,17 @@
     if (!laid.tops[page - 1]) return false;
     const top = laid.tops[page - 1] + area.y * scale;
     return top + area.height * scale > scrolled && top < scrolled + room.height;
+  }
+  /** Whether as much of a part of a page is seen as half of it, or of the view where it is higher than that. */
+  function isSeen(page: number, { x, y, width, height }: Rect): boolean {
+    if (!laid.tops[page - 1]) return false;
+    const over = (from: number, long: number, scrolled: number, room: number) =>
+      Math.min(from + long, scrolled + room) - Math.max(from, scrolled) >= Math.min(long, room) / 2;
+    const [left, top] = [laid.lefts[page - 1] + x * scale, laid.tops[page - 1] + y * scale];
+    return (
+      over(left, width * scale, scrolledLeft, room.width) &&
+      over(top, height * scale, scrolled, room.height)
+    );
   }
   /** The middle of what is seen of a page, in points of it; of one that is out of view its own. */
   function middleOf(n: number) {
@@ -1326,7 +1337,7 @@
     pageNow: () => page,
     middleOf,
     show: (n, area) => {
-      if (!inView(n, area)) bringIntoView(n, area);
+      if (!isSeen(n, area)) bringIntoView(n, area);
     },
     lay: (n, what) => allPages.lay(n, what),
     goingOn,

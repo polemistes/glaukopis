@@ -393,6 +393,26 @@ describe('what a document says of its pages', () => {
     expect(names.flat().filter((name) => /^b\w{8}$/.test(name!))).toHaveLength(2);
   });
 
+  it('a box that was drawn for an element stands a little aside in each copy beside it, and as it did under one that is copied', () => {
+    const p = project('One');
+    const id = p.addChild(PROJECT, { body: 'Words.' })!;
+    const said = { carries: { element: id }, inner: 10, top: 20, width: 90 };
+    p.adjust(id, { on: 'box', box: 'b1', drawn: true, said });
+    const places = (ids: string[]) =>
+      ids.flatMap((one) =>
+        p.adjustmentsOf(one).map(({ said }) => [said.inner, said.top, said.width]),
+      );
+    expect(places([...p.copy([id], PROJECT), ...p.copy([id], PROJECT)])).toEqual([
+      [34, 44, 90],
+      [58, 68, 90],
+    ]);
+    expect(places([id])).toEqual([[10, 20, 90]]);
+    const over = p.addChild(PROJECT, { body: '' })!;
+    p.move([id], over);
+    const [copy] = p.copy([over], PROJECT);
+    expect(places(p.tree().children.get(copy)!)).toEqual([[10, 20, 90]]);
+  });
+
   it('of half of a tie names the copy of the other element where that was copied with it, and else the one it named', () => {
     const p = project('Top');
     const [a, b] = [p.addChild(PROJECT)!, p.addChild(PROJECT)!];

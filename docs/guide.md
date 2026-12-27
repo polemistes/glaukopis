@@ -1625,7 +1625,7 @@ page alone.
 **Layers**, at the foot of the panel, lists all that lies on the page, from front to
 back, each with a small image of it, by what it is and its first words. The list is the same whatever you have
 selected, which is marked in it. Point at a line and its box is outlined on the page; press it
-and it is selected. Drag a line up or down, and its box comes in front of another or behind it, on
+and it is selected, and comes into view where it is not. Drag a line up or down, and its box comes in front of another or behind it, on
 that page. Press **Layers** to fold the list away.
 
 **Find an action or a setting** by writing a word of its name in the field at the top of
@@ -2032,7 +2032,7 @@ it is taken out of the main text, where it stood until then; what was drawn besi
 printed as any other text: it looks so in the outline and in the text, its words are counted, and a cross-reference
 can refer to it, to its images and to its places. It is in the contents, and has the number of its level, where the box has
 **Heading** on. What is the same on many pages, as a header, is no part of the text: it is not counted, is in no contents, and
-nothing refers to it.
+nothing refers to it. A copy of an element that has a box has a box too, a little aside of the first.
 
 **The order is that of the tree.** Where an element stands among the others says where it comes in the contents, in the numbers
 of the levels and in the other kinds of file, on whichever page its box is. Its notes are numbered from 1, by themselves, and so

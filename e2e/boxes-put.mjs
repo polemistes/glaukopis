@@ -347,6 +347,28 @@ try {
   await undo();
   check('one undo has both as they were', (await wide()).every((so, i) => near(so, wides[i], 0.1)));
 
+  // ==== a line of Layers (64) ====
+
+  await letGo(app);
+  for (let i = 0; i < 5; i++) await app.keys(['Control', '+']);
+  await app.exec(`document.querySelector('.pages-view .scroller').scrollTop = 0`);
+  await sleep(300);
+  await drawn(app);
+  const isSeen = () =>
+    app.exec(
+      `const s = document.querySelector('.pages-view .scroller').getBoundingClientRect();
+       const p = document.querySelector('[data-page="1"]').getBoundingClientRect(), size = window.__glaukopisPages.sizes()[0];
+       const top = p.top + (arguments[0] / size[1]) * p.height; return top > s.top && top < s.bottom;`,
+      down,
+    );
+  const low = await boxOf(1, other);
+  const down = low.y + low.height / 2;
+  const outOfView = !(await isSeen());
+  await app.panel.layer(other);
+  await sleep(300);
+  check('a line of Layers that is pressed brings its box into view', outOfView && (await isSeen()), JSON.stringify([outOfView, await isSeen()]));
+  await shot('layers');
+
   const errors = await app.pageErrors();
   check('no errors in the page', !errors.length, errors.join(' | '));
 } catch (error) {
