@@ -66,6 +66,12 @@ describe('the names of persons in a line', () => {
 });
 
 describe('where the contributors are named in a document', () => {
+  it('names an appendix that is called after one of them, as it does a chapter', () => {
+    const { p, ids, names } = written({ 'The papers of Berge': [], 'The letters of Berge': [] });
+    p.setAs([ids['The letters of Berge']], 'appendix');
+    expect(names(namesInText(p, PROJECT))).toEqual(['The papers of Berge', 'The letters of Berge']);
+  });
+
   it('names every element in whose text, notes, captions, tables or cells they stand', () => {
     const name = said('Berge');
     const { p, names } = written({

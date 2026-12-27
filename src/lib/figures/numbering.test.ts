@@ -227,6 +227,22 @@ describe('the numbers of a document', () => {
     expect(figures).toEqual(['f0', 'f1', 'f2', 'f3', 'g0', 'g1']);
   });
 
+  it('are of an appendix or a preface too, which stands in the document as a part of it', () => {
+    const { p, top, a, b } = sample();
+    p.setAs([b], 'appendix');
+    p.setAs([a], 'preface');
+    const told = tell(outlineDocument(p, top));
+    told.elements[b] = written('Appendix A', 'A');
+    const { all, byId } = numbersOf(p, top, told);
+    expect(byId.get(b)).toMatchObject({ kind: 'part', number: 'A', words: 'The shield' });
+    expect(pointerText(byId.get(b), 'full')).toBe('Appendix\u00a0A');
+    expect(pointerText(byId.get(a), 'full')).toBe('The word');
+    // Each stands before what is in it, and one without a name is not pointed to.
+    expect(all.map((one) => one.id).filter((id) => id === b || id === 'f3')).toEqual([b, 'f3']);
+    p.setTitle(b, '');
+    expect(numbersOf(p, top, told).byId.has(b)).toBe(false);
+  });
+
   it('what stands twice is pointed to where it stands first', () => {
     const { p, top, b } = sample();
     write(p, b, fig('f1', 'z', 'A copy'), fig('f3', 'd', 'The shield'));

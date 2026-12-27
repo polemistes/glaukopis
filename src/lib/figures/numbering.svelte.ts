@@ -113,7 +113,7 @@ export function numbersOf(
     // What a cover output alone prints has no number among the figures of the text.
     if (placed.part && partOf(project, placed.part)?.place === 'cover') return;
     const own = told.elements[placed.id];
-    if (placed.printed && placed.level > 0) {
+    if (placed.printed) {
       put({
         id: placed.id,
         kind: 'part',

@@ -165,7 +165,8 @@ function walk(project: Project, id: string, visit: (placed: Placed) => void, box
       /** The element that a box shows, which is the top of what is walked. */
       const inBox = boxed && isRoot && isTop;
       if (!node || (node.excluded && !inBox)) return;
-      const printed = !isRoot && node.titleHtml.length > 0;
+      // Of a branch only a part of the document has its name over it: that of another is the title, or that of the clone.
+      const printed = (!isRoot || isPart) && node.titleHtml.length > 0;
       const clone = !!node.include;
       visit({
         ...(node.printed !== null ? { said: node.printed } : {}),
