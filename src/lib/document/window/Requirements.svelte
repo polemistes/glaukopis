@@ -90,23 +90,25 @@
       </span>
     </label>
   {/each}
-  <div class="row">
+  <div class="row two">
     <span class="what">{t('about-quoted-from')}</span>
-    {#each QUOTED as quoted (quoted)}
-      <label class="with-unit">
-        <input
-          class="short"
-          type="number"
-          min="0"
-          max="1000"
-          step="1"
-          data-limit={quoted}
-          value={used[quoted] ?? ''}
-          onchange={(e) => setLimit(quoted, e.currentTarget)}
-        />
-        <em>{t(quoted === 'quoteWords' ? 'about-quoted-words' : 'about-quoted-lines')}</em>
-      </label>
-    {/each}
+    <span class="both">
+      {#each QUOTED as quoted (quoted)}
+        <label class="with-unit">
+          <input
+            class="short"
+            type="number"
+            min="0"
+            max="1000"
+            step="1"
+            data-limit={quoted}
+            value={used[quoted] ?? ''}
+            onchange={(e) => setLimit(quoted, e.currentTarget)}
+          />
+          <em>{t(quoted === 'quoteWords' ? 'about-quoted-words' : 'about-quoted-lines')}</em>
+        </label>
+      {/each}
+    </span>
   </div>
   <label class="row check">
     <span class="what">{t('template-requirement-anonymity')}</span>
@@ -128,6 +130,14 @@
 {/if}
 
 <style>
+  /* A number and its unit twice, beside one another. */
+  .row.two {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .both {
+    display: flex;
+    gap: 14px;
+  }
   .note {
     display: flex;
     flex-direction: column;

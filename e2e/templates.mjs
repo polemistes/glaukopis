@@ -238,6 +238,10 @@ try {
     said.length === 1 && said[0].startsWith('The document type has these parts in this order: Abstract · Main text'),
     said.join(' | '),
   );
+  const [fromWords, fromLines] = await app.exec(
+    `return ['quoteWords', 'quoteLines'].map((which) => Math.round(document.querySelector('dialog[open] [data-limit="' + which + '"]').getBoundingClientRect().top))`,
+  );
+  check('from how many words and from how many lines a quotation is set off stands in one row', fromWords === fromLines, `${fromWords} ${fromLines}`);
   // What the document requires otherwise than its type is written there.
   const atMost = (what, value) =>
     app.exec(
