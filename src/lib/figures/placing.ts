@@ -4,14 +4,9 @@
  * beside others, in a row.
  */
 
-import type { Node } from 'prosemirror-model';
-import {
-  NodeSelection,
-  Plugin,
-  type Command,
-  type EditorState,
-  type Transaction,
-} from 'prosemirror-state';
+import { Slice, type Node } from 'prosemirror-model';
+import { NodeSelection, Plugin, type Command, type EditorState } from 'prosemirror-state';
+import { ReplaceAroundStep } from 'prosemirror-transform';
 import { ySyncPluginKey } from 'y-prosemirror';
 import type { DesignShown } from '$lib/api/design';
 import { groupAt, type Group } from '$lib/editor/base/captions';
@@ -189,12 +184,12 @@ export function rows(): Plugin {
         return !node.isTextblock;
       });
       if (!found.length) return null;
-      let tr: Transaction = state.tr;
-      // From the end, so that what is before stays where it is.
+      const { tr } = state;
+      // From the end, so that what is before stays where it is. What is left is taken out of the row and is not
+      // put in anew, so that it is known where each of it stands then, as the caption of what was cut.
       for (const { pos, node } of found.reverse()) {
-        const inner: Node[] = [];
-        node.forEach((child) => inner.push(child));
-        tr = tr.replaceWith(pos, pos + node.nodeSize, inner);
+        const end = pos + node.nodeSize;
+        tr.step(new ReplaceAroundStep(pos, end, pos + 1, end - 1, Slice.empty, 0, true));
       }
       return tr;
     },

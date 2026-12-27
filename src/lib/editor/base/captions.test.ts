@@ -248,6 +248,27 @@ describe('the captions of a thing', () => {
     expect(shape(v)).toBe('(Of the next) t p:One p:Two');
   });
 
+  it.each([
+    ['a', 'p:One b (B) p:Two', 'p:One b (B) p:Two a (A)'],
+    ['b', 'p:One a (A) p:Two', 'p:One a (A) p:Two b (B)'],
+  ])(
+    'go with it out of a row of two, of which the other stands by itself then: %s',
+    (id, cut, dropped) => {
+      const two = row.create(null, [fig('a'), p('A', 'caption'), fig('b'), p('B', 'caption')]);
+      const v = editor(p('One'), two, p('Two'));
+      select(v, id);
+      v.dispatch(v.state.tr.deleteSelection().setMeta('uiEvent', 'cut'));
+      expect(shape(v)).toBe(cut);
+      v.destroy();
+      const w = editor(p('One'), two, p('Two'));
+      select(w, id);
+      const { slice } = w.serializeForClipboard(w.state.selection.content());
+      const tr = w.state.tr.deleteSelection();
+      w.dispatch(tr.insert(tr.doc.content.size, slice.content).setMeta('uiEvent', 'drop'));
+      expect(shape(w)).toBe(dropped);
+    },
+  );
+
   it('are deleted with it, by the keys', () => {
     const v = editor(...blocks());
     select(v, 't');
