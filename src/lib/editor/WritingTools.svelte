@@ -847,7 +847,7 @@
               label: t('editor-kinds-make'),
               icon: Plus,
               // The kind is put on the paragraphs that were selected when it is made.
-              action: () => newPassageKind('paragraph', (id) => run(setKind(id), view)),
+              action: () => newPassageKind('paragraph', (id) => run(setKind(id, own), view)),
             },
             ...changeOwn(ownParagraphs, 'paragraph'),
             ...lookItems('paragraph', []),
