@@ -35,6 +35,9 @@ export interface PagesOfSide {
   standAt(left: PagesLeft): void;
 }
 
+/** A document to be brought in: a path of this computer, or a file of the library, by its path in the store and its name. */
+export type DocumentFile = string | { path: string; name: string };
+
 export interface SideApi {
   readonly key: string;
   /** The project the side shows, as it is opened. */
@@ -60,7 +63,7 @@ export interface SideApi {
   /** The text of the element in view is searched; from the diagram, the text is turned to first. */
   find(replacing: boolean): void;
   /** Documents brought in, each a branch under an element, the one in view where none is said; the last is shown in the text. */
-  documentsIn(paths: string[], under?: string): Promise<void>;
+  documentsIn(files: readonly DocumentFile[], under?: string): Promise<void>;
 }
 
 export const sideApis = new SvelteMap<string, SideApi>();

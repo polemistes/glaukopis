@@ -32,7 +32,7 @@ async function dropOn(
   const event: DropEvent = { payload, x: 1, y: 1, copy: true, alone: false, target: box };
   await filesDropped(event, {
     project,
-    documentsIn: async (paths, under) => void brought.push([paths, under]),
+    documentsIn: async (paths, under) => void brought.push([paths as string[], under]),
     keep: (ref) => kept.push(ref),
   });
   return kept;

@@ -34,7 +34,13 @@
   import EmptyState from '$lib/ui/EmptyState.svelte';
   import Spinner from '$lib/ui/Spinner.svelte';
   import MapDiagram from '$lib/diagram/MapDiagram.svelte';
-  import { elementUnder, filesDropped, mapOfIt, type ElementUnder } from '$lib/project/drops';
+  import {
+    documentsDropped,
+    elementUnder,
+    filesDropped,
+    mapOfIt,
+    type ElementUnder,
+  } from '$lib/project/drops';
   import type { ElementsPayload } from '$lib/projects/elements-of';
   import { typesetAt } from '$lib/document/documents.svelte';
   import type { Project } from '$lib/project/model/project.svelte';
@@ -43,7 +49,8 @@
   import { outlineItems } from '$lib/text/outline';
   import { pathRenaming } from './path-rename.svelte';
   import SideBar from './SideBar.svelte';
-  import { sideApis, type SideApi } from '$lib/opened/side-api.svelte';
+  import { documentsDragged } from '$lib/files/dragged';
+  import { sideApis, type DocumentFile, type SideApi } from '$lib/opened/side-api.svelte';
   import { sides } from '$lib/sides/sides.svelte';
   import type { MapSide } from '$lib/api/arrangement';
   import MapText from '$lib/text/MapText.svelte';
@@ -225,17 +232,19 @@
    * Documents are brought in one after another, each a branch under an element, the one in view where none is said;
    * the last that was made is shown in the text.
    */
-  async function documentsIn(paths: string[], under = at) {
-    for (const path of paths) {
+  async function documentsIn(files: readonly DocumentFile[], under = at) {
+    for (const file of files) {
       const p = project;
       if (!p) return;
-      const brought = await bringIn(path, p, under);
+      const brought = await (typeof file === 'string'
+        ? bringIn(file, p, under)
+        : bringIn(file.path, p, under, { stored: true, name: file.name }));
       if (brought) goTo(brought.top, { mode: 'text' });
       if (brought?.goThrough) goThrough(brought.top);
     }
   }
 
-  /** The element that files from the desktop are held over, which lights up and takes them. */
+  /** The element that files are held over, from the desktop or documents of the library, which lights up and takes them. */
   let filesOver = $state.raw<ElementUnder | null>(null);
   const lit = (where: ElementUnder['where']) => (filesOver?.where === where ? filesOver.id : null);
 
@@ -313,9 +322,12 @@
   onpointerdowncapture={() => sides.focus(key)}
   onfocusin={() => sides.focus(key)}
   use:dropTarget={{
-    accepts: ['files'],
+    accepts: (d) => d.kind === 'files' || documentsDragged(d).length > 0,
     ondrop: (e) => {
-      if (project) filesDropped(e, { project, documentsIn, keep });
+      if (!project) return;
+      const into = { project, documentsIn, keep };
+      if (e.payload.kind === 'files') void filesDropped(e, into);
+      else void documentsDropped(e, into);
     },
     onover: (e) => {
       const over = e && project ? elementUnder(project, e.x, e.y) : null;
@@ -328,8 +340,14 @@
     class="pane-bar"
     data-window-part
     use:dropTarget={{
-      accepts: (d) => d.kind === 'files' && (d.data as string[]).some(mapOfIt),
-      ondrop: (e) => documentsIn((e.payload.data as string[]).filter(mapOfIt)),
+      accepts: (d) =>
+        d.kind === 'files' ? (d.data as string[]).some(mapOfIt) : documentsDragged(d).length > 0,
+      ondrop: ({ payload }) =>
+        documentsIn(
+          payload.kind === 'files'
+            ? (payload.data as string[]).filter(mapOfIt)
+            : documentsDragged(payload),
+        ),
     }}
   >
     <SideBar

@@ -5653,7 +5653,8 @@ changed.
 - In a document, **A file into it…** in the right-click menu of an
   element, or drop the file on the element, in the text, in the outline or on
   its box in the diagram: the one that lights up takes it. Dropped on the bar
-  of a side, or beside the elements, it goes into the element in view.
+  of a side, or beside the elements, it goes into the element in view. A file that is among
+  your files already is dragged there from the list of files beside the document in the same way.
 - Among the documents, **Import a document…**, or drop the file
   there. The document is named by the title in the file, or after the file.
 

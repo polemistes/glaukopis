@@ -1,5 +1,6 @@
 /**
- * Where what is dropped on a project from the desktop goes. Pictures become
+ * Where what is dropped on a project from the desktop goes, and a document that is
+ * dragged from the list of files. Pictures become
  * figures and files that hold tables become tables: where they were
  * dropped, in a text that is being written, or else at the end of the
  * element they were dropped on. Documents become trees of their own, under
@@ -16,8 +17,10 @@ import { insertFigure } from '$lib/editor/base/commands';
 import { letGoAt } from '$lib/editor/base/dragged';
 import { widthFor } from './model/picture-width';
 import { viewsByDom } from '$lib/editor/base/ui.svelte';
+import { documentsDragged } from '$lib/files/dragged';
 import { isPicturePath, pictures } from '$lib/files/pictures.svelte';
 import { t } from '$lib/i18n';
+import type { DocumentFile } from '$lib/opened/side-api.svelte';
 import { importDropped } from '$lib/references/references.svelte';
 import { tablesDropped } from '$lib/tables/ask';
 import type { DropEvent } from '$lib/ui/drag.svelte';
@@ -28,7 +31,7 @@ import type { Project } from './model/project.svelte';
 export interface Dropping {
   project: Project | null;
   /** Makes trees of documents, under an element, or the one in view where none is said. */
-  documentsIn(paths: string[], under?: string): Promise<void>;
+  documentsIn(files: readonly DocumentFile[], under?: string): Promise<void>;
   /** Keeps a copy of a reference that was cited in the project. */
   keep(id: string): void;
 }
@@ -125,4 +128,10 @@ export async function filesDropped(event: DropEvent, into: Dropping) {
   const name = p.node(element)?.title;
   const count = outcome.concerned.length;
   notify(name ? t('project-cited-in', { count, name }) : t('project-cited-in-element', { count }));
+}
+
+/** Documents of the library, dragged from the list of files: they go where one from the desktop does. */
+export async function documentsDropped(event: DropEvent, into: Dropping) {
+  const over = into.project && elementUnder(into.project, event.x, event.y);
+  await into.documentsIn(documentsDragged(event.payload), over?.id);
 }

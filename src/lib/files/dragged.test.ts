@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { FileView } from '$lib/api/files';
-import { imagesDragged } from './dragged';
+import { documentsDragged, imagesDragged } from './dragged';
 import { PICTURES_DRAGGED } from './pictures.svelte';
 import { FILES_DRAGGED, files } from './store.svelte';
 
@@ -14,5 +14,23 @@ describe('the images that are dragged', () => {
     expect(drag(FILES_DRAGGED, ['h1'])).toEqual([]);
     expect(drag(PICTURES_DRAGGED, ['h9'])).toEqual(['h9']);
     expect(drag('references', ['h0'])).toEqual([]);
+  });
+});
+
+describe('the documents that are dragged', () => {
+  it('are the files that are read as documents, and are here', () => {
+    const file = (hash: string, path: string, exists = true) =>
+      ({ hash, path, exists }) as FileView;
+    files.files = [
+      file('w', 'a/letter.docx'),
+      file('t', 'b/notes.txt'),
+      file('p', 'c/scan.pdf'),
+      file('g', 'd/gone.docx', false),
+    ];
+    const drag = (kind: string, data: unknown) =>
+      documentsDragged({ kind, data, label: '' }).map((f) => f.hash);
+    expect(drag(FILES_DRAGGED, ['p', 't', 'g', 'w'])).toEqual(['t', 'w']);
+    expect(drag(FILES_DRAGGED, ['p'])).toEqual([]);
+    expect(drag('files', ['w'])).toEqual([]);
   });
 });

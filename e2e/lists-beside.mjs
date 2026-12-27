@@ -6,7 +6,7 @@
 // what stands beside a document as it comes back, the house, the window opened
 // again, a surface beside a text, and a window of its own.
 
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { App, sleep } from './harness.mjs';
@@ -284,6 +284,19 @@ try {
   await app.drag(`[data-file-list] [data-hash="${pdf}"] [data-cell="name"]`, '.text-view .section .prose p');
   await sleep(500);
   check('a PDF is not taken', (await app.count('.text-view figure')) === 1);
+  // A document among the files goes into the element it is let go on, as one from the desktop does.
+  const kneading = join(app.dataDir, 'Kneading.md');
+  writeFileSync(kneading, '# Kneading\n\nBy hand.\n\n## Folding\n\nFour times.\n');
+  const brought = (await invoke('files_take_in', { paths: [kneading], folder: mills.id, structure: false, ticket: null })).files.find((f) => /Kneading/.test(f.name)).hash;
+  await app.exec(`window.dispatchEvent(new Event('focus'))`);
+  await app.waitFor(`[data-file-list] [data-hash="${brought}"]`, 8000);
+  await app.drag(`[data-file-list] [data-hash="${brought}"] [data-cell="name"]`, '.text-view .section .prose p');
+  await app.waitFor('dialog[open] [data-fact="parts"]', 20000);
+  const asked = await app.exec(`return document.querySelector('dialog[open] h2')?.textContent ?? ''`);
+  await app.screenshot('lists-beside-5-document');
+  check('a document of the files dragged onto an element is brought into that', /Bread/.test(asked), asked);
+  await app.clickText('dialog[open] footer button', 'Cancel');
+  await app.waitGone('dialog[open]', 3000);
   await press('References', 'Ovens');
   await app.exec(`const i = document.querySelector('[data-list-side] .search input'); i.value = ''; i.dispatchEvent(new Event('input', { bubbles: true }));`);
   await app.waitFor('[data-list-side="references"] [role="option"]', 3000);
