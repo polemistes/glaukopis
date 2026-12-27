@@ -23,7 +23,12 @@
   import type { ResolvedPos, Slice } from 'prosemirror-model';
   import { languages, t } from '$lib/i18n';
   import { insertCitation } from './base/commands';
-  import { bodyPlugins, placeholder as placeholderPlugin, titlePlugins } from './plugins';
+  import {
+    bodyPlugins,
+    openSelected,
+    placeholder as placeholderPlugin,
+    titlePlugins,
+  } from './plugins';
   import {
     anchorOf,
     type KeyAction,
@@ -786,6 +791,9 @@
     };
   });
 
+  /** What stands in a line and opens by a click. */
+  const PRESSED = ['citation', 'crossref', 'refmark', 'field'];
+
   export function focus(where: FocusAt = 'keep', quiet = false) {
     if (!view) return;
     const { state } = view;
@@ -800,6 +808,15 @@
         ? TextSelection.near(state.doc.resolve(Math.min(at.pos, state.doc.content.size)))
         : TextSelection.atEnd(state.doc);
       view.dispatch(state.tr.setSelection(selection));
+      // What opens by a click is opened by the press that gave the text its editor too: the click itself
+      // went to what stood here before. An image and a note open as they are selected.
+      const on = at && at.inside >= 0 ? state.doc.nodeAt(at.inside) : null;
+      if (!quiet && on && PRESSED.includes(on.type.name)) {
+        view.focus();
+        view.dispatch(view.state.tr.setSelection(NodeSelection.create(state.doc, at!.inside)));
+        openSelected(view.state, undefined, view);
+        return;
+      }
     } else if (where !== 'keep') {
       const selection =
         where === 'start'

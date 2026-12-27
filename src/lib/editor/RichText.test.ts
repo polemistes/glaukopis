@@ -106,4 +106,24 @@ describe('a text that is written in', () => {
     expect(document.activeElement).toBe(view.dom);
     expect(view.state.doc.textContent).toBe('@');
   });
+
+  it('opens a citation by the press that gives the text its editor, but not where that opened a menu', async () => {
+    const { editorUi } = await import('./base/ui.svelte');
+    const { view } = editor(['r1']);
+    const { citation } = view.state.schema.nodes;
+    view.dispatch(view.state.tr.insertText('See '));
+    view.dispatch(view.state.tr.replaceSelectionWith(citation.create({ items: [{ id: 'r1' }] })));
+    // jsdom has no places: the press is on the citation, or on the word before it.
+    let pressed = { pos: 5, inside: 5 };
+    view.posAtCoords = () => pressed;
+    const press = (quiet: boolean) => {
+      editorUi.closeCitation();
+      (shown as { focus(at: object, quiet: boolean): void }).focus({ left: 9, top: 9 }, quiet);
+      return !!editorUi.citation;
+    };
+    expect(press(false)).toBe(true);
+    expect(press(true)).toBe(false);
+    pressed = { pos: 2, inside: 0 };
+    expect(press(false)).toBe(false);
+  });
 });
