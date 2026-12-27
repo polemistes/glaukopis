@@ -590,10 +590,7 @@ describe('everything about one thing', () => {
     expect(dial(ending, 'notesAgain').value).toBe('0');
     // What is of all of them holds nowhere else, whatever place is chosen.
     for (const place of places(of))
-      expect(saidAt(of, 'notesBefore', 9, place)).toEqual([
-        'All text',
-        { 'notes/before': 9 },
-      ]);
+      expect(saidAt(of, 'notesBefore', 9, place)).toEqual(['All text', { 'notes/before': 9 }]);
   });
 
   it('of a page has its size by its name, its columns, and its numbers, which are of the document', () => {
@@ -750,6 +747,31 @@ describe('everything about one thing', () => {
     expect(of(two, { carries: 'nothing', said: undefined })).toEqual(['asContent', 'by', 'empty']);
     expect(of({ ...two, same: true }, { same: true })).toEqual(['by']);
     expect(of({ ...two, same: true, by: 'line' }, { same: true })).toEqual(['empty']);
+  });
+
+  it('is grey where it waits for another that is said nothing of yet, and has what was said of it', () => {
+    const grey = (look: Record<string, unknown>) =>
+      dials(taken(textOf(), told(look)))
+        .filter(({ off }) => off)
+        .map(({ id }) => id);
+    const drop = ['dropLetters', 'dropGap', 'dropFont', 'dropColour'];
+    const divided = ['hyphenShortest', 'hyphenBefore', 'hyphenAfter', 'hyphensInRow'];
+    const words = [...divided, 'hyphenCapitals', 'hyphenLast', 'hyphenCost'];
+    const ruled = ['corners', 'borderWidth', 'borderSides', 'borderDash'];
+    expect(grey({ hyphenate: false }).sort()).toEqual([...drop, ...words, ...ruled].sort());
+    expect(grey({ hyphenate: true }).sort()).toEqual([...drop, ...ruled].sort());
+    expect(grey({ dropLines: 3 }).sort()).toEqual([...ruled].sort());
+    const waits = taken(textOf(), told({ dropLines: 0, dropLetters: 2 }));
+    expect(dial(waits, 'dropLetters').value).toBe(2);
+    // The notes at the foot of a page, or in the margin, stand at the end of nothing, and under no heading.
+    const note = thing({ kind: 'note', style: 'note' });
+    const ofNotes = (look: Record<string, unknown>) => {
+      const of = taken(textOf(note), told(look), page({ boxes: [box([note])] }));
+      return ['notesEnds', 'notesTitle'].map((id) => dial(of, id).off);
+    };
+    expect(ofNotes({ 'notes/at': 'foot' })).toEqual([true, true]);
+    expect(ofNotes({ 'boxes/notes': 'notes' })).toEqual([true, true]);
+    expect(ofNotes({ 'notes/at': 'end' })).toEqual([undefined, undefined]);
   });
 
   it('of a box says what is of its text first, and of what comes on more pages than one what is of all of them', () => {

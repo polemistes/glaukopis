@@ -16,6 +16,7 @@
   import Plus from '@lucide/svelte/icons/plus';
   import RotateCcw from '@lucide/svelte/icons/rotate-ccw';
   import UnfoldHorizontal from '@lucide/svelte/icons/unfold-horizontal';
+  import { untrack } from 'svelte';
   import type { CaptionSaid } from '$lib/document/captions';
   import { namesIn } from '$lib/document/words';
   import type { InRow } from '../fields/in-row';
@@ -42,6 +43,8 @@
   import TabsField from '../fields/TabsField.svelte';
   import WeightField from '../fields/WeightField.svelte';
   import WidthsField from '../fields/WidthsField.svelte';
+  import { fontHas } from '../fields/font-has.svelte';
+  import { filesOf } from '$lib/fonts/fonts.svelte';
   import { newStyle } from '../boxes/contained';
   import AroundField from '../moving/AroundField.svelte';
   import BeginsField from '../fields/BeginsField.svelte';
@@ -80,10 +83,19 @@
       : null,
   );
   const look = $derived(adjusting.shownOf ? lookOf(adjusting.shownOf) : undefined);
+  /** Letters are as wide as their font has them, and most fonts have one width alone. */
+  $effect(() => {
+    if (dial.id !== 'width' || !look) return;
+    const [of, files] = [look.font, filesOf(look.font, adjusting.carried)];
+    untrack(() => fontHas.ask(of, files));
+  });
+  const isOnlyWidth = $derived(
+    dial.id === 'width' && !!look && fontHas.of(look.font)?.widths.length === 1,
+  );
   /** It does nothing where what is taken stands: it is grey, and where the core tells so it can be said all the same. */
   const idle = $derived.by(() => {
     const told = adjusting.shownOf?.told;
-    if (dial.off) return true;
+    if (dial.off || isOnlyWidth) return true;
     const names = SETTINGS[dial.id] ? namesOf(SETTINGS[dial.id]) : [];
     return !!told && 'idle' in told && names.some((name) => told.idle?.includes(name));
   });

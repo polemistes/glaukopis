@@ -1677,7 +1677,10 @@ hold only in one way: that all notes stand in the margin is
 said of the document or of an element, and how wide a column of a table is of that
 column; then the row says where. What you have said there is marked, with **Reset**
 beside its name, and **Fix** where it was asked for. What does nothing where the thing stands is grey,
-as the page that a caption begins on, or the background of the words in a cell, since that is of the cell.
+as the page that a caption begins on, or the background of the words in a cell, since that is of the cell. So is what waits
+for another: what is under *Drop cap* until **Lines high** is two or more, what is under *Hyphenation* while **Hyphenate**
+is off, and **At the end of** and **Endnotes heading** until the notes stand at the end. **Width of the letters** is grey
+where the font has one width, as all that come with Glaukopis have.
 
 - **A word** can be kept from being divided, be divided only where you say, with a
   hyphen at each place, and be kept on one line with the next.

@@ -626,8 +626,13 @@ function special(
           at === 'margin' ? ['foot', there ? undefined : beside] : [at, there ? null : undefined],
       };
     }
+    // Notes at the foot of their page, or beside their line, stand at the end of nothing.
     case 'notesEnds':
-      return { value: String(look['notes/ends']), spread: asDepth };
+      return {
+        value: String(look['notes/ends']),
+        spread: asDepth,
+        ...nothingTo(!atEnd(look)),
+      };
     case 'notesAgain': {
       const again = String(look['notes/again']);
       return { value: again === 'page' && atEnd(look) ? '0' : again, spread: asDepth };
@@ -721,7 +726,11 @@ function special(
       const title = String(look['notes/title'] ?? '');
       const own = wordOf(title, about);
       // Said by its name, it is the word of whatever language the document is in.
-      return { value: own, spread: (words) => [words === own ? title : words] };
+      return {
+        value: own,
+        spread: (words) => [words === own ? title : words],
+        ...nothingTo(!atEnd(look)),
+      };
     }
     // Read in the language of the document; said by its name while it is not changed.
     case 'captionFigure':
@@ -746,6 +755,20 @@ function special(
       const count = look[stepOf(taken.way) === 'page' ? `${OF_COLUMNS}columns` : 'columns'];
       return nothingTo(typeof count === 'number' && count <= 1);
     }
+    // First letters are large from two lines on.
+    case 'dropLetters':
+    case 'dropGap':
+    case 'dropFont':
+    case 'dropColour':
+      return nothingTo(Number(look.dropLines) < 2);
+    case 'hyphenShortest':
+    case 'hyphenBefore':
+    case 'hyphenAfter':
+    case 'hyphensInRow':
+    case 'hyphenCapitals':
+    case 'hyphenLast':
+    case 'hyphenCost':
+      return nothingTo(look.hyphenate === false);
     // Corners are those of a ground, of a border or of an image.
     case 'corners': {
       const box = taken.there?.box;

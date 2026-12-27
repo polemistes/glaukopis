@@ -12,7 +12,14 @@ vi.mock(
   () => import('../../../../node_modules/svelte/src/reactivity/index-client.js'),
 );
 
-const { clear, named, say, show, stubBrowser } = await import('../fields/testing');
+vi.mock('$lib/api/pages', () => ({
+  pagesFont: vi.fn(async (family: string) => ({
+    ...{ weights: [400], italic: false, features: [], names: {}, formulas: false },
+    widths: family === 'Wide' ? [0.75, 1] : [1],
+  })),
+}));
+
+const { clear, named, say, settled, show, stubBrowser } = await import('../fields/testing');
 const { default: Row } = await import('./Row.svelte');
 stubBrowser();
 afterEach(clear);
@@ -50,5 +57,24 @@ describe('a setting that is a whole number', () => {
     show(Row, { adjusting, dial });
     document.querySelector<HTMLButtonElement>('[data-more]')!.click();
     expect(fix).toHaveBeenLastCalledWith(202, expect.anything());
+  });
+});
+
+describe('the width of the letters', () => {
+  it('is grey where their font has one width alone', async () => {
+    const isIdle = async (font: string) => {
+      const adjusting = {
+        stands: () => ({ said: false, fixed: false, canFix: false }),
+        ...{ shownOf: { told: { look: { font } } }, carried: [] },
+      };
+      const dial = { id: 'width', name: 'Width', of: 'share', value: 1, step: 0.05 };
+      show(Row, { adjusting, dial });
+      await settled();
+      const is = document.querySelector('[data-setting="width"]')!.hasAttribute('data-idle');
+      clear();
+      return is;
+    };
+    expect(await isIdle('Narrow')).toBe(true);
+    expect(await isIdle('Wide')).toBe(false);
   });
 });
