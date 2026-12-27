@@ -22,6 +22,8 @@ Which tabs there are is in `sides/sources.svelte.ts`, and where pages stand in a
   selected stay for as long as they are, with their text alone: what is copied is what stands there.
 - What is known of a file (`viewers.svelte.ts`) is asked for anew each time a side comes to show it,
   and where the list of the files says something else of it.
+- An image that the web view does not read is shown as the core draws it, and one that cannot be
+  shown says why.
 - An image that is edited is never changed: it becomes a new file, made from the one in view.
 - What the editor shows is what the core makes of it. `pictures/editing.ts` is the one place where
   the two agree.

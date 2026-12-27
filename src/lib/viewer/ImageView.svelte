@@ -8,6 +8,8 @@
    * transform and nothing laid out anew; once the zoom rests it is laid out
    * at the new size (addendum of 2026-10-31). Its pixels are held in a
    * canvas, a drawing (SVG) alone shown as an image, so that it stays sharp.
+   * An image of a kind that the web view does not read, as a TIFF, is shown
+   * as the core draws it, and one that cannot be shown at all says why.
    * While it is edited, it is shown turned, flipped, turned
    * a little to straighten it and coloured as the edit says, from a lighter
    * copy, with what is drawn over it (the crop) the size of the frame that
@@ -15,9 +17,10 @@
    * out of it is cut off, and what it uncovers has the colour of the image's
    * border, as the core fills it.
    */
-  import { flushSync, onDestroy, onMount, type Snippet } from 'svelte';
+  import { flushSync, onDestroy, onMount, untrack, type Snippet } from 'svelte';
   import type { Edit } from '$lib/api/files';
   import { fileRead } from '$lib/api/system';
+  import { filePage } from '$lib/api/viewer';
   import { t } from '$lib/i18n';
   import { clampZoom, FILE, rung, wheeled } from '$lib/ui/zoom';
   import { shortcuts } from '$lib/shell/keys.svelte';
@@ -27,7 +30,7 @@
   import type { ImageSource } from './viewers.svelte';
 
   interface Props {
-    /** Where the image is read from: the path of its file in the library. */
+    /** Where the image is read from: its file in the library. */
     source: ImageSource;
     /** Its size, in its pixels. */
     size: [number, number];
@@ -53,6 +56,8 @@
     children,
   }: Props = $props();
 
+  const isDrawing = (from: ImageSource) => from.path.toLowerCase().endsWith('.svg');
+
   let url = $state<string | null>(null);
   let failed = $state<string | null>(null);
   let scroller = $state<HTMLDivElement>();
@@ -62,22 +67,40 @@
   /** The colour of the border of the picture, which a slight turn leaves uncovered in the corners. */
   let corners = $state<string | null>(null);
 
+  /** What is done where the web view cannot read the image at a URL: of the one that is shown now. */
+  let unread: (at: string, why: unknown) => void = () => {};
+
+  // The image is read when the view comes to show it. It depends on where it is read from alone.
   $effect(() => {
     const from = source;
-    let made: string | null = null;
+    const across = untrack(() => size[0]);
+    const made: string[] = [];
     let gone = false;
     // A drawing is shown only where it is said to be one; other images are known by what they hold.
-    const type = from.path.toLowerCase().endsWith('.svg') ? { type: 'image/svg+xml' } : {};
-    fileRead(from.path)
-      .then((b) => {
-        if (gone) return;
-        made = URL.createObjectURL(new Blob([b as BlobPart], type));
-        url = made;
-      })
-      .catch((e) => (failed = (e as { message?: string })?.message ?? String(e)));
+    const type = isDrawing(from) ? { type: 'image/svg+xml' } : {};
+    const show = (bytes: BlobPart) => {
+      if (gone) return;
+      const at = URL.createObjectURL(new Blob([bytes], type));
+      made.push(at);
+      url = at;
+      failed = null;
+    };
+    const fail = (why: unknown) => {
+      if (gone) return;
+      url = null;
+      failed = (why as { message?: string })?.message ?? String(why);
+    };
+    // What the web view does not read of the file itself, as a TIFF, is shown as the core draws it.
+    unread = (at, why) => {
+      if (at !== made.at(-1)) return;
+      if (isDrawing(from)) fail(t('library-file-open-failed'));
+      else if (made.length > 1) fail(why);
+      else filePage(from.file, 1, Math.ceil(across)).then(show, fail);
+    };
+    fileRead(from.path).then((b) => show(b as BlobPart), fail);
     return () => {
       gone = true;
-      if (made) URL.revokeObjectURL(made);
+      for (const at of made) URL.revokeObjectURL(at);
     };
   });
 
@@ -86,7 +109,7 @@
   const [fw, fh] = $derived(edit ? shownSize(edit, w, h) : [w, h]);
   const shown = $derived(previewUrl ?? url);
   /** A drawing is shown as an image, which stays sharp at any zoom; an image with pixels in a canvas. */
-  const drawing = $derived(source.path.toLowerCase().endsWith('.svg'));
+  const drawing = $derived(isDrawing(source));
   /** The factor at which the whole image is seen, no larger than itself: as small as a large image needs. */
   const fit = $derived(
     Math.max(
@@ -256,10 +279,11 @@
             style:height="{h * factor}px"
             style:transform={edit ? cssTransform(edit) || null : null}
             draggable="false"
+            onerror={() => unread(shown, null)}
           />
         {:else}
           <canvas
-            use:picture={shown}
+            use:picture={{ url: shown, onfailed: (at, why) => unread(at, why) }}
             use:paper={{ wanted: !!edit?.angle, onpaper: (colour) => (corners = colour) }}
             aria-label={name}
             style:width="{w * factor}px"

@@ -8,25 +8,36 @@
  * one step, so that the canvas never shows nothing in between.
  */
 
+/** The picture a canvas shows, by its URL, and who is told where the web view cannot read it, with why. */
+export interface Pictured {
+  url: string | null;
+  onfailed: (url: string, why: unknown) => void;
+}
+
 /** An action for a canvas: shows the picture at the URL, and the next one given. */
-export function picture(canvas: HTMLCanvasElement, url: string | null) {
+export function picture(canvas: HTMLCanvasElement, shown: string | null | Pictured) {
   // Each picture asked for has its turn; one asked for after takes over.
   let turn = 0;
+  /** The URL shown, or being shown: a change of who is told alone shows nothing anew. */
+  let url: string | null = null;
+  let onfailed: Pictured['onfailed'] | undefined;
 
   async function show(next: string | null) {
     const mine = ++turn;
+    url = next;
     if (!next) return;
     const image = new Image();
     image.src = next;
     try {
       await image.decode();
-    } catch {
+      if (!image.naturalWidth || !image.naturalHeight) throw new Error('the image has no size');
+    } catch (why) {
+      if (mine === turn) onfailed?.(next, why);
       return;
     }
     if (mine !== turn || !canvas.isConnected) return;
     const w = image.naturalWidth;
     const h = image.naturalHeight;
-    if (!w || !h) return;
     const context = canvas.getContext('2d');
     if (!context) return;
     // Setting the size clears the canvas; the same size is cleared by hand, in the same step as the drawing.
@@ -39,11 +50,16 @@ export function picture(canvas: HTMLCanvasElement, url: string | null) {
     canvas.dispatchEvent(new Event('drawn'));
   }
 
-  void show(url);
+  function given(next: string | null | Pictured) {
+    const plain = next === null || typeof next === 'string';
+    onfailed = plain ? undefined : next.onfailed;
+    const to = plain ? next : next.url;
+    if (to !== url) void show(to);
+  }
+
+  given(shown);
   return {
-    update(next: string | null) {
-      void show(next);
-    },
+    update: given,
     destroy() {
       turn++;
     },
