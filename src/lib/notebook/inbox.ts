@@ -469,6 +469,11 @@ function ofWindow(m: Making, item: InboxItem): Made {
     }
     const id = m.notebook.addTextSnippet({ ...lying(m), name, about: aboutOf('window') });
     if (part.doc) {
+      // The images in the cells of a table are held as those that stand by themselves.
+      part.doc.descendants((node) => {
+        const taken = node.type.name === 'figure' ? shownOf.get(String(node.attrs.file)) : null;
+        if (taken) holdTaken(m.notebook, taken, null);
+      });
       // The notebook says the form of what the snippet holds, before it is written.
       raiseForm(m.notebook.doc, formOfText(part.doc));
       m.notebook.fillFrom(id, part.doc);

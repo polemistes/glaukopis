@@ -4715,7 +4715,8 @@ kind**; **Bold** and **Italic**; **Marks**; the highlighter; undo and redo;
 **Insert**, which holds an **Image**; and at its end **Add
 a file…** to choose files. It opens 500 by 320, wide enough for the row to
 stand in one line. The window has no tables, formulas or citations: those
-are written in the document, once it is made. An image or a file can also
+are written in the document, once it is made. One that comes with what you
+paste stands in the text, and is in the document too. An image or a file can also
 be pasted, a screenshot or what you copied in a file manager, or dropped on
 the window: an image stands in the text as an image, any other file by
 its name. A file larger than 50 MB is not added, and the window says so.

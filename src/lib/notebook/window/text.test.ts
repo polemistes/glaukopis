@@ -81,6 +81,46 @@ describe('the text of a snippet as the application reads it', () => {
     expect(readSnippetDoc(doc.toJSON(), files)!.eq(doc)).toBe(true);
   });
 
+  it('reads what was pasted with the words: a table, a note, a formula, a citation, texts side by side', () => {
+    const p = (...words: string[]) =>
+      s.node(
+        'paragraph',
+        null,
+        words.map((w) => s.text(w)),
+      );
+    const cell = (...content: ReturnType<typeof p>[]) => s.node('table_cell', null, content);
+    const doc = s.node('doc', null, [
+      p('Before'),
+      s.node('tabular', null, [
+        s.node('table', null, [
+          s.node('table_row', null, [cell(p('Owl')), cell(p('Coin'))]),
+          s.node('table_row', null, [
+            cell(p('Drachma')),
+            cell(s.node('figure', { file: PNG, extension: 'png', name: 'owl.png' })),
+          ]),
+        ]),
+      ]),
+      s.node('paragraph', null, [
+        s.text('Athena'),
+        s.node('footnote', null, [s.text('said once')]),
+        s.node('math', { tex: 'x^2' }),
+        s.node('citation', { items: [{ id: 'homer', locator: '3' }] }),
+      ]),
+      s.node('equation', { tex: 'a = b' }),
+      s.node('parallel', null, [
+        s.node('parallel_side', null, [p('μῆνιν')]),
+        s.node('parallel_side', null, [p('the wrath')]),
+      ]),
+    ]);
+    const read = readSnippetDoc(doc.toJSON(), files)!;
+    for (const words of ['Owl', 'Coin', 'said once', 'μῆνιν', 'the wrath'])
+      expect(read.textContent).toContain(words);
+    expect(read.eq(doc)).toBe(true);
+    expect(snippetTextOf(doc).words).toContain('a = b');
+    // The image of a cell that was not taken in leaves the cell empty, and the table as it is.
+    expect(readSnippetDoc(doc.toJSON(), new Map())!.textContent).toBe(doc.textContent);
+  });
+
   it('leaves out a picture or a file that was not taken in, and a row that is left empty', () => {
     const json = {
       type: 'doc',

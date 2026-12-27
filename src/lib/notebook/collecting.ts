@@ -84,6 +84,9 @@ export interface PicturePart {
 export type DocPart =
   { kind: 'text'; doc: PMNode } | PicturePart | { kind: 'file'; hash: string; name: string };
 
+/** What a text can hold that is no word, and is not nothing. */
+const NO_WORDS = new Set(['figure', 'math', 'equation', 'citation', 'refmark']);
+
 /** The captions that stand after a figure among the parts of a document. */
 function captionsOf(parent: PMNode, at: number): PMNode[] {
   const kindOf = (n: number) => {
@@ -114,7 +117,8 @@ function pictureOf(parent: PMNode, at: number): PicturePart {
  * A document of the body schema parted into what snippets of one kind are
  * made of, in the order it holds them: each run of text between pictures a
  * text, each picture (one of a row too) a picture, each file a file. A text
- * that holds no words is left out, but for a table with images in its cells.
+ * that holds no words is left out, but for one that holds what is no word:
+ * a table with images in its cells, a formula, a citation.
  */
 export function partsOfDoc(doc: PMNode): DocPart[] {
   const parts: DocPart[] = [];
@@ -122,7 +126,7 @@ export function partsOfDoc(doc: PMNode): DocPart[] {
   const endRun = () => {
     const text = bodySchema.topNodeType.create(null, Fragment.from(run));
     let holds = !!text.textContent.trim();
-    text.descendants((node) => !(holds ||= node.type.name === 'figure'));
+    text.descendants((node) => !(holds ||= NO_WORDS.has(node.type.name)));
     if (run.length && holds) parts.push({ kind: 'text', doc: text });
     run = [];
   };

@@ -707,9 +707,10 @@ describe('a snippet written in a window of its own', () => {
     expect(nb.files.get(SHOWN)).toMatchObject({ madeFrom: PNG });
   });
 
-  it('what the window does not make is left out: a citation, a note, a formula, a mark of its own', () => {
+  it('what was pasted with the words is of the snippet too, and what is no part of a text is left out', () => {
     const nb = treeKeptNowhere();
-    const harmful = {
+    const cell = (content: unknown) => ({ type: 'table_cell', content: [content] });
+    const pasted = {
       type: 'doc',
       content: [
         {
@@ -717,7 +718,8 @@ describe('a snippet written in a window of its own', () => {
           content: [
             { type: 'text', text: 'Before ' },
             { type: 'citation', attrs: { items: [{ id: 'x' }] } },
-            { type: 'footnote', content: [{ type: 'paragraph' }] },
+            { type: 'citation', attrs: { items: 'no works' } },
+            { type: 'footnote', content: [{ type: 'text', text: 'a note' }] },
             { type: 'math', attrs: { tex: 'x' } },
             { type: 'text', text: 'held', marks: [{ type: 'taken', attrs: { passage: 'p' } }] },
             {
@@ -727,30 +729,50 @@ describe('a snippet written in a window of its own', () => {
             },
           ],
         },
+        {
+          type: 'tabular',
+          content: [
+            {
+              type: 'table',
+              content: [
+                {
+                  type: 'table_row',
+                  content: [
+                    cell({ type: 'paragraph', content: [{ type: 'text', text: 'Owl' }] }),
+                    cell(owl),
+                  ],
+                },
+              ],
+            },
+          ],
+        },
         { type: 'equation', attrs: { tex: 'y' } },
         { type: 'file', attrs: { hash: 'a'.repeat(64), name: 'not taken in' } },
+        { type: 'script', content: [{ type: 'text', text: 'no part of a text' }] },
       ],
     };
     const others = vi.fn();
     const [id] = snippetsOfInbox(
       nb,
-      [snippet({ doc: harmful, text: 'Before held link', files: [] })],
+      [snippet({ doc: pasted, text: 'Before held link', files: [picture] })],
       others,
     );
     const doc = docOf(nb, id);
-    expect(doc.textContent).toBe('Before held link');
+    expect(doc.textContent).toBe('Before a noteheld linkOwl');
     const kept = json(nb, id);
-    for (const gone of [
-      'citation',
-      'footnote',
-      'math',
-      'equation',
-      '"taken"',
-      'javascript',
-      '"file"',
-    ])
+    for (const there of ['"x"', 'footnote', 'math', 'equation', 'tabular', 'figure'])
+      expect(kept).toContain(there);
+    for (const gone of ['no works', '"taken"', 'javascript', '"type":"file"', 'script'])
       expect(kept).not.toContain(gone);
+    // The image of the cell is held, so that it goes among the files with the document.
+    expect(nb.files.has(PNG)).toBe(true);
     expect(others).not.toHaveBeenCalled();
+  });
+
+  it('a formula alone is a snippet', () => {
+    const nb = treeKeptNowhere();
+    const doc = { type: 'doc', content: [{ type: 'equation', attrs: { tex: 'a = b' } }] };
+    expect(snippetsOfInbox(nb, [snippet({ doc, text: 'a = b', files: [] })])).toHaveLength(1);
   });
 
   it('a text that is no document falls back to its words, and then its pictures, a stack of them', () => {

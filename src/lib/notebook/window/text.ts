@@ -4,22 +4,19 @@
  * (`snippetTextOf`), and as the application reads it again, with care
  * (`readSnippetDoc`), since what comes through the inbox is a file that
  * anything could have written. The snippet is a text of the body schema, as
- * the snippets of the notebook are; what is read of it is what the window
- * makes: paragraphs of every kind with the lists among them, line breaks,
- * the marks of words, links, pictures and files. A citation, a note, a formula, a cross-reference, a
- * table and the like are left out.
+ * the snippets of the notebook are; what is read of it is all that a text
+ * holds. The window has no tools for a table, a formula, a note or a
+ * citation, but one that was pasted stands in it and can be written in, and
+ * so it is in the document too.
  */
 
 import { Node } from 'prosemirror-model';
 import type { NotebookFile } from '$lib/api/notebook';
 import type { NoteText } from '$lib/api/notewindow';
-import { bodySchema, safeHref } from '$lib/project/model/schema';
+import { bodySchema, citeItems, safeHref } from '$lib/project/model/schema';
 import { fileEnding } from '$lib/util/file-name';
 
-/** The nodes the window makes, and so the nodes read of a snippet. */
-const NODES = new Set(['doc', 'paragraph', 'text', 'hard_break', 'figure', 'row', 'file']);
-
-/** The marks of words the window makes, and so the marks read of a snippet. */
+/** The marks of words read of a snippet: not those by which a document knows words of its own. */
 const MARKS = new Set([
   'em',
   'strong',
@@ -47,11 +44,16 @@ export function isPictureEnding(extension: string): boolean {
 /** How deep the text of a snippet is read: deeper is no text the window made. */
 const DEEPEST = 32;
 
+/** What stands in the plain words for what is no word: a line break, and a formula as it is written. */
+function leafWords(leaf: Node): string {
+  const { name } = leaf.type;
+  if (name === 'hard_break') return '\n';
+  return name === 'math' || name === 'equation' ? String(leaf.attrs.tex) : '';
+}
+
 /** The words of a text as plain text: paragraphs parted by line breaks, and lines within them so; none at its ends. */
 function wordsOf(doc: Node): string {
-  return doc
-    .textBetween(0, doc.content.size, '\n', (leaf) => (leaf.type.name === 'hard_break' ? '\n' : ''))
-    .replace(/^\n+|\n+$/g, '');
+  return doc.textBetween(0, doc.content.size, '\n', leafWords).replace(/^\n+|\n+$/g, '');
 }
 
 /** The text of a snippet as the window hands it over: the document, its words, the files it holds, each once, and its name, where one was written. */
@@ -82,7 +84,7 @@ type Json = Record<string, unknown>;
 const isObject = (value: unknown): value is Json =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
-/** The marks of a piece of text that the window makes, a link only where it may be followed. */
+/** The marks of a piece of text that are read, a link only where it may be followed. */
 function keptMarks(marks: unknown): Json[] {
   if (!Array.isArray(marks)) return [];
   return marks.filter((mark): mark is Json => {
@@ -94,9 +96,9 @@ function keptMarks(marks: unknown): Json[] {
 }
 
 /**
- * A node of the JSON of a snippet as it is read: of a kind the window makes,
- * a picture or a file pointing to what was taken into the store, and
- * nothing else of it; none where nothing is left.
+ * A node of the JSON of a snippet as it is read: of a kind that a text
+ * holds, a picture or a file pointing to what was taken into the store;
+ * none where nothing is left.
  */
 function kept(
   value: unknown,
@@ -105,7 +107,7 @@ function kept(
 ): Json | null {
   if (depth > DEEPEST || !isObject(value) || typeof value.type !== 'string') return null;
   const type = value.type;
-  if (!NODES.has(type)) return null;
+  if (!Object.hasOwn(bodySchema.nodes, type)) return null;
   const attrs = isObject(value.attrs) ? { ...value.attrs } : {};
   if (type === 'text') {
     if (typeof value.text !== 'string' || !value.text) return null;
@@ -127,17 +129,25 @@ function kept(
     attrs.extension = fileEnding(taken.file.name);
     return { type, attrs };
   }
+  if (type === 'citation') {
+    const items = citeItems(attrs.items);
+    if (!items?.length) return null;
+    attrs.items = items;
+  }
+  if (type === 'math' || type === 'equation') attrs.tex = String(attrs.tex ?? '');
   const content = Array.isArray(value.content)
     ? value.content.flatMap((child) => kept(child, files, depth + 1) ?? [])
     : [];
-  // A row of pictures side by side that has lost them all is no row.
+  // A row of pictures side by side that has lost them all is no row; a cell that has is an empty one.
   if (type === 'row' && !content.length) return null;
+  if ((type === 'table_cell' || type === 'table_header') && !content.length)
+    content.push({ type: 'paragraph' });
   return { type, attrs, content };
 }
 
 /**
  * The text of a snippet that came through the inbox, read with care: only
- * what the window makes, its pictures and files pointing to what was taken
+ * what a text can hold, its pictures and files pointing to what was taken
  * into the store (by the hash the snippet names each by; a picture to what a
  * figure shows of it). None where it is no text of the body schema, or
  * nothing is left of it: the words, line by line, are what is had then.

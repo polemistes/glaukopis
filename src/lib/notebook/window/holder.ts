@@ -106,7 +106,7 @@ export function snippetHolder(doc: Y.Doc, fragment: Y.XmlFragment, name?: Y.Text
     // Nothing is cited here, and so nothing is copied as a style writes it.
     citationWritten: () => Promise.reject(new Error('a snippet of its own window cites nothing')),
     cites: false,
-    // What the window makes, and so what is read of a snippet (`text.ts`): no table and no formula.
+    // The window has no tools for a table or a formula. One that is pasted is kept (`text.ts`).
     tablesAndFormulas: false,
     pictureFromFile: async (path) => pictured((await addPaths([path]))[0] ?? null),
     pictureFromBlob: async (blob, name) => pictured(await addBlob(blob, name)),
