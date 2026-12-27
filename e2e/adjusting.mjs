@@ -363,6 +363,19 @@ try {
   b = await takenNow(app);
   await app.screenshot('adjusting-image');
   check('written, it is so wide', b?.fixed && b.row === 'Width 60 mm', says(b));
+  // Narrower than its caption, whose room it is moved by, it is dragged by its side all the same, and past how wide that is.
+  await remade(app, () => write('20'));
+  const grip = await app.exec(`const r = document.querySelector('[data-edge="right"]').getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) };`);
+  await remade(app, () =>
+    pointer(app, [
+      { type: 'pointerMove', origin: 'viewport', ...grip },
+      { type: 'pointerDown', button: 0 },
+      ...[20, 50, 80].map((by) => ({ type: 'pointerMove', origin: 'viewport', x: grip.x + by, y: grip.y, duration: 60 })),
+      { type: 'pointerUp', button: 0 },
+    ]),
+  );
+  b = await takenNow(app);
+  check('dragged by its side it is wider, also than its caption', b?.is === 'thing' && b.fixed && Number(/[\d.]+/.exec(b.value)?.[0]) > 45, says(b));
   await letGo(app);
 
   // ==== a play ====

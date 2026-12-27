@@ -1554,8 +1554,9 @@
                       next={next.filter((way) => way.page === n)}
                     />
                     {#if heldOn === n && !points.on && !adjusting.picking}
-                      <Edges {adjusting} {scale} />
                       <Dragged {adjusting} {taking} {scale} {moving} />
+                      <!-- Over what is moved: an image is moved by all of the room of its caption, which may be wider than it. -->
+                      <Edges {adjusting} {scale} />
                     {/if}
                     {#if heldOn === n && !moving.dragging}<Points
                         editing={points}
