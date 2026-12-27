@@ -202,7 +202,7 @@ it('opens on a name the menu of the element, and nothing of the paragraph that t
   expect(menuOn('.heading')).not.toContainEqual(makes);
 });
 
-it('puts the cursor in the line that was pressed beside, in the margin at the right, and not at the end of the text', async () => {
+it('puts the cursor in the line that was pressed beside, in either margin, and not at the end of the text', async () => {
   const { id, view } = await written(para('One two three'), para('Four'));
   view.dispatch(view.state.tr.setSelection(TextSelection.atStart(view.state.doc)));
   const section = document.querySelector(`[data-section="${id}"]`)!;
@@ -215,13 +215,17 @@ it('puts the cursor in the line that was pressed beside, in the margin at the ri
   box('.body', 140, 160);
   const asked = vi.fn(() => ({ pos: 9, inside: 0 }));
   view.posAtCoords = asked;
-  const press = (clientY: number) => {
-    const at = { button: 0, clientX: 730, clientY, bubbles: true, cancelable: true };
-    document.querySelector('.page')!.dispatchEvent(new MouseEvent('mousedown', at));
+  const press = (on: string, clientX: number, clientY: number) => {
+    const at = { button: 0, clientX, clientY, bubbles: true, cancelable: true };
+    document.querySelector(on)!.dispatchEvent(new MouseEvent('mousedown', at));
     return view.state.selection.from;
   };
-  expect(press(150)).toBe(9);
-  expect(asked).toHaveBeenCalledWith({ left: 699, top: 150 });
+  expect(press('.page', 730, 150)).toBe(9);
+  expect(asked).toHaveBeenLastCalledWith({ left: 699, top: 150 });
   // Under it, at its end.
-  expect(press(350)).toBe(TextSelection.atEnd(view.state.doc).from);
+  const end = TextSelection.atEnd(view.state.doc).from;
+  expect(press('.page', 730, 350)).toBe(end);
+  // And in that at the left, where the associations stand.
+  expect(press('.margin svg', 40, 160)).toBe(9);
+  expect(asked).toHaveBeenLastCalledWith({ left: 101, top: 160 });
 });

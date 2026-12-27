@@ -1167,8 +1167,10 @@
    */
   function pressBetween(event: MouseEvent) {
     if (event.button !== 0 || linkFrom || !column) return;
-    const target = event.target as HTMLElement;
-    if (target !== event.currentTarget && target !== column) return;
+    const target = event.target as Element;
+    // The margin at the left too, but not what stands in it.
+    const inMargin = target.matches('.margin, .margin > svg');
+    if (target !== event.currentTarget && target !== column && !inMargin) return;
     const sections = column.querySelectorAll<HTMLElement>(':scope > [data-section]');
     if (!sections.length) return;
     let before = sections[0];
