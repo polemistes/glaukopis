@@ -31,6 +31,7 @@
     type Verdict,
   } from '$lib/api/ocr';
   import { t } from '$lib/i18n';
+  import { keyOf } from '$lib/shell/keys.svelte';
   import Button from '$lib/ui/Button.svelte';
   import { describeError } from '$lib/ui/toast.svelte';
   import { newId } from '$lib/util/id';
@@ -251,7 +252,8 @@
   }
 
   function key(event: KeyboardEvent) {
-    if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === 'a') {
+    // Ctrl+A by its letter, which is found on a Greek or a Russian keyboard too.
+    if ((event.ctrlKey || event.metaKey) && !event.altKey && keyOf(event) === 'a') {
       event.preventDefault();
       select([]);
       return;
