@@ -10,12 +10,20 @@
  * through whatever is changed in the text meanwhile, and the selection is
  * put back before the editor reads the drop.
  *
+ * The text of each element is an editor of its own, and one in which something
+ * from another is dropped takes it for something from outside, which is put in
+ * and taken out of nothing. So the text that the drag began in is kept too, and what was
+ * dragged is taken out of it as it is dropped in another, unless a copy is asked for.
+ *
  * Something from beside the text that stands by itself in it, as an image or a
  * table, is let go of on a paragraph, or in the space between two (`letGoAt`).
  */
 
-import { Plugin, PluginKey, TextSelection } from 'prosemirror-state';
+import type { Slice } from 'prosemirror-model';
+import { Plugin, PluginKey, TextSelection, type NodeSelection } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';
+import { ySyncPluginKey } from 'y-prosemirror';
+import type { XmlFragment } from 'yjs';
 
 /** What is dragged: where it stands. */
 export interface Dragged {
@@ -38,9 +46,55 @@ function say(view: EditorView, held: Dragged | null) {
   });
 }
 
+/** The text of an element that an editor holds; nothing of one that holds another text, as a note does. */
+const heldBy = (view: EditorView): XmlFragment | undefined =>
+  (ySyncPluginKey.getState(view.state) as { type?: XmlFragment } | undefined)?.type;
+
+/** The editor that a drag began in, for as long as it goes on. */
+let begunIn: EditorView | null = null;
+
+/** Whether a copy is asked for as something is let go of: by the key that the editor asks for one by. */
+const isCopied = (event: DragEvent) =>
+  /Mac/.test(navigator.platform) ? event.altKey : event.ctrlKey;
+
+/** What stands in a piece of a text: its words, and what else there is by its name. */
+function contentOf({ content }: Slice): string {
+  let words = '';
+  const others: string[] = [];
+  content.descendants((node) => {
+    if (node.isText) words += node.text;
+    else if (node.isAtom) others.push(node.type.name);
+  });
+  return JSON.stringify([words, others]);
+}
+
+/** Takes what is dragged out of the text that it was dragged from, as it is dropped in another that can hold all of it. */
+function takeOut(from: EditorView, slice: Slice) {
+  // A thing that was dragged without being selected is told by the editor as `node`, which its types do not say.
+  const dragging = from.dragging as { slice: Slice; node?: NodeSelection } | null;
+  if (!dragging || !from.editable || contentOf(slice) !== contentOf(dragging.slice)) return;
+  const { node } = dragging;
+  const words = draggedIn(from);
+  // The web view may have let the selection go, as within one text.
+  if (!node && words) {
+    const { doc, tr } = from.state;
+    from.dispatch(tr.setSelection(TextSelection.create(doc, words.from, words.to)));
+  }
+  const { tr } = from.state;
+  if (node) node.replace(tr);
+  else tr.deleteSelection();
+  // As what is cut: its captions go along with an image (`captions.ts`).
+  if (tr.docChanged) from.dispatch(tr.setMeta('uiEvent', 'cut'));
+}
+
 export function movesDragged(): Plugin<Dragged | null> {
   return new Plugin<Dragged | null>({
     key,
+    view: (view) => ({
+      destroy() {
+        if (begunIn === view) begunIn = null;
+      },
+    }),
     state: {
       init: () => null,
       apply(tr, was) {
@@ -55,6 +109,7 @@ export function movesDragged(): Plugin<Dragged | null> {
     props: {
       handleDOMEvents: {
         dragstart(view, event) {
+          begunIn = view;
           const { selection } = view.state;
           const at =
             selection instanceof TextSelection && !selection.empty
@@ -68,12 +123,16 @@ export function movesDragged(): Plugin<Dragged | null> {
           return false;
         },
         dragend(view) {
+          begunIn = null;
           // After the drop, which is read first where the drop was in this text.
           if (draggedIn(view)) say(view, null);
           return false;
         },
       },
-      handleDrop(view, event, _slice, moved) {
+      handleDrop(view, event, slice, moved) {
+        const [text, from] = [heldBy(view), begunIn && heldBy(begunIn)];
+        // Before it is put in here, so that an image is the same one still, and words that are a target.
+        if (text && from && text !== from && !isCopied(event)) takeOut(begunIn!, slice);
         const held = draggedIn(view);
         if (!held) return false;
         const tr = view.state.tr.setMeta(key, null);

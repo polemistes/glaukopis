@@ -11,7 +11,7 @@ import { writeBody } from '$lib/project/model/blocks';
 import type { Adjustment } from '$lib/project/model/changing/designs';
 import { Project } from '$lib/project/model/project.svelte';
 import type { Block, Inline, TableBlock } from '$lib/api/text';
-import { bodyFacts } from '$lib/project/model/text';
+import { blocksText, bodyFacts } from '$lib/project/model/text';
 import { PROJECT } from '$lib/project/model/types';
 import { holderOf } from './project-holder';
 import { forgetLeft, thingsMoved } from './things-moved';
@@ -390,6 +390,72 @@ describe('what was said of an image, its caption and a formula on the pages', ()
     await settled();
     expect(said(p)).toEqual([]);
     expect(said(q)).toEqual(saidAt(1, 3));
+  });
+});
+
+/** Drags what is selected in a text, or a thing in it, to a place in another, as the web view tells the two editors. */
+function dragOver(a: EditorView, thing: HTMLElement, b: EditorView, to: number, ctrlKey = false) {
+  const held = new Map<string, string>();
+  const dataTransfer = {
+    files: [],
+    clearData: () => held.clear(),
+    setData: (type: string, data: string) => held.set(type, data),
+    getData: (type: string) => held.get(type) ?? '',
+  };
+  const tell = (on: HTMLElement, type: string) => {
+    const more = { clientX: 0, clientY: 0, ctrlKey, dataTransfer };
+    on.dispatchEvent(Object.assign(new Event(type, { bubbles: true, cancelable: true }), more));
+  };
+  a.posAtCoords = () => ({ pos: a.state.selection.from, inside: -1 });
+  b.posAtCoords = () => ({ pos: to, inside: -1 });
+  tell(thing, 'dragstart');
+  tell(b.dom, 'drop');
+  tell(thing, 'dragend');
+}
+
+describe('what is dragged from the text of one element into that of another', () => {
+  const texts = () => {
+    const p = project([para('One word'), figure, caption, para('Last')]);
+    p.adjust(PROJECT, { on: 'picture', from: at(1), said: { width: 90 } });
+    const other = p.addChild(PROJECT, { title: 'Chapter', body: 'Two' })!;
+    p.undoManager.clear();
+    const shape = () =>
+      [PROJECT, other].map((id) => blocksText(p.blocksOf(id)).split('\n').filter(Boolean));
+    return { p, other, a: editor(p), b: editor(p, other), shape };
+  };
+
+  it('is moved, and one undo puts it back', () => {
+    const { p, a, b, shape } = texts();
+    const before = shape();
+    a.dispatch(a.state.tr.setSelection(TextSelection.create(a.state.doc, 4, 9)));
+    dragOver(a, a.dom.querySelector('p')!, b, 4);
+    expect(shape()).toEqual([['One', 'The sea', 'Last'], ['Two word']]);
+    p.undo();
+    expect(shape()).toEqual(before);
+  });
+
+  it('is copied with Ctrl', () => {
+    const { a, b, shape } = texts();
+    a.dispatch(a.state.tr.setSelection(TextSelection.create(a.state.doc, 4, 9)));
+    dragOver(a, a.dom.querySelector('p')!, b, 4, true);
+    expect(shape()).toEqual([['One word', 'The sea', 'Last'], ['Two word']]);
+  });
+
+  it('goes with its caption, its id and what was said of it on the pages, where it is an image', async () => {
+    const { p, other, a, b, shape } = texts();
+    a.dispatch(a.state.tr.setSelection(NodeSelection.create(a.state.doc, where(a, 'figure'))));
+    dragOver(a, a.dom.querySelector('figure')!, b, b.state.doc.content.size);
+    await settled();
+    expect(shape()).toEqual([
+      ['One word', 'Last'],
+      ['Two', 'The sea'],
+    ]);
+    expect([p.node(PROJECT)!.set, p.node(other)!.set.map(({ id }) => id)]).toEqual([[], ['f']]);
+    expect(said(p, other)).toEqual([{ on: 'picture', from: at(1), said: { width: 90 } }]);
+    p.undo();
+    expect(shape()[0]).toEqual(['One word', 'The sea', 'Last']);
+    expect(p.node(other)!.set).toEqual([]);
+    expect(said(p)).toEqual([{ on: 'picture', from: at(1), said: { width: 90 } }]);
   });
 });
 
