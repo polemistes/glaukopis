@@ -748,9 +748,10 @@ export function makePortable(
       if (!place.keepFolded && under?.get('collapsed') === true) under.delete('collapsed');
     }
 
+    // Also those with the element they are put under itself, as a mind map has with the topic in its middle.
+    const end = (id: string) => ids.get(id) ?? (id === parent.id ? id : undefined);
     for (const l of carried.links) {
-      const from = ids.get(l.from);
-      const to = ids.get(l.to);
+      const [from, to] = [end(l.from), end(l.to)];
       if (from && to && from !== to) makeLink(p, from, to, l);
     }
   });

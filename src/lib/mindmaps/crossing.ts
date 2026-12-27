@@ -9,9 +9,10 @@
 
 import { balance } from '$lib/diagram/layout';
 import { KIND_COLOURS, kindColour, nextKindColour } from '$lib/project/model/kinds';
+import { lookOf } from '$lib/project/model/changing/links';
 import type { Portable, PortableElement } from '$lib/projects/portable';
 import type { Block, Inline } from '$lib/api/text';
-import { STATUSES, type Position, type Status } from '$lib/project/model/types';
+import { PROJECT, STATUSES, type Position, type Status } from '$lib/project/model/types';
 import type { When } from '$lib/project/model/solve';
 import { newId } from '$lib/util/id';
 import type { Association, MindMap, Topic } from './map';
@@ -58,7 +59,8 @@ export function associationColour(hex: string | null): string | null {
  * The topics under the one in the middle as elements another project can
  * take, with the kinds they name, each made once by its name, in the
  * colour the file gives the first of it, or one not yet taken. Associations
- * whose ends are both there come with them.
+ * whose ends are both there come with them, also those with the topic in the
+ * middle, which is the project's own element.
  */
 export function intoPortable(map: MindMap): Portable {
   const kinds = new Map<string, { id: string; name: string; colour: string }>();
@@ -88,15 +90,16 @@ export function intoPortable(map: MindMap): Portable {
     return { id, name: t.name, text: t.text, facts, children: t.children.map(element) };
   };
   const elements = map.root.children.map(element);
+  const end = (id: string) => (id === map.root.id ? PROJECT : ids.has(id) ? id : null);
   return {
     elements,
     // An association's colour brought to the nearest of the colours of kinds, as a kind's is; a grey is none.
-    links: map.links
-      .filter((l) => ids.has(l.from) && ids.has(l.to) && l.from !== l.to)
-      .map(({ colour, ...l }) => {
-        const near = associationColour(colour ?? null);
-        return near ? { ...l, colour: near } : l;
-      }),
+    links: map.links.flatMap(({ colour, ...l }) => {
+      const [from, to] = [end(l.from), end(l.to)];
+      if (!from || !to || from === to) return [];
+      const near = associationColour(colour ?? null);
+      return [{ ...l, from, to, ...(near ? { colour: near } : {}) }];
+    }),
     kinds: [...kinds.values()].map((k) => ({
       id: k.id,
       name: k.name,
@@ -113,6 +116,8 @@ export interface Middle {
   id: string;
   name: Inline[];
   text: Block[];
+  /** The associations of the project, of which those with this element are taken: the elements carried bring the others. */
+  links: Portable['links'];
 }
 
 const statusOf = (value: unknown): Status | null =>
@@ -173,7 +178,10 @@ export function mindMapOf(name: string, middle: Middle, carried: Portable): Mind
     excluded: false,
     children: firsts,
   };
-  const links: Association[] = carried.links.map(({ colour, ...l }) =>
+  const withMiddle = middle.links
+    .filter((l) => l.from === middle.id || l.to === middle.id)
+    .map((l) => ({ from: l.from, to: l.to, ...lookOf(l) }));
+  const links: Association[] = [...carried.links, ...withMiddle].map(({ colour, ...l }) =>
     colour ? { ...l, colour: kindColour(colour).ink } : { ...l },
   );
   return { name, root, links };

@@ -196,6 +196,7 @@ export async function writeMindMap(
         id: PROJECT,
         name: inlineText(own).trim() ? own : plainName(info.name),
         text: project.blocksOf(PROJECT),
+        links: project.links,
       },
       portable(project, under),
     );

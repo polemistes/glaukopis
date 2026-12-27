@@ -7,7 +7,11 @@ import { associationColour, intoPortable, mindMapOf, nearestColour, topicsOf } f
 import { fixture } from './fixtures';
 import { readFreeplane, writeFreeplane } from './freeplane';
 import { notesHtml } from './html';
+import { readXmind, writeXmind } from './xmind';
 import { timeOfWords, timeWords, type Topic } from './map';
+
+/** The element in the middle, with nothing but its associations. */
+const middleOf = (p: Project) => ({ id: PROJECT, name: [], text: [], links: p.links });
 
 /** A project made of a map, as a mind map opened makes one. */
 function projectOf(xml: string) {
@@ -46,7 +50,7 @@ describe('a mind map made into a project', () => {
 
   it('is written as a map again with the same tree and the same facts', () => {
     const under = p.tree().children.get(PROJECT) ?? [];
-    const map = mindMapOf('The Odyssey', { id: PROJECT, name: [], text: [] }, portable(p, under));
+    const map = mindMapOf('The Odyssey', middleOf(p), portable(p, under));
     const xml = writeFreeplane(map, (t: Topic) => notesHtml(t.text, null, () => '', {}));
     const again = readFreeplane(xml).map;
     const names = (root: Topic) => [...topicsOf(root)].map((t) => inlineText(t.name));
@@ -72,10 +76,34 @@ describe('the associations of a map', () => {
     ]);
 
     const under = p.tree().children.get(PROJECT) ?? [];
-    const back = mindMapOf('The Odyssey', { id: PROJECT, name: [], text: [] }, portable(p, under));
+    const back = mindMapOf('The Odyssey', middleOf(p), portable(p, under));
     expect(back.links.map(({ label, arrow, colour }) => ({ label, arrow, colour }))).toEqual([
       { label: 'helps\nin disguise', arrow: 'both', colour: '#c2410c' },
     ]);
+  });
+
+  it('cross with the one in the middle too, both ways, in the files of both programs', () => {
+    const p = new Project(null);
+    p.begin('The Odyssey');
+    const [first, second] = ['Telemachy', 'Nostos'].map((title) => p.addChild(PROJECT, { title })!);
+    p.addLink(PROJECT, first);
+    p.setLinkLabel(p.addLink(second, PROJECT)!, 'ends');
+    const map = mindMapOf('The Odyssey', middleOf(p), portable(p, [first, second]));
+    const notes = { html: () => '', plain: () => '' };
+    for (const { map: read, leftOut } of [
+      readFreeplane(writeFreeplane(map, notes.html)),
+      readXmind(writeXmind(map, notes, '')),
+    ]) {
+      expect(leftOut).toEqual({});
+      const again = new Project(null);
+      again.begin(read.name);
+      makePortable(again, intoPortable(read), { under: PROJECT });
+      const name = (id: string) => (id === PROJECT ? 'the middle' : again.node(id)!.title);
+      expect(again.links.map((l) => [name(l.from), name(l.to), l.label]).sort()).toEqual([
+        ['Nostos', 'the middle', 'ends'],
+        ['the middle', 'Telemachy', ''],
+      ]);
+    }
   });
 
   it('have no colour where the file gives them black or a grey, as a connector nobody coloured has', () => {
