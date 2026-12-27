@@ -3512,7 +3512,7 @@ authors are in the paragraph style *Role*, beside *Author*.
 
 #### A PDF for a printing press, an archive or a booklet
 
-When PDF is chosen, the window asks what it is **Made for**: **A screen**, to be read and
+When PDF is chosen, the window asks what it is made for: **A screen**, to be read and
 printed on your own printer, with its pages as they are once they are cut, without the bleed; **A printing
 press**, a file for a printer, of the standard that presses ask for (PDF/X-4);
 **An archive**, a file of the standard for keeping (PDF/A-2b), which holds
@@ -3544,8 +3544,7 @@ how many are exported for the press.
 
 **Crop marks** are printed outside each corner of the page, where it is
 to be cut; **Fold marks** outside each fold, where a page of the
-document is folded, as a cover with its spine. **Black printed over what is
-under it** prints black ink on top of what is under it rather than leaving a
+document is folded, as a cover with its spine. **Overprint black** prints black ink on top of what is under it rather than leaving a
 hole for it, so that no white shows at the edge of a black letter if the inks
 are laid a little apart; it is on from the start, as presses ask. How far the
 pages are printed past their edge is said under these, as the pages have it:
@@ -3678,7 +3677,7 @@ a millimetre thick, or by its **Thickness**, where you know it. The window
 says how far the innermost pages are moved. A booklet that is not cut needs
 nothing moved.
 
-**The printer prints** on both sides of a sheet, or on one:
+The printer prints on both sides of a sheet, or on one:
 
 - **On both sides**: **Print…** opens the printing of your computer, with every
   side. Print on both sides there, turned on the short edge: on Linux,
@@ -5767,8 +5766,8 @@ reads text in images, in four places.
   Among the documents, **Import a document…**, or drop the file
   there. An element is made for the PDF under the element in view, named by
   the title found on its pages, else as the PDF names itself, else after its
-  file. What is made of it is chosen after the reading, under **What is
-  made of it**, when the headings of the book are known: with the shape of
+  file. What is made of it is chosen after the reading, under **Structure**,
+  when the headings of the book are known: with the shape of
   the pages kept (below), the PDF becomes a map **by its headings**:
   the headings of the text are elements under it, each level under the one
   above, holding what follows each; what stands before the first heading,
@@ -6159,8 +6158,10 @@ needs a server, which you or your institution runs: see `server.md`.
 
 **To share a document**, choose **Share…** in its menu in the list of
 documents at the left. Enter the address of the server, and the password of the server if it asks
-for one. Then **Make an invitation code**, and send the code and the address
-of the server to the one you invite. A code is shown only once, when it is
+for one, and press **Share**. Then **Make an invitation code**, and send it to the one you invite:
+**Copy invitation** has the address of the server and the code. A code is for one person and
+good for a week; under **Options** it can be for several, and good for a day, a month or
+until you withdraw it. It is shown only once, when it is
 made; to invite someone later, make a new one.
 
 **To join a document**, choose **Join a shared document…** under the **+** at
@@ -6180,7 +6181,8 @@ From then on:
   together when the server is reached again.
 - Undo takes back what you wrote and said yourself, and leaves what others wrote.
 - The one who shared the document can see who has it, remove someone, and stop
-  sharing. Those who are removed keep the document as it was then.
+  sharing; one who joined it can **Leave the document**. All of it is in the window of
+  **Share…**. Those who are removed, and those who leave, keep the document as it was then.
 
 **Sources and metadata.** When you share a document, **Include sources and
 metadata** is not ticked. Left so, the sources of the elements, what is
@@ -6992,7 +6994,8 @@ ticked, as for a document file. Where the folder has a `project.org` or a
 
 **Import an Org file…**, in the **+** at the head of the list of documents, makes a new document of an Org file,
 or of a folder that holds `project.org`, as a document file does: its works
-are compared with your references, and you choose where they differ. A file
+are compared with your references, and you choose where they differ or look like
+a work you have. A file
 written by Glaukopis comes back as the document it was; one you wrote
 yourself, or one from Org mode, is read as well as it can be, and what has
 no place in a document is kept as a draft paragraph, so that nothing is lost.
