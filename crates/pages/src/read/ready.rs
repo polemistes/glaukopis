@@ -192,21 +192,29 @@ pub(super) fn without_capitals(look: &Arc<Look>) -> Arc<Look> {
 /// font has no small capitals; each stretch with the look that it then has.
 fn dressed(said: &str, look: &Arc<Look>) -> Vec<(String, Arc<Look>)> {
     match look.caps {
-        Caps::Upper => vec![(said.to_uppercase(), look.clone())],
+        Caps::Upper => vec![(said.chars().flat_map(|c| capital(c, look)).collect(), look.clone())],
         Caps::Small if !has_small_capitals(&look.font) => {
             let less = Arc::new(smaller(look));
             let mut out: Vec<(String, Arc<Look>)> = Vec::new();
             for c in said.chars() {
                 let own = if c.is_lowercase() { &less } else { look };
                 match out.last_mut().filter(|last| Arc::ptr_eq(&last.1, own)) {
-                    Some(last) => last.0.extend(c.to_uppercase()),
-                    None => out.push((c.to_uppercase().collect(), own.clone())),
+                    Some(last) => last.0.extend(capital(c, look)),
+                    None => out.push((capital(c, look).collect(), own.clone())),
                 }
             }
             out
         }
         _ => vec![(said.to_owned(), look.clone())],
     }
+}
+
+/// The capital of a letter in the language of a look, which may be more letters than one. In Turkish and Azerbaijani
+/// that of an i keeps its dot, as one without is another letter there.
+fn capital(c: char, look: &Look) -> std::char::ToUppercase {
+    let code = look.language.as_deref().and_then(|code| code.split(['-', '_']).next());
+    let is_dotted = c == 'i' && matches!(code, Some("tr" | "az"));
+    if is_dotted { 'İ' } else { c }.to_uppercase()
 }
 
 /// The look of small letters printed as capitals, where a font has no small ones.
@@ -341,7 +349,7 @@ impl Ready {
         for c in text.chars() {
             let begin = self.text.len();
             self.origin(at, Came::Letter(c.len_utf16() as u32));
-            self.text.extend(c.to_uppercase());
+            self.text.extend(capital(c, look));
             let look = small.as_ref().filter(|_| c.is_lowercase()).unwrap_or(look);
             self.piece(begin, look);
             at += c.len_utf16() as u32;
@@ -707,5 +715,28 @@ mod tests {
         // Only in the stretch that is asked for.
         let (second, end) = r.with_said(&(7..18), number);
         assert_eq!((second.text.as_str(), end), ("On 000 and 1024, see", 19));
+    }
+
+    /// A capital is that of the language of the words.
+    #[test]
+    fn capitals_are_those_of_the_language() {
+        let said = |language: &str, caps: Caps| {
+            // A font without small capitals of its own.
+            let look =
+                Look { font: "DejaVu Sans Mono".into(), caps, language: Some(language.into()), ..Look::default() };
+            let look = Arc::new(look);
+            let mut r = Ready::new(look.clone());
+            r.words("istanbul ışık ", &look, 0);
+            r.given("istanbul", &look, 14);
+            r.made(" iki", &look, 15);
+            let r = r.done();
+            assert_eq!(r.source(r.text.rfind('K').unwrap()), 15);
+            r.text
+        };
+        for caps in [Caps::Upper, Caps::Small] {
+            assert_eq!(said("tr", caps), "İSTANBUL IŞIK İSTANBUL İKİ");
+            assert_eq!(said("az-Latn", caps), "İSTANBUL IŞIK İSTANBUL İKİ");
+            assert_eq!(said("en", caps), "ISTANBUL IŞIK ISTANBUL IKI");
+        }
     }
 }
