@@ -33,14 +33,14 @@ use unicode_segmentation::UnicodeSegmentation;
 
 use super::counting::{Sign, Written};
 use super::design::{AuthorsAt, AuthorsIn, BYLINE, Contents, ENTRY_AUTHORS, Lists, Order};
-use super::fields::{Late, is_draft};
+use super::fields::Late;
 use super::letters;
 use super::order::Stretch;
 use super::reading::{Here, Item, Place, Reader, Stands, Step, Text, Under, What, name_begins};
 use super::ready::{Came, Ready, THING, To};
 use super::settings::{Begins, Look, Said, key_of};
 use super::sheet::Carries;
-use glaukopis_document::kinds::{OwnKind, facts};
+use glaukopis_document::kinds::{OwnKind, facts, is_draft};
 use glaukopis_document::{
     Block, Contributor, Document, Inline, Role, affiliation_lines, joined, plain, role_lines, term,
 };

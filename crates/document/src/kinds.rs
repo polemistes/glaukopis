@@ -181,6 +181,11 @@ pub fn facts(id: &str, own: &[OwnKind]) -> Facts {
     Facts::of(entry_of("text").expect("text is of the catalogue"))
 }
 
+/// A paragraph of a kind is a note to oneself, which is on no page.
+pub fn is_draft(kind: &str, own: &[OwnKind]) -> bool {
+    facts(kind, own).base == "draft"
+}
+
 /// The name of a style in Word and Writer made from the name of a kind of
 /// the writer's own: letters, digits and single spaces, which both know.
 pub fn style_name(name: &str) -> String {

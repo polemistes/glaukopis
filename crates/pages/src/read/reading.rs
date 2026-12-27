@@ -29,7 +29,7 @@ use super::cleared::Cleared;
 use super::counting::{Counted, Sign, Written};
 use super::design::{After, AuthorsAt, Design, DownTo, Shown as NumberShown, Together};
 use super::ends::{End, Ending};
-use super::fields::{Count, Counts, Late, walk_printed};
+use super::fields::{Count, Counts, Late};
 use super::formula;
 use super::kept::id_of;
 use super::letters::Shaped;
@@ -51,7 +51,7 @@ use glaukopis_document::grounds::ground_of;
 use glaukopis_document::kinds::{self, OwnKind};
 use glaukopis_document::{
     Block, BreakKind, Document, Inline, Mark, NotePlace, Numbering, RefForm, Shown, Side, Stand, language_of, plain,
-    safe_href, stretch_numbers, stretches, term, walk,
+    safe_href, stretch_numbers, stretches, term, walk, walk_printed,
 };
 
 /// How much of the width of the text a picture has that the text goes beside, where nothing is said of it.

@@ -20,12 +20,11 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use super::design::Design;
-use super::fields::walk_printed;
 use super::made::Details;
 use super::order::{Stretch, in_order};
 use glaukopis_document::breaks;
 use glaukopis_document::parts::GeneratedPart;
-use glaukopis_document::{Block, Document, Inline};
+use glaukopis_document::{Block, Document, Inline, walk_printed};
 
 /// What must be asked before a document is read.
 #[derive(Debug, Default)]

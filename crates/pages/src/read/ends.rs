@@ -20,7 +20,6 @@ use std::sync::Arc;
 use super::carried::{AsDeep, Pages, Settled};
 use super::counting::{Sign, Written};
 use super::design::Design;
-use super::fields::walk_printed;
 use super::made::text_of;
 use super::order::Stretch;
 use super::own;
@@ -28,7 +27,7 @@ use super::reading::{Element, Here, Item, Place, Reader, Stands, Step, Text, Wha
 use super::ready::Ready;
 use super::settings::Begins;
 use glaukopis_document::parts::{Place as Where, place_of};
-use glaukopis_document::{Inline, NotePlace};
+use glaukopis_document::{Inline, NotePlace, walk_printed};
 
 /// The style of the words over them, and of the names within them.
 const TITLE: &str = "notes-title";

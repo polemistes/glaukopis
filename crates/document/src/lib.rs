@@ -970,6 +970,28 @@ pub fn walk<'a>(list: &'a [Block], block: &mut dyn FnMut(&'a Block), line: &mut 
     }
 }
 
+/// Goes through some blocks as [`walk`] does, but for the notes to oneself, which are in no document.
+pub fn walk_printed<'a>(
+    list: &'a [Block],
+    own: &[OwnKind],
+    block: &mut dyn FnMut(&'a Block),
+    line: &mut dyn FnMut(&'a [Inline]),
+) {
+    let draft = std::cell::Cell::new(false);
+    walk(
+        list,
+        &mut |of| {
+            draft.set(matches!(of, Block::Paragraph { name, .. } if kinds::is_draft(name, own)));
+            block(of);
+        },
+        &mut |content| {
+            if !draft.get() {
+                line(content);
+            }
+        },
+    );
+}
+
 /// The same to change what is gone through, block by block.
 pub fn walk_mut(list: &mut [Block], block: &mut dyn FnMut(&mut Block)) {
     for b in list {

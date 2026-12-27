@@ -18,11 +18,10 @@
 
 use super::adjusting::On;
 use super::cells::TABLE;
-use super::fields::is_draft;
 use super::reading::{Item, Place, Reader, Set, Stands, Step};
 use super::shapes::Around;
 use super::standing::FIGURE;
-use glaukopis_document::kinds;
+use glaukopis_document::kinds::{self, is_draft};
 use glaukopis_document::{Block, Shown, Side};
 
 /// The style of captions, on which all that are one are based.
