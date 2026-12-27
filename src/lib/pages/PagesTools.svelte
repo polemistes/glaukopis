@@ -588,7 +588,10 @@
     font-variant-numeric: tabular-nums;
   }
   .place.close {
-    min-width: calc(27px + 1ch);
+    min-width: calc(21px + 1ch);
+  }
+  .place.close .trouble {
+    padding: 0 2px;
   }
   .levels {
     display: inline-flex;

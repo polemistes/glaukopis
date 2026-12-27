@@ -357,7 +357,10 @@
         {/each}
       </div>
 
-      <span class="rule" role="separator"></span>
+      <!-- Little or nothing is left between the views and the end, once all of the tools are in More: no lines either. -->
+      {#if !f.kinds}
+        <span class="rule" role="separator"></span>
+      {/if}
 
       {#if project && spec.mode === 'pages'}
         <PagesTools
@@ -397,7 +400,6 @@
         />
       {/if}
 
-      <!-- There is little or nothing left between the two, once all of the tools are in More. -->
       {#if !f.kinds}
         <span class="rule" role="separator"></span>
       {/if}

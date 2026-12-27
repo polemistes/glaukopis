@@ -34,6 +34,7 @@ const barNow = (app) =>
        height: bar.offsetHeight,
        rowHeight: row.offsetHeight,
        fits: row.offsetWidth + end.offsetWidth <= bar.clientWidth + 1,
+       widths: [...row.children].map((c) => c.className.split(' ')[0] + ' ' + c.offsetWidth).concat('end ' + end.offsetWidth, 'of ' + bar.clientWidth).join(', '),
        moreShown: shown(bar.querySelector('[data-bar-more]')),
        outline: has('[data-outline-button]'),
        undo: has('[data-undo]'),
