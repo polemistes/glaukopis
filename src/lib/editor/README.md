@@ -29,6 +29,9 @@ Commands, kinds and keys are under it, in `editor/base/`. What a text may hold i
   (`project-holder.ts`) and the window *Quick document* (`notebook/window/holder.ts`).
 - What the cursor passes on its way is selected and not opened (`passing` in
   `editor/base/ui.svelte.ts`).
+- What is opened of a thing in a line, a panel or a menu, leaves the cursor right after it when it is closed (`goOnAfter`
+  in `editor/base/commands.ts`): never with it selected, since the next letter would take its place. A text that is
+  come to by the keys opens nothing: `edgeOf` puts the cursor beside an image or an equation that stands at its edge.
 - An editor may stand where its text is not seen, as when one writes on the pages. What is opened at
   a place in the text asks where that is by `anchorOf` and `standing` (`editor/base/ui.svelte.ts`), and never the DOM itself: they ask
   `seenAt` of the editor where it was given one.
