@@ -35,6 +35,7 @@ const { Folding } = await import('$lib/opened/folding.svelte');
 const { writeBody } = await import('$lib/project/model/blocks');
 const { Project } = await import('$lib/project/model/project.svelte');
 const { PROJECT } = await import('$lib/project/model/types');
+const { menuState } = await import('$lib/ui/menu.svelte');
 const { default: MapText } = await import('./MapText.svelte');
 const { everything, takeJump } = await import('$lib/search/everything.svelte');
 
@@ -185,4 +186,18 @@ describe('what a cross-reference refers to', () => {
     expect(elsewhere).toEqual([holding]);
     expect(id).not.toBe(holding);
   });
+});
+
+it('opens on a name the menu of the element, and nothing of the paragraph that the cursor is in', async () => {
+  const { id, view } = await written(para('One two three'));
+  view.hasFocus = () => true;
+  const section = document.querySelector(`[data-section="${id}"]`)!;
+  const menuOn = (at: string) => {
+    const press = new MouseEvent('contextmenu', { bubbles: true, cancelable: true });
+    section.querySelector(at)!.dispatchEvent(press);
+    return menuState.current!.items.flatMap((item) => ('label' in item ? [item.label] : []));
+  };
+  const makes = expect.stringMatching(/^Make the \w+ an element$/);
+  expect(menuOn('.body p')).toContainEqual(makes);
+  expect(menuOn('.heading')).not.toContainEqual(makes);
 });

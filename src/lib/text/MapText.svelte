@@ -1230,9 +1230,15 @@
    * The menu of an element in the text. Where it is opened in a paragraph of
    * the element's text, it begins with numbering the lines of the paragraphs
    * there, the cursor's or those selected, which the editor's dialog asks.
+   * Opened on its name (`onName`), it is about the element, wherever the
+   * cursor is in its text.
    */
-  function menuFor(id: string, anchor: HTMLElement | null, inParagraph = false): MenuItem[] {
-    const view = editors.get(id)?.body?.getView();
+  function menuFor(
+    id: string,
+    anchor: HTMLElement | null,
+    { inParagraph = false, onName = false } = {},
+  ): MenuItem[] {
+    const view = onName ? undefined : editors.get(id)?.body?.getView();
     // Text selected where the menu is opened is what a comment is on: taken now, before the menu takes the focus.
     const passage = view && view.hasFocus() ? selectedPassage(view) : null;
     const comment = (element: string) => commentsUi.begin(element, element === id ? passage : null);
@@ -1419,7 +1425,7 @@
       if (at && (selection.empty || at.pos < selection.from || at.pos > selection.to))
         view.dispatch(tr.setSelection(TextSelection.near(doc.resolve(at.pos))));
     }
-    openContextMenu(event, menuFor(id, section, inParagraph));
+    openContextMenu(event, menuFor(id, section, { inParagraph, onName: part === 'title' }));
   }
 
   // ---- dragging ----
