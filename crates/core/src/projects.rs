@@ -62,6 +62,13 @@ static FOLDERS_LOCK: Mutex<()> = Mutex::new(());
 /// Taken after `FOLDERS_LOCK` where both are, never before it.
 static INFO_LOCK: Mutex<()> = Mutex::new(());
 
+/// And one at a time reads, adds to or saves what a document holds, its state
+/// and its log: two windows may have it open. A log is emptied only once the
+/// state that holds it is written, so that one who read the old state and then
+/// the emptied log would have neither what the log held nor the new state.
+/// Taken before the other locks where they are taken too.
+static HELD_LOCK: Mutex<()> = Mutex::new(());
+
 /// What `list` read of each project when it last went through a folder of
 /// projects, by the folder (`projects/` of a data folder) and the name of
 /// each project's folder in it: how its `project.json` lay then (how much it
@@ -264,6 +271,10 @@ pub struct Projects {
     /// What is said to have changed when something of them is written: the
     /// projects, or what else is kept as projects are (`telling`).
     area: Area,
+}
+
+fn held() -> std::sync::MutexGuard<'static, ()> {
+    HELD_LOCK.lock().unwrap_or_else(|e| e.into_inner())
 }
 
 fn check_id(id: &str) -> Result<()> {
@@ -611,6 +622,7 @@ impl Projects {
 
     pub fn load(&self, id: &str) -> Result<LoadedProject> {
         let dir = self.existing_dir(id)?;
+        let _held = held();
         let info = Self::read_info(&dir)?;
         let state = match fs::read(dir.join(STATE)) {
             Ok(bytes) => Some(bytes),
@@ -634,6 +646,7 @@ impl Projects {
             return Ok(());
         }
         let dir = self.existing_dir(id)?;
+        let _held = held();
         append_record(&dir.join(LOG), &Record::change(update.to_vec(), here, time))
     }
 
@@ -656,6 +669,7 @@ impl Projects {
         keep: bool,
     ) -> Result<ProjectInfo> {
         let dir = self.existing_dir(id)?;
+        let _held = held();
         keep_history(&dir)?;
         write_atomic(&dir.join(STATE), state)?;
         remove_copies(&dir);
@@ -900,6 +914,7 @@ impl Projects {
         let source = Self::read_info(&from)?;
         let mut copy = self.create(name)?;
         let to = self.dir(&copy.id)?;
+        let _held = held();
         for file in [STATE, LOG, KEPT] {
             let path = from.join(file);
             if path.is_file() {
@@ -1569,6 +1584,32 @@ mod tests {
         bytes[last] ^= 1;
         fs::write(&log, &bytes).unwrap();
         assert_eq!(p.load(&a.id).unwrap().updates, vec![b"first".to_vec()]);
+    }
+
+    /// What a window writes in it is in what another reads, also where the
+    /// whole is saved, and the log emptied, in the middle of the reading.
+    #[test]
+    fn a_document_read_while_it_is_saved_lacks_nothing() {
+        let (_tmp, p) = projects();
+        let id = p.create("Busy").unwrap().id;
+        let written = std::sync::atomic::AtomicU32::new(0);
+        std::thread::scope(|scope| {
+            scope.spawn(|| {
+                for n in 1..=400u32 {
+                    p.append(&id, &n.to_le_bytes()).unwrap();
+                    written.store(n, std::sync::atomic::Ordering::SeqCst);
+                    // The state holds all that was written until then.
+                    p.save_state(&id, &n.to_le_bytes(), None).unwrap();
+                }
+            });
+            while written.load(std::sync::atomic::Ordering::SeqCst) < 400 {
+                let before = written.load(std::sync::atomic::Ordering::SeqCst);
+                let loaded = p.load(&id).unwrap();
+                let last =
+                    loaded.state.iter().chain(&loaded.updates).map(|n| u32::from_le_bytes(n[..].try_into().unwrap()));
+                assert!(last.max().unwrap_or(0) >= before, "what was on disk is read");
+            }
+        });
     }
 
     #[test]

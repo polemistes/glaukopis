@@ -31,6 +31,7 @@ project.
   taken it in where that is on. A save cut short leaves the same change in both, and that is seen
   when it is read again.
 - A record cut short or damaged ends the reading there. What follows cannot be trusted.
+- What a document holds is read, added to and saved by one at a time (`HELD_LOCK`): two windows may have it open.
 - `project.json` and `folders.json` are each read, changed and written under a lock of their
   own; `FOLDERS_LOCK` is taken first where both are.
 - The list is asked for often and by every window, so what was read of a project is kept until
