@@ -18,7 +18,7 @@
 use std::borrow::Cow;
 use std::collections::{HashMap, HashSet};
 use std::hash::{DefaultHasher, Hash, Hasher};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 
 use super::filling::{GoesOn, Pouring};
 use super::flow::{Flow, Rest};
@@ -136,6 +136,72 @@ impl Same {
         let lane = carried_as(&flow.read, &self.id, &self.of).map(Lane::Box);
         let items = flow.read.items.iter().enumerate();
         items.filter(move |(_, item)| Some(item.lane) == lane).map(|(n, _)| n)
+    }
+}
+
+/// Which texts that are the same on every page have room on the pages, as one goes through these. What their fields say is
+/// another on each, and so may their boxes be: one is set for each that is, and it is remembered of which there is room
+/// for all of it. A number is as any other with as many letters, so that a text that says the number of the page is not
+/// set for every one of them.
+pub(crate) struct Rooms<'a> {
+    flow: &'a Flow,
+    /// The things of each, by what carries it.
+    things: HashMap<usize, Vec<usize>>,
+}
+
+/// So many are remembered, of all documents.
+const REMEMBERED: usize = 20_000;
+
+impl<'a> Rooms<'a> {
+    pub fn new(flow: &'a Flow) -> Rooms<'a> {
+        Rooms { flow, things: HashMap::new() }
+    }
+
+    /// What it is set by on a page.
+    fn key(&mut self, same: &Same, running: &Running) -> u64 {
+        let flow = self.flow;
+        let mut h = DefaultHasher::new();
+        same.mark.hash(&mut h);
+        for outline in same.away.iter() {
+            format!("{outline:?}").hash(&mut h);
+        }
+        let Some(carried) = carried_as(&flow.read, &same.id, &same.of) else { return h.finish() };
+        let of_it = || {
+            let items = flow.read.items.iter().enumerate();
+            items.filter(|(_, item)| item.lane == Lane::Box(carried)).map(|(n, _)| n).collect()
+        };
+        for &n in self.things.entry(carried).or_insert_with(of_it).iter() {
+            flow.keys[n].hash(&mut h);
+            each_text(&flow.read.items[n], &mut |text| {
+                for field in &text.ready.fields {
+                    let says = running.says(flow, &field.of, "");
+                    let is_number = !says.is_empty() && says.bytes().all(|of| of.is_ascii_digit());
+                    if is_number { says.len().hash(&mut h) } else { says.hash(&mut h) }
+                }
+            });
+        }
+        h.finish()
+    }
+
+    /// The text as it stands on a page; nothing where nothing of it is printed there, nor where it is known to have room
+    /// and has been looked at on another (`is_looked_at`).
+    pub fn set(&mut self, same: &Same, there: &PageBox, running: &Running, is_looked_at: bool) -> Option<Set> {
+        // Of those that have room, whether anything of them is printed.
+        static WITH_ROOM: OnceLock<Mutex<HashMap<u64, bool>>> = OnceLock::new();
+        let known = || WITH_ROOM.get_or_init(Default::default).lock().unwrap_or_else(PoisonError::into_inner);
+        let key = self.key(same, running);
+        if known().get(&key).is_some_and(|is_printed| is_looked_at || !is_printed) {
+            return None;
+        }
+        let set = same.set(self.flow, there, running);
+        if set.as_ref().is_none_or(|set| !set.of.over) {
+            let mut known = known();
+            if known.len() >= REMEMBERED {
+                known.clear();
+            }
+            known.insert(key, set.is_some());
+        }
+        set
     }
 }
 

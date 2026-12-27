@@ -619,20 +619,25 @@ fn fonts_of(book: &Book) -> (Vec<FontUsed>, Vec<Trouble>) {
 
 fn trouble(book: &Book, of_fonts: Vec<Trouble>, said: &[String]) -> Vec<Trouble> {
     let mut out = Vec::new();
-    // What is the same on every page is told of once, by the first page that has it.
-    let mut same: BTreeSet<&str> = BTreeSet::new();
+    // What is the same on every page is told of once, by the first page where it has no room; what is in it, by the first
+    // that has it.
+    let mut rooms = same::Rooms::new(&book.flow);
+    let (mut full, mut looked_at): (BTreeSet<&str>, BTreeSet<&str>) = Default::default();
     let mut gone: HashSet<String> = HashSet::new();
     for (page, running) in book.pages.iter().zip(&book.running) {
         for of in &page.boxes {
             if let Holds::Same(there) = &of.holds
+                && !full.contains(&*there.id)
                 && page.shows(there, &book.flow)
-                && same.insert(&there.id)
-                && let Some(Set { flow, of }) = there.set(&book.flow, of, running)
+                && let Some(Set { flow, of }) = rooms.set(there, of, running, looked_at.contains(&*there.id))
             {
                 if of.over {
+                    full.insert(&there.id);
                     out.push(super::on_pages::over(&flow, page, &of));
                 }
-                out.extend(pictures_gone(&flow, page, &of));
+                if looked_at.insert(&there.id) {
+                    out.extend(pictures_gone(&flow, page, &of));
+                }
             }
             if of.over {
                 out.push(super::on_pages::over(&book.flow, page, of));

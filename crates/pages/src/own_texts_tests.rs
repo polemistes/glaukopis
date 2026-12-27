@@ -350,6 +350,38 @@ fn what_is_the_same_on_every_page_is_told_of_once_where_it_has_no_room() {
     assert_eq!((told.trouble.len(), told.trouble.iter().filter(over).count()), (1, 1), "{:?}", told.trouble);
 }
 
+#[test]
+fn what_is_the_same_on_every_page_is_told_of_by_the_first_page_where_what_its_fields_say_has_no_room() {
+    let told_of = |names: &[&str], left: Value| {
+        let texts = names
+            .iter()
+            .enumerate()
+            .map(|(n, name)| Section { heading: Some(vec![text(name)]), ..told(["a", "b", "c"][n], 1, 300) });
+        let all = with(texts.collect(), vec![head(vec![field_of(Says::Name, "1")])]);
+        let boxed = element("head", json!({"inner": 0, "width": 120, "top": -30, "height": 12, "same": true}));
+        let text = json!({"boxes": {"head": boxed}, "left": {"boxes": {"head": left}}});
+        let book = book(&all, &design(json!({"pages": {"text": text}})));
+        // The second time it is remembered where it has room.
+        let [first, second] = [0; 2].map(|_| pages_told(&book, &[]).trouble);
+        assert_eq!(first, second);
+        let over = first.iter().filter_map(|of| match of {
+            Trouble::Over { page, name, lines, .. } if name == "head" && *lines > 0 => Some(*page),
+            _ => None,
+        });
+        let begins = |name: &str| {
+            let has = |page: &crate::set::paging::Page| in_box(&book.flow, page, "text").contains(name);
+            book.pages.iter().position(has).map(|n| n + 1)
+        };
+        (over.collect::<Vec<_>>(), begins(" b0 "))
+    };
+    let long = "A name that is much too long for the narrow box at the head of the pages";
+    assert!(told_of(&["A", "B"], json!({})).0.is_empty());
+    let (pages, begins) = told_of(&["A", long, long], json!({}));
+    assert!(pages.len() == 1 && pages[0] > 1 && Some(pages[0]) >= begins, "{pages:?} {begins:?}");
+    // So also where the box at the left of the spine has no room for what that at the right has.
+    assert_eq!(told_of(&["The name"], json!({"width": 12})).0, [2]);
+}
+
 // ---- a text of its own
 
 /// The design with levels that are numbered, and an element in a box on every page, which goes on.
