@@ -6,7 +6,7 @@
  * each comes to as a dial (`adjusting.ts`), by which it is said as anything is.
  */
 
-import type { AllTold, MapBox, PageOf } from '$lib/api/pages';
+import type { AllTold, MapBox, Margin, PageOf } from '$lib/api/pages';
 import type { Project } from '$lib/project/model/project.svelte';
 import {
   captionRead,
@@ -36,7 +36,8 @@ import {
 import { designName, kebab } from '../names';
 import { hundredths, lengthTold, mmBoth, pageName, type About } from '../told';
 import { styleName, textStylesOf } from '../boxes/contained';
-import { isHigh } from '../drawn-boxes';
+import { isHigh, roomOf } from '../drawn-boxes';
+import { sidesOf } from '../moving/sizing';
 import { designOf, withDesign, type InRow } from '../fields/in-row';
 import { panelsOf } from '../fields/panels';
 import { edgeOf, edgeSaid, type Edge, type EdgeSaid } from '../fields/sides';
@@ -670,9 +671,21 @@ function special(
     // At the same place on both pages it stands from their left sides and their right sides, and from no spine.
     case 'fromInner':
     case 'fromOuter':
-      return look.onFacing === 'same' && !about.single
-        ? { name: t(id === 'fromInner' ? 'adjust-from-left' : 'adjust-from-right') }
-        : {};
+      return {
+        ...standsFrom(id, taken, look),
+        ...(look.onFacing === 'same' && !about.single
+          ? { name: t(id === 'fromInner' ? 'adjust-from-left' : 'adjust-from-right') }
+          : {}),
+      };
+    case 'fromTop':
+    case 'fromFoot':
+      return standsFrom(id, taken, look);
+    // Of one side it is as of all, until it is said.
+    case 'insetTop':
+    case 'insetBottom':
+    case 'insetStart':
+    case 'insetEnd':
+      return numberIn(look.inset);
     case 'columnWidth':
       return { value: look.columnWidth ?? widthSaid(taken, taken.there?.cell) };
     case 'notesTitle': {
@@ -703,7 +716,13 @@ function special(
       return { most: Math.max(panelsOn(taken), Number(look.panel) || 0) };
     // Where nothing is said, less and more begin from what it comes to.
     case 'fold':
-      return numberIn(look.outer);
+      return { ...numberIn(look.outer), ...nothingTo(!folded(look)) };
+    // A page that has no grid gets that which its text stands on by itself, at the first step.
+    case 'lineOfGrid': {
+      const { step = 0 } = SETTINGS[id];
+      const line = look['grid/text'];
+      return typeof line === 'number' ? { from: rounded(line - step) } : {};
+    }
     case 'spineThickness':
       return numberIn(look['spine/leaf']);
     case 'spineWidth':
@@ -749,9 +768,23 @@ function edgeAt(id: string, { told }: Taken, look: Record<string, unknown>): Edg
   };
 }
 
+/** A setting that does nothing as things are now, and is grey. */
+const nothingTo = (is: boolean): Partial<Dial> => (is ? { off: true } : {});
+/** The colours of a border: of all of it, and of each side by itself. */
+const BORDERS = ['border', 'borderTop', 'borderBottom', 'borderStart', 'borderEnd'];
+
 const all = (value: unknown) => value as readonly unknown[];
 const numberIn = (value: unknown): Partial<Dial> =>
   typeof value === 'number' ? { from: rounded(value) } : {};
+
+/** How far a box is from a side that nothing is said of it from, as it stands: less and more begin from there. */
+function standsFrom(id: string, { map, page, there }: Taken, look: Record<string, unknown>) {
+  const box = there?.box;
+  if (!map || !page || !box) return {};
+  const on = { ...map, left: map.left && look.onFacing !== 'same', panel: box.panel };
+  const sides = sidesOf(on, page, roomOf(box, look.turn, isHigh(look)), look.from);
+  return numberIn(sides[SETTINGS[id].names![0] as Margin]);
+}
 
 /** How many panels the page of what is taken has: one where it is not folded. */
 const panelsOn = ({ page }: Taken) => (page?.folds?.length ?? 0) + 1;

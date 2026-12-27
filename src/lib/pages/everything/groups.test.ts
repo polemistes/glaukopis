@@ -621,6 +621,10 @@ describe('everything about one thing', () => {
     expect(lies).toEqual({ 'pages/text/width': 595.28, 'pages/text/height': 419.53 });
     expect(saidAt(of, 'columns', 2, here)).toEqual(['This page', { 'boxes/text/columns': 2 }]);
     expect(saidAt(of, 'columns', 2, all)[1]).toEqual({ 'pages/text/boxes/text/columns': 2 });
+    // Without a grid it gets that of its text at the first step.
+    const text = taken({}, { look: { ...look, 'grid/text': 14 }, paths });
+    const { from, step } = dial(text, 'lineOfGrid');
+    expect(from! + step).toBe(14);
   });
 
   it('of a page has its margins as they are there, also where what stands on it says others than the design', () => {
@@ -653,6 +657,7 @@ describe('everything about one thing', () => {
     expect(groups.find((group) => group.id === 'sizes')?.told).toBe('211.7 × 297 mm');
     // Not folded, it has what says its width, and no panels are told.
     const plain = taken({}, { look: usual(['page']), paths });
+    expect([dial(of, 'fold').off, dial(plain, 'fold').off]).toEqual([undefined, true]);
     expect(dials(plain).some((one) => one.id === 'paper')).toBe(true);
     expect(groupsOf(plain, about).find((group) => group.id === 'folds')?.told).toBe('None');
   });
@@ -666,6 +671,26 @@ describe('everything about one thing', () => {
     expect(dials(of({}, [])).some((one) => one.id === 'panel')).toBe(false);
     expect(dial(of({}, [100, 200]), 'panel').most).toBe(3);
     expect(dial(of({ panel: 4 }, []), 'panel').most).toBe(4);
+  });
+
+  it('of a box begins from where it stands, and from the room at all its sides, where nothing is said', () => {
+    const of = (look: Record<string, unknown>, more: Partial<MapBox> = {}): Taken => {
+      const map = page({ boxes: [box([], { name: 'head', carries: 'nothing', ...more })] });
+      return taken(
+        { box: { name: 'head', nth: 0 } },
+        { look: { ...usual(['box']), ...look } },
+        map,
+      );
+    };
+    const from = (taken: Taken) =>
+      ['fromInner', 'fromOuter', 'fromTop', 'fromFoot', 'insetTop'].map(
+        (id) => dial(taken, id).from,
+      );
+    // A box of 300 by 450 at 50 and 60, on a page of 400 by 600 with its margins.
+    expect(from(of({ inset: 9 }))).toEqual([0, -70, 0, 0, 9]);
+    expect(from(of({ from: 'page' }))).toEqual([50, 50, 60, 90, 0]);
+    const panel = { x: 40, width: 330, inner: 5, outer: 6 };
+    expect(from(of({}, { panel })).slice(0, 2)).toEqual([5, 14]);
   });
 
   it('of a box is as high as its text where nobody says how high it is, and as high as it is now where that goes off', () => {

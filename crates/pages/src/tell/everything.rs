@@ -381,6 +381,8 @@ fn of_page(book: &Book, number: usize) -> Option<LookTold> {
             told.look.insert(name_, said.get(of).cloned().unwrap_or_default());
         }
     }
+    // How far apart the lines of the text stand, which a page that has no grid gets one of.
+    told.look.insert("grid/text".into(), book.flow.read.asides.text.line_spacing.into());
     said_by_name(&mut told, design, &|of| design.said_of_page(name, left, &[of]));
     Some(told)
 }
