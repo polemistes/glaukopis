@@ -31,7 +31,7 @@ export function giveBack(lost: HTMLElement | null = null) {
 }
 
 /** How long after a key what it did is looked at: at once, and as what it asked for has been written to disk. */
-const LOOKED_AT = [40, 400];
+const LOOKED_AT = [40, 400, 1200];
 
 /** Keeps the focus in this window, until what it gives is called. */
 export function keepFocus(): () => void {
@@ -42,12 +42,12 @@ export function keepFocus(): () => void {
     had.push({ el, within: el.closest<HTMLElement>(WITHIN) });
   };
   const onkeydown = () => {
-    const at = document.activeElement as HTMLElement | null;
     timers.forEach(clearTimeout);
-    if (!at || at === document.body || at.closest('.menu, .popover, [data-pen]')) return;
     timers = LOOKED_AT.map((after) =>
       setTimeout(() => {
-        if (isNowhere() && !isThere(at)) giveBack(at);
+        const at = had[had.length - 1]?.el;
+        if (!at || !isNowhere() || isThere(at)) return;
+        if (!at.closest('.menu, .popover, [data-pen]')) giveBack(at);
       }, after),
     );
   };
