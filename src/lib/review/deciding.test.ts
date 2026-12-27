@@ -139,11 +139,11 @@ async function setUp(content: Json[] = TEXT, other = { id: 'bo', name: 'Bo' }) {
   /** The text as it is now, everything that is said of it. */
   const text = () => read().toJSON() as Json;
   /** Bo does something with the text, in an editor of his. */
-  const bo = async (does: Doing | Doing[]) => {
+  const bo = async (does: Doing | Doing[], by = b) => {
     for (const one of [does].flat()) {
       const blocks = structuredClone(text().content ?? []);
       one(blocks);
-      write(b, blocks);
+      write(by, blocks);
       await flush();
     }
     await review.refresh();
@@ -424,6 +424,27 @@ describe('one of two changes', () => {
       expect(set.text()).toEqual(reject ? left.text : mine.text);
       set.close();
     }
+  });
+});
+
+describe('what another wrote', () => {
+  it('is still theirs, and still to be looked at, where one puts a note in before it oneself', async () => {
+    const set = await setUp();
+    const { a, review } = set;
+    await set.bo(wording(0, 'third ends', 'third one ends'));
+    const theirs = said(review.changes);
+    expect(theirs).toEqual([
+      { kind: 'changed', by: ['bo'], words: ['Then the third |+one |ends it.'] },
+    ]);
+    await set.bo(DOINGS['a note put in'], a);
+    expect(said(review.changes)).toEqual(theirs);
+    await review.reject();
+    await review.refresh();
+    expect(said(review.changes)).toEqual([]);
+    expect(wordsOf(set.text())[0]).toBe(
+      'The first paragraph stands here. A second sentence is a longer one. Then the third ends it.',
+    );
+    set.close();
   });
 });
 
