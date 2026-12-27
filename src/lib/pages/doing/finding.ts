@@ -80,6 +80,7 @@ export type RowId =
   | 'begins'
   | 'ends'
   | 'between'
+  | 'type'
   | 'newTextsIn'
   | 'centre'
   | 'addPages'
@@ -111,6 +112,7 @@ export const ROWS: Readonly<Record<RowId, RowOf>> = {
     css: '[data-row="between"]',
     has: ({ there }) => !!goesOn(there?.box),
   },
+  type: { name: 'documents-type', of: ['document'], css: '[data-row="type"]' },
   newTextsIn: { name: 'pages-new-texts-in', of: ['document'], css: '[data-new-texts-in]' },
   centre: {
     name: 'pages-centre',

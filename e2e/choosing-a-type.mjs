@@ -6,7 +6,7 @@
 // on which the running text stands, not the title block's; the textbook taken
 // and three of its choices changed, its page seen to change with the page size and the numbers; Use this,
 // the pages of the side then those of the textbook with the options taken, and
-// the choosing opened anew from the menu of the size telling them again;
+// the choosing opened anew from Document type, first in the panel, telling them again;
 // Escape back to the pages, nothing chosen; undone, the novel's pages again;
 // and a double click on a type, which chooses it. Every type with pages of its own looks
 // otherwise than the plain document; with `options`, every type that names its choices is taken with other options.
@@ -94,6 +94,23 @@ const panel = () =>
      };`,
   );
 const sizes = () => app.exec(`return window.__glaukopisPages?.sizes() ?? []`);
+/** Opens the types from Document type, the first row of the panel of the document, which is shown where it is not. */
+const fromPanel = async () => {
+  if (!(await app.exists('[data-panel-of]'))) await app.click('[data-pages-panel]');
+  // What is taken is let go of: the panel is then of the document.
+  if (!(await app.exists('[data-panel-of="document"]'))) {
+    await app.exec(`document.querySelector('.pages-view .scroller').focus()`);
+    await app.keys(['Escape']);
+  }
+  await app.waitFor('[data-panel-of="document"] [data-row="type"]', 8000);
+  const row = await app.exec(
+    `const row = document.querySelector('[data-panel-of="document"] [data-row="type"]');
+     return { first: row === row.parentElement.firstElementChild, says: row.querySelector('button').textContent.trim() };`,
+  );
+  await app.click('[data-panel-of="document"] [data-row="type"] button');
+  await app.waitFor('[data-choosing]', 8000);
+  return row;
+};
 
 try {
   await app.installErrorHook();
@@ -116,19 +133,9 @@ try {
   check('the document is opened with its pages, a novel of 125 × 195 mm', Math.round(first[0][0]) === 354, JSON.stringify(first.slice(0, 2)));
 
   if (looking) {
-    const fromSize = async () => {
-      await app.click(await app.exec(`return document.querySelector('[data-pages-zoom]')`));
-      await sleep(300);
-      await app.click(
-        await app.exec(
-          `return [...[...document.querySelectorAll('.menu')].at(-1).querySelectorAll('[role^="menuitem"]')].find((i) => i.querySelector('.label')?.textContent.trim() === 'Document types')`,
-        ),
-      );
-      await app.waitFor('[data-choosing]', 8000);
-    };
     for (const [type, sets] of Object.entries(otherwise))
       for (const [n, set] of sets.entries()) {
-        await fromSize();
+        await fromPanel();
         await app.exec(`${typeEl(type)}.scrollIntoView({ block: 'center' })`);
         await sleep(300);
         await app.click(await app.exec(`return ${typeEl(type)}`));
@@ -261,18 +268,9 @@ try {
   check('and the document is a textbook', (await app.whatIs()) === 'Textbook');
   await app.screenshot('choosing-a-type-4-used');
 
-  // ==== opened again, from the menu of the size, and left by Escape ====
-  const fromMenu = async () => {
-    await app.click(await app.exec(`return document.querySelector('[data-pages-zoom]')`));
-    await sleep(300);
-    const item = await app.exec(
-      `return [...[...document.querySelectorAll('.menu')].at(-1).querySelectorAll('[role^="menuitem"]')].find((i) => i.querySelector('.label')?.textContent.trim() === 'Document types') ?? null`,
-    );
-    if (item) await app.click(item);
-    return !!item;
-  };
-  check('Document types is in the menu of the size of the pages', await fromMenu());
-  await app.waitFor('[data-choosing]', 8000);
+  // ==== opened again, from the panel, and left by Escape ====
+  const row = await fromPanel();
+  check('Document type is the first row in the panel of the document, with the type that it has', row.first && row.says === 'Textbook', JSON.stringify(row));
   await until('the textbook taken', async () => (await panel())?.name === 'Textbook' && (await panel()).choices.length);
   const told = await panel();
   check(
@@ -280,7 +278,6 @@ try {
     told.choices.map((c) => `${c.id}=${c.value}`).join(' ') === 'page=a4 font=literata begins=next numbers=foot head=title',
     JSON.stringify(told.choices),
   );
-  check('the button of the size says what is shown', (await app.exec(`return document.querySelector('[data-pages-zoom]').textContent.trim()`)) === 'Document types');
   await app.click(await app.exec(`return ${typeEl('manuscript')}`));
   await until('the manuscript taken', async () => (await panel())?.name === 'Manuscript');
   await app.keys(['Escape']);
@@ -299,8 +296,7 @@ try {
   await app.screenshot('choosing-a-type-5-undone');
 
   // ==== a double click ====
-  await fromMenu();
-  await app.waitFor('[data-choosing]', 8000);
+  await fromPanel();
   await app.waitFor(`[data-choosing] [data-type="textbook"][data-made]`, 120000);
   await app.exec(`${typeEl('textbook')}.scrollIntoView({ block: 'center' })`);
   await sleep(400);

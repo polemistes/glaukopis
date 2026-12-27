@@ -429,8 +429,6 @@ pages-in-step-told = { $name }: { $ways }
 
 # I menyen til zoomen, og på knappen dens mens de vises.
 pages-all = Alle sider
-# I samme meny, og på knappen dens mens de vises: hver dokumenttype, hver som en side av dokumentet satt i den.
-pages-types = Dokumenttyper
 # Feltet over listen over sidene: det som skrives, er nummeret på en side, eller ord i teksten den står på.
 pages-all-find = Side eller tekst
 # Der ord ble funnet, det en har gått til blant dem: «2 av 9».

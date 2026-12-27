@@ -15,7 +15,7 @@ documents-title = Title
 # What a document made of a file is called when the file has no title.
 documents-untitled = Untitled
 
-# The type that a document made of a file is to have, over the field where it is chosen.
+# The type that a new document, or one made of a file, is to have, over the field where it is chosen; and the type that one has, first in the panel beside its pages.
 documents-type = Document type
 # Under it, where the type has levels: a row for each depth of headings in the file, 1 the outermost, before what those headings become, Chapter.
 documents-heading-depth = Heading { $depth }

@@ -10,7 +10,8 @@
  * own, as a design that is pointed at is made (`designs/designs.svelte.ts`).
  * They are made one after another, the one taken and those in view first;
  * of each only the first page on which the running text stands is drawn
- * (`firstOfText`), and the child that made it is let go of once it is. What
+ * (`firstOfText`), and the child that made it is let go of once it is. Where
+ * nothing is written yet, grey lines are where the text will stand (`standing-in.ts`). What
  * a choice changed is made anew in the same way, and what was made is kept
  * while the choosing is open, by the type and its options.
  *
@@ -42,6 +43,7 @@ import {
   typeAsked,
   type Offered,
 } from './offered';
+import { standingIn } from './standing-in';
 
 /** A type's page as it was made: the page that stands for it, drawn. */
 export interface Made {
@@ -288,18 +290,21 @@ export class Choosing {
     await carriedLooked(project);
     const key = this.keyOf(id);
     const asked = typeAsked(pagesAsked(key, project, at, style), type, design);
+    // Of a document without text its place is shown, in grey lines.
+    const lines = standingIn(asked.document, design);
+    if (lines) asked.document = lines.document;
     try {
       const made = await pagesMake(asked);
       const count = made.pages.length;
       if (!count) return null;
-      const running = runningIn(asked.document);
+      const running = lines?.running ?? runningIn(asked.document);
       let page: number | null = null;
       for (let from = 1; from <= Math.min(count, LOOKED) && page === null; from += AT_A_TIME) {
         const numbers = Array.from(
           { length: Math.min(AT_A_TIME, count - from + 1, LOOKED - from + 1) },
           (_, i) => from + i,
         );
-        page = firstOfText(await pagesMaps(key, numbers), running);
+        page = firstOfText(await pagesMaps(key, numbers), running, lines ? made.pages : undefined);
       }
       page ??= 1;
       const [drawn] = await pagesDrawn(key, [page]);

@@ -216,7 +216,7 @@ contains (`boxes/Contains.svelte`), what its text is in step with (`in-step/`), 
 text it is (`through/BoxOf.svelte`), which of its pages it is on (`boxes/OnPages.svelte`), where an image, a table or an equation of a text
 stands (`moving/PlacedRows.svelte`), and the numbers of pages (`numbers/PageNumbersRows.svelte`);
 a caption, and what has one, has its shorter one (`panel/ShortCaption.svelte`), which is said in the text;
-and the document has where new texts go (`boxes/NewTextsIn.svelte`), and *Choices* first among its
+and the document has its type first (`choosing/TypeRow.svelte`), where new texts go (`boxes/NewTextsIn.svelte`), and *Choices* first among its
 groups (`choosing/Choices.svelte`), and *Styles* last (`styles/StylesRows.svelte`). Such a row is a `panel/Field.svelte`.
 
 It stands beside the pages as the document pane stands beside a side: with the same width where
@@ -438,7 +438,7 @@ Lengths are in points from the top left corner of the page, pages are counted fr
 | `ties/`, `in-step/` | Two words kept on the same or facing pages; two texts kept beside each other all through |
 | `ending/`, `keeping/` | A page ended by hand; pages kept as they are |
 | `borders/` | The borders of all boxes, on the screen alone |
-| `choosing/` | A document type chosen, each seen as a page of the document; with *Add captions*, off each time; also where a file is brought in, in a window of its own (`documents/TypeField.svelte`). And *Choices* in the panel: another option chosen, and one changed until *Done*, while all that is said of the whole is of that option |
+| `choosing/` | A document type chosen, each seen as a page of the document; with *Add captions*, off each time; also where a document is begun or a file is brought in, in a window of its own (`documents/TypeField.svelte`). A document without text has grey lines there, where the type has a text stand (`standing-in.ts`; the engine draws them, `UNWRITTEN` in `set/lines.rs`). And *Choices* in the panel: another option chosen, and one changed until *Done*, while all that is said of the whole is of that option |
 | `window/` | The pages in a window of their own, and what the two windows say to each other |
 
 ## Rules that must be kept
@@ -542,6 +542,6 @@ What several tests use is in `fixtures.ts` (a table and its lines, as a map tell
 What the real program does is tried by the scripts of `e2e/`: the twenty called `pages*.mjs`;
 `writing`, `alike`, `wishes`, `taking`, `drawn-boxes`, `boxes-and-texts`, `laid-pages`, `rows-of-pages`, `poster-boxes`, `magazine-by-hand` and
 `keeping-the-pages`; `everything`, `adjusting`, `tables-adjusted`, `captions`, `levels` and `number-at-the-name` for what is said in the panel;
-and `choosing-a-type` and `type-of-ones-own`. They find words
+and `choosing-a-type`, `new-document` and `type-of-ones-own`. They find words
 on the pages and look into the project by `window.__glaukopisPages`, which `PagesView.svelte` has
 only while they run. `docs/checking.md` says how they are run.

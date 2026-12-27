@@ -36,5 +36,5 @@ folders and documents, each with its way back, in `projects/changes/`, since oth
 ## Tests
 
 Beside the files. Scripts: `list`, `window-row`, `projects`, `favourites`, `inbox`, `inbox-taking`,
-`into-document`, `surfaces-list`, `many-documents` (which measures thousands), `projects-shaped`,
+`new-document`, `into-document`, `surfaces-list`, `many-documents` (which measures thousands), `projects-shaped`,
 `housekeeping`, `org`, `mindmaps`.

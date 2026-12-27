@@ -50,7 +50,9 @@ own (see *One tree, entered anywhere*).
 ## A first document
 
 1. Choose **Begin a document** and give it the working title of the book or
-   article. It opens on its diagram, a map with one element, the document
+   article. **Document type**, under the name, is *Plain document* until you
+   choose another, a novel, an article, a thesis (see *What you are writing*).
+   Press **Create**, and it opens on its diagram, a map with one element, the document
    itself. Press **Ctrl+D** for its text, a sheet with one heading, named
    after the document, and write under the heading. To have new documents
    open on their text, choose **Text** for **Default view for new
@@ -63,10 +65,9 @@ own (see *One tree, entered anywhere*).
 5. Press **Ctrl+T** for the pages: the document as it is printed. A new
    document is a plain page with your text on it, and no title and no page
    number until you put them there.
-6. Say what you are writing: **Document types**, in the menu of the size of
-   the pages in the bar, shows every type, a novel, an article, a thesis, as a
-   page of your own text. Click one, and press **Use this** (see *What you are
-   writing*). A title on the first page is the part **Title block**, which
+6. Another document type can be chosen at any time: **Document type**, first
+   in the panel beside the pages when nothing is selected, shows every type as
+   a page of your own text. Click one, and press **Use this**. A title on the first page is the part **Title block**, which
    **Insert** › **Part** puts in.
 7. **Ctrl+P** prints the pages, and **Ctrl+E** makes a PDF of them, or a file
    for Word or another program (see *Printing and exporting*).
@@ -775,7 +776,7 @@ text. The number of an equation is of no kind, and is as large as the text.
 
 **Add captions** gives a caption to every image, table and equation in the document that
 has none, and leaves those that are there as they are. It is beside the pages when
-nothing is selected, and where a document type is chosen under **Document types**.
+nothing is selected, and where a document type is chosen on the pages.
 
 When you choose another document type, a caption in which nothing is written but what
 the old type began it with begins as the new type has it, or goes where that says
@@ -1364,8 +1365,6 @@ While the pages are shown, the bar has
   room for that, and **Ctrl+0** brings them back to it;
 - **All pages**, first in the menu of the size, or **Ctrl+Shift+A**, which
   shows all the pages small (see *All pages*);
-- **Document types**, under it, which shows every document type as a page of
-  the document set in it, to choose one (see *What you are writing*);
 - **One page** and **Two pages**. Until you choose, two are shown where there
   is room for them;
 - **Show the borders of all boxes**, a square of dashes, which draws a thin line
@@ -2903,8 +2902,11 @@ When you know what you are writing, say so, and the parts, the pages and the
 citations follow.
 
 What you are writing, *Plain document* until you choose something else, is its
-**document type**, chosen under **Document type** in *Document properties*;
-**Document type…** in the palette (**Ctrl+K**) opens it there. The tab has a
+**document type**. It is chosen as the document is begun, under **Name** in **New
+document**; and at any time in the panel beside the pages, where **Document type** is the
+first row when nothing is selected, or under **Document type** in *Document properties*, which
+**Document type…** in the palette (**Ctrl+K**) opens there. The first two show the types on
+pages (see below). The tab has a
 search at its top; under it the plain document, alone; then the document types
 in their groups:
 
@@ -3063,8 +3065,11 @@ web have them where the pages have them.
 **The document types can be seen on the pages.** **See them on the pages**, over
 the list of the tab, closes *Document properties* and shows every document type in
 the place of the pages of the document, each as a page of your own text set in it,
-under its name; **Document types**, in the menu of the size of the pages, under
-*All pages*, shows them too. Your own types stand first, then the plain document
+under its name; **Document type**, first in the panel beside the pages when nothing is
+selected, shows them too, and so does the row of that name where a document is begun, or
+is made of a file. While nothing is written yet, grey lines are where the text, the names
+and the authors will stand, as large as the type has them, and the pages of a picture book
+have a grey ground for the image; they are on these pages alone, and never in the document. Your own types stand first, then the plain document
 and the others in their groups; those of journals, publishers and style guides,
 whose pages are those of the manuscript, are chosen in the tab. The page shown of
 each is the first on which the text of the document stands, so that a title page
@@ -3180,10 +3185,10 @@ chapter as the book, and not by its own type or its own reference style. For an
 element that has none, the chooser shows the type of the document it is in, and
 says **From** which element. To have an element no longer be typeset by itself,
 choose *Typeset from here* in its menu again. A
-new document is typeset from its top, with nothing in it yet, and has the type new documents have, as it is when the document is
-made; what they are is chosen under *Settings* › *New documents*, as **Default
-document type**, the plain document unless you choose another, and a change
-there reaches no document there is. Whoever sends a manuscript chooses
+new document is typeset from its top, with nothing in it yet, and has the type that was chosen for it, as it is when the document is
+made. The one that is chosen as **New document** opens is the **Default
+document type** under *Settings* › *New documents*, the plain document unless you choose another there, and a change
+of that reaches no document there is. Whoever sends a manuscript chooses
 *Manuscript*, under *Other*, with its double spacing, or the document type of
 the publisher.
 

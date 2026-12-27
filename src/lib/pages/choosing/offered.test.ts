@@ -160,6 +160,11 @@ describe('the pages of a type', () => {
     ];
     expect(firstOfText(maps, running)).toBe(4);
     expect(firstOfText(maps.slice(0, 3), running)).toBeNull();
+    // Of a document without text, none whose text has the room of an image that goes over the edge.
+    Object.assign(maps[3].boxes[0], { x: -9, width: 300 });
+    Object.assign(maps[4].boxes[0], { x: 20, width: 260 });
+    const sizes = maps.map(() => ({ width: 300 }));
+    expect([firstOfText(maps, running), firstOfText(maps, running, sizes)]).toEqual([4, 5]);
   });
 
   it('are made again for other options alone, whatever order they were said in', () => {

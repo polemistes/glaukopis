@@ -93,6 +93,28 @@ describe('what is done with a project from a list of them', () => {
     expect(actions.busy).toBe(false);
   });
 
+  it('gives a new project the type that was chosen for it, and says none where none was', async () => {
+    const made = project('n', 'Odyssey');
+    projects.create.mockResolvedValue(made);
+    actions.newProject();
+    actions.naming!.value = 'Odyssey';
+    const { type } = actions.naming!;
+    expect([type!.id, type!.isChosen]).toEqual(['plain', false]);
+    await actions.commit();
+    expect(writeElsewhere).not.toHaveBeenCalled();
+    actions.newProject();
+    actions.naming!.value = 'Odyssey';
+    const chosen = actions.naming!.type!;
+    vi.spyOn(chosen, 'isChosen', 'get').mockReturnValue(true);
+    const give = vi.spyOn(chosen, 'give').mockResolvedValue();
+    writeElsewhere.mockImplementationOnce(async (_id: string, what: (p: object) => unknown) =>
+      what({}),
+    );
+    await actions.commit();
+    expect(writeElsewhere.mock.calls[0][0]).toBe('n');
+    expect(give).toHaveBeenCalledOnce();
+  });
+
   it('asks again for a name that is missing, saying whether it is of a folder', async () => {
     actions.newProject();
     await actions.commit();

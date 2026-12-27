@@ -135,6 +135,8 @@ class Documents {
   styles = $state.raw<StyleSummary[]>([]);
   templates = $state.raw<TemplateSummary[]>([]);
   loaded = $state(false);
+  /** Whether the types of this computer have been listed, or could not be: there are none to wait for. */
+  listed = $state(false);
   /** What a text shows of each design asked about, by `#keyOf`; null for one that could not be told of. */
   #shown = new SvelteMap<string, DesignShown | null>();
   /** Every design asked about has a name here, so that the same design is asked about once. */
@@ -177,6 +179,7 @@ class Documents {
     } catch (error) {
       notifyError(t('chooser-reading-failed'), error);
     }
+    this.listed = true;
   }
 
   /**

@@ -29,7 +29,7 @@
 </script>
 
 <!-- A document is made without it where the types could not be read. -->
-{#if documents.templates.length}
+{#if documents.templates.length || !documents.listed}
   <div class="type" data-type={type.id}>
     <span class="label" id="type-to-be">{t('documents-type')}</span>
     <button
@@ -38,7 +38,7 @@
       aria-labelledby="type-to-be type-chosen"
       aria-haspopup="dialog"
       data-type-choose
-      {disabled}
+      disabled={disabled || !documents.templates.length}
       onclick={onchoose}
     >
       <span id="type-chosen" class="truncate">{type.name}</span>

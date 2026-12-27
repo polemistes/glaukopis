@@ -48,10 +48,13 @@ import {
 } from '$lib/api/projects';
 import { aboutDocumentUi } from '$lib/sides/about-document.svelte';
 import { bringIn, chooseDocument } from '$lib/documents/bringing.svelte';
+import { TypeToBe } from '$lib/documents/type-to-be.svelte';
+import { usualType } from '$lib/document/documents.svelte';
 import { currentProject } from '$lib/editor/base/references.svelte';
 import { goThroughWhenOpen } from '$lib/sides/found.svelte';
 import { t } from '$lib/i18n';
 import { keysFor } from '$lib/shell/keys.svelte';
+import type { Project } from '$lib/project/model/project.svelte';
 import { projects } from '$lib/projects/projects.svelte';
 import { settings } from '$lib/state/settings.svelte';
 import { surfaces } from '$lib/projects/surfaces.svelte';
@@ -104,6 +107,8 @@ export interface Naming {
   folder?: Folder;
   /** The folder a new folder or project is made in. */
   parent?: string | null;
+  /** The type that a new project is to have. */
+  type?: TypeToBe;
   value: string;
   error: string | null;
 }
@@ -248,9 +253,10 @@ export class ProjectActions {
     this.#place.open(p, mode);
   }
 
-  /** Asks the name of a new project, to be made in the folder given or in none. */
+  /** Asks the name of a new project, and what type it is to have, to be made in the folder given or in none. */
   newProject(parent: string | null = null) {
-    this.naming = { purpose: 'new', parent, value: '', error: null };
+    const type = new TypeToBe(usualType);
+    this.naming = { purpose: 'new', parent, type, value: '', error: null };
   }
 
   newFolder(parent: string | null) {
@@ -288,7 +294,10 @@ export class ProjectActions {
     this.busy = true;
     try {
       if (naming.purpose === 'new') {
-        const made = await makeProject(name, naming.parent ?? null);
+        // One that is chosen it has from the beginning; else it is given the usual as it is opened.
+        const { type } = naming;
+        const begun = type?.isChosen ? (project: Project) => type.give(project) : undefined;
+        const made = await makeProject(name, naming.parent ?? null, { begun });
         this.naming = null;
         // The first time, in the view the settings say: its diagram, or its text.
         this.open(made, settings.value.newProjectView ?? 'diagram');

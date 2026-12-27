@@ -44,7 +44,6 @@ function setUp(
     told?: FontTold[];
     choose?: (family: string, carried: boolean) => void;
     all?: boolean;
-    types?: boolean;
     kept?: boolean;
     levels?: boolean;
     panel?: boolean;
@@ -66,8 +65,7 @@ function setUp(
     twoShown: () => (said.two === undefined ? false : said.two),
     allShown: () => said.all ?? false,
     showAll: vi.fn(),
-    choosingShown: () => said.types ?? false,
-    showChoosing: vi.fn(),
+    choosingShown: () => false,
     levelsOpen: () => said.levels ?? false,
     showLevels: vi.fn(),
     panelShown: () => said.panel ?? false,
@@ -148,7 +146,6 @@ describe('the bar while the pages are shown', () => {
     press('[data-pages-zoom]');
     expect(menu()).toEqual([
       'All pages',
-      'Document types',
       'Fit the width',
       'Whole page',
       '50 %',
@@ -178,20 +175,6 @@ describe('the bar while the pages are shown', () => {
     expect(find('[data-pages-zoom]')?.textContent).toContain('All pages');
     press('[data-pages-zoom]');
     expect(menu().filter((i) => i.startsWith('*'))).toEqual(['* All pages']);
-  });
-
-  it('shows the document types from the menu of the zoom, each as a page, and says so while they are shown', () => {
-    const shown = setUp();
-    shown.press('[data-pages-zoom]');
-    const types = menuState.current!.items[1];
-    if ('action' in types) types.action();
-    expect(shown.view.showChoosing).toHaveBeenCalledWith(true);
-    done();
-    menuState.close();
-    const { press, menu, find } = setUp({ types: true });
-    expect(find('[data-pages-zoom]')?.textContent).toContain('Document types');
-    press('[data-pages-zoom]');
-    expect(menu().filter((i) => i.startsWith('*'))).toEqual(['* Document types']);
   });
 
   it('says that pages are fitted where there is no room for them as on paper', () => {

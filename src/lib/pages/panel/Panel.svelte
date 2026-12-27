@@ -30,6 +30,7 @@
   import Contains from '../boxes/Contains.svelte';
   import type { Changing } from '../choosing/changing.svelte';
   import Choices from '../choosing/Choices.svelte';
+  import TypeRow from '../choosing/TypeRow.svelte';
   import { isNumberBox, offersContains } from '../boxes/contained';
   import NewTextsIn from '../boxes/NewTextsIn.svelte';
   import AddPages from '../boxes/AddPages.svelte';
@@ -73,9 +74,11 @@
     onfollow: (leads: Leads) => void;
     /** Gives the pages the keys, when something in the panel is done with them. */
     onkeys: () => void;
+    /** Shows the document types, each as a page, in the place of the pages. */
+    ontypes: () => void;
   }
 
-  let { doing, state: panel, changing, onclose, onfollow, onkeys }: Props = $props();
+  let { doing, state: panel, changing, onclose, onfollow, onkeys, ontypes }: Props = $props();
 
   const { pages, taking, adjusting, tying, writing, moving, add } = $derived(doing.lent);
   /** What is told of the pages: of a page, what was adjusted on it by hand comes first. */
@@ -474,6 +477,9 @@
           {/if}
           {#if isNumberBox(about.project, box)}
             <PageNumbersRows {adjusting} page={now.way.page} {onkeys} />
+          {/if}
+          {#if !taking.taken}
+            <TypeRow project={about.project} at={about.at} onchoose={ontypes} />
           {/if}
           {#each first as group, i (i)}
             <div data-group="">

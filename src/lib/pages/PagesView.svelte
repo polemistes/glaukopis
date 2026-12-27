@@ -1438,9 +1438,8 @@
     if (shown) levelsShown = false;
     allPages.show(shown);
   }
-  /** Whether a document type is being chosen; and it is, or the pages are shown again. */
+  /** Whether a document type is being chosen in the place of the pages. */
   export const choosingShown = () => choosing.shown;
-  export { showChoosing };
   /** Whether what each level does is shown beside the pages; and it is, or not. */
   export const levelsOpen = () => levelsShown;
   export { showLevels };
@@ -1708,6 +1707,7 @@
             onclose={() => showPanel(false)}
             onfollow={follow}
             onkeys={toPages}
+            ontypes={() => showChoosing(true)}
           />
         {/if}
       {:else if count}

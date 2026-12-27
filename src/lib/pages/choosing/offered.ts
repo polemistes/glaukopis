@@ -114,15 +114,26 @@ export function runningIn(document: Pick<LeanDocument, 'sections'>): Set<string>
  * The first of some pages on which the running text stands: a text, a
  * picture or a table of one of those elements that the writer wrote, and not
  * a line the program made of them. Nothing where none of the pages has one.
+ * With `sizes`, those of the pages, a text whose box goes over the edge of its page
+ * is passed by: that room is for an image.
  */
-export function firstOfText(maps: readonly PageMap[], running: ReadonlySet<string>): number | null {
+export function firstOfText(
+  maps: readonly PageMap[],
+  running: ReadonlySet<string>,
+  sizes?: readonly { width: number }[],
+): number | null {
   for (const map of maps) {
-    const has = map.boxes.some((box) =>
-      box.things.some(
-        (thing) =>
-          !!thing.place.element && running.has(thing.place.element) && !isMade(thing.place.steps),
-      ),
-    );
+    const width = sizes?.[map.number - 1]?.width ?? Infinity;
+    const within = (box: PageMap['boxes'][number]) =>
+      !sizes || (box.x >= 0 && box.x + box.width <= width);
+    const has = map.boxes
+      .filter(within)
+      .some((box) =>
+        box.things.some(
+          (thing) =>
+            !!thing.place.element && running.has(thing.place.element) && !isMade(thing.place.steps),
+        ),
+      );
     if (has) return map.number;
   }
   return null;

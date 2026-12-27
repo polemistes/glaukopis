@@ -1,6 +1,6 @@
 /**
- * The type that a document is to have which is not made yet: one made of a file (`type-of-file.svelte.ts`). It is
- * chosen as it is on the pages of a document, each type seen as a page (`pages/choosing/`), of a document that is made
+ * The type that a document is to have which is not made yet: a new one, and one made of a file
+ * (`type-of-file.svelte.ts`). It is chosen as it is on the pages of a document, each type seen as a page (`pages/choosing/`), of a document that is made
  * for that and kept nowhere. That document has the type chosen from then on, and so tells what there is to know of it.
  */
 
@@ -13,14 +13,30 @@ import { styleChosen } from '$lib/styles/held-styles.svelte';
 import { newId } from '$lib/util/id';
 
 export class TypeToBe {
+  /** The type that it has while the writer has chosen none. */
+  readonly #first: () => string;
   /** The type chosen, with the options of its choices and whether what has no caption is to get one. */
-  id = $state(PLAIN_TEMPLATE);
+  #id = $state<string | null>(null);
   #options: Record<string, string> = {};
   #captions = false;
   /** The document that has the type chosen; nothing while none was. */
   protected project = $state.raw<Project | null>(null);
   /** What the types are chosen in, while they are shown. */
   choosing = $state.raw<Choosing | null>(null);
+
+  constructor(first: () => string = () => PLAIN_TEMPLATE) {
+    this.#first = first;
+  }
+
+  /** The type that the document is to have. */
+  get id(): string {
+    return this.#id ?? this.#first();
+  }
+
+  /** Whether the writer chose it. */
+  get isChosen(): boolean {
+    return this.#id !== null;
+  }
 
   /** What the type is called. */
   get name(): string {
@@ -39,7 +55,7 @@ export class TypeToBe {
       at: PROJECT,
       key: `to-be-${newId()}`,
       onchosen: (id, options, captions) => {
-        this.id = id;
+        this.#id = id;
         this.#options = options;
         this.#captions = captions;
         const before = this.project;

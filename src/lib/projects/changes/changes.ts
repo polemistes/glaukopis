@@ -29,6 +29,7 @@ import {
 } from '../elsewhere';
 import { portable } from '../portable';
 import { topmost as topmostOf } from '$lib/project/model/tree';
+import type { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
 import { projects } from '../projects.svelte';
 import { router } from '$lib/state/router.svelte';
@@ -109,15 +110,25 @@ export async function trash(id: string) {
 }
 
 /**
- * Makes a project, in a folder or in none. With `quietly` it is remembered
- * for the undo of the list and not said: whoever asked for it says it.
+ * Makes a project, in a folder or in none, with what `begun` writes in it
+ * there from the beginning: where that fails there is no project. With
+ * `quietly` it is remembered for the undo of the list and not said: whoever
+ * asked for it says it.
  */
 export async function makeProject(
   name: string,
   folder: string | null,
-  options: { quietly?: boolean } = {},
+  options: { quietly?: boolean; begun?: (project: Project) => Promise<void> } = {},
 ): Promise<ProjectInfo> {
   const made = await projects.create(name, folder);
+  if (options.begun) {
+    try {
+      await writeElsewhere(made.id, options.begun);
+    } catch (error) {
+      await trash(made.id).catch((left) => console.error('what was begun is still there', left));
+      throw error;
+    }
+  }
   shown(folder);
   homeUndo.remember(
     {

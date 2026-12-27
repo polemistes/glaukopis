@@ -39,6 +39,7 @@
    */
   import { onMount } from 'svelte';
   import { t } from '$lib/i18n';
+  import TypeField from '$lib/documents/TypeField.svelte';
   import ImportNotesDialog from '$lib/notebook/ImportNotesDialog.svelte';
   import JoinDialog from '$lib/sharing/JoinDialog.svelte';
   import { router } from '$lib/state/router.svelte';
@@ -60,6 +61,12 @@
   $effect(() => {
     void projects.trashed;
     void actions.readTrash();
+  });
+
+  // What the type of a new document was chosen in goes as the window that asks for it does.
+  $effect(() => {
+    const type = actions.naming?.type;
+    return () => type?.stop();
   });
 
   onMount(() => {
@@ -145,6 +152,14 @@
         data-autofocus
         oninput={() => actions.naming && (actions.naming.error = null)}
       />
+      {#if actions.naming.type}
+        {@const { type, value } = actions.naming}
+        <TypeField
+          {type}
+          onchoose={() => void type.choose((project) => project.begin(value.trim()))}
+          disabled={actions.busy}
+        />
+      {/if}
     </form>
     {#snippet footer()}
       <Button variant="ghost" onclick={() => (actions.naming = null)}>{t('common-cancel')}</Button>
@@ -158,3 +173,11 @@
     {/snippet}
   </Dialog>
 {/if}
+
+<style>
+  form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+</style>

@@ -138,8 +138,10 @@
     "documents": [
       "DocumentHost.svelte",
       "PdfMapDialog.svelte",
+      "TypeField.svelte",
       "bring-in-file.ts",
-      "bringing.svelte.ts"
+      "bringing.svelte.ts",
+      "type-to-be.svelte.ts"
     ],
     "chat": ["ChatHost.svelte", "ChatPanel.svelte", "chat.svelte.ts"],
     "pages": ["before.ts", "index.ts"],

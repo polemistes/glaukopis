@@ -57,6 +57,30 @@ beforeEach(() => {
   closesHere(null);
 });
 
+describe('a project made with something in it', () => {
+  it('has it from the beginning, with nothing of it to undo, and is not there where that failed', async () => {
+    const p = new Project(null);
+    p.begin('Iliad');
+    const shut = vi.spyOn(p, 'close').mockResolvedValue();
+    const names = () => p.tree().sequence.map((id) => p.node(id)!.title);
+    api.openProject.mockResolvedValue({ project: p });
+    await makeProject('Iliad', null, {
+      begun: async (project) => void project.addChild(PROJECT, { title: 'Wrath' }),
+    });
+    expect(names()).toEqual(['Iliad', 'Wrath']);
+    p.undo();
+    expect(names()).toEqual(['Iliad', 'Wrath']);
+    expect(shut).toHaveBeenCalledOnce();
+    const failing = makeProject('Odyssey', null, {
+      begun: () => Promise.reject(new Error('the disk is full')),
+    });
+    await expect(failing).rejects.toThrow('the disk is full');
+    expect(api.log.slice(-2)).toEqual(['closed x', 'trash x']);
+    // The first alone is there to be undone.
+    expect(homeUndo.done).toHaveLength(1);
+  });
+});
+
 describe('the undo of a project made', () => {
   it('puts it in the trash where it is not open', async () => {
     await makeProject('Iliad', null);
