@@ -19,8 +19,8 @@ timeline-each-child = { $count ->
    *[other] Each of { $count } children a lane
 }
 timeline-no-branches = The element in view has nothing under it yet.
-timeline-lanes-by-kind = Lanes by part
-timeline-lanes-by-kind-hint = Every element that is the same part a lane of its own: each character, each place.
+timeline-lanes-by-kind = Lanes by label
+timeline-lanes-by-kind-hint = Every element that has the same label a lane of its own: each character, each place.
 timeline-each-of-kind = Each a lane
 timeline-chronology = Add a chronology to the map
 timeline-chronology-title = Chronology

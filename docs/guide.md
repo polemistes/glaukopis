@@ -359,7 +359,7 @@ line, **Enter** keeps the words, and **Escape** leaves them as they were.
 The words stand on the curve in their lines. Right-click the association or
 its words, or press the menu key while it is selected, for its menu: its
 words; **Arrow**, to the one element, to the other, both ways, or none; and
-**Colour**, one of the colours parts have, or none for its gold. A new
+**Colour**, one of the colours labels have, or none for its gold. A new
 association has neither arrow nor colour, and what the direction means is
 yours to say. An association to an element folded away is drawn faintly to
 what it is folded under, with its arrow.
@@ -5314,8 +5314,8 @@ is listed at the foot. Where nothing in view has a written time, the
 timeline is **in order** only, each element a step after what it comes
 after, with no scale.
 
-A part can be lanes too: under the lanes, **Lanes by part** makes every
-element that is the same part — each character, each place — a lane of
+A label can be lanes too: under the lanes, **Lanes by label** makes every
+element that has the same label — each character, each place — a lane of
 its own. **Add a chronology to the map**, among the timeline's controls,
 adds an element under the element in view with a table of everything
 placed, in the order of time, with when and what: a copy of what the
@@ -7035,7 +7035,7 @@ and as XMind's task markers; its part, the time and whether it is not printed,
 as attributes named *Kind*, *Time* and *Left out* in Freeplane and as labels
 in XMind, the part also in its colour in Freeplane; and the associations with
 their words, and in Freeplane with their arrows and colours too, a colour
-brought to the nearest of the colours parts have, and black or a grey to none.
+brought to the nearest of the colours labels have, and black or a grey to none.
 What does not cross: where you put elements by hand (a map opened is laid out
 anew), images, comments, that a clone is a clone, the document type, and the
 records of the works cited. Where something of the document has no place in
