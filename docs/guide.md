@@ -443,8 +443,9 @@ row above.
 The bar is always one line. Where the side is too narrow for all of it, what
 is used least goes into **More**, one group at a time: first the marks of
 whitespace, then spelling, then **Find**, then undo and redo; then the menus
-of kinds show only the icon of the kind; last the outline, and **Keep page breaks** where the pages are shown. Each comes back
-as the side widens. In **More** each is a line with its name and its key,
+of kinds show only the icon of the kind; then the outline, and **Keep page breaks** where the pages are shown; and in little
+room the highlighter, **Insert**, the marks and the menus of kinds, or over the pages **Levels**, **Add**, **Actions and
+settings** and how large the pages are. Each comes back as the side widens. In **More** each is a line with its name and its key,
 and does what its button does. The
 menus act where the cursor is, or on what is selected, and are greyed while
 the side shows the diagram; the box that opens when an element is
@@ -635,7 +636,8 @@ for the menu it has in the diagram, with the two ends to go to before it.
 
 **Ctrl+Shift+O**, or the button at the left of the bar over the document, shows
 the outline of what is in view beside whatever view is open: every element by its name, as deep as it stands, and in
-the text the one at the top marked; the line beside it can be dragged.
+the text the one at the top marked; the line beside it can be dragged. Where the side is too narrow for
+both, the outline is put away until there is room for it.
 Press a name to go there; what it is folded under is opened. An entry with
 something under it has a chevron, which folds that away in the outline and
 opens it again, as the left and right arrows do; this folding is the
@@ -7104,7 +7106,7 @@ finds a command by its name, and does it.
 **Without the pointer**, **F6** goes from one part of the window to the next and **Shift+F6** back, and within a
 part **Tab** goes from thing to thing. In the text, the diagram and the list of documents **Tab** does something
 else, as below, and **F6** leads out of them. **Enter** or the space bar presses a button, the arrows go through a
-menu or a list and choose among buttons of which one is chosen, and **Escape** closes what lies over the window and
+menu, whose first line is marked where a key opened it, or a list and choose among buttons of which one is chosen, and **Escape** closes what lies over the window and
 leads back to where you were. In the text it leaves the writing, so that the arrows scroll, and **Enter** goes in again.
 
 | | |

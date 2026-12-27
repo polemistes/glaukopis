@@ -98,6 +98,19 @@
   /** The element at the top of the text, for the outline. */
   let top = $state<string | null>(null);
 
+  /** The least of a side that is to be left beside its outline: with less, a line of the text is a letter or two. */
+  const BESIDE_OUTLINE = 160;
+  /** How wide the side is: nought until it is drawn. */
+  let room = $state(0);
+  /** Whether the outline has room beside what the side shows. It is put away where it has not, and comes back with the room. */
+  const outlineFits = $derived(!room || room - open.outlineWidth >= BESIDE_OUTLINE);
+  const outlined = $derived(spec.outline && outlineFits);
+
+  /** Shows the outline, or puts it away: nothing where it has no room. */
+  function toggleOutline() {
+    if (outlineFits) sides.toggleOutline(key);
+  }
+
   // Where nothing was asked, the side shows the project as it was left. It
   // depends on the project being open and on the element it holds, which a
   // joined project gets when it is fetched.
@@ -267,6 +280,7 @@
     diagram: () => diagram,
     pages: () => (spec.mode === 'pages' ? pages : undefined),
     find,
+    toggleOutline,
     documentsIn,
   };
   sideApis.set(key, api);
@@ -360,14 +374,15 @@
       pages={spec.mode === 'pages' ? pages : undefined}
       onwindow={() => void pagesOut()}
       onview={(mode) => void turn(mode)}
-      onoutline={() => sides.toggleOutline(key)}
+      outline={{ shown: outlined, fits: outlineFits }}
+      onoutline={toggleOutline}
       onpart={(id) =>
         text && project?.tree(at).depth.has(id) ? text.toNew(id) : goTo(id, { mode: 'text' })}
       onfind={() => (spec.mode === 'text' && text?.searchOpen() ? text.endSearch() : find(false))}
     />
   </div>
   <!-- /the bar -->
-  <div class="pane-body">
+  <div class="pane-body" bind:clientWidth={room}>
     {#if open.state === 'failed'}
       <EmptyState
         icon={CircleAlert}
@@ -388,7 +403,7 @@
     {:else if !project || !project.node(PROJECT) || !spec.at}
       <div class="centre"><Spinner size={20} /></div>
     {:else}
-      {#if spec.outline}
+      {#if outlined}
         <Outline
           {project}
           {at}
@@ -403,7 +418,7 @@
             : spec.mode === 'diagram'
               ? diagram?.menuBeside
               : undefined}
-          onclose={() => sides.toggleOutline(key)}
+          onclose={toggleOutline}
           width={open.outlineWidth}
           besideProject={other}
         />
@@ -473,7 +488,7 @@
               reveal={active ? reveal : null}
               focused={active}
               folding={open.folding}
-              outline={spec.outline}
+              outline={outlined}
               top={restoring}
               ontop={(id) => {
                 top = id;

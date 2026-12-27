@@ -16,7 +16,7 @@ function settle(widths: number[], room: number, level = 0, needs: number[] = [])
   throw new Error(`no rest: ${seen.join(' ')}`);
 }
 
-const WIDTHS = [900, 860, 820, 790, 740, 600, 570];
+const WIDTHS = [900, 860, 820, 790, 740, 600, 570, 530, 490, 400, 330];
 
 describe('the bar of a side, folded into More', () => {
   it('stands whole where there is room', () => {
@@ -47,7 +47,7 @@ describe('the bar of a side, folded into More', () => {
     // Folded from the start, as a window opens narrow: the levels below are not known.
     const { level, seen } = settle(WIDTHS, 700, DEEPEST);
     expect(level).toBe(5);
-    expect(seen).toEqual([5, 4, 5, 5]);
+    expect(seen).toEqual([9, 8, 7, 6, 5, 4, 5, 5]);
   });
 
   it('says what each level folds', () => {
@@ -58,8 +58,13 @@ describe('the bar of a side, folded into More', () => {
       undo: false,
       narrow: false,
       outline: false,
+      light: false,
+      insert: false,
+      marks: false,
+      kinds: false,
     });
     expect(folds(3)).toMatchObject({ breaks: true, spelling: true, find: true, undo: false });
-    expect(folds(DEEPEST)).toMatchObject({ narrow: true, outline: true });
+    expect(folds(8)).toMatchObject({ light: true, insert: true, marks: false, kinds: false });
+    expect(Object.values(folds(DEEPEST)).every(Boolean)).toBe(true);
   });
 });

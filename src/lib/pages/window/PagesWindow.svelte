@@ -234,7 +234,11 @@
           size="sm"
           data-bar-more
           onclick={(e) =>
-            openMenu(e.currentTarget as HTMLElement, tools?.tuckedItems() ?? [], { align: 'end' })}
+            openMenu(
+              e.currentTarget as HTMLElement,
+              [...(tools?.tuckedItems('before') ?? []), ...(tools?.tuckedItems('after') ?? [])],
+              { align: 'end' },
+            )}
         >
           <Ellipsis size={15} />
         </IconButton>

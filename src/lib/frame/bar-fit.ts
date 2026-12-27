@@ -8,13 +8,18 @@
  * 3. Find;
  * 4. undo and redo;
  * 5. the two menus of kinds show their icon and not the kind's name;
- * 6. the outline's button.
+ * 6. the outline's button;
+ * 7. the highlighter;
+ * 8. Insert;
+ * 9. bold, italic and the other marks;
+ * 10. the two menus of kinds.
  *
  * While the pages of the document are shown, the first two levels are of
  * their tools, which then stand in the place of the writing tools: one page
  * or two and the borders of the boxes, with the window of their own, and the
  * steps of the zoom; at the fifth the page in view is said without how
- * many there are; and at the sixth the switch that keeps the page breaks goes too.
+ * many there are; at the sixth the switch that keeps the page breaks goes too, and
+ * after it Levels, Add, the panel, and last how large the pages are.
  *
  * What a level needs is measured while the bar stands at it, and kept: the
  * bar goes back a level only where the room is at least what that level
@@ -24,7 +29,7 @@
  */
 
 /** The deepest level: everything that can go into More has gone. */
-export const DEEPEST = 6;
+export const DEEPEST = 10;
 
 /** What a level puts into More, or shows otherwise. */
 export const folds = (level: number) => ({
@@ -34,6 +39,10 @@ export const folds = (level: number) => ({
   undo: level >= 4,
   narrow: level >= 5,
   outline: level >= 6,
+  light: level >= 7,
+  insert: level >= 8,
+  marks: level >= 9,
+  kinds: level >= 10,
 });
 
 /**

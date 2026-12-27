@@ -23,6 +23,7 @@
   import SlidersHorizontal from '@lucide/svelte/icons/sliders-horizontal';
   import SquareDashed from '@lucide/svelte/icons/square-dashed';
   import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
+  import ZoomIn from '@lucide/svelte/icons/zoom-in';
   import { t } from '$lib/i18n';
   import { keysFor } from '$lib/shell/keys.svelte';
   import { settings } from '$lib/state/settings.svelte';
@@ -33,15 +34,27 @@
   import { percent, ZOOMS } from '$lib/ui/zoom';
   import { pageAsked } from '$lib/ui/pages';
   import type PagesView from './PagesView.svelte';
-  import AddButton from './adding/AddButton.svelte';
+  import type { Adds } from './adding/adding';
+  import AddButton, { addItems } from './adding/AddButton.svelte';
 
   interface Props {
     /** The view of the pages, once it is there. */
     view: ReturnType<typeof PagesView> | undefined;
     /** Whether how many pages there are is left out. */
     narrow?: boolean;
-    /** What of it is in More: the choice of one page or two with the window, the steps of the zoom, and whether the pages are kept. */
-    tuck?: { two?: boolean; steps?: boolean; keep?: boolean };
+    /**
+     * What of it is in More: the choice of one page or two with the window, the steps of the zoom, whether the pages
+     * are kept, Levels, Add, the panel, and how large the pages are.
+     */
+    tuck?: {
+      two?: boolean;
+      steps?: boolean;
+      keep?: boolean;
+      levels?: boolean;
+      add?: boolean;
+      panel?: boolean;
+      zoom?: boolean;
+    };
     /** Shows the pages in a window of their own; not there where they are in one. */
     onwindow?: () => void;
     /** What the bar has between these and the sign of what there is to know: undo, redo and Find. */
@@ -113,28 +126,27 @@
   const fitted = $derived(zoom === 'width' || (zoom === null && factor < 0.995));
   const at = (z: number) => zoom === z || (zoom === null && !fitted && z === 1);
 
-  function zoomMenu(event: MouseEvent) {
-    openMenu(event.currentTarget as HTMLElement, [
-      { label: t('pages-all'), checked: all, action: () => view?.showAll(true) },
-      { kind: 'separator' },
-      {
-        label: t('pages-fit-width'),
-        checked: !all && fitted,
-        action: () => view?.zoomTo('width'),
-      },
-      {
-        label: t('pages-whole'),
-        checked: !all && zoom === 'page',
-        action: () => view?.zoomTo('page'),
-      },
-      { kind: 'separator' },
-      ...ZOOMS.map((z) => ({
-        label: t('pages-percent', { percent: percent(z) }),
-        checked: !all && at(z),
-        action: () => view?.zoomTo(z),
-      })),
-    ]);
-  }
+  const zoomItems = (): MenuItem[] => [
+    { label: t('pages-all'), checked: all, action: () => view?.showAll(true) },
+    { kind: 'separator' },
+    {
+      label: t('pages-fit-width'),
+      checked: !all && fitted,
+      action: () => view?.zoomTo('width'),
+    },
+    {
+      label: t('pages-whole'),
+      checked: !all && zoom === 'page',
+      action: () => view?.zoomTo('page'),
+    },
+    { kind: 'separator' },
+    ...ZOOMS.map((z) => ({
+      label: t('pages-percent', { percent: percent(z) }),
+      checked: !all && at(z),
+      action: () => view?.zoomTo(z),
+    })),
+  ];
+  const zoomMenu = (event: MouseEvent) => openMenu(event.currentTarget as HTMLElement, zoomItems());
 
   // ---- the borders of all boxes, on the screen alone ----
 
@@ -160,9 +172,79 @@
     view?.focus();
   }
 
-  /** What of it the bar has no room for, for its menu More. */
-  export function tuckedItems(): MenuItem[] {
+  // ---- what is added, and what stands beside the pages ----
+
+  const adds = $derived({
+    bare: none,
+    pages: () => view?.pagesToAdd() ?? [],
+    onadd: (added: Adds | null) => view?.add(added),
+  });
+  const showLevels = () => view?.showLevels(!levels);
+  /** Not where there is no page, all of them are shown, or a type is chosen among. */
+  const panelless = $derived((!count && !none) || all || types);
+  const showPanel = () => view?.showPanel(!panel);
+
+  /** What of it the bar has no room for, for its menu More: what stands before undo, redo and Find in the bar, and what after. */
+  export function tuckedItems(where: 'before' | 'after'): MenuItem[] {
+    if (where === 'after')
+      return [
+        ...(tuck.levels
+          ? [
+              {
+                label: t('levels-title'),
+                icon: ListOrdered,
+                checked: levels,
+                disabled: !count,
+                action: showLevels,
+              },
+            ]
+          : []),
+        ...(tuck.add
+          ? [
+              {
+                kind: 'submenu' as const,
+                label: t('pages-add'),
+                icon: Plus,
+                disabled: !count && !none,
+                items: addItems(adds),
+              },
+            ]
+          : []),
+        ...(tuck.keep
+          ? [
+              {
+                label: t('pages-keep'),
+                icon: Lock,
+                checked: kept,
+                disabled: !count,
+                action: () => view?.setKept(!kept),
+              },
+            ]
+          : []),
+        ...(tuck.panel
+          ? [
+              {
+                label: t('doing-panel'),
+                icon: SlidersHorizontal,
+                checked: panel,
+                disabled: panelless,
+                action: showPanel,
+              },
+            ]
+          : []),
+      ];
     return [
+      ...(tuck.zoom
+        ? [
+            {
+              kind: 'submenu' as const,
+              label: t('pages-zoom'),
+              icon: ZoomIn,
+              disabled: !count,
+              items: zoomItems(),
+            },
+          ]
+        : []),
       ...(tuck.steps
         ? [
             {
@@ -203,17 +285,6 @@
       ...(tuck.two && onwindow
         ? [{ label: t('pages-window'), icon: PictureInPicture2, action: onwindow }]
         : []),
-      ...(tuck.keep
-        ? [
-            {
-              label: t('pages-keep'),
-              icon: Lock,
-              checked: kept,
-              disabled: !count,
-              action: () => view?.setKept(!kept),
-            },
-          ]
-        : []),
     ];
   }
 </script>
@@ -251,7 +322,9 @@
     {/if}
   </form>
 
-  <span class="rule" role="separator"></span>
+  {#if !tuck.zoom}
+    <span class="rule" role="separator"></span>
+  {/if}
 
   {#if !tuck.steps}
     <IconButton
@@ -265,19 +338,21 @@
       <Minus size={14} />
     </IconButton>
   {/if}
-  <button
-    type="button"
-    class="zoom"
-    aria-haspopup="menu"
-    aria-label={t('pages-zoom')}
-    disabled={!count}
-    data-pages-zoom
-    use:tooltip={{ text: t('pages-zoom'), side: 'bottom' }}
-    onclick={zoomMenu}
-  >
-    <span>{all ? t('pages-all') : t('pages-percent', { percent: percent(factor) })}</span>
-    <ChevronDown size={12} />
-  </button>
+  {#if !tuck.zoom}
+    <button
+      type="button"
+      class="zoom"
+      aria-haspopup="menu"
+      aria-label={t('pages-zoom')}
+      disabled={!count}
+      data-pages-zoom
+      use:tooltip={{ text: t('pages-zoom'), side: 'bottom' }}
+      onclick={zoomMenu}
+    >
+      <span>{all ? t('pages-all') : t('pages-percent', { percent: percent(factor) })}</span>
+      <ChevronDown size={12} />
+    </button>
+  {/if}
   {#if !tuck.steps}
     <IconButton
       label={t('pages-larger')}
@@ -358,29 +433,28 @@
     {/if}
   </span>
 
-  <span class="rule" role="separator"></span>
-  <button
-    type="button"
-    class="levels"
-    class:on={levels}
-    aria-pressed={levels}
-    aria-label={t('levels-title')}
-    disabled={!count}
-    data-pages-levels={levels ? 'on' : 'off'}
-    use:tooltip={narrow ? { text: t('levels-title'), side: 'bottom' } : null}
-    onclick={() => view?.showLevels(!levels)}
-  >
-    <ListOrdered size={14} />
-    {#if !narrow}<span>{t('levels-title')}</span>{/if}
-  </button>
-  <AddButton
-    adding={view?.adding() ?? null}
-    disabled={!count && !none}
-    bare={none}
-    {narrow}
-    pages={() => view?.pagesToAdd() ?? []}
-    onadd={(added) => view?.add(added)}
-  />
+  {#if !tuck.add}
+    <span class="rule" role="separator"></span>
+  {/if}
+  {#if !tuck.levels}
+    <button
+      type="button"
+      class="levels"
+      class:on={levels}
+      aria-pressed={levels}
+      aria-label={t('levels-title')}
+      disabled={!count}
+      data-pages-levels={levels ? 'on' : 'off'}
+      use:tooltip={narrow ? { text: t('levels-title'), side: 'bottom' } : null}
+      onclick={showLevels}
+    >
+      <ListOrdered size={14} />
+      {#if !narrow}<span>{t('levels-title')}</span>{/if}
+    </button>
+  {/if}
+  {#if !tuck.add}
+    <AddButton adding={view?.adding() ?? null} disabled={!count && !none} {narrow} {...adds} />
+  {/if}
 
   {#if !tuck.keep}
     <span class="rule" role="separator"></span>
@@ -401,17 +475,19 @@
     </button>
   {/if}
 
-  <span class="rule" role="separator"></span>
-  <IconButton
-    label={t('doing-panel')}
-    size="sm"
-    active={panel}
-    disabled={(!count && !none) || all || types}
-    data-pages-panel={panel ? 'on' : 'off'}
-    onclick={() => view?.showPanel(!panel)}
-  >
-    <SlidersHorizontal size={15} />
-  </IconButton>
+  {#if !tuck.panel}
+    <span class="rule" role="separator"></span>
+    <IconButton
+      label={t('doing-panel')}
+      size="sm"
+      active={panel}
+      disabled={panelless}
+      data-pages-panel={panel ? 'on' : 'off'}
+      onclick={showPanel}
+    >
+      <SlidersHorizontal size={15} />
+    </IconButton>
+  {/if}
 </div>
 
 <Popover

@@ -1141,9 +1141,7 @@
       'switch-sides': { run: () => sides.switchSides(), when: () => sides.sides.length > 1 },
       'writing-marks': () => (panes.marks = !panes.marks),
       'text-outline': {
-        run: () => {
-          if (active) sides.toggleOutline(active.key);
-        },
+        run: () => activeApi?.toggleOutline(),
         when: onMap,
       },
       find: { run: () => activeApi?.find(false), when: onMap },

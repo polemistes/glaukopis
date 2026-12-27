@@ -50,7 +50,7 @@ function setUp(
   } = {},
   props: {
     narrow?: boolean;
-    tuck?: { two?: boolean; steps?: boolean; keep?: boolean };
+    tuck?: Partial<Record<'two' | 'steps' | 'keep' | 'levels' | 'add' | 'panel' | 'zoom', boolean>>;
     onwindow?: () => void;
   } = {},
 ) {
@@ -84,6 +84,7 @@ function setUp(
     focus: vi.fn(),
     spotInView: async () => null,
     adding: () => null,
+    pagesToAdd: () => [],
     add: vi.fn(),
     keptShown: () => said.kept ?? false,
     setKept: vi.fn(),
@@ -209,7 +210,7 @@ describe('the bar while the pages are shown', () => {
     const { tools, find, view } = setUp({ two: true }, { tuck: { two: true, steps: true } });
     expect(find('[data-pages-one]')).toBeNull();
     expect(find('[data-pages-larger]')).toBeNull();
-    const items = tools.tuckedItems();
+    const items = tools.tuckedItems('before');
     expect(items.map((i) => ('label' in i ? i.label : ''))).toEqual([
       'Zoom in',
       'Zoom out',
@@ -230,7 +231,7 @@ describe('the bar while the pages are shown', () => {
     done();
     const { tools, find } = setUp({}, { onwindow, tuck: { two: true } });
     expect(find('[data-pages-window]')).toBeNull();
-    const item = tools.tuckedItems().at(-1)!;
+    const item = tools.tuckedItems('before').at(-1)!;
     expect('label' in item && item.label).toBe('Open in new window');
     if ('action' in item) item.action();
     expect(onwindow).toHaveBeenCalledTimes(2);
@@ -362,6 +363,25 @@ describe('the bar while the pages are shown', () => {
     expect(setUp().find('[data-pages-trouble]')).toBeNull();
   });
 
+  it('puts Levels, Add, the panel and the size into More, in the narrowest room', () => {
+    const { tools, target, view } = setUp(
+      { levels: true },
+      { tuck: { levels: true, add: true, panel: true, zoom: true } },
+    );
+    for (const gone of ['levels', 'add', 'panel', 'zoom'])
+      expect(target.querySelector(`[data-pages-${gone}]`)).toBeNull();
+    const names = (items: { label?: string }[]) => items.map((i) => i.label);
+    expect(names(tools.tuckedItems('before') as never)).toEqual(['Zoom']);
+    const after = tools.tuckedItems('after');
+    expect(names(after as never)).toEqual(['Levels', 'Add', 'Actions and settings']);
+    const [levels, add, panel] = after;
+    expect(levels).toMatchObject({ checked: true });
+    if (!('items' in add) || !('action' in panel)) throw new Error('no menu, or nothing to do');
+    expect(names(add.items as never)).toContain('Text box');
+    panel.action();
+    expect(view.showPanel).toHaveBeenCalledWith(true);
+  });
+
   it('keeps the pages by a switch, and lets them flow again', () => {
     // Found in its own bar: another test may have left one in the document.
     const switchOf = ({ target }: { target: HTMLElement }) =>
@@ -382,7 +402,7 @@ describe('the bar while the pages are shown', () => {
     done();
     const { tools, view, target } = setUp({ kept: true }, { tuck: { keep: true } });
     expect(target.querySelector('[data-pages-keep]')).toBeNull();
-    const [item] = tools.tuckedItems();
+    const [item] = tools.tuckedItems('after');
     if (!('action' in item)) throw new Error('nothing in More');
     expect([item.label, item.checked]).toEqual(['Keep page breaks', true]);
     item.action();

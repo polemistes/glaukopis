@@ -97,7 +97,7 @@
   import { askRefMark } from './refmarks';
   import { groundAt, groundItems, groundsOpenedIn, toggleGround } from './ground';
   import { insertParallel } from './parallel';
-  import { changeOwn, iconOf, lookItems, nameOf, run } from './kind-menu';
+  import { changeOwn, iconOf, lookItems, nameOf, paragraphKinds, run } from './kind-menu';
   import ParagraphKind from './ParagraphKind.svelte';
   import { insertTab } from './spaces';
 
@@ -135,11 +135,19 @@
     /** Whether Insert offers a picture: not where the place has a way of its own to pictures at its end, as the phone has. */
     pictures?: boolean;
     /**
-     * What the bar of a side has no room for: the button of
-     * the marks of whitespace, and that of spelling, are left out, and
-     * `tuckedItems` gives their menus for the bar's menu More.
+     * What the bar of a side has no room for, left out of the row: the button of
+     * the marks of whitespace, that of spelling, the highlighter, Insert, the marks with
+     * bold and italic, and the two menus of kinds. `tuckedItems` gives their menus for the bar's
+     * menu More.
      */
-    tuck?: { breaks?: boolean; spelling?: boolean };
+    tuck?: {
+      breaks?: boolean;
+      spelling?: boolean;
+      light?: boolean;
+      insert?: boolean;
+      marks?: boolean;
+      kinds?: boolean;
+    };
     /** Told of an element put in as a part of the document, so that the place shows it. */
     onpart?: (element: string) => void;
   }
@@ -465,6 +473,17 @@
     ];
   }
 
+  /** Bold and italic, where they have no room for a button each. */
+  const buttonItems = (view: EditorView, on: Record<string, boolean>): MenuItem[] =>
+    BUTTON_MARKS.map((m) => ({
+      label: m.label(),
+      icon: m.icon,
+      shortcut: keysFor(m.key),
+      checked: !!on[m.name],
+      disabled: !markable(m.name),
+      action: () => run(toggle(m.name), view),
+    }));
+
   function marks(event: MouseEvent) {
     if (s) open(event, marksItems(s.view, s.marks));
   }
@@ -482,50 +501,52 @@
     return !!s && !!s.view.state.schema.marks[name];
   }
 
-  /**
-   * For a finger, what the row has no room for: the menus of the words kind,
-   * the marks, the colours of the highlight and Insert, each a submenu that
-   * holds what its own menu holds elsewhere, and opens at a press. Insert
-   * is not there where the text has nothing to put in.
-   */
+  // ---- the menus of the row, each a submenu that holds what its own menu holds in the row ----
+
+  const asWords = (): MenuItem => ({
+    kind: 'submenu',
+    label: t('editor-words-kind'),
+    icon: WholeWord,
+    disabled: !s || name,
+    items: s ? wordsItems(s.view) : [],
+  });
+  const asMarks = (withButtons = false): MenuItem => ({
+    kind: 'submenu',
+    label: t('editor-marks'),
+    icon: Underline,
+    disabled: !s,
+    items: s
+      ? [...(withButtons ? buttonItems(s.view, s.marks) : []), ...marksItems(s.view, s.marks)]
+      : [],
+  });
+  function asHighlight(): MenuItem {
+    if (s) groundsOpenedIn(s.view);
+    return {
+      kind: 'submenu',
+      label: t('editor-highlight-colour'),
+      icon: Highlighter,
+      disabled: !s || name,
+      items: s ? groundItems(s.view) : [],
+    };
+  }
+  /** Nothing where the text has nothing to put in. */
+  function asInsert(): MenuItem[] {
+    const inserts = s ? insertItems(s.view) : [];
+    if (s && !inserts.some((item) => item.kind !== 'separator')) return [];
+    return [
+      {
+        kind: 'submenu',
+        label: t('editor-insert'),
+        icon: Plus,
+        disabled: !s || (name && !project),
+        items: inserts,
+      },
+    ];
+  }
+
+  /** For a finger, what the row has no room for. */
   function more(event: MouseEvent) {
-    if (!s) return;
-    const view = s.view;
-    groundsOpenedIn(view);
-    const inserts = insertItems(view);
-    open(event, [
-      {
-        kind: 'submenu',
-        label: t('editor-words-kind'),
-        icon: WholeWord,
-        disabled: name,
-        items: wordsItems(view),
-      },
-      {
-        kind: 'submenu',
-        label: t('editor-marks'),
-        icon: Underline,
-        items: marksItems(view, s.marks),
-      },
-      {
-        kind: 'submenu',
-        label: t('editor-highlight-colour'),
-        icon: Highlighter,
-        disabled: name,
-        items: groundItems(view),
-      },
-      ...(inserts.some((item) => item.kind !== 'separator')
-        ? [
-            {
-              kind: 'submenu' as const,
-              label: t('editor-insert'),
-              icon: Plus,
-              disabled: name && !project,
-              items: inserts,
-            },
-          ]
-        : []),
-    ]);
+    if (s) open(event, [asWords(), asMarks(), asHighlight(), ...asInsert()]);
   }
   /** The ground of what is selected, for the button to show: a colour, none, or several. */
   const ground = $derived(s && s.kind !== 'title' ? groundAt(s.view.state) : null);
@@ -562,10 +583,28 @@
 
   /**
    * The menus of the buttons the bar has left out for want of room,
-   * each a submenu of the bar's menu More, in the order of the row.
+   * each a submenu of the bar's menu More, in the order of the row: those that stand before undo, redo
+   * and Find in it, and those after.
    */
-  export function tuckedItems(): MenuItem[] {
+  export function tuckedItems(where: 'before' | 'after'): MenuItem[] {
     if (alone) return [];
+    if (where === 'before')
+      return [
+        ...(tuck.kinds
+          ? [
+              {
+                kind: 'submenu' as const,
+                label: t('editor-paragraph-kind'),
+                icon: Pilcrow,
+                disabled: !body,
+                items: s && body ? paragraphKinds(project, element, s.view) : [],
+              },
+              asWords(),
+            ]
+          : []),
+        ...(tuck.marks ? [asMarks(true)] : []),
+        ...(tuck.light ? [asHighlight()] : []),
+      ];
     return [
       ...(tuck.spelling
         ? [
@@ -588,6 +627,7 @@
             },
           ]
         : []),
+      ...(tuck.insert ? asInsert() : []),
     ];
   }
 
@@ -724,8 +764,10 @@
   tabindex="-1"
   onmousedown={(e) => e.preventDefault()}
 >
-  <ParagraphKind {project} {element} selection={body ? s : null} {finger} {little} />
-  {#if !finger}
+  {#if !tuck.kinds}
+    <ParagraphKind {project} {element} selection={body ? s : null} {finger} {little} />
+  {/if}
+  {#if !finger && !tuck.kinds}
     <button
       type="button"
       class="kind"
@@ -748,7 +790,7 @@
     </button>
   {/if}
   <!-- Bold and italic, a press each; with their keys, where the place has keys. -->
-  {#each BUTTON_MARKS as m (m.name)}
+  {#each tuck.marks ? [] : BUTTON_MARKS as m (m.name)}
     {@const on = !!s?.marks[m.name]}
     <button
       type="button"
@@ -767,7 +809,7 @@
       <m.icon {size} />
     </button>
   {/each}
-  {#if !finger}
+  {#if !finger && !tuck.marks}
     <button
       type="button"
       class="opens"
@@ -782,6 +824,8 @@
       <Underline {size} />
       <ChevronDown size={12} />
     </button>
+  {/if}
+  {#if !finger && !tuck.light}
     <!-- The highlight: the colour behind the words selected. -->
     <button
       type="button"
@@ -857,7 +901,9 @@
     {/if}
   {/if}
 
-  <span class="rule" role="separator"></span>
+  {#if !tuck.insert}
+    <span class="rule" role="separator"></span>
+  {/if}
 
   {#if finger}
     <!-- For a finger, the menus the row has no room for, each a submenu: so the row is whole and never scrolls. -->
@@ -872,7 +918,7 @@
     >
       <Ellipsis {size} />
     </button>
-  {:else}
+  {:else if !tuck.insert}
     <button
       type="button"
       class="opens"

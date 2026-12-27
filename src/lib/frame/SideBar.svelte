@@ -8,7 +8,7 @@
    * holds Print…, Print as a booklet… and Export…. Document properties, Print and
    * Export act on the document of the side. The bar is one
    * line: what it has no room for goes into More, the least used first
-   * (`bar-fit.ts`), and comes back as the room does. The ×
+   * (`bar-fit.ts`), until the views and what stands at the end are left, and comes back as the room does. The ×
    * that closes the side stands in the top row, in the side's cell.
    * While the side shows no text, the writing tools are disabled,
    * not hidden, so that the bar does not shift; while it shows the pages,
@@ -65,6 +65,8 @@
     /** Shows the pages of the side in a window of their own. */
     onwindow: () => void;
     onview: (mode: MapMode) => void;
+    /** Whether the outline is shown, and whether the side has room for it. */
+    outline: { shown: boolean; fits: boolean };
     onoutline: () => void;
     /** Opens the search over the text, turning the side to its text, or closes it. */
     onfind: () => void;
@@ -83,6 +85,7 @@
     pages,
     onwindow,
     onview,
+    outline,
     onoutline,
     onfind,
     onpart,
@@ -167,6 +170,8 @@
     };
   });
 
+  const inPlace = $derived(spec.mode === 'pages' ? pageTools : tools);
+
   /** The menu More: what the bar has no room for, in the order of the bar, then Print and Export. */
   function moreItems(): MenuItem[] {
     const tucked: MenuItem[] = [
@@ -176,11 +181,13 @@
               label: t('text-outline'),
               icon: ListTree,
               shortcut: keysFor('text-outline'),
-              checked: spec.outline,
+              checked: outline.shown,
+              disabled: !outline.fits,
               action: onoutline,
             },
           ]
         : []),
+      ...(inPlace?.tuckedItems('before') ?? []),
       ...(f.undo && project
         ? [
             {
@@ -210,7 +217,7 @@
             },
           ]
         : []),
-      ...((spec.mode === 'pages' ? pageTools : tools)?.tuckedItems() ?? []),
+      ...(inPlace?.tuckedItems('after') ?? []),
     ];
     return [
       ...tucked,
@@ -302,7 +309,8 @@
           label={t('text-outline')}
           shortcut={keysFor('text-outline')}
           size="sm"
-          active={spec.outline}
+          active={outline.shown}
+          disabled={!outline.fits}
           data-outline-button
           onclick={onoutline}
         >
@@ -356,7 +364,15 @@
           bind:this={pageTools}
           view={pages}
           narrow={f.narrow}
-          tuck={{ two: f.breaks, steps: f.spelling, keep: f.outline }}
+          tuck={{
+            two: f.breaks,
+            steps: f.spelling,
+            keep: f.outline,
+            levels: f.light,
+            add: f.insert,
+            panel: f.marks,
+            zoom: f.kinds,
+          }}
           {onwindow}
           middle={f.undo && f.find ? undefined : history}
         />
@@ -368,7 +384,14 @@
           at={spec.at}
           disabled={spec.mode !== 'text'}
           narrow={f.narrow}
-          tuck={{ breaks: f.breaks, spelling: f.spelling }}
+          tuck={{
+            breaks: f.breaks,
+            spelling: f.spelling,
+            light: f.light,
+            insert: f.insert,
+            marks: f.marks,
+            kinds: f.kinds,
+          }}
           middle={f.undo && f.find ? undefined : history}
           {onpart}
         />
@@ -409,6 +432,7 @@
       label={t('editor-more')}
       size="sm"
       data-bar-more
+      onmousedown={(e) => e.preventDefault()}
       onclick={(e) => openMenu(e.currentTarget as HTMLElement, moreItems(), { align: 'end' })}
     >
       <Ellipsis size={15} />

@@ -62,6 +62,8 @@ export interface SideApi {
   pages(): PagesOfSide | undefined;
   /** The text of the element in view is searched; from the diagram, the text is turned to first. */
   find(replacing: boolean): void;
+  /** Shows the outline, or puts it away: nothing where it has no room. */
+  toggleOutline(): void;
   /** Documents brought in, each a branch under an element, the one in view where none is said; the last is shown in the text. */
   documentsIn(files: readonly DocumentFile[], under?: string): Promise<void>;
 }
