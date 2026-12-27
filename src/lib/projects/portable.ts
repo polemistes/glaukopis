@@ -25,10 +25,11 @@
 
 import { generateKeyBetween, generateNKeysBetween } from 'fractional-indexing';
 import * as Y from 'yjs';
-import type { Bound, When } from '$lib/project/model/solve';
+import type { When } from '$lib/project/model/solve';
 import { newId } from '$lib/util/id';
 import { writeBody, writeName } from '$lib/project/model/blocks';
 import { atEnd, keyAt, makeNode, OF_THE_TYPESET } from '$lib/project/model/changing/elements';
+import { timelinePointed, whenPointed } from '$lib/project/model/changing/copied';
 import { lookOf, makeLink } from '$lib/project/model/changing/links';
 import type { HeldFile } from '$lib/project/model/files';
 import { heldPointed, type HeldType } from '$lib/project/model/changing/held-types';
@@ -58,6 +59,7 @@ import {
   type PassageKindRecord,
   type Position,
   type RefRecord,
+  type TimelineSettings,
 } from '$lib/project/model/types';
 
 export interface PortableElement {
@@ -513,21 +515,6 @@ function retold(
   return { blocks: list(blocks), line };
 }
 
-/** A time that names elements that came with it, naming what they are where it arrives. */
-function retime(when: When, point: (id: string) => string): When {
-  const bound = (b: Bound): Bound => {
-    const out = { ...b };
-    for (const key of ['after', 'before', 'during'] as const) {
-      const id = out[key];
-      if (id) out[key] = point(id);
-    }
-    return out;
-  };
-  return when.end
-    ? { start: bound(when.start), end: bound(when.end) }
-    : { start: bound(when.start) };
-}
-
 /**
  * Makes the elements of a portable form in a project, with new ids: under
  * an element, at the end of what is under it or before one of them, at a
@@ -601,7 +588,13 @@ export function makePortable(
     /** Gives an element that is there its sources, its name and its text, and makes what stood under it. */
     const say = (n: Y.Map<unknown>, id: string, e: PortableElement, named: boolean) => {
       const when = e.facts.when as When | undefined;
-      if (when && typeof when === 'object' && when.start) n.set('when', retime(when, point));
+      if (when && typeof when === 'object' && when.start) n.set('when', whenPointed(when, point));
+      const timeline = e.facts.timeline as TimelineSettings | undefined;
+      if (timeline?.lanes)
+        n.set(
+          'timeline',
+          timelinePointed(timeline, point, (of) => kinds.get(of) ?? of),
+        );
       // Its sources as it had them, and, made in another project, that project and the element.
       const sources: NewSource[] = (e.sources ?? []).flatMap((s) => {
         const read = sourceOf(s.id, s);

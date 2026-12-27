@@ -424,6 +424,7 @@
       "captions.ts",
       "changing/captions.ts",
       "changing/chat.ts",
+      "changing/copied.ts",
       "changing/designs.ts",
       "changing/elements.ts",
       "changing/files.ts",

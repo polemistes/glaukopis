@@ -22,7 +22,7 @@ import {
   type TimelineSettings,
 } from '../types';
 import { deleteComments } from './comments';
-import { pointAnew, renewIds } from './copied';
+import { pointAnew, renewIds, timelinePointed, whenPointed } from './copied';
 import { isOfPages, namedIn } from './designs';
 import { HELD_TYPE, heldPointed, type HeldType } from './held-types';
 import { hasBoxes } from './in-boxes';
@@ -546,6 +546,9 @@ export const elementChanges = {
         for (const [key, value] of [...(n ?? [])])
           if (key === HELD_TYPE) n!.set(key, heldPointed(value as HeldType, point));
           else if (key === 'newTextsIn' && typeof value === 'string') n!.set(key, point(value));
+          else if (key === 'when') n!.set(key, whenPointed(value as When, point));
+          else if (key === 'timeline')
+            n!.set(key, timelinePointed(value as TimelineSettings, point));
       }
       // Where what is under each copy lies on its surface, by the ids of the copies.
       for (const id of map.values()) {

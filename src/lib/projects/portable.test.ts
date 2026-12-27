@@ -289,6 +289,33 @@ describe('elements to another project', () => {
     expect(portable(s.p, [PROJECT]).elements).toEqual([]);
   });
 
+  it('name each other in their times and as lanes of a timeline as they did, here and in a copy in the same document', () => {
+    const { p, root } = project('Iliad');
+    const hero = p.createKind({ name: 'Hero', colour: 'teal', template: '' })!;
+    const war = p.addChild(root, { title: 'The war' })!;
+    const [ships, duel] = [p.addChild(war, { title: 'Ships' })!, p.addChild(war)!];
+    p.setKind([duel], hero);
+    p.setWhen(duel, { start: { after: ships }, end: { before: root } });
+    p.setTimeline(war, {
+      lanes: [{ element: ships, each: true }, { element: root }, { kind: hero }],
+    });
+    const d = project('Lectures');
+    const known = d.p.createKind({ name: 'hero', colour: 'ochre', template: '' })!;
+    const all: [Project, string, string][] = [
+      [p, p.copy([war], root)[0], hero],
+      [d.p, makePortable(d.p, portable(p, [war]), { under: d.root })[0], known],
+    ];
+    for (const [there, made, kind] of all) {
+      const [first, second] = there.tree().children.get(made)!;
+      expect(there.node(second)!.when).toEqual({ start: { after: first }, end: { before: root } });
+      expect(there.node(made)!.timeline.lanes).toEqual([
+        { element: first, each: true },
+        { element: root },
+        { kind },
+      ]);
+    }
+  });
+
   it('have counts and targets of their own there, however often they come, and point each to its own', () => {
     const { p, root } = project('Iliad');
     const a = p.addChild(root, { title: 'A' })!;
