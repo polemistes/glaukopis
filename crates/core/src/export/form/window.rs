@@ -16,7 +16,7 @@ use serde_json::Value;
 
 use super::{Form, Hung, NearerSaid, Ruled};
 use crate::document::kinds::{self, OwnKind};
-use crate::document::{Document, Side, Stand};
+use crate::document::{Document, NotePlace, Side, Stand};
 use crate::templates::Pages;
 use glaukopis_pages::{Caps, Design, InTexts, Look, Nearer, Said, TEXT, Written};
 
@@ -200,7 +200,7 @@ pub struct NumbersAsked {
 }
 
 /// The numbers of a document as its pages print them.
-#[derive(Debug, Clone, Default, PartialEq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Numbers {
     /// Of every element that has one, by its id; of one that stands twice, as it stands first.
     pub elements: BTreeMap<String, Written>,
@@ -211,17 +211,31 @@ pub struct Numbers {
     pub fields: BTreeMap<String, String>,
     /// What every element is that is of a level or an other part, by the id of that: `chapter`.
     pub is: BTreeMap<String, String>,
+    pub notes: NotesCounted,
+}
+
+/// How the pages count the notes, which the window adds up as they are written.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct NotesCounted {
+    /// Where they stand of which nothing is said. Those that are said to stand at the other place are counted by themselves.
+    pub at: NotePlace,
+    /// The elements that they are counted from 1 again in, by their ids. Where that is on every page none is told: only
+    /// the pages know it.
+    pub anew: Vec<String>,
 }
 
 /// Tells the numbers of a document.
 pub fn numbers(asked: NumbersAsked) -> Numbers {
     // What cannot be read of a design is passed over: the pages say it.
     let nearer = asked.nearer.laid(&mut Vec::new());
-    let (told, InTexts { things, fields }) =
-        glaukopis_pages::told(&asked.document.for_readers(), &asked.said.read(), &nearer);
-    let (mut elements, mut is) = (BTreeMap::new(), BTreeMap::new());
+    let design = asked.said.read();
+    let (told, InTexts { things, fields }) = glaukopis_pages::told(&asked.document.for_readers(), &design, &nearer);
+    let (mut elements, mut is, mut anew) = (BTreeMap::new(), BTreeMap::new(), Vec::new());
     for of in told {
         let Some(id) = of.element else { continue };
+        if of.notes_anew {
+            anew.push(id.clone());
+        }
         if let Some(of_id) = of.is {
             is.entry(id.clone()).or_insert(of_id);
         }
@@ -229,7 +243,8 @@ pub fn numbers(asked: NumbersAsked) -> Numbers {
             elements.entry(id).or_insert(number);
         }
     }
-    Numbers { elements, things: things.into_iter().collect(), fields: fields.into_iter().collect(), is }
+    let notes = NotesCounted { at: design.notes.at, anew };
+    Numbers { elements, things: things.into_iter().collect(), fields: fields.into_iter().collect(), is, notes }
 }
 
 #[cfg(test)]
@@ -352,6 +367,22 @@ mod tests {
             return std::fs::write(format!("{folder}/told.json"), text + "\n").unwrap();
         }
         assert_eq!(now, read("told"));
+    }
+
+    /// As the notes of the pages are counted: anew in each chapter, or in each element so deep, and nowhere where that
+    /// is on every page, which only the pages know.
+    #[test]
+    fn it_is_told_where_the_notes_begin_again() {
+        let told = |said: Value| {
+            let levels = json!({"levels": ["chapter", "section"]});
+            numbers(asked(json!({"document": document(), "changes": [levels, said]}))).notes
+        };
+        let of = |anew: &[&str]| anew.iter().map(|id| (*id).to_owned()).collect::<Vec<_>>();
+        assert_eq!(told(json!({})), NotesCounted { at: NotePlace::Foot, anew: vec![] });
+        assert_eq!(told(json!({"notes/again": "chapter"})).anew, of(&["one", "two", "last"]));
+        assert_eq!(told(json!({"notes/again": "section"})).anew, of(&["one", "two", "deep", "last"]));
+        assert_eq!(told(json!({"notes/again": "page"})).anew, of(&[]));
+        assert_eq!(told(json!({"notes/at": "end"})).at, NotePlace::End);
     }
 
     #[test]

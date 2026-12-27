@@ -30,7 +30,12 @@ import { refMarkKey, RefMarkView } from './refmarks';
 import { citationLabel, currentProject, isMissing, languageOf } from './base/references.svelte';
 import { notePlace } from '$lib/project/model/schema';
 import type { CiteItem, CiteMode } from '$lib/api/text';
-import { NO_NOTES_BEFORE, numberNotes, type NotesBefore } from '$lib/project/model/note-numbers';
+import {
+  NO_NOTES_BEFORE,
+  numberNotes,
+  type NotesBefore,
+  type NotesCountedBy,
+} from '$lib/project/model/note-numbers';
 import { untrack } from 'svelte';
 import { numbering, topOf } from '$lib/figures/numbering.svelte';
 import { fieldsShown, FieldView, showsNote } from '$lib/figures/field-view.svelte';
@@ -160,14 +165,15 @@ const noteViews = new WeakMap<HTMLElement, FootnoteView>();
  * The notes before the element of an editor in the document it is part of:
  * none, where the element is not in it, or the editor holds no element's text.
  */
-function notesBefore(view: EditorView): NotesBefore {
+function notesBefore(view: EditorView): NotesBefore & NotesCountedBy {
   const hooks = hooksOf.get(view);
   const element = hooks?.element;
   const project = currentProject();
   // That the element is there, not what it is: see `documentOf` in `figures/views.svelte.ts`.
   if (!element || !project || !untrack(() => project.node(element))) return NO_NOTES_BEFORE;
   const at = hooks?.at ?? topOf(project, element);
-  return numbering.of(project, at).within.get(element)?.notes ?? NO_NOTES_BEFORE;
+  const { counted, within } = numbering.of(project, at);
+  return { ...counted, ...(within.get(element)?.notes ?? NO_NOTES_BEFORE) };
 }
 
 /**

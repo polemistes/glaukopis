@@ -37,7 +37,12 @@ const asked: NumbersAsked[] = [];
 vi.mock('$lib/api/design', () => ({
   designNumbers: async (said: NumbersAsked) => {
     asked.push(said);
-    return told?.numbers ?? { elements: {}, things: {}, fields: {}, is: {} };
+    return (
+      told?.numbers ?? {
+        ...{ elements: {}, things: {}, fields: {}, is: {} },
+        notes: { at: 'foot', anew: [] },
+      }
+    );
   },
 }));
 

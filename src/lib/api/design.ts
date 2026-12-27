@@ -100,6 +100,15 @@ export interface DesignNumbers {
   fields: Record<string, string>;
   /** What every element is that is of a level or an other part, by the id of that: `chapter`. */
   is: Record<string, string>;
+  notes: NotesCounted;
+}
+
+/** How the pages count the notes. */
+export interface NotesCounted {
+  /** Where they stand of which nothing is said. Those that are said to stand at the other place are counted by themselves. */
+  at: 'foot' | 'end';
+  /** The elements that they are counted from 1 again in, by their ids. Where that is on every page none is told: only the pages know it. */
+  anew: string[];
 }
 
 /** A document of which the numbers are asked for, without its texts, and the design it has. */

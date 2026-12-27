@@ -83,7 +83,13 @@ vi.mock('$lib/api/design', () => ({
           : [],
       );
     });
-    return { elements: {}, things: Object.fromEntries(things), fields: {}, is: {} };
+    return {
+      elements: {},
+      things: Object.fromEntries(things),
+      fields: {},
+      is: {},
+      notes: { at: 'foot', anew: [] },
+    };
   },
 }));
 

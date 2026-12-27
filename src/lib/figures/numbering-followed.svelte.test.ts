@@ -14,7 +14,13 @@ vi.mock('$lib/api/design', () => ({
       const number = String(i + 1);
       return [b.id, { whole: `Figure ${number}.`, called: `Figure ${number}`, number }];
     });
-    return { elements: {}, fields: {}, things: Object.fromEntries(things), is: {} };
+    return {
+      elements: {},
+      fields: {},
+      things: Object.fromEntries(things),
+      is: {},
+      notes: { at: 'foot', anew: [] },
+    };
   },
 }));
 
@@ -32,6 +38,7 @@ vi.mock(
 );
 const { flushSync } = await import('svelte');
 const { numbering } = await import('./numbering.svelte');
+const { documents } = await import('$lib/document/documents.svelte');
 
 const { paragraph, figure } = bodySchema.nodes;
 const fig = (id: string) =>
@@ -88,6 +95,24 @@ describe('what shows the numbers of a document', () => {
     await told();
     expect(shown.every((n) => n === '3')).toBe(true);
     stop();
+  });
+
+  it('is told whether the reference style makes notes of the citations, also where that is known later', async () => {
+    const p = new Project(null);
+    p.begin('Wrath');
+    p.setDocument(PROJECT, { style: 'in-notes' });
+    const seen: (boolean | undefined)[] = [];
+    const stop = $effect.root(() => {
+      $effect(() => void seen.push(numbering.of(p, PROJECT).counted.cited));
+    });
+    flushSync();
+    const style = { id: 'in-notes', title: '', own: false, bibliography: true };
+    documents.styles = [{ ...style, kind: 'note' }];
+    flushSync();
+    p.setDocument(PROJECT, { style: 'in-text' });
+    await told();
+    stop();
+    expect(seen.filter((one, i) => one !== seen[i - 1])).toEqual([false, true, false]);
   });
 
   it('says which levels were told of, also where none of the elements is one', async () => {

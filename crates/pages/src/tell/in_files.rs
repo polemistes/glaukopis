@@ -5,6 +5,7 @@ use std::collections::HashMap;
 
 use crate::read::adjusting::Nearer;
 use crate::read::asked::Answers;
+use crate::read::carried::AsDeep;
 use crate::read::counting::Written;
 use crate::read::design::{Design, TEXT, Together};
 use crate::read::made::{AUTHORS, Listed};
@@ -49,6 +50,8 @@ pub struct Told {
     pub listed: Option<Vec<Listed>>,
     /// The line of its authors, where it has one.
     pub authors: Option<Byline>,
+    /// The notes are counted from 1 again where it begins.
+    pub notes_anew: bool,
 }
 
 /// The line of an element's authors as it is printed of its name.
@@ -84,7 +87,9 @@ pub fn told(doc: &Document, design: &Design, nearer: &Nearer) -> (Vec<Told>, InT
     let fields = std::mem::take(&mut read.fields);
     let mut on = None;
     let mut numbers = numbered::in_files(&read, design);
+    let mut anew = AsDeep::of(&design.notes.again, design);
     let all = row.iter().zip(&read.elements).zip(headings).enumerate().map(|(n, ((stretch, element), number))| {
+        let notes_anew = anew.at(stretch, element.over);
         let design = within.design(within.nth(n)).unwrap_or(design);
         // What begins a page is what its first thing is, and what comes after an element with pages of its own.
         let first = read.items.get(element.items.clone()).and_then(|items| items.first());
@@ -114,6 +119,7 @@ pub fn told(doc: &Document, design: &Design, nearer: &Nearer) -> (Vec<Told>, InT
             numbers: numbers.get_mut(n).and_then(Option::take),
             authors: byline(&read.items[element.items.clone()], stretch, doc.language.as_deref()),
             listed: read.listed.get(&n).cloned(),
+            notes_anew,
         }
     });
     (all.collect(), InTexts { things, fields })

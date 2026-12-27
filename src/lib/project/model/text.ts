@@ -613,8 +613,10 @@ export interface BodyFacts {
   /** Those of them that are cited in draft notes alone. */
   citedInDrafts: string[];
   notes: number;
-  /** Of the notes, those set to a place of their own, which are counted by themselves. */
-  placedNotes: number;
+  /** Of the notes, those said to stand at the foot of the page, and those at the end of the text. */
+  placedNotes: PlacedNotes;
+  /** The citations that stand in no note, of which a reference style may make one each. */
+  citations: number;
   /** The words that stand in notes, which are among the words. */
   noteWords: number;
   /**
@@ -624,6 +626,9 @@ export interface BodyFacts {
    */
   uses: string[];
 }
+
+/** How many notes were said to stand at each of the two places. */
+export type PlacedNotes = Record<'foot' | 'end', number>;
 
 /**
  * The facts of a text from those of its parts, in order, as `bodyFacts`
@@ -642,7 +647,8 @@ export function joinedFacts(parts: BodyFacts[]): BodyFacts {
   let empty = true;
   let words = 0;
   let notes = 0;
-  let placedNotes = 0;
+  const placedNotes: PlacedNotes = { foot: 0, end: 0 };
+  let citations = 0;
   let noteWords = 0;
   for (const f of parts) {
     for (const s of f.set) set.push(s);
@@ -662,7 +668,9 @@ export function joinedFacts(parts: BodyFacts[]): BodyFacts {
     empty &&= f.empty;
     words += f.words;
     notes += f.notes;
-    placedNotes += f.placedNotes;
+    placedNotes.foot += f.placedNotes.foot;
+    placedNotes.end += f.placedNotes.end;
+    citations += f.citations;
     noteWords += f.noteWords;
   }
   const outline = set.length
@@ -682,6 +690,7 @@ export function joinedFacts(parts: BodyFacts[]): BodyFacts {
     citedInDrafts: [...cited].filter((id) => !inText.has(id)),
     notes,
     placedNotes,
+    citations,
     noteWords,
     uses: [...uses],
   };
@@ -713,7 +722,9 @@ export function bodyFacts(blocks: Block[], own: readonly BasedKind[] = []): Body
     if (typeof id === 'string' && id && id !== 'text' && !uses.includes(id)) uses.push(id);
   };
   let notes = 0;
-  let placedNotes = 0;
+  const placedNotes: PlacedNotes = { foot: 0, end: 0 };
+  let citations = 0;
+  let inNote = false;
   /** What the notes say. */
   let noted = '';
   /** Figures, formulas, tables, fields, reference marks and breaks: what is part of a document without being words. */
@@ -766,15 +777,18 @@ export function bodyFacts(blocks: Block[], own: readonly BasedKind[] = []): Body
           if (!cited.includes(id)) cited.push(id);
           if (!draft) inText.add(id);
         }
+        if (!inNote && !draft) citations++;
       } else if (i.kind === 'footnote') {
         if (draft) set++;
         else {
           notes++;
-          if (i.place) placedNotes++;
+          if (i.place) placedNotes[i.place]++;
         }
         text += ' ';
         const from = text.length;
+        inNote = true;
         visitInlines(i.content);
+        inNote = false;
         if (!draft) noted += ` ${text.slice(from)}`;
         text += ' ';
       }
@@ -838,6 +852,7 @@ export function bodyFacts(blocks: Block[], own: readonly BasedKind[] = []): Body
     citedInDrafts: cited.filter((id) => !inText.has(id)),
     notes,
     placedNotes,
+    citations,
     noteWords: notes ? countWords(noted) : 0,
     uses,
   };

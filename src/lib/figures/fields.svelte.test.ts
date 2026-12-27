@@ -17,7 +17,13 @@ vi.mock('$lib/api/design', () => ({
   designNumbers: async (said: NumbersAsked): Promise<DesignNumbers> => {
     asked.push(said);
     const { sections, title } = said.document;
-    const out: DesignNumbers = { elements: {}, things: {}, fields: {}, is: {} };
+    const out: DesignNumbers = {
+      elements: {},
+      things: {},
+      fields: {},
+      is: {},
+      notes: { at: 'foot', anew: [] },
+    };
     const counted = new Map<string, number>();
     const line = (list: Inline[], name: string) => {
       let before = '';

@@ -577,7 +577,7 @@ fn only_begins(used: &Use) -> bool {
 }
 
 /// Which elements are as deep as something goes, as one goes through them.
-pub(super) struct AsDeep<'a> {
+pub(crate) struct AsDeep<'a> {
     to: &'a DownTo,
     /// The division that is said, where it is one.
     division: Option<usize>,
@@ -587,7 +587,7 @@ pub(super) struct AsDeep<'a> {
 
 impl<'a> AsDeep<'a> {
     /// By depth, or by the id of a level or of an other part: one that is like a level is as that level.
-    pub(super) fn of(to: &'a DownTo, design: &Design) -> AsDeep<'a> {
+    pub(crate) fn of(to: &'a DownTo, design: &Design) -> AsDeep<'a> {
         let division = match to {
             DownTo::Depth(_) | DownTo::Page(_) => None,
             DownTo::Division(id) => match design.is_of(id) {
@@ -602,7 +602,7 @@ impl<'a> AsDeep<'a> {
     /// it: one that is the division or one over it, and everything that
     /// stands beside such, and so in none of them, nor in another thing that
     /// does.
-    pub(super) fn at(&mut self, stretch: &Stretch, over: Option<usize>) -> bool {
+    pub(crate) fn at(&mut self, stretch: &Stretch, over: Option<usize>) -> bool {
         let last = match (self.to, self.division) {
             (DownTo::Depth(depth), _) => return (1..=*depth).contains(&stretch.level),
             (_, None) => return false,

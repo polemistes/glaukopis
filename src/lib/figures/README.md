@@ -18,9 +18,13 @@ fields.
 
 ## What must be kept
 
-- **Nothing is counted in the window.** Numbers are asked of the core, which is sent the outline of
+- **Nothing is counted in the window but notes and points.** Numbers are asked of the core, which is sent the outline of
   the document (`project/model/outline.ts`), and so is what a field says of the document or its element. What
   was told last is shown meanwhile. What only the pages know is shown by what it is called.
+- Notes are added up here, so that a new one has its number at once: from where the core says that they are counted
+  anew, and with the citations where the reference style makes a note of each (`numbersOf`, `project/model/note-numbers.ts`).
+  The points of a list are counted by `project/model/points.ts`, in an editor and in the drawn text. What the pages do by the
+  same rule is held alike by lists in `tests/` that the tests of both read.
 - A *Count* is known by how many stand before it in the text of its element, its notes among them, in the order of
   that. What any other field says is the same in all of the text of an element. The words that go with a field are put
   to what it says here (`fieldShown`), and are not asked for with it.

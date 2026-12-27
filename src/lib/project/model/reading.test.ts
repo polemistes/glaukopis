@@ -78,6 +78,7 @@ function long(paragraphs = 200) {
       citedInDrafts: n.citedInDrafts,
       notes: n.notes,
       placedNotes: n.placedNotes,
+      citations: n.citations,
       noteWords: n.noteWords,
       set: n.set,
       outline: n.outline,

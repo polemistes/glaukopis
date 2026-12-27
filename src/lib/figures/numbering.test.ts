@@ -33,7 +33,13 @@ const written = (whole: string, number: string): Written => ({
 
 /** The counts by what stands before them, each image and formula called by the one in its caption; and the first level of sections as chapters. */
 function tell({ sections, parts }: NumbersAsked['document']): DesignNumbers {
-  const told: DesignNumbers = { elements: {}, things: {}, fields: {}, is: {} };
+  const told: DesignNumbers = {
+    elements: {},
+    things: {},
+    fields: {},
+    is: {},
+    notes: { at: 'foot', anew: [] },
+  };
   const counted: Record<string, number> = { chapter: 0 };
   for (const section of [...sections, ...parts.flatMap((part) => part.sections)]) {
     if (section.heading && section.level === 1)
@@ -270,7 +276,8 @@ describe('the notes of a document', () => {
     expect(n.within.get(top)?.notes).toEqual(NONE);
     expect(n.within.get(a)?.notes).toEqual({ notes: 2, placed: 0 });
     expect(n.within.get(a1)?.notes).toEqual({ notes: 4, placed: 1 });
-    expect(n.within.get(b)?.notes).toEqual({ notes: 4, placed: 2 });
+    // That at the foot is as the others, which the design has there.
+    expect(n.within.get(b)?.notes).toEqual({ notes: 5, placed: 1 });
     // Left out, an element's notes are not counted, and it has none before it.
     p.setExcluded(a, true);
     const m = count(p, top);
@@ -278,6 +285,35 @@ describe('the notes of a document', () => {
     expect(m.within.get(b)?.notes).toEqual({ notes: 2, placed: 0 });
     // A change of the notes is a change of the numbers.
     expect(sameNumbers(n, m)).toBe(false);
+  });
+
+  it('are counted anew where the pages count them anew, and those of the place that the design has are as the others', () => {
+    const { p, top, a, a1, b } = sample();
+    write(p, top, noted('Before.', ''));
+    write(p, a, noted('Text.', '', 'end', 'foot'));
+    write(p, a1, noted('Deeper.', ''));
+    write(p, b, noted('After.', ''));
+    const told = (at: 'foot' | 'end', ...anew: string[]) =>
+      numbersOf(p, top, { ...tell(outlineDocument(p, top)), notes: { at, anew } });
+    const n = told('foot', a, b);
+    expect(n.within.get(a)?.notes).toEqual(NONE);
+    expect(n.within.get(a1)?.notes).toEqual({ notes: 2, placed: 1 });
+    expect(n.within.get(b)?.notes).toEqual(NONE);
+    expect(told('end').within.get(b)?.notes).toEqual({ notes: 4, placed: 1 });
+    expect([n.counted.at, told('end').counted.at]).toEqual(['foot', 'end']);
+    expect(sameNumbers(n, told('foot', a))).toBe(false);
+  });
+
+  it('come after the citations before them where the reference style makes a note of each', () => {
+    const { p, top, a, a1, b } = sample();
+    const cite = () => bodySchema.nodes.citation.create({ items: [{ id: 'r1' }] });
+    const cited = [bodySchema.text('Sung.'), cite(), cite(), footnote.create(null, cite())];
+    // One in a draft note is on no page.
+    write(p, a, paragraph.create(null, cited), paragraph.create({ kind: 'draft' }, cite()));
+    const notes = (cited: boolean) => numbersOf(p, top, undefined, undefined, undefined, cited);
+    expect(notes(true).within.get(a1)?.notes).toEqual({ notes: 3, placed: 0 });
+    expect(notes(true).within.get(b)?.notes).toEqual({ notes: 3, placed: 0 });
+    expect(notes(false).within.get(b)?.notes).toEqual({ notes: 1, placed: 0 });
   });
 });
 

@@ -8,8 +8,8 @@
  * place of one of its elements. The numbers are told by what makes the
  * pages of the document (`api/design.ts`), which is given its outline, no
  * text of it, so that the list, the diagram and the text call a thing what
- * it is called where it is printed; they are never counted here. What is
- * shown meanwhile is what was told last.
+ * it is called where it is printed; they are never counted here, but for
+ * the notes (`numbersOf`). What is shown meanwhile is what was told last.
  */
 
 import { documentWord, t } from '$lib/i18n';
@@ -31,7 +31,7 @@ import { partOf } from '$lib/project/model/parts';
 import type { RefForm } from '$lib/api/text';
 import { captionFacts, type CaptionFacts } from '$lib/project/model/captions';
 import { PROJECT, type NodeRecord } from '$lib/project/model/types';
-import type { NotesBefore } from '$lib/project/model/note-numbers';
+import type { NotesBefore, NotesCountedBy } from '$lib/project/model/note-numbers';
 import { pointerText as pointerWords, type PointedKind } from '$lib/project/model/labels';
 import type { Pointed } from '$lib/project/model/labels';
 
@@ -52,6 +52,8 @@ export interface Numbers {
   byId: Map<string, Pointed>;
   /** Of each element the counts in its text, what its fields say, and the notes before it. */
   within: Map<string, Within>;
+  /** What more the notes are counted by. */
+  counted: NotesCountedBy;
   /** What each element is that is of a level or an other part, by the id of that, as the core tells it. */
   is: Record<string, string>;
   /** The levels and other parts the design had when they were told: while the document has others, what its elements are is still to be told. */
@@ -59,7 +61,13 @@ export interface Numbers {
 }
 
 /** The numbers of a document of which nothing has been told yet. */
-const NOT_TOLD: DesignNumbers = { elements: {}, things: {}, fields: {}, is: {} };
+const NOT_TOLD: DesignNumbers = {
+  elements: {},
+  things: {},
+  fields: {},
+  is: {},
+  notes: { at: 'foot', anew: [] },
+};
 
 /** A word and its number stay on one line: the spaces in what something is called do not break. */
 const unbroken = (words: string) => words.replace(/ /g, '\u00a0');
@@ -84,13 +92,23 @@ function captionsIn(project: Project, node: NodeRecord): CaptionFacts {
   return known.facts;
 }
 
-/** What stands in the document of an element that can be pointed to, with the numbers it was told to have. */
+/** Whether the reference style of a document makes a note of each citation. */
+function citesInNotes(project: Project, at: string): boolean {
+  return documents.styleOf(project, documents.choice(project, at).style)?.kind === 'note';
+}
+
+/**
+ * What stands in the document of an element that can be pointed to, with the numbers it was told to have. The notes
+ * before each element are added up here, so that one that is written has its number at once: from where it was told that
+ * they are counted anew, and with the citations where each is a note (`cited`).
+ */
 export function numbersOf(
   project: Project,
   at: string,
   told: DesignNumbers = NOT_TOLD,
   language?: string,
   divided?: string[],
+  cited = false,
 ): Numbers {
   const all: Pointed[] = [];
   const byId = new Map<string, Pointed>();
@@ -106,6 +124,7 @@ export function numbersOf(
     equation: '',
   };
   const notes = { notes: 0, placed: 0 };
+  const anew = new Set(told.notes.anew);
 
   walkDocument(project, at, (placed) => {
     const node = project.node(placed.id);
@@ -126,6 +145,7 @@ export function numbersOf(
     // The same element may stand twice in a document, where a branch stands
     // in the place of an element: its numbers are those of the first.
     const first = !within.has(placed.id);
+    if (anew.has(placed.id)) notes.notes = notes.placed = 0;
     const numbers: Within = {
       count: [],
       fields: {},
@@ -135,10 +155,11 @@ export function numbersOf(
       const said = told.fields[askedId(placed.id, ask)];
       if (said !== undefined) numbers.fields[ask] = said;
     }
-    // The notes are numbered through the document; a clone's own text is not printed.
+    // A clone's own text is not printed.
     if (!placed.clone) {
-      notes.notes += node.notes - node.placedNotes;
-      notes.placed += node.placedNotes;
+      const elsewhere = node.placedNotes[told.notes.at === 'end' ? 'foot' : 'end'];
+      notes.notes += node.notes - elsewhere + (cited ? node.citations : 0);
+      notes.placed += elsewhere;
     }
     const captions = node.set.length ? captionsIn(project, node) : null;
     node.set.forEach((s, nth) => {
@@ -168,7 +189,7 @@ export function numbersOf(
       if (!draft) put({ id, kind: 'words', number: null, called: '', words, element: placed.id });
     if (first) within.set(placed.id, numbers);
   });
-  return { all, byId, within, is: told.is, divided };
+  return { all, byId, within, counted: { at: told.notes.at, cited }, is: told.is, divided };
 }
 
 /**
@@ -240,6 +261,7 @@ export function sameNumbers(a: Numbers, b: Numbers): boolean {
     if (!x.count.every(sameCount) || !sameWords(x.fields, y.fields)) return false;
     if (x.notes.notes !== y.notes.notes || x.notes.placed !== y.notes.placed) return false;
   }
+  if (a.counted.at !== b.counted.at || a.counted.cited !== b.counted.cited) return false;
   if (a.divided?.join('\n') !== b.divided?.join('\n')) return false;
   return sameWords(a.is, b.is);
 }
@@ -331,8 +353,9 @@ class Followed {
   #last = 0;
   #waits: ReturnType<typeof setTimeout> | undefined;
   #numbers: Numbers | undefined;
-  /** What the numbers were worked out from: the revision of the project, the telling and the language. */
+  /** What the numbers were worked out from: the revision of the project, the telling, the language, and which types have been read; and the reference styles that were known. */
   #mark = '';
+  #styles = documents.styles;
   #tellings = 0;
   /** The numbers those who follow them were last told of. */
   #told: Numbers | undefined;
@@ -349,8 +372,16 @@ class Followed {
     this.#follow = createSubscriber((tell) => {
       this.#tell = tell;
       const stop = project.onChange(() => this.#changed());
+      // Whether a citation is a note may be known later than the text is shown.
+      const unfollow = $effect.root(() => {
+        $effect(() => {
+          void [documents.styles, documents.typesRead];
+          this.#changed();
+        });
+      });
       return () => {
         this.#tell = undefined;
+        unfollow();
         stop();
       };
     });
@@ -377,11 +408,14 @@ class Followed {
       const project = this.#project;
       const { language } = project.documentOf(this.#at).settings;
       const revision = `${project.revision}:${project.structure}`;
-      const mark = `${revision}:${this.#tellings}:${language}`;
-      if (this.#numbers && mark === this.#mark) return this.#numbers;
+      const { styles } = documents;
+      const mark = `${revision}:${this.#tellings}:${language}:${documents.typesRead}`;
+      if (this.#numbers && mark === this.#mark && styles === this.#styles) return this.#numbers;
       if (!this.#mark.startsWith(`${revision}:`)) this.#ask();
       this.#mark = mark;
-      const now = numbersOf(project, this.#at, this.#said, language, this.#divided);
+      this.#styles = styles;
+      const cited = citesInNotes(project, this.#at);
+      const now = numbersOf(project, this.#at, this.#said, language, this.#divided, cited);
       if (!this.#numbers || !sameNumbers(this.#numbers, now)) this.#numbers = now;
       return this.#numbers;
     });

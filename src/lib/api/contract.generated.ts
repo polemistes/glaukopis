@@ -1305,6 +1305,10 @@ export const designNumbers: design.DesignNumbers = {
   },
   "fields": {},
   "is": {},
+  "notes": {
+    "anew": [],
+    "at": "foot"
+  },
   "things": {
     "f": {
       "called": "Figure",

@@ -70,7 +70,11 @@ function fill(root: HTMLElement, shown: Shown) {
   const numbers = numbering.of(shown.project, at);
   const within = numbers.within.get(shown.element);
   // The notes of an element that is not in the document are numbered from one.
-  numberNotes(root, within?.notes ?? NO_NOTES_BEFORE, shown.project.passageKinds);
+  numberNotes(
+    root,
+    { ...numbers.counted, ...(within?.notes ?? NO_NOTES_BEFORE) },
+    shown.project.passageKinds,
+  );
   // Their lines, as the design has them; and what stands beside each other, with captions among it.
   for (const table of root.querySelectorAll<HTMLElement>('figure.tabular')) dress(table, design);
   root.querySelectorAll('.row-of').forEach(layRow);

@@ -3,7 +3,7 @@ import type { About } from './sources';
 import type { KindFamily } from '$lib/api/documents';
 import type { CompositionChanges } from './composition';
 import type { When } from './solve';
-import type { SetOff, TargetWords } from './text';
+import type { PlacedNotes, SetOff, TargetWords } from './text';
 import type { Role, Contributor } from '$lib/api/people';
 import type { Block } from '$lib/api/text';
 /** The records of a project, as the interface reads them from the document. */
@@ -244,8 +244,10 @@ export interface NodeRecord {
   /** Of the works cited, those that are cited in draft notes alone. */
   citedInDrafts: string[];
   notes: number;
-  /** Of the notes, those set to a place of their own, which are counted by themselves. */
-  placedNotes: number;
+  /** Of the notes, those said to stand at the foot of the page, and those at the end of the text. */
+  placedNotes: PlacedNotes;
+  /** The citations that stand in no note, of which a reference style may make one each. */
+  citations: number;
   /** The words that stand in notes, which are among the words. */
   noteWords: number;
   /** The figures, the equations and the counts of the text, in the order they stand in. */

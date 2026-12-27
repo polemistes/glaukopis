@@ -2,7 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { blocksHtml } from '$lib/figures/html';
 import { paragraph } from './text';
 import type { Inline } from '$lib/api/text';
-import { NO_NOTES_BEFORE, numberNotes } from './note-numbers';
+import {
+  NO_NOTES_BEFORE,
+  numberNotes,
+  type NotesBefore,
+  type NotesCountedBy,
+} from './note-numbers';
 
 const t = (text: string, marks: Record<string, Record<string, unknown>> = {}): Inline => ({
   kind: 'text',
@@ -16,7 +21,7 @@ const note = (content: Inline[], place?: 'foot' | 'end'): Inline => ({
 });
 
 /** A text drawn as the text view draws it, with its notes numbered. */
-function drawn(inlines: Inline[], before = NO_NOTES_BEFORE) {
+function drawn(inlines: Inline[], before: NotesBefore & NotesCountedBy = NO_NOTES_BEFORE) {
   const root = document.createElement('div');
   root.innerHTML = blocksHtml([paragraph(inlines)]);
   numberNotes(root, before);
@@ -48,6 +53,23 @@ describe('the notes of a text, where it is shown', () => {
         { notes: 4, placed: 26 },
       ).map(([n]) => n),
     ).toEqual(['5', 'aa', '6', 'bb']);
+  });
+
+  it('are as the others where they are set to stand where the design has its notes', () => {
+    const line = [t('One'), note([t('a')], 'end'), note([t('b')]), note([t('c')], 'foot')];
+    const at = (at: 'foot' | 'end') =>
+      drawn(line, { ...NO_NOTES_BEFORE, at }).map(([number]) => number);
+    expect(at('foot')).toEqual(['a', '1', '2']);
+    expect(at('end')).toEqual(['1', '2', 'a']);
+  });
+
+  it('are counted after the citations that the reference style makes notes of', () => {
+    const cite: Inline = { kind: 'citation', items: [{ id: 'r1' }], mode: 'normal' };
+    const line = [t('One'), cite, note([t('See '), cite]), note([t('b')], 'end'), cite, note([])];
+    const numbers = (cited: boolean) =>
+      drawn(line, { ...NO_NOTES_BEFORE, at: 'foot', cited }).map(([number]) => number);
+    expect(numbers(false)).toEqual(['1', 'a', '2']);
+    expect(numbers(true)).toEqual(['2', 'a', '4']);
   });
 
   it('are drawn as one, empty or not', () => {

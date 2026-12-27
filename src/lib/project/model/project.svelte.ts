@@ -1268,6 +1268,7 @@ export class Project {
       citedInDrafts: facts.citedInDrafts,
       notes: facts.notes,
       placedNotes: facts.placedNotes,
+      citations: facts.citations,
       noteWords: facts.noteWords,
       set: facts.set,
       outline: facts.outline,
