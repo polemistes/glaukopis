@@ -12,6 +12,7 @@ import { notifyError } from '$lib/ui/toast.svelte';
 import { openProject, projects } from './projects.svelte';
 import { router } from '$lib/state/router.svelte';
 import { makePortable, portable, type Place, type Portable } from './portable';
+import { changed, takeBack, type WayBack } from './way-back';
 import type { Project } from '$lib/project/model/project.svelte';
 import { topmost } from '$lib/project/model/tree';
 import { PROJECT } from '$lib/project/model/types';
@@ -29,6 +30,8 @@ export interface Elsewhere {
 
 /** The projects open in the view, by id. */
 const open = new Map<string, Project>();
+/** The ids of those opened here that are not in the view: see `openElsewhere`. */
+const opened = new WeakMap<Project, string>();
 
 /** A project is open in the view. */
 export function openHere(id: string, project: Project) {
@@ -175,6 +178,7 @@ export async function openElsewhere(id: string): Promise<Elsewhere> {
   const last = projects.lastOpened;
   const { project } = await openProject(id);
   projects.lastOpened = last;
+  opened.set(project, id);
   return { project, close: () => project.close(true), here: false };
 }
 
@@ -271,6 +275,18 @@ export function carryCarried(
   place: Place & { index?: number },
   move: boolean,
 ): string[] {
+  const made = makeCarried(carried, to, place, move);
+  if (move && made.length) removeCarried(to, lastStep(to), from, going);
+  return made;
+}
+
+/** Makes what was carried in a tree, in one step that undo takes back there, and removes nothing: see `carryCarried`. */
+export function makeCarried(
+  carried: Portable,
+  to: Project,
+  place: Place & { index?: number },
+  move: boolean,
+): string[] {
   if (!carried.elements.length || !to.node(place.under)) return [];
   // What is moved is not a copy of anything: it says of no project that it was copied from it.
   if (move && carried.came) carried = { ...carried, came: undefined };
@@ -285,7 +301,6 @@ export function carryCarried(
     made = to.move(made, place.under, place.index, { pos: null, keepFolded: place.keepFolded });
   }
   to.checkpoint();
-  if (move && made.length) removeCarried(to, lastStep(to), from, going);
   return made;
 }
 
@@ -298,56 +313,209 @@ export function lastStep(p: Project) {
 }
 
 /**
- * Removes from a project open in the view the elements just made in
- * another from them, in `made`, the step that made them there; the two
- * steps are one, as for a drag from one pane onto the other, so
- * that undone in either project the elements are back in the other. For
- * cut and paste, and for *Move to*, as for a drag. Where nothing was there
- * to be removed, there is nothing to pair.
+ * Elements that were moved from one project to another: made in the one and
+ * taken out of the other. Whatever is undone and done again in either, they
+ * are in one of the two at least, also where the one they came from has been
+ * written in, closed or opened anew since.
  */
-export function removeCarried(to: Project, made: Step | undefined, from: Project, ids: string[]) {
-  from.checkpoint();
-  const before = lastStep(from);
-  from.remove(ids);
-  from.checkpoint();
-  const removed = lastStep(from);
-  if (made && removed && removed !== before && from !== to) pairSteps(to, made, from, removed);
+export interface Move {
+  /** The project they went to, as it was open then, and the one they came from. A project is not held in memory by them. */
+  to: WeakRef<Project>;
+  from: WeakRef<Project> | null;
+  /** The id of the project they came from. */
+  fromId: string | null;
+  /** The topmost of them, by their ids there. */
+  ids: string[];
+  /** What they were as they were made in the other: they are taken away only while they are that. */
+  as: string;
+  /** How they are given back where they came from, once they were taken away there. */
+  back: WayBack | null;
+  /** Whether they are where they went, and whether they are where they came from. */
+  there: boolean;
+  here: boolean;
+  /** What is being done of it in a project that is not open, one after the other. */
+  doing: Promise<void>;
 }
 
-/** Two steps, one in each of two projects, that are undone and done again together. */
-interface Pair {
-  a: Project;
-  b: Project;
+/** Marks a step of undo that is the one half of a move. */
+const MOVED = 'moved';
+const followed = new WeakSet<Project>();
+
+/** What elements are, each with all under it, as words that are the same wherever they are read. */
+export function saidOf({ elements, links }: Portable): string {
+  const flat = (value: unknown) =>
+    JSON.stringify(value, (_key, v) =>
+      v && typeof v === 'object' && !Array.isArray(v)
+        ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1)))
+        : v,
+    );
+  return flat([elements, links.map(flat).sort()]);
 }
 
-const PAIRED = 'across';
-const linked = new WeakSet<Project>();
-
-/** Two steps, one done in each of two projects, are one. */
-function pairSteps(a: Project, stepA: Step, b: Project, stepB: Step) {
-  const both: Pair = { a, b };
-  stepA.meta.set(PAIRED, both);
-  stepB.meta.set(PAIRED, both);
-  follow(a);
-  follow(b);
+/** A project as it was open, where it is open yet. */
+function still(project: WeakRef<Project> | null): Project | undefined {
+  const p = project?.deref();
+  return p && !p.closed ? p : undefined;
 }
 
-/** A project undoes or does again its part of a pair when the other does. */
+/** The project the elements came from, as it is open here now; none where it is not. */
+const openNow = (move: Move): Project | undefined =>
+  still(move.from) ?? (move.fromId ? open.get(move.fromId) : undefined);
+
+/** Takes the elements away where they came from, where they are what was made of them: written in since, they stay. */
+function takeOut(move: Move, p: Project) {
+  // Deleted there already: nothing is to be taken away, nor given back.
+  if (!move.ids.some((id) => p.node(id))) move.here = false;
+  if (!move.here || saidOf(portable(p, move.ids)) !== move.as) return;
+  p.checkpoint();
+  const before = lastStep(p);
+  move.back = changed(p, () => p.remove(move.ids));
+  move.here = false;
+  p.checkpoint();
+  const step = lastStep(p);
+  if (!step || step === before) return;
+  step.meta.set(MOVED, move);
+  follow(p);
+}
+
+/** Does something of a move in the project the elements came from, which is not open, after what is being done there. */
+function inClosed(move: Move, id: string, what: (p: Project) => void): Promise<void> {
+  const done = move.doing.then(() => writeElsewhere(id, what));
+  move.doing = done.catch(() => {});
+  return done;
+}
+
+/**
+ * Removes from a project the elements just made in another from them, in
+ * `made`, the step that made them there; the two steps are one, as for a drag
+ * from one pane onto the other, so that undone in either project the
+ * elements are back in the other. For cut and paste, and for *Move to*, as
+ * for a drag. Where nothing was there to be removed, there is nothing to pair.
+ */
+export function removeCarried(
+  to: Project,
+  made: Step | undefined,
+  from: Project,
+  ids: string[],
+): Move {
+  const move = moveOf(to, made, ids, saidOf(portable(from, ids)));
+  // One that was opened for this alone is closed after, and opened anew where it is asked for.
+  move.fromId = idOf(from) ?? opened.get(from) ?? null;
+  if (!opened.has(from)) move.from = new WeakRef(from);
+  takeOut(move, from);
+  return move;
+}
+
+/**
+ * As `removeCarried`, from a project that is not open. `as` is what the
+ * elements were as they were made in the other (`saidOf`). Fails where they
+ * could not be taken away, or are not that any more, which is no error to
+ * tell more of: then they are in both.
+ */
+export async function removeCarriedElsewhere(
+  to: Project,
+  made: Step | undefined,
+  fromId: string,
+  ids: string[],
+  as: string,
+): Promise<void> {
+  const move = moveOf(to, made, ids, as);
+  move.fromId = fromId;
+  await takeAgain(move);
+  if (move.there && move.here) throw new Error('');
+}
+
+function moveOf(to: Project, made: Step | undefined, ids: string[], as: string): Move {
+  const move: Move = {
+    to: new WeakRef(to),
+    from: null,
+    fromId: null,
+    ids,
+    as,
+    back: null,
+    there: true,
+    here: true,
+    doing: Promise.resolve(),
+  };
+  made?.meta.set(MOVED, move);
+  if (made) follow(to);
+  return move;
+}
+
+/** The elements are where they went, and are to be taken away where they came from. */
+async function takeAgain(move: Move): Promise<void> {
+  if (!move.here) return;
+  const p = openNow(move);
+  if (p?.undoManager.redoStack.at(-1)?.meta.get(MOVED) === move) p.redo();
+  else if (p) takeOut(move, p);
+  else if (move.fromId)
+    await inClosed(move, move.fromId, (there) => {
+      // Undone where they went, before it came to this.
+      if (move.there) takeOut(move, there);
+    });
+}
+
+/** The elements are gone where they went, and are to be given back where they came from. */
+async function giveBack(move: Move): Promise<void> {
+  const back = move.back;
+  if (move.here || !back) return;
+  move.here = true;
+  const p = openNow(move);
+  if (p && lastStep(p)?.meta.get(MOVED) === move) p.undo();
+  else if (p) takeBack(p, back);
+  else if (move.fromId)
+    await inClosed(move, move.fromId, (there) => takeBack(there, back)).catch((error) => {
+      move.here = false;
+      throw error;
+    });
+}
+
+/**
+ * Takes a move back where the elements are taken out of the project they
+ * went to by whoever asks: they are back where they came from, as they were
+ * there, when this is done.
+ */
+export async function takeMoveBack(move: Move): Promise<void> {
+  await move.doing;
+  move.there = false;
+  await giveBack(move);
+}
+
+/** Where the last step of a project's undo, or of its redo, is of a move, the other project follows. */
 function follow(p: Project) {
-  if (linked.has(p)) return;
-  linked.add(p);
+  if (followed.has(p)) return;
+  followed.add(p);
   const um = p.undoManager;
   um.on('stack-item-popped', ({ stackItem, type }) => {
-    const both = stackItem.meta.get(PAIRED) as Pair | undefined;
-    if (!both) return;
-    // The step that takes its place on the other stack is of the pair as well.
+    const move = stackItem.meta.get(MOVED) as Move | undefined;
+    if (!move) return;
+    // The step that takes its place on the other stack is of the move as well.
     const instead = (type === 'undo' ? um.redoStack : um.undoStack).at(-1);
-    instead?.meta.set(PAIRED, both);
-    const other = both.a === p ? both.b : both.a;
-    if (other.doc.isDestroyed) return;
-    const stack = type === 'undo' ? other.undoManager.undoStack : other.undoManager.redoStack;
-    if (stack.at(-1)?.meta.get(PAIRED) !== both) return;
-    if (type === 'undo') other.undo();
-    else other.redo();
+    instead?.meta.set(MOVED, move);
+    if (p === move.to.deref()) {
+      move.there = type === 'redo';
+      if (move.there)
+        void takeAgain(move).catch((error) => notifyError(t('project-cut-not-removed'), error));
+      else
+        void giveBack(move).catch((error) => {
+          // They could not be given back: they stay where they went.
+          notifyError(t('home-undo-failed'), error);
+          if (um.redoStack.at(-1)?.meta.get(MOVED) === move) p.redo();
+        });
+      return;
+    }
+    move.here = type === 'undo';
+    const to = still(move.to);
+    if (move.here) {
+      // Written in since they went there, they stay there too.
+      if (move.there && to && lastStep(to)?.meta.get(MOVED) === move) to.undo();
+    } else if (!move.there) {
+      if (to?.undoManager.redoStack.at(-1)?.meta.get(MOVED) === move) to.redo();
+      else {
+        // They cannot be made there again: they stay here. The step done again is done with, as Yjs has it, and is undone.
+        um.currStackItem = null;
+        p.undo();
+      }
+    }
   });
 }

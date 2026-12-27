@@ -6,6 +6,7 @@
 | `surfaces.svelte.ts` | The surfaces, which are kept as projects are and are in no list of them |
 | `elsewhere.ts` | A project other than the one that is written in: which are open here, one opened to be written in and let go, elements carried between two |
 | `portable.ts` | Elements in the form in which they go from one project to another |
+| `way-back.ts` | What a move took out of a project, given back to it under the same ids whatever became of its own undo |
 | `elements-of.ts` | What elements are dragged as |
 
 ## What must be kept
@@ -18,6 +19,7 @@
 - A project of a later form of the texts is not opened (`project/model/form.ts`).
 - What goes from one project to another goes by `portable.ts`, with its pictures, kinds, parts and
   works. Something new that an element can have is taken into it, or is lost on the way.
-- Moved from one to another is one step of undo in both.
+- Moved from one to another is one step of undo in both, and the elements are always in one of the two at least:
+  given back where they came from also where that was written in, closed or opened anew since (`Move`).
 
 Tests beside the files. Scripts: `projects`, `into-document`, `breaks-and-projects`, `copies`.

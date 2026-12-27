@@ -22,7 +22,8 @@ import {
   openProjectId,
   openedHere,
   removeCarried,
-  writeElsewhere,
+  removeCarriedElsewhere,
+  saidOf,
 } from '$lib/projects/elsewhere';
 import type { Project } from './model/project.svelte';
 import { makePortable, portable, type Place, type Portable } from '$lib/projects/portable';
@@ -152,19 +153,17 @@ function pasteCut(held: Held, project: Project, place: Place): string[] {
   if (asCopies(held, project)) {
     return project.move(held.ids, place.under, undefined, { pos: place.pos ?? null });
   }
+  // The two steps are one, as for a drag: undone here, the elements are back where they were cut, and where
+  // the project they came from is open beside, undone there they are gone here.
   project.checkpoint();
   const made = makePortable(project, held.portable, place, openProjectId(project));
   project.checkpoint();
-  if (made.length && held.from) {
-    const from = held.from;
-    const ids = held.ids;
-    // Where the project they came from is open beside, the two steps are
-    // one, as for a drag: undone in either, the elements are in the other.
-    if (beside && beside !== project) removeCarried(project, lastStep(project), beside, ids);
-    else
-      void writeElsewhere(from, (there) => there.remove(ids)).catch((error) =>
-        notifyError(t('project-cut-not-removed'), error),
-      );
-  }
+  if (!made.length || !held.from) return made;
+  const step = lastStep(project);
+  if (beside && beside !== project) removeCarried(project, step, beside, held.ids);
+  else
+    void removeCarriedElsewhere(project, step, held.from, held.ids, saidOf(held.portable)).catch(
+      (error) => notifyError(t('project-cut-not-removed'), error),
+    );
   return made;
 }

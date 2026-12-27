@@ -76,6 +76,13 @@ export const RECORD = 'record';
  */
 export const WHENCE = 'whence';
 
+/**
+ * Origin of what a move had taken out of a project, given back to it as the
+ * move is undone in the other: saved, and not undone here, since it is there
+ * that the move is undone and done again.
+ */
+export const GIVEN_BACK = 'given-back';
+
 /** An element, or a map, or an association, as the document holds it. */
 export type YNode = Y.Map<unknown>;
 

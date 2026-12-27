@@ -1,4 +1,12 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import * as Y from 'yjs';
+
+vi.mock('./projects.svelte', async (original) => ({
+  ...(await original<typeof import('./projects.svelte')>()),
+  openProject: vi.fn(),
+}));
+
+import { openProject } from './projects.svelte';
 import {
   carryAcross,
   closedHere,
@@ -16,6 +24,7 @@ import { clipboard, cutElements, pasteElements } from '$lib/project/clipboard.sv
 import { sendElements } from '$lib/project/elements';
 import { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
+import { toasts } from '$lib/ui/toast.svelte';
 
 function begun(name: string) {
   const p = new Project(null);
@@ -213,6 +222,114 @@ describe('elements carried from one project to another', () => {
     });
     expect(titles(to, to.tree().children.get(PROJECT) ?? [])).toContain('Achilles, son of Peleus');
     expect(from.node(a)).toBeUndefined();
+  });
+
+  it('are given back where they came from when a move is undone, also where something was written there since', () => {
+    const { from, to, book, a, h, x } = two();
+    from.comment(a, null, 'Look here');
+    from.checkpoint();
+    const made = carryAcross(from, [a], to, { under: x }, true);
+    from.addChild(PROJECT, { title: 'Later' });
+    from.checkpoint();
+    to.undo();
+    expect(to.node(made[0])).toBeUndefined();
+    expect(from.tree().children.get(book)).toEqual([a, h]);
+    expect(titles(from, from.tree().children.get(a) ?? [])).toEqual(['Peleus']);
+    expect(from.comments.on(a)).toHaveLength(1);
+    // What was written there since is the first that is undone there, and the elements stay.
+    from.undo();
+    expect(titles(from, from.tree().children.get(PROJECT) ?? [])).toEqual(['Book one']);
+    from.undo();
+    expect(from.node(a)?.title).toBe('Achilles');
+    // Done again, they are there, and not here.
+    to.redo();
+    expect(titles(to, to.tree().children.get(x) ?? [])).toEqual(['Achilles']);
+    expect(from.node(a)).toBeUndefined();
+  });
+
+  it('are never in neither: a move is not done again here where it cannot be done again there', () => {
+    const { from, to, a, x } = two();
+    carryAcross(from, [a], to, { under: x }, true);
+    to.undo();
+    to.addChild(PROJECT, { title: 'Later' });
+    to.checkpoint();
+    from.redo();
+    expect(from.node(a)?.title).toBe('Achilles');
+  });
+
+  describe('where the first is not open', () => {
+    /** What is on the disk of a project, as one opened anew reads it. */
+    const disk = new Map<string, Uint8Array>();
+    const kept = (id: string) => {
+      const p = new Project(null);
+      p.load(disk.get(id)!, []);
+      return p;
+    };
+    beforeEach(() => {
+      vi.mocked(openProject).mockImplementation(async (id: string) => {
+        const p = new Project({
+          append: async () => {},
+          saveState: async (state) => void disk.set(id, state),
+        });
+        p.load(disk.get(id)!, []);
+        return { info: { id } as never, project: p };
+      });
+    });
+
+    it('are given back on its disk when the paste of what was cut there is undone', async () => {
+      const { from, to, book, a, h } = two();
+      openHere('iliad', from);
+      openHere('odyssey', to);
+      cutElements(from, [a]);
+      from.setTitle(a, 'Achilles, son of Peleus');
+      // The other is shown in the side that showed this one.
+      disk.set('iliad', Y.encodeStateAsUpdate(from.doc));
+      closedHere('iliad', from);
+      await from.close();
+      const made = pasteElements(to, { under: PROJECT });
+      expect(titles(to, made)).toEqual(['Achilles, son of Peleus']);
+      await vi.waitFor(() => expect(kept('iliad').node(a)).toBeUndefined());
+      to.undo();
+      expect(to.node(made[0])).toBeUndefined();
+      await vi.waitFor(() => expect(kept('iliad').tree().children.get(book)).toEqual([a, h]));
+      to.redo();
+      await vi.waitFor(() => expect(kept('iliad').node(a)).toBeUndefined());
+      expect(titles(to, to.tree().children.get(PROJECT) ?? [])).toContain(
+        'Achilles, son of Peleus',
+      );
+    });
+
+    it('stay where they were cut too, where something else is there than what was pasted', async () => {
+      const { from, to, a } = two();
+      openHere('iliad', from);
+      openHere('odyssey', to);
+      cutElements(from, [a]);
+      closedHere('iliad', from);
+      // Another window wrote in it since.
+      from.setTitle(a, 'Achilles, son of Peleus');
+      disk.set('iliad', Y.encodeStateAsUpdate(from.doc));
+      await from.close();
+      const said = vi.spyOn(toasts, 'show');
+      const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+      expect(titles(to, pasteElements(to, { under: PROJECT }))).toEqual(['Achilles']);
+      await vi.waitFor(() =>
+        expect(said).toHaveBeenLastCalledWith(expect.objectContaining({ kind: 'error' }), 9000),
+      );
+      expect(kept('iliad').node(a)?.title).toBe('Achilles, son of Peleus');
+      error.mockRestore();
+    });
+
+    it('are given back when it was closed after the move', async () => {
+      const { from, to, book, a, h, x } = two();
+      openHere('iliad', from);
+      openHere('odyssey', to);
+      carryAcross(from, [a], to, { under: x }, true);
+      disk.set('iliad', Y.encodeStateAsUpdate(from.doc));
+      closedHere('iliad', from);
+      await from.close();
+      to.undo();
+      await vi.waitFor(() => expect(kept('iliad').tree().children.get(book)).toEqual([a, h]));
+    });
   });
 
   it('do not go where there is no element to take them', () => {
