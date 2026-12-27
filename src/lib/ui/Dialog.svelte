@@ -324,10 +324,12 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  /* What Tab comes to is brought into view with its ring, not only to the edge. */
   .body {
     flex: 1 1 auto;
     min-height: 0;
     overflow: auto;
+    scroll-padding-block: 8px;
   }
   .body.padded {
     padding: var(--space-2) var(--space-5) var(--space-5);
