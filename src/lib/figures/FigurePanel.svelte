@@ -97,6 +97,13 @@
 
   let wide = $state(untrack(() => width));
   let described = $state(untrack(() => alt));
+  /** What was said last of what it shows, here or before the panel was opened. */
+  let said = untrack(() => alt);
+  function describe() {
+    if (described.trim() === said) return;
+    said = described.trim();
+    onchange({ alt: said });
+  }
 
   // What another changes meanwhile is shown here as well.
   $effect(() => {
@@ -114,7 +121,7 @@
     if (event.key === 'Escape' || (event.key === 'Enter' && !event.shiftKey)) {
       event.preventDefault();
       event.stopPropagation();
-      if (described !== alt) onchange({ alt: described.trim() });
+      describe();
       onclose();
     } else if ((event.ctrlKey || event.metaKey) && ['z', 'y'].includes(keyOf(event))) {
       event.stopPropagation();
@@ -170,7 +177,7 @@
       type="text"
       bind:value={described}
       placeholder={t('figures-shows-placeholder')}
-      onblur={() => described !== alt && onchange({ alt: described.trim() })}
+      onblur={describe}
     />
   </div>
 

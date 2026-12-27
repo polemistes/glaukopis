@@ -16,7 +16,13 @@
   let { on, short, onchange, onshort }: Props = $props();
 
   let written = $derived(short);
-  const say = () => written.trim() !== short && onshort(written.trim());
+  /** What was said last, here or before the panel was opened. */
+  let said = $derived(short);
+  function say() {
+    if (written.trim() === said) return;
+    said = written.trim();
+    onshort(said);
+  }
   const uid = $props.id();
 </script>
 

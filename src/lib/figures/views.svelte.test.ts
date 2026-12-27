@@ -2,6 +2,7 @@ import type { Node } from 'prosemirror-model';
 import { EditorState, NodeSelection } from 'prosemirror-state';
 import { EditorView } from 'prosemirror-view';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { shortCaptionAt } from '$lib/editor/base/captions';
 import { bodyPlugins } from '$lib/editor/plugins';
 import { bodySchema } from '$lib/project/model/schema';
 
@@ -88,5 +89,28 @@ describe('the writing goes on after a row, and not in it', () => {
     press(document.querySelector('.formula-panel textarea')!, 'Enter');
     v.dispatch(v.state.tr.insertText('x'));
     expect(shape(v)).toBe('One | [a b] | Of both | x | c');
+  });
+});
+
+describe('what is written in the panel of an image', () => {
+  const write = (field: HTMLInputElement, words: string) => {
+    field.value = words;
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+    field.dispatchEvent(new FocusEvent('blur'));
+    flushSync();
+  };
+
+  it('can be taken away again while it is open', () => {
+    const v = opened('a', fig('a'), p('A vase from Athens', 'caption'));
+    const short = document.querySelector<HTMLInputElement>('.figure-panel [data-short-caption]')!;
+    write(short, 'A vase');
+    expect(shortCaptionAt(v.state, 5)).toBe('A vase');
+    write(short, '');
+    expect(shortCaptionAt(v.state, 5)).toBe('');
+    const shows = document.querySelector<HTMLInputElement>('.figure-panel #figure-alt')!;
+    write(shows, 'Two women');
+    expect(v.state.doc.child(1).attrs.alt).toBe('Two women');
+    write(shows, ' ');
+    expect(v.state.doc.child(1).attrs.alt).toBe('');
   });
 });
