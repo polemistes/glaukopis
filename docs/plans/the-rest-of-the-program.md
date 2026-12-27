@@ -33,12 +33,13 @@ way. Three things decide it:
 | 6c | More that the owner chose of the doubts about the pages | `chosen-from-the-doubts.md` | 6b |
 | 7, put off | The other kinds of file, and a part printed alone | one that the owner makes later; what is known is below | |
 | 8 | The whole gone through: trials with real publications, the code, the interface | `going-through-the-whole.md` | |
-| 9 | What the owner chose of what the trials showed | `chosen-from-the-trials.md` | |
+| 9, built | What the owner chose of what the trials showed | `chosen-from-the-trials.md` | |
 | 10 | The translations, and the owner's own trial | | |
 
 - **5 is done**: the owner has tried it (2026-12-26). **6 is built** the same day, and goes into `main` when
   the owner has tried it.
-- **6b and 6c are built** (2026-12-26), and wait for the owner to try them. **8 is going on.**
+- **6b and 6c are built** (2026-12-26), and wait for the owner to try them. So is **9** (2026-12-27). Of **8** the trials and the review of the
+  code are done, and the interface is being checked.
 - **7 is put off to a plan of its own, which the owner makes later** (2026-12-26). Nothing of it is begun before the owner says so,
   and 8 does not wait for it.
 
@@ -56,7 +57,7 @@ what cannot be done now is grey.
 | Thing on a page | Look | Move | Resize | In front or behind | Copy | Delete |
 | --- | --- | --- | --- | --- | --- | --- |
 | Box, whatever it shows; line; shape | yes | yes | yes | yes | yes | yes |
-| Several boxes together | | yes, also to the middle of the page | | yes | yes | yes |
+| Several boxes together | yes | yes, also to the middle of the page | | yes | yes | yes |
 | Image, table or equation in a text | yes | anywhere on the page of the text before or after it, and by cutting and pasting in the text | yes | where it is not in line | yes | yes |
 | Cell of a table | yes | | the width of its column, the height of its row | | | |
 | Paragraph, words | yes | by cutting and pasting | | | what is marked | what is marked |
