@@ -79,7 +79,7 @@ try {
   // Page 2, at the left: the night and the letters side by side, the moon over the edges of both.
   await draw(app, 2, element(ids.night, { inner: 0, width: half, top: 0, height: high }));
   await draw(app, 2, element(ids.letters, { inner: half + 16, width: half, top: 0, height: high }));
-  if (moon) await draw(app, 2, { carries: { figure: moon }, away: 10, order: 1, inner: half - 60, width: 136, top: high / 3, height: 136 });
+  if (moon) await draw(app, 2, { carries: { figure: moon }, away: 10, order: 9, inner: half - 60, width: 136, top: high / 3, height: 136 });
   // Page 3, at the right: the owls over the page, and the small text in its middle.
   await draw(app, 3, element(ids.owls, { inner: 0, width: wide, top: 0, height: high * 0.6, columns: 2, gap: 16 }));
   await draw(app, 3, element(ids.small, { inner: wide / 2 - 90, width: 180, top: high * 0.6 - 40, away: 12, inset: 10, ground: '#e3ecf0', order: 1, style: { size: 11, lineSpacing: 15, align: 'middle' } }));
