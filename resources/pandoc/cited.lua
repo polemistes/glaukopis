@@ -35,7 +35,7 @@ end
 
 function Emph(el)
   local only = #el.content == 1 and el.content[1]
-  if only and only.t == 'Span' and only.classes:includes('gk-cited') then
+  if only and only.t == 'Span' and only.classes:includes('gk-cited-em') then
     return parts(only.content)
   end
   return nil

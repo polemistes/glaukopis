@@ -1122,7 +1122,7 @@ impl Converter<'_> {
         let cited = match latex {
             // In italics it is told apart, for the filter that sets the titles in it upright.
             false if is("em") && !self.is_markdown() => {
-                vec![json!({"t": "Span", "c": [["", ["gk-cited"], []], [citation]]})]
+                vec![json!({"t": "Span", "c": [["", ["gk-cited-em"], []], [citation]]})]
             }
             // What draws a line under words, or through them, takes it as a whole or not at all.
             true if is("underline") || is("strike") || is("em") && self.extras.form.text.underlined => {
