@@ -40,8 +40,9 @@
   margin-right: 0.4em;
   position: relative;
 }
-/* The caption has the room for the tools of the table, and stands close to it. */
-.prose:not(.static) p[data-kind='table-caption'] {
+/* The caption has the room for the tools of the table, and stands close to it: also where the text is drawn without an
+   editor, so that it does not move when it is pressed. */
+.prose.body p[data-kind='table-caption'] {
   margin-top: 2.2em;
 }
 .prose p[data-kind='table-caption'] + .tabular {
@@ -68,8 +69,8 @@
   margin-right: 0;
   margin-left: 1.4em;
 }
-/* Where it is written, a table keeps the room over it for its tools. */
-.prose:not(.static) .tabular[data-around] {
+/* In the text, a table keeps the room over it for its tools. */
+.prose.body .tabular[data-around] {
   margin-top: 2.2em;
 }
 /* The caption stands under what the text flows around. */

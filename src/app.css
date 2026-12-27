@@ -1565,7 +1565,7 @@ span.math.selected {
 .prose .pagebreak-label,
 .prose.static .pagebreak::before {
   position: relative;
-  top: -0.05em;
+  top: -0.56em;
   padding: 0 0.6em;
   background: var(--paper);
   font-family: var(--font-ui);
