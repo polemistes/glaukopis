@@ -81,12 +81,12 @@ describe('the Org form of a project', () => {
     expect(text).toContain(
       lines(
         ':PARAGRAPH_KINDS:',
-        '- Letter :: id=own-letter based-on=quote order=b0',
-        "- Ship's name :: id=own-ship words based-on=title order=b1",
+        '- Letter :: id=own-letter based-on=quote order=a0',
+        "- Ship's name :: id=own-ship words based-on=title order=a1",
       ),
     );
     expect(text).toContain(
-      '- Numbered :: id=own-numbered based-on=epigraph order=b3 slug=numbered-2\n',
+      '- Numbered :: id=own-numbered based-on=epigraph order=a3 slug=numbered-2\n',
     );
     expect(text).toContain('#+BEGIN_SRC json :type\n{\n  "type": {\n    "id": "play",');
     expect(text).toContain(

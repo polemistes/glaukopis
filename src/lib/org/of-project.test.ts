@@ -223,6 +223,31 @@ describe('the Org form of a project as the program has it', () => {
     expect(second.canUndo).toBe(false);
   });
 
+  it('a file written by hand, whose labels and kinds of paragraph say no place, takes new ones after them', () => {
+    const org = readProject(
+      [
+        '* Owls',
+        ':ELEMENT_KINDS:',
+        '- Zebra :: colour=rose',
+        '- Bird :: colour=teal',
+        ':END:',
+        ':PARAGRAPH_KINDS:',
+        '- Letter :: based-on=quote',
+        ':END:',
+        '** Little owl',
+        ':PROPERTIES:',
+        ':KIND: Night',
+        ':END:',
+      ].join('\n'),
+    );
+    const project = new Project(null);
+    intoProject(org, project);
+    project.createKind({ name: 'Late', colour: 'blue', template: '' });
+    expect(project.kinds.map((k) => k.name)).toEqual(['Zebra', 'Bird', 'Night', 'Late']);
+    project.createPassageKind({ name: 'Diary', family: 'paragraph', basedOn: 'text' });
+    expect(project.passageKinds.map((k) => k.name)).toEqual(['Letter', 'Diary']);
+  });
+
   it('where an element came from goes into its drawer and comes back from it', () => {
     const first = new Project(null);
     first.begin('Notes');

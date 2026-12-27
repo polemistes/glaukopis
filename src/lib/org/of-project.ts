@@ -11,7 +11,7 @@
  */
 
 import * as Y from 'yjs';
-import { generateNKeysBetween } from 'fractional-indexing';
+import { generateKeyBetween, generateNKeysBetween } from 'fractional-indexing';
 import { writeBody, writeName } from '$lib/project/model/blocks';
 import { cleanHeldType, HELD_TYPE } from '$lib/project/model/changing/held-types';
 import { lookOf, makeLink } from '$lib/project/model/changing/links';
@@ -116,6 +116,21 @@ export function orgOf(project: Project): OrgProject {
 }
 
 const cmp = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
+
+/**
+ * The places of kinds in their list, as a project keeps them. A file written
+ * by the program says them; one written by hand does not, or says what is no
+ * place: its kinds stand as the file has them. What is put after them later
+ * is given a place by the last, which must be one.
+ */
+function ordersOf(kinds: readonly { order: string }[]): string[] {
+  try {
+    for (const k of kinds) generateKeyBetween(k.order, null);
+    return kinds.map((k) => k.order);
+  } catch {
+    return generateNKeysBetween(null, null, kinds.length);
+  }
+}
 
 /**
  * Fills a new project from its Org form, in one change that is saved and
@@ -226,7 +241,8 @@ export function intoProject(org: OrgProject, project: Project) {
         .trim() || org.title,
     );
 
-    for (const k of org.elementKinds) {
+    const elementOrder = ordersOf(org.elementKinds);
+    for (const [i, k] of org.elementKinds.entries()) {
       const y = new Y.Map<unknown>();
       y.set('name', k.name);
       y.set('colour', k.colour);
@@ -234,15 +250,16 @@ export function intoProject(org: OrgProject, project: Project) {
       if (k.begins) y.set('begins', k.begins);
       // What a file of an earlier version says a label was in the document, for the conversion when it is opened.
       if (k.basedOn) y.set('basedOn', k.basedOn);
-      y.set('order', k.order);
+      y.set('order', elementOrder[i]);
       project.yKinds.set(k.id, y);
     }
-    for (const k of org.paragraphKinds) {
+    const paragraphOrder = ordersOf(org.paragraphKinds);
+    for (const [i, k] of org.paragraphKinds.entries()) {
       const y = new Y.Map<unknown>();
       y.set('name', k.name);
       y.set('family', family(k.family));
       if (k.basedOn) y.set('basedOn', k.basedOn);
-      y.set('order', k.order);
+      y.set('order', paragraphOrder[i]);
       project.yPassageKinds.set(k.id, y);
     }
     for (const [id, style] of Object.entries(org.styles ?? {})) {
