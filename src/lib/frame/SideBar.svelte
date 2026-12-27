@@ -423,14 +423,13 @@
     min-width: 0;
     flex: 1;
   }
+  /* With room for the ring of a button, which would be cut with what has no room. */
   .clip {
     flex: 0 1 auto;
     min-width: 0;
     overflow: hidden;
-  }
-  /* What has no room is cut, and a ring outside a button would be with it: it stands within. */
-  .clip :global(:focus-visible) {
-    outline-offset: -2px;
+    margin: -3px;
+    padding: 3px;
   }
   .row {
     display: flex;

@@ -223,6 +223,11 @@
     overflow-x: hidden;
     overflow-y: auto;
   }
+  /* The rows reach to the edges, where a ring outside them would be cut. */
+  .head:focus-visible,
+  .layer:focus-visible {
+    outline-offset: -2px;
+  }
   .layer {
     display: flex;
     align-items: center;
