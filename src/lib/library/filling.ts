@@ -5,9 +5,17 @@
  */
 
 import type { Draft, Person } from '$lib/api/library';
+import { fold } from '$lib/references/library.svelte';
 
 const named = (people: Person[] | undefined) =>
   !!people?.some((p) => p.family?.trim() || p.given?.trim());
+
+/** The field of a title that a subtitle belongs to: `booktitle` of `booksubtitle`. */
+const titleOf = (name: string) => name.replace(/subtitle$/, 'title');
+
+/** Whether a subtitle stands in the title already, as where the whole of it was written in the one field. */
+const inTheTitle = (fields: Draft['fields'], name: string, value: string) =>
+  name.endsWith('subtitle') && ` ${fold(fields[titleOf(name)] ?? '')}`.endsWith(` ${fold(value)}`);
 
 /**
  * The draft with what was found put into its empty fields and its empty
@@ -24,7 +32,7 @@ export function fillEmpty(
   let kept = false;
   const fields = { ...draft.fields };
   for (const [name, value] of Object.entries(found.fields)) {
-    if (!value.trim()) continue;
+    if (!value.trim() || inTheTitle(draft.fields, name, value)) continue;
     if (fields[name]?.trim()) kept ||= fields[name].trim() !== value.trim();
     else fields[name] = value;
   }

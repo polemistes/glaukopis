@@ -27,6 +27,7 @@ use std::path::Path;
 
 use serde::{Deserialize, Serialize};
 
+use crate::bib::latex::fold;
 use crate::duplicates::{self, Agreement, Certainty, Reason};
 use crate::error::Result;
 use crate::library::Library;
@@ -183,6 +184,21 @@ pub struct Outcome {
     pub problems: Vec<String>,
 }
 
+/// The fields of a title, each with the one for what is said after its colon.
+const TITLES: [(&str, &str); 5] = [
+    ("title", "subtitle"),
+    ("maintitle", "mainsubtitle"),
+    ("booktitle", "booksubtitle"),
+    ("journaltitle", "journalsubtitle"),
+    ("issuetitle", "issuesubtitle"),
+];
+
+/// Whether a subtitle stands in the title already, as where the whole of it was written in the one field.
+fn said_in_the_title(draft: &Draft, name: &str, value: &str) -> bool {
+    let title = TITLES.iter().find(|(_, sub)| *sub == name).and_then(|(title, _)| draft.get(title));
+    title.is_some_and(|title| format!(" {}", fold(title)).ends_with(&format!(" {}", fold(value))))
+}
+
 /// What `existing` lacks and `incoming` has. Returns the completed draft and
 /// the names of the fields gained.
 pub fn fill_missing(existing: &Entry, incoming: &Draft) -> (Draft, Vec<String>) {
@@ -222,6 +238,9 @@ pub fn fill_missing(existing: &Entry, incoming: &Draft) -> (Draft, Vec<String>) 
         }
         // Keys by which the incoming entry was cited are of no use to the existing one.
         if matches!(name.as_str(), "ids" | "crossref" | "xref" | "options") {
+            continue;
+        }
+        if said_in_the_title(&draft, name, value) {
             continue;
         }
         draft.fields.insert(name.clone(), value.clone());
@@ -666,6 +685,24 @@ mod tests {
         let p = plan(&lib, vec![other], "x", vec![]);
         assert_eq!(p.items[0].matches[0].reasons, vec![ReasonWord::File]);
         assert_eq!(p.items[0].matches[0].certainty, CertaintyWord::Certain);
+    }
+
+    #[test]
+    fn a_subtitle_that_stands_in_the_title_is_not_given_once_more() {
+        let entry = |src: &str| draft_from_source(src).unwrap().to_entry();
+        let whole = entry("@book{a, title={The Best of the {Achaeans}: Concepts of the Hero}, date={1979}}");
+        let parted = draft_from_source(
+            "@book{b, title={The Best of the Achaeans}, subtitle={Concepts of the hero}, isbn={0801823889}}",
+        )
+        .unwrap();
+        let (filled, gains) = fill_missing(&whole, &parted);
+        assert_eq!(gains, ["isbn"]);
+        assert_eq!(filled.to_entry().title_plain(), whole.title_plain());
+        // A title without it is given it, and so is the title of a book.
+        assert_eq!(fill_missing(&entry("@book{a, title={The Best of the Achaeans}}"), &parted).1, ["isbn", "subtitle"]);
+        let chapter = entry("@incollection{a, title={X}, booktitle={Companion: Homer}}");
+        let of = draft_from_source("@incollection{b, title={X}, booktitle={Companion}, booksubtitle={Homer}}").unwrap();
+        assert!(fill_missing(&chapter, &of).1.is_empty());
     }
 
     #[test]

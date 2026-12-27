@@ -54,4 +54,30 @@ describe('a form filled from a lookup that came back late', () => {
     const typed: Draft = { key: '', type: 'book', fields: { year: ' 1979 ' }, names: {} };
     expect(fillEmpty(typed, found, 'book').kept).toBe(false);
   });
+
+  it('does not give a subtitle that the writer has written in the title', () => {
+    const { draft } = fillEmpty(
+      {
+        key: '',
+        type: 'book',
+        fields: { title: 'The best of the Achaeans: Concepts of the Hero' },
+        names: {},
+      },
+      {
+        key: '',
+        type: 'book',
+        fields: {
+          title: 'The Best of the Achaeans',
+          subtitle: 'Concepts of the hero',
+          date: '1979',
+        },
+        names: {},
+      },
+      'book',
+    );
+    expect(draft.fields).toEqual({
+      title: 'The best of the Achaeans: Concepts of the Hero',
+      date: '1979',
+    });
+  });
 });
