@@ -242,6 +242,21 @@ fn a_change_in_either_of_two_texts_beside_each_other_in_a_header_is_seen_on_ever
 }
 
 #[test]
+fn the_page_to_write_on_is_there_whatever_a_header_has_in_it() {
+    let one = || vec![para(vec![text("On every page")])];
+    for blocks in [one(), vec![Block::Parallel { left: one(), right: one() }]] {
+        let same = json!({"head": element("head", json!({"top": -30, "same": true}))});
+        let d = design(json!({
+            "pages": {"own-a": {"own": true, "boxes": {"text": null}}, "text": {"boxes": same}},
+            "uses": {"all": {"page": "own-a", "then": ["text"]}}
+        }));
+        let (_, pages) = made(&with(vec![], vec![Section { blocks, ..beside("head", 0, 0) }]), &d);
+        let designs: Vec<&str> = pages.iter().map(|page| page.design.as_deref().unwrap()).collect();
+        assert_eq!(designs, ["own-a", "text"]);
+    }
+}
+
+#[test]
 fn an_element_without_a_name_is_called_what_its_fields_say_where_that_is_the_same_on_every_page() {
     let one = |id: &str, content| Section { blocks: vec![para(content)], ..beside(id, 0, 0) };
     let boxed = vec![

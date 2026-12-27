@@ -109,7 +109,12 @@ impl Rows {
         }
         let names = |nth: usize| out.given.iter().any(|&of| stops_on(&read.pages, nth, &read.carried[of].cargo));
         // What stands in boxes alone is none of the text; where that was put into them, there is none left to be written.
-        let is_apart = |item: &Item| matches!(item.lane, Lane::Box(of) if read.carried[of].apart);
+        // The other of two texts beside each other is of what the first is.
+        let is_apart = |item: &Item| match item.lane {
+            Lane::Box(of) => read.carried[of].apart,
+            Lane::Right => true,
+            Lane::Text => false,
+        };
         if !read.pages.none && read.items.iter().all(is_apart) {
             let pages = &read.pages;
             // Those laid by hand are there in any case, and what is drawn on one is said in the design of that.
