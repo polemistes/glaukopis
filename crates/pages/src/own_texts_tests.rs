@@ -1,5 +1,7 @@
 //! What boxes show that is in none of the texts of the document, and what is a text of its own there.
 
+use std::collections::BTreeMap;
+
 use serde_json::{Value, json};
 
 use super::laid_tests::{doc, element, stands_in, told};
@@ -13,7 +15,7 @@ use crate::set::book::Book;
 use crate::set::feet_tests::note;
 use crate::set::flow::{Aside, Of, Stands};
 use crate::set::source::{Kind, Spot};
-use crate::tell::everything::known;
+use crate::tell::everything::{AskedOf, everything, known};
 use crate::tell::map::{Asked, LookTold, look};
 use crate::tell::map_tests::maps_are_right;
 use crate::tell::on_pages::Rule;
@@ -1242,4 +1244,24 @@ fn what_is_said_within_a_text_that_several_boxes_have_holds_in_each_of_them() {
     assert_eq!(stands(&Book::after(read(left.clone()), d.clone(), Some(&book))), ["left"; 3]);
     book.follow(read(left));
     assert_eq!(stands(&book), ["left"; 3]);
+    // Of all in that style it is said of the style, once the boxes that say it themselves are let go of: they are told of
+    // with such a text, and with the style where the running text has nothing of it.
+    let boxes = |design: &Design| {
+        let book = Book::new(read_whole(&all, design, &Nearer::default(), STYLE, None), design.clone());
+        let of_style = |style: &str| everything(&book, &AskedOf::Kind { style: style.into() }).unwrap().boxes;
+        let told = look_of(&book, "folio").boxes;
+        assert_eq!((of_style("running"), of_style("text")), (told.clone(), BTreeMap::new()));
+        (told.into_iter().collect::<Vec<_>>(), stands(&book))
+    };
+    let of = |says: &[&str]| {
+        let paths = ["pages/opening/boxes/number/style", "pages/text/boxes/number/style"];
+        paths.map(|path| (path.to_owned(), says.iter().map(|&says| says.to_owned()).collect::<Vec<_>>())).to_vec()
+    };
+    assert_eq!(boxes(&d), (of(&["align"]), vec!["middle", "left", "right"]));
+    let mut all_left = d;
+    all_left.styles.insert("running".into(), json!({"align": "start"}).as_object().cloned().unwrap());
+    for name in ["text", "opening"] {
+        all_left.pages.get_mut(name).unwrap()["boxes"]["number"]["style"]["align"] = Value::Null;
+    }
+    assert_eq!(boxes(&all_left), (of(&[]), vec!["left"; 3]));
 }

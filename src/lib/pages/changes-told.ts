@@ -7,9 +7,11 @@
 
 import type { DesignChanges } from '$lib/api/pages';
 import { fromStep } from '$lib/document/design-paths';
+import { nameTold } from '$lib/fonts/design-names';
 import { levelsAt, type Levels } from '$lib/document/levels';
 import { t } from '$lib/i18n';
 import type { Project } from '$lib/project/model/project.svelte';
+import { BY_BOX } from './adjusting';
 import { GROUPS, settingName, type Kind } from './everything/groups';
 import { designName } from './names';
 import { namesOf, SETTINGS } from './everything/settings';
@@ -138,7 +140,7 @@ function told(
         : null;
     case 'colours':
     case 'fonts':
-      return [settingName(part), name];
+      return [settingName(part), nameTold(name)];
     case 'single':
     case 'firstLeft':
     case 'boundRight':
@@ -170,6 +172,8 @@ export function changesTold(project: Project, at: string, changes: DesignChanges
   const things = new Map<string, Set<string>>();
   let others = false;
   for (const [path, value] of Object.entries(changes)) {
+    // A box lets go of what is said of all texts like that in it, and that is told of them.
+    if (value === null && BY_BOX.test(path)) continue;
     const one = told(project, levels, path, value);
     if (!one) others = true;
     else things.set(one[0], (things.get(one[0]) ?? new Set()).add(one[1]));

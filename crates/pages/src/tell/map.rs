@@ -15,6 +15,7 @@ use std::ops::Range;
 use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
+use serde_json::Value;
 use unicode_segmentation::UnicodeSegmentation;
 
 use super::everything::{of_design, of_element, said_by_name, said_of};
@@ -26,11 +27,11 @@ use crate::read::colour;
 use crate::read::counting::Sign;
 use crate::read::design::{Design, ENTRY_AUTHORS, step_of};
 use crate::read::made::AUTHORS;
-use crate::read::reading::{Item, Lane, Place, Read, Step, Table, What};
+use crate::read::reading::{Cargo, Item, Lane, Place, Read, Step, Table, What};
 use crate::read::ready::{Came, Ready, THING, To};
 use crate::read::settings::{Align, Look, OF_A_WHOLE, Said};
 use crate::read::shapes::{Shape, turned};
-use crate::read::sheet::{BoxDesign, By, Carries, Rect, Waits};
+use crate::read::sheet::{BOXES, BoxDesign, By, Carries, LEFT, Rect, Waits};
 use crate::read::syllables::rules_of;
 use crate::set::blocks::is_hung;
 use crate::set::book::Book;
@@ -333,6 +334,11 @@ pub struct LookTold {
     /// The settings that are said elsewhere, nearer than that, each by its whole path.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub paths: BTreeMap<String, String>,
+    /// Of a text in a box, and of a style that nothing of the running text is of: the boxes with such text in them, each by
+    /// the path of what the design says there of all text in it, `pages/text/boxes/number/style`, with the settings that it
+    /// says. What is said of all such texts holds in these too once they say it no more.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub boxes: BTreeMap<String, Vec<String>>,
     /// The settings that the design says by the name of one of its colours or
     /// its fonts, which `look` has as what that is: `@accent`.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
@@ -750,6 +756,7 @@ fn look_there(book: &Book, asked: &Asked) -> Option<LookTold> {
             (Of::Item(_), Kind::Formula, What::Formula(_)) if there.place == spot.place => {
                 let mut told = hung(&there.what, &there.style)?;
                 told.paths.extend(nearer(book, of, there));
+                told.boxes = boxes_beside(book, of, there);
                 return Some(told);
             }
             (Of::Item(item), Kind::Picture, What::Picture(_)) | (Of::Item(item), Kind::Table, What::Table(_))
@@ -792,6 +799,7 @@ fn look_there(book: &Book, asked: &Asked) -> Option<LookTold> {
         if !letter || made.is_some() {
             let mut told = told(&ready.look, path(style));
             told.paths.extend(nearer(book, of, there));
+            told.boxes = boxes_beside(book, of, there);
             let after = match of {
                 Of::Item(item) if *kind == Kind::Text && there.place == spot.place => after_what(&flow.read, item),
                 _ => None,
@@ -997,6 +1005,58 @@ fn nearer(book: &Book, of: Of, item: &Item) -> BTreeMap<String, String> {
             let path = design.where_said(name, left, &["boxes", &of.name]);
             let path = |name: &String| format!("{path}/style/{}", step_of(name));
             out.extend(there.style.keys().map(|name| (name.clone(), path(name))));
+        }
+    }
+    out
+}
+
+/// The boxes that a text in a box is told with ([`LookTold::boxes`]); none of what stands in the running text, or in a text.
+fn boxes_beside(book: &Book, of: Of, item: &Item) -> BTreeMap<String, Vec<String>> {
+    match of {
+        Of::Item(_) if matches!(item.lane, Lane::Box(_)) => boxes_with(book, &item.style),
+        _ => BTreeMap::new(),
+    }
+}
+
+/// The boxes of the document's design that have text of a style in them ([`LookTold::boxes`]).
+pub(super) fn boxes_with(book: &Book, style: &str) -> BTreeMap<String, Vec<String>> {
+    let (flow, design) = (&book.flow, &book.design);
+    let has = |of: usize| {
+        let all = std::iter::successors(flow.rows.carried(of), |&n| flow.rows.after(n));
+        all.map(|n| &flow.read.items[n]).take_while(|item| item.lane == Lane::Box(of)).any(|item| item.style == *style)
+    };
+    let having: Vec<bool> = (0..flow.read.carried.len()).map(has).collect();
+    let has_such = |there: &BoxDesign| {
+        let is = |cargo: &Cargo| match there.carries {
+            Carries::Name => *cargo == Cargo::Name,
+            Carries::Number => *cargo == Cargo::Number,
+            _ => cargo.is_named_by(&there.carries),
+        };
+        let all = || flow.read.carried.iter().enumerate().filter(|(_, carried)| is(&carried.cargo));
+        // What it shows is read by itself for each box that says otherwise of its letters.
+        let says = there.of_text();
+        let mut own = all().filter(|(_, carried)| carried.style == says).peekable();
+        if own.peek().is_some() {
+            return own.any(|(n, _)| having[n]);
+        }
+        // Of one that is on no page yet what is said of its text is all that is known.
+        all().any(|(n, _)| having[n]) || there.text_style.as_deref() == Some(style)
+    };
+    let mut out = BTreeMap::new();
+    for (name, said) in &design.pages {
+        for left in [false, true] {
+            let said = if left { said.get(LEFT).and_then(Value::as_object) } else { Some(said) };
+            let Some(boxes) = said.and_then(|said| said.get(BOXES)?.as_object()) else { continue };
+            let there = design.page(name, left).boxes;
+            for (of, said) in boxes {
+                let Some(says) = said.get("style").and_then(Value::as_object) else { continue };
+                if !there.get(of).is_some_and(has_such) {
+                    continue;
+                }
+                let steps = ["pages", name].into_iter().chain(left.then_some(LEFT)).chain([BOXES, of, "style"]);
+                let path = steps.map(step_of).collect::<Vec<_>>().join("/");
+                out.insert(path, says.iter().filter(|(_, of)| !of.is_null()).map(|(name, _)| name.clone()).collect());
+            }
         }
     }
     out

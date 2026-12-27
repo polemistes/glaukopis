@@ -20,6 +20,7 @@ import { GROUPS as KINDS, kindName } from '$lib/editor/base/kinds';
 import { has, languageName, t, term, TEXT_LANGUAGES } from '$lib/i18n';
 import {
   asSaid,
+  boxesOf,
   LEAST,
   lookOf,
   numberForms,
@@ -28,7 +29,6 @@ import {
   placesOf,
   PT_PER,
   rounded,
-  withinOf,
   type Choice,
   type Dial,
   type Taken,
@@ -1058,7 +1058,7 @@ function dialFrom(setting: Setting, taken: Taken, about: About): Dial | null {
     ...(own ? { own } : {}),
     ...(ofText ? { ofText: names } : {}),
     paths: only === 'here' ? null : pathsOf(from, names),
-    ...withinOf(from, names),
+    ...boxesOf(from, names),
     ...(only === 'whole' || ofWhole ? { whole: true } : {}),
     ...(given ? { choices: given } : {}),
     ...(per ? { per } : {}),
@@ -1299,7 +1299,7 @@ function lineSpaces({ there, told }: Taken): Dial | null {
     more: t('pages-looser'),
     here: ['spaces', 'whole'],
     paths: pathsOf(told, ['spaceMin', 'spaceBest', 'spaceMax']),
-    ...withinOf(told, ['spaceMin', 'spaceBest', 'spaceMax']),
+    ...boxesOf(told, ['spaceMin', 'spaceBest', 'spaceMax']),
   };
 }
 

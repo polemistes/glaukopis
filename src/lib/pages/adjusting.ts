@@ -148,8 +148,14 @@ export interface Dial {
   off?: boolean;
   /** Where the design says it, each by its path; nothing where it is said at its place alone. */
   paths: readonly string[] | null;
-  /** The same where it is said within an element, where that is another place ({@link withinOf}). */
-  within?: readonly string[];
+  /**
+   * Of a text in a box: every box with such text in it, by the path of what that says of all text in it, with the
+   * settings that it says. What is said of all such texts holds in them all, and what they say of it is let go of
+   * ({@link inBoxes}).
+   */
+  boxes?: Readonly<Record<string, readonly string[]>>;
+  /** It is as the box says that the text stands in, and not as the style of that has it. */
+  byBox?: boolean;
 }
 
 /** Whether a thing is the name of an element. */
@@ -295,27 +301,30 @@ function written(line: MapLine): { from: number; to: number } | null {
   };
 }
 
-/** Where the design says a setting of what is taken. A word that looks as the text it stands in has no place of its own there. */
-export const pathOf = (told: Taken['told'], name: string): string | undefined =>
-  told?.paths?.[name] ?? (told?.path === undefined ? undefined : `${told.path}/${name}`);
+/** What a box says of all text in it. */
+export const BY_BOX = /^pages\/[^/]+(\/left)?\/boxes\/[^/]+\/style\//;
+/**
+ * Where the design says a setting of what is taken. A word that looks as the text it stands in has no place of its own
+ * there. What the box that a text stands in says of it is said of the style of the text, which is nearer to it.
+ */
+export function pathOf(told: Taken['told'], name: string): string | undefined {
+  const ofStyle = told?.path === undefined ? undefined : `${told.path}/${name}`;
+  const path = told?.paths?.[name];
+  return path !== undefined && !(ofStyle && BY_BOX.test(path)) ? path : ofStyle;
+}
 /** The same of several; nothing where one of them has none. */
 export function pathsOf(told: Taken['told'], names: readonly string[]): string[] | null {
   const all = names.map((name) => pathOf(told, name));
   return all.every((path) => path !== undefined) ? all : null;
 }
 
-/** What a box says of all text in it. */
-const BY_BOX = /^pages\/[^/]+(\/left)?\/boxes\/[^/]+\/style\//;
-/**
- * Where the same is said within an element, where that is another place: of a text in a box that says it of all text in
- * it, by the style of that text, which is nearer to it than the box.
- */
-export function withinOf(told: Taken['told'], names: readonly string[]): { within?: string[] } {
-  const paths = pathsOf(told, names);
-  if (told?.path === undefined || !paths?.some((path) => BY_BOX.test(path))) return {};
-  return {
-    within: paths.map((path, i) => (BY_BOX.test(path) ? `${told.path}/${names[i]}` : path)),
-  };
+/** The boxes that have such text in them as is taken, and whether that which it stands in says some settings of it. */
+export function boxesOf(
+  told: Taken['told'],
+  names: readonly string[],
+): Pick<Dial, 'boxes' | 'byBox'> {
+  const byBox = withParts(names).some((name) => BY_BOX.test(told?.paths?.[name] ?? ''));
+  return { ...(told?.boxes ? { boxes: told.boxes } : {}), ...(byBox ? { byBox } : {}) };
 }
 
 // ---- what can have a caption ----
@@ -751,16 +760,32 @@ export function namesAt(dial: Dial, place: Place): readonly string[] {
     return at && !at.includes(part) ? [] : here.map((name) => `${of}:${name}`);
   }
   if (!paths || ((dial.whole || (dial.ofAll && !place.has)) && place.at === 'within')) return [];
-  // What is said of the style of the paragraph is said of the one that it has there.
+  // What is said of the style of the paragraph is said of the one that it has there; what its box says holds over that.
   if (place.at === 'after')
-    return paths.every((path) => path.startsWith('styles/'))
+    return !dial.byBox && paths.every((path) => path.startsWith('styles/'))
       ? paths.map((path) => path.replace(/^styles\/[^/]+/, of!))
       : [];
-  if (place.at === 'within') return dial.within ?? paths;
+  if (place.at === 'within') return paths;
   if (place.document || !paths.every((path) => path.startsWith('pages/'))) return paths;
   // Of these pages alone it can always be said; of all, only where no nearer design says it.
   if (of) return paths.map((path) => path.replace(/^pages\/[^/]+\//, `pages/${asStep(of)}/`));
   return paths.every((path) => path.startsWith(OF_TEXT)) ? paths : [];
+}
+
+/**
+ * Of what is said of all texts of a style at a place, by some names: each box that such a text stands in by the path of the
+ * same there, and whether it says it. None at any other place.
+ */
+export function inBoxes(
+  { boxes = {} }: Dial,
+  { at, of }: Place,
+  names: readonly string[],
+): { path: string; says: boolean }[] {
+  if (at !== 'everywhere' || of !== undefined) return [];
+  const settings = names.map((name) => name.slice(name.lastIndexOf('/') + 1));
+  return Object.entries(boxes).flatMap(([box, says]) =>
+    settings.map((name) => ({ path: `${box}/${name}`, says: says.includes(name) })),
+  );
 }
 
 /** The lengths that can be said as a part of what they would be, each with the name that says that (`SCALES` in `crates/pages/src/read/settings.rs`). */
@@ -830,10 +855,11 @@ export function asked(
   const { per = 1 } = dial;
   const step = ((dial.of === 'spaces' ? SPACES_BY : dial.step) * steps) / per;
   const said: Record<string, unknown> = {};
+  // What a box says is let go of where it is said of all such texts, and more of that is another number.
+  const ofBox = !!dial.byBox && dial.of !== 'spaces' && place.at === 'everywhere';
   for (const name of namesAt(dial, place)) {
-    const before =
-      now.said[name] ??
-      (dial.steps ? ((dial.value as number | null) ?? dial.from ?? 0) / per : undefined);
+    const is = ((dial.value as number | null) ?? dial.from ?? 0) / per;
+    const before = ofBox ? is : (now.said[name] ?? (dial.steps ? is : undefined));
     if (typeof before === 'number') said[name] = rounded(before + step);
     else {
       const by = rounded((moreOf(before) ?? 0) + step);

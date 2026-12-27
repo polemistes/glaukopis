@@ -300,8 +300,12 @@ cannot be said there, the nearest where it can is used (`placeFor`). Where anoth
 wider one alone, which has all that the other has (`isWider`); else it stays, and what is said next holds at the one that was chosen
 (`Adjusting.choose`).
 
-**Of a text in a box that says something of all text in it**, as that a page number is centred, *Every …* is said of the box, and
-*In “…”* of the style of the text, which is nearer to it and holds over what the box says (`withinOf`).
+**Of a text in a box that says something of all text in it**, as that a page number is centred, everything is said of the style of
+the text. Within an element, *In “…”*, that is nearer to it, and holds over what the box says. For all of such texts, *All Header and
+footer*, every box with such a text in it lets go of the same (`null` by its path), whatever design it is of and whether it is on a page
+yet: which they are and what they say is told by the engine (`LookTold.boxes`, `inBoxes`). Said no more, those go too, and the
+document type holds again. Less and more begin from what the box had. The same goes for a style that is taken by itself, where the
+running text has nothing of it.
 
 **The document has the size and the margins of its pages**, as a page has them (`dialOfAll` in `everything/groups.ts`): they are said
 in the design that all pages are based on, or, where none of those of the document has them from there, as in a poster that

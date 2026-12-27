@@ -387,8 +387,10 @@ One set is laid over another, the nearest last (`over` in `settings.rs`):
 
 What is nearer to a text holds. Over what its style says lies what is said for what it stands after; over that what its
 box says of all text in it (`style` of a box); over that what is said of its style within an element that it stands in, the
-nearest last (`over_box` in `within.rs`); and over all of it what was said by hand of the paragraph alone. So where a box says
-something, *everywhere* is said of the box (`nearer` in `map.rs`), and *within an element* of the style.
+nearest last (`over_box` in `within.rs`); and over all of it what was said by hand of the paragraph alone. So what is said of all
+texts of a style that stand in boxes holds in those that say nothing of it themselves: with such a text, and with a style that the
+running text has nothing of, it is told which boxes have such text, and what each says (`boxes_with` in `map.rs`), for the window to let
+go of that.
 
 A path says where something stands in it, `pages/text/boxes/number/foot`, with `~1`
 for a `/` within a name.

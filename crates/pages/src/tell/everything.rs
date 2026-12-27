@@ -15,14 +15,14 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
 use super::designs::names_of;
-use super::map::{Asked, LookTold, look};
+use super::map::{Asked, LookTold, boxes_with, look};
 use crate::read::carried::Pages;
 use crate::read::cells::{Celled, Ruled};
 use crate::read::colour;
 use crate::read::design::{
     Captions, Contents, Design, LineNumbers, Notes, PageNumbers, PartSaid, Shown, Spine, TEXT, Together, step_of,
 };
-use crate::read::reading::Element;
+use crate::read::reading::{Element, Item, Lane};
 use crate::read::settings::{Begins, Look, Said};
 use crate::read::sheet::{ALL, BoxDesign, Carries, PageDesign, Use};
 use crate::read::standing::Standing;
@@ -284,7 +284,14 @@ fn of_kind(book: &Book, style: &str) -> LookTold {
     };
     said_by_name(&mut told, design, &|setting| said.get(setting));
     tell_of_style(&mut told, design, style, &said, &book.flow.read.own);
+    told.boxes = boxes_alone_with(book, style);
     told
+}
+
+/// The boxes that have text of a style in them, where the running text has none.
+fn boxes_alone_with(book: &Book, style: &str) -> BTreeMap<String, Vec<String>> {
+    let is_in_text = |item: &Item| item.style == *style && !matches!(item.lane, Lane::Box(_));
+    if book.flow.read.items.iter().any(is_in_text) { BTreeMap::new() } else { boxes_with(book, style) }
 }
 
 /// What is told of a style itself besides how it looks: the style it is based on, where it is based on one, and a
@@ -355,6 +362,7 @@ fn of_level(book: &Book, id: &str, of: OfLevel) -> LookTold {
             told.paths.insert(setting.into(), format!("styles/{}/{setting}", step_of(&name)));
         }
     }
+    told.boxes = boxes_alone_with(book, &style);
     told
 }
 

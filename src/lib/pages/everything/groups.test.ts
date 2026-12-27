@@ -7,6 +7,7 @@ import { PROJECT } from '$lib/project/model/types';
 import { cleanType } from '$lib/project/model/changing/held-types';
 import {
   fixed,
+  inBoxes as boxesAt,
   namesAt,
   placeFor,
   placesOf,
@@ -415,7 +416,6 @@ describe('everything about one thing', () => {
       'pages/more/width': 595.2756,
       'pages/lying/height': 419.5276,
     });
-    // What is folded is as wide as its panels, and says nothing of a width.
     // All of them lie, or stand: each is turned as it is.
     expect(dial(usual, 'lying').value).toBe(false);
     expect(saidAt(usual, 'lying', true)[1]).toEqual({
@@ -431,10 +431,11 @@ describe('everything about one thing', () => {
       ...{ 'pages/lying/width': 200, 'pages/lying/height': 300 },
       ...{ 'pages/more/width': 100, 'pages/more/height': 150 },
     });
+    // What is folded is as wide as its panels, and says nothing of a width.
     const folded = of({ 'pages/fold/height': 595.28, ...sides });
     const has = dials(folded).map(({ id }) => id);
-    expect([has.includes('pageHeight'), has.includes('pageWidth'), has.includes('paper')]).toEqual([
     expect(has).not.toContain('lying');
+    expect([has.includes('pageHeight'), has.includes('pageWidth'), has.includes('paper')]).toEqual([
       true,
       false,
       false,
@@ -469,7 +470,7 @@ describe('everything about one thing', () => {
     expect(saidAt(short, 'shortestLast', 30, here)[1]).toEqual({ shortestLast: 3 });
   });
 
-  it('of a text in a box that has a look of its own is at each place said where it holds over that', () => {
+  it('of a text in a box that has a look of its own is said of its style, and all boxes with such text let go of that', () => {
     const boxes = p.addChild(PROJECT, { title: 'Boxes', body: '' })!;
     const folio = p.addChild(boxes, { title: 'Page number', body: '1' })!;
     const words = thing({ place: { element: folio, steps }, style: 'running' });
@@ -480,7 +481,10 @@ describe('everything about one thing', () => {
       { ...textOf(words), box: { name: 'number', nth: 0 } },
       told(
         {},
-        { path: 'styles/running', paths: Object.fromEntries(text.map((n) => [n, byBox(n)])) },
+        {
+          ...{ path: 'styles/running', boxes: { 'pages/text/boxes/number/style': text } },
+          paths: Object.fromEntries(text.map((n) => [n, byBox(n)])),
+        },
       ),
       page({ boxes: [number] }),
     );
@@ -491,14 +495,17 @@ describe('everything about one thing', () => {
       'All Header and footer',
     ]);
     // As the engine reads them: `whatever_is_said_of_a_text_in_a_box_holds_…` in `own_texts_tests.rs`.
-    const [, inIt, inBoxes, everywhere] = places(of);
+    const [here, inIt, inBoxes, everywhere] = places(of);
     const ofText = dials(of).filter(({ here, paths }) => here.length && paths);
     expect(ofText.length).toBeGreaterThan(50);
     for (const one of ofText) {
       const names = namesOf(SETTINGS[one.id]);
       expect(namesAt(one, inIt)).toEqual(names.map((name) => `styles/running/${name}`));
       expect(namesAt(one, inBoxes)).toEqual(namesAt(one, inIt));
-      expect(namesAt(one, everywhere)).toEqual(names.map(byBox));
+      expect(namesAt(one, everywhere)).toEqual(namesAt(one, inIt));
+      const goes = (place: Place) => boxesAt(one, place, names).map(({ path }) => path);
+      expect([goes(here), goes(inBoxes)]).toEqual([[], []]);
+      expect(goes(everywhere)).toEqual(names.map(byBox));
     }
   });
 

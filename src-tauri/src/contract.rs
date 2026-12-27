@@ -997,6 +997,7 @@ fn what_is_sent_is_what_the_interface_declares() {
         look: glaukopis_core::pages::said_of(&text_look),
         path: Some("styles/heading-1".into()),
         paths: [("size".into(), "pages/text/boxes/terms/style/size".into())].into(),
+        boxes: [("pages/text/boxes/terms/style".into(), vec!["size".into()])].into(),
         dots: Some(212.0),
         named: [("colour".into(), "@accent".into())].into(),
         words: Some("Owls 00".into()),

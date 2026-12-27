@@ -42,6 +42,8 @@ const core = {
   things: null as MapThing[] | null,
   /** By which paths the design says more of a text than its style does, as where its element begins. */
   paths: {} as Record<string, string>,
+  /** The boxes with such a text in them, with what each says of all text in it. */
+  boxes: undefined as Record<string, string[]> | undefined,
   /** The boxes that lie on it besides that of the text; and which of them have no room, by what they contain. */
   more: [] as MapBox[],
   /** What is said of how large some of them are and where they stand, by their names; of any other the same is told of each. */
@@ -162,6 +164,7 @@ vi.mock('$lib/api/pages', () => ({
         colour: '#000000',
       },
       paths: core.paths,
+      ...(core.boxes ? { boxes: core.boxes } : {}),
       path: `styles/${asked.style}`,
       ...(asked.to ? { words: `${asked.at} to ${asked.to}` } : {}),
     };
@@ -308,6 +311,7 @@ beforeEach(() => {
     laid: undefined,
     full: () => [],
     paths: {},
+    boxes: undefined,
   });
 });
 afterEach(() => {
@@ -454,6 +458,56 @@ describe('holding elsewhere', () => {
     expect(all()).toEqual({ everywhere: a });
     project.undo();
     expect(all()).toEqual({ part: a });
+  });
+});
+
+describe('a text in a box', () => {
+  /** Three headers, two of which say themselves how large their text is, the one that is taken among them. */
+  const headers = () => {
+    core.paths = { size: 'pages/text/boxes/head/style/size' };
+    core.boxes = {
+      'pages/text/boxes/head/style': ['align', 'size'],
+      'pages/opening/boxes/head/style': ['size'],
+      'pages/last/boxes/head/style': ['align'],
+    };
+  };
+  const goes = {
+    'pages/text/boxes/head/style/size': null,
+    'pages/opening/boxes/head/style/size': null,
+  };
+
+  it('what is said of all such texts holds in each, whatever its box said, until it is said no more', async () => {
+    const { project, take, paragraph, to, row, all, settled } = await setUp();
+    headers();
+    await take(paragraph);
+    to('All text');
+    row.ask(1);
+    // Larger than it is there, and not than such a text would be without the box.
+    expect(all()).toEqual({ everywhere: { 'styles/text/size': 10.5, ...goes } });
+    row.ask(1);
+    expect(all().everywhere).toMatchObject({ 'styles/text/size': 11 });
+    project.undo();
+    project.undo();
+    expect(all()).toEqual({});
+    row.fix(14);
+    await settled();
+    expect([row.said, all()]).toEqual([true, { everywhere: { 'styles/text/size': 14, ...goes } }]);
+    row.letGo();
+    expect([row.said, all()]).toEqual([false, {}]);
+  });
+
+  it('what was said of one goes along to all as it is seen', async () => {
+    const { take, paragraph, to, row, all, settled, project } = await setUp();
+    headers();
+    await take(paragraph);
+    to('Only here');
+    row.ask(1);
+    await settled();
+    expect(row.dial.value).toBe(10.5);
+    to('All text');
+    expect(all()).toEqual({ everywhere: { 'styles/text/size': 10.5, ...goes } });
+    project.undo();
+    expect(all().here).toMatchObject([{ said: { size: { by: 0.5 } } }]);
   });
 });
 

@@ -57,6 +57,9 @@ describe('what a document says otherwise than its design', () => {
         'uses/chapter/begins': 'right',
         'parts/chapter/named': false,
         'colours/red': '#a00',
+        'colours/ink': '#111',
+        // Let go of in a box, as it is said of all such texts.
+        'pages/text/boxes/head/style/size': null,
         single: true,
       }),
     ).toEqual([
@@ -65,7 +68,7 @@ describe('what a document says otherwise than its design', () => {
       'All notes: Position, Restart numbering in',
       'Box: Contains, Fit',
       'Chapter: Begins, Name shown',
-      'Colours: red',
+      'Colours: red, Dark',
       'The whole document: Single pages',
     ]);
   });

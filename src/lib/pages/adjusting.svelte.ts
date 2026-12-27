@@ -42,6 +42,7 @@ import {
   canLess,
   firstPlace,
   fixed,
+  inBoxes,
   isChosen,
   isFixed,
   isOfDesign,
@@ -457,8 +458,11 @@ export class Adjusting {
       const taken = this.#takenBox();
       return { said: taken ? saidOf(this.#project, this.#at, taken, names) : {} };
     }
-    if (isOfDesign(dial, place))
-      return { said: only(designSaidIn(this.#project, this.#at, this.#keeps(place)), names) };
+    if (isOfDesign(dial, place)) {
+      // What the boxes of such texts said, and are to say no more, is said of them all with it.
+      const all = [...names, ...inBoxes(dial, place, names).map(({ path }) => path)];
+      return { said: only(designSaidIn(this.#project, this.#at, this.#keeps(place)), all) };
+    }
     if (dial.printed) {
       const printed = this.#project.node(dial.printed)?.printed ?? null;
       return printed === null ? NOTHING : { said: { [names[0]]: printed } };
@@ -861,6 +865,9 @@ export class Adjusting {
     if (!namesAt(dial, to).length) return null;
     if (value !== undefined) return fixed(dial, to, value);
     if (!by) return null;
+    // Seen as it was asked for already, and let go of in the box that had it otherwise.
+    if (dial.byBox && dial.of !== 'spaces' && to.at === 'everywhere')
+      return fixed(dial, to, dial.value);
     if (dial.of !== 'spaces' || to.at !== 'here') return asked(dial, to, before, by);
     // Asked of the line as it was before anything was said.
     return line
@@ -1485,8 +1492,11 @@ export class Adjusting {
     );
     if (ofDesign.length) {
       const changes: Record<string, unknown> = {};
-      for (const say of ofDesign)
-        for (const name of namesOf(say)) changes[name] = say.saying.said[name];
+      for (const say of ofDesign) {
+        const { said } = say.saying;
+        for (const name of namesOf(say)) changes[name] = said[name];
+        Object.assign(changes, this.#letGoInBoxes(place, say));
+      }
       sayDesignIn(project, this.#at, this.#fromHere(place, changes), this.#keeps(place));
     }
     for (const { dial, saying } of all)
@@ -1503,6 +1513,24 @@ export class Adjusting {
       const other: Target = { on: 'paragraph', element, from: { steps, at: 0 } };
       this.#writeAt(other, this.#madeAt(other, this.#now?.map), adjusts, adjusts.flatMap(namesOf));
     }
+  }
+
+  /**
+   * What the boxes say of all texts of a style is let go of where it is said of that, so that it holds in them all; and
+   * where it is said no more they say it again, as the document type has it.
+   */
+  #letGoInBoxes(place: Place, { dial, saying }: Say): Record<string, unknown> {
+    const names = withParts(namesAt(dial, place));
+    const boxes = inBoxes(dial, place, names);
+    if (!boxes.length) return {};
+    const was = designSaidIn(this.#project, this.#at);
+    const isSaidOfAll = names.some((name) => saying.said[name] !== undefined);
+    return Object.fromEntries(
+      boxes.flatMap(({ path, says }) => {
+        const goes = isSaidOfAll && (says || was[path] === null);
+        return goes || path in was ? [[path, goes ? null : undefined]] : [];
+      }),
+    );
   }
 
   /** The names that a dial is written by at a place: what says a length as a part of what it would be goes with it where it is fixed or let go of. */

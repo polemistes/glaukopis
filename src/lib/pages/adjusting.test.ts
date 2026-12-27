@@ -146,17 +146,16 @@ describe('a length that is written', () => {
 });
 
 describe('what can be adjusted', () => {
-  it('of a text is each by its path in the design, or nearer, by the box that it stands in', () => {
+  it('of a text is each by its path in the design, also where the box that it stands in says it', () => {
     const [size, spacing] = ['size', 'lineSpacing'].map((id) => dialOf(onPage(textOf()), id)!);
     expect([size.value, size.paths]).toEqual([10.5, ['styles/text/size']]);
     expect([spacing.value, spacing.paths]).toEqual([14, ['styles/text/lineSpacing']]);
     const nearer = { ...told, paths: { size: 'pages/text/boxes/side/style/size' } };
     const boxed = dialOf(onPage(textOf(), page(), nearer), 'size')!;
-    expect(boxed.paths).toEqual(['pages/text/boxes/side/style/size']);
-    // Within an element it is said of the style of the text, which holds over what the box says.
-    const at = (at: Place['at']) => namesAt(boxed, { at, element: tides, name: '' });
-    expect(at('within')).toEqual(['styles/text/size']);
-    expect(at('everywhere')).toEqual(['pages/text/boxes/side/style/size']);
+    const at = (at: Place['at']) => namesAt(boxed, { at, element: tides, name: '', of: undefined });
+    expect([at('within'), at('everywhere')]).toEqual([['styles/text/size'], ['styles/text/size']]);
+    // After something of another kind it would do nothing, since what the box says holds over that.
+    expect([at('after'), boxed.byBox]).toEqual([[], true]);
     const by = { ...told, paths: { size: 'styles/text-after-quote/size' } };
     const after = dialOf(onPage(textOf(), page(), by), 'size')!;
     expect(namesAt(after, { at: 'within', element: tides, name: '' })).toEqual(after.paths);

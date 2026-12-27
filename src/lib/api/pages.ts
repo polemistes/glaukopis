@@ -889,6 +889,12 @@ export interface AllTold {
   path?: string;
   /** The settings that are said elsewhere, nearer than that, each by its whole path: by the box the text stands in. */
   paths?: Record<string, string>;
+  /**
+   * Of a text in a box, and of a style that nothing of the running text is of: the boxes with such text in them, each
+   * by the path of what the design says there of all text in it, `pages/text/boxes/number/style`, with the settings
+   * that it says.
+   */
+  boxes?: Record<string, string[]>;
   /** The settings that the design says by the name of one of its colours or fonts, `@accent`, where `look` has what that is. */
   named?: Record<string, string>;
   /**

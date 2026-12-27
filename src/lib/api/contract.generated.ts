@@ -8582,6 +8582,11 @@ export const textLook: pages.TextLook = {
 
 export const lookTold: pages.LookTold = {
   "after": "styles/text-after-quote",
+  "boxes": {
+    "pages/text/boxes/terms/style": [
+      "size"
+    ]
+  },
   "division": "Chapter",
   "dots": 212.0,
   "idle": [
@@ -8739,6 +8744,11 @@ export const lookTold: pages.LookTold = {
 
 export const lookLeading: pages.LookTold = {
   "after": "styles/text-after-quote",
+  "boxes": {
+    "pages/text/boxes/terms/style": [
+      "size"
+    ]
+  },
   "division": "Chapter",
   "dots": 212.0,
   "idle": [
