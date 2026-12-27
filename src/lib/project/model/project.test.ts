@@ -426,6 +426,8 @@ describe('working across the trees of the project', () => {
     p.cite(clone, ['nagy']);
     p.addFigure(clone, { hash: 'a'.repeat(64), extension: 'png', name: 'Achilles' });
     expect(p.buildBranch(clone, 'A letter', [], () => {})).toBeNull();
+    // Nor does it begin with the text that the label it is given begins with.
+    p.setKind([clone], p.createKind({ name: 'Character', colour: 'rose', template: 'Who?' })!);
     expect(p.node(clone)!.empty).toBe(true);
     expect(p.tree().children.get(clone) ?? []).toEqual([]);
     // It can still be made a clone of another.
