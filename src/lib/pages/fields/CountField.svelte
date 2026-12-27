@@ -10,6 +10,8 @@
     onchange: (value: number | null) => void;
     least?: number;
     most?: number;
+    /** How many less and more go by: the pages of a book by the two of a leaf. */
+    step?: number;
     /** How it is told, with what it is a number of: `5 letters`. */
     told?: (value: number) => string;
     /** The word for nought. */
@@ -29,6 +31,7 @@
     onchange,
     least = 0,
     most = Infinity,
+    step = 1,
     told = (n) => numberTold(n),
     zero,
     none,
@@ -58,7 +61,7 @@
     return true;
   }
   function onstep(way: -1 | 1) {
-    say(Math.min(most, Math.max(least, now === null ? (from ?? least) : now + way)));
+    say(Math.min(most, Math.max(least, now === null ? (from ?? least) : now + way * step)));
   }
 </script>
 

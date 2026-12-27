@@ -41,3 +41,14 @@ describe('a setting that is a few words', () => {
     expect(fix).toHaveBeenCalledTimes(2);
   });
 });
+
+describe('a setting that is a whole number', () => {
+  it('goes by its own step, the pages of a book by the two of a leaf', () => {
+    const fix = vi.fn(() => true);
+    const adjusting = { fix, stands: () => ({ said: false, fixed: false, canFix: false }) };
+    const dial = { id: 'spinePages', name: 'Pages', of: 'count', value: 200, step: 2, least: 0 };
+    show(Row, { adjusting, dial });
+    document.querySelector<HTMLButtonElement>('[data-more]')!.click();
+    expect(fix).toHaveBeenLastCalledWith(202, expect.anything());
+  });
+});

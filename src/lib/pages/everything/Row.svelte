@@ -247,6 +247,7 @@
         value={dial.value as number | null}
         least={dial.least ?? -Infinity}
         most={dial.most}
+        step={dial.step}
         zero={dial.zero}
         none={dial.none}
         told={dial.of === 'degrees'
