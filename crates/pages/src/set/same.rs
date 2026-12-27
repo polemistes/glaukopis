@@ -115,10 +115,9 @@ impl Same {
         for outline in self.away.iter() {
             format!("{outline:?}").hash(h);
         }
-        let Some(carried) = carried_as(&flow.read, &self.id, &self.of) else { return };
-        for (n, item) in flow.read.items.iter().enumerate().filter(|(_, item)| item.lane == Lane::Box(carried)) {
+        for n in self.items(flow) {
             flow.keys[n].hash(h);
-            each_text(item, &mut |text| {
+            each_text(&flow.read.items[n], &mut |text| {
                 for field in &text.ready.fields {
                     (&field.range, field.with_words(running.says(flow, &field.of, ""))).hash(h);
                 }
@@ -133,11 +132,13 @@ impl Same {
         items.next().is_some_and(is_one) && items.next().is_none()
     }
 
-    /// The numbers of its things in the row, where it is there.
+    /// The numbers of its things in the row, where it is there. Every page that has it asks for them at every change:
+    /// so they are gone through from the first of them on, and nothing else of the document is.
     pub fn items<'a>(&self, flow: &'a Flow) -> impl Iterator<Item = usize> + 'a {
-        let lane = carried_as(&flow.read, &self.id, &self.of).map(Lane::Box);
-        let items = flow.read.items.iter().enumerate();
-        items.filter(move |(_, item)| Some(item.lane) == lane).map(|(n, _)| n)
+        let of = carried_as(&flow.read, &self.id, &self.of);
+        let first = of.and_then(|of| flow.rows.carried(of));
+        let all = std::iter::successors(first, |&n| flow.rows.after(n));
+        all.take_while(move |&n| of.is_some_and(|of| flow.read.items[n].lane == Lane::Box(of)))
     }
 }
 
