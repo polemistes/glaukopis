@@ -298,8 +298,8 @@ export interface EditorHooks {
    * is; or, with `at`, in place of the words that stand there.
    */
   point?: (view: EditorView, at?: number) => void;
-  /** Whether words in another text of the same holder are the target with this id. */
-  targetElsewhere?: (id: string) => boolean;
+  /** Whether something that is pointed to by this id, an image or words that are a target, stands in another text of the same holder. */
+  isElsewhere?: (id: string) => boolean;
   /** The element whose text the editor holds, by which what stands in it is numbered. */
   element?: string;
   /**

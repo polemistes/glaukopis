@@ -24,7 +24,7 @@ function editor(...blocks: Node[]): EditorView {
   const plugins = bodyPlugins(bodySchema, {
     undo: () => {},
     redo: () => {},
-    targetElsewhere: (id) => others.includes(id),
+    isElsewhere: (id) => others.includes(id),
   });
   view = new EditorView(document.body.appendChild(document.createElement('div')), {
     state: EditorState.create({ doc: bodySchema.node('doc', null, blocks), plugins }),

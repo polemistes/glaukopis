@@ -26,10 +26,11 @@ import {
   type EditorState,
   type Transaction,
 } from 'prosemirror-state';
-import { Mapping } from 'prosemirror-transform';
+import { Mapping, ReplaceAroundStep, ReplaceStep } from 'prosemirror-transform';
 import { ySyncPluginKey } from 'y-prosemirror';
 import { rows } from '$lib/figures/placing';
 import { tablePlugins } from '$lib/tables/plugins';
+import { THINGS } from '$lib/project/model/things-said';
 import { newId } from '$lib/util/id';
 import { keyWent, OPEN } from './base/ui.svelte';
 import { Decoration, DecorationSet, type EditorView } from 'prosemirror-view';
@@ -68,6 +69,7 @@ import {
   selectAfter,
   selectBefore,
 } from './base/captions';
+import { changedRanges } from './base/changes';
 import { fieldMarks, FIELD, fieldsIn } from './base/field-marks';
 import { targetCopies } from './base/targets';
 import { toggleGround } from './ground';
@@ -98,42 +100,80 @@ function idsIn(doc: ProseNode): Map<string, number[]> {
   return out;
 }
 
+/** The ids of what a change put into the text that is pointed to: told by its steps, so that a letter typed costs nothing. */
+function putIn(transactions: readonly Transaction[]): Set<string> {
+  const out = new Set<string>();
+  for (const tr of transactions) {
+    if (tr.getMeta(ySyncPluginKey)) continue;
+    for (const step of tr.steps)
+      if (step instanceof ReplaceStep || step instanceof ReplaceAroundStep)
+        step.slice.content.descendants(({ type, attrs }) => {
+          if (attrs.id && (type.name === FIELD || THINGS.includes(type.name)))
+            out.add(String(attrs.id));
+        });
+  }
+  return out;
+}
+
+/** The cross-references that a change put into the text, or changed. */
+function pointersIn(transactions: readonly Transaction[], doc: ProseNode): Map<number, ProseNode> {
+  const out = new Map<number, ProseNode>();
+  for (const [from, to] of changedRanges(transactions))
+    doc.nodesBetween(from, Math.min(to, doc.content.size), (node, pos) => {
+      if (node.type.name === 'crossref') out.set(pos, node);
+    });
+  return out;
+}
+
 /**
  * A figure, a table or an equation is pointed to by its id, and what was said of
  * it on the pages goes with it by that (`editor/things-moved.ts`). One that has
- * none, or has that of another in the same text, as when it was copied, is given
+ * none, or has that of another in this text or in another (`elsewhere`), as when it was copied, is given
  * one of its own: of two, the one that was not there before, wherever it was put.
- * So is a count that has that of another; one that nothing points to has none.
+ * So is a count that has that of another; one that nothing points to has none. A cross-reference that was
+ * copied with one of them points to the copy (`project/model/changing/copied.ts` does the same for elements).
  * What others have written is left to them.
  */
-function ids(): Plugin {
+function ids(elsewhere: (id: string) => boolean): Plugin {
   return new Plugin({
     appendTransaction(transactions, before, state) {
       if (!transactions.some((tr) => tr.docChanged && !tr.getMeta(ySyncPluginKey))) return null;
-      let tr: Transaction | null = null;
-      const given = (pos: number) => {
-        tr ??= state.tr;
+      const tr = state.tr;
+      let pointers: Map<number, ProseNode> | null = null;
+      const given = (pos: number, had = '') => {
         const node = state.doc.nodeAt(pos)!;
-        // A copy of a count is another, which nothing points to yet.
-        const id = node.type.name === FIELD ? null : newId();
+        if (had) pointers ??= pointersIn(transactions, state.doc);
+        const pointing = [...(pointers ?? [])].filter(([, one]) => had && one.attrs.target === had);
+        // A copy of a count is another, which nothing points to but what was copied with it.
+        const id = node.type.name === FIELD && !pointing.length ? null : newId();
         tr.setNodeMarkup(pos, undefined, { ...node.attrs, id }, node.marks);
+        for (const [at, { attrs, marks }] of pointing) {
+          tr.setNodeMarkup(at, undefined, { ...attrs, target: id }, marks);
+          // Of two of one id that were put in, it is the first that they point to.
+          pointers!.delete(at);
+        }
       };
       let was: Map<string, number[]> | null = null;
+      const put = putIn(transactions);
       for (const [id, all] of idsIn(state.doc)) {
         if (!id) {
-          all.forEach(given);
+          all.forEach((pos) => given(pos));
           continue;
         }
-        if (all.length < 2) continue;
-        // The text before is read only where two have the same id, which is seldom.
+        if (all.length < 2 && !put.has(id)) continue;
+        // The text before is read only where two have the same id or something was put in, which is seldom.
         was ??= idsIn(before.doc);
         const then = was.get(id)?.[0];
+        if (then === undefined && elsewhere(id)) {
+          all.forEach((pos) => given(pos, id));
+          continue;
+        }
         const mapping = new Mapping(transactions.flatMap((one) => one.mapping.maps));
         const now = then === undefined ? null : mapping.mapResult(then, 1);
         const kept = now && !now.deleted && all.includes(now.pos) ? now.pos : all[0];
-        all.filter((pos) => pos !== kept).forEach(given);
+        all.filter((pos) => pos !== kept).forEach((pos) => given(pos, id));
       }
-      return tr;
+      return tr.docChanged ? tr : null;
     },
   });
 }
@@ -444,6 +484,7 @@ export function bodyPlugins(schema: Schema, hooks: EditorHooks): Plugin[] {
     },
   });
 
+  const isElsewhere = (id: string) => hooks.isElsewhere?.(id) ?? false;
   return [
     noControls(),
     keysOfItsOwn(),
@@ -452,8 +493,8 @@ export function bodyPlugins(schema: Schema, hooks: EditorHooks): Plugin[] {
     inputRules({ rules: [...dashes, ...blockRules(schema)] }),
     kindKeys,
     cite,
-    ids(),
-    targetCopies((id) => hooks.targetElsewhere?.(id) ?? false),
+    ids(isElsewhere),
+    targetCopies(isElsewhere),
     // What a field says of its marks: see `base/field-marks.ts`.
     fieldMarks(),
     rows(),

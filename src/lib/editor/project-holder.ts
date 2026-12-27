@@ -62,9 +62,9 @@ function made(project: Project): TextHolder {
         project.passageKinds,
       ),
     topOf: (element) => topOf(project, element),
-    targetElsewhere: (element, id) => {
-      for (const node of project.nodes.values())
-        if (node.id !== element && node.targets.some((target) => target.id === id)) return true;
+    isElsewhere: (element, id) => {
+      for (const { id: other, set, targets } of project.nodes.values())
+        if (other !== element && [...set, ...targets].some((one) => one.id === id)) return true;
       return false;
     },
     threadsOf: (element) => project.threadsOf(element),

@@ -10,8 +10,10 @@ import { standBeside } from '$lib/figures/placing';
 import { writeBody } from '$lib/project/model/blocks';
 import type { Adjustment } from '$lib/project/model/changing/designs';
 import { Project } from '$lib/project/model/project.svelte';
-import type { Block, TableBlock } from '$lib/api/text';
+import type { Block, Inline, TableBlock } from '$lib/api/text';
+import { bodyFacts } from '$lib/project/model/text';
 import { PROJECT } from '$lib/project/model/types';
+import { holderOf } from './project-holder';
 import { forgetLeft, thingsMoved } from './things-moved';
 
 /** What was said on the pages of a table, an image and a formula, where the thing is moved (`things-moved.ts`). */
@@ -75,7 +77,11 @@ function project(blocks: Block[]): Project {
 /** The text of an element in an editor, as it is shown in the window. */
 function editor(p: Project, element = PROJECT): EditorView {
   const place = document.body.appendChild(document.createElement('div'));
-  const plugins = bodyPlugins(bodySchema, { undo: () => {}, redo: () => {} });
+  const plugins = bodyPlugins(bodySchema, {
+    undo: () => {},
+    redo: () => {},
+    isElsewhere: (id) => holderOf(p).isElsewhere!(element, id),
+  });
   const state = EditorState.create({
     schema: bodySchema,
     plugins: [ySyncPlugin(p.fragment(element, 'body')!), ...plugins, thingsMoved(p)],
@@ -384,5 +390,51 @@ describe('what was said of an image, its caption and a formula on the pages', ()
     await settled();
     expect(said(p)).toEqual([]);
     expect(said(q)).toEqual(saidAt(1, 3));
+  });
+});
+
+describe('an image, a table or a formula in the texts of two elements', () => {
+  const to = (target: string): Inline => ({ kind: 'crossref', target, form: 'full' });
+  const line = (name: string, ...content: Inline[]): Block => ({
+    kind: 'paragraph',
+    name,
+    indent: 0,
+    content,
+  });
+  const facts = (p: Project, element = PROJECT) => bodyFacts(p.blocksOf(element));
+  const ids = (p: Project, element = PROJECT) => facts(p, element).set.map((one) => one.id);
+
+  it('has an id of its own in each where it is copied, and what is copied with it points to the copy', () => {
+    const count: Inline = { kind: 'field', says: 'count', id: 'c' };
+    const p = project([
+      line('text', to('f'), to('c'), to('e')),
+      figure,
+      line('caption', count),
+      para('Last'),
+      equation,
+    ]);
+    const other = p.addChild(PROJECT, { title: 'Chapter' })!;
+    const [a, b] = [editor(p), editor(p, other)];
+    a.dispatch(a.state.tr.setSelection(TextSelection.create(a.state.doc, 1, block(a, 4) - 1)));
+    const html = a.serializeForClipboard(a.state.selection.content()).dom.innerHTML;
+    paste(b, html);
+    const [image, number] = ids(p, other);
+    expect(ids(p, other)).toHaveLength(2);
+    expect(new Set(['f', 'c', '', image, number]).size).toBe(5);
+    // The formula was not copied with them.
+    expect(facts(p, other).pointed).toEqual([image, number, 'e']);
+    // So it is in the same text, too.
+    paste(a, html);
+    expect(new Set([...ids(p), image, number]).size).toBe(7);
+    expect(ids(p).slice(0, 3)).toEqual(['f', 'c', 'e']);
+    expect(facts(p).pointed).toEqual(['f', 'c', 'e', ...ids(p).slice(3)]);
+  });
+
+  it('keeps its id where it is cut and put into the other', () => {
+    const p = project([para('One'), figure, caption]);
+    const other = p.addChild(PROJECT, { title: 'Chapter' })!;
+    const [a, b] = [editor(p), editor(p, other)];
+    paste(b, copy(a, 'figure', true));
+    expect([ids(p), ids(p, other)]).toEqual([[], ['f']]);
   });
 });
