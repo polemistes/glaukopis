@@ -1,8 +1,8 @@
 /**
  * Names of files on the page: a title made into a name a file may have on
  * every system the application runs on, for the names a save dialog
- * proposes, and the ending of a file's name, by which a file is taken for
- * a document, a table, a picture or a PDF. The rule of the first is the
+ * proposes; the ending of a file's name, by which a file is taken for
+ * a document, a table, a picture or a PDF; and the name without it. The rule of the first is the
  * core's `safe_file_name` (crates/base/src/fsutil.rs), kept here once for
  * the page, with what Windows refuses beyond its signs: the names of its
  * devices.
@@ -18,6 +18,12 @@ export function fileEnding(path: string): string {
   const name = path.slice(Math.max(path.lastIndexOf('/'), path.lastIndexOf('\\')) + 1);
   const dot = name.lastIndexOf('.');
   return dot > 0 ? name.slice(dot + 1).toLowerCase() : '';
+}
+
+/** The name of a file without its ending, and the whole of one that has none. */
+export function withoutEnding(name: string): string {
+  const dot = name.lastIndexOf('.');
+  return dot > 0 ? name.slice(0, dot) : name;
 }
 
 /** The longest name proposed, in characters and in bytes, as the core cuts it: an ending has room after it. */

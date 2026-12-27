@@ -16,7 +16,7 @@ import { t } from '$lib/i18n';
 import { nowIso } from '$lib/project/model/origins';
 import { notifyError } from '$lib/ui/toast.svelte';
 import { toBase64 } from '$lib/util/base64';
-import { fileEnding } from '$lib/util/file-name';
+import { fileEnding, withoutEnding } from '$lib/util/file-name';
 import { pastedFiles, pastedPage, pastedPaths } from '$lib/shell/paste';
 import {
   aboutOfFile,
@@ -141,8 +141,9 @@ async function sorted(taken: NotebookFile[]): Promise<Taken[]> {
  * change: a text file a text snippet of its words, which keeps how they
  * first read; an image an image snippet of what a figure shows of it, with
  * what the core read of it, timed by when it was taken where it says. Each
- * has the file as its source and lies in the box given, not looked at. The
- * rest is given back, for Files.
+ * has the file as its source, is called as it without its ending, and lies in
+ * the box given, not looked at. A picture that was pasted, and is no file, has
+ * no source, and is named by its time. The rest is given back, for Files.
  */
 function snippetsOfFiles(
   notebook: SnippetTree,
@@ -162,7 +163,12 @@ function snippetsOfFiles(
         return [];
       }
       const source = sourced(f.file);
-      const lying = { box, seen: false, sources: source ? [source] : [] };
+      const lying = {
+        box,
+        seen: false,
+        sources: source ? [source] : [],
+        name: source ? withoutEnding(f.file.file.name) : undefined,
+      };
       if (f.kind === 'text') {
         const words = plainLines(f.words);
         const id = notebook.addTextSnippet({

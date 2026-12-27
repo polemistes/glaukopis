@@ -3,7 +3,7 @@ import { isDocumentPath, isPlainTextPath } from '$lib/api/imported';
 import { isReadPath } from '$lib/api/ocr';
 import { isPicturePath } from '$lib/files/pictures.svelte';
 import { isTablePath } from '$lib/tables/ask';
-import { fileEnding, safeFileName } from './file-name';
+import { fileEnding, safeFileName, withoutEnding } from './file-name';
 
 describe('a name a file may have on every system', () => {
   it('makes the signs no system takes spaces, as the core does', () => {
@@ -50,6 +50,15 @@ describe('a name a file may have on every system', () => {
   it('cuts it to 240 bytes as well, since a file system takes 255 with the ending', () => {
     expect(safeFileName('क'.repeat(200), 'x')).toBe('क'.repeat(80));
     expect(safeFileName('𝔄'.repeat(200), 'x')).toBe('𝔄'.repeat(60));
+  });
+});
+
+describe('a name without its ending', () => {
+  it('is what stands before its last dot, and the whole where nothing else is left', () => {
+    expect(withoutEnding('Owl.txt')).toBe('Owl');
+    expect(withoutEnding('Iliad 1.5 (draft).md')).toBe('Iliad 1.5 (draft)');
+    expect(withoutEnding('README')).toBe('README');
+    expect(withoutEnding('.bashrc')).toBe('.bashrc');
   });
 });
 

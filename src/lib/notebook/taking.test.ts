@@ -123,9 +123,9 @@ describe('files taken in as snippets', () => {
     const [image, text] = ids.map((id) => nb.snippet(id)!);
     expect(image.kind).toBe('image');
     expect(image.image).toMatchObject({ hash: UPRIGHT, name: 'photo.jpg', extension: 'jpg' });
-    // Named and timed by when the photograph was taken, with what the core read of it.
+    // Named as the file, and timed by when the photograph was taken, with what the core read of it.
     expect(image.made).toBe(new Date('2025-06-02T14:03:22').toISOString());
-    expect(image.name).toBe(nameFor('2025-06-02T14:03:22'));
+    expect(image.name).toBe('photo');
     expect(image.about).toEqual({
       way: 'file',
       camera: { model: 'Pixel 9' },
@@ -144,6 +144,7 @@ describe('files taken in as snippets', () => {
     expect(image.sources).toEqual([source]);
     // The text file's words, as they first read.
     expect(text.kind).toBe('text');
+    expect(text.name).toBe('notes');
     expect(text.first).toBe('First line\nSecond');
     expect(checked(nb, text.id).content.content.map((p) => p.textContent)).toEqual([
       'First line',
@@ -290,9 +291,12 @@ describe('a paste outside any text', () => {
     expect(nb.stacks.size).toBe(0);
     const first = nb.snippet(id!)!;
     expect(first.image!.hash).toBe(UPRIGHT);
+    expect(first.name).toBe('photo');
     expect(first.about.way).toBe('pasted');
     const other = nb.list.find((s) => s.id !== id)!;
     expect(other.image!.hash).toBe(PASTED);
+    // Copied out of a page or a program, it is no file, and is named by its time.
+    expect(other.name).toBe(nameFor(other.made));
     expect(other.about).toEqual({ way: 'pasted', pixels: { width: 800, height: 600 } });
     expect(other.sources).toEqual([]);
     expect(nb.files.get(PASTED)!.source).toBeNull();

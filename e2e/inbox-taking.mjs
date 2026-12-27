@@ -266,9 +266,7 @@ try {
   for (const id of added) tops.push({ ...(await app.readDocument(id))[0], document: id });
   const owl = tops.find((e) => e.words.includes(OWL));
   const rings = tops.find((e) => e !== owl);
-  // A thing that comes without a name of its own is named by the time it came.
-  const TIME = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}/;
-  check('the document of the text file holds its words, and is named by the time it came', !!owl && owl.words.includes('It hunts alone.') && TIME.test(inLetters.find((d) => d.id === owl.document)?.name ?? ''), JSON.stringify([inLetters, tops.map((e) => e.words)]));
+  check('the document of the text file holds its words, and is called as the file', !!owl && owl.words.includes('It hunts alone.') && inLetters.find((d) => d.id === owl.document)?.name === 'Owl', JSON.stringify([inLetters, tops.map((e) => e.words)]));
   check('with the file as its source, and it came as a file', owl?.sources.length === 1 && owl.sources[0]?.sort === 'file' && owl.sources[0].name === 'Owl.txt' && owl.about?.way === 'file', JSON.stringify([owl?.sources, owl?.about]));
   const files = (await invoke('files_list')).files;
   const ringsFile = files.find((f) => f.hash === rings?.pictures[0]);

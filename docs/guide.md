@@ -4707,8 +4707,8 @@ Inbox and of each folder in it, chooses it, and its row says **Receives**.
 A thing that comes as one piece, a text or an image, is a document of that
 piece; a thing of several pieces, a page of the web whole or a note of text
 and images, is a document with an element for each piece under its top,
-in their order. A document is named by the name the thing came with, else
-by the time it came (see *The settings of the Inbox*). What is known of
+in their order. A document is named by the name the thing came with, a file's
+without its ending, else by the time it came (see *The settings of the Inbox*). What is known of
 where it came from is kept with its elements, and shown by **Where it came
 from…** (see *Where an element came from*). **Show**, in the message that
 says what was taken in, opens the document as its text. A message also says
