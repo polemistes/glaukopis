@@ -2,8 +2,10 @@
  * Pages printed through the window's own page. The pictures of
  * the pages are laid into the page in a container that the screen never
  * shows, and a style for print shows that container alone, each page one
- * sheet of its size with no margins; the system's dialog prints it, and the
- * container leaves the page when the printing is over. Since the page has no
+ * sheet with no margins; the system's dialog prints it, and the
+ * container leaves the page when the printing is over. A printing has one
+ * paper, of the size of the first page: a larger page is made smaller to
+ * be on it whole. Since the page has no
  * margins, no browser has room to write a title or a date on it.
  */
 

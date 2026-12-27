@@ -99,7 +99,7 @@ async function printDrawn(
 
 /**
  * The pages that were made for `key`, printed through the system's dialog,
- * each on paper of its size. With `toFile`, to a PDF there with no dialog,
+ * all on paper of the size of the first (`files/print-pages.ts`). With `toFile`, to a PDF there with no dialog,
  * for the e2e scripts. Fails with what failed.
  */
 export async function printMadePages(
