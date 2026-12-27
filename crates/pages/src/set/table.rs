@@ -199,6 +199,9 @@ pub struct Set {
     lines: Vec<Vec<At>>,
     /// How high each row is, with nothing of it divided.
     high: Vec<f64>,
+    /// How high each row at its head is where that stands again: without the rows under it, also where a heading goes on
+    /// under them, which then has room for all that is in it at the head.
+    head: Vec<f64>,
     /// How far down in each row what ends in it goes.
     content: Vec<f64>,
     /// The rows that stand together, and the heights under their top at which some line of them ends.
@@ -260,7 +263,7 @@ impl Grid {
     /// said and it is no higher than some lines: in narrow columns it might
     /// else leave no room for what it is the head of.
     fn says_head_again(&self, set: &Set) -> bool {
-        self.ruled.head_again && set.high[..self.heads].iter().sum::<f64>() <= HEAD_AGAIN * self.empty.max(1.0)
+        self.ruled.head_again && set.head.iter().sum::<f64>() <= HEAD_AGAIN * self.empty.max(1.0)
     }
 
     /// Takes the cells of a table, of which what is in them is measured already.
@@ -520,6 +523,8 @@ impl Flow {
         for (row, by) in grid.ruled.higher.iter().filter(|of| of.0 < grid.rows) {
             high[*row] += by.max(0.0);
         }
+        let goes_on = |n: usize| grid.cells[n].rows.end > grid.heads;
+        let head = heights(grid, 0..grid.heads, &|n| if goes_on(n) { needs(n) } else { 0.0 }, &|row| high[row]);
         let mut content: Vec<f64> = vec![0.0; grid.rows];
         for (n, cell) in grid.cells.iter().enumerate() {
             let last = cell.rows.end - 1;
@@ -547,7 +552,7 @@ impl Flow {
             groups.push((row..end, ends));
             row = end;
         }
-        let set = Arc::new(Set { width: at[at.len() - 1], at, lines, high, content, groups });
+        let set = Arc::new(Set { width: at[at.len() - 1], at, lines, high, head, content, groups });
         let mut known = known();
         if known.len() >= 8 {
             known.drain(..4);
@@ -565,7 +570,7 @@ impl Flow {
             return whole;
         }
         let most = width.most - about(whole.width);
-        let heads: f64 = whole.high[..grid.heads].iter().sum();
+        let heads: f64 = whole.head.iter().sum();
         let is_high = |(cell, lines): (&Cell, &Vec<At>)| {
             let [over, under, ..] = grid.room(cell);
             lines.iter().any(|line| is_image(line) && line.foot - line.top + over + under + heads > most + 0.01)
@@ -635,7 +640,7 @@ impl Flow {
         let begins = from == Cut::default();
         let mut high = over;
         if !begins && grid.says_head_again(set) && from.row >= grid.heads {
-            high += set.high[..grid.heads].iter().sum::<f64>();
+            high += set.head.iter().sum::<f64>();
         }
         // The rows that are no head, of those that stand whole in this part.
         let mut rows = 0;
@@ -690,7 +695,15 @@ impl Flow {
         let item = of.item();
         let mut stacks: Vec<Stack> = Vec::new();
         if from != Cut::default() && grid.says_head_again(set) && from.row >= grid.heads && grid.heads > 0 {
-            let whole = |n: usize| Stack { again: true, ..stack(grid, set, n, 0, set.groups[n].1.len() + 1) };
+            let whole = |n: usize| {
+                let mut out = Stack { again: true, ..Stack::default() };
+                let head = set.head.iter().enumerate().filter(|(row, _)| set.groups[n].0.contains(row));
+                for (row, &high) in head {
+                    out.rows.push((row, out.high, high));
+                    out.high += high;
+                }
+                out
+            };
             stacks.extend((0..=set.group(grid.heads - 1)).map(whole));
         }
         for n in set.group(from.row)..set.groups.len() {
@@ -738,7 +751,7 @@ impl Flow {
                     // What goes on from a box to the next is open there.
                     let (above, under) = stack.between.unwrap_or((f64::NEG_INFINITY, f64::INFINITY));
                     let begins = cell.rows.start >= first && above == f64::NEG_INFINITY;
-                    let ends = cell.rows.end <= last + 1 && under == f64::INFINITY;
+                    let ends = (cell.rows.end <= last + 1 || stack.again) && under == f64::INFINITY;
                     let panel = |room: Rect, look: &Arc<Look>| {
                         let Rect { x, y, width, height } = room;
                         Put { of, x, y, what: Stands::Panel { width, height, look: look.clone(), begins, ends } }

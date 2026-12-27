@@ -103,6 +103,32 @@ fn a_table_that_is_higher_than_a_page_is_divided_between_its_rows_with_its_head_
     }
 }
 
+#[test]
+fn a_heading_over_two_rows_takes_no_other_cell_along_where_the_head_stands_again() {
+    let mut long = table(60, 3, |r, c| vec![text(&format!("{r}.{c} {}", words(1 + (r * c) % 9, r + c)))]);
+    long.rows[0][0].rowspan = 2;
+    long.rows[1].remove(0);
+    // One that has more lines than the headings beside it stands whole each time.
+    for more in [0, 14] {
+        let mut long = long.clone();
+        long.rows[0][0].content.push(para(vec![text(&words(1 + more, 3))]));
+        let (flow, pages) = made(&of(vec![prose(60, 1), shown(long), prose(80, 2)]), &design(json!({})));
+        let on: Vec<&Page> = pages.iter().filter(|page| !tables(page).is_empty()).collect();
+        assert!(on.len() > 3, "{}", on.len());
+        let cells = |start: &str| {
+            let said = on.iter().map(|page| say_page(&flow, page));
+            said.map(|said| said.iter().filter(|cell| cell.starts_with(start)).count()).collect::<Vec<_>>()
+        };
+        let every = vec![1; on.len()];
+        assert_eq!((cells("0.0"), cells("0.1")), (every.clone(), every));
+        assert_eq!(cells("1.1").iter().sum::<usize>(), 1, "{:?}", cells("1.1"));
+        for page in &on[1..] {
+            let (top, foot, _) = tables(page)[0];
+            assert!(top > -0.01 && foot < 360.01, "from {top} to {foot} on {}", page.number);
+        }
+    }
+}
+
 /// The first lines of the paragraphs in cells on a page, in the order they are put.
 fn say_page(flow: &Flow, page: &Page) -> Vec<String> {
     let mut out = Vec::new();
