@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
 import { addChronology } from './chronology';
-import { allOn, timelineOf } from './lanes';
+import { allOn, axisOf, timelineOf } from './lanes';
 import { describeWhen, solve, type When } from '$lib/project/model/solve';
 import {
   precisionOf,
@@ -417,6 +417,21 @@ describe('where elements stand in time', () => {
     const herodotus = p.addChild(p.node(sourcesLane.waiting[1].id)!.id, { title: 'Histories' })!;
     const again = timelineOf(p, root, () => null, true).lanes[2];
     expect(again.waiting.find((w) => w.id === herodotus)!.path).toEqual(['Thucydides']);
+  });
+
+  it('has the axis and the name of the unit of the nearest over it that says so, where it says nothing', () => {
+    const { p, root } = cities();
+    p.setTimeline(PROJECT, { axis: 'units', unit: 'Day' });
+    const landing = p.addChild(root, { title: 'The landing' })!;
+    p.setWhen(landing, { start: { at: 'Day 3' } });
+    const [lane] = timelineOf(p, root, () => null).lanes;
+    expect([lane.own!.from, lane.own!.problem]).toEqual([3, null]);
+    expect(axisOf(p, root)).toEqual({ axis: 'units', unit: 'Day' });
+    p.setTimeline(root, { unit: 'Watch' });
+    expect(axisOf(p, root)).toEqual({ axis: 'units', unit: 'Watch' });
+    p.setTimeline(root, { axis: 'dates' });
+    expect(timelineOf(p, root, () => null).axis).toBe('dates');
+    expect(timelineOf(p, PROJECT, () => null).axis).toBe('units');
   });
 
   it('forgets a chosen lane whose element is deleted, and the choice when none is left', () => {

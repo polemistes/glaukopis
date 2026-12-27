@@ -14,7 +14,8 @@
   import Select from '$lib/ui/Select.svelte';
   import TextField from '$lib/ui/TextField.svelte';
   import type { Bound, When } from '$lib/project/model/solve';
-  import { isTime, readDuration, type Axis } from '$lib/project/model/time';
+  import { isTime, readDuration } from '$lib/project/model/time';
+  import { axisOf } from './lanes';
 
   interface Props {
     project: Project;
@@ -34,13 +35,7 @@
   /** The element whose timeline the placement is seen on. */
   const scope = $derived(at ?? PROJECT);
   /** The axis of that timeline: as the element in view says it, or inherits it from one over it. */
-  const axis = $derived.by((): Axis => {
-    for (const over of project.pathTo(scope).reverse()) {
-      const said = project.node(over)?.timeline.axis;
-      if (said) return said;
-    }
-    return 'dates';
-  });
+  const axis = $derived(axisOf(project, scope).axis);
 
   /** How an end is said. */
   type How = 'at' | 'after' | 'before' | 'between' | 'during';

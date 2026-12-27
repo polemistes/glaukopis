@@ -39,7 +39,7 @@
   import IconButton from '$lib/ui/IconButton.svelte';
   import { openContextMenu } from '$lib/ui/menu.svelte';
   import { tooltip } from '$lib/ui/tooltip';
-  import { allOn, timelineOf, type Event, type Waiting } from './lanes';
+  import { allOn, axisOf, timelineOf, type Event, type Waiting } from './lanes';
   import LanesDialog from './LanesDialog.svelte';
   import { describeWhen, type Placed, type When } from '$lib/project/model/solve';
   import {
@@ -80,7 +80,7 @@
   let showWithout = $state(false);
   const timeline = $derived(timelineOf(project, at, colourOf, showWithout));
   const settings = $derived(project.node(at)?.timeline ?? {});
-  const unit = $derived(settings.unit?.trim() || '');
+  const unit = $derived(axisOf(project, at).unit);
 
   // ---- the scale: pixels for each unit of time, and where the left edge is ----
 

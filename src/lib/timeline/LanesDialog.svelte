@@ -14,6 +14,7 @@
   import Segmented from '$lib/ui/Segmented.svelte';
   import TextField from '$lib/ui/TextField.svelte';
   import { kindColour } from '$lib/project/model/kinds';
+  import { axisOf } from './lanes';
 
   interface Props {
     project: Project;
@@ -25,6 +26,8 @@
   let { project, at, onclose }: Props = $props();
 
   const settings = $derived(project.node(at)?.timeline ?? {});
+  /** The axis and its unit as they are: those of the element in view, or of one over it. */
+  const axis = $derived(axisOf(project, at));
   const tree = $derived(project.tree(at));
   /** The branches that can be lanes: the children of the element in view, and theirs. */
   const branches = $derived.by(() => {
@@ -63,9 +66,10 @@
     project.setTimeline(at, { lanes: next });
   }
 
-  let unit = $state(untrack(() => settings.unit ?? ''));
+  let unit = $state(untrack(() => axis.unit));
   function keepUnit() {
-    if ((settings.unit ?? '') !== unit.trim()) project.setTimeline(at, { unit: unit.trim() });
+    if (axis.unit !== unit.trim()) project.setTimeline(at, { unit: unit.trim() });
+    unit = axis.unit;
   }
 </script>
 
@@ -74,7 +78,7 @@
     <section>
       <h3>{t('timeline-axis')}</h3>
       <Segmented
-        value={settings.axis ?? 'dates'}
+        value={axis.axis}
         label={t('timeline-axis')}
         size="sm"
         options={[
@@ -83,7 +87,7 @@
         ]}
         onchange={(axis) => project.setTimeline(at, { axis })}
       />
-      {#if settings.axis === 'units'}
+      {#if axis.axis === 'units'}
         <div class="unit">
           <TextField
             bind:value={unit}

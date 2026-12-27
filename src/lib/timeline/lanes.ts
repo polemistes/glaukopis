@@ -98,6 +98,22 @@ function branchOf(project: Project, id: string, seen = new Set<string>()): strin
 }
 
 /**
+ * The axis of the timeline of an element, and what a unit of it is called:
+ * each as the element says it, or else the nearest over it that does. Where
+ * none does, the axis is of dates.
+ */
+export function axisOf(project: Project, at: string): { axis: Axis; unit: string } {
+  const said = project
+    .pathTo(at)
+    .reverse()
+    .map((id) => project.node(id)?.timeline ?? {});
+  return {
+    axis: said.find((one) => one.axis)?.axis ?? 'dates',
+    unit: said.find((one) => one.unit?.trim())?.unit?.trim() ?? '',
+  };
+}
+
+/**
  * The element in view as a timeline. With `withWaiting`, the lanes in
  * which only elements that say nothing of their time stand are kept as
  * well, so that those elements have a place to be put from.
@@ -109,7 +125,7 @@ export function timelineOf(
   withWaiting = false,
 ): Timeline {
   const settings = project.node(at)?.timeline ?? {};
-  const axis: Axis = settings.axis ?? 'dates';
+  const { axis } = axisOf(project, at);
   const all = elementsOf(project, at);
   const items: { id: string; when: When }[] = [];
   for (const id of all) {
