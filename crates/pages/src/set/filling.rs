@@ -843,12 +843,18 @@ impl Maker<'_> {
         }
     }
 
-    /// What boxes that were drawn name, by its id, for which another such box is still to come on a page after
+    /// What boxes that were drawn name, by its id, for which such a box is still to come on a page after
     /// this one: so many of them go with letters, places or what they name that are still to come as are more than
     /// those drawn on this page. One whose page was made before, and whose letter did not stay there, never comes.
     fn drawn_later(&self, from: &State, alone: Option<&Said>) -> Vec<String> {
-        let read = &self.flow.read;
-        if read.drawn.values().all(|boxes| *boxes < 2) {
+        let (rows, read) = (&self.flow.rows, &self.flow.read);
+        // The first may be a box of the design, as on a page that was laid by hand.
+        let is_first = |id: &str| {
+            rows.given()
+                .iter()
+                .any(|&of| read.carried[of].cargo.id().is_some_and(|its| its == id) && rows.has_stops(of))
+        };
+        if read.drawn.iter().all(|(id, boxes)| *boxes < 2 && !is_first(id)) {
             return Vec::new();
         }
         let start = self.passed(&from.at, &from.at).start;

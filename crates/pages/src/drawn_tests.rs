@@ -244,6 +244,28 @@ fn a_text_that_begins_in_a_box_drawn_on_one_page_goes_on_in_one_of_a_page_laid_b
 }
 
 #[test]
+fn a_text_that_begins_in_a_box_of_a_page_laid_by_hand_goes_on_in_one_drawn_on_a_page_of_the_text() {
+    let one = json!({"carries": {"element": "b"}, "top": 0, "height": 60});
+    let front = json!({"own": true, "based": "text", "boxes": {"text": null, "one": one}});
+    let uses = json!({"all": {"page": "front", "then": ["text"]}});
+    let d = design(json!({"pages": {"front": front}, "uses": uses}));
+    let boxed = vec![glaukopis_document::Section { level: 0, ..told("b", 1, 70) }];
+    let all = Document { boxed, ..doc(vec![told("a", 1, 600)]) };
+    let two = json!([drawn("two", "a", Some(8), beside(json!({"element": "b"}), 0.0, 200.0))]);
+    let read = |said: Value| read_whole(&all, &d, &adjusted(said), STYLE, None);
+    let mut book = Book::new(read(json!([])), d.clone());
+    assert!(book.pages.len() > 2 && stands_in(&book.flow, &book.pages, "b0 ") == ["1.one"]);
+    assert!(stands_in(&book.flow, &book.pages, "b69").is_empty());
+    // As it is drawn, and as if it had been there from the start.
+    book.follow(read(two.clone()));
+    for book in [book, made(&all, &d, &adjusted(two))] {
+        let page = page_of(&book, "a480 ");
+        assert_eq!(stands_in(&book.flow, &book.pages, "b0 "), ["1.one"]);
+        assert_eq!(stands_in(&book.flow, &book.pages, "b69"), [format!("{page}.two")]);
+    }
+}
+
+#[test]
 fn what_the_last_box_drawn_for_it_has_no_room_for_is_left_out_and_never_comes_after_all_text() {
     let d = design(json!({}));
     let all = doc(vec![told("a", 1, 600), told("b", 1, 200), told("c", 1, 50)]);
