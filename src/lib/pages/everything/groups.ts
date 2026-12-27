@@ -956,7 +956,10 @@ function dialFrom(setting: Setting, taken: Taken, about: About): Dial | null {
     step: 1,
     less: t('adjust-less'),
     more: t('adjust-more'),
-    here: (ofDesign && !own) || only === 'design' || (rest.ofAll && !taken.alone) ? [] : names,
+    here:
+      (ofDesign && !own) || ofWhole || only === 'design' || (rest.ofAll && !taken.alone)
+        ? []
+        : names,
     ...(own ? { own } : {}),
     ...(ofText ? { ofText: names } : {}),
     paths: only === 'here' ? null : pathsOf(from, names),

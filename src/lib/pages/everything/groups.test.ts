@@ -625,6 +625,10 @@ describe('everything about one thing', () => {
     const text = taken({}, { look: { ...look, 'grid/text': 14 }, paths });
     const { from, step } = dial(text, 'lineOfGrid');
     expect(from! + step).toBe(14);
+    // Whether it faces another is said of the whole document, whichever of its pages is shown.
+    const single: Taken = { ...of, whole };
+    expect(saidAt(single, 'single', true, here)[1]).toEqual({ single: true });
+    expect(saidAt(single, 'single', true, here)[0]).toBe('All pages');
   });
 
   it('of a page has its margins as they are there, also where what stands on it says others than the design', () => {
