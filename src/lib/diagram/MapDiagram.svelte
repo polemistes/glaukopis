@@ -858,6 +858,7 @@
     rename,
     edit: (id) => open(id),
     select,
+    add: (id, where) => add(where === 'under' ? 'child' : 'sibling', id),
     link: (id) => {
       linkFrom = id;
       // The other end can be gone to with the arrows: the keys come here, after the menu has closed.
@@ -891,12 +892,19 @@
 
   /** The menu of an element by its row in the outline: what is written on its box is written when that is shown. */
   export function menuBeside(id: string, anchor: HTMLElement): MenuItem[] {
-    const shown = (then: (id: string) => void) => async (of: string) => {
-      show(of);
-      await tick();
-      then(of);
-    };
-    return menuFor([id], anchor, { ...actions, rename: shown(rename), edit: shown(open) });
+    const shown =
+      <More extends unknown[]>(then: (id: string, ...more: More) => void) =>
+      async (of: string, ...more: More) => {
+        show(of);
+        await tick();
+        then(of, ...more);
+      };
+    return menuFor([id], anchor, {
+      ...actions,
+      rename: shown(rename),
+      edit: shown((of) => open(of)),
+      add: shown(actions.add!),
+    });
   }
 
   /** Holds the elements, each with all under it, copied or cut, and says how many. */

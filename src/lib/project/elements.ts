@@ -82,7 +82,7 @@ export interface ElementActions {
   select?: (ids: string[]) => void;
   /**
    * Make a new element after the one given, or under it, and begin its name,
-   * as the view does it; where the view does not say, the menu does it itself.
+   * as the view does it; where the view does not say, it is made and selected.
    */
   add?: (id: string, where: 'after' | 'under') => void;
   /** Begin an association from the element: the next element clicked is its other end. */
@@ -622,12 +622,8 @@ export function elementMenu(
   if (one) {
     const add = (how: 'after' | 'under') => {
       if (actions.add) return actions.add(one.id, how);
-      project.checkpoint();
-      const id = how === 'under' ? project.addChild(one.id) : project.addSibling(one.id);
-      if (id) {
-        actions.select?.([id]);
-        actions.rename?.(id);
-      }
+      const id = addElement(project, one.id, how);
+      if (id) actions.select?.([id]);
     };
     items.push(
       {

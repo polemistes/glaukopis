@@ -243,7 +243,8 @@
 
   /** The menu of those that are selected, where an element is among them; else its own, as in the view beside. */
   function menuFor(id: string, row: HTMLElement): MenuItem[] {
-    if (isSelected.has(id)) return elementMenu(project, selected, actions, row);
+    if (isSelected.has(id) && selected.length > 1)
+      return elementMenu(project, selected, actions, row);
     if (menuOf) return menuOf(id, row);
     const add = (of: string, where: 'after' | 'under') => {
       const made = addElement(project, of, where);
