@@ -945,6 +945,8 @@
   const startTaken = $derived(listPane.shown ? 0 : startWidth);
   /** The cell shown leftmost, which gives the start of the row its width, so that the line between the cells stays over that between the sides. */
   const leftmost = $derived(sides.sides.length > 1 && sides.mirrored ? 1 : 0);
+  /** The sides from the left to the right. */
+  const inOrder = $derived(sides.mirrored ? [...sides.sides].reverse() : sides.sides);
 
   // The sides are measured as they change width. It depends on the elements
   // of the sides and on how many there are.
@@ -1169,13 +1171,14 @@
     {/if}
     <div
       class="cells"
-      class:mirrored={sides.mirrored}
       style:gap="{between / 2}px"
       style:flex-basis="{Math.max(0, panesWidth - startTaken)}px"
     >
-      {#each sides.sides as spec, i (spec.key)}
+      <!-- As they stand, so that Tab goes from the left to the right also where the sides are switched. -->
+      {#each inOrder as spec, n (spec.key)}
+        {@const i = sides.sides.indexOf(spec)}
         {@const of = openOf(spec)?.project}
-        {#if i === 1}
+        {#if n === 1}
           <!-- On the join of the two cells, over the line between the sides. -->
           <div class="join">
             <SideBySideButton join onopen={sideBySideMenu} />
@@ -1529,7 +1532,6 @@
     flex: 0 1 auto;
     min-width: 0;
   }
-  .cells.mirrored,
   .panes.mirrored {
     flex-direction: row-reverse;
   }
