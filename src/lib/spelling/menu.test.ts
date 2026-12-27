@@ -196,7 +196,7 @@ describe('a word put in place of a misspelt one', () => {
       const view = new EditorView(document.body.appendChild(document.createElement('div')), {
         state: EditorState.create({ doc: doc.create(null, [paragraph.create(null, words)]) }),
       });
-      replaceIn(view, { from: 5, to: 12, word: 'Achiles' }, 'Achilles');
+      replaceIn(view, { from: 5, to: 12, word: 'Achiles', asked: 'Achiles' }, 'Achilles');
       const now: unknown[] = [];
       view.state.doc.descendants((node) => {
         if (node.isText) now.push([node.text, node.marks]);
