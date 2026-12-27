@@ -148,9 +148,9 @@
 
   function onkeydown(event: KeyboardEvent) {
     if (!entries.length) return;
-    // The note of the row is opened from its button; any other key there is the list's.
+    // The note of the row is opened from its button; the keys that go through the list are the list's there too.
     if ((event.target as HTMLElement).closest('button')) {
-      if (event.key === 'Enter' || event.key === ' ') return;
+      if (!/^(Arrow(Up|Down)|Page|Home$|End$)/.test(event.key)) return;
       viewport?.focus({ preventScroll: true });
     }
     const current = indexOf(focused);

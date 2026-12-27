@@ -67,7 +67,8 @@ describe('the list of references by the keys', () => {
     const { at, onopen } = shown();
     press('ArrowDown');
     document.querySelector<HTMLElement>('.note-button')!.focus();
-    expect(press('Enter')).toBe(false);
+    expect(['Enter', 'Tab'].map(press)).toEqual([false, false]);
+    expect(document.activeElement).toBe(document.querySelector('.note-button'));
     expect(onopen).not.toHaveBeenCalled();
     press('ArrowDown');
     expect(document.activeElement).toBe(at);
