@@ -34,13 +34,13 @@ way. Three things decide it:
 | 7, put off | The other kinds of file, and a part printed alone | one that the owner makes later; what is known is below | |
 | 8, done | The whole gone through: trials with real publications, the code, the interface | `going-through-the-whole.md` | |
 | 9, built | What the owner chose of what the trials showed | `chosen-from-the-trials.md` | |
-| 10, going on | What the owner chose of what the check of the whole led to | `chosen-from-the-check.md` | |
+| 10, built | What the owner chose of what the check of the whole led to | `chosen-from-the-check.md` | |
 | 11 | The translations, and the owner's own trial | | |
 
 - **5 is done**: the owner has tried it (2026-12-26). **6 is built** the same day, and goes into `main` when
   the owner has tried it.
 - **6b and 6c are built** (2026-12-26), and wait for the owner to try them, and so does **9** (2026-12-27).
-- **8 is done** (2026-12-27), and what the owner chose of what it led to is being built, **10**.
+- **8 is done** (2026-12-27), and what the owner chose of what it led to is built, **10**, and waits for them to try it.
 - **7 is put off to a plan of its own, which the owner makes later** (2026-12-26). Nothing of it is begun before the owner says so,
   and 8 does not wait for it.
 

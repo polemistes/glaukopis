@@ -1,8 +1,8 @@
 # Chosen from the check
 
 A plan. The owner said yes, 2026-12-27, to all of A to G in the last part of `what-the-trials-showed.md` (33 to 79), and answered the questions there (80 to
-92). Each point is told there with how it is today; here is only what is to be, where it needs more words than there, and the order. **It is
-being built.** When a point is built, the `README.md` of its part and the guide say how it is, and where they differ from this file, they hold.
+92). Each point is told there with how it is today; here is only what is to be, where it needs more words than there, and the order. **All of it is
+built** (2026-12-27), and waits for the owner to try it. The `README.md` of each part and the guide say how it is, and where they differ from this file, they hold.
 
 ## What is to be built
 
@@ -25,8 +25,8 @@ for clones alone are taken out. Nothing is converted: what was a clone is an ele
 **No text that is pasted is read as Org.** Asterisks, slashes, `#+begin_quote`, `[cite:@key]` and the like stay as they are written. Lines that begin with a hyphen
 or with a number are a list, as from any program. An Org *file* is imported as before.
 
-84. A *Count* in the text shows what it is called, as *Page number* does, and not a number: what the number is, is known on the pages. (What a
-    cross-reference to such a thing shows in the text is still to be said by the owner.)
+84. A *Count* in the text shows its number in square brackets, *Figure [2]*, since the number may be another on the page: there it goes by the order of the
+    pages, and here by the tree. So does a cross-reference to it. The brackets are the program's, in grey, and are not copied, counted or searched.
 86. What is said with *All Header and footer* holds for all of them, also where the box of one says the same setting itself.
 87. *Landscape* stands in *Pages* of the document too, for all its pages.
 90. Romanian is divided at the end of a line, by the free rules that come with LibreOffice, and Bosnian by those of Croatian.
@@ -37,6 +37,11 @@ or with a number are a list, as from any program. An Org *file* is imported as b
 **Copying and pasting** are as one expects them. What is copied from the text and pasted into a program that can show it has all the formatting that is used in
 the text; as plain text it is the words. Nothing that is copied or pasted shows Org's marks.
 
+An element that is copied, in the diagram, in the outline or on a surface, gives other programs its name and its text, with what is under it. A citation in an imported file
+keeps the marks that it has there.
+
+**The references beside a document** have the same full menu as in their own list. Images and documents that are dragged together from *Files* are both taken.
+
 **An image** follows one rule, whichever way it comes: into the text where the cursor is or where it is let go; into the box that is selected or that it is let go
 on; else a box of its own.
 
@@ -46,10 +51,11 @@ on; else a box of its own.
 82. Capitals have the accents and breathings that the writer wrote. The text of the writer is never changed.
 92. The plugin for Firefox is given out anew later, when the owner says so.
 
+There is no *Copy as plain text*: the program that one pastes into chooses what it takes.
+
 ## What waits for the owner
 
-What a cross-reference to a numbered caption shows in the text (84), whether there is to be a *Copy as plain text*, and whether `CLAUDE-all.md` may go, which
-they are not sure that their other computer has.
+Whether `CLAUDE-all.md` may go, which they are not sure that their other computer has.
 
 ## The order
 

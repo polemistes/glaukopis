@@ -22,7 +22,7 @@ the owner chose after that, `docs/plans/chosen-from-the-doubts.md`, are built, a
 the owner too. The whole has been gone through, by
 `docs/plans/going-through-the-whole.md`: trials with real publications, the code, the interface (done 2026-12-27). All that the
 owner chose of the trials, `docs/plans/chosen-from-the-trials.md`, is built and waits for them to try it. What they chose of the
-rest, 2026-12-27, is being built: `docs/plans/chosen-from-the-check.md`. Among it: cloning elements is retired, and no pasted text is
+rest, `docs/plans/chosen-from-the-check.md`, is built too (2026-12-27). Among it: cloning elements is retired, and no pasted text is
 read as Org. The work is done on the branch `modular`, which goes into `main` after
 each finished step. The owner says when each step begins, and nothing of it is built
 before. What is not done, not right or not certain about the pages is in
