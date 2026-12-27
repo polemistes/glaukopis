@@ -53,6 +53,24 @@ describe('what is drawn between two points', () => {
     expect(drawn.held).toEqual({ xs: [210], ys: [60] });
   });
 
+  it('takes hold where it was begun, where it was, and of nothing where it goes with Alt', () => {
+    const by = (from: number, to: number) =>
+      drawnBetween('box', { x: 213, y: 57 }, { x: 358, y: 200 }, edges, { from, to }, page).rect;
+    expect(by(5, 5)).toMatchObject({ x: 210, y: 60, width: 150 });
+    expect(by(5, 0)).toMatchObject({ x: 210, y: 60, width: 148 });
+    expect(by(0, 5)).toMatchObject({ x: 213, y: 57, width: 147 });
+    // A line that nearly lies does not lie then.
+    const line = drawnBetween(
+      'line',
+      { x: 52, y: 300 },
+      { x: 98, y: 304 },
+      edges,
+      { from: 0, to: 0 },
+      page,
+    );
+    expect(line.ends![1]).toEqual({ x: 98, y: 304 });
+  });
+
   it('stays on its page', () => {
     const drawn = drawnBetween('box', { x: 380, y: 580 }, { x: 900, y: -40 }, edges, 0, page);
     expect(drawn.rect).toEqual({ x: 380, y: 0, width: 20, height: 580 });

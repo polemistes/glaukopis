@@ -1865,7 +1865,7 @@ At the end of the bar of the pages is **Add**, with **Text box**, **Image**, **L
 is to end. While you drag, its size is shown under it, such as *36 × 58 mm*,
 and of a line its length. With **Shift** it is as wide as it is high. Near the edge of the page, or of something that is there already, a
 margin, a column, the room between two columns, a box or an image, it takes hold of
-that edge, and a thin line shows which. Let go, and it is there, on that page alone,
+that edge, and a thin line shows which. Hold **Alt**, and it takes hold of nothing. Let go, and it is there, on that page alone,
 and selected. **Escape** while you drag gives it up. One thing is
 drawn each time: choose again in **Add** for the next.
 

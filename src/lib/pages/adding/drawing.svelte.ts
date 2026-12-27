@@ -47,6 +47,8 @@ export interface Underway {
   drawn: Drawn;
   /** The edges of the page that it can take hold of. */
   edges: Edges;
+  /** It was begun with Alt held, and takes hold of nothing where that was. */
+  free?: boolean;
 }
 
 /** What was drawn: its name, the page it was drawn on, and with which change of the project. */
@@ -176,9 +178,10 @@ export class Drawing {
 
   /**
    * The drawing begins at a point of a page, in points, or beside it: then it begins as far out as the page is printed.
-   * With `beside` the page that faces it is seen beside it, and what is drawn may go on there.
+   * With `beside` the page that faces it is seen beside it, and what is drawn may go on there. Begun `free`, it takes
+   * hold of nothing there.
    */
-  begin(page: number, at: At, beside: boolean) {
+  begin(page: number, at: At, beside: boolean, free = false) {
     const added = this.#between;
     if (!added) return;
     const paper = this.#pages.paper(page, beside);
@@ -188,7 +191,7 @@ export class Drawing {
     if (!map) void this.#pages.map(page);
     const edges = map ? edgesOn(map, paper) : NONE;
     const drawn = drawnBetween(added, at, at, edges, 0, paper);
-    this.underway = { page, paper, from: at, to: at, drawn, edges };
+    this.underway = { page, paper, from: at, to: at, drawn, edges, free };
   }
 
   /** So many times as high as it is wide what is drawn is to be: an image keeps its form, and all else is with Shift as wide as it is high. */
@@ -197,13 +200,17 @@ export class Drawing {
     return width && height ? height / width : even ? 1 : null;
   }
 
-  /** The pointer is moved to a point of the page that is drawn on; `near` is how near an edge is taken hold of, in points, and `even` whether it is to be as wide as it is high. */
-  move(to: At, near: number, even = false) {
+  /**
+   * The pointer is moved to a point of the page that is drawn on; `near` is how near an edge is taken hold of, in points, `even`
+   * whether it is to be as wide as it is high, and `free` that it is to take hold of nothing where the pointer is.
+   */
+  move(to: At, near: number, { even = false, free = false } = {}) {
     const [now, added] = [this.underway, this.#between];
     if (!now || !added) return;
     const map = this.#pages.mapNow(now.page);
     const edges = now.edges === NONE && map ? edgesOn(map, now.paper) : now.edges;
-    const drawn = drawnBetween(added, now.from, to, edges, near, now.paper, this.#form(even));
+    const by = { from: now.free ? 0 : near, to: free ? 0 : near };
+    const drawn = drawnBetween(added, now.from, to, edges, by, now.paper, this.#form(even));
     this.underway = { ...now, to, drawn, edges };
   }
 

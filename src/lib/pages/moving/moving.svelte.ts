@@ -5,7 +5,7 @@
  * by the arrow keys, or put in the middle of its page. What stands turned is moved as it stands.
  *
  * What is dragged takes hold of the edges and the middles of what is there, keeps its place across
- * where it is dragged up or down, and the other way, and with Shift goes straight (`sizing.ts`). It is
+ * where it is dragged up or down, and the other way, and with Shift goes straight (`sizing.ts`); with Alt it takes hold of nothing. It is
  * shown where it would come to stand, with the lines that it stands at (`Moved.svelte`), until the pages
  * have been made with it. A press that moves nothing is a click on the page, and Escape leaves all as it
  * was.
@@ -82,6 +82,8 @@ const onEach = (things: readonly Thing[]): Thing[][] =>
     things.filter((one) => one.way.page === page),
   );
 
+const NONE: Edges = { xs: [], ys: [] };
+
 const nameOf = ({ page, box }: Way) => `${page} ${box?.name} ${box?.nth}`;
 
 export class Moving {
@@ -107,6 +109,8 @@ export class Moving {
     /** Of one box that can be carried to another page: where it is held, from its corner. */
     grab: { x: number; y: number } | null;
     straight: boolean;
+    /** Alt is held: it takes hold of nothing. */
+    free: boolean;
     to: Rect[];
     onto: number | null;
   } | null = null;
@@ -192,12 +196,23 @@ export class Moving {
     // The box of an image that is taken is itself taken as it is dragged.
     const takes = fresh || !things.every((one) => ways.some((way) => same(way, one.way)));
     this.#held = {
-      ...{ things, from, at: this.#last, fresh: takes, grab, straight: false, to, onto: null },
+      ...{
+        things,
+        from,
+        at: this.#last,
+        fresh: takes,
+        grab,
+        straight: false,
+        free: false,
+        to,
+        onto: null,
+      },
     };
     window.addEventListener('pointermove', this.#move, true);
     window.addEventListener('pointerup', this.#up, true);
     window.addEventListener('pointercancel', this.#cancel, true);
     window.addEventListener('keydown', this.#key, true);
+    window.addEventListener('keyup', this.#key, true);
     return true;
   }
 
@@ -214,6 +229,7 @@ export class Moving {
     if (!held) return;
     this.#last = { x: event.clientX, y: event.clientY };
     held.straight = event.shiftKey;
+    held.free = event.altKey;
     const [x, y] = [this.#last.x - held.at.x, this.#last.y - held.at.y];
     if (!this.dragging) {
       if (Math.hypot(x, y) < STILL) return;
@@ -235,11 +251,12 @@ export class Moving {
     if (!held) return;
     const [first] = held.things;
     const { page } = first.way;
-    const within = NEAR / this.#across.scale();
+    const within = held.free ? 0 : NEAR / this.#across.scale();
     const onto = held.straight || !held.grab ? null : this.#across.at(this.#last.x, this.#last.y);
     if (onto && held.grab && onto.page !== page) {
       const [map, size] = [this.#across.map(onto.page), this.#across.size(onto.page)];
-      const to = standsAt(onto, held.grab, first.rect, map, size, within, first.box.name);
+      const on = held.free ? undefined : map;
+      const to = standsAt(onto, held.grab, first.rect, on, size, within, first.box.name);
       Object.assign(held, { to: [to], onto: onto.page });
       return this.#show([{ page: onto.page, rect: to, turn: first.turn }], onto.page, map);
     }
@@ -252,10 +269,11 @@ export class Moving {
     const whole = together ? bounds(own.map((one) => aroundOf(one.rect, one.turn))) : first.rect;
     const names = own.flatMap((one) => (one.placed ? [] : [one.box.name]));
     const to = dragged(whole, 'whole', [at.x - held.from.x, at.y - held.from.y], {
-      edges: edgesOn(map, size, ...names),
+      edges: held.free ? NONE : edgesOn(map, size, ...names),
       within,
       turn: together ? 0 : first.turn,
       straight: held.straight,
+      free: held.free,
     });
     held.to = held.things.map(({ rect }) => ({
       ...rect,
@@ -273,7 +291,8 @@ export class Moving {
     const size = this.#across.size(page);
     const own = all.filter((one) => one.page === page);
     const around = bounds(own.map((one) => aroundOf(one.rect, one.turn)));
-    const lines = map && size ? linesAt(around, edgesOn(map, size, ...but)) : { xs: [], ys: [] };
+    const holds = map && size && !this.#held?.free;
+    const lines = holds ? linesAt(around, edgesOn(map, size, ...but)) : NONE;
     const told = all.length > 1 ? '' : placeTold(map, size, all[0].rect);
     this.#now = { all, page, lines, told, made: null };
   }
@@ -322,7 +341,13 @@ export class Moving {
   };
 
   #key = (event: KeyboardEvent) => {
-    if (event.key !== 'Escape' || !this.dragging) return;
+    // Alt holds at once, also where the pointer rests.
+    if (event.key === 'Alt' && this.#held && this.dragging) {
+      event.preventDefault();
+      this.#held.free = event.type === 'keydown';
+      return this.#follow();
+    }
+    if (event.key !== 'Escape' || event.type === 'keyup' || !this.dragging) return;
     event.preventDefault();
     event.stopPropagation();
     this.#swallow = true;
@@ -339,6 +364,7 @@ export class Moving {
     window.removeEventListener('pointerup', this.#up, true);
     window.removeEventListener('pointercancel', this.#cancel, true);
     window.removeEventListener('keydown', this.#key, true);
+    window.removeEventListener('keyup', this.#key, true);
   }
 
   /** The view is no longer shown. */

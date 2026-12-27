@@ -4,7 +4,7 @@
    * another size (`sizing.ts`), also one that stands turned; the dashed line that is how near text may
    * come to a picture or a box, out and in (`around.ts`); and the number of a name off it. Each shows
    * what it comes to while it is dragged, and is one step of undo when it is let go of; the box and the
-   * number take hold of the edges of what is there, with the lines that they stand at. Escape leaves it as it was. A press that moves nothing is a click on
+   * number take hold of the edges of what is there, with the lines that they stand at, but with Alt of nothing. Escape leaves it as it was. A press that moves nothing is a click on
    * the page, as it is anywhere else on it.
    *
    * By its inside a thing is moved, which is begun by a press on the page and not here
@@ -115,11 +115,20 @@
     held = { ...what, from: { x: event.clientX, y: event.clientY }, moves: false, to };
     (event.currentTarget as Element).setPointerCapture(event.pointerId);
     window.addEventListener('keydown', onkeydown, true);
+    window.addEventListener('keyup', onkeydown, true);
   }
 
+  /** Where the pointer was last, and the keys that were held. */
+  let last = { clientX: 0, clientY: 0, shiftKey: false, altKey: false };
   function move(event: PointerEvent) {
-    if (!held || !now?.map || !now.page) return;
+    if (!held) return;
     event.stopPropagation();
+    const { clientX, clientY, shiftKey, altKey } = event;
+    last = { clientX, clientY, shiftKey, altKey };
+    follow(last);
+  }
+  function follow(event: typeof last) {
+    if (!held || !now?.map || !now.page) return;
     const [x, y] = [event.clientX - held.from.x, event.clientY - held.from.y];
     if (!held.moves && Math.hypot(x, y) < STILL) return;
     didDrag = true;
@@ -131,8 +140,11 @@
       to = draggedTo(held.edge, held.dial, along);
     } else {
       const page = moving.paper(now.way.page) ?? now.page;
-      const edges = edgesOn(now.map, page, held.what === 'box' ? box?.name : undefined);
-      const drag = { edges, within: NEAR / scale };
+      const free = event.altKey;
+      const edges = free
+        ? { xs: [], ys: [] }
+        : edgesOn(now.map, page, held.what === 'box' ? box?.name : undefined);
+      const drag = { edges, within: NEAR / scale, free };
       // An image keeps its form, unless Shift is held.
       const form = isPictureBox(box ?? undefined) && !event.shiftKey;
       if (held.what === 'box') {
@@ -151,6 +163,7 @@
     const was = held;
     held = null;
     window.removeEventListener('keydown', onkeydown, true);
+    window.removeEventListener('keyup', onkeydown, true);
     if (event && (event.currentTarget as Element).hasPointerCapture?.(event.pointerId))
       (event.currentTarget as Element).releasePointerCapture(event.pointerId);
     if (!was?.moves || !given || !now?.map || !now.page) return;
@@ -170,7 +183,12 @@
   }
 
   function onkeydown(event: KeyboardEvent) {
-    if (event.key !== 'Escape') return;
+    // Alt holds at once, also where the pointer rests.
+    if (event.key === 'Alt' && held?.moves) {
+      event.preventDefault();
+      return follow({ ...last, altKey: event.type === 'keydown' });
+    }
+    if (event.key !== 'Escape' || event.type === 'keyup') return;
     event.preventDefault();
     event.stopPropagation();
     end(false);

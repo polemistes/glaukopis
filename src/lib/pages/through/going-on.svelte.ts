@@ -105,8 +105,8 @@ export class GoingOn extends Drawing {
   // ---- by the pointer ----
 
   /** A text never goes back: nothing is drawn on a page before. */
-  override begin(page: number, at: At, beside: boolean) {
-    if (this.from && page >= this.from.page) super.begin(page, at, beside);
+  override begin(page: number, at: At, beside: boolean, free = false) {
+    if (this.from && page >= this.from.page) super.begin(page, at, beside, free);
   }
 
   /** Nor is one put there. */

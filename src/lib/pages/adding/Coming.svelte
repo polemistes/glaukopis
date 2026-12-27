@@ -33,6 +33,11 @@
   /** The pointer that draws, while it is held, and where it was pressed. */
   let held: number | null = null;
   let from = { x: 0, y: 0 };
+  /** Where it is, and what is held with it: with Shift what is drawn is as wide as it is high, and with Alt it takes hold of nothing. */
+  let to = { x: 0, y: 0 };
+  let keys = { even: false, free: false };
+  /** Alt was held as it was begun. */
+  let free = false;
   /** The page that is drawn on, once what is drawn has come over one. */
   let on: number | null = null;
   /** The click that comes of letting go is no click on the page under it. */
@@ -60,22 +65,28 @@
     event.stopPropagation();
     layer.setPointerCapture(event.pointerId);
     held = event.pointerId;
-    from = pointOf(event);
-    draw(from);
+    from = to = pointOf(event);
+    free = event.altKey;
+    draw();
   }
 
   function onpointermove(event: PointerEvent) {
     if (held === null || held !== event.pointerId) return;
-    const to = pointOf(event);
-    draw(to);
-    if (on) drawing.move(onPage(on, to), NEAR / scaleOf(on), event.shiftKey);
+    to = pointOf(event);
+    keys = { even: event.shiftKey, free: event.altKey };
+    follow();
+  }
+  /** What is drawn goes to where the pointer is. */
+  function follow() {
+    draw();
+    if (on) drawing.move(onPage(on, to), NEAR / scaleOf(on), keys);
   }
 
-  /** Something is drawn as far as a point. Begun beside the pages it is on none until it goes over one. */
-  function draw(to: { x: number; y: number }) {
+  /** Something is drawn as far as the pointer. Begun beside the pages it is on none until it goes over one. */
+  function draw() {
     on = drawnOn(laid, from, to, NEAR);
     if (!on) drawing.underway = null;
-    else if (drawing.underway?.page !== on) drawing.begin(on, onPage(on, from), laid.two);
+    else if (drawing.underway?.page !== on) drawing.begin(on, onPage(on, from), laid.two, free);
   }
 
   /** The pointer that drew is let go of, on every way out. */
@@ -122,6 +133,13 @@
       letGo();
       drawing.giveUp();
     };
+    // Alt that is pressed or let go of while something is drawn holds at once, also where the pointer rests.
+    const onalt = (event: KeyboardEvent) => {
+      if (event.key !== 'Alt' || held === null) return;
+      event.preventDefault();
+      keys = { ...keys, free: event.type === 'keydown' };
+      follow();
+    };
     // A press that comes first is the writer's own.
     const onpointerdown = () => (swallow = false);
     const onclick = (event: MouseEvent) => {
@@ -131,6 +149,8 @@
       event.stopPropagation();
     };
     window.addEventListener('keydown', onkeydown, true);
+    window.addEventListener('keydown', onalt, true);
+    window.addEventListener('keyup', onalt, true);
     window.addEventListener('click', onclick, true);
     window.addEventListener('pointerdown', onpointerdown, true);
     // The scripts choose a picture where the system's dialog cannot be pressed.
@@ -141,6 +161,8 @@
     });
     return () => {
       window.removeEventListener('keydown', onkeydown, true);
+      window.removeEventListener('keydown', onalt, true);
+      window.removeEventListener('keyup', onalt, true);
       window.removeEventListener('click', onclick, true);
       window.removeEventListener('pointerdown', onpointerdown, true);
       testHook('__glaukopisAdding', undefined);

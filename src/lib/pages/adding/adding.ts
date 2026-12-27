@@ -94,12 +94,21 @@ function formed(from: At, to: At, form: number, edges: Edges, near: number, page
 /** With Shift a line lies, stands upright, or goes aslant between the two: in steps of so many degrees. */
 export const STEPS_OF_LINE = 45;
 
+/** So near an edge, in points, a point takes hold of it: where something is begun, and where it is drawn to. With Alt neither does (`near` is nought there). */
+export interface Near {
+  from: number;
+  to: number;
+}
+
 /** A line from one point to another, each brought to the edges near it, and the last to where the first is across or down: so it lies or stands upright where it nearly does. */
-function lineBetween(a: At, b: At, edges: Edges, near: number, straight: boolean): Drawn {
-  const from = { x: held(a.x, edges.xs, near), y: held(a.y, edges.ys, near) };
+function lineBetween(a: At, b: At, edges: Edges, near: Near, straight: boolean): Drawn {
+  const from = { x: held(a.x, edges.xs, near.from), y: held(a.y, edges.ys, near.from) };
   const to = straight
     ? inSteps(from, b, STEPS_OF_LINE)
-    : { x: held(b.x, [from.x, ...edges.xs], near), y: held(b.y, [from.y, ...edges.ys], near) };
+    : {
+        x: held(b.x, [from.x, ...edges.xs], near.to),
+        y: held(b.y, [from.y, ...edges.ys], near.to),
+      };
   const { rect } = boxed([{ open: true, points: [from, to] }], LINE)!;
   const ends = { xs: at(edges.xs, from.x, to.x), ys: at(edges.ys, from.y, to.y) };
   return { rect, held: ends, ends: [from, to] };
@@ -107,7 +116,7 @@ function lineBetween(a: At, b: At, edges: Edges, near: number, straight: boolean
 
 /**
  * What is drawn from one point to another: a box from corner to corner, or
- * a line; each side brought to an edge no farther than `near` points from it. What begins or ends beside the page
+ * a line; each side brought to an edge no farther than `by` points from it. What begins or ends beside the page
  * goes as far as the page is printed.
  * What has a `form` is so many times as high as it is wide.
  */
@@ -116,16 +125,17 @@ export function drawnBetween(
   from: At,
   to: At,
   edges: Edges,
-  near: number,
+  by: number | Near,
   page: Paper,
   form?: number | null,
 ): Drawn {
+  const near = typeof by === 'number' ? { from: by, to: by } : by;
   const [a, b] = [onPaper(from, page), onPaper(to, page)];
   if (added === 'line') return lineBetween(a, b, edges, near, !!form);
-  const [x0, y0] = [held(a.x, edges.xs, near), held(a.y, edges.ys, near)];
+  const [x0, y0] = [held(a.x, edges.xs, near.from), held(a.y, edges.ys, near.from)];
   const { x: x1, y: y1 } = form
-    ? formed({ x: x0, y: y0 }, b, form, edges, near, page)
-    : { x: held(b.x, edges.xs, near), y: held(b.y, edges.ys, near) };
+    ? formed({ x: x0, y: y0 }, b, form, edges, near.to, page)
+    : { x: held(b.x, edges.xs, near.to), y: held(b.y, edges.ys, near.to) };
   const rect = {
     x: Math.min(x0, x1),
     y: Math.min(y0, y1),

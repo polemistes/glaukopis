@@ -123,6 +123,10 @@ touches. A press that is let go of within `STILL` is a click and nothing else.
 what keeps it straight, and a form that is kept; and `placeOf` what is to be said for it to stand there. `Moved.svelte`
 shows it, with the lines it stands at, until the pages have been made with it; `Dragged.svelte` has the handles of the one box that is taken.
 
+**With Alt nothing takes hold** (`Drag.free`): no edge and no middle, nor its own place across. It holds from the moment that the key is
+pressed, and is asked of the key as well as of the pointer, since many desktops move the window by Alt and a press: there it is pressed once the drag has begun. The one other thing that Alt
+does here is to turn one handle of a curve alone, which takes hold of nothing in any case.
+
 **The page itself takes hold too**, by its edge and by how far past that it is printed (`Paper` in `snapping.ts`), and what is drawn
 goes as far (`reachOf`), also where it is begun beside the page (`drawnOn` in `laid.ts` says of which page it is then). Past the spine there is
 the page that faces it, and no bleed. The page of what is taken does not cut off what lies past its edge (`held` in

@@ -880,10 +880,10 @@
   /**
    * A press on a page moves what is there where it is dragged: what is taken, an image in the text, and a box of its
    * own. Over words it marks them, in the text of the document and where one writes; and where nothing is that it could
-   * be for it draws round boxes. With Shift what is moved goes straight, with all that is taken besides.
+   * be for it draws round boxes. With Shift what is moved goes straight, with all that is taken besides; with Alt it takes hold of nothing.
    */
   function onpointerdown(event: PointerEvent, n: number) {
-    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.button !== 0 || event.ctrlKey || event.metaKey) return;
     if ((event.target as Element).closest('[data-edge], button, input')) return;
     if (adjusting.picking) return;
     const point = pointAt(event, n);

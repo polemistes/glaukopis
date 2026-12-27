@@ -47,6 +47,14 @@ describe('a box dragged', () => {
     expect(dragged(rect, 'whole', [28, 30], none, { straight: true })).toEqual({ ...rect, y: 230 });
   });
 
+  it('takes hold of nothing where it is free, not of its own place across either', () => {
+    const edges = { xs: [103], ys: [263] };
+    expect(dragged(rect, 'whole', [1, 60], edges)).toMatchObject({ x: 100, y: 263 });
+    expect(dragged(rect, 'whole', [1, 60], none, { free: true })).toMatchObject({ x: 101, y: 260 });
+    const straight = { free: true, straight: true };
+    expect(dragged(rect, 'whole', [1, 60], none, straight)).toMatchObject({ x: 100, y: 260 });
+  });
+
   it('takes hold of a middle by its own', () => {
     const edges = { xs: [], ys: [], middles: { xs: [200], ys: [] } };
     expect(dragged(rect, 'whole', [37, 30], edges)).toEqual({ ...rect, x: 140, y: 230 });

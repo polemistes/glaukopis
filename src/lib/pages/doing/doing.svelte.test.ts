@@ -1723,6 +1723,29 @@ describe('what is dragged', () => {
     expect(Object.fromEntries(tops)).toEqual({ side: 65, number: 415 });
   });
 
+  it('takes hold of nothing while Alt is held, also where the pointer rests', async () => {
+    const there = await setUp();
+    const { take, ways, moving } = there;
+    await take(ways.box);
+    const at = (type: string, x: number, y: number, altKey = false) =>
+      new MouseEvent(type, { clientX: 220 + x, clientY: 220 + y, altKey }) as PointerEvent;
+    const now = () => [moving.shown?.all[0].rect.y, moving.shown?.lines.ys.length];
+    moving.press(at('pointerdown', 0, 0), [ways.box]);
+    window.dispatchEvent(at('pointermove', 30, 97));
+    // Its middle takes hold of the middle of the page.
+    expect(now()).toEqual([150, 1]);
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Alt' }));
+    expect(now()).toEqual([147, 0]);
+    window.dispatchEvent(new KeyboardEvent('keyup', { key: 'Alt' }));
+    expect(now()).toEqual([150, 1]);
+    // Nor does it keep its place across.
+    window.dispatchEvent(at('pointermove', 2, 97, true));
+    expect(moving.shown?.all[0].rect).toMatchObject({ x: 202, y: 147 });
+    window.dispatchEvent(at('pointerup', 2, 97, true));
+    await there.settled();
+    expect(saidOf(there, 'side')).toMatchObject({ inner: 152, top: 97 });
+  });
+
   it('is an image out of its text, which has a place of its own then', async () => {
     const there = await setUp();
     const { take, ways } = there;

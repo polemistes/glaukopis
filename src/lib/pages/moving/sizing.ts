@@ -72,6 +72,8 @@ export interface Drag {
   straight?: boolean;
   /** It keeps its form where it is dragged by a corner. */
   form?: boolean;
+  /** It takes hold of nothing, not of its own place across either (Alt). */
+  free?: boolean;
 }
 
 /** So many times as far one way as the other something is dragged before it leaves its place the other way. */
@@ -88,8 +90,8 @@ function moved(rect: Rect, by: readonly [number, number], drag: Drag): Rect {
     if (Math.abs(across) > Math.abs(down)) down = 0;
     else across = 0;
   }
-  const keepsAcross = Math.abs(down) > ASIDE * Math.abs(across);
-  const keepsDown = Math.abs(across) > ASIDE * Math.abs(down);
+  const keepsAcross = !drag.free && Math.abs(down) > ASIDE * Math.abs(across);
+  const keepsDown = !drag.free && Math.abs(across) > ASIDE * Math.abs(down);
   const around = aroundOf({ ...rect, x: rect.x + across, y: rect.y + down }, drag.turn);
   const held = heldWhole(around, drag.edges, drag.within);
   return {
