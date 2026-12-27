@@ -37,6 +37,8 @@
   const alike = $derived(
     names.every((p) => p.status === 'same') && texts.every((p) => p.status === 'same'),
   );
+  /** Whether the original has anything to take: also where what changed in it is no word, but an image, a citation or a mark. */
+  const takes = $derived(!alike || of?.changed === true);
 
   // A copy that is gone, or no copy, has nothing to compare.
   $effect(() => {
@@ -110,13 +112,13 @@
       {#if of?.changed}
         <Button onclick={seen}>{t('copy-seen')}</Button>
       {/if}
-      {#if !alike}
+      {#if takes}
         <Button variant={of?.changed ? 'primary' : 'secondary'} onclick={take}>
           {t('copy-take')}
         </Button>
       {/if}
     {/if}
-    <Button variant={original && !alike ? 'ghost' : 'primary'} onclick={onclose}
+    <Button variant={original && takes ? 'ghost' : 'primary'} onclick={onclose}
       >{t('common-close')}</Button
     >
   {/snippet}
