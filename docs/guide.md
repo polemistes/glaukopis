@@ -7011,8 +7011,10 @@ Org** to see the text as it was and as it is, the lines taken out and put in
 marked, and within a changed line the words that changed.
 
 `project.org` is read by Org mode in Emacs, with its outline, folding and
-tables, and by Pandoc, which turns it into many other forms; any editor of
-plain text shows it as it is.
+tables; any editor of plain text shows it as it is. Pandoc turns it into many
+other forms, but where a sign among the words has a backslash before it, `\*`,
+so that it is not taken for a mark, Pandoc does not read the file. **Import an
+Org file…** does.
 
 ### Your document as a mind map
 

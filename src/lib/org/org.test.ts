@@ -355,6 +355,28 @@ describe('the Org form of a text', () => {
     );
   });
 
+  it('writes the marks about a citation from a file as Org has them, though the citation says what it has not', () => {
+    const references = [{ id: 'r1', key: 'nagy1979', type: 'book', fields: {}, names: {} }];
+    // As the core gives a citation of a document that is brought in: what is not said is there, empty.
+    const cited = {
+      kind: 'citation',
+      items: [
+        {
+          id: 'r1',
+          locator: '73',
+          label: 'page',
+          prefix: null,
+          suffix: '',
+          suppressAuthor: false,
+        },
+      ],
+      mode: 'normal',
+    } as unknown as Inline;
+    const content = [t('One '), t('word', { em: true }), t(' of E=mc and '), cited, t('.')];
+    const text = writeBlocks([p(content)], { references } as never);
+    expect(text).toBe(lines('One /word/ of E=mc and [cite:@nagy1979 73].'));
+  });
+
   it('writes citations as org-cite, notes, formulas, reference marks and cross-references', () => {
     const refs = [
       { id: 'r1', key: 'nagy1979' },

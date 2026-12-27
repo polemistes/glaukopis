@@ -32,7 +32,7 @@
  */
 
 import { linesOf } from '$lib/project/model/lines';
-import type { Inline, InlineField, InlineLineMark, InlineText } from '$lib/api/text';
+import type { CiteItem, Inline, InlineField, InlineLineMark, InlineText } from '$lib/api/text';
 import { saysOf } from '$lib/project/model/schema';
 import { colourOf } from '$lib/util/colours';
 import { readCitation, writeCitation } from './cite';
@@ -209,6 +209,19 @@ function fieldSaid(
   };
 }
 
+/**
+ * A work cited with only what is said of it: what is empty is not said, as the core gives a citation that is brought
+ * in from a file, and a place counted in pages is one with no word for what it counts.
+ */
+const citeItem = (c: CiteItem): CiteItem => ({
+  id: c.id,
+  ...(c.locator ? { locator: c.locator } : {}),
+  ...(c.locator && c.label && c.label !== 'page' ? { label: c.label } : {}),
+  ...(c.prefix ? { prefix: c.prefix } : {}),
+  ...(c.suffix ? { suffix: c.suffix } : {}),
+  ...(c.suppressAuthor ? { suppressAuthor: true } : {}),
+});
+
 /** The marks of what can have some: of words, of a field and of a cross-reference. */
 const marksOf = (i: Inline): Marks | null =>
   i.kind === 'text' || i.kind === 'field' || i.kind === 'crossref' ? (i.marks ?? {}) : null;
@@ -242,7 +255,7 @@ export function normalInlines(items: readonly Inline[]): Inline[] {
     } else if (i.kind === 'refmark') {
       if (i.label.trim()) out.push({ kind: 'refmark', label: i.label.trim() });
     } else if (i.kind === 'citation') {
-      out.push({ kind: 'citation', items: i.items.map((c) => ({ ...c })), mode: i.mode });
+      out.push({ kind: 'citation', items: i.items.map(citeItem), mode: i.mode });
     } else if (i.kind === 'field') {
       const field = fieldSaid(i);
       if (field) out.push(field);
