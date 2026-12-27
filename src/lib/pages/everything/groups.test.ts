@@ -714,6 +714,27 @@ describe('everything about one thing', () => {
     expect(dial(of({}, { carries: 'nothing', said: undefined }), 'asContent').off).toBe(true);
   });
 
+  it('of a box is grey where it does nothing as the box is now', () => {
+    const of = (look: Record<string, unknown>, more: Partial<MapBox> = {}): string[] => {
+      const head = box([thing()], { name: 'head', carries: 'element', said: 'e1', ...more });
+      const map = page({ boxes: [head] });
+      const all = { look: { ...usual(['box']), ...look } };
+      return dials(taken({ box: { name: 'head', nth: 0 } }, all, map)).flatMap(({ id, off }) =>
+        off ? [id] : [],
+      );
+    };
+    const columns = ['widths', 'gap', 'gapLine', 'even'];
+    const border = ['borderWidth', 'borderSides', 'borderDash'];
+    // One that is not placed says no height: as much of the page as its text takes.
+    expect(of({}).sort()).toEqual([...columns, ...border].sort());
+    expect(of({ columns: 2, border: '#000000', height: 90 })).toEqual(['boxMost']);
+    // With nothing in it there is no line that it belongs to, nor one on each page that has the same.
+    const two = { columns: 2, border: '#000000' };
+    expect(of(two, { carries: 'nothing', said: undefined })).toEqual(['asContent', 'by']);
+    expect(of({ ...two, same: true }, { same: true })).toEqual(['by']);
+    expect(of({ ...two, same: true, by: 'line' }, { same: true })).toEqual([]);
+  });
+
   it('of a box says what is of its text first, and of what comes on more pages than one what is of all of them', () => {
     const path = 'pages/text/boxes/head';
     const of = (more: Partial<MapBox>, taking: Partial<Taken> = {}): Taken => {

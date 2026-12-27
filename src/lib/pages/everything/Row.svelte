@@ -309,6 +309,7 @@
         size="sm"
         value={dial.mixed ? MIXED : dial.value === null ? '' : String(dial.value)}
         {options}
+        disabled={dial.off}
         onchange={(value) =>
           value !== MIXED && fix(value === '' && dial.none !== undefined ? null : value)}
       />

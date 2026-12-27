@@ -709,6 +709,29 @@ function special(
       return { off: !rasterOf(about.project, taken.way) };
     case 'tolerance':
       return { off: !look.transparent || !rasterOf(about.project, taken.way) };
+    // One column is as wide as the box, and there is no room between it and another.
+    case 'widths':
+    case 'gap':
+    case 'gapLine':
+    case 'even': {
+      const count = look[stepOf(taken.way) === 'page' ? `${OF_COLUMNS}columns` : 'columns'];
+      return nothingTo(typeof count === 'number' && count <= 1);
+    }
+    // How a line is drawn is nothing where there is none, at no side.
+    case 'borderWidth':
+    case 'borderSides':
+    case 'borderDash':
+      return nothingTo(!BORDERS.some((name) => look[name]));
+    // A box whose height is said is so high whatever is in it.
+    case 'boxMost':
+      return nothingTo(isHigh(look));
+    // Beside a line stands what a box has of the document. One with nothing in it has no such line, and one that is the
+    // same on every page has none on each. One that is said to stand so can be let stand on its page again.
+    case 'by': {
+      const box = taken.there?.box;
+      const has = !!box && box.carries !== 'nothing' && !box.waits && look.same !== true;
+      return nothingTo(!has && look.by !== 'line');
+    }
     case 'panels':
       return { value: panelsOf(look.panels) };
     // A box stands in no more panels than its page has, or in the one it is said to.
