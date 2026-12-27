@@ -15,6 +15,13 @@ describe('a colouring of one’s own', () => {
     expect(tokens['--paper']).toBe(STARTS.mellow.paper);
     expect(tokens['--accent-ink']).toBe('#ffffff');
   });
+  it('has what stands on a ground of the ink be read there, as Undo in a message', () => {
+    for (const start of Object.values(STARTS)) {
+      const tokens = derive(start);
+      for (const name of ['--accent-on-ink', '--ok-on-ink', '--danger-on-ink'])
+        expect(contrast(tokens[name], start.ink)).toBeGreaterThan(4.5);
+    }
+  });
   it('judges the contrast of ink and accent on the paper, as WCAG counts it', () => {
     expect(contrast('#000000', '#ffffff')).toBeCloseTo(21, 0);
     for (const start of Object.values(STARTS)) expect(judge(start).fine).toBe(true);

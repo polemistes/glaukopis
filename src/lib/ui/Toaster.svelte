@@ -58,10 +58,13 @@
   .toaster {
     position: fixed;
     z-index: 950;
-    left: 50%;
+    /* As wide as the window, or a message would have no more than the half of it. */
+    left: 0;
+    right: 0;
     top: auto;
     bottom: 22px;
-    transform: translateX(-50%);
+    width: auto;
+    margin: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -90,10 +93,10 @@
     margin-top: 1px;
   }
   .error .mark {
-    color: #f0a090;
+    color: var(--danger-on-ink);
   }
   .ok .mark {
-    color: #a6d6a3;
+    color: var(--ok-on-ink);
   }
   .text {
     min-width: 0;
@@ -119,7 +122,7 @@
     white-space: nowrap;
     padding: 1px 8px;
     font-weight: 600;
-    color: #a9d6d2;
+    color: var(--accent-on-ink);
   }
   .close {
     display: inline-flex;

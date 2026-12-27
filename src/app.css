@@ -47,6 +47,11 @@
   --ok-soft: #e5f0e3;
   --warn: #a8741a;
 
+  /* On a ground of the ink, as that of a message at the foot. */
+  --accent-on-ink: #a9d6d2;
+  --ok-on-ink: #a6d6a3;
+  --danger-on-ink: #f0a090;
+
   /* The ground under a picture that is shown by itself, in squares of two
      shades, so that a drawing with no ground of its own is seen. */
   --picture-ground: #f4f2ed;
@@ -127,6 +132,10 @@
   --ok: #8fbf8c;
   --ok-soft: #223222;
   --warn: #dcae5c;
+
+  --accent-on-ink: #2e595c;
+  --ok-on-ink: #3f6b3e;
+  --danger-on-ink: #a03a2a;
 
   /* Pictures are made for paper: on a dark ground a drawing in dark lines is lost. */
   --picture-ground: #b3b8b6;
