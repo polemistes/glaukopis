@@ -104,8 +104,11 @@
           { value: '', label: t('levels-like-none') },
           ...lines.levels.map((one) => ({ value: one, label: called(one) })),
         ];
-      case 'begins':
-        return BEGINS.map((one) => ({ value: one, label: t(`levels-begins-${one}`) }));
+      case 'begins': {
+        // In a new column where that was said at a heading of it.
+        const all = text('begins') === 'column' ? (['column', ...BEGINS] as const) : BEGINS;
+        return all.map((one) => ({ value: one, label: t(`levels-begins-${one}`) }));
+      }
       case 'page':
         return [
           { value: '', label: t('levels-page-none') },

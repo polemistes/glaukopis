@@ -28,6 +28,7 @@ levels-line-text = Text
 levels-line-look = Look
 levels-like-none = No level
 levels-begins-text = Continuous
+levels-begins-column = On a new column
 levels-begins-page = On a new page
 levels-begins-right = On a right-hand page
 levels-begins-left = On a left-hand page
