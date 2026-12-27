@@ -52,6 +52,7 @@ unchanged.
 | `locales/`, `resources/`, `extension/` | The words, what comes with the program, the Firefox plugin |
 | `e2e/` | Scripts that drive the real program off-screen |
 | `packaging/`, `scripts/` | Packages and releases; small tools |
+| `converter/` | What read the Snippets of an older version, kept for a converter that will be made some time; nothing builds it |
 
 - **Each part has a `README.md`**: read that, then its code. It says what
   holds today, and is changed in the same commit as what it describes.

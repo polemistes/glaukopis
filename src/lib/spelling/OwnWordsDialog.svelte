@@ -136,14 +136,7 @@
   }
 </script>
 
-<Dialog
-  open
-  title={t('spelling-words-title')}
-  width={480}
-  tall
-  {onclose}
-  written={!!adding.trim()}
->
+<Dialog open title={t('spelling-words-title')} width={480} tall {onclose} written={!!adding.trim()}>
   <div class="manage" data-own-words>
     <Select
       value={ignoredIn ? DOCUMENT + ignoredIn : language}
