@@ -153,7 +153,7 @@ fn an_image_out_of_its_line_goes_with_the_text_before_it_or_with_that_after_it()
     before.sections[0].blocks = vec![words(150), Block::Break { what: BreakKind::Page }, image, words(50)];
     let d = design(json!({}));
     let on = |with: Option<&str>| {
-        let mut said = json!({"carries": {"figure": "i"}, "top": 0, "outer": 0, "width": 60, "away": 6});
+        let mut said = json!({"carries": {"figure": "i"}, "top": 0, "outer": 0, "width": 60, "order": 1, "away": 6});
         if let Some(with) = with {
             said["with"] = json!(with);
         }

@@ -386,7 +386,7 @@ fn one_of_two_beside_each_other_that_is_drawn_in_a_box_of_its_own_leaves_the_oth
     let (folder, all) = gallery();
     let two = given(Block::Row { items: vec![figure(&all[0], "One."), figure(&all[0], "Other.")] });
     let doc = of(vec![prose(10, 1), two, prose(10, 2)]);
-    let said = json!({"carries": {"figure": "f"}, "outer": 0, "top": 300, "width": 100, "away": 6});
+    let said = json!({"carries": {"figure": "f"}, "outer": 0, "top": 300, "width": 100, "order": 1, "away": 6});
     let drawn = json!([{"id": "1", "element": "e1", "on": "box", "box": "x", "drawn": true, "said": said}]);
     let d = plain(json!({}));
     let there = book(&doc, &d, drawn.clone(), folder.path());

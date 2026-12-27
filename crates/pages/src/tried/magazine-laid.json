@@ -25,7 +25,7 @@
         "text": null,
         "night": { "carries": { "element": "night" }, "inner": 171.5, "outer": 0, "top": 0, "foot": 0, "columns": 2, "gap": 15.5 },
         "letters": { "carries": { "element": "letters" }, "inner": 0, "width": 156, "top": 0, "foot": 0, "style": { "font": "@sans", "size": 8.6, "align": "start" } },
-        "moon": { "carries": { "figure": "moon" }, "shape": "round", "away": 10, "order": -1, "inner": 80, "width": 170, "top": 260, "height": 170 }
+        "moon": { "carries": { "figure": "moon" }, "shape": "round", "away": 10, "order": 1, "inner": 80, "width": 170, "top": 260, "height": 170 }
       }
     },
     "right": {
@@ -43,7 +43,7 @@
       "boxes": {
         "text": null,
         "owls": { "carries": { "element": "owls" }, "inner": 0, "width": 240, "top": 0, "foot": 0 },
-        "letters": { "carries": { "element": "letters" }, "outer": 0, "width": 240, "top": 0, "height": 240, "ground": "@pale", "inset": 10, "away": 12 },
+        "letters": { "carries": { "element": "letters" }, "outer": 0, "width": 240, "top": 0, "height": 240, "ground": "@pale", "inset": 10, "away": 12, "order": 1 },
         "night": { "carries": { "element": "night" }, "outer": 0, "width": 240, "top": 252, "foot": 0 }
       }
     }

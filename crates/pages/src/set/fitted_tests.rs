@@ -138,7 +138,7 @@ fn a_text_that_is_made_smaller_goes_round_what_is_in_its_way() {
     let boxes = |shrink: f64| {
         json!({
             "one": element("a", json!({"top": 0, "height": 170, "inner": 0, "width": 220, "shrink": shrink})),
-            "in": {"carries": "nothing", "top": 50, "inner": 60, "width": 70, "height": 70, "away": 8, "shape": "round"},
+            "in": {"carries": "nothing", "top": 50, "inner": 60, "width": 70, "height": 70, "order": 1, "away": 8, "shape": "round"},
         })
     };
     let all = || doc(vec![told("a", 1, 190), told("b", 1, 20)]);

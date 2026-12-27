@@ -171,7 +171,7 @@ fn a_picture_that_has_no_room_waits_for_the_next_page_and_the_text_goes_on() {
 /// Where something on every page leaves less room than it is high, it has no room on any, and is as large as there is.
 #[test]
 fn a_picture_that_has_no_room_on_any_page_is_made_smaller() {
-    let band = json!({"carries": "nothing", "empty": true, "inner": 0, "outer": 0, "top": 0, "height": 300, "away": 4});
+    let band = json!({"carries": "nothing", "empty": true, "inner": 0, "outer": 0, "top": 0, "height": 300, "order": 1, "away": 4});
     let d = plain(json!({"pages": {"text": {"boxes": {"band": band}}}}));
     let (_, pages) = made(&of(vec![prose(40, 1), shot(100, None, None, ""), prose(300, 2)]), &d);
     let all: Vec<Rect> = pages.iter().flat_map(pictures).map(|(_, room)| room).collect();
@@ -509,10 +509,9 @@ fn notes_in_what_is_said_of_a_picture_stand_with_those_of_its_page() {
 fn a_box_in_the_way_has_the_text_go_round_it() {
     let round = json!({
         "carries": "nothing", "shape": "round", "ground": "#dddddd", "away": 8,
-        "top": 100, "outer": -40, "width": 140, "height": 140, "order": -1
+        "top": 100, "outer": -40, "width": 140, "height": 140, "order": 1
     });
-    let at_foot =
-        json!({"carries": "nothing", "ground": "#eeeeee", "away": 8, "foot": 0, "inner": 0, "width": 90, "height": 80});
+    let at_foot = json!({"carries": "nothing", "ground": "#eeeeee", "order": 1, "away": 8, "foot": 0, "inner": 0, "width": 90, "height": 80});
     for (which, boxes) in [json!({"round": round}), json!({"round": round, "low": at_foot})].into_iter().enumerate() {
         for columns in [1, 2] {
             let mut boxes = boxes.clone();
@@ -541,7 +540,7 @@ fn a_box_in_the_way_has_the_text_go_round_it() {
 #[test]
 fn a_box_in_the_middle_of_the_text_has_it_go_on_at_both_sides_where_there_is_room() {
     // Text 300 wide; the box from 120 to 180 in it, with 8 kept clear: some 110 at each side.
-    let boxed = json!({"carries": "nothing", "ground": "#dddddd", "away": 8, "top": 150, "inner": 120, "width": 60, "height": 60});
+    let boxed = json!({"carries": "nothing", "ground": "#dddddd", "order": 1, "away": 8, "top": 150, "inner": 120, "width": 60, "height": 60});
     let d = plain(json!({"pages": {"text": {"boxes": {"there": boxed}}}}));
     let (flow, pages) = made(&of(chapter(2)), &d);
     let page = &pages[0];
@@ -580,7 +579,7 @@ fn a_box_in_the_middle_of_the_text_has_it_go_on_at_both_sides_where_there_is_roo
 #[test]
 fn text_over_and_under_only_passes_what_is_in_its_way() {
     let boxed = json!({
-        "carries": "nothing", "ground": "#dddddd", "around": "none", "away": 8, "top": 150, "inner": 80, "width": 60, "height": 60
+        "carries": "nothing", "ground": "#dddddd", "around": "none", "order": 1, "away": 8, "top": 150, "inner": 80, "width": 60, "height": 60
     });
     let d = plain(json!({"pages": {"text": {"boxes": {"there": boxed}}}}));
     let (_, pages) = made(&of(chapter(2)), &d);

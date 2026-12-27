@@ -255,9 +255,8 @@ pub struct BoxDesign {
     pub text_style: Option<String>,
     pub fit: Fit,
 
-    /// The texts in other boxes give room for it, and keep so far from it;
-    /// none where they take no heed of it. Of two with text that both say so,
-    /// the one in front has the room.
+    /// The texts in the boxes behind it give room for it, and keep so far from it; none where they take no heed of it.
+    /// Those in front of it stand on it, whatever it says.
     pub away: Option<f64>,
     /// How the text goes about it, where it does.
     pub around: Around,

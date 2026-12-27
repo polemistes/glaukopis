@@ -785,7 +785,7 @@ fn a_page_comes_again_for_the_boxes_that_have_it_do_so_and_the_text_of_another_e
     let (_, none, _) = lay_on(&all, &d, 1, repeat_for("two", Repeats::Not));
     assert_eq!((of(&none), laid_of(&none, 0).unwrap().repeats), ((1, vec![1], vec![1]), None));
     // So also the running text, where another box has its page come again.
-    let say = [("pages/text/boxes/two".to_owned(), half("b", json!({"foot": 0, "away": 8})))].into();
+    let say = [("pages/text/boxes/two".to_owned(), half("b", json!({"foot": 0, "order": 1, "away": 8})))].into();
     let d = written(&design(json!({})), &Laid { say, ..Laid::default() });
     let long = doc(vec![self::told("a", 1, 2500), self::told("b", 1, 500)]);
     let with = book(&long, &d);

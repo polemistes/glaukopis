@@ -353,10 +353,10 @@ fn what_is_left_over_goes_on_in_a_second_box_drawn_for_it_whatever_the_boxes_are
     };
     let all = doc(vec![short("a", 6), told("bear", 1, 150), short("c", 30), short("d", 20)]);
     let read = |said: &Value| read_whole(&all, &d, &adjusted(said.clone()), "chicago-author-date", None);
-    let first_said = json!({"carries": {"element": "bear"}, "outer": 0, "top": 0, "width": 110, "height": 90, "away": 8,
+    let first_said = json!({"carries": {"element": "bear"}, "outer": 0, "top": 0, "width": 110, "height": 90, "order": 1, "away": 8,
         "inset": 6, "ground": "#e3ecf0", "style": {"size": 8, "lineSpacing": 10}});
     let second_said = json!({"carries": {"element": "bear"}, "outer": 0, "top": 30, "width": 200, "height": 240,
-        "away": 8, "style": {"size": 8, "lineSpacing": 10}});
+        "order": 1, "away": 8, "style": {"size": 8, "lineSpacing": 10}});
     for (one, two) in [("bf3a91c2", "b1c07d4e"), ("b1c07d4e", "bf3a91c2"), ("one", "two"), ("two", "one"), ("bz", "ba")]
     {
         // The first is kept by what it names, which begins on the first page.

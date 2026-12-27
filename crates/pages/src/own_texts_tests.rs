@@ -539,7 +539,7 @@ fn a_text_that_is_the_same_on_every_page_is_found_on_the_page_asked_for_whatever
 #[test]
 fn the_text_gives_room_for_what_is_the_same_on_every_page_as_high_as_that_is() {
     let words = |count: usize| with(vec![told("a", 1, 700)], vec![beside("head", 0, count)]);
-    let aside = json!({"top": 40, "inner": 0, "width": 90, "same": true, "away": 6});
+    let aside = json!({"top": 40, "inner": 0, "width": 90, "same": true, "order": 1, "away": 6});
     let d = design(json!({"pages": {"text": {"boxes": {"aside": element("head", aside)}}}}));
     let low = book(&words(4), &d);
     let high = book(&words(60), &d);
@@ -756,7 +756,7 @@ fn the_lines_of_a_text_in_a_box_are_numbered_where_that_is_said_within_it() {
 
 #[test]
 fn the_notes_of_a_text_in_a_box_stand_in_the_box_for_notes_after_those_of_the_text() {
-    let notes = json!({"carries": "notes", "foot": 0, "away": 8});
+    let notes = json!({"carries": "notes", "foot": 0, "order": 1, "away": 8});
     let mut d = leveled(json!({"foot": 60}));
     crate::read::reading_tests::over(&mut d, json!({"pages": {"text": {"boxes": {"notes": notes}}}}));
     let book = book(&three(), &d);
@@ -780,7 +780,7 @@ fn noted_in(book: &Book, name: &str) -> Vec<String> {
 #[test]
 fn the_notes_of_a_text_in_a_box_are_printed_though_a_header_is_filled_after_it() {
     // The text goes round both, so that they are filled among the others: the text box first, as it lies in front.
-    let notes = json!({"carries": "notes", "foot": 0, "away": 8});
+    let notes = json!({"carries": "notes", "foot": 0, "order": 1, "away": 8});
     let header = element("head", json!({"top": -30, "same": true, "away": 8, "order": 0}));
     let mut d = leveled(json!({"foot": 60, "away": 8, "order": 1}));
     crate::read::reading_tests::over(&mut d, json!({"pages": {"text": {"boxes": {"notes": notes, "head": header}}}}));
@@ -790,7 +790,7 @@ fn the_notes_of_a_text_in_a_box_are_printed_though_a_header_is_filled_after_it()
 
 #[test]
 fn the_notes_of_a_text_that_stands_by_its_line_are_printed_where_the_page_has_a_box_for_notes() {
-    let notes = json!({"carries": "notes", "foot": 0, "away": 8});
+    let notes = json!({"carries": "notes", "foot": 0, "order": 1, "away": 8});
     let mut d = leveled(json!({"by": "line", "top": null, "foot": null}));
     crate::read::reading_tests::over(&mut d, json!({"pages": {"text": {"boxes": {"notes": notes}}}}));
     let book = book(&three(), &d);
@@ -813,7 +813,7 @@ fn the_box_of_the_text_is_as_high_as_what_is_in_it_and_has_a_text_style_where_th
         design(json!({"pages": {"text": {"boxes": {"text": text, "under": aside}}}}))
     };
     let all = doc(vec![told("a", 1, 40), told("b", 1, 30)]);
-    let low = book(&all, &d(json!({"top": 0, "away": 5})));
+    let low = book(&all, &d(json!({"top": 0, "order": 1, "away": 5})));
     let of = |book: &Book, name: &str| book.pages[0].boxes.iter().find(|of| &*of.name == name).unwrap().clone();
     let there = of(&low, "text");
     let last = there.holds.pieces()[0].foot();

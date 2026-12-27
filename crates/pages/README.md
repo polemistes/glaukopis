@@ -527,7 +527,9 @@ one says the first count in what is kept with it.
   in their `textOrder`. That of the running text goes down to its foot, or is as high as what is
   in it, as others are of which no height is said (`asContent`);
 - *how it is to others*: `order` says what is in front, and with `away` the texts of
-  other boxes give room for it, along its shape;
+  the boxes behind it give room for it, along its shape. Those in front of it stand on it, whatever it says;
+  among boxes of one `order` it is by their names. A type or a design that is to have the text go round something says an
+  `order` for it that is over that of the text, which is 0 where nothing is said;
 - *how it looks*: ground, border, round corners, shape, turned. What is said of a border is of all its sides, and of
   one side alone where that is said (`borderTop`, `borderWidthTop`); a paragraph and a cell have the same (`edges`
   in `settings.rs`, and drawn in `edges.rs`). A shape (`Shape`, `shapes.rs`) is square, round, or runs of

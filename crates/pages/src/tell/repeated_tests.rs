@@ -165,7 +165,7 @@ fn text_goes_round_what_is_seen_of_it_and_it_is_turned_with_its_box() {
     let (folder, all) = gallery();
     let doc = of(vec![prose(400, 1)]);
     let with = |more: Value| {
-        let mut said = json!({"inner": 0, "width": 100, "top": 60, "away": 5});
+        let mut said = json!({"inner": 0, "width": 100, "top": 60, "order": 1, "away": 5});
         said.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
         let d = design(json!({"pages": {"text": {"boxes": {"mark": image(3, said)}}}}));
         let book = book(&doc, &d, &all, folder.path());

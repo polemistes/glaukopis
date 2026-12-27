@@ -5,10 +5,10 @@
  * functions, tested on their own.
  *
  * Of a picture in the text these are settings of its style, `around`
- * (`none`, `square`, `shape`) and `away`. Of a box the texts of other boxes
- * give room for it only where it says `away`, and then go round it as
- * `around` says; where it says no `away`, which of the two is printed over
- * the other is what is in front, `order`.
+ * (`none`, `square`, `shape`) and `away`. Of a box the texts of the boxes
+ * behind it give room for it where it says `away`, and then go round it as
+ * `around` says; where it says no `away`, it is printed over them. The texts
+ * in front of it (`order`) are printed over it, whatever it says.
  */
 
 import type { BoxSaid, MapBox, PageMap } from '$lib/api/pages';
@@ -32,22 +32,24 @@ const overlap = (a: Rect, b: Rect) =>
 const runs = (box: MapBox) => box.carries === 'text' || box.carries === 'element';
 
 /**
- * How text goes about a box, as it says and as the boxes lie on its page:
- * where it says no `away`, the text of a box that it reaches is printed over
- * it where that is in front of it, and hidden by it where it is in front.
+ * How text goes about a box, as it says and as the boxes lie on its page: the
+ * text of a box that it reaches is printed over it where that is in front of
+ * it; and where it is in front itself, that goes round it, or is hidden by it
+ * where it says no `away`.
  */
 export function goingOfBox(
   look: Readonly<Record<string, unknown>>,
   map: Pick<PageMap, 'boxes'>,
   name: string,
 ): Going {
-  if (typeof look.away === 'number') return goingOfPicture(look);
+  const pushes = typeof look.away === 'number';
   const at = map.boxes.findIndex((box) => box.name === name);
   const me = map.boxes[at];
-  if (!me) return 'over';
+  if (!me) return pushes ? goingOfPicture(look) : 'over';
   // The map has what is in front last.
   const reached = map.boxes.filter((box, n) => n !== at && runs(box) && overlap(box, me));
   const behind = reached.filter((box) => map.boxes.indexOf(box) < at);
+  if (pushes && (behind.length || !reached.length)) return goingOfPicture(look);
   return reached.length && behind.length === reached.length ? 'under' : 'over';
 }
 
@@ -60,8 +62,9 @@ const AWAY_OF_BOX = 6;
 
 /**
  * What a box says, where the text is to go about it so: round it, as far as
- * it keeps now or else a little; over it or under it, of which no text keeps
- * any distance from it, and which lies behind all others of its page, or in front of them.
+ * it keeps now or else a little, and in front of the others where it lies behind the texts it reaches; over it or
+ * under it, of which no text keeps any distance from it, and which lies behind all others of its page, or in front of
+ * them.
  */
 export function saidOfBox(
   going: Going,
@@ -72,7 +75,8 @@ export function saidOfBox(
   if (going === 'over' || going === 'under')
     return { away: null, order: atEnd(map, name, going === 'under') };
   const away = typeof look.away === 'number' ? look.away : AWAY_OF_BOX;
-  return { away, around: going };
+  const isBehind = goingOfBox({ ...look, away }, map, name) === 'over';
+  return { away, around: going, ...(isBehind ? { order: atEnd(map, name, true) } : {}) };
 }
 
 /**

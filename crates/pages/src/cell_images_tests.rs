@@ -211,7 +211,7 @@ fn an_image_can_be_taken_out_of_its_cell_and_put_back() {
     let found = map::find(&usual, &Spot { place: place.clone(), at: 0 }, 1).unwrap();
     assert_eq!(found.page, on + 1);
 
-    let said = json!({"carries": {"figure": "f"}, "outer": 0, "top": 300, "width": 100, "away": 6});
+    let said = json!({"carries": {"figure": "f"}, "outer": 0, "top": 300, "width": 100, "order": 1, "away": 6});
     let drawn = json!([{"id": "1", "element": "e1", "on": "box", "box": "x", "drawn": true, "said": said}]);
     let there = book(&doc, &d, drawn.clone(), folder.path());
     // On the page that the text comes to where it was written.

@@ -71,7 +71,7 @@ fn a_box_has_the_room_that_is_said_of_each_of_its_sides() {
     for n in 0..4 {
         let page = json!({"boxes": {
             "aside": with(json!({"carries": {"element": format!("aside-{n}")}, "outer": -90, "width": 80, "border": "#000000", "borderWidth": 2, "borderSides": "bottom end"})),
-            "low": with(json!({"carries": {"element": format!("low-{n}")}, "foot": 0, "height": 60, "stands": "end", "away": 4})),
+            "low": with(json!({"carries": {"element": format!("low-{n}")}, "foot": 0, "height": 60, "stands": "end", "order": 1, "away": 4})),
         }});
         d.pages.insert(format!("page-{n}"), serde_json::from_value(page).unwrap());
         doc.sections.extend([aside("aside", n), aside("low", n)]);
@@ -228,7 +228,7 @@ fn a_row_of_a_table_that_goes_on_in_a_narrower_column_has_room_there() {
 fn a_box_is_there_with_its_ground_though_nothing_is_where_it_is_to_be() {
     let boxes = |empty: bool| {
         json!({"pages": {"text": {"boxes": {
-            "aside": {"carries": {"element": "gone"}, "foot": 0, "height": 70, "away": 10, "ground": "#eeddcc", "empty": empty},
+            "aside": {"carries": {"element": "gone"}, "foot": 0, "height": 70, "order": 1, "away": 10, "ground": "#eeddcc", "empty": empty},
             "words": shows("name", json!({"outer": -90, "width": 80, "top": 0, "inset": 5, "ground": "#ccddee", "empty": empty})),
             "notes": {"carries": "notes", "outer": -90, "width": 80, "top": 60, "inset": 4, "ground": "#ddeecc", "empty": empty},
             "line": {"carries": {"element": "gone-too"}, "by": "line", "outer": -90, "width": 80, "ground": "#ff0000", "empty": empty}

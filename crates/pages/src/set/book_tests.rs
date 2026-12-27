@@ -567,7 +567,7 @@ fn change_named(doc: &mut Document, dice: &mut Dice, gone: &mut Vec<Section>) ->
 
 /// Pages with boxes of every kind, by how the elements are used.
 fn with_boxes(which: usize) -> Design {
-    let aside = json!({"carries": {"element": "Aside"}, "foot": 0, "away": 8, "style": {"size": 8, "lineSpacing": 10}});
+    let aside = json!({"carries": {"element": "Aside"}, "foot": 0, "order": 1, "away": 8, "style": {"size": 8, "lineSpacing": 10}});
     let terms = json!({"carries": {"element": "Terms"}, "outer": -88, "width": 80, "top": 0, "style": {"size": 8, "lineSpacing": 10}});
     let other = json!({"carries": {"element": "Other"}, "style": {"size": 8, "lineSpacing": 10}});
     let mut design = small(220.0, 300.0, json!({"heading-1": {"begins": "text"}, "heading-2": {"across": true}}));
@@ -629,9 +629,9 @@ fn with_boxes(which: usize) -> Design {
         7 => {
             // Text in two columns goes round something in the middle and something at the foot, and has a grid.
             let round = json!({
-                "carries": "nothing", "shape": "round", "away": 6, "inner": 120, "width": 110, "top": 90, "height": 110, "order": -1
+                "carries": "nothing", "shape": "round", "away": 6, "inner": 120, "width": 110, "top": 90, "height": 110, "order": 1
             });
-            let low = json!({"carries": {"element": "Terms"}, "foot": 0, "inner": 0, "width": 80, "away": 6, "turn": 10,
+            let low = json!({"carries": {"element": "Terms"}, "foot": 0, "inner": 0, "width": 80, "order": 1, "away": 6, "turn": 10,
                 "style": {"size": 8, "lineSpacing": 10}});
             let boxes = json!({"text": {"columns": 2}, "round": round, "low": low, "aside": aside});
             say(&mut design, json!({"width": 560, "outer": 20, "height": 380, "grid": 14, "boxes": boxes}));
@@ -649,7 +649,7 @@ fn with_boxes(which: usize) -> Design {
         9 => {
             // Columns that are not alike, and boxes that are there though they are empty, with room at their sides.
             let small = json!({"size": 8, "lineSpacing": 10});
-            let aside = json!({"carries": {"element": "Aside"}, "foot": 0, "height": 60, "away": 8, "style": small,
+            let aside = json!({"carries": {"element": "Aside"}, "foot": 0, "height": 60, "order": 1, "away": 8, "style": small,
                 "insetTop": 6, "insetStart": 30, "ground": "round(#ffffff80, @soft)", "empty": true});
             let terms = json!({"carries": {"element": "Terms"}, "outer": -88, "width": 80, "top": 0, "style": small,
                 "inset": 3, "insetEnd": 9, "border": "#000000", "borderSides": "top end", "empty": true});
@@ -681,7 +681,8 @@ fn with_boxes(which: usize) -> Design {
         11 => {
             // Pictures stand sideways round what is on every page, and tables are kept together, of which the pages
             // that an element begins on have room for few.
-            let there = json!({"carries": "nothing", "away": 6, "outer": 0, "width": 60, "top": 0, "height": 40});
+            let there =
+                json!({"carries": "nothing", "order": 1, "away": 6, "outer": 0, "width": 60, "top": 0, "height": 40});
             let figure = json!({"sideways": true, "withNext": true, "indentStart": 10});
             design.styles.get_mut("figure").unwrap().extend(page(figure));
             let table = json!({"together": true, "putOff": false, "cell-2-2:border": "#333333", "row-2:insetTop": 8});
@@ -699,13 +700,13 @@ fn with_boxes(which: usize) -> Design {
                 "a": given("e1", json!({"inner": 0, "width": 100, "top": 0, "foot": 0, "textOrder": 2})),
                 "b": given("e1", json!({"inner": 110, "width": 110, "top": 0, "height": 150, "textOrder": 1})),
                 "c": given("e3", json!({"inner": 110, "width": 110, "top": 160, "foot": 0})),
-                "low": given("g1", json!({"inner": 110, "width": 110, "foot": 0, "away": 8, "most": 0.3})),
-                "over": boxed(json!({"figure": "g2"}), json!({"inner": 60, "width": 90, "top": 60, "height": 70, "away": 6, "order": -1})),
+                "low": given("g1", json!({"inner": 110, "width": 110, "foot": 0, "order": 1, "away": 8, "most": 0.3})),
+                "over": boxed(json!({"figure": "g2"}), json!({"inner": 60, "width": 90, "top": 60, "height": 70, "away": 6, "order": 1})),
             }});
             let further = json!({"boxes": {
                 "text": {"height": 120},
                 "e3": given("e3", json!({"foot": 0, "height": 160, "columns": 2, "shrink": 0.5})),
-                "g1": given("g1", json!({"outer": -88, "width": 80, "top": 0, "away": 5, "most": 0.2, "shrink": 0.4})),
+                "g1": given("g1", json!({"outer": -88, "width": 80, "top": 0, "order": 1, "away": 5, "most": 0.2, "shrink": 0.4})),
                 "e1": given("e1", json!({"outer": -88, "width": 80, "top": 100, "foot": 0})),
             }, "left": {"boxes": {"e1": null}}});
             design.pages.insert("laid".into(), page(laid));
@@ -720,13 +721,13 @@ fn with_boxes(which: usize) -> Design {
             say(&mut design, json!({"boxes": {"aside": aside, "terms": terms}}));
             let opening = json!({"top": 70, "boxes": {
                 "name": {"carries": "name", "top": -50},
-                "g1": given("g1", json!({"inner": 0, "width": 120, "foot": 0, "height": 100, "away": 6, "shrink": 0.3})),
-                "e4": given("e4", json!({"inner": 60, "width": 130, "foot": 40, "height": 120, "away": 6, "stands": "middle"})),
+                "g1": given("g1", json!({"inner": 0, "width": 120, "foot": 0, "height": 100, "order": 1, "away": 6, "shrink": 0.3})),
+                "e4": given("e4", json!({"inner": 60, "width": 130, "foot": 40, "height": 120, "order": 1, "away": 6, "stands": "middle"})),
                 "g2": boxed(json!({"figure": "g2"}), json!({"outer": -88, "width": 80, "foot": 0})),
             }});
             let second = json!({"boxes": {
-                "e4": given("e4", json!({"top": 0, "height": 110, "away": 7, "columns": 2})),
-                "e0": given("e0", json!({"foot": 0, "height": 80, "away": 7, "shrink": 0.2, "stands": "end"})),
+                "e4": given("e4", json!({"top": 0, "height": 110, "order": 1, "away": 7, "columns": 2})),
+                "e0": given("e0", json!({"foot": 0, "height": 80, "order": 1, "away": 7, "shrink": 0.2, "stands": "end"})),
             }});
             design.pages.insert("opening".into(), page(opening));
             design.pages.insert("second".into(), page(second));
@@ -734,12 +735,12 @@ fn with_boxes(which: usize) -> Design {
         14 => {
             // All that has a box has it on every page, on one side or on both, and the notes have one under them.
             let given = |id: &str, more: serde_json::Value| boxed(json!({"element": id}), more);
-            let notes = json!({"carries": "notes", "foot": 0, "away": 8});
+            let notes = json!({"carries": "notes", "foot": 0, "order": 1, "away": 8});
             let boxes = json!({
                 "notes": notes, "aside": aside,
                 "e2": given("e2", json!({"outer": -88, "width": 80, "top": 0, "height": 120})),
-                "g1": given("g1", json!({"top": 0, "away": 5, "most": 0.25})),
-                "g2": boxed(json!({"figure": "g2"}), json!({"outer": 0, "width": 70, "top": 120, "away": 5})),
+                "g1": given("g1", json!({"top": 0, "order": 1, "away": 5, "most": 0.25})),
+                "g2": boxed(json!({"figure": "g2"}), json!({"outer": 0, "width": 70, "top": 120, "order": 1, "away": 5})),
             });
             let left = json!({"boxes": {
                 "e2": null, "e3": given("e3", json!({"outer": -88, "width": 80, "top": 0, "height": 160}))
@@ -750,7 +751,7 @@ fn with_boxes(which: usize) -> Design {
         15 => {
             // Two texts keep pace, round what another element stands in; and nothing but boxes is on the document's own.
             let given = |id: &str, more: serde_json::Value| boxed(json!({"element": id}), more);
-            let between = given("g1", json!({"inner": 60, "width": 90, "top": 80, "away": 6, "most": 0.4}));
+            let between = given("g1", json!({"inner": 60, "width": 90, "top": 80, "order": 1, "away": 6, "most": 0.4}));
             say(
                 &mut design,
                 json!({"even": false, "boxes": {
@@ -774,7 +775,7 @@ fn with_boxes(which: usize) -> Design {
                 .pages
                 .insert("page-a".into(), own(json!({"text": null, "e2": given("e2", json!({"top": 0, "foot": 0}))})));
             design.pages.insert("page-b".into(), own(json!({"text": null})));
-            let c = json!({"text": null, "g1": given("g1", json!({"top": 0, "height": 120, "away": 6})),
+            let c = json!({"text": null, "g1": given("g1", json!({"top": 0, "height": 120, "order": 1, "away": 6})),
                 "e4": given("e4", json!({"top": 130, "foot": 0, "columns": 2}))});
             design.pages.insert("page-c".into(), own(c));
             let used = json!({"page": "page-a", "then": ["page-b", "page-c", "text"]});
@@ -792,13 +793,13 @@ fn with_boxes(which: usize) -> Design {
             let sides = json!({"carries": "notes", "by": "line", "outer": -88, "width": 80, "style": {"size": 8, "lineSpacing": 10}});
             let boxes = json!({
                 "round": image(3, json!({"inner": 0, "width": 90, "top": 70, "away": 6, "order": -1})),
-                "mark": image(2, json!({"outer": -88, "width": 40, "top": 0, "away": 0, "turn": 20})),
+                "mark": image(2, json!({"outer": -88, "width": 40, "top": 0, "order": 1, "away": 0, "turn": 20})),
                 "behind": image(1, json!({
                     "from": "page", "inner": 0, "outer": 0, "top": 0, "foot": 0, "order": -2,
                     "style": {"tone": "ink", "ink": "#33445533"}
                 })),
                 "notes": sides, "aside": aside,
-                "gone": shown(&("0".repeat(64), "png"), json!({"foot": 0, "outer": 0, "width": 30, "away": 4}))
+                "gone": shown(&("0".repeat(64), "png"), json!({"foot": 0, "outer": 0, "width": 30, "order": 1, "away": 4}))
             });
             say(&mut design, json!({"boxes": boxes}));
             let name = image(0, json!({"top": -70, "height": 50, "shape": "round"}));
@@ -858,12 +859,13 @@ fn with_boxes(which: usize) -> Design {
                     {"kind": "text", "text": "Of "}, {"kind": "field", "says": "title"},
                     {"kind": "text", "text": " there is more on "}, {"kind": "field", "says": "next"}
                 ]})),
-                "notes": {"carries": "notes", "foot": 0, "away": 6},
+                "notes": {"carries": "notes", "foot": 0, "order": 1, "away": 6},
             });
             say(&mut design, json!({"boxes": boxes}));
             let alone = json!({"boxes": {"text": null, "e4": {"top": 0, "height": 220, "columns": 2}}});
             design.pages.insert("alone".into(), page(alone));
-            let low = json!({"top": 60, "boxes": {"text": {"asContent": true, "away": 7, "ground": "#eeeeee"}}});
+            let low =
+                json!({"top": 60, "boxes": {"text": {"asContent": true, "order": 1, "away": 7, "ground": "#eeeeee"}}});
             design.pages.insert("opening".into(), page(low));
             let used = json!({"page": "alone", "then": ["alone", "text"]});
             design.uses.insert("#e5".into(), serde_json::from_value(used).unwrap());
@@ -878,7 +880,7 @@ fn with_boxes(which: usize) -> Design {
             };
             let boxes = json!({
                 "head": same("g1", json!({"top": -20, "shrink": 0.5})),
-                "e3": same("e3", json!({"outer": -60, "width": 90, "top": 20, "away": 6, "most": 0.3})),
+                "e3": same("e3", json!({"outer": -60, "width": 90, "top": 20, "order": 1, "away": 6, "most": 0.3})),
                 "aside": aside,
             });
             say(&mut design, json!({"boxes": boxes}));
@@ -897,7 +899,7 @@ fn with_boxes(which: usize) -> Design {
             let small = json!({"size": 8, "lineSpacing": 10});
             let aside = json!({"carries": {"element": "Aside"}, "foot": 0, "height": 110, "inner": 40, "width": 140,
                 "shape": corners(&json!([[0.5, 0], [1, 0.5], [0.5, 1], [0, 0.5]])), "stands": "middle", "inset": 4,
-                "away": 8, "style": small});
+                "order": 1, "away": 8, "style": small});
             let terms = json!({"carries": {"element": "Terms"}, "outer": -88, "width": 86, "top": 0, "shape": "round",
                 "inset": 5, "border": "#000000", "style": small});
             let other = json!({"carries": {"element": "Other"}, "outer": -88, "width": 86, "foot": 0, "height": 130,
@@ -914,7 +916,7 @@ fn with_boxes(which: usize) -> Design {
         }
         _ => {
             // An element has a box beside the columns, and so have the notes, under both.
-            let notes = json!({"carries": "notes", "foot": 0, "away": 10});
+            let notes = json!({"carries": "notes", "foot": 0, "order": 1, "away": 10});
             let beside = json!({"carries": {"element": "Other"}, "outer": -88, "width": 80, "style": {"size": 8, "lineSpacing": 10}});
             let boxes = json!({"text": {"columns": 2}, "notes": notes, "beside": beside, "aside": aside});
             say(&mut design, json!({"width": 560, "boxes": boxes}));
@@ -1451,7 +1453,7 @@ fn divided(which: usize) -> (Document, Design) {
             (tree(&(1..4).map(act).collect::<String>(), blocks), design)
         }
         _ => {
-            let aside = json!({"carries": {"element": "e2"}, "foot": 0, "away": 8, "style": small});
+            let aside = json!({"carries": {"element": "e2"}, "foot": 0, "order": 1, "away": 8, "style": small});
             let design = with(json!({
                 "styles": styles,
                 "pages": {"first": {"boxes": {"text": {"columns": 2}, "aside": aside, "name": {"carries": "name", "top": -40}}}},
@@ -1851,7 +1853,7 @@ fn adjust(nearer: &mut Nearer, book: &Book, dice: &mut Dice, n: usize) -> String
                 let is_line = carries == "nothing";
                 let mut said = json!({
                     "carries": carries, "outer": -(dice.next(40) as f64), "width": 40 + dice.next(60),
-                    "top": dice.next(120), "height": 30 + dice.next(100), "away": dice.next(3) * 4,
+                    "top": dice.next(120), "height": 30 + dice.next(100), "order": 1, "away": dice.next(3) * 4,
                     "ground": "#eef2f4", "style": {"size": 7, "lineSpacing": 9}
                 });
                 if is_line {
@@ -2025,7 +2027,7 @@ fn the_first_note_of_a_document_changes_no_other_page() {
         // Of notes alone: the last pages, where the document would end with lines alone, are made to end
         // otherwise as a note before them moves the text, which is not what this holds.
         let mut design = small(220.0, 300.0, json!({"text": {"endLines": 1}}));
-        let low = json!({"carries": "nothing", "shape": shape, "away": 4, "foot": 30, "inner": -20, "width": 260, "height": 90});
+        let low = json!({"carries": "nothing", "shape": shape, "order": 1, "away": 4, "foot": 30, "inner": -20, "width": 260, "height": 90});
         say(&mut design, json!({"boxes": {"low": low}}));
         let mut doc = crate::read::reading_tests::of((0..30).map(|n| prose(40 + n * 3, n)).collect());
         let mut book = made(&doc, &design);

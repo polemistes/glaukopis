@@ -1300,9 +1300,9 @@ fn apart_on(
             (1..).map(named).find(|name| !taken(name)).unwrap_or_default()
         };
         let mut boxes = serde_json::Map::new();
-        boxes.insert(free("number"), json!({"carries": "number", "top": 0, "away": APART}));
+        boxes.insert(free("number"), json!({"carries": "number", "top": 0, "away": APART, "order": 1}));
         if !has(Carries::Name) {
-            boxes.insert(free("name"), json!({"carries": "name", "top": high + APART, "away": APART}));
+            boxes.insert(free("name"), json!({"carries": "name", "top": high + APART, "away": APART, "order": 1}));
         }
         let based = if design.is_own(first) { based_of(design, first) } else { first.to_owned() };
         // What it was made for, so that Back to the name can leave the pages as they were before it.

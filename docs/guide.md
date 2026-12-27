@@ -1863,10 +1863,9 @@ drawn each time: choose again in **Add** for the next.
 - An **image box** waits for an image, which stands in no text, and an **element box** for an element
   of the document (see *Boxes that wait*).
 
-The text goes round all of them; but the text of a box that lies in front stands on what is
-behind it, as on a shape. What you draw lies in front of everything that is on
-the page already, an image behind the text or a box drawn before it, so that
-you can select it by a click wherever it is. To put it further back, choose **Send to back**, drag its line in
+A text goes round what lies in front of it, and stands on what lies behind it, as on a shape. What you draw lies in
+front of everything that is on the page already, an image behind the text or a box drawn before it: so the text goes
+round it, and you can select it by a click wherever it is. To put it further back, and have the text printed on it, choose **Send to back**, drag its line in
 **Layers**, or write a number at **In front of others**, under *Place* in the panel. **Ctrl+Z** takes back
 what was drawn, and an image with it out of the text.
 
@@ -1933,6 +1932,9 @@ move it in the text. **In line** puts it back where it was written.
 
 Under it is how far the text keeps from it, **Distance**. On the page a dashed line is how
 near the text may come: drag it out or in.
+
+It is the text of the boxes behind it that goes round a box. Choose one of the first of these for a box that lies behind
+the text, and it comes in front of it.
 
 Words stand where their box puts them, also in a box that reaches to the edge of the page
 or past it: give it **Room inside** to keep them from where the

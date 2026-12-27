@@ -266,7 +266,7 @@ fn text_that_is_run_in_keeps_to_the_grid() {
 #[test]
 fn text_that_is_run_in_goes_round_what_is_in_its_way() {
     // Something round at the right, beside every height that the heading may come to.
-    let round = json!({"carries": "nothing", "shape": "round", "away": 6, "outer": 0, "width": 110, "top": 60, "height": 110, "order": -1, "ground": "#cccccc"});
+    let round = json!({"carries": "nothing", "shape": "round", "away": 6, "outer": 0, "width": 110, "top": 60, "height": 110, "order": 1, "ground": "#cccccc"});
     let mut ran = 0;
     for before in (4..90).step_by(4) {
         let mut design = small(300.0, 420.0, heading(json!({"before": 8})));

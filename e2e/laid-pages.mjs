@@ -51,7 +51,7 @@ try {
         text: null,
         night: element(ids.night, { inner: 0, width: 200, top: 0, foot: 0 }),
         letters: element(ids.letters, { outer: 0, width: 160, top: 0, foot: 0 }),
-        ...(moon?.length ? { moon: { carries: { figure: moon[0] }, away: 10, order: -1, inner: 130, width: 120, top: 200, height: 120 } } : {}),
+        ...(moon?.length ? { moon: { carries: { figure: moon[0] }, away: 10, order: 0.5, inner: 130, width: 120, top: 200, height: 120 } } : {}),
       },
     },
     'pages/second': {

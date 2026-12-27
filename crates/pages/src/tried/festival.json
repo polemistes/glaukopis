@@ -19,7 +19,7 @@
           "carries": { "element": "told" }, "top": 170, "height": 300, "columns": 2, "gap": 18, "shrink": 0.4,
           "style": { "size": 15, "lineSpacing": 19 }
         },
-        "moon": { "carries": { "figure": "moon" }, "shape": "round", "away": 12, "order": -1, "inner": 175, "width": 150, "top": 240, "height": 150 },
+        "moon": { "carries": { "figure": "moon" }, "shape": "round", "away": 12, "order": 1, "inner": 175, "width": 150, "top": 240, "height": 150 },
         "programme": {
           "carries": { "element": "programme" }, "inner": 0, "width": 300, "top": 490, "foot": 0, "shrink": 0.4, "inset": 14, "ground": "@pale",
           "style": { "font": "@sans", "size": 19, "lineSpacing": 26, "align": "start", "indentFirst": 0 }

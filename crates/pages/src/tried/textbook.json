@@ -8,7 +8,7 @@
         "number": { "carries": { "element": "page-number" }, "same": true, "textStyle": "running", "outer": -102, "width": 30, "top": -24, "foot": null, "style": { "size": 8.5, "weight": 700, "align": "end" } },
         "head": { "carries": { "element": "chapter" }, "same": true, "textStyle": "running", "outer": -64, "width": 300, "top": -24, "style": { "size": 8.5, "align": "end" } },
         "aside": {
-          "carries": { "element": "" }, "heading": true, "foot": 0, "away": 13, "inset": 9, "ground": "@pale", "border": "@sea",
+          "carries": { "element": "" }, "heading": true, "foot": 0, "away": 13, "order": 1, "inset": 9, "ground": "@pale", "border": "@sea",
           "borderSides": "start", "borderWidth": 2,
           "style": { "font": "@sans", "size": 8.8, "lineSpacing": 12, "align": "start", "grid": false }
         }

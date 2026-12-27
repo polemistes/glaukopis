@@ -35,6 +35,20 @@ describe('how text goes about a picture or a box', () => {
     expect(goingOfBox({ away: null }, { boxes: [far, number, mine] }, 'b1')).toBe('over');
   });
 
+  it('is over a box that lies behind the text, whatever that says of its distance, and in front of it round it', () => {
+    const [text, mine] = [box('text', 'text', 50, 50), box('b1', 'figure', 0, 0)];
+    const behind = { boxes: [mine, text] };
+    expect(goingOfBox({ away: 6 }, behind, 'b1')).toBe('over');
+    expect(goingOfBox({ away: 6 }, { boxes: [text, mine] }, 'b1')).toBe('shape');
+    // To have the text go round it, it is brought in front of that; and stays where it is where it lies there.
+    expect(saidOfBox('shape', { away: 6 }, behind, 'b1')).toEqual({
+      away: 6,
+      around: 'shape',
+      order: 1,
+    });
+    expect(saidOfBox('none', {}, { boxes: [text, mine] }, 'b1').order).toBeUndefined();
+  });
+
   it('is said of a box by its distance, or by what is in front', () => {
     const map = { boxes: [box('text', 'text', 0, 0), box('b1', 'figure', 0, 0)] };
     const of = (...[going, look]: [Parameters<typeof saidOfBox>[0], object]) =>

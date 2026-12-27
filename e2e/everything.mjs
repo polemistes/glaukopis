@@ -314,7 +314,7 @@ try {
 
   // ---- a box whose text has no room ----
   const heading = (await maps(app)).flatMap((map) => map.boxes.flatMap((box) => box.things)).filter((one) => one.place.steps[0] === 'name').at(-1);
-  const box = { carries: { element: heading.place.element }, top: 0, height: 330, columns: 2, shrink: 0.3, away: 12, inset: 10, ground: '#e8eef2' };
+  const box = { carries: { element: heading.place.element }, top: 0, height: 330, columns: 2, shrink: 0.3, away: 12, order: 1, inset: 10, ground: '#e8eef2' };
   await remade(app, () =>
     app.exec(
       `window.__glaukopisPages.design({ 'pages/laid': { boxes: { one: arguments[0] } }, 'uses/all': { page: 'laid', then: ['text'] } })`,

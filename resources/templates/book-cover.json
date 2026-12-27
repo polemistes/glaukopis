@@ -44,6 +44,7 @@
             "panel": 1,
             "foot": 0,
             "away": 18,
+            "order": 1,
             "shrink": 0.7,
             "most": 0.4,
             "style": {"size": 9, "lineSpacing": 12, "between": 4}

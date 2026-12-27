@@ -137,7 +137,7 @@ fn what_goes_with_a_letter_is_not_of_the_page_that_the_letter_is_moved_from_by_a
     let high = drawn(
         "high",
         0,
-        json!({"empty": true, "carries": "nothing", "inner": 0, "outer": 0, "top": 60, "height": 420, "away": 4}),
+        json!({"empty": true, "carries": "nothing", "inner": 0, "outer": 0, "top": 60, "height": 420, "order": 1, "away": 4}),
     );
     let over = drawn(
         "over",

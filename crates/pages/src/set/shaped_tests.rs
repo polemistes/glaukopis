@@ -378,7 +378,7 @@ fn the_running_text_goes_along_the_shape_of_its_box() {
     let low = of(80, json!({"asContent": true}));
     let high = the(&low.pages[0], "text").room.height;
     assert!(high < 200.0, "{high}");
-    let with = of(80, json!({"asContent": true, "away": 6, "stands": "middle"}));
+    let with = of(80, json!({"asContent": true, "order": 1, "away": 6, "stands": "middle"}));
     assert!((the(&with.pages[0], "text").room.height - high).abs() < 0.01);
 }
 
@@ -538,7 +538,7 @@ fn what_is_the_same_on_every_page_goes_along_its_shape() {
     let badge = shows(
         "badge",
         round(json!({
-            "outer": 0, "top": 0, "width": 90, "height": 90, "inset": 6, "stands": "middle", "away": 6,
+            "outer": 0, "top": 0, "width": 90, "height": 90, "inset": 6, "stands": "middle", "order": 1, "away": 6,
             "style": {"size": 9, "lineSpacing": 11, "align": "middle"}
         })),
     );
@@ -785,7 +785,7 @@ fn a_line_has_what_is_said_at_its_ends_and_the_text_keeps_clear_of_that() {
     ]}]});
     let of = |thick: f64, heads: [&str; 2], shape: Value, more: Value| {
         and(
-            json!({"carries": "nothing", "empty": true, "shape": shape, "border": "#224466", "borderWidth": thick, "away": 4,
+            json!({"carries": "nothing", "empty": true, "shape": shape, "border": "#224466", "borderWidth": thick, "order": 1, "away": 4,
             "arrowStart": heads[0], "arrowEnd": heads[1]}),
             &more,
         )

@@ -750,7 +750,7 @@ fn a_scene_without_a_name_is_where_the_page_stands_though_there_is_nothing_to_ca
 fn a_box_that_is_in_the_way_takes_its_room_from_the_text() {
     let d = design(json!({
         "pages": {"text": {"outer": 20}, "first": {"boxes": {"aside": {
-            "carries": {"element": "p0"}, "foot": 0, "away": 10, "inset": 6, "ground": "#eeeeee",
+            "carries": {"element": "p0"}, "foot": 0, "order": 1, "away": 10, "inset": 6, "ground": "#eeeeee",
             "style": {"size": 8.5, "lineSpacing": 11}
         }}}},
         "uses": {"all": {"page": "first", "then": ["text"]}}
@@ -982,8 +982,7 @@ fn notes_stand_in_a_box_of_their_own() {
     }
     assert_eq!(last, 27);
     // At the foot of the page under both columns, which give them room.
-    let under =
-        json!({"carries": "notes", "foot": 0, "away": 10, "border": "#000000", "borderSides": "top", "inset": 4});
+    let under = json!({"carries": "notes", "foot": 0, "order": 1, "away": 10, "border": "#000000", "borderSides": "top", "inset": 4});
     let columns = json!({"columns": 2, "gap": 12});
     let d = design(json!({"pages": {"text": {"width": 520, "boxes": {"notes": under, "text": columns}}}}));
     let (flow, pages) = made(&doc, &d);

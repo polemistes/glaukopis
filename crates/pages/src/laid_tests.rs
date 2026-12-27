@@ -3,10 +3,11 @@
 use serde_json::{Value, json};
 
 use super::page_tests::{design, figure, figure_with, gallery, in_box, made, made_of, nothing_is_lost, pieces};
+use crate::read::design::Design;
 use crate::read::reading_tests::{read_with_pictures, section};
 use crate::read::shapes::Around;
-use crate::set::flow::{Flow, Of, Stands};
-use crate::set::paging::{Page, PageBox};
+use crate::set::flow::{Flow, Of, Put, Stands};
+use crate::set::paging::{Page, PageBox, Piece};
 use glaukopis_document::fixtures::{para, text};
 use glaukopis_document::{Block, Document, Section};
 
@@ -137,6 +138,46 @@ fn a_text_stands_on_what_lies_behind_its_box() {
 }
 
 #[test]
+fn every_text_goes_round_what_lies_in_front_of_it_and_stands_on_what_lies_behind_it() {
+    let all = doc(vec![told("a", 1, 60), told("b", 1, 60)]);
+    // Something in the middle of the upper half of the page, under the running text or a text in a box, or over it.
+    let there = |order: i32| {
+        carrying(
+            json!("nothing"),
+            json!({
+                "inner": 40, "width": 60, "top": 20, "height": 60, "away": 6, "order": order, "empty": true
+            }),
+        )
+    };
+    let of_page = |order: i32| {
+        let boxes =
+            json!({"there": there(order), "one": element("b", json!({"top": 0, "height": 140})), "text": {"top": 150}});
+        let round = json!({"there": there(order), "text": {"top": 0}});
+        [boxes, round].map(|boxes| design(json!({"pages": {"text": {"boxes": boxes}}})))
+    };
+    let beside = |d: &Design, name: &str| {
+        let (_, pages) = made(&all, d);
+        let (about, words) = (the(&pages[0], "there").room, the(&pages[0], name));
+        let lines = words.holds.pieces().iter().flat_map(|piece| {
+            let on = |put: &Put| matches!(put.what, Stands::Line(_)).then(|| piece.at(put).1);
+            piece.filled.things.iter().filter_map(on).collect::<Vec<f64>>()
+        });
+        let lines: Vec<f64> = lines.collect();
+        assert!(lines.iter().any(|y| *y > about.y + 10.0 && *y < about.foot()), "{name}: {about:?} {lines:?}");
+        let narrow = |piece: &Piece| {
+            let is = |put: &&Put| matches!(put.what, Stands::Line(line) if line.room.width < piece.space.width - 20.0);
+            piece.filled.things.iter().filter(is).count()
+        };
+        words.holds.pieces().iter().map(narrow).sum::<usize>()
+    };
+    for (order, goes_round) in [(-1, false), (1, true)] {
+        let [boxed, running] = of_page(order);
+        assert_eq!(beside(&boxed, "one") > 0, goes_round, "in a box, {order}");
+        assert_eq!(beside(&running, "text") > 0, goes_round, "the running text, {order}");
+    }
+}
+
+#[test]
 fn a_text_goes_on_in_the_next_box_that_carries_it() {
     let at = |n: i32, more: Value| {
         let mut of = json!({"inner": 110 * n, "width": 100, "top": 0, "height": 100});
@@ -223,7 +264,7 @@ fn the_texts_of_all_boxes_go_round_what_is_in_their_way() {
             "left": element("a", json!({"top": 0, "height": 290, "inner": 0, "width": 130})),
             "right": element("b", json!({"top": 0, "inner": 140, "width": 170, "columns": 1})),
             "over": carrying(json!({"figure": "sky"}), json!({
-                "top": 100, "inner": 80, "width": 110, "height": 60, "away": 8, "order": -1, "around": around
+                "top": 100, "inner": 80, "width": 110, "height": 60, "away": 8, "order": 1, "around": around
             })),
         });
         let d = design(json!({
@@ -254,7 +295,8 @@ fn the_texts_of_all_boxes_go_round_what_is_in_their_way() {
 
 #[test]
 fn text_that_stands_at_the_foot_of_its_box_goes_round_what_is_there() {
-    let round = carrying(json!("nothing"), json!({"outer": 0, "width": 80, "foot": 20, "height": 60, "away": 6}));
+    let round =
+        carrying(json!("nothing"), json!({"outer": 0, "width": 80, "foot": 20, "height": 60, "order": 1, "away": 6}));
     // The running text, and what a box carries.
     for carries in [json!("text"), json!({"element": "a"})] {
         let boxes =
@@ -274,7 +316,7 @@ fn text_that_stands_at_the_foot_of_its_box_goes_round_what_is_there() {
 #[test]
 fn of_two_boxes_one_under_the_other_the_lower_is_as_high_as_what_it_holds() {
     let laid = |most: f64| {
-        let low = element("b", json!({"foot": 0, "away": 10, "most": most}));
+        let low = element("b", json!({"foot": 0, "order": 1, "away": 10, "most": most}));
         let boxes = json!({"text": null, "high": element("a", json!({"top": 0, "foot": 0})), "low": low});
         design(
             json!({"pages": {"laid": {"boxes": boxes}}, "uses": {"all": {"page": "laid", "then": ["laid", "laid", "laid", "text"]}}}),
@@ -322,7 +364,7 @@ fn a_text_in_a_box_has_its_notes_and_its_columns_there() {
     let boxes = json!({
         "text": null,
         "wide": element("a", json!({"top": 0, "foot": 0, "columns": 2, "gap": 12})),
-        "in": carrying(json!("nothing"), json!({"top": 120, "inner": 60, "width": 80, "height": 50, "away": 6})),
+        "in": carrying(json!("nothing"), json!({"top": 120, "inner": 60, "width": 80, "height": 50, "order": 1, "away": 6})),
     });
     let d = design(
         json!({"pages": {"laid": {"boxes": boxes}}, "uses": {"all": {"page": "laid", "then": ["laid", "laid", "text"]}}}),
@@ -344,7 +386,7 @@ fn a_text_in_a_box_has_its_notes_and_its_columns_there() {
 
 #[test]
 fn a_box_that_names_what_is_not_there_is_empty_until_it_is() {
-    let boxes = json!({"one": element("gone", json!({"outer": -90, "width": 80, "top": 0, "away": 5}))});
+    let boxes = json!({"one": element("gone", json!({"outer": -90, "width": 80, "top": 0, "order": 1, "away": 5}))});
     let d = design(json!({"pages": {"laid": {"boxes": boxes}}, "uses": {"all": {"page": "laid", "then": ["text"]}}}));
     let without = doc(vec![told("a", 1, 900), told("b", 1, 900)]);
     let mut with = without.clone();
