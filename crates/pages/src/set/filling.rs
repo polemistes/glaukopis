@@ -929,6 +929,9 @@ impl Maker<'_> {
                 0 => (pages, Some(nth)),
                 _ => {
                     own = self.pages_of(rows.on_run(stretch));
+                    // What waits for them does so from here on, though it may stand in the row before what this page has.
+                    let there = rows.pages_in(stretch, &own).flat_map(|nth| own.given(nth));
+                    self.look_at_named(there.filter(|of| !of.how.same).map(|of| &of.carries));
                     (&*own, None)
                 }
             };

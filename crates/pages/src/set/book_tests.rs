@@ -2056,6 +2056,38 @@ fn nothing_is_made_where_nothing_is_changed_and_what_is_not_set_changes_nothing(
     assert_eq!(book.pages, before);
 }
 
+/// What stands in a box on a page after all of the text is written in, while the last chapter, which has pages of its own,
+/// ends before that page: the end of the chapter says what waits for the page.
+#[test]
+fn a_text_in_a_box_after_all_chapters_follows_what_is_written_before_its_first_words() {
+    let end = json!({"boxes": {"text": null, "x": {"carries": {"element": "x"}}}});
+    let mut design = small(220.0, 300.0, json!({}));
+    // The page after them faces none that is of the chapter, with which it would be made.
+    design.single = true;
+    design.pages.extend([("end".into(), end.as_object().cloned().unwrap()), ("opening".into(), Default::default())]);
+    let uses = json!({
+        "all": {"page": {"design": "text", "repeats": "one"}, "then": [{"design": "end", "repeats": "not"}]},
+        "level-1": {"page": "opening", "then": ["text"]}
+    });
+    design.uses = serde_json::from_value(uses).unwrap();
+    let mut doc = chapters(2);
+    doc.sections.insert(1, section("x", 1, "Aside", vec![prose(30, 1), prose(20, 2)]));
+    let mut book = made(&doc, &design);
+    assert_eq!(book.pages.last().unwrap().design.as_deref(), Some("end"));
+    for n in 0..3 {
+        match n {
+            0 => doc.sections[1].blocks.insert(0, prose(12, 5)),
+            1 => doc.sections[0].blocks.insert(0, prose(12, 6)),
+            _ => _ = doc.sections[1].blocks.remove(0),
+        }
+        let made_again = book.follow(read_in(&doc, &design, STYLE));
+        let from_start = pages(&book.flow, &design);
+        let differ = book.pages.iter().zip(&from_start).find(|(a, b)| a != b).map(|(a, _)| a.number);
+        assert_eq!((differ, book.pages.len()), (None, from_start.len()), "{n}: {made_again:?}");
+        nothing_is_lost(&book.flow, &book.pages);
+    }
+}
+
 /// Changes in a book of five hundred pages, and how long each takes. Run it
 /// with the engine optimized to know what a writer would wait, and with
 /// `GLAUKOPIS_CHANGES=200` for more than a few.
