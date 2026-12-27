@@ -712,7 +712,7 @@ export function makePortable(
           n.set('newTextsIn', point(filled.facts.newTextsIn));
         // A name of its own is the place's from then; one without a name leaves the place its own.
         say(n, parent.id, filled, inlineText(filled.name).trim() !== '');
-        let at = siblings.length;
+        let at = atEnd(p, siblings);
         for (const child of filled.children) {
           write(child, parent.id, keyAt(p, siblings, at), isTypeset(filled));
           siblings.splice(at++, 0, ids.get(child.id)!);

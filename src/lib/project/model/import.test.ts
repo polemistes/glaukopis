@@ -73,6 +73,21 @@ function trees(project: Project): string[] {
 }
 
 describe('a document made into a branch', () => {
+  it('comes before Boxes, which stands last, and so does what is made of a document that is read', () => {
+    const project = begun();
+    const boxes = project.addChild(PROJECT, { title: 'Boxes' })!;
+    project.transact(() => project.yNodes.get(boxes)!.set('boxes', true));
+    project.addChild(boxes, { title: 'Page number' });
+    const read = imported([section(0, '', p(t('It opens.'))), section(1, 'One')]);
+    const made = makeImported(project, PROJECT, read, 'Read')!;
+    expect(trees(project)).toEqual(['The first', 'Read', 'Boxes']);
+    // Its opening text goes to what stands before it where it is deleted and its text kept, and not into a box.
+    expect(project.textGoesTo(made.top)).toBe(project.tree().children.get(PROJECT)![0]);
+    project.addWords('Taken in', { under: PROJECT }, { name: 'Words' });
+    makeImported(project, PROJECT, read, 'Itself', undefined, true);
+    expect(trees(project)).toEqual(['The first', 'Read', 'Words', 'One', 'Boxes']);
+  });
+
   it('has the title at the top and the headings as elements, in their order and depth', () => {
     const project = begun();
     const made = makeImported(

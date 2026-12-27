@@ -23,7 +23,7 @@ import type { Project } from '../project.svelte';
 import { PROJECT as PROJECT_ID } from '../types';
 import { aboutOf, sourcesIn, type About } from '../sources';
 import { nameFor } from '../names';
-import { makeNode } from './elements';
+import { atEnd, makeNode } from './elements';
 import { holdsNothing, isEmptyParagraph, moveThreads, threadsOn } from './texts';
 import { sharedBlocks } from '../spots';
 import { moveSaid, saidInText, type SaidInText } from '../things-said';
@@ -38,7 +38,7 @@ export interface ElementPicture {
   width?: number | null;
 }
 
-/** Where a new element goes: after one, among what stands with it; or under one, at a place among what is under it, at the end where none is given. */
+/** Where a new element goes: after one, among what stands with it; or under one, at a place among what is under it, at the end where none is given, before *Boxes*. */
 export type ThingPlace = { after: string } | { under: string; index?: number };
 
 /** What a new element is made with: its name, and what it remembers. */
@@ -190,7 +190,7 @@ export const thingChanges = {
       } else {
         parent = place.under;
         const siblings = childrenNow(this, parent);
-        order = keyAmong(this, siblings, place.index ?? siblings.length);
+        order = keyAmong(this, siblings, place.index ?? atEnd(this, siblings));
       }
       const n = makeNode(this, id, { parent, order, title: facts.name ?? '' });
       writeFacts(n, facts);

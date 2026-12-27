@@ -647,7 +647,7 @@ export const elementChanges = {
   },
 
   /**
-   * A branch made whole under an element, at the end of what is under it,
+   * A branch made whole under an element, at the end of what is under it, before *Boxes*,
    * in one step that undo takes back as one: for a document that is brought
    * in. The first of the parts is the top of the branch; every other says
    * which part it stands under, by the place of that part in the list, and
@@ -686,7 +686,14 @@ export const elementChanges = {
     }
     const settings = clean(document);
     this.transact(() => {
-      const topOrder = keyAt(this, siblings, siblings.length);
+      const end = atEnd(this, siblings);
+      const topOrder = keyAt(this, siblings, end);
+      // Without a top of their own its parts stand there, each after the one before it.
+      let next = topOrder;
+      for (const part of itself ? (beside.get(0) ?? []) : []) {
+        orders.set(part, next);
+        next = generateKeyBetween(next, end < siblings.length ? order(this, siblings[end]) : null);
+      }
       nodes.forEach((node, i) => {
         const own = i === 0 && itself ? this.yNodes.get(node) : undefined;
         const n =
