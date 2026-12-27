@@ -4020,7 +4020,7 @@ for all notes (below). The same holds when citations are made at once as a
 file is brought in.
 
 Text that only looks like a citation is not marked. It is looked for while
-the panel is open, if you say so at its top, under **What is taken for
+the panel is open, if you say so at its top, under **Plain text
 citations**:
 
 - **Parentheses with a year in them**, such as *(Nagy 1979, 73)*, and
