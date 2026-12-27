@@ -209,7 +209,9 @@ describe('where an image goes into a table', () => {
     const after = (more = {}) =>
       afterSelected(project, { map, next: null }, { ...way, ...more })?.into;
     expect(after({ cell: [0, 0] })).toMatchObject({ index: 1, share: 0.5 });
-    expect(after()).toMatchObject({ element: a, index: 1, holder: project.fragment(a, 'body') });
+    expect(after()).toMatchObject({ element: a, index: 1 });
+    // Not among the others: all that the project has would be compared with itself.
+    expect(after()?.holder === project.fragment(a, 'body')).toBe(true);
     const word = map.boxes[0].things[2];
     const text = { kind: 'text' as const, place: word.place, style: 'text' };
     expect(after({ table: undefined, thing: text })).toBeUndefined();
