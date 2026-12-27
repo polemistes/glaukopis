@@ -10,6 +10,7 @@ function keys(): CardKeys {
     gather: vi.fn(),
     rename: vi.fn(),
     shift: vi.fn(),
+    menu: vi.fn(),
     undo: vi.fn(),
     redo: vi.fn(),
     fit: vi.fn(),
@@ -31,6 +32,14 @@ describe('the keys of a surface of cards', () => {
     expect(to.rename).toHaveBeenCalledTimes(1);
     expect(to.toggle).toHaveBeenCalledTimes(1);
     expect(to.all).toHaveBeenCalledTimes(1);
+  });
+
+  it('opens the menu of what is chosen by Shift+F10 and by the menu key', () => {
+    const to = keys();
+    expect(cardKey(press('F10', { shiftKey: true }), to)).toBe(true);
+    expect(cardKey(press('ContextMenu'), to)).toBe(true);
+    expect(cardKey(press('F10'), to)).toBe(false);
+    expect(to.menu).toHaveBeenCalledTimes(2);
   });
 
   it('takes back and does again by the keys of undo', () => {

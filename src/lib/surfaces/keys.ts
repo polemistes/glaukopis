@@ -4,8 +4,9 @@
  * it, Enter expands the cards chosen or collapses them, Escape lets go of
  * what is chosen; Ctrl+G gathers what is chosen under a new element, F2
  * names the one chosen, Alt with the arrows moves a card inside another
- * among those beside it; Ctrl+Z and Ctrl+Shift+Z (or Ctrl+Y) take back and
- * do again what was done on the surface; Ctrl+0, Ctrl++ and Ctrl+- show it
+ * among those beside it; Shift+F10 or the menu key opens the menu of what is
+ * chosen; Ctrl+Z and Ctrl+Shift+Z (or Ctrl+Y) take back and do again what was
+ * done on the surface; Ctrl+0, Ctrl++ and Ctrl+- show it
  * all and zoom. There is no key that takes a thing off the surface. What
  * each does is the surface's, through `CardKeys`.
  */
@@ -22,6 +23,8 @@ export interface CardKeys {
   gather: () => void;
   rename: () => void;
   shift: (by: -1 | 1) => void;
+  /** Opens the menu of what is chosen. */
+  menu: () => void;
   undo: () => void;
   redo: () => void;
   fit: () => void;
@@ -63,6 +66,10 @@ export function cardKey(event: KeyboardEvent, to: CardKeys): boolean {
   }
   if (event.key === 'F2') {
     to.rename();
+    return true;
+  }
+  if (event.key === 'ContextMenu' || (event.key === 'F10' && event.shiftKey)) {
+    to.menu();
     return true;
   }
   if (event.key === 'Enter') return to.toggle();

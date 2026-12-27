@@ -165,6 +165,7 @@ keys-surface-expand = Expand the cards chosen, or collapse them
 keys-surface-gather = Gather what is chosen under a new element
 keys-surface-rename = Rename
 keys-surface-shift = Move a card inside another up or down
+keys-surface-menu = The menu of what is chosen
 keys-surface-undo = Undo
 keys-surface-redo = Redo
 

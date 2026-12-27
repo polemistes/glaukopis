@@ -264,6 +264,7 @@ const ENTRIES = [
   { id: 'surface-gather', keys: 'Ctrl+G', place: 'surface' },
   { id: 'surface-rename', keys: 'F2', place: 'surface' },
   { id: 'surface-shift', keys: 'Alt+↑↓', place: 'surface' },
+  { id: 'surface-menu', keys: 'Shift+F10', place: 'surface' },
   { id: 'surface-undo', keys: 'Ctrl+Z', place: 'surface', over: ['undo'] },
   { id: 'surface-redo', keys: 'Ctrl+Shift+Z', place: 'surface', over: ['redo'] },
 

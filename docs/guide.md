@@ -4676,7 +4676,7 @@ dragging changes it:
 element, whose name you write. A name is changed by two presses on it, or
 **F2**. No text is joined or divided on a surface, and nothing is written
 in one. **Remove from surface**, in the menu, takes a card away with what
-is under it. **Ctrl+Z** takes back what was last done on the surface.
+is under it. **Shift+F10** opens the menu of what is chosen. **Ctrl+Z** takes back what was last done on the surface.
 
 **Off a surface.** **Save as a document**, in the menu of a card, makes a
 new document of it, with all under it. **Copy to** copies it into a
@@ -7102,7 +7102,7 @@ finds a command by its name, and does it.
 | **Alt+Shift+Down** | In the diagram and the text: enter the element, to see it alone with what is under it |
 | **Alt+Up**, **Alt+Down** | In the diagram and the text: move the element up or down among those beside it |
 | **Alt+Right**, **Alt+Left** | In the text: the element deeper, or less deep; in the diagram, as the arrow points |
-| **Shift+F10** | In the diagram: the menu of what is selected |
+| **Shift+F10** | In the diagram and on a surface: the menu of what is selected |
 | **F2** | Rename; in the text, go to the name of the element the cursor is in |
 | **@** | In the text: cite |
 | **Ctrl+I**, **Ctrl+B**, **Ctrl+U** | In the text: italics, bold, underlined |

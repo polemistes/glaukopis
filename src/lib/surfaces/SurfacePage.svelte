@@ -63,7 +63,7 @@
     type DragPayload,
     type DropEvent,
   } from '$lib/ui/drag.svelte';
-  import { openContextMenu } from '$lib/ui/menu.svelte';
+  import { openContextMenu, openMenu } from '$lib/ui/menu.svelte';
   import { followPointer, PanZoom } from '$lib/ui/pan-zoom.svelte';
   import { notifyError } from '$lib/ui/toast.svelte';
   import ZoomControls from '$lib/ui/ZoomControls.svelte';
@@ -463,21 +463,31 @@
     if (inOrder.length) made(gather(project, inOrder));
   }
 
+  const menuOf = (ids: string[]) =>
+    thingMenu(project, ids, {
+      expandable: canExpand,
+      expand: (those, on) => setExpanded(project, those, on),
+      rename: (one) => (renaming = one),
+      gather: doGather,
+      remove: (those) => removeFromSurface(project, those),
+    });
+
   /** The menu of what is chosen, where the one under the pointer is among it. */
   function menu(event: MouseEvent, id: string) {
     focus();
     const ids = selected.has(id) ? chosenInOrder() : [id];
     select(ids);
-    openContextMenu(
-      event,
-      thingMenu(project, ids, {
-        expandable: canExpand,
-        expand: (those, on) => setExpanded(project, those, on),
-        rename: (one) => (renaming = one),
-        gather: doGather,
-        remove: (those) => removeFromSurface(project, those),
-      }),
+    openContextMenu(event, menuOf(ids));
+  }
+
+  /** The same by the keys, at the card chosen last. */
+  function menuByKey() {
+    const ids = chosenInOrder();
+    const last = selection[selection.length - 1];
+    const head = viewport?.querySelector<HTMLElement>(
+      `[data-card="${CSS.escape(last ?? '')}"] [data-card-head]`,
     );
+    if (ids.length && head) openMenu(head, menuOf(ids));
   }
 
   function oncontextmenu(event: MouseEvent) {
@@ -627,6 +637,7 @@
       shift: (by) => {
         if (selection.length === 1) shiftInside(project, selection[0], by);
       },
+      menu: menuByKey,
       undo: () => project.undo(),
       redo: () => project.redo(),
       fit,
