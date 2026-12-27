@@ -7,7 +7,8 @@
  * What is drawn on a page is said in the design while an option is changed, for all pages that are made as
  * that one (`optionChanged`, read by `drawn-boxes.ts`): what is said of a page alone is of no option.
  *
- * One for each view of the pages, which ends what is being changed as it goes (`stop`).
+ * One for each view of the pages, which ends what is being changed as it goes (`stop`). A type that is chosen
+ * ends it too (`changesDone`): the options are those of the type that was there.
  */
 
 import { SvelteSet } from 'svelte/reactivity';
@@ -21,16 +22,28 @@ import {
   sayChoice,
   takeOption,
 } from '$lib/document/held-choices';
+import { heldAt, holderOf } from '$lib/document/documents.svelte';
 import type { Said } from '$lib/document/laid';
 import type { Project } from '$lib/project/model/project.svelte';
 
-/** The documents of which an option is being changed: followed by what reads it, where a view of the pages is there. */
-const changed = new WeakMap<Project, SvelteSet<string>>();
-/** Whether an option of the document is being changed, in any view of its pages. */
+/** Those in which the change of an option was begun and not ended: followed by what reads it, where a view of the pages is there. */
+const begun = new WeakMap<Project, SvelteSet<Changing>>();
+const changedIn = (project: Project, at: string): Changing[] =>
+  [...(begun.get(project) ?? [])].filter((one) => one.at === at && one.now);
+/** Whether an option of the document is being changed, in any view of its pages: not where it is there no more. */
 export const optionChanged = (project: Project, at: string): boolean =>
-  !!changed.get(project)?.has(at);
+  changedIn(project, at).length > 0;
+/** *Done* with what is being changed in the document, in any view of its pages, before it is given another type or the same anew. */
+export const changesDone = (project: Project, at: string) =>
+  changedIn(project, at).forEach((one) => one.done());
+
+/** Whose type a document has, and which. */
+const typeOf = (project: Project, at: string) =>
+  `${holderOf(project, at).holder} ${heldAt(project, at)?.type.id}`;
 
 interface Underway {
+  /** The type whose option it is. */
+  type: string;
   choice: string;
   option: string;
   /** The whole design as it was when it began. */
@@ -47,7 +60,7 @@ export class Changing {
   constructor(project: Project, at: string) {
     this.project = project;
     this.at = at;
-    if (!changed.has(project)) changed.set(project, new SvelteSet());
+    if (!begun.has(project)) begun.set(project, new SvelteSet());
   }
 
   /** What is said of the pages, in few signs: what is worked out of the design is so only where that is another. */
@@ -58,10 +71,11 @@ export class Changing {
   });
 
   readonly all = $derived.by((): readonly Choice[] => choicesOf(this.project, this.at));
-  /** The option that is being changed, with its choice; nothing where none is, or it is there no more. */
+  /** The option that is being changed, with its choice; nothing where none is, or it is there no more: another type may have one of the same name. */
   readonly now = $derived.by((): { choice: Choice; option: ChoiceOption } | null => {
     const under = this.#underway;
-    const choice = under && this.all.find(({ id }) => id === under.choice);
+    if (!under || under.type !== typeOf(this.project, this.at)) return null;
+    const choice = this.all.find(({ id }) => id === under.choice);
     const option = choice && choice.options.find(({ id }) => id === under.option);
     return option ? { choice, option } : null;
   });
@@ -157,8 +171,9 @@ export class Changing {
     const of = this.all.find(({ id }) => id === choice);
     if (!of?.options.some(({ id }) => id === option)) return;
     if (this.optionOf(of)?.id !== option) this.choose(choice, option);
-    this.#underway = { choice, option, was: designNow(this.project, this.at) };
-    changed.get(this.project)!.add(this.at);
+    const { project, at } = this;
+    this.#underway = { type: typeOf(project, at), choice, option, was: designNow(project, at) };
+    begun.get(project)!.add(this);
   }
 
   /** *Done*: the option says what was changed, and the others what was there before. One step of undo. */
@@ -173,7 +188,7 @@ export class Changing {
 
   #end() {
     this.#underway = null;
-    changed.get(this.project)?.delete(this.at);
+    begun.get(this.project)?.delete(this);
   }
 
   /** The view goes. */

@@ -20,6 +20,7 @@ import { styleChosen } from '$lib/styles/held-styles.svelte';
 import { confirm } from '$lib/ui/confirm.svelte';
 import { notifyError } from '$lib/ui/toast.svelte';
 import { changesTold } from '../changes-told';
+import { changesDone } from './changing.svelte';
 
 /** What a type is called, as this computer or the document has it. */
 const nameOf = (project: Project, id: string) =>
@@ -32,7 +33,7 @@ const nameOf = (project: Project, id: string) =>
  * Chooses a type for the document of `at`, with the options of its choices
  * that are taken, by the ids of the choices, and with `captions` a caption to
  * all that has none: what the writer is told first, and asked, and the choice.
- * Whether it was chosen.
+ * What is being changed of an option is done with before. Whether it was chosen.
  */
 export async function chooseTypeTold(
   project: Project,
@@ -41,6 +42,7 @@ export async function chooseTypeTold(
   options: Record<string, string> = {},
   captions = false,
 ): Promise<boolean> {
+  changesDone(project, at);
   const choices = isAnother(project, at, id)
     ? choicesOf(project, at).filter((choice) => choice.own)
     : [];

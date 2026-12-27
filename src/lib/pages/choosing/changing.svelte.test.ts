@@ -18,7 +18,7 @@ vi.mock(
 vi.mock('$lib/api/templates', async (original) => ({
   ...(await original<object>()),
   templatesList: async (): Promise<Partial<TemplateSummary>[]> =>
-    ['plain', 'novel'].map((id) => ({ id, name: id })),
+    ['plain', 'novel', 'article', 'book'].map((id) => ({ id, name: id })),
   templatesDesign: async (id: string) => designOfType(id),
   templatesGet: async (id: string): Promise<Template> => typeOf(id),
 }));
@@ -35,7 +35,8 @@ const { choicesOf, designNow } = await import('$lib/document/held-choices');
 const { valueAt } = await import('$lib/document/laid');
 const { drawBox } = await import('../drawn-boxes');
 const { all, clear, named, one, press, say, show, stubBrowser } = await import('../fields/testing');
-const { Changing } = await import('./changing.svelte');
+const { Changing, optionChanged } = await import('./changing.svelte');
+const { chooseTypeTold } = await import('./chosen');
 const { default: Choices } = await import('./Choices.svelte');
 const { default: OptionChanged } = await import('./OptionChanged.svelte');
 stubBrowser();
@@ -143,5 +144,49 @@ describe('Choices, beside the pages', () => {
       'numbers',
       'head',
     ]);
+  });
+
+  it('are changed no more once the option is gone, and what is drawn is of its page alone again', async () => {
+    const { project, step } = await setUp();
+    add('New choice');
+    add('New option');
+    pencil(1);
+    expect(optionChanged(project, PROJECT)).toBe(true);
+    project.undo();
+    flushSync();
+    expect(all('[data-option-changed]')).toEqual([]);
+    expect(optionChanged(project, PROJECT)).toBe(false);
+    step(() =>
+      drawBox(project, PROJECT, { boxes: [], design: 'text' } as unknown as PageMap, {
+        carries: 'nothing',
+      }),
+    );
+    expect(project.adjustedIn(PROJECT)).toHaveLength(1);
+  });
+
+  it('are those of the new type where another is chosen while an option is changed, which has nothing of the old', async () => {
+    const { project, changing } = await setUp('article');
+    changing.begin('numbers', 'foot');
+    await chooseType(project, PROJECT, 'book');
+    flushSync();
+    expect(all('[data-option-changed]')).toEqual([]);
+    expect(optionChanged(project, PROJECT)).toBe(false);
+    changing.done();
+    changing.choose('numbers', 'top');
+    expect(valueAt(designNow(project, PROJECT), 'pages/text/width')).toBe(442.2);
+  });
+
+  it('are done with before the same type is taken anew, which keeps what was changed', async () => {
+    const { project, changing, step } = await setUp('novel');
+    changing.begin('numbers', 'none');
+    step(() => project.sayDesign(PROJECT, { 'pages/text/bottom': 20 }));
+    expect(await chooseTypeTold(project, PROJECT, 'novel')).toBe(true);
+    flushSync();
+    expect(changing.now).toBeNull();
+    const bottom = () => valueAt(designNow(project, PROJECT), 'pages/text/bottom');
+    changing.choose('numbers', 'foot');
+    expect(bottom()).not.toBe(20);
+    changing.choose('numbers', 'none');
+    expect(bottom()).toBe(20);
   });
 });
