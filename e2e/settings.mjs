@@ -108,6 +108,17 @@ try {
       )) !== '',
     `${ownBefore} -> ${ownAfter}`,
   );
+  const colours = await app.exec(
+    `return [...document.querySelectorAll('[data-own-theme] label')].map((label) => {
+       const [of, colour, name] = [label, label.querySelector('input'), label.querySelector('span')].map((e) => e.getBoundingClientRect());
+       return { wide: Math.round(colour.width), beside: name.left >= colour.right, within: name.right <= of.right + 1 };
+     })`,
+  );
+  check(
+    'each of the four colours is seen, with its name beside it and clear of the next',
+    colours.length === 4 && colours.every((c) => c.wide >= 30 && c.beside && c.within),
+    JSON.stringify(colours),
+  );
   await app.screenshot('settings-2c-own');
   await app.clickText('.segmented button', 'Light');
 

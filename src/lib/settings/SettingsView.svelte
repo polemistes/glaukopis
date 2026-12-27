@@ -247,7 +247,7 @@
           <div class="own">
             <div class="swatches">
               {#each OWN_COLOURS as which (which)}
-                <label class="swatch">
+                <label class="own-colour">
                   <input
                     type="color"
                     value={settings.value.ownTheme[which]}
@@ -912,7 +912,8 @@
     flex-wrap: wrap;
     gap: 14px;
   }
-  .swatch {
+  /* Not `swatch`, which settings.css makes the small square of a colour. */
+  .own-colour {
     display: inline-flex;
     align-items: center;
     gap: 8px;
@@ -920,7 +921,7 @@
     color: var(--ink-2);
     cursor: pointer;
   }
-  .swatch input {
+  .own-colour input {
     width: 34px;
     height: 26px;
     padding: 0;
