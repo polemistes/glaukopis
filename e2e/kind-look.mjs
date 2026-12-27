@@ -138,8 +138,8 @@ try {
     ['italic', 'weight'].every((id) => said.rows.find((one) => one.id === id)?.said),
   );
   check(
-    'what is said is said of the whole document, everywhere like this',
-    /everywhere/i.test((await panel())?.holds ?? ''),
+    'what is said is said of every paragraph of the kind',
+    /^every letter$/i.test((await panel())?.holds ?? ''),
     String((await panel())?.holds),
   );
   await app.press('Escape');

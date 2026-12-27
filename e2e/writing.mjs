@@ -562,6 +562,7 @@ try {
           width: 260,
           height: 20,
           away: 0,
+          order: 9,
         },
       }),
     );
