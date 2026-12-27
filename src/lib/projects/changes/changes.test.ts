@@ -31,7 +31,8 @@ vi.mock('../projects.svelte', () => ({
 vi.mock('$lib/state/router.svelte', () => ({ router: api.router }));
 vi.mock('$lib/ui/confirm.svelte', () => ({ confirm: api.confirm }));
 
-const { carryElements, deleteThings, makeProject, renameProject } = await import('./changes');
+const { carryElements, copyProject, deleteThings, makeProject, renameProject } =
+  await import('./changes');
 const { homeUndo } = await import('./undo.svelte');
 
 const info = (id: string, name: string) => ({ id, name }) as ProjectInfo;
@@ -151,6 +152,20 @@ describe('the name of a project', () => {
     expect(api.openProject).toHaveBeenCalledWith('y');
     expect(q.name).toBe('Odysseia');
     expect(close).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('a copy of a project', () => {
+  it('has the name it was given in its own element too, which the list takes its name from', async () => {
+    const copy = new Project(null);
+    copy.begin('Iliad');
+    api.projects.duplicate.mockResolvedValue(info('c', 'Iliad, copy'));
+    api.openProject.mockResolvedValue({ project: copy });
+    await copyProject(info('x', 'Iliad'), 'Iliad, copy');
+    expect(api.openProject).toHaveBeenCalledWith('c');
+    expect(copy.name).toBe('Iliad, copy');
+    expect(copy.summary().name).toBe('Iliad, copy');
+    expect(copy.closed).toBe(true);
   });
 });
 

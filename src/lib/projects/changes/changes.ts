@@ -130,9 +130,20 @@ export async function makeProject(
   return made;
 }
 
-/** Makes a copy of a project, beside it. */
+/**
+ * Names the element of a project that was just made with what another holds,
+ * as the list names the project: at each save the list takes the name from
+ * there, and it would be the name of the other again.
+ */
+export async function nameCopy(made: ProjectInfo) {
+  await writeElsewhere(made.id, (project) => project.setName(made.name));
+}
+
+/** Makes a copy of a project, beside it, with all that is written in it where it is open here. */
 export async function copyProject(p: ProjectInfo, name: string): Promise<ProjectInfo> {
+  await openedHere(p.id)?.written();
   const made = await projects.duplicate(p.id, name);
+  await nameCopy(made);
   homeUndo.remember({
     message: t('home-project-made', { name: made.name }),
     undo: () => trash(made.id),
