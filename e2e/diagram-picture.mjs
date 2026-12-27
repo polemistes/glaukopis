@@ -41,6 +41,7 @@ try {
   await add('under', 'The word mênis');
   await add('after', 'Μῆνιν ἄειδε θεά');
   await add('after', 'Achilles and Apollo');
+  await add('after', 'בראשית');
   await add('after', 'The economy of honour, which runs through the whole of the poem');
   await add('after', 'Reception of the Iliad', true);
   await add('under', 'Virgil');
@@ -176,6 +177,24 @@ try {
     mkdirSync(join(root, 'e2e', 'output'), { recursive: true });
     copyFileSync(svgPath, join(root, 'e2e', 'output', 'diagram-picture.svg'));
   }
+
+  // A name written from the right stands within its box, as on the screen, and does not begin at its right end.
+  const hebrew = await app.exec(
+    `const doc = new DOMParser().parseFromString(arguments[0], 'image/svg+xml');
+     const el = document.importNode(doc.documentElement, true);
+     document.body.append(el);
+     const box = (s) => { const b = s.getBBox(); return [b.x, b.y, b.x + b.width, b.y + b.height].map(Math.round); };
+     const word = box(Array.from(el.querySelectorAll('text')).find((s) => s.textContent.includes('בראשית')));
+     // The background is behind them all: the smallest box around the middle of the word is its element's.
+     const [x, y] = [(word[0] + word[2]) / 2, (word[1] + word[3]) / 2];
+     const its = Array.from(el.querySelectorAll('rect')).filter((s) => !s.closest('clipPath')).map(box)
+       .filter((b) => b[1] <= y && y <= b[3] && b[0] <= word[2] && word[0] <= b[2])
+       .sort((a, b) => a[2] - a[0] - (b[2] - b[0]))[0];
+     el.remove();
+     return { word, its };`,
+    svg,
+  );
+  check('a Hebrew name stands within its box', hebrew.its && hebrew.word[0] >= hebrew.its[0] && hebrew.word[2] <= hebrew.its[2] && hebrew.its[2] - hebrew.its[0] < 400, JSON.stringify(hebrew));
 
   // Shown, at its own size, over the diagram.
   const shown = await app.execAsync(

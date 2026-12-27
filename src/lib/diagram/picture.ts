@@ -167,9 +167,10 @@ function boxShape(el: Element, at: Reader): Extract<Shape, { kind: 'rect' }>[] {
 
 /**
  * The words in an element, a shape for each line as the browser broke
- * them, a run for each piece of one style: each run where the browser set
- * its first letter, so that nothing depends on how another program spaces
- * them.
+ * them, a run for each piece of one style: each run from the left edge of
+ * what the browser set of it, so that nothing depends on how another program
+ * spaces them. That is where its first letter stands, but for what is written
+ * from the right, as Hebrew and Arabic are, where the first stands last.
  */
 function textShapes(el: Element, at: Reader, settings: Setting[]): Shape[] {
   const out: Shape[] = [];
@@ -234,6 +235,7 @@ function textShapes(el: Element, at: Reader, settings: Setting[]): Shape[] {
       if (space && run.text) run.text += ' ';
       space = false;
       run.text += ch;
+      run.x = Math.min(run.x, b.x);
       at.take(b);
     }
     // The next text begins a run of its own, where the browser put it.
