@@ -47,11 +47,6 @@ export class Drafts {
     this.#fields.delete(field);
   }
 
-  /** The fields that are being written in. */
-  fields(): string[] {
-    return [...this.#fields.keys()];
-  }
-
   /**
    * What is kept from one opening to the next: the fields that hold words,
    * and that still have their place (the thread of an answer may be gone).

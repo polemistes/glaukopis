@@ -47,7 +47,7 @@ function book() {
   const two = p.addChild(PROJECT, { title: 'Two' })!;
   // How it was drawn where it stood is not brought to a surface.
   p.transact(() => p.yNodes.get(one)!.set('expanded', { on: true, width: 600 }));
-  p.setCardSize(one, 'width', 400);
+  p.transact(() => p.yNodes.get(one)!.set('card', { width: 400 }));
   p.placeOnSurface(PROJECT, { [one]: { x: 50, y: 60 } });
   p.undoManager.clear();
   return { p, one, section, two };

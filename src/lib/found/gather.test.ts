@@ -2,16 +2,7 @@ import { paragraph } from '$lib/project/model/text';
 import { describe, expect, it, vi } from 'vitest';
 import * as Y from 'yjs';
 import { writeBody } from '$lib/project/model/blocks';
-import {
-  NO_TEXT,
-  countFound,
-  elementOf,
-  gather,
-  inOrder,
-  locate,
-  passageOf,
-  placeOf,
-} from './gather';
+import { NO_TEXT, countFound, elementOf, gather, inOrder, passageOf, placeOf } from './gather';
 import { HASH, cell, list, note, p, project, quote, t, zotero } from './testing';
 
 describe('the passages of an element in view', () => {
@@ -146,10 +137,7 @@ describe('the passages of an element in view', () => {
     });
     const after = gather(pr, at).places;
     expect(after.map((x) => x.text)).toEqual(['Nought.', 'One.', 'Two, and more.']);
-    const two = locate(pr, before[1].id);
-    expect(two?.text).toBe('Two, and more.');
-    expect(locate(pr, `${elements[0]}/1.999999`)).toBeNull();
-    expect(locate(pr, 'no such element/1.1')).toBeNull();
+    expect(after.find((x) => x.id === before[1].id)?.text).toBe('Two, and more.');
   });
 });
 

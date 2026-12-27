@@ -4,7 +4,6 @@ import {
   arrivals,
   chipsOf,
   firstWords,
-  groups,
   markOf,
   nearest,
   placed,
@@ -63,6 +62,9 @@ describe('what is unread', () => {
     expect(sameMark(readMark({ id: 'a', created: 'x' }), { id: 'a', created: 'x' })).toBe(true);
   });
 });
+
+/** The groups that messages with no answers stand in. */
+const groups = (...given: Parameters<typeof placed>) => placed(...given).map((e) => e.group!);
 
 describe('messages that stand together', () => {
   it('of one person within a few minutes, under one name', () => {

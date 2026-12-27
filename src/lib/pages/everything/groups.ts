@@ -32,7 +32,7 @@ import {
   type Dial,
   type Taken,
 } from '../adjusting';
-import { hundredths, lengthTold, mmBoth, nameOf, pageName, type About } from '../told';
+import { hundredths, lengthTold, mmBoth, pageName, type About } from '../told';
 import { styleName, textStylesOf } from '../boxes/contained';
 import { isHigh } from '../drawn-boxes';
 import { isElsewhereAtLeft, mirrorSaid, sheetOf } from '../boxes/mirrored';
@@ -1158,6 +1158,3 @@ export function found(kind: Kind, written: string): Found[] {
     }
   return out;
 }
-
-/** What is taken, as it is called in the head of what is shown of it. */
-export const takenName = (taken: Taken, about: About) => nameOf(taken.way, about, taken.there);

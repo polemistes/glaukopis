@@ -104,7 +104,7 @@ describe('the reader of a file', () => {
     await settled();
     expect(name()).toBe('Homeric formulae.pdf');
     api.fileFacts.mockRejectedValueOnce({ kind: 'not-found', message: '' });
-    files.forget('scan');
+    files.files = [];
     await settled();
     expect(target.textContent).toContain('The file is no longer among your files.');
     api.fileFacts.mockResolvedValueOnce(facts('scan.pdf', 3));

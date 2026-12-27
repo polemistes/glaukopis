@@ -1515,10 +1515,6 @@ export class Project {
     return this.links.filter((l) => inside.has(l.from) && inside.has(l.to));
   }
 
-  linksAt(nodeId: string): LinkRecord[] {
-    return this.links.filter((l) => l.from === nodeId || l.to === nodeId);
-  }
-
   /** Ids of the references that are cited in the project, or within one of its elements. */
   usedReferences(within: string = PROJECT): string[] {
     const out = new Set<string>();
@@ -1648,16 +1644,6 @@ export class Project {
     delete e[key];
     if (!Object.keys(e).length) delete this.#kept.elements[id];
     this.#readNode(id, false);
-    this.#keptChanged();
-  }
-
-  /** Forgets what is kept here of a file under a key: for a change that takes it away. */
-  dropKeptFile(hash: string, key: (typeof FILE_KEYS)[number]) {
-    const f = this.#kept.files[hash];
-    if (!f || !(key in f)) return;
-    delete f[key];
-    if (!Object.keys(f).length) delete this.#kept.files[hash];
-    this.#readFile(hash);
     this.#keptChanged();
   }
 

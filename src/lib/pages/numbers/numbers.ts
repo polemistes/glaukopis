@@ -21,7 +21,6 @@ import { t } from '$lib/i18n';
 import type { Adjusted } from '$lib/project/model/changing/designs';
 import type { Project } from '$lib/project/model/project.svelte';
 import { isMade, sameWay } from '$lib/project/model/spots';
-import { numberIn } from '$lib/util/number-forms';
 
 /** Where what is said holds, as it is chosen. */
 export type Hold = 'page' | 'on' | 'in' | 'every' | 'levels' | 'all';
@@ -194,21 +193,6 @@ function write(project: Project, at: string, place: NumbersPlace, said: PageNumb
   }
   const from = place.from ? { from: place.from } : {};
   project.adjust(place.element, { on: 'numbers', ...from, said: { ...given, holds } }, before?.id);
-}
-
-/** A number written by an example, as the core writes it (`numbered::written`): its last number is the one, and what stands before that stays (`A-1`: `A-7`). */
-export function written(example: string, n: number): string {
-  const chars = [...example];
-  const alnum = (c: string | undefined) => !!c && /[\p{L}\p{N}]/u.test(c);
-  const alone = (i: number) => !alnum(chars[i - 1]) && !alnum(chars[i + 1]);
-  let last = -1;
-  for (let i = chars.length - 1; i >= 0; i--)
-    if ('1aAiI'.includes(chars[i]) && alone(i)) {
-      last = i;
-      break;
-    }
-  if (last < 0) return example;
-  return chars.slice(0, last).join('') + numberIn(chars[last], n) + chars.slice(last + 1).join('');
 }
 
 /** What is said in a few words, as the list of what is said has it: *not shown*, *i, ii, iii, from 1*. */

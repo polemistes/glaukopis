@@ -194,9 +194,3 @@ export function forgetIdle(doc: Y.Doc, person: string, idle: Accepted[]) {
     for (let i = list.length - 1; i >= 0; i--) if (forgotten.has(list[i])) stretches.delete(i, 1);
   }, REVIEWING);
 }
-
-/** Forgets what a person has reviewed: they review from the beginning of the history again. */
-export function forget(doc: Y.Doc, person: string) {
-  if (!reviews(doc).has(person)) return;
-  doc.transact(() => reviews(doc).delete(person), REVIEWING);
-}

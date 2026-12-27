@@ -72,14 +72,11 @@
   --text-md: 13.5px;
   --text-lg: 15px;
   --text-xl: 18px;
-  --text-2xl: 24px;
-  --text-3xl: 32px;
 
   /* Shape and rhythm */
   --radius-s: 5px;
   --radius-m: 8px;
   --radius-l: 12px;
-  --radius-xl: 18px;
 
   --space-1: 4px;
   --space-2: 8px;

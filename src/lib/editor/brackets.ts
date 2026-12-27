@@ -57,11 +57,6 @@ import { hooksOf } from './base/ui.svelte';
 
 export const bracketsKey = new PluginKey<Drawn>('run-brackets');
 
-/** Whether a run lies in a numbered stretch. */
-export function numbered(run: Run): boolean {
-  return run.paragraphs.some((p) => numberedNode(p.node));
-}
-
 /**
  * What is drawn with a bracket among the children of a node whose content
  * begins at `start`: every run of a kind, whole; of a run of text, each

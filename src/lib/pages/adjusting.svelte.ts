@@ -655,7 +655,6 @@ export class Adjusting {
 
   /** The edges that it can be dragged by. */
   readonly edges = $derived.by((): Edge[] => (this.#now ? edgesOf(this.#now, this.dials) : []));
-  readonly dragging = $derived(this.#dragged !== null);
 
   /** A dial is dragged to a value, which is shown and not yet said. */
   drag(id: DialId, value: number) {
@@ -740,11 +739,6 @@ export class Adjusting {
   }
 
   // ---- a box as a whole ----
-
-  /** Of a box that is taken and was drawn on its page alone, the adjustment that it is. */
-  get drawn(): Adjusted | undefined {
-    return this.#now?.drawn;
-  }
 
   /**
    * Says something of the box that is taken, whatever it is, at the place

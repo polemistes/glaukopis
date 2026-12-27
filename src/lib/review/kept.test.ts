@@ -4,7 +4,7 @@ import type { Accepted, Moment, Piece, Place } from '$lib/history/types';
 import { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
 import { acceptBlock, acceptStretch, blockAt, itemsOf, textOf } from './accepting';
-import { accept, forget, forgetAccepted, readReview, referenceOf, settle, REVIEWS } from './kept';
+import { accept, forgetAccepted, readReview, referenceOf, settle, REVIEWS } from './kept';
 
 // ---- a text in a document ----
 
@@ -291,8 +291,6 @@ describe('what a person has reviewed', () => {
     Y.applyUpdate(copy, Y.encodeStateAsUpdate(doc));
     expect(readReview(copy, 'anna')!.accepted).toEqual([stretch(1)]);
     expect(readReview(copy, 'bo')!.accepted).toEqual([stretch(2)]);
-    forget(copy, 'anna');
-    expect(readReview(copy, 'anna')).toBeNull();
   });
 
   it('is not undone with the writing of the project, and is saved with it', () => {

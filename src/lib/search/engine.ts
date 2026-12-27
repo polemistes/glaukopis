@@ -95,9 +95,4 @@ export class Engine {
   async forget(id: string): Promise<void> {
     await this.#client.ask({ kind: 'forget', id });
   }
-
-  /** Ends the worker for good. */
-  close() {
-    this.#client.close();
-  }
 }

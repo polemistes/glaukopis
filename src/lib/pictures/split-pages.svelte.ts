@@ -237,11 +237,6 @@ class SplitPages {
     );
   }
 
-  /** The card of a snippet. */
-  card(id: string): SplitCard | undefined {
-    return this.now?.cards.find((c) => c.id === id);
-  }
-
   /** An image is to be split, or is not: a press on the mark in its corner. */
   toggle(card: SplitCard) {
     if (this.now?.phase !== 'choosing') return;

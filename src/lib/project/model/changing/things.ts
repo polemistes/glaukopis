@@ -13,7 +13,7 @@
  * `Project`, which takes them in (see there).
  */
 
-import { generateKeyBetween, generateNKeysBetween } from 'fractional-indexing';
+import { generateKeyBetween } from 'fractional-indexing';
 import * as Y from 'yjs';
 import { widthFor } from '../picture-width';
 import { newId } from '$lib/util/id';
@@ -219,22 +219,6 @@ export const thingChanges = {
       if (!lines.length) paragraphWith(body, '');
       for (const line of lines) paragraphWith(body, line);
     });
-  },
-
-  /** Lays elements made in the same change under another, in the order given. */
-  layUnder(this: Project, parent: string, ids: readonly string[]) {
-    if (!this.yNodes.has(parent) || !ids.length) return;
-    const orders = generateNKeysBetween(null, null, ids.length);
-    this.transact(() =>
-      ids.forEach((id, i) => {
-        const n = this.yNodes.get(id);
-        if (!n || id === parent) return;
-        const was = parentNow(this, id);
-        if (was !== parent) n.set('parent', parent);
-        n.set('order', orders[i]);
-        n.delete('pos');
-      }),
-    );
   },
 
   /**

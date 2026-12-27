@@ -266,13 +266,6 @@ export function countFound(project: Project, at: string): number {
   return n;
 }
 
-/** A passage as it is now, by what it is known by. Nothing, when it is no longer there. */
-export function locate(project: Project, passage: string): Place | null {
-  const element = elementOf(passage);
-  if (!project.yNodes.has(element)) return null;
-  return gatherElement(project, element).places.find((p) => p.id === passage) ?? null;
-}
-
 /** A passage as the commands take it. */
 export function passageOf(place: Place): Passage {
   return { id: place.id, text: place.text, note: place.note, taken: place.taken };

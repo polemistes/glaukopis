@@ -130,13 +130,3 @@ export async function citationWrittenIn(
   if (!written) throw new Error(t('library-copy-nothing-written'));
   return written;
 }
-
-/** Copies a citation as the reference style of its document writes it. */
-export function copyCitation(
-  project: Project,
-  element: string | null | undefined,
-  said: Cited,
-  done: string | null = t('library-copied'),
-): Promise<boolean> {
-  return copyWritten(() => citationWrittenIn(project, element, said), done);
-}

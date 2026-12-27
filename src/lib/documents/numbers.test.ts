@@ -5,7 +5,7 @@ import { Project } from '$lib/project/model/project.svelte';
 import { inlineText } from '$lib/project/model/text';
 import type { Block, Inline } from '$lib/api/text';
 import { PROJECT } from '$lib/project/model/types';
-import { mayBeNameless, numbersIn, withoutNumbers } from './numbers';
+import { numbersIn, withoutNumbers } from './numbers';
 
 const text = (text: string, marks: Record<string, true> = {}): Inline => ({
   kind: 'text',
@@ -87,17 +87,6 @@ describe('the numbers written into names', () => {
       '',
     ]);
     expect(tree(book)).toEqual(names(book));
-  });
-
-  it('leave a name empty where a level shows its number where there is no name', () => {
-    const type = (numbered: string) => ({ levels: ['chapter'], parts: { chapter: { numbered } } });
-    expect(mayBeNameless(type('named'))).toBe(false);
-    expect(mayBeNameless(type('nameless'))).toBe(true);
-    expect(mayBeNameless(type('always'))).toBe(true);
-    // An appendix with its number is no level: in a plain document nothing would stand for the name.
-    expect(mayBeNameless({ parts: { appendix: { numbered: 'always' } } })).toBe(false);
-    expect(mayBeNameless({})).toBe(false);
-    expect(mayBeNameless(null)).toBe(false);
   });
 });
 

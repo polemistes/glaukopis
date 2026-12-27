@@ -100,12 +100,6 @@ asProjectCloses((project) => {
   if (held?.cut && held.project === project) clipboard.held = asItStands(held, project);
 });
 
-/** Whether an element is held as cut, to be shown so. */
-export function isCut(project: Project, id: string): boolean {
-  const held = clipboard.held;
-  return !!held && held.cut && held.project === project && held.ids.includes(id);
-}
-
 /** Whether what is held can be pasted into this project: as copies, or made anew. */
 export function canPaste(project: Project): boolean {
   const held = clipboard.held;

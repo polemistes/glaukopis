@@ -167,19 +167,7 @@ export function holdTree(project: Project): HeldSurface | null {
   return null;
 }
 
-/**
- * The open tree of a surface, by its id, opened where it is not: for a drop
- * onto a surface that is not shown, which writes on it at once. Nothing is
- * to be released: one that nothing holds is closed, and written, a moment
- * after it was last asked for.
- */
-export async function surfaceProject(id: string): Promise<Project> {
-  const now = await opened(id);
-  letGoSoon(id, now);
-  return now.project;
-}
-
-/** The tree of a surface where it is open here; none where it is not. */
+/** The tree of a surface where it is open here, for the tests; none where it is not. */
 export function openedSurface(id: string): Project | undefined {
   return open.get(id)?.project;
 }

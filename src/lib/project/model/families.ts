@@ -152,9 +152,3 @@ export function groupingOf(id: string, own: readonly BasedKind[] = []): Grouping
 export function countedKind(id: string, own: readonly BasedKind[] = []): boolean {
   return factsOf(id, own).counted;
 }
-
-/** Whether a kind may stand on words: a kind of words, or a speaker or a direction. */
-export function wordsKind(id: string, own: readonly BasedKind[] = []): boolean {
-  const facts = factsOf(id, own);
-  return facts.grouping === 'words' || !!facts.words;
-}

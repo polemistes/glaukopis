@@ -3,7 +3,6 @@ import {
   canPaste,
   clipboard,
   cutElements,
-  isCut,
   pasteElements,
   pastesUnderItself,
 } from './clipboard.svelte';
@@ -22,7 +21,7 @@ describe('elements cut', () => {
     p.undoManager.clear();
 
     expect(cutElements(p, [a])).toBe(1);
-    expect(isCut(p, a)).toBe(true);
+    expect(clipboard.held).toMatchObject({ cut: true, ids: [a] });
     expect(p.tree().parent.get(a)).toBe(one);
     expect(canPaste(p)).toBe(true);
 
@@ -88,7 +87,7 @@ describe('elements cut', () => {
     expect(pasteElements(p, { under: a1 })).toEqual([]);
     expect(pasteElements(p, { under: a })).toEqual([]);
     // Refused, it is still cut, to be pasted somewhere else.
-    expect(isCut(p, a)).toBe(true);
+    expect(clipboard.held).toMatchObject({ cut: true, ids: [a] });
     expect(pasteElements(p, { under: PROJECT, pos: { x: 420, y: 180 } })).toEqual([a]);
     expect(p.tree().children.get(PROJECT)).toEqual([one, a]);
     expect(p.node(a)?.pos).toEqual({ x: 420, y: 180 });
@@ -106,7 +105,7 @@ describe('elements cut', () => {
     p.setInclude(clone, one);
     cutElements(p, [a]);
     expect(pasteElements(p, { under: clone })).toEqual([]);
-    expect(isCut(p, a)).toBe(true);
+    expect(clipboard.held).toMatchObject({ cut: true, ids: [a] });
     expect(pasteElements(p, { under: one })).toEqual([a]);
   });
 });

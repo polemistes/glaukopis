@@ -151,7 +151,7 @@ describe('what is written in the panel of comments and not yet sent', () => {
     button('Cancel')!.click();
     flushSync();
     expect(kept.beginning).toBeNull();
-    expect(kept.drafts.fields()).toEqual([]);
+    expect(kept.drafts.kept()).toEqual({});
     expect(project.comments.size).toBe(0);
     hide();
   });

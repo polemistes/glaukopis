@@ -57,8 +57,3 @@ export function markIn(view: EditorView, marks: Marked[]) {
   if (!marks.length && had === DecorationSet.empty) return;
   view.dispatch(view.state.tr.setMeta(key, marks).setMeta('addToHistory', false));
 }
-
-/** Whether an editor can be given marks. */
-export function marksIn(view: EditorView): boolean {
-  return !!key.getState(view.state);
-}

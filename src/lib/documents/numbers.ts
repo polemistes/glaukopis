@@ -14,7 +14,6 @@
  */
 
 import type { CaptionFound, Imported, ImportedSection } from '$lib/api/imported';
-import type { Design } from '$lib/api/pages';
 import { designReader } from '$lib/document/levels';
 import type { Project } from '$lib/project/model/project.svelte';
 import { fieldName } from '$lib/figures/fields';
@@ -34,17 +33,6 @@ function namelessLevel(read: (path: string) => unknown): boolean {
   const levels = read('levels');
   return (
     Array.isArray(levels) && levels.some((id) => ALONE.has(String(read(`parts/${id}/numbered`))))
-  );
-}
-
-/** The same of the design of a type. */
-export function mayBeNameless(design: Design | null | undefined): boolean {
-  const { levels, parts } = (design ?? {}) as {
-    levels?: unknown;
-    parts?: Record<string, { numbered?: unknown }>;
-  };
-  return namelessLevel((path) =>
-    path === 'levels' ? levels : parts?.[path.split('/')[1]]?.numbered,
   );
 }
 

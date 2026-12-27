@@ -89,11 +89,6 @@ export class DocumentPane {
     panes.document = false;
   }
 
-  /** Closes the pane where it is open; else opens it at what it showed last. */
-  toggle() {
-    panes.toggleDocument();
-  }
-
   /** Opens the tab of changes, or closes it. */
   toggleReview(open = !this.review) {
     if (open) panes.showTab('changes');

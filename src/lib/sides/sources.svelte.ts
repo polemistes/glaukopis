@@ -67,11 +67,6 @@ export class SourcesStore implements SourcesOf {
     return NONE;
   }
 
-  /** Whether a project's sources have come. */
-  has(project: string): boolean {
-    return this.#by.has(project);
-  }
-
   change(
     project: string,
     change: (s: Sources) => Sources,

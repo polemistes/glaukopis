@@ -104,12 +104,6 @@ class FilesState {
     }
   }
 
-  forget(hash: string) {
-    proposals.delete(hash);
-    decisions.delete(hash);
-    this.files = this.files.filter((f) => f.hash !== hash);
-  }
-
   setFolders(folders: FileFolder[]) {
     this.folders = folders;
   }

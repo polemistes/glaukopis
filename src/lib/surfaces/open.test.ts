@@ -12,7 +12,7 @@ const { isUnlisted, openProjectId, TRY_AGAIN } = await import('$lib/projects/els
 const { Project } = await import('$lib/project/model/project.svelte');
 const { PROJECT } = await import('$lib/project/model/types');
 const { surfaces } = await import('$lib/projects/surfaces.svelte');
-const { closeSurface, holdSurface, LET_GO_AFTER, nameSurface, openedSurface, surfaceProject } =
+const { closeSurface, holdSurface, LET_GO_AFTER, nameSurface, openedSurface } =
   await import('./open.svelte');
 
 beforeEach(() => {
@@ -91,32 +91,6 @@ describe('a surface open in the window', () => {
     second.release();
   });
 
-  it('is given by its id for a drop on one that is not shown, and closed by itself a moment after', async () => {
-    disk.put('s1', 'Letters');
-    const project = await surfaceProject('s1');
-    project.addChild(PROJECT, { title: 'Dropped' });
-    // Asked for again meanwhile, it is the same, and the moment begins anew.
-    await vi.advanceTimersByTimeAsync(LET_GO_AFTER / 2);
-    expect(await surfaceProject('s1')).toBe(project);
-    await vi.advanceTimersByTimeAsync(LET_GO_AFTER / 2 + 20);
-    expect(project.closed).toBe(false);
-    await aMomentLater();
-    expect(project.closed).toBe(true);
-    // What was dropped is on disk, though nothing released it.
-    const again = await holdSurface('s1');
-    expect(again.project.tree().children.get(PROJECT)).toHaveLength(1);
-    again.release();
-  });
-
-  it('is not closed under a view that holds it by a drop that came and went', async () => {
-    disk.put('s1', 'Letters');
-    const held = await holdSurface('s1');
-    expect(await surfaceProject('s1')).toBe(held.project);
-    await aMomentLater();
-    expect(held.project.closed).toBe(false);
-    held.release();
-  });
-
   it('takes in what another window wrote into it, and what a round of the synchronization brought', async () => {
     disk.put('s1', 'Letters');
     const held = await holdSurface('s1');
@@ -161,7 +135,7 @@ describe('a surface open in the window', () => {
     held.release();
     await aMomentLater();
     expect(held.project.closed).toBe(false);
-    expect(await surfaceProject('s1')).toBe(held.project);
+    expect(openedSurface('s1')).toBe(held.project);
     // Nor is it closed for the trash.
     await expect(closeSurface('s1')).rejects.toThrow('disk full');
     expect(openedSurface('s1')).toBe(held.project);

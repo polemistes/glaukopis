@@ -46,22 +46,6 @@ function standsUnder(project: Project, id: string, over: string): boolean {
 
 export const surfaceChanges = {
   /**
-   * Sets how wide or how high the card of an element is drawn collapsed: a
-   * number of pixels, or none for the usual. Undone.
-   */
-  setCardSize(this: Project, id: string, which: 'width' | 'height', to: number | null) {
-    const n = this.yNodes.get(id);
-    const now = this.node(id)?.card;
-    if (!(n instanceof Y.Map) || !now || now[which] === to) return;
-    const next = { ...now, [which]: to === null ? null : Math.round(to) };
-    const kept = Object.fromEntries(Object.entries(next).filter(([, v]) => v !== null));
-    this.transact(() => {
-      if (Object.keys(kept).length) n.set('card', kept);
-      else n.delete('card');
-    });
-  },
-
-  /**
    * Places things on a surface, in the map kept with `at`, its top: a point
    * for each, or none to take its place away. What does not stand under it,
    * at any depth, is let be, and forgotten where it was placed.

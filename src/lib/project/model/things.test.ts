@@ -56,15 +56,6 @@ describe('the elements tools make', () => {
     expect(p.blocksOf(id)).toHaveLength(2);
   });
 
-  it('lays what was made in one change under another, in the order given', () => {
-    const { p, one } = project();
-    const group = p.addThing({ under: PROJECT }, { name: 'Group' });
-    const a = p.addPicture(scan, { after: one }, {});
-    const b = p.addPicture(scan, { under: PROJECT }, {});
-    p.layUnder(group, [b, a]);
-    expect(under(p, group)).toEqual([b, a]);
-  });
-
   it('sets the picture of an element to one made from it, carrying the words read', () => {
     const { p, one } = project();
     const id = p.addPicture(scan, { after: one }, {});

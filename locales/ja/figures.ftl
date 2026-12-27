@@ -119,9 +119,6 @@ figures-picture-absent = 画像がこのデバイスにありません
 # このコンピューターにあるが読めなかった画像。reason は読み込みが言ったこと。
 figures-picture-unread = 画像を読み込めませんでした：{ $reason }
 
-# 一か所にまとめたファイル（ADR 0070）：描画である画像の種類。
-figures-kind-svg = SVG（描画）
-
 # 簡単な画像の編集（docs/plans/a-simple-image-editor.md）：図の画像のバージョン。
 figures-versions = バージョン
 # バージョンの大きさ。メニューでその名前の後に。

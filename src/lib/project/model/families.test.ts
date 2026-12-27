@@ -1,13 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  countedKind,
-  factsOf,
-  groupingOf,
-  PARAGRAPH_KINDS,
-  renamed,
-  WORD_KINDS,
-  wordsKind,
-} from './families';
+import { countedKind, factsOf, groupingOf, PARAGRAPH_KINDS, renamed, WORD_KINDS } from './families';
 
 const own = [
   { id: 'chorus', basedOn: 'speaker' },
@@ -31,8 +23,6 @@ describe('the facts of kinds', () => {
   });
 
   it('let a speaker and a direction stand on words as well', () => {
-    expect(wordsKind('speaker') && wordsKind('direction') && wordsKind('foreign')).toBe(true);
-    expect(wordsKind('line') || wordsKind('text')).toBe(false);
     expect(WORD_KINDS).toEqual([
       'foreign',
       'title',

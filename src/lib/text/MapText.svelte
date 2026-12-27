@@ -639,21 +639,6 @@
     else addAfter(id);
   }
 
-  /**
-   * From the tools over the text: a new element after the one the cursor is
-   * in, under it, or from the cursor on. Before the cursor has been anywhere,
-   * the first element is the one.
-   */
-  export function newElement(what: 'after' | 'under' | 'split') {
-    const id = current ?? rows[0]?.id;
-    if (!id) return;
-    if (what === 'under') return addUnder(id);
-    if (what === 'after') return addAfter(id);
-    const view = editors.get(id)?.body?.getView();
-    if (view && view.hasFocus()) split(id, view);
-    else addAfter(id);
-  }
-
   /** Goes to an element just put in, at the end of its name. */
   export function toNew(id: string) {
     void go(id, 'title', 'end');
@@ -929,11 +914,6 @@
   /** The surface on which what is searched for is shown, for what else is to be shown in the text: a citation that was found. */
   export function searchSurface(): Surface {
     return surface;
-  }
-
-  /** The element the text is at: the one whose editor has the focus, or the last that had it. */
-  export function currentElement(): string | null {
-    return current;
   }
 
   /** Opens the search over the text, or turns to it; with `replacing`, to the field of what replaces. */

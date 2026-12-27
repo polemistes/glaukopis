@@ -10,10 +10,8 @@ describe('what is written in a field and not yet sent', () => {
     expect(drafts.of('chat')).toBe('Shall we');
     drafts.write('chat', '');
     expect(drafts.has('chat')).toBe(true);
-    expect(drafts.fields()).toEqual(['chat']);
     drafts.drop('chat');
     expect(drafts.has('chat')).toBe(false);
-    expect(drafts.fields()).toEqual([]);
   });
 
   it('keeps, from one opening to the next, the fields that hold words and still have their place', () => {

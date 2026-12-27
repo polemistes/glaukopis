@@ -48,14 +48,3 @@ export async function addPictures(): Promise<Picture[]> {
     notifyOk(t('files-images-taken-in', { count: taken.length, name: taken[0].name }));
   return taken;
 }
-
-/** What kind of file an image is, in words. */
-export function kindWords(extension: string): string {
-  const kinds: Record<string, string> = {
-    png: 'PNG',
-    jpg: 'JPEG',
-    jpeg: 'JPEG',
-    svg: t('figures-kind-svg'),
-  };
-  return kinds[extension] ?? extension.toUpperCase();
-}

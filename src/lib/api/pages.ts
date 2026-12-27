@@ -63,18 +63,6 @@ export type Design = Record<string, unknown>;
  */
 export type DesignChanges = Record<string, unknown>;
 
-/**
- * A length that was asked to be more or less, and not fixed: so much more
- * than it would be if nothing were said here, less where it is below nought.
- * So it follows what it is laid over, the design or what is said of more. A
- * plain number in its place is fixed: so much, whatever else is said.
- * Wherever a length is said, in a change of a design and in an adjustment,
- * it may be said in either way.
- */
-export interface More {
-  by: number;
-}
-
 /** In what surroundings something was asked for: without them it does nothing. */
 export interface AskedIn {
   /** The words as they are printed. */

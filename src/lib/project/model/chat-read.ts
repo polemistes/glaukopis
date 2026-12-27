@@ -137,7 +137,7 @@ function answeredOf(message: ChatMessage, byId: ReadonlyMap<string, ChatMessage>
 
 /**
  * The messages as they stand in the list: those that answer none in the
- * order they were written, in groups under one name as `groups` has them,
+ * order they were written, in groups under one name (`joins`),
  * a message with answers ending its group; under each group the answers to
  * its last message, in groups of their own; and the answers to a message
  * that was taken back together, where the first of them stood. Nothing ever
@@ -343,37 +343,6 @@ export function nearest(
     if (!best || far < best.far) best = { id: s.id, up, far };
   }
   return best && { id: best.id, up: best.up };
-}
-
-/**
- * The messages in groups, in their order: a message joins the group before
- * it where it is of the same person, of the same day, and written within
- * `TOGETHER` of the message before it.
- */
-export function groups(
-  messages: readonly ChatMessage[],
-  me: string | null | undefined,
-  together = TOGETHER,
-): Group[] {
-  const out: Group[] = [];
-  let lastDay: string | null = null;
-  for (const message of messages) {
-    const day = dayOf(message.created);
-    const last = out[out.length - 1];
-    if (last && joins(last, message, day === lastDay, together)) {
-      last.messages.push(message);
-      continue;
-    }
-    out.push({
-      key: message.id || `${out.length}`,
-      author: message.author,
-      mine: isMine(message, me),
-      day: day && day !== lastDay ? message.created : null,
-      messages: [message],
-    });
-    lastDay = day || lastDay;
-  }
-  return out;
 }
 
 /** The first words of a message, on one line, cut with an ellipsis where they go on. */

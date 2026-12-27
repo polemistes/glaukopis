@@ -410,9 +410,6 @@ export const waysAt = (map: PageMap, x: number, y: number, near?: Near): Way[] =
   { page: map.number },
 ];
 
-/** The way to what is in front at a point of a page, as far in as there is anything. */
-export const wayAt = (map: PageMap, x: number, y: number): Way => waysAt(map, x, y)[0];
-
 /** What stands on a page of what a way leads to: the box, the thing, the line and the words, each as the map tells of it. */
 export interface There {
   area: Area;

@@ -10,7 +10,6 @@ import {
   same,
   stepOf,
   thereOn,
-  wayAt,
   wayInto,
   waysAt,
   wayToLine,
@@ -18,6 +17,9 @@ import {
   type Step,
   type Way,
 } from './ways';
+
+/** The way to what is in front at a point. */
+const wayAt = (map: PageMap, x: number, y: number) => waysAt(map, x, y)[0];
 
 const size = { width: 400, height: 600 };
 

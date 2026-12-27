@@ -112,10 +112,6 @@ export class TextSearch {
     this.#unheard = surface.project.onChange(() => this.changed());
   }
 
-  get options(): SearchOptions {
-    return remembered.options;
-  }
-
   /** The options as they hold now: what stands outside the text is not searched while replacing. */
   get effective(): SearchOptions {
     const o = remembered.options;

@@ -174,9 +174,6 @@ figures-field-shows = Viser
 figures-picture-absent = Bildet finnes ikke på denne enheten
 figures-picture-unread = Bildet kunne ikke leses: { $reason }
 
-# Ett sted for filer (ADR 0070).
-figures-kind-svg = SVG
-
 # En enkel bilderedigering (docs/plans/a-simple-image-editor.md): versjonene av bildet i en figur.
 figures-versions = Versjoner
 # Størrelsen på en versjon, etter navnet i menyen.

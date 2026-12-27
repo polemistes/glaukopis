@@ -41,16 +41,3 @@ describe('where things lie on a surface', () => {
     expect(p.node(PROJECT)!.surface).toEqual({});
   });
 });
-
-describe('the size of a card collapsed', () => {
-  it('is kept with its element, each measure by itself, and the usual is nothing kept', () => {
-    const { p, one } = surface();
-    p.setCardSize(one, 'width', 300.6);
-    expect(p.node(one)!.card).toEqual({ width: 301, height: null });
-    p.setCardSize(one, 'height', 200);
-    expect(p.node(one)!.card).toEqual({ width: 301, height: 200 });
-    p.setCardSize(one, 'width', null);
-    p.setCardSize(one, 'height', null);
-    expect(p.yNodes.get(one)!.has('card')).toBe(false);
-  });
-});

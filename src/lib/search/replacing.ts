@@ -19,7 +19,7 @@
  * same means, which leave what is the same as it was.
  */
 
-import { Fragment, Slice, type Attrs, type Mark, type Node } from 'prosemirror-model';
+import { Fragment, Slice, type Node } from 'prosemirror-model';
 import { ReplaceStep, Transform } from 'prosemirror-transform';
 import { updateYFragment } from 'y-prosemirror';
 import * as Y from 'yjs';

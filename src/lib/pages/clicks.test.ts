@@ -6,7 +6,10 @@
 import { describe, expect, it } from 'vitest';
 import type { MapBox, MapLine, MapSign, MapThing, MapWord, PageMap } from '$lib/api/pages';
 import { lineOf, tableAt } from './fixtures';
-import { holderOf, inwards, renewed, same, thereOn, wayAt, type Way } from './ways';
+import { holderOf, inwards, renewed, same, thereOn, waysAt, type Way } from './ways';
+
+/** The way to what is in front at a point. */
+const wayAt = (map: PageMap, x: number, y: number) => waysAt(map, x, y)[0];
 
 const text = (lines: MapLine[], more: Partial<MapThing> = {}): MapThing => ({
   kind: 'text',

@@ -68,13 +68,6 @@
   export function pageSize(): number {
     return Math.max(1, Math.floor(height / rowHeight) - 1);
   }
-
-  /** The place between two rows nearest a height of the window: how many rows stand above it. */
-  export function gapAt(clientY: number): number {
-    if (!element) return 0;
-    const y = clientY - element.getBoundingClientRect().top + element.scrollTop;
-    return Math.max(0, Math.min(items.length, Math.round(y / rowHeight)));
-  }
 </script>
 
 <div bind:this={element} class="rows" {...rest} onscroll={() => (scrollTop = element!.scrollTop)}>

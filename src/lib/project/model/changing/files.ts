@@ -48,15 +48,6 @@ export const fileChanges = {
     );
   },
 
-  /** Gives a file held another source, or none. */
-  setFileSource(this: Project, hash: string, source: string | null) {
-    const f = this.yFiles.get(hash) as StoredFile | undefined;
-    if (!f) return;
-    if (source === null && this.whenceHere) this.dropKeptFile(hash, 'source');
-    if ((this.fileNow(hash)?.source ?? null) === source) return;
-    this.transact(() => this.yFiles.set(hash, plain({ ...f, source })));
-  },
-
   /**
    * Keeps what was read in a picture, in the place of what was read before:
    * saved, and not undone. A file the project does not hold yet is held with

@@ -275,14 +275,6 @@ export async function takeIn(
   }
 }
 
-/**
- * The projects in which a file is a figure, by what each said it used when
- * it was last saved.
- */
-export function figuresIn(hash: string): ProjectInfo[] {
-  return projects.list.filter((p) => (p.pictures ?? []).includes(hash));
-}
-
 /** The projects that carry a file as a font they are set in, by what each said when it was last saved. */
 export function fontIn(hash: string): ProjectInfo[] {
   return projects.list.filter((p) => (p.fonts ?? []).includes(hash));

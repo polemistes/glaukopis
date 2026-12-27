@@ -198,7 +198,7 @@ export class WorkerClient<Q, T = never> {
     return this.#generation;
   }
 
-  /** How many questions wait for an answer. */
+  /** How many questions wait for an answer, for the tests. */
   get waiting(): number {
     return this.#waiting.size;
   }

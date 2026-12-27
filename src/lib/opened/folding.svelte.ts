@@ -13,12 +13,6 @@
 import { SvelteSet } from 'svelte/reactivity';
 import type { Tree } from '$lib/project/model/tree';
 
-/** What is hidden under an element that is folded. */
-export interface Hidden {
-  /** The elements, all of them, however deep. */
-  ids: string[];
-}
-
 export class Folding {
   /** The elements that are folded, whether they have something to fold away or not. */
   readonly folded = new SvelteSet<string>();

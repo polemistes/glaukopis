@@ -176,10 +176,6 @@ export function set(el: Element, name: string, value: string | null | undefined)
   else el.setAttribute(name, value);
 }
 
-export function option(el: Element | null, name: string): string | null {
-  return el?.getAttribute(name) ?? null;
-}
-
 export type Initials = 'full' | 'spaced' | 'close' | 'bare' | 'bare-spaced' | 'other';
 
 const INITIALS: Record<Exclude<Initials, 'full' | 'other'>, string> = {

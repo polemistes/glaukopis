@@ -24,7 +24,6 @@ import {
   notebookInboxMade,
   notebookInboxTake,
   notebookToLibrary,
-  type InboxItem,
 } from '$lib/api/notebook';
 import { syncNow } from '$lib/api/sync';
 import { t } from '$lib/i18n';
