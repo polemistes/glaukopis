@@ -348,6 +348,21 @@ describe('writing on the pages', () => {
     expect(target.querySelector('[data-action="copy"]')).not.toBeNull();
   });
 
+  it('marks the word that is clicked twice also where a note with words of its own stands before it', async () => {
+    const { click, editor, settled, selected, text, one } = await setUp();
+    await click(1, ...FIRST);
+    await click(1, ...FIRST);
+    const { state } = editor();
+    const note = state.schema.nodes.footnote.create(null, state.schema.text('In most places.'));
+    editor().dispatch(state.tr.insert(6, note));
+    await settled(1000);
+    expect(text(one)[0]).toBe('Twice# a day the sea rises and falls again.');
+    // "the" on the first line, after "Twice# a day ".
+    await click(1, 50 + 14.4 * 5, 60);
+    await click(1, 50 + 14.4 * 5, 60, { detail: 2 });
+    expect((await selected()).text).toBe('the');
+  });
+
   it('marks what was just written, where it stands now', async () => {
     const { click, key, type, marks } = await setUp();
     // After the last word of a line that has room for more.

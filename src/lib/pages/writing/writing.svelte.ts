@@ -136,6 +136,13 @@ function changeOf(before: Node, after: Node): StepMap | null {
   return new StepMap([start, a - start, b - start]);
 }
 
+/** The letters of a text, as many as the places in it: for what is no letter, a note with all its words, as many signs. */
+function lettersOf(text: Node): string {
+  let out = '';
+  text.forEach((one) => (out += one.isText ? one.text : '\ufffc'.repeat(one.nodeSize)));
+  return out;
+}
+
 /** The letters of a word about a place in it; nothing where the place is in none. */
 export function wordAround(text: string, at: number): [from: number, to: number] | null {
   const is = (c: string | undefined) => !!c && /[\p{L}\p{N}\p{M}’'\u00ad]/u.test(c);
@@ -804,10 +811,7 @@ export class Writing implements Writer, Follows {
     if (!head || !track || this.#noted || this.inLine) return null;
     const { $head: at } = track.view.state.selection;
     if (!at.parent.isTextblock) return null;
-    const around = wordAround(
-      at.parent.textBetween(0, at.parent.content.size, '\ufffc', '\ufffc'),
-      at.parentOffset,
-    );
+    const around = wordAround(lettersOf(at.parent), at.parentOffset);
     if (!around) return null;
     const [a, b] = around.map((so) => this.#shown(at.start() + so));
     return a && b && a.at < b.at
@@ -922,9 +926,8 @@ export class Writing implements Writer, Follows {
       const of = noted ? (selection as NodeSelection).node : head.parent;
       if (!noted && !of.isTextblock) return;
       const { size } = of.content;
-      const text = of.textBetween(0, size, '\ufffc', '\ufffc');
       const so = noted ? noted.at : head.parentOffset;
-      const [from, to] = (paragraph ? [0, size] : wordAround(text, so)) ?? [0, 0];
+      const [from, to] = (paragraph ? [0, size] : wordAround(lettersOf(of), so)) ?? [0, 0];
       if (from === to) return;
       // Of a note in its panel, which has the keys.
       if (noted) return void select(view, noted.steps, from, to);
