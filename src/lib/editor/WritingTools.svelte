@@ -179,8 +179,11 @@
   });
   const body = $derived(s?.kind === 'body');
   const name = $derived(s?.kind === 'title');
-  /** The kind of words at the cursor, or the first in what is selected. */
-  const wordKind = $derived(s ? kindMarkOf(s.view.state) : null);
+  /** The kind of words at the cursor, or the first in what is selected. One of the writer's own that was deleted is none. */
+  const wordKind = $derived.by(() => {
+    const kind = s ? kindMarkOf(s.view.state) : null;
+    return kind && (specOf(kind.name) || project?.passageKind(kind.name)) ? kind : null;
+  });
   /** What the button of the words kind says: the kind at the cursor, foreign words with their language; else the menu's name. */
   const wordsLabel = $derived(
     wordKind

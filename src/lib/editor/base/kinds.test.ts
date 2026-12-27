@@ -11,6 +11,7 @@ import {
   amongOthers,
   digitOfKind,
   kindKeysOf,
+  kindName,
   catalogueKindOf,
   CATALOGUE,
   catalogueKindsCss,
@@ -123,6 +124,15 @@ describe('the catalogue', () => {
     expect(amongOthers('line')).toBe(false);
     expect(amongOthers('text')).toBe(false);
   });
+});
+
+it('calls a kind by its name, and one of the writer`s own that was deleted what it is set as', () => {
+  const own = [{ id: 'k1', name: 'Premise' }];
+  expect(['quote', 'k1', 'k2'].map((id) => kindName(id, own))).toEqual([
+    'Quotation',
+    'Premise',
+    'Text',
+  ]);
 });
 
 describe('the kinds at hand', () => {

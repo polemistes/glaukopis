@@ -40,6 +40,7 @@ import {
   GROUPS,
   groupOf,
   inHand,
+  kindName,
   kindKeysOf,
   PLAIN_KINDS,
   specOf,
@@ -81,9 +82,8 @@ export function iconOf(id: string): typeof Pilcrow {
 }
 
 /** The name of a kind, of the catalogue or the writer's own. */
-export function nameOf(project: Project | null, id: string): string {
-  return specOf(id)?.label() ?? project?.passageKind(id)?.name ?? id;
-}
+export const nameOf = (project: Project | null, id: string): string =>
+  kindName(id, project?.passageKinds);
 
 /** Does something to a text, which has the cursor again. */
 export function run(command: Command, view: EditorView | undefined) {

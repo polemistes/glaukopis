@@ -190,10 +190,11 @@ export function specOf(id: string): KindSpec | undefined {
 
 /**
  * The name of a kind: of the catalogue by its words, or of the writer's
- * own by its name; the id itself for one that is not known.
+ * own by its name. One that is neither, of the writer's own that was deleted
+ * since, is set as text, and is called so.
  */
 export function kindName(id: string, own: readonly { id: string; name?: string }[] = []): string {
-  return specOf(id)?.label() ?? own.find((k) => k.id === id)?.name ?? id;
+  return specOf(id)?.label() ?? own.find((k) => k.id === id)?.name ?? t('editor-text');
 }
 
 // ---- the keys of the kinds ----
