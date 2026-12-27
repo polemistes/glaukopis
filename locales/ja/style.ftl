@@ -50,10 +50,6 @@ style-delete-failed = スタイルを削除できませんでした。
 style-delete-title = スタイル「{ $name }」を削除しますか？
 style-delete-message = このスタイルを使っているマップは、代わりに別のスタイルを使います。
 style-delete-confirm = スタイルを削除
-style-leave-title = 保存せずに閉じますか？
-style-leave-message = スタイルに加えた変更は失われます。
-style-leave-confirm = 閉じる
-style-leave-cancel = 編集を続ける
 
 ## よくある変更：名前。
 

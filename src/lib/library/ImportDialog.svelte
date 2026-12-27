@@ -61,8 +61,11 @@
     repeated: (n) => t('library-import-repeated', { count: n }),
   };
 
+  /** Something was decided here otherwise than it was proposed. */
+  let decided = $state(false);
   function set(index: number, action: ImportAction) {
     items[index].action = action;
+    decided = true;
   }
 
   type Choice = 'merge' | 'add' | 'skip';
@@ -174,6 +177,7 @@
   dismissable={!working}
   padded={false}
   onclose={close}
+  written={decided}
 >
   <div class="content">
     {#if error}<p class="error selectable" role="alert">{error}</p>{/if}

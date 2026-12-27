@@ -12,6 +12,7 @@
   width={860}
   tall
   onclose={() => settingsUi.hide()}
+  written={false}
 >
   <SettingsView />
 </Dialog>

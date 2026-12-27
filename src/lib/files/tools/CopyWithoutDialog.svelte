@@ -30,6 +30,7 @@
   subtitle={t('files-without-beside')}
   width={shown ? 1080 : 620}
   onclose={() => copyWithout.close()}
+  written={false}
 >
   <div class="split" class:paged={!!shown}>
     <div class="body" data-copy-without>

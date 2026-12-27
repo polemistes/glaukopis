@@ -43,7 +43,6 @@ viewer-edit-keep-in-place = Gem
 # The size the crop cuts to, of the size of the whole: "Cut to 800 × 600 of 1600 × 1200".
 viewer-edit-cut-to = Beskæres til { $width } × { $height } ud af { $fullWidth } × { $fullHeight }
 viewer-edit-leave-title = Forlad uden at gemme?
-viewer-edit-leave-message = Det, der blev ændret, går tabt.
 viewer-edit-leave = Forlad
 viewer-edit-kept = Gemt som { $name }
 viewer-edit-not-kept = Det redigerede billede kunne ikke gemmes

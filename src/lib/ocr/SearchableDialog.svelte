@@ -146,6 +146,7 @@
   inline={pagesOpen}
   padded={!bench}
   onclose={cancel}
+  written={false}
   onbeside={phase === 'reading' ? null : undefined}
 >
   <div class="body" class:bench={!!looked?.searchable && phase !== 'failed'} data-ocr={phase}>

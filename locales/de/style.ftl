@@ -50,10 +50,6 @@ style-delete-failed = Der Stil konnte nicht gelöscht werden.
 style-delete-title = Den Stil „{ $name }“ löschen?
 style-delete-message = Karten, die ihn verwenden, verwenden stattdessen einen anderen Stil.
 style-delete-confirm = Stil löschen
-style-leave-title = Verlassen, ohne zu speichern?
-style-leave-message = Die Änderungen, die Sie am Stil gemacht haben, gehen verloren.
-style-leave-confirm = Verlassen
-style-leave-cancel = Weiter bearbeiten
 
 ## Common changes: names.
 

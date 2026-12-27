@@ -50,10 +50,6 @@ style-delete-failed = Stilen kunne ikkje slettast.
 style-delete-title = Slette stilen «{ $name }»?
 style-delete-message = Kart som bruker han, vil bruke ein annan stil i staden.
 style-delete-confirm = Slett stilen
-style-leave-title = Gå ut utan å lagre?
-style-leave-message = Endringane du har gjort i stilen, går tapt.
-style-leave-confirm = Gå ut
-style-leave-cancel = Hald fram med å redigere
 
 ## Common changes: names.
 

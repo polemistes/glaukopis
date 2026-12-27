@@ -294,6 +294,7 @@
   padded={false}
   {onclose}
   onbeside={save}
+  written={written() !== opened}
 >
   <div class="window">
     <nav aria-label={t('about-sections')}>

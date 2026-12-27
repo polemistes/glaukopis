@@ -62,10 +62,6 @@ style-delete-failed = The style could not be deleted.
 style-delete-title = Delete the style “{ $name }”?
 style-delete-message = Documents that use it will use another style instead.
 style-delete-confirm = Delete style
-style-leave-title = Leave without saving?
-style-leave-message = The changes you have made to the style will be lost.
-style-leave-confirm = Leave
-style-leave-cancel = Go on editing
 
 ## Common changes: names.
 

@@ -43,7 +43,6 @@ viewer-edit-keep-in-place = 保存
 # 切り抜きの大きさと、全体の大きさ：「1600 × 1200のうち800 × 600に切り抜く」。
 viewer-edit-cut-to = { $fullWidth } × { $fullHeight }のうち{ $width } × { $height }に切り抜く
 viewer-edit-leave-title = 保存せずに終了しますか？
-viewer-edit-leave-message = 変更した内容は失われます。
 viewer-edit-leave = 保存せずに終了
 viewer-edit-kept = { $name }として保存しました
 viewer-edit-not-kept = 編集した画像を保存できませんでした

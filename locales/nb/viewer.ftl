@@ -42,7 +42,6 @@ viewer-edit-keep-in-place = Behold
 # Størrelsen beskjæringen gir, av hele: «Beskåret til 800 × 600 av 1600 × 1200».
 viewer-edit-cut-to = Beskåret til { $width } × { $height } av { $fullWidth } × { $fullHeight }
 viewer-edit-leave-title = Gå ut uten å beholde?
-viewer-edit-leave-message = Det som ble endret, går tapt.
 viewer-edit-leave = Gå ut
 viewer-edit-kept = Beholdt som { $name }
 viewer-edit-not-kept = Det redigerte bildet kunne ikke beholdes

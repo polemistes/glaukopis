@@ -39,6 +39,7 @@ const { Project } = await import('$lib/project/model/project.svelte');
 const { PROJECT } = await import('$lib/project/model/types');
 const { chooseType } = await import('../held-types.svelte');
 const { default: AboutDocumentWindow } = await import('./AboutDocumentWindow.svelte');
+const { confirmations } = await import('$lib/ui/confirm.svelte');
 
 // The browser's, which jsdom does not have.
 vi.stubGlobal(
@@ -120,7 +121,7 @@ describe('Document properties', () => {
     expect(project.node(PROJECT)!.document.template).toBe('novel');
   });
 
-  it('keep what was written under Details at a press beside the window, and let go of it by Escape', async () => {
+  it('keep what was written under Details at a press beside the window, and let go of it by Escape where one says yes', async () => {
     const beside = await written('plain');
     const dialog = one('dialog');
     dialog.dispatchEvent(new Event('pointerdown', { bubbles: true }));
@@ -130,7 +131,9 @@ describe('Document properties', () => {
     clear();
     const escaped = await written('plain');
     one('dialog').dispatchEvent(new Event('cancel', { cancelable: true }));
-    expect(escaped.onclose).toHaveBeenCalledOnce();
+    expect(escaped.onclose).not.toHaveBeenCalled();
+    confirmations.answer('confirm');
+    await vi.waitFor(() => expect(escaped.onclose).toHaveBeenCalledOnce());
     expect(details(escaped.project)[0]).toBeUndefined();
   });
 

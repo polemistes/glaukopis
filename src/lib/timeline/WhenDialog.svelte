@@ -76,6 +76,8 @@
   const span = $derived(kind === 'span');
   let start = $state<End>(endOf(given?.start));
   let end = $state<End>(endOf(given?.end));
+  /** As it was when the window opened. */
+  const opened = untrack(() => JSON.stringify([kind, start, end]));
 
   /** The other elements in view, by name, for the ends that refer to one. */
   const others = $derived.by(() => {
@@ -222,6 +224,7 @@
   subtitle={node?.title || t('project-untitled')}
   width={460}
   {onclose}
+  written={JSON.stringify([kind, start, end]) !== opened}
 >
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <div class="form" {onkeydown}>

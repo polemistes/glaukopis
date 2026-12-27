@@ -50,10 +50,6 @@ style-delete-failed = Styl nelze smazat.
 style-delete-title = Smazat styl „{ $name }“?
 style-delete-message = Mapy, které ho používají, použijí místo něj jiný styl.
 style-delete-confirm = Smazat styl
-style-leave-title = Odejít bez uložení?
-style-leave-message = Změny, které jste ve stylu udělali, budou ztraceny.
-style-leave-confirm = Odejít
-style-leave-cancel = Pokračovat v úpravách
 
 ## Common changes: names.
 

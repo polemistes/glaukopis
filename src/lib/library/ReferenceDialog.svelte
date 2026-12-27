@@ -210,7 +210,7 @@
   open
   title={isNew ? t('library-new-reference') : t('library-dialog-edit')}
   width={620}
-  dismissable={!changed}
+  written={changed}
   onclose={close}
 >
   <!-- svelte-ignore a11y_no_static_element_interactions -->

@@ -43,6 +43,8 @@
   let name = $state(existing?.name ?? '');
   /** The id of the base; empty for plain words. */
   let basedOn = $state(existing?.basedOn ?? (family === 'paragraph' ? 'text' : ''));
+  /** As it was when the window opened. */
+  const opened = untrack(() => ({ name, basedOn }));
   let field = $state<HTMLInputElement>();
 
   /** The document that is in view, whose design says what is said here besides the name and the base. */
@@ -56,6 +58,7 @@
   );
   /** What of that the writer has said here. */
   let changes: Partial<KindSaid> = {};
+  let saidHere = $state(false);
 
   const lower = (s: string) => s.trim().toLocaleLowerCase();
   // One name for one kind, of either family: a kind is a named style in Word and Writer.
@@ -148,6 +151,7 @@
   title={id ? t('editor-own-kind-change') : t('editor-own-kind-new')}
   width={540}
   {onclose}
+  written={name !== opened.name || basedOn !== opened.basedOn || saidHere}
 >
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <div class="form" {onkeydown}>
@@ -184,6 +188,7 @@
           {said}
           onsay={(now) => {
             changes = { ...changes, ...now };
+            saidHere = true;
             said = { ...said, ...now };
           }}
         />

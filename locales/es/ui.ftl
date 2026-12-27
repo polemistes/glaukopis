@@ -7,3 +7,8 @@ ui-working = Trabajando
 # The button that takes a message away.
 ui-dismiss = Descartar
 ui-no-backend = Glaukopis debe ejecutarse como aplicación, no en un navegador.
+
+# Asked where a window in which something is written is closed otherwise than by its own buttons.
+ui-leave-title = ¿Salir sin guardar?
+ui-leave-confirm = Salir
+ui-leave-cancel = Seguir editando

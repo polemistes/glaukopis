@@ -117,6 +117,7 @@
     width={460}
     dismissable={phase !== 'printing'}
     {onclose}
+    written={false}
   >
     {#if phase === 'turn'}
       <p class="turn" data-booklet-turn>{t('export-booklet-turn')}</p>

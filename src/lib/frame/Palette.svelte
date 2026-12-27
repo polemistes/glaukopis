@@ -65,7 +65,7 @@
   }
 </script>
 
-<Dialog open title={t('keys-palette-title')} width={520} {onclose}>
+<Dialog open title={t('keys-palette-title')} width={520} {onclose} written={false}>
   <!-- svelte-ignore a11y_autofocus -->
   <input
     class="query"

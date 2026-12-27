@@ -50,10 +50,6 @@ style-delete-failed = Lo stile non si è potuto eliminare.
 style-delete-title = Eliminare lo stile «{ $name }»?
 style-delete-message = Le mappe che lo usano useranno invece un altro stile.
 style-delete-confirm = Elimina lo stile
-style-leave-title = Uscire senza salvare?
-style-leave-message = Le modifiche che hai fatto allo stile andranno perdute.
-style-leave-confirm = Esci
-style-leave-cancel = Continua a modificare
 
 ## Common changes: names.
 

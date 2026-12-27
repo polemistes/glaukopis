@@ -25,3 +25,9 @@ ui-colour-purple = Lilla
 ui-colour-brown = Brun
 # The last entry of a list of colours: opens the system's own window for choosing any colour.
 ui-colour-other = Ein annan …
+
+# Asked where a window in which something is written is closed otherwise than by its own buttons.
+ui-leave-title = Gå ut utan å lagre?
+ui-leave-message = Det som vart endra, går tapt.
+ui-leave-confirm = Gå ut
+ui-leave-cancel = Hald fram med å redigere

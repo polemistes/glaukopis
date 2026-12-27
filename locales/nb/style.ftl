@@ -60,10 +60,6 @@ style-delete-failed = Stilen kunne ikke slettes.
 style-delete-title = Slette stilen «{ $name }»?
 style-delete-message = Dokumenter som bruker den, vil bruke en annen stil i stedet.
 style-delete-confirm = Slett stilen
-style-leave-title = Gå ut uten å lagre?
-style-leave-message = Endringene du har gjort i stilen, går tapt.
-style-leave-confirm = Gå ut
-style-leave-cancel = Fortsett å redigere
 
 ## Vanlige endringer: navn.
 

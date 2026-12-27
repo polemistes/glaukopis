@@ -50,10 +50,6 @@ style-delete-failed = De stijl kon niet worden gewist.
 style-delete-title = De stijl ‘{ $name }’ wissen?
 style-delete-message = Mindmaps die haar gebruiken, gebruiken dan een andere stijl.
 style-delete-confirm = Stijl wissen
-style-leave-title = Weggaan zonder op te slaan?
-style-leave-message = De wijzigingen die je in de stijl hebt gemaakt, gaan verloren.
-style-leave-confirm = Weggaan
-style-leave-cancel = Verder bewerken
 
 ## Common changes: names.
 

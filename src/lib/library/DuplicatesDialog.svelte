@@ -88,6 +88,7 @@
   width={680}
   tall={!!groups?.length}
   {onclose}
+  written={false}
 >
   {#if groups === null}
     <div class="waiting"><Spinner size={20} /></div>

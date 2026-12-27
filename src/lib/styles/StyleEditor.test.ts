@@ -95,8 +95,8 @@ describe('the window in which a reference style is changed', () => {
     expect(button(t('common-save')).disabled).toBe(true);
     const source = document.querySelector<HTMLTextAreaElement>('.source-view textarea')!;
     write(source, source.value.replace('delimiter="; "', 'delimiter=", "'));
-    await press(t('common-cancel'));
-    expect(asked.confirm).toHaveBeenCalledTimes(1);
+    document.querySelector('dialog')!.dispatchEvent(new Event('cancel', { cancelable: true }));
+    await vi.waitFor(() => expect(asked.confirm).toHaveBeenCalledTimes(1));
     expect(onclose).not.toHaveBeenCalled();
     expect(button(t('common-save')).disabled).toBe(false);
     await press(t('common-save'));

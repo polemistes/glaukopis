@@ -25,6 +25,7 @@
   subtitle={t('files-smaller-beside')}
   width={520}
   onclose={() => smallerPdf.close()}
+  written={false}
 >
   <div class="body" data-smaller>
     <SmallerChoices {choices} {choose} />

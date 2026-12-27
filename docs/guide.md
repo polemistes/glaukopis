@@ -72,7 +72,9 @@ own (see *One tree, entered anywhere*).
 7. **Ctrl+P** prints the pages, and **Ctrl+E** makes a PDF of them, or a file
    for Word or another program (see *Printing and exporting*).
 
-Everything is saved as you work. There is nothing to press.
+Everything is saved as you work. There is nothing to press. Where a window has **Save** and **Cancel**, as that of a
+label, what you write in it is kept with **Save**: a press beside the window does nothing once something is written there,
+and **Escape** or its **×** asks first. **Cancel** leaves it as it was.
 
 **The pane at the left** has three lists, and shows one of them: **Documents**,
 **References** and **Files**, by their names at its top or by **Ctrl+1**,
@@ -3368,7 +3370,7 @@ chosen for an element has it be typeset by itself. Down its left
 stand its parts: **Details**, **Document type** (see *What you are writing*),
 **Reference style**, **Language** and **Checklist**. The type, the reference
 style, the language and what the checklist asks for take effect as they are
-chosen, each a step of undo; the details are kept with **Save**, and as you go from the
+chosen, each a step of undo; the details are kept with **Save**, by a press beside the window, and as you go from the
 window by something in it, as a double click on a document type or an element that is named there.
 
 **Details** is what a title block prints, and what the files carry as

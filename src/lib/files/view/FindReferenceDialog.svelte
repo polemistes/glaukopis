@@ -160,6 +160,7 @@
   width={680}
   dismissable={!giving}
   onclose={() => !giving && onclose()}
+  written={false}
 >
   <div class="content" data-find-reference data-finding={ticket ? 'yes' : 'no'}>
     {#if !proposal && ticket}

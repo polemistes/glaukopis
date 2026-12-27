@@ -127,7 +127,14 @@
   }
 </script>
 
-<Dialog open title={t('library-zotero-title')} width={520} dismissable={!reading} onclose={close}>
+<Dialog
+  open
+  title={t('library-zotero-title')}
+  width={520}
+  dismissable={!reading}
+  onclose={close}
+  written={false}
+>
   <div class="content">
     {#if !looking && !info}
       <p class="lead">{t('library-zotero-lead')}</p>

@@ -39,7 +39,7 @@
   title={t('library-source')}
   subtitle={t('library-pane-source-subtitle')}
   width={680}
-  dismissable={source === request.source}
+  written={source !== request.source}
   onclose={close}
 >
   <textarea

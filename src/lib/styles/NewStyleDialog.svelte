@@ -64,7 +64,7 @@
   }
 </script>
 
-<Dialog open title={t('style-new-title')} width={520} tall {onclose}>
+<Dialog open title={t('style-new-title')} width={520} tall {onclose} written={!!name.trim()}>
   <form
     id="new-style"
     class="new-style"

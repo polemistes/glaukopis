@@ -92,6 +92,7 @@
   subtitle={t('files-many-beside')}
   width={600}
   onclose={() => smallerMany.close()}
+  written={false}
 >
   <div class="body" data-smaller-many>
     <SmallerChoices choices={smallerMany.choices} {choose} />

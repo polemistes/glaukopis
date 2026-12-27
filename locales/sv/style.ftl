@@ -50,10 +50,6 @@ style-delete-failed = Stilen kunde inte raderas.
 style-delete-title = Radera stilen ”{ $name }”?
 style-delete-message = Kartor som använder den kommer att använda en annan stil i stället.
 style-delete-confirm = Radera stilen
-style-leave-title = Lämna utan att spara?
-style-leave-message = Ändringarna du har gjort i stilen går förlorade.
-style-leave-confirm = Lämna
-style-leave-cancel = Fortsätt redigera
 
 ## Common changes: names.
 

@@ -303,6 +303,7 @@
   subtitle={shared.shared ? t('sharing-through', { server: host }) : undefined}
   width={500}
   {onclose}
+  written={shared.shared ? false : undefined}
 >
   {#if !shared.shared}
     <form

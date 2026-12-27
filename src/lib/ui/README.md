@@ -22,6 +22,9 @@ drags, a view that pans and zooms, a list that draws only the rows in view.
 
 - Look here before a new widget is made. A widget knows nothing of documents.
 - The browser's own drag and drop is not used: it fights with files dropped from the desktop.
+- **What is written in a window is not lost by a wrong press.** `Dialog` sees that something was written or chosen in a
+  field of it: a press beside it does nothing then, and Escape and the cross ask first. One that keeps what is written as
+  it goes, that one finds something in, or that says how a copy, a print or a file is to be made, says `written={false}`.
 - **A list to choose from is `Select`**, wherever it stands, on a phone too. What is seen of it is drawn there; the list
   that opens is the system's, by the web view's own chooser under it, which also has the keys.
 - Escape closes the thing that lies over the others, and that alone. What opens says so (`over.ts`),

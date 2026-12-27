@@ -43,7 +43,6 @@ viewer-edit-keep-in-place = Ta vare på
 # The size the crop cuts to, of the size of the whole: "Cut to 800 × 600 of 1600 × 1200".
 viewer-edit-cut-to = Skore til { $width } × { $height } av { $fullWidth } × { $fullHeight }
 viewer-edit-leave-title = Gå ut utan å ta vare på endringane?
-viewer-edit-leave-message = Det som vart endra, går tapt.
 viewer-edit-leave = Gå ut
 viewer-edit-kept = Teke vare på som { $name }
 viewer-edit-not-kept = Det redigerte biletet kunne ikkje takast vare på

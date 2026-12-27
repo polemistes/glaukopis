@@ -29,3 +29,9 @@ ui-colour-purple = Violet
 ui-colour-brown = Marron
 # The last entry of a list of colours: opens the system's own window for choosing any colour.
 ui-colour-other = Une autre…
+
+# Asked where a window in which something is written is closed otherwise than by its own buttons.
+ui-leave-title = Quitter sans enregistrer ?
+ui-leave-message = Ce qui a été changé est perdu.
+ui-leave-confirm = Quitter
+ui-leave-cancel = Continuer à modifier

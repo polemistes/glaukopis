@@ -43,7 +43,6 @@ viewer-edit-keep-in-place = Spara
 # The size the crop cuts to, of the size of the whole: "Cut to 800 × 600 of 1600 × 1200".
 viewer-edit-cut-to = Beskär till { $width } × { $height } av { $fullWidth } × { $fullHeight }
 viewer-edit-leave-title = Lämna utan att spara?
-viewer-edit-leave-message = Det som ändrades går förlorat.
 viewer-edit-leave = Lämna
 viewer-edit-kept = Sparad som { $name }
 viewer-edit-not-kept = Den redigerade bilden kunde inte sparas

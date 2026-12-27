@@ -50,10 +50,6 @@ style-delete-failed = Stilul nu s-a putut șterge.
 style-delete-title = Ștergeți stilul „{ $name }”?
 style-delete-message = Hărțile care îl folosesc vor folosi în schimb alt stil.
 style-delete-confirm = Șterge stilul
-style-leave-title = Ieșiți fără să salvați?
-style-leave-message = Modificările pe care le-ați făcut stilului se vor pierde.
-style-leave-confirm = Ieși
-style-leave-cancel = Continuă modificarea
 
 ## Common changes: names.
 

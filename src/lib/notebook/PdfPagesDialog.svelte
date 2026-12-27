@@ -28,6 +28,7 @@
   subtitle={t('notebook-pages-beside')}
   width={480}
   onclose={() => pdfPages.close()}
+  written={false}
 >
   <form
     class="body"

@@ -79,6 +79,7 @@
   subtitle={t('home-history-about', { name: project.name })}
   width={520}
   {onclose}
+  written={false}
 >
   {#if failed !== null}
     <p class="failed" role="alert">

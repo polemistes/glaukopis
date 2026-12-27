@@ -43,7 +43,6 @@ viewer-edit-keep-in-place = Conserva
 # The size the crop cuts to, of the size of the whole: "Cut to 800 × 600 of 1600 × 1200".
 viewer-edit-cut-to = Ritagliata a { $width } × { $height } di { $fullWidth } × { $fullHeight }
 viewer-edit-leave-title = Uscire senza conservare?
-viewer-edit-leave-message = Ciò che è stato cambiato va perduto.
 viewer-edit-leave = Esci
 viewer-edit-kept = Conservata come { $name }
 viewer-edit-not-kept = L'immagine modificata non si è potuta conservare

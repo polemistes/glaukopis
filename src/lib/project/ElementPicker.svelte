@@ -112,7 +112,7 @@
   });
 </script>
 
-<Dialog open title={picking.title} width={500} padded={false} onclose={cancel}>
+<Dialog open title={picking.title} width={500} padded={false} onclose={cancel} written={false}>
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <div class="picker" {onkeydown}>
     <div class="find">

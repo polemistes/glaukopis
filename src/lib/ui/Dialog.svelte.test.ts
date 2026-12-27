@@ -13,6 +13,7 @@ HTMLDialogElement.prototype.showModal = function () {
 
 const { createRawSnippet, flushSync, mount, unmount } = await import('svelte');
 const { default: Dialog } = await import('./Dialog.svelte');
+const { confirmations } = await import('./confirm.svelte');
 
 let shown: Record<string, unknown> | null = null;
 afterEach(() => {
@@ -85,5 +86,69 @@ describe('A press beside the dialog', () => {
     expect(onclose).not.toHaveBeenCalled();
     dialog.dispatchEvent(new Event('cancel', { cancelable: true }));
     expect(onclose).toHaveBeenCalledOnce();
+  });
+});
+
+describe('A window in which something is written', () => {
+  const written = (props: Record<string, unknown> = {}, field = '<input />') => {
+    const onclose = vi.fn();
+    shown = mount(Dialog, {
+      target: document.body,
+      props: {
+        open: true,
+        title: 'New label',
+        onclose,
+        ...props,
+        children: createRawSnippet(() => ({ render: () => field })),
+      },
+    });
+    flushSync();
+    const dialog = document.querySelector('dialog')!;
+    dialog
+      .querySelector('.body :is(input, select)')!
+      .dispatchEvent(new Event('input', { bubbles: true }));
+    flushSync();
+    return {
+      onclose,
+      beside: () => {
+        dialog.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+        dialog.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      },
+      escape: () => dialog.dispatchEvent(new Event('cancel', { cancelable: true })),
+      cross: () => dialog.querySelector<HTMLButtonElement>('header button')!.click(),
+    };
+  };
+  const answered = async (answer: 'confirm' | 'cancel') => {
+    expect(confirmations.current).not.toBeNull();
+    confirmations.answer(answer);
+    await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+  };
+
+  it('is left by no press beside it, and by Escape and the cross where one says yes', async () => {
+    const window = written();
+    window.beside();
+    expect(window.onclose).not.toHaveBeenCalled();
+    expect(confirmations.current).toBeNull();
+    window.escape();
+    await answered('cancel');
+    window.cross();
+    await answered('cancel');
+    expect(window.onclose).not.toHaveBeenCalled();
+    window.escape();
+    await answered('confirm');
+    expect(window.onclose).toHaveBeenCalledOnce();
+  });
+
+  it('is left at once where what one wrote is searched by, or is kept as it is written', () => {
+    const searched = written({}, '<input type="search" />');
+    searched.beside();
+    expect(searched.onclose).toHaveBeenCalledOnce();
+    void unmount(shown!);
+    const kept = written({ written: false });
+    kept.escape();
+    expect(kept.onclose).toHaveBeenCalledOnce();
+    expect(confirmations.current).toBeNull();
   });
 });

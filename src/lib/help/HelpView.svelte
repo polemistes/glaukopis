@@ -13,6 +13,7 @@
   tall
   padded={false}
   onclose={() => helpUi.hide()}
+  written={false}
 >
   <!-- Made anew each time Help opens, at the place it is to open at. -->
   <HelpReader />

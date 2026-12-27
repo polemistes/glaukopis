@@ -35,7 +35,7 @@
   }
 </script>
 
-<Dialog open title={t('viewer-print-pages')} width={380} {onclose}>
+<Dialog open title={t('viewer-print-pages')} width={380} {onclose} written={false}>
   <form
     class="range"
     data-print-range

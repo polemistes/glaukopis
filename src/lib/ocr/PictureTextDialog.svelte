@@ -149,6 +149,7 @@
   inline={bench && pagesOpen}
   padded={!bench}
   onclose={cancel}
+  written={false}
   onbeside={reading || phase === 'reading' || phase === 'shown' ? null : undefined}
 >
   <div class="body" class:bench data-ocr={phase}>

@@ -351,19 +351,6 @@
     }
   }
 
-  async function close() {
-    if (changed) {
-      const ok = await confirm({
-        title: t('style-leave-title'),
-        message: t('style-leave-message'),
-        confirm: t('style-leave-confirm'),
-        cancel: t('style-leave-cancel'),
-      });
-      if (!ok) return;
-    }
-    onclose();
-  }
-
   // ---- the source ----
 
   function toDepth(next: typeof depth) {
@@ -825,15 +812,7 @@
   ]);
 </script>
 
-<Dialog
-  open
-  title={t('style-editor')}
-  width={1180}
-  tall
-  padded={false}
-  onclose={close}
-  onbeside={null}
->
+<Dialog open title={t('style-editor')} width={1180} tall padded={false} {onclose} written={changed}>
   {#snippet header()}
     <div class="head">
       <h2>{t('style-editor')}</h2>
@@ -1108,7 +1087,7 @@
     {:else}
       <div class="left note">{t('style-bundled')}</div>
     {/if}
-    <Button variant="ghost" onclick={close}>{t('common-cancel')}</Button>
+    <Button variant="ghost" onclick={onclose}>{t('common-cancel')}</Button>
     <Button
       variant="primary"
       disabled={saving ||

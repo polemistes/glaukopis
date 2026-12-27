@@ -31,6 +31,7 @@
   title={t('files-export-title', { count: request.count })}
   width={520}
   onclose={() => answer(null)}
+  written={false}
 >
   <div class="body" data-export>
     <p class="what">{what}</p>

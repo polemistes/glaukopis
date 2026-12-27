@@ -40,6 +40,8 @@
   let template = $state(existing?.template ?? '');
   /** The kind of paragraph the text begins in; empty for text. */
   let begins = $state(existing?.begins ?? '');
+  /** As it was when the window opened. */
+  const opened = untrack(() => JSON.stringify([name, colour, template, begins]));
   let field = $state<HTMLInputElement>();
 
   /**
@@ -121,6 +123,7 @@
   title={id ? t('kinds-change') : t('kinds-new')}
   width={440}
   {onclose}
+  written={JSON.stringify([name, colour, template, begins]) !== opened}
 >
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <div class="form" {onkeydown}>

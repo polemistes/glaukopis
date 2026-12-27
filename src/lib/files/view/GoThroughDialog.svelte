@@ -366,6 +366,7 @@
   dismissable={phase !== 'applying'}
   padded={false}
   onclose={() => phase !== 'applying' && onclose()}
+  written={Object.keys(chosen).length > 0}
 >
   <div class="content" data-going={phase}>
     {#if phase === 'finding'}

@@ -3,6 +3,7 @@
   import X from '@lucide/svelte/icons/x';
   import { t } from '$lib/i18n';
   import { leaveField } from '$lib/util/leave-field';
+  import { confirm } from './confirm.svelte';
   import { giveBack } from './focus-kept';
   import IconButton from './IconButton.svelte';
   import { focusAgain } from './focus-again';
@@ -35,6 +36,14 @@
      * null it does nothing, and only the cross, Escape and the dialog's own buttons lead out.
      */
     onbeside?: (() => void) | null;
+    /**
+     * Whether something is written in it that is lost as it closes, but by its own button. Then a press beside
+     * it does nothing, and the cross and Escape ask first; its Cancel says itself what it does. The dialog sees by
+     * itself that something was written or chosen in a field of it. This is for one that knows better, as where a
+     * colour is pressed; and it is false for one that keeps what is written as it goes, that one finds something in,
+     * or that says how a copy, a print or a file is to be made.
+     */
+    written?: boolean;
     header?: Snippet;
     children: Snippet;
     footer?: Snippet;
@@ -52,12 +61,39 @@
     inline = false,
     onclose,
     onbeside,
+    written,
     header,
     children,
     footer,
   }: Props = $props();
 
   let el = $state<HTMLDialogElement>();
+
+  /** Something was written or chosen in a field since it opened: what one searches by is no such thing. */
+  let touched = $state(false);
+  $effect(() => {
+    if (open) touched = false;
+  });
+  const holds = $derived(written ?? touched);
+  function touch(event: Event) {
+    if ((event.target as HTMLElement).matches('input:not([type="search"]), textarea, select'))
+      touched = true;
+  }
+
+  /** Out by the cross, Escape or the system's Back: asked first, where something written would be lost. */
+  async function leave() {
+    if (
+      holds &&
+      !(await confirm({
+        title: t('ui-leave-title'),
+        message: t('ui-leave-message'),
+        confirm: t('ui-leave-confirm'),
+        cancel: t('ui-leave-cancel'),
+      }))
+    )
+      return;
+    if (open) onclose();
+  }
 
   $effect(() => {
     if (!el) return;
@@ -95,7 +131,7 @@
   // computer nobody listens.
   $effect(() => {
     if (!open || !dismissable || !over.opened) return;
-    const closed = over.opened(() => onclose());
+    const closed = over.opened(() => void leave());
     return closed;
   });
 
@@ -140,7 +176,7 @@
     if (!dismissable) return;
     // As the cross is pressed: a field that keeps what is written in it as it is left has been left.
     leaveField(el);
-    onclose();
+    void leave();
   }
 
   /**
@@ -202,8 +238,10 @@
     event.preventDefault();
   }
   function onclick(event: MouseEvent) {
-    if (dismissable && pressedOutside && event.target === el)
-      (onbeside === undefined ? onclose : onbeside)?.();
+    if (dismissable && pressedOutside && event.target === el) {
+      if (onbeside !== undefined) onbeside?.();
+      else if (!holds) onclose();
+    }
     pressedOutside = false;
   }
 </script>
@@ -243,13 +281,13 @@
             {/if}
           </div>
           {#if dismissable}
-            <IconButton label={t('common-close')} shortcut="Esc" onclick={onclose}
+            <IconButton label={t('common-close')} shortcut="Esc" onclick={() => void leave()}
               ><X size={16} /></IconButton
             >
           {/if}
         </header>
       {/if}
-      <div class="body" class:padded>
+      <div class="body" class:padded oninput={touch} onchange={touch}>
         {@render children()}
       </div>
       {#if footer}

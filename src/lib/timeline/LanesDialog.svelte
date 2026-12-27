@@ -77,7 +77,7 @@
   }
 </script>
 
-<Dialog open title={t('timeline-settings')} width={480} {onclose}>
+<Dialog open title={t('timeline-settings')} width={480} {onclose} written={false}>
   <div class="form">
     <section>
       <h3>{t('timeline-axis')}</h3>

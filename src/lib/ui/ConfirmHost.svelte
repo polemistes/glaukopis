@@ -13,7 +13,13 @@
 </script>
 
 {#if q}
-  <Dialog open title={q.title} width={440} onclose={() => confirmations.answer('cancel')}>
+  <Dialog
+    open
+    title={q.title}
+    width={440}
+    onclose={() => confirmations.answer('cancel')}
+    written={false}
+  >
     {#if q.message}<p class="message selectable">{q.message}</p>{/if}
     {#if q.tick}
       <label class="tick">

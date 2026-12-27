@@ -88,6 +88,7 @@
   tall
   padded={false}
   {onclose}
+  written={false}
 >
   <div class="browser">
     <div class="field">

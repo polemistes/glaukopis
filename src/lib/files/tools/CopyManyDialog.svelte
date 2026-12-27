@@ -111,6 +111,7 @@
   subtitle={t('files-many-beside')}
   width={600}
   onclose={() => copyMany.close()}
+  written={false}
 >
   <div class="body" data-copy-many>
     {#if going}

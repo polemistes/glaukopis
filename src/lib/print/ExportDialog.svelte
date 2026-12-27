@@ -182,7 +182,7 @@
   }
 </script>
 
-<Dialog open title={t('export-title')} width={540} dismissable={!working} {onclose}>
+<Dialog open title={t('export-title')} width={540} dismissable={!working} {onclose} written={false}>
   {#if done}
     <div class="done">
       <span class="mark"><CircleCheck size={28} strokeWidth={1.5} /></span>

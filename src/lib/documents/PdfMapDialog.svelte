@@ -179,6 +179,7 @@
   padded={!bench}
   dismissable={!making}
   {onclose}
+  written={false}
   onbeside={reading || read ? null : undefined}
 >
   <div class="body" class:bench>

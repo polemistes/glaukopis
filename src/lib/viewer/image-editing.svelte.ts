@@ -166,7 +166,7 @@ export class ImageEditing {
       this.asking = true;
       const leave = await confirm({
         title: t('viewer-edit-leave-title'),
-        message: t('viewer-edit-leave-message'),
+        message: t('ui-leave-message'),
         confirm: t('viewer-edit-leave'),
         danger: true,
       }).finally(() => (this.asking = false));
