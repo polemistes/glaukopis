@@ -87,6 +87,12 @@ export function valueAt(type: AnyType, key: string, at: At): unknown {
   return content[content.length - 1];
 }
 
+/** The items that hold what is said of an element, as it is and as it ever was. */
+export function* saidOf(element: AnyType): Generator<Y.Item> {
+  for (const said of element._map.values())
+    for (let item: Y.Item | null = said as Y.Item; item !== null; item = item.left) yield item;
+}
+
 /** The keys a map has ever had. */
 export function keysOf(type: AnyType): string[] {
   return [...type._map.keys()];

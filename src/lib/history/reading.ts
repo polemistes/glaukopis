@@ -27,6 +27,7 @@ import {
   entryAt,
   findItem,
   idWord,
+  saidOf,
   valueAt,
   wordId,
   type At,
@@ -183,23 +184,34 @@ function widened(list: Unit[], override: Override[]): Override[] {
 }
 
 /**
- * Whether a unit of a block was to be seen in what is compared with: as the
- * stretch accepted last that holds it has it, or as the moment had it. The
- * last, since a later acceptance is what the person decided of the text as
- * it stood after the earlier one.
+ * What a unit of a block is compared with: what the stretch accepted last
+ * that holds it has, or the moment. The last, since a later acceptance is
+ * what the person decided of the text as it stood after the earlier one.
  */
-function seenBefore(list: Unit[], stretches: Override[], index: number, before: At): boolean {
+function comparedWith(stretches: Override[], index: number, before: At): At {
   for (let k = stretches.length - 1; k >= 0; k--) {
-    const s = stretches[k];
-    if (index >= s.from && index < s.to) return has(s.visible, list[index].item.id);
+    const { from, to, visible } = stretches[k];
+    if (index < from || index >= to) continue;
+    return {
+      made: (client, clock) => has(visible, Y.createID(client, clock)),
+      seen: (item) => has(visible, item.id),
+      snapshot: null,
+    };
   }
-  return before.seen(list[index].item);
+  return before;
 }
+
+/** The thing in the text that a unit is; nothing for letters and what formats them. */
+export const thingOf = ({ item, kind }: Unit): Y.XmlElement | null =>
+  kind === 'object' && item.content instanceof Y.ContentType
+    ? (item.content.type as Y.XmlElement)
+    : null;
 
 /**
  * Which of the stretches accepted in a block accept nothing any more: the
  * block is compared with the same without them, every unit seen before as
- * with them, because what they hold to be seen is what the moment saw.
+ * with them, and each thing in the text saying the same, because what they
+ * hold to be seen is what the moment saw.
  * They are taken away one by one, each against those left, so that two
  * that would each be needed without the other are not both taken.
  * The indices are those of `override`.
@@ -210,24 +222,22 @@ export function idleStretches(block: Y.XmlElement, override: Override[], before:
   const left = all.map((_, i) => i);
   const idle: number[] = [];
   for (let k = 0; k < all.length; k++) {
-    const without = left.filter((i) => i !== k);
-    const others = without.map((i) => all[i]);
+    const others = left.filter((i) => i !== k).map((i) => all[i]);
     const kept = left.map((i) => all[i]);
-    let same = true;
-    for (let i = all[k].from; i < all[k].to && same; i++)
-      same = seenBefore(list, kept, i, before) === seenBefore(list, others, i, before);
-    if (same) {
+    let alike = true;
+    for (let i = all[k].from; i < all[k].to && alike; i++) {
+      const [a, b] = [comparedWith(kept, i, before), comparedWith(others, i, before)];
+      const thing = thingOf(list[i]);
+      const there = a.seen(list[i].item);
+      alike = there === b.seen(list[i].item);
+      if (alike && there && thing) alike = same(attributesAt(thing, a), attributesAt(thing, b));
+    }
+    if (alike) {
       idle.push(k);
       left.splice(left.indexOf(k), 1);
     }
   }
   return idle;
-}
-
-/** Where a unit stands in the text: whether it was to be seen before and after. */
-interface Seen {
-  before: boolean;
-  after: boolean;
 }
 
 /**
@@ -247,10 +257,6 @@ export function readPieces(
 ): Piece[] {
   const list = units(block);
   const stretches = widened(list, override);
-  const seen = (unit: Unit, index: number): Seen => ({
-    before: seenBefore(list, stretches, index, before),
-    after: after.seen(unit.item),
-  });
 
   const reads: Read[] = [];
   let attrsBefore = new Map<string, unknown>();
@@ -275,7 +281,8 @@ export function readPieces(
       attrsAfter = new Map();
       changedBy = new Map();
     }
-    const { before: b, after: a } = seen(unit, index);
+    const then = comparedWith(stretches, index, before);
+    const [b, a] = [then.seen(item), after.seen(item)];
     if (unit.kind === 'format') {
       const format = item.content as Y.ContentFormat;
       if (b) attrsBefore.set(format.key, format.value);
@@ -307,11 +314,16 @@ export function readPieces(
       status === 'added' ? who.maker(client) : status === 'removed' ? who.deleter(item.id) : null;
 
     if (unit.kind === 'object') {
-      const content = item.content;
-      const element = content instanceof Y.ContentType ? (content.type as Y.XmlElement) : null;
+      const element = thingOf(unit);
       const kind = element ? element.nodeName : 'embed';
-      const attrsThen = element ? attributesAt(element, before) : {};
+      const attrsThen = element ? attributesAt(element, then) : {};
       const attrsNow = element ? attributesAt(element, after) : {};
+      // What it says is counted with it, as what formats letters is.
+      const at = status === 'removed' ? then : after;
+      for (const { id, length } of element
+        ? [...saidOf(element)].filter((one) => at.seen(one))
+        : [])
+        addItems(formats, id.client, id.clock, length);
       const object: TextObject = {
         kind,
         label: '',
@@ -328,7 +340,7 @@ export function readPieces(
       };
       if (status === 'same' && !same(attrsThen, attrsNow)) {
         piece.objectBefore = { kind, label: '', attrs: attrsThen };
-        piece.marksBy = changer(element!, before, after, who);
+        piece.marksBy = changer(element!, then, after, who);
       }
       put(piece);
       // Notes are counted as they are now: one that is gone has the place it would have.

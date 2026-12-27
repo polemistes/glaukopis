@@ -415,6 +415,19 @@ describe('objects', () => {
     expect(found[0].stretches[0].pieces).toHaveLength(1);
   });
 
+  it('a citation that was changed where it stands is a change, by the one who changed it', () => {
+    const cited = (page: string) => ({ kind: 'citation', label: page, attrs: { page } });
+    const is = { ...object('citation', 'same'), object: cited('75') };
+    const piece: Piece = { ...is, objectBefore: cited('73'), marksBy: 'anna' };
+    const pieces = [same('As '), piece, same(' says.')];
+    for (const unit of ['sentence', 'paragraph'] as const) {
+      const found = group(changes([passage('a', [0], pieces)]), { unit, me: 'me' });
+      expect(found.map((c) => c.by)).toEqual([['anna']]);
+    }
+    expect(group(changes([passage('a', [0], pieces)]))[0].kind).toBe('object');
+    expect(group(changes([passage('a', [0], pieces)]), { me: 'anna' })).toEqual([]);
+  });
+
   it('and one put in with words is part of their sentence', () => {
     const found = group(
       changes([

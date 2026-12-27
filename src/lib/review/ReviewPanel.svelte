@@ -18,7 +18,7 @@
   import Segmented from '$lib/ui/Segmented.svelte';
   import Spinner from '$lib/ui/Spinner.svelte';
   import { tooltip } from '$lib/ui/tooltip';
-  import { changedBy, type Change } from './grouping';
+  import { changed, changedBy, type Change } from './grouping';
   import { colour, type Review } from './review.svelte';
   import { sameChoice, type Choice } from './source';
   import { branchText } from '$lib/org/of-project';
@@ -125,7 +125,7 @@
       }
     }
     if (c.kind === 'object') {
-      const piece = c.stretches[0]?.pieces.find((p) => p.object && p.status !== 'same');
+      const piece = c.stretches[0]?.pieces.find((p) => p.object && changed(p));
       const kind = c.object?.kind ?? piece?.object?.kind ?? 'other';
       const status = c.object?.status ?? piece?.status;
       const what = t('review-kind-object', { what: kind });
@@ -159,8 +159,9 @@
     return pieces.filter((p) => p.status === 'same' || p.status === (was ? 'removed' : 'added'));
   }
 
-  function shown(p: Piece): string {
-    return p.object ? p.object.label || '·' : p.text;
+  function shown(p: Piece, was: boolean): string {
+    const object = (was && p.objectBefore) || p.object;
+    return object ? object.label || '·' : p.text;
   }
 
   function place(c: Change): string {
@@ -255,10 +256,10 @@
   {#if own.some((p) => p.text.trim() || p.object)}
     {#each own as p, i (i)}
       {#if p.status === 'same'}<span
-          class:formatted={!was && p.marksBefore !== undefined}
-          style:--by={colour(changedBy(p))}>{shown(p)}</span
+          class:formatted={!was && changed(p)}
+          style:--by={colour(changedBy(p))}>{shown(p, was)}</span
         >{:else}<span class={was ? 'gone' : 'new'} style:--by={colour(p.by)} use:tooltip={who(p.by)}
-          >{shown(p)}</span
+          >{shown(p, was)}</span
         >{/if}
     {/each}
   {:else}
@@ -418,7 +419,7 @@
                   </div>
                 {/if}
                 {#each c.stretches as s, i (i)}
-                  {#if c.kind === 'changed' || c.kind === 'moved' || s.pieces.some((p) => p.status === 'removed')}
+                  {#if c.kind === 'changed' || c.kind === 'moved' || s.pieces.some((p) => p.status === 'removed' || p.objectBefore)}
                     <div class="side">
                       <span class="label">{t('review-was')}</span>
                       <p class="prose-text">{@render text(s.pieces, true)}</p>

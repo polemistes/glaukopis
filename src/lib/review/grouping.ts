@@ -91,15 +91,16 @@ function sameMarks(a: Record<string, unknown>, b: Record<string, unknown>): bool
   return ka.every((k) => JSON.stringify(a[k]) === JSON.stringify(b[k]));
 }
 
-/** Whether a piece is a change: added, removed, or formatted otherwise than it was. */
+/** Whether a piece is a change: added, removed, or formatted otherwise or saying something else than it did. */
 export function changed(piece: Piece): boolean {
   return (
     piece.status !== 'same' ||
+    piece.objectBefore !== undefined ||
     (piece.marksBefore !== undefined && !sameMarks(piece.marks, piece.marksBefore))
   );
 }
 
-/** Who made the change a piece is: of what is in both texts, who formatted it. */
+/** Who made the change a piece is: of what is in both texts, who formatted it, or changed what it says. */
 export function changedBy(piece: Piece): string | null {
   return piece.status === 'same' ? (piece.marksBy ?? null) : piece.by;
 }
@@ -362,20 +363,11 @@ function within(path: Place['path'], block: Place['path']): boolean {
   return block.every((step, i) => path[i] === step);
 }
 
-/** The first item of the changes among some pieces, which stays while more is written after it. */
+/** The first sign of the changes among some pieces, which stays while more is written after it. */
 function firstItem(pieces: Piece[]): string {
-  let best: [number, number] | null = null;
-  for (const p of pieces) {
-    if (!changed(p)) continue;
-    for (const [client, ranges] of Object.entries(p.items)) {
-      for (const [start] of ranges) {
-        const c = Number(client);
-        if (!best || c < best[0] || (c === best[0] && start < best[1])) best = [c, start];
-      }
-    }
-    if (best) break;
-  }
-  return best ? `${best[0]}.${best[1]}` : '';
+  const runs = pieces.find((p) => changed(p) && p.runs.length)?.runs ?? [];
+  const [first] = [...runs].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  return first ? `${first[0]}.${first[1]}` : '';
 }
 
 /** The path of the block a passage is in: that of the paragraph a note stands in. */
@@ -536,7 +528,9 @@ export function group(changes: BranchChanges, options: Options = {}): Change[] {
   // A note put in or taken out, and its text, are one change.
   for (const c of joined) {
     if (c.kind !== 'object') continue;
-    const note = c.stretches[0].pieces.find((p) => p.object?.kind === 'footnote');
+    const note = c.stretches[0].pieces.find(
+      (p) => p.object?.kind === 'footnote' && p.status !== 'same',
+    );
     if (!note) continue;
     const at = c.stretches[0].passage.place;
     const text = joined.find(

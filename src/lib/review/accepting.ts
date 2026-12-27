@@ -11,7 +11,7 @@
  */
 
 import * as Y from 'yjs';
-import { findItem, wordId } from '$lib/history/moments';
+import { findItem, saidOf, wordId } from '$lib/history/moments';
 import type { Accepted, Items, Piece, Place, Run } from '$lib/history/types';
 import type { Stretch } from './grouping';
 
@@ -99,8 +99,7 @@ function orderOf(block: Y.XmlElement): Order {
     if (!type) order.whole = false;
     push(child, 'sign');
     // What is said of it, as it is and as it was said before.
-    for (const said of (type as Y.XmlElement | null)?._map.values() ?? [])
-      for (let item: Y.Item | null = said; item !== null; item = item.left) push(item, 'said');
+    if (type instanceof Y.XmlElement) for (const item of saidOf(type)) push(item, 'said');
   }
   return order;
 }

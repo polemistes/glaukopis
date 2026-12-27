@@ -26,6 +26,7 @@ import {
   splitAt,
   children,
   keysOf as keysOfMap,
+  saidOf,
   valueAt,
   type At,
 } from './moments';
@@ -39,6 +40,7 @@ import {
   idleStretches,
   readBranch,
   readPieces,
+  thingOf,
   tidyItems,
   treeAt,
   units,
@@ -719,19 +721,21 @@ export class Engine {
       const mine = this.#within(block, stretch, transaction);
       // The records that made or deleted something in the stretch, after the reference.
       const touched: number[] = [];
-      const span = units(block).filter((unit) => has(mine, unit.item.id));
+      const span = units(block)
+        .filter((unit) => has(mine, unit.item.id))
+        .flatMap((unit) => [unit.item, ...(thingOf(unit) ? saidOf(thingOf(unit)!) : [])]);
       this.records.forEach((r, i) => {
-        const hit = span.some((u) => {
-          const { client, clock } = u.item.id;
+        const hit = span.some((item) => {
+          const { client, clock } = item.id;
           const made = r.made.get(client);
           if (
             made &&
-            clock + u.item.length > made[0] &&
+            clock + item.length > made[0] &&
             clock < made[1] &&
             !refAt.made(client, clock)
           )
             return true;
-          return Y.isDeleted(r.deleted, u.item.id) && refAt.seen(u.item);
+          return Y.isDeleted(r.deleted, item.id) && refAt.seen(item);
         });
         if (hit) touched.push(i);
       });
@@ -839,8 +843,7 @@ export class Engine {
       for (const { id, length } of passed)
         out[id.client] = [...(out[id.client] ?? []), [id.clock, id.clock + length]];
     };
-    for (const { item, kind } of units(block)) {
-      if (kind === 'format') continue;
+    for (const { item } of units(block)) {
       if (!has(all, item.id)) {
         passed.push(item);
         continue;

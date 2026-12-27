@@ -260,7 +260,7 @@ const DOINGS: Record<string, Doing | Doing[]> = {
 };
 
 /** What is not right yet. */
-const LATER = ['a citation changed', 'a formula changed', 'a row', 'a column'];
+const LATER = ['a row', 'a column'];
 const NOW = Object.entries(DOINGS).filter(([name]) => !LATER.some((one) => name.startsWith(one)));
 
 const said = (changes: Change[]) =>
@@ -320,6 +320,10 @@ const PAIRS: Record<string, [Doing, Doing]> = {
   'a paragraph taken out, and a word in the one after it': [
     (t) => void t.splice(t.length - 1, 1),
     wording(0, 'third ends', 'third one ends'),
+  ],
+  'a citation changed, and a word after it': [
+    DOINGS['a citation changed'] as Doing,
+    wording(1, 'sentence goes', 'sentence always goes'),
   ],
   'a new line put in, and a word after it': [
     DOINGS['a new line put in'] as Doing,
@@ -505,6 +509,25 @@ describe('a change that is taken back', () => {
 });
 
 describe('an earlier version of a sentence', () => {
+  it('is told of where its words were formatted, or a citation in it changed', async () => {
+    const set = await setUp();
+    const { review } = set;
+    await set.bo([DOINGS['a word made bold'] as Doing, wording(0, 'paragraph', 'long paragraph')]);
+    await review.loadVersions(review.changes[0]);
+    const bold = (n: number) => review.versions!.list![n].pieces.some((p) => p.marks.strong);
+    expect([0, 1, 2].map(bold)).toEqual([false, true, true]);
+    await review.reject();
+    const cite =
+      (locator: string): Doing =>
+      (t) =>
+        void (t[1].content![1] = citation(locator));
+    await set.bo([cite('75'), cite('77')]);
+    await review.loadVersions(review.changes[0]);
+    const pages = review.versions!.list!.map((v) => v.pieces[0].object!.attrs.items);
+    expect(pages).toEqual(['73', '75', '77'].map((page) => citation(page).attrs!.items));
+    set.close();
+  });
+
   it('is used for that sentence alone, and what was done to another is still to be looked at', async () => {
     const set = await setUp();
     const { review } = set;
