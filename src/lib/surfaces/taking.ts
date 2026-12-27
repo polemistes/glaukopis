@@ -33,6 +33,7 @@ import {
 import type { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
 import { projects } from '$lib/projects/projects.svelte';
+import { laysOnSurfaces, type Brought } from '$lib/sides/onto-surface';
 import { router } from '$lib/state/router.svelte';
 import type { DragPayload } from '$lib/ui/drag.svelte';
 import { notifyError, toasts } from '$lib/ui/toast.svelte';
@@ -41,15 +42,6 @@ import { inStep } from './arranging';
 import { layCards } from './model/cards';
 import { holdSurface } from './open.svelte';
 import { cardsSource } from './model/source';
-
-/** What is brought to a surface. */
-export type Brought =
-  /** Whole documents, by their ids: one dragged by its row, or each of a folder. */
-  | { kind: 'documents'; ids: string[] }
-  /** Elements of a document of the list, open or not. */
-  | { kind: 'elements'; project: string; ids: string[] }
-  /** Elements dragged out of a document's own views. */
-  | { kind: 'open'; from: Project; ids: string[] };
 
 /** The documents in a folder of the list, and in the folders under it, in the order of the list. */
 export function documentsIn(
@@ -144,16 +136,19 @@ export function makeOn(surface: Project, carried: readonly Portable[], under: st
   );
 }
 
+/** What is dragged onto the row of a surface in the list at the left is laid on that surface (`layOn`). */
+export async function takeOntoRow(surfaceId: string, payload: DragPayload): Promise<string[]> {
+  const brought = broughtBy(payload);
+  return brought ? layOn(surfaceId, brought) : [];
+}
+
 /**
- * What is dragged onto the row of a surface in the list at the left: a copy
- * of it is made on that surface, shown or not, on the ground, where the
- * layout lays what has no place, and it is given that place, so that it
+ * Makes a copy of what is brought on a surface, shown or not, on the ground,
+ * where the layout lays what has no place, and gives it that place, so that it
  * stays there. One step of undo on the surface; the surface is held open
  * while what is brought is read. Gives the topmost of what was made.
  */
-export async function takeOntoRow(surfaceId: string, payload: DragPayload): Promise<string[]> {
-  const brought = broughtBy(payload);
-  if (!brought) return [];
+export async function layOn(surfaceId: string, brought: Brought): Promise<string[]> {
   try {
     const held = await holdSurface(surfaceId);
     try {
@@ -190,3 +185,6 @@ export async function takeOntoRow(surfaceId: string, payload: DragPayload): Prom
     return [];
   }
 }
+
+// The menus of a document and of an element, which lie under the surfaces, lay a copy on one by this.
+laysOnSurfaces(layOn);

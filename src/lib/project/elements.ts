@@ -69,6 +69,7 @@ import { subtree, topmost, type Tree } from './model/tree';
 import { elementFrom, saysWhence } from './from.svelte';
 import { carriedWithin, pickElement } from './picker.svelte';
 import { sideApis } from '$lib/opened/side-api.svelte';
+import { copyToSurface } from '$lib/sides/onto-surface';
 import { sides } from '$lib/sides/sides.svelte';
 import { pictureItems } from '$lib/pictures/items';
 import type { ElementsPayload } from '$lib/projects/elements-of';
@@ -533,6 +534,7 @@ export function elementMenu(
   const nameOf = (id: string) =>
     id === PROJECT ? project.name : project.node(id)?.title || t('project-untitled');
   const elsewhere = otherProjects(project);
+  const openId = openProjectId(project);
   // The element in view, as the view says, or as the place says; else where the elements stand.
   const inView =
     [actions.at, routeAt()].find((id) => id && project.node(id)) ??
@@ -862,9 +864,10 @@ export function elementMenu(
   if (movable.length) {
     items.push(
       { kind: 'submenu', label: t('project-copy-to'), icon: Copy, items: targets(true) },
+      ...copyToSurface({ kind: 'open', from: project, ids: movable }),
       { kind: 'submenu', label: t('project-move-to'), icon: MoveRight, items: targets(false) },
     );
-  }
+  } else if (openId) items.push(...copyToSurface({ kind: 'documents', ids: [openId] }));
   if (one?.origin) {
     items.push({
       label: t('copy-compare'),

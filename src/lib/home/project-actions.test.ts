@@ -357,8 +357,9 @@ describe('what is done with a project from a list of them', () => {
     expect(atStart(f)).toMatchObject({ checked: false });
     expect(atStart({ ...(f as object), open: true })).toMatchObject({ checked: true });
     expect(labels(menu)).not.toContain(t('home-enter'));
-    expect(labels(actions.elementItems({ enter }))).toEqual([t('home-enter')]);
-    expect(labels(actions.elementItems({ enter, beside: () => {} }))).toEqual([
+    const one = { project: 'x', element: 'e', enter };
+    expect(labels(actions.elementItems(one))).toEqual([t('home-enter')]);
+    expect(labels(actions.elementItems({ ...one, beside: () => {} }))).toEqual([
       t('home-enter'),
       t('home-enter-beside'),
     ]);

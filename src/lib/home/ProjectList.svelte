@@ -586,10 +586,12 @@
   const isUnfolded = (src: Shown, id: string) => unfoldedAt(foldKey(src, id), src.way.has(id));
   const toggleFold = (src: Shown, id: string) => toggleAt(foldKey(src, id), src.way.has(id));
 
-  /** The menu of an element of a project that is not open: enter it, beside, fold it. */
+  /** The menu of an element of a project where nothing is said of what it is: enter it, beside, fold it, copy it to a surface. */
   function elementItems(src: Shown, id: string): MenuItem[] {
     const holds = (src.tree.children.get(id)?.length ?? 0) > 0;
     return actions.elementItems({
+      project: src.project,
+      element: id,
       enter: () => src.enter(id),
       beside: shownIds.length ? () => viewing.beside?.(src.project, id) : undefined,
       fold: holds ? { folded: !isUnfolded(src, id), toggle: () => toggleFold(src, id) } : undefined,

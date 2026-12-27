@@ -4657,7 +4657,8 @@ a document by its row, whether the document is open or not, or a folder,
 which lays out a copy of each document in it. Elements dragged out of the
 text or the diagram of a document are taken too. Dropped on the ground a
 thing lies where you let it go; dropped on the row of a surface in the list
-it is laid on that surface. It is always a copy, whatever key is held, with
+it is laid on that surface. **Copy to surface**, in the menu of a document and of an element, does the same: choose
+the surface by its name. It is always a copy, whatever key is held, with
 all that stands under it; it remembers where it came from, shown under
 **Where it came from…** in its menu.
 

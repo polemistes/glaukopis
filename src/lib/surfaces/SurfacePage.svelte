@@ -90,7 +90,8 @@
   import { KEYS, thingMenu } from './menu';
   import { cardsSource, type Sizing } from './model/source';
   import { holdTree } from './open.svelte';
-  import { broughtBy, carriedOf, makeOn, type Brought } from './taking';
+  import type { Brought } from '$lib/sides/onto-surface';
+  import { broughtBy, carriedOf, makeOn } from './taking';
 
   interface Props {
     /** The surface, open as a document: its top is the surface. */

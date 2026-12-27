@@ -14,6 +14,7 @@ be shown without knowing the frame that shows it.
 | `layout.ts` | What a project keeps of how it was looked at, read and written |
 | `viewing.svelte.ts` | What the three lists are told of what is shown |
 | `about-document.svelte.ts`, `found.svelte.ts`, `looks.ts` | *Document properties*, the citations that were found, and the look of a kind, asked for from anywhere |
+| `onto-surface.ts` | *Copy to surface*, for the menus of a document and of an element |
 | `drafts.svelte.ts`, `unsent.ts` | What is written in a field and not yet sent |
 
 ## Where a thing opens

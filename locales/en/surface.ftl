@@ -17,6 +17,8 @@ surface-gather = Gather
 # Takes the copy off the surface, with what is under it. Nothing happens to the document it was copied from.
 surface-remove = Remove from surface
 # A new document is made of the thing on the surface, which stays there.
+# In the menu of a document and of an element: the surfaces by name are under it.
+surface-copy-to = Copy to surface
 surface-save-document = Save as a document
 surface-saved-document = Saved as the document “{ $name }”
 surface-not-saved = Could not be saved as a document.

@@ -48,6 +48,7 @@ import {
   type Trashed,
 } from '$lib/api/projects';
 import { aboutDocumentUi } from '$lib/sides/about-document.svelte';
+import { copyToSurface } from '$lib/sides/onto-surface';
 import { bringIn, chooseDocument } from '$lib/documents/bringing.svelte';
 import { TypeToBe } from '$lib/documents/type-to-be.svelte';
 import { usualType } from '$lib/document/documents.svelte';
@@ -208,6 +209,9 @@ export interface FolderPlace {
 
 /** Where the menu of an element of a project's tree is shown, under a project in the list. */
 export interface ElementPlace {
+  /** The project it is an element of, and the element. */
+  project: string;
+  element: string;
   enter: () => void;
   beside?: () => void;
   fold?: Folding;
@@ -470,7 +474,7 @@ export class ProjectActions {
     ];
   }
 
-  /** The menu of an element of a project's tree, under its project in the list: enter it, beside, fold it. */
+  /** The menu of an element of a project's tree, under its project in the list: enter it, beside, fold it, copy it to a surface. */
   elementItems(place: ElementPlace): MenuItem[] {
     return [
       {
@@ -483,6 +487,7 @@ export class ProjectActions {
         ? [{ label: t('home-enter-beside'), icon: Columns2, action: place.beside } as MenuItem]
         : []),
       ...foldItem(place.fold),
+      ...copyToSurface({ kind: 'elements', project: place.project, ids: [place.element] }),
     ];
   }
 
@@ -908,6 +913,7 @@ export class ProjectActions {
         },
       },
       { label: t('home-menu-duplicate'), icon: Copy, action: () => this.duplicate(p) },
+      ...copyToSurface({ kind: 'documents', ids: [p.id] }),
       { label: t('home-menu-history'), icon: History, action: () => (this.earlier = p) },
       {
         label: t('home-menu-save-file'),

@@ -10,7 +10,7 @@ a side of the window, in one at a time (`sides/`), and does not know the address
 | `SurfaceShown.svelte`, `SurfacePage.svelte` | A surface held open while a side shows it; the ground, which is panned and zoomed, with the drags, the menu (`menu.ts`) and the keys (`keys.ts`) |
 | `GroundCard.svelte`, `InnerCard.svelte`, `CardHead.svelte`, `CardText.svelte`, `CardPieces.svelte`, `CardPicture.svelte` | The cards |
 | `dropping.ts`, `arranging.ts`, `sizing.ts` | What a drag will do, and the changes |
-| `taking.ts`, `leaving.ts`, `dragged.ts` | Onto a surface, and off it |
+| `taking.ts`, `leaving.ts`, `dragged.ts` | Onto a surface, and off it. What lies under the surfaces asks for a copy on one by `sides/onto-surface.ts` |
 | `changes.ts` | Made, renamed and deleted, with the undo of the list |
 | `measured.svelte.ts` | The heights of what is drawn |
 
