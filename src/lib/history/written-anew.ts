@@ -10,6 +10,7 @@
  */
 
 import type * as Y from 'yjs';
+import { common } from '$lib/util/common';
 import { runsWithin } from './moments';
 import type { Items, Piece } from './types';
 
@@ -88,39 +89,6 @@ function wordsOf({ reads, starts, text }: Joined): Word[] {
     }
     n = end;
   }
-  return out;
-}
-
-/** How many pairs of words are compared at most; beyond it, only what begins and ends alike is found. */
-const COMPARED = 2_000_000;
-
-/** The most words that two lists have in common, in order. */
-function common(a: Word[], b: Word[], same: (a: Word, b: Word) => boolean): [Word, Word][] {
-  let first = 0;
-  while (first < a.length && first < b.length && same(a[first], b[first])) first++;
-  let last = 0;
-  while (
-    last < a.length - first &&
-    last < b.length - first &&
-    same(a[a.length - 1 - last], b[b.length - 1 - last])
-  )
-    last++;
-  const out = a.slice(0, first).map((word, i): [Word, Word] => [word, b[i]]);
-  const [n, m] = [a.length - first - last, b.length - first - last];
-  if (n && m && n * m <= COMPARED) {
-    const most = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
-    for (let i = n - 1; i >= 0; i--)
-      for (let j = m - 1; j >= 0; j--)
-        most[i][j] = same(a[first + i], b[first + j])
-          ? most[i + 1][j + 1] + 1
-          : Math.max(most[i + 1][j], most[i][j + 1]);
-    for (let i = 0, j = 0; i < n && j < m;) {
-      if (same(a[first + i], b[first + j])) out.push([a[first + i++], b[first + j++]]);
-      else if (most[i + 1][j] >= most[i][j + 1]) i++;
-      else j++;
-    }
-  }
-  for (let i = last; i > 0; i--) out.push([a[a.length - i], b[b.length - i]]);
   return out;
 }
 

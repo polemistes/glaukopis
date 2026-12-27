@@ -73,7 +73,7 @@ import {
 } from './whence';
 import { beforeClose } from '$lib/ui/closing';
 import { People, type Me } from './people';
-import { renewPlaces } from './renewed';
+import { followWords, renewPlaces } from './renewed';
 import { Presence, type Other } from './presence.svelte';
 import {
   Saving,
@@ -505,6 +505,7 @@ export class Project {
       renewPlaces(this);
     });
     this.undoManager.on('stack-cleared', stacks);
+    this.doc.on('afterTransaction', (change: Y.Transaction) => followWords(this, change));
 
     this.yMeta.observe(() => this.#readMeta());
     this.yLinks.observeDeep(() => this.#readLinks());

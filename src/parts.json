@@ -578,6 +578,7 @@
     "util": [
       "base64.ts",
       "colours.ts",
+      "common.ts",
       "file-name.ts",
       "id.ts",
       "page-log.ts",
