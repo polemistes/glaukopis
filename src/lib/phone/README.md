@@ -16,7 +16,7 @@ labelled `phone`: on Android, and by `glaukopis --phone` on a computer.
 ## What must be kept
 
 - What is collected goes into a queue on the phone alone, and is made documents by the same code as
-  on a computer (`notebook/into-documents.ts`).
+  on a computer (`notebook/of-inbox.ts`). It lies in the queue until it is made.
 - Nothing is shown only under a pointer: there is none. `hover.test.ts` holds every file the page
   draws to that, so a style with `:hover` stands inside `@media (hover: hover)`.
 - A dialog that opens tells it (`ui/over.ts`), so that *Back* closes it.
