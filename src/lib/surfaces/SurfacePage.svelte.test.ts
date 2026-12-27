@@ -41,7 +41,7 @@ globalThis.ResizeObserver ??= class {
   disconnect() {}
 };
 
-const { flushSync, mount, unmount } = await import('svelte');
+const { flushSync, mount, tick, unmount } = await import('svelte');
 const { Project } = await import('$lib/project/model/project.svelte');
 const { PROJECT } = await import('$lib/project/model/types');
 const { closedHere, openHere } = await import('$lib/projects/elsewhere');
@@ -240,6 +240,19 @@ describe('a surface of cards', () => {
     // Each was a step of undo.
     s.p.undo();
     expect(s.p.node(ids.b)!.expanded.on).toBe(true);
+  });
+
+  it('says which card is chosen to who hears it read aloud, and to the key for a menu', async () => {
+    const s = setUp((p) => {
+      p.addChild(PROJECT, { title: 'One' });
+    });
+    await tick();
+    expect(s.viewport.getAttribute('aria-activedescendant')).toBeNull();
+    key(s.viewport, 'a', { ctrlKey: true });
+    await tick();
+    await tick();
+    const said = s.viewport.getAttribute('aria-activedescendant')!;
+    expect(document.getElementById(said)!.dataset.card).toBe(s.chosen()[0]);
   });
 
   it('draws only what is in view inside a card that holds a thousand', () => {

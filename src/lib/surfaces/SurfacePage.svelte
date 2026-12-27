@@ -65,6 +65,7 @@
   } from '$lib/ui/drag.svelte';
   import { openContextMenu, openMenu } from '$lib/ui/menu.svelte';
   import { followPointer, PanZoom } from '$lib/ui/pan-zoom.svelte';
+  import { comesTo } from '$lib/ui/rows';
   import { notifyError } from '$lib/ui/toast.svelte';
   import ZoomControls from '$lib/ui/ZoomControls.svelte';
   import { layCards, readingOrder, sizedCard, type LaidCard } from './model/cards';
@@ -662,6 +663,10 @@
   aria-label={project.name || t('project-untitled')}
   tabindex="0"
   data-surface-cards
+  {@attach comesTo(
+    () => viewport,
+    () => selection,
+  )}
   use:dropTarget={{ accepts: (p) => !!bringing(p), ondrop, onover }}
   onpointerdown={ground}
   {onkeydown}
