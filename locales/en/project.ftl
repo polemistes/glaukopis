@@ -113,8 +113,8 @@ project-leave-out = Not printed
 # Whether the element's name is printed as a heading: as the document says (by the level in Look), or said of the element.
 project-printed = Name as a heading
 project-printed-usual = As the document says
-project-printed-yes = Printed
-project-printed-no = Not printed
+project-printed-yes = Shown
+project-printed-no = Not shown
 # What an element is set as in its document, in place of what it is by where it stands: a level (Part, Chapter) or an other part (Preface).
 project-set-as = Set as
 # Of the top of a project: a part is put in under it.
@@ -248,8 +248,8 @@ project-elements = { $count ->
 }
 # One of the others who work on a shared document is at an element.
 project-other-here = { $name } is here
-project-link-placeholder = Label
-project-link-label = Label of the association
+project-link-placeholder = Words
+project-link-label = Words of the association
 # The menu of an association, in the diagram and in the margin of the text.
 project-link-arrow = Arrow
 project-link-arrow-none = None

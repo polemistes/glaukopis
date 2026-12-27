@@ -76,7 +76,6 @@ ocr-searchable-poorly = { $count ->
 
 ## A PDF of the library read into a project, as a tree of elements
 
-ocr-map-button = Importer teksten i den som eit kart …
 ocr-map-title = Importer teksten som eit kart
 ocr-map-into = Inn i prosjektet
 ocr-map-new-project = Eit nytt prosjekt, kalla opp etter den

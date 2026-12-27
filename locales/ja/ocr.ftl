@@ -63,7 +63,6 @@ ocr-searchable-poorly = { $count }ページの読み取りが不十分でした�
 
 ## ライブラリのPDFを、要素のツリーとしてプロジェクトに読み込む
 
-ocr-map-button = テキストをマップとしてインポート…
 ocr-map-title = テキストをマップとしてインポート
 ocr-map-into = インポート先のプロジェクト
 ocr-map-new-project = 新しいプロジェクト（同じ名前で）

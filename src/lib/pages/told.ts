@@ -406,7 +406,7 @@ export function factsOf(way: Way, about: About, there?: There, look?: TextLook |
     }
     case 'page': {
       const page = pages[way.page - 1];
-      return page ? [size(page.width, page.height)] : [];
+      return page ? [fact('size', t('adjust-paper'), mmBoth(page.width, page.height))] : [];
     }
     case 'box':
       return there?.box

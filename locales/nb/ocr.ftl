@@ -76,7 +76,6 @@ ocr-searchable-poorly = { $count ->
 
 ## En PDF i biblioteket lest inn i et dokument, som et tre av elementer
 
-ocr-map-button = Importer teksten i den som et kart…
 ocr-map-title = Importer teksten som et kart
 ocr-map-into = Inn i dokumentet
 ocr-map-new-project = Et nytt dokument, oppkalt etter den

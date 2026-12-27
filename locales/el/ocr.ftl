@@ -56,7 +56,6 @@ ocr-searchable-failed = { $count ->
 
 ## A map from a PDF of the library
 
-ocr-map-button = Χάρτης του κειμένου του…
 ocr-map-title = Χάρτης του κειμένου
 ocr-map-into = Μέσα στο έργο
 ocr-map-new-project = Νέο έργο, με το όνομά του

@@ -1153,8 +1153,8 @@ try {
     );
 
   // ---- a map from a PDF of the library ----
-  check('a PDF of the library can become a map', (await menuOfFile()).includes('Import its text as a map…'));
-  await fromMenuOfFile('Import its text as a map…');
+  check('a PDF of the library can become a map', (await menuOfFile()).includes('Import its text…'));
+  await fromMenuOfFile('Import its text…');
   await app.waitFor('dialog [data-ocr="asking"]', 15000);
   check(
     'the dialog asks which document the map goes into',
@@ -1190,8 +1190,8 @@ try {
   // Imported as a map as a PDF is: an image read as a PDF of one page.
   await app.waitFor('[data-actions] [data-action="map"]', 5000);
   check(
-    'the pane of an image says Import the text as a map…, as a PDF’s does',
-    (await app.text('[data-actions] [data-action="map"]')).includes('Import the text as a map…'),
+    'the pane of an image says Import its text…, as a PDF’s does',
+    (await app.text('[data-actions] [data-action="map"]')).includes('Import its text…'),
   );
   await app.click('[data-actions] [data-action="map"]');
   await app.waitFor('dialog [data-ocr-into] select', 5000);

@@ -373,7 +373,7 @@
             icon: ScanText,
             action: () => (searchable = file),
           },
-          { label: t('ocr-map-button'), icon: Map, action: () => (mapping = file) },
+          { label: t('files-read-into'), icon: Map, action: () => (mapping = file) },
           ...smallerItems(out),
           ...copyWithoutItems(out),
           ...pagesItems(out),

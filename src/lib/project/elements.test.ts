@@ -461,7 +461,7 @@ describe('an element typeset from', () => {
     const before = said();
     choose(a, 'Status', 'Draft');
     choose(b, 'Status', 'Done');
-    choose(b, 'Name as a heading', 'Not printed');
+    choose(b, 'Name as a heading', 'Not shown');
     choose(b, 'Not printed');
     p.undo();
     p.undo();

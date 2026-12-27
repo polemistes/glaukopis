@@ -749,7 +749,7 @@ Pressing the image opens the rest that can be said of it:
 - **Stands**: to the left, in the middle or to the right; and, of an
   image at a side, under **Text**, whether the text **Flows around it**. See
   *Where things stand* below.
-- **Alt text**: what the image shows, in words, for those who cannot see it.
+- **Description**: what the image shows, in words, for those who cannot see it.
   This goes into the kinds of file that can hold it.
 - **Caption**: whether it has one.
 - **Another image…** in its place, or **Remove the image**.
@@ -1341,7 +1341,7 @@ another. Put one in with **Insert** › **Field**:
 - **Pages of the notes**, for a header over notes at the end: the first and the last page that the
   notes on this page are called on, *12–30*, or the one. Write *Notes to pages* and a space as the words **Before** it
   (see below), and nothing stands at the head of the pages without such notes. A note that goes on on the next page is on both;
-- **Title**, **Subtitle**, **Author**, **Affiliation**, **Email**, **Date** and
+- **Title**, **Subtitle**, **Author**, **Affiliation**, **E-mail**, **Date** and
   **Place**, and **Publisher**, **Edition**, **ISBN** and **DOI**, as *Document properties*
   has them; the affiliation and the address are those of the first author. An element can
   say its own author and subtitle in its *Document properties*, as a chapter by another in
@@ -1392,10 +1392,10 @@ pass over it. Copied to another program it is what it shows.
 Some texts are cited by numbers of their own that run through the prose:
 the verses of the Bible (*3:16*), the pages of Stephanus in Plato (*327a*),
 the numbers of Bekker in Aristotle. Put one in with **Inline number…**,
-under **Insert**, or **Ctrl+Alt+K**, and give its label, which may hold
+under **Insert**, or **Ctrl+Alt+K**, and write the number, which may hold
 letters; the window proposes the one
 that follows the mark before it, *3:17* after *3:16* and *327b* after
-*327a*. Press a mark to change its label, or to take it away.
+*327a*. Press a mark to change its number, or to take it away.
 
 A mark is no part of the words: spelling, search and the count of words pass
 over it, so that *so loved* is found in *so ¹⁶loved*. Where you write it is
@@ -1654,7 +1654,7 @@ that page. Press **Layers** to fold the list away.
 **Find an action or a setting** by writing a word of its name in the field at the top of
 the panel, **Actions and settings**. Other words for it find it too, and those of the
 trade: *trash* finds **Delete**, *leading* the line spacing, *widow* the least lines
-at the top of a page, *bleed* what is printed past the edge of the page, and *page size* **Size**. A header, a footer
+at the top of a page, *bleed* what is printed past the edge of the page, and *format* **Page size**. A header, a footer
 and the number of a page are each a text box: write *header*, *footer*, *running head* or *page number*, and you find
 **Add text box**. What is called just what you wrote stands first. Beside each is
 what it is of. What is of what you have selected stands first, then what is of the box, the page
@@ -1735,7 +1735,7 @@ as the page that a caption begins on, or the background of the words in a cell, 
   stay round where the lines differ: the one goes over into the other in the corner, and a line that is dashed is
   whole there. A box that is cut to a shape has one line about it, as is said of all sides.
 - **A page** has its size and its margins, its columns, its ground and the grid its lines
-  stand on. **Size**, **Width**, **Height** and the margins stand under **Pages** in the panel too when nothing is
+  stand on. **Page size**, **Width**, **Height** and the margins stand under **Pages** in the panel too when nothing is
   selected, and are there those of the whole document. A page that says otherwise of itself, as one where a chapter
   opens or one you have made larger, keeps what it says. Where its design is another than that of the other pages, as of those that
   a chapter opens with, you choose between **Every page of “Opening”** and **All pages**.
@@ -2729,7 +2729,7 @@ by itself.
 
 An element's name is printed as its heading, unless the element says
 otherwise: **Name as a heading** in its menu, *As the document says*,
-*Printed* or *Not printed*. On its own pages an element says nothing
+*Shown* or *Not shown*. On its own pages an element says nothing
 of it there: its name is the title and never a heading, and at the top of a
 document the menu does not offer it. A name not printed is no heading in any
 kind of file, is not in the contents and is not numbered; what is under the
@@ -4387,13 +4387,13 @@ the same and in the same order:
 | --- | --- |
 | Looking at it | **View** (a PDF or an image); **Open in another program**; **Open with…**; **Show in the file manager** |
 | Out of the files | **Add to a document's tabs…** (a PDF or an image); **Copy**; **Print…** (a PDF or an image); **Export…** |
-| What its type allows | of a PDF, **Make searchable…**, **Import the text as a map…**, **Make smaller…**, **Unclutter file…**, **Pages to the Inbox…**; of an image, **Import the text as a map…**, **Copy without metadata**; of a text file (Word, OpenDocument, EPUB, HTML, Markdown, Org, plain text), **Bring in as elements…** |
+| What its type allows | of a PDF, **Make searchable…**, **Import its text…**, **Make smaller…**, **Unclutter file…**, **Pages to the Inbox…**; of an image, **Import its text…**, **Copy without metadata**; of a text file (Word, OpenDocument, EPUB, HTML, Markdown, Org, plain text), **Bring in as elements…** |
 | The file itself | **Rename**; **Name by the reference** (a file of a reference); **Move…**; **Remove** |
 
 The menu has **Find its reference…** and **Assign to a reference…** too,
 before the file itself.
 
-**Import the text as a map…** reads the text of a PDF or of an image, as
+**Import its text…** reads the text of a PDF or of an image, as
 text read from a scan is (see *Text in scans and images*), into a document
 you choose, or a new one named after the file: an image is read as a PDF of
 one page. A drawing (SVG) has no pixels to be read, and does not have it.
@@ -5825,7 +5825,7 @@ reads text in images, in four places.
   reference then points to, as does every other reference that had the same
   file; and the tabs beside your documents show it at the page where you were.
 - **A PDF among your files becomes elements.** In its menu in the pane of a reference, or in the pane of
-  the file, **Import its text as a map…** reads the PDF where it is stored, and makes elements of what
+  the file, **Import its text…** reads the PDF where it is stored, and makes elements of what
   is read, as of a PDF brought in, **into the document** you choose, under
   the element in view where that document is open, or into **a new document,
   named after it**, whose type you choose once the file is read. The file stays as it was.

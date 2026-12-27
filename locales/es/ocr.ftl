@@ -58,7 +58,6 @@ ocr-searchable-failed = { $count ->
 
 ## A map from a PDF of the library
 
-ocr-map-button = Un mapa de su texto…
 ocr-map-title = Un mapa del texto
 ocr-map-into = En el proyecto
 ocr-map-new-project = Un proyecto nuevo, con su nombre

@@ -1089,7 +1089,7 @@ describe('finding a setting', () => {
     expect(names('paragraph', 'leading')).toEqual(['Line spacing']);
     expect(names('page', 'bleed')).toEqual(['Bleed']);
     for (const kind of ['page', 'document'] as const)
-      expect(names(kind, 'page size')[0]).toBe('Size');
+      expect(names(kind, 'format')[0]).toBe('Page size');
     expect(names('word', 'nonbreaking')).toEqual(['Not parted', 'Not parted from the next']);
     expect(names('note', 'footnote rule').length).toBeGreaterThan(0);
   });

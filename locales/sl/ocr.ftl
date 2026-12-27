@@ -60,7 +60,6 @@ ocr-searchable-failed = { $count ->
 
 ## A map from a PDF of the library
 
-ocr-map-button = Miselni vzorec iz njegovega besedila…
 ocr-map-title = Miselni vzorec iz besedila
 ocr-map-into = V projekt
 ocr-map-new-project = Nov projekt, poimenovan po njem

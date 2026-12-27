@@ -107,8 +107,8 @@ adjust-width = Width of the letters
     .also = condensed, extended, stretch
 adjust-colour = Colour
     .also = color
-adjust-behind = Background
-    .also = highlight, marker
+adjust-behind = Highlight
+    .also = background, marker
 adjust-caps = Capitals
     .also = small caps, uppercase, all caps
 adjust-caps-none = As written
@@ -477,8 +477,8 @@ adjust-point-comma = Comma
 
 ## A page.
 
-adjust-paper = Size
-    .also = page size, format, paper, trim size, A4, A5, Letter
+adjust-paper = Page size
+    .also = format, paper, trim size, A4, A5, Letter
 adjust-paper-own = Custom
 adjust-page-width = Width
     .also = trim size

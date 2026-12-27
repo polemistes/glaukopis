@@ -162,7 +162,7 @@ editor-formula = Formula
 editor-pointer = Cross-reference…
 editor-target = Cross-reference target
 editor-refmark-title = Inline number
-editor-refmark-label = Label
+editor-refmark-label = Number
 # What a picture that was pasted without a name of its own is called in the store of pictures.
 editor-pasted-picture = image
 

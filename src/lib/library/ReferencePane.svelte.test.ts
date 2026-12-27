@@ -331,7 +331,7 @@ describe('the menu of a file of a reference', () => {
         t('files-reveal'),
         t('files-open-elsewhere'),
         t('ocr-searchable-button'),
-        t('ocr-map-button'),
+        t('files-read-into'),
         t('files-make-smaller'),
         t('files-unclutter'),
         t('notebook-pages-to-inbox'),
