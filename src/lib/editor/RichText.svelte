@@ -1,6 +1,7 @@
 <script lang="ts">
   import {
     EditorState,
+    NodeSelection,
     TextSelection,
     AllSelection,
     type Command,
