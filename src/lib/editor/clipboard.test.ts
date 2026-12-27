@@ -278,6 +278,7 @@ describe('text pasted as Org', () => {
     expect(kinds('A title\n-----\nand\n* a note\n| it')).toEqual([
       'text: A title⏎-----⏎and⏎* a note⏎| it',
     ]);
+    expect(kinds('* See the note.\nAnd so\non.')).toEqual(['text: * See the note.⏎And so⏎on.']);
     expect(looksLikeOrg('They met.\n17. mai 1814 they signed.')).toBe(false);
   });
 
@@ -298,6 +299,7 @@ describe('text pasted as Org', () => {
       'numbered: First and on',
       'numbered: Second',
     ]);
+    expect(kinds('* One\n* Two\nmore')).toEqual(['item: One', 'item: Two', 'text: more']);
   });
 
   it('is text as before where it holds no sign of Org', () => {

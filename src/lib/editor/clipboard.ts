@@ -7,12 +7,11 @@
  * Glaukopis is what was copied: its kinds, indents, numbering, citations
  * and notes. Text pasted as text
  * is read as Org where it holds what only Org has: a block, a citation or a
- * note of Org's, or a headline to begin with; otherwise it keeps every line
- * break: a lone one is a break in the paragraph, a blank line parts
- * paragraphs, and each further blank line is an empty paragraph. A list or a
- * table among such lines comes as one all the same, where it can be nothing
- * else (`orgEnd`). Where only inline text can stand, as in a note, every line
- * break is a break.
+ * note of Org's; otherwise it keeps every line break: a lone one is a break in
+ * the paragraph, a blank line parts paragraphs, and each further blank line is
+ * an empty paragraph. A list or a table among such lines comes as one all the
+ * same, where it can be nothing else (`orgEnd`). Where only inline text can
+ * stand, as in a note, every line break is a break.
  */
 
 import {
@@ -38,13 +37,10 @@ import { citationLabel } from './base/references.svelte';
 /** What only Org has: a block of Org, a citation or a note of Org's. Text that holds one is Org as a whole. */
 const ORG_SIGN = /^[ \t]*#\+(?:begin_|attr_glaukopis|caption|name)|\[cite[:/]|\[fn:/im;
 
-/** Whether a pasted text is Org as a whole: by such a sign, or by the headline that it begins with. */
-const isOrg = (text: string) => ORG_SIGN.test(text) || /^(?:[ \t]*\n)*\*+ /.test(text);
-
 const isBlank = (line: string | undefined) => !line?.trim();
 
 /** A line that begins a point of a list: how far it is set in, and its bullet or its number. */
-const POINT = /^([ \t]*)(?:[-+]|(\d+)[.)])[ \t]/;
+const POINT = /^([ \t]*)(?:[-+*]|(\d+)[.)])[ \t]/;
 
 /**
  * Where the list ends that begins at a line of plain text; that line where
@@ -103,7 +99,7 @@ function orgEnd(lines: readonly string[], from: number): number {
 /** Pasted text in its parts: what is Org, and between them the lines of plain text. */
 function partsOf(text: string): { org: boolean; lines: string[] }[] {
   const lines = text.replace(/\r\n?/g, '\n').replace(/\n+$/, '').split('\n');
-  if (isOrg(text)) return [{ org: true, lines }];
+  if (ORG_SIGN.test(text)) return [{ org: true, lines }];
   const parts: { org: boolean; lines: string[] }[] = [];
   let plain: string[] = [];
   for (let i = 0; i < lines.length;) {
