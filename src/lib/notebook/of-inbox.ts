@@ -86,9 +86,12 @@ export async function addToDocument(
       return under.length ? under : [id];
     });
     const carried = portable(tree.project, parts, null);
-    await writeElsewhere(document, (p) => {
+    await writeElsewhere(document, async (p) => {
       if (topIntoPart(p)) first?.(p);
       makePortable(p, carried, { under: PROJECT }, document);
+      // One that is open in the view is written a moment later: the things leave the inbox once it is.
+      await p.flush();
+      if (p.saveError) throw new Error(p.saveError);
     });
     return true;
   } finally {

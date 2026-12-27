@@ -133,6 +133,21 @@ describe('the cuts of one marked area', () => {
     expect(read('new1')).toMatchObject({ name: 'Plates', under: [{}, {}] });
   });
 
+  it('lie in the inbox until the document they are added to is on the disk', async () => {
+    await take(cut('a'));
+    let written!: () => void;
+    const flush = vi
+      .spyOn(made.get('new1')!, 'flush')
+      .mockImplementationOnce(() => new Promise<void>((done) => (written = done)));
+    const next = cut('a');
+    const taking = take(next);
+    await vi.waitFor(() => expect(flush).toHaveBeenCalled());
+    expect(api.gone).not.toContain(next.id);
+    written();
+    await taking;
+    expect(api.gone).toContain(next.id);
+  });
+
   it('that cannot be added stay, and are a document of their own the next time', async () => {
     await take(cut('a'));
     const broken = vi.spyOn(made.get('new1')!, 'transact').mockImplementation(() => {
