@@ -103,6 +103,7 @@
     class="pen"
     style={place}
     data-pen="empty"
+    data-undoes
     aria-label={t('editor-text')}
     spellcheck="false"
     oninput={written}

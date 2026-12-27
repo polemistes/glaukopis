@@ -47,10 +47,10 @@ const LETTERS = new Set([
 const UNWRITTEN = 'checkbox radio range color file button submit reset image hidden'.split(' ');
 
 /**
- * A field of a panel that undoes by itself what is said in its fields, as that of the pages does, where nothing is
- * being written in it that is not said: the key is the panel's then.
+ * What undoes by itself (`data-undoes`): a field that only hears the first letter of a text; and a panel that undoes
+ * what is said in its fields, as that of the pages does, where nothing is being written in the field that is not said.
  */
-const SAID = '[data-undoes] :not([data-being-written], [data-find])';
+const ITSELF = '[data-undoes], [data-undoes] :not([data-being-written], [data-find])';
 
 const histories = new WeakMap<Field, History>();
 /** What is written now is written by the history itself. */
@@ -149,7 +149,7 @@ function onkeydown(event: KeyboardEvent) {
   if (!field || !(event.ctrlKey || event.metaKey) || event.altKey) return;
   const key = keyOf(event);
   if (key !== 'z' && !(key === 'y' && !event.shiftKey)) return;
-  if (field.matches(SAID)) return;
+  if (field.matches(ITSELF)) return;
   // Also where there is nothing left to take back: it is not taken back in the text behind instead.
   event.preventDefault();
   event.stopPropagation();
