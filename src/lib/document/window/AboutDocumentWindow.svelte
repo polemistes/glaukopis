@@ -325,7 +325,12 @@
           <div class="field">
             <span>{t('about-contributors')}</span>
             {#each draft.contributors ?? [] as contributor, i (i)}
-              <div class="contributor" data-contributor={i + 1}>
+              <!-- Who it is and what they did, and under that what else is known of them. -->
+              <div
+                class="contributor"
+                class:other={contributor.role === 'other'}
+                data-contributor={i + 1}
+              >
                 <Select
                   bind:value={contributor.role}
                   options={roles}
@@ -333,7 +338,6 @@
                 />
                 {#if contributor.role === 'other'}
                   <input
-                    class="called"
                     bind:value={contributor.called}
                     placeholder={t('about-role')}
                     aria-label={t('about-contributor-called', { number: i + 1 })}
@@ -346,22 +350,24 @@
                     : t('about-name')}
                   aria-label={t('about-contributor-name', { number: i + 1 })}
                 />
-                <input
-                  bind:value={contributor.affiliation}
-                  placeholder={t('about-affiliation')}
-                  aria-label={t('about-contributor-affiliation', { number: i + 1 })}
-                />
-                <input
-                  bind:value={contributor.email}
-                  placeholder={t('about-email')}
-                  aria-label={t('about-contributor-email', { number: i + 1 })}
-                />
-                <input
-                  bind:value={contributor.orcid}
-                  placeholder={t('about-orcid')}
-                  aria-label={t('about-contributor-orcid', { number: i + 1 })}
-                  spellcheck="false"
-                />
+                <div class="known">
+                  <input
+                    bind:value={contributor.affiliation}
+                    placeholder={t('about-affiliation')}
+                    aria-label={t('about-contributor-affiliation', { number: i + 1 })}
+                  />
+                  <input
+                    bind:value={contributor.email}
+                    placeholder={t('about-email')}
+                    aria-label={t('about-contributor-email', { number: i + 1 })}
+                  />
+                  <input
+                    bind:value={contributor.orcid}
+                    placeholder={t('about-orcid')}
+                    aria-label={t('about-contributor-orcid', { number: i + 1 })}
+                    spellcheck="false"
+                  />
+                </div>
                 <IconButton
                   label={t('common-remove')}
                   size="sm"
@@ -690,16 +696,24 @@
   }
   .contributor {
     display: grid;
-    grid-template-columns: max-content 1.2fr 1.2fr 1fr 0.8fr auto;
+    grid-template-columns: 150px minmax(0, 1fr) auto;
     gap: 5px;
     align-items: center;
   }
-  /* What a contributor did in the writer's own words stands under *Other*, no wider than that. */
-  .contributor .called {
+  /* What they did in the writer's own words stands beside *Other*. */
+  .contributor.other {
+    grid-template-columns: 150px minmax(0, 1fr) minmax(0, 1.6fr) auto;
+  }
+  .contributor + .contributor {
+    margin-top: 8px;
+  }
+  /* An ORCID is as long as it is, and is read whole. */
+  .contributor .known {
+    display: grid;
     grid-row: 2;
-    grid-column: 1;
-    width: 0;
-    min-width: 100%;
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 176px;
+    gap: 5px;
   }
   .add {
     display: inline-flex;
