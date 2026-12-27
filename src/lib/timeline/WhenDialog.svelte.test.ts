@@ -54,6 +54,10 @@ describe('the time stamp of an element', () => {
       .find((b) => b.textContent!.trim() === 'Over a span')!
       .click();
     flushSync();
+    expect([...document.querySelectorAll('.end')].map((e) => e.textContent!.trim())).toEqual([
+      expect.stringMatching(/^From\b/),
+      expect.stringMatching(/^To\b/),
+    ]);
     write(0, '431 BC');
     expect([save(), p.node(war)!.when, onclose.mock.calls.length]).toEqual([null, null, 0]);
     write(2, '404 BC');
