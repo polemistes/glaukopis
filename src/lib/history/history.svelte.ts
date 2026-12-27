@@ -29,6 +29,7 @@ import type {
   BranchChanges,
   Moment,
   Named,
+  ObjectChange,
   Passage,
   Person,
   Piece,
@@ -282,11 +283,18 @@ export class ProjectHistory implements History {
     return this.#take('revert', stretches, reference);
   }
 
+  async revertObject(object: ObjectChange, reference: Reference): Promise<PutBack> {
+    return this.#take('revertObject', object, reference);
+  }
+
   async restore(stretch: Taken, moment: Uint8Array): Promise<PutBack> {
     return this.#take('restore', stretch, moment);
   }
 
-  async #take(method: 'revert' | 'restore', ...given: unknown[]): Promise<PutBack> {
+  async #take(
+    method: 'revert' | 'revertObject' | 'restore',
+    ...given: unknown[]
+  ): Promise<PutBack> {
     await this.project.flush();
     const { edits, gone } = await this.#ask<TakenBack>(method, ...given);
     const { made, written } = applyEdits(this.project, edits);

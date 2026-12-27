@@ -598,7 +598,7 @@ export function group(changes: BranchChanges, options: Options = {}): Change[] {
       element: object.place.element,
       stretches: [],
       object,
-      by: [object.by],
+      by: [...new Set([object.by, ...(object.others ?? [])])],
     };
     if (object.status !== 'changed') {
       const said = joined.find(

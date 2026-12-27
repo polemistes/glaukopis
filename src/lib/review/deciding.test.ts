@@ -254,14 +254,15 @@ const DOINGS: Record<string, Doing | Doing[]> = {
   'a row put in': (t) => void rows(t).splice(1, 0, row('Book nought', '', 'Nobody')),
   'a row taken out': (t) => void rows(t).splice(1, 1),
   'a row with an empty cell taken out': (t) => void rows(t).splice(2, 1),
+  'two cells joined': (t) => {
+    const [first] = rows(t)[0].content!.splice(1, 1);
+    rows(t)[0].content![0].attrs = { colspan: 2, rowspan: 1, colwidth: null };
+    rows(t)[0].content![0].content!.push(...first.content!);
+  },
   'a column put in': (t) =>
     rows(t).forEach((one, n) => void one.content!.splice(1, 0, cell(n ? '' : 'New'))),
   'a column taken out': (t) => rows(t).forEach((one) => void one.content!.splice(1, 1)),
 };
-
-/** What is not right yet. */
-const LATER = ['a row', 'a column'];
-const NOW = Object.entries(DOINGS).filter(([name]) => !LATER.some((one) => name.startsWith(one)));
 
 const said = (changes: Change[]) =>
   changes.map((c) => ({
@@ -272,10 +273,10 @@ const said = (changes: Change[]) =>
     ),
   }));
 
-/** Rejects all that is left, one after another; says what could not be. */
-async function rejectAll({ review }: Both) {
+/** Rejects all that is left, one after another, from the first or from the last; says what could not be. */
+async function rejectAll({ review }: Both, last = false) {
   for (let n = 0; n < 12 && review.changes.length; n++) {
-    const change = review.changes.find((c) => review.canReject(c));
+    const change = review.changes.filter((c) => review.canReject(c)).at(last ? -1 : 0);
     if (!change) break;
     await review.reject(change);
     await review.refresh();
@@ -354,7 +355,7 @@ describe('a change that is decided on', () => {
 });
 
 describe('a change that is accepted', () => {
-  it.each(NOW)('is done with: %s', async (_, does) => {
+  it.each(Object.entries(DOINGS))('is done with: %s', async (_, does) => {
     const set = await setUp();
     const { a, b, review } = set;
     // Something is left all the while, or the review would begin anew from now.
@@ -451,18 +452,79 @@ describe('what was put in and accepted', () => {
 });
 
 describe('a change that is taken back', () => {
-  it.each(NOW)('leaves the text as it was: %s', async (_, does) => {
+  it.each(Object.entries(DOINGS))('leaves the text as it was: %s', async (_, does) => {
+    for (const last of [false, true]) {
+      const set = await setUp();
+      const before = set.text();
+      await set.bo(does);
+      expect(set.review.changes.length).toBeGreaterThan(0);
+      expect(set.text()).not.toEqual(before);
+      expect(await rejectAll(set, last)).toEqual([]);
+      expect(set.text()).toEqual(before);
+      // Nor is it asked about where one's own changes are gone through too.
+      set.review.setOwn(true);
+      await set.review.refresh();
+      expect(said(set.review.changes)).toEqual([]);
+      set.close();
+    }
+  });
+
+  it('is a row of a table alone, and not what someone did in another row or with a column', async () => {
     const set = await setUp();
-    const before = set.text();
-    await set.bo(does);
-    expect(set.review.changes.length).toBeGreaterThan(0);
-    expect(set.text()).not.toEqual(before);
-    expect(await rejectAll(set)).toEqual([]);
-    expect(set.text()).toEqual(before);
-    // Nor is it asked about where one's own changes are gone through too.
-    set.review.setOwn(true);
-    await set.review.refresh();
-    expect(said(set.review.changes)).toEqual([]);
+    await set.bo([
+      (t) => void rows(t).splice(1, 1),
+      (t) => void (rows(t)[1].content![0] = cell('Book three, by Bo')),
+    ]);
+    const { review } = set;
+    const row = review.changes.find((c) => c.kind === 'removed')!;
+    expect(said([row])[0].words).toEqual(['-Book two', '-The dream', '-Zeus']);
+    await review.reject(row);
+    await review.refresh();
+    const table = rows(set.text().content!);
+    expect(table.map((one) => one.content!.map((c) => wordsOf(c)[0]))).toEqual([
+      ['Book one', 'The plague', 'Apollo'],
+      ['Book two', 'The dream', 'Zeus'],
+      ['Book three, by Bo', '', 'Paris'],
+    ]);
+    expect(said(review.changes).map((c) => c.words)).toEqual([['Book three|+, by Bo']]);
+    set.close();
+  });
+
+  it('is by those who put rows in or took them out, and not asked of one about their own', async () => {
+    const set = await setUp();
+    const { review, a, b } = set;
+    const table = (project: Project) =>
+      (project.fragment(PROJECT, 'body')!.get(5) as Y.XmlElement).get(0) as Y.XmlElement;
+    a.transact(() => table(a).delete(2, 1));
+    await set.flush();
+    await review.refresh();
+    expect(said(review.changes)).toEqual([]);
+    b.transact(() => table(b).delete(1, 1));
+    await set.flush();
+    await review.refresh();
+    expect(review.changes.find((c) => c.object)!.by).toEqual(['bo', 'ann']);
+    set.close();
+  });
+
+  it('is a column with the table alone, where only a cell of it had words', async () => {
+    const set = await setUp();
+    await set.bo(DOINGS['a column taken out']);
+    const { review } = set;
+    for (const change of review.changes) expect(review.canReject(change)).toBe(!!change.object);
+    await set.bo([(t) => void rows(t).push(row('Book four', 'The oath'))]);
+    // Of a row that was accepted nothing goes.
+    await review.accept(review.changes.find((c) => c.kind === 'added')!);
+    await review.refresh();
+    await review.reject(review.changes.find((c) => c.object)!);
+    await review.refresh();
+    expect(said(review.changes)).toEqual([]);
+    const table = rows(set.text().content!);
+    expect(table.map((one) => one.content!.map((c) => wordsOf(c)[0]).join('|'))).toEqual([
+      'Book one|The plague|Apollo',
+      'Book two|The dream|Zeus',
+      'Book three||Paris',
+      'Book four|The oath',
+    ]);
     set.close();
   });
 

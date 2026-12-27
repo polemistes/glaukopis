@@ -16,6 +16,7 @@ import type {
   History,
   Moment,
   Person,
+  Place,
   PutBack,
   Reference,
   Version,
@@ -30,7 +31,6 @@ import {
   blockAt,
   itemsOfPieces,
   linesOf,
-  nodeAt,
   runsOf,
 } from './accepting';
 import { group, type Change, type Stretch, type Unit } from './grouping';
@@ -419,7 +419,11 @@ export class Review {
    * a change of the reviewer's own, which stands in the history beside the one it undoes, and they are not
    * to be asked about their own undoing.
    */
-  async #putBack(stretches: Stretch[], put: () => Promise<PutBack>): Promise<Accepted[]> {
+  async #putBack(
+    place: Place,
+    stretches: Stretch[],
+    put: () => Promise<PutBack>,
+  ): Promise<Accepted[]> {
     const { doc } = this.project;
     // What each is made of, before it is changed.
     const stood = stretches.flatMap((stretch) => {
@@ -429,7 +433,6 @@ export class Review {
     this.project.checkpoint();
     const { made, gone, written } = await put();
     this.project.checkpoint();
-    const { place } = stretches[0].passage;
     const accepted = gone.map((word) => acceptGone(word, place));
     for (const word of made)
       for (const line of linesOf(doc, word)) accepted.push(acceptBlock(line, place));
@@ -503,7 +506,8 @@ export class Review {
     if (change.change)
       return ['added', 'moved', 'printed', 'excluded', 'included'].includes(change.change.kind);
     if (change.object) return change.object.status !== 'removed';
-    return true;
+    // A cell of a row that stands is no more put in alone than taken out: its table is taken back.
+    return !change.stretches.some((s) => s.passage.withTable);
   }
 
   /** Takes a change back: the text goes back to what it was, by a change of the reviewer's. */
@@ -514,19 +518,21 @@ export class Review {
     const change = await this.#asItStands(given);
     if (!change || !this.canReject(change) || !this.history) return;
     const history = this.history;
+    const { object, stretches } = change;
     let accepted: Accepted[] = [];
-    if (change.change || change.object) {
-      // The text of an element or an object taken away goes with it.
+    if (change.change) {
+      // The text of an element taken away goes with it.
       this.project.checkpoint();
-      if (change.change) this.#rejectElement(change);
-      else this.#rejectObject(change);
+      this.#rejectElement(change);
       this.project.checkpoint();
     } else {
       const found = await this.#reference();
       if (!found) return;
-      accepted = await this.#putBack(change.stretches, () =>
-        history.revert(change.stretches, found.reference),
-      );
+      accepted = object
+        ? await this.#putBack(object.place, [], () => history.revertObject(object, found.reference))
+        : await this.#putBack(stretches[0].passage.place, stretches, () =>
+            history.revert(stretches, found.reference),
+          );
     }
     this.#keep(change, accepted);
     this.later(0);
@@ -561,26 +567,6 @@ export class Review {
         project.setExcluded(e.element, true);
         break;
     }
-  }
-
-  #rejectObject(change: Change) {
-    const o = change.object!;
-    const fragment = this.project.fragment(o.place.element, o.place.part);
-    const node = nodeAt(fragment, o.place);
-    if (!node) return;
-    this.project.transact(() => {
-      if (o.status === 'added') {
-        const parent = node.parent as Y.XmlElement | Y.XmlFragment | null;
-        if (!parent) return;
-        const index = parent.toArray().indexOf(node);
-        if (index >= 0) parent.delete(index, 1);
-      } else if (o.before) {
-        for (const [name, value] of Object.entries(o.before))
-          node.setAttribute(name, value as string);
-        for (const name of Object.keys(o.after ?? {}))
-          if (!(name in o.before)) node.removeAttribute(name);
-      }
-    });
   }
 
   // ---- the history of a change ----
@@ -651,7 +637,7 @@ export class Review {
     if (!history || !stretch) return;
     // A passage that is gone and held nothing has no place to be made again in.
     if (!stretch.pieces.length) return;
-    const accepted = await this.#putBack([stretch], () =>
+    const accepted = await this.#putBack(stretch.passage.place, [stretch], () =>
       history.restore(stretch, version.moment.snapshot),
     );
     this.#keep(change, accepted);

@@ -89,7 +89,8 @@ function writeLine(doc: Y.Doc, line: Y.XmlElement, puts: Put[]): Run[] {
   const written: Run[] = [];
   let next: Y.ID | null = null;
   const first = ([client, clock]: Run) => Y.createID(client, clock);
-  for (const put of [...puts].reverse()) {
+  for (let i = puts.length - 1; i >= 0; i--) {
+    const put = puts[i];
     if (put.kind === 'keep') next = first(put.runs[0]);
     else if (put.kind === 'drop') {
       for (const run of [...put.runs].reverse())
@@ -104,10 +105,19 @@ function writeLine(doc: Y.Doc, line: Y.XmlElement, puts: Put[]): Run[] {
           if (put.attrs && content instanceof Y.ContentType) say(content.type, put.attrs);
         }
       next = first(put.runs[0]);
-    } else {
-      const made = make(doc, line, next, put.node);
+    } else if (put.node.type === 'text') {
+      // Words that a thing is yet to be put in front of are a text of their own.
+      const before = puts[i - 1];
+      const apart = before?.kind === 'make' && before.node.type !== 'text';
+      const made = write(doc, line, standing(doc, next), next, put.node, apart);
       written.push(...made, ...put.was);
       if (made.length) next = first(made[0]);
+    } else {
+      const before = puts.slice(0, i).findLast((one) => one.kind === 'keep' || one.kind === 'say');
+      const last = before && 'runs' in before ? first(before.runs.at(-1)!) : null;
+      const made = putThing(doc, line, { last, next }, put);
+      written.push(made, ...put.was);
+      next = first(made);
     }
   }
   return written;
@@ -124,42 +134,73 @@ function say(thing: unknown, attrs: Record<string, unknown>) {
       thing.setAttribute(name, value as string);
 }
 
-/** Puts words, or a thing in the text, in front of what stands in a line, or at its end; what they are made of. */
-function make(doc: Y.Doc, line: Y.XmlElement, next: Y.ID | null, node: NodeJSON): Run[] {
-  const item = standing(doc, next);
-  const beside = item?.parent instanceof Y.XmlText ? item.parent : null;
-  const at = item ? placeOf(item, next!.clock) : 0;
-  const child = beside ? childrenOf(line).indexOf(beside) : item ? at : line.length;
+/** The part of a line that an item is in, or is: a text, or a thing. */
+const childOf = (line: Y.XmlElement, item: Y.Item | null): Y.Item | null =>
+  item && item.parent !== line ? (item.parent as Y.XmlText)._item : item;
 
-  if (node.type === 'text') {
-    const words = node.text ?? '';
-    const marks = Object.fromEntries((node.marks ?? []).map((m) => [m.type, m.attrs ?? true]));
-    const from = Y.getState(doc.store, doc.clientID);
-    let text = beside;
-    if (!text) {
-      const before = child > 0 ? childrenOf(line)[child - 1] : null;
-      text = before instanceof Y.XmlText ? before : new Y.XmlText();
-      if (text !== before) line.insert(child, [text]);
-    }
-    text.insert(beside ? at : text.length, words, marksOf(text, marks));
-    const made: Run[] = [];
-    for (let one = text._start; one !== null; one = one.right) {
-      const { client, clock } = one.id;
-      if (client === doc.clientID && clock >= from && one.content instanceof Y.ContentString)
-        made.push([client, clock, one.length]);
-    }
-    return made;
+/** Writes words in front of what stands in a line, or at its end; `apart`, in a text of their own. What they are made of. */
+function write(
+  doc: Y.Doc,
+  line: Y.XmlElement,
+  item: Y.Item | null,
+  next: Y.ID | null,
+  node: NodeJSON,
+  apart: boolean,
+): Run[] {
+  const marks = Object.fromEntries((node.marks ?? []).map((m) => [m.type, m.attrs ?? true]));
+  const from = Y.getState(doc.store, doc.clientID);
+  let text = item?.parent instanceof Y.XmlText ? item.parent : null;
+  let at = item ? placeOf(item, next!.clock) : 0;
+  if (!text) {
+    const child = item ? at : line.length;
+    const before = child > 0 && !apart ? childrenOf(line)[child - 1] : null;
+    text = before instanceof Y.XmlText ? before : new Y.XmlText();
+    if (text !== before) line.insert(child, [text]);
+    at = text.length;
   }
+  text.insert(at, node.text ?? '', marksOf(text, marks));
+  const made: Run[] = [];
+  for (let one = text._start; one !== null; one = one.right) {
+    const { client, clock } = one.id;
+    if (client === doc.clientID && clock >= from && one.content instanceof Y.ContentString)
+      made.push([client, clock, one.length]);
+  }
+  return made;
+}
 
+/** Puts a thing in the text between two signs that stand in a line, or at an end of it; what it is made of. */
+function putThing(
+  doc: Y.Doc,
+  line: Y.XmlElement,
+  { last, next }: { last: Y.ID | null; next: Y.ID | null },
+  { node, was }: { node: NodeJSON; was: Run[] },
+): Run {
   const thing = new Y.XmlElement(node.type);
-  if (beside && at > 0) {
+  const item = standing(doc, next);
+  const [from, to] = [childOf(line, standing(doc, last)), childOf(line, item)];
+  const old = was.length ? findItem(doc, Y.createID(was[0][0], was[0][1])) : null;
+  /** Whether what it stands for is between the two still. */
+  const isBetween = () => {
+    let begun = !from;
+    for (let one = line._start; one !== null && one !== to; one = one.right) {
+      if (one === old) return begun;
+      begun ||= one === from;
+    }
+    return false;
+  };
+  if (old && isBetween()) {
+    // Beside that, so that what else was taken out there has its place before it or after it as it had.
+    line.insertAfter(old, [thing]);
+  } else if (item?.parent instanceof Y.XmlText && placeOf(item, next!.clock) > 0) {
     // It parts the words, and those after it are a text of their own from then on.
-    const tail = tailOf(beside, at);
-    beside.delete(at, beside.length - at);
-    line.insert(child + 1, [thing, tail]);
-  } else line.insert(child, [thing]);
+    const text = item.parent;
+    const at = placeOf(item, next!.clock);
+    const tail = tailOf(text, at);
+    text.delete(at, text.length - at);
+    line.insert(childrenOf(line).indexOf(text) + 1, [thing, tail]);
+  } else line.insert(to ? placeOf(to, to.id.clock) : line.length, [thing]);
   fill(doc, thing, node);
-  return [[thing._item!.id.client, thing._item!.id.clock, 1]];
+  return [thing._item!.id.client, thing._item!.id.clock, 1];
 }
 
 /** Makes the name or text of an element what a document says, keeping what is the same. */
@@ -235,9 +276,11 @@ export function applyEdits(project: Project, edits: Edit[]): Done {
           const element = typeOf(project.doc, edit.block);
           const holder = element?.parent;
           if (!element || !(holder instanceof Y.XmlFragment)) continue;
-          // What holds blocks, as a cell does, is not without one.
-          if (holder instanceof Y.XmlElement && holder.length === 1)
+          if (holder instanceof Y.XmlElement && holder.length === 1) {
+            // A table is not without a row, nor a row without a cell; and what holds paragraphs has one.
+            if (holder.nodeName === 'table' || holder.nodeName === 'table_row') continue;
             holder.insert(1, [new Y.XmlElement('paragraph')]);
+          }
           holder.delete(childrenOf(holder).indexOf(element), 1);
           done.count++;
           continue;
@@ -247,22 +290,11 @@ export function applyEdits(project: Project, edits: Edit[]): Done {
             ? typeOf(project.doc, edit.container.block)
             : project.fragment(edit.container.element, edit.container.part);
         if (!container) continue;
-        // Where the block stood: after what is still there before it.
-        const at = wordId(edit.at);
-        let index = 0;
-        let found = false;
-        for (let item = container._start; item !== null; item = item.right) {
-          const { client, clock } = item.id;
-          // Several that were deleted beside each other may be one item by now.
-          if (at?.client === client && at.clock >= clock && at.clock < clock + item.length) {
-            found = true;
-            break;
-          }
-          if (!item.deleted && item.countable) index += item.length;
-        }
-        if (!found) index = container.length;
+        // Where the block stood: right after it, or at the end.
+        const old = findItem(project.doc, wordId(edit.at)!);
         const element = new Y.XmlElement(edit.node.type);
-        container.insert(index, [element]);
+        if (old?.parent === container) container.insertAfter(old, [element]);
+        else container.insert(container.length, [element]);
         fill(project.doc, element, edit.node);
         done.made.push(idWord(element._item!.id));
         done.count++;

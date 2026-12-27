@@ -84,6 +84,10 @@ class FakeHistory implements History {
     return { made: [], gone: [], written: [] };
   }
 
+  async revertObject() {
+    return { made: [], gone: [], written: [] };
+  }
+
   async restore(stretch: Taken, moment: Uint8Array) {
     this.restored.push({ stretch, moment });
     return { made: [], gone: [], written: [] };

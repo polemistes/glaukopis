@@ -50,13 +50,21 @@ import {
   type Who,
 } from './reading';
 import type { HistoryRecord, RecordKind } from './records';
-import { blockOf, itemsIn, marksJSON, takingBack, type Compared } from './taking-back';
+import {
+  blockOf,
+  itemsIn,
+  marksJSON,
+  takingBack,
+  takingObjectBack,
+  type Compared,
+} from './taking-back';
 import type {
   Accepted,
   BranchChanges,
   Items,
   Moment,
   Named,
+  ObjectChange,
   Person,
   Reference,
   Run,
@@ -128,7 +136,7 @@ export type Put =
  * before what stood after it.
  */
 export type Edit =
-  /** With `attrs`, what is said of the line as well: each as given, or nothing. */
+  /** With `attrs`, what is said of the block as well, each as given, or nothing; without `puts` that alone. */
   | { kind: 'line'; block: string; puts: Put[]; attrs?: Record<string, unknown> }
   | {
       kind: 'insert';
@@ -778,47 +786,50 @@ export class Engine {
 
   /** Takes back a change: what was added goes, what was removed comes back. See `taking-back.ts`. */
   revert(stretches: Taken[], reference: Reference): TakenBack {
-    return this.#taken(reference.moment, reference.accepted, () => stretches);
+    const mine = itemsIn(stretches.flatMap((one) => one.pieces));
+    return this.#taken(reference, mine, (compared) => takingBack(compared, stretches));
+  }
+
+  /** Takes back what was done with an image, an equation, a table or a break as a whole. */
+  revertObject(object: ObjectChange, reference: Reference): TakenBack {
+    return this.#taken(reference, {}, (compared) => takingObjectBack(compared, object));
   }
 
   /** Makes a stretch as it was at a moment. */
   restore(stretch: Taken, moment: Uint8Array): TakenBack {
-    return this.#taken(moment, [], (transaction) => {
-      const block = blockOf(this.doc, stretch.passage.block);
-      if (!block) return [];
-      // All of it that is there now or was then, whether or not it is a change to what is compared with.
-      const mine = this.#within(block, stretch, transaction);
-      const runs = Object.entries(mine).flatMap(([client, ranges]) =>
-        ranges.map(([from, to]): Run => [Number(client), from, to - from]),
-      );
-      return [{ passage: stretch.passage, pieces: [{ ...stretch.pieces[0], runs }] }];
-    });
+    this.#sound();
+    const block = blockOf(this.doc, stretch.passage.block);
+    if (!block) return { edits: [], gone: [] };
+    // All of it that is there now or was then, whether or not it is a change to what is compared with.
+    const mine = this.doc.transact((transaction) => this.#within(block, stretch, transaction));
+    const runs = Object.entries(mine).flatMap(([client, ranges]) =>
+      ranges.map(([from, to]): Run => [Number(client), from, to - from]),
+    );
+    const all = [{ passage: stretch.passage, pieces: [{ ...stretch.pieces[0], runs }] }];
+    return this.#taken({ moment, accepted: [] }, mine, (compared) => takingBack(compared, all));
   }
 
+  /** Works out a taking back, with what is compared with, split where the items of what is taken back begin and end. */
   #taken(
-    moment: Uint8Array,
-    accepted: Accepted[],
-    stretches: (transaction: Y.Transaction) => Taken[],
+    { moment, accepted }: Reference,
+    mine: Items,
+    work: (compared: Compared) => TakenBack,
   ): TakenBack {
     this.#sound();
-    let taken: TakenBack = { edits: [], gone: [] };
-    this.doc.transact((transaction) => {
+    return this.doc.transact((transaction) => {
       const then = atSnapshot(Y.decodeSnapshot(moment));
       split(transaction, then);
-      const all = stretches(transaction);
-      splitAt(transaction, itemsIn(all.flatMap((one) => one.pieces)));
+      splitAt(transaction, mine);
       const { overrides } = this.#overrides(accepted, transaction);
-      const compared: Compared = {
+      return work({
         doc: this.doc,
         then,
         overrides,
         was: wasThere(this.doc, then, overrides),
         who: this.who,
         justBefore: (item) => this.#justBefore(item),
-      };
-      taken = takingBack(compared, all);
+      });
     });
-    return taken;
   }
 
   /** The moment just before an item was deleted: that before the record that deleted it. */

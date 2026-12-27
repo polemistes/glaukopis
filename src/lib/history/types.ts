@@ -142,6 +142,8 @@ export interface Passage {
   /** Whether it was there in what is compared with, at the moment or accepted since, and whether it is now. */
   before: boolean;
   after: boolean;
+  /** It went with its cell out of a row that stands, and comes back with the table alone. */
+  withTable?: true;
   pieces: Piece[];
 }
 
@@ -155,6 +157,8 @@ export interface ObjectChange {
   before?: Record<string, unknown>;
   after?: Record<string, unknown>;
   by: string | null;
+  /** The others who changed it, of a table whose rows and cells several put in or took out. */
+  others?: (string | null)[];
 }
 
 /** An element changed as an element: not its name or text, which are passages. */
@@ -280,6 +284,11 @@ export interface History {
    * back, and what was said otherwise is as it was in what is compared with.
    */
   revert(stretches: Taken[], reference: Reference): Promise<PutBack>;
+  /**
+   * Takes back what was done with an image, an equation, a table or a break as a whole: one that was put in goes,
+   * and one that was changed says what it did, a table with the rows and the cells it had.
+   */
+  revertObject(object: ObjectChange, reference: Reference): Promise<PutBack>;
   /** Makes a stretch as it was at a moment again. */
   restore(stretch: Taken, moment: Uint8Array): Promise<PutBack>;
   /** The whole project as it was at a moment, as a state of the document: to be read as Org. */

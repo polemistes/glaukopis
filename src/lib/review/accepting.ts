@@ -23,7 +23,7 @@ export function blockAt(fragment: Y.XmlFragment | null, place: Place): Y.XmlElem
 }
 
 /** The node a place names, as it stands in the tree of blocks: a figure or a table as a whole. */
-export function nodeAt(fragment: Y.XmlFragment | null, place: Place): Y.XmlElement | null {
+function nodeAt(fragment: Y.XmlFragment | null, place: Place): Y.XmlElement | null {
   if (!fragment) return null;
   // The name of an element is one line.
   const path = place.part === 'title' && !place.path.length ? [0] : place.path;

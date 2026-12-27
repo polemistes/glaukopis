@@ -66,6 +66,9 @@ const CONTAINERS = new Set([
   'table_header',
 ]);
 
+/** Blocks that hold a line of text. */
+export const LINES = new Set(['paragraph', 'title', 'footnote']);
+
 /** Blocks that are changes of their own as wholes: they stand by themselves in the text. */
 const OBJECTS: Record<string, string> = {
   figure: 'figure',
@@ -732,7 +735,7 @@ function readBlocks(
   who: Who,
   options: ReadOptions,
   reading: BranchReading,
-  within: string | null = null,
+  within: 'table' | 'cell' | 'cell gone' | null = null,
 ) {
   let index = 0;
   for (const item of children(container)) {
@@ -752,11 +755,21 @@ function readBlocks(
       const then = before.seen(item);
       const attrsNow = attributesAt(element, after);
       const attrsThen = attributesAt(element, before);
-      const shape = (at: At) => (name === 'tabular' ? tableShape(element, at) : null);
       const status: ObjectChange['status'] = a && then ? 'changed' : a ? 'added' : 'removed';
-      const shapeNow = shape(after);
-      const shapeThen = shape(before);
+      const isTable = name === 'tabular';
+      const { row, cell } = tableWas(before, after, was, options);
+      const shapeNow = isTable ? tableShape(element, after.seen, after.seen, after.seen) : null;
+      const shapeThen = isTable ? tableShape(element, before.seen, row, cell) : null;
       if (a !== then || !same(attrsNow, attrsThen) || !same(shapeNow, shapeThen)) {
+        const people = new Set<string | null>();
+        if (status === 'added') people.add(who.maker(item.id.client));
+        else if (status === 'removed') people.add(who.deleter(item.id));
+        else {
+          if (!same(attrsNow, attrsThen)) people.add(changer(element, before, after, who));
+          if (isTable)
+            for (const one of tableChangers(element, row, cell, after, who)) people.add(one);
+        }
+        const [by, ...others] = people;
         reading.objects.push({
           place,
           block: idWord(item.id),
@@ -764,12 +777,8 @@ function readBlocks(
           status,
           ...(then ? { before: { ...attrsThen, ...(shapeThen ?? {}) } } : {}),
           ...(a ? { after: { ...attrsNow, ...(shapeNow ?? {}) } } : {}),
-          by:
-            status === 'added'
-              ? who.maker(item.id.client)
-              : status === 'removed'
-                ? who.deleter(item.id)
-                : changer(element, before, after, who),
+          by: by ?? null,
+          ...(others.length ? { others } : {}),
         });
       }
       if (name === 'tabular')
@@ -777,7 +786,10 @@ function readBlocks(
       continue;
     }
     if (CONTAINERS.has(name) && (name !== 'passage' || holdsBlocks(element))) {
-      const inside = name === 'table_cell' || name === 'table_header' ? 'cell' : within;
+      const isCell = name === 'table_cell' || name === 'table_header';
+      // One that went with its row comes back with that.
+      const alone = !a && after.seen(container._item!);
+      const inside = isCell ? (alone ? 'cell gone' : 'cell') : within;
       readBlocks(element, here, where, before, after, was, who, options, reading, inside);
       continue;
     }
@@ -785,12 +797,27 @@ function readBlocks(
     const kind =
       where.part === 'title'
         ? 'name'
-        : within === 'cell'
+        : within?.startsWith('cell')
           ? 'cell'
           : isCaption()
             ? 'caption'
             : 'paragraph';
-    readText(element, here, place, kind, a, b, before, after, was, who, options, reading);
+    const withTable = within === 'cell gone';
+    readText(
+      element,
+      here,
+      place,
+      kind,
+      withTable,
+      a,
+      b,
+      before,
+      after,
+      was,
+      who,
+      options,
+      reading,
+    );
   }
 }
 
@@ -802,22 +829,77 @@ function holdsBlocks(element: Y.XmlElement): boolean {
   return false;
 }
 
-function tableShape(tabular: Y.XmlElement, at: At): { rows: number; columns: number } {
+/** How many rows and columns a table has, and cells: fewer than those make, where some went over several. */
+function tableShape(tabular: Y.XmlElement, table: Was, row: Was, cell: Was) {
   let rows = 0;
   let columns = 0;
-  for (const part of children(tabular)) {
-    if (!at.seen(part) || !(part.content instanceof Y.ContentType)) continue;
-    const table = part.content.type as Y.XmlElement;
-    if (table.nodeName !== 'table') continue;
-    for (const row of children(table)) {
-      if (!at.seen(row) || !(row.content instanceof Y.ContentType)) continue;
+  let cells = 0;
+  for (const part of elementsIn(tabular)) {
+    if (part.nodeName !== 'table' || !table(part._item!)) continue;
+    for (const one of elementsIn(part)) {
+      if (!row(one._item!)) continue;
       rows++;
-      let cells = 0;
-      for (const cell of children(row.content.type as Y.XmlElement)) if (at.seen(cell)) cells++;
-      columns = Math.max(columns, cells);
+      const own = [...elementsIn(one)].filter((each) => cell(each._item!));
+      columns = Math.max(columns, own.length);
+      cells += own.length;
     }
   }
-  return { rows, columns };
+  return { rows, columns, cells };
+}
+
+/** Who put rows and cells into a table that stands, and who took them out. */
+function* tableChangers(tabular: Y.XmlElement, row: Was, cell: Was, after: At, who: Who) {
+  const changer = (item: Y.Item) =>
+    after.seen(item) ? who.maker(item.id.client) : who.deleter(item.id);
+  for (const table of elementsIn(tabular))
+    for (const { _item: one } of elementsIn(table)) {
+      if (row(one!) !== after.seen(one!)) yield changer(one!);
+      else if (after.seen(one!))
+        for (const { _item: each } of elementsIn(
+          (one!.content as Y.ContentType).type as Y.XmlElement,
+        ))
+          if (cell(each!) !== after.seen(each!)) yield changer(each!);
+    }
+}
+
+/** The blocks that stand in another, or stood. */
+export function* elementsIn(container: Y.XmlFragment): Generator<Y.XmlElement> {
+  for (const { content } of children(container))
+    if (content instanceof Y.ContentType && content.type instanceof Y.XmlElement)
+      yield content.type;
+}
+
+/**
+ * Whether a block was taken out and that was accepted: something in it was, and none of its words are
+ * left in what is compared with.
+ */
+export function goneBefore(block: Y.XmlElement, before: At, options: ReadOptions): boolean {
+  let accepted = false;
+  const holds = (one: Y.XmlElement): boolean => {
+    const stretches = options.overrides?.get(idWord(one._item!.id));
+    accepted ||= !!stretches;
+    const list = LINES.has(one.nodeName) ? units(one) : [];
+    const wide = widened(list, stretches ?? []);
+    const words = list.some(
+      (unit, i) => unit.kind !== 'format' && comparedWith(wide, i, before).seen(unit.item),
+    );
+    return words || [...elementsIn(one)].some(holds);
+  };
+  return !holds(block) && accepted;
+}
+
+/**
+ * The rows and the cells a table had in what is compared with. A row is accepted with its words, put in
+ * or taken out; a cell of a row that stood goes with the table, whatever was decided of its words.
+ */
+export function tableWas(before: At, after: At, was: Was, options: ReadOptions) {
+  const row: Was = (item) =>
+    was(item) &&
+    (after.seen(item) ||
+      !goneBefore((item.content as Y.ContentType).type as Y.XmlElement, before, options));
+  const cell: Was = (item) =>
+    before.seen((item.parent as Y.XmlElement)._item!) ? before.seen(item) : after.seen(item);
+  return { row, cell };
 }
 
 function differs(passage: Passage): boolean {
@@ -832,6 +914,7 @@ function readText(
   path: (number | 'note')[],
   place: Place,
   kind: string,
+  withTable: boolean,
   a: boolean,
   b: boolean,
   before: At,
@@ -851,7 +934,15 @@ function readText(
     options.overrides?.get(block),
     (note, index) => notes.push({ element: note, index }),
   );
-  const passage: Passage = { place: { ...place, path }, block, kind, before: b, after: a, pieces };
+  const passage: Passage = {
+    place: { ...place, path },
+    block,
+    kind,
+    before: b,
+    after: a,
+    ...(withTable ? { withTable } : {}),
+    pieces,
+  };
   reading.all.push(passage);
   if (differs(passage)) reading.passages.push(passage);
   for (const n of notes) {

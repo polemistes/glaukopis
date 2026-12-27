@@ -16,6 +16,7 @@ export type Method =
   | 'branchAt'
   | 'versions'
   | 'revert'
+  | 'revertObject'
   | 'restore'
   | 'bringBack'
   | 'stateAt'

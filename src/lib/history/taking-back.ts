@@ -9,10 +9,9 @@
  */
 
 import * as Y from 'yjs';
-import type { Edit, NodeJSON, Put } from './engine';
+import type { Edit, NodeJSON, Put, TakenBack } from './engine';
 import {
   attributesAt,
-  children,
   entryAt,
   findItem,
   idWord,
@@ -22,8 +21,20 @@ import {
   wordId,
   type At,
 } from './moments';
-import { addItems, has, readPieces, tidyItems, type Override, type Was, type Who } from './reading';
-import type { Items, Piece, Run, Taken } from './types';
+import {
+  addItems,
+  elementsIn,
+  goneBefore,
+  has,
+  LINES,
+  readPieces,
+  tableWas,
+  tidyItems,
+  type Override,
+  type Was,
+  type Who,
+} from './reading';
+import type { Items, ObjectChange, Piece, Run, Taken } from './types';
 
 /** What is compared with, in the document of the history. Within a transaction in which it is split. */
 export interface Compared {
@@ -38,8 +49,6 @@ export interface Compared {
   justBefore(item: Y.Item): At;
 }
 
-/** Blocks that hold a line of text. */
-const LINES = new Set(['paragraph', 'title', 'footnote']);
 /** Blocks that stand and go with what they are in alone: a table would not be one without them. */
 const HELD = new Set(['table', 'table_cell', 'table_header', 'parallel_side']);
 /** Blocks that are not without a block in them. */
@@ -53,13 +62,6 @@ const elementOf = (item: Y.Item | null): Y.XmlElement | null =>
 export function blockOf(doc: Y.Doc, word: string): Y.XmlElement | null {
   const id = wordId(word);
   return id && elementOf(findItem(doc, id));
-}
-
-function* blocksIn(container: Y.XmlFragment): Generator<Y.XmlElement> {
-  for (const item of children(container)) {
-    const element = elementOf(item);
-    if (element) yield element;
-  }
 }
 
 /** The block that something stands in; nothing where it stands in the text of an element itself. */
@@ -114,12 +116,11 @@ export function blockJSON(compared: Compared, block: Y.XmlElement): NodeJSON {
   let content: NodeJSON[];
   if (LINES.has(type)) content = lineJSON(compared, block);
   else {
-    const all = [...blocksIn(block)].filter((one) => compared.was(one._item!));
+    const all = [...elementsIn(block)].filter((one) => compared.was(one._item!));
     // One that was taken out before, and accepted so, is not among them.
-    const some = all.filter((one) => {
-      const taken = one._item!.deleted && compared.overrides.has(idWord(one._item!.id));
-      return !taken || !LINES.has(one.nodeName) || lineJSON(compared, one).length;
-    });
+    const some = all.filter(
+      (one) => !one._item!.deleted || !goneBefore(one, compared.then, compared),
+    );
     content = (some.length ? some : NEVER_EMPTY.has(type) ? all.slice(0, 1) : []).map((one) =>
       blockJSON(compared, one),
     );
@@ -130,7 +131,7 @@ export function blockJSON(compared: Compared, block: Y.XmlElement): NodeJSON {
 /** The lines of text in a block as it was, itself among them, with their notes: as `client:clock`. */
 function linesIn(compared: Compared, block: Y.XmlElement): string[] {
   const own = LINES.has(block.nodeName) ? [idWord(block._item!.id)] : [];
-  const within = [...blocksIn(block)].filter((one) => compared.was(one._item!));
+  const within = [...elementsIn(block)].filter((one) => compared.was(one._item!));
   return [...own, ...within.flatMap((one) => linesIn(compared, one))];
 }
 
@@ -225,18 +226,99 @@ function cameWith(
   const only = (within: Y.XmlElement): boolean =>
     LINES.has(within.nodeName)
       ? lines.has(within)
-      : [...blocksIn(within)].every((one) => one._item!.deleted || only(one));
+      : [...elementsIn(within)].every((one) => one._item!.deleted || only(one));
   let at = block;
   for (let holder = holderOf(at); holder && !was(holder._item!) && only(holder);)
     [at, holder] = [holder, holderOf(holder)];
   return HELD.has(at.nodeName) || at.nodeName === 'title' ? null : at;
 }
 
+/** What of a table changes with the rows and columns that it has. */
+const SPANS = ['colspan', 'rowspan', 'colwidth'];
+
+/** What becomes of a block of which nothing but what is said of it is taken back. */
+const saying = (block: Y.XmlElement, attrs: Record<string, unknown>): Edit => ({
+  kind: 'line',
+  block: idWord(block._item!.id),
+  puts: [],
+  attrs,
+});
+
+/** Over how many rows and columns a cell went, and how wide those were, where it is otherwise now. */
+function spanBefore({ then }: Compared, cell: Y.XmlElement): Edit[] {
+  if (!then.seen(cell._item!)) return [];
+  const [before, now] = [attributesAt(cell, then), attributesAt(cell, NOW)];
+  const spans = SPANS.filter((n) => JSON.stringify(before[n]) !== JSON.stringify(now[n]));
+  if (!spans.length) return [];
+  return [saying(cell, Object.fromEntries(spans.map((n) => [n, before[n] ?? null])))];
+}
+
+/** A table with the rows and the cells it had. The words of a cell that stands are changes of their own. */
+function tableBefore(compared: Compared, tabular: Y.XmlElement): TakenBack {
+  const { doc, then, was } = compared;
+  const taken: TakenBack = { edits: [], gone: [] };
+  const each = (holder: Y.XmlElement, there: Was, stands: (block: Y.XmlElement) => void) => {
+    for (const block of elementsIn(holder)) {
+      const item = block._item!;
+      if (there(item) === !item.deleted) {
+        if (!item.deleted) stands(block);
+      } else if (!item.deleted) taken.edits.push({ kind: 'delete', block: idWord(item.id) });
+      else {
+        taken.edits.push(insertOf(doc, holder, block, blockJSON(compared, block)));
+        taken.gone.push(...linesIn(compared, block));
+      }
+    }
+  };
+  const { row, cell } = tableWas(then, NOW, was, compared);
+  const table = [...elementsIn(tabular)].find((one) => !one._item!.deleted);
+  if (table)
+    each(table, row, (one) =>
+      each(one, cell, (each) => taken.edits.push(...spanBefore(compared, each))),
+    );
+  return taken;
+}
+
+/**
+ * Where a table has again the rows and the cells it had, once these come back and those go: over how many
+ * each of its cells went, which the editor changes as a row is put in or taken out under one.
+ */
+function spansWith(compared: Compared, back: Set<Y.XmlElement>, away: Set<Y.XmlElement>): Edit[] {
+  const was = tableWas(compared.then, NOW, compared.was, compared);
+  const rows = [...back, ...away].filter((block) => block.nodeName === 'table_row');
+  return [...new Set(rows.map((row) => row.parent as Y.XmlElement))].flatMap((table) => {
+    const stands = (row: Y.XmlElement) => back.has(row) || (!row._item!.deleted && !away.has(row));
+    const standing = [...elementsIn(table)].filter((row) => !row._item!.deleted && stands(row));
+    const isAsBefore =
+      [...elementsIn(table)].every((row) => was.row(row._item!) === stands(row)) &&
+      standing
+        .flatMap((row) => [...elementsIn(row)])
+        .every(({ _item: cell }) => was.cell(cell!) === !cell!.deleted);
+    return isAsBefore
+      ? standing.flatMap((row) =>
+          [...elementsIn(row)].flatMap((cell) => spanBefore(compared, cell)),
+        )
+      : [];
+  });
+}
+
+/** Takes back what was done with an image, an equation, a table or a break as a whole. */
+export function takingObjectBack(compared: Compared, object: ObjectChange): TakenBack {
+  const block = blockOf(compared.doc, object.block);
+  if (!block || block._item!.deleted) return { edits: [], gone: [] };
+  if (object.status === 'added')
+    return { edits: [{ kind: 'delete', block: object.block }], gone: [] };
+  const taken: TakenBack =
+    block.nodeName === 'tabular' ? tableBefore(compared, block) : { edits: [], gone: [] };
+  const [before, now] = [attributesAt(block, compared.then), attributesAt(block, NOW)];
+  const said = Object.keys({ ...before, ...now }).map((name) => [name, before[name] ?? null]);
+  taken.edits.push(saying(block, Object.fromEntries(said)));
+  // What goes does so last, so that nothing is empty meanwhile.
+  taken.edits.sort((a, b) => Number(a.kind === 'delete') - Number(b.kind === 'delete'));
+  return taken;
+}
+
 /** Takes a change back, given its stretches; the items they name are split already. */
-export function takingBack(
-  compared: Compared,
-  stretches: Taken[],
-): { edits: Edit[]; gone: string[] } {
+export function takingBack(compared: Compared, stretches: Taken[]): TakenBack {
   const { doc, was } = compared;
   const given = itemsIn(stretches.flatMap((one) => one.pieces));
   const back = new Set<Y.XmlElement>();
@@ -269,12 +351,12 @@ export function takingBack(
   const gone: string[] = [];
   const all = tidyItems(given);
   for (const container of new Set([...back].map((block) => block.parent as Y.XmlFragment)))
-    // In the order they stood.
-    for (const block of blocksIn(container)) {
+    // From the last: two that Yjs keeps as one, once they are gone, come back in the order they stood.
+    for (const block of [...elementsIn(container)].reverse()) {
       if (!back.has(block)) continue;
       const node = blockJSON(compared, block);
       gone.push(...linesIn(compared, block));
-      const line = [...blocksIn(container)].find((one) => !one._item!.deleted);
+      const line = [...elementsIn(container)].find((one) => !one._item!.deleted);
       if (block.nodeName === 'title' && line) {
         // A name is one line: what it was is written in front of what it is.
         const make = (node.content ?? []).map((one): Put => ({ kind: 'make', node: one, was: [] }));
@@ -293,6 +375,7 @@ export function takingBack(
     edits.push({ kind: 'line', block: word, puts, ...(attrs ? { attrs } : {}) });
   }
   for (const block of away) edits.push({ kind: 'delete', block: idWord(block._item!.id) });
+  edits.push(...spansWith(compared, back, away));
   return { edits, gone };
 }
 
