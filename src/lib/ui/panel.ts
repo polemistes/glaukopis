@@ -7,6 +7,7 @@
  */
 
 import { place, type RectLike } from './floating';
+import { goRound } from './reached';
 
 /** What a panel stands beside: an element, or anything that says where it is in the window. */
 export interface Stands {
@@ -54,6 +55,7 @@ export class Panel {
     this.el.setAttribute('role', 'dialog');
     this.el.setAttribute('aria-label', label);
     document.body.append(this.el);
+    window.addEventListener('keydown', this.#tab, true);
     this.place();
     if (typeof ResizeObserver !== 'undefined') {
       this.#watch = new ResizeObserver(() => this.place());
@@ -80,7 +82,19 @@ export class Panel {
     });
   }
 
+  /**
+   * Tab goes round in the panel, and into it from the text where what it is of is selected. In a table it goes
+   * from cell to cell still.
+   */
+  #tab = (event: KeyboardEvent) => {
+    const target = event.target as HTMLElement | null;
+    const inTable = this.el.classList.contains('table-panel');
+    const from = this.el.contains(target) || (!inTable && target?.closest('.ProseMirror'));
+    if (from && goRound(event, this.el)) event.stopPropagation();
+  };
+
   remove() {
+    window.removeEventListener('keydown', this.#tab, true);
     this.#watch?.disconnect();
     this.el.remove();
   }

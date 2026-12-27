@@ -7,7 +7,7 @@
   import type { Snippet } from 'svelte';
   import { leaveField } from '$lib/util/leave-field';
   import { place, type Align, type RectLike, type Side } from './floating';
-  import { isTab, reached } from './reached';
+  import { goRound, isTab, reached } from './reached';
   import { onTop } from './top';
 
   interface Props {
@@ -93,24 +93,12 @@
     return () => cancelAnimationFrame(frame);
   });
 
-  /** Tab goes round in it, and into it from where the cursor stayed: what lies behind it is not to be reached. */
-  function onTab(event: KeyboardEvent) {
-    if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
-    const all = reached(el);
-    if (!all.length) return;
-    const at = all.indexOf(document.activeElement as HTMLElement);
-    const past = event.shiftKey ? at <= 0 : at === all.length - 1 || at < 0;
-    if (!past) return;
-    event.preventDefault();
-    all[event.shiftKey ? all.length - 1 : 0].focus();
-  }
-
   function onkeydown(event: KeyboardEvent) {
     if (event.key === 'Escape') {
       event.stopPropagation();
       event.preventDefault();
       close();
-    } else if (isTab(event) && dismissable) onTab(event);
+    } else if (dismissable) goRound(event, el);
   }
 
   // Escape closes the popover also when nothing in it has the cursor, as
@@ -125,8 +113,7 @@
       if (el?.contains(event.target as Node)) return;
       if ((event.target as HTMLElement | null)?.closest?.('.menu')) return;
       if (event.key !== 'Escape') {
-        if (dismissable) onTab(event);
-        if (event.defaultPrevented) event.stopPropagation();
+        if (dismissable && goRound(event, el)) event.stopPropagation();
         return;
       }
       event.stopPropagation();

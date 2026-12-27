@@ -239,6 +239,13 @@ export class FormulaView implements NodeView {
     });
     this.#mounted = mounted;
     this.#written = mounted as unknown as Written;
+    // Escape on one of the signs leaves the formula as it was, as it does in the field.
+    panel.el.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || event.defaultPrevented) return;
+      event.preventDefault();
+      event.stopPropagation();
+      this.#leave(this.#tex);
+    });
     requestAnimationFrame(() => {
       if (this.#panel === panel) this.#written?.focus();
     });

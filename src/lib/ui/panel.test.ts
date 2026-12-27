@@ -47,6 +47,29 @@ describe('a panel beside something in the text', () => {
     expect(panel.el.style.top).toBe('408px');
   });
 
+  it('is come into by Tab from the text and gone round in, but in a table Tab is for the cells', () => {
+    const text = document.body.appendChild(document.createElement('div'));
+    text.className = 'ProseMirror';
+    text.tabIndex = 0;
+    const panel = new Panel(text, 'Image', 'figure-panel');
+    panel.el.innerHTML = '<input id="alt" /><button id="last"></button>';
+    const tab = (init: KeyboardEventInit = { key: 'Tab', code: 'Tab' }) => {
+      const event = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...init });
+      document.activeElement!.dispatchEvent(event);
+      return document.activeElement!.id;
+    };
+    text.focus();
+    expect(tab()).toBe('alt');
+    expect(tab({ key: 'Unidentified', code: 'Tab', shiftKey: true })).toBe('last');
+    expect(tab()).toBe('alt');
+    panel.el.classList.add('table-panel');
+    text.focus();
+    expect(tab()).toBe('');
+    panel.remove();
+    panel.el.classList.remove('table-panel');
+    expect(tab()).toBe('');
+  });
+
   it('finds what it is beside anew, where that is drawn anew while it is open', () => {
     let table = drawn(100, 100, 800, 300);
     const panel = opened(() => table, null);
