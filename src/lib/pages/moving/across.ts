@@ -8,7 +8,7 @@
 
 import type { PageMap } from '$lib/api/pages';
 import type { Rect } from '../drawn-boxes';
-import { heldWhole, edgesOn } from '../snapping';
+import { heldWhole, edgesOn, type Paper } from '../snapping';
 
 /** A point on a page, in points from its top left corner, with the page counted from 1. */
 export interface OnPage {
@@ -27,8 +27,8 @@ export interface Across {
   scale(): number;
   /** The map of a page where it is at hand; it is asked for where it is not. */
   map(page: number): PageMap | undefined;
-  /** How large a page is, in points. */
-  size(page: number): { width: number; height: number } | undefined;
+  /** How large a page is, in points, and what goes on past its edges. */
+  size(page: number): Paper | undefined;
   /** What the pages are scrolled in. */
   scroller(): HTMLElement | undefined;
   /** Keeps a page drawn while something on it is held, though it is scrolled far out of view. */
@@ -60,7 +60,7 @@ export function standsAt(
   grab: { x: number; y: number },
   size: { width: number; height: number },
   map: PageMap | undefined,
-  page: { width: number; height: number } | undefined,
+  page: Paper | undefined,
   within: number,
   but?: string,
 ): Rect {

@@ -18,7 +18,7 @@ import type { Adjusting } from '../adjusting.svelte';
 import { pageToDrawOn } from '../boxes/following';
 import { drawBox } from '../drawn-boxes';
 import type { Pages } from '../pages.svelte';
-import { edgesOn, type Edges } from '../snapping';
+import { edgesOn, type Edges, type Paper } from '../snapping';
 import type { Taking } from '../taking.svelte';
 import {
   drawnBetween,
@@ -40,6 +40,7 @@ export const NEAR = 6;
 /** What is being drawn: on which page, from where to where, and what comes of it. */
 export interface Underway {
   page: number;
+  paper: Paper;
   from: At;
   to: At;
   drawn: Drawn;
@@ -171,18 +172,21 @@ export class Drawing {
     return this.added === 'freeform' ? null : this.added;
   }
 
-  /** The pointer is pressed at a point of a page, in points: the drawing begins there. */
-  begin(page: number, at: At) {
+  /**
+   * The drawing begins at a point of a page, in points, or beside it: then it begins as far out as the page is printed.
+   * With `beside` the page that faces it is seen beside it, and what is drawn may go on there.
+   */
+  begin(page: number, at: At, beside: boolean) {
     const added = this.#between;
     if (!added) return;
-    const size = this.#pages.pages[page - 1];
+    const paper = this.#pages.paper(page, beside);
     const map = this.#pages.mapNow(page);
-    if (!size) return;
+    if (!paper) return;
     // A map that is not there yet is had while it is drawn: until then nothing is taken hold of.
     if (!map) void this.#pages.map(page);
-    const edges = map ? edgesOn(map, size) : NONE;
-    const drawn = drawnBetween(added, at, at, edges, 0, size);
-    this.underway = { page, from: at, to: at, drawn, edges };
+    const edges = map ? edgesOn(map, paper) : NONE;
+    const drawn = drawnBetween(added, at, at, edges, 0, paper);
+    this.underway = { page, paper, from: at, to: at, drawn, edges };
   }
 
   /** So many times as high as it is wide what is drawn is to be: an image keeps its form, and all else is with Shift as wide as it is high. */
@@ -195,11 +199,9 @@ export class Drawing {
   move(to: At, near: number, even = false) {
     const [now, added] = [this.underway, this.#between];
     if (!now || !added) return;
-    const size = this.#pages.pages[now.page - 1];
-    if (!size) return;
     const map = this.#pages.mapNow(now.page);
-    const edges = now.edges === NONE && map ? edgesOn(map, size) : now.edges;
-    const drawn = drawnBetween(added, now.from, to, edges, near, size, this.#form(even));
+    const edges = now.edges === NONE && map ? edgesOn(map, now.paper) : now.edges;
+    const drawn = drawnBetween(added, now.from, to, edges, near, now.paper, this.#form(even));
     this.underway = { ...now, to, drawn, edges };
   }
 

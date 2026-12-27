@@ -15,7 +15,7 @@ import type { BoxSaid, MapBox, Margin, PageMap } from '$lib/api/pages';
 import { PT_PER } from '../adjusting';
 import type { Rect } from '../drawn-boxes';
 import { endsOf } from '../shapes/runs';
-import { aroundOf, held, heldWhole, type Edges } from '../snapping';
+import { aroundOf, held, heldInForm, heldWhole, type Edges } from '../snapping';
 
 /** What a box is taken hold of by: its inside, which moves it whole, a side, or a corner. */
 export type Handle =
@@ -101,7 +101,8 @@ function moved(rect: Rect, by: readonly [number, number], drag: Drag): Rect {
 
 /**
  * The same by a side or a corner of what stands turned, or keeps its form: it is made larger along its own sides, and
- * the side or the corner over against the handle stays where it is on the page.
+ * the side or the corner over against the handle stays where it is on the page. What stands upright takes hold of the
+ * edges by the corner.
  */
 function grown(rect: Rect, handle: Handle, by: readonly [number, number], drag: Drag): Rect {
   const a = ((drag.turn ?? 0) * Math.PI) / 180;
@@ -114,6 +115,16 @@ function grown(rect: Rect, handle: Handle, by: readonly [number, number], drag: 
   if (drag.form && across && down) {
     const times = Math.max(width / rect.width, height / rect.height);
     [width, height] = [rect.width * times, rect.height * times];
+    if (!drag.turn) {
+      const stays = {
+        x: across > 0 ? rect.x : rect.x + rect.width,
+        y: down > 0 ? rect.y : rect.y + rect.height,
+      };
+      const corner = { x: stays.x + across * width, y: stays.y + down * height };
+      const at = heldInForm(stays, corner, drag.edges, drag.within);
+      const [wide, high] = [Math.abs(at.x - stays.x), Math.abs(at.y - stays.y)];
+      if (wide >= least(rect.width) && high >= least(rect.height)) [width, height] = [wide, high];
+    }
   }
   const [x, y] = [(across * (width - rect.width)) / 2, (down * (height - rect.height)) / 2];
   const middle = {

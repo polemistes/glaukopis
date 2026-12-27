@@ -75,6 +75,7 @@
     AROUND,
     followed,
     lay,
+    pageAt,
     pageInView,
     placeAt,
     pointOf,
@@ -654,13 +655,19 @@
   /** So near the edge of a box, in pixels, it is that edge which is pointed at. */
   const EDGE = 5;
 
-  /** Where the pointer is on a page, in points. */
-  function pointAt(event: MouseEvent, page: number): Point {
+  /**
+   * Where the pointer is, in points: on the page it is over, whichever it is that heard it, since what is taken is
+   * seen past its page and may lie over another; beside all pages past the edges of the one that heard it.
+   */
+  function pointAt(event: MouseEvent, heard: number): Point {
     const box = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    const [x, y] = [event.clientX - box.left, event.clientY - box.top];
+    const [left, top] = [laid.lefts[heard - 1], laid.tops[heard - 1]];
+    const page = pageAt(laid, left + x, top + y) ?? heard;
     return {
       page,
-      x: (event.clientX - box.left) / scale,
-      y: (event.clientY - box.top) / scale,
+      x: (left + x - laid.lefts[page - 1]) / scale,
+      y: (top + y - laid.tops[page - 1]) / scale,
       near: EDGE / scale,
     };
   }
@@ -812,7 +819,7 @@
       if (!map) void pages.maps([n]);
       return map;
     },
-    size: (n) => pages.pages[n - 1],
+    size: (n) => pages.paper(n, laid.two),
     scroller: () => scroller,
     hold: (n) => (holding = n),
   });
@@ -851,7 +858,7 @@
     if ((event.target as Element).closest('[data-edge], button, input')) return;
     if (adjusting.picking) return;
     const point = pointAt(event, n);
-    const map = pages.mapNow(n);
+    const map = pages.mapNow(point.page);
     if (!map) return;
     const taken = taking.follows ? [] : taking.all.filter((way) => stepOf(way) !== 'page');
     const would = taking.wouldTake(point);
@@ -1485,6 +1492,7 @@
               <!-- svelte-ignore a11y_no_noninteractive_element_interactions, a11y_click_events_have_key_events -->
               <div
                 class="page"
+                class:held={taking.all.some((way) => way.page === n)}
                 class:left={facing && atLeft(n, pages.sides)}
                 class:right={facing && !atLeft(n, pages.sides)}
                 class:text={taking.inText}
@@ -1809,8 +1817,10 @@
     inset: 0;
     z-index: -1;
   }
+  /* As high as the view at least: what is drawn may begin beside the pages. */
   .sheet {
     position: relative;
+    min-height: 100%;
   }
   /* Which page is over another is among them alone. */
   .leaves {
@@ -1833,6 +1843,11 @@
       0 1px 3px rgba(0, 0, 0, 0.14);
     user-select: none;
     -webkit-user-select: none;
+  }
+  /* What is taken is seen past the edge of its page, with what it is dragged by, also over the page that faces it. */
+  .page.held {
+    z-index: 1;
+    contain: layout style;
   }
   /* Two that face each other are joined: the paper bends a little to the spine. */
   .page.left::after,

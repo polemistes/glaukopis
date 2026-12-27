@@ -1843,11 +1843,15 @@ with the window it belongs to, and the next time it opens as large as it was.
 At the end of the bar of the pages is **Add**, with **Text box**, **Image**, **Line**,
 **Shape**, **Freeform**, **Image box** and **Element box**. Choose one, then press on a page where it is to begin and drag to where it
 is to end. While you drag, its size is shown under it, such as *36 × 58 mm*,
-and of a line its length. With **Shift** it is as wide as it is high. Near the edge of something that is there already, a
+and of a line its length. With **Shift** it is as wide as it is high. Near the edge of the page, or of something that is there already, a
 margin, a column, the room between two columns, a box or an image, it takes hold of
 that edge, and a thin line shows which. Let go, and it is there, on that page alone,
 and selected. **Escape** while you drag gives it up. One thing is
 drawn each time: choose again in **Add** for the next.
+
+To cover a page to its edges, begin beside it and let go beside it on the other side: what you draw goes as far as the
+page is printed, with its **Bleed** where it has one. Two pages that face each other are covered in one
+movement too.
 
 - A **text box** is written in at once. A dashed frame shows where it is while it is empty, on the
   screen alone, and the text goes round it.
@@ -1888,7 +1892,7 @@ while you drag. The box of the text of the document is selected first, by a clic
 them. Several that are selected are moved together. A box that you have selected has small squares at its corners and sides: drag
 one to make it larger or smaller. A box that stands turned is moved and made larger as it stands.
 
-What you drag takes hold of the edges of what is near: the margins, the other boxes and
+What you drag takes hold of the edges of what is near: the page and its bleed, the margins, the other boxes and
 their columns, the images; and its middle of the middle of the page and of the others. Thin lines show what
 it stands at. Drag it up or down, and it keeps its place across until you take it well aside, and the other
 way about; with **Shift** it always does. The **arrow keys** move what is selected a millimetre, and with **Shift**

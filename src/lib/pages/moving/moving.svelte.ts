@@ -22,7 +22,7 @@ import type { Adjusting } from '../adjusting.svelte';
 import { sayOfBoxHere } from '../boxes/here';
 import { carriedOf, drawBox, drawnOf, isHigh, roomOf, type Rect } from '../drawn-boxes';
 import type { Pages } from '../pages.svelte';
-import { aroundOf, bounds, edgesOn, linesAt, type Edges } from '../snapping';
+import { aroundOf, bounds, edgesOn, linesAt, type Edges, type Paper } from '../snapping';
 import type { Taking } from '../taking.svelte';
 import { lengthTold } from '../told';
 import { same, stepOf, thereOn, type Way } from '../ways';
@@ -162,6 +162,9 @@ export class Moving {
     );
   }
 
+  /** A page as what is dragged on it meets it. */
+  paper = (page: number): Paper | undefined => this.#across.size(page);
+
   // ---- by the pointer ----
 
   /** A press on things that are moved where it is dragged; `fresh` where they are taken by that. Whether any can be. */
@@ -226,7 +229,7 @@ export class Moving {
     }
     const at = this.#across.sheet(this.#last.x, this.#last.y);
     const map = this.#pages.mapNow(page) ?? first.map;
-    const size = this.#pages.pages[page - 1] ?? first.size;
+    const size = this.#across.size(page) ?? first.size;
     // Several keep their places to each other: they are moved, and take hold of what is there, as one.
     const together = held.things.length > 1;
     const own = held.things.filter((one) => one.way.page === page);
@@ -251,7 +254,7 @@ export class Moving {
   }
 
   #show(all: Shown['all'], page: number, map: PageMap | undefined, but: string[] = []) {
-    const size = this.#pages.pages[page - 1];
+    const size = this.#across.size(page);
     const own = all.filter((one) => one.page === page);
     const around = bounds(own.map((one) => aroundOf(one.rect, one.turn)));
     const lines = map && size ? linesAt(around, edgesOn(map, size, ...but)) : { xs: [], ys: [] };

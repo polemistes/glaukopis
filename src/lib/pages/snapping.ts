@@ -1,12 +1,15 @@
 /**
  * What is drawn or dragged on a page takes hold of the edges of what is there:
- * the margins, the boxes and their columns, and the pictures. Plain functions
- * over the map of a page, in points from its top left corner.
+ * the page itself and as far past it as it is printed, the margins, the boxes and their
+ * columns, and the pictures. Plain functions over the map of a page, in points from its
+ * top left corner.
  */
 
 import type { PageMap } from '$lib/api/pages';
 import type { Rect } from './drawn-boxes';
 import { isOpen } from './shapes/runs';
+
+type Point = { x: number; y: number };
 
 /** The edges on a page that can be taken hold of: those that stand upright, by how far from the left they are, and those that lie, by how far down. */
 export interface Edges {
@@ -14,6 +17,32 @@ export interface Edges {
   ys: number[];
   /** The middles of the page and of its boxes, which the middle of what is moved takes hold of. */
   middles?: { xs: number[]; ys: number[] };
+}
+
+/** A page as what is drawn and dragged on it meets it. */
+export interface Paper {
+  width: number;
+  height: number;
+  /** Where it is folded, from its left edge. */
+  folds?: readonly number[];
+  /** So far past its edges it is printed, to be cut. */
+  past?: number;
+  /** The page that faces it: whether that is at its left, how wide as much of it is as is seen beside it, and how far past that it is printed. */
+  facing?: { left: boolean; width: number; past?: number };
+}
+
+/**
+ * How far something on a page can go and be printed, from its top left corner: to where the page is cut and as far past
+ * that as it is printed; and over the spine, where nothing is cut, so far over the page that faces it.
+ */
+export function reachOf({ width, height, past = 0, facing }: Paper) {
+  const over = facing ? facing.width + (facing.past ?? 0) : past;
+  return {
+    left: facing?.left === true ? 0 - over : 0 - past,
+    right: width + (facing?.left === false ? over : past),
+    top: 0 - past,
+    foot: height + past,
+  };
 }
 
 /** As much of a page as something takes that is turned so many degrees about its middle. */
@@ -37,25 +66,25 @@ export function bounds(all: readonly Rect[]): Rect {
 const STRAIGHT = 12;
 
 /**
- * The edges of a page: its margins, and the sides of its boxes, of the
+ * The edges of a page: where it is cut or folded and how far past that it is printed, those of the page that
+ * faces it too; its margins, and the sides of its boxes, of the
  * columns in them, and of the pictures and tables that stand in them; and the
  * middles of the page and of the boxes. A line that was drawn has its two ends
  * and its sides, where it lies or stands upright; else none, since the room of
  * its box is seen nowhere. The boxes of some names are left out:
  * what is moved takes no hold of itself.
  */
-export function edgesOn(
-  map: PageMap,
-  page: { width: number; height: number },
-  ...but: readonly (string | undefined)[]
-): Edges {
-  const xs: number[] = [];
-  const ys: number[] = [];
+export function edgesOn(map: PageMap, page: Paper, ...but: readonly (string | undefined)[]): Edges {
+  const { left, right, top, foot } = reachOf(page);
+  const xs: number[] = [left, right, ...(page.folds ?? [])];
+  const ys: number[] = [top, foot];
   const middles = { xs: [page.width / 2], ys: [page.height / 2] };
   const of = ({ x, y, width, height }: Rect) => {
     xs.push(x, x + width);
     ys.push(y, y + height);
   };
+  of({ x: 0, y: 0, width: page.width, height: page.height });
+  if (page.facing) xs.push(page.facing.left ? -page.facing.width : page.width + page.facing.width);
   if (map.margins) {
     const { inner, outer, top, foot } = map.margins;
     const [left, right] = map.left ? [outer, inner] : [inner, outer];
@@ -102,6 +131,19 @@ export function held(value: number, edges: readonly number[], within: number): n
     if (by <= far) [best, far] = [edge, by];
   }
   return best;
+}
+
+/**
+ * A corner of what keeps its form, brought to where one of the two sides that meet in it meets an edge: along the line
+ * from the corner over against it, `from`, and no farther than `within`.
+ */
+export function heldInForm(from: Point, to: Point, { xs, ys }: Edges, within: number): Point {
+  const [width, height] = [to.x - from.x, to.y - from.y];
+  const long = Math.max(Math.abs(width), Math.abs(height));
+  // So many times as large as it is.
+  const times = [...xs.map((x) => (x - from.x) / width), ...ys.map((y) => (y - from.y) / height)];
+  const by = long ? held(1, times, within / long) : 1;
+  return { x: from.x + width * by, y: from.y + height * by };
 }
 
 /**

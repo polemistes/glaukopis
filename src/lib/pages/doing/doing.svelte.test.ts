@@ -679,7 +679,7 @@ const CASES: Partial<Record<`${Thing} ${ActionId}`, Case>> = {
       const { goingOn } = doing.lent;
       expect(doing.list().find((one) => one.id === 'goOn')?.on).toBe(true);
       expect(goingOn.open.map((one) => one.name)).toEqual(['bare']);
-      goingOn.begin(1, { x: 330, y: 60 });
+      goingOn.begin(1, { x: 330, y: 60 }, false);
       await goingOn.end();
       await settled();
     },

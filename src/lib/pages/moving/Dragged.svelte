@@ -2,9 +2,9 @@
   /**
    * What is taken of a page, dragged by what stands about it: a box by its sides and corners to
    * another size (`sizing.ts`), also one that stands turned; the dashed line that is how near text may
-   * come to a picture or a box, out and in (`around.ts`); and the number of a name off it. Each takes
-   * hold of the edges of what is there, shows what it comes to while it is dragged, and is one step of
-   * undo when it is let go of; Escape leaves it as it was. A press that moves nothing is a click on
+   * come to a picture or a box, out and in (`around.ts`); and the number of a name off it. Each shows
+   * what it comes to while it is dragged, and is one step of undo when it is let go of; the box and the
+   * number take hold of the edges of what is there, with the lines that they stand at. Escape leaves it as it was. A press that moves nothing is a click on
    * the page, as it is anywhere else on it.
    *
    * By its inside a thing is moved, which is begun by a press on the page and not here
@@ -20,7 +20,8 @@
   import type { Adjusting } from '../adjusting.svelte';
   import { draggedTo, edgeAt, type Edge } from '../dragging';
   import type { Rect } from '../drawn-boxes';
-  import { aroundOf, bounds, edgesOn } from '../snapping';
+  import HeldLines from '../HeldLines.svelte';
+  import { aroundOf, bounds, edgesOn, linesAt, type Edges } from '../snapping';
   import { isOpen } from '../shapes/runs';
   import type { Taking } from '../taking.svelte';
   import { lengthTold, mmBoth } from '../told';
@@ -96,6 +97,8 @@
         from: { x: number; y: number };
         moves: boolean;
         to: Rect | number;
+        /** The edges that it stands at now. */
+        lines?: Edges;
       })
     | null
   >(null);
@@ -122,20 +125,26 @@
     didDrag = true;
     const by = [x / scale, y / scale] as const;
     let to: Rect | number;
+    let lines: Edges | undefined;
     if (held.what === 'away') {
       const along = held.edge.side === 'left' || held.edge.side === 'right' ? by[0] : by[1];
       to = draggedTo(held.edge, held.dial, along);
     } else {
-      const edges = edgesOn(now.map, now.page, held.what === 'box' ? box?.name : undefined);
+      const page = moving.paper(now.way.page) ?? now.page;
+      const edges = edgesOn(now.map, page, held.what === 'box' ? box?.name : undefined);
       const drag = { edges, within: NEAR / scale };
       // An image keeps its form, unless Shift is held.
       const form = isPictureBox(box ?? undefined) && !event.shiftKey;
-      to =
-        held.what === 'box'
-          ? dragged(held.rect, held.handle, by, { ...drag, turn, form })
-          : dragged(held.rect, 'whole', by, drag);
+      if (held.what === 'box') {
+        to = dragged(held.rect, held.handle, by, { ...drag, turn, form });
+        // It takes hold by its sides alone, and what stands turned by nothing.
+        if (!turn) lines = linesAt(to, { xs: edges.xs, ys: edges.ys });
+      } else {
+        to = dragged(held.rect, 'whole', by, drag);
+        lines = linesAt(to, edges);
+      }
     }
-    held = { ...held, moves: true, to };
+    held = { ...held, moves: true, to, lines };
   }
 
   function end(given: boolean, event?: PointerEvent) {
@@ -370,6 +379,12 @@
     onpointercancel={(event) => end(false, event)}
     {onclick}
   ></div>
+{/if}
+
+{#if held?.moves && held.lines && now?.page}
+  {@const { width, height } = now.page}
+  {@const page = { left: 0, top: 0, width: width * scale, height: height * scale }}
+  <HeldLines lines={held.lines} {page} {scale} />
 {/if}
 
 {#if shown && typeof shown.to !== 'number'}

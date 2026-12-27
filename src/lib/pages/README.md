@@ -123,6 +123,11 @@ touches. A press that is let go of within `STILL` is a click and nothing else.
 what keeps it straight, and a form that is kept; and `placeOf` what is to be said for it to stand there. `Moved.svelte`
 shows it, with the lines it stands at, until the pages have been made with it; `Dragged.svelte` has the handles of the one box that is taken.
 
+**The page itself takes hold too**, by its edge and by how far past that it is printed (`Paper` in `snapping.ts`), and what is drawn
+goes as far (`reachOf`), also where it is begun beside the page (`drawnOn` in `laid.ts` says of which page it is then). Past the spine there is
+the page that faces it, and no bleed. The page of what is taken does not cut off what lies past its edge (`held` in
+`PagesView.svelte`), so that its handles are there to be dragged; `pointAt` finds the page that the pointer is over, whichever heard it.
+
 What is said of one box holds where *Applies to* has it. Of several, and of what is done to a box that is not taken, it holds for the page
 alone (`sayOfBoxHere` in `boxes/here.ts`). **Boxes that are deleted from one page** go by `goingHere` in `boxes/going.ts`,
 one or several: each is taken out of the page, where *Layers* has it to be put back; but where the box of the main text is
@@ -561,7 +566,7 @@ The tests of a file stand beside it. All of them take some half a minute:
 What several tests use is in `fixtures.ts` (a table and its lines, as a map tells of them) and
 `fields/testing.ts` (a field mounted as the panel has it).
 
-What the real program does is tried by the scripts of `e2e/`: the twenty called `pages*.mjs`;
+What the real program does is tried by the scripts of `e2e/`: those called `pages*.mjs`;
 `writing`, `alike`, `wishes`, `taking`, `drawn-boxes`, `boxes-and-texts`, `laid-pages`, `rows-of-pages`, `reach` (where what is said holds, and several boxes), `poster-boxes`, `magazine-by-hand` and
 `keeping-the-pages`; `everything`, `adjusting`, `tables-adjusted`, `captions`, `levels` and `number-at-the-name` for what is said in the panel;
 and `choosing-a-type`, `new-document` and `type-of-ones-own`. They find words

@@ -4,14 +4,15 @@
    * laid over all of them while a thing is chosen, so that the pointer draws
    * and nothing on a page is taken. It shows the box that is coming, the
    * edges that it holds on to as thin lines across its page, and its size
-   * under it; nothing follows the pointer, which is a cross. A press beside
-   * the pages, and Escape, give it up.
+   * under it; nothing follows the pointer, which is a cross. It may be begun
+   * beside a page and be drawn over it. A press beside the pages that is not, and
+   * Escape, give it up.
    */
   import { onMount } from 'svelte';
   import { testHook } from '$lib/shell/testing';
   import HeldLines from '../HeldLines.svelte';
   import type { Laid } from '../laid';
-  import { placeAt } from '../laid';
+  import { drawnOn } from '../laid';
   import { pathOf } from '../shapes/runs';
   import { sizeWords } from './adding';
   import Freeform from './Freeform.svelte';
@@ -27,8 +28,11 @@
   let { drawing, laid, sizes }: Props = $props();
 
   let layer = $state<HTMLDivElement>();
-  /** The pointer that draws, while it is held. */
+  /** The pointer that draws, while it is held, and where it was pressed. */
   let held: number | null = null;
+  let from = { x: 0, y: 0 };
+  /** The page that is drawn on, once what is drawn has come over one. */
+  let on: number | null = null;
   /** The click that comes of letting go is no click on the page under it. */
   let swallow = false;
 
@@ -52,27 +56,24 @@
     if (event.button !== 0 || !layer) return;
     event.preventDefault();
     event.stopPropagation();
-    const p = pointOf(event);
-    const { page } = placeAt(laid, p.x, p.y);
-    const i = page - 1;
-    const there =
-      p.x >= laid.lefts[i] &&
-      p.x <= laid.lefts[i] + laid.widths[i] &&
-      p.y >= laid.tops[i] &&
-      p.y <= laid.tops[i] + laid.heights[i];
-    if (!there || !sizes[i]) {
-      drawing.giveUp();
-      return;
-    }
     layer.setPointerCapture(event.pointerId);
     held = event.pointerId;
-    drawing.begin(page, onPage(page, p));
+    from = pointOf(event);
+    draw(from);
   }
 
   function onpointermove(event: PointerEvent) {
-    const now = drawing.underway;
-    if (!now || held !== event.pointerId) return;
-    drawing.move(onPage(now.page, pointOf(event)), NEAR / scaleOf(now.page), event.shiftKey);
+    if (held === null || held !== event.pointerId) return;
+    const to = pointOf(event);
+    draw(to);
+    if (on) drawing.move(onPage(on, to), NEAR / scaleOf(on), event.shiftKey);
+  }
+
+  /** Something is drawn as far as a point. Begun beside the pages it is on none until it goes over one. */
+  function draw(to: { x: number; y: number }) {
+    on = drawnOn(laid, from, to, NEAR);
+    if (!on) drawing.underway = null;
+    else if (drawing.underway?.page !== on) drawing.begin(on, onPage(on, from), laid.two);
   }
 
   /** The pointer that drew is let go of, on every way out. */
@@ -86,7 +87,8 @@
     letGo();
     swallow = true;
     setTimeout(() => (swallow = false), 0);
-    void drawing.end();
+    if (on) void drawing.end();
+    else drawing.giveUp();
   }
 
   function onpointercancel() {

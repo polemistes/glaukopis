@@ -387,6 +387,25 @@ describe('the pictures of the pages', () => {
   });
 });
 
+describe('a page with what goes on past its edges', () => {
+  it('has the page that faces it, as much as is seen of it', async () => {
+    const past = 9;
+    core.make = async () => {
+      const { pages, ...rest } = made();
+      return { ...rest, pages: pages.map((one) => ({ ...one, past })) };
+    };
+    const pages = shown(book().project);
+    await settled();
+    // The first stands alone at the right.
+    expect(pages.paper(1, true)).toMatchObject({ width: 400, height: 600, past });
+    expect(pages.paper(1, true)?.facing).toBeUndefined();
+    expect(pages.paper(2, true)?.facing).toEqual({ left: false, width: 400, past });
+    expect(pages.paper(3, true)?.facing).toEqual({ left: true, width: 400, past });
+    expect(pages.paper(3, false)?.facing).toEqual({ left: true, width: 0 });
+    expect(pages.paper(99, true)).toBeUndefined();
+  });
+});
+
 describe('what stands where on the pages', () => {
   it('is asked for once, and anew when the pages are made anew, though a page looks as it did', async () => {
     const { project, first, write } = book();

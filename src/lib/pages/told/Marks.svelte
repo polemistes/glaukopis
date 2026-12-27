@@ -58,11 +58,17 @@
     goesOnFrom(one) &&
     !!goesOn(map.boxes.find((box) => box.name === one.box));
 
+  /** What had no room may stand under the foot of its page, where nothing is told of it. */
+  const isOnPage = ({ x, y, width, height }: Area) =>
+    x < size.width && y < size.height && x + width > 0 && y + height > 0;
+
   const marks = $derived(
     map && map.number === n
       ? here.flatMap((one) => {
           const area = troubleArea(map!, one);
-          return area ? [{ one, area, key: keyOf(one), onward: isOnward(map!, one) }] : [];
+          return area && isOnPage(area)
+            ? [{ one, area, key: keyOf(one), onward: isOnward(map!, one) }]
+            : [];
         })
       : [],
   );

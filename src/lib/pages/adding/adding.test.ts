@@ -58,6 +58,21 @@ describe('what is drawn between two points', () => {
     expect(drawn.rect).toEqual({ x: 380, y: 0, width: 20, height: 580 });
   });
 
+  it('begins and ends as far past its page as that is printed, where it goes beside it', () => {
+    const cut = { ...page, past: 9 };
+    const over = (paper: typeof cut & { facing?: { left: boolean; width: number } }) =>
+      drawnBetween('box', { x: -50, y: -30 }, { x: 460, y: 700 }, edges, 5, paper).rect;
+    expect(over(cut)).toEqual({ x: -9, y: -9, width: 418, height: 618 });
+    // Over the spine as far as the pointer goes on the page that faces it.
+    expect(over({ ...cut, facing: { left: false, width: 400 } })).toMatchObject({
+      x: -9,
+      width: 469,
+    });
+    // An image keeps its form, and is as wide as the page is printed.
+    const wide = drawnBetween('box', { x: -50, y: -30 }, { x: 460, y: 700 }, edges, 5, cut, 0.5);
+    expect(wide.rect).toEqual({ x: -9, y: -9, width: 418, height: 209 });
+  });
+
   it('is a line from one point to the other, as large as it reaches with its own thickness', () => {
     const drawn = drawnBetween('line', { x: 100, y: 300 }, { x: 180, y: 240 }, edges, 5, page);
     expect(drawn.ends).toEqual([

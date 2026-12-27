@@ -73,6 +73,16 @@ describe('a box dragged', () => {
     expect(dragged(rect, 'right', [60, 10], none, { form })).toEqual({ ...rect, width: 180 });
   });
 
+  it('takes hold of an edge by a corner also where it keeps its form', () => {
+    // Its foot comes to an edge, and it is as much wider.
+    expect(dragged(rect, 'foot-right', [57, 0], { xs: [], ys: [320] }, { form: true })).toEqual({
+      ...{ x: 100, y: 200, width: 180, height: 120 },
+    });
+    expect(dragged(rect, 'top-left', [-98, 0], { xs: [0], ys: [] }, { form: true })).toEqual({
+      ...{ x: 0, y: 133.33, width: 220, height: 146.67 },
+    });
+  });
+
   it('has a handle at each side and corner, a line at its ends, and an image that was placed at its corners', () => {
     const box = (more: Partial<MapBox>): MapBox => ({
       ...{ name: 'b', carries: 'nothing', things: [] },

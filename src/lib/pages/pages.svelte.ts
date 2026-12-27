@@ -55,7 +55,8 @@ import type { Project } from '$lib/project/model/project.svelte';
 import { describeError } from '$lib/ui/toast.svelte';
 import { KEPT } from '$lib/ui/pages';
 import { pagesAsked } from './request';
-import type { Sides } from './sides';
+import { atLeft, facedBy, type Sides } from './sides';
+import type { Paper } from './snapping';
 
 /** So long after the last change the pages are made anew, in milliseconds, at the least and at the most. */
 export const AFTER = { least: 350, most: 2500 };
@@ -472,6 +473,19 @@ export class Pages {
   /** The same, where it is there already. */
   mapNow(page: number): PageMap | undefined {
     return this.#maps.get(page);
+  }
+
+  /** A page as what is dragged on it meets it. Of the page that faces it nothing is seen where they do not stand beside each other (`beside`). */
+  paper(page: number, beside: boolean): Paper | undefined {
+    const own = this.pages[page - 1];
+    const faces = own && facedBy(page, this.sides, this.pages.length);
+    if (!own || !faces) return own;
+    const { width, past } = this.pages[faces - 1];
+    const facing = {
+      left: !atLeft(page, this.sides),
+      ...(beside ? { width, past } : { width: 0 }),
+    };
+    return { ...own, facing };
   }
 
   /** The maps of pages asked for, those that are not there: over when they have come. */

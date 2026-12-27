@@ -23,7 +23,7 @@ async function draw(number: number) {
   };
   const pages = {
     ...{ key: 'left', pages: Array.from({ length: number }, () => ({ width: 400, height: 600 })) },
-    ...{ map: async () => map, mapNow: () => map },
+    ...{ map: async () => map, mapNow: () => map, paper: () => ({ width: 400, height: 600 }) },
   };
   const change = (does: () => void) => {
     project.checkpoint();
@@ -35,7 +35,7 @@ async function draw(number: number) {
   );
   drawing.picture = { hash: 'h1', name: 'owl.png', extension: 'png', width: 300, height: 150 };
   drawing.added = 'picture';
-  drawing.begin(number, { x: 60, y: 100 });
+  drawing.begin(number, { x: 60, y: 100 }, false);
   drawing.move({ x: 160, y: 120 }, 0);
   await drawing.end();
   return project;

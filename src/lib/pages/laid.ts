@@ -160,6 +160,45 @@ export function placeAt(laid: Laid, x: number, y: number): Place {
   };
 }
 
+type Point = { x: number; y: number };
+
+/** The page at a point of what is laid out; nothing beside all of them. */
+export function pageAt(laid: Laid, x: number, y: number): number | null {
+  if (!laid.rows.length) return null;
+  const { page } = placeAt(laid, x, y);
+  return awayFrom(laid, page, { x, y }) ? null : page;
+}
+
+/** How far a point is from a page, in pixels: nought on it. */
+function awayFrom(laid: Laid, page: number, { x, y }: Point): number {
+  const [left, top] = [laid.lefts[page - 1], laid.tops[page - 1]];
+  return Math.hypot(
+    x - within(x, left, left + laid.widths[page - 1]),
+    y - within(y, top, top + laid.heights[page - 1]),
+  );
+}
+
+/**
+ * The page that something is drawn on from one point to another: that where it was begun, or, begun beside the pages, the
+ * nearest that it goes over. One that it goes over by less than `least` pixels, having been begun at its edge, is not
+ * it, where it goes over another. Nothing where it goes over none.
+ */
+export function drawnOn(laid: Laid, from: Point, to: Point, least: number): number | null {
+  if (!laid.rows.length) return null;
+  const [left, right] = [Math.min(from.x, to.x), Math.max(from.x, to.x)];
+  const [top, foot] = [Math.min(from.y, to.y), Math.max(from.y, to.y)];
+  const over = seen(laid, top, foot).view.flatMap((page) => {
+    const [x, y] = [laid.lefts[page - 1], laid.tops[page - 1]];
+    const wide = Math.min(right, x + laid.widths[page - 1]) - Math.max(left, x);
+    const high = Math.min(foot, y + laid.heights[page - 1]) - Math.max(top, y);
+    if (wide < 0 || high < 0) return [];
+    const well = wide >= Math.min(least, right - left) && high >= Math.min(least, foot - top);
+    return { page, well, away: awayFrom(laid, page, from) };
+  });
+  const [it] = over.sort((a, b) => Number(b.well) - Number(a.well) || a.away - b.away);
+  return it?.page ?? null;
+}
+
 /** The point at which a place is laid out; of a page that is not there, the last. */
 export function pointOf(laid: Laid, place: Place): { x: number; y: number } {
   if (!laid.tops.length) return { x: 0, y: 0 };

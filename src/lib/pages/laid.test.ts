@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { PX_PER_PT } from '$lib/ui/zoom';
 import {
   AROUND,
+  drawnOn,
   followed,
   lay,
+  pageAt,
   pageInView,
   placeAt,
   pointOf,
@@ -127,6 +129,38 @@ describe('a place on a page', () => {
   it('is between two pages at the foot of the one before', () => {
     const laid = lay(pages(3), 1, false, 500);
     expect(placeAt(laid, 250, laid.tops[1] - 3)).toEqual({ page: 1, x: 0.5, y: 1 });
+    expect([pageAt(laid, 250, laid.tops[1] - 3), pageAt(laid, 250, laid.tops[1])]).toEqual([
+      null,
+      2,
+    ]);
+  });
+});
+
+describe('the page that is drawn on', () => {
+  const laid = lay(pages(5), 1, true, 1000);
+  const top = laid.tops[1];
+  const on = (x: number, y: number, x2: number, y2: number) =>
+    drawnOn(laid, { x, y }, { x: x2, y: y2 }, 6);
+
+  it('is that where it was begun, also over the spine', () => {
+    expect(on(200, top + 50, 200, top + 50)).toBe(2);
+    expect(on(200, top + 50, 800, top + 90)).toBe(2);
+    expect(on(800, top + 50, 200, top + 90)).toBe(3);
+  });
+
+  it('is, begun beside the pages, the nearest that it goes over', () => {
+    expect(on(80, top - 5, 90, top + 10)).toBeNull();
+    expect(on(80, top - 5, 300, top + 300)).toBe(2);
+    expect(on(80, top - 5, 950, top + 620)).toBe(2);
+    expect(on(910, top - 5, 850, top + 300)).toBe(3);
+    // Down from between two pages it is on the lower, though the upper is as near.
+    expect(on(200, top - 12, 300, top + 100)).toBe(2);
+  });
+
+  it('is not one that it only begins at the edge of', () => {
+    expect(on(499, top + 50, 700, top + 90)).toBe(3);
+    // A line that lies has no height.
+    expect(on(499, top + 50, 700, top + 50)).toBe(3);
   });
 });
 

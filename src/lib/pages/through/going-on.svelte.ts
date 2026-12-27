@@ -105,8 +105,8 @@ export class GoingOn extends Drawing {
   // ---- by the pointer ----
 
   /** A text never goes back: nothing is drawn on a page before. */
-  override begin(page: number, at: At) {
-    if (this.from && page >= this.from.page) super.begin(page, at);
+  override begin(page: number, at: At, beside: boolean) {
+    if (this.from && page >= this.from.page) super.begin(page, at, beside);
   }
 
   /** The pointer is let go of: the text goes on in what was drawn, or in the box that was pressed. A press on nothing leaves it asked for. */
