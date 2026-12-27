@@ -25,6 +25,7 @@
     onNotesProgress,
     type NotesLook,
   } from '$lib/api/notebook';
+  import { fitName } from '$lib/projects/changes/document-of';
   import { INBOX } from '$lib/projects/changes/inbox';
   import { showList, listUi } from '$lib/sides/list.svelte';
   import { t } from '$lib/i18n';
@@ -117,7 +118,7 @@
       // The folder they are made in: named after what was imported, as no folder of the Inbox is yet.
       const name = freeBoxName(
         projects.folders.filter((f) => f.parent === INBOX).map((f) => f.name),
-        found.name.trim() || t('notebook-import-kind', { kind: found.kind }),
+        fitName(found.name) || t('notebook-import-kind', { kind: found.kind }),
       );
       let folder: string | null = null;
       const made = await documentsOf(

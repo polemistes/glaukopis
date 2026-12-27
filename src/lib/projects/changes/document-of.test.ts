@@ -62,6 +62,8 @@ beforeEach(() => {
   homeUndo.undone = [];
   closedHere('new');
   api.projects.create.mockImplementation(async (name: string, folder: string | null) => {
+    // As the core does (`check_name`).
+    if ([...name].length > 200) throw new Error('the name is too long');
     asked.push({ name, folder });
     made = project(name);
     openHere('new', made);
@@ -99,6 +101,16 @@ describe('a document made of an element', () => {
     expect(asked[0].name).toBe('Sing, goddess, the wrath of Achilles son of Peleus, which…');
     expect(made.node(PROJECT)!.title).toBe(asked[0].name);
     expect(homeUndo.done).toHaveLength(0);
+  });
+
+  it('with a name too long for a document is named by its beginning, and has the whole as its title', async () => {
+    const from = project('Notes');
+    const title = '\u{1f989} owl '.repeat(50).trim();
+    const a = from.addChild(PROJECT, { title })!;
+    await documentOf(from, a, { quiet: true });
+    expect([...asked[0].name].length).toBeLessThanOrEqual(200);
+    expect(asked[0].name.endsWith('owl \u{1f989}…')).toBe(true);
+    expect(made.node(PROJECT)!.title).toBe(title);
   });
 
   it('moved, is taken out of where it stood, in a step that undo takes back', async () => {

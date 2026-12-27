@@ -6,8 +6,9 @@
  * becomes a document of its own: what is taken in from outside, an element
  * of a surface saved as a document, an element dropped on a folder.
  *
- * The document is named as the element is; one without a name by its first
- * words, and one without words as a document without a name is.
+ * The document is named as the element is, by the beginning of a name that
+ * is too long for a document; one without a name by its first words, and one
+ * without words as a document without a name is.
  */
 
 import { makeProject } from './changes';
@@ -69,6 +70,23 @@ export function firstWords(text: string, length = NAME_LENGTH): string {
   return `${(at > length / 2 ? cut.slice(0, at) : line.slice(0, length)).trimEnd()}…`;
 }
 
+/** The most signs the core lets the name of a document have (`NAME_LIMIT` in `projects.rs`). */
+const NAME_LIMIT = 200;
+
+/**
+ * A name that the core takes: what was written as a title, and not as a
+ * name, is cut where it is too long for one, as the core cuts the title of
+ * a document that is written (`fit_name`). The title itself is kept whole.
+ */
+export function fitName(title: string): string {
+  const signs = [...title.replace(/\s+/g, ' ').trim()];
+  if (signs.length <= NAME_LIMIT) return signs.join('');
+  return `${signs
+    .slice(0, NAME_LIMIT - 1)
+    .join('')
+    .trimEnd()}…`;
+}
+
 /** What a document made of the one element carried is called. */
 export function nameOfCarried(carried: Portable): string {
   const [element] = carried.elements;
@@ -89,7 +107,7 @@ export async function documentOf(from: Project, id: string, to: DocumentTo = {})
     throw new Error(t('project-send-no-element'));
   if (to.leave?.length) carried = { ...carried, elements: without(carried.elements, to.leave) };
   if (to.noLinks) carried = { ...carried, links: [] };
-  const name = nameOfCarried(carried) || t('project-untitled');
+  const name = fitName(nameOfCarried(carried)) || t('project-untitled');
   const folder = to.folder ?? null;
   const info =
     to.quiet || to.id
