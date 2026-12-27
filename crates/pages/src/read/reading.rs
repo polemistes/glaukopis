@@ -1300,7 +1300,7 @@ impl<'a> Reader<'a> {
                     over = self.over_in_text(m);
                 }
                 let mut overs = std::iter::successors(self.over_in_text(n), |&m| self.over_in_text(m));
-                let stands_in = overs.find(|&m| !beside(m)).is_some_and(|m| row[m].is.is_some());
+                let stands_in = overs.find(|&m| !beside(m) && !row[m].in_place).is_some_and(|m| row[m].is.is_some());
                 let lacking = sign.numbers() > 1 && stands_in && before.is_empty();
                 let own = counted.next(&is.id, within, counts && !lacking);
                 if shown && !lacking {

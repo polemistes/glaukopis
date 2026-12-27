@@ -37,6 +37,10 @@ pub struct Stretch<'a> {
     pub level: u8,
     /// How deep it stands in the tree.
     pub depth: u8,
+    /// It is the text of what stands in the place of a clone, the one over it, and no element beside what stands under it.
+    pub in_place: bool,
+    /// How many it stands under that are so, which are none among those that it is so deep in.
+    pub clones: u8,
     pub blocks: &'a [Block],
     /// It is made by the program, as a contents is, its own text after.
     pub makes: bool,
@@ -85,6 +89,11 @@ impl<'a> Stretch<'a> {
     /// It is an other part, a preface, a contents.
     pub fn is_other(&self) -> bool {
         self.is.as_ref().is_some_and(Is::is_other)
+    }
+
+    /// How deep it stands among the elements that there are for the reader.
+    pub fn deep(&self) -> u8 {
+        self.depth.saturating_sub(self.clones)
     }
 
     /// It may have a number: it has a name, though that is not printed, or is of a level or an other part.
@@ -161,8 +170,8 @@ pub fn in_order<'a>(doc: &'a Document, design: &Design) -> Vec<Stretch<'a>> {
 /// stands in, or what the writer set it as.
 fn settle(row: &mut [Stretch], design: &Design) {
     // Those that the next may stand under, the nearest last: how deep each
-    // stands, and the level of what stands right under it.
-    let mut open: Vec<(u8, usize)> = Vec::new();
+    // stands, the level of what stands right under it, and how many clones that is in.
+    let mut open: Vec<(u8, usize, u8)> = Vec::new();
     for stretch in row {
         while open.last().is_some_and(|over| over.0 >= stretch.depth) {
             open.pop();
@@ -171,11 +180,16 @@ fn settle(row: &mut [Stretch], design: &Design) {
         if stretch.depth == 0 && stretch.level == 0 {
             continue;
         }
-        let by_place = open.last().map_or(0, |over| over.1);
+        let (by_place, clones) = open.last().map_or((0, 0), |over| (over.1, over.2));
+        stretch.clones = clones;
+        if stretch.in_place {
+            open.push((stretch.depth, by_place, clones + 1));
+            continue;
+        }
         let (is, under) = is_at(stretch.as_, by_place, design);
         // The levels are those of the document's own text.
         stretch.is = is.filter(|is| !stretch.apart || is.is_other());
-        open.push((stretch.depth, under));
+        open.push((stretch.depth, under, clones));
     }
 }
 
@@ -213,7 +227,7 @@ pub(super) fn settle_levels(row: &mut [Stretch], design: &Design, heading: bool)
             open.pop();
         }
         let by_place = open.last().map_or(0, |over| over.1);
-        let (is, below) = is_at(stretch.as_, by_place, design);
+        let (is, below) = if stretch.in_place { (None, by_place) } else { is_at(stretch.as_, by_place, design) };
         open.push((stretch.depth, below));
         (stretch.is, stretch.level) = (is, stretch.level.saturating_sub(least) + 1);
         let shown = stretch.printed.or(design.part(stretch.names()).named).unwrap_or(true);
@@ -232,6 +246,8 @@ fn section(s: &Section) -> Stretch<'_> {
         is: None,
         level: s.level,
         depth: s.depth(),
+        in_place: s.in_place,
+        clones: 0,
         blocks: &s.blocks,
         makes: s.made.is_some(),
         made: s.made.as_ref(),

@@ -639,6 +639,10 @@ pub struct Section {
     /// it is not said, and the level is read for it.
     #[serde(skip_serializing_if = "is_nought")]
     pub depth: u8,
+    /// It is the text of an element that stands in the place of the one before it, a clone, and so no element beside what
+    /// stands under it: of no level, and what stands under it is of the level that it would be right under the clone.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub in_place: bool,
     /// Of a kind the core makes, deeper down than the parts: what is made
     /// here is about what this says. The section's heading is
     /// the name over what is made, its blocks its own text after it.

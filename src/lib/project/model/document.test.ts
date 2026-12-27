@@ -95,6 +95,13 @@ describe('an element as a document', () => {
     p.yNodes.get(clone)!.set('include', chapter);
 
     expect(outline(p, book)).toEqual(['1 Wrath', '2 — +text', '2 First section +text']);
+    // Its original is no element beside what stands under it, and is said to stand in its place.
+    const stands = leanDocument(p, book).sections.map((s) => [s.depth, s.inPlace ?? false]);
+    expect(stands).toEqual([
+      [1, false],
+      [2, true],
+      [3, false],
+    ]);
     // The original prints at its own place as well, where it is within the document.
     expect(outline(p, PROJECT)).toEqual([
       '1 The book',
@@ -118,9 +125,9 @@ describe('an element as a document', () => {
     const clone = p.addChild(book, { title: 'Wrath' })!;
     p.setInclude(clone, chapter);
     const said = (all: ExportSection[]) =>
-      all.map(({ level, heading, element }) => [
+      all.map(({ level, heading, element, inPlace }) => [
         level,
-        heading && inlineText(heading),
+        heading ? inlineText(heading) : inPlace ? 'in its place' : null,
         blocksText(p.blocksOf(element!)),
       ]);
 
@@ -139,7 +146,7 @@ describe('an element as a document', () => {
     const [part] = buildDocument(p, book).parts;
     expect([part.element, inlineText(part.title)]).toEqual([clone, 'Wrath']);
     expect(said(part.sections)).toEqual([
-      [1, null, 'It begins.'],
+      [1, 'in its place', 'It begins.'],
       [1, 'First section', 'Text.'],
       [1, 'In short', 'Wrath.'],
     ]);

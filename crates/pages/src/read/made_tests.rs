@@ -3,14 +3,14 @@ use serde_json::{Value, json};
 use super::design::{AuthorsIn, Design};
 use super::fields::Late;
 use super::reading::*;
-use super::reading_tests::{IN_PARTS, in_parts, read_in, tree};
+use super::reading_tests::{IN_PARTS, in_parts, printed, read_in, tree};
 use super::ready::{Ready, To};
 use crate::page_tests::made_of;
 use crate::set::flow_tests::{look_at, prose, small, with};
 use crate::tell::in_files::Byline;
 use glaukopis_document::fixtures::{captioned, cite, count, counted, loose, marked, para, reference, text};
 use glaukopis_document::{
-    About, Block, Cell as Written, Contributor, Document, Inline, Made, Role, Says, Table as Rows,
+    About, Block, Cell as Written, Contributor, Document, Inline, Made, Placed, Role, Says, Section, Table as Rows,
 };
 
 const STYLE: &str = "chicago-author-date";
@@ -114,6 +114,33 @@ fn a_contents_has_the_elements_with_their_numbers_and_leads_to_them() {
         assert_eq!((&field.of, field.range.end), (&Late::PageOf(ready.links[0].1.clone()), ready.text.len()));
         let last = ready.text.split(char::is_whitespace).rev().nth(1).unwrap();
         assert_eq!(&ready.text[ready.places.whole[0].clone()], format!("{last}\t00"));
+    }
+}
+
+/// The same document, where its first element is a clone: its text and what is under it are of another, which stands in its
+/// place (`project/model/document.ts`).
+fn with_a_clone(mut doc: Document) -> Document {
+    let under = doc.sections.iter().skip(1).take_while(|s| s.depth > 1).count();
+    doc.sections[1..=under].iter_mut().for_each(|s| s.depth += 1);
+    let blocks = std::mem::take(&mut doc.sections[0].blocks);
+    let of = Section { level: 2, depth: 2, blocks, element: Some("of".into()), in_place: true, ..Section::default() };
+    doc.sections.insert(1, of);
+    for placed in doc.order.iter_mut().flatten() {
+        if let Placed::Sections(_, to) = placed {
+            *to += 1;
+        }
+    }
+    doc
+}
+
+#[test]
+fn what_stands_in_the_place_of_a_clone_is_as_it_is_where_it_was_written() {
+    let written = "The contents : contents\nWrath\n  Ships\n    Oars\n  Men\nHills\n  Slopes";
+    let doc = tree(written, |n| vec![para(vec![text(&format!("Words {n}."))])]);
+    for more in [json!({}), json!({"levels": []}), json!({"parts": {"chapter": {"numbered": "nameless"}}})] {
+        let [own, clone] = [doc.clone(), with_a_clone(doc.clone())].map(|doc| read(&doc, &in_parts(more.clone())));
+        assert_eq!(lines(&clone, "The contents"), lines(&own, "The contents"));
+        assert_eq!(printed(&clone), printed(&own));
     }
 }
 

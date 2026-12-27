@@ -73,6 +73,8 @@ export interface Placed {
   root: boolean;
   /** The element the document is made of, whose name is the title. */
   top: boolean;
+  /** The original of a clone, which stands in the place of that: its text is no element beside what stands under it. */
+  inPlace?: boolean;
   /** The part of the catalogue it is set as, by its id; nothing where it is set as none of them. */
   kind?: string;
   /** The part of the document it is, or stands within: a direct child of the top, of a matter or cover kind. */
@@ -174,6 +176,7 @@ function walk(project: Project, id: string, visit: (placed: Placed) => void, box
         ...(clone ? { clone } : {}),
         root: isRoot,
         top: isRoot && isTop && !standsFor,
+        ...(isRoot && !isTop && standsFor ? { inPlace: true } : {}),
         ...(kind ? { kind } : {}),
         ...(part ? { part } : {}),
         ...(made ? { made } : {}),
@@ -435,6 +438,7 @@ function built(project: Project, id: string, read: Reading): ExportDocument {
             blocks,
             element: placed.id,
             ...(calls ? { given: calls } : {}),
+            ...(placed.inPlace ? { inPlace: true as const, depth: placed.depth } : {}),
             ...authors,
           },
           placed.depth,
@@ -547,6 +551,7 @@ export function leanDocument(
         ? { printed: section.printed }
         : {}),
       ...(section.depth ? { depth: section.depth } : {}),
+      ...(section.inPlace ? { inPlace: true as const } : {}),
       ...(section.made ? { made: section.made } : {}),
       ...(section.authors ? { authors: section.authors } : {}),
       stamp,
