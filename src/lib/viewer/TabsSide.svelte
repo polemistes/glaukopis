@@ -26,6 +26,7 @@
   import { sides } from '$lib/sides/sides.svelte';
   import Button from '$lib/ui/Button.svelte';
   import EmptyState from '$lib/ui/EmptyState.svelte';
+  import { takeIfNowhere } from '$lib/ui/focus-kept';
   import Spinner from '$lib/ui/Spinner.svelte';
   import { testHook } from '$lib/shell/testing';
   import { describeError, notifyError, notifyOk, toasts } from '$lib/ui/toast.svelte';
@@ -90,6 +91,11 @@
   const facts = $derived(file && viewed?.file === file ? viewed.facts : null);
 
   let view = $state<PdfView | ImageView>();
+  // Its keys are those of the file, as it is shown. It depends on the view alone.
+  $effect(() => {
+    if (view && untrack(() => active))
+      takeIfNowhere(pane?.querySelector<HTMLElement>('[data-viewer-pages], [data-viewer-image]'));
+  });
   /** The zoom as the bar shows it, in percent: what the view says it shows at. */
   const percent = $derived.by(() => {
     void tab?.zoom;

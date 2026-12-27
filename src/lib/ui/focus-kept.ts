@@ -17,6 +17,11 @@ const MOST = 40;
 const isThere = (el: HTMLElement) => el.isConnected && !el.matches(':disabled') && isSeen(el);
 const isNowhere = () => !document.activeElement || document.activeElement === document.body;
 
+/** What a side of the window comes to show has the keys, where nothing has them, as when what it was opened from is gone. */
+export function takeIfNowhere(el: HTMLElement | null | undefined) {
+  if (isNowhere()) el?.focus({ preventScroll: true });
+}
+
 /** Gives the focus to what had it last and is still there, within the same as what `lost` it, else to the first there. */
 export function giveBack(lost: HTMLElement | null = null) {
   const within = (had.find((one) => one.el === lost) ?? had[had.length - 1])?.within;

@@ -34,7 +34,7 @@
    * it touches; the keys are `keys.ts`'s. Nothing is shown beside the
    * surface: the card is where a thing is read.
    */
-  import { onDestroy, untrack } from 'svelte';
+  import { onDestroy, onMount, untrack } from 'svelte';
   import { t } from '$lib/i18n';
   import { markUnlisted } from '$lib/projects/elsewhere';
   import { PROJECT } from '$lib/project/model/types';
@@ -63,6 +63,7 @@
     type DragPayload,
     type DropEvent,
   } from '$lib/ui/drag.svelte';
+  import { takeIfNowhere } from '$lib/ui/focus-kept';
   import { openContextMenu, openMenu } from '$lib/ui/menu.svelte';
   import { followPointer, PanZoom } from '$lib/ui/pan-zoom.svelte';
   import { comesTo } from '$lib/ui/rows';
@@ -102,6 +103,7 @@
   $effect(() => markUnlisted(project));
 
   let viewport = $state<HTMLDivElement>();
+  onMount(() => takeIfNowhere(viewport));
   const pan = new PanZoom({
     viewport: () => viewport,
     camera: () => cameras.get(project),
