@@ -5,7 +5,7 @@ import { readBlocks } from '$lib/org/read';
 import { writeBlocks } from '$lib/org/write';
 import { blocksHtml } from '$lib/figures/html';
 import { paragraph } from '$lib/project/model/text';
-import { HARD_SPACE, insertHardSpace } from './hard-space';
+import { HARD_SPACE, insertHardSpace } from './spaces';
 import { bodyPlugins } from './plugins';
 import { bodySchema } from '$lib/project/model/schema';
 

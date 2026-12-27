@@ -78,7 +78,7 @@ import { toggleGround } from './ground';
 import { LAYOUT_NUMBERS, stretchNumbersPlugin } from './numbers';
 import { acrossParallel, backOutOfParallel } from './parallel';
 import { refMarkKey } from './refmarks';
-import { hardSpaces, insertHardSpace } from './hard-space';
+import { hardSpaces, insertHardSpace } from './spaces';
 import type { EditorHooks, KeyAction } from './base/ui.svelte';
 
 /**
@@ -514,7 +514,7 @@ export function bodyPlugins(schema: Schema, hooks: EditorHooks): Plugin[] {
       kindBegins: (kind) => hooks.kindBegins?.(kind) ?? [],
       own,
     }),
-    // The rings of the hard spaces: see `hard-space.ts`.
+    // The rings of the hard spaces: see `spaces.ts`.
     hardSpaces(),
     // The marks of lines kept at the start of their lines: see `base/keys.ts`.
     lineMarks(),

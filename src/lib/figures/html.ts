@@ -98,7 +98,7 @@ function inlines(list: Inline[], notes: Notes): string {
     }
     switch (i.kind) {
       case 'text': {
-        // A hard space is ringed as the editor rings it, for the marks of whitespace (`editor/hard-space.ts`).
+        // A hard space is ringed as the editor rings it, for the marks of whitespace (`editor/spaces.ts`).
         const html = escape(i.text).replace(/\u00a0/g, HARD_SPACE_HTML);
         out += marked(html, i.marks);
         break;
