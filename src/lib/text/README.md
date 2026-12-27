@@ -7,7 +7,7 @@ The element in view and all under it, one text under another, each written in it
 | File | What it does |
 | --- | --- |
 | `layout.ts` | Which elements are shown, how deep, and where one that is dragged may go |
-| `heading.ts`, `holds.ts` | A paragraph made an element, and why it cannot be |
+| `heading.ts`, `holds.ts` | A paragraph made an element, what one is made of where the cursor is, and why it cannot be |
 | `place.ts` | The place kept when the text becomes wider or narrower, and one that is held while what is around it is laid out |
 
 Several elements are selected in the outline as in the diagram, with its menu and keys

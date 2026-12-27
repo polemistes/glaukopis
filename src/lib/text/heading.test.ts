@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Fragment, Node } from 'prosemirror-model';
 import { AllSelection, EditorState, NodeSelection, TextSelection } from 'prosemirror-state';
 import { bodySchema, titleSchema } from '$lib/project/model/schema';
-import { headingAt, headingOfSelection, nameDoc } from './heading';
+import { headingAt, headingOfSelection, madeOf, nameDoc } from './heading';
 
 const s = bodySchema;
 const p = (...content: (Node | string)[]) =>
@@ -642,5 +642,23 @@ describe('what of a selection is read', () => {
     expect(h.name.size).toBe(0);
     expect(h.cutFrom).toBe(0);
     expect(h.body.eq(d.content)).toBe(true);
+  });
+});
+
+describe('what Alt+Enter makes an element of', () => {
+  const made = (d: Node, from: number, to = from) => madeOf(d, TextSelection.create(d, from, to));
+
+  it('is the paragraph, wherever the cursor is in it, or the words that are selected', () => {
+    const d = doc(p('Sing of the wrath.'), p('The end.'));
+    expect(made(d, 1)).toBe('paragraph');
+    expect(made(d, at(d, 'wrath.', true))).toBe('paragraph');
+    expect(made(d, at(d, 'the wrath'), at(d, 'the wrath', true))).toBe('selection');
+  });
+
+  it('is nothing in an empty paragraph or line, nor in what stands as one block', () => {
+    const d = doc(p('Before.', br()), p(), sides());
+    expect(made(d, at(d, 'Before.', true) + 1)).toBe('nothing');
+    expect(made(d, d.child(0).nodeSize + 1)).toBe('nothing');
+    expect(made(d, at(d, 'Left.'))).toBe('nothing');
   });
 });

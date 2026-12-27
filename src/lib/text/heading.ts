@@ -161,6 +161,32 @@ function wordsAndWhatElse(line: Fragment): { words: Fragment; holds: string[] } 
 }
 
 /**
+ * Where the name is within its paragraph, with the line breaks of that: with a
+ * cursor, its line; with a selection, what is selected, to the first line break
+ * within it. Nothing where the cursor is in no paragraph of the text itself.
+ */
+function nameWithin(
+  doc: Node,
+  from: number,
+  to: number,
+): { first: number; last: number; breaks: number[] } | null {
+  const start = beginning(doc, from, to);
+  const end = Math.max(to, start);
+  const $from = doc.resolve(start);
+  if ($from.parent.type.name !== 'paragraph' || $from.depth !== 1) return null;
+  const { content } = $from.parent;
+  const breaks = breaksOf(content);
+  const cursor = start - $from.start();
+  if (end === start) {
+    const first = (breaks.filter((b) => b < cursor).pop() ?? -1) + 1;
+    return { first, last: breaks.find((b) => b >= cursor) ?? content.size, breaks };
+  }
+  const selectedTo = end > $from.end() ? content.size : end - $from.start();
+  const last = Math.min(selectedTo, breaks.find((b) => b >= cursor) ?? content.size);
+  return { first: cursor, last, breaks };
+}
+
+/**
  * A text parted for a new element, by the cursor at `from` or by the
  * selection from `from` to `to`. With a cursor, the line it is in is the
  * name, the whole paragraph where it has no line breaks; with a selection,
@@ -173,12 +199,11 @@ function wordsAndWhatElse(line: Fragment): { words: Fragment; holds: string[] } 
  * empty, and what follows the block is the body.
  */
 export function headingAt(doc: Node, from: number, to: number = from): Heading {
-  const start = beginning(doc, from, to);
-  const end = Math.max(to, start);
-  const $from = doc.resolve(start);
+  const $from = doc.resolve(beginning(doc, from, to));
   const block = $from.parent;
-  if (block.type.name !== 'paragraph' || $from.depth !== 1) {
-    const after = $from.depth === 0 ? start : $from.after(1);
+  const within = nameWithin(doc, from, to);
+  if (!within) {
+    const after = $from.depth === 0 ? $from.pos : $from.after(1);
     return {
       name: Fragment.empty,
       body: doc.content.cut(after),
@@ -187,19 +212,7 @@ export function headingAt(doc: Node, from: number, to: number = from): Heading {
     };
   }
   const content = block.content;
-  const breaks = breaksOf(content);
-  // Where the name is within the paragraph: with a cursor, its line; with a
-  // selection, what is selected, to the first line break within it.
-  const cursor = start - $from.start();
-  let first = cursor;
-  let last: number;
-  if (end === start) {
-    first = (breaks.filter((b) => b < cursor).pop() ?? -1) + 1;
-    last = breaks.find((b) => b >= cursor) ?? content.size;
-  } else {
-    const selectedTo = end > $from.end() ? content.size : end - $from.start();
-    last = Math.min(selectedTo, breaks.find((b) => b >= first) ?? content.size);
-  }
+  const { first, last, breaks } = within;
   // Where the name's line ends at a line break, that break is not kept.
   const endsAtBreak = breaks.includes(last);
   const head = content.cut(0, first);
@@ -224,6 +237,20 @@ export function headingAt(doc: Node, from: number, to: number = from): Heading {
 /** Whether words are selected: a selection of text that is not empty, not a picture, the cells of a table or everything at once. */
 export function selectsWords(selection: Selection): boolean {
   return selection instanceof TextSelection && !selection.empty;
+}
+
+/**
+ * What a new element is made of here: of the words that are selected, of the paragraph (its line) that the cursor is
+ * in, or, where there are no words, of nothing. It looks at that paragraph alone, since it is asked while one writes.
+ */
+export function madeOf(doc: Node, selection: Selection): 'selection' | 'paragraph' | 'nothing' {
+  const selects = selectsWords(selection);
+  const within = nameWithin(doc, selection.from, selects ? selection.to : selection.from);
+  if (!within) return 'nothing';
+  const block = doc.resolve(beginning(doc, selection.from, selection.to)).parent;
+  const { words, holds } = wordsAndWhatElse(block.content.cut(within.first, within.last));
+  if (!words.size && !holds.length) return 'nothing';
+  return selects ? 'selection' : 'paragraph';
 }
 
 /**

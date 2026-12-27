@@ -70,7 +70,7 @@
   import { isAncestor } from '$lib/project/model/tree';
   import { pieces } from '$lib/ui/pieces';
   import type { Folding } from '$lib/opened/folding.svelte';
-  import { headingOfSelection, nameDoc, selectsWords } from './heading';
+  import { headingOfSelection, madeOf, nameDoc, selectsWords } from './heading';
   import { heldMessage } from './holds';
   import {
     bracketsOf,
@@ -343,9 +343,15 @@
     return () => clearTimeout(timer);
   });
 
+  // What Alt+Enter makes an element of, where the cursor is.
+  const makes = $derived.by(() => {
+    const at = editorUi.selection;
+    if (at?.kind !== 'body' || !column?.contains(at.view.dom)) return 'nothing';
+    return madeOf(at.view.state.doc, at.view.state.selection);
+  });
   // What is said under the text besides the count, with the keys shown as keys.
   const keysHint = $derived(
-    pieces((m) => t('text-keys', m), {
+    pieces((m) => t(makes === 'nothing' ? 'text-keys' : `text-keys-${makes}`, m), {
       alt: keyLabel('Alt'),
       shift: keyLabel('Shift'),
       enter: keyLabel('Enter'),

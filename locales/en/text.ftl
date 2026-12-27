@@ -44,6 +44,9 @@ text-notes = { $count ->
 }
 # The keys are shown as keys, where the variables stand.
 text-keys = { $alt }+{ $enter } new element · { $alt }+{ $shift }+{ $enter } one under it · { $at } cite
+# The same while the cursor is in a paragraph with words, and while words are selected: these are made the element.
+text-keys-paragraph = { $alt }+{ $enter } make the paragraph an element · { $alt }+{ $shift }+{ $enter } one under it · { $at } cite
+text-keys-selection = { $alt }+{ $enter } make the selection an element · { $alt }+{ $shift }+{ $enter } one under it · { $at } cite
 
 ## Fewer words, stage 2 (agent "chrome")
 

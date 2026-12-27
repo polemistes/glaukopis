@@ -80,14 +80,22 @@ describe('the words of a diagram', () => {
 describe('the words of a text', () => {
   it('count what is under the text', () => {
     expect(t('text-notes', { count: 2 })).toBe('2 notes');
-    const keys = pieces((m) => t('text-keys', m), {
-      alt: 'Alt',
-      shift: 'Shift',
-      enter: 'Enter',
-      at: '@',
-    });
-    expect(keys.map((p) => (p.name ? `[${p.text}]` : p.text)).join('')).toBe(
-      '[Alt]+[Enter] new element · [Alt]+[Shift]+[Enter] one under it · [@] cite',
+    const keys = (said: string) =>
+      pieces((m) => t(said, m), {
+        alt: 'Alt',
+        shift: 'Shift',
+        enter: 'Enter',
+        at: '@',
+      })
+        .map((p) => (p.name ? `[${p.text}]` : p.text))
+        .join('');
+    const more = '[Alt]+[Shift]+[Enter] one under it · [@] cite';
+    expect(keys('text-keys')).toBe(`[Alt]+[Enter] new element · ${more}`);
+    expect(keys('text-keys-paragraph')).toBe(
+      `[Alt]+[Enter] make the paragraph an element · ${more}`,
+    );
+    expect(keys('text-keys-selection')).toBe(
+      `[Alt]+[Enter] make the selection an element · ${more}`,
     );
   });
 });

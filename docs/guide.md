@@ -528,7 +528,9 @@ cursor is in the name of a new element, wherever in the paragraph the cursor
 is, at its end too: the paragraphs below it, to the end of the text, become
 the new element's text, and the paragraphs above stay where they were. The
 paragraph itself goes from the old text, and the cursor is at the end of the
-new name. A name holds italics, small capitals, raised and lowered text and
+new name. The foot of the text says what the keys make where the cursor is:
+**make the paragraph an element**, or **new element** where there are no words.
+A name holds italics, small capitals, raised and lowered text and
 nothing else: any other mark on the words, bold for one, is left off, and
 the words are kept. **Where the paragraph has line breaks**, only the line
 the cursor is in becomes the name: the lines before it stay in the element,
