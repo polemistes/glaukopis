@@ -1483,7 +1483,7 @@ pub fn export_until(
             write_atomic(&css, web::book_styles(f).as_bytes())?;
             args.push("--css".into());
             args.push(css.display().to_string());
-            args.push("--epub-chapter-level=1".into());
+            args.push("--split-level=1".into());
             args.push("--epub-title-page=false".into());
             // The cover: the first picture of the cover part, where the
             // document has one and the store has the picture.

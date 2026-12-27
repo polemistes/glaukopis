@@ -265,7 +265,8 @@ fn page(s: &Setup, r: &Request) -> String {
 /// The style sheet of a book, and all that is written in it.
 fn book(s: &Setup, r: &Request) -> (String, String) {
     let epub = s.work.join("book.epub");
-    export(&s.ctx(), r, Target::Epub, &epub, &ExportOptions::default()).unwrap();
+    let e = export(&s.ctx(), r, Target::Epub, &epub, &ExportOptions::default()).unwrap();
+    assert!(e.warnings.is_empty(), "nothing that Pandoc says to those who call it: {:?}", e.warnings);
     let archive = zip::ZipArchive::new(fs::File::open(&epub).unwrap()).unwrap();
     let mut names: Vec<String> = archive.file_names().map(str::to_owned).collect();
     names.sort();
