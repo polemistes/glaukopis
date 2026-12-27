@@ -970,6 +970,13 @@ impl<'a> Reader<'a> {
         under
     }
 
+    /// The same with what was said by hand of the paragraph at a place laid over it, by which its sign is known.
+    fn under_by_hand(&mut self, stands: Stands, place: &Place) -> Rc<Under> {
+        let under = self.under(stands);
+        let by_hand = self.adjusting.whole(On::Paragraph, place);
+        if by_hand.is_empty() { under } else { self.laid(&under, &by_hand) }
+    }
+
     /// What is read now is the same on every page that has its box.
     fn is_same(&self) -> bool {
         matches!(self.lane, Lane::Box(n) if self.out.carried[n].same)
@@ -1843,7 +1850,7 @@ impl<'a> Reader<'a> {
         let style = style.unwrap_or_else(|| self.style_of_kind(kinds::renamed(name), *done));
         let depth = depth.unwrap_or(*indent + 1);
         let stands = Stands { style: &style, depth, steps: *indent, point, after: &after };
-        let look = self.under(stands).look.clone();
+        let look = self.under_by_hand(stands, &place).look.clone();
         let sign = (listed || content.is_empty()).then(|| {
             let sign = Sign::read(&look.sign, self.language);
             match number.filter(|_| look.numbered) {
@@ -2868,7 +2875,7 @@ impl<'a> Reader<'a> {
         if at_end {
             self.ending.push(Ending { note: n, counted: self.counted });
         }
-        let of = self.under(Stands::of(style));
+        let of = self.under_by_hand(Stands::of(style), &place);
         self.box_ = given;
         let written = Sign::read(&of.look.sign, self.language);
         let written = if by_page {

@@ -7,10 +7,11 @@ use serde_json::{Value, json};
 
 use super::adjusting::{AskedIn, Nearer};
 use super::design::Design;
-use super::reading::{Place, Step};
+use super::reading::{Place, Step, What};
 use super::reading_tests::{of, read_whole, section, shows, with_number};
 use crate::page_tests::nothing_is_lost;
 use crate::set::book::Book;
+use crate::set::feet_tests::note;
 use crate::set::figure_tests::shot;
 use crate::set::flow_tests::{prose, say, small, with};
 use crate::set::source::{Kind, Spot};
@@ -18,7 +19,7 @@ use crate::set::table_tests::table;
 use crate::tell::everything::{AskedOf, everything};
 use crate::tell::map::{Asked, LookTold, MapBox, MapLine, MapThing, PageMap, look, map};
 use crate::tell::told::told;
-use glaukopis_document::fixtures::{marked, para, text};
+use glaukopis_document::fixtures::{kind, marked, para, text};
 use glaukopis_document::kinds::{Family, OwnKind};
 use glaukopis_document::{Block, Document, Inline, Section, Stand};
 
@@ -761,4 +762,38 @@ fn a_name_begins_as_its_level_or_it_alone_says_also_in_a_new_column() {
         assert_eq!(begins(json!({(of): {"begins": "page"}})), (2, false, "page".into()), "{of}");
     }
     assert_eq!(begins(json!({"#b": {"begins": "column"}})), (1, true, "column".into()));
+}
+
+#[test]
+fn a_point_of_a_list_and_a_note_have_the_sign_that_was_said_of_them_alone() {
+    let point = |name: &str| kind(name, vec![text("one")]);
+    let noted = para(vec![text("one"), note(3, 1), text(" two"), note(3, 2)]);
+    let doc = of(vec![point("item"), point("item"), point("numbered"), point("numbered"), noted]);
+    // The signs of the four points, and what the text with the two notes reads.
+    let signs = |all: Value| {
+        let read = made(&doc, &small(280.0, 300.0, json!({})), &adjusted(all)).flow.read;
+        let of = |what: &What| match what {
+            What::Text(text) => {
+                let sign = text.sign.as_ref().map(|sign| sign.text.to_string() + "|").unwrap_or_default();
+                sign + &text.ready.text
+            }
+            _ => String::new(),
+        };
+        let notes = read.notes.iter().map(|note| note.text.as_ref().unwrap().ready.text.chars().next().unwrap());
+        (
+            read.items.iter().map(|item| of(&item.what).replace('\u{a0}', "|")).collect::<Vec<_>>().join(" "),
+            notes.collect::<String>(),
+        )
+    };
+    let said = |steps: Value, sign: &str| {
+        let at = json!({"steps": steps, "at": 0});
+        json!({"id": sign, "element": "e1", "on": "paragraph", "from": at, "to": at, "said": {"sign": sign}})
+    };
+    assert_eq!(signs(json!([])), ("First •|one •|one 1.|one 2.|one one1 two2".into(), "12".into()));
+    let of_them = json!([
+        said(json!([{"block": 1}]), "–"),
+        said(json!([{"block": 3}]), "b)"),
+        said(json!([{"block": 4}, {"note": 3}]), "a"),
+    ]);
+    assert_eq!(signs(of_them), ("First •|one –|one 1.|one b)|one onea two2".into(), "a2".into()));
 }
