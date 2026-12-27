@@ -192,7 +192,8 @@ export function pathsOfBox(path: string): { both: string; left: string } {
  * What some settings of a box are said by, each by its path, from the path of the box on a page (`MapBox.path`): at the
  * left of the spine only where that very thing is said there, by the design or by one that it is based on, and else for
  * both sides. Of a page laid by hand (`alone`), which stands at one side at a time, they are said for both, so that they
- * hold wherever it comes to stand; and at the left as well where what is said there would hold instead.
+ * hold wherever it comes to stand; and at the left as well where what is said there would hold instead. `pages` is what is
+ * said of all designs (`pagesSaid`), where several boxes are asked about.
  */
 export function settingsSaid(
   project: Project,
@@ -200,12 +201,15 @@ export function settingsSaid(
   path: string,
   said: Readonly<Said>,
   alone = false,
+  pages?: Said,
 ): Record<string, unknown> {
   const { both, left } = pathsOfBox(path);
   const steps = both.split('/').map(fromStep);
   const isLeft = path === left;
   const sides =
-    isLeft || alone ? sidesOf(pagesSaid(project, at), steps[1], steps[steps.length - 1]) : null;
+    isLeft || alone
+      ? sidesOf(pages ?? pagesSaid(project, at), steps[1], steps[steps.length - 1])
+      : null;
   const atLeft = sides?.left ?? {};
   // One that only the pages at the left have is said nowhere else.
   const isLeftOnly = !!sides && !sides.both && !!Object.keys(atLeft).length;

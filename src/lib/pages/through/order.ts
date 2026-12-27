@@ -11,6 +11,7 @@
 import type { MapBox, PageMap } from '$lib/api/pages';
 import { sayDesignIn } from '$lib/document/designs';
 import type { Project } from '$lib/project/model/project.svelte';
+import { pagesSaid } from '../boxes/in-design';
 import { drawnBy, sayOfDrawn, type Rect } from '../drawn-boxes';
 import { keptOf, saidForAll, type Kept } from './all-boxes';
 
@@ -119,13 +120,14 @@ export function sayOrder(
   order: ReadonlyMap<string, number> | null,
 ) {
   const design: Record<string, unknown> = {};
+  const pages = pagesSaid(project, at);
   for (const box of boxes) {
     const number = order?.get(boxKey(box));
     if (order && number === undefined) continue;
     if (box.drawn) {
       const drawn = drawnBy(project, box.name);
       if (drawn) sayOfDrawn(project, at, drawn, { textOrder: number });
-    } else Object.assign(design, saidForAll(project, at, box, { textOrder: number }));
+    } else Object.assign(design, saidForAll(project, at, box, { textOrder: number }, pages));
   }
   if (Object.keys(design).length) sayDesignIn(project, at, design);
 }

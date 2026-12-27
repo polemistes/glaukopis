@@ -60,7 +60,8 @@ export const saidForAll = (
   at: string,
   box: Kept,
   said: Readonly<Record<string, unknown>>,
-) => (box.path ? settingsSaid(project, at, pathFor(box.path, box.design), said) : {});
+  pages?: Record<string, unknown>,
+) => (box.path ? settingsSaid(project, at, pathFor(box.path, box.design), said, false, pages) : {});
 
 /** What is said of some settings of one box where it is kept, by their names. */
 export function saidOf(
@@ -69,14 +70,19 @@ export function saidOf(
   box: Kept,
   names: readonly string[],
 ): Record<string, unknown> {
+  const all = designSaidIn(project, at);
+  const byPath = saidForAll(
+    project,
+    at,
+    box,
+    Object.fromEntries(names.map((name) => [name, name])),
+  );
   const said: Record<string, unknown> = box.drawn
     ? (drawnBy(project, box.name)?.said ?? {})
     : Object.fromEntries(
-        names.flatMap((name) => {
-          const all = designSaidIn(project, at);
-          const [path] = Object.keys(saidForAll(project, at, box, { [name]: null }));
-          return path && path in all ? [[name, all[path]]] : [];
-        }),
+        Object.entries(byPath).flatMap(([path, name]) =>
+          path in all ? [[name, all[path]]] : [],
+        ) as [string, unknown][],
       );
   return Object.fromEntries(names.flatMap((name) => (name in said ? [[name, said[name]]] : [])));
 }
@@ -93,7 +99,7 @@ export function sayOfAll(
 ) {
   const design: Record<string, unknown> = {};
   // The same box of a design may stand on several pages: it is said once.
-  for (const box of boxes) {
+  for (const box of eachOnce(boxes)) {
     if (box.drawn) {
       const drawn = drawnBy(project, box.name);
       if (drawn) sayOfDrawn(project, at, drawn, said);
