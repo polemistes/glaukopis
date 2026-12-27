@@ -195,10 +195,13 @@ fn things(frame: &Frame, by: Transform, cut: [f64; 4], out: &mut Vec<Found>) {
                 let (top, foot) = (room.min.y.min(room.max.y), room.min.y.max(room.max.y));
                 let from = Point::new(room.min.x, top);
                 let size = Size::new(room.max.x - room.min.x, foot - top);
-                if !size.x.to_pt().is_finite() || !size.y.to_pt().is_finite() || !prints(&text.fill) {
+                if !size.x.to_pt().is_finite() || !size.y.to_pt().is_finite() || !is_seen(&text.fill) {
                     continue;
                 }
-                if let Some(sides) = within(cut, around(by, from, size)) {
+                let Some(sides) = within(cut, around(by, from, size)) else { continue };
+                // White words are seen where they stand on something that prints.
+                let is_on = |of: &Found| !of.words && within(of.sides, sides).is_some();
+                if prints(&text.fill) || out.iter().any(is_on) {
                     out.push(Found { sides, picture: None, words: true });
                 }
             }
@@ -239,6 +242,11 @@ fn prints(paint: &Paint) -> bool {
         Paint::Gradient(gradient) => gradient.stops().iter().any(|stop| inks(&stop.color)),
         Paint::Tiling(_) => true,
     }
+}
+
+/// Anything of a paint is there, though it be white.
+fn is_seen(paint: &Paint) -> bool {
+    !matches!(paint, Paint::Solid(colour) if colour::printed_as(colour).0.alpha().is_some_and(|alpha| alpha <= 0.0))
 }
 
 /// A colour is ink unless it is white or seen through wholly. A special ink

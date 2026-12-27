@@ -359,6 +359,16 @@ fn words_near_where_the_page_is_cut_are_said_and_words_well_within_it_are_not() 
         [vec![Side::Top], vec![Side::Right], vec![Side::Left]],
         "{lacks:?}"
     );
+    // White words are cut off as others are, where they stand on something that is printed.
+    for (ground_of, sides) in [(Some("#102030"), vec![vec![Side::Top]]), (None, vec![])] {
+        let mut boxes =
+            json!({"top": words("top", json!({"top": 2, "inner": 100, "order": 2, "style": {"colour": "#ffffff"}}))});
+        if let Some(colour) = ground_of {
+            boxes["ground"] = ground(colour, json!({"top": -9, "foot": -9, "inner": -9, "outer": -9}));
+        }
+        let near = words_near(&of(&self::book(vec![para(vec![text("A page.")])], &pages(9.0, true, boxes), None)), 1);
+        assert_eq!(near.into_iter().map(|(sides, _)| sides).collect::<Vec<_>>(), sides, "on {ground_of:?}");
+    }
     // Where the words stand, which a lack leads to.
     let [top, right] = [near[0].1, near[1].1];
     assert!(top[1] >= 2.0 && top[1] < SAFE && top[0] > 100.0 && top[0] < 400.0, "{top:?}");
