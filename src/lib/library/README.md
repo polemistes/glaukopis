@@ -20,6 +20,7 @@ What a reference is, and how it is brought in, is `references/`. The view of the
 | `SourceDialog.svelte` | A reference written as BibLaTeX |
 | `ReferenceForm.svelte`, `NamesField.svelte`, `Lookup.svelte`, `filling.ts` | A reference written, or filled from a lookup without writing over what the writer wrote meanwhile |
 | `ImportDialog.svelte`, `PasteDialog.svelte`, `ZoteroDialog.svelte`, `DuplicatesDialog.svelte` | Brought in, and found twice |
+| `sentence-case.ts` | An English title put into small letters |
 | `MapDialog.svelte`, `map.ts` | The references made a tree of elements |
 | `citing.svelte.ts` | Where the works are cited, and those documents given the work as it is before it is deleted |
 

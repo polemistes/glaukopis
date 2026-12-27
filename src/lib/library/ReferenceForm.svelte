@@ -1,5 +1,6 @@
 <script lang="ts">
   import { tick, untrack } from 'svelte';
+  import CaseSensitive from '@lucide/svelte/icons/case-sensitive';
   import Plus from '@lucide/svelte/icons/plus';
   import X from '@lucide/svelte/icons/x';
   import type { Draft } from '$lib/api/library';
@@ -7,7 +8,9 @@
   import { grow } from '$lib/ui/grow';
   import { openMenu, type MenuItem } from '$lib/ui/menu.svelte';
   import Select from '$lib/ui/Select.svelte';
+  import { tooltip } from '$lib/ui/tooltip';
   import NamesField from './NamesField.svelte';
+  import { sentenceCase } from './sentence-case';
   import {
     fieldDef,
     fieldGroupLabel,
@@ -108,6 +111,28 @@
     onchange();
   }
 
+  /** The titles that a reference style may want in small letters: of the work, of the book and of the series. */
+  const SENTENCED = new Set([
+    'title',
+    'subtitle',
+    'booktitle',
+    'booksubtitle',
+    'maintitle',
+    'mainsubtitle',
+    'series',
+  ]);
+
+  /** Written as one would write it, so that the key that undoes what is written in the field undoes it. */
+  function toSentence(name: string) {
+    const field = root?.querySelector<HTMLTextAreaElement>(`[data-field="${name}"] textarea`);
+    if (!field) return;
+    const said = sentenceCase(field.value);
+    field.focus();
+    if (said === field.value) return;
+    field.select();
+    if (!document.execCommand?.('insertText', false, said)) setField(name, said);
+  }
+
   function removeField(name: string) {
     delete draft.fields[name];
     delete draft.names[name];
@@ -184,7 +209,7 @@
   {@const id = `${uid}-${name}`}
   <div class="field" data-field={name} class:long={def.kind === 'longtext'}>
     <label for={id} title={def.hint}>{def.label}</label>
-    <div class="control">
+    <div class="control" class:with-button={SENTENCED.has(name)}>
       {#if def.kind === 'names'}
         <NamesField
           {id}
@@ -231,6 +256,18 @@
           onkeydown={(e) => {
             if (e.key === 'Enter') e.preventDefault();
           }}></textarea>
+        {#if SENTENCED.has(name) && draft.fields[name]?.trim()}
+          <button
+            type="button"
+            class="sentence"
+            aria-label={t('library-form-sentence')}
+            use:tooltip={t('library-form-sentence')}
+            onclick={() => toSentence(name)}
+            data-sentence={name}
+          >
+            <CaseSensitive size={15} />
+          </button>
+        {/if}
       {:else}
         {@const problem = def.kind === 'date' ? dateProblem(draft.fields[name] ?? '') : null}
         <input
@@ -409,6 +446,30 @@
     padding: 2px 7px 4px;
     font-size: var(--text-xs);
     color: var(--danger);
+  }
+  .with-button {
+    display: flex;
+    align-items: flex-start;
+    gap: 2px;
+  }
+  .sentence {
+    display: inline-flex;
+    flex: none;
+    margin-top: 4px;
+    padding: 2px 3px;
+    border: none;
+    border-radius: var(--radius-s);
+    background: transparent;
+    color: var(--ink-4);
+    cursor: pointer;
+  }
+  .sentence:hover {
+    background: var(--paper-hover);
+    color: var(--ink);
+  }
+  .sentence:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: -2px;
   }
   .remove {
     position: absolute;

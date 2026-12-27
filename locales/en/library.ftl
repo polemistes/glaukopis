@@ -11,6 +11,8 @@ library-form-citation-key = Citation key
 library-form-key-made = made from author and year
 library-form-date-problem = Write a date as 1979, 1979-05 or 1979-05-12; a range as 1979/1985.
 library-form-remove-field = Remove { $field }
+# A button at a title: it is written in small letters but for its first word.
+library-form-sentence = Sentence case
 
 ## The people of a reference, with the name of their field: “Author: family name”.
 
@@ -420,9 +422,9 @@ library-zotero-title = Import from Zotero
 # The file is the database of Zotero, zotero.sqlite, shown as code.
 library-zotero-not-found = No Zotero was found on this computer in the places where it usually keeps its data. If it keeps it elsewhere, show where: the folder that holds { $file }.
 library-zotero-lead = What is imported is copied here, with its files. Zotero is only read, and nothing of it is changed; it may be running meanwhile.
+library-zotero-look = Look for Zotero on this computer
 library-zotero-choose = The data directory of Zotero
 library-zotero-none-there = There is no Zotero there.
-library-zotero-look = Look for Zotero on this computer
 library-zotero-unread = Zotero could not be read.
 # Looking in the places where Zotero usually keeps its data failed; the reason is shown under it.
 library-zotero-find-failed = The places where Zotero usually keeps its data could not be looked through. If you know where it keeps it, show where.
