@@ -96,9 +96,20 @@
 
   /** The first card inside that the card shows, and where it stood: it stays where it is when heights above it are measured. */
   let held: { id: string; top: number } | null = null;
-  function hold() {
-    const first = card.inside?.boxes.find((b) => !b.frame && b.top + b.height > scrollTop);
+  function hold(inside = card.inside) {
+    const first = inside?.boxes.find((b) => !b.frame && b.top + b.height > scrollTop);
     held = first ? { id: first.id, top: first.top } : null;
+  }
+  /** What is inside as it was laid out before, by which it is known what was shown. */
+  let laid: typeof card.inside = null;
+  /**
+   * Whether it has been scrolled since the page told of it last, which it does only a moment after. Not where the page
+   * let go of how far it was, which puts it at its top, nor where there is less to scroll than there was.
+   */
+  function isAhead(el: HTMLElement): boolean {
+    const at = el.scrollTop;
+    const isCut = at < scrollTop && at >= el.scrollHeight - el.clientHeight - 1;
+    return at > 0 && at !== scrollTop && !isCut;
   }
   // Whenever it is laid out anew, and as it is drawn: what scrolls is where
   // it was. The page lets go of how far a thing is scrolled when it is moved
@@ -109,6 +120,10 @@
     const el = body;
     if (!el) return;
     untrack(() => {
+      if (isAhead(el)) {
+        scrollTop = el.scrollTop;
+        hold(laid);
+      }
       const was = held;
       const now = was && inside?.boxes.find((b) => b.id === was.id);
       // At its top it stays at its top: what is measured there is seen as it comes.
@@ -119,6 +134,7 @@
         onscroll?.(id, scrollTop);
       }
       hold();
+      laid = inside;
     });
   });
 

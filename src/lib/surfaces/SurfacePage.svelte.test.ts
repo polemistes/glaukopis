@@ -259,6 +259,30 @@ describe('a surface of cards', () => {
     expect(parseFloat(all.style.height)).toBeGreaterThan(1000 * HEAD);
   });
 
+  it('stays where it is scrolled to as it is laid out anew, also before the page has told of the scrolling', () => {
+    let big = '';
+    const s = setUp((p) => {
+      big = p.addChild(PROJECT, { title: 'A scan' })!;
+      for (let i = 0; i < 1000; i++) p.addChild(big, { title: `Page ${i + 1}` });
+      p.placeOnSurface(PROJECT, { [big]: { x: 0, y: 0 } });
+      p.transact(() => p.yNodes.get(big)!.set('expanded', { on: true }));
+    });
+    const body = s.card(big)!.querySelector<HTMLElement>('[data-card-body]')!;
+    const [first] = s.under(big);
+    body.scrollTop = 4000;
+    s.p.remove([first]);
+    flushSync();
+    // What it shows stays where it is, though there is one card less over it.
+    expect(body.scrollTop).toBeGreaterThan(3900);
+    expect(body.scrollTop).toBeLessThan(4000);
+    // Where the page lets go of it, as when it is moved among the others, it is as far down again.
+    const was = body.scrollTop;
+    body.scrollTop = 0;
+    s.p.remove([s.under(big)[900]]);
+    flushSync();
+    expect(body.scrollTop).toBe(was);
+  });
+
   it('takes a card inside another out of it when it is dragged onto the ground', () => {
     const ids: Record<string, string> = {};
     const s = setUp(three(ids));
