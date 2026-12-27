@@ -52,8 +52,6 @@ export interface Diagram {
   bringIntoView(id: string): void;
   /** An element as it stands on the screen, for its menu. */
   elementAt(id: string): HTMLElement | null;
-  /** The menu was opened by a key: the event the key sends after it is let be. */
-  openedByKey(): void;
 }
 
 /**
@@ -149,7 +147,6 @@ export function pressed(event: KeyboardEvent, d: Diagram): boolean {
     }
     const at = last && d.elementAt(last);
     if (!at) return true;
-    d.openedByKey();
     openMenu(at, d.menu(selection, at));
     return true;
   }

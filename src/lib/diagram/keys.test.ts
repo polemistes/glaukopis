@@ -57,7 +57,6 @@ function diagram(pick: (ids: Record<string, string>) => string[] = () => []) {
     zoomBy: log('zoomBy'),
     bringIntoView: () => {},
     elementAt: () => null,
-    openedByKey: () => {},
   };
   const folded = () =>
     Object.entries(ids)

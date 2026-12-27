@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
+  import { followMenuKey } from './menu-key';
   import MenuList from './MenuList.svelte';
   import { menuState } from './menu.svelte';
   import { onTop } from './top';
@@ -22,6 +24,8 @@
     event.stopPropagation();
     menuState.close();
   }
+
+  onMount(followMenuKey);
 </script>
 
 <svelte:window onkeydowncapture={onkeydown} />

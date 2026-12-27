@@ -849,7 +849,6 @@
       viewport?.querySelector<HTMLElement>(`.link-label[data-link="${id}"]`) ??
       viewport?.querySelector<SVGPathElement>(`g.association[data-link="${id}"] path.curve`);
     if (!at) return;
-    menuByKey = true;
     openMenu(at.getBoundingClientRect(), linkMenuItems(id));
   }
 
@@ -1041,11 +1040,7 @@
     zoomBy: (factor) => panZoom.zoomBy(factor),
     bringIntoView,
     elementAt: (id) => viewport?.querySelector<HTMLElement>(`[data-node="${id}"]`) ?? null,
-    openedByKey: () => (menuByKey = true),
   };
-
-  /** Whether the menu was just opened by a key, so that the event the key sends after it is let be. */
-  let menuByKey = false;
 
   /** While the diagram is read as a picture: nothing selected, nothing lit, nothing moving. */
   let picturing = $state(false);
@@ -1111,11 +1106,6 @@
   });
 
   function oncontextmenu(event: MouseEvent) {
-    if (menuByKey) {
-      menuByKey = false;
-      event.preventDefault();
-      return;
-    }
     const el = (event.target as HTMLElement).closest<HTMLElement>('[data-node]');
     event.preventDefault();
     hovered = null;
