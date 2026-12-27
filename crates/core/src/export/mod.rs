@@ -1396,7 +1396,7 @@ pub fn export_until(
     let mut prepared = prepare(ctx, request, target, keep_citations, placed)?;
     exported.warnings.extend(prepared.remarks.iter().cloned());
     let bib = dir.join("references.bib");
-    write_atomic(&bib, prepared.bibliography.text.as_bytes())?;
+    write_atomic(&bib, prepared.bibliography.asked().as_bytes())?;
     let biblatex = target == Target::Latex && options.biblatex;
     beneath(ctx, request, target, &mut prepared, &bib, keep_citations, biblatex, &dir, &mut exported, stop)?;
     let mut args = arguments(ctx, request, target, &prepared, &bib, keep_citations)?;
@@ -1675,7 +1675,7 @@ fn written_by(ctx: &Context, csl: &Path, dir: &Path, document: &Document) -> Res
     let language = document.language.as_deref();
     let bibliography = gather(document, ctx.library);
     let bib = dir.join("references.bib");
-    write_atomic(&bib, bibliography.text.as_bytes())?;
+    write_atomic(&bib, bibliography.asked().as_bytes())?;
 
     let converter =
         Converter { keys: &bibliography.keys, language, begins: Default::default(), extras: Default::default() };

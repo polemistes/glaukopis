@@ -232,7 +232,7 @@ fn asked_for(s: &Setup, r: &Request) -> usize {
     let placed = place_files(&ctx, r, &dir, "files", false);
     let mut prepared = prepare(&ctx, r, Target::Html, false, placed).unwrap();
     let bib = dir.join("references.bib");
-    fs::write(&bib, prepared.bibliography.text.as_bytes()).unwrap();
+    fs::write(&bib, prepared.bibliography.asked().as_bytes()).unwrap();
     let args = asked::citation_arguments(&r.style_file(ctx.styles, &dir).unwrap(), &bib);
     let stop = std::sync::atomic::AtomicBool::new(false);
     let worked = ranged::citations(ctx.tools, &args, &mut prepared.json, &prepared.heres, &dir, &stop).unwrap();

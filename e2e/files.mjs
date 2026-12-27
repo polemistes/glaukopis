@@ -446,7 +446,7 @@ try {
   }, 15000).catch(() => null);
   check(
     'a file of a reference shows it as the style writes it in a bibliography',
-    /^Lord, A\.B\. \(1960\) The singer of tales\./.test(writtenRow?.written ?? '') && /Harvard University Press/.test(writtenRow?.written ?? ''),
+    /^Lord, A\.B\. \(1960\) The Singer of Tales\./.test(writtenRow?.written ?? '') && /Harvard University Press/.test(writtenRow?.written ?? ''),
     writtenRow?.written,
   );
   check(
@@ -455,7 +455,7 @@ try {
   );
   check(
     'and the whole of it under the pointer',
-    /The singer of tales/.test((await app.exec(`return document.querySelector('[data-file-list] [data-hash="' + arguments[0] + '"] [data-cell="reference"]').getAttribute('title')`, plate.hash)) ?? ''),
+    /The Singer of Tales/.test((await app.exec(`return document.querySelector('[data-file-list] [data-hash="' + arguments[0] + '"] [data-cell="reference"]').getAttribute('title')`, plate.hash)) ?? ''),
   );
   check('and the file’s own name in its own column', given?.name === 'plate.png' && given?.nameShown === true, JSON.stringify(given));
   // The pane names it by its own name, large, at its head; the reference stands under References.

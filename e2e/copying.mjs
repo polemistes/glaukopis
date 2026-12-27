@@ -75,12 +75,12 @@ try {
   let held = await copied(/^Nagy, G\./);
   check(
     'Ctrl+C in the list copies the reference as the usual style writes it in a bibliography',
-    /^Nagy, G\. \(1979\) The best of the Achaeans.*Press\.$/.test(held.text) && !held.text.includes('\n'),
+    /^Nagy, G\. \(1979\) The Best of the Achaeans.*Press\.$/.test(held.text) && !held.text.includes('\n'),
     short(held.text),
   );
   check(
     'and as HTML, with the title in italics',
-    /<(em|i)\b[^>]*>The best of the/.test(held.html) && !/<script|data-cites|csl-entry/.test(held.html),
+    /<(em|i)\b[^>]*>The Best of the/.test(held.html) && !/<script|data-cites|csl-entry/.test(held.html),
     short(held.html),
   );
   await app.waitForText('.toast', 'Copied', 4000);
@@ -242,7 +242,7 @@ try {
   held = await copied(/^Nagy, G\./);
   check(
     'a reference copied in the pane of a document is written in the usual style, not the document’s',
-    /^Nagy, G\. \(1979\) The best of the Achaeans.*Press\.$/.test(held.text),
+    /^Nagy, G\. \(1979\) The Best of the Achaeans.*Press\.$/.test(held.text),
     short(held.text),
   );
   await app.screenshot('copying-5-document-pane');

@@ -83,6 +83,95 @@ fn only_the_bibliographies_that_have_changed_are_asked_for_again() {
     assert_eq!(asked(&doc), 1);
 }
 
+/// The names of people, peoples and species in a title, German nouns and what is written in capitals, in an English
+/// document and in others: only the reference style changes a letter of what was written.
+#[test]
+fn a_title_is_listed_as_it_was_written_but_for_what_the_style_says() {
+    let tools = discover(&Default::default());
+    if tools.pandoc.is_none() {
+        return passed_over("Pandoc is not installed");
+    }
+    let resources = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../resources");
+    let (work, stop) = (tempfile::tempdir().unwrap(), AtomicBool::new(false));
+    // As the user may have one: every title in small letters but for its first word and for what stands in braces.
+    let own = work.path().join("sentence.csl");
+    let ieee = std::fs::read_to_string(resources.join("csl/styles/ieee.csl")).unwrap();
+    std::fs::write(&own, ieee.replace("variable=\"title\"", "variable=\"title\" text-case=\"sentence\"")).unwrap();
+    let titles = [
+        ("", "The Rise of the Greek Epic"),
+        ("", "Homo sapiens at NASA, and the {iPhone}"),
+        ("langid={british}, ", "Letters from Rome"),
+        ("langid={german}, ", "Die Götter der Griechen"),
+    ];
+    let of = |n: usize| {
+        let (language, title) = titles[n];
+        let bib = format!("@book{{w{n}, author={{Author{n}, A.}}, {language}title={{{title}}}, date={{1988}}}}");
+        reference(&format!("r{n}"), &format!("w{n}"), &bib)
+    };
+    let ids = ["r0", "r1", "r2", "r3"];
+    let doc = |language: &str| Document {
+        language: Some(language.into()),
+        references: (0..titles.len()).map(of).collect(),
+        sections: vec![Section { blocks: vec![para(ids.map(|id| cite(id, None)).to_vec())], ..Default::default() }],
+        ..Default::default()
+    };
+    let listed = |style: &Path, language: &str| -> Vec<String> {
+        let doc = doc(language);
+        let (tools, resources, work, stop) = (&tools, &resources, work.path(), &stop);
+        let Block::Paragraph { content, .. } = &doc.sections[0].blocks[0] else { unreachable!() };
+        let ranges = vec![Range { lists: vec![0], lines: content.iter().collect(), also: vec![] }];
+        let means = Means { tools, resources, library: None, style, work, stop };
+        let answers = ask(&doc, &Questions { ranges, ..Default::default() }, &means).unwrap().0;
+        let mut works: Vec<(String, String)> =
+            answers.works(0).iter().map(|w| (w.key.to_string(), words(&w.words))).collect();
+        works.sort();
+        works.into_iter().map(|(_, words)| words).collect()
+    };
+    let style = |name: &str| resources.join(format!("csl/styles/{name}.csl"));
+    let written = titles.map(|(_, title)| title.replace(['{', '}'], ""));
+    let has = |listed: Vec<String>, titles: &[&str]| {
+        for (work, title) in listed.iter().zip(titles) {
+            assert!(work.contains(title), "“{title}” is not in “{work}”");
+        }
+    };
+    // Styles that say nothing of the capitals of a title.
+    for (name, language) in [("ieee", "en"), ("harvard-cite-them-right", "en-GB"), ("apa", "en-US"), ("ieee", "nb")] {
+        has(listed(&style(name), language), &written.each_ref().map(String::as_str));
+    }
+    // One that has English titles with a capital in every word, and one that has only the first word with one.
+    has(
+        listed(&style("chicago-author-date"), "en"),
+        &[
+            "The Rise of the Greek Epic",
+            "Homo Sapiens at NASA, and the iPhone",
+            "Letters from Rome",
+            "Die Götter der Griechen",
+        ],
+    );
+    has(
+        listed(&own, "en"),
+        &["The rise of the greek epic", "Homo sapiens at NASA, and the iPhone", "Letters from rome"],
+    );
+}
+
+/// The words of what Pandoc answered, without what they are set in.
+fn words(inlines: &[Value]) -> String {
+    fn walk(value: &Value, out: &mut String) {
+        match value {
+            Value::Array(all) => all.iter().for_each(|v| walk(v, out)),
+            Value::Object(map) => match map["t"].as_str() {
+                Some("Str") => out.push_str(map["c"].as_str().unwrap_or_default()),
+                Some("Space" | "SoftBreak") => out.push(' '),
+                _ => map.get("c").into_iter().for_each(|c| walk(c, out)),
+            },
+            _ => {}
+        }
+    }
+    let mut out = String::new();
+    inlines.iter().for_each(|v| walk(v, &mut out));
+    out
+}
+
 /// What is asked in one of the files: of citations, or of a formula.
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(untagged)]

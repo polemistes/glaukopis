@@ -3305,6 +3305,11 @@ its name and fetches it. A style you choose holds for the element and
 everything under it that has none of its own; where it is taken from an
 element over this one, the tab says **From** which.
 
+A title is printed with the capitals it was written with, unless the style says
+otherwise: Chicago has a capital in most words of an English title, while
+Harvard and APA have it as it is. No style changes what stands in braces, as
+in *The history of the {iPhone}*, and the braces are not printed.
+
 **Change this reference style…** opens the style in use, beside works among your
 references as it writes them. It has the changes publishers most often ask for as
 simple choices, and the whole style, part by part, for the rest; what you

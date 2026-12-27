@@ -17,6 +17,10 @@ The export, the pages and the shell use `gather` and `carry`.
   carries serves for the rest: so the works of someone one writes with are found.
 - `gather` must come to the same with the library as without it after `carry`. The pages are
   made without one.
+- **Pandoc changes no letter of a title.** In an English document it would put English titles
+  into small letters as it reads BibLaTeX, before the reference style says anything. What it is
+  given (`Bibliography::asked`) keeps it from that; the file that is given to the writer beside an
+  exported document (`text`) has the works as they are.
 - Two works with the same key get keys of their own in this document alone. Two ids of one
   entry are one work.
 - A work inherits from its parent (`crossref`, `xref`), so the parents are in the file too,

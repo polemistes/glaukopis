@@ -13,9 +13,9 @@ use super::{CarriedReference, Document};
 pub struct Bibliography {
     /// From the id of a reference to its key in this document.
     pub keys: HashMap<String, String>,
-    /// The file.
+    /// The file, as it is given to the writer beside what is exported.
     pub text: String,
-    /// The same work by work.
+    /// The same work by work, as Pandoc is given it ([`read_as_written`]).
     works: Vec<Work>,
     /// Ids cited for which no reference was found.
     pub missing: Vec<String>,
@@ -31,6 +31,11 @@ struct Work {
 }
 
 impl Bibliography {
+    /// The file as Pandoc is given it.
+    pub fn asked(&self) -> String {
+        self.works.iter().map(|w| w.text.as_str()).collect()
+    }
+
     /// What the file has of some works, by their keys, and of those they
     /// inherit from: what is made of these is another only where one of them is.
     pub fn of<'a>(&'a self, keys: impl IntoIterator<Item = &'a str>) -> String {
@@ -155,15 +160,45 @@ fn gathered(document: &Document, library: Option<&Library>) -> Gathered {
     Gathered { entries: unique, parents, cited, missing }
 }
 
+/// An entry as Pandoc is given it, whose titles are to be read as they are written. In a document in English Pandoc
+/// takes a title of BibLaTeX for one with a capital in every word, unless the work is in another language, and puts all
+/// but the first word into small letters: "The best of the achaeans". What stands in braces it leaves, but nobody
+/// who fills in a form knows that. A language that is there and says nothing keeps it from that, and leaves the
+/// capitals to the reference style, which has the title for one in the language of the document. A work that names no
+/// language and is in another, by `crossref`, has that of the other, and is left to it.
+fn read_as_written(e: &Entry, document: Option<&str>, keys: &HashSet<&str>) -> String {
+    let own = ["langid", "hyphenation"].into_iter().find_map(|field| e.get(field));
+    let left = match own {
+        Some(language) => !is_english(language),
+        None => e.get("crossref").is_some_and(|key| keys.contains(key)),
+    };
+    if left || document.map(str::trim).is_some_and(|l| !l.is_empty() && !is_english(l)) {
+        return e.to_bib(false, false) + "\n";
+    }
+    let mut unsaid = e.clone();
+    unsaid.fields.retain(|(name, _)| !matches!(name.as_str(), "langid" | "hyphenation"));
+    // A field with nothing in it is not written of itself.
+    unsaid.to_bib(false, false).replacen('\n', "\n  langid = {},\n", 1) + "\n"
+}
+
+/// Whether a language, as a tag or by a name that BibLaTeX has for it, is English.
+fn is_english(language: &str) -> bool {
+    let lower = language.trim().to_lowercase();
+    matches!(lower.split(['-', '_']).next(), Some("en" | "eng"))
+        || ["english", "american", "british", "canadian", "australian", "newzealand", "usenglish", "ukenglish"]
+            .contains(&lower.as_str())
+}
+
 /// Gathers the references cited in a document. The library's entry is used
 /// where there is one: it is the newest. What the project carries serves for
 /// the rest, which is how the references of a collaborator are found.
 pub fn gather(document: &Document, library: Option<&Library>) -> Bibliography {
     let Gathered { entries, parents, cited, missing } = gathered(document, library);
+    let all: HashSet<&str> = entries.iter().chain(&parents).map(|e| e.key.as_str()).collect();
     let of = |e: &Entry| Work {
         key: e.key.clone(),
         from: ["crossref", "xref"].into_iter().filter_map(|field| e.get(field)).map(str::to_owned).collect(),
-        text: e.to_bib(false, false) + "\n",
+        text: read_as_written(e, document.language.as_deref(), &all),
     };
     let sorted = |entries: &[Entry]| {
         let mut works: Vec<Work> = entries.iter().map(of).collect();
@@ -206,6 +241,31 @@ mod tests {
         assert!(b.text.contains("@book{nagy1979,"));
         assert!(b.text.contains("@article{west1988,"));
         assert!(b.missing.is_empty());
+    }
+
+    #[test]
+    fn pandoc_is_kept_from_the_capitals_of_english_titles() {
+        let mut doc = sample();
+        let (english, german) =
+            (doc.references[0].clone(), "@article{west1988, langid={german}, title={Der Aufstieg}}");
+        doc.references[1] = reference("r2", "west1988", german);
+        doc.references[0].fields.insert("langid".into(), "british".into());
+        let file = |doc: &Document| gather(doc, None);
+        for language in [None, Some("en"), Some("en-GB")] {
+            doc.language = language.map(str::to_owned);
+            assert_eq!(file(&doc).asked().matches("langid = {},").count(), 1, "{language:?}");
+            assert!(file(&doc).asked().contains("{german}") && !file(&doc).asked().contains("british"));
+            // What goes beside an exported document has the works as they are.
+            assert!(file(&doc).text.contains("{british}") && !file(&doc).text.contains("{},"));
+        }
+        // In a document in another language Pandoc leaves them.
+        doc.language = Some("nb".into());
+        assert!(file(&doc).asked().contains("{british}"));
+        // A chapter that says no language has that of the book it is in.
+        doc.language = None;
+        doc.references[0] = english;
+        doc.references[0].fields.insert("crossref".into(), "west1988".into());
+        assert!(!file(&doc).asked().contains("langid = {},"));
     }
 
     #[test]
