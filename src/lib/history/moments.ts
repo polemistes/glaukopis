@@ -10,6 +10,7 @@
  */
 
 import * as Y from 'yjs';
+import type { Run } from './types';
 
 type DeleteSet = ReturnType<typeof Y.createDeleteSet>;
 
@@ -128,4 +129,17 @@ export function findItem(doc: Y.Doc, id: Y.ID): Y.Item | null {
   if (!structs) return null;
   const struct = structs[Y.findIndexSS(structs, id.clock)];
   return struct instanceof Y.Item ? struct : null;
+}
+
+/** Some runs of items, from one of their signs to another. */
+export function runsWithin(runs: Run[], from: number, to: number): Run[] {
+  const out: Run[] = [];
+  let at = 0;
+  for (const [client, clock, length] of runs) {
+    const start = Math.max(from, at);
+    const end = Math.min(to, at + length);
+    if (end > start) out.push([client, clock + (start - at), end - start]);
+    at += length;
+  }
+  return out;
 }

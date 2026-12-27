@@ -28,6 +28,7 @@ import type {
   Piece,
   Place,
 } from '$lib/history/types';
+import { runsWithin } from '$lib/history/moments';
 import { core, sentences, type Sentence } from './sentences';
 
 export type Unit = 'sentence' | 'paragraph';
@@ -186,6 +187,16 @@ function fromAll(layout: Layout, side: Side, from: number, to: number): Span {
   return { from: a, to: b };
 }
 
+/** A piece from one of its signs to another, with the items of those signs. */
+function partOf(piece: Piece, from: number, to: number): Piece {
+  return {
+    ...piece,
+    text: piece.text.slice(from, to),
+    runs: runsWithin(piece.runs, from, to),
+    ...(piece.was ? { was: runsWithin(piece.was, from, to) } : {}),
+  };
+}
+
 /** The pieces of a stretch of all the pieces, cut where it begins and ends. */
 function cut(layout: Layout, from: number, to: number): Piece[] {
   const out: Piece[] = [];
@@ -195,9 +206,7 @@ function cut(layout: Layout, from: number, to: number): Piece[] {
     const end = Math.min(to, l.at + length);
     if (end <= start) continue;
     out.push(
-      start === l.at && end === l.at + length
-        ? l.piece
-        : { ...l.piece, text: l.piece.text.slice(start - l.at, end - l.at) },
+      start === l.at && end === l.at + length ? l.piece : partOf(l.piece, start - l.at, end - l.at),
     );
   }
   return out;

@@ -18,7 +18,10 @@ the changes, and what is decided of each.
   left off.
 - A decision is about the text as it stands: the changes are worked out anew first, where it was
   written in since.
+- What is accepted, and what was put back by a rejection, is accepted by the items it is made of and
+  nothing beside them: what is not looked at is not accepted.
 - The changes are worked out a while after something was written, and never at every key.
 - A review closes when the other side takes the focus: the pane follows the active side.
 
-Tests beside the files. Scripts: `review`, `review-sides`.
+Tests beside the files; `deciding.test.ts` has every kind of change accepted and rejected, with the real
+history. Scripts: `review`, `review-sides`.

@@ -9,6 +9,7 @@ import type {
   Piece,
   Reference,
   Session,
+  Taken,
   Version,
 } from '$lib/history/types';
 import { Project } from '$lib/project/model/project.svelte';
@@ -33,9 +34,8 @@ function piece(status: Piece['status'], text: string, by: string | null = null):
 class FakeHistory implements History {
   said = new Map<string, (reference: Reference) => BranchChanges>();
   compared: Reference[] = [];
-  reverted: { passage: Passage; pieces: Piece[] }[] = [];
-  restored: Uint8Array[] = [];
-  restoredAt: { from: Uint8Array; to: Uint8Array }[] = [];
+  reverted: Taken[][] = [];
+  restored: { stretch: Taken; moment: Uint8Array }[] = [];
   versionsSaid: Version[] = [];
   #doc: Y.Doc;
 
@@ -79,13 +79,14 @@ class FakeHistory implements History {
     return this.versionsSaid;
   }
 
-  async revert(passage: Passage, pieces: Piece[]) {
-    this.reverted.push({ passage, pieces });
+  async revert(stretches: Taken[]) {
+    this.reverted.push(stretches);
+    return { made: [], gone: [], written: [] };
   }
 
-  async restore(_place: unknown, from: Uint8Array, to: Uint8Array, moment: Uint8Array) {
-    this.restored.push(moment);
-    this.restoredAt.push({ from, to });
+  async restore(stretch: Taken, moment: Uint8Array) {
+    this.restored.push({ stretch, moment });
+    return { made: [], gone: [], written: [] };
   }
 }
 
@@ -170,7 +171,9 @@ describe('a review', () => {
     await review.refresh();
     await review.reject();
     expect(history.reverted).toHaveLength(1);
-    expect(history.reverted[0].pieces.map((p) => p.text)).toEqual(['black ']);
+    expect(history.reverted[0].map((s) => s.pieces.map((p) => p.text).join(''))).toEqual([
+      'The black cat sat.',
+    ]);
     expect(review.changes).toHaveLength(1);
   });
 
@@ -457,7 +460,7 @@ describe('a review', () => {
     });
 
     it('using a version makes the stretch of the change what it was, not the one beside it', async () => {
-      const { review, history, writeAtHead, between } = standing();
+      const { review, history, writeAtHead } = standing();
       await review.refresh();
       writeAtHead('Yes. ');
       const version: Version = {
@@ -466,8 +469,9 @@ describe('a review', () => {
         pieces: [piece('same', 'The cat sat.')],
       };
       await review.useVersion(review.changes[0], version);
-      expect(history.restoredAt).toHaveLength(1);
-      expect(between(history.restoredAt[0].from, history.restoredAt[0].to)).toBe(SENTENCE);
+      const [{ stretch, moment }] = history.restored;
+      expect(stretch.pieces.map((p) => p.text).join('')).toBe(SENTENCE);
+      expect(moment).toBe(version.moment.snapshot);
     });
 
     it('accepting up to a version keeps the stretch of the change', async () => {
@@ -477,7 +481,7 @@ describe('a review', () => {
       const version: Version = {
         moment: { snapshot: new Uint8Array([1]), time: 10 },
         by: ['anna'],
-        pieces: [piece('added', 'black ', 'anna')],
+        pieces: [{ ...piece('added', 'black ', 'anna'), runs: [] }],
       };
       await review.acceptUpTo(review.changes[0], version);
       const kept = readReview(project.doc, 'me')!;

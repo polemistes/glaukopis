@@ -25,7 +25,7 @@ async function until(what, fn, ms = 10000) {
 }
 
 const ask = (app, body, ...args) =>
-  app.execAsync(`const { history: h, positions } = window.__glaukopisHistory; ${body}`, ...args);
+  app.execAsync(`const { history: h } = window.__glaukopisHistory; ${body}`, ...args);
 /** The text of the centre, without the cursors of the others, which carry their names. */
 const bodyText = (app) =>
   app.exec(`const b = document.querySelector('.text-view .section .body')?.cloneNode(true);

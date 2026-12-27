@@ -118,6 +118,11 @@ export interface Piece {
   items: Items;
   /** The items of its text, in the order of the text. */
   runs: Run[];
+  /**
+   * Of text that was written anew in the same words, as the rest of a paragraph is where a note is
+   * put in before it: the items it was made of before, a sign for a sign. See `written-anew.ts`.
+   */
+  was?: Run[];
   /** Of what is in both with its marks changed: who changed them, where that is known. */
   marksBy?: string | null;
   /** Of an object in both that was changed (a citation, a formula): what it was. */
@@ -181,6 +186,27 @@ export interface BranchChanges {
    * nowhere. They can be forgotten without changing any comparison.
    */
   idle?: number[];
+}
+
+/** A passage of a change, with those of its pieces that the change is. */
+export interface Taken {
+  passage: Passage;
+  pieces: Piece[];
+  /** Whether they are the whole of the passage: what is said of it goes with them then. */
+  whole?: boolean;
+}
+
+/**
+ * What came of taking a change back, or of making a stretch as it was: what is new in the text, and what
+ * it stands for. To be accepted, so that it is not a change to look at in its turn.
+ */
+export interface PutBack {
+  /** The blocks that were made anew, as `client:clock`: a paragraph, or a row with all that is in it. */
+  made: string[];
+  /** The blocks of text that they stand for, which are gone. */
+  gone: string[];
+  /** In blocks that stand: what was written there, and what it stands for. */
+  written: { block: string; runs: Run[] }[];
 }
 
 /** A version of a stretch of text between the moment compared with and now. */
@@ -248,16 +274,14 @@ export interface History {
    */
   compare(at: string, reference: Reference, elements?: string[]): Promise<BranchChanges>;
   /** The versions of a stretch, from what is compared with there to now, the oldest first. */
-  versions(
-    place: Place,
-    from: Uint8Array,
-    to: Uint8Array,
-    reference: Reference,
-  ): Promise<Version[]>;
-  /** Takes back the given pieces of a passage: what was added is taken away, what was removed is put back. */
-  revert(passage: Passage, pieces: Piece[]): Promise<void>;
+  versions(stretch: Taken, reference: Reference): Promise<Version[]>;
+  /**
+   * Takes back a change, all of its stretches at once: what was added is taken away, what was removed is put
+   * back, and what was said otherwise is as it was in what is compared with.
+   */
+  revert(stretches: Taken[], reference: Reference): Promise<PutBack>;
   /** Makes a stretch as it was at a moment again. */
-  restore(place: Place, from: Uint8Array, to: Uint8Array, moment: Uint8Array): Promise<void>;
+  restore(stretch: Taken, moment: Uint8Array): Promise<PutBack>;
   /** The whole project as it was at a moment, as a state of the document: to be read as Org. */
   stateAt?(moment: Uint8Array): Promise<Uint8Array>;
 }

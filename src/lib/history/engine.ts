@@ -34,31 +34,32 @@ import {
 type AnyType = Y.AbstractType<any>;
 import { PROJECT } from '$lib/project/model/types';
 import {
-  addItems,
   branchOf,
   has,
   idleStretches,
   readBranch,
   readPieces,
+  tidyItems,
   treeAt,
   units,
+  wasThere,
   type Override,
   type Unit,
   type Who,
 } from './reading';
 import type { HistoryRecord, RecordKind } from './records';
+import { blockOf, itemsIn, marksJSON, takingBack, type Compared } from './taking-back';
 import type {
   Accepted,
   BranchChanges,
   Items,
   Moment,
   Named,
-  Passage,
   Person,
-  Piece,
-  Place,
   Reference,
+  Run,
   Session,
+  Taken,
   Version,
 } from './types';
 
@@ -103,21 +104,38 @@ export interface NodeJSON {
 }
 
 /**
+ * What becomes of a part of a line, its parts one after another in the order they are read: a stretch
+ * that stands is left, goes, or has other marks or says something else; and what is made is put in
+ * between them, for what was there and is gone (`was`).
+ */
+export type Put =
+  | { kind: 'keep'; runs: Run[] }
+  | { kind: 'drop'; runs: Run[] }
+  | {
+      kind: 'say';
+      runs: Run[];
+      marks?: Record<string, unknown>;
+      attrs?: Record<string, unknown>;
+    }
+  | { kind: 'make'; node: NodeJSON; was: Run[] };
+
+/**
  * What is to be done to the document that is worked in. A block is known by
- * its item (`client:clock`), and made what `node` says. A block that is gone
- * is made anew where it stood: in its container (a block, or the name or
- * text of an element), before what stood after it.
+ * its item (`client:clock`). A block that is gone is made anew where it
+ * stood: in its container (a block, or the name or text of an element),
+ * before what stood after it.
  */
 export type Edit =
-  | { kind: 'block'; block: string; part: 'title' | 'body'; node: NodeJSON }
+  /** With `attrs`, what is said of the line as well: each as given, or nothing. */
+  | { kind: 'line'; block: string; puts: Put[]; attrs?: Record<string, unknown> }
   | {
       kind: 'insert';
-      part: 'title' | 'body';
-      container: { block: string } | { element: string };
+      container: { block: string } | { element: string; part: 'title' | 'body' };
       /** The item of the block that is gone, which still stands in the list where it stood. */
       at: string;
       node: NodeJSON;
     }
+  | { kind: 'delete'; block: string }
   /** The name or the text of an element made what `node` (a document) says. */
   | { kind: 'fragment'; element: string; part: 'title' | 'body'; node: NodeJSON }
   /** An element that is gone made anew, under its own id, with what it held. */
@@ -132,6 +150,12 @@ export type Edit =
   | { kind: 'place'; element: string; parent: string; order: string }
   /** An element that was not there, taken away. */
   | { kind: 'remove'; element: string };
+
+/** What taking a change back is: what is to be done, and the lines of text that are made anew by it, each as `client:clock`. */
+export interface TakenBack {
+  edits: Edit[];
+  gone: string[];
+}
 
 /** A moment as the window names it: after a record of the history, or a snapshot. */
 export type When = number | Uint8Array;
@@ -476,18 +500,6 @@ export class Engine {
   }
 
   /**
-   * A relative position as a block and a place among its units: before the
-   * unit that has the index.
-   */
-  #position(
-    encoded: Uint8Array,
-    transaction: Y.Transaction,
-  ): { block: Y.XmlElement; index: number; units: Unit[] } | null {
-    const rpos = this.#split(encoded, transaction);
-    return rpos && rpos !== UNKNOWN ? this.#locate(rpos, new Map()) : null;
-  }
-
-  /**
    * A relative position decoded, with the items split where it falls, so
    * that a unit begins there (and ends there, of one after it). Nothing
    * where it does not decode (an empty one, which an earlier version could
@@ -696,19 +708,18 @@ export class Engine {
     return result;
   }
 
-  versions(place: Place, from: Uint8Array, to: Uint8Array, reference: Reference): Version[] {
+  versions(stretch: Taken, reference: Reference): Version[] {
     this.#sound();
     const out: Version[] = [];
     this.doc.transact((transaction) => {
       const refAt = atSnapshot(Y.decodeSnapshot(reference.moment));
       split(transaction, refAt);
-      const start = this.#position(from, transaction);
-      const end = this.#position(to, transaction);
-      if (!start || !end || start.block !== end.block) return;
-      const block = start.block;
+      const block = blockOf(this.doc, stretch.passage.block);
+      if (!block) return;
+      const mine = this.#within(block, stretch, transaction);
       // The records that made or deleted something in the stretch, after the reference.
       const touched: number[] = [];
-      const span = units(block).slice(start.index, end.index);
+      const span = units(block).filter((unit) => has(mine, unit.item.id));
       this.records.forEach((r, i) => {
         const hit = span.some((u) => {
           const { client, clock } = u.item.id;
@@ -730,26 +741,8 @@ export class Engine {
       const overrides = this.#overrides(reference.accepted, transaction).overrides.get(
         idWord(block._item!.id),
       );
-      const range = (list: Unit[]) => {
-        // The stretch among the units as they are after splitting.
-        const first = list.findIndex((u) => u.item === start.units[start.index]?.item);
-        const last =
-          end.index > 0 ? list.findIndex((u) => u.item === end.units[end.index - 1]?.item) : -1;
-        return [first < 0 ? 0 : first, last < 0 ? list.length : last + 1] as [number, number];
-      };
-      const piecesOf = (before: At, after: At, first: boolean) => {
-        const list = units(block);
-        const [a, b] = range(list);
-        return readPieces(
-          block,
-          before,
-          after,
-          this.who,
-          first ? (overrides ?? []) : [],
-          undefined,
-          [a, b],
-        );
-      };
+      const piecesOf = (before: At, after: At, first: boolean) =>
+        readPieces(block, before, after, this.who, first ? (overrides ?? []) : [], undefined, mine);
       out.push({
         moment: { snapshot: reference.moment, time: 0 },
         by: [],
@@ -779,101 +772,86 @@ export class Engine {
   // Changing: worked out here, done in the window
   // =====================================================================
 
-  /** Takes back pieces of a passage: what was added goes, what was removed comes back. */
-  revert(passage: Passage, pieces: Piece[]): Edit[] {
-    this.#sound();
-    const given: { items: Items; piece: Piece }[] = pieces.map((piece) => {
-      const items: Items = {};
-      for (const [client, clock, length] of piece.runs) addItems(items, client, clock, length);
-      return { items, piece };
-    });
-    let edits: Edit[] = [];
-    this.doc.transact((transaction) => {
-      for (const g of given) splitAt(transaction, g.items);
-      const block = this.#block(passage.block);
-      if (!block) return;
-      const choose = (unit: Unit): Choice | null => {
-        const g = given.find((x) => has(x.items, unit.item.id));
-        const now = !unit.item.deleted;
-        if (!g) return now ? { at: NOW } : null;
-        const p = g.piece;
-        if (p.status === 'added') return null;
-        if (p.status === 'removed')
-          return { at: this.#justBefore(unit.item), marks: p.marks, attrs: p.object?.attrs };
-        return { at: NOW, marks: p.marksBefore ?? p.marks, attrs: p.objectBefore?.attrs };
-      };
-      edits = this.#edit(block, passage, choose);
-    });
-    return edits;
+  /** Takes back a change: what was added goes, what was removed comes back. See `taking-back.ts`. */
+  revert(stretches: Taken[], reference: Reference): TakenBack {
+    return this.#taken(reference.moment, reference.accepted, () => stretches);
   }
 
   /** Makes a stretch as it was at a moment. */
-  restore(place: Place, from: Uint8Array, to: Uint8Array, moment: Uint8Array): Edit[] {
+  restore(stretch: Taken, moment: Uint8Array): TakenBack {
+    return this.#taken(moment, [], (transaction) => {
+      const block = blockOf(this.doc, stretch.passage.block);
+      if (!block) return [];
+      // All of it that is there now or was then, whether or not it is a change to what is compared with.
+      const mine = this.#within(block, stretch, transaction);
+      const runs = Object.entries(mine).flatMap(([client, ranges]) =>
+        ranges.map(([from, to]): Run => [Number(client), from, to - from]),
+      );
+      return [{ passage: stretch.passage, pieces: [{ ...stretch.pieces[0], runs }] }];
+    });
+  }
+
+  #taken(
+    moment: Uint8Array,
+    accepted: Accepted[],
+    stretches: (transaction: Y.Transaction) => Taken[],
+  ): TakenBack {
     this.#sound();
-    let edits: Edit[] = [];
+    let taken: TakenBack = { edits: [], gone: [] };
     this.doc.transact((transaction) => {
       const then = atSnapshot(Y.decodeSnapshot(moment));
       split(transaction, then);
-      const start = this.#position(from, transaction);
-      const end = this.#position(to, transaction);
-      if (!start || !end || start.block !== end.block) return;
-      const inside = new Set(
-        units(start.block)
-          .slice(start.index, end.index)
-          .map((u) => u.item),
-      );
-      const choose = (unit: Unit): Choice | null => {
-        if (inside.has(unit.item)) return then.seen(unit.item) ? { at: then } : null;
-        return unit.item.deleted ? null : { at: NOW };
+      const all = stretches(transaction);
+      splitAt(transaction, itemsIn(all.flatMap((one) => one.pieces)));
+      const { overrides } = this.#overrides(accepted, transaction);
+      const compared: Compared = {
+        doc: this.doc,
+        then,
+        overrides,
+        was: wasThere(this.doc, then, overrides),
+        who: this.who,
+        justBefore: (item) => this.#justBefore(item),
       };
-      const passage = { place, block: idWord(start.block._item!.id), after: true } as Passage;
-      edits = this.#edit(start.block, passage, choose);
+      taken = takingBack(compared, all);
     });
-    return edits;
+    return taken;
   }
 
   /** The moment just before an item was deleted: that before the record that deleted it. */
   #justBefore(item: Y.Item): At {
     const index = this.records.findIndex((r) => Y.isDeleted(r.deleted, item.id));
-    return index > 0 ? atSnapshot(this.snapshot(index - 1)) : index === 0 ? NOW : NOW;
+    return index > 0 ? atSnapshot(this.snapshot(index - 1)) : NOW;
   }
 
-  #block(word: string): Y.XmlElement | null {
-    const m = /^(\d+):(\d+)$/.exec(word);
-    if (!m) return null;
-    const item = findItem(this.doc, Y.createID(Number(m[1]), Number(m[2])));
-    return item?.content instanceof Y.ContentType && item.content.type instanceof Y.XmlElement
-      ? item.content.type
-      : null;
-  }
-
-  #edit(block: Y.XmlElement, passage: Passage, choose: (unit: Unit) => Choice | null): Edit[] {
-    const part = partOf(block);
-    const node = blockJSON(block, choose, NOW);
-    const item = block._item!;
-    if (!item.deleted) return [{ kind: 'block', block: idWord(item.id), part, node }];
-    // A block that is gone is made anew where it stood, in what holds it.
-    const parent = block.parent;
-    if (parent instanceof Y.XmlElement && parent._item) {
-      return [
-        {
-          kind: 'insert',
-          part,
-          container: { block: idWord(parent._item.id) },
-          at: idWord(item.id),
-          node,
-        },
-      ];
+  /**
+   * The items of a stretch: those of its pieces, and what was written and deleted again among them or
+   * beside them, which is in no piece. They are split where the stretch begins and ends.
+   */
+  #within(block: Y.XmlElement, stretch: Taken, transaction: Y.Transaction): Items {
+    const all = itemsIn(stretch.passage.pieces);
+    const mine = itemsIn(stretch.pieces);
+    splitAt(transaction, all);
+    splitAt(transaction, mine);
+    let passed: Y.Item[] = [];
+    let last = false;
+    const out = { ...mine };
+    const add = () => {
+      for (const { id, length } of passed)
+        out[id.client] = [...(out[id.client] ?? []), [id.clock, id.clock + length]];
+    };
+    for (const { item, kind } of units(block)) {
+      if (kind === 'format') continue;
+      if (!has(all, item.id)) {
+        passed.push(item);
+        continue;
+      }
+      const is = has(mine, item.id);
+      if (is || last) add();
+      passed = [];
+      last = is;
     }
-    return [
-      {
-        kind: 'insert',
-        part,
-        container: { element: passage.place?.element ?? '' },
-        at: idWord(item.id),
-        node,
-      },
-    ];
+    if (last || !stretch.passage.pieces.length) add();
+    return tidyItems(out);
   }
 
   // =====================================================================
@@ -1075,27 +1053,6 @@ export interface Choice {
   at: At;
   marks?: Record<string, unknown>;
   attrs?: Record<string, unknown>;
-}
-
-function partOf(block: Y.XmlElement): 'title' | 'body' {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  let type: Y.AbstractType<any> | null = block;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  while (type && !(type.parent instanceof Y.Map)) type = type.parent as Y.AbstractType<any> | null;
-  if (!type || !(type.parent instanceof Y.Map)) return 'body';
-  const parent = type.parent as Y.Map<unknown>;
-  for (const [key, value] of parent) if (value === type) return key === 'title' ? 'title' : 'body';
-  return type._item?.parentSub === 'title' ? 'title' : 'body';
-}
-
-function marksJSON(marks: Record<string, unknown>): NodeJSON['marks'] {
-  const out: NonNullable<NodeJSON['marks']> = [];
-  for (const [type, value] of Object.entries(marks)) {
-    if (value === true) out.push({ type });
-    else if (value && typeof value === 'object')
-      out.push({ type, attrs: value as Record<string, unknown> });
-  }
-  return out.length ? out : undefined;
 }
 
 function marksFrom(attributes: Map<string, unknown>): Record<string, unknown> {

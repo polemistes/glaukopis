@@ -301,10 +301,7 @@ describe('the history of a project', () => {
     const reference: Reference = { moment: since.snapshot, accepted: [broken] };
     const passage = e.compare(at, reference).passages[0];
     expect(passage.pieces.find((p) => p.status === 'added')?.text).toBe('O ');
-    const t = textOf(a, root);
-    const from = Y.encodeRelativePosition(Y.createRelativePositionFromTypeIndex(t, 0));
-    const to = Y.encodeRelativePosition(Y.createRelativePositionFromTypeIndex(t, t.length, -1));
-    expect(e.versions(passage.place, from, to, reference).length).toBe(2);
+    expect(e.versions({ passage, pieces: passage.pieces }, reference).length).toBe(2);
   });
 
   it('takes back changes, makes a stretch as it was, and tells its versions', async () => {
@@ -324,11 +321,9 @@ describe('the history of a project', () => {
     const e = engineOf(ann, 'ann', a);
     const reference: Reference = { moment: since.snapshot, accepted: [] };
     const passage = e.compare(at, reference).passages[0];
-    const t = textOf(a, root);
-    const from = Y.encodeRelativePosition(Y.createRelativePositionFromTypeIndex(t, 0));
-    const to = Y.encodeRelativePosition(Y.createRelativePositionFromTypeIndex(t, t.length, -1));
+    const whole = { passage, pieces: passage.pieces };
 
-    const versions = e.versions(passage.place, from, to, reference);
+    const versions = e.versions(whole, reference);
     expect(versions.length).toBe(3);
     expect(versions[0].pieces.map((p) => p.text).join('')).toBe('Sing, goddess, the wrath.');
     expect(versions[1].by).toEqual(['bo']);
@@ -336,7 +331,7 @@ describe('the history of a project', () => {
 
     // Bo's change of words is taken back by Ann, as her own change.
     const pieces = passage.pieces.filter((p) => p.text === 'muse, ' || p.text === 'goddess, ');
-    expect(applyEdits(a, e.revert(passage, pieces))).toBe(1);
+    expect(applyEdits(a, e.revert([{ passage, pieces }], reference).edits).count).toBe(1);
     expect(textOf(a, root).toString()).toBe('O Sing, goddess, the wrath.');
     await flush();
     const after = e.compare(at, reference).passages[0];
@@ -350,7 +345,7 @@ describe('the history of a project', () => {
     expect(textOf(a, root).toString()).toBe('O Sing, muse, the wrath.');
 
     // The whole stretch as it was when Ann had written it.
-    expect(applyEdits(a, e.restore(passage.place, from, to, since.snapshot))).toBe(1);
+    expect(applyEdits(a, e.restore(whole, since.snapshot).edits).count).toBe(1);
     expect(textOf(a, root).toString()).toBe('Sing, goddess, the wrath.');
   });
 
@@ -359,15 +354,25 @@ describe('the history of a project', () => {
     paragraph(a, root, 'First.');
     paragraph(a, root, 'Second.');
     paragraph(a, root, 'Third.');
+    a.transact(() => {
+      const quote = a.fragment(root, 'body')!.get(1) as Y.XmlElement;
+      quote.setAttribute('kind', 'quote');
+      quote.setAttribute('indent', 2 as unknown as string);
+    });
     await flush();
     const since = engineOf(ann, 'ann').moment(Infinity);
     b.transact(() => b.fragment(root, 'body')!.delete(1, 1));
     await flush();
     const e = engineOf(ann, 'ann', a);
-    const gone = e.compare(at, { moment: since.snapshot, accepted: [] }).passages[0];
+    const reference = { moment: since.snapshot, accepted: [] };
+    const gone = e.compare(at, reference).passages[0];
     expect(gone).toMatchObject({ before: true, after: false, place: { path: [1] } });
-    applyEdits(a, e.revert(gone, gone.pieces));
+    applyEdits(a, e.revert([{ passage: gone, pieces: gone.pieces }], reference).edits);
     const body = a.fragment(root, 'body')!;
+    // With what was said of it, which Yjs deletes with the paragraph.
+    const second = body.get(1) as Y.XmlElement;
+    expect(second.getAttribute('kind')).toBe('quote');
+    expect(second.getAttribute('indent')).toBe(2);
     expect(body.toArray().map((p) => (p as Y.XmlElement).toArray().join(''))).toEqual([
       'First.',
       'Second.',
@@ -570,13 +575,15 @@ describe('the history of a project that is open', () => {
     b.transact(() => textOf(b, root).insert(0, 'O '));
     await flush();
     b.transact(() => textOf(b, root).insert(textOf(b, root).length - 1, ' of Achilles'));
-    const changes = await history.compare(at, { moment: since.snapshot, accepted: [] });
-    const added = changes.passages[0].pieces.filter((p) => p.status === 'added');
+    const reference = { moment: since.snapshot, accepted: [] };
+    const [passage] = (await history.compare(at, reference)).passages;
+    const added = passage.pieces.filter((p) => p.status === 'added');
     expect(added.map((p) => [p.text, p.by])).toEqual([
       ['O ', 'bo'],
       [' of Achilles', 'bo'],
     ]);
-    await history.revert(changes.passages[0], added);
+    const put = await history.revert([{ passage, pieces: added }], reference);
+    expect(put).toEqual({ made: [], written: [], gone: [] });
     expect(textOf(a, root).toString()).toBe('Sing, goddess, the wrath.');
     expect((await history.people()).map((p) => p.name).sort()).toEqual(['Ann', 'Bo']);
     history.stop();
@@ -675,16 +682,19 @@ describe('a history with a record that cannot be applied', () => {
 });
 
 describe('what a person accepts, kept few', () => {
-  /** The stretch of each piece that is not the same, as it stands now in the text: from and to in its signs. */
-  const stretches = (passage: Passage) => {
-    const out: { piece: Piece; from: number; to: number }[] = [];
-    let at = 0;
+  /** The first piece that is not the same, accepted as it stands now in the text. */
+  const acceptFirst = (project: Project, passage: Passage): Accepted[] => {
+    let from = 0;
     for (const piece of passage.pieces) {
-      const length = piece.status === 'removed' ? 0 : [...piece.text].length;
-      if (piece.status !== 'same') out.push({ piece, from: at, to: at + length });
-      at += length;
+      const to = from + (piece.status === 'removed' ? 0 : piece.text.length);
+      if (piece.status !== 'same') {
+        const { element, part } = passage.place;
+        const block = blockAt(project.fragment(element, part), passage.place);
+        return acceptStretch(block, { passage, pieces: [piece], now: { from, to }, whole: false });
+      }
+      from = to;
     }
-    return out;
+    return [];
   };
 
   it('stays one entry for a block over many decisions, and compares as all of them would', async () => {
@@ -717,11 +727,9 @@ describe('what a person accepts, kept few', () => {
       expect(passages).toEqual(unkept);
       if (!passages.length) break;
       const passage = passages[0];
-      const [first] = stretches(passage);
-      const block = blockAt(a.fragment(root, 'body'), passage.place)!;
-      const accepted = acceptStretch(block, passage.place, first.from, first.to, [first.piece]);
-      appended.push(accepted);
-      accept(a.doc, 'ann', since, [accepted]);
+      const accepted = acceptFirst(a, passage);
+      appended.push(...accepted);
+      accept(a.doc, 'ann', since, accepted);
       decisions++;
       expect(readReview(a.doc, 'ann')!.accepted).toHaveLength(1);
       await flush();
@@ -736,22 +744,18 @@ describe('what a person accepts, kept few', () => {
     const since = engineOf(ann, 'ann').moment(Infinity);
     b.transact(() => textOf(b, root).insert(4, ' now'));
     await flush();
-    const acceptFirst = () => {
+    const first = () => {
       const kept = readReview(a.doc, 'ann');
       const reference = kept ? referenceOf(kept) : { moment: since.snapshot, accepted: [] };
       const [passage] = engineOf(ann, 'ann').compare(at, reference).passages;
-      const [first] = stretches(passage);
-      const block = blockAt(a.fragment(root, 'body'), passage.place)!;
-      accept(a.doc, 'ann', since, [
-        acceptStretch(block, passage.place, first.from, first.to, [first.piece]),
-      ]);
+      accept(a.doc, 'ann', since, acceptFirst(a, passage));
     };
     // Ann accepts what Bo wrote; Bo takes it out again, and Ann accepts that too.
-    acceptFirst();
+    first();
     await flush();
     b.transact(() => textOf(b, root).delete(4, 4));
     await flush();
-    acceptFirst();
+    first();
     await flush();
     const kept = readReview(a.doc, 'ann')!;
     expect(kept.accepted).toHaveLength(1);

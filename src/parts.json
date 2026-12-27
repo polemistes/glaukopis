@@ -244,7 +244,6 @@
       "looking.ts",
       "me.svelte.ts",
       "moments.ts",
-      "positions.ts",
       "types.ts"
     ],
     "words": ["WordsBar.svelte", "WordsSettings.svelte", "own.ts"],

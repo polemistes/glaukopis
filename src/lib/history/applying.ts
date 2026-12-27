@@ -8,22 +8,158 @@ import * as Y from 'yjs';
 import { updateYFragment } from 'y-prosemirror';
 import { bodySchema, titleSchema } from '$lib/project/model/schema';
 import type { Project } from '$lib/project/model/project.svelte';
-import type { Edit, NodeJSON } from './engine';
-import { findItem, wordId } from './moments';
+import type { Edit, NodeJSON, Put } from './engine';
+import { findItem, idWord, wordId } from './moments';
+import type { PutBack, Run } from './types';
+
+/** The item with this number, where it is there. */
+function standing(doc: Y.Doc, id: Y.ID | null): Y.Item | null {
+  const item = id ? findItem(doc, id) : null;
+  return item && !item.deleted ? item : null;
+}
 
 function typeOf(doc: Y.Doc, word: string): Y.XmlElement | null {
-  const id = wordId(word);
-  const item = id ? findItem(doc, id) : null;
-  if (!item || item.deleted || !(item.content instanceof Y.ContentType)) return null;
-  const type = item.content.type;
-  return type instanceof Y.XmlElement ? type : null;
+  const content = standing(doc, wordId(word))?.content;
+  return content instanceof Y.ContentType && content.type instanceof Y.XmlElement
+    ? content.type
+    : null;
 }
 
 /** Makes a Yjs element what the node says, keeping what is the same. */
-function fill(doc: Y.Doc, element: Y.XmlElement, node: NodeJSON, part: 'title' | 'body') {
-  const schema = part === 'title' ? titleSchema : bodySchema;
+function fill(doc: Y.Doc, element: Y.XmlElement, node: NodeJSON) {
+  let top: Y.XmlFragment = element;
+  while (top.parent instanceof Y.XmlFragment) top = top.parent;
+  const schema = top._item?.parentSub === 'title' ? titleSchema : bodySchema;
   const made = schema.nodeFromJSON(node);
   updateYFragment(doc, element, made, { mapping: new Map(), isOMark: new Map() });
+}
+
+const childrenOf = (block: Y.XmlFragment) => block.toArray() as (Y.XmlElement | Y.XmlText)[];
+
+/** Where a letter is in its text, or a thing in the text in its line. */
+function placeOf(item: Y.Item, clock: number): number {
+  let at = clock - item.id.clock;
+  for (let left = item.left; left; left = left.left)
+    if (!left.deleted && left.countable) at += left.length;
+  return at;
+}
+
+/** The letters and things of a run that are there, those of one item together, the last first. */
+function partsOf(doc: Y.Doc, [client, clock, length]: Run) {
+  const parts: { item: Y.Item; clock: number; length: number }[] = [];
+  for (let at = clock; at < clock + length;) {
+    const item = findItem(doc, Y.createID(client, at));
+    const end = Math.min(clock + length, item ? item.id.clock + item.length : at + 1);
+    if (item && !item.deleted) parts.unshift({ item, clock: at, length: end - at });
+    at = end;
+  }
+  return parts;
+}
+
+/** The marks of the letters of a text, as Yjs has them, with nothing for those that it has elsewhere and are not among these. */
+function marksOf(text: Y.XmlText, marks: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (let item = text._start; item !== null; item = item.right)
+    if (!item.deleted && item.content instanceof Y.ContentFormat) out[item.content.key] = null;
+  for (const [mark, said] of Object.entries(marks)) out[mark] = said === true ? {} : said;
+  return out;
+}
+
+/** The letters of a text from a place on, in a text of their own, with their marks. */
+function tailOf(text: Y.XmlText, from: number): Y.XmlText {
+  const tail = new Y.XmlText();
+  const delta: { insert: string; attributes?: object }[] = [];
+  let at = 0;
+  for (const part of text.toDelta() as { insert: string; attributes?: object }[]) {
+    const insert = part.insert.slice(Math.max(0, from - at));
+    at += part.insert.length;
+    if (insert) delta.push({ ...part, insert });
+  }
+  tail.applyDelta(delta);
+  return tail;
+}
+
+/**
+ * Does what becomes of a line, from its end to its beginning: what is made goes in front of what
+ * stands after it. Only what is said to go goes, by the items it is made of. A comparison with how the line is
+ * to read would take other letters for them, where the same words stand beside, and with those what
+ * others changed there and what is commented on. Returns what was written, and what that stands for.
+ */
+function writeLine(doc: Y.Doc, line: Y.XmlElement, puts: Put[]): Run[] {
+  const written: Run[] = [];
+  let next: Y.ID | null = null;
+  const first = ([client, clock]: Run) => Y.createID(client, clock);
+  for (const put of [...puts].reverse()) {
+    if (put.kind === 'keep') next = first(put.runs[0]);
+    else if (put.kind === 'drop') {
+      for (const run of [...put.runs].reverse())
+        for (const { item, clock, length } of partsOf(doc, run))
+          (item.parent as Y.XmlText | Y.XmlElement).delete(placeOf(item, clock), length);
+    } else if (put.kind === 'say') {
+      for (const run of put.runs)
+        for (const { item, clock, length } of partsOf(doc, run)) {
+          const { parent, content } = item;
+          if (put.marks && parent instanceof Y.XmlText)
+            parent.format(placeOf(item, clock), length, marksOf(parent, put.marks));
+          if (put.attrs && content instanceof Y.ContentType) say(content.type, put.attrs);
+        }
+      next = first(put.runs[0]);
+    } else {
+      const made = make(doc, line, next, put.node);
+      written.push(...made, ...put.was);
+      if (made.length) next = first(made[0]);
+    }
+  }
+  return written;
+}
+
+/** Has a thing in the text say what it is given, and nothing else. */
+function say(thing: unknown, attrs: Record<string, unknown>) {
+  if (!(thing instanceof Y.XmlElement)) return;
+  const now = thing.getAttributes() as Record<string, unknown>;
+  for (const name of Object.keys(now)) if (!(name in attrs)) thing.removeAttribute(name);
+  for (const [name, value] of Object.entries(attrs))
+    if (value === null) thing.removeAttribute(name);
+    else if (JSON.stringify(now[name]) !== JSON.stringify(value))
+      thing.setAttribute(name, value as string);
+}
+
+/** Puts words, or a thing in the text, in front of what stands in a line, or at its end; what they are made of. */
+function make(doc: Y.Doc, line: Y.XmlElement, next: Y.ID | null, node: NodeJSON): Run[] {
+  const item = standing(doc, next);
+  const beside = item?.parent instanceof Y.XmlText ? item.parent : null;
+  const at = item ? placeOf(item, next!.clock) : 0;
+  const child = beside ? childrenOf(line).indexOf(beside) : item ? at : line.length;
+
+  if (node.type === 'text') {
+    const words = node.text ?? '';
+    const marks = Object.fromEntries((node.marks ?? []).map((m) => [m.type, m.attrs ?? true]));
+    const from = Y.getState(doc.store, doc.clientID);
+    let text = beside;
+    if (!text) {
+      const before = child > 0 ? childrenOf(line)[child - 1] : null;
+      text = before instanceof Y.XmlText ? before : new Y.XmlText();
+      if (text !== before) line.insert(child, [text]);
+    }
+    text.insert(beside ? at : text.length, words, marksOf(text, marks));
+    const made: Run[] = [];
+    for (let one = text._start; one !== null; one = one.right) {
+      const { client, clock } = one.id;
+      if (client === doc.clientID && clock >= from && one.content instanceof Y.ContentString)
+        made.push([client, clock, one.length]);
+    }
+    return made;
+  }
+
+  const thing = new Y.XmlElement(node.type);
+  if (beside && at > 0) {
+    // It parts the words, and those after it are a text of their own from then on.
+    const tail = tailOf(beside, at);
+    beside.delete(at, beside.length - at);
+    line.insert(child + 1, [thing, tail]);
+  } else line.insert(child, [thing]);
+  fill(doc, thing, node);
+  return [[thing._item!.id.client, thing._item!.id.clock, 1]];
 }
 
 /** Makes the name or text of an element what a document says, keeping what is the same. */
@@ -36,9 +172,14 @@ function fillFragment(doc: Y.Doc, fragment: Y.XmlFragment, node: NodeJSON, part:
   updateYFragment(doc, fragment, made, { mapping: new Map(), isOMark: new Map() });
 }
 
-/** Does edits in the project, as one change of this person's. Returns how many were done. */
-export function applyEdits(project: Project, edits: Edit[]): number {
-  let done = 0;
+/** What came of edits: how many were done, the blocks that were made anew, and what was written in others. */
+export interface Done extends Omit<PutBack, 'gone'> {
+  count: number;
+}
+
+/** Does edits in the project, as one change of this person's. */
+export function applyEdits(project: Project, edits: Edit[]): Done {
+  const done: Done = { count: 0, made: [], written: [] };
   project.checkpoint();
   project.transact(() => {
     for (const edit of edits) {
@@ -47,7 +188,7 @@ export function applyEdits(project: Project, edits: Edit[]): number {
           const fragment = project.fragment(edit.element, edit.part);
           if (!fragment) continue;
           fillFragment(project.doc, fragment, edit.node, edit.part);
-          done++;
+          done.count++;
           continue;
         }
         if (edit.kind === 'element') {
@@ -61,7 +202,7 @@ export function applyEdits(project: Project, edits: Edit[]): number {
           project.yNodes.set(edit.element, node);
           fillFragment(project.doc, title, edit.title, 'title');
           fillFragment(project.doc, body, edit.body, 'body');
-          done++;
+          done.count++;
           continue;
         }
         if (edit.kind === 'place') {
@@ -69,7 +210,7 @@ export function applyEdits(project: Project, edits: Edit[]): number {
           if (!node) continue;
           node.set('parent', edit.parent);
           node.set('order', edit.order);
-          done++;
+          done.count++;
           continue;
         }
         if (edit.kind === 'remove') {
@@ -78,37 +219,53 @@ export function applyEdits(project: Project, edits: Edit[]): number {
           for (const [id, link] of project.yLinks)
             if (link.get('from') === edit.element || link.get('to') === edit.element)
               project.yLinks.delete(id);
-          done++;
+          done.count++;
           continue;
         }
-        if (edit.kind === 'block') {
+        if (edit.kind === 'line') {
+          const line = typeOf(project.doc, edit.block);
+          if (!line) continue;
+          const runs = writeLine(project.doc, line, edit.puts);
+          if (edit.attrs) say(line, { ...line.getAttributes(), ...edit.attrs });
+          if (runs.length) done.written.push({ block: edit.block, runs });
+          done.count++;
+          continue;
+        }
+        if (edit.kind === 'delete') {
           const element = typeOf(project.doc, edit.block);
-          if (!element) continue;
-          fill(project.doc, element, edit.node, edit.part);
-          done++;
+          const holder = element?.parent;
+          if (!element || !(holder instanceof Y.XmlFragment)) continue;
+          // What holds blocks, as a cell does, is not without one.
+          if (holder instanceof Y.XmlElement && holder.length === 1)
+            holder.insert(1, [new Y.XmlElement('paragraph')]);
+          holder.delete(childrenOf(holder).indexOf(element), 1);
+          done.count++;
           continue;
         }
         const container =
           'block' in edit.container
             ? typeOf(project.doc, edit.container.block)
-            : project.fragment(edit.container.element, edit.part);
+            : project.fragment(edit.container.element, edit.container.part);
         if (!container) continue;
         // Where the block stood: after what is still there before it.
         const at = wordId(edit.at);
         let index = 0;
         let found = false;
         for (let item = container._start; item !== null; item = item.right) {
-          if (at && item.id.client === at.client && item.id.clock === at.clock) {
+          const { client, clock } = item.id;
+          // Several that were deleted beside each other may be one item by now.
+          if (at?.client === client && at.clock >= clock && at.clock < clock + item.length) {
             found = true;
             break;
           }
-          if (!item.deleted && item.countable) index++;
+          if (!item.deleted && item.countable) index += item.length;
         }
         if (!found) index = container.length;
         const element = new Y.XmlElement(edit.node.type);
         container.insert(index, [element]);
-        fill(project.doc, element, edit.node, edit.part);
-        done++;
+        fill(project.doc, element, edit.node);
+        done.made.push(idWord(element._item!.id));
+        done.count++;
       } catch (error) {
         console.error('a change of the history could not be made', error);
       }

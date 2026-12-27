@@ -3,7 +3,7 @@ import * as Y from 'yjs';
 import type { Accepted, Moment, Piece, Place } from '$lib/history/types';
 import { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
-import { acceptStretch, blockAt, itemsOf, textOf } from './accepting';
+import { acceptBlock, acceptStretch, blockAt, itemsOf, textOf } from './accepting';
 import { accept, forget, forgetAccepted, readReview, referenceOf, settle, REVIEWS } from './kept';
 
 // ---- a text in a document ----
@@ -32,6 +32,29 @@ function resolve(doc: Y.Doc, bytes: Uint8Array) {
 }
 
 const place = (path: Place['path']): Place => ({ element: 'e', part: 'body', path });
+
+/** What is accepted of a part of a block, from one of its signs as it stands to another, and what was taken out of it. */
+function accepted(
+  block: Y.XmlElement | null,
+  path: Place['path'],
+  from = 0,
+  to = 0,
+  pieces: Piece[] = [],
+) {
+  const [before, after, word] = [true, !!block, '7:9'];
+  const passage = { place: place(path), block: word, kind: 'paragraph', before, after, pieces };
+  return acceptStretch(block, { passage, pieces, now: { from, to }, whole: !block });
+}
+
+/** A piece that was taken out: items of one copy, one after another. */
+const takenOut = (client: number, clock: number, text: string): Piece => ({
+  status: 'removed',
+  text,
+  marks: {},
+  by: 'a',
+  items: { [client]: [[clock, clock + text.length]] },
+  runs: [[client, clock, text.length]],
+});
 
 describe('the block a place names', () => {
   it('is found down the tree of blocks, and a note by its number in the paragraph', () => {
@@ -64,78 +87,58 @@ describe('the block a place names', () => {
 });
 
 describe('a stretch accepted', () => {
-  it('goes from after the sign before it to before the sign after it, and holds what is to be seen', () => {
+  it('goes from its first sign to its last, and holds what is to be seen', () => {
     const { doc, first, before } = text();
-    const accepted = acceptStretch(first, place([0]), 4, 10, []);
-    const from = resolve(doc, accepted.from);
-    const to = resolve(doc, accepted.to);
-    expect(from.type).toBe(before);
-    expect(from.index).toBe(4);
-    expect(to.type).toBe(before);
-    expect(to.index).toBe(10);
-    const client = doc.clientID;
+    const [one, ...more] = accepted(first, [0], 4, 10);
+    expect(more).toEqual([]);
+    expect(resolve(doc, one.from)).toMatchObject({ type: before, index: 4 });
+    expect(resolve(doc, one.to)).toMatchObject({ type: before, index: 10 });
     const start = before._start!.id.clock;
-    expect(accepted.visible).toEqual({ [client]: [[start + 4, start + 10]] });
+    expect(one.visible).toEqual({ [doc.clientID]: [[start + 4, start + 10]] });
   });
 
-  it('takes in what was deleted at its edges', () => {
+  it('takes in what was deleted of it, and not what was deleted beside it', () => {
     const { doc, first, before } = text();
+    const start = before._start!.id.clock;
     before.delete(4, 6); // "The cat", with "black " deleted where the stretch begins
-    const accepted = acceptStretch(first, place([0]), 4, 7, []);
-    // From after "The ", which is before what was deleted.
-    const anchor = Y.decodeRelativePosition(accepted.from);
-    const deleted = before._start!.right!;
-    expect(deleted.deleted).toBe(true);
-    expect(anchor.item?.clock).toBeLessThan(deleted.id.clock);
-    // To before the citation, which stands in the paragraph itself.
-    expect(resolve(doc, accepted.to)).toMatchObject({ type: first, index: 1 });
+    const clocks = (of: Accepted[]) =>
+      of.map((a) => [a.from, a.to].map((p) => Y.decodeRelativePosition(p).item!.clock - start));
+    expect(clocks(accepted(first, [0], 4, 7))).toEqual([[10, 12]]);
+    const black = takenOut(doc.clientID, start + 4, 'black ');
+    const [one, ...more] = accepted(first, [0], 4, 7, [black]);
+    expect(more).toEqual([]);
+    expect(clocks([one])).toEqual([[4, 12]]);
+    expect(one.visible).toEqual({ [doc.clientID]: [[start + 10, start + 13]] });
   });
 
-  it('at the beginning and the end of a block is the beginning and the end of the block', () => {
+  it('of a whole block goes from its beginning to its end', () => {
     const { doc, first } = text();
-    const accepted = acceptStretch(first, place([0]), 0, 19, []);
-    expect(resolve(doc, accepted.from)).toMatchObject({ type: first, index: 0 });
-    expect(resolve(doc, accepted.to)).toMatchObject({ type: first, index: first.length });
+    const one = acceptBlock(first, place([0]));
+    expect(resolve(doc, one.from)).toMatchObject({ type: first, index: 0 });
+    expect(resolve(doc, one.to)).toMatchObject({ type: first, index: first.length });
   });
 
-  it('over a citation holds the citation', () => {
-    const { first, before } = text();
-    const accepted = acceptStretch(first, place([0]), 10, 15, []);
-    const citation = first.get(1) as Y.XmlElement;
-    const ranges = accepted.visible[citation._item!.id.client];
-    expect(
-      ranges.some(([a, b]) => citation._item!.id.clock >= a && citation._item!.id.clock < b),
-    ).toBe(true);
-    expect(before.toString().slice(10)).toBe('cat');
+  it('over a citation holds the citation, and what it says', () => {
+    const { first, citation } = text();
+    citation.setAttribute('mode', 'intext');
+    const { visible } = accepted(first, [0], 10, 15)[0];
+    for (const { client, clock } of [citation._item!.id, citation._map.get('mode')!.id])
+      expect(visible[client].some(([a, b]) => clock >= a && clock < b)).toBe(true);
   });
 
-  it('of a block that is gone is found by the items of its pieces, and nothing in it is seen', () => {
-    const pieces: Piece[] = [
-      {
-        status: 'removed',
-        text: 'Gone',
-        marks: {},
-        by: 'a',
-        items: { 7: [[10, 14]] },
-        runs: [[7, 10, 4]],
-      },
-      {
-        status: 'removed',
-        text: ' too',
-        marks: {},
-        by: 'a',
-        items: { 7: [[20, 24]] },
-        runs: [[7, 20, 4]],
-      },
-    ];
-    const accepted = acceptStretch(null, place([3]), 0, 0, pieces)!;
-    expect(Y.decodeRelativePosition(accepted.from).item).toMatchObject({ client: 7, clock: 10 });
-    expect(Y.decodeRelativePosition(accepted.to).item).toMatchObject({ client: 7, clock: 23 });
-    expect(accepted.visible).toEqual({});
+  it('of a block that is gone is the block, and nothing in it is seen', () => {
+    const [one, ...more] = accepted(null, [3], 0, 0, [
+      takenOut(7, 10, 'Gone'),
+      takenOut(7, 20, ' too'),
+    ]);
+    expect(more).toEqual([]);
+    for (const end of [one.from, one.to])
+      expect(Y.decodeRelativePosition(end).type).toMatchObject({ client: 7, clock: 9 });
+    expect(one.visible).toEqual({});
   });
 
   it('of a block that is gone and held nothing is nothing: there is nothing to accept', () => {
-    expect(acceptStretch(null, place([3]), 0, 0, [])).toBeNull();
+    expect(accepted(null, [3])).toEqual([]);
   });
 
   it('counts items as the history does, in ranges for each copy', () => {
@@ -235,14 +238,14 @@ describe('what a person has reviewed', () => {
     expect(citation._item!.content).toBeInstanceOf(Y.ContentDeleted);
     const then = moment(doc, 1000);
     before.insert(4, 'very ');
-    const inner = acceptStretch(first, place([0]), 4, 9, []);
+    const [inner] = accepted(first, [0], 4, 9);
     accept(doc, 'anna', then, [inner]);
     // Apart from it, so not within: kept beside it.
-    const apart = acceptStretch(first, place([0]), 15, 17, []);
+    const [apart] = accepted(first, [0], 15, 17);
     accept(doc, 'anna', then, [apart]);
     expect(readReview(doc, 'anna')!.accepted).toEqual([inner, apart]);
     // Around the first: it replaces it.
-    const outer = acceptStretch(first, place([0]), 2, 12, []);
+    const [outer] = accepted(first, [0], 2, 12);
     accept(doc, 'anna', then, [outer]);
     expect(readReview(doc, 'anna')!.accepted).toEqual([apart, outer]);
   });

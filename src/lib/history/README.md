@@ -5,7 +5,9 @@ The history of a document that keeps all that was ever written in it, when the w
 `HistorySettings.svelte` its settings.
 
 The work is done in a worker (`engine.worker.ts`, `engine.ts`): reading moments (`moments.ts`), what
-changed between two (`reading.ts`), who wrote it. `types.ts` is what it answers with, and what a
+changed between two (`reading.ts`), who wrote it. What was only written anew in the same words, as the
+rest of a paragraph is where a note is put in or taken out, is told apart in `written-anew.ts`. How a change is
+taken back is worked out in `taking-back.ts`. `types.ts` is what the engine answers with, and what a
 review stands on. `history.svelte.ts` is the window's side of it, and `applying.ts` does what was
 asked in the document that is worked in.
 
@@ -15,5 +17,8 @@ asked in the document that is worked in.
 - What is worked in changes only in the window, as a change of this person's. The worker reads.
 - `gc: false` belongs to a document that is read here, and never to the one that is worked in.
 - Going back writes the old text as something new. Nothing is taken out of the history by it.
+- A change is taken back all at once, and by the items it is made of. What stands beside it is not written
+  anew: then what others changed there would be by the one who took back, and comments would lose
+  their words.
 
 Tests beside the files. Scripts: `history`, `history-sharing`.

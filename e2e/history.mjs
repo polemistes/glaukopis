@@ -14,7 +14,7 @@ function check(name, ok, detail = '') {
 
 /** Asks the history of the document that is open, in the page. */
 const ask = (app, body, ...args) =>
-  app.execAsync(`const { history: h, positions } = window.__glaukopisHistory; ${body}`, ...args);
+  app.execAsync(`const { history: h } = window.__glaukopisHistory; ${body}`, ...args);
 
 const bodyText = (app) =>
   app.exec(`return document.querySelector('.text-view .section .body')?.textContent.trim() ?? ''`);
@@ -75,8 +75,7 @@ try {
     app,
     `const c = await h.compare(arguments[0], { moment: new Uint8Array(arguments[1]), accepted: [] });
      const p = c.passages.find((x) => x.kind === 'paragraph');
-     const s = positions.whole(p);
-     const v = await h.versions(p.place, s.from, s.to, { moment: new Uint8Array(arguments[1]), accepted: [] });
+     const v = await h.versions({ passage: p, pieces: p.pieces }, { moment: new Uint8Array(arguments[1]), accepted: [] });
      return v.map((x) => ({ by: x.by, text: x.pieces.filter((y) => y.status !== 'removed').map((y) => y.text).join('') }));`,
     map,
     since,
@@ -94,7 +93,8 @@ try {
     app,
     `const c = await h.compare(arguments[0], { moment: new Uint8Array(arguments[1]), accepted: [] });
      const p = c.passages.find((x) => x.kind === 'paragraph');
-     await h.revert(p, p.pieces.filter((x) => x.status === 'added'));`,
+     const added = p.pieces.filter((x) => x.status === 'added');
+     await h.revert([{ passage: p, pieces: added }], { moment: new Uint8Array(arguments[1]), accepted: [] });`,
     map,
     since,
   );
@@ -109,8 +109,7 @@ try {
     app,
     `const c = await h.compare(arguments[0], { moment: new Uint8Array(arguments[1]), accepted: [] });
      const p = c.passages.find((x) => x.kind === 'paragraph');
-     const s = positions.whole(p);
-     await h.restore(p.place, s.from, s.to, new Uint8Array(arguments[1]));`,
+     await h.restore({ passage: p, pieces: p.pieces }, new Uint8Array(arguments[1]));`,
     map,
     since,
   );

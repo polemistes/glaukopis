@@ -41,6 +41,7 @@ import type {
   Run,
   TextObject,
 } from './types';
+import { withoutRewriting, type Read } from './written-anew';
 
 /** What stands for an object in the text of a piece. */
 export const OBJECT = '￼';
@@ -241,8 +242,8 @@ export function readPieces(
   who: Who,
   override: Override[] = [],
   note?: (element: Y.XmlElement, index: number) => void,
-  /** Only the units from and to these, where given: what formats them is read all the same. */
-  range?: [number, number],
+  /** Only these items, where given: what formats them is read all the same. */
+  only?: Items,
 ): Piece[] {
   const list = units(block);
   const stretches = widened(list, override);
@@ -251,7 +252,7 @@ export function readPieces(
     after: after.seen(unit.item),
   });
 
-  const pieces: Piece[] = [];
+  const reads: Read[] = [];
   let attrsBefore = new Map<string, unknown>();
   let attrsAfter = new Map<string, unknown>();
   /** Who last changed each mark, in the text being read. */
@@ -261,32 +262,9 @@ export function readPieces(
   let formats: Items = {};
   let notes = 0;
 
-  const put = (piece: Piece, mergeable: boolean) => {
-    for (const [client, ranges] of Object.entries(formats))
-      for (const [from, to] of ranges) addItems(piece.items, Number(client), from, to - from);
+  const put = (piece: Piece) => {
+    reads.push({ piece, text: piece.object ? null : text, formats });
     formats = {};
-    const last = pieces[pieces.length - 1];
-    if (
-      mergeable &&
-      last &&
-      !last.object &&
-      last.status === piece.status &&
-      last.by === piece.by &&
-      last.marksBy === piece.marksBy &&
-      same(last.marks, piece.marks) &&
-      same(last.marksBefore, piece.marksBefore)
-    ) {
-      last.text += piece.text;
-      for (const [client, ranges] of Object.entries(piece.items))
-        for (const [from, to] of ranges) addItems(last.items, Number(client), from, to - from);
-      for (const run of piece.runs) {
-        const end = last.runs[last.runs.length - 1];
-        if (end && end[0] === run[0] && end[1] + end[2] === run[1]) end[2] += run[2];
-        else last.runs.push([...run] as Run);
-      }
-      return;
-    }
-    pieces.push(piece);
   };
 
   list.forEach((unit, index) => {
@@ -307,18 +285,26 @@ export function readPieces(
       if (a || b) addItems(formats, item.id.client, item.id.clock, item.length);
       return;
     }
-    if (!a && !b) return;
-    if (range && (index < range[0] || index >= range[1])) return;
+    if (only && !has(only, item.id)) return;
+    const { client, clock } = item.id;
+    const runs: Run[] = [[client, clock, item.length]];
+    if (!a && !b) {
+      // Both written and deleted between the two: in neither, and read for what was written anew of it.
+      if (unit.kind !== 'text' || before.made(client, clock) || !after.made(client, clock)) return;
+      const piece: Piece = {
+        status: 'removed',
+        text: (item.content as Y.ContentString).str,
+        marks: {},
+        by: who.deleter(item.id),
+        items: {},
+        runs,
+      };
+      reads.push({ piece, text, formats: {}, passed: { maker: who.maker(client) } });
+      return;
+    }
     const status = a && b ? 'same' : a ? 'added' : 'removed';
     const by =
-      status === 'added'
-        ? who.maker(item.id.client)
-        : status === 'removed'
-          ? who.deleter(item.id)
-          : null;
-    const items: Items = {};
-    addItems(items, item.id.client, item.id.clock, item.length);
-    const runs: Run[] = [[item.id.client, item.id.clock, item.length]];
+      status === 'added' ? who.maker(client) : status === 'removed' ? who.deleter(item.id) : null;
 
     if (unit.kind === 'object') {
       const content = item.content;
@@ -337,14 +323,14 @@ export function readPieces(
         object,
         marks: {},
         by,
-        items,
+        items: {},
         runs,
       };
       if (status === 'same' && !same(attrsThen, attrsNow)) {
         piece.objectBefore = { kind, label: '', attrs: attrsThen };
         piece.marksBy = changer(element!, before, after, who);
       }
-      put(piece, false);
+      put(piece);
       // Notes are counted as they are now: one that is gone has the place it would have.
       if (element && kind === 'footnote') {
         note?.(element, notes);
@@ -360,7 +346,7 @@ export function readPieces(
       text: (item.content as Y.ContentString).str,
       marks: status === 'removed' ? marksThen : marksNow,
       by,
-      items,
+      items: {},
       runs,
     };
     if (status === 'same' && !same(marksNow, marksThen)) {
@@ -373,16 +359,53 @@ export function readPieces(
       }
       piece.marksBy = changer;
     }
-    put(piece, true);
+    put(piece);
   });
   // What formats the end of the text belongs to the last piece.
-  if (pieces.length && Object.keys(formats).length) {
+  if (reads.length) addAll(reads[reads.length - 1].formats, formats);
+  return joinedPieces(withoutRewriting(reads));
+}
+
+function addAll(items: Items, more: Items) {
+  for (const [client, ranges] of Object.entries(more))
+    for (const [from, to] of ranges) addItems(items, Number(client), from, to - from);
+}
+
+/** The pieces as they were read, those that are one after another and alike in everything as one. */
+function joinedPieces(reads: Read[]): Piece[] {
+  const pieces: Piece[] = [];
+  const add = (runs: Run[], more: Run[]) => {
+    for (const run of more) {
+      const end = runs[runs.length - 1];
+      if (end && end[0] === run[0] && end[1] + end[2] === run[1]) end[2] += run[2];
+      else runs.push([...run]);
+    }
+  };
+  for (const { piece, formats } of reads) {
     const last = pieces[pieces.length - 1];
-    for (const [client, ranges] of Object.entries(formats))
-      for (const [from, to] of ranges) addItems(last.items, Number(client), from, to - from);
+    const alike =
+      !piece.object &&
+      last &&
+      !last.object &&
+      last.status === piece.status &&
+      last.by === piece.by &&
+      last.marksBy === piece.marksBy &&
+      !last.was === !piece.was &&
+      same(last.marks, piece.marks) &&
+      same(last.marksBefore, piece.marksBefore);
+    const into: Piece = alike ? last : { ...piece, text: '', items: {}, runs: [] };
+    if (!alike) {
+      if (piece.was) into.was = [];
+      pieces.push(into);
+    }
+    into.text += piece.text;
+    add(into.runs, piece.runs);
+    if (piece.was) add(into.was!, piece.was);
+    addAll(into.items, formats);
+    for (const [client, clock, length] of piece.runs) addItems(into.items, client, clock, length);
   }
   for (const p of pieces) p.items = tidyItems(p.items);
-  return settle(pieces);
+  return pieces;
 }
 
 /** Who last changed an attribute of an element between two moments. */
@@ -398,36 +421,6 @@ function changer(element: Y.XmlElement, before: At, after: At, who: Who): string
     } else if (!now && then) found ??= who.deleter(then.id);
   }
   return found;
-}
-
-/**
- * y-prosemirror writes a run of text anew where an object is put into it or
- * taken out of it: what follows the object is deleted and written again. The
- * same text, taken away and put back by the same person with only objects
- * between, is shown as it is: the same.
- */
-function settle(pieces: Piece[]): Piece[] {
-  for (let i = 0; i < pieces.length; i++) {
-    const removed = pieces[i];
-    if (removed.status !== 'removed' || removed.object) continue;
-    for (let j = i + 1; j < pieces.length; j++) {
-      const other = pieces[j];
-      if (other.object) continue;
-      if (
-        other.status === 'added' &&
-        other.text === removed.text &&
-        other.by === removed.by &&
-        same(other.marks, removed.marks)
-      ) {
-        other.status = 'same';
-        other.by = null;
-        pieces.splice(i, 1);
-        i--;
-      }
-      break;
-    }
-  }
-  return pieces;
 }
 
 // =====================================================================
@@ -542,12 +535,16 @@ export interface ReadOptions {
 }
 
 /** Whether a block was there in what is compared with. */
-type Was = (item: Y.Item) => boolean;
+export type Was = (item: Y.Item) => boolean;
 
 /** That, for the blocks with something accepted in them, and for what those stand in, as a row does. */
-function wasThere(doc: Y.Doc, before: At, options: ReadOptions): Was {
+export function wasThere(
+  doc: Y.Doc,
+  before: At,
+  overrides: Map<string, Override[]> | undefined,
+): Was {
   const accepted = new Set<Y.Item>();
-  for (const word of options.overrides?.keys() ?? []) {
+  for (const word of overrides?.keys() ?? []) {
     let item = findItem(doc, wordId(word)!);
     while (item && !accepted.has(item)) {
       accepted.add(item);
@@ -585,7 +582,7 @@ export function readBranch(
     order: [],
   };
   const nodes = doc.getMap('nodes') as unknown as AnyType;
-  const was = wasThere(doc, before, options);
+  const was = wasThere(doc, before, options.overrides);
 
   // ---- the elements themselves ----
   /** The parents among whose children some changed places. */

@@ -16,14 +16,24 @@ import type {
   History,
   Moment,
   Person,
-  Place,
+  PutBack,
   Reference,
   Version,
 } from '$lib/history/types';
 import type { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
-import { acceptBetween, acceptStretch, blockAt, edgesOf, itemsOfPieces, nodeAt } from './accepting';
-import { changed, group, type Change, type Stretch, type Unit } from './grouping';
+import {
+  acceptBlock,
+  acceptGone,
+  acceptRuns,
+  acceptStretch,
+  blockAt,
+  itemsOfPieces,
+  linesOf,
+  nodeAt,
+  runsOf,
+} from './accepting';
+import { group, type Change, type Stretch, type Unit } from './grouping';
 import {
   accept,
   forgetAccepted,
@@ -75,11 +85,6 @@ export function colour(by: string | null): string {
 /** Whether a change is settled on this side: to an element, or to an object as a whole. */
 function settles(c: Change): boolean {
   return !!(c.change || c.object);
-}
-
-/** Whether two places name the same block of text. */
-function samePlace(a: Place, b: Place): boolean {
-  return a.element === b.element && a.part === b.part && a.path.join('.') === b.path.join('.');
 }
 
 export class Review {
@@ -403,24 +408,53 @@ export class Review {
     );
   }
 
-  /**
-   * What is accepted of a stretch, found in the text as it stands; nothing
-   * for a passage that is gone and held nothing, where there is nothing to accept.
-   */
-  #accepted(stretch: Stretch, visible?: Accepted['visible']): Accepted | null {
-    const { place } = stretch.passage;
-    const block = stretch.passage.after
-      ? blockAt(this.project.fragment(place.element, place.part), place)
-      : null;
-    const accepted = acceptStretch(block, place, stretch.now.from, stretch.now.to, stretch.pieces);
-    return accepted && visible ? { ...accepted, visible } : accepted;
+  /** The block of a stretch, as it stands in the text; nothing for one that is gone. */
+  #blockOf({ passage }: Stretch): Y.XmlElement | null {
+    const { place } = passage;
+    return passage.after ? blockAt(this.project.fragment(place.element, place.part), place) : null;
   }
 
-  /** Keeps what was accepted, and takes it from the list. */
-  #keep(change: Change, accepted: Accepted[]) {
+  /**
+   * Puts something of a change back by the history, and says what is then to be accepted of it: that is
+   * a change of the reviewer's own, which stands in the history beside the one it undoes, and they are not
+   * to be asked about their own undoing.
+   */
+  async #putBack(stretches: Stretch[], put: () => Promise<PutBack>): Promise<Accepted[]> {
+    const { doc } = this.project;
+    // What each is made of, before it is changed.
+    const stood = stretches.flatMap((stretch) => {
+      const block = this.#blockOf(stretch);
+      return block ? [{ stretch, block, runs: runsOf(block, stretch) }] : [];
+    });
+    this.project.checkpoint();
+    const { made, gone, written } = await put();
+    this.project.checkpoint();
+    const { place } = stretches[0].passage;
+    const accepted = gone.map((word) => acceptGone(word, place));
+    for (const word of made)
+      for (const line of linesOf(doc, word)) accepted.push(acceptBlock(line, place));
+    for (const { stretch, block, runs } of stood) {
+      if (block._item?.deleted) continue;
+      const { place } = stretch.passage;
+      if (stretch.whole) accepted.push(acceptBlock(block, place));
+      else accepted.push(...acceptRuns(block, place, runs));
+    }
+    for (const { block: word, runs } of written) {
+      const [line] = linesOf(doc, word);
+      if (!line) continue;
+      accepted.push(...acceptRuns(line, place, runs));
+      // A note that was put back has a text of its own.
+      for (const [client, clock] of runs)
+        for (const note of linesOf(doc, `${client}:${clock}`))
+          accepted.push(acceptBlock(note, place));
+    }
+    return accepted;
+  }
+
+  /** Keeps what was accepted, with an element or an object as it is said to be settled, and takes it from the list. */
+  #keep(change: Change, accepted: Accepted[], settled: Settled[] = []) {
     const me = this.me;
     const from = this.since ?? this.#now;
-    const settled = settles(change) ? [{ key: change.key, state: stateOf(change) }] : [];
     // What is kept of the review changes no text: the changes are still those of the text.
     const fresh = this.fresh;
     if (me && from) accept(this.project.doc, me, from, accepted, settled);
@@ -452,7 +486,8 @@ export class Review {
     if (!standing) return;
     this.#keep(
       standing,
-      standing.stretches.map((s) => this.#accepted(s)).filter((a) => a !== null),
+      standing.stretches.flatMap((s) => acceptStretch(this.#blockOf(s), s)),
+      settles(standing) ? [{ key: standing.key, state: stateOf(standing) }] : [],
     );
     if (!this.changes.length) {
       this.#decided = false;
@@ -479,48 +514,19 @@ export class Review {
     const change = await this.#asItStands(given);
     if (!change || !this.canReject(change) || !this.history) return;
     const history = this.history;
-    const project = this.project;
-    const text = !change.change && !change.object;
-    // Where each stretch begins and ends, by the signs on either side of it,
-    // taken before the text is put back: those signs are not touched by the
-    // putting back, however much of what lies between them is.
-    const bounds = text
-      ? change.stretches.map((s) => ({
-          place: s.passage.place,
-          edges: s.passage.after
-            ? edgesOf(
-                blockAt(
-                  project.fragment(s.passage.place.element, s.passage.place.part),
-                  s.passage.place,
-                ),
-                s.now.from,
-                s.now.to,
-              )
-            : null,
-        }))
-      : [];
-    project.checkpoint();
-    if (change.change) this.#rejectElement(change);
-    else if (change.object?.status === 'added' || change.object?.status === 'changed')
-      this.#rejectObject(change);
-    // The text of an element or an object taken away goes with it.
-    for (const s of text ? change.stretches : []) {
-      const pieces = s.pieces.filter(changed);
-      if (pieces.length) await history.revert(s.passage, pieces);
-    }
-    project.checkpoint();
-    // Taking a change back is a change of the reviewer's own, which stands in
-    // the history beside the one it undoes. What now stands there is accepted
-    // at once, so that the reviewer is not asked about their own undoing.
-    const accepted: Accepted[] = [];
-    for (const b of bounds) {
-      const block = blockAt(project.fragment(b.place.element, b.place.part), b.place);
-      if (!block) continue;
-      // A passage that was gone and is back is accepted whole.
-      const whole = b.edges
-        ? acceptBetween(block, b.place, b.edges)
-        : acceptStretch(block, b.place, 0, Number.MAX_SAFE_INTEGER, []);
-      if (whole) accepted.push(whole);
+    let accepted: Accepted[] = [];
+    if (change.change || change.object) {
+      // The text of an element or an object taken away goes with it.
+      this.project.checkpoint();
+      if (change.change) this.#rejectElement(change);
+      else this.#rejectObject(change);
+      this.project.checkpoint();
+    } else {
+      const found = await this.#reference();
+      if (!found) return;
+      accepted = await this.#putBack(change.stretches, () =>
+        history.revert(change.stretches, found.reference),
+      );
     }
     this.#keep(change, accepted);
     this.later(0);
@@ -598,12 +604,10 @@ export class Review {
     this.versions = { key, list: null };
     try {
       const found = await this.#reference();
-      const stretch = this.#accepted(change.stretches[0]);
+      const [stretch] = change.stretches;
       // A passage gone that held nothing has no versions to tell.
       const list =
-        found && stretch
-          ? await history.versions(stretch.place, stretch.from, stretch.to, found.reference)
-          : [];
+        found && stretch.pieces.length ? await history.versions(stretch, found.reference) : [];
       if (this.versions?.key === key) this.versions = { key, list };
     } catch (error) {
       console.error('the versions could not be read', error);
@@ -622,9 +626,19 @@ export class Review {
     const change = await this.#asItStands(given);
     const stretch = change?.stretches[0];
     if (!change || !stretch) return;
-    const seen = itemsOfPieces(version.pieces.filter((p) => p.status !== 'removed'));
-    const accepted = this.#accepted(stretch, seen);
-    this.#keep(change, accepted ? [accepted] : []);
+    const visible = itemsOfPieces(version.pieces.filter((p) => p.status !== 'removed'));
+    const block = this.#blockOf(stretch);
+    // What was there in that version and is there no longer is accepted with it: that it is gone is not.
+    const accepted = block
+      ? acceptRuns(block, stretch.passage.place, [
+          ...runsOf(block, stretch),
+          ...version.pieces.flatMap((p) => p.runs),
+        ])
+      : acceptStretch(null, stretch);
+    this.#keep(
+      change,
+      accepted.map((one) => ({ ...one, visible })),
+    );
     this.later(0);
   }
 
@@ -635,18 +649,13 @@ export class Review {
     const history = this.history;
     const stretch = change?.stretches[0];
     if (!history || !stretch) return;
-    const accepted = this.#accepted(stretch);
     // A passage that is gone and held nothing has no place to be made again in.
-    if (!accepted) return;
-    this.project.checkpoint();
-    await history.restore(accepted.place, accepted.from, accepted.to, version.moment.snapshot);
-    this.project.checkpoint();
-    await this.upToDate();
-    const place = stretch.passage.place;
-    const now = this.changes.find((c) =>
-      c.stretches.some((s) => samePlace(s.passage.place, place)),
+    if (!stretch.pieces.length) return;
+    const accepted = await this.#putBack([stretch], () =>
+      history.restore(stretch, version.moment.snapshot),
     );
-    if (now) await this.accept(now);
+    this.#keep(change, accepted);
+    this.later(0);
   }
 
   /**

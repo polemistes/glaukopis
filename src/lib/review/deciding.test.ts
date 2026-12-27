@@ -62,7 +62,7 @@ const row = (...texts: string[]): Json => ({ type: 'table_row', content: texts.m
 /** A text with something of every kind in it. */
 const TEXT: Json[] = [
   para([
-    'The first paragraph stands here. The second sentence is a longer one. The third ends it.',
+    'The first paragraph stands here. A second sentence is a longer one. Then the third ends it.',
   ]),
   para([
     'As Nagy says ',
@@ -123,6 +123,7 @@ async function setUp(content: Json[] = TEXT) {
       ),
     );
   write(a, content);
+  const part = a.addChild(PROJECT, { title: 'Part' })!;
   await a.setHistory({ on: true });
   await new Promise((done) => setTimeout(done, 0));
   await b.snapshot();
@@ -137,21 +138,21 @@ async function setUp(content: Json[] = TEXT) {
     yXmlFragmentToProseMirrorRootNode(a.fragment(PROJECT, 'body')!, bodySchema);
   /** The text as it is now, everything that is said of it. */
   const text = () => read().toJSON() as Json;
-  const like = (blocks: Json[]) =>
-    bodySchema.nodeFromJSON({ type: 'doc', content: blocks }).toJSON() as Json;
   /** Bo does something with the text, in an editor of his. */
-  const bo = async (does: (blocks: Json[]) => void) => {
-    const blocks = structuredClone(text().content ?? []);
-    does(blocks);
-    write(b, blocks);
-    await flush();
+  const bo = async (does: Doing | Doing[]) => {
+    for (const one of [does].flat()) {
+      const blocks = structuredClone(text().content ?? []);
+      one(blocks);
+      write(b, blocks);
+      await flush();
+    }
     await review.refresh();
   };
   const close = () => {
     review.close();
     history.stop();
   };
-  return { a, b, review, history, text, like, bo, flush, close };
+  return { a, b, part, review, text, bo, flush, close };
 }
 
 type Both = Awaited<ReturnType<typeof setUp>>;
@@ -159,21 +160,29 @@ type Both = Awaited<ReturnType<typeof setUp>>;
 /** What Bo does, by what it is called. */
 type Doing = (blocks: Json[]) => void;
 
+/** Puts something into the words of a paragraph, after some of them. */
+function putIn(block: Json, after: string, thing: Json) {
+  const at = block.content!.findIndex((one) => one.text?.includes(after));
+  const { text } = block.content![at];
+  const end = text!.indexOf(after) + after.length;
+  block.content!.splice(at, 1, words(text!.slice(0, end)), thing, words(text!.slice(end)));
+}
+
 const rows = (blocks: Json[]) => blocks[5].content![0].content!;
 
-const DOINGS: Record<string, Doing> = {
+const DOINGS: Record<string, Doing | Doing[]> = {
   'a word put in': (t) => {
     t[0].content![0].text = t[0].content![0].text!.replace('second', 'second and better');
   },
   'a sentence put in, that begins as the next': (t) => {
     t[0].content![0].text = t[0].content![0].text!.replace(
-      'The second',
-      'The new one is here. The second',
+      'A second',
+      'A new one is here. A second',
     );
   },
   'a sentence taken out': (t) => {
     t[0].content![0].text = t[0].content![0].text!.replace(
-      'The second sentence is a longer one. ',
+      'A second sentence is a longer one. ',
       '',
     );
   },
@@ -184,19 +193,13 @@ const DOINGS: Record<string, Doing> = {
     t[0].content = [
       words('The first paragraph stands '),
       words('here', 'strong'),
-      words('. The second sentence is a longer one. The third ends it.'),
+      words('. A second sentence is a longer one. Then the third ends it.'),
     ];
   },
   'italics taken away': (t) => {
     t[2].content = [words('Sing, goddess, the wrath of Achilles.')];
   },
-  'a note put in': (t) => {
-    t[0].content = [
-      words('The first paragraph stands here.'),
-      note('Cf. Nagy.'),
-      words(' The second sentence is a longer one. The third ends it.'),
-    ];
-  },
+  'a note put in': (t) => putIn(t[0], 'stands here.', note('Cf. Nagy.')),
   'a note put in at the end': (t) => void t[7].content!.push(note('And so it ends.')),
   'a note taken out': (t) => void t[1].content!.splice(3, 1),
   'the words of a note changed': (t) => {
@@ -210,13 +213,7 @@ const DOINGS: Record<string, Doing> = {
   'a formula changed': (t) => {
     t[1].content![5] = math('b^2');
   },
-  'a new line put in': (t) => {
-    t[7].content = [
-      words('The last paragraph says a little. '),
-      { type: 'hard_break' },
-      words('It closes the text.'),
-    ];
-  },
+  'a new line put in': (t) => putIn(t[7], 'says a little. ', { type: 'hard_break' }),
   'a paragraph put in': (t) => void t.splice(1, 0, para(['Something new. It has two sentences.'])),
   'a paragraph with a note put in': (t) =>
     void t.splice(1, 0, para(['Something new', note('Said by Bo.'), ' stands here.'])),
@@ -225,13 +222,17 @@ const DOINGS: Record<string, Doing> = {
   'a caption taken out': (t) => void t.splice(4, 1),
   'two paragraphs taken out': (t) => void t.splice(1, 2),
   'the last paragraph taken out': (t) => void t.pop(),
-  'a paragraph moved': (t) => void t.push(...t.splice(2, 1)),
+  'a paragraph cut, and pasted at the end': [
+    (t) => void t.splice(2, 1),
+    (t) => void t.push(structuredClone(TEXT[2])),
+  ],
+  'a paragraph moved above another': (t) => void t.splice(1, 0, ...t.splice(2, 1)),
   'a paragraph divided': (t) =>
     void t.splice(
       0,
       1,
       para(['The first paragraph stands here.']),
-      para(['The second sentence is a longer one. The third ends it.']),
+      para(['A second sentence is a longer one. Then the third ends it.']),
     ),
   'two paragraphs joined': (t) => {
     t[0].content!.push(...t[1].content!);
@@ -258,28 +259,9 @@ const DOINGS: Record<string, Doing> = {
   'a column taken out': (t) => rows(t).forEach((one) => void one.content!.splice(1, 1)),
 };
 
-/** What is not right yet: accepted, and rejected. */
-const NOT_ACCEPTED = [
-  'a note put in',
-  'a new line put in',
-  'a citation changed',
-  'a formula changed',
-];
-const NOT_REJECTED = [
-  'a note put in',
-  'a note put in at the end',
-  'a citation changed',
-  'a formula changed',
-  'a paragraph',
-  'a quotation',
-  'a caption',
-  'two paragraphs',
-  'the last paragraph',
-  'a row',
-  'a column',
-];
-const without = (names: string[]) =>
-  Object.entries(DOINGS).filter(([name]) => !names.some((one) => name.startsWith(one)));
+/** What is not right yet. */
+const LATER = ['a citation changed', 'a formula changed', 'a row', 'a column'];
+const NOW = Object.entries(DOINGS).filter(([name]) => !LATER.some((one) => name.startsWith(one)));
 
 const said = (changes: Change[]) =>
   changes.map((c) => ({
@@ -300,6 +282,50 @@ async function rejectAll({ review }: Both) {
   }
   return said(review.changes);
 }
+
+/** Has a stretch of words of a paragraph be others. */
+const wording =
+  (n: number, was: string, is: string): Doing =>
+  (t) => {
+    const part = t[n].content!.find((one) => one.text?.includes(was))!;
+    part.text = part.text!.replace(was, is);
+  };
+
+/** Two things done near each other, neither of which is to be touched by what is decided of the other. */
+const PAIRS: Record<string, [Doing, Doing]> = {
+  'a note put in, and a word after it': [
+    DOINGS['a note put in'] as Doing,
+    wording(0, 'third ends', 'third one ends'),
+  ],
+  'a note taken out, and a word after it': [
+    DOINGS['a note taken out'] as Doing,
+    wording(1, 'is short', 'is very short'),
+  ],
+  'a citation taken out, and a word after it': [
+    DOINGS['a citation taken out'] as Doing,
+    wording(1, 'sentence goes', 'sentence always goes'),
+  ],
+  'a formula taken out, and a word before it': [
+    DOINGS['a formula taken out'] as Doing,
+    wording(1, 'As Nagy', 'As always Nagy'),
+  ],
+  'a sentence taken out, and a word in the next': [
+    DOINGS['a sentence taken out'] as Doing,
+    wording(0, 'third ends', 'third one ends'),
+  ],
+  'a sentence put in, and a word further on': [
+    DOINGS['a sentence put in, that begins as the next'] as Doing,
+    wording(0, 'third ends', 'third one ends'),
+  ],
+  'a paragraph taken out, and a word in the one after it': [
+    (t) => void t.splice(t.length - 1, 1),
+    wording(0, 'third ends', 'third one ends'),
+  ],
+  'a new line put in, and a word after it': [
+    DOINGS['a new line put in'] as Doing,
+    wording(7, 'closes', 'really closes'),
+  ],
+};
 
 /** The words of a text, a paragraph each. */
 const wordsOf = (text: Json) =>
@@ -324,7 +350,7 @@ describe('a change that is decided on', () => {
 });
 
 describe('a change that is accepted', () => {
-  it.each(without(NOT_ACCEPTED))('is done with: %s', async (_, does) => {
+  it.each(NOW)('is done with: %s', async (_, does) => {
     const set = await setUp();
     const { a, b, review } = set;
     // Something is left all the while, or the review would begin anew from now.
@@ -336,7 +362,7 @@ describe('a change that is accepted', () => {
       review.setOwn(own);
       await review.refresh();
       expect(left().length > 0).toBe(!own);
-      while (left().length) await review.accept(left()[0]);
+      for (let n = 0; n < 12 && left().length; n++) await review.accept(left()[0]);
       await a.flush();
       await review.refresh();
       expect(said(left())).toEqual([]);
@@ -347,13 +373,57 @@ describe('a change that is accepted', () => {
   });
 });
 
+describe('one of two changes', () => {
+  const cases = Object.entries(PAIRS).flatMap(([name, [a, b]]) => [
+    [`${name}, the first decided on`, [a, b], a, b] as const,
+    [`${name}, the second decided on`, [a, b], b, a] as const,
+    [`${name}, done the other way about`, [b, a], a, b] as const,
+  ]);
+
+  /** What the review says where only one was done, and how the text is then. */
+  const alone = async (does: Doing) => {
+    const set = await setUp();
+    await set.bo(does);
+    set.close();
+    return { changes: said(set.review.changes), text: set.text() };
+  };
+
+  it.each(cases)('is decided on alone: %s', async (_, order, one, other) => {
+    const [mine, left] = [await alone(one), await alone(other)];
+    for (const reject of [true, false]) {
+      const set = await setUp();
+      await set.bo([...order]);
+      const { review } = set;
+      const both = set.text();
+      expect(said(review.changes)).toHaveLength(mine.changes.length + left.changes.length);
+      // Those of the one, by their words.
+      for (const { words } of mine.changes) {
+        const change = review.changes.find((c) => said([c])[0].words.join() === words.join())!;
+        if (reject) await review.reject(change);
+        else await review.accept(change);
+        await review.refresh();
+      }
+      expect(said(review.changes)).toEqual(left.changes);
+      expect(set.text()).toEqual(reject ? left.text : both);
+      // And then the other, the other way.
+      for (let n = 0; n < 6 && review.changes.length; n++) {
+        if (reject) await review.accept(review.changes[0]);
+        else await review.reject(review.changes[0]);
+        await review.refresh();
+      }
+      expect(set.text()).toEqual(reject ? left.text : mine.text);
+      set.close();
+    }
+  });
+});
+
 describe('what was put in and accepted', () => {
-  const taken = async (puts: Doing, takes: Doing) => {
+  const taken = async (puts: Doing | Doing[], takes: Doing) => {
     const set = await setUp();
     set.b.addChild(PROJECT, { title: 'Another element' });
     await set.bo(puts);
     const text = () => set.review.changes.filter((c) => !c.change);
-    while (text().length) await set.review.accept(text()[0]);
+    for (let n = 0; n < 12 && text().length; n++) await set.review.accept(text()[0]);
     await set.bo(takes);
     set.close();
     return said(text());
@@ -377,7 +447,7 @@ describe('what was put in and accepted', () => {
 });
 
 describe('a change that is taken back', () => {
-  it.each(without(NOT_REJECTED))('leaves the text as it was: %s', async (_, does) => {
+  it.each(NOW)('leaves the text as it was: %s', async (_, does) => {
     const set = await setUp();
     const before = set.text();
     await set.bo(does);
@@ -389,6 +459,72 @@ describe('a change that is taken back', () => {
     set.review.setOwn(true);
     await set.review.refresh();
     expect(said(set.review.changes)).toEqual([]);
+    set.close();
+  });
+
+  it('is as it was made again where the taking back is undone', async () => {
+    const set = await setUp();
+    await set.bo(DOINGS['a paragraph with a note taken out']);
+    const taken = set.text();
+    await set.review.reject();
+    set.a.undo();
+    expect(set.text()).toEqual(taken);
+    set.close();
+  });
+
+  it('is asked about again where the other does the same once more', async () => {
+    const set = await setUp();
+    const { b, part, review } = set;
+    b.setExcluded(part, true);
+    await set.flush();
+    await review.refresh();
+    const kinds = () => review.changes.map((c) => c.change?.kind);
+    expect(kinds()).toContain('excluded');
+    // Something is left, so that the review does not begin anew.
+    await set.bo(DOINGS['a word put in']);
+    await review.reject(review.changes.find((c) => c.change?.kind === 'excluded')!);
+    await review.refresh();
+    expect(kinds()).not.toContain('excluded');
+    b.setExcluded(part, true);
+    await set.flush();
+    await review.refresh();
+    expect(kinds()).toContain('excluded');
+    set.close();
+  });
+
+  it('is the name of an element too, which is one line', async () => {
+    const set = await setUp();
+    set.b.setTitle(PROJECT, 'The wrath of Achilles');
+    await set.flush();
+    await set.review.refresh();
+    expect(await rejectAll(set)).toEqual([]);
+    expect(set.a.fragment(PROJECT, 'title')!.toArray()).toHaveLength(1);
+    expect(set.a.name).toBe('Wrath');
+    set.close();
+  });
+});
+
+describe('an earlier version of a sentence', () => {
+  it('is used for that sentence alone, and what was done to another is still to be looked at', async () => {
+    const set = await setUp();
+    const { review } = set;
+    await set.bo([
+      wording(0, 'first', 'very first'),
+      wording(0, 'third ends', 'third one ends'),
+      wording(0, 'one ends it', 'one ends it all'),
+    ]);
+    const third = review.changes[1];
+    await review.loadVersions(third);
+    const versions = review.versions!.list!;
+    expect(versions).toHaveLength(3);
+    await review.useVersion(third, versions[1]);
+    await review.refresh();
+    expect(wordsOf(set.text())[0]).toBe(
+      'The very first paragraph stands here. A second sentence is a longer one. Then the third one ends it.',
+    );
+    expect(said(review.changes)).toEqual([
+      { kind: 'changed', by: ['bo'], words: ['The |+very |first paragraph stands here.'] },
+    ]);
     set.close();
   });
 });

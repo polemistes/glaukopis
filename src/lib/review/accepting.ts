@@ -1,19 +1,19 @@
 /**
  * What is accepted of a change, in the terms of the history (the
- * contract in `history/types.ts`): the stretch of a block of text it is, as
- * relative positions, and the items that are to be seen in it.
+ * contract in `history/types.ts`): stretches of a block of text, as
+ * relative positions, and the items that are to be seen in them.
  *
- * The stretch is found in the document that is worked in, as it stands:
- * from just after the sign before it, to just before the sign after it, so
- * that what was deleted at its edges is within it. At the beginning or the
- * end of a block it is the beginning or the end of the block itself. A block
- * that is no longer there, as a paragraph deleted, is found by the items of
- * its pieces instead.
+ * They are found in the document that is worked in, as it stands, by the
+ * items the change is made of, and hold no other: neither what someone else
+ * deleted beside it, nor what it was written among in Yjs, whose order is
+ * not that of the text where a part of it was written anew
+ * (`history/written-anew.ts`). A block that is new, or gone, is accepted whole.
  */
 
 import * as Y from 'yjs';
-import { findItem } from '$lib/history/moments';
-import type { Accepted, Items, Piece, Place } from '$lib/history/types';
+import { findItem, wordId } from '$lib/history/moments';
+import type { Accepted, Items, Piece, Place, Run } from '$lib/history/types';
+import type { Stretch } from './grouping';
 
 /** The block of a text a place names, in the name or the text of an element. */
 export function blockAt(fragment: Y.XmlFragment | null, place: Place): Y.XmlElement | null {
@@ -48,38 +48,61 @@ export function nodeAt(fragment: Y.XmlFragment | null, place: Place): Y.XmlEleme
   return at instanceof Y.XmlElement ? at : null;
 }
 
-/** An item of the text of a block, in order: a sign of it, or formatting that stands between signs. */
-interface Entry {
+/** A unit of a block: a sign of its text, or what is said of the signs beside it, as formatting is. */
+interface Unit {
   client: number;
   clock: number;
-  sign: boolean;
+  /**
+   * A letter, or a thing in the text that is no text (a citation, a formula, a note), as the history
+   * counts them (U+FFFC); what formats the signs after it; or what is said of the thing before it.
+   */
+  kind: 'sign' | 'format' | 'said';
+  /** Whether it is there, and not deleted. */
+  stands: boolean;
 }
 
 /**
- * The items of the text of a block as it is, in order: each character is a
- * sign, and so is each thing in it that is no text (a citation, a formula, a
- * note), as the history counts them (U+FFFC).
+ * The units of a block in the order they stand, every one counted, those
+ * deleted among them, by the item each is (`client:clock`): the order the
+ * history's units have, finer. `whole` is false where a part of the block
+ * is gone from this copy (a text deleted whose items were collected), so
+ * that not every unit can be counted.
  */
-function entriesOf(block: Y.XmlElement): Entry[] {
-  const out: Entry[] = [];
-  for (let child = block._start; child !== null; child = child.right) {
-    if (child.deleted || !(child.content instanceof Y.ContentType)) continue;
-    const type = child.content.type;
-    if (type instanceof Y.XmlText) {
-      for (let item = type._start; item !== null; item = item.right) {
-        if (item.deleted) continue;
-        const { client, clock } = item.id;
-        if (item.content instanceof Y.ContentString || item.content instanceof Y.ContentEmbed) {
-          for (let i = 0; i < item.length; i++) out.push({ client, clock: clock + i, sign: true });
-        } else if (item.content instanceof Y.ContentFormat) {
-          out.push({ client, clock, sign: false });
-        }
-      }
-    } else {
-      out.push({ client: child.id.client, clock: child.id.clock, sign: true });
+interface Order {
+  index: Map<string, number>;
+  units: Unit[];
+  /** Of each text in the block, its first unit and the one after its last. */
+  texts: Map<Y.XmlText, [number, number]>;
+  whole: boolean;
+}
+
+function orderOf(block: Y.XmlElement): Order {
+  const order: Order = { index: new Map(), units: [], texts: new Map(), whole: true };
+  const push = (item: Y.Item, kind: Unit['kind']) => {
+    const { client, clock } = item.id;
+    for (let i = 0; i < item.length; i++) {
+      order.index.set(`${client}:${clock + i}`, order.units.length);
+      order.units.push({ client, clock: clock + i, kind, stands: !item.deleted });
     }
+  };
+  for (let child = block._start; child !== null; child = child.right) {
+    const type = child.content instanceof Y.ContentType ? child.content.type : null;
+    if (type instanceof Y.XmlText) {
+      const first = order.units.length;
+      for (let item = type._start; item !== null; item = item.right)
+        push(item, item.content instanceof Y.ContentFormat ? 'format' : 'sign');
+      order.texts.set(type, [first, order.units.length]);
+      continue;
+    }
+    // A thing in the text that is no text; or, deleted and collected, what
+    // may have been a text, whose own units are no longer here to count.
+    if (!type) order.whole = false;
+    push(child, 'sign');
+    // What is said of it, as it is and as it was said before.
+    for (const said of (type as Y.XmlElement | null)?._map.values() ?? [])
+      for (let item: Y.Item | null = said; item !== null; item = item.left) push(item, 'said');
   }
-  return out;
+  return order;
 }
 
 /** Items as the history counts them: for each copy, the ranges of their clocks. */
@@ -117,164 +140,122 @@ export function itemsOfPieces(pieces: Piece[]): Items {
   return out;
 }
 
-function encode(position: Y.RelativePosition): Uint8Array {
-  return Y.encodeRelativePosition(position);
-}
+const encode = Y.encodeRelativePosition;
 
-function at(client: number, clock: number, assoc: number): Uint8Array {
-  return encode(Y.createRelativePositionFromJSON({ item: { client, clock }, assoc }));
-}
+/** Before an item, or with an `assoc` below nought after it. */
+const at = (client: number, clock: number, assoc: number): Uint8Array =>
+  encode(Y.createRelativePositionFromJSON({ item: { client, clock }, assoc }));
 
-/** The first and the last item of some pieces, by their clocks: where no block holds them any more. */
-function edges(pieces: Piece[]): { first: [number, number] | null; last: [number, number] | null } {
-  const low = (p: Piece): [number, number] | null => {
-    let best: [number, number] | null = null;
-    for (const [client, ranges] of Object.entries(p.items))
-      for (const [start] of ranges) if (!best || start < best[1]) best = [Number(client), start];
-    return best;
-  };
-  const high = (p: Piece): [number, number] | null => {
-    let best: [number, number] | null = null;
-    for (const [client, ranges] of Object.entries(p.items))
-      for (const [, end] of ranges)
-        if (!best || end - 1 > best[1]) best = [Number(client), end - 1];
-    return best;
-  };
-  const withItems = pieces.filter((p) => Object.keys(p.items).length);
-  return {
-    first: withItems.length ? low(withItems[0]) : null,
-    last: withItems.length ? high(withItems[withItems.length - 1]) : null,
-  };
-}
+/** The items of a block as it stands, all of them: its signs, and what is said of them. */
+const standing = (block: Y.XmlElement): Items =>
+  itemsOf(orderOf(block).units.filter((unit) => unit.stands));
+
+/** A block accepted as it stands, whole: what is written in it later, at its edges too, is new. */
+export const acceptBlock = (block: Y.XmlElement, place: Place): Accepted => ({
+  place,
+  from: encode(Y.createRelativePositionFromTypeIndex(block, 0, -1)),
+  to: encode(Y.createRelativePositionFromTypeIndex(block, block.length, 0)),
+  visible: standing(block),
+});
 
 /**
- * What is accepted between two items of a block: everything from just after
- * the one to just before the other, with what is undeleted there to be seen.
- * Where there is none on a side, the edge is the beginning or the end of the
- * block itself.
+ * Items of a block accepted as they stand now: those that are there, and those that are gone as gone.
+ * What stands among them and is not one of them is left out, though it is deleted and not to be seen:
+ * it may be of another change, which has not been looked at.
  */
-function between(
-  block: Y.XmlElement,
-  place: Place,
-  entries: Entry[],
-  lower: number,
-  upper: number,
-): Accepted {
-  const inside = entries.slice(lower + 1, upper);
-  const before = lower >= 0 ? entries[lower] : null;
-  const after = upper < entries.length ? entries[upper] : null;
-  return {
-    place,
-    from: before
-      ? at(before.client, before.clock, -1)
-      : encode(Y.createRelativePositionFromTypeIndex(block, 0, -1)),
-    to: after
-      ? at(after.client, after.clock, 0)
-      : encode(Y.createRelativePositionFromTypeIndex(block, block.length, 0)),
-    visible: itemsOf(inside),
-  };
-}
-
-/** A sign of a text, by the item it is: the copy that made it, and its clock. */
-export interface Sign {
-  client: number;
-  clock: number;
-}
-
-/**
- * The signs on either side of a stretch of a block, as it stands now: what
- * bounds it while the text within it is changed. Nothing on a side where the
- * stretch reaches the edge of the block.
- */
-export function edgesOf(
-  block: Y.XmlElement | null,
-  from: number,
-  to: number,
-): { before: Sign | null; after: Sign | null } | null {
-  if (!block) return null;
-  const signs = entriesOf(block).filter((e) => e.sign);
-  const a = Math.max(0, Math.min(from, signs.length));
-  const b = Math.max(a, Math.min(to, signs.length));
-  return {
-    before: a > 0 ? { client: signs[a - 1].client, clock: signs[a - 1].clock } : null,
-    after: b < signs.length ? { client: signs[b].client, clock: signs[b].clock } : null,
-  };
-}
-
-/**
- * What is accepted of the stretch between two signs, as the block stands
- * now: for text that has just been changed, where the signs on either side
- * are the same although what is between them is not.
- */
-export function acceptBetween(
-  block: Y.XmlElement,
-  place: Place,
-  edges: { before: Sign | null; after: Sign | null } | null,
-): Accepted {
-  const entries = entriesOf(block);
-  const where = (sign: Sign) =>
-    entries.findIndex((e) => e.client === sign.client && e.clock === sign.clock);
-  const lower = edges?.before ? where(edges.before) : -1;
-  const found = edges?.after ? where(edges.after) : -1;
-  const upper = edges?.after && found >= 0 ? found : entries.length;
-  return between(block, place, entries, lower, upper);
-}
-
-/**
- * What is accepted of a stretch of a block as it stands: `from` and `to` are
- * where the stretch begins and ends in the text of the block as it is now
- * (signs counted as the history counts them), and `pieces` what the change
- * showed of it. Where the block is no longer there, it is found by the items
- * of the pieces, and nothing in it is to be seen; where it had no pieces
- * either, there is nothing to accept, and nothing is returned: a position
- * of nothing could not be read again.
- */
-export function acceptStretch(
-  block: Y.XmlElement,
-  place: Place,
-  from: number,
-  to: number,
-  pieces: Piece[],
-): Accepted;
-export function acceptStretch(
-  block: Y.XmlElement | null,
-  place: Place,
-  from: number,
-  to: number,
-  pieces: Piece[],
-): Accepted | null;
-export function acceptStretch(
-  block: Y.XmlElement | null,
-  place: Place,
-  from: number,
-  to: number,
-  pieces: Piece[],
-): Accepted | null {
-  if (!block) {
-    const { first, last } = edges(pieces);
-    if (!first || !last) return null;
-    return {
-      place,
-      from: at(first[0], first[1], 0),
-      to: at(last[0], last[1], -1),
-      visible: {},
-    };
+export function acceptRuns(block: Y.XmlElement, place: Place, runs: Run[]): Accepted[] {
+  const { units, index } = orderOf(block);
+  const mine = new Set<number>();
+  const out: Accepted[] = [];
+  for (const [client, clock, length] of runs) {
+    const known = Array.from({ length }, (_, i) => index.get(`${client}:${clock + i}`));
+    if (known.every((n) => n !== undefined)) for (const n of known) mine.add(n);
+    // Collected in this copy, with the text it was in; the history has it still.
+    else
+      out.push({
+        place,
+        from: at(client, clock, 0),
+        to: at(client, clock + length - 1, -1),
+        visible: {},
+      });
   }
-  const entries = entriesOf(block);
-  const signs: number[] = [];
-  entries.forEach((e, i) => {
-    if (e.sign) signs.push(i);
-  });
-  const a = Math.max(0, Math.min(from, signs.length));
-  const b = Math.max(a, Math.min(to, signs.length));
-  // What is between the sign before the stretch and the sign after it.
-  return between(
-    block,
-    place,
-    entries,
-    a > 0 ? signs[a - 1] : -1,
-    b < signs.length ? signs[b] : entries.length,
-  );
+  const last = (n: number) => {
+    while (n + 1 < units.length && units[n + 1].kind !== 'sign') n++;
+    return n;
+  };
+  const sorted = [...mine].sort((a, b) => a - b);
+  for (let i = 0; i < sorted.length;) {
+    let end = i;
+    while (end + 1 < sorted.length && sorted[end + 1] <= last(sorted[end]) + 1) end++;
+    // What formats the signs at the edges is taken in, as the history takes it.
+    let from = sorted[i];
+    while (from > 0 && units[from - 1].kind === 'format') from--;
+    const all = units.slice(from, last(sorted[end]) + 1);
+    const to = all.filter((unit) => unit.kind !== 'said').at(-1)!;
+    out.push({
+      place,
+      from: at(units[from].client, units[from].clock, 0),
+      to: at(to.client, to.clock, -1),
+      visible: itemsOf(all.filter((unit) => unit.stands)),
+    });
+    i = end + 1;
+  }
+  return out;
+}
+
+/** The lines of text that a block has in it, itself among them, with their notes; none of one that is gone. */
+export function linesOf(doc: Y.Doc, word: string): Y.XmlElement[] {
+  const id = wordId(word);
+  const item = id && findItem(doc, id);
+  const within = (block: unknown): Y.XmlElement[] =>
+    block instanceof Y.XmlElement
+      ? [
+          ...(['paragraph', 'title', 'footnote'].includes(block.nodeName) ? [block] : []),
+          ...block.toArray().flatMap(within),
+        ]
+      : [];
+  return item && !item.deleted && item.content instanceof Y.ContentType
+    ? within(item.content.type)
+    : [];
+}
+
+/** What a stretch is made of, in the block as it stands: its signs there, and what was taken out of it. */
+export function runsOf(block: Y.XmlElement, stretch: Pick<Stretch, 'now' | 'pieces'>): Run[] {
+  const signs = orderOf(block).units.filter((unit) => unit.stands && unit.kind === 'sign');
+  const runs: Run[] = [];
+  for (const { client, clock } of signs.slice(stretch.now.from, stretch.now.to)) {
+    const end = runs[runs.length - 1];
+    if (end && end[0] === client && end[1] + end[2] === clock) end[2]++;
+    else runs.push([client, clock, 1]);
+  }
+  for (const piece of stretch.pieces) {
+    if (piece.status === 'removed') runs.push(...piece.runs);
+    if (piece.was) runs.push(...piece.was);
+  }
+  return runs;
+}
+
+/**
+ * What is accepted of a stretch of a block as it stands. Where the block is no longer there it is
+ * accepted as gone, whole; where it had nothing in it either, there is nothing to accept.
+ */
+export function acceptStretch(
+  block: Y.XmlElement | null,
+  stretch: Pick<Stretch, 'passage' | 'pieces' | 'now' | 'whole'>,
+): Accepted[] {
+  const { place, block: word } = stretch.passage;
+  if (block)
+    return stretch.whole
+      ? [acceptBlock(block, place)]
+      : acceptRuns(block, place, runsOf(block, stretch));
+  return stretch.pieces.length ? [acceptGone(word, place)] : [];
+}
+
+/** A block that is no longer there, accepted as gone. */
+export function acceptGone(word: string, place: Place): Accepted {
+  const type = wordId(word);
+  const edge = (assoc: number) => encode(Y.createRelativePositionFromJSON({ type, assoc }));
+  return { place, from: edge(-1), to: edge(0), visible: {} };
 }
 
 /** The text of a block as it is, with each thing in it that is no text as U+FFFC: to compare with what the history said. */
@@ -295,44 +276,6 @@ export function textOf(block: Y.XmlElement): string {
 }
 
 // ---- what is kept of many acceptances ----
-
-/**
- * The units of a block in the order they stand, every one counted, those
- * deleted among them, by the item each is (`client:clock`): the order the
- * history's units have, finer. `whole` is false where a part of the block
- * is gone from this copy (a text deleted whose items were collected), so
- * that not every unit can be counted.
- */
-interface Order {
-  index: Map<string, number>;
-  units: { client: number; clock: number }[];
-  /** Of each text in the block, its first unit and the one after its last. */
-  texts: Map<Y.XmlText, [number, number]>;
-  whole: boolean;
-}
-
-function orderOf(block: Y.XmlElement): Order {
-  const order: Order = { index: new Map(), units: [], texts: new Map(), whole: true };
-  const push = (client: number, clock: number) => {
-    order.index.set(`${client}:${clock}`, order.units.length);
-    order.units.push({ client, clock });
-  };
-  for (let child = block._start; child !== null; child = child.right) {
-    if (child.content instanceof Y.ContentType && child.content.type instanceof Y.XmlText) {
-      const text = child.content.type;
-      const first = order.units.length;
-      for (let item = text._start; item !== null; item = item.right)
-        for (let i = 0; i < item.length; i++) push(item.id.client, item.id.clock + i);
-      order.texts.set(text, [first, order.units.length]);
-      continue;
-    }
-    // A thing in the text that is no text; or, deleted and collected, what
-    // may have been a text, whose own units are no longer here to count.
-    if (!(child.content instanceof Y.ContentType)) order.whole = false;
-    for (let i = 0; i < child.length; i++) push(child.id.client, child.id.clock + i);
-  }
-  return order;
-}
 
 /** A relative position as the block it is in and a place among the units of the block. */
 function placeOf(
@@ -356,9 +299,12 @@ function placeOf(
     const parent = item?.parent;
     const block = parent instanceof Y.XmlText ? parent.parent : parent;
     if (!(block instanceof Y.XmlElement)) return null;
-    const at = order(block).index.get(`${rpos.item.client}:${rpos.item.clock}`);
+    const { index, units } = order(block);
+    let at = index.get(`${rpos.item.client}:${rpos.item.clock}`);
     if (at === undefined) return null;
-    return { block, index: at + (rpos.assoc < 0 ? 1 : 0) };
+    // After a thing in the text is after what is said of it.
+    if (rpos.assoc < 0) while (units[++at]?.kind === 'said');
+    return { block, index: at };
   }
   if (!rpos.type) return null;
   const item = findItem(doc, rpos.type);

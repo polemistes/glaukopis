@@ -20,7 +20,7 @@ import { toBase64 } from '$lib/util/base64';
 import { newId } from '$lib/util/id';
 import { wasEnded, WorkerClient, WorkerError } from '$lib/util/worker-client';
 import { applyEdits } from './applying';
-import { Engine, type Edit, type When } from './engine';
+import { Engine, type Edit, type TakenBack, type When } from './engine';
 import { Host, type Message, type Method, type Question } from './protocol';
 import { readRecords, writeRecords, type HistoryRecord } from './records';
 import type {
@@ -32,9 +32,10 @@ import type {
   Passage,
   Person,
   Piece,
-  Place,
+  PutBack,
   Reference,
   Session,
+  Taken,
   Version,
 } from './types';
 
@@ -271,27 +272,25 @@ export class ProjectHistory implements History {
     return changes;
   }
 
-  async versions(
-    place: Place,
-    from: Uint8Array,
-    to: Uint8Array,
-    reference: Reference,
-  ): Promise<Version[]> {
-    const versions = await this.#ask<Version[]>('versions', place, from, to, reference);
-    for (const v of versions) label(v.pieces, this.project, place.element);
+  async versions(stretch: Taken, reference: Reference): Promise<Version[]> {
+    const versions = await this.#ask<Version[]>('versions', stretch, reference);
+    for (const v of versions) label(v.pieces, this.project, stretch.passage.place.element);
     return versions;
   }
 
-  async revert(passage: Passage, pieces: Piece[]): Promise<void> {
-    await this.project.flush();
-    const edits = await this.#ask<Edit[]>('revert', passage, pieces);
-    applyEdits(this.project, edits);
+  async revert(stretches: Taken[], reference: Reference): Promise<PutBack> {
+    return this.#take('revert', stretches, reference);
   }
 
-  async restore(place: Place, from: Uint8Array, to: Uint8Array, moment: Uint8Array): Promise<void> {
+  async restore(stretch: Taken, moment: Uint8Array): Promise<PutBack> {
+    return this.#take('restore', stretch, moment);
+  }
+
+  async #take(method: 'revert' | 'restore', ...given: unknown[]): Promise<PutBack> {
     await this.project.flush();
-    const edits = await this.#ask<Edit[]>('restore', place, from, to, moment);
-    applyEdits(this.project, edits);
+    const { edits, gone } = await this.#ask<TakenBack>(method, ...given);
+    const { made, written } = applyEdits(this.project, edits);
+    return { made, written, gone };
   }
 
   // ---- for looking at the history ----
@@ -307,7 +306,7 @@ export class ProjectHistory implements History {
   async bringBack(at: string, element: string | null, when: When): Promise<number> {
     await this.project.flush();
     const edits = await this.#ask<Edit[]>('bringBack', at, element, when);
-    return applyEdits(this.project, edits);
+    return applyEdits(this.project, edits).count;
   }
 
   /** The whole project as it was at a moment, as one update. */

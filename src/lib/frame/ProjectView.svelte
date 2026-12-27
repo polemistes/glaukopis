@@ -95,7 +95,6 @@
   import { historyOf } from '$lib/history/history.svelte';
   import { me } from '$lib/history/me.svelte';
   import type { Looking } from '$lib/history/looking';
-  import * as positions from '$lib/history/positions';
   import HistoryPanel from '$lib/history/HistoryPanel.svelte';
   import { provideReviewing } from '$lib/review/context';
   import ReviewPanel from '$lib/review/ReviewPanel.svelte';
@@ -554,7 +553,6 @@
     if (!p || !id) return;
     testHook('__glaukopisHistory', {
       history: historyOf(p, id),
-      positions,
       get review() {
         return documentPane.review;
       },
