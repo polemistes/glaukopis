@@ -91,7 +91,7 @@ try {
     at.y,
   );
   await app.waitFor('dialog [data-fact="words"]', 20000);
-  await app.waitFor('dialog [data-type-choose]', 20000);
+  await app.waitFor('dialog [data-type-choose]:not(:disabled)', 20000);
   await sleep(300);
   await app.click('dialog [data-type-choose]');
   await app.waitFor('dialog [data-choosing] [data-type="textbook"]', 20000);
