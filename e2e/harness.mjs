@@ -31,6 +31,14 @@ export const helpOffered = /HELP_OFFERED: boolean = true/.test(
 );
 export const outputDir = join(here, 'output');
 
+/** What the system has found out about its fonts lies here, and is asked for by the programs of a script too, which is quicker. */
+const caches = process.env.XDG_CACHE_HOME ?? join(homedir(), '.cache');
+
+// Nothing that a script starts has the home folder of the one whose computer it is: the program looks there for a
+// library of Zotero, for what Firefox was told and for fonts. It has an empty one, which goes with the script.
+process.env.HOME = mkdtempSync(join(tmpdir(), 'glaukopis-home-'));
+process.on('exit', () => rmSync(process.env.HOME, { recursive: true, force: true }));
+
 const ELEMENT = 'element-6066-11e4-a52e-4f735466cecf';
 
 export const Key = {
@@ -605,11 +613,10 @@ export class App {
       LIBGL_ALWAYS_SOFTWARE: '1',
       GLAUKOPIS_DATA_DIR: app.dataDir,
       XDG_CONFIG_HOME: app.configDir,
-      // A home folder of its own: what the program looks for there, as a library of Zotero, is never that of the one
-      // whose computer it is. What the system has found out about its fonts is asked for where it lies, which is quicker.
+      // A home folder of its own, which lasts as long as its data.
       HOME: home,
       XDG_DATA_HOME: join(home, '.local', 'share'),
-      XDG_CACHE_HOME: process.env.XDG_CACHE_HOME ?? join(homedir(), '.cache'),
+      XDG_CACHE_HOME: caches,
       GLAUKOPIS_LOG: process.env.GLAUKOPIS_LOG ?? 'info',
       // The hooks the scripts reach the page by, which a working window has not.
       GLAUKOPIS_E2E: '1',
