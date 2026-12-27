@@ -17,7 +17,7 @@ import { languageName } from '$lib/i18n';
 import { colourOf } from '$lib/util/colours';
 import { groupingOf, type BasedKind } from '$lib/project/model/families';
 import { linesOf, stretches, stretchNumbers, type Shown } from '$lib/project/model/lines';
-import { PointsCounted } from '$lib/project/model/points';
+import { pointNumbers } from '$lib/project/model/points';
 import type {
   Block,
   Inline,
@@ -292,16 +292,6 @@ function numbersOf(
     );
   }
   return out;
-}
-
-/** The number of each point of a numbered list among the blocks of a text, by its place; nothing of what is none. */
-function pointNumbers(list: Block[], own: readonly BasedKind[]): (string | null)[] {
-  const counted = new PointsCounted(own);
-  return list.map((b) => {
-    if (b.kind !== 'paragraph') return counted.other();
-    const given = linesOf(b.content)[0]?.mark?.number ?? '';
-    return counted.next({ kind: b.name, indent: b.indent, isNew: !!b.new, given });
-  });
 }
 
 /** Whether a paragraph is an item of a list, by its kind. */

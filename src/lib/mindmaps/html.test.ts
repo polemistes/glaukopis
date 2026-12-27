@@ -51,6 +51,19 @@ describe('the text as HTML for another program, and back', () => {
     expect(left).toEqual({});
   });
 
+  it('writes the points of a numbered list in plain words with the numbers that they have in the text', () => {
+    const blocks: Block[] = [
+      paragraph([t('one')], 'numbered'),
+      paragraph([t('within it')], 'numbered', 1),
+      paragraph([t('two')], 'numbered'),
+      paragraph([t('Between.')]),
+      paragraph([{ kind: 'linemark', number: '3' }, t('three')], 'numbered'),
+    ];
+    expect(notesPlain(blocks, cite, {})).toBe(
+      '1. one\n\n  a. within it\n\n2. two\n\nBetween.\n\n3. three',
+    );
+  });
+
   it('writes a point to tick with its box as words, and reads it back ticked as it was', () => {
     const blocks: Block[] = [
       paragraph([t('Buy bread')], 'todo'),

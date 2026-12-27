@@ -19,6 +19,7 @@ import type { CiteItem, CiteMode } from '$lib/api/text';
 import { bodySchema } from '$lib/project/model/schema';
 import { fieldName } from '$lib/figures/fields';
 import { blocksHtml } from '$lib/figures/html';
+import { pointNumbers } from '$lib/project/model/points';
 import { paragraph, readBody } from '$lib/project/model/text';
 import type { Block, Inline } from '$lib/api/text';
 import { tablesOfHtml } from '$lib/tables/commands';
@@ -198,26 +199,28 @@ export function notesPlain(blocks: Block[], cite: Cite, left: LeftOut): string {
       )
       .join('');
   const parts: string[] = [];
-  let numbered = 0;
-  const walk = (bs: Block[]) => {
-    for (const b of bs) {
-      if (b.kind !== 'paragraph' || b.name !== 'numbered') numbered = 0;
+  /** Goes through some blocks as they are spoken, with the same as they are written, whose marks give points their numbers. */
+  const walk = (bs: Block[], written: Block[]) => {
+    const numbers = pointNumbers(written);
+    for (const [n, b] of bs.entries()) {
+      const was = written[n];
       switch (b.kind) {
         case 'paragraph': {
           const said = words(b.content).trim();
           const indent = '  '.repeat(b.indent);
           if (b.name === 'item') parts.push(`${indent}• ${said}`);
           else if (b.name === 'todo') parts.push(`${indent}${b.done ? '☒' : '☐'} ${said}`);
-          else if (b.name === 'numbered') parts.push(`${indent}${++numbered}. ${said}`);
+          else if (numbers[n]) parts.push(`${indent}${numbers[n]}. ${said}`);
           else if (said) parts.push(said);
           break;
         }
         case 'parallel':
-          walk(b.left);
-          walk(b.right);
+          if (was.kind !== 'parallel') break;
+          walk(b.left, was.left);
+          walk(b.right, was.right);
           break;
         case 'row':
-          walk(b.items);
+          if (was.kind === 'row') walk(b.items, was.items);
           break;
         case 'equation':
           parts.push(b.tex);
@@ -240,7 +243,7 @@ export function notesPlain(blocks: Block[], cite: Cite, left: LeftOut): string {
       }
     }
   };
-  walk(spoken(blocks, cite, left));
+  walk(spoken(blocks, cite, left), blocks);
   return parts.join('\n\n');
 }
 

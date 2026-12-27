@@ -10,8 +10,10 @@
  * nothing else.
  */
 
+import type { Block } from '$lib/api/text';
 import { numberIn } from '$lib/util/number-forms';
 import { baseOf, KIND_FACTS, type BasedKind } from './families';
+import { linesOf } from './lines';
 
 /** As much of a paragraph as the numbers of points go by. */
 export interface PointLike {
@@ -59,4 +61,17 @@ export class PointsCounted {
     this.#counted = [];
     return null;
   }
+}
+
+/** The number of each point of a numbered list among the blocks of a text, by its place; nothing of what is none. */
+export function pointNumbers(
+  blocks: readonly Block[],
+  own: readonly BasedKind[] = [],
+): (string | null)[] {
+  const counted = new PointsCounted(own);
+  return blocks.map((b) => {
+    if (b.kind !== 'paragraph') return counted.other();
+    const given = linesOf(b.content)[0]?.mark?.number ?? '';
+    return counted.next({ kind: b.name, indent: b.indent, isNew: !!b.new, given });
+  });
 }
