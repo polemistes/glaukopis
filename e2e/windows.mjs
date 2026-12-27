@@ -6,9 +6,13 @@
 // its own, hidden or made wider in one and left as it was in the other, and a
 // new window beginning with the list as the window it came from has it; the
 // second window closed and the first going on; Ctrl+Shift+N; and Open in a
-// new window from a document's row, the document open there. The windows are
+// new window from a document's row, the document open there. A document open in
+// both and deleted in one closes in the other, with what was written there; and with the first window
+// closed, the other takes in what comes to the Inbox. The windows are
 // reached by their handles.
 
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { App, sleep } from './harness.mjs';
 
 const checks = [];
@@ -182,6 +186,9 @@ try {
   check('Open in a new window opens the document there', opened.includes('Written in the first window. And in the second.'));
   await app.screenshot('windows-3-opened');
 
+  // The document open in both windows, and deleted in the first: it closes in the other, where a line had
+  // just been written, and is in the trash with it.
+  const left = await app.currentWindow();
   await app.switchTo(first);
   await app.go(`#/project/${encodeURIComponent(id)}`);
   await toText(app);

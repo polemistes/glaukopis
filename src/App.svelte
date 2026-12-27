@@ -93,9 +93,9 @@
     if (!goOn) return void leave();
     // Whether a newer version is out, asked once, by the first window.
     if (!madeAfterTheFirst()) void askIfToldHere();
-    // What waits to be taken in is taken in by the first window: what the plugin for Firefox
-    // handed over, and what was written in the window Quick document.
-    if (!madeAfterTheFirst()) watchInbox();
+    // What waits to be taken in, what the plugin for Firefox handed over and what was written in the
+    // window Quick document, is taken in by the window that the shell tells of it.
+    watchInbox();
   });
 
   /** How long the projects are looked through before the window is shown saying so. */

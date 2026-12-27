@@ -121,6 +121,22 @@ describe('what arrives from the plugin', () => {
     stop();
   });
 
+  it('a window made after the first takes what it is told of, and nothing by itself as it begins', async () => {
+    const own = window as { __glaukopisWindow?: unknown };
+    own.__glaukopisWindow = { open: null };
+    const stop = watchInbox();
+    await settled();
+    expect(api.notebookInboxTake).not.toHaveBeenCalled();
+    // The first has been closed, and the shell tells this one.
+    api.notebookInboxTake.mockResolvedValueOnce([item({ text: 'Written after' })]);
+    api.heard!();
+    await settled();
+    await settled();
+    expect(trees().map((tree) => tree.list[0].begins)).toEqual(['Written after']);
+    stop();
+    delete own.__glaukopisWindow;
+  });
+
   it('a thing of several parts is one document, which Show goes to', async () => {
     const PNG = 'a'.repeat(64);
     const view = {

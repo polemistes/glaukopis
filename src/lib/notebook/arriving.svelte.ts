@@ -2,8 +2,8 @@
  * What arrives in the inbox, from the plugin for Firefox, from
  * the window in which a thing is written by itself, from a cut
  * of the screen and from a phone: the first window of the application asks
- * for what lies in the inbox when it starts and whenever the shell says
- * something has come, makes documents of it in the folder of the Inbox that
+ * for what lies in the inbox when it starts, and it, or another where it has been closed, whenever the shell says
+ * something has come. It makes documents of it in the folder of the Inbox that
  * receives (`of-inbox.ts`, a thing at a time), and says
  * what arrived at the foot of the window, with **Show**, which opens the
  * document. One taking at a time: what comes while one is made is taken
@@ -19,6 +19,7 @@ import {
 } from '$lib/api/notebook';
 import { t } from '$lib/i18n';
 import { router } from '$lib/state/router.svelte';
+import { madeAfterTheFirst } from '$lib/state/window-place';
 import { beforeClose } from '$lib/ui/closing';
 import { notifyError, toasts } from '$lib/ui/toast.svelte';
 import { putInFiles } from './collecting';
@@ -101,8 +102,9 @@ export function takeInbox(): Promise<void> {
 }
 
 /**
- * Watches the inbox, for the first window: what lies there now is taken,
- * and what comes while the window is open. Gives what ends the watching.
+ * Watches the inbox, in every window of the application: what comes is taken where the shell says so, which
+ * tells one window, the first while it is there and else one of the others. What lies there now is taken
+ * by the first window alone, as the application starts. Gives what ends the watching.
  */
 export function watchInbox(): () => void {
   let stop: (() => void) | null = null;
@@ -112,7 +114,7 @@ export function watchInbox(): () => void {
     closing = true;
     await taking;
   });
-  void takeInbox();
+  if (!madeAfterTheFirst()) void takeInbox();
   onNotebookInbox(() => void takeInbox())
     .then((unlisten) => {
       if (stopped) unlisten();
