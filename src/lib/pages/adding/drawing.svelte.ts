@@ -12,9 +12,8 @@
 import { untrack } from 'svelte';
 import type { BoxSaid, CarriesSaid, PageMap, ShapeRun } from '$lib/api/pages';
 import { pictures } from '$lib/files/pictures.svelte';
-import { t } from '$lib/i18n';
+import { newForBox } from '$lib/document/boxes';
 import type { Project } from '$lib/project/model/project.svelte';
-import { notify } from '$lib/ui/toast.svelte';
 import type { Adjusting } from '../adjusting.svelte';
 import { pageToDrawOn } from '../boxes/following';
 import { drawBox } from '../drawn-boxes';
@@ -33,7 +32,7 @@ import {
 } from './adding';
 import { pictureFileChosen } from './chosen';
 import { Freeform } from './freeform.svelte';
-import { figureInto, placeFor, type PictureOf } from './picture';
+import { elementWith, figureInto, placeFor, type PictureOf } from './picture';
 
 /** So near an edge, in pixels of the window, what is drawn takes hold of it. */
 export const NEAR = 6;
@@ -146,14 +145,20 @@ export class Drawing {
     if (said) await this.#made(page, map, said);
   }
 
-  /** A box is drawn, one step of undo, and taken once the pages have it. */
-  async #made(page: number, map: PageMap, said: BoxSaid, bare = false) {
+  /** A box is drawn, one step of undo, and taken once the pages have it: with the element that is made for it, where one is (`contains`). */
+  async #made(
+    page: number,
+    map: PageMap,
+    said: BoxSaid,
+    { bare = false, contains }: { bare?: boolean; contains?: () => string } = {},
+  ) {
     const [project, at] = [this.#project, this.#at];
     const on = await pageToDrawOn(project, at, this.#pages.key, map, said.carries);
     const made: { name?: string | null } = {};
     this.#adjusting.change(() => {
       on.lay();
-      made.name = drawBox(project, at, on.map, said);
+      const carries = contains && { carries: { element: contains() } };
+      made.name = drawBox(project, at, on.map, { ...said, ...carries });
     });
     const { name } = made;
     if (name) this.#drawn = { name, page, said: this.#project.pagesChanged, bare };
@@ -221,17 +226,17 @@ export class Drawing {
     }
     const said = saidOf(added, now.drawn, map, size);
     const bare = added === 'box' && !carries;
-    await this.#made(now.page, map, carries ? { ...said, carries } : said, bare);
+    await this.#made(now.page, map, carries ? { ...said, carries } : said, { bare });
   }
 
-  /** A picture is put into the text nearest to where it was drawn, and placed there; where there is no text, it is said. */
+  /** A picture is put into the text nearest to where it was drawn, and placed there; on a page with no text it gets a box, with an element of its own. */
   async #picture(now: Underway, map: PageMap, size: { width: number }, picture: PictureOf) {
     const count = this.#pages.pages.length;
     const next = now.page < count ? await this.#pages.map(now.page + 1) : null;
     const into = placeFor(this.#project, map, next, now.drawn.rect);
     if (!into) {
-      notify(t('pages-add-no-text'));
-      return;
+      const contains = () => newForBox(this.#project, this.#at, elementWith(picture));
+      return this.#made(now.page, map, saidOf('picture', now.drawn, map, size), { contains });
     }
     const made: { name?: string | null; figure?: string | null } = {};
     this.#adjusting.change(() => {

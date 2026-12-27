@@ -346,7 +346,6 @@ pages-add-page = Side
 # Tittelen på dialogen der bildet som skal tegnes på en side, velges.
 pages-add-picture-choose = Velg et bilde
 # Et bilde ble tegnet på en side som ikke har noe av teksten i dokumentet å sette det inn i.
-pages-add-no-text = Det er ingen tekst på denne siden å sette bildet inn i.
 
 ## Boksene som en tekst går gjennom.
 

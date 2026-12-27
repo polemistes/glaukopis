@@ -393,7 +393,6 @@ pages-add-page = Page
 # The title of the dialog in which the picture to be drawn on a page is chosen.
 pages-add-picture-choose = Choose an image
 # A picture was drawn on a page that has no text of the document on it to put it into.
-pages-add-no-text = There is no text on this page to put the image into.
 
 ## The boxes that a text runs through.
 

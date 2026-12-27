@@ -1826,8 +1826,8 @@ drawn each time: choose again in **Add** for the next.
 - An **image** is chosen first among the files of your computer, and then drawn, and
   keeps its form. It is put into the text that stands nearest to where you drew it, after the
   paragraph there, and placed where you drew it. It goes with that text if the
-  text comes to another page. Where the page has no text of yours, Glaukopis says
-  so, and nothing is added.
+  text comes to another page. Where the page has no text of yours, as a poster may have none, the image gets a box there, with an element
+  of its own in *Boxes* that is called as its file.
 - An **image box** waits for an image, which stands in no text, and an **element box** for an element
   of the document (see *Boxes that wait*).
 
