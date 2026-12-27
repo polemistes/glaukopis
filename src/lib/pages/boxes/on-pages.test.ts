@@ -157,6 +157,10 @@ describe('a box in the design of a document', () => {
     expect(paths(left)).toEqual([`${left}/inner`, `${own}/top`]);
     for (const path of [left, own])
       expect(paths(path, true)).toEqual([`${own}/inner`, `${left}/inner`, `${own}/top`]);
+    // One that no page at the right has does not come there by what is said of it.
+    const only = 'pages/text/left/boxes/only';
+    project.sayDesign(PROJECT, { [only]: { carries: 'nothing' } });
+    expect(paths(only)).toEqual([`${only}/inner`, `${only}/top`]);
   });
 });
 

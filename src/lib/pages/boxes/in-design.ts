@@ -204,11 +204,14 @@ export function settingsSaid(
   const { both, left } = pathsOfBox(path);
   const steps = both.split('/').map(fromStep);
   const isLeft = path === left;
-  const atLeft =
-    isLeft || alone ? sidesOf(pagesSaid(project, at), steps[1], steps[steps.length - 1]).left : {};
+  const sides =
+    isLeft || alone ? sidesOf(pagesSaid(project, at), steps[1], steps[steps.length - 1]) : null;
+  const atLeft = sides?.left ?? {};
+  // One that only the pages at the left have is said nowhere else.
+  const isLeftOnly = !!sides && !sides.both && !!Object.keys(atLeft).length;
   return Object.fromEntries(
     Object.entries(said).flatMap(([name, value]) => {
-      const of = name in atLeft ? (alone ? [both, left] : [left]) : [both];
+      const of = isLeftOnly ? [left] : name in atLeft ? (alone ? [both, left] : [left]) : [both];
       return of.map((path) => [`${path}/${asStep(name)}`, value]);
     }),
   );
