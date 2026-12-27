@@ -353,6 +353,19 @@ describe('Set as and Label, in the menu of an element', () => {
   });
 });
 
+it('shows only keys that do what the item does where the menu is opened', () => {
+  const { p, a } = project();
+  const keyed = (id: string, where: 'diagram' | 'timeline') =>
+    elementMenu(p, [id], { edit: () => {}, rename: () => {} }, null, where).flatMap((i) =>
+      'shortcut' in i && i.shortcut ? [i.label] : [],
+    );
+  // The key of Properties opens those of the document that is shown, and not of the element.
+  expect(keyed(PROJECT, 'diagram')).toContain('Document properties…');
+  expect(keyed(a, 'diagram')).toContain('Delete');
+  expect(keyed(a, 'diagram')).not.toContain('Properties…');
+  expect(keyed(a, 'timeline')).toEqual([]);
+});
+
 it('has Properties… of an element in the document, and Document properties… of the document', () => {
   const { p, a } = project();
   const named = (id: string) =>

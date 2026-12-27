@@ -424,10 +424,23 @@
     selected = id;
     openContextMenu(
       event,
-      elementMenu(project, [id], {
-        select: (ids) => (selected = ids[0] ?? null),
-        edit: (which) => ongo(which),
-      }),
+      elementMenu(
+        project,
+        [id],
+        {
+          select: (ids) => (selected = ids[0] ?? null),
+          edit: (which) => ongo(which),
+          // A new element has no time yet, and is not on the timeline: it is named and written in the text.
+          add: (which, how) => {
+            project.checkpoint();
+            const made = how === 'under' ? project.addChild(which) : project.addSibling(which);
+            project.checkpoint();
+            if (made) ongo(made);
+          },
+        },
+        null,
+        'timeline',
+      ),
     );
   }
 

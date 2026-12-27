@@ -506,9 +506,10 @@ export function elementMenu(
   anchor: HTMLElement | null = null,
   /**
    * Where the menu is opened, for the keys that it shows: in the text the keys that cut, copy, paste and delete do so
-   * with words, and in a paragraph of it the keys that add an element make the paragraph one.
+   * with words, and in a paragraph of it the keys that add an element make the paragraph one. The timeline has no keys
+   * for elements.
    */
-  where: 'diagram' | 'text' | 'paragraph' = 'diagram',
+  where: 'diagram' | 'text' | 'paragraph' | 'timeline' = 'diagram',
 ): MenuItem[] {
   const keyed = where === 'diagram';
   const first = project.node(ids[0]);
@@ -635,6 +636,12 @@ export function elementMenu(
   };
 
   const items: MenuItem[] = [];
+  /** The key that does the same where the menu is opened, where there is one. */
+  const key = (id: Parameters<typeof keysFor>[0]) =>
+    where === 'timeline' ||
+    (where === 'paragraph' && (id === 'tree-new' || id === 'tree-new-under'))
+      ? undefined
+      : keysFor(id);
 
   // A clone has nothing of its own but its name.
   const clone = !!one?.include;
@@ -653,7 +660,7 @@ export function elementMenu(
       {
         label: t('project-add-child'),
         icon: CornerDownRight,
-        shortcut: where === 'paragraph' ? undefined : keysFor('tree-new-under'),
+        shortcut: key('tree-new-under'),
         disabled: clone,
         action: () => add('under'),
       },
@@ -664,7 +671,7 @@ export function elementMenu(
             {
               label: t('project-add-sibling'),
               icon: Plus,
-              shortcut: where === 'paragraph' ? undefined : keysFor('tree-new'),
+              shortcut: key('tree-new'),
               action: () => add('after'),
             },
           ]),
@@ -674,14 +681,14 @@ export function elementMenu(
       items.push({
         label: t('project-write-text'),
         icon: Pencil,
-        shortcut: keysFor('tree-open'),
+        shortcut: key('tree-open'),
         disabled: clone,
         action: () => actions.edit!(one.id),
       });
     if (actions.rename)
       items.push({
         label: t('common-rename'),
-        shortcut: keysFor('tree-rename'),
+        shortcut: key('tree-rename'),
         action: () => actions.rename!(one.id),
       });
     // What the document of the element is, and a document brought in under it.
@@ -689,7 +696,7 @@ export function elementMenu(
       {
         label: t(isProject ? 'about-menu' : 'about-menu-element'),
         icon: FileCog,
-        // The key is of what is typeset where one is: of another element it opens the document's.
+        // The key opens those of the document that is shown.
         shortcut: one.id === document ? keysFor('document-settings') : undefined,
         action: () => aboutDocumentUi.open({ project, at: one.id }),
       },
@@ -719,7 +726,7 @@ export function elementMenu(
     items.push({
       label: t('comments-comment-on'),
       icon: MessageSquare,
-      shortcut: keysFor('comment'),
+      shortcut: key('comment'),
       action: () => (actions.comment ? actions.comment(one.id) : commentsUi.begin(one.id)),
     });
     items.push({
@@ -912,7 +919,7 @@ export function elementMenu(
     items.push({
       label: t('project-join'),
       icon: Combine,
-      shortcut: keysFor('tree-join'),
+      shortcut: key('tree-join'),
       action: () => joinChosen(project, ids, actions),
     });
   if (movable.length) {
