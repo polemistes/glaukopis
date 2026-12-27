@@ -581,10 +581,6 @@
     color: var(--gold);
     cursor: pointer;
   }
-  /* On the element in view, which is in the accent, the marks have its ink. */
-  .root .mark:is(.comments, .include, .status, .behind) {
-    color: var(--accent-ink);
-  }
   .mark.comments:hover,
   .mark.comments.open {
     background: var(--accent-soft);
