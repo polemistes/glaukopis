@@ -187,10 +187,10 @@
   }
 
   /** Saves at once what is waiting to be saved, and once more what could not be. */
-  function flush() {
+  async function flush() {
     clearTimeout(timer);
     timer = undefined;
-    if (status === 'changed' || (status === 'error' && error)) save();
+    if (status === 'changed' || (status === 'error' && error)) await save();
   }
 
   async function save() {
@@ -352,13 +352,15 @@
   // ---- source ----
 
   let source = $state<string | null>(null);
+  /** The source as it was shown: once something is written in it, it is closed by its buttons alone. */
+  let sourceShown = $state<string | null>(null);
   let sourceError = $state<string | null>(null);
 
   async function editSource() {
     if (!reference) return;
-    flush();
+    await flush();
     try {
-      source = await librarySource(reference.id);
+      source = sourceShown = await librarySource(reference.id);
       sourceError = null;
     } catch (e) {
       notifyError(t('library-pane-source-failed'), e);
@@ -373,6 +375,8 @@
       reference = saved;
       draft = draftOf(saved);
       source = null;
+      error = null;
+      keyError = null;
       status = 'saved';
     } catch (e) {
       sourceError = describeError(e) ?? t('library-source-unread');
@@ -672,6 +676,7 @@
     title={t('library-source')}
     subtitle={t('library-pane-source-subtitle')}
     width={680}
+    dismissable={source === sourceShown}
     onclose={() => (source = null)}
   >
     <textarea

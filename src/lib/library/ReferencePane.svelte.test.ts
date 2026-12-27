@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Draft, Reference } from '$lib/api/library';
+import type { MenuItem } from '$lib/ui/menu.svelte';
 
 // The pane is mounted and pressed, so with the browser's Svelte: the tests
 // otherwise run with the server's, in which nothing is followed.
@@ -17,6 +18,7 @@ vi.mock(
 const api = vi.hoisted(() => ({
   libraryGet: vi.fn(),
   libraryUpdate: vi.fn(),
+  librarySource: vi.fn(),
   attachmentAdd: vi.fn(),
   attachmentRemove: vi.fn(),
   open: vi.fn(async () => ['/p/scan.pdf']),
@@ -25,6 +27,7 @@ vi.mock('$lib/api/library', async (original) => ({
   ...(await original<typeof import('$lib/api/library')>()),
   libraryGet: api.libraryGet,
   libraryUpdate: api.libraryUpdate,
+  librarySource: api.librarySource,
   attachmentAdd: api.attachmentAdd,
   attachmentRemove: api.attachmentRemove,
 }));
@@ -40,6 +43,7 @@ vi.mock('./citing.svelte', () => ({
 
 const { flushSync, mount, unmount } = await import('svelte');
 const { t } = await import('$lib/i18n');
+const { menuState } = await import('$lib/ui/menu.svelte');
 const { toasts } = await import('$lib/ui/toast.svelte');
 const { default: ReferencePane } = await import('./ReferencePane.svelte');
 
@@ -204,5 +208,72 @@ describe('the pane of a reference, where a save is refused', () => {
     unmount(pane);
     await settle(0);
     expect(toasts.list.map((toast) => toast.detail)).toEqual(['The disk is full.']);
+  });
+});
+
+describe('the source of a reference', () => {
+  it('is not closed by Escape once something is written in it', async () => {
+    vi.clearAllMocks();
+    document.body.innerHTML = '';
+    api.libraryGet.mockImplementation(async (id: string) => reference(id));
+    api.librarySource.mockResolvedValue('@book{a, title = {The work a}}');
+    HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+      this.open = true;
+    };
+    const pane = mount(ReferencePane, {
+      target: document.body,
+      props: { id: 'a', ondelete: vi.fn() },
+    });
+    const source = () => document.querySelector<HTMLTextAreaElement>('textarea.source');
+    const opened = () =>
+      vi.waitFor(() => {
+        flushSync();
+        expect(source()).toBeTruthy();
+      });
+    const escape = () => {
+      document.querySelector('dialog')!.dispatchEvent(new Event('cancel', { cancelable: true }));
+      flushSync();
+    };
+    const edit = async () => {
+      await vi.waitFor(() => {
+        flushSync();
+        expect(more().disabled).toBe(false);
+      });
+      more().click();
+      (menuState.current!.items as MenuItem[])
+        .find((item) => 'label' in item && item.label === t('library-pane-edit-source'))!
+        // @ts-expect-error: the item found is one that does something.
+        .action();
+      await opened();
+    };
+    const more = () =>
+      document.querySelector<HTMLButtonElement>(
+        `.pane button[aria-label="${t('library-pane-more')}"]`,
+      )!;
+
+    // What was written a moment before is in the source that is shown.
+    api.libraryUpdate.mockResolvedValue(reference('a'));
+    const note = await vi.waitFor(() => {
+      flushSync();
+      const field = document.querySelector<HTMLTextAreaElement>('textarea.note');
+      expect(field).toBeTruthy();
+      return field!;
+    });
+    note.value = 'A note.';
+    note.dispatchEvent(new Event('input', { bubbles: true }));
+    await edit();
+    const [[saved], [read]] = [api.libraryUpdate, api.librarySource].map(
+      (asked) => asked.mock.invocationCallOrder,
+    );
+    expect(saved).toBeLessThan(read);
+    escape();
+    expect(source()).toBeNull();
+    await edit();
+    source()!.value = '@book{a, title = {Another}}';
+    source()!.dispatchEvent(new Event('input', { bubbles: true }));
+    flushSync();
+    escape();
+    expect(source()?.value).toBe('@book{a, title = {Another}}');
+    unmount(pane);
   });
 });

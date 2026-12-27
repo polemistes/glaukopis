@@ -48,6 +48,8 @@
   let version = $state(0);
   let original = '';
   let name = $state('');
+  /** The name it had when the window opened. */
+  let firstName = $state('');
   let own = $state(false);
   let depth = $state<'options' | 'parts' | 'source'>('options');
   let scope = $state<csl.Scope>('citation');
@@ -55,6 +57,8 @@
   let saving = $state(false);
 
   let source = $state('');
+  /** The source as it was shown, or last taken up: what is written since is not in the style yet. */
+  let sourceShown = $state('');
   let sourceError = $state<string | null>(null);
 
   let sample = $state.raw<{
@@ -75,7 +79,10 @@
     void version;
     return style ? csl.serialise(style) : '';
   });
-  const changed = $derived(!!style && xml !== original);
+  const sourceWritten = $derived(depth === 'source' && source !== sourceShown);
+  const changed = $derived(
+    !!style && (xml !== original || sourceWritten || name.trim() !== firstName.trim()),
+  );
   const kind = $derived.by(() => {
     void version;
     return style ? csl.kind(style) : '';
@@ -97,7 +104,7 @@
         const summary = documents.style(wanted);
         own = summary?.own ?? false;
         const title = csl.title(parsed) || summary?.title || wanted;
-        name = own ? title : t('style-name-changed', { name: title });
+        name = firstName = own ? title : t('style-name-changed', { name: title });
         version++;
       } catch (e) {
         error = describeError(e) ?? t('style-read-failed');
@@ -312,7 +319,7 @@
 
   async function save() {
     if (!style || saving) return;
-    if (depth === 'source' && !applySource()) return;
+    if (sourceWritten && !applySource()) return;
     saving = true;
     error = null;
     try {
@@ -360,9 +367,9 @@
   // ---- the source ----
 
   function toDepth(next: typeof depth) {
-    if (depth === 'source' && next !== 'source' && !applySource()) return;
+    if (sourceWritten && next !== 'source' && !applySource()) return;
     if (next === 'source') {
-      source = pretty(xml);
+      source = sourceShown = pretty(xml);
       sourceError = null;
     }
     depth = next;
@@ -372,6 +379,7 @@
     try {
       const parsed = csl.parse(source);
       style = parsed;
+      sourceShown = source;
       selected = null;
       open = new Set();
       sourceError = null;
@@ -1131,7 +1139,11 @@
     <Button variant="ghost" onclick={close}>{t('common-cancel')}</Button>
     <Button
       variant="primary"
-      disabled={saving || !style || !name.trim() || !!sampleError || (own && !changed)}
+      disabled={saving ||
+        !style ||
+        !name.trim() ||
+        (!!sampleError && !sourceWritten) ||
+        (own && !changed)}
       onclick={save}
     >
       {own ? t('common-save') : t('style-save-own')}
