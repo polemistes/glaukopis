@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Reference } from '$lib/api/library';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Draft, Reference } from '$lib/api/library';
 
 // The pane is mounted and pressed, so with the browser's Svelte: the tests
 // otherwise run with the server's, in which nothing is followed.
@@ -16,6 +16,7 @@ vi.mock(
 
 const api = vi.hoisted(() => ({
   libraryGet: vi.fn(),
+  libraryUpdate: vi.fn(),
   attachmentAdd: vi.fn(),
   attachmentRemove: vi.fn(),
   open: vi.fn(async () => ['/p/scan.pdf']),
@@ -23,6 +24,7 @@ const api = vi.hoisted(() => ({
 vi.mock('$lib/api/library', async (original) => ({
   ...(await original<typeof import('$lib/api/library')>()),
   libraryGet: api.libraryGet,
+  libraryUpdate: api.libraryUpdate,
   attachmentAdd: api.attachmentAdd,
   attachmentRemove: api.attachmentRemove,
 }));
@@ -38,6 +40,7 @@ vi.mock('./citing.svelte', () => ({
 
 const { flushSync, mount, unmount } = await import('svelte');
 const { t } = await import('$lib/i18n');
+const { toasts } = await import('$lib/ui/toast.svelte');
 const { default: ReferencePane } = await import('./ReferencePane.svelte');
 
 const reference = (id: string, ...files: string[]) =>
@@ -113,5 +116,93 @@ describe('the pane of a reference, while another is chosen', () => {
     await until(() => expect(api.attachmentAdd).toHaveBeenLastCalledWith('b', ['/p/scan.pdf']));
     await until(() => expect(shown()).toEqual(['b.pdf', 'scan.pdf']));
     unmount(pane);
+  });
+});
+
+describe('the pane of a reference, where a save is refused', () => {
+  /** The references as the core holds them, and what it answers a save with. */
+  let held: Record<string, Reference>;
+  let refuse: (draft: Draft) => unknown;
+  let pane: ReturnType<typeof mount>;
+  const props = $state({ id: 'a', ondelete: () => {} });
+
+  beforeEach(async () => {
+    vi.clearAllMocks();
+    vi.useFakeTimers();
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    document.body.innerHTML = '';
+    toasts.list = [];
+    held = { a: reference('a'), b: reference('b') };
+    // As the core does: a key that is not good refuses the whole.
+    refuse = ({ key }) =>
+      key === 'b' ? { kind: 'key', message: 'The citation key “b” is already in use.' } : null;
+    api.libraryGet.mockImplementation(async (id: string) => structuredClone(held[id]));
+    api.libraryUpdate.mockImplementation(async (id: string, draft: Draft) => {
+      const why = refuse(draft);
+      if (why) throw why;
+      held[id] = { ...held[id], ...structuredClone(draft) } as Reference;
+      return structuredClone(held[id]);
+    });
+    props.id = 'a';
+    pane = mount(ReferencePane, { target: document.body, props });
+    await settle(0);
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  const settle = async (ms: number) => {
+    await vi.advanceTimersByTimeAsync(ms);
+    flushSync();
+  };
+  const write = (where: string, value: string) => {
+    const input = document.querySelector<HTMLInputElement | HTMLTextAreaElement>(where)!;
+    input.value = value;
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    flushSync();
+  };
+  const key = '[data-field="key"] input';
+  const note = 'textarea.note';
+
+  it('saves the rest of what is written while the citation key is refused', async () => {
+    write(key, 'b');
+    await settle(1000);
+    write(note, 'A long note.');
+    await settle(1000);
+    expect(held.a.fields.annotation).toBe('A long note.');
+    expect(held.a.key).toBe('a');
+    // The key that was written stands in its field, and why it was not taken.
+    expect(document.querySelector<HTMLInputElement>(key)!.value).toBe('b');
+    expect(document.body.textContent).toContain('already in use');
+    expect(document.body.textContent).toContain(t('library-pane-not-saved'));
+    unmount(pane);
+  });
+
+  it('says that the key was refused where another reference is chosen meanwhile, and saves the rest', async () => {
+    write(note, 'A long note.');
+    write(key, 'b');
+    props.id = 'b';
+    flushSync();
+    await settle(1000);
+    expect(held.a.fields.annotation).toBe('A long note.');
+    expect(toasts.list.map((toast) => toast.detail)).toEqual([
+      'The citation key “b” is already in use.',
+    ]);
+    // Nothing of it is said of the one that is shown now.
+    expect(document.querySelector<HTMLInputElement>(key)!.value).toBe('b');
+    expect(document.querySelector('.pane [role="alert"]')).toBeNull();
+    expect(document.body.textContent).toContain(t('library-pane-saved'));
+    unmount(pane);
+  });
+
+  it('tries once more to save what could not be as the pane is left, and says where it cannot', async () => {
+    refuse = () => ({ kind: 'io', message: 'The disk is full.' });
+    write(note, 'A long note.');
+    await settle(1000);
+    expect(document.body.textContent).toContain('The disk is full.');
+    unmount(pane);
+    await settle(0);
+    expect(toasts.list.map((toast) => toast.detail)).toEqual(['The disk is full.']);
   });
 });

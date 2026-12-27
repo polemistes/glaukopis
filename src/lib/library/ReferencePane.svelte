@@ -103,13 +103,16 @@
   let keyError = $state<string | null>(null);
 
   let timer: ReturnType<typeof setTimeout> | undefined;
-  /** The id the draft belongs to; a save that returns late must not touch another entry's form. */
+  /** The id the draft belongs to. */
   let loadedId = '';
+  /** Rises as another reference is shown, and as the pane goes: a save that returns late must not touch the form. */
+  let turn = 0;
 
   $effect(() => {
     const wanted = id;
     untrack(() => {
       flush();
+      turn++;
       load(wanted);
     });
   });
@@ -152,7 +155,10 @@
   }
 
   // Save what is pending when the pane goes away.
-  $effect(() => () => flush());
+  $effect(() => () => {
+    flush();
+    turn++;
+  });
 
   async function load(wanted: string) {
     status = 'loading';
@@ -180,26 +186,36 @@
     timer = setTimeout(save, 700);
   }
 
-  /** Saves at once what is waiting to be saved. */
+  /** Saves at once what is waiting to be saved, and once more what could not be. */
   function flush() {
-    if (timer) {
-      clearTimeout(timer);
-      timer = undefined;
-      if (status === 'changed') save();
-    }
+    clearTimeout(timer);
+    timer = undefined;
+    if (status === 'changed' || (status === 'error' && error)) save();
   }
 
   async function save() {
     timer = undefined;
     if (!draft || !loadedId) return;
     const forId = loadedId;
+    const mine = turn;
+    const before = reference;
     const snapshot = $state.snapshot(draft);
     // An emptied key means: make one.
     status = 'saving';
+    // Why the key was not taken. The rest is saved with the key the reference has.
+    let refused: unknown = null;
     try {
-      const saved = await libraryUpdate(forId, await withNoteAsItIs(forId, snapshot, reference));
+      const wanted = await withNoteAsItIs(forId, snapshot, before);
+      const saved = await libraryUpdate(forId, wanted).catch((e) => {
+        if (!before || !isBackendError(e) || e.kind !== 'key') throw e;
+        refused = e;
+        return libraryUpdate(forId, { ...wanted, key: before.key });
+      });
       library.put(saved);
-      if (forId !== loadedId) return;
+      if (mine !== turn) {
+        if (refused) notifyError(t('library-pane-save-failed'), refused);
+        return;
+      }
       reference = saved;
       // The form keeps what the user typed, except the key when one was made, and the keys the
       // reference had before, which the core writes as the key is changed: the next save would
@@ -210,13 +226,14 @@
         else delete draft.fields.ids;
       }
       error = null;
-      keyError = null;
-      if (status === 'saving') status = 'saved';
+      keyError = refused ? (describeError(refused) ?? t('library-pane-save-failed')) : null;
+      if (status === 'saving') status = refused ? 'error' : 'saved';
     } catch (e) {
-      if (forId !== loadedId) return;
-      const message = describeError(e) ?? t('library-pane-save-failed');
-      if (isBackendError(e) && e.kind === 'key') keyError = message;
-      else error = message;
+      if (mine !== turn) {
+        notifyError(t('library-pane-save-failed'), e);
+        return;
+      }
+      error = describeError(e) ?? t('library-pane-save-failed');
       status = 'error';
     }
   }
