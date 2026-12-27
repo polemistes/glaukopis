@@ -18,7 +18,8 @@
   import { depthsIn, makeImported, titleOf, type StyleChoice } from '$lib/project/model/import';
   import type { Project } from '$lib/project/model/project.svelte';
   import { PROJECT } from '$lib/project/model/types';
-  import { openProject, projects } from '$lib/projects/projects.svelte';
+  import { writeElsewhere } from '$lib/projects/elsewhere';
+  import { projects } from '$lib/projects/projects.svelte';
   import { router } from '$lib/state/router.svelte';
   import Button from '$lib/ui/Button.svelte';
   import Dialog from '$lib/ui/Dialog.svelte';
@@ -136,16 +137,12 @@
       const id = fresh ? (await projects.create(title)).id : into;
       let made: ReturnType<typeof makeImported> = null;
       try {
-        const opened = await openProject(id);
-        try {
+        made = await writeElsewhere(id, async (project) => {
           const depths = fresh ? type.depthsMade(depthsIn(imported)) : [];
-          made = makeImported(opened.project, PROJECT, imported, title, styles, fresh, depths);
-          if (made && fresh) await type.give(opened.project);
-        } finally {
-          // Closed whether or not the elements were made: an instance left
-          // open would go on following and saving the project.
-          await opened.project.close();
-        }
+          const made = makeImported(project, PROJECT, imported, title, styles, fresh, depths);
+          if (made && fresh) await type.give(project);
+          return made;
+        });
       } finally {
         // A project made for the elements is not left empty in the list
         // when they could not be made: it goes into the trash.

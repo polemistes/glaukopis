@@ -12,7 +12,8 @@
   import { PROJECT } from '$lib/project/model/types';
   import type { SortKey } from '$lib/api/arrangement';
   import { library } from '$lib/references/library.svelte';
-  import { openProject, projects } from '$lib/projects/projects.svelte';
+  import { writeElsewhere } from '$lib/projects/elsewhere';
+  import { projects } from '$lib/projects/projects.svelte';
   import { router } from '$lib/state/router.svelte';
   import Button from '$lib/ui/Button.svelte';
   import Dialog from '$lib/ui/Dialog.svelte';
@@ -62,10 +63,11 @@
     const map = named();
     try {
       const id = into === NEW ? (await projects.create(map.name)).id : into;
-      const opened = await openProject(id);
-      const top = makeLibraryMap(opened.project, PROJECT, map);
-      if (top) await keepReferences(opened.project, map.cited);
-      await opened.project.close();
+      const top = await writeElsewhere(id, async (project) => {
+        const top = makeLibraryMap(project, PROJECT, map);
+        if (top) await keepReferences(project, map.cited);
+        return top;
+      });
       if (!top) throw new Error(t('library-map-failed'));
       onclose();
       router.go({ view: 'project', project: id, at: top, mode: 'text' });
