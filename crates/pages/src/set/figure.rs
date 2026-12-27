@@ -751,7 +751,9 @@ impl Flow {
                     let (x, y) = (x + put.x, y + put.y - reach.0);
                     (Rect { x, y, width: line.room.width, height: reach.0 + reach.1 }, None)
                 }
-                Stands::Ground { width, height, .. } | Stands::Table { width, height, .. } => {
+                Stands::Ground { width, height, .. }
+                | Stands::Table { width, height, .. }
+                | Stands::Scaled { width, height, .. } => {
                     (Rect { x: x + put.x, y: y + put.y, width: *width, height: *height }, None)
                 }
                 _ => continue,

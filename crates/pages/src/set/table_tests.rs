@@ -510,3 +510,26 @@ fn a_table_made_smaller_to_fit_stands_whole_with_its_letters_and_else_is_divided
     let (_, off) = made(&doc, &design(json!({})));
     assert_eq!(table_scale(off.iter().find(|page| !tables(page).is_empty()).unwrap()).unwrap().0, 1.0);
 }
+
+#[test]
+fn text_goes_beside_a_table_that_was_made_smaller_to_fit() {
+    let wide = table(3, 6, |_, c| vec![text(&format!("lighthousekeeper{c}"))]);
+    for around in ["square", "none"] {
+        let d = design(json!({"fits": true, "around": around}));
+        let (_, pages) = made(&of(vec![prose(30, 1), Block::Table(wide.clone()), prose(200, 2)]), &d);
+        let (_, there) = pieces(&pages[0]).find(|(_, piece)| piece.scale() < 1.0).unwrap();
+        let (left, top) = there.corner();
+        let (right, foot) = there.on_page((there.space.width, there.space.height));
+        for (_, piece) in pieces(&pages[0]) {
+            for put in piece.filled.things.iter().filter(|put| matches!(put.of, Of::Item(_))) {
+                let Stands::Line(line) = &put.what else { continue };
+                let (x, y) = piece.at(put);
+                let is_beside = x + line.room.width < left + 0.01 || x > right - 0.01;
+                assert!(
+                    is_beside || y < top + 0.01 || y - 6.0 > foot,
+                    "a line at {x} {y} over {left} {top} {right} {foot}"
+                );
+            }
+        }
+    }
+}
