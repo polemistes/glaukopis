@@ -383,12 +383,13 @@ export function splitCitation(pos: number): Command {
       const marks = state.doc.resolve(pos).marks();
       const text = (words: string) => state.schema.text(words, marks);
       const out: Node[] = [];
-      let last: 'words' | 'citation' | null = null;
       items.forEach((item, i) => {
         const before = item.prefix?.trim() ?? '';
         const after = item.suffix?.trim() ?? '';
-        if (i > 0 && !before && last === 'citation') out.push(text('; '));
-        if (before) out.push(text(i > 0 && last === 'citation' ? `; ${before} ` : `${before} `));
+        // Set apart as in the citation, but by a space alone after words that end with a sign of their own.
+        const apart =
+          i === 0 ? '' : /[,;:.!?]$/.test(items[i - 1].suffix?.trim() ?? '') ? ' ' : '; ';
+        if (apart || before) out.push(text(apart + (before && `${before} `)));
         const own: CiteItem = { id: item.id };
         if (item.locator?.trim()) own.locator = item.locator.trim();
         if (item.label && item.label !== 'page' && own.locator) own.label = item.label;
@@ -396,12 +397,8 @@ export function splitCitation(pos: number): Command {
         out.push(
           node.type.create({ items: [own], mode: i === 0 ? mode : 'normal' }, undefined, marks),
         );
-        last = 'citation';
-        if (after) {
-          // Words that begin with a sign of their own stand close to the citation.
-          out.push(text(/^[,;:.!?)]/.test(after) ? after : ` ${after}`));
-          last = 'words';
-        }
+        // Words that begin with a sign of their own stand close to the citation.
+        if (after) out.push(text(/^[,;:.!?)]/.test(after) ? after : ` ${after}`));
       });
       dispatch(state.tr.replaceWith(pos, pos + node.nodeSize, Fragment.from(out)).scrollIntoView());
     }

@@ -542,6 +542,25 @@ describe('the words of a citation parted from it', () => {
     ]);
     const olson = v.state.doc.firstChild!.child(5);
     expect(olson.attrs.items[0]).toEqual({ id: 'olson', suppressAuthor: true });
+    // What stands after the words of a work is set apart from them, by what they end with or by a semicolon.
+    const three = editor('');
+    three.dispatch(
+      three.state.tr.replaceSelectionWith(
+        bodySchema.nodes.citation.create({
+          items: [
+            { id: 'janko', suffix: 'on this' },
+            { id: 'kirk', suffix: ', who disagrees;' },
+            { id: 'west', prefix: 'but cf.' },
+          ],
+          mode: 'normal',
+        }),
+      ),
+    );
+    splitCitation(three.state.selection.from - 1)(three.state, three.dispatch);
+    const said = three.state.doc.firstChild!;
+    expect(said.textBetween(0, said.content.size, '', '#')).toBe(
+      '# on this; #, who disagrees; but cf. #',
+    );
     // A citation of one work with no words about it has nothing to part.
     const one = editor('');
     one.dispatch(
