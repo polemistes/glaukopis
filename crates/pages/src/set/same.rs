@@ -87,7 +87,9 @@ impl Same {
         if read.items.is_empty() {
             return None;
         }
-        let flow = Flow::after(read, Some(flow));
+        // Of all that is measured only what this is made of is looked through: it is set for one page after another.
+        let items = flow.read.items.iter().enumerate().filter(|(_, item)| own(item)).map(|(n, _)| n);
+        let flow = Flow::knowing(read, &flow.measured(items));
         let maker = Maker::new(&flow, &self.design);
         let page = self.page.clone();
         let there_ = SheetBox {

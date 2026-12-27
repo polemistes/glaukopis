@@ -625,14 +625,19 @@ impl Flow {
     /// The same for a document that is another after a change: what was there
     /// before is not measured again.
     pub fn after(read: Read, before: Option<&Flow>) -> Flow {
+        let none = HashMap::new();
+        Flow::knowing(read, before.map_or(&none, |b| &b.known))
+    }
+
+    /// The same, where some things are known as they were measured, by their keys.
+    pub(super) fn knowing(read: Read, measured: &HashMap<u64, Arc<Block>>) -> Flow {
         let of_items: Vec<u64> = read.items.iter().map(|item| Job::of(item).key()).collect();
         // Those at the end have their text in the row.
         let at_foot = |n: usize| read.notes.get(n)?.text.as_ref();
         let of_notes: Vec<Option<u64>> = (0..read.notes.len()).map(|n| Some(Job::Note(at_foot(n)?).key())).collect();
         let items = of_items.iter().copied().zip(read.items.iter().map(Job::of));
         let notes = (0..read.notes.len()).filter_map(|n| Some((of_notes[n]?, Job::Note(at_foot(n)?))));
-        let none = HashMap::new();
-        let known = blocks::measure(items.chain(notes), before.map_or(&none, |b| &b.known));
+        let known = blocks::measure(items.chain(notes), measured);
         let rows = Rows::of(&read);
         let ties = Ties::of(&read, &rows);
         let mut calls: Vec<Vec<Call>> = Vec::with_capacity(read.items.len());
@@ -685,6 +690,13 @@ impl Flow {
         }
         let blocks = of_items.iter().map(|key| known[key].clone()).collect();
         Flow { read, rows, ties, blocks, calls, ended, keys, known, given: Default::default() }
+    }
+
+    /// Some things as they were measured, with the notes that are called in them.
+    pub(super) fn measured(&self, items: impl Iterator<Item = usize>) -> HashMap<u64, Arc<Block>> {
+        let all =
+            items.flat_map(|n| std::iter::once(&self.blocks[n]).chain(self.calls[n].iter().map(|call| &call.block)));
+        all.map(|block| (block.key, block.clone())).collect()
     }
 
     /// What each way of keeping two elements in step all through finds in them, by their ids.
