@@ -43,6 +43,7 @@ impl Library {
     /// record does not know is the notebook's alone, in no folder; one the
     /// library has is held beside it. Whether the record changed.
     fn enter_held(&mut self, stored: &str, origin: Option<&str>) -> bool {
+        let stored = &self.under_its_name(stored.to_owned());
         let Some(hash) = attachments::hash_of_path(stored) else { return false };
         self.given_to_a_note(hash);
         let known = self.files.get(hash).map(|r| r.notebook);
@@ -130,10 +131,7 @@ impl Library {
             return Err(figures::too_large());
         }
         let hash = attachments::hash_bytes(&content);
-        let stored = match self.files.get(&hash) {
-            Some(there) => there.path.clone(),
-            None => attachments::store_bytes(&self.dir, &content, &figures::shown_name(name, ending))?,
-        };
+        let stored = self.store_bytes(&content, &figures::shown_name(name, ending))?;
         if self.enter_held(&stored, None) {
             self.save_files()?;
         }

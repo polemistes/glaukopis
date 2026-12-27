@@ -860,7 +860,7 @@ impl Library {
     pub fn attach_stored(&mut self, id: &str, stored: &str, origin: Option<&str>) -> Result<Entry> {
         self.refresh()?;
         let index = *self.by_id.get(id).ok_or_else(|| Error::not_found(tr!("core-library-the-reference")))?;
-        let path = attachments::absolute(&self.dir, stored)?;
+        let path = attachments::absolute(&self.dir, &self.under_its_name(stored.to_owned()))?;
         if !path.is_file() {
             return Err(Error::not_found(tr!("core-library-the-stored-file", path = stored)));
         }
@@ -876,7 +876,36 @@ impl Library {
         Ok(self.entries[index].clone())
     }
 
+    /// Where a file that has just been stored lies from now on: under the name
+    /// that the record and the entries know it by, where the record knows of it
+    /// and its content had been lost. Without this it would be missing still.
+    fn under_its_name(&self, stored: String) -> String {
+        let hash = attachments::hash_of_path(&stored);
+        let Some(known) = hash.and_then(|hash| self.files.get(hash)).map(|record| &record.path) else { return stored };
+        if *known == stored || attachments::hash_of_path(known) != hash {
+            return stored;
+        }
+        let at = |path: &str| attachments::absolute(&self.dir, path);
+        let (Ok(from), Ok(to)) = (at(&stored), at(known)) else { return stored };
+        if to.is_file() || fs::rename(from, to).is_ok() { known.clone() } else { stored }
+    }
+
+    /// Stores bytes, or finds them stored: kept anew where the record knows
+    /// of them and their file was lost.
+    fn store_bytes(&self, bytes: &[u8], name: &str) -> Result<String> {
+        attachments::store_bytes(&self.dir, bytes, name).map(|stored| self.under_its_name(stored))
+    }
+
+    /// Keeps what a file that the record knows holds anew, where the store has
+    /// lost it: the file is then no longer missing.
+    fn keep_lost(&mut self, hash: &str, bytes: &[u8]) -> Result<()> {
+        let Some(path) = self.files.get(hash).map(|record| record.path.clone()) else { return Ok(()) };
+        let stored = self.store_bytes(bytes, path.rsplit('/').next().unwrap_or("file"))?;
+        if self.files.record(&stored, None, None, &now()) { self.save_files() } else { Ok(()) }
+    }
+
     fn link_file_unsaved(&mut self, index: usize, stored: String, origin: Option<&str>) -> bool {
+        let stored = self.under_its_name(stored);
         if self.files.record(&stored, None, origin, &now()) {
             if let Some(hash) = attachments::hash_of_path(&stored) {
                 self.files.measure(&self.dir, hash);
@@ -1168,7 +1197,7 @@ impl Library {
         if content.len() as u64 > figures::MAX_BYTES {
             return Err(figures::too_large());
         }
-        let stored = attachments::store_bytes(&self.dir, &content, &name)?;
+        let stored = self.store_bytes(&content, &name)?;
         self.record_copy(source, stored, name, measured)
     }
 
@@ -1181,6 +1210,7 @@ impl Library {
         name: String,
         measured: Option<(u32, u32)>,
     ) -> Result<FileView> {
+        let stored = self.under_its_name(stored);
         let made_hash = attachments::hash_of_path(&stored).unwrap_or_default().to_owned();
         // The same picture taken in before by itself is that file, as it is.
         if let Some(there) = self.files.get(&made_hash) {
@@ -1285,6 +1315,7 @@ impl Library {
             _ => return Err(figures::not_a_picture()),
         };
         if self.files.get(&image.hash).is_some() {
+            self.keep_lost(&image.hash, bytes)?;
             // One Snippets held alone is the library's own now, a figure's.
             if self.files.get(&image.hash).is_some_and(|r| !r.own()) {
                 self.files.adopt(&image.hash, None, None);
@@ -1320,6 +1351,7 @@ impl Library {
             return Err(figures::too_large());
         }
         let hash = attachments::hash_bytes(&content);
+        self.keep_lost(&hash, &content)?;
         if let Some(there) = self.files.get(&hash) {
             let there = there.clone();
             if !there.own() {
@@ -1354,7 +1386,7 @@ impl Library {
                 self.save_files()?;
             }
         } else {
-            let stored = attachments::store_bytes(&self.dir, bytes, name)?;
+            let stored = self.store_bytes(bytes, name)?;
             self.files.record(&stored, folder.as_deref(), None, &now());
             self.files.measure(&self.dir, &hash);
             self.save_files()?;
@@ -1374,7 +1406,7 @@ impl Library {
             Some(id) => Some(self.files.folder(id)?.id.clone()),
             None => None,
         };
-        let stored = attachments::store_bytes(&self.dir, bytes, name)?;
+        let stored = self.store_bytes(bytes, name)?;
         let hash = attachments::hash_of_path(&stored).unwrap_or_default().to_owned();
         self.files.record(&stored, folder.as_deref(), origin, &now());
         self.files.measure(&self.dir, &hash);
@@ -1556,7 +1588,7 @@ impl Library {
     /// `files::store_paths`, each in its folder: the folders of `structure`
     /// made where they are not, under `folder`. Nothing is linked to any
     /// entry. A file the record knew already is said to be the same, and
-    /// left where it was.
+    /// left where it was; where its content had been lost, it has it again.
     pub fn enter_taken(&mut self, taken: &[files::Taken], folder: Option<&str>) -> Result<TakenIn> {
         if let Some(folder) = folder {
             self.files.folder(folder)?;
@@ -1564,8 +1596,13 @@ impl Library {
         let before = self.files.folders().len();
         let mut out = TakenIn::default();
         let mut seen = HashSet::new();
+        let mut moved = false;
         for t in taken {
             let Some(hash) = attachments::hash_of_path(&t.stored).map(str::to_owned) else { continue };
+            let stored = self.under_its_name(t.stored.clone());
+            if self.files.get(&hash).is_some() {
+                moved |= self.files.record(&stored, None, None, &now());
+            }
             // One the notebook holds alone is new to the library, and is put in its folder.
             let only = self.files.get(&hash).is_some_and(|r| !r.own());
             if (self.files.get(&hash).is_some() && !only) || !seen.insert(hash.clone()) {
@@ -1586,7 +1623,7 @@ impl Library {
             if only {
                 self.files.adopt(&hash, at.as_deref(), Some(&t.origin));
             } else {
-                self.files.record(&t.stored, at.as_deref(), Some(&t.origin), &now());
+                self.files.record(&stored, at.as_deref(), Some(&t.origin), &now());
                 self.files.measure(&self.dir, &hash);
             }
             if let Some(view) = self.file_view(&hash) {
@@ -1594,7 +1631,7 @@ impl Library {
             }
         }
         out.folders = self.files.folders().len() - before;
-        if !out.files.is_empty() || out.folders > 0 {
+        if !out.files.is_empty() || out.folders > 0 || moved {
             self.save_files()?;
         }
         Ok(out)
@@ -2341,6 +2378,43 @@ mod tests {
         fs::rename(&away, &there).unwrap();
         lib.add(&draft("@book{b4, title={Book 4}, date={1994}}")).unwrap();
         assert_eq!(Library::open_at(lib.dir()).unwrap().len(), 4);
+    }
+
+    /// The content of a file is gone from the store, and the record knows of it still.
+    #[test]
+    fn a_file_that_was_lost_is_there_again_as_it_is_taken_in_again() {
+        use std::sync::atomic::AtomicBool;
+        let (tmp, mut lib) = library();
+        let lose = |lib: &Library, hash: &str| {
+            attachments::delete(lib.dir(), &lib.files.get(hash).unwrap().path).unwrap();
+            assert!(!lib.file_view(hash).unwrap().exists);
+        };
+        let take_in = |lib: &mut Library, name: &str| {
+            let path = tmp.path().join(name);
+            fs::write(&path, b"%PDF the same").unwrap();
+            let (taken, _) = files::store_paths(lib.dir(), &[path], false, &mut |_, _, _| {}, &AtomicBool::new(false));
+            lib.enter_taken(&taken, None).unwrap()
+        };
+
+        // An image, pasted again; and one that comes again with a document.
+        let png = &figures::fixtures::PNG[..];
+        let hash = lib.add_image("vase.png", png, None, None).unwrap().0.hash;
+        lose(&lib, &hash);
+        assert!(lib.add_image("another name.png", png, None, None).unwrap().0.exists);
+        lose(&lib, &hash);
+        let image = figures::Image { hash: hash.clone(), name: "vase.png".into(), ..Default::default() };
+        assert!(!lib.keep_image(&image, png).unwrap(), "it is not new");
+        assert!(lib.file_view(&hash).unwrap().exists);
+
+        // A file that a reference has, taken in under another name: the reference has it again too.
+        let e = lib.add(&draft("@book{nagy1979, author={Nagy, G.}, title={Best}, date={1979}}")).unwrap();
+        let one = take_in(&mut lib, "one.pdf").files.remove(0);
+        lib.attach_stored(&e.id, &one.path, None).unwrap();
+        lose(&lib, &one.hash);
+        take_in(&mut lib, "two.pdf");
+        assert!(lib.file_view(&one.hash).unwrap().exists);
+        assert!(lib.attachments_of(&e.id).unwrap()[0].exists);
+        assert!(Library::open_at(lib.dir()).unwrap().file_view(&one.hash).unwrap().exists);
     }
 
     #[test]

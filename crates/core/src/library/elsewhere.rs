@@ -241,6 +241,7 @@ impl Library {
         }
         if let Some(found) = attachments::find_by_hash(&self.dir, hash) {
             let _ = fs::remove_file(arrived);
+            let found = self.under_its_name(found);
             if self.files.record(&found, None, None, &now()) {
                 self.save_files()?;
             }

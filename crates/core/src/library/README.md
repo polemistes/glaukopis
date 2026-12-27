@@ -49,6 +49,9 @@ with it (`writes`), and gives the file with its references.
 - Removing a reference leaves its files, unless that is asked for. A file leaves the store by
   `remove_file` and `remove_files`, and one that the notebook holds stays there. Besides these,
   only the sweep of `notebook.rs` and `replace_file` take a file away.
+- A file that the record knows and the store has lost is there again when its content comes
+  again, by whatever way: what stores one asks `under_its_name` where it lies, since the
+  references name it by its path.
 - `elsewhere.rs` stamps no time and makes no name: what it writes is what the other computer
   wrote, or it would be sent back as a change made here.
 

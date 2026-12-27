@@ -120,11 +120,10 @@ impl Library {
             name.into()
         };
         // Kept anew where the library knows of it and has lost its file.
-        let stored = attachments::store_bytes(&self.dir, bytes, &figures::shown_name(&name, ending))?;
+        let stored = self.store_bytes(bytes, &figures::shown_name(&name, ending))?;
+        self.files.record(&stored, None, None, &now());
         // One Snippets held alone is the library's own now, a document's.
-        if !self.files.adopt(hash, None, None) {
-            self.files.record(&stored, None, None, &now());
-        }
+        self.files.adopt(hash, None, None);
         self.save_files()?;
         Ok(new)
     }
