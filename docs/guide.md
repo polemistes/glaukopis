@@ -4481,7 +4481,8 @@ its ending kept. **Name by their references**, in the menu of the files
 chosen, names them all; a file of no reference keeps its name, and the
 message says how many did. A second file of one work of the same kind keeps
 its own name after the work's, *Nagy 1979 - The Best of the Achaeans -
-volume 2.pdf*, so that the two are still told apart. Nothing is named so
+volume 2.pdf*, so that the two are still told apart. A file attached to a
+reference from your disk is named so as it is taken in; no other is
 unless you ask, and the name can be changed by hand after. Only the name
 here changes: the file itself is kept by Glaukopis under a name of its
 own, and is named on your disk when it is exported.

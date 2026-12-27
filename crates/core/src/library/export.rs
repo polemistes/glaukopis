@@ -738,16 +738,21 @@ mod tests {
         assert_eq!(desk.name(&first), "West 1966 - Theogony.pdf");
         assert_eq!(desk.lib.name_files_by_reference(std::slice::from_ref(&first)).unwrap(), Named::default());
 
-        // A second, attached the same way, has the work's name for its own:
-        // it is not named by the work twice over, here nor in export, where
-        // the two are numbered.
+        // A second, attached the same way, keeps its own name after the
+        // work's, so that the two are told apart; it is not named by the
+        // work twice over, here nor in export. One of another kind needs nothing more.
         let second = desk.attach(&west, "theogony-commentary.pdf", "west commentary");
-        assert_eq!(desk.name(&second), "West 1966 - Theogony.pdf");
-        assert_eq!(desk.lib.name_files_by_reference(&[first, second]).unwrap(), Named::default());
+        assert_eq!(desk.name(&second), "West 1966 - Theogony - theogony-commentary.pdf");
+        let book = desk.attach(&west, "theogony.epub", "west as an epub");
+        assert_eq!(desk.name(&book), "West 1966 - Theogony.epub");
+        assert_eq!(desk.lib.name_files_by_reference(&[first, second, book]).unwrap(), Named::default());
         let (into, got) = desk.export(ExportSelection::All, "attached", false);
         let names: Vec<String> = listing(&into).into_iter().map(|(a, _)| a).collect();
-        assert_eq!(names, ["West 1966 - Theogony (2).pdf", "West 1966 - Theogony.pdf"]);
-        assert_eq!(got.files, 2);
+        assert_eq!(
+            names,
+            ["West 1966 - Theogony - theogony-commentary.pdf", "West 1966 - Theogony.epub", "West 1966 - Theogony.pdf"]
+        );
+        assert_eq!(got.files, 3);
     }
 
     #[test]

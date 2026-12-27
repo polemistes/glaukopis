@@ -952,8 +952,12 @@ impl Library {
 
     fn link_file_unsaved(&mut self, index: usize, stored: String, origin: Option<&str>) -> bool {
         let stored = self.under_its_name(stored);
+        let new = attachments::hash_of_path(&stored).is_some_and(|hash| self.files.get(hash).is_none());
         if self.files.record(&stored, None, origin, &now()) {
             if let Some(hash) = attachments::hash_of_path(&stored) {
+                if new && let Some(name) = origin.and_then(|from| self.second_name(index, hash, from)) {
+                    let _ = self.files.rename(hash, &name);
+                }
                 self.files.measure(&self.dir, hash);
             }
             self.files_dirty = true;
@@ -967,6 +971,27 @@ impl Library {
         entry.set_attachments(&files);
         entry.modified = now();
         true
+    }
+
+    /// What a file is called that was taken in for an entry, and stored under the name of the work, where
+    /// the work has another file of that name already: the work's name, and after a dash the name the
+    /// file had where it came from, as `reference_name_with` tells two files of one work apart.
+    fn second_name(&self, index: usize, hash: &str, origin: &str) -> Option<String> {
+        let record = self.files.get(hash)?;
+        let entry = &self.entries[index];
+        let taken = entry.attachments().iter().any(|f| {
+            attachments::hash_of_path(f)
+                .and_then(|other| self.files.get(other))
+                .is_some_and(|other| other.hash != hash && other.name == record.name)
+        });
+        if !taken {
+            return None;
+        }
+        let ending = export::ending_of(&record.path);
+        let own = Path::new(origin).file_stem()?.to_string_lossy().into_owned();
+        let work = clean_file_name(&Self::file_name_for(entry));
+        let stem = export::cut_at_word(&export::name_of_work_file(&work, &clean_file_name(&own), true));
+        (!stem.is_empty()).then(|| format!("{stem}{ending}"))
     }
 
     /// As `attach`, leaving the saving to the caller, who has more changes to make.
