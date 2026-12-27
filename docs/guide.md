@@ -3490,8 +3490,8 @@ authors are in the paragraph style *Role*, beside *Author*.
 
 #### A PDF for a printing press, an archive or a booklet
 
-When PDF is chosen, the window asks what it is **Made for**: **A screen**, as
-it always was, to be read and printed on your own printer; **A printing
+When PDF is chosen, the window asks what it is **Made for**: **A screen**, to be read and
+printed on your own printer, with its pages as they are once they are cut, without the bleed; **A printing
 press**, a file for a printer, of the standard that presses ask for (PDF/X-4);
 **An archive**, a file of the standard for keeping (PDF/A-2b), which holds
 all it needs and is read the same in many years; or **A booklet**, to be

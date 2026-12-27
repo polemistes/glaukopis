@@ -56,12 +56,11 @@ pub(super) struct Laid {
 }
 
 impl Laid {
-    /// A page with the marks asked for, none where none are: on a sheet as
-    /// large as what is printed past its edges, and as large as the marks
-    /// need where it has any.
-    pub fn of(page: &Page, marks: Option<Marks>) -> Laid {
+    /// A page that is printed so far past its edges, with the marks asked for,
+    /// none where none are: on a sheet as large as that, and as large as the
+    /// marks need where it has any.
+    pub fn of(page: &Page, past: f64, marks: Option<Marks>) -> Laid {
         let marks = marks.unwrap_or_default();
-        let past = page.past.max(0.0);
         let folds = if marks.folds { page.folds.clone() } else { Vec::new() };
         let mut laid = Laid { at: past, width: page.width, height: page.height, past, cut: marks.cut, folds };
         if laid.is_marked() {

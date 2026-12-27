@@ -21,7 +21,7 @@ use typst::visualize::Curve;
 
 use super::super::drawing;
 use super::drawn::Drawing;
-use super::{About, label, of, written};
+use super::{About, Made, asked, label, of, written};
 use crate::page_tests::{figure, gallery};
 use crate::read::colour;
 use crate::read::design::Design;
@@ -289,13 +289,17 @@ fn a_page_says_where_it_is_cut_and_what_its_number_is() {
     design.numbering.insert("all".into(), serde_json::from_value(json!({"written": "i", "from": 3})).unwrap());
     let book = made(vec![prose(300, 1)], design);
     assert_eq!((book.running[0].page.as_str(), book.running[1].page.as_str()), ("iii", "iv"));
-    let file = loaded(&book, &About::default());
-    let first = file.get_dictionary(file.get_pages()[&1]).unwrap();
-    let room = |name: &str| numbers(says(&file, first, name).unwrap());
     let (width, height) = (book.pages[0].width as f32, book.pages[0].height as f32);
-    assert_eq!(room("MediaBox"), [0.0, 0.0, width + 18.0, height + 18.0]);
-    assert_eq!(room("BleedBox"), room("MediaBox"));
-    assert_eq!(room("TrimBox"), [9.0, 9.0, width + 9.0, height + 9.0]);
+    let rooms = |file: &lopdf::Document| {
+        let first = file.get_dictionary(file.get_pages()[&1]).unwrap();
+        ["MediaBox", "BleedBox", "TrimBox"].map(|name| says(file, first, name).map(numbers))
+    };
+    let archive = lopdf::Document::load_mem(&asked(&book, &About::default(), &Made::Archive).unwrap()).unwrap();
+    let whole = Some(vec![0.0, 0.0, width + 18.0, height + 18.0]);
+    assert_eq!(rooms(&archive), [whole.clone(), whole, Some(vec![9.0, 9.0, width + 9.0, height + 9.0])]);
+    // On a screen it is seen as it is once it is cut.
+    let file = loaded(&book, &About::default());
+    assert_eq!(rooms(&file), [Some(vec![0.0, 0.0, width, height]), None, None]);
     let labels = |file: &lopdf::Document| -> Option<Vec<(String, i64)>> {
         let labels = says(file, file.catalog().unwrap(), "PageLabels")?.as_dict().unwrap();
         let all = says(file, labels, "Nums").unwrap().as_array().unwrap().as_chunks::<2>().0;
@@ -356,17 +360,12 @@ fn what_is_pressed_leads_to_its_address_or_its_page() {
         let typst::model::Destination::Position(at) = &seen[0][1].1 else { panic!() };
         assert_eq!(file.get_pages()[&(at.page.get() as u32)], to[0].as_reference().unwrap());
         // From a little over it, and from the foot of the page as a PDF has it.
-        let high = book.pages[0].height as f32 + 18.0;
-        assert!((high - to[3].as_float().unwrap() - (at.point.y.to_pt() as f32 - 10.0).max(0.0)).abs() < 0.01);
+        let high = book.pages[0].height as f32;
+        assert!((high - to[3].as_float().unwrap() - (at.point.y.to_pt() as f32 - 9.0 - 10.0).max(0.0)).abs() < 0.01);
         assert_eq!(there[0].has(b"QuadPoints"), turned);
         if !turned {
             let (room, seen) = (numbers(says(&file, there[0], "Rect").unwrap()), seen[0][0].0);
-            let is = [
-                seen.x + 9.0,
-                f64::from(high) - 9.0 - seen.foot(),
-                seen.x + 9.0 + seen.width,
-                f64::from(high) - 9.0 - seen.y,
-            ];
+            let is = [seen.x, f64::from(high) - seen.foot(), seen.x + seen.width, f64::from(high) - seen.y];
             assert!(room.iter().zip(is).all(|(a, b)| (f64::from(*a) - b).abs() < 0.01), "{room:?} {is:?}");
         }
     }

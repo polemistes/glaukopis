@@ -249,7 +249,9 @@ fn made_at(
         Kind::Print { marks, .. } => Some(*marks),
         Kind::Screen | Kind::Archive => None,
     };
-    let laid: Vec<Laid> = pages.iter().map(|page| Laid::of(page, marks)).collect();
+    // On a screen a page is seen as it is once it is cut.
+    let past = |page: &Page| if matches!(kind, Kind::Screen) { 0.0 } else { page.past.max(0.0) };
+    let laid: Vec<Laid> = pages.iter().map(|page| Laid::of(page, past(page), marks)).collect();
     let mut drawing = drawn::Drawing::new(about.anonymous, press.cloned());
     drawing.further = laid.iter().zip(pages).map(|(laid, page)| laid.at - page.past).collect();
     // A reader numbers pages from 1 by itself.
@@ -354,9 +356,9 @@ fn failed(why: impl std::fmt::Display) -> Error {
 }
 
 /// A page as the file has it: as large as what is printed of it, past the
-/// edges too, and as its marks need where it has any; with where it is cut,
-/// and how far past that it is printed. In a file for a press every page says
-/// where it is cut, and how far past that it is printed where it is.
+/// edges too but on a screen, and as its marks need where it has any; with where
+/// it is cut, and how far past that it is printed. In a file for a press every page
+/// says where it is cut, and how far past that it is printed where it is.
 fn sheet(laid: &Laid, for_press: bool) -> Result<PageSettings> {
     let (width, height) = laid.sheet();
     let (width, height) = (width.max(LEAST) as f32, height.max(LEAST) as f32);
@@ -390,7 +392,8 @@ fn label(number: &str) -> PageLabel {
 }
 
 /// A place on a page as the file has it, each page so much further in on its
-/// sheet than what is printed past its edge (`further`); none of an address.
+/// sheet than what is printed past its edge (`further`), or less far where the
+/// sheet ends at that; none of an address.
 fn place(to: &Destination, further: &[f64]) -> Option<XyzDestination> {
     let Destination::Position(at) = to else { return None };
     let further = further.get(at.page.get() - 1).copied().unwrap_or_default();

@@ -431,7 +431,11 @@ pub fn svg(flow: &Flow, page: &Page, running: &Running) -> String {
 #[cfg(test)]
 pub(super) fn pdf_by_typst(flow: &Flow, pages: &[Page], running: &[Running]) -> Vec<u8> {
     let leads = Where::of(flow, pages);
-    let sheet = |(page, running)| sheet(Drawn { flow, page, running, leads: Some(&leads), name: "", light: false });
+    // For a screen a page ends where it is cut.
+    let sheet = |(page, running)| typst_layout::Page {
+        bleed: Default::default(),
+        ..sheet(Drawn { flow, page, running, leads: Some(&leads), name: "", light: false })
+    };
     let sheets = pages.iter().zip(running).map(sheet).collect();
     let options = typst_pdf::PdfOptions { tagged: false, ..Default::default() };
     typst_pdf::pdf(&typst_layout::PagedDocument::new(sheets, Default::default()), &options).unwrap()

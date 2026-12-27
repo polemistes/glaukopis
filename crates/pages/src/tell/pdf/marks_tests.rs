@@ -232,14 +232,14 @@ fn a_page_for_a_press_says_where_it_is_cut_and_how_far_past_that_it_is_printed()
         assert!(near(trim.unwrap(), cut(at)), "{trim:?}");
         // Marks for folding where it has no fold are none, and take no room.
         assert!(near(boxes(&for_press(FOLDS))[0].unwrap(), whole(past)));
-        // A file for a screen and one for an archive keep what they had: where it is cut only where it is printed
-        // past that.
-        for made in [Made::Screen, Made::Archive] {
-            let [media, bleed, trim] = boxes(&made);
-            assert!(near(media.unwrap(), whole(past)));
-            assert!(is(bleed, (past > 0.0).then(|| whole(past))), "{made:?} {bleed:?}");
-            assert!(is(trim, (past > 0.0).then(|| cut(past))), "{made:?} {trim:?}");
-        }
+        // A file for an archive says where it is cut only where it is printed past that; in one for a screen the page
+        // ends there.
+        let [media, bleed, trim] = boxes(&Made::Archive);
+        assert!(near(media.unwrap(), whole(past)));
+        assert!(is(bleed, (past > 0.0).then(|| whole(past))), "{bleed:?}");
+        assert!(is(trim, (past > 0.0).then(|| cut(past))), "{trim:?}");
+        let [media, bleed, trim] = boxes(&Made::Screen);
+        assert!(near(media.unwrap(), whole(0.0)) && bleed.is_none() && trim.is_none(), "{media:?} {bleed:?} {trim:?}");
     }
 }
 
@@ -305,7 +305,8 @@ fn what_words_lead_to_is_where_it_was_on_a_page_with_marks() {
         to[2..4].iter().map(|of| of.as_float().unwrap()).collect()
     };
     let (screen, marked) = (first(&Made::Screen), first(&for_press(BOTH)));
-    let further = ((9.0 + APART).max(CLEAR) + LENGTH - 9.0) as f32;
+    // On a screen the sheet ends where the page is cut.
+    let further = ((9.0 + APART).max(CLEAR) + LENGTH) as f32;
     assert!((marked[0] - screen[0] - further).abs() < 0.01 && (marked[1] - screen[1] - further).abs() < 0.01);
 }
 
@@ -467,7 +468,7 @@ fn nothing_but_marks_outside(laid: (f64, f64), page: &Page, sheet: &Sheet, marks
     );
 }
 
-/// Each page of a book in a file for a press with its marks, in one for a screen and in the window: what is drawn just
+/// Each page of a book in a file for a press with its marks, in one for an archive and in the window: what is drawn just
 /// within its edges where something stands past them is drawn past them too, out to where it is printed, and in the
 /// window out to the edge; and on the sheet for a press nothing is outside what is printed but the marks. How many
 /// places were looked at where something is drawn.
@@ -476,7 +477,7 @@ fn printed_past(book: &Book, name: &str) -> usize {
     if let Some(to) = std::env::var_os("GLAUKOPIS_PAGES").filter(|to| !to.is_empty()) {
         std::fs::write(Path::new(&to).join(format!("press-{name}.pdf")), &press).unwrap();
     }
-    let screen = file_of(book, &Made::Screen);
+    let archive = file_of(book, &Made::Archive);
     let file = File::load_mem(&press).unwrap();
     let mut looked = 0;
     for (n, page) in book.pages.iter().enumerate() {
@@ -488,11 +489,11 @@ fn printed_past(book: &Book, name: &str) -> usize {
         let media = room(&file, n as u32 + 1, "MediaBox").unwrap();
         let (wide, all) = dots(&press, n);
         let for_press = Sheet { wide, all, at: f64::from(trim[0]) };
-        let (wide, all) = dots(&screen, n);
-        let for_a_screen = Sheet { wide, all, at: page.past.max(0.0) };
+        let (wide, all) = dots(&archive, n);
+        let for_an_archive = Sheet { wide, all, at: page.past.max(0.0) };
         let window = in_the_window(book, n);
         let drawn: Vec<_> = places.iter().filter(|(within, _)| !is_white(for_press.dot(*within))).collect();
-        for (sheet, said) in [(&for_press, "for a press"), (&for_a_screen, "for a screen")] {
+        for (sheet, said) in [(&for_press, "for a press"), (&for_an_archive, "for an archive")] {
             let bare: Vec<_> = drawn.iter().filter(|(_, beyond)| is_white(sheet.dot(*beyond))).collect();
             assert!(bare.is_empty(), "{name}, page {}, {said}: bare past the edge at {bare:?}", page.number);
         }

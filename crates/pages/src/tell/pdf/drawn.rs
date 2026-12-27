@@ -40,7 +40,8 @@ pub(super) struct Drawing {
     pub(super) press: Option<Arc<Press>>,
     /// The special inks that it has, each with its one look.
     specials: Specials,
-    /// How much further in on its sheet each page is drawn than what is printed past its edge: where it has marks.
+    /// How much further in on its sheet each page is drawn than what is printed past its edge: where it has marks; less
+    /// far where the sheet ends where the page is cut.
     pub(super) further: Vec<f64>,
 }
 
