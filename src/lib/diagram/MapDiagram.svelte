@@ -1561,9 +1561,10 @@
   .hold {
     display: block;
   }
-  /* A comment beside its element: never in the tree, moved where it is wanted. */
+  /* A comment beside its element: never in the tree, moved where it is wanted, and over the boxes beside it. */
   .card {
     position: absolute;
+    z-index: 4;
     left: 0;
     top: 0;
     padding: 6px 9px 7px;

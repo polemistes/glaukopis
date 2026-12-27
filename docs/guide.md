@@ -5405,7 +5405,7 @@ while the pointer rests on one of its threads in the panel, and carries
 the same mark with its count; press it, and the comments hang under the
 element as **cards**, like children that are not in the tree; press it
 again to hide them. The button with the speech bubble among the diagram's
-controls shows every open comment so, at once. A card can be dragged where
+controls shows every open comment so, at once. The cards lie over the boxes. A card can be dragged where
 it is wanted; pressing it opens the thread.
 
 In the panel the threads of one element stand together under its name;
