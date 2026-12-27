@@ -215,6 +215,11 @@ home-org-open-title = Import an Org file
 # The kind of file, in the dialog that asks for one.
 home-org-filter = Org file
 home-org-open-failed = The Org file could not be imported
+# Said after an Org file was imported that cites works by keys that none of the references has.
+home-org-loose = { $count ->
+    [one] It has one loose citation.
+   *[other] It has { $count } loose citations.
+}
 home-org-save-title = Choose the folder to export the document as Org in
 # Asked where the folder has files of the same names; $files: project.org, references.bib.
 home-org-replace-title = Replace { $files }?

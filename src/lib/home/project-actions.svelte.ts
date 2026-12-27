@@ -57,6 +57,7 @@ import { t } from '$lib/i18n';
 import { keysFor } from '$lib/shell/keys.svelte';
 import type { Project } from '$lib/project/model/project.svelte';
 import { projects } from '$lib/projects/projects.svelte';
+import { PROJECT } from '$lib/project/model/types';
 import { settings } from '$lib/state/settings.svelte';
 import { surfaces } from '$lib/projects/surfaces.svelte';
 import { formatRoute, router } from '$lib/state/router.svelte';
@@ -646,9 +647,16 @@ export class ProjectActions {
     await this.openOrgAt(path);
   }
 
-  /** Makes a new project of the Org file, or the folder that holds one, at `path`, and opens it. */
+  /**
+   * Makes a new project of the Org file, or the folder that holds one, at `path`, and opens it. How many loose
+   * citations it has is said, and they are gone through where the writer has said that those of a file are.
+   */
   openOrgAt(path: string): Promise<void> {
-    return this.makeOf(path, makeFromOrg, t('home-org-open-failed'));
+    return this.makeOf(path, makeFromOrg, t('home-org-open-failed'), ({ info, loose }) => {
+      if (!loose) return;
+      notify(t('home-org-loose', { count: loose }));
+      if (settings.value.found.goThrough) goThroughWhenOpen(info.id, PROJECT);
+    });
   }
 
   /** Makes a new project of a mind map of another program the user chooses, and opens it. */

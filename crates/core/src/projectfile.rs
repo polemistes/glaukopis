@@ -258,6 +258,9 @@ pub enum Finding {
         merged: bool,
         /// What the library's entry would gain from the file's.
         gains: Vec<String>,
+        /// Whether nothing in it differs, but its key: the library's is
+        /// cited, and there is nothing to ask.
+        same: bool,
     },
 }
 
@@ -275,6 +278,15 @@ fn lite(entry: &Entry) -> SummaryLite {
     SummaryLite::from(&entry.summary())
 }
 
+/// What a work says of itself, to be held against what another says: without
+/// what it is known by, its key, the keys it had before and what it is in
+/// other programs.
+fn told(draft: Draft) -> Draft {
+    let mut told = Draft { key: String::new(), ..draft };
+    told.fields.retain(|name, _| name != "ids" && !name.starts_with("glaukopis-"));
+    told
+}
+
 /// What each work of a project file is to the library.
 pub fn examine(library: &Library, records: &[Record]) -> Vec<Found> {
     records
@@ -282,6 +294,10 @@ pub fn examine(library: &Library, records: &[Record]) -> Vec<Found> {
         .map(|record| {
             let draft = record.draft();
             let theirs = draft.to_entry();
+            let theirs_told = told(draft.clone());
+            let same = |entry: &Entry| {
+                [entry, &library.by_itself(entry)].into_iter().any(|e| told(Draft::from_entry(e)) == theirs_told)
+            };
             let finding = if let Some(entry) = library.get(&record.id) {
                 if record.is(entry) || record.is(&library.by_itself(entry)) {
                     Finding::Same
@@ -296,10 +312,14 @@ pub fn examine(library: &Library, records: &[Record]) -> Vec<Found> {
                     reasons: Vec::new(),
                     merged: true,
                     gains: fill_missing(entry, &draft).1,
+                    same: same(entry),
                 }
             } else {
                 let print = duplicates::fingerprint(&theirs);
-                match library.duplicates_index().find(&print, None).into_iter().next() {
+                // Of several that are like it, the one in which nothing differs.
+                let mut like = library.duplicates_index().find(&print, None);
+                let one = like.iter().position(|m| same(&library.entries()[m.index])).unwrap_or(0);
+                match (one < like.len()).then(|| like.swap_remove(one)) {
                     Some(m) => {
                         let entry = &library.entries()[m.index];
                         Finding::Alike {
@@ -309,6 +329,7 @@ pub fn examine(library: &Library, records: &[Record]) -> Vec<Found> {
                             reasons: m.reasons.into_iter().map(Into::into).collect(),
                             merged: false,
                             gains: fill_missing(entry, &draft).1,
+                            same: same(entry),
                         }
                     }
                     None => Finding::New,
@@ -343,7 +364,9 @@ impl Choice {
         match finding {
             Finding::Same | Finding::New => None,
             Finding::Differs { .. } => Some(Choice::Library),
-            Finding::Alike { certainty: CertaintyWord::Certain, .. } => Some(Choice::Cite),
+            Finding::Alike { certainty: CertaintyWord::Certain, .. } | Finding::Alike { same: true, .. } => {
+                Some(Choice::Cite)
+            }
             Finding::Alike { .. } => Some(Choice::Another),
         }
     }

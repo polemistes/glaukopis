@@ -254,15 +254,11 @@ try {
   check('the home offers to import an Org file', (await app.findByText('[role^="menuitem"]', 'Import an Org file…').catch(() => null)) !== null);
   await app.press('Escape');
   await app.exec(`void window.__glaukopisOrg.open(arguments[0])`, first.dir);
-  // The work is in the library already: what to do with it may be asked.
-  const opened = await until('the new document, or the question about its works', async () =>
-    (await app.exists('dialog[open] footer button')) || (await app.exists('.text-view .section, .diagram .node.root')),
+  // The work is among the references as it is in the file: there is nothing to ask.
+  const opened = await until('the new document, or a question about its works', async () =>
+    (await app.exists('dialog[open]')) ? 'asked' : (await app.exists('.text-view .section, .diagram .node.root')) && 'opened',
   );
-  if (opened && (await app.exists('dialog[open] footer button'))) {
-    const asked = await app.exec(`return document.querySelector('dialog[open] h2')?.textContent ?? ''`);
-    check('the works of the Org file are asked about as a document file’s', /Cited works/.test(asked), asked);
-    await app.clickText('dialog[open] footer button:not(:disabled)', 'Make the document');
-  }
+  check('nothing is asked of a work in which nothing differs', opened === 'opened', opened);
   await app.waitFor('.text-view .section, .diagram .node.root', 15000);
   await sleep(600);
   const second = await until('the folder of the new document with its Org form', () =>
@@ -282,6 +278,18 @@ try {
   const shown = await app.exec(`return document.body.textContent.includes('If only the Argo') || document.body.textContent.includes('The prologue')`);
   check('and it is open', shown);
   await app.screenshot('org-2-opened');
+
+  // --- A file written by hand that cites a work which is nowhere ---
+  const hand = join(app.dataDir, 'by-hand.org');
+  writeFileSync(hand, `#+TITLE: By hand\n* Songs\nSo it is said [cite:see @nobody1999 12], and so [cite:@${key} 73].\n`);
+  await app.exec(`void window.__glaukopisOrg.open(arguments[0])`, hand);
+  const loose = await until('the loose citation of the file', () =>
+    app.exec(`return Array.from(document.querySelectorAll('.text-view .found')).map((f) => f.textContent).join(' | ')`),
+  );
+  check('a work that is nowhere is a loose citation, as it is written', loose === '[cite:see @nobody1999 12]', String(loose));
+  check('and the one that is there is cited', (await app.exec(`return Array.from(document.querySelectorAll('.text-view .citation')).map((c) => c.textContent.trim()).join(' | ')`)) === '(Nagy 1979, 73)');
+  await sleep(500);
+  await app.screenshot('org-3-loose');
 
   const errors = await app.pageErrors();
   check('no errors in the page', errors.length === 0, errors.join(' | '));

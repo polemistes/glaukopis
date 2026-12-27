@@ -275,6 +275,8 @@ export type Finding =
       merged: boolean;
       /** What the library's entry would gain from the file's. */
       gains: string[];
+      /** Whether nothing in it differs but its key: the library's is cited, and nothing is asked. */
+      same: boolean;
     };
 
 export interface FoundWork {

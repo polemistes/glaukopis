@@ -15,13 +15,14 @@ import {
   type ProjectInfo,
 } from '$lib/api/projects';
 import { recordOf } from '$lib/editor/base/references.svelte';
+import { countFound } from '$lib/found/gather';
 import { gather } from '$lib/org/folder';
 import { intoProject } from '$lib/org/of-project';
 import { readProject } from '$lib/org/read';
 import { writeProject } from '$lib/org/write';
 import { Project } from '$lib/project/model/project.svelte';
-import { citedIds, rewriteReferences } from '$lib/project/model/rewrite-refs';
-import type { RefRecord } from '$lib/project/model/types';
+import { keepRecords } from '$lib/project/model/rewrite-refs';
+import { PROJECT, type RefRecord } from '$lib/project/model/types';
 import { projects } from '$lib/projects/projects.svelte';
 import { library } from '$lib/references/library.svelte';
 import { newId } from '$lib/util/id';
@@ -66,25 +67,9 @@ export async function writeOrgFolder(
   }
 }
 
-/**
- * Finds the works that are cited by the key of one among the references and that the file has nothing of beside it, as
- * in a file written by hand: as the citations by key of a Markdown file are found.
- */
-async function findByKeys(project: Project): Promise<void> {
-  const keys = [...citedIds(project)].filter((key) => !project.yRefs.has(key));
-  if (!keys.length) return;
-  await library.load();
-  const ids = new Map(library.entries.map((e) => [e.key.toLowerCase(), e.id]));
-  const cited = new Map(keys.map((key) => [key, ids.get(key.toLowerCase())]));
-  const kept = await libraryKept([...cited.values()].filter((id) => id !== undefined));
-  const records = new Map(kept.map((work) => [work.id, recordOf(work)]));
-  rewriteReferences(
-    project,
-    [...cited].flatMap(([from, to]) => {
-      const record = to && records.get(to);
-      return record ? [{ from, to, record }] : [];
-    }),
-  );
+/** What was made of an Org file, and how many loose citations it has. */
+export interface MadeOfOrg extends Made {
+  loose: number;
 }
 
 /**
@@ -92,12 +77,14 @@ async function findByKeys(project: Project): Promise<void> {
  * `project.org`, as a project file is made (`make`). The works beside it
  * are cited in the Org form by their keys; each is given an id of its
  * own here, by which the library finds it, takes it in or knows it as
- * one it has.
+ * one it has. A work that is not beside it is the one among the references
+ * with the key, as in a file written by hand; where there is none either, what
+ * cites it is a loose citation, as from a Markdown file.
  */
 export async function makeFromOrg(
   path: string,
   ask: (name: string, works: FoundWork[]) => Promise<Record<string, FileChoice> | null>,
-): Promise<Made | null> {
+): Promise<MadeOfOrg | null> {
   const got = await projectReadableRead(path);
   const references: RefRecord[] = got.records.map((r) => ({
     ...r,
@@ -108,18 +95,26 @@ export async function makeFromOrg(
     title: r.fields.title ?? '',
     container: '',
   }));
-  const org = readProject(got.org, references);
+  await library.load();
+  const ids = new Map(library.entries.map((e) => [e.key.toLowerCase(), e.id]));
+  const cited = new Set<string>();
+  const org = readProject(got.org, references, (key) => {
+    const id = ids.get(key.toLowerCase()) ?? null;
+    if (id) cited.add(id);
+    return id;
+  });
   const project = new Project(null);
   try {
     intoProject(org, project);
-    await findByKeys(project);
+    if (cited.size) keepRecords(project, (await libraryKept([...cited])).map(recordOf));
     const folder = baseName(path.replace(/[\\/]project\.org$/i, '').replace(/[\\/]+$/, ''));
     const name = freeName(
       project.name || org.title || folder,
       projects.list.map((p) => p.name),
     );
     project.begin(name);
-    return await make(project, name, '', got.pictures, ask);
+    const made = await make(project, name, '', got.pictures, ask);
+    return made && { ...made, loose: countFound(project, PROJECT) };
   } finally {
     await project.close();
   }

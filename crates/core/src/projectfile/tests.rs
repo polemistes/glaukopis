@@ -456,6 +456,33 @@ fn a_work_alike_but_not_for_certain_is_added_unless_chosen() {
 }
 
 #[test]
+fn a_work_in_which_nothing_differs_is_the_librarys_with_nothing_asked() {
+    let tmp = tempfile::tempdir().unwrap();
+    let mut lib = library(&tmp);
+    // One like it first, and then the same. With no year in it, it is never certain which work it is.
+    lib.add(&draft("@book{older, author={Nagy, G.}, title={The Best of the Achaeans}}")).unwrap();
+    let ours = lib.add(&draft("@book{ours, author={Nagy, Gregory}, title={The Best of the Achaeans}}")).unwrap();
+    // As its document was exported and is brought in again, under another key or the same.
+    let theirs = |fields: &str| {
+        record(
+            "theirs",
+            &format!("@book{{nagy, author={{Nagy, Gregory}}, title={{The Best of the Achaeans}}{fields}}}"),
+        )
+    };
+    let records = [theirs("")];
+    let Finding::Alike { id, certainty, same, .. } = &examine(&lib, &records)[0].finding else { panic!("alike") };
+    assert_eq!((id, *certainty, *same), (&ours.id, CertaintyWord::Probable, true));
+    let done = settle(&mut lib, &records, &HashMap::new()).unwrap();
+    assert_eq!((done.settled[0].to.as_str(), lib.len()), (ours.id.as_str(), 2));
+
+    // Something that is written otherwise, or only in one of them, is asked about.
+    for other in [theirs(", publisher={JHU}"), theirs(", date={1979}")] {
+        let Finding::Alike { same, .. } = &examine(&lib, &[other])[0].finding else { panic!("alike") };
+        assert!(!same);
+    }
+}
+
+#[test]
 fn a_work_merged_away_is_cited_by_the_one_it_was_merged_into() {
     let tmp = tempfile::tempdir().unwrap();
     let mut lib = library(&tmp);

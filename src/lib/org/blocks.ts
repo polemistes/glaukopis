@@ -1637,6 +1637,8 @@ export function textContext(opts: {
   /** The names the blocks of the writer's own kinds are written by; made from their names where not given. */
   slugs?: Map<string, string>;
   references: RefRecord[];
+  /** The id of a work cited by a key that none of the references has, as `InlineReading.citeId`; without it, the key stands for the id. */
+  citeId?: (key: string) => string | null;
   targets: Map<string, PointedAs>;
   /** Makes a kind of the writer's own of a name no kind has, and gives its id; without it, the name is the id. */
   make?: (name: string, words: boolean) => string;
@@ -1671,7 +1673,7 @@ export function textContext(opts: {
     },
     reading: {
       kindOf: (name) => kindOf(name, true),
-      citeId: (key) => ids.get(key) ?? key,
+      citeId: (key) => ids.get(key) ?? (opts.citeId ? opts.citeId(key) : key),
     },
     own: kinds.map((k) => ({ id: k.id, basedOn: k.basedOn })),
     ownName: (id) => (KIND_FACTS[id] ? null : (slugs.get(id) ?? slug(id))),

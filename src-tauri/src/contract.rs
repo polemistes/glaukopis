@@ -355,6 +355,7 @@ fn what_is_sent_is_what_the_interface_declares() {
                 ],
                 merged: false,
                 gains: vec!["doi".into()],
+                same: false,
             },
         });
         found

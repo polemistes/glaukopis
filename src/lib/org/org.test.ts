@@ -937,6 +937,36 @@ describe('the ground of words and the sheets of an earlier version, in Org', () 
 });
 
 describe('reading an Org file written by hand', () => {
+  it('leaves a citation of a work that is not known as it is written, a loose one with what it says of each work', () => {
+    const { elements } = readProject(
+      '* Songs\nSo [cite/t:see @nobody1999 12 for more; @homer] and [cite:@homer].\n',
+      [],
+      (key) => (key === 'homer' ? 'h' : null),
+    );
+    const [, loose, and, known] = (elements[1].blocks[0] as { content: Inline[] }).content;
+    expect(loose).toMatchObject({
+      kind: 'text',
+      text: '[cite/t:see @nobody1999 12 for more; @homer]',
+      marks: {
+        found: {
+          by: 'key',
+          mode: 'intext',
+          items: [
+            { key: 'nobody1999', prefix: 'see', locator: '12', suffix: 'for more' },
+            { key: 'homer' },
+          ],
+        },
+      },
+    });
+    expect(and).toMatchObject({ kind: 'text', text: ' and ' });
+    expect(known).toMatchObject({ kind: 'citation', items: [{ id: 'h' }] });
+    // It is written as what it is, and read back the same.
+    const again = readProject(writeProject(readProject('* A\n[cite:@x]\n', [], () => null)));
+    expect(again.elements[1].blocks[0]).toMatchObject({
+      content: [{ kind: 'text', text: '[cite:@x]', marks: { found: { by: 'key' } } }],
+    });
+  });
+
   const file = [
     '#+TITLE: Notes',
     '#+AUTHOR: Someone',

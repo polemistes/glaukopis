@@ -36,6 +36,7 @@ import type { CiteItem, Inline, InlineField, InlineLineMark, InlineText } from '
 import { saysOf } from '$lib/project/model/schema';
 import { colourOf } from '$lib/util/colours';
 import { readCitation, writeCitation } from './cite';
+import { newId } from '$lib/util/id';
 import {
   ESCAPABLE,
   escapeLineStart,
@@ -707,8 +708,8 @@ export function writeLine(
 export interface InlineReading {
   /** The id of a kind of words by the name it is written by. */
   kindOf: (name: string) => string;
-  /** The id of a reference by its key. */
-  citeId: (key: string) => string;
+  /** The id of a reference by its key; null where there is none, and what cites it is then a loose citation. */
+  citeId: (key: string) => string | null;
 }
 
 /** Where what is said of a line stood, while the words around it are read. */
@@ -1158,10 +1159,26 @@ class Reader {
 
   cite(): Item[] | null {
     if (this.lastOf(']') < this.i) return null;
-    const got = readCitation(this.s, this.i, this.ctx.citeId);
+    let known = true;
+    const from = this.i;
+    const got = readCitation(this.s, from, (key) => {
+      const id = this.ctx.citeId(key);
+      if (id === null) known = false;
+      return id ?? key;
+    });
     if (!got) return null;
     this.i = got.end;
-    return [got.citation];
+    if (known) return [got.citation];
+    // No citation until every work of it is known: it stands as it was written, with what it says of each.
+    const said = readCitation(this.s, from, (key) => key)!.citation;
+    const found = {
+      id: newId(),
+      by: 'key',
+      items: said.items.map(({ id, ...of }) => ({ key: id, ...of })),
+      mode: said.mode,
+      left: false,
+    };
+    return [{ kind: 'text', text: this.s.slice(from, got.end), marks: { found } }];
   }
 
   note(): Item[] | null {

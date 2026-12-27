@@ -188,9 +188,12 @@ describe('names', () => {
       reasons: [],
       merged: false,
       gains: [],
+      same: false,
     };
     expect(given({ ...alike, certainty: 'certain' })).toBe('cite');
     expect(given({ ...alike, certainty: 'probable' })).toBe('another');
+    // Where nothing differs there is nothing to ask.
+    expect(given({ ...alike, certainty: 'probable', same: true })).toBeNull();
   });
 });
 
@@ -308,6 +311,7 @@ describe('a project file', () => {
           reasons: ['doi'],
           merged: false,
           gains: [],
+          same: false,
         },
       },
       { id: 'r2', file: lite, finding: { kind: 'new' } },
@@ -417,4 +421,17 @@ it('an Org file written by hand cites the references that have the keys it cites
   const works = api.projectFileReferences.mock.calls[0][0] as RefRecord[];
   expect(works.map((r) => r.title).sort()).toEqual(['The Iliad', 'The Singer of Tales']);
   expect(works.map((r) => r.id)).toContain('lib-1');
+
+  // The one that is not among them either is a loose citation, and is counted.
+  api.projectFileReferences.mockResolvedValue([]);
+  api.projectFileSettle.mockResolvedValue({ settled: [], added: [], changed: [], problems: [] });
+  api.projects.create.mockResolvedValue(info('n', 'songs'));
+  api.projectSaveState.mockResolvedValue(info('n', 'songs'));
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+  const made = await makeFromOrg('/x/songs.org', vi.fn());
+  warn.mockRestore();
+  expect(made?.loose).toBe(1);
+  const saved = new Project(null);
+  saved.load(api.projectSaveState.mock.calls[0][1], []);
+  expect([...citedIds(saved)]).not.toContain('nobody');
 });

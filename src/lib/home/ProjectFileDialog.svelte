@@ -2,7 +2,7 @@
   /**
    * What is to be done with the works of a project file that the library
    * has otherwise: one of the same id that differs, or one that
-   * is the same work under another id. What is not asked is said below.
+   * is the same work under another id and differs. What is not asked is said below.
    */
   import type { SummaryLite } from '$lib/api/library';
   import type { FileChoice } from '$lib/api/projects';
@@ -13,6 +13,7 @@
   import Button from '$lib/ui/Button.svelte';
   import Dialog from '$lib/ui/Dialog.svelte';
   import type { Asking } from './project-actions.svelte';
+  import { given } from './project-file';
 
   let {
     asking,
@@ -22,10 +23,12 @@
   // svelte-ignore state_referenced_locally
   let choices = $state<Record<string, FileChoice>>({ ...asking.choices });
 
-  const asked = $derived(
-    asking.works.filter((w) => w.finding.kind === 'differs' || w.finding.kind === 'alike'),
+  const asked = $derived(asking.works.filter((w) => given(w.finding)));
+  const same = $derived(
+    asking.works.filter(
+      ({ finding }) => finding.kind === 'same' || (finding.kind === 'alike' && finding.same),
+    ).length,
   );
-  const same = $derived(asking.works.filter((w) => w.finding.kind === 'same').length);
   const added = $derived(asking.works.filter((w) => w.finding.kind === 'new').length);
 
   const options: Record<'differs' | 'alike', { value: FileChoice; label: () => string }[]> = {

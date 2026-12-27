@@ -65,6 +65,7 @@ export function given(finding: Finding): FileChoice | null {
     case 'differs':
       return 'library';
     case 'alike':
+      if (finding.same) return null;
       return finding.certainty === 'certain' ? 'cite' : 'another';
     default:
       return null;

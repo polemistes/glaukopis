@@ -98,12 +98,18 @@ function taskWords(preamble: string[]): string[] {
 
 /**
  * Reads a whole project from its Org form. `references` give the ids of
- * the works cited by their keys. It never fails: what could not be read at
- * all is kept as it is, in a draft paragraph of the project.
+ * the works cited by their keys, and `citeId` that of a work that is none of
+ * them, or null, where a citation of it is to be a loose one. It never fails:
+ * what could not be read at all is kept as it is, in a draft paragraph of the
+ * project.
  */
-export function readProject(text: string, references: RefRecord[] = []): OrgProject {
+export function readProject(
+  text: string,
+  references: RefRecord[] = [],
+  citeId?: (key: string) => string | null,
+): OrgProject {
   try {
-    return readWhole(text, references);
+    return readWhole(text, references, citeId);
   } catch (error) {
     // A fault of the reader, not of the file: the log keeps it, so that it is mended.
     console.error(
@@ -123,7 +129,11 @@ export function readProject(text: string, references: RefRecord[] = []): OrgProj
   }
 }
 
-function readWhole(text: string, references: RefRecord[]): OrgProject {
+function readWhole(
+  text: string,
+  references: RefRecord[],
+  citeId?: (key: string) => string | null,
+): OrgProject {
   const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/);
   const sections: Section[] = [];
   const preamble: string[] = [];
@@ -161,6 +171,7 @@ function readWhole(text: string, references: RefRecord[]): OrgProject {
       paragraphKinds: project.paragraphKinds,
       slugs: ownSlugs,
       references,
+      citeId,
       targets: new Map(),
       make: (name, isWords) => {
         const id = `own-${slug(name)}`;
