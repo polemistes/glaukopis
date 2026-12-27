@@ -6,8 +6,8 @@
 //! the same read without it join and leave out alike.
 
 /// What may close after the sign that ends a sentence: quotation marks,
-/// brackets, the star of a note.
-const CLOSERS: [char; 8] = ['"', '\'', '”', '’', '»', ')', ']', '*'];
+/// brackets, also those of Chinese and Japanese, the star of a note.
+const CLOSERS: [char; 13] = ['"', '\'', '”', '’', '»', ')', ']', '*', '」', '』', '）', '】', '》'];
 
 /// What may open before the first letter of a text: quotation marks,
 /// brackets, dashes.
@@ -23,10 +23,11 @@ fn greek(c: char) -> bool {
 /// that end one: the question mark, which is written `;` (Unicode makes its
 /// own sign, U+037E, that semicolon), after a Greek letter, and the raised
 /// dot (U+0387, made U+00B7). A semicolon after a letter of another script
-/// is within a sentence.
+/// is within a sentence. Chinese and Japanese have signs of their own for
+/// the stop, the two marks and the colon.
 pub(super) fn ends_sentence(text: &str) -> bool {
     let text = text.trim_end().trim_end_matches(CLOSERS);
-    if text.ends_with(['.', '!', '?', ':', '…', '·', '\u{387}', '\u{37E}']) {
+    if text.ends_with(['.', '!', '?', ':', '…', '·', '\u{387}', '\u{37E}', '。', '！', '？', '：']) {
         return true;
     }
     text.strip_suffix(';').and_then(|before| before.chars().next_back()).is_some_and(greek)
@@ -142,6 +143,15 @@ mod tests {
         // and the raised dot, as Unicode makes it and as it is written.
         for ended in ["τί ἔφη;", "τί ἔφη\u{37E}", "ἔφη·", "ἔφη\u{387}", "ἦ γάρ;»"] {
             assert!(ends_sentence(ended), "{ended}");
+        }
+        // The stops of Chinese and Japanese, which are signs of their own.
+        for ended in
+            ["吾輩は猫である。", "他走了！", "他去哪儿了？", "他说：", "「どこへ。」", "（他走了。）", "《你好！》"]
+        {
+            assert!(ends_sentence(ended), "{ended}");
+        }
+        for open in ["春はあけぼの、", "他说“你好”", "山川「草木」"] {
+            assert!(!ends_sentence(open), "{open}");
         }
         // A semicolon in another script, a closing mark without a stop
         // before it, a comma: the sentence goes on.

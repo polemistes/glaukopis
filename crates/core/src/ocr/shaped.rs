@@ -565,6 +565,8 @@ mod tests {
         assert!(!goes("τί ἔφη;", "Ἀλλὰ", false));
         assert!(!goes("ἔφη·", "Ἀλλὰ", false));
         assert!(!goes("he spoke.»", "Then", false));
+        assert!(!goes("吾輩は猫である。", "名前はまだ無い。", false));
+        assert!(goes("春はあけぼの、", "やうやう白くなりゆく。", false));
         assert!(!goes("his art was", "Then", true), "set in, it begins anew");
         // A small letter begins the paragraph's going on, after a quotation
         // mark too; a number before it is a section that begins.
