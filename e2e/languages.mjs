@@ -300,10 +300,11 @@ try {
        s.value = arguments[0]; s.dispatchEvent(new Event('change', { bubbles: true }));`,
       value,
     );
-  // The languages are in the window of the document, which the menu of the element opens.
-  const openLanguages = async () => {
-    await app.thisElement('Dokumentegenskaper …');
-    await app.waitForText('dialog[open] h2', 'Dokumentegenskaper', 5000);
+  // The languages are in the window of the document, which the menu of the element opens: of an element in it the
+  // window is called Properties, which has no Norwegian words before all translations are made.
+  const openLanguages = async (of = 'Properties') => {
+    await app.thisElement(of === 'Properties' ? 'Properties…' : `${of} …`);
+    await app.waitForText('dialog[open] h2', of, 5000);
     await settingsSection('Språk');
     await app.waitFor('dialog select');
     await sleep(200);
@@ -316,7 +317,7 @@ try {
   await english('the menu of the element in view');
   await app.closeMenu();
   await sleep(200);
-  await openLanguages();
+  await openLanguages('Dokumentegenskaper');
   await english('the language of the document');
   check(
     'the document has the language of the system',
@@ -371,7 +372,7 @@ try {
   await sleep(200);
   await closeSettings();
   await up();
-  await openLanguages();
+  await openLanguages('Dokumentegenskaper');
   await choose('nb');
   await sleep(200);
   await closeSettings();
