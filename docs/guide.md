@@ -4660,7 +4660,7 @@ it is laid on that surface. It is always a copy, whatever key is held, with
 all that stands under it; it remembers where it came from, shown under
 **Where it came from…** in its menu.
 
-**Cards.** Each thing is a card with its name in its head. A card arrives
+**Cards.** Each thing is a card with its name in its head, or *Untitled*, faint, where it has none. A card arrives
 collapsed: its name, how its text begins or its image, and of one with
 elements under it how many. The arrow in its head expands it:
 

@@ -35,10 +35,17 @@ vi.mock('$lib/projects/projects.svelte', () => ({
 vi.mock('$lib/state/router.svelte', () => ({ router: api.router }));
 vi.mock('$lib/projects/changes/document-of', () => ({ documentOf: api.documentOf }));
 
-globalThis.ResizeObserver ??= class {
-  observe() {}
+/** Told where something is made larger or smaller, which jsdom does not see. */
+const resized = new Set<ResizeObserverCallback>();
+globalThis.ResizeObserver = class {
+  constructor(private told: ResizeObserverCallback) {}
+  observe() {
+    resized.add(this.told);
+  }
   unobserve() {}
-  disconnect() {}
+  disconnect() {
+    resized.delete(this.told);
+  }
 };
 
 const { flushSync, mount, tick, unmount } = await import('svelte');
@@ -57,10 +64,11 @@ type ProjectType = InstanceType<typeof Project>;
 const { CARD_WIDTH, CARD_HEIGHT } = layout;
 
 // The viewport is a thousand pixels by eight hundred: jsdom lays nothing out.
+let wide = 1000;
 beforeAll(() => {
   Object.defineProperty(HTMLElement.prototype, 'clientWidth', {
     configurable: true,
-    get: () => 1000,
+    get: () => wide,
   });
   Object.defineProperty(HTMLElement.prototype, 'clientHeight', {
     configurable: true,
@@ -72,6 +80,7 @@ let done: (() => void) | null = null;
 afterEach(() => {
   done?.();
   done = null;
+  wide = 1000;
   menuState.current = null;
   picker.current = null;
   closedHere('book');
@@ -212,6 +221,45 @@ describe('a surface of cards', () => {
     expect(s.card(ids.a)!.querySelector('[data-card-arrow]')).not.toBeNull();
     expect(s.card(ids.c)!.querySelector('[data-card-arrow]')).toBeNull();
     expect(s.target.querySelector('[data-surface-empty]')).toBeNull();
+  });
+
+  it('says of one without a name that it has none, as the diagram does', () => {
+    let bare = '';
+    const s = setUp((p) => (bare = p.addChild(PROJECT, { body: 'Words alone.' })!));
+    const name = s.card(bare)!.querySelector<HTMLElement>('[data-card-name]')!;
+    expect([name.textContent, name.classList.contains('unnamed')]).toEqual(['Untitled', true]);
+    s.p.setTitle(bare, 'Named');
+    flushSync();
+    expect([name.textContent, name.classList.contains('unnamed')]).toEqual(['Named', false]);
+  });
+
+  it('shows all of it where nothing is left in view as its side is made narrower', async () => {
+    let one = '';
+    const s = setUp((p) => {
+      one = p.addChild(PROJECT, { title: 'One' })!;
+      p.placeOnSurface(PROJECT, { [one]: { x: 0, y: 0 } });
+    });
+    /** Whether the card is within the view, as wide as that is now. */
+    const isSeen = () => {
+      const [left] = s.at(0, 0);
+      const [right] = s.at(CARD_WIDTH, 0);
+      return right > 0 && left < wide;
+    };
+    const to = async (width: number) => {
+      wide = width;
+      for (const told of [...resized]) told([], null as never);
+      await new Promise((then) => requestAnimationFrame(then));
+      flushSync();
+    };
+    // The writer has moved about: the card stands at the left edge of the view.
+    const [x] = s.at(0, 0);
+    dragFrom(s.viewport, [900, 700], [900 - x, 700]);
+    expect([s.at(0, 0)[0], isSeen()]).toEqual([0, true]);
+    await to(900);
+    expect([s.at(0, 0)[0], isSeen()]).toEqual([-50, true]);
+    await to(400);
+    expect(isSeen()).toBe(true);
+    expect(s.at(CARD_WIDTH / 2, 0)[0]).toBeCloseTo(200, 0);
   });
 
   it('says what to do where nothing lies on it', () => {

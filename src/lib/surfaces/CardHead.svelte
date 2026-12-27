@@ -96,11 +96,12 @@
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <span
       class="name"
+      class:unnamed={!name}
       data-card-name
       ondblclick={(e) => {
         e.stopPropagation();
         onname?.();
-      }}>{name}</span
+      }}>{name || t('project-untitled')}</span
     >
   {/if}
   {#if count > 0}
@@ -147,6 +148,11 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+  .unnamed {
+    color: var(--ink-4);
+    font-style: italic;
+    font-weight: 400;
   }
   .field {
     flex: 1;

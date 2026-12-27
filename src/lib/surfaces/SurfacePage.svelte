@@ -196,7 +196,7 @@
   function fit() {
     pan.fit(boundsOf(boxes) ?? { left: 0, top: 0, right: 0, bottom: 0 });
   }
-  const anythingInView = () => cardsInView(boxes, pan.view, pan.width, pan.height).length > 0;
+  const anythingInView = () => cardsInView(boxes, pan.view, pan.width, pan.height, 0).length > 0;
   // Shown whole the first time, and where it was left looking at empty
   // ground while something lies on it. Only as it is shown: never while the
   // writer moves about.
@@ -207,6 +207,15 @@
     untrack(() => {
       if (!cameras.get(project) || (boxes.length && !anythingInView())) fit();
     });
+  });
+
+  // And again where the side was made narrower or lower and nothing is left in view of what was.
+  let before = { width: 0, height: 0, any: false };
+  $effect(() => {
+    const now = { width: pan.width, height: pan.height, any: anythingInView() };
+    const isLess = now.width < before.width || now.height < before.height;
+    if (isLess && before.any && !now.any && now.width && now.height && boxes.length) untrack(fit);
+    before = now;
   });
 
   function focus() {
