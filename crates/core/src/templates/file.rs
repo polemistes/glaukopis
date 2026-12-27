@@ -45,8 +45,8 @@ const STYLE: &str = "style.csl";
 /// The most a style may hold: far more than one does.
 const MOST_STYLE: u64 = 4 << 20;
 
-/// The files of the pictures in the elements that a type brings for its boxes, and of those that its design has behind
-/// pages and boxes, each once, in the order they are found.
+/// The files of the pictures in the elements that a type brings for its boxes, and of those that its design or an option
+/// of its choices has behind pages and boxes, each once, in the order they are found.
 pub fn pictures_in(template: &Template) -> Result<Vec<String>> {
     fn add(file: &str, out: &mut Vec<String>) {
         if !out.iter().any(|known| known == file) {
@@ -73,7 +73,8 @@ pub fn pictures_in(template: &Template) -> Result<Vec<String>> {
     }
     let mut out = Vec::new();
     search(&serde_json::to_value(&template.elements)?, &mut out);
-    template.design.iter().for_each(|design| search(design, &mut out));
+    let options = template.choices.iter().flat_map(|choice| &choice.options).map(|option| &option.design);
+    template.design.iter().chain(options).for_each(|design| search(design, &mut out));
     Ok(out)
 }
 

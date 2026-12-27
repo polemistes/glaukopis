@@ -339,6 +339,17 @@ describe('a type of the writer’s own (step 22 of the typesetting)', () => {
     });
   });
 
+  it('has the fonts that only another option of a choice names', async () => {
+    const { p } = await aManuscript();
+    const id = newChoice(p, PROJECT)!;
+    const other = newOption(p, PROJECT, id)!;
+    const [choice] = choicesOf(p, PROJECT).filter((one) => one.id === id);
+    const was = designNow(p, PROJECT);
+    const now = { ...was, fonts: { text: 'Nothing Named' } };
+    sayChoice(p, PROJECT, id, changedOption(choice, other, was, now)!);
+    expect((await documentAsType(p, PROJECT)).fonts).toEqual([HASH, OTHER]);
+  });
+
   it('calls the bibliography what the document does, by its word where that is what it comes to', async () => {
     const { p } = await aManuscript();
     const called = async () => ownTypeOf(await documentAsType(p, PROJECT), 'Mine').called;

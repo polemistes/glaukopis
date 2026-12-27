@@ -122,6 +122,18 @@ describe('the fonts a document carries', () => {
     expect(unread.fonts).toHaveLength(1);
   });
 
+  it('are kept where only another option of a choice names them, which is chosen later', async () => {
+    const p = book('Brill');
+    const { type, design } = p.node(PROJECT)!.heldType!;
+    const option = (id: string, text: string) => ({ id, design: { fonts: { text } } });
+    const choices = [{ id: 'font', options: [option('one', 'Own'), option('two', 'Brill')] }];
+    p.holdType(PROJECT, { type: { ...type, choices }, design });
+    p.keepFonts([taken('a', 'Own'), taken('b', 'Brill'), taken('c', 'Gentium')]);
+    const later = await again(p);
+    await carryFonts(later);
+    expect(later.fonts.map((font) => font.families[0])).toEqual(['Own', 'Brill']);
+  });
+
   it('are known to be on this computer when their files have come', async () => {
     const p = book();
     api.list.mockResolvedValue({ folders: [], files: [] });

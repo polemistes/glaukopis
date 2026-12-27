@@ -16,7 +16,7 @@
  * with its row of pages, those laid by hand among them, without what is said
  * within one element or follows the text; the elements in *Boxes* that its
  * boxes show, with the images in them; the writer's own kinds of paragraph and
- * of words; and the fonts it carries that the design or those kinds name, by
+ * of words; and the fonts it carries that the design, an option of its choices or those kinds name, by
  * their hashes.
  */
 
@@ -38,7 +38,7 @@ import { documentWord } from '$lib/i18n';
 import { partOf } from '$lib/project/model/parts';
 import { subtree } from '$lib/project/model/tree';
 import { elementOf } from './boxes';
-import { savedChoices } from './choices';
+import { optionDesigns, savedChoices } from './choices';
 import { asStep } from './design-paths';
 import { levelsAt } from './levels';
 import { designOf } from './designs';
@@ -295,7 +295,7 @@ export async function documentAsType(project: Project, at: string): Promise<OfDo
   const made = await templatesDesignForType(design ?? null, changes ?? []);
   const kinds = kindsOf(project);
   const named = new Set<string>();
-  textsIn(made.design, named);
+  textsIn([made.design, optionDesigns(type.choices)], named);
   const fonts = project.fonts.filter((font) => isNamed(font, named)).map((font) => font.hash);
   const of = elementsForType(project, at, type, made.design);
   const bibliography = bibliographyOf(project, at, type);

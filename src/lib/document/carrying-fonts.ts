@@ -7,7 +7,7 @@
  * library, and the document says that it carries them. Its pages are then
  * asked for with them, and are the same; and nothing is lacking any more, so
  * that it ends there. A font is let go where no design of the document names
- * it, but rather late than early: while something can be undone, or others
+ * it, nor an option of its choices, but rather late than early: while something can be undone, or others
  * have the document open, it may be wanted back, and a computer that has only
  * the document's own files of it could not give it again.
  *
@@ -35,6 +35,7 @@ import { letGoProfiles } from './profiles';
 import { sharedThrough } from '$lib/project/model/shared-through';
 import { t } from '$lib/i18n';
 import { toasts } from '$lib/ui/toast.svelte';
+import { optionDesigns } from './choices';
 import { heldBy } from './documents.svelte';
 
 /**
@@ -46,7 +47,9 @@ function named(project: Project): Set<string> | null {
   if (typeHolders(project).some((at) => !heldBy(project, at)?.design)) return null;
   const out = new Set<string>();
   for (const node of project.yNodes.values()) {
-    textsIn((node.get(HELD_TYPE) as HeldType | undefined)?.design, out);
+    const held = node.get(HELD_TYPE) as HeldType | undefined;
+    // An option of a choice that is not taken now may be so again.
+    textsIn([held?.design, optionDesigns(held?.type.choices)], out);
     for (const [key, value] of node) if (isOfPages(key)) textsIn(value, out);
   }
   return out;

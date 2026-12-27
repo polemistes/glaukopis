@@ -85,6 +85,10 @@ export function optionIn(choice: Choice, design: Said): ChoiceOption | undefined
   return most(just.length ? just : all);
 }
 
+/** What all options of some choices say, also those that no design has now: whatever goes through a design for what it names goes through these too. */
+export const optionDesigns = (choices: readonly Choice[] = []): Said[] =>
+  choices.flatMap(({ options }) => options.map(({ design }) => design));
+
 /** Every path that the options of a choice say something at. */
 const pathsOf = (choice: Pick<Choice, 'options'>): string[] =>
   choice.options.flatMap(({ design, without = [] }) => [
