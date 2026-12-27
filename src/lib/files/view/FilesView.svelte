@@ -618,6 +618,7 @@
     aboutLabel={t('files-file')}
     chosen={showing.selection.length > 0}
     reading={!!viewed}
+    onback={stopViewing}
   >
     {#snippet bar(short)}
       <header>

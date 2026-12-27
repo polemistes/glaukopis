@@ -24,9 +24,11 @@
     rows: Snippet;
     /** What is said of the one selected, or the file that is read. */
     about: Snippet;
+    /** Ends the reading, for Escape in the list as in the file. */
+    onback: () => void;
   }
 
-  let { label, aboutLabel, chosen, reading, bar, rows, about }: Props = $props();
+  let { label, aboutLabel, chosen, reading, bar, rows, about, onback }: Props = $props();
 
   /** Under this width the button of the bar is its icon alone; the style has the same. */
   const WORDS = 520;
@@ -36,15 +38,30 @@
   let beside = $state<HTMLElement>();
 
   // Where a file that is read has taken the place of the list, it takes the focus too, so that its
-  // keys and Escape are its own. Beside the list the focus stays there, and goes from file to file.
+  // keys and Escape are its own. Beside the list the focus stays there, and goes from file to file;
+  // it goes there where what was pressed went away as the file came.
   $effect(() => {
     if (!reading) return;
     untrack(() => {
       void tick().then(() => {
-        if (!under?.offsetHeight) beside?.querySelector<HTMLElement>('[data-reader]')?.focus();
+        if (under?.offsetHeight) {
+          if (!document.activeElement || document.activeElement === document.body) focus();
+          return;
+        }
+        const reader = beside?.querySelector<HTMLElement>('[data-reader]');
+        (reader?.querySelector<HTMLElement>('[data-viewer-pages]') ?? reader)?.focus();
       });
     });
   });
+
+  /** Escape in the list goes back from the file that is read beside it. */
+  function onkeydown(event: KeyboardEvent) {
+    if (!reading || event.key !== 'Escape' || event.defaultPrevented) return;
+    if (document.querySelector('dialog[open], .menu')) return;
+    event.preventDefault();
+    event.stopPropagation();
+    onback();
+  }
 
   /** Puts the focus on the list. */
   export function focus() {
@@ -52,7 +69,9 @@
   }
 </script>
 
+<!-- svelte-ignore a11y_no_static_element_interactions -->
 <div
+  {onkeydown}
   class="room"
   class:chosen
   class:reading

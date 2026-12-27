@@ -145,7 +145,6 @@
   });
 
   onMount(() => {
-    root?.querySelector<HTMLElement>('[data-viewer-pages]')?.focus();
     // The e2e scripts print to a file, where the dialog cannot be pressed.
     testHook('__glaukopisFilePrint', {
       toFile: (path: string, from: number, to: number) => printRead(from, to, path),
