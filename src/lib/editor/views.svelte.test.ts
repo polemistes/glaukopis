@@ -85,6 +85,26 @@ describe('a note that is open', () => {
     expect(editorUi.selection).toBeNull();
   });
 
+  it('keeps Tab between its words and where it stands, also with Shift', () => {
+    view = editorOf(['text: See|']);
+    view.setProps({
+      nodeViews: { footnote: (node, v, getPos) => new FootnoteView(node, v, getPos) },
+    });
+    const note = bodySchema.nodes.footnote.create(null, bodySchema.text('The two of them.'));
+    view.dispatch(view.state.tr.insert(4, note));
+    view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, 4)));
+    const words = document.querySelector<HTMLElement>('.note-panel .prose')!;
+    const place = document.querySelector<HTMLElement>('.note-panel select')!;
+    words.focus();
+    const tab = (init: KeyboardEventInit) => {
+      const event = { bubbles: true, cancelable: true, ...init };
+      document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', event));
+      return document.activeElement;
+    };
+    expect(tab({ key: 'Tab', code: 'Tab' })).toBe(place);
+    expect(tab({ key: 'Unidentified', code: 'Tab', shiftKey: true })).toBe(words);
+  });
+
   it('has a break between the paragraphs that are pasted into it', () => {
     view = editorOf(['text: See|']);
     view.posAtCoords = () => null;

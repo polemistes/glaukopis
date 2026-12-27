@@ -10,6 +10,7 @@ import { EditorState, NodeSelection, Plugin, TextSelection, type Command } from 
 import { StepMap } from 'prosemirror-transform';
 import { EditorView, type NodeView } from 'prosemirror-view';
 import { t } from '$lib/i18n';
+import { isTab } from '$lib/ui/reached';
 import { place } from '$lib/ui/floating';
 import { insertMath, splitCitation, toggle, updateCitation } from './base/commands';
 import { dashes, openSelected, passes, placeholder } from './plugins';
@@ -374,6 +375,21 @@ export class FootnoteView implements NodeView {
       this.#leave();
       return true;
     };
+    // Tab goes between its text and where it stands, and never out of it, to the first button of the window.
+    panel.addEventListener(
+      'keydown',
+      (event) => {
+        const atPlace = event.target === select;
+        if (isTab(event) && !event.ctrlKey && !event.altKey && !event.metaKey) {
+          if (atPlace) this.#inner?.focus();
+          else select.focus();
+        } else if (atPlace && event.key === 'Escape') this.#leave();
+        else return;
+        event.preventDefault();
+        event.stopPropagation();
+      },
+      true,
+    );
     const keys: Record<string, Command> = {
       'Mod-z': () => (hooks?.undo(), true),
       'Mod-y': () => (hooks?.redo(), true),

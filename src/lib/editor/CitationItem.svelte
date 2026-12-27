@@ -190,6 +190,10 @@
     cursor: pointer;
     outline: none;
   }
+  .fields select:focus-visible {
+    border-radius: 3px;
+    box-shadow: 0 0 0 2px var(--focus-ring);
+  }
   .fields input {
     width: 100%;
     height: 28px;
