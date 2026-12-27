@@ -115,9 +115,11 @@
     background: var(--paper-raised);
   }
   .add {
+    appearance: none;
+    -webkit-appearance: none;
     height: 26px;
     max-width: 220px;
-    padding: 0 6px;
+    padding: 0 10px;
     border: 1px dashed var(--line-strong);
     border-radius: 12px;
     background: transparent;
