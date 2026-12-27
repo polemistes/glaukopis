@@ -400,21 +400,22 @@
     if (present.length !== selection.length) selection = present;
   });
 
+  /** Selects an element and brings it into view, and opens what it is folded under, up to the element in view. */
+  function show(id: string) {
+    // Only what is within the view can be shown.
+    if (!project.node(id) || !tree.depth.has(id)) return;
+    let up = tree.parent.get(id) ?? null;
+    while (up && up !== tree.root) {
+      if (project.node(up)?.collapsed) project.setCollapsed(up, false);
+      up = tree.parent.get(up) ?? null;
+    }
+    select([id]);
+    queueMicrotask(() => bringIntoView(id));
+  }
+
   $effect(() => {
     const id = reveal;
-    if (!id) return;
-    untrack(() => {
-      // Only what is within the view can be shown.
-      if (!project.node(id) || !tree.depth.has(id)) return;
-      // Open what it is folded under, up to the element in view.
-      let up = tree.parent.get(id) ?? null;
-      while (up && up !== tree.root) {
-        if (project.node(up)?.collapsed) project.setCollapsed(up, false);
-        up = tree.parent.get(up) ?? null;
-      }
-      select([id]);
-      queueMicrotask(() => bringIntoView(id));
-    });
+    if (id) untrack(() => show(id));
   });
 
   // ---- the pointer on elements ----
@@ -542,7 +543,6 @@
     renamedFrom = null;
     // Escape leaves the name as it was, as in a spreadsheet.
     if (action === 'escape' && from) project.restoreTitle(id, from);
-    project.checkpoint();
     const node = project.node(id);
     const wasFresh = fresh.delete(id);
     const abandoned =
@@ -553,6 +553,7 @@
       const parent = tree.parent.get(id) ?? null;
       if (!project.naming.leave(id)) project.remove([id]);
       select(parent ? [parent] : []);
+      project.checkpoint();
     }
     if (action !== 'blur') viewport?.focus({ preventScroll: true });
   }
@@ -562,8 +563,8 @@
     const id = kind === 'child' ? project.addChild(from) : project.addSibling(from);
     if (!id) return;
     fresh.add(id);
-    select([id]);
     project.naming.begin(id);
+    select([id]);
     // The new element is measured before it is named, so that it appears in its place.
     requestAnimationFrame(() => rename(id));
   }
@@ -773,8 +774,8 @@
     const id = project.addChild(at, { pos: world });
     if (!id) return;
     fresh.add(id);
-    select([id]);
     project.naming.begin(id);
+    select([id]);
     requestAnimationFrame(() => rename(id));
   }
 
@@ -872,8 +873,8 @@
    * The menu of elements: what can be done to any element, and before it,
    * for one that is not in view, opening it as a map.
    */
-  function menuFor(ids: string[], anchor: HTMLElement): MenuItem[] {
-    const items = elementMenu(project, ids, actions, anchor);
+  function menuFor(ids: string[], anchor: HTMLElement, does = actions): MenuItem[] {
+    const items = elementMenu(project, ids, does, anchor);
     const one = ids.length === 1 ? ids[0] : null;
     if (!one || one === tree.root) return items;
     return [
@@ -886,6 +887,16 @@
       { kind: 'separator' },
       ...items,
     ];
+  }
+
+  /** The menu of an element by its row in the outline: what is written on its box is written when that is shown. */
+  export function menuBeside(id: string, anchor: HTMLElement): MenuItem[] {
+    const shown = (then: (id: string) => void) => async (of: string) => {
+      show(of);
+      await tick();
+      then(of);
+    };
+    return menuFor([id], anchor, { ...actions, rename: shown(rename), edit: shown(open) });
   }
 
   /** Holds the elements, each with all under it, copied or cut, and says how many. */

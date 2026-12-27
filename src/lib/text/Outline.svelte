@@ -12,7 +12,8 @@
   Several are selected as in the diagram: Ctrl and a click adds one or takes
   it away, Shift and a click, or the arrows, takes all between, and Escape lets
   go. What can be done to several in the diagram is then done to them here, by
-  the same menu and keys, and dragged they go together. The selection is the
+  the same menu and keys, and dragged they go together. One by itself has the
+  menu that it has in the view beside. The selection is the
   outline's own, as the element in view is marked for the text alone: the
   diagram beside it has one of its own.
 -->
@@ -33,8 +34,9 @@
     type DropEvent,
   } from '$lib/ui/drag.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';
-  import { openContextMenu, openMenu } from '$lib/ui/menu.svelte';
+  import { openContextMenu, openMenu, type MenuItem } from '$lib/ui/menu.svelte';
   import {
+    addElement,
     canJoinElements,
     elementMenu,
     indent,
@@ -42,7 +44,6 @@
     outdent,
     putDragged,
     removeElements,
-    setAsItems,
     shift,
     type ElementActions,
   } from '$lib/project/elements';
@@ -84,6 +85,10 @@
     /** The element in view: at the top of the text, or chosen. */
     current: string | null;
     ongo: (id: string) => void;
+    /** Shows an element in the text, where it is written in. */
+    ontext: (id: string) => void;
+    /** The menu that one element has in the view beside; nothing where the view has no names of elements to press. */
+    menuOf?: (id: string, row: HTMLElement) => MenuItem[];
     onclose: () => void;
     /** How wide it stands, in pixels. */
     width?: number;
@@ -100,6 +105,8 @@
     items: all,
     current,
     ongo,
+    ontext,
+    menuOf,
     onclose,
     width = 240,
     besideProject = null,
@@ -234,13 +241,20 @@
     return true;
   }
 
-  function onmenu(event: MouseEvent, id: string, said: ReturnType<NonNullable<typeof says>>) {
-    const row = event.currentTarget as HTMLElement;
-    if (isSelected.has(id)) openContextMenu(event, elementMenu(project, selected, actions, row));
-    else {
-      selection = [];
-      if (said) openContextMenu(event, setAsItems(project, [id], undefined, said.document));
-    }
+  /** The menu of those that are selected, where an element is among them; else its own, as in the view beside. */
+  function menuFor(id: string, row: HTMLElement): MenuItem[] {
+    if (isSelected.has(id)) return elementMenu(project, selected, actions, row);
+    if (menuOf) return menuOf(id, row);
+    const add = (of: string, where: 'after' | 'under') => {
+      const made = addElement(project, of, where);
+      if (made) ontext(made);
+    };
+    return elementMenu(project, [id], { ...actions, edit: ontext, add }, row, 'other');
+  }
+
+  function onmenu(event: MouseEvent, id: string) {
+    if (!isSelected.has(id)) selection = [];
+    openContextMenu(event, menuFor(id, event.currentTarget as HTMLElement));
   }
 
   async function onkeydown(event: KeyboardEvent, i: number) {
@@ -272,20 +286,10 @@
       }
       return;
     }
-    // The menu of those that are selected; else what it is, where its word is shown.
     if (event.key === 'ContextMenu' || (event.key === 'F10' && event.shiftKey)) {
-      if (isSelected.has(id)) {
-        event.preventDefault();
-        const row = event.currentTarget as HTMLElement;
-        openMenu(row, elementMenu(project, selected, actions, row));
-        return;
-      }
-      if (!says?.(id)) return;
       event.preventDefault();
-      openMenu(
-        event.currentTarget as HTMLElement,
-        setAsItems(project, [id], undefined, says?.(id)?.document),
-      );
+      const row = event.currentTarget as HTMLElement;
+      openMenu(row, menuFor(id, row));
       return;
     }
     // The left arrow folds, the right opens; on one that has nothing under it, they go up and down.
@@ -508,9 +512,7 @@
           tabindex={item.id === current || (!current && i === 0) ? 0 : -1}
           onclick={(e) => onclick(e, item.id)}
           onkeydown={(e) => onkeydown(e, i)}
-          oncontextmenu={said || isSelected.has(item.id)
-            ? (e) => onmenu(e, item.id, said ?? null)
-            : undefined}
+          oncontextmenu={(e) => onmenu(e, item.id)}
           onpointerdown={(e) => ongrab(e, item)}
         >
           {#if item.children > 0}

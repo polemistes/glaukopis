@@ -1283,20 +1283,22 @@
    * the element's text, it begins with numbering the lines of the paragraphs
    * there, the cursor's or those selected, which the editor's dialog asks.
    * Opened on its name (`onName`), it is about the element, wherever the
-   * cursor is in its text.
+   * cursor is in its text; and in the outline, where neither its name nor its
+   * text is pressed to be written in, it has what does that too (`beside`).
    */
   function menuFor(
     id: string,
     anchor: HTMLElement | null,
-    { inParagraph = false, onName = false } = {},
+    { inParagraph = false, onName = false, beside = false } = {},
   ): MenuItem[] {
-    const view = onName ? undefined : editors.get(id)?.body?.getView();
+    const view = onName || beside ? undefined : editors.get(id)?.body?.getView();
     // Text selected where the menu is opened is what a comment is on: taken now, before the menu takes the focus.
     const passage = view && view.hasFocus() ? selectedPassage(view) : null;
     const comment = (element: string) => commentsUi.begin(element, element === id ? passage : null);
     const where = inParagraph ? 'paragraph' : 'text';
     const base = elementMenu(project, [id], { ...actions, comment }, anchor, where).filter(
       (item) =>
+        beside ||
         !('label' in item) ||
         (item.label !== t('project-write-text') && item.label !== t('common-rename')),
     );
@@ -1405,6 +1407,11 @@
       folds.push({ kind: 'separator' });
     }
     return [...extra, ...folds, ...base];
+  }
+
+  /** The menu of an element by its row in the outline. */
+  export function menuBeside(id: string, anchor: HTMLElement): MenuItem[] {
+    return menuFor(id, anchor, { beside: true });
   }
 
   /** The menu of the element in view, which has no name in the text to open it from: for the path over the side. */

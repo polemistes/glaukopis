@@ -31,7 +31,7 @@
   import { addChronology } from './chronology';
   import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
   import { t } from '$lib/i18n';
-  import { elementMenu } from '$lib/project/elements';
+  import { addElement, elementMenu } from '$lib/project/elements';
   import { saidWords } from '$lib/project/model/said-words';
   import { kindColour } from '$lib/project/model/kinds';
   import type { Project } from '$lib/project/model/project.svelte';
@@ -435,14 +435,12 @@
           edit: (which) => ongo(which),
           // A new element has no time yet, and is not on the timeline: it is named and written in the text.
           add: (which, how) => {
-            project.checkpoint();
-            const made = how === 'under' ? project.addChild(which) : project.addSibling(which);
-            project.checkpoint();
+            const made = addElement(project, which, how);
             if (made) ongo(made);
           },
         },
         null,
-        'timeline',
+        'other',
       ),
     );
   }

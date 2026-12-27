@@ -346,7 +346,7 @@ describe('Set as and Label, in the menu of an element', () => {
 
 it('shows only keys that do what the item does where the menu is opened', () => {
   const { p, a } = project();
-  const keyed = (id: string, where: 'diagram' | 'timeline') =>
+  const keyed = (id: string, where: 'diagram' | 'other') =>
     elementMenu(p, [id], { edit: () => {}, rename: () => {} }, null, where).flatMap((i) =>
       'shortcut' in i && i.shortcut ? [i.label] : [],
     );
@@ -354,7 +354,7 @@ it('shows only keys that do what the item does where the menu is opened', () => 
   expect(keyed(PROJECT, 'diagram')).toContain('Document properties…');
   expect(keyed(a, 'diagram')).toContain('Delete');
   expect(keyed(a, 'diagram')).not.toContain('Properties…');
-  expect(keyed(a, 'timeline')).toEqual([]);
+  expect(keyed(a, 'other')).toEqual([]);
 });
 
 it('has Properties… of an element in the document, and Document properties… of the document', () => {

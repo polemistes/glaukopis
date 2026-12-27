@@ -239,6 +239,7 @@
   function renamed(id: string, name: string | null) {
     if (renaming === id) renaming = null;
     if (name !== null) rename(project, id, name);
+    project.checkpoint();
     focus();
   }
 
@@ -273,8 +274,8 @@
   /** A new element that holds others is named at once. */
   function made(id: string | null) {
     if (!id) return;
-    select([id]);
     project.naming.begin(id);
+    select([id]);
     renaming = id;
   }
 

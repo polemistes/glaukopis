@@ -38,7 +38,7 @@ function outline() {
   const a = add('A');
   const [a1, a2] = [add('a1', a), add('a2', a)];
   const [b, c] = [add('B'), add('C')];
-  const ongo = vi.fn();
+  const [ongo, ontext] = [vi.fn(), vi.fn()];
   const folding = new Folding();
   shown = mount(Outline, {
     target: document.body,
@@ -51,6 +51,7 @@ function outline() {
       },
       current: null,
       ongo,
+      ontext,
       onclose: () => {},
     },
   });
@@ -70,8 +71,27 @@ function outline() {
     [...document.querySelectorAll<HTMLElement>('[data-outline].selected')].map(
       (el) => project.node(el.dataset.outline!)!.title,
     );
-  return { project, ids: { a, a1, a2, b, c }, ongo, press, key, selected };
+  return { project, ids: { a, a1, a2, b, c }, ongo, ontext, press, key, selected };
 }
+
+describe('one element in the outline', () => {
+  const items = () => (menuState.current?.items ?? []).filter((item) => 'label' in item);
+  const labels = () => items().map((item) => item.label);
+
+  it('has its menu by a right click and by the key, and one that is added is gone to in the text', () => {
+    const { project, ids, ontext, press, key, selected } = outline();
+    press(ids.a1, { ctrlKey: true });
+    press(ids.b, {}, 'contextmenu');
+    expect(selected()).toEqual([]);
+    const all = labels();
+    expect(all).toEqual(expect.arrayContaining(['Write its text', 'Set as', 'Status', 'Copy to']));
+    key(ids.b, 'F10', { shiftKey: true });
+    expect(labels()).toEqual(all);
+    const add = items().find((item) => item.label === 'Add child element');
+    (add as { action: () => void }).action();
+    expect(ontext).toHaveBeenCalledWith(project.tree().children.get(ids.b)![0]);
+  });
+});
 
 describe('several elements selected in the outline', () => {
   it('are taken one by one with Ctrl, all between with Shift, and let go of by a click or Escape', () => {

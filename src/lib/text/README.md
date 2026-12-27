@@ -16,6 +16,9 @@ Several elements are selected in the outline as in the diagram, with its menu an
 (`project/elements.ts`). The two selections are each their own: the outline marks the element in
 view for the text alone, and lists elements that are folded away in the diagram.
 
+The menu of one name in the outline is that of the view beside, which hands it over (`menuBeside` of the text and of the
+diagram); beside the timeline and the pages the outline makes it itself.
+
 What is folded is in `opened/folding.svelte.ts`, since it is kept with the project however many
 sides show it.
 

@@ -108,6 +108,14 @@ export function asOneStep(project: Project, change: () => void) {
   project.checkpoint();
 }
 
+/** Makes an element after another or under it, where a view has no name of it to write in: gives it, to be gone to in the text. */
+export function addElement(project: Project, id: string, where: 'after' | 'under'): string | null {
+  project.checkpoint();
+  const made = where === 'under' ? project.addChild(id) : project.addSibling(id);
+  project.checkpoint();
+  return made;
+}
+
 /** Whether these are joined: two or more elements that all can be. */
 export const canJoinElements = (project: Project, ids: readonly string[]): boolean =>
   ids.length > 1 && ids.every((id) => project.canBeJoined(id));
@@ -503,10 +511,10 @@ export function elementMenu(
   anchor: HTMLElement | null = null,
   /**
    * Where the menu is opened, for the keys that it shows: in the text the keys that cut, copy, paste and delete do so
-   * with words, and in a paragraph of it the keys that add an element make the paragraph one. The timeline has no keys
-   * for elements.
+   * with words, and in a paragraph of it the keys that add an element make the paragraph one. Where neither is shown, as
+   * with the timeline and the pages, there are no keys for elements.
    */
-  where: 'diagram' | 'text' | 'paragraph' | 'timeline' = 'diagram',
+  where: 'diagram' | 'text' | 'paragraph' | 'other' = 'diagram',
 ): MenuItem[] {
   const keyed = where === 'diagram';
   const first = project.node(ids[0]);
@@ -607,8 +615,7 @@ export function elementMenu(
   const items: MenuItem[] = [];
   /** The key that does the same where the menu is opened, where there is one. */
   const key = (id: Parameters<typeof keysFor>[0]) =>
-    where === 'timeline' ||
-    (where === 'paragraph' && (id === 'tree-new' || id === 'tree-new-under'))
+    where === 'other' || (where === 'paragraph' && (id === 'tree-new' || id === 'tree-new-under'))
       ? undefined
       : keysFor(id);
 

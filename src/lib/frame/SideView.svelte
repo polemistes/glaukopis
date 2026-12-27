@@ -397,6 +397,12 @@
           filesOver={lit('outline')}
           current={spec.mode === 'text' ? top : null}
           ongo={(id) => (spec.mode === 'text' && text ? text.goTo(id) : goTo(id))}
+          ontext={(id) => goTo(id, { mode: 'text' })}
+          menuOf={spec.mode === 'text'
+            ? text?.menuBeside
+            : spec.mode === 'diagram'
+              ? diagram?.menuBeside
+              : undefined}
           onclose={() => sides.toggleOutline(key)}
           width={open.outlineWidth}
           besideProject={other}

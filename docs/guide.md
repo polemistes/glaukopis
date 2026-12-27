@@ -618,8 +618,7 @@ for the menu it has in the diagram, with the two ends to go to before it.
 ### The outline
 
 **Ctrl+Shift+O**, or the button at the left of the bar over the map, shows
-the outline of what is in view beside whatever view is open, diagram, text
-or timeline: every element by its name, as deep as it stands, and in
+the outline of what is in view beside whatever view is open: every element by its name, as deep as it stands, and in
 the text the one at the top marked; the line beside it can be dragged.
 Press a name to go there; what it is folded under is opened. An entry with
 something under it has a chevron, which folds that away in the outline and
@@ -628,9 +627,12 @@ outline's own and changes nothing in the text. The up and down arrows go
 from name to name, and **Alt** with the arrows moves an element, as in the
 text.
 
+A right-click on a name, or the menu key, has the menu that the element has in the text and
+in the diagram.
+
 Several are selected as in the diagram: **Ctrl** and a click adds a name or takes it
 away, **Shift** and a click takes all between, as **Shift** with the up and down arrows does, and
-**Escape** lets go of them. A right-click on one of them, or the menu key, has the menu of the
+**Escape** lets go of them. A right-click on one of them has the menu of the
 diagram for all of them: their label and state, whether they are printed, cut, copied, moved, joined or deleted.
 **Delete**, **Ctrl+C**, **Ctrl+X** and **Ctrl+J** do the same as there, and dragged they go together.
 
@@ -2864,8 +2866,8 @@ the word for the menu **Set as**. Where several are chosen in the diagram and th
 one you press is among them, it holds for all of them, so that three chapters can
 be made parts in one go. An element that is nothing has a small tag in the same
 place when the pointer is on it. From the
-keyboard, the menu key opens it on a row of the list or of the outline, and
-**Ctrl+Z** in the list takes back what you chose there. The word over a name in the
+keyboard, the menu key opens it on a row of the list, where
+**Ctrl+Z** takes back what you chose. The word over a name in the
 text can be pressed at any time.
 
 The document itself is no part: in its own menu, and in the menu a right-click in
