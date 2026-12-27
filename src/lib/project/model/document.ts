@@ -399,11 +399,11 @@ function built(project: Project, id: string, read: Reading): ExportDocument {
   /** What the type of this document calls the elements that it gave it, by their ids. */
   const given = new Map<string, string>();
   if (read.boxes) for (const [name, of] of project.givenIn(id)) given.set(of, name);
-  /** The elements that are in the text, or in what a box shows. */
+  /** The elements that are in the text, or in what a box shows: a cover, which is on no page, only where one does. */
   const there = new Set<string>();
 
   const add = (placed: Placed) => {
-    there.add(placed.id);
+    if (!placed.part || partOf(project, placed.part)?.place !== 'cover') there.add(placed.id);
     if (!placed.clone) for (const ref of project.node(placed.id)?.cited ?? []) cited.add(ref);
     const blocks = placed.clone ? [] : read.blocks(placed.id);
     const calls = given.get(placed.id);

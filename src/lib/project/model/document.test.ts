@@ -598,6 +598,14 @@ describe('the kinds of elements that make a document', () => {
     ]);
     expect(kinded(p, book)).toEqual(['1 Chapter']);
     expect(kinded(p, PROJECT)).toEqual(['1 Book', '2 Chapter']);
+    // One that a box shows is on the pages by that, as what stands in no text is.
+    p.sayDesign(PROJECT, {
+      'pages/text/boxes/front': { carries: { element: back }, inner: 0, top: 0, width: 100 },
+    });
+    p.move([back], PROJECT);
+    const now = buildDocument(p, PROJECT);
+    expect(now.parts.map((part) => part.element)).toEqual([back]);
+    expect(now.boxed?.map((section) => section.element)).toEqual([back]);
   });
 
   it('the parts of an element that is included belong to it', () => {

@@ -111,7 +111,8 @@ fn named(name: Option<&[Inline]>) -> Option<&[Inline]> {
 pub fn in_order<'a>(doc: &'a Document, design: &Design) -> Vec<Stretch<'a>> {
     let mut out = Vec::new();
     let part = |n: usize, out: &mut Vec<Stretch<'a>>| {
-        let Some(part) = doc.parts.get(n) else { return };
+        // A cover is on no page: an e-book takes its own from it.
+        let Some(part) = doc.parts.get(n).filter(|part| parts::place_of(&part.as_) != Place::Cover) else { return };
         let as_ = part.as_.as_str();
         let name = named(Some(&part.title));
         let own = part.sections.first().filter(|s| s.level == 0 && named(s.heading.as_deref()).is_none());
@@ -328,6 +329,13 @@ mod tests {
     fn what_the_program_makes_is_an_other_part_wherever_it_stands() {
         let found = settled("Contents : contents\nThe sea\n  Its contents : contents", json!({"levels": ["chapter"]}));
         assert_eq!(found, ["Contents: contents", "The sea: chapter", "Its contents: contents"]);
+    }
+
+    /// An e-book takes its cover from one that is set as that, and it is on no page.
+    #[test]
+    fn a_cover_is_not_in_the_row_with_what_stands_under_it() {
+        let found = settled("Outside : cover\n  Its back\nThe sea", json!({"levels": ["chapter", "section"]}));
+        assert_eq!(found, ["The sea: chapter"]);
     }
 
     #[test]
