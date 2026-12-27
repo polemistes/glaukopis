@@ -176,6 +176,11 @@
       : t('library-form-date-problem');
   }
 
+  // Why the key was not taken stands at the foot of the form, which may be out of sight.
+  $effect(() => {
+    if (keyError) root?.querySelector('.key')?.scrollIntoView({ block: 'nearest' });
+  });
+
   $effect(() => {
     if (autofocus && root) {
       root.querySelector<HTMLElement>('.fields :is(input, textarea)')?.focus();

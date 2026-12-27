@@ -67,4 +67,14 @@ describe('the form of a reference', () => {
     await settled();
     expect(title.style.height).toBe('30px');
   });
+
+  it('brings the citation key into view where it was not taken', async () => {
+    const into = vi.fn();
+    Element.prototype.scrollIntoView = into;
+    await settled();
+    expect(into).not.toHaveBeenCalled();
+    props.keyError = 'The citation key “lord1960” is already in use.';
+    await settled();
+    expect((into.mock.contexts[0] as HTMLElement).dataset.field).toBe('key');
+  });
 });
