@@ -685,6 +685,23 @@ try {
   check('sorted by type: PDFs, then images, then the rest', kinds.join('|') === ['pdf', 'picture', ...kinds.slice(2)].join('|') && kinds.indexOf('picture') > kinds.lastIndexOf('pdf'), kinds.join('|'));
   await sortBy('By name');
 
+  // The answers of a question that are longer than its window stand within it all the same.
+  await app.rightClick(await app.findByText('[data-file-folders] [data-folder]', 'Greek'));
+  await app.waitFor('[role="menu"]', 3000);
+  await sleep(250);
+  await app.clickText('[role="menuitem"]', 'Delete folder');
+  await app.waitForText('dialog', 'The folder contains one subfolder', 3000);
+  const within = await app.exec(
+    `const d = document.querySelector('dialog[open]').getBoundingClientRect();
+     return Array.from(document.querySelectorAll('dialog[open] footer button')).map((b) => {
+       const r = b.getBoundingClientRect();
+       return b.textContent.trim() + (r.left >= d.left && r.right <= d.right && r.bottom <= d.bottom ? '' : ' outside');
+     });`,
+  );
+  check('the three answers of a folder with a folder in it stand within the window', within.length === 3 && !within.some((w) => w.endsWith(' outside')), within.join(' | '));
+  await app.clickText('dialog footer button', 'Cancel');
+  await app.waitGone('dialog', 3000);
+
   // A folder deleted: what was in it moves up.
   await app.rightClick(await app.findByText('[data-file-folders] [data-folder]', 'Homer'));
   await app.waitFor('[role="menu"]', 3000);

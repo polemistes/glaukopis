@@ -22,24 +22,33 @@
       </label>
     {/if}
     {#snippet footer()}
-      {#if q.cancel !== ''}
-        <Button variant="ghost" onclick={() => confirmations.answer('cancel')}
-          >{q.cancel ?? t('common-cancel')}</Button
+      <!-- Answers that are longer than the window is wide take another line. -->
+      <div class="answers">
+        {#if q.cancel !== ''}
+          <Button variant="ghost" onclick={() => confirmations.answer('cancel')}
+            >{q.cancel ?? t('common-cancel')}</Button
+          >
+        {/if}
+        {#if q.alternative}
+          <Button onclick={() => confirmations.answer('alternative')}>{q.alternative}</Button>
+        {/if}
+        <Button
+          bind:el={confirmButton}
+          variant={q.danger ? 'danger' : 'primary'}
+          onclick={() => confirmations.answer('confirm')}>{q.confirm ?? t('ui-ok')}</Button
         >
-      {/if}
-      {#if q.alternative}
-        <Button onclick={() => confirmations.answer('alternative')}>{q.alternative}</Button>
-      {/if}
-      <Button
-        bind:el={confirmButton}
-        variant={q.danger ? 'danger' : 'primary'}
-        onclick={() => confirmations.answer('confirm')}>{q.confirm ?? t('ui-ok')}</Button
-      >
+      </div>
     {/snippet}
   </Dialog>
 {/if}
 
 <style>
+  .answers {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--space-2);
+  }
   .tick {
     display: flex;
     align-items: baseline;
