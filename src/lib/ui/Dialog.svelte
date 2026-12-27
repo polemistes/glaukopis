@@ -300,6 +300,8 @@
     flex: 1;
     min-width: 0;
     padding-top: 3px;
+    /* A name in it may be one long word. */
+    overflow-wrap: anywhere;
   }
   h2 {
     font-family: var(--font-text);

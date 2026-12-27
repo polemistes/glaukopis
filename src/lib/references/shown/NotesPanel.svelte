@@ -196,6 +196,7 @@
     gap: 1px;
     padding-bottom: 8px;
     border-bottom: 1px solid var(--line);
+    overflow-wrap: anywhere;
   }
   .who {
     font-weight: 600;

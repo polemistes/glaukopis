@@ -424,6 +424,10 @@
   .text {
     min-width: 0;
   }
+  .text,
+  .existing {
+    overflow-wrap: anywhere;
+  }
   .first {
     display: flex;
     gap: 8px;
@@ -432,6 +436,7 @@
     font-weight: 550;
   }
   .year {
+    flex: none;
     color: var(--ink-2);
   }
   .title {
