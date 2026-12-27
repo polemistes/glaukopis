@@ -3914,7 +3914,8 @@ Click a citation to give it more:
 - words **after** it;
 - that the author is named in your sentence, so that only the year is
   given;
-- further references, to cite several in one place.
+- further references, to cite several in one place, or the same one again at another page:
+  *(Nagy 1979, 12; Lord 1960; Nagy 1979, 90)*. Some styles bring what is of one author together.
 
 The other way is there too: **Split the citation** takes the
 words before and after out into the line, and makes each work a citation of

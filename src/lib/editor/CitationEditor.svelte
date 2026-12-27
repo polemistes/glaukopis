@@ -58,7 +58,6 @@
     adding = true;
     editorUi.pick({
       anchor: (event.currentTarget as HTMLElement).getBoundingClientRect(),
-      exclude: items.map((i) => i.id),
       purpose: t('editor-citation-add-purpose'),
       onpick: (id) => {
         editorUi.closePicker(false);

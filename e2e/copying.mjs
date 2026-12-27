@@ -234,6 +234,22 @@ try {
   const later = await clip();
   check('and nothing writes over them afterwards', later.text === held.text, short(later.text));
 
+  // The same work once more in one citation, at another page.
+  await app.click(`${body} .citation`);
+  await app.waitFor('.editor .foot button', 3000);
+  await app.clickText('.editor .foot button', 'Add a work');
+  await app.waitFor('.picker input');
+  await app.keys('nagy best');
+  await sleep(400);
+  await app.press('Enter');
+  await app.waitFor('.editor [data-item="1"] .locator input', 3000);
+  await app.keys('90');
+  await app.press('Enter');
+  await app.waitGone('.editor');
+  await sleep(300);
+  check('the same work is cited twice in one citation', (await cited())[0] === '(Nagy 1979, 45; Nagy 1979, 90)', (await cited()).join(' | '));
+  await app.screenshot('copying-4-twice');
+
   // ==== The references of the document, in its pane: in the usual style still ====
   await app.documentPane('references');
   await app.waitFor('.panel [role="option"]', 5000);

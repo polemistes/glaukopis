@@ -34,8 +34,7 @@
   const LIMIT = 60;
 
   const results = $derived.by(() => {
-    const exclude = new Set(request.exclude ?? []);
-    const pool = library.entries.filter((e) => !exclude.has(e.id));
+    const pool = library.entries;
     if (query.trim()) {
       return {
         entries: sortEntries(search(pool, query), 'authors', false).slice(0, LIMIT),

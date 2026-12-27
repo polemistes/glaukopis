@@ -223,10 +223,9 @@
     focusKeys();
   }
 
-  function another(entry: Entry, work: Work, anchor: HTMLElement) {
+  function another(work: Work, anchor: HTMLElement) {
     editorUi.pick({
       anchor: anchor.getBoundingClientRect(),
-      exclude: entry.works.flatMap((w) => (w !== work && w.reference ? [w.reference] : [])),
       purpose: t('found-pick-work'),
       query: work.words,
       onpick: (id) => {
@@ -239,7 +238,6 @@
   function addWork(entry: Entry, anchor: HTMLElement) {
     editorUi.pick({
       anchor: anchor.getBoundingClientRect(),
-      exclude: entry.works.flatMap((w) => (w.reference ? [w.reference] : [])),
       purpose: t('found-pick-add'),
       onpick: (id) => {
         editorUi.closePicker(false);
@@ -466,7 +464,7 @@
                   onchoose={(reference) => going.choose(work, reference)}
                   onremove={() => going.remove(current, work)}
                   onedit={edit}
-                  onanother={(anchor) => another(current, work, anchor)}
+                  onanother={(anchor) => another(work, anchor)}
                   onadd={() => addToLibrary(work)}
                 />
               {:else}

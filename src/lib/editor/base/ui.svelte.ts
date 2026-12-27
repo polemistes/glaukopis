@@ -17,8 +17,6 @@ import type { Side } from '$lib/api/text';
 
 export interface PickRequest {
   anchor: RectLike;
-  /** Ids that are already in the citation, and are not offered again. */
-  exclude?: string[];
   /** What the panel is for, in a few words: shown above the field. */
   purpose?: string;
   /** Words that are written in the search already, to be changed. */
