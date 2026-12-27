@@ -177,6 +177,8 @@ try {
     const at = await app.exec(
       `const view = document.querySelector('.text-view').getBoundingClientRect();
        for (const b of document.querySelectorAll('.text-view .body.closed')) {
+         // What a half title or a title block prints is pressed for another thing: it opens Document properties.
+         if (b.closest('[data-section]').querySelector('[data-made]')) continue;
          const h = b.closest('[data-section]').querySelector('.heading').getBoundingClientRect();
          if (h.top > view.top + 60 && h.bottom < view.bottom - 160) return { x: Math.round(h.left + 60), y: Math.round(h.bottom + 4) };
        }
