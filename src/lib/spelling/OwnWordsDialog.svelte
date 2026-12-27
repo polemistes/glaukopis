@@ -8,7 +8,7 @@
   import Plus from '@lucide/svelte/icons/plus';
   import X from '@lucide/svelte/icons/x';
   import { spellingWords } from '$lib/api/spelling';
-  import { languageName, languages, t, TEXT_LANGUAGES } from '$lib/i18n';
+  import { languageName, languages, newTextLanguage, t, TEXT_LANGUAGES } from '$lib/i18n';
   import Button from '$lib/ui/Button.svelte';
   import Dialog from '$lib/ui/Dialog.svelte';
   import Select from '$lib/ui/Select.svelte';
@@ -49,7 +49,7 @@
     await load();
     // At first, the first language with words, else that of new texts.
     const have = Object.keys(words).filter((k) => words[k].length);
-    language = have[0] ?? keyOf(languages.textDefault);
+    language = have[0] ?? keyOf(newTextLanguage());
   });
 
   /** The languages to choose among: those with words, and those texts are written in. */
