@@ -12,6 +12,9 @@
  * made once is no stack of one, and a stack taken apart or deleted is not
  * gathered again: a later cut of its series begins anew.
  *
+ * This is for the cuts that are taken in together. What is taken in later is
+ * added to the document that was made of them (`cuts.ts`).
+ *
  * What is looked through is the document as it stands in the change under
  * way, not the records read of it, so that several cuts of one series taken
  * in at once come together as well.

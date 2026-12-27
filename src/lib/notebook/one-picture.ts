@@ -26,13 +26,13 @@ export function holdsNothing(blocks: readonly Block[]): boolean {
   return blocks.every(isBlank);
 }
 
-/** What is said of the top that goes with its picture into a part: when it was made and what is known of it. */
-const WITH_THE_PICTURE = ['made', 'about'];
+/** What is said of the top that goes with its picture into a part: when it was made, where it came from and what is known of it. */
+const WITH_THE_PICTURE = ['made', 'about', 'sources'];
 
 /**
  * Where the top holds the one picture of the document, it moves into a part
- * of its own, first under the top, named as the top, with when it was made
- * and what is known of it; the top's text is left empty. Gives whether it
+ * of its own, first under the top, named as the top, with when it was made,
+ * where it came from and what is known of it; the top's text is left empty. Gives whether it
  * moved. To be done before a picture is added.
  */
 export function topIntoPart(p: Project): boolean {

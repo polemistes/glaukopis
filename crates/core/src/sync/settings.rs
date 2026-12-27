@@ -95,6 +95,8 @@ pub const STAY: &[&str] = &[
     // Where things were left.
     "lastPlace",
     "recentProjects",
+    // The documents that the cuts of the areas marked last went to.
+    "cutsInto",
     "recentEmojis",
     "projectsSort",
     "filesView",

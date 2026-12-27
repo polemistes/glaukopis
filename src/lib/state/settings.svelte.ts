@@ -134,6 +134,8 @@ export interface MoreSettings {
   inboxReceives: string;
   /** What the name of a thing taken in without a name begins with, before the time it came; nothing for none. */
   inboxPrefix: string;
+  /** The documents that the cuts of the areas marked last went to, on this computer (`notebook/cuts.ts`). */
+  cutsInto: CutsInto[];
   /** Whether the surfaces are shown under their row in the list at the left when the application starts. */
   surfacesUnfolded: boolean;
   /** How the projects of the list at the left are sorted. */
@@ -204,6 +206,29 @@ export function openWithOf(kept: unknown): Record<string, { program: string; nam
   return out;
 }
 
+/** The document that the cuts of one marked area went to, and the name it was given when the first was made. */
+export interface CutsInto {
+  series: string;
+  document: string;
+  name: string;
+}
+
+/** The documents of the cuts, as they were kept: what is not one is left out. */
+export function cutsIntoOf(kept: unknown): CutsInto[] {
+  if (!Array.isArray(kept)) return [];
+  return kept.flatMap((one: Partial<Record<keyof CutsInto, unknown>> | null) =>
+    typeof one?.series === 'string' && typeof one.document === 'string'
+      ? [
+          {
+            series: one.series,
+            document: one.document,
+            name: typeof one.name === 'string' ? one.name : '',
+          },
+        ]
+      : [],
+  );
+}
+
 /** What a phone does with its photographs: as they are, or smaller (`phone/smaller.ts`). */
 export interface PhonePhotographs {
   smaller: boolean;
@@ -266,6 +291,7 @@ const more = (kept: Partial<AllSettings> = {}): MoreSettings => ({
   favouritesUnfolded: kept.favouritesUnfolded === true,
   inboxReceives: typeof kept.inboxReceives === 'string' ? kept.inboxReceives : '',
   inboxPrefix: typeof kept.inboxPrefix === 'string' ? kept.inboxPrefix : '',
+  cutsInto: cutsIntoOf(kept.cutsInto),
   surfacesUnfolded: kept.surfacesUnfolded === true,
   projectsSort: projectsSortOf(kept.projectsSort),
   recentEmojis: recentEmojisOf(kept.recentEmojis),

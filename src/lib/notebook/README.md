@@ -9,6 +9,7 @@ once was.
 | --- | --- |
 | `into-documents.ts` | **The one way in** (`documentsOf`): what came is made snippets in a tree kept nowhere (`tree/snippets.svelte.ts`), and each at the top of that a document |
 | `arriving.svelte.ts`, `of-inbox.ts`, `inbox.ts` | What waits is taken in, as it arrives: a thing at a time (`documentsOfInbox`, which the phone uses too), each made as `inbox.ts` reads it |
+| `series.ts`, `cuts.ts`, `one-picture.ts` | The cuts of one marked area: laid together where they come together, and else added to the document that the first went to, which is remembered |
 | `taking.ts`, `collecting.ts`, `from-file.ts`, `importing.ts` | Each kind of thing: pasted or dropped, of several parts, from a file, from another program |
 | `pdf-pages.svelte.ts`, `pdf-pages.ts`, `PdfPagesDialog.svelte` | The pages of a PDF as pictures |
 | `whence.svelte.ts`, `about-words.ts`, `sources.ts` | What is known of where a thing came from |
