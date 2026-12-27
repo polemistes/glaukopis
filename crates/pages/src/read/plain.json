@@ -121,7 +121,7 @@
     "running": {"scale": 0.8571, "lineScale": 0.8571, "align": "start", "indentFirst": 0, "hyphenate": false},
     "note": {"scale": 0.8095, "lineScale": 0.7857, "indentFirst": 0, "sign": "1", "numbered": true, "signRoom": 4},
     "note-sign": {"scale": 0.7, "raise": 0.45, "figures": "lining"},
-    "note-call": {"scale": 0.65, "raise": 0.5, "figures": "lining", "italic": false, "weight": 400},
+    "note-call": {"scale": 0.65, "raise": 0.5, "figures": "lining", "italic": false, "weight": 400, "caps": "none"},
     "note-apart": {"sign": "a"},
     "endnote": {"based": "note", "scale": 1.1176, "lineScale": 1.1818, "sign": "1.", "signRoom": 5},
     "endnote-sign": {"scale": 1.4286, "raise": 0},
@@ -242,7 +242,7 @@
     "foreign": {"italic": true},
     "title": {"italic": true},
     "term": {"italic": true},
-    "refmark": {"scale": 0.65, "raise": 0.5, "figures": "lining", "italic": false, "weight": 400}
+    "refmark": {"scale": 0.65, "raise": 0.5, "figures": "lining", "italic": false, "weight": 400, "caps": "none"}
   },
   "pages": {"text": {"boxes": {"number": {"carries": {"element": "page-number"}, "same": true, "textStyle": "running", "foot": -40, "style": {"align": "middle"}}}}},
   "parts": {

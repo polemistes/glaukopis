@@ -1061,6 +1061,11 @@ fn citations_are_what_the_style_makes_of_them() {
     assert_eq!(lines[5], "1_So the scholia; (West 1988).");
     assert_eq!(read.missing, ["none"]);
     leads_back(&doc, &Design::plain(), &read);
+    // In capitals where the words about them are.
+    let upper = with(json!({"styles": {"text": {"caps": "upper"}}}));
+    let capitals = read_in(&doc, &upper, "chicago-author-date");
+    assert_eq!(printed(&capitals)[4], "SAID BEFORE (NAGY 1979, 80), AND [REFERENCE NOT FOUND].");
+    leads_back(&doc, &upper, &capitals);
 
     // In a style of notes the sign stands after the stop, close to the word before.
     let read = read_in(&doc, &Design::plain(), "chicago-notes-bibliography");
@@ -1238,4 +1243,22 @@ fn a_real_book_is_read_whole_and_every_letter_of_it_leads_back() {
         eprintln!("{name}: {letters} letters");
         assert!(letters > least, "{letters}");
     }
+}
+
+/// Capitals are of all that is printed in a look that has them: of the number before a name, of what points elsewhere
+/// and of a count, as of the words that were written. A formula that cannot be read stands as it was written.
+#[test]
+fn capitals_are_of_the_numbers_and_of_what_is_made_too() {
+    let upper = with(json!({
+        "styles": {"heading-1": {"numbered": true, "sign": "Chapter 1", "caps": "upper"}, "text": {"caps": "upper"}}
+    }));
+    let refers = |target: &str| Inline::CrossRef { target: target.into(), form: RefForm::Full };
+    let figure = Block::Equation { id: "q".into(), tex: "a^2 + b^2 = c^2".into(), align: None };
+    let doc = of(vec![
+        para(vec![text("As in "), refers("q"), text(" of "), refers("e1"), text(".")]),
+        captioned(figure, vec![text("Fig. "), count("", "a")]),
+        Block::Equation { id: String::new(), tex: "\\frac{1}{".into(), align: None },
+    ]);
+    let read = read_in(&doc, &upper, "chicago-author-date");
+    assert_eq!(printed(&read), ["CHAPTER 1_FIRST", "AS IN FIG. A OF CHAPTER 1.", "FIG. A", "\\frac{1}{"]);
 }

@@ -277,7 +277,7 @@ impl<'a> Reader<'a> {
                     if here.made {
                         self.made(ready, &printed, &look, here);
                     } else if !printed.is_empty() {
-                        ready.said(&printed, &look, here.source);
+                        ready.made(&printed, &look, here.source);
                         here.fresh = false;
                     }
                     if !id.is_empty() {

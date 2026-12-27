@@ -38,7 +38,7 @@ pub use super::made::Listed;
 use super::order::{Is, Stretch, in_order};
 use super::own;
 use super::picture::{self, Shown as Seen};
-use super::ready::{Came, Ready, Thing, To, Wish, Wished};
+use super::ready::{Came, Ready, Thing, To, Wish, Wished, without_capitals};
 use super::settings::{Align, Begins, Look, OF_A_WHOLE, Said, asked as asked_by, over};
 use super::shapes::Around;
 use super::sheet::{Carries, TEXT_STYLE};
@@ -611,6 +611,7 @@ pub(crate) fn read_counted(
         ends_boxed: false,
         ends: Rc::from([]),
         together: None,
+        waits: None,
         begins: Begins::Text,
         room: None,
         over: None,
@@ -889,6 +890,8 @@ pub(super) struct Reader<'a> {
     pub(super) ends: Rc<[(End, Option<usize>)]>,
     /// How the number of the name that is read now stands to it, where its level says.
     together: Option<Together>,
+    /// What the sign of the note that is read next waits for, where only the pages can say it.
+    waits: Option<Late>,
     /// Where the first of an element begins that is read now, its name or the authors over that.
     pub(super) begins: Begins,
     /// The room before an element whose name is not printed, until something has come of it, and the text it is of.
@@ -1115,7 +1118,7 @@ impl<'a> Reader<'a> {
 
     /// A sign that stands by itself, outside the paragraph or the formula it
     /// is of, and so takes nothing of how that stands.
-    fn apart(&mut self, under: &Under, style: &str, words: &str) -> Arc<Ready> {
+    fn apart(&mut self, under: &Under, style: &str, words: &str, waits: Option<Late>) -> Arc<Ready> {
         let look = self.look_over(under, format!("@apart {style}"), |said, reader| {
             reader.design.sign(said, style, reader.own);
             for indent in ["indentFirst", "indentStart", "indentEnd", "indentHanging"] {
@@ -1124,7 +1127,7 @@ impl<'a> Reader<'a> {
             said.insert("align".into(), "start".into());
         });
         let mut ready = Ready::new(look.clone());
-        ready.given(words, &look, 0);
+        put_sign(&mut ready, words, waits, &look);
         Arc::new(ready.done())
     }
 
@@ -1884,7 +1887,7 @@ impl<'a> Reader<'a> {
                 let Some(formula) = set else {
                     // One that could not be read stands as it was written.
                     let mut ready = Ready::new(under.look.clone());
-                    ready.made(tex.trim(), &under.look, 0);
+                    ready.made(tex.trim(), &without_capitals(&under.look), 0);
                     if tex.trim().is_empty() {
                         return None;
                     }
@@ -2162,8 +2165,9 @@ impl<'a> Reader<'a> {
         more: bool,
     ) -> Option<Arc<Ready>> {
         let is_small = self.has_small_sign(style);
+        let waits = self.waits.take();
         if under.look.sign_apart {
-            let apart = self.apart(under, style, &sign.whole);
+            let apart = self.apart(under, style, &sign.whole, waits);
             if is_small {
                 ready.sign(0..0, &format!("{style}-sign"), &apart.look);
             }
@@ -2173,7 +2177,7 @@ impl<'a> Reader<'a> {
             Some(name) => self.number_look(under, style, name),
             None => self.sign_look(under, style),
         };
-        ready.given(&sign.whole, &look, 0);
+        put_sign(ready, &sign.whole, waits, &look);
         if is_small {
             ready.sign(0..ready.text.len(), &format!("{style}-sign"), &look);
         }
@@ -2298,7 +2302,7 @@ impl<'a> Reader<'a> {
                             ready.thing(thing, &look, here.source);
                             here.fresh = false;
                         }
-                        (_, None) => self.made(ready, tex.trim(), &look, here),
+                        (_, None) => self.made(ready, tex.trim(), &without_capitals(&look), here),
                     }
                 }
                 Inline::CrossRef { target, form } => self.pointer(ready, under, target, *form, here),
@@ -2824,6 +2828,7 @@ impl<'a> Reader<'a> {
             }
         }
         let sign = (of.look.numbered && !by_line).then_some(&written);
+        self.waits = by_page.then_some(Late::Sign(n)).filter(|_| sign.is_some());
         self.box_ = box_;
         let mut text = match contents {
             Contents::Written(list) => self.paragraph(&place, Stands::of(style), list, sign, None, false),
@@ -2847,8 +2852,8 @@ impl<'a> Reader<'a> {
             }
         };
         self.box_ = given;
-        if let (Some(text), Some(sign)) = (&mut text, sign) {
-            leads_back(text, sign.whole.len(), To::Call(n), by_page.then_some(Late::Sign(n)));
+        if let (Some(text), Some(_)) = (&mut text, sign) {
+            leads_back(text, To::Call(n));
         }
         self.out.notes[n].text = text;
     }
@@ -3027,15 +3032,20 @@ fn with_kept(thing: Item, mut kept: Vec<Item>, kept_before: usize) -> Vec<Item> 
     vec![Item { kept, kept_before, ..thing }]
 }
 
-/// Has the sign before a text lead somewhere: the first letters of it, so
-/// many bytes, or all of one that stands apart; and wait for the pages, where these say what it is.
-fn leads_back(text: &mut Text, sign: usize, to: To, waits: Option<Late>) {
-    let of = text.sign.as_mut().unwrap_or(&mut text.ready);
-    let ready = Arc::make_mut(of);
-    ready.links.insert(0, (0..sign, to));
-    if let Some(late) = waits {
-        ready.begins_with(sign, late);
+/// Puts in the sign of a paragraph, or what stands in its stead where that waits for the pages.
+fn put_sign(ready: &mut Ready, words: &str, waits: Option<Late>, look: &Arc<Look>) {
+    match waits {
+        Some(late) => ready.field(words, late, look, 0, Came::Nothing),
+        None => ready.given(words, look, 0),
     }
+}
+
+/// Has the sign before a note lead somewhere: the small sign that it begins with, or all of one that stands apart.
+fn leads_back(text: &mut Text, to: To) {
+    let is_apart = text.sign.is_some();
+    let ready = Arc::make_mut(text.sign.as_mut().unwrap_or(&mut text.ready));
+    let upto = if is_apart { ready.text.len() } else { ready.signs.first().map_or(0, |sign| sign.range.end) };
+    ready.links.insert(0, (0..upto, to));
 }
 
 /// The style of the words a paragraph begins with, where they have a look of their own.

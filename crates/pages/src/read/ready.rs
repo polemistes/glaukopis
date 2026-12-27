@@ -183,7 +183,12 @@ impl Field {
     }
 }
 
-/// The words of a field as a look has them: in capitals where it says so, and in smaller ones for small letters where its
+/// The look of what stands as it was written, whatever capitals are about it, as a formula that could not be read.
+pub(super) fn without_capitals(look: &Arc<Look>) -> Arc<Look> {
+    if look.caps == Caps::None { look.clone() } else { Arc::new(Look { caps: Caps::None, ..(**look).clone() }) }
+}
+
+/// Words that were not written there by the writer, as a look has them: in capitals where it says so, and in smaller ones for small letters where its
 /// font has no small capitals; each stretch with the look that it then has.
 fn dressed(said: &str, look: &Arc<Look>) -> Vec<(String, Arc<Look>)> {
     match look.caps {
@@ -343,19 +348,10 @@ impl Ready {
         }
     }
 
-    /// Puts in words that were made of a thing in the writer's text, and so all came from its place.
+    /// Puts in words that were made of a thing in the writer's text, and so all came from its place: in capitals, where
+    /// the look has it so, as any words.
     pub fn made(&mut self, text: &str, look: &Arc<Look>, source: u32) {
         self.put(text, look, source, Came::Thing);
-    }
-
-    /// The same in capitals, where the look has it so, as the words of a field.
-    pub fn said(&mut self, text: &str, look: &Arc<Look>, source: u32) {
-        self.origin(source, Came::Thing);
-        for (text, look) in dressed(text, look) {
-            let begin = self.text.len();
-            self.text.push_str(&text);
-            self.piece(begin, &look);
-        }
     }
 
     /// Puts in words that came of nothing in the writer's text, at a place there.
@@ -364,25 +360,22 @@ impl Ready {
     }
 
     fn put(&mut self, text: &str, look: &Arc<Look>, source: u32, came: Came) {
-        let begin = self.text.len();
         self.origin(source, came);
-        self.text.push_str(text);
-        self.piece(begin, look);
+        for (text, look) in dressed(text, look) {
+            let begin = self.text.len();
+            self.text.push_str(&text);
+            self.piece(begin, &look);
+        }
     }
 
     /// Puts in the place of what only the pages can say, which stands for one thing in the writer's text, or for nothing there.
     pub fn field(&mut self, instead: &str, of: Late, look: &Arc<Look>, source: u32, came: Came) {
         let begin = self.text.len();
-        let instead: String = dressed(instead, look).into_iter().map(|part| part.0).collect();
-        self.put(&instead, look, source, came);
+        self.origin(source, came);
+        // All in one look: what it says is given that of its own letters (`with_said`).
+        self.text.extend(dressed(instead, look).into_iter().map(|part| part.0));
+        self.piece(begin, look);
         self.fields.push(Field { range: begin..self.text.len(), of, words: None });
-    }
-
-    /// Has the first letters of it, so many bytes, which were put in as something else, stand in the place of what only
-    /// the pages can say.
-    pub fn begins_with(&mut self, upto: usize, of: Late) {
-        self.fields.insert(0, Field { range: 0..upto, of, words: None });
-        self.key = self.told_apart();
     }
 
     pub fn thing(&mut self, thing: Thing, look: &Arc<Look>, source: u32) {
