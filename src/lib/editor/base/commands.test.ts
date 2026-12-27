@@ -490,6 +490,15 @@ describe('the language of a passage', () => {
 });
 
 describe('a note', () => {
+  it('has words of a kind and in a language where it is written, though it is in no paragraph there', () => {
+    const doc = bodySchema.nodes.footnote.create(null, bodySchema.text('See Od. 1.1'));
+    let state = EditorState.create({ doc, selection: TextSelection.create(doc, 4, 6) });
+    const marks = () => state.doc.child(1).marks.map((mark) => mark.attrs);
+    for (const command of [toggleKind('foreign', 'la'), setLanguage('grc')])
+      expect(command(state, (tr) => (state = state.apply(tr)))).toBe(true);
+    expect(marks()).toEqual([{ name: 'foreign', lang: 'la' }, { tag: 'grc' }]);
+  });
+
   it('that is made of selected text keeps the words of a note in that text, in brackets', () => {
     const v = editor();
     const { nodes } = bodySchema;

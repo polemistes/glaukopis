@@ -254,7 +254,8 @@ export function kindMarkOf(state: EditorState): { name: string; lang: string } |
 function markApplies(state: EditorState, type: MarkType): boolean {
   const { from, to, empty, $from } = state.selection;
   if (empty) return $from.parent.type.allowsMarkType(type);
-  let can = false;
+  // What is written in the panel of a note is all of its words, and they are in no paragraph.
+  let can = state.doc.inlineContent && state.doc.type.allowsMarkType(type);
   state.doc.nodesBetween(from, to, (node) => {
     if (can) return false;
     can = node.inlineContent && node.type.allowsMarkType(type);

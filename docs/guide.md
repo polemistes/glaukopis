@@ -472,7 +472,7 @@ is under **More** (see *Glaukopis snippets, on a phone*).
   **Comment**, an **Image**, a **Table**, a table from a file, a
   **Formula** in the line, an **Equation** on a line of its own, a
   **Cross-reference**, a **Cross-reference target**, a **Field**, an **Inline number**, two texts side by
-  side, a page break and a column break, and a **Part** of the document.
+  side, a **Tab**, a page break and a column break, and a **Part** of the document.
 
 **Insert** › **Part** adds a part of the document, such as an abstract or a
 bibliography, as an element of its own. First come the parts the document
