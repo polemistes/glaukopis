@@ -820,6 +820,13 @@ impl<'a> Reading<'a> {
                 self.edit((at, at + sign.len_utf8() + 1), format!("{shown}<text:tab/>"));
             }
         }
+        let numbered = |list: &Node<'a, '_>| style_of(list).is_some_and(|name| name.starts_with("Numbering"));
+        if numbered(node)
+            && let Some(at) = place(node, "style-name")
+        {
+            let others = node.ancestors().skip(1).filter(|n| is(n, "list") && !numbered(n)).count();
+            self.edit(at, stored(&styles::numbered_within(others)));
+        }
         for item in items {
             self.blocks(item, flow);
         }

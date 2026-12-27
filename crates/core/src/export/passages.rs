@@ -756,7 +756,7 @@ impl Converter<'_> {
     fn list(&self, paras: &[Para], side: Side, out: &mut Vec<Value>) {
         let mut at = 0;
         while at < paras.len() {
-            let (list, next) = self.list_from(paras, at, paras[at].indent, side);
+            let (list, next) = self.list_from(paras, at, paras[at].indent, 0, side);
             out.push(list);
             at = next.max(at + 1);
         }
@@ -767,8 +767,10 @@ impl Converter<'_> {
     /// it ends before an item that stands shallower, or one of the other
     /// kind at this depth. Returns the list and where to go on from. A
     /// numbered list begins at the number given its first item, where its
-    /// lines are not numbered.
-    fn list_from(&self, paras: &[Para], at: usize, level: u32, side: Side) -> (Value, usize) {
+    /// lines are not numbered; it lies within so many numbered lists as `within`
+    /// says, by which its items are numbered, `1.` or `a.`, as on the pages: in a
+    /// list with dots it is the first.
+    fn list_from(&self, paras: &[Para], at: usize, level: u32, within: usize, side: Side) -> (Value, usize) {
         let numbered = |p: &Para| self.base_of(p.name) == "numbered";
         let kind = numbered(&paras[at]);
         let start = if paras[at].shown.is_empty() {
@@ -793,7 +795,7 @@ impl Converter<'_> {
             let mut inner = vec![json!({"t": "Plain", "c": words})];
             i += 1;
             while i < paras.len() && paras[i].indent > level {
-                let (sub, next) = self.list_from(paras, i, paras[i].indent, side);
+                let (sub, next) = self.list_from(paras, i, paras[i].indent, within + usize::from(kind), side);
                 inner.push(sub);
                 i = next;
             }
@@ -803,7 +805,14 @@ impl Converter<'_> {
             // The preamble says how the items are numbered so deep.
             json!({"t": "OrderedList", "c": [[start, {"t": "DefaultStyle"}, {"t": "DefaultDelim"}], items]})
         } else if kind {
-            json!({"t": "OrderedList", "c": [[start, {"t": "Decimal"}, {"t": "Period"}], items]})
+            // Word numbers by how deep the list lies in all others, and is told how deep it is among the numbered
+            // by the numbers it is given here (`word::lists::numbering`).
+            let number = match (self.extras.flavour, within) {
+                (Flavour::Docx, 1) => "LowerAlpha",
+                (Flavour::Docx, 2..) => "LowerRoman",
+                _ => "Decimal",
+            };
+            json!({"t": "OrderedList", "c": [[start, {"t": number}, {"t": "Period"}], items]})
         } else {
             json!({"t": "BulletList", "c": items})
         };

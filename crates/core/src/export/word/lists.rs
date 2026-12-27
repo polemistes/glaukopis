@@ -278,8 +278,14 @@ pub fn numbering(text: &str, f: &Form) -> String {
             let n = value(level, "ilvl").and_then(|n| n.parse::<usize>().ok()).unwrap_or(0);
             let format = child(level, "numFmt").and_then(|n| value(n, "val")).unwrap_or("");
             let sign = child(level, "lvlText").and_then(|n| value(n, "val")).unwrap_or("");
-            let sets = if format == "bullet" { &f.items } else { &f.numbered };
-            let Some(set) = sets.get(n).or(sets.last()) else { continue };
+            // A numbered list is as deep as there are numbered lists over it, which is said by how it is numbered.
+            let (sets, deep) = match format {
+                "bullet" => (&f.items, n),
+                "lowerLetter" => (&f.numbered, 1),
+                "lowerRoman" => (&f.numbered, 2),
+                _ => (&f.numbered, 0),
+            };
+            let Some(set) = sets.get(deep).or(sets.last()) else { continue };
             let (format, sign) = match (format, sign) {
                 ("bullet", " ") => continue,
                 // A point to tick, and one that is ticked: the signs that Pandoc writes for them.

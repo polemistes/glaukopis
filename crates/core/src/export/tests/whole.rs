@@ -2016,3 +2016,58 @@ fn a_mark_at_the_head_of_a_letter_is_there_in_word_and_writer() {
     let latex = fs::read_to_string(to(Target::Latex, "letter.tex")).unwrap();
     assert!(latex.contains("The House") && !latex.contains("mark-"));
 }
+
+#[test]
+fn a_list_with_numbers_is_as_deep_as_there_are_lists_with_numbers_over_it_as_on_the_pages() {
+    use crate::document::fixtures::text;
+    let Some(s) = setup() else { return };
+    let mut r = request("chicago-author-date");
+    let item = |kind: &str, steps: u32, words: &str| Block::of_kind(kind, vec![text(words)]).indented(steps);
+    r.document.sections[0].blocks = vec![
+        item("item", 0, "Dots."),
+        item("numbered", 1, "First with numbers."),
+        item("numbered", 2, "Second with numbers."),
+        item("item", 0, "Dots again."),
+    ];
+    let out = s.work.join("out");
+    fs::create_dir_all(&out).unwrap();
+    let made = |target: Target, name: &str| {
+        let path = out.join(name);
+        export(&s.ctx(), &r, target, &path, &ExportOptions::default()).unwrap();
+        path
+    };
+
+    let docx = made(Target::Docx, "lists.docx");
+    let (document, numbering) = (unzip(&docx, "word/document.xml"), unzip(&docx, "word/numbering.xml"));
+    let said = |xml: &str, before: &str| {
+        let from = xml.rfind(before).unwrap() + before.len();
+        xml[from..].split('"').next().unwrap().to_owned()
+    };
+    let numbered = |words: &str| {
+        let before = &document[..at(&document, words)];
+        let (level, list) = (said(before, "<w:ilvl w:val=\""), said(before, "<w:numId w:val=\""));
+        let of = &numbering[at(&numbering, &format!("<w:num w:numId=\"{list}\""))..];
+        let of = of.split("<w:abstractNumId w:val=\"").nth(1).unwrap().split('"').next().unwrap();
+        let kind = &numbering[at(&numbering, &format!("w:abstractNumId=\"{of}\""))..];
+        let kind = &kind[at(kind, &format!("w:ilvl=\"{level}\""))..];
+        said(&kind[..at(kind, "</w:lvl>")], "<w:numFmt w:val=\"")
+    };
+    assert_eq!(
+        (numbered("First with numbers.").as_str(), numbered("Second with numbers.").as_str()),
+        ("decimal", "lowerLetter")
+    );
+
+    let odt = made(Target::Odt, "lists.odt");
+    let (content, styles) = (unzip(&odt, "content.xml"), unzip(&odt, "styles.xml"));
+    let list = said(&content[..at(&content, "First with numbers.")], "<text:list text:style-name=\"");
+    assert_eq!(list, said(&content[..at(&content, "Second with numbers.")], "<text:list text:style-name=\""));
+    let style = &styles[at(&styles, &format!("style:name=\"{list}\">"))..];
+    let formats: Vec<&str> =
+        style.split("style:num-format=\"").skip(1).take(3).map(|s| s.split('"').next().unwrap()).collect();
+    assert_eq!(formats, ["1", "1", "a"], "{list}");
+
+    let html = fs::read_to_string(made(Target::Html, "lists.html")).unwrap();
+    let rule = |of: &str| html[at(&html, &format!("\n{of} {{"))..].split('}').next().unwrap().to_owned();
+    assert!(rule("ol").contains("list-style-type: decimal"), "{html}");
+    assert!(rule("ol ol").contains("list-style-type: lower-alpha"), "{html}");
+}

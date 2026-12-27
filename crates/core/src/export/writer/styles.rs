@@ -554,20 +554,17 @@ pub fn numbering(example: &str) -> Option<(String, char, String)> {
 }
 
 /// The lists: the sign of an item or its number stands before the text, so far from it as the design says.
-fn lists(f: &Form) -> Vec<(&'static str, String)> {
-    let one = |name: &str, sets: &[Set], bullet: bool| {
-        let display = match name {
-            "List_20_1" => "List 1",
-            "Numbering_20_1" => "Numbering 1",
-            _ => TICKS,
-        };
+fn lists(f: &Form) -> Vec<(String, String)> {
+    let one = |display: &str, sets: &[Set], bullet: bool, within: usize| {
+        let name = stored(display);
         let mut s = format!("<text:list-style style:name=\"{name}\" style:display-name=\"{display}\">");
         let mut start = 0.0;
         for level in 1..=10usize {
             let Some(set) = sets.get(level - 1).or(sets.last()) else { break };
             start += set.start;
             let room = if set.sign_room > 0.0 { set.sign_room } else { 6.0 };
-            let sign = set.sign.trim();
+            // One in lists with dots counts from the first that has numbers.
+            let sign = sets.get((level - 1).saturating_sub(within)).unwrap_or(set).sign.trim();
             let numbers = if bullet { None } else { numbering(sign) };
             let place = |align: &str, by: &str, indent: f64| {
                 format!(
@@ -579,7 +576,7 @@ fn lists(f: &Form) -> Vec<(&'static str, String)> {
                 )
             };
             let _ = match (&numbers, sign.chars().next()) {
-                _ if name == "List_20_Tick" => write!(
+                _ if display == TICKS => write!(
                     s,
                     "<text:list-level-style-number text:level=\"{level}\" style:num-format=\"\">{}</text:list-level-style-number>",
                     place("start", "nothing", -(set.start.min(room + set.size)))
@@ -603,13 +600,27 @@ fn lists(f: &Form) -> Vec<(&'static str, String)> {
             };
         }
         s.push_str("</text:list-style>");
-        s
+        (name, s)
     };
-    vec![
-        ("List_20_1", one("List_20_1", &f.items, true)),
-        ("Numbering_20_1", one("Numbering_20_1", &f.numbered, false)),
-        ("List_20_Tick", one("List_20_Tick", &f.items, true)),
-    ]
+    let mut out = vec![
+        one("List 1", &f.items, true, 0),
+        one("Numbering 1", &f.numbered, false, 0),
+        one(TICKS, &f.items, true, 0),
+    ];
+    out.extend((1..=NUMBERED_WITHIN).map(|within| one(&numbered_within(within), &f.numbered, false, within)));
+    out
+}
+
+/// So deep in lists with dots or boxes a list with numbers has a style of its own.
+const NUMBERED_WITHIN: usize = 4;
+
+/// The style of a list with numbers that lies in so many lists with dots or boxes: numbered as on the pages, where
+/// it is as deep as there are lists with numbers over it.
+pub fn numbered_within(others: usize) -> String {
+    match others {
+        0 => "Numbering 1".into(),
+        n => format!("Numbering 1 in List {}", n.min(NUMBERED_WITHIN)),
+    }
 }
 
 /// Puts an element in place of the one of its name in the pattern, or among the styles where there is none.
@@ -808,7 +819,7 @@ pub fn written(default: &str, f: &Form, p: &Particulars) -> String {
         replace(&mut s, "style:style", &name, &style);
     }
     for (name, list) in lists(f) {
-        replace(&mut s, "text:list-style", name, &list);
+        replace(&mut s, "text:list-style", &name, &list);
     }
     // A break of the page or of the column that nothing comes after stands in a paragraph of its own.
     for (name, what) in [("Pagebreak", "page"), ("Page Break", "page"), ("Column Break", "column")] {

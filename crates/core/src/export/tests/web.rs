@@ -338,7 +338,7 @@ fn names_kinds_and_texts_are_set_by_their_classes() {
     assert!(rule(&h, "pre").contains("background-color: #e8f0f2"), "{h}");
     assert!(rule(&h, "span.gk-kind-foreign").contains("font-style: italic"), "{h}");
     assert!(rule(&h, "li ul").contains("list-style-type: \"–\\2002\""), "{h}");
-    assert!(rule(&h, "li ol").contains("list-style-type: lower-alpha"), "{h}");
+    assert!(rule(&h, "ol ol").contains("list-style-type: lower-alpha"), "{h}");
     // The numbers of lines hang before them, and take no room from the words.
     assert!(h.contains("<span class=\"verse-number gk-left\""), "{h}");
     assert!(h.contains(".verse-number.gk-left { display: inline-block;"), "{h}");

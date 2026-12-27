@@ -425,7 +425,8 @@ impl<'a> Sheet<'a> {
                     format!("list-style-type: {}", sign(&set.sign, usual)),
                 ];
                 self.rule(&within, &rules);
-                within = format!("li {within}");
+                // A list with numbers is as deep as there are lists with numbers over it: in one with dots it is the first.
+                within = if tag == "ol" { format!("ol {within}") } else { format!("li {within}") };
             }
             let Some(set) = items.first() else { continue };
             let mut rules = self.letters(set, false);
@@ -436,6 +437,7 @@ impl<'a> Sheet<'a> {
             rules.retain(|rule| !rule.starts_with("font-size"));
             self.rule(&format!("{tag} > li"), &rules);
         }
+        self.say("li ol { margin: 0; }");
         self.say("li > p { margin: 0; text-indent: 0; }");
         self.say(
             "ul.task-list { list-style-type: none; }\n\
