@@ -14,7 +14,7 @@
 //! that are tied would stand on what is being made and the other not, the
 //! text that is ahead ends before its place there and waits, whichever it is.
 
-use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::ops::Range;
 
@@ -153,18 +153,76 @@ fn marks(read: &Read, of: Range<usize>) -> Vec<(&str, At)> {
     out
 }
 
-/// The places where those of one have the same inline numbers as those of the other: each taken in its order.
+/// The places where those of one have the same inline numbers as those of the other: as many as there can be in the
+/// order of both. So where the numbers begin again in every chapter, one that the other lacks is not taken for that of
+/// a later chapter, by which fewer would be the same.
 fn same_numbers(read: &Read, a: Range<usize>, b: Range<usize>) -> Vec<(At, At)> {
-    let there = marks(read, b);
-    let mut from = 0;
+    let (a, b) = (marks(read, a), marks(read, b));
+    // What only one of them has is the same as nothing.
+    let [in_a, in_b] = [&a, &b].map(|of| of.iter().map(|mark| mark.0).collect::<HashSet<&str>>());
+    let a: Vec<(&str, At)> = a.into_iter().filter(|mark| in_b.contains(mark.0)).collect();
+    let b: Vec<(&str, At)> = b.into_iter().filter(|mark| in_a.contains(mark.0)).collect();
     let mut out = Vec::new();
-    for (label, at) in marks(read, a) {
-        if let Some(n) = there[from..].iter().position(|m| m.0 == label) {
-            out.push((at, there[from + n].1));
-            from += n + 1;
-        }
+    let (mut x, mut y) = (0, 0);
+    while x < a.len() && y < b.len() {
+        let (same, come) = alike(a.len() - x, b.len() - y, &|m, n| a[x + m].0 == b[y + n].0);
+        out.extend(same.into_iter().map(|(m, n)| (a[x + m].1, b[y + n].1)));
+        (x, y) = (x + come.0, y + come.1);
     }
     out
+}
+
+/// So many of two rows are passed by at most in one search for what they have alike.
+const PASSED: usize = 500;
+
+/// Where two rows, so long, have the same, by what says so of one of each: what one goes by on the way from their
+/// beginnings to their ends on which the fewest of either are passed by (Myers's algorithm). Of the ways with none
+/// passed by, with one, with two and so on, only how far each has come in the first row is kept: a way is told by how
+/// many it has passed by there, the others being passed by in the second. Where the rows have too little alike, it is
+/// the way that has come furthest when so many were passed by. Gives back where it ends as well.
+fn alike(first: usize, second: usize, same: &dyn Fn(usize, usize) -> bool) -> (Vec<(usize, usize)>, (usize, usize)) {
+    // How far a way has come in the second row that has come so far in the first, and passed by so many, `way` of them there.
+    let across = |x: usize, way: usize, passed: usize| x + passed - 2 * way;
+    let on = |mut x: usize, way: usize, passed: usize| {
+        while x < first && across(x, way, passed) < second && same(x, across(x, way, passed)) {
+            x += 1;
+        }
+        x
+    };
+    // The way that one goes on from with one more passed by, and how far it is then in the first row.
+    let begins = |before: &[Option<usize>], way: usize, passed: usize| {
+        let there = |way: usize| before.get(way).copied().flatten();
+        let in_second = there(way).filter(|&x| across(x, way, passed - 1) < second).map(|x| (x, way));
+        let in_first = way.checked_sub(1).and_then(|way| Some((there(way).filter(|&x| x < first)? + 1, way)));
+        in_second.max(in_first)
+    };
+    let mut ways: Vec<Vec<Option<usize>>> = vec![vec![Some(on(0, 0, 0))]];
+    let (mut way, mut x) = loop {
+        let passed = ways.len() - 1;
+        let come = ways[passed].iter().enumerate().filter_map(|(way, x)| Some((way, (*x)?)));
+        let Some((way, x)) = come.max_by_key(|&(way, x)| x + across(x, way, passed)) else {
+            return (Vec::new(), (first, second));
+        };
+        if (x, across(x, way, passed)) == (first, second) || passed == PASSED {
+            break (way, x);
+        }
+        let further = |way: usize| begins(&ways[passed], way, passed + 1).map(|(x, _)| on(x, way, passed + 1));
+        let further = (0..=passed + 1).map(further).collect();
+        ways.push(further);
+    };
+    let end = (x, across(x, way, ways.len() - 1));
+    // Back along the way.
+    let mut out = Vec::new();
+    for passed in (0..ways.len()).rev() {
+        let begun = passed.checked_sub(1).and_then(|before| begins(&ways[before], way, passed));
+        let (from, before) = begun.unwrap_or_default();
+        out.extend((from..x).rev().map(|x| (x, across(x, way, passed))));
+        if passed > 0 {
+            (way, x) = (before, ways[passed - 1][before].unwrap_or_default());
+        }
+    }
+    out.reverse();
+    (out, end)
 }
 
 /// The paragraphs written in some things: not the names of elements, nor what is no text.

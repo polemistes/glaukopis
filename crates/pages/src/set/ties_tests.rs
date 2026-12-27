@@ -305,3 +305,36 @@ fn what_each_way_finds_is_told() {
     assert_eq!((found.numbers, found.paragraphs, found.by_hand), (9, [12, 9], 1));
     assert!(flow.found("g", "nowhere").is_none());
 }
+
+/// Where the numbers begin again, as in every chapter, one that the other text lacks is tied to nothing, and those after
+/// it to those of the same chapter: not to the next of the same number, which is in another chapter.
+#[test]
+fn a_number_that_one_text_lacks_ties_nothing_to_another_chapter() {
+    let chapters = |count: usize, longer: usize, without: &[usize]| {
+        let mut all: Vec<Block> = (0..count).flat_map(|n| written(15, longer, n, true)).collect();
+        without.iter().rev().for_each(|&n| _ = all.remove(n));
+        all
+    };
+    let found = |a: Vec<Block>, b: Vec<Block>| {
+        let all = doc(vec![("g", a), ("t", b)]);
+        let read = read_whole(&all, &facing(&["g", "t"]), &Nearer::default(), "chicago-author-date", None);
+        Flow::new(read).found("g", "t").unwrap().numbers
+    };
+    let whole = || chapters(4, 10, &[]);
+    assert_eq!(found(whole(), whole()), 60);
+    // One is lacking in the first chapter, or most of that; in the one text, or in the other, or in both.
+    let most: Vec<usize> = (2..15).collect();
+    for without in [&[10][..], &[0], &[14], &[10, 11, 40], &most] {
+        assert_eq!(found(whole(), chapters(4, 15, without)), 60 - without.len(), "{without:?}");
+        assert_eq!(found(chapters(4, 10, without), whole()), 60 - without.len(), "{without:?}");
+    }
+    assert_eq!(found(chapters(4, 10, &[3, 20]), chapters(4, 15, &[10, 50])), 56);
+
+    // On the pages those after it stand on the same opening.
+    let all = doc(vec![("g", chapters(2, 10, &[])), ("t", chapters(2, 15, &[10]))]);
+    let (flow, pages) = made(&all, &facing(&["g", "t"]), &adjusted(json!(in_step("s", "g", "t", &["numbers"]))));
+    for n in 11..30 {
+        let (a, b) = (page_of(&flow, &pages, "g", n), page_of(&flow, &pages, "t", n - 1));
+        assert_eq!(opening(a), opening(b), "{n}: {a} and {b}");
+    }
+}
