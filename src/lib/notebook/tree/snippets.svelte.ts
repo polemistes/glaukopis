@@ -196,7 +196,7 @@ export class SnippetTree {
     const doc = project.doc;
     this.yFiles = project.yFiles;
     this.ySettings = doc.getMap('settings');
-    // What Snippets keeps of its own is undone with the elements: a source made, a file held, the box that receives.
+    // What is kept beside the elements is undone with them: a source made, a file held.
     project.undoManager.addToScope([project.ySources, this.yFiles, this.ySettings]);
 
     project.yNodes.observeDeep((events, transaction) => this.#nodesChanged(events, transaction));

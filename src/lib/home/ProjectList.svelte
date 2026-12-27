@@ -1375,7 +1375,7 @@
     gap: 4px;
     /* It stays in view as the list is scrolled, over the room above it too, which what the list stands in says. */
     position: sticky;
-    top: 0;
+    top: calc(-1 * var(--list-over, 4px));
     z-index: 1;
     margin-top: calc(-1 * var(--list-over, 4px));
     padding: var(--list-over, 4px) 0 6px;
