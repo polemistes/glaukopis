@@ -197,7 +197,11 @@ describe('a project file', () => {
     api.projects.list = [info('a', 'Wrath')];
     api.projects.closed.mockResolvedValue(undefined);
     api.projectKept.mockResolvedValue(null);
-    api.fileWithoutDetails.mockImplementation(async (hash: string) => ({ hash, name: 'x.png' }));
+    api.fileWithoutDetails.mockImplementation(async (hash: string) => ({
+      hash,
+      path: `${hash}.png`,
+      name: 'x.png',
+    }));
   });
 
   /** A project with where things came from in it, and more of it kept on this computer. */
@@ -223,6 +227,7 @@ describe('a project file', () => {
     api.libraryKept.mockResolvedValue([]);
     api.fileWithoutDetails.mockResolvedValue({
       hash: 'c'.repeat(64),
+      path: 'cc/shield.png',
       name: 'shield (without metadata).png',
     });
     await writeProjectFile(info('p', 'Wrath'), '/x/Wrath.glaukopis');
