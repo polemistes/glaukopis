@@ -20,6 +20,8 @@ All that the editor and those that work on a text need, without the editor itsel
 
 - A command says whether it can be done without doing it (`dispatch` missing), as ProseMirror has
   it.
+- What is copied, dragged or dropped is found in the text by itself, with its captions (`groupOf` of
+  `captions.ts`), and never by what is selected: an image is dragged without being selected.
 - What a kind is for the shape of a text is said once, in `project/model/families.ts`. Here it gets
   its words, its icon and its look.
 - `ui.svelte.ts` is state and requests. The windows it asks for are shown by
