@@ -1,0 +1,424 @@
+{
+  "numbers": {
+    "elements": {
+      "id10": {
+        "called": "1.2",
+        "number": "1.2",
+        "whole": "1.2"
+      },
+      "id11": {
+        "called": "Appendix A",
+        "number": "A",
+        "whole": "Appendix A"
+      },
+      "id12": {
+        "called": "A.1",
+        "number": "A.1",
+        "whole": "A.1"
+      },
+      "id16": {
+        "called": "Chapter 2",
+        "number": "2",
+        "whole": "Chapter 2."
+      },
+      "id18": {
+        "called": "3.1",
+        "number": "3.1",
+        "whole": "3.1"
+      },
+      "id19": {
+        "called": "Chapter 3",
+        "number": "3",
+        "whole": "Chapter 3."
+      },
+      "id20": {
+        "called": "Chapter 4",
+        "number": "4",
+        "whole": "Chapter 4."
+      },
+      "id5": {
+        "called": "Chapter 1",
+        "number": "1",
+        "whole": "Chapter 1."
+      },
+      "id6": {
+        "called": "1.1",
+        "number": "1.1",
+        "whole": "1.1"
+      },
+      "id7": {
+        "called": "",
+        "number": "",
+        "whole": ""
+      },
+      "id9": {
+        "called": "Interlude",
+        "number": "",
+        "whole": "Interlude"
+      }
+    },
+    "fields": {},
+    "is": {
+      "id10": "section",
+      "id11": "appendix",
+      "id12": "section",
+      "id13": "bibliography",
+      "id16": "chapter",
+      "id18": "section",
+      "id19": "chapter",
+      "id20": "chapter",
+      "id4": "preface",
+      "id5": "chapter",
+      "id6": "section",
+      "id7": "point",
+      "id8": "chapter",
+      "id9": "interlude"
+    },
+    "things": {
+      "id10#0": {
+        "called": "Figure 3",
+        "label": "Figure",
+        "number": "3",
+        "whole": ""
+      },
+      "id10#1": {
+        "called": "Figure 3",
+        "label": "Figure",
+        "number": "3",
+        "whole": "Figure 3"
+      },
+      "id11#0": {
+        "called": "(2)",
+        "label": "(",
+        "number": "2",
+        "whole": ""
+      },
+      "id11#1": {
+        "called": "(2)",
+        "label": "(",
+        "number": "2",
+        "whole": "(2"
+      },
+      "id17#0": {
+        "called": "Figure 6",
+        "label": "Figure",
+        "number": "6",
+        "whole": ""
+      },
+      "id17#1": {
+        "called": "Figure 6",
+        "label": "Figure",
+        "number": "6",
+        "whole": "Figure 6"
+      },
+      "id5#0": {
+        "called": "Figure 1",
+        "label": "Figure",
+        "number": "1",
+        "whole": ""
+      },
+      "id5#1": {
+        "called": "Figure 1",
+        "label": "Figure",
+        "number": "1",
+        "whole": "Figure 1"
+      },
+      "id5#10": {
+        "called": "(1)",
+        "label": "(",
+        "number": "1",
+        "whole": ""
+      },
+      "id5#11": {
+        "called": "(1)",
+        "label": "(",
+        "number": "1",
+        "whole": "(1"
+      },
+      "id5#12": {
+        "called": "",
+        "number": "",
+        "whole": ""
+      },
+      "id5#13": {
+        "called": "Law 1",
+        "label": "Law",
+        "number": "1",
+        "whole": "Law 1"
+      },
+      "id5#14": {
+        "called": "And No. 1",
+        "label": "And No",
+        "number": "1",
+        "whole": "And No. 1"
+      },
+      "id5#15": {
+        "called": "Law 2",
+        "label": "Law",
+        "number": "2",
+        "whole": "Law 2"
+      },
+      "id5#18": {
+        "called": "Law 3",
+        "label": "Law",
+        "number": "3",
+        "whole": "Law 3"
+      },
+      "id5#2": {
+        "called": "Figure 1. A wave, here, scene 1",
+        "label": "Figure",
+        "number": "1",
+        "whole": "Figure 1. A wave, here, scene 1"
+      },
+      "id5#3": {
+        "called": "Figur",
+        "number": "",
+        "whole": ""
+      },
+      "id5#4": {
+        "called": "Figur",
+        "number": "",
+        "whole": ""
+      },
+      "id5#5": {
+        "called": "Table 1",
+        "label": "Table",
+        "number": "1",
+        "whole": "Table 1"
+      },
+      "id5#6": {
+        "called": "Table 1",
+        "label": "Table",
+        "number": "1",
+        "whole": ""
+      },
+      "id5#7": {
+        "called": "Figure 2",
+        "label": "Figure",
+        "number": "2",
+        "whole": ""
+      },
+      "id5#8": {
+        "called": "Figure 2",
+        "label": "Figure",
+        "number": "2",
+        "whole": "Figure 2"
+      },
+      "id5#9": {
+        "called": "Tabell",
+        "number": "",
+        "whole": ""
+      },
+      "id8#0": {
+        "called": "Figure 4",
+        "label": "Figure",
+        "number": "4",
+        "whole": ""
+      },
+      "id8#1": {
+        "called": "Figure 4",
+        "label": "Figure",
+        "number": "4",
+        "whole": "Figure 4"
+      },
+      "id8#2": {
+        "called": "Figure 5",
+        "label": "Figure",
+        "number": "5",
+        "whole": ""
+      },
+      "id8#3": {
+        "called": "Figure 5",
+        "label": "Figure",
+        "number": "5",
+        "whole": "Figure 5"
+      }
+    }
+  },
+  "said": [
+    "?",
+    "?",
+    "?",
+    "?",
+    "Before all",
+    "Before all",
+    "Before all",
+    "a page",
+    "Chapter 1",
+    "1",
+    "Waves",
+    "a page",
+    "1.1",
+    "1.1",
+    "Tides",
+    "a page",
+    "High water",
+    "High water",
+    "High water",
+    "a page",
+    "?",
+    "?",
+    "?",
+    "?",
+    "A pause",
+    "A pause",
+    "A pause",
+    "a page",
+    "1.2",
+    "1.2",
+    "vase.jpg",
+    "a page",
+    "Appendix A",
+    "A",
+    "Winds, by name",
+    "a page",
+    "A.1",
+    "A.1",
+    "In the north",
+    "a page",
+    "Works",
+    "Works",
+    "Works",
+    "a page",
+    "?",
+    "?",
+    "?",
+    "?",
+    "?",
+    "?",
+    "?",
+    "?",
+    "Chapter 2",
+    "2",
+    "Tides again",
+    "a page",
+    "?",
+    "?",
+    "?",
+    "?",
+    "3.1",
+    "3.1",
+    "Deeper",
+    "a page",
+    "Chapter 3",
+    "3",
+    "A clone",
+    "a page",
+    "Figure 1",
+    "1",
+    "Figure 1",
+    "a page",
+    "Figur",
+    "Figur",
+    "Figur",
+    "a page",
+    "Figur",
+    "Figur",
+    "Figur",
+    "a page",
+    "Figure 2",
+    "2",
+    "Figure 2",
+    "a page",
+    "Figure 4",
+    "4",
+    "Figure 4",
+    "a page",
+    "Figure 5",
+    "5",
+    "Figure 5",
+    "a page",
+    "Figure 3",
+    "3",
+    "Figure 3",
+    "a page",
+    "?",
+    "?",
+    "?",
+    "?",
+    "Table 1",
+    "1",
+    "Table 1",
+    "a page",
+    "Tabell",
+    "Tabell",
+    "Tabell",
+    "a page",
+    "Table 1",
+    "1",
+    "Table 1",
+    "a page",
+    "(1)",
+    "1",
+    "(1)",
+    "a page",
+    "?",
+    "?",
+    "?",
+    "a page",
+    "(2)",
+    "2",
+    "(2)",
+    "a page",
+    "Figure 1. A wave, here, scene 1",
+    "1",
+    "Figure 1. A wave, here, scene 1",
+    "a page",
+    "Law 1",
+    "1",
+    "Law 1",
+    "a page",
+    "And No. 1",
+    "1",
+    "And No. 1",
+    "a page",
+    "Law 2",
+    "2",
+    "Law 2",
+    "a page",
+    "?",
+    "?",
+    "?",
+    "?",
+    "?",
+    "?",
+    "?",
+    "?",
+    "Law 3",
+    "3",
+    "Law 3",
+    "a page",
+    "a page",
+    "a page",
+    "a page",
+    "a page",
+    "a page",
+    "a page",
+    "a page",
+    "a page",
+    "a page",
+    "a page",
+    "a page",
+    "a page",
+    "a page",
+    "a page",
+    "a page",
+    "a page",
+    "?",
+    "?",
+    "?",
+    "?",
+    "?",
+    "?",
+    "?",
+    "?",
+    "?",
+    "?",
+    "?",
+    "?",
+    "?",
+    "?",
+    "?",
+    "?"
+  ]
+}

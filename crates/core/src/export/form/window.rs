@@ -320,6 +320,40 @@ mod tests {
         assert_eq!(told(false, &[("in", true)]), "in 1");
     }
 
+    /// What a cross-reference says in the text, held to what it says on the pages: `src/lib/figures/cross-references.test.ts`
+    /// writes the document, as it is handed over for its numbers and for its pages, and holds what the text says to what
+    /// is told of it here. Run with `CROSS_REFERENCES_WRITE=1` to write that anew, and look at it.
+    #[test]
+    fn a_cross_reference_says_the_same_on_the_pages_as_in_the_text() {
+        let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/cross-references");
+        let read = |name: &str| -> Value {
+            serde_json::from_slice(&std::fs::read(format!("{folder}/{name}.json")).unwrap()).unwrap()
+        };
+        let mut written = read("written");
+        let last = written["last"].take();
+        let pages = asked(written["pages"].take());
+        let nearer = pages.nearer.laid(&mut Vec::new());
+        let set = glaukopis_pages::read(&pages.document, &pages.said.read(), &nearer, Default::default(), None);
+        let mut said = Vec::new();
+        set.each_text(&mut |place, text| {
+            // Each of them is a paragraph by itself.
+            let of_text = matches!(place.steps[..], [glaukopis_pages::Step::Block(_)]);
+            if place.element.as_deref() == last.as_str() && of_text {
+                let ready = &text.ready;
+                let words = if ready.links.is_empty() { "?" } else { ready.text.as_str() };
+                // The number of a page is known when the pages are made.
+                let words = if ready.fields.is_empty() { words } else { "a page" };
+                said.push(words.replace('\u{a0}', " "));
+            }
+        });
+        let now = json!({"numbers": numbers(asked(written["asked"].take())), "said": said});
+        if std::env::var_os("CROSS_REFERENCES_WRITE").is_some() {
+            let text = serde_json::to_string_pretty(&now).unwrap();
+            return std::fs::write(format!("{folder}/told.json"), text + "\n").unwrap();
+        }
+        assert_eq!(now, read("told"));
+    }
+
     #[test]
     fn it_is_told_what_each_element_is() {
         let now = numbers(asked(json!({"document": document(), "changes": [{"levels": ["chapter", "section"]}]})));

@@ -1344,8 +1344,9 @@ impl<'a> Reader<'a> {
             }
             self.headings.push(number);
             let mut words = Vec::new();
-            walk(
+            walk_printed(
                 stretch.blocks,
+                self.own,
                 &mut |block| {
                     // What words may point to, called as such things are until a count calls it (`fields.rs`).
                     let (id, word) = match block {
@@ -2727,8 +2728,10 @@ impl<'a> Reader<'a> {
                 RefForm::Number => self.count_alone(ready, n, &look, here),
                 _ => self.count_called(ready, n, &look, here),
             },
+            // Of one without a number, what such things are called is all that there is to say.
             Some(Target::Thing(written)) => {
-                let words = if form == RefForm::Number { &written.number } else { &written.called };
+                let is_number = form == RefForm::Number && !written.number.is_empty();
+                let words = if is_number { &written.number } else { &written.called };
                 let words = words.clone();
                 self.made(ready, &words, &look, here);
             }

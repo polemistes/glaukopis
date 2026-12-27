@@ -1,0 +1,3845 @@
+{
+ "asked": {
+  "document": {
+   "language": "nb",
+   "parts": [
+    {
+     "as": "cover",
+     "element": "id3",
+     "title": [
+      {
+       "kind": "text",
+       "text": "-",
+       "marks": {}
+      }
+     ],
+     "sections": [
+      {
+       "level": 0,
+       "heading": null,
+       "blocks": [
+        {
+         "kind": "figure",
+         "id": "id3#0",
+         "file": "",
+         "extension": "",
+         "name": "",
+         "alt": "",
+         "width": 0
+        },
+        {
+         "kind": "paragraph",
+         "name": "caption",
+         "indent": 0,
+         "content": [
+          {
+           "kind": "text",
+           "text": "Figure ",
+           "marks": {}
+          },
+          {
+           "kind": "field",
+           "says": "count",
+           "id": "id3#1"
+          }
+         ]
+        }
+       ],
+       "element": "id3"
+      }
+     ]
+    },
+    {
+     "as": "preface",
+     "element": "id4",
+     "title": [
+      {
+       "kind": "text",
+       "text": "-",
+       "marks": {}
+      }
+     ],
+     "sections": []
+    },
+    {
+     "as": "appendix",
+     "element": "id11",
+     "title": [
+      {
+       "kind": "text",
+       "text": "-",
+       "marks": {}
+      }
+     ],
+     "sections": [
+      {
+       "level": 0,
+       "heading": null,
+       "blocks": [
+        {
+         "kind": "equation",
+         "id": "id11#0",
+         "tex": "x"
+        },
+        {
+         "kind": "paragraph",
+         "name": "caption",
+         "indent": 0,
+         "content": [
+          {
+           "kind": "text",
+           "text": "(",
+           "marks": {}
+          },
+          {
+           "kind": "field",
+           "says": "count",
+           "id": "id11#1"
+          }
+         ]
+        }
+       ],
+       "element": "id11"
+      },
+      {
+       "level": 1,
+       "heading": [
+        {
+         "kind": "text",
+         "text": "-",
+         "marks": {}
+        }
+       ],
+       "blocks": [],
+       "element": "id12",
+       "depth": 1
+      }
+     ]
+    },
+    {
+     "as": "bibliography",
+     "element": "id13",
+     "title": [
+      {
+       "kind": "text",
+       "text": "-",
+       "marks": {}
+      }
+     ],
+     "sections": []
+    }
+   ],
+   "sections": [
+    {
+     "level": 1,
+     "heading": [
+      {
+       "kind": "text",
+       "text": "-",
+       "marks": {}
+      }
+     ],
+     "blocks": [
+      {
+       "kind": "figure",
+       "id": "id5#0",
+       "file": "",
+       "extension": "",
+       "name": "",
+       "alt": "",
+       "width": 0
+      },
+      {
+       "kind": "paragraph",
+       "name": "caption",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "text",
+         "text": "Figure ",
+         "marks": {}
+        },
+        {
+         "kind": "field",
+         "says": "count",
+         "id": "id5#1"
+        },
+        {
+         "kind": "text",
+         "text": ". A wave, ",
+         "marks": {}
+        },
+        {
+         "kind": "text",
+         "text": "here",
+         "marks": {}
+        },
+        {
+         "kind": "text",
+         "text": ", scene ",
+         "marks": {}
+        },
+        {
+         "kind": "field",
+         "says": "count",
+         "id": "id5#2"
+        }
+       ]
+      },
+      {
+       "kind": "figure",
+       "id": "id5#3",
+       "file": "",
+       "extension": "",
+       "name": "",
+       "alt": "",
+       "width": 0
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": []
+      },
+      {
+       "kind": "figure",
+       "id": "id5#4",
+       "file": "",
+       "extension": "",
+       "name": "",
+       "alt": "",
+       "width": 0
+      },
+      {
+       "kind": "paragraph",
+       "name": "caption",
+       "indent": 0,
+       "content": []
+      },
+      {
+       "kind": "paragraph",
+       "name": "table-caption",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "text",
+         "text": "Table ",
+         "marks": {}
+        },
+        {
+         "kind": "field",
+         "says": "count",
+         "id": "id5#5"
+        }
+       ]
+      },
+      {
+       "kind": "table",
+       "id": "id5#6",
+       "rows": [
+        [
+         {
+          "content": [
+           {
+            "kind": "figure",
+            "id": "id5#7",
+            "file": "",
+            "extension": "",
+            "name": "",
+            "alt": "",
+            "width": 0
+           },
+           {
+            "kind": "paragraph",
+            "name": "caption",
+            "indent": 0,
+            "content": [
+             {
+              "kind": "text",
+              "text": "Figure ",
+              "marks": {}
+             },
+             {
+              "kind": "field",
+              "says": "count",
+              "id": "id5#8"
+             }
+            ]
+           }
+          ],
+          "colspan": 1,
+          "rowspan": 1,
+          "header": false
+         }
+        ]
+       ],
+       "width": 0
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": []
+      },
+      {
+       "kind": "table",
+       "id": "id5#9",
+       "rows": [],
+       "width": 0
+      },
+      {
+       "kind": "equation",
+       "id": "id5#10",
+       "tex": "x"
+      },
+      {
+       "kind": "paragraph",
+       "name": "caption",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "text",
+         "text": "(",
+         "marks": {}
+        },
+        {
+         "kind": "field",
+         "says": "count",
+         "id": "id5#11"
+        }
+       ]
+      },
+      {
+       "kind": "equation",
+       "id": "id5#12",
+       "tex": "x"
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "text",
+         "text": "Law ",
+         "marks": {}
+        },
+        {
+         "kind": "field",
+         "says": "count",
+         "id": "id5#13"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "text",
+         "text": "And ",
+         "marks": {}
+        },
+        {
+         "kind": "field",
+         "says": "count",
+         "before": "No. ",
+         "after": ";",
+         "id": "id5#14"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "text",
+         "text": "A note.",
+         "marks": {}
+        },
+        {
+         "kind": "footnote",
+         "content": [
+          {
+           "kind": "text",
+           "text": "Law ",
+           "marks": {}
+          },
+          {
+           "kind": "field",
+           "says": "count",
+           "id": "id5#15"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "draft",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "text",
+         "text": "Law ",
+         "marks": {}
+        },
+        {
+         "kind": "field",
+         "says": "count",
+         "id": "id5#16"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "id2",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "text",
+         "text": "Law ",
+         "marks": {}
+        },
+        {
+         "kind": "field",
+         "says": "count",
+         "id": "id5#17"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "text",
+         "text": "Law ",
+         "marks": {}
+        },
+        {
+         "kind": "field",
+         "says": "count",
+         "id": "id5#18"
+        }
+       ]
+      }
+     ],
+     "element": "id5",
+     "depth": 1
+    },
+    {
+     "level": 2,
+     "heading": [
+      {
+       "kind": "text",
+       "text": "-",
+       "marks": {}
+      }
+     ],
+     "blocks": [],
+     "element": "id6",
+     "depth": 2
+    },
+    {
+     "level": 3,
+     "heading": [
+      {
+       "kind": "text",
+       "text": "-",
+       "marks": {}
+      }
+     ],
+     "blocks": [],
+     "element": "id7",
+     "depth": 3
+    },
+    {
+     "level": 2,
+     "heading": [
+      {
+       "kind": "text",
+       "text": "-",
+       "marks": {}
+      }
+     ],
+     "blocks": [
+      {
+       "kind": "figure",
+       "id": "id10#0",
+       "file": "",
+       "extension": "",
+       "name": "",
+       "alt": "",
+       "width": 0
+      },
+      {
+       "kind": "paragraph",
+       "name": "caption",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "text",
+         "text": "Figure ",
+         "marks": {}
+        },
+        {
+         "kind": "field",
+         "says": "count",
+         "id": "id10#1"
+        }
+       ]
+      }
+     ],
+     "element": "id10",
+     "depth": 2
+    },
+    {
+     "level": 1,
+     "heading": null,
+     "blocks": [
+      {
+       "kind": "row",
+       "items": [
+        {
+         "kind": "figure",
+         "id": "id8#0",
+         "file": "",
+         "extension": "",
+         "name": "",
+         "alt": "",
+         "width": 0
+        },
+        {
+         "kind": "paragraph",
+         "name": "caption",
+         "indent": 0,
+         "content": [
+          {
+           "kind": "text",
+           "text": "Figure ",
+           "marks": {}
+          },
+          {
+           "kind": "field",
+           "says": "count",
+           "id": "id8#1"
+          }
+         ]
+        },
+        {
+         "kind": "figure",
+         "id": "id8#2",
+         "file": "",
+         "extension": "",
+         "name": "",
+         "alt": "",
+         "width": 0
+        },
+        {
+         "kind": "paragraph",
+         "name": "caption",
+         "indent": 0,
+         "content": [
+          {
+           "kind": "text",
+           "text": "Figure ",
+           "marks": {}
+          },
+          {
+           "kind": "field",
+           "says": "count",
+           "id": "id8#3"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "element": "id8",
+     "depth": 1
+    },
+    {
+     "level": 1,
+     "heading": [
+      {
+       "kind": "text",
+       "text": "-",
+       "marks": {}
+      }
+     ],
+     "blocks": [],
+     "element": "id9",
+     "as": "interlude",
+     "depth": 1
+    },
+    {
+     "level": 1,
+     "heading": [
+      {
+       "kind": "text",
+       "text": "-",
+       "marks": {}
+      }
+     ],
+     "blocks": [],
+     "element": "id16",
+     "depth": 1
+    },
+    {
+     "level": 2,
+     "heading": [
+      {
+       "kind": "text",
+       "text": "-",
+       "marks": {}
+      }
+     ],
+     "blocks": [],
+     "element": "id7",
+     "depth": 3
+    },
+    {
+     "level": 1,
+     "heading": [
+      {
+       "kind": "text",
+       "text": "-",
+       "marks": {}
+      }
+     ],
+     "blocks": [],
+     "element": "id19",
+     "depth": 1
+    },
+    {
+     "level": 2,
+     "heading": null,
+     "blocks": [
+      {
+       "kind": "figure",
+       "id": "id17#0",
+       "file": "",
+       "extension": "",
+       "name": "",
+       "alt": "",
+       "width": 0
+      },
+      {
+       "kind": "paragraph",
+       "name": "caption",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "text",
+         "text": "Figure ",
+         "marks": {}
+        },
+        {
+         "kind": "field",
+         "says": "count",
+         "id": "id17#1"
+        }
+       ]
+      }
+     ],
+     "element": "id17",
+     "inPlace": true,
+     "depth": 2
+    },
+    {
+     "level": 2,
+     "heading": [
+      {
+       "kind": "text",
+       "text": "-",
+       "marks": {}
+      }
+     ],
+     "blocks": [],
+     "element": "id18",
+     "depth": 3
+    },
+    {
+     "level": 1,
+     "heading": [
+      {
+       "kind": "text",
+       "text": "-",
+       "marks": {}
+      }
+     ],
+     "blocks": [],
+     "element": "id20",
+     "depth": 1
+    }
+   ],
+   "order": [
+    {
+     "part": 0
+    },
+    {
+     "part": 1
+    },
+    {
+     "sections": [
+      0,
+      6
+     ]
+    },
+    {
+     "part": 2
+    },
+    {
+     "part": 3
+    },
+    {
+     "sections": [
+      6,
+      12
+     ]
+    }
+   ],
+   "kinds": [
+    {
+     "id": "id2",
+     "name": "To do",
+     "family": "paragraph",
+     "basedOn": "draft"
+    }
+   ]
+  },
+  "changes": [
+   {
+    "levels": [
+     "chapter",
+     "section",
+     "point"
+    ],
+    "others": [
+     "preface",
+     "interlude",
+     "appendix"
+    ],
+    "parts/chapter/numbered": "named",
+    "parts/section/numbered": "always",
+    "parts/section/again": "chapter",
+    "parts/point/numbered": "always",
+    "parts/interlude/numbered": "always",
+    "parts/appendix/numbered": "always",
+    "styles/heading-chapter/sign": "Chapter 1.",
+    "styles/heading-section/sign": "1.1",
+    "styles/heading-point/sign": "",
+    "styles/heading-interlude/sign": "Interlude",
+    "styles/heading-appendix/sign": "Appendix A"
+   }
+  ]
+ },
+ "pages": {
+  "document": {
+   "title": [
+    {
+     "kind": "text",
+     "text": "The sea",
+     "marks": {}
+    }
+   ],
+   "contributors": [],
+   "keywords": [],
+   "language": "nb",
+   "identifiers": {},
+   "parts": [
+    {
+     "as": "cover",
+     "element": "id3",
+     "title": [
+      {
+       "kind": "text",
+       "text": "The cover",
+       "marks": {}
+      }
+     ],
+     "sections": [
+      {
+       "level": 0,
+       "heading": null,
+       "blocks": [
+        {
+         "kind": "figure",
+         "id": "image-of-the-cover",
+         "file": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+         "extension": "png",
+         "name": "",
+         "alt": "",
+         "width": 50
+        },
+        {
+         "kind": "paragraph",
+         "name": "caption",
+         "indent": 0,
+         "content": [
+          {
+           "kind": "text",
+           "text": "Figure ",
+           "marks": {}
+          },
+          {
+           "kind": "field",
+           "says": "count"
+          }
+         ]
+        }
+       ],
+       "element": "id3"
+      }
+     ]
+    },
+    {
+     "as": "preface",
+     "element": "id4",
+     "title": [
+      {
+       "kind": "text",
+       "text": "Before all",
+       "marks": {}
+      }
+     ],
+     "sections": [
+      {
+       "level": 0,
+       "heading": null,
+       "blocks": [
+        {
+         "kind": "paragraph",
+         "name": "text",
+         "indent": 0,
+         "content": [
+          {
+           "kind": "text",
+           "text": "here",
+           "marks": {
+            "target": {
+             "id": "in-the-preface"
+            }
+           }
+          }
+         ]
+        }
+       ],
+       "element": "id4"
+      }
+     ]
+    },
+    {
+     "as": "appendix",
+     "element": "id11",
+     "title": [
+      {
+       "kind": "text",
+       "text": "Winds, by name",
+       "marks": {}
+      }
+     ],
+     "sections": [
+      {
+       "level": 0,
+       "heading": null,
+       "blocks": [
+        {
+         "kind": "equation",
+         "id": "equation-in-the-appendix",
+         "tex": "a = b"
+        },
+        {
+         "kind": "paragraph",
+         "name": "caption",
+         "indent": 0,
+         "content": [
+          {
+           "kind": "text",
+           "text": "(",
+           "marks": {}
+          },
+          {
+           "kind": "field",
+           "says": "count"
+          },
+          {
+           "kind": "text",
+           "text": ")",
+           "marks": {}
+          }
+         ]
+        }
+       ],
+       "element": "id11"
+      },
+      {
+       "level": 1,
+       "heading": [
+        {
+         "kind": "text",
+         "text": "In the north",
+         "marks": {}
+        }
+       ],
+       "blocks": [],
+       "element": "id12",
+       "depth": 1
+      }
+     ]
+    },
+    {
+     "as": "bibliography",
+     "element": "id13",
+     "title": [
+      {
+       "kind": "text",
+       "text": "Works",
+       "marks": {}
+      }
+     ],
+     "sections": []
+    }
+   ],
+   "sections": [
+    {
+     "level": 1,
+     "heading": [
+      {
+       "kind": "text",
+       "text": "Waves",
+       "marks": {}
+      }
+     ],
+     "blocks": [
+      {
+       "kind": "figure",
+       "id": "image",
+       "file": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "extension": "png",
+       "name": "",
+       "alt": "",
+       "width": 50
+      },
+      {
+       "kind": "paragraph",
+       "name": "caption",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "text",
+         "text": "Figure ",
+         "marks": {}
+        },
+        {
+         "kind": "field",
+         "says": "count"
+        },
+        {
+         "kind": "text",
+         "text": ". A wave, ",
+         "marks": {}
+        },
+        {
+         "kind": "text",
+         "text": "here",
+         "marks": {
+          "target": {
+           "id": "in-a-caption"
+          }
+         }
+        },
+        {
+         "kind": "text",
+         "text": ", scene ",
+         "marks": {}
+        },
+        {
+         "kind": "field",
+         "says": "count",
+         "id": "second"
+        }
+       ]
+      },
+      {
+       "kind": "figure",
+       "id": "image-without-caption",
+       "file": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "extension": "png",
+       "name": "",
+       "alt": "",
+       "width": 50
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "text",
+         "text": "Between.",
+         "marks": {}
+        }
+       ]
+      },
+      {
+       "kind": "figure",
+       "id": "image-without-number",
+       "file": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "extension": "png",
+       "name": "",
+       "alt": "",
+       "width": 50
+      },
+      {
+       "kind": "paragraph",
+       "name": "caption",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "text",
+         "text": "A bare one.",
+         "marks": {}
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "table-caption",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "text",
+         "text": "Table ",
+         "marks": {}
+        },
+        {
+         "kind": "field",
+         "says": "count",
+         "id": "count-of-table"
+        },
+        {
+         "kind": "text",
+         "text": ". Heights",
+         "marks": {}
+        }
+       ]
+      },
+      {
+       "kind": "table",
+       "id": "table",
+       "rows": [
+        [
+         {
+          "content": [
+           {
+            "kind": "figure",
+            "id": "image-in-a-cell",
+            "file": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "extension": "png",
+            "name": "",
+            "alt": "",
+            "width": 50
+           },
+           {
+            "kind": "paragraph",
+            "name": "caption",
+            "indent": 0,
+            "content": [
+             {
+              "kind": "text",
+              "text": "Figure ",
+              "marks": {}
+             },
+             {
+              "kind": "field",
+              "says": "count"
+             }
+            ]
+           },
+           {
+            "kind": "paragraph",
+            "name": "text",
+            "indent": 0,
+            "content": [
+             {
+              "kind": "text",
+              "text": "here",
+              "marks": {
+               "target": {
+                "id": "in-a-cell"
+               }
+              }
+             }
+            ]
+           }
+          ],
+          "colspan": 1,
+          "rowspan": 1,
+          "header": false
+         }
+        ]
+       ],
+       "width": 0
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "text",
+         "text": "Between.",
+         "marks": {}
+        }
+       ]
+      },
+      {
+       "kind": "table",
+       "id": "table-without-caption",
+       "rows": [
+        [
+         {
+          "content": [
+           {
+            "kind": "paragraph",
+            "name": "text",
+            "indent": 0,
+            "content": [
+             {
+              "kind": "text",
+              "text": "A cell.",
+              "marks": {}
+             }
+            ]
+           }
+          ],
+          "colspan": 1,
+          "rowspan": 1,
+          "header": false
+         }
+        ]
+       ],
+       "width": 0
+      },
+      {
+       "kind": "equation",
+       "id": "equation",
+       "tex": "a = b"
+      },
+      {
+       "kind": "paragraph",
+       "name": "caption",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "text",
+         "text": "(",
+         "marks": {}
+        },
+        {
+         "kind": "field",
+         "says": "count"
+        },
+        {
+         "kind": "text",
+         "text": ")",
+         "marks": {}
+        }
+       ]
+      },
+      {
+       "kind": "equation",
+       "id": "equation-without-number",
+       "tex": "a = b"
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "text",
+         "text": "Law ",
+         "marks": {}
+        },
+        {
+         "kind": "field",
+         "says": "count",
+         "id": "law"
+        },
+        {
+         "kind": "text",
+         "text": ". It rises.",
+         "marks": {}
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "text",
+         "text": "And ",
+         "marks": {}
+        },
+        {
+         "kind": "field",
+         "says": "count",
+         "id": "count-in-words",
+         "before": "No. ",
+         "after": ";"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "text",
+         "text": "A note.",
+         "marks": {}
+        },
+        {
+         "kind": "footnote",
+         "content": [
+          {
+           "kind": "text",
+           "text": "Law ",
+           "marks": {}
+          },
+          {
+           "kind": "field",
+           "says": "count",
+           "id": "law-in-a-note"
+          },
+          {
+           "kind": "text",
+           "text": ", ",
+           "marks": {}
+          },
+          {
+           "kind": "text",
+           "text": "here",
+           "marks": {
+            "target": {
+             "id": "in-a-note"
+            }
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "draft",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "text",
+         "text": "Law ",
+         "marks": {}
+        },
+        {
+         "kind": "field",
+         "says": "count",
+         "id": "law-in-a-draft-note"
+        },
+        {
+         "kind": "text",
+         "text": ", ",
+         "marks": {}
+        },
+        {
+         "kind": "text",
+         "text": "here",
+         "marks": {
+          "target": {
+           "id": "in-a-draft-note"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "id2",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "text",
+         "text": "Law ",
+         "marks": {}
+        },
+        {
+         "kind": "field",
+         "says": "count",
+         "id": "law-in-a-kind-of-draft-note"
+        },
+        {
+         "kind": "text",
+         "text": ", ",
+         "marks": {}
+        },
+        {
+         "kind": "text",
+         "text": "here",
+         "marks": {
+          "target": {
+           "id": "in-a-kind-of-draft-note"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "text",
+         "text": "Law ",
+         "marks": {}
+        },
+        {
+         "kind": "field",
+         "says": "count",
+         "id": "law-after-the-draft-notes"
+        }
+       ]
+      }
+     ],
+     "element": "id5",
+     "depth": 1
+    },
+    {
+     "level": 2,
+     "heading": [
+      {
+       "kind": "text",
+       "text": "Tides",
+       "marks": {}
+      }
+     ],
+     "blocks": [],
+     "element": "id6",
+     "depth": 2
+    },
+    {
+     "level": 3,
+     "heading": [
+      {
+       "kind": "text",
+       "text": "High water",
+       "marks": {}
+      }
+     ],
+     "blocks": [],
+     "element": "id7",
+     "depth": 3
+    },
+    {
+     "level": 2,
+     "heading": [
+      {
+       "kind": "text",
+       "text": "vase.jpg",
+       "marks": {}
+      }
+     ],
+     "blocks": [
+      {
+       "kind": "figure",
+       "id": "id10-image",
+       "file": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+       "extension": "jpg",
+       "name": "vase.jpg",
+       "alt": "",
+       "width": 100
+      },
+      {
+       "kind": "paragraph",
+       "name": "caption",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "text",
+         "text": "Figure ",
+         "marks": {}
+        },
+        {
+         "kind": "field",
+         "says": "count"
+        },
+        {
+         "kind": "text",
+         "text": ". A vase",
+         "marks": {}
+        }
+       ]
+      }
+     ],
+     "element": "id10",
+     "depth": 2
+    },
+    {
+     "level": 1,
+     "heading": null,
+     "blocks": [
+      {
+       "kind": "row",
+       "items": [
+        {
+         "kind": "figure",
+         "id": "image-in-a-row",
+         "file": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+         "extension": "png",
+         "name": "",
+         "alt": "",
+         "width": 50
+        },
+        {
+         "kind": "paragraph",
+         "name": "caption",
+         "indent": 0,
+         "content": [
+          {
+           "kind": "text",
+           "text": "Figure ",
+           "marks": {}
+          },
+          {
+           "kind": "field",
+           "says": "count"
+          }
+         ]
+        },
+        {
+         "kind": "figure",
+         "id": "other-in-a-row",
+         "file": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+         "extension": "png",
+         "name": "",
+         "alt": "",
+         "width": 50
+        },
+        {
+         "kind": "paragraph",
+         "name": "caption",
+         "indent": 0,
+         "content": [
+          {
+           "kind": "text",
+           "text": "Figure ",
+           "marks": {}
+          },
+          {
+           "kind": "field",
+           "says": "count"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "element": "id8",
+     "depth": 1
+    },
+    {
+     "level": 1,
+     "heading": [
+      {
+       "kind": "text",
+       "text": "A pause",
+       "marks": {}
+      }
+     ],
+     "blocks": [],
+     "element": "id9",
+     "as": "interlude",
+     "depth": 1
+    },
+    {
+     "level": 1,
+     "heading": [
+      {
+       "kind": "text",
+       "text": "Tides again",
+       "marks": {}
+      }
+     ],
+     "blocks": [],
+     "element": "id16",
+     "depth": 1
+    },
+    {
+     "level": 2,
+     "heading": [
+      {
+       "kind": "text",
+       "text": "High water",
+       "marks": {}
+      }
+     ],
+     "blocks": [],
+     "element": "id7",
+     "depth": 3
+    },
+    {
+     "level": 1,
+     "heading": [
+      {
+       "kind": "text",
+       "text": "A clone",
+       "marks": {}
+      }
+     ],
+     "blocks": [],
+     "element": "id19",
+     "depth": 1
+    },
+    {
+     "level": 2,
+     "heading": null,
+     "blocks": [
+      {
+       "kind": "figure",
+       "id": "image-of-a-clone",
+       "file": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "extension": "png",
+       "name": "",
+       "alt": "",
+       "width": 50
+      },
+      {
+       "kind": "paragraph",
+       "name": "caption",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "text",
+         "text": "Figure ",
+         "marks": {}
+        },
+        {
+         "kind": "field",
+         "says": "count"
+        }
+       ]
+      }
+     ],
+     "element": "id17",
+     "inPlace": true,
+     "depth": 2
+    },
+    {
+     "level": 2,
+     "heading": [
+      {
+       "kind": "text",
+       "text": "Deeper",
+       "marks": {}
+      }
+     ],
+     "blocks": [],
+     "element": "id18",
+     "depth": 3
+    },
+    {
+     "level": 1,
+     "heading": [
+      {
+       "kind": "text",
+       "text": "What refers to them",
+       "marks": {}
+      }
+     ],
+     "blocks": [
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id3",
+         "form": "full"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id3",
+         "form": "number"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id3",
+         "form": "name"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id3",
+         "form": "page"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id4",
+         "form": "full"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id4",
+         "form": "number"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id4",
+         "form": "name"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id4",
+         "form": "page"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id5",
+         "form": "full"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id5",
+         "form": "number"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id5",
+         "form": "name"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id5",
+         "form": "page"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id6",
+         "form": "full"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id6",
+         "form": "number"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id6",
+         "form": "name"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id6",
+         "form": "page"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id7",
+         "form": "full"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id7",
+         "form": "number"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id7",
+         "form": "name"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id7",
+         "form": "page"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id8",
+         "form": "full"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id8",
+         "form": "number"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id8",
+         "form": "name"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id8",
+         "form": "page"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id9",
+         "form": "full"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id9",
+         "form": "number"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id9",
+         "form": "name"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id9",
+         "form": "page"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id10",
+         "form": "full"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id10",
+         "form": "number"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id10",
+         "form": "name"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id10",
+         "form": "page"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id11",
+         "form": "full"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id11",
+         "form": "number"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id11",
+         "form": "name"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id11",
+         "form": "page"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id12",
+         "form": "full"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id12",
+         "form": "number"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id12",
+         "form": "name"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id12",
+         "form": "page"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id13",
+         "form": "full"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id13",
+         "form": "number"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id13",
+         "form": "name"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id13",
+         "form": "page"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id14",
+         "form": "full"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id14",
+         "form": "number"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id14",
+         "form": "name"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id14",
+         "form": "page"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id15",
+         "form": "full"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id15",
+         "form": "number"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id15",
+         "form": "name"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id15",
+         "form": "page"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id16",
+         "form": "full"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id16",
+         "form": "number"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id16",
+         "form": "name"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id16",
+         "form": "page"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id17",
+         "form": "full"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id17",
+         "form": "number"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id17",
+         "form": "name"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id17",
+         "form": "page"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id18",
+         "form": "full"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id18",
+         "form": "number"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id18",
+         "form": "name"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id18",
+         "form": "page"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id19",
+         "form": "full"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id19",
+         "form": "number"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id19",
+         "form": "name"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id19",
+         "form": "page"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "image",
+         "form": "full"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "image",
+         "form": "number"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "image",
+         "form": "name"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "image",
+         "form": "page"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "image-without-caption",
+         "form": "full"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "image-without-caption",
+         "form": "number"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "image-without-caption",
+         "form": "name"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "image-without-caption",
+         "form": "page"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "image-without-number",
+         "form": "full"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "image-without-number",
+         "form": "number"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "image-without-number",
+         "form": "name"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "image-without-number",
+         "form": "page"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "image-in-a-cell",
+         "form": "full"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "image-in-a-cell",
+         "form": "number"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "image-in-a-cell",
+         "form": "name"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "image-in-a-cell",
+         "form": "page"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "image-in-a-row",
+         "form": "full"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "image-in-a-row",
+         "form": "number"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "image-in-a-row",
+         "form": "name"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "image-in-a-row",
+         "form": "page"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "other-in-a-row",
+         "form": "full"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "other-in-a-row",
+         "form": "number"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "other-in-a-row",
+         "form": "name"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "other-in-a-row",
+         "form": "page"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id10-image",
+         "form": "full"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id10-image",
+         "form": "number"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id10-image",
+         "form": "name"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id10-image",
+         "form": "page"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "image-left-out",
+         "form": "full"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "image-left-out",
+         "form": "number"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "image-left-out",
+         "form": "name"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "image-left-out",
+         "form": "page"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "table",
+         "form": "full"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "table",
+         "form": "number"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "table",
+         "form": "name"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "table",
+         "form": "page"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "table-without-caption",
+         "form": "full"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "table-without-caption",
+         "form": "number"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "table-without-caption",
+         "form": "name"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "table-without-caption",
+         "form": "page"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "count-of-table",
+         "form": "full"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "count-of-table",
+         "form": "number"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "count-of-table",
+         "form": "name"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "count-of-table",
+         "form": "page"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "equation",
+         "form": "full"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "equation",
+         "form": "number"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "equation",
+         "form": "name"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "equation",
+         "form": "page"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "equation-without-number",
+         "form": "full"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "equation-without-number",
+         "form": "number"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "equation-without-number",
+         "form": "name"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "equation-without-number",
+         "form": "page"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "equation-in-the-appendix",
+         "form": "full"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "equation-in-the-appendix",
+         "form": "number"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "equation-in-the-appendix",
+         "form": "name"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "equation-in-the-appendix",
+         "form": "page"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "second",
+         "form": "full"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "second",
+         "form": "number"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "second",
+         "form": "name"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "second",
+         "form": "page"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "law",
+         "form": "full"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "law",
+         "form": "number"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "law",
+         "form": "name"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "law",
+         "form": "page"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "count-in-words",
+         "form": "full"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "count-in-words",
+         "form": "number"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "count-in-words",
+         "form": "name"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "count-in-words",
+         "form": "page"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "law-in-a-note",
+         "form": "full"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "law-in-a-note",
+         "form": "number"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "law-in-a-note",
+         "form": "name"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "law-in-a-note",
+         "form": "page"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "law-in-a-draft-note",
+         "form": "full"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "law-in-a-draft-note",
+         "form": "number"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "law-in-a-draft-note",
+         "form": "name"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "law-in-a-draft-note",
+         "form": "page"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "law-in-a-kind-of-draft-note",
+         "form": "full"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "law-in-a-kind-of-draft-note",
+         "form": "number"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "law-in-a-kind-of-draft-note",
+         "form": "name"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "law-in-a-kind-of-draft-note",
+         "form": "page"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "law-after-the-draft-notes",
+         "form": "full"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "law-after-the-draft-notes",
+         "form": "number"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "law-after-the-draft-notes",
+         "form": "name"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "law-after-the-draft-notes",
+         "form": "page"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "in-the-preface",
+         "form": "full"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "in-the-preface",
+         "form": "number"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "in-the-preface",
+         "form": "name"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "in-the-preface",
+         "form": "page"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "in-a-caption",
+         "form": "full"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "in-a-caption",
+         "form": "number"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "in-a-caption",
+         "form": "name"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "in-a-caption",
+         "form": "page"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "in-a-cell",
+         "form": "full"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "in-a-cell",
+         "form": "number"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "in-a-cell",
+         "form": "name"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "in-a-cell",
+         "form": "page"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "in-a-note",
+         "form": "full"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "in-a-note",
+         "form": "number"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "in-a-note",
+         "form": "name"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "in-a-note",
+         "form": "page"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "in-a-draft-note",
+         "form": "full"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "in-a-draft-note",
+         "form": "number"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "in-a-draft-note",
+         "form": "name"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "in-a-draft-note",
+         "form": "page"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "in-a-kind-of-draft-note",
+         "form": "full"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "in-a-kind-of-draft-note",
+         "form": "number"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "in-a-kind-of-draft-note",
+         "form": "name"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "in-a-kind-of-draft-note",
+         "form": "page"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "gone",
+         "form": "full"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "gone",
+         "form": "number"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "gone",
+         "form": "name"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "gone",
+         "form": "page"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "image-of-the-cover",
+         "form": "full"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "image-of-the-cover",
+         "form": "number"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "image-of-the-cover",
+         "form": "name"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "image-of-the-cover",
+         "form": "page"
+        }
+       ]
+      }
+     ],
+     "element": "id20",
+     "depth": 1
+    }
+   ],
+   "order": [
+    {
+     "part": 0
+    },
+    {
+     "part": 1
+    },
+    {
+     "sections": [
+      0,
+      6
+     ]
+    },
+    {
+     "part": 2
+    },
+    {
+     "part": 3
+    },
+    {
+     "sections": [
+      6,
+      12
+     ]
+    }
+   ],
+   "references": [],
+   "kinds": [
+    {
+     "id": "id2",
+     "name": "To do",
+     "family": "paragraph",
+     "basedOn": "draft"
+    }
+   ]
+  },
+  "changes": [
+   {
+    "levels": [
+     "chapter",
+     "section",
+     "point"
+    ],
+    "others": [
+     "preface",
+     "interlude",
+     "appendix"
+    ],
+    "parts/chapter/numbered": "named",
+    "parts/section/numbered": "always",
+    "parts/section/again": "chapter",
+    "parts/point/numbered": "always",
+    "parts/interlude/numbered": "always",
+    "parts/appendix/numbered": "always",
+    "styles/heading-chapter/sign": "Chapter 1.",
+    "styles/heading-section/sign": "1.1",
+    "styles/heading-point/sign": "",
+    "styles/heading-interlude/sign": "Interlude",
+    "styles/heading-appendix/sign": "Appendix A"
+   }
+  ]
+ },
+ "last": "id20"
+}
