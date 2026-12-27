@@ -1201,8 +1201,9 @@
   }
   .bar {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
-    gap: 12px;
+    gap: 8px 12px;
     flex: none;
     padding: 12px 24px;
     border-bottom: 1px solid var(--line);
@@ -1364,10 +1365,34 @@
     background: var(--paper-sunken);
     border-left: 1px solid var(--line);
     overflow-y: auto;
+    /* A name in the examples may be one long word. */
+    overflow-wrap: anywhere;
     transition: opacity var(--slow) var(--ease);
   }
   .sample.working {
     opacity: 0.7;
+  }
+  /* In a narrow window all of it is one column, which is scrolled: the settings, and the examples under them. */
+  @media (max-width: 720px) {
+    .editor,
+    .parts {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .editor {
+      grid-auto-rows: max-content;
+      overflow-y: auto;
+    }
+    .form,
+    .sample {
+      overflow-y: visible;
+    }
+    .source-view textarea {
+      min-height: 240px;
+    }
+    .sample {
+      border-top: 1px solid var(--line);
+      border-left: none;
+    }
   }
   .sample .overline {
     margin-bottom: 8px;

@@ -83,6 +83,7 @@
 <style>
   .segmented {
     display: inline-flex;
+    flex-wrap: wrap;
     padding: 2px;
     gap: 2px;
     background: var(--paper-sunken);
@@ -101,6 +102,7 @@
     color: var(--ink-3);
     font-size: var(--text-sm);
     font-weight: 500;
+    white-space: nowrap;
     cursor: pointer;
     transition:
       background var(--fast) var(--ease),

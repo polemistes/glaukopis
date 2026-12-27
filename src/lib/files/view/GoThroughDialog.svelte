@@ -554,6 +554,12 @@
     border-radius: var(--radius-m);
     background: var(--paper);
   }
+  /* In a narrow window what is chosen stands under the name, which would else have room for a letter on each line. */
+  @media (max-width: 640px) {
+    .item {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
   .what {
     display: flex;
     align-items: center;

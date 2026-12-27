@@ -118,7 +118,8 @@
     box-shadow: 0 0 0 2px var(--focus-ring);
   }
   .list {
-    max-height: 360px;
+    /* In a low window the list is lower, so that it alone is scrolled and not the dialog about it too. */
+    max-height: clamp(96px, 100vh - 256px, 360px);
     overflow-y: auto;
     margin: 10px 0 0;
     padding: 0;

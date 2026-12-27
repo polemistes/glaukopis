@@ -713,8 +713,10 @@
   }
   .row {
     display: flex;
+    /* What is wider than the window leaves room for stands under its name. */
+    flex-wrap: wrap;
     align-items: center;
-    gap: 24px;
+    gap: 6px 24px;
   }
   .row.top {
     align-items: flex-start;

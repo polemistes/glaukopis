@@ -570,6 +570,19 @@
     border-right: 1px solid var(--line);
     overflow-y: auto;
   }
+  /* In a narrow window the parts stand over the form, which gets the whole width. */
+  @media (max-width: 640px) {
+    .window {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto minmax(0, 1fr);
+    }
+    nav {
+      flex-flow: row wrap;
+      padding: 6px 12px;
+      border-right: none;
+      border-bottom: 1px solid var(--line);
+    }
+  }
   nav button {
     min-height: 30px;
     padding: 5px 12px;
