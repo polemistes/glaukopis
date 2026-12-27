@@ -267,6 +267,11 @@ export class ProjectHistory implements History {
     return this.#ask('named');
   }
 
+  /** After which record a moment comes: see `Engine.recordOf`. Nothing, where the history begins after it. */
+  recordOf(moment: Uint8Array): Promise<number | null> {
+    return this.#ask('recordOf', moment);
+  }
+
   async compare(at: string, reference: Reference, elements?: string[]): Promise<BranchChanges> {
     const changes = await this.#ask<BranchChanges>('compare', at, reference, elements);
     for (const p of changes.passages) label(p.pieces, this.project, p.place.element);

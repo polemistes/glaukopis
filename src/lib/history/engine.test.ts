@@ -98,6 +98,34 @@ describe('the history of a project', () => {
     expect(bo.kept.map((r) => r.kind)).toEqual(['start']);
   });
 
+  it('knows after which record a moment comes that was given a name, and none where it begins later', async () => {
+    const { a, ann, root, flush } = await two();
+    const engine = engineOf(ann, 'ann', a);
+    const last = () => engine.sessions().at(-1)!.last;
+    paragraph(a, root, 'Sing, goddess, the wrath.');
+    await flush();
+    const named = engine.now().snapshot;
+    const then = last();
+    expect(engine.recordOf(named)).toBe(then);
+    // What was only taken away since is after it as well.
+    a.transact(() => textOf(a, root).delete(0, 4));
+    await flush();
+    expect(last()).toBeGreaterThan(then);
+    expect(engine.recordOf(named)).toBe(then);
+    paragraph(a, root, 'Achilles.');
+    await a.snapshot(true);
+    const later = new Engine();
+    later.load(ann.read());
+    // It is no longer there after what comes before a later moment is taken out, and is counted before it is.
+    expect(later.cut(then, [named])?.before).toBe(0);
+    const end = later.sessions().at(-1)!.last;
+    expect(later.cut(end, [named])?.before).toBe(1);
+    const left = new Engine();
+    const start = { kind: 'start' as const, here: true, time: 1, until: 1 };
+    left.load([{ ...start, update: later.startAt(end) }]);
+    expect(left.recordOf(named)).toBeNull();
+  });
+
   it('knows who wrote, who deleted, and who changed the marks', async () => {
     const { a, b, ann, at, root, flush } = await two();
     paragraph(a, root, 'Sing, goddess, the wrath.');

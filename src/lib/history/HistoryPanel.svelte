@@ -40,7 +40,7 @@
   let { project, history, looking, onlook, onclose, head }: Props = $props();
 
   let sessions = $state.raw<Session[] | null>(null);
-  let named = $state.raw<Named[]>([]);
+  let named = $state.raw<(Named & { record: number })[]>([]);
   let names = $state.raw(new Map<string, string>());
   let failed = $state(false);
   let showSettings = $state(false);
@@ -53,7 +53,7 @@
 
   type Row =
     | { kind: 'session'; session: Session; since: number | null }
-    | { kind: 'named'; named: Named; since: number | null };
+    | { kind: 'named'; named: Named; record: number; since: number | null };
 
   /** The sessions and named moments, the newest first. */
   const rows = $derived.by((): Row[] => {
@@ -68,6 +68,7 @@
       out.push({
         kind: 'named',
         named: n,
+        record: n.record,
         since: before.length ? before[before.length - 1].last : null,
       });
     }
@@ -77,10 +78,15 @@
 
   async function read(which: ProjectHistory) {
     try {
-      const [s, n, p] = await Promise.all([which.sessions(), which.named(), which.people()]);
+      const [s, all, p] = await Promise.all([which.sessions(), which.named(), which.people()]);
+      const records = await Promise.all(all.map((n) => which.recordOf(n.moment.snapshot)));
       if (which !== shown) return;
       sessions = s;
-      named = n;
+      // One that lies before the history begins, as when that was taken out, can no longer be looked at.
+      named = all.flatMap((n, i) => {
+        const record = records[i];
+        return record === null ? [] : [{ ...n, record }];
+      });
       names = new Map(p.map((x) => [x.id, x.name]));
       failed = false;
     } catch (error) {
@@ -121,12 +127,20 @@
   function choose(row: Row) {
     if (row.kind === 'session') {
       const s = row.session;
-      onlook({ history: shown, when: s.last, since: row.since, time: s.until, name: null });
+      onlook({
+        history: shown,
+        when: s.last,
+        record: s.last,
+        since: row.since,
+        time: s.until,
+        name: null,
+      });
     } else {
       const n = row.named;
       onlook({
         history: shown,
         when: n.moment.snapshot,
+        record: row.record,
         since: row.since,
         time: n.moment.time,
         name: n.name,
@@ -216,7 +230,13 @@
   {/if}
 
   {#if showSettings && !archive && on}
-    <HistorySettings {project} {history} {looking} onlook={(l) => onlook(l)} />
+    <HistorySettings
+      {project}
+      {history}
+      {looking}
+      onlook={(l) => onlook(l)}
+      oncut={() => void read(history)}
+    />
   {:else if !on && !archive}
     <div class="off">
       <History size={28} />

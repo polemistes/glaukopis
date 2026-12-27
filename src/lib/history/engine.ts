@@ -454,6 +454,23 @@ export class Engine {
     return out.sort((a, b) => a.moment.time - b.moment.time);
   }
 
+  /**
+   * After which record a moment comes, as one that was given a name: the last of those from the beginning on that are
+   * all in it. Nothing, where the history begins after it, so that it cannot be looked at.
+   */
+  recordOf(moment: Uint8Array): number | null {
+    this.#sound();
+    const { sv, ds } = Y.decodeSnapshot(moment);
+    const inIt = (r: Kept) =>
+      [...r.made].every(([client, [, to]]) => to <= (sv.get(client) ?? 0)) &&
+      [...r.deleted.clients].every(([client, ranges]) =>
+        ranges.every(({ clock }) => Y.isDeleted(ds, Y.createID(client, clock))),
+      );
+    const after = this.records.findIndex((r) => !inIt(r));
+    const last = (after < 0 ? this.records.length : after) - 1;
+    return last < 0 ? null : last;
+  }
+
   // =====================================================================
   // Comparing
   // =====================================================================
@@ -599,19 +616,17 @@ export class Engine {
   /**
    * What taking out the history before the moment after a record would take:
    * the records, their times, and how many of the moments given (named,
-   * reviewed) are at or before it and could no longer be looked at. Nothing,
+   * reviewed) are before it and could no longer be looked at. Nothing,
    * where the record is not yet in the store on disk.
    */
   cut(record: number, kept: Uint8Array[]) {
     this.#sound();
     const r = this.records[record];
     if (!r || !r.stored || record < 1) return null;
-    const sv = this.snapshot(record).sv;
-    let before = 0;
-    for (const encoded of kept) {
-      const s = Y.decodeSnapshot(encoded);
-      if ([...s.sv].every(([client, clock]) => clock <= (sv.get(client) ?? 0))) before++;
-    }
+    const before = kept.filter((moment) => {
+      const at = this.recordOf(moment);
+      return at !== null && at < record;
+    }).length;
     return { count: record + 1, time: this.records[0].time, until: r.until, before };
   }
 

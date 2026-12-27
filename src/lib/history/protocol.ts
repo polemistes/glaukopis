@@ -12,6 +12,7 @@ export type Method =
   | 'sessions'
   | 'moment'
   | 'named'
+  | 'recordOf'
   | 'compare'
   | 'branchAt'
   | 'versions'

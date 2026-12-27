@@ -22,9 +22,14 @@
     history: ProjectHistory;
     looking: Looking | null;
     onlook: (looking: Looking | null) => void;
+    /** Told that what came before a moment was taken out. */
+    oncut: () => void;
   }
 
-  let { project, history, looking, onlook }: Props = $props();
+  let { project, history, looking, onlook, oncut }: Props = $props();
+
+  /** How the name of an archive ends. */
+  const ENDING = 'glaukopis-history';
 
   let room = $state<number | null>(null);
   let busy = $state(false);
@@ -38,7 +43,8 @@
   }
   onMount(measure);
 
-  async function turnOff() {
+  /** Turns the history off, where that is confirmed; else the check stands as it was. */
+  async function turnOff(check: HTMLInputElement) {
     const sure = await confirm({
       title: t('history-turn-off-title'),
       message:
@@ -48,7 +54,10 @@
       confirm: t('history-turn-off'),
       danger: true,
     });
-    if (!sure) return;
+    if (!sure) {
+      check.checked = true;
+      return;
+    }
     busy = true;
     try {
       onlook(null);
@@ -56,24 +65,23 @@
       await project.setHistory({ on: false });
       await historyDelete(history.id);
     } catch (error) {
+      check.checked = project.history.on;
       notifyError(t('history-failed'), error);
     } finally {
       busy = false;
     }
   }
 
-  function setNumber(key: 'hourly' | 'daily', value: string) {
-    const n = Math.round(Number(value));
-    if (Number.isFinite(n) && n >= 1 && n <= 120 && n !== project.history[key])
-      void project.setHistory({ [key]: n });
+  /** A number from its field, within what it can be; the field says what holds. */
+  function setNumber(key: 'hourly' | 'daily', field: HTMLInputElement) {
+    const typed = field.value.trim() ? Math.round(Number(field.value)) : NaN;
+    const n = Number.isFinite(typed) ? Math.min(120, Math.max(1, typed)) : project.history[key];
+    field.value = String(n);
+    if (n !== project.history[key]) void project.setHistory({ [key]: n });
   }
 
   /** The moment chosen, as a record of this project's history, where it is one. */
-  const record = $derived(
-    looking && looking.history === history && typeof looking.when === 'number'
-      ? looking.when
-      : null,
-  );
+  const record = $derived(looking && looking.history === history ? looking.record : null);
 
   function day(time: number): string {
     return new Date(time).toLocaleString(languages.current, {
@@ -115,13 +123,16 @@
           defaultPath: `${safeFileName(
             `${project.name} ${t('history-archive-until', { when: at })}`,
             t('history-archive-kind'),
-          )}.glaukopis-history`,
-          filters: [{ name: t('history-archive-kind'), extensions: ['glaukopis-history'] }],
+          )}.${ENDING}`,
+          filters: [{ name: t('history-archive-kind'), extensions: [ENDING] }],
         });
         if (!path) return;
+        // Not every system adds the ending to a name written without it, and without it the file is not offered again.
+        if (!path.toLowerCase().endsWith(`.${ENDING}`)) path = `${path}.${ENDING}`;
       }
       await history.cut(record, path);
       onlook(null);
+      oncut();
       notify(archiving ? t('history-archived', { when: at }) : t('history-deleted', { when: at }));
       await measure();
     } catch (error) {
@@ -135,7 +146,12 @@
 <div class="settings">
   <section>
     <label class="row">
-      <input type="checkbox" checked disabled={busy} onchange={turnOff} />
+      <input
+        type="checkbox"
+        checked
+        disabled={busy}
+        onchange={(e) => void turnOff(e.currentTarget)}
+      />
       <span>{t('history-keep')}</span>
     </label>
     <p class="hint">
@@ -154,7 +170,7 @@
         max="120"
         value={project.history.hourly}
         aria-label={t('history-hourly')}
-        onchange={(e) => setNumber('hourly', e.currentTarget.value)}
+        onchange={(e) => setNumber('hourly', e.currentTarget)}
       />
       <span>{t('history-weeks', { count: project.history.hourly })}</span>
     </label>
@@ -166,7 +182,7 @@
         max="120"
         value={project.history.daily}
         aria-label={t('history-daily')}
-        onchange={(e) => setNumber('daily', e.currentTarget.value)}
+        onchange={(e) => setNumber('daily', e.currentTarget)}
       />
       <span>{t('history-months', { count: project.history.daily })}</span>
     </label>
