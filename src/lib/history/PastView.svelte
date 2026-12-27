@@ -201,8 +201,9 @@
       {t('history-back')}
     </Button>
     <span class="when">
-      {#if looking.name}<strong>{looking.name}</strong> ·
-      {/if}{t('history-as-it-was', { when })}
+      {#if looking.name}<strong>{looking.name}</strong> ·&nbsp;{/if}{t('history-as-it-was', {
+        when,
+      })}
     </span>
     {#if own}
       {#if naming !== null}
