@@ -126,7 +126,7 @@ export function showPlacing(
 /** Puts the cursor after a block and its captions, in a paragraph that is made if there is none. */
 function cursorAfter(view: EditorView, pos: number) {
   const group = groupAt(view.state, pos);
-  if (group) view.dispatch(textAfter(view.state.tr, group.to).scrollIntoView());
+  if (group) view.dispatch(textAfter(view.state, view.state.tr, group.to).scrollIntoView());
 }
 
 /**
@@ -671,7 +671,7 @@ export class FigureView implements NodeView {
     if (group) {
       const caption = captionEnd(view.state.doc, group);
       const { tr } = view.state;
-      view.dispatch(caption ? tr.setSelection(caption) : textAfter(tr, group.to));
+      view.dispatch(caption ? tr.setSelection(caption) : textAfter(view.state, tr, group.to));
     }
     view.focus();
   }

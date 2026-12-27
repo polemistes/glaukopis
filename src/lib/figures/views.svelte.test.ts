@@ -1,0 +1,92 @@
+import type { Node } from 'prosemirror-model';
+import { EditorState, NodeSelection } from 'prosemirror-state';
+import { EditorView } from 'prosemirror-view';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { bodyPlugins } from '$lib/editor/plugins';
+import { bodySchema } from '$lib/project/model/schema';
+
+// The panels are mounted and written in, so with the browser's Svelte: see `FormulaPanel.svelte.test.ts`.
+vi.mock(
+  'svelte',
+  // @ts-expect-error: the browser's Svelte, as a file, has no types of its own.
+  () => import('../../../node_modules/svelte/src/index-client.js'),
+);
+vi.mock(
+  'svelte/reactivity',
+  // @ts-expect-error: the same.
+  () => import('../../../node_modules/svelte/src/reactivity/index-client.js'),
+);
+
+const { flushSync } = await import('svelte');
+const { FigureView, FormulaView } = await import('./views.svelte');
+
+/** What the panel of an image or of an equation does to the text (`views.svelte.ts`). */
+
+let view: EditorView | undefined;
+afterEach(() => {
+  view?.destroy();
+  view = undefined;
+  document.body.innerHTML = '';
+});
+
+const { paragraph, figure, equation, row } = bodySchema.nodes;
+const p = (text: string, kind = 'text') => paragraph.create({ kind }, bodySchema.text(text));
+const fig = (id: string) => figure.create({ id, file: 'a'.repeat(64), extension: 'png' });
+const eq = (id: string) => equation.create({ id, tex: 'a = b' });
+
+/** An editor with these after a paragraph, in which the thing with an id is selected, and its panel open. */
+function opened(id: string, ...blocks: Node[]): EditorView {
+  view = new EditorView(document.body.appendChild(document.createElement('div')), {
+    state: EditorState.create({
+      doc: bodySchema.node('doc', null, [p('One'), ...blocks]),
+      plugins: bodyPlugins(bodySchema, { undo: () => {}, redo: () => {} }),
+    }),
+    nodeViews: {
+      figure: (node, v, getPos) => new FigureView(node, v, getPos),
+      equation: (node, v, getPos) => new FormulaView(node, v, getPos),
+    },
+    handleScrollToSelection: () => true,
+  });
+  let at = -1;
+  view.state.doc.descendants((node, pos) => {
+    if (node.attrs.id === id) at = pos;
+  });
+  view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, at)));
+  flushSync();
+  return view;
+}
+
+/** What stands in the text: a thing by its id, a row in square brackets, a paragraph by its words. */
+const nameOf = (n: Node): string =>
+  n.type.name === 'row'
+    ? `[${n.children.map(nameOf).join(' ')}]`
+    : n.isTextblock
+      ? n.textContent
+      : n.attrs.id;
+const shape = (v: EditorView) => v.state.doc.children.map(nameOf).join(' | ');
+const press = (on: Element, key: string) => {
+  on.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+  flushSync();
+};
+
+describe('the writing goes on after a row, and not in it', () => {
+  const two = (b: Node) => row.create(null, [fig('a'), b]);
+
+  it('where the panel of an image in it is closed', () => {
+    for (const id of ['a', 'b']) {
+      const v = opened(id, two(fig('b')), p('Two'));
+      press(document.body, 'Escape');
+      expect(document.querySelector('.figure-panel')).toBeNull();
+      v.dispatch(v.state.tr.insertText('x'));
+      expect(shape(v)).toBe('One | [a b] | xTwo');
+      v.destroy();
+    }
+  });
+
+  it('where an equation in it is kept, in a paragraph that is made after what is said of the row', () => {
+    const v = opened('b', two(eq('b')), p('Of both', 'caption'), fig('c'));
+    press(document.querySelector('.formula-panel textarea')!, 'Enter');
+    v.dispatch(v.state.tr.insertText('x'));
+    expect(shape(v)).toBe('One | [a b] | Of both | x | c');
+  });
+});

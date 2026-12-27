@@ -22,7 +22,7 @@ import { captionSide, renamed, type BasedKind } from '$lib/project/model/familie
 import type { InlineField, RefForm } from '$lib/api/text';
 import { newId } from '$lib/util/id';
 import { beginAs } from './begins';
-import { captionEnd, isCaption, placeOutside, withNewCaption } from './captions';
+import { captionEnd, isCaption, outsideAt, placeOutside, withNewCaption } from './captions';
 import { FIELD } from './field-marks';
 import { catalogueKindOf, specOf } from './kinds';
 import { bodySchema } from '$lib/project/model/schema';
@@ -539,8 +539,13 @@ export function placeLetGo(
   return placeForBlock(state.apply(state.tr.setSelection(Selection.near($at))), type);
 }
 
-/** Puts the cursor into the text after something, in a paragraph that is made where there is none. */
-export function textAfter(tr: Transaction, at: number): Transaction {
+/**
+ * Puts the cursor into the text after something that ends at a place, in a paragraph that is made where there is none.
+ * A paragraph in a row is said of what stands there: the text goes on after the row and its captions.
+ */
+export function textAfter(state: EditorState, tr: Transaction, end: number): Transaction {
+  const $end = tr.doc.resolve(end);
+  const at = $end.parent.type.name === 'row' ? outsideAt(state, $end.after(), tr.doc) : end;
   const $at = tr.doc.resolve(at);
   const { paragraph } = tr.doc.type.schema.nodes;
   if (!$at.nodeAfter?.isTextblock && $at.parent.canReplaceWith($at.index(), $at.index(), paragraph))
@@ -601,7 +606,7 @@ export function insertFigure(picture: FigureOf, at?: number): Command {
       const isLast = parent.type.spec.tableRole && parent.lastChild === node;
       if (caption) tr.setSelection(caption);
       else if (isLast) tr.setSelection(NodeSelection.create(tr.doc, where.from));
-      else textAfter(tr, where.from + node.nodeSize);
+      else textAfter(state, tr, where.from + node.nodeSize);
       dispatch(tr.scrollIntoView());
     }
     return true;
