@@ -119,8 +119,12 @@ export interface Naming {
 export const written = (path: string) =>
   isDocumentPath(path) || isPlainTextPath(path) || isReadPath(path);
 
-/** What becomes a project when it is dropped: a document, or a mind map of another program. */
-export const droppedAsProject = (path: string) => written(path) || isMindMapPath(path);
+/** A project file, by its ending. */
+const isProjectFile = (path: string) => path.toLowerCase().endsWith(`.${ENDING}`);
+
+/** What becomes a project when it is dropped: a document, a project file, or a mind map of another program. */
+export const droppedAsProject = (path: string) =>
+  written(path) || isProjectFile(path) || isMindMapPath(path);
 
 /** Whether the name asked for is that of a folder. */
 export const ofFolder = (purpose: Purpose) => purpose === 'folder' || purpose === 'folder-rename';
@@ -734,6 +738,9 @@ export class ProjectActions {
   async fromDocument(dropped?: string, folder: string | null = null) {
     // A mind map dropped is made a project of its own kind.
     if (dropped && isMindMapPath(dropped)) return this.openMindMapAt(dropped);
+    // A project file is the project it holds.
+    if (dropped && isProjectFile(dropped))
+      return this.makeOf(dropped, makeFromFile, t('home-file-open-failed'));
     const path = dropped ?? (await chooseDocument());
     const brought = path ? await bringIn(path, null) : null;
     const made = brought?.project;

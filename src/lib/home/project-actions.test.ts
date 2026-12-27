@@ -12,6 +12,7 @@ const {
   notifyError,
   writeElsewhere,
   writeOrgFolder,
+  makeFromFile,
   chosen,
 } = vi.hoisted(() => ({
   projects: {
@@ -35,6 +36,7 @@ const {
   notifyError: vi.fn(),
   writeElsewhere: vi.fn(),
   writeOrgFolder: vi.fn(),
+  makeFromFile: vi.fn(),
   chosen: vi.fn(),
 }));
 
@@ -51,6 +53,7 @@ vi.mock('./project-file', async (original) => ({
   ...(await original<typeof import('./project-file')>()),
   read: async () => ({ close: async () => {} }),
   hasWhence: () => false,
+  makeFromFile,
 }));
 vi.mock('@tauri-apps/plugin-dialog', () => ({ open: chosen, save: vi.fn() }));
 vi.mock('$lib/api/sharing', () => ({ sharingRename }));
@@ -63,7 +66,13 @@ vi.mock('$lib/ui/toast.svelte', async (original) => ({
 
 import { homeUndo } from '$lib/projects/changes/undo.svelte';
 import { aboutDocumentUi } from '$lib/sides/about-document.svelte';
-import { namingAction, namingTitle, ofFolder, ProjectActions } from './project-actions.svelte';
+import {
+  droppedAsProject,
+  namingAction,
+  namingTitle,
+  ofFolder,
+  ProjectActions,
+} from './project-actions.svelte';
 
 const project = (id: string, name: string, more: Partial<ProjectInfo> = {}): ProjectInfo => ({
   id,
@@ -375,6 +384,21 @@ describe('what is done with a project from a list of them', () => {
     expect(writeOrgFolder.mock.calls.map((call) => call[4])).toEqual([false, true]);
     expect(notifyOk).toHaveBeenCalledWith(t('home-org-saved', { name: 'Odyssey' }));
     expect(actions.filing).toBe(false);
+  });
+
+  it('makes a document of a file of Glaukopis that is dropped, as of a mind map', async () => {
+    expect(droppedAsProject('/home/a/Odyssey.glaukopis')).toBe(true);
+    expect(droppedAsProject('/home/a/Odyssey.mm')).toBe(true);
+    expect(droppedAsProject('/home/a/Odyssey.bib')).toBe(false);
+    makeFromFile.mockResolvedValue({
+      info: project('o', 'Odyssey'),
+      added: 0,
+      pictures: 0,
+      problems: [],
+    });
+    await actions.fromDocument('/home/a/Odyssey.glaukopis');
+    expect(makeFromFile.mock.calls[0][0]).toBe('/home/a/Odyssey.glaukopis');
+    expect(open).toHaveBeenCalledWith(expect.objectContaining({ id: 'o' }), undefined);
   });
 
   it('names the dialog and its button by what it asks', () => {

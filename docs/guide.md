@@ -6920,7 +6920,8 @@ on a desk of another shade, so that where the text goes is seen.
   and choose **Export as a file…**: a `.glaukopis` file holds
   the document, its comments, the images its texts show, the fonts it is set
   in that do not come with Glaukopis, and the works it cites, to keep, to
-  move to another computer, or to send. **Import a Glaukopis file…**, in the **+** at the head of the list of documents, makes a
+  move to another computer, or to send. **Import a Glaukopis file…**, in the **+** at the head of the list of documents, or
+  the file dropped on the start screen, makes a
   new document of one, never in the place of one you have. The works it cites
   are compared with your references: those that are the same need nothing, new
   ones are added, and where the file's differs from yours, or looks like a
