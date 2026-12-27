@@ -22,6 +22,8 @@ drags, a view that pans and zooms, a list that draws only the rows in view.
   so that *Back* on a phone closes it.
 - Many fields keep what is written in them as they are left, and the web view tells a field that is taken out of the
   page nothing. What closes by a key, or by a press that takes it away at once, leaves the field first (`util/leave-field.ts`).
+- What closes over a text gives it the focus again by `focus-again.ts`: WebKitGTK scrolls to the cursor of a text that
+  gets the focus, also where it is asked not to.
 - Icons come from Lucide. A tooltip that repeats its button is not made.
 - Never `display: contents` where there may be thousands: WebKit goes through all of them for each
   one under which something moves.

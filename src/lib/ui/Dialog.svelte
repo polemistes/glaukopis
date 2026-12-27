@@ -4,6 +4,7 @@
   import { t } from '$lib/i18n';
   import { leaveField } from '$lib/util/leave-field';
   import IconButton from './IconButton.svelte';
+  import { focusAgain } from './focus-again';
   import { over } from './over';
   import { dialogClosed, dialogOpened } from './top';
 
@@ -105,7 +106,7 @@
       if (back?.isConnected && back !== document.body && lost)
         queueMicrotask(() => {
           const still = document.activeElement;
-          if (!still || still === document.body) back.focus({ preventScroll: true });
+          if (!still || still === document.body) focusAgain(back);
         });
     };
   });

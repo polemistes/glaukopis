@@ -5,6 +5,7 @@
 
 import type { Component } from 'svelte';
 import { pointRect, type Align, type RectLike, type Side } from './floating';
+import { focusAgain } from './focus-again';
 
 export type MenuItem =
   | {
@@ -69,8 +70,7 @@ class MenuState {
     this.current = null;
     const restore = this.#restore;
     this.#restore = null;
-    if (was && restore?.isConnected && restore !== document.body)
-      restore.focus({ preventScroll: true });
+    if (was && restore?.isConnected && restore !== document.body) focusAgain(restore);
     was?.onclose?.();
   }
 }
