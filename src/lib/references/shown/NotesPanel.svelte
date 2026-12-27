@@ -1,7 +1,7 @@
 <script lang="ts">
   import { tick, untrack } from 'svelte';
   import { libraryGet, librarySetNote } from '$lib/api/library';
-  import { currentProject, lookup, recordOf } from '$lib/editor/base/references.svelte';
+  import { currentProject, keepReference, lookup } from '$lib/editor/base/references.svelte';
   import { t } from '$lib/i18n';
   import { library } from '../library.svelte';
   import Popover from '$lib/ui/Popover.svelte';
@@ -76,7 +76,7 @@
         saved = toLines(reference.fields.annotation);
         library.put(reference);
         // The copy that the project carries is to say the same.
-        if (project?.refs.has(id)) project.putReference(recordOf(reference));
+        if (project?.refs.has(id)) await keepReference(project, id);
       } catch (error) {
         notifyError(t('library-notes-unsaved'), error);
       }

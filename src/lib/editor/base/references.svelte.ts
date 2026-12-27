@@ -4,8 +4,8 @@
  * the rest.
  */
 
-import { isNotFound } from '$lib/api/backend';
-import { libraryGet, type Reference, type Summary } from '$lib/api/library';
+import { untrack } from 'svelte';
+import { libraryKept, type Kept, type Summary } from '$lib/api/library';
 import { documentWord, primary, t } from '$lib/i18n';
 import { library } from '$lib/references/library.svelte';
 import type { Project } from '$lib/project/model/project.svelte';
@@ -85,21 +85,60 @@ export function lookup(id: string): RefLabel | null {
 }
 
 /**
- * Puts into a project its copy of a reference it cites, from the library.
+ * Puts into a project its copies of references, as the library has them now.
  * One the library has not (a citation that came with a shared project) the
- * project has its own copy of already. Any other failure, a library that
- * could not be read, is said: the project would be left without the record,
- * and the citation later read "missing" with no hint why.
+ * project has its own copy of already.
+ */
+export async function keepNow(project: Project, ids: string[]) {
+  if (!ids.length) return;
+  const kept = await libraryKept(ids);
+  if (project.closed) return;
+  for (const reference of kept) project.putReference(recordOf(reference));
+}
+
+/**
+ * Puts into a project its copy of a reference it cites. A failure, a library
+ * that could not be read, is said: the project would be left without the
+ * record, and the citation later read "missing" with no hint why.
  */
 export async function keepReference(project: Project, id: string) {
   try {
-    project.putReference(recordOf(await libraryGet(id)));
+    await keepNow(project, [id]);
   } catch (error) {
-    if (!isNotFound(error)) notifyError(t('editor-reference-not-kept'), error);
+    notifyError(t('editor-reference-not-kept'), error);
   }
 }
 
-export function recordOf(reference: Reference): RefRecord {
+/**
+ * Has the copies of an open project say what the library says of the works,
+ * until what it gives back is called: from when it is opened, and as a
+ * reference is changed. So the project has the corrections too where the
+ * reference is deleted, and so do those it is shared with.
+ */
+export function holdReferences(project: Project): () => void {
+  return $effect.root(() => {
+    void library.load();
+    let before = new Map<string, Summary>();
+    $effect(() => {
+      const { loaded, entries } = library;
+      if (!loaded) return;
+      const now = new Map(entries.map((entry) => [entry.id, entry]));
+      untrack(() => {
+        // Those that are said anew, and at first all. One that the library does not list may have
+        // been made one with another there.
+        const changed = [...project.refs.keys()].filter(
+          (id) => !now.has(id) || now.get(id) !== before.get(id),
+        );
+        before = now;
+        keepNow(project, changed).catch((error) =>
+          console.warn('the copies of the works could not be renewed in the project', error),
+        );
+      });
+    });
+  });
+}
+
+export function recordOf(reference: Kept): RefRecord {
   return {
     id: reference.id,
     key: reference.key,

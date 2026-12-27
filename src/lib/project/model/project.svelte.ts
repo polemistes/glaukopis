@@ -50,6 +50,7 @@ import {
   HISTORY,
   LOAD,
   LOCAL,
+  REFERENCE_COPY,
   STYLE_COPY,
   str,
   TIDY,
@@ -562,6 +563,7 @@ export class Project {
           origin === HISTORY ||
             origin === TIDY ||
             origin === STYLE_COPY ||
+            origin === REFERENCE_COPY ||
             origin === TYPE_HELD ||
             origin === FONT_CARRIED ||
             origin === PROFILE_CARRIED,

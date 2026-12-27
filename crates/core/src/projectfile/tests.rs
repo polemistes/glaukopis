@@ -127,6 +127,19 @@ fn a_project_is_written_as_one_file_and_read_again() {
     assert!(!text_in(&bytes, "pictures.json").contains("caption"), "a caption is the document's");
 }
 
+#[test]
+fn a_chapter_that_the_document_keeps_with_what_it_has_from_its_book_is_the_same_work() {
+    let tmp = tempfile::tempdir().unwrap();
+    let mut lib = library(&tmp);
+    lib.add(&draft("@collection{fowler2004, editor={Fowler, R.}, title={Companion}, date={2004}}")).unwrap();
+    let chapter = lib.add(&draft("@incollection{nagy2004, title={Chapter}, crossref={fowler2004}}")).unwrap();
+    let kept = lib.kept(std::slice::from_ref(&chapter.id)).remove(0);
+    let (fields, names) = (kept.fields, kept.names);
+    assert_eq!(fields["booktitle"], "Companion");
+    let record = Record { id: kept.id, key: kept.key, entry_type: kept.entry_type, fields, names };
+    assert!(matches!(examine(&lib, &[record])[0].finding, Finding::Same));
+}
+
 /// A project file is read with its pictures taken into the store one by
 /// one, none of them held when it is done.
 #[test]

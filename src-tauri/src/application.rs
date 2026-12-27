@@ -116,6 +116,7 @@ pub fn run() {
             commands::library::library_refresh,
             commands::library::library_get,
             commands::library::library_get_many,
+            commands::library::library_kept,
             commands::library::library_add,
             commands::library::library_update,
             commands::library::library_set_note,

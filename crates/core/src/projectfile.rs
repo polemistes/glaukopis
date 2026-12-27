@@ -283,7 +283,11 @@ pub fn examine(library: &Library, records: &[Record]) -> Vec<Found> {
             let draft = record.draft();
             let theirs = draft.to_entry();
             let finding = if let Some(entry) = library.get(&record.id) {
-                if record.is(entry) { Finding::Same } else { Finding::Differs { library: lite(entry) } }
+                if record.is(entry) || record.is(&library.by_itself(entry)) {
+                    Finding::Same
+                } else {
+                    Finding::Differs { library: lite(entry) }
+                }
             } else if let Some(entry) = library.resolve(&record.id) {
                 Finding::Alike {
                     id: entry.id.clone(),

@@ -19,7 +19,7 @@ const api = vi.hoisted(() => ({
   fileWithoutDetails: vi.fn(),
   projectSaveState: vi.fn(),
   projectDescribe: vi.fn(),
-  libraryGetMany: vi.fn(),
+  libraryKept: vi.fn(),
   projects: {
     list: [] as ProjectInfo[],
     create: vi.fn(),
@@ -43,7 +43,7 @@ vi.mock('$lib/api/projects', async (original) => ({
 }));
 vi.mock('$lib/api/library', async (original) => ({
   ...(await original<typeof import('$lib/api/library')>()),
-  libraryGetMany: api.libraryGetMany,
+  libraryKept: api.libraryKept,
 }));
 vi.mock('$lib/api/files', async (original) => ({
   ...(await original<typeof import('$lib/api/files')>()),
@@ -220,7 +220,7 @@ describe('a project file', () => {
     const { state: written, kept } = withWhence();
     api.projectLoad.mockResolvedValue({ info: info('p', 'Wrath'), state: written, updates: [] });
     api.projectKept.mockResolvedValue(kept);
-    api.libraryGetMany.mockResolvedValue([]);
+    api.libraryKept.mockResolvedValue([]);
     api.fileWithoutDetails.mockResolvedValue({
       hash: 'c'.repeat(64),
       name: 'shield (without metadata).png',
@@ -239,7 +239,7 @@ describe('a project file', () => {
     const { state: written, kept, element } = withWhence();
     api.projectLoad.mockResolvedValue({ info: info('p', 'Wrath'), state: written, updates: [] });
     api.projectKept.mockResolvedValue(kept);
-    api.libraryGetMany.mockResolvedValue([]);
+    api.libraryKept.mockResolvedValue([]);
     await writeProjectFile(info('p', 'Wrath'), '/x/Wrath.glaukopis', undefined, true);
     const [, writing, bytes] = api.projectFileWrite.mock.calls[0];
     expect(writing.pictures).toEqual(['b'.repeat(64)]);
@@ -254,10 +254,9 @@ describe('a project file', () => {
 
   it('is written with the works as the library has them, and the pictures of the figures', async () => {
     api.projectLoad.mockResolvedValue({ info: info('p', 'Wrath'), state: state(), updates: [] });
-    // r2 the library has under another id, merged: the project's own record of it goes.
-    api.libraryGetMany.mockResolvedValue([
+    api.libraryKept.mockResolvedValue([
       reference('r1', 'One, as the library has it'),
-      reference('kept', 'Two'),
+      reference('r2', 'Two, as the library has it'),
     ]);
     const flush = vi.fn().mockResolvedValue(undefined);
     await writeProjectFile(
@@ -266,14 +265,14 @@ describe('a project file', () => {
       flush,
     );
     expect(flush).toHaveBeenCalled();
-    expect(api.libraryGetMany).toHaveBeenCalledWith(['r1', 'r2']);
+    expect(api.libraryKept).toHaveBeenCalledWith(['r1', 'r2']);
     const [path, writing, bytes] = api.projectFileWrite.mock.calls[0];
     expect(path).toBe('/x/Wrath.glaukopis');
     expect(writing.name).toBe('Wrath');
     expect(writing.description).toBe('On wrath');
     expect(writing.pictures).toEqual(['b'.repeat(64)]);
     const titles = Object.fromEntries(writing.records.map((r: RefRecord) => [r.id, r.title]));
-    expect(titles).toEqual({ r1: 'One, as the library has it', r2: 'Two, as the file has it' });
+    expect(titles).toEqual({ r1: 'One, as the library has it', r2: 'Two, as the library has it' });
     // The document written holds the records as they were written.
     const written = new Project(null);
     written.load(bytes, []);

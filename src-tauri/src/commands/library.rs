@@ -85,6 +85,13 @@ pub fn library_get_many(state: State<'_, AppState>, ids: Vec<String>) -> Command
     Ok(ids.iter().filter_map(|id| library.resolve(id)).map(|e| full(&library, e)).collect())
 }
 
+/// Works as a document keeps them, by the ids it cites them by. Ids that
+/// are not found are left out.
+#[tauri::command(async)]
+pub fn library_kept(state: State<'_, AppState>, ids: Vec<String>) -> CommandResult<Vec<EntryView>> {
+    Ok(state.library().kept(&ids))
+}
+
 #[tauri::command(async)]
 pub fn library_add(state: State<'_, AppState>, draft: Draft) -> CommandResult<EntryFull> {
     let mut library = state.library();

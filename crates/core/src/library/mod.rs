@@ -24,7 +24,9 @@ use crate::files::attachments::{self, StoredFile};
 use crate::files::{self, Bookmark, FileKind, FileRecord, Files, figures, small};
 use crate::fsutil::{clean_file_name, write_atomic_with_backup};
 use crate::paths::DataDir;
-use crate::references::{Collection, Collections, Draft, Entry, Summary, draft_from_source, entry, inherited, keys};
+use crate::references::{
+    Collection, Collections, Draft, Entry, EntryView, Summary, draft_from_source, entry, inherited, keys,
+};
 use crate::sidefile;
 use crate::written::times::now;
 use crate::{notices, tr};
@@ -417,6 +419,18 @@ impl Library {
             next = self.whole_of(over);
         }
         whole
+    }
+
+    /// Works as a document keeps them, each by the id it is cited by: with what it has from the work it is in, which
+    /// the document does not cite, and, where it was made one with another, as that other is. Those that are not here
+    /// are left out.
+    pub fn kept(&self, ids: &[String]) -> Vec<EntryView> {
+        let kept = ids.iter().filter_map(|id| Some((id, self.by_itself(self.resolve(id)?))));
+        kept.map(|(id, mut entry)| {
+            entry.id.clone_from(id);
+            entry.view()
+        })
+        .collect()
     }
 
     pub fn summaries(&self) -> Vec<Summary> {
@@ -2504,6 +2518,28 @@ mod tests {
         );
         lib.remove(&[b], false).unwrap();
         assert_eq!(said(&lib, &a, &["title", "date", "crossref"]), some(&["A", "1", ""]));
+    }
+
+    #[test]
+    fn a_document_keeps_a_work_with_what_it_has_from_its_book_by_the_id_it_cites_it_by() {
+        let (_tmp, mut lib) = library();
+        let add = |lib: &mut Library, bib: &str| lib.add(&draft(bib)).unwrap();
+        let chapter = add(&mut lib, "@incollection{foley2004, title={Epic as Genre}, crossref={fowler2004}}");
+        let twin = add(&mut lib, "@incollection{foley, title={Epic as genre}}");
+        lib.merge(&chapter.id, &twin.id, &Draft::from_entry(&chapter)).unwrap();
+        let book = add(&mut lib, "@collection{fowler2004, title={The Cambridge Companion to Homer}, date={2004}}");
+        let newer = "2999-01-01T00:00:00Z";
+        lib.change_added(&book.id, |book| book.modified = newer.into());
+        let kept = lib.kept(&[chapter.id.clone(), twin.id.clone(), "gone".into()]);
+        assert_eq!(kept.iter().map(|k| k.id.as_str()).collect::<Vec<_>>(), [&chapter.id, &twin.id]);
+        for of in &kept {
+            assert_eq!(of.fields.get("booktitle").map(String::as_str), Some("The Cambridge Companion to Homer"));
+            assert_eq!((of.summary.year.as_str(), of.fields.contains_key("crossref")), ("2004", false));
+            // It is as new as the book, so that it takes the place of a copy from before the book was changed.
+            assert_eq!(of.modified, newer);
+        }
+        // In the library the chapter still names the book.
+        assert_eq!(lib.get(&chapter.id).unwrap().get("crossref"), Some("fowler2004"));
     }
 
     #[test]

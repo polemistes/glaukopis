@@ -3,10 +3,10 @@ import type { Project } from '$lib/project/model/project.svelte';
 
 vi.mock('$lib/api/library', async (original) => ({
   ...(await original<typeof import('$lib/api/library')>()),
-  libraryGet: vi.fn(),
+  libraryKept: vi.fn(),
 }));
 
-const { libraryGet } = await import('$lib/api/library');
+const { libraryKept } = await import('$lib/api/library');
 const { keepReference } = await import('./base/references.svelte');
 const { toasts } = await import('$lib/ui/toast.svelte');
 
@@ -19,7 +19,7 @@ describe('a reference kept with the project that cites it', () => {
   });
 
   it('that the library has not is the project’s own already, and nothing is said', async () => {
-    vi.mocked(libraryGet).mockRejectedValueOnce({ kind: 'not-found', message: 'not found' });
+    vi.mocked(libraryKept).mockResolvedValueOnce([]);
     const p = project();
     await keepReference(p, 'r1');
     expect(p.putReference).not.toHaveBeenCalled();
@@ -28,7 +28,7 @@ describe('a reference kept with the project that cites it', () => {
 
   it('that could not be read from the library is said', async () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => {});
-    vi.mocked(libraryGet).mockRejectedValueOnce({ kind: 'io', message: 'database is locked' });
+    vi.mocked(libraryKept).mockRejectedValueOnce({ kind: 'io', message: 'database is locked' });
     await keepReference(project(), 'r1');
     expect(toasts.list).toHaveLength(1);
     expect(toasts.list[0].kind).toBe('error');

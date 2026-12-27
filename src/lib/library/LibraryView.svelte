@@ -180,8 +180,11 @@
     });
     if (answer === 'cancel') return;
     try {
+      await citing.keep([...ids]);
       await libraryRemove([...ids], answer === 'alternative');
       library.forget([...ids]);
+      // A chapter whose book was deleted has been given what it had from the book.
+      void library.reload();
       showing.selection = [];
       // The files that were theirs are unassigned now, or gone.
       if (files) void filesState.reload();

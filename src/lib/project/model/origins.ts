@@ -55,6 +55,12 @@ export const TYPE_HELD = 'type-held';
 export const STYLE_COPY = 'style-copy';
 
 /**
+ * Origin of the copy of a work that takes the place of an older one, since
+ * the reference was changed: saved, but not undone, as the copy of a style is.
+ */
+export const REFERENCE_COPY = 'reference-copy';
+
+/**
  * Origin of what a project says of the fonts it carries: saved, but not
  * undone, as the copy of a style is.
  */

@@ -1,10 +1,35 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { Kept, Summary } from '$lib/api/library';
 import { has, languages } from '$lib/i18n';
 import { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
-import { citationLabel, languageOf, locatorWord, setProject } from './references.svelte';
+import {
+  citationLabel,
+  holdReferences,
+  languageOf,
+  locatorWord,
+  setProject,
+} from './references.svelte';
+import { library } from '$lib/references/library.svelte';
 import { LOCATOR_LABELS } from '$lib/project/model/schema';
 import type { CiteItem } from '$lib/api/text';
+
+const libraryKept = vi.hoisted(() => vi.fn());
+vi.mock('$lib/api/library', async (original) => ({
+  ...(await original<typeof import('$lib/api/library')>()),
+  libraryKept,
+}));
+// What follows the library is followed, so with the browser's Svelte.
+vi.mock(
+  'svelte',
+  // @ts-expect-error: the browser's Svelte, as a file, has no types of its own.
+  () => import('../../../../node_modules/svelte/src/index-client.js'),
+);
+vi.mock(
+  'svelte/reactivity',
+  // @ts-expect-error: the same.
+  () => import('../../../../node_modules/svelte/src/reactivity/index-client.js'),
+);
 
 /**
  * A project with a tree under it, in a language, and references of its own:
@@ -102,5 +127,49 @@ describe('a citation in the text', () => {
     );
     languages.current = 'en';
     expect(citationLabel([{ id: 'gone' }], 'normal')).toBe('([reference not found])');
+  });
+});
+
+describe('the copy of a work that an open project keeps', () => {
+  it('is as the work is in the library, also where the work was changed after it was cited', async () => {
+    /** The works of the library, by the ids they are asked for by. */
+    const works: Record<string, { date: string; modified: string }> = {
+      nagy: { date: '1978', modified: '2026-02-01' },
+      hymn: { date: '600', modified: '2025-12-01' },
+    };
+    const kept = (id: string): Kept[] => {
+      const { date, modified } = works[id] ?? {};
+      const summary = { id, modified } as Summary;
+      return date
+        ? [{ id, modified, fields: { date }, names: {}, summary } as unknown as Kept]
+        : [];
+    };
+    libraryKept.mockImplementation(async (ids: string[]) => ids.flatMap(kept));
+    const listed = () => Object.keys(works).flatMap((id) => kept(id)[0].summary);
+    library.entries = listed();
+    library.loaded = true;
+
+    const p = new Project(null);
+    p.begin('Wrath');
+    const older = { type: 'book', names: {}, authors: '', year: '', title: '', container: '' };
+    for (const id of ['nagy', 'hymn', 'theirs'])
+      p.putReference({ ...older, id, key: id, modified: '2026-01-01', fields: { date: '1' } });
+    const dates = () => Object.fromEntries([...p.refs].map(([id, r]) => [id, r.fields.date]));
+    const stop = holdReferences(p);
+    // From when it is opened. What the library does not have, or has in an older form, stays as it is.
+    await vi.waitFor(() => expect(dates()).toEqual({ nagy: '1978', hymn: '1', theirs: '1' }));
+
+    // Changed while the project is open: then deleted, and the copy is as it was last.
+    works.nagy = { date: '1979', modified: '2026-03-01' };
+    library.entries = listed();
+    await vi.waitFor(() => expect(dates().nagy).toBe('1979'));
+    delete works.nagy;
+    library.entries = listed();
+    await vi.waitFor(() => expect(libraryKept).toHaveBeenCalledTimes(3));
+    expect(dates().nagy).toBe('1979');
+    expect(p.undoManager.canUndo()).toBe(false);
+    stop();
+    library.entries = [];
+    library.loaded = false;
   });
 });

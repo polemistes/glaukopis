@@ -4,11 +4,16 @@
  * that was last saved before it said so is read once, as the search through
  * everything reads projects, without its being opened.
  *
+ * Before a work is deleted, every one of them keeps it as it is then.
+ *
  * From the library, a project that cites a work is opened at its
  * references, with that work chosen and where it is cited shown.
  */
 
 import type { ProjectInfo } from '$lib/api/projects';
+import { keepNow } from '$lib/editor/base/references.svelte';
+import { citedIds } from '$lib/project/model/rewrite-refs';
+import { writeElsewhere } from '$lib/projects/elsewhere';
 import { everything } from '$lib/search/everything.svelte';
 import { projects } from '$lib/projects/projects.svelte';
 import { router } from '$lib/state/router.svelte';
@@ -22,10 +27,30 @@ class Citing {
     return projects.list.filter((p) => p.cited?.includes(reference));
   }
 
+  /** The projects that cite one or more of these references. */
+  #ofAny(references: string[]): ProjectInfo[] {
+    const asked = new Set(references);
+    return projects.list.filter((p) => p.cited?.some((id) => asked.has(id)));
+  }
+
   /** How many projects cite one or more of these references. */
   count(references: string[]): number {
-    const asked = new Set(references);
-    return projects.list.filter((p) => p.cited?.some((id) => asked.has(id))).length;
+    return this.#ofAny(references).length;
+  }
+
+  /**
+   * Has every project that cites one of these references keep it as it is now, before it is deleted: the copy that
+   * one which is not open has may be of an earlier day. Fails where one of them could not be written.
+   */
+  async keep(references: string[]): Promise<void> {
+    for (const { id } of this.#ofAny(references))
+      await writeElsewhere(id, (project) => {
+        const cited = citedIds(project);
+        return keepNow(
+          project,
+          references.filter((reference) => cited.has(reference)),
+        );
+      });
   }
 
   /** Reads the projects that did not say what they cite when they were last saved. */

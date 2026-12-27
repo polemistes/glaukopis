@@ -7,7 +7,7 @@
  */
 
 import * as Y from 'yjs';
-import { libraryGetMany } from '$lib/api/library';
+import { libraryKept } from '$lib/api/library';
 import {
   projectDescribe,
   projectFileRead,
@@ -120,10 +120,7 @@ export async function forOthers(project: Project, whence: boolean) {
  */
 export async function withLibraryRecords(project: Project) {
   const cited = [...citedIds(project)];
-  // An entry that was merged into another is found under the other's id: the
-  // project keeps its own record of it, which the library finds again.
-  const known = cited.length ? await libraryGetMany(cited) : [];
-  keepRecords(project, known.filter((r) => cited.includes(r.id)).map(recordOf));
+  if (cited.length) keepRecords(project, (await libraryKept(cited)).map(recordOf));
 }
 
 /**

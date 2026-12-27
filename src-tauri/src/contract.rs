@@ -365,7 +365,7 @@ fn what_is_sent_is_what_the_interface_declares() {
             crate::commands::projectfile::SettledWork {
                 from: "another".into(),
                 to: work.id.clone(),
-                reference: Some(full(&library, &work)),
+                reference: library.kept(std::slice::from_ref(&work.id)).pop(),
             },
             crate::commands::projectfile::SettledWork { from: "x".into(), to: "x".into(), reference: None },
         ],
@@ -1531,6 +1531,7 @@ fn what_is_sent_is_what_the_interface_declares() {
     };
     put("summary", "library.Summary", &work.summary());
     put("reference", "library.Reference", &full(&library, &work));
+    put("kept", "library.Kept[]", &library.kept(std::slice::from_ref(&work.id)));
     put("listing", "library.LibraryListing", &listing(&library));
     put("looked", "ocr.Looked", &looked);
     let tried = glaukopis_core::ocr::Tried {

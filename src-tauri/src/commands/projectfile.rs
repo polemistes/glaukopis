@@ -11,8 +11,8 @@ use tauri::{AppHandle, State};
 
 use glaukopis_core::onefile::Manifest;
 use glaukopis_core::projectfile::{self, Choice, Contents, Found, Record};
+use glaukopis_core::references::EntryView;
 
-use super::library::{EntryFull, full};
 use super::projects::{put_part, with_head};
 use crate::error::CommandResult;
 use crate::state::AppState;
@@ -92,8 +92,8 @@ pub fn project_file_references(state: State<'_, AppState>, records: Vec<Record>)
 pub struct SettledWork {
     pub from: String,
     pub to: String,
-    /// The library's entry the project is to cite, as it is now.
-    pub reference: Option<EntryFull>,
+    /// The library's entry the project is to cite, as the project keeps it.
+    pub reference: Option<EntryView>,
 }
 
 #[derive(Serialize)]
@@ -119,7 +119,7 @@ pub fn project_file_settle(
         .settled
         .into_iter()
         .map(|s| {
-            let reference = library.get(&s.to).map(|e| full(&library, e));
+            let reference = library.kept(std::slice::from_ref(&s.to)).pop();
             SettledWork { from: s.from, to: s.to, reference }
         })
         .collect();

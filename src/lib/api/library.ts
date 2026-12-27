@@ -177,6 +177,10 @@ export const libraryList = () => call<LibraryListing>('library_list');
 export const libraryRefresh = () => call<LibraryListing | null>('library_refresh');
 export const libraryGet = (id: string) => call<Reference>('library_get', { id });
 export const libraryGetMany = (ids: string[]) => call<Reference[]>('library_get_many', { ids });
+/** A work as a document keeps it, by the id it is cited by, with what it has from the work it is in. */
+export type Kept = Omit<Reference, 'files' | 'collections'>;
+/** Works as a document keeps them. Those that the library does not have are left out. */
+export const libraryKept = (ids: string[]) => call<Kept[]>('library_kept', { ids });
 export const libraryAdd = (draft: Draft) => call<Reference>('library_add', { draft });
 export const libraryUpdate = (id: string, draft: Draft) =>
   call<Reference>('library_update', { id, draft });

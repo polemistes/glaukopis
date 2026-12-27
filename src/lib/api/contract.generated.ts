@@ -117,6 +117,62 @@ export const reference: library.Reference = {
   "type": "book"
 };
 
+export const kept: library.Kept[] = [
+  {
+    "added": "2026-01-01T00:00:00Z",
+    "attachments": [
+      "attachments/e1/e16fa5d9b51928755db85b917f0297babaf22c7a47e97d9212adab56e61ba04e/Nagy 1979 - The Best of the Achaeans.pdf"
+    ],
+    "fields": {
+      "annotation": "Read again.",
+      "date": "1979",
+      "doi": "10.1/x",
+      "isbn": "9780801823886",
+      "keywords": "hero, epic",
+      "location": "Baltimore",
+      "publisher": "Johns Hopkins",
+      "subtitle": "Concepts of the Hero",
+      "title": "The Best of the Achaeans"
+    },
+    "id": "00000000-0000-4000-8000-000000000000",
+    "key": "nagy1979",
+    "modified": "2026-01-01T00:00:00Z",
+    "names": {
+      "author": [
+        {
+          "family": "Nagy",
+          "given": "Gregory"
+        }
+      ],
+      "editor": [
+        {
+          "family": "Else",
+          "given": "Some"
+        }
+      ]
+    },
+    "summary": {
+      "added": "2026-01-01T00:00:00Z",
+      "attachments": 1,
+      "authors": "Nagy",
+      "authorsSort": "nagy gregory",
+      "container": "",
+      "hasNote": true,
+      "id": "00000000-0000-4000-8000-000000000000",
+      "key": "nagy1979",
+      "modified": "2026-01-01T00:00:00Z",
+      "publisher": "Johns Hopkins",
+      "search": "gregory nagy some else the best of the achaeans concepts of the hero  johns hopkins baltimore hero epic 10 1 x 9780801823886 read again 1979 nagy1979",
+      "title": "The Best of the Achaeans: Concepts of the Hero",
+      "translators": "",
+      "type": "book",
+      "year": "1979",
+      "yearNumber": 1979
+    },
+    "type": "book"
+  }
+];
+
 export const listing: library.LibraryListing = {
   "collections": [
     {
@@ -6283,9 +6339,6 @@ export const settled: projects.FileSettlement = {
         "attachments": [
           "attachments/e1/e16fa5d9b51928755db85b917f0297babaf22c7a47e97d9212adab56e61ba04e/Nagy 1979 - The Best of the Achaeans.pdf"
         ],
-        "collections": [
-          "00000000-0000-4000-8000-000000000000"
-        ],
         "fields": {
           "annotation": "Read again.",
           "date": "1979",
@@ -6297,16 +6350,6 @@ export const settled: projects.FileSettlement = {
           "subtitle": "Concepts of the Hero",
           "title": "The Best of the Achaeans"
         },
-        "files": [
-          {
-            "exists": true,
-            "hash": "e16fa5d9b51928755db85b917f0297babaf22c7a47e97d9212adab56e61ba04e",
-            "kind": "pdf",
-            "name": "Nagy 1979 - The Best of the Achaeans.pdf",
-            "path": "attachments/e1/e16fa5d9b51928755db85b917f0297babaf22c7a47e97d9212adab56e61ba04e/Nagy 1979 - The Best of the Achaeans.pdf",
-            "size": 8
-          }
-        ],
         "id": "00000000-0000-4000-8000-000000000000",
         "key": "nagy1979",
         "modified": "2026-01-01T00:00:00Z",

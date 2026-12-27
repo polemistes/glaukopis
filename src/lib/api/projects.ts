@@ -3,7 +3,7 @@
 import { getCurrentWebviewWindow } from '@tauri-apps/api/webviewWindow';
 import { fromBase64 } from '$lib/util/base64';
 import { call, inTauri, withHead } from './backend';
-import type { Certainty, Person, Reason, Reference, SummaryLite } from './library';
+import type { Certainty, Kept, Person, Reason, SummaryLite } from './library';
 
 export interface MapInfo {
   id: string;
@@ -300,8 +300,8 @@ export interface SettledWork {
   from: string;
   /** The id it is cited by now. */
   to: string;
-  /** The library's entry, as it is now. */
-  reference: Reference | null;
+  /** The library's entry, as the project keeps it. */
+  reference: Kept | null;
 }
 
 export interface FileSettlement {

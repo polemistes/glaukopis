@@ -11,10 +11,9 @@
 
 import { open } from '@tauri-apps/plugin-dialog';
 import { DOCUMENT_ENDINGS, OTHER_ENDINGS } from '$lib/api/imported';
-import { libraryGetMany } from '$lib/api/library';
 import { PICTURE_ENDINGS } from '$lib/api/ocr';
 import type { ProjectInfo } from '$lib/api/projects';
-import { recordOf } from '$lib/editor/base/references.svelte';
+import { keepNow } from '$lib/editor/base/references.svelte';
 import { t } from '$lib/i18n';
 import type { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
@@ -89,9 +88,8 @@ export async function chooseDocument(): Promise<string | null> {
 
 /** The project keeps a copy of every reference it uses: here, of those a document cites. */
 export async function keepReferences(project: Project, ids: string[]) {
-  if (!ids.length) return;
   try {
-    for (const reference of await libraryGetMany(ids)) project.putReference(recordOf(reference));
+    await keepNow(project, ids);
   } catch (error) {
     // They are in the library all the same, and are kept when they are next cited.
     console.error(error);
