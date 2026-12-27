@@ -7836,6 +7836,12 @@ export const pageMaps: pages.PageMap[] = [
         ],
         "height": 500.0,
         "name": "text",
+        "panel": {
+          "inner": 48.0,
+          "outer": 24.0,
+          "width": 400.0,
+          "x": 0.0
+        },
         "path": "pages/text/boxes/text",
         "things": [
           {

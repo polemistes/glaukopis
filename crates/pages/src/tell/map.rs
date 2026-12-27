@@ -182,6 +182,9 @@ pub struct MapBox {
     /// Its columns, where it has more than one: where each begins on the page, and how wide it is.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub columns: Vec<(f64, f64)>,
+    /// The panel of a folded page that it stands in, which its place is said from as from a page of its own.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub panel: Option<MapPanel>,
     pub x: f64,
     pub y: f64,
     pub width: f64,
@@ -202,6 +205,16 @@ pub struct MapBox {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub shape: Option<Shape>,
     pub things: Vec<MapThing>,
+}
+
+/// A panel of a folded page: where it begins from the left edge of that, how wide it is, and its margins at the side of
+/// the spine and at the other.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+pub struct MapPanel {
+    pub x: f64,
+    pub width: f64,
+    pub inner: f64,
+    pub outer: f64,
 }
 
 /// How wide the margins of a page are, the inner being that at the spine.
@@ -466,7 +479,9 @@ fn alone(book: &Book, n: usize) -> PageMap {
         let columns = columns.unwrap_or_default();
         let order = there.map_or(0.0, |there| there.order);
         let adds = !drawn && there.is_some_and(BoxDesign::adds);
-        MapBox { said, path, by_line, drawn, adds, columns, order, ..of_box(&book.flow, of, running) }
+        let panel = there.and_then(|there| there.panel_on(&shape, left));
+        let panel = panel.map(|of| of.map(near)).map(|[x, width, inner, outer]| MapPanel { x, width, inner, outer });
+        MapBox { said, path, by_line, drawn, adds, columns, panel, order, ..of_box(&book.flow, of, running) }
     };
     let [inner, outer, top, foot] = page.margins.map(near);
     let said = ["width", "height", "inner", "outer", "top", "foot"];
@@ -989,6 +1004,7 @@ fn of_box(flow: &Flow, of: &PageBox, running: &Running) -> MapBox {
         adds: false,
         waits: of.waits,
         columns: Vec::new(),
+        panel: None,
         x: near(x),
         y: near(y),
         width: near(width),

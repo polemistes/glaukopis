@@ -173,19 +173,23 @@ export function dragged(
   };
 }
 
+/** The page that a box stands on, as its place is said from it; and the panel of it, where the box stands in one. */
+type On = Pick<PageMap, 'left' | 'margins'> & Pick<MapBox, 'panel'>;
+
 /** What a box's place is told from: its margins, or the edges of the page where it says so or there are none. */
 function frameOf(
-  map: Pick<PageMap, 'margins'>,
+  { margins, panel }: On,
   from: unknown,
 ): { margins: Record<Margin, number>; page: boolean } {
-  const page = from === 'page' || !map.margins;
-  const none = { inner: 0, outer: 0, top: 0, foot: 0 };
-  return { margins: page ? none : map.margins!, page };
+  const page = from === 'page' || !margins;
+  if (page) return { margins: { inner: 0, outer: 0, top: 0, foot: 0 }, page };
+  const { inner, outer } = panel ?? margins;
+  return { margins: { ...margins, inner, outer }, page };
 }
 
 /** How far each side of a box is from the margin it is told from, inwards; below nought where it is past that. */
 export function sidesOf(
-  map: Pick<PageMap, 'left' | 'margins'>,
+  map: On,
   page: { width: number; height: number },
   { x, y, width, height }: Rect,
   from?: unknown,
@@ -193,8 +197,10 @@ export function sidesOf(
   const { margins } = frameOf(map, from);
   // The inner margin is at the spine: at the right of a page that stands at the left of it.
   const [atLeft, atRight] = map.left ? ['outer', 'inner'] : ['inner', 'outer'];
-  const left = x - margins[atLeft as Margin];
-  const right = page.width - margins[atRight as Margin] - (x + width);
+  // What stands in a panel is placed from that as from a page.
+  const { x: begins, width: wide } = map.panel ?? { x: 0, width: page.width };
+  const left = x - begins - margins[atLeft as Margin];
+  const right = begins + wide - margins[atRight as Margin] - (x + width);
   return {
     [atLeft]: left,
     [atRight]: right,
@@ -219,7 +225,7 @@ const alike = (a: number, b: number) => Math.abs(a - b) < 0.02;
  * one that goes on to the foot of the page (`fills`), as the box of the main text does.
  */
 export function placeOf(
-  map: Pick<PageMap, 'left' | 'margins'>,
+  map: On,
   page: { width: number; height: number },
   rect: Rect,
   said: Readonly<Record<string, unknown>>,

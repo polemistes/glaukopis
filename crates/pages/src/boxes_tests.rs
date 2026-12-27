@@ -420,6 +420,10 @@ fn a_folded_page_has_its_text_in_its_panels_and_is_told_where_it_is_folded() {
     let book = book(&doc, &d);
     let told = crate::tell::told::told(&book, &[]);
     assert_eq!(told.pages[0].folds, vec![200.0, 400.0]);
+    // A box in one of them is told of with that, which its place is said from.
+    let panels = map::map(&book, 0).boxes.iter().map(|of| of.panel).collect::<Vec<_>>();
+    let panel = |x: f64, inner: f64, outer: f64| Some(map::MapPanel { x, width: 200.0, inner, outer });
+    assert_eq!(panels, [panel(0.0, 20.0, 10.0), panel(200.0, 10.0, 10.0), panel(400.0, 10.0, 20.0)]);
     // Folded elsewhere, with nothing else of it another, it is another page.
     let across = |panels: Value| {
         let d = folded(panels, json!({}));

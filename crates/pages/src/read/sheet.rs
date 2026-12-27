@@ -707,6 +707,16 @@ impl BoxDesign {
         Rect { x: x - height / 2.0, y: y - width / 2.0, width: height, height: width }
     }
 
+    /// The panel of its page that it stands in, where it stands in one: from the left edge of the page, how wide it is,
+    /// and the margins there at the side of the spine and at the other.
+    pub(crate) fn panel_on(&self, page: &PageDesign, left: bool) -> Option<[f64; 4]> {
+        let left = left && self.on_facing != OnFacing::Same;
+        let panel = page.panel(self.panel, left)?;
+        let (at_left, at_right) = page.margins_across(left, Some(panel));
+        let [inner, outer] = if left { [at_right, at_left] } else { [at_left, at_right] };
+        Some([panel.0, panel.1, inner, outer])
+    }
+
     /// Whether pages at that side of the spine have it.
     fn is_at(&self, left: bool) -> bool {
         match self.on_facing {

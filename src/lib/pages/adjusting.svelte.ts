@@ -536,7 +536,8 @@ export class Adjusting {
     const rect = { x, y, width, height };
     const said = now.drawn?.said ?? now.told?.look ?? {};
     const room = roomOf(rect, was, isHigh(said));
-    return { turn, ...placeOf(now.map, now.page, roomOf(rect, turn, true), said, room) };
+    const on = { ...now.map, panel: box.panel };
+    return { turn, ...placeOf(on, now.page, roomOf(rect, turn, true), said, room) };
   }
   /** Turns the box that is taken so. Whether it was such. */
   #turnOver(dial: Dial, to: unknown): boolean {

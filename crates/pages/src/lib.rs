@@ -171,6 +171,9 @@ pub use tell::map::Margins;
 /// A box in the map of a page.
 pub use tell::map::MapBox;
 
+/// The panel of a folded page that a box stands in.
+pub use tell::map::MapPanel;
+
 /// A box that shows nothing.
 pub use tell::map::EmptyBox;
 

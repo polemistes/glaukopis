@@ -119,6 +119,10 @@ describe('where a box is then said to stand', () => {
     expect(sidesOf({ ...right, left: true }, page, rect)).toMatchObject({ outer: 60, inner: 130 });
     // From the edges of the page where it says so.
     expect(sidesOf(right, page, rect, 'page')).toMatchObject({ inner: 100, top: 200 });
+    // In a panel of a folded page it is told from that, as from a page of its own.
+    const folded = { ...right, panel: { x: 80, width: 200, inner: 10, outer: 15 } };
+    expect(sidesOf(folded, page, rect)).toEqual({ inner: 10, outer: 45, top: 140, foot: 250 });
+    expect(sidesOf(folded, page, rect, 'page')).toMatchObject({ inner: 20, outer: 60 });
   });
 
   const was = { x: 80, y: 180, width: 120, height: 80 };

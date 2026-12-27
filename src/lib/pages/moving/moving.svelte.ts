@@ -407,7 +407,8 @@ export class Moving {
     said: Readonly<Record<string, unknown>>,
   ) {
     const room = (of: Rect) => roomOf(of, turn, isHigh(said));
-    const place = placeOf(map, size, room(to), said, room(rect), box.carries === 'text');
+    const on = { ...map, panel: box.panel };
+    const place = placeOf(on, size, room(to), said, room(rect), box.carries === 'text');
     // An image that was placed is as high as it comes to at its width, until it is given another form.
     const isForm = Math.abs(to.height / rect.height - to.width / rect.width) < 0.005;
     if (box.carries === 'figure' && typeof said.height !== 'number' && isForm) delete place.height;

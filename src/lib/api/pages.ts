@@ -736,6 +736,11 @@ export interface MapBox {
   waits?: 'image' | 'element';
   /** Its columns, where it has more than one: where each begins on the page, and how wide it is. */
   columns?: [x: number, width: number][];
+  /**
+   * The panel of a folded page that it stands in, which its place is said from as from a page of its own: where it
+   * begins from the left edge of the page, how wide it is, and its margins, the inner being that at the spine.
+   */
+  panel?: { x: number; width: number; inner: number; outer: number };
   x: number;
   y: number;
   width: number;

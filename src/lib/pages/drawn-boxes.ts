@@ -421,7 +421,7 @@ export const pathFor = (path: string, design = 'text') =>
 // ---- carried to another page ----
 
 /** What says where a box stands and how large it is, which a page that it is carried to says anew. */
-const PLACE = ['from', 'inner', 'outer', 'top', 'foot', 'width', 'height'] as const;
+const PLACE = ['from', 'panel', 'inner', 'outer', 'top', 'foot', 'width', 'height'] as const;
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   !!value && typeof value === 'object' && !Array.isArray(value);
