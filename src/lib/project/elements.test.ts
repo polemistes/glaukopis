@@ -438,6 +438,41 @@ describe('an element typeset from', () => {
     expect([a, b, boxes].map((id) => p.node(id)!.excluded)).toEqual([false, false, true]);
   });
 
+  it('has its status, its heading, whether it is printed and what it is a clone of each as a step of undo of its own', () => {
+    const { p, a, b, c } = project();
+    p.checkpoint();
+    const choose = (id: string, ...path: string[]) => {
+      let items = elementMenu(p, [id], {}) as { label?: string; items?: never[] }[];
+      for (const label of path) {
+        const item = items.find((i) => i.label === label) as unknown as {
+          items?: never[];
+          action?: () => void;
+        };
+        if (item.items) items = item.items;
+        else item.action!();
+      }
+    };
+    const said = () =>
+      [p.node(a)!, p.node(b)!].map((n) => [n.status, n.printed, n.excluded].join(' '));
+    const before = said();
+    choose(a, 'Status', 'Draft');
+    choose(b, 'Status', 'Done');
+    choose(b, 'Name as a heading', 'Not printed');
+    choose(b, 'Not printed');
+    p.checkpoint();
+    p.setInclude(c, a);
+    choose(c, 'Clone of “A”', 'No longer a clone');
+    p.undo();
+    expect(p.node(c)!.include).toBe(a);
+    p.undo();
+    p.undo();
+    p.undo();
+    expect(said()).toEqual(['draft  false', 'done  false']);
+    p.undo();
+    p.undo();
+    expect(said()).toEqual(before);
+  });
+
   it('is set as what the document it stands in has, and not as what its own type has', () => {
     const { p, a, b } = project();
     const type = (levels: string[]) => ({

@@ -154,6 +154,27 @@ describe('the keys of the diagram', () => {
     expect(calls).toEqual([]);
   });
 
+  it('fold, associate and take an association away each as a step of undo of its own, however fast the keys come', () => {
+    const { p, d, ids, folded } = diagram(({ a }) => [a]);
+    p.checkpoint();
+    pressed(key('Tab'), d);
+    d.select([ids.b]);
+    pressed(key('Tab'), d);
+    expect(folded()).toEqual(['a', 'b']);
+    p.undo();
+    expect(folded()).toEqual(['a']);
+
+    d.linkFrom = ids.c;
+    pressed(key('Enter'), d);
+    d.selectedLink = p.links[0].id;
+    pressed(key('Delete'), d);
+    expect(p.links).toEqual([]);
+    p.undo();
+    expect(p.links).toHaveLength(1);
+    p.undo();
+    expect([p.links, folded()]).toEqual([[], ['a']]);
+  });
+
   it('fold everything at the first level with Shift+Tab, and unfold all where anything is folded', () => {
     const { p, d, ids, calls, folded } = diagram();
     expect(pressed(key('Tab', { shiftKey: true }), d)).toBe(true);

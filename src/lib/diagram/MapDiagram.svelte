@@ -35,7 +35,7 @@
     pasteElements,
     pastesUnderItself,
   } from '$lib/project/clipboard.svelte';
-  import { elementMenu, setAsItems, type ElementActions } from '$lib/project/elements';
+  import { asOneStep, elementMenu, setAsItems, type ElementActions } from '$lib/project/elements';
   import type { ElementsPayload } from '$lib/projects/elements-of';
   import { carryAcross } from '$lib/projects/elsewhere';
   import { notify, notifyError, notifyOk } from '$lib/ui/toast.svelte';
@@ -425,7 +425,8 @@
     clearTimeout(hoverTimer);
 
     if (linkFrom) {
-      if (linkFrom !== id) project.addLink(linkFrom, id);
+      const from = linkFrom;
+      if (from !== id) asOneStep(project, () => project.addLink(from, id));
       linkFrom = null;
       return;
     }
@@ -1387,7 +1388,10 @@
             onrenamed={finishRename}
             typedAhead={renaming === id ? takeTyped : undefined}
             domId={domPrefix + id}
-            ontoggle={(nodeId) => project.setCollapsed(nodeId, !project.node(nodeId)?.collapsed)}
+            ontoggle={(nodeId) =>
+              asOneStep(project, () =>
+                project.setCollapsed(nodeId, !project.node(nodeId)?.collapsed),
+              )}
             onlinkstart={linkStart}
             {onenter}
             {onleave}

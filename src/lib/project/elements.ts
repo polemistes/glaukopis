@@ -101,6 +101,13 @@ export interface ElementActions {
   joinOrder?: (ids: string[]) => string[];
 }
 
+/** Makes a change that is a step of undo of its own, however soon after another it is made. */
+export function asOneStep(project: Project, change: () => void) {
+  project.checkpoint();
+  change();
+  project.checkpoint();
+}
+
 /** Whether these are joined: two or more elements that all can be. */
 export const canJoinElements = (project: Project, ids: readonly string[]): boolean =>
   ids.length > 1 && ids.every((id) => project.canBeJoined(id));
@@ -624,7 +631,7 @@ export function elementMenu(
       },
       at: project.node(id)?.include ?? inView,
     });
-    if (target) project.setInclude(id, target);
+    if (target) asOneStep(project, () => project.setInclude(id, target));
   };
 
   const items: MenuItem[] = [];
@@ -758,13 +765,13 @@ export function elementMenu(
         ...STATUSES.map((status): MenuItem => ({
           label: t(`status-${status}`),
           checked: said === status,
-          action: () => project.setStatus(ids, status),
+          action: () => asOneStep(project, () => project.setStatus(ids, status)),
         })),
         { kind: 'separator' },
         {
           label: t('status-none'),
           checked: said === null,
-          action: () => project.setStatus(ids, null),
+          action: () => asOneStep(project, () => project.setStatus(ids, null)),
         },
       ],
     },
@@ -786,18 +793,18 @@ export function elementMenu(
         {
           label: t('project-printed-usual'),
           checked: printed === null,
-          action: () => project.setPrinted(ids, null),
+          action: () => asOneStep(project, () => project.setPrinted(ids, null)),
         },
         { kind: 'separator' },
         {
           label: t('project-printed-yes'),
           checked: printed === true,
-          action: () => project.setPrinted(ids, true),
+          action: () => asOneStep(project, () => project.setPrinted(ids, true)),
         },
         {
           label: t('project-printed-no'),
           checked: printed === false,
-          action: () => project.setPrinted(ids, false),
+          action: () => asOneStep(project, () => project.setPrinted(ids, false)),
         },
       ],
     });
@@ -838,7 +845,9 @@ export function elementMenu(
       checked: allOut,
       disabled: !texts.length,
       action: () =>
-        project.transact(() => texts.forEach((n) => project.setExcluded(n.id, !allOut))),
+        asOneStep(project, () =>
+          project.transact(() => texts.forEach((n) => project.setExcluded(n.id, !allOut))),
+        ),
     });
     if (one?.include) {
       const original = one.include;
@@ -854,7 +863,10 @@ export function elementMenu(
           },
           { label: t('project-clone-go'), action: () => goToOriginal(original) },
           { kind: 'separator' },
-          { label: t('project-clone-none'), action: () => project.setInclude(one.id, null) },
+          {
+            label: t('project-clone-none'),
+            action: () => asOneStep(project, () => project.setInclude(one.id, null)),
+          },
         ],
       });
     } else if (one) {

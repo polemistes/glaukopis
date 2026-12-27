@@ -9,7 +9,7 @@
  * yet be written in is the diagram's.
  */
 
-import { canJoinElements, joinChosen } from '$lib/project/elements';
+import { asOneStep, canJoinElements, joinChosen } from '$lib/project/elements';
 import { openMenu, type MenuItem } from '$lib/ui/menu.svelte';
 import { indent, outdent, removeElements, shift, type ElementActions } from '$lib/project/elements';
 import type { Project } from '$lib/project/model/project.svelte';
@@ -164,13 +164,14 @@ export function pressed(event: KeyboardEvent, d: Diagram): boolean {
       if (event.altKey) return false;
       if (event.shiftKey) d.foldAll();
       else if (one && (tree.children.get(one)?.length ?? 0)) {
-        project.setCollapsed(one, !project.node(one)?.collapsed);
+        asOneStep(project, () => project.setCollapsed(one, !project.node(one)?.collapsed));
       }
       break;
     case 'Enter':
       // An association that was begun ends at the element that is selected.
       if (d.linkFrom && one) {
-        if (d.linkFrom !== one) project.addLink(d.linkFrom, one);
+        const from = d.linkFrom;
+        if (from !== one) asOneStep(project, () => project.addLink(from, one));
         d.linkFrom = null;
       } else if (one) d.open(one);
       else if (!selection.length) d.select([tree.root]);
@@ -181,7 +182,8 @@ export function pressed(event: KeyboardEvent, d: Diagram): boolean {
     case 'Delete':
     case 'Backspace':
       if (d.selectedLink) {
-        project.removeLink(d.selectedLink);
+        const link = d.selectedLink;
+        asOneStep(project, () => project.removeLink(link));
         d.selectedLink = null;
       } else if (selection.length) {
         const parent = one ? (tree.parent.get(one) ?? null) : null;
