@@ -375,7 +375,8 @@
       "elsewhere.ts",
       "portable.ts",
       "projects.svelte.ts",
-      "surfaces.svelte.ts"
+      "surfaces.svelte.ts",
+      "undo-said.ts"
     ],
     "document": [
       "adding-parts.ts",

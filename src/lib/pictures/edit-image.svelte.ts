@@ -20,7 +20,7 @@
 import type { Edit, FileView } from '$lib/api/files';
 import { t } from '$lib/i18n';
 import { router, type Route } from '$lib/state/router.svelte';
-import { toasts } from '$lib/ui/toast.svelte';
+import { sayDone } from '$lib/projects/undo-said';
 import { fileEnding } from '$lib/util/file-name';
 import { showFile } from '$lib/sides/show';
 import { editAll, imagesOfStackOf } from './edit-all.svelte';
@@ -55,11 +55,7 @@ export async function putKept(project: Project, id: string, made: FileView): Pro
     { words: false },
   );
   project.checkpoint();
-  toasts.show({
-    kind: 'ok',
-    message: t('notebook-image-edited'),
-    action: { label: t('common-undo'), run: () => project.undo() },
-  });
+  sayDone(project, { kind: 'ok', message: t('notebook-image-edited') });
   return true;
 }
 
@@ -76,11 +72,7 @@ export async function putSplit(
   if (project.closed) return null;
   const made = replaceByHalves(project, id, halves);
   if (!made) return null;
-  toasts.show({
-    kind: 'ok',
-    message: t('notebook-image-split'),
-    action: { label: t('common-undo'), run: () => project.undo() },
-  });
+  sayDone(project, { kind: 'ok', message: t('notebook-image-split') });
   return made;
 }
 
@@ -88,11 +80,10 @@ export async function putSplit(
 export async function putForAll(project: Project, id: string, edit: Edit): Promise<boolean> {
   const done = await editAll.run(project, id, edit);
   if (!done) return false;
-  toasts.show({
+  sayDone(project, {
     kind: 'ok',
     message: t('notebook-edit-all-done', { count: done.edited }),
     detail: done.left ? t('notebook-edit-all-left', { count: done.left }) : undefined,
-    action: { label: t('common-undo'), run: () => project.undo() },
   });
   return true;
 }

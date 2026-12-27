@@ -59,6 +59,7 @@ import {
   removeCarried,
   type Elsewhere,
 } from '$lib/projects/elsewhere';
+import { sayDone } from '$lib/projects/undo-said';
 import { router } from '$lib/state/router.svelte';
 import type { ProjectInfo } from '$lib/api/projects';
 import { makePortable, portable } from '$lib/projects/portable';
@@ -126,11 +127,7 @@ export function joinChosen(project: Project, ids: string[], actions: ElementActi
   const kept = project.joinElements(order);
   if (!kept) return;
   actions.select?.([kept]);
-  toasts.show({
-    kind: 'ok',
-    message: t('project-joined', { count: order.length }),
-    action: { label: t('common-undo'), run: () => project.undo() },
-  });
+  sayDone(project, { kind: 'ok', message: t('project-joined', { count: order.length }) });
 }
 
 /**
@@ -285,17 +282,11 @@ function remove(project: Project, tree: Tree, tops: string[], keeping: boolean):
     : project.remove(tops);
   project.checkpoint();
   if (gone > 1 || under > 0 || hadText) {
-    toasts.show(
-      {
-        kind: 'info',
-        message:
-          tops.length === 1
-            ? t('project-deleted', { name: truncate(name, 40), under })
-            : t('project-deleted-many', { count: gone }),
-        action: { label: t('common-undo'), run: () => project.undo() },
-      },
-      7000,
-    );
+    const message =
+      tops.length === 1
+        ? t('project-deleted', { name: truncate(name, 40), under })
+        : t('project-deleted-many', { count: gone });
+    sayDone(project, { kind: 'info', message }, 7000);
   }
   return gone;
 }

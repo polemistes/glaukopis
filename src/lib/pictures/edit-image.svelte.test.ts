@@ -19,7 +19,10 @@ const said = vi.hoisted(() => ({
   }[],
 }));
 vi.mock('$lib/ui/toast.svelte', () => ({
-  toasts: { show: (toast: (typeof said.shown)[number]) => said.shown.push(toast) },
+  toasts: {
+    show: (toast: (typeof said.shown)[number]) => said.shown.push(toast),
+    dismiss: () => {},
+  },
 }));
 const opened = vi.hoisted(() => ({ notebook: null as unknown }));
 vi.mock('$lib/notebook/tree/open.svelte', () => ({

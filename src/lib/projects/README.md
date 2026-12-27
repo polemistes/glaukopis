@@ -8,6 +8,7 @@
 | `portable.ts` | Elements in the form in which they go from one project to another |
 | `way-back.ts` | What a move took out of a project, given back to it under the same ids whatever became of its own undo |
 | `elements-of.ts` | What elements are dragged as |
+| `undo-said.ts` | What was just done, said in a message with *Undo*, which goes once that is not the last step any more |
 
 ## What must be kept
 

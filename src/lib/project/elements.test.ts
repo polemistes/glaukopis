@@ -411,6 +411,22 @@ describe('an element deleted from its menu', () => {
     ]);
   });
 
+  it('is said with Undo, which takes back that and not what was done before it', () => {
+    const { p, a, b } = project();
+    p.addChild(a, { title: 'Under A' });
+    p.checkpoint();
+    p.setTitle(b, 'Changed');
+    p.checkpoint();
+    removeElements(p, [a]);
+    const { message, action } = toasts.list.at(-1)!;
+    expect(message).toContain('A');
+    // It is undone by the key, and Undo in the message pressed as well.
+    p.undo();
+    action!.run();
+    expect([!!p.node(a), p.node(b)!.title]).toEqual([true, 'Changed']);
+    expect(toasts.list.some((one) => one.message === message)).toBe(false);
+  });
+
   it('leaves its text at the end of what stands before it', () => {
     const { p, a } = project();
     const words = p.addChild(PROJECT, { title: 'Words', body: 'Sing, goddess.', index: 1 })!;
