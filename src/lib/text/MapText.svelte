@@ -1204,7 +1204,8 @@
     // Text selected where the menu is opened is what a comment is on: taken now, before the menu takes the focus.
     const passage = view && view.hasFocus() ? selectedPassage(view) : null;
     const comment = (element: string) => commentsUi.begin(element, element === id ? passage : null);
-    const base = elementMenu(project, [id], { ...actions, comment }, anchor, 'text').filter(
+    const where = inParagraph ? 'paragraph' : 'text';
+    const base = elementMenu(project, [id], { ...actions, comment }, anchor, where).filter(
       (item) =>
         !('label' in item) ||
         (item.label !== t('project-write-text') && item.label !== t('common-rename')),
@@ -1294,7 +1295,8 @@
         folds.push({
           label: folded ? t('text-unfold') : t('text-fold-this'),
           icon: folded ? UnfoldVertical : FoldVertical,
-          shortcut: keysFor('tree-fold'),
+          // In a paragraph the key sets that in.
+          shortcut: inParagraph ? undefined : keysFor('tree-fold'),
           action: () => fold(id),
         });
       }

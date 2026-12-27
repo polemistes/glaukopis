@@ -36,6 +36,29 @@ function project() {
   return { p, a, b, c, names };
 }
 
+describe('the keys in the menu of an element', () => {
+  /** The items that have a key, of those whose key is another thing among words. */
+  const keyed = (where: 'diagram' | 'text' | 'paragraph') => {
+    const p = new Project(null);
+    p.begin('Book');
+    const id = p.addChild(PROJECT, { title: 'One' })!;
+    const nothing = () => {};
+    const actions = { copy: nothing, cut: nothing, paste: nothing };
+    return elementMenu(p, [id], actions, null, where).flatMap((item) =>
+      'shortcut' in item && item.shortcut ? [item.label] : [],
+    );
+  };
+
+  it('are those that do so where the menu is opened', () => {
+    const words = ['Cut', 'Copy', 'Paste under it', 'Delete'];
+    const adding = ['Add child element', 'Add sibling element'];
+    expect(keyed('diagram')).toEqual(expect.arrayContaining([...adding, ...words]));
+    expect(keyed('text')).toEqual(expect.arrayContaining(adding));
+    expect(keyed('text').filter((label) => words.includes(label))).toEqual([]);
+    expect(keyed('paragraph').filter((label) => [...adding, ...words].includes(label))).toEqual([]);
+  });
+});
+
 describe('joining elements', () => {
   it('is offered where all of them can be: not with one that has elements under it, nor with a clone', () => {
     const { p, a, b, c } = project();

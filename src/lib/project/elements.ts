@@ -497,9 +497,13 @@ export function elementMenu(
   ids: string[],
   actions: ElementActions,
   anchor: HTMLElement | null = null,
-  /** Where the menu is opened, for the keys it shows beside adding: the diagram's, or the text's. */
-  where: 'diagram' | 'text' = 'diagram',
+  /**
+   * Where the menu is opened, for the keys that it shows: in the text the keys that cut, copy, paste and delete do so
+   * with words, and in a paragraph of it the keys that add an element make the paragraph one.
+   */
+  where: 'diagram' | 'text' | 'paragraph' = 'diagram',
 ): MenuItem[] {
+  const keyed = where === 'diagram';
   const first = project.node(ids[0]);
   if (!first) return [];
   const tree = project.tree();
@@ -642,7 +646,7 @@ export function elementMenu(
       {
         label: t('project-add-child'),
         icon: CornerDownRight,
-        shortcut: keysFor('tree-new-under'),
+        shortcut: where === 'paragraph' ? undefined : keysFor('tree-new-under'),
         disabled: clone,
         action: () => add('under'),
       },
@@ -653,7 +657,7 @@ export function elementMenu(
             {
               label: t('project-add-sibling'),
               icon: Plus,
-              shortcut: keysFor('tree-new'),
+              shortcut: where === 'paragraph' ? undefined : keysFor('tree-new'),
               action: () => add('after'),
             },
           ]),
@@ -868,8 +872,6 @@ export function elementMenu(
   // Cut, copy and paste: for every element, the project itself too, which
   // cannot be cut or copied but has what is pasted put under it.
   if (actions.copy && actions.paste) {
-    // In the text, the keys cut, copy and paste the text.
-    const keyed = where !== 'text';
     if (movable.length && actions.cut)
       items.push({
         label: t('project-cut'),
@@ -951,8 +953,7 @@ export function elementMenu(
       label: withChildren ? t('project-delete-with') : t('common-delete'),
       icon: Trash2,
       danger: true,
-      // In the text the key takes away a letter.
-      shortcut: where === 'text' ? undefined : keysFor('tree-delete'),
+      shortcut: keyed ? keysFor('tree-delete') : undefined,
       action: () => removeElements(project, ids),
     });
   }
