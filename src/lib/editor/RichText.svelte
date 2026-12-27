@@ -128,6 +128,8 @@
     oncite?: (id: string) => void;
     /** Shows a place in the text on the pages, where its document can be seen so. */
     onpage?: (spot: Omit<Spot, 'element'>) => void;
+    /** Goes to something in the text of an element, where that can be gone to: see `goTo` of `EditorHooks`. */
+    ongo?: (element: string, id: string) => void;
     onfocus?: (view: EditorView) => void;
     onblur?: (view: EditorView) => void;
     /** Called once `autofocus` has put the cursor in the editor. */
@@ -154,6 +156,7 @@
     editable = true,
     onaction,
     onpage,
+    ongo,
     oncite,
     onfocus,
     onblur,
@@ -597,6 +600,9 @@
       get showOnPage() {
         const show = untrack(() => onpage);
         return show && ((v: EditorView, pos: number) => show(spotAt(v.state.doc, pos, kind)));
+      },
+      get goTo() {
+        return untrack(() => ongo);
       },
       isElsewhere: (id: string) => untrack(() => !!owner && !!holder.isElsewhere?.(owner, id)),
       element: untrack(() => element),

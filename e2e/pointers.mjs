@@ -189,6 +189,16 @@ try {
   await until('the number alone', async () => (await pointers())[0] === '2');
   check('by the number alone', true);
 
+  // What they point to is gone to also where it is folded away.
+  await app.click(`${section('The word')} .gutter .fold`);
+  await app.waitGone(`${section('The word')} figure`, 5000);
+  await app.exec(`document.querySelector('.text-view .ProseMirror .crossref').click()`);
+  await app.waitFor('.menu');
+  await sleep(150);
+  await app.clickText('.menu [role="menuitem"], .menu button', 'Go to what it refers to');
+  await app.waitFor(`${section('The word')} figure`, 5000);
+  check('what they point to is unfolded where it is gone to', true);
+
   // ---- where the text is shown and not written ----
   await app.press('Escape');
   await app.keys(['Control', 'd']);

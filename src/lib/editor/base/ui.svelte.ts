@@ -326,6 +326,11 @@ export interface EditorHooks {
   passageKinds?: () => { id: string; name?: string; basedOn: string }[];
   /** Shows on the pages what stands at a place in the text, where the document can be seen so. */
   showOnPage?: (view: EditorView, pos: number) => void;
+  /**
+   * Goes to something by its id, in the text of an element: what a cross-reference refers to, also where that is folded
+   * away or not in view. Not there where the text stands by itself, as in a box of the diagram.
+   */
+  goTo?: (element: string, id: string) => void;
   /** Asks how the lines are numbered from the paragraph the cursor is in, in *Line numbering from here*. */
   askNumbering?: (view: EditorView) => void;
   /** Asks what is said of the line the cursor is in, in *Numbering of this line*. */

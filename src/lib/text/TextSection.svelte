@@ -119,6 +119,8 @@
     onkeep: (ref: string) => void;
     /** Shows a place in its text on the pages. */
     onpage?: (spot: Spot) => void;
+    /** Goes to what a cross-reference refers to, by its id, in the text of an element. */
+    onreferred?: (element: string, id: string) => void;
     /** Goes to the name of another element. */
     ongo: (element: string) => void;
     /** Enters the element a clone stands for. */
@@ -160,6 +162,7 @@
     onpick,
     onkeep,
     onpage,
+    onreferred,
     ongo,
     onenter,
     still = (change) => change(),
@@ -527,6 +530,7 @@
             autofocus={focus?.part === 'body' ? focus.at : null}
             onaction={(a, v) => onaction(node.id, 'body', a, v)}
             onpage={onpage && ((spot) => onpage({ element: node.id, ...spot }))}
+            ongo={onreferred}
             onfocus={() => {
               intoText();
               onfocused(node.id, 'body');

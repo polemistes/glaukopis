@@ -120,6 +120,8 @@
     onrename?: () => void;
     /** Shows a place of the text on its page. */
     onpage?: (spot: Spot) => void;
+    /** Shows an element that is not in view, as the one that something refers to. */
+    onelsewhere?: (id: string) => void;
     /** Whether the pane of the text has the focus: only there is the cursor put in an empty text when it is shown. */
     focused?: boolean;
     /** An element to bring into view when the map appears. */
@@ -156,6 +158,7 @@
     onenter,
     onrename,
     onpage,
+    onelsewhere,
     focused = true,
     reveal = null,
     folding,
@@ -328,6 +331,22 @@
     heldUntil = performance.now() + 400;
     toTop(scroller?.querySelector(`[data-section="${id}"]`));
     atTop = id;
+  }
+
+  /** From a cross-reference: what it refers to, unfolded where it was folded away. */
+  async function toReferred(element: string, id: string) {
+    if (!tree.depth.has(element)) return onelsewhere?.(element);
+    let opened = folding.reveal(tree, element);
+    // A name is seen also where what is under it is not.
+    if (id !== element && folding.has(element)) {
+      folding.open(element);
+      opened = true;
+    }
+    if (opened) await tick();
+    const by = (what: string, of: string) =>
+      scroller?.querySelector(`[data-${what}="${CSS.escape(of)}"]`);
+    const at = by('id', id) ?? by('target', id) ?? by('section', element);
+    at?.scrollIntoView({ block: 'center', behavior: 'smooth' });
   }
 
   // What is folded away is counted as well: it is in the document.
@@ -1732,6 +1751,7 @@
               onpick={pick}
               {onkeep}
               {onpage}
+              onreferred={toReferred}
               ongo={(id) => void go(id, 'title', 'start')}
               {onenter}
               {still}

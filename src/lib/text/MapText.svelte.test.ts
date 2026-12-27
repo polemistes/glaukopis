@@ -30,7 +30,7 @@ Object.assign(globalThis, { IntersectionObserver: Observer, ResizeObserver: Obse
 
 const { flushSync, mount, tick, unmount } = await import('svelte');
 const { passageGone, selectedPassage } = await import('$lib/comments/marks');
-const { viewsByDom } = await import('$lib/editor/base/ui.svelte');
+const { hooksOf, viewsByDom } = await import('$lib/editor/base/ui.svelte');
 const { Folding } = await import('$lib/opened/folding.svelte');
 const { writeBody } = await import('$lib/project/model/blocks');
 const { Project } = await import('$lib/project/model/project.svelte');
@@ -58,6 +58,8 @@ const image: Block = {
 
 /** A document with one element in it, that has these blocks as its text, and is written in. */
 async function written(...blocks: Block[]) {
+  const elsewhere: string[] = [];
+  const folding = new Folding();
   const project = new Project(null);
   project.begin('Book');
   const id = project.addChild(PROJECT, { title: 'One' })!;
@@ -65,8 +67,8 @@ async function written(...blocks: Block[]) {
   shown = mount(MapText, {
     target: document.body,
     props: {
-      ...{ project, projectId: 'book', at: PROJECT, documentAt: PROJECT, folding: new Folding() },
-      ...{ onkeep: () => {}, onenter: () => {} },
+      ...{ project, projectId: 'book', at: PROJECT, documentAt: PROJECT, folding },
+      ...{ onkeep: () => {}, onenter: () => {}, onelsewhere: (id: string) => elsewhere.push(id) },
     },
   }) as ReturnType<typeof MapText>;
   flushSync();
@@ -89,7 +91,7 @@ async function written(...blocks: Block[]) {
       .children.get(PROJECT)!
       .find((one) => one !== id)!;
   };
-  return { project, id, view, press };
+  return { project, id, view, press, folding, elsewhere };
 }
 
 describe('a paragraph made an element', () => {
@@ -151,5 +153,28 @@ describe('what the search through everything finds', () => {
     expect(takeJump('other', PROJECT)).toMatchObject({ project: 'other', element: PROJECT });
     await choose('book');
     expect(takeJump('book', PROJECT)).toBeNull();
+  });
+});
+
+describe('what a cross-reference refers to', () => {
+  it('is unfolded where it is gone to, and is shown by another where it is not in view', async () => {
+    const { project, id, view, folding, elsewhere } = await written(para('See figure 1.'));
+    const over = project.addChild(PROJECT, { title: 'Two' })!;
+    const holding = project.addChild(over, { title: 'Three' })!;
+    project.transact(() => writeBody(project.fragment(holding, 'body')!, [image]));
+    folding.fold(over);
+    folding.fold(holding);
+    const goTo = hooksOf.get(view)!.goTo!;
+    goTo(over, over);
+    // Its name is seen, and what is under that is left as it is.
+    expect([over, holding].map((one) => folding.has(one))).toEqual([true, true]);
+    goTo(holding, 'f');
+    expect([over, holding].map((one) => folding.has(one))).toEqual([false, false]);
+    expect(elsewhere).toEqual([]);
+    project.remove([holding]);
+    flushSync();
+    goTo(holding, 'f');
+    expect(elsewhere).toEqual([holding]);
+    expect(id).not.toBe(holding);
   });
 });

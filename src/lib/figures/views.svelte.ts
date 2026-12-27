@@ -832,6 +832,8 @@ export class CrossRefView implements NodeView {
               {
                 label: t('figures-go-to'),
                 action: () => {
+                  const goTo = hooksOf.get(this.#view)?.goTo;
+                  if (goTo) return goTo(pointed.element, pointed.id);
                   const at =
                     document.querySelector(`[data-id="${CSS.escape(pointed.id)}"]`) ??
                     document.querySelector(`[data-target="${CSS.escape(pointed.id)}"]`) ??
