@@ -1108,6 +1108,8 @@
   }
   .event {
     position: absolute;
+    /* It lies over the end of what the element is after, which is dragged by its edge. */
+    pointer-events: none;
     height: 20px;
     cursor: pointer;
   }
