@@ -1012,6 +1012,12 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
                         None => usual_name(&mut blocks, "bibliography", &f.bibliography.title),
                     }
                     blocks.push(div("refs", vec![]));
+                } else if let Some(part) = by.filter(|_| latex && keep_citations && has_citations) {
+                    // BibLaTeX prints it, under the name of its element: what Pandoc would print at the end is taken out
+                    // (`export_until`).
+                    let name = Section { blocks: Vec::new(), ..part_sections(part, &f).swap_remove(0) };
+                    converter.named(&name, false, &mut blocks);
+                    blocks.push(raw("latex", "\\printbibliography[heading=none]"));
                 }
                 bibliography_placed = true;
             }
@@ -1449,9 +1455,11 @@ pub fn export_until(
                 args.push(target_bib.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default());
                 args.push("-V".into());
                 args.push(format!("biblatexoptions=style={}", latex::biblatex_style(&request.style, &kind)));
-                args.push("-V".into());
-                // Pandoc puts it into the source as it stands: `\printbibliography[title=…]`.
-                args.push(format!("biblio-title={{{}}}", latex::escape(&f.bibliography.title)));
+                if request.document.order.is_none() {
+                    // Pandoc puts it into the source as it stands: `\printbibliography[title=…]`.
+                    args.push("-V".into());
+                    args.push(format!("biblio-title={{{}}}", latex::escape(&f.bibliography.title)));
+                }
                 write_atomic(&target_bib, prepared.bibliography.text.as_bytes())?;
                 exported.also.push(target_bib.display().to_string());
             }
@@ -1525,6 +1533,15 @@ pub fn export_until(
     let bytes = match target {
         Target::Docx => word::finished(&bytes, f, &properties(&request.document), p)?,
         Target::Odt => writer::finished(&bytes, f, &properties(&request.document))?,
+        // The bibliography of a document of a tree stands where its element does, and there is none where there is none:
+        // the one that Pandoc has BibLaTeX print at the end is taken out.
+        Target::Latex if biblatex && request.document.order.is_some() => {
+            let text = String::from_utf8_lossy(&bytes);
+            match text.rsplit_once("\n\\printbibliography\n") {
+                Some((before, after)) => format!("{before}\n{}", after.trim_start_matches('\n')).into_bytes(),
+                None => bytes,
+            }
+        }
         // The contents where the template places them.
         Target::Html => after::html_lists(&String::from_utf8_lossy(&bytes)).into_bytes(),
         _ => bytes,

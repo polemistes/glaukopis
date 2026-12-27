@@ -391,7 +391,8 @@ fn every_kind_of_file_makes_what_is_made_under_a_chapter_the_chapters() {
     assert!(e.warnings.is_empty(), "{:?}", e.warnings);
     let t = fs::read_to_string(&tex).unwrap();
     assert_eq!(count(&t, "\\begin{refsection}"), 2, "{t}");
-    assert_eq!(count(&t, "\\printbibliography[heading=none]"), 2, "{t}");
+    assert_eq!(count(&t, "\\printbibliography[heading=none]"), 3, "{t}");
+    assert_eq!(count(&t, "\\printbibliography"), 3, "none but where an element has it: {t}");
     assert!(at(&t, "\\end{refsection}") < at(&t, "Zephyr"), "{t}");
     assert!(t.contains("\\nocite{nagy1979,west1988}"), "{t}");
 }

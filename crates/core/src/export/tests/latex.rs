@@ -261,6 +261,24 @@ fn latex_keeps_the_citations_for_biblatex_where_that_is_asked() {
     assert!(text.contains("\\addbibresource{wrath.bib}") && text.contains("style=chicago-authordate"));
     assert_eq!(e.also.len(), 1);
     assert!(fs::read_to_string(out.join("wrath.bib")).unwrap().contains("@book{nagy1979,"));
+
+    // Of a tree the bibliography stands where its element does and is called as that is, and is not where there is none.
+    let mut r = r;
+    r.document.parts =
+        vec![part("bibliography", "Works cited", "e-works", ""), part("appendix", "Tables", "e-tables", "Rows.")];
+    let body = crate::document::Placed::Sections(0, r.document.sections.len());
+    r.document.order = Some(vec![body, crate::document::Placed::Part(0), crate::document::Placed::Part(1)]);
+    export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions { biblatex: true }).unwrap();
+    let text = fs::read_to_string(&tex).unwrap();
+    assert_eq!(text.matches("\\printbibliography").count(), 1, "{text}");
+    let printed = at(&text, "\\printbibliography[heading=none]");
+    assert!(at(&text, "{Works cited}") < printed && printed < at(&text, " Tables}"), "{text}");
+    r.document.parts.remove(0);
+    r.document.order.as_mut().unwrap().truncate(2);
+    export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions { biblatex: true }).unwrap();
+    let text = fs::read_to_string(&tex).unwrap();
+    assert!(!text.contains("\\printbibliography") && text.contains("\\end{document}"), "{text}");
+    assert!(text.contains("\\autocite"), "{text}");
 }
 
 #[test]
