@@ -118,8 +118,10 @@
     color: var(--ink-2);
     font-size: var(--text-md);
   }
+  /* A key is as high as itself, beside words of several lines too. */
   dd {
     display: flex;
+    align-items: flex-start;
     justify-content: flex-end;
     gap: 4px;
     margin: 0;
