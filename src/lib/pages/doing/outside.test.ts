@@ -30,11 +30,13 @@ describe('what was copied elsewhere and is pasted on the pages', () => {
     const caption = newCaption(project, PROJECT, 'figure');
     const words = paragraph([{ kind: 'text', text: 'The owl.', marks: {} }]);
     const blocks: Block[] = [figure, { ...caption, content: words.content }];
-    const html = (all: Block[]) => ({ 'text/html': blocksCopied(project, PROJECT, all).html });
-    const found = outsideOf(pasted([], html(blocks)));
+    const html = async (all: Block[]) => ({
+      'text/html': (await blocksCopied(project, PROJECT, all)).html,
+    });
+    const found = outsideOf(pasted([], await html(blocks)));
     const id = 'id' in figure ? figure.id : '';
     expect(found).toMatchObject({ sign: id, id });
     expect(await found!.read()).toMatchObject([[{ kind: 'figure', id }, { name: 'caption' }]]);
-    expect(outsideOf(pasted([], html([...blocks, words])))).toBeNull();
+    expect(outsideOf(pasted([], await html([...blocks, words])))).toBeNull();
   });
 });
