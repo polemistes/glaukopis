@@ -4,6 +4,7 @@
   import ChevronRight from '@lucide/svelte/icons/chevron-right';
   import { keyLabel } from '$lib/shell/keys.svelte';
   import { place, type Align, type RectLike, type Side } from './floating';
+  import { isTab } from './reached';
   import { onTop } from './top';
   import type { MenuItem } from './menu.svelte';
   import Self from './MenuList.svelte';
@@ -39,6 +40,8 @@
   let active = $state(-1);
   let sub = $state<{ index: number; anchor: RectLike } | null>(null);
   let subTimer: ReturnType<typeof setTimeout> | undefined;
+  /** Of the items, for who hears the menu read aloud: the one the keys have come to is said by it. */
+  const uid = $props.id();
 
   const hasChecks = $derived(
     items.some((i) => (i.kind ?? 'item') === 'item' && 'checked' in i && i.checked !== undefined),
@@ -60,10 +63,16 @@
     for (let n = 0; n < items.length; n++) {
       i = (i + delta + items.length) % items.length;
       if (selectable(i)) {
-        active = i;
+        goTo(i);
         return;
       }
     }
+  }
+
+  /** The keys come to an item, which is brought into view where the menu is higher than the window. */
+  function goTo(i: number) {
+    active = i;
+    el?.querySelector(`[data-index="${i}"]`)?.scrollIntoView?.({ block: 'nearest' });
   }
 
   function rowRect(i: number): RectLike | null {
@@ -96,7 +105,7 @@
 
   function onkeydown(event: KeyboardEvent) {
     if (sub) return; // the submenu has the keyboard
-    switch (event.key) {
+    switch (isTab(event) ? 'Tab' : event.key) {
       case 'ArrowDown':
         move(1);
         break;
@@ -135,14 +144,14 @@
         if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
           const letter = event.key.toLocaleLowerCase();
           for (let n = 1; n <= items.length; n++) {
-            const i = (Math.max(active, 0) + n) % items.length;
+            const i = (active + n) % items.length;
             const item = items[i];
             if (
               selectable(i) &&
               'label' in item &&
               item.label.toLocaleLowerCase().startsWith(letter)
             ) {
-              active = i;
+              goTo(i);
               break;
             }
           }
@@ -155,7 +164,13 @@
     event.stopPropagation();
   }
 
-  function hover(i: number) {
+  /** Where the pointer was last: an item that is scrolled in under it, as the keys go on, is not pointed at. */
+  let pointed: string | undefined;
+
+  function hover(event: PointerEvent, i: number) {
+    const at = `${event.screenX} ${event.screenY}`;
+    if (at === pointed) return;
+    pointed = at;
     active = i;
     clearTimeout(subTimer);
     const item = items[i];
@@ -186,11 +201,13 @@
   use:onTop
   role="menu"
   tabindex="-1"
+  aria-activedescendant={active >= 0 ? `${uid}-${active}` : undefined}
   style:min-width={minWidth ? `${minWidth}px` : undefined}
   {onkeydown}
   onmousedown={(e) => {
     if (keepFocus) e.preventDefault();
   }}
+  onpointermove={(e) => (pointed = `${e.screenX} ${e.screenY}`)}
   oncontextmenu={(e) => e.preventDefault()}
 >
   {#each items as item, i (i)}
@@ -207,11 +224,14 @@
         class:disabled={item.disabled}
         class:danger={item.kind !== 'submenu' && item.danger}
         class:open={sub?.index === i}
+        id="{uid}-{i}"
         role="menuitem"
         tabindex="-1"
         aria-disabled={item.disabled}
+        aria-haspopup={item.kind === 'submenu' ? 'menu' : undefined}
+        aria-expanded={item.kind === 'submenu' ? sub?.index === i : undefined}
         data-index={i}
-        onpointerenter={() => hover(i)}
+        onpointerenter={(e) => hover(e, i)}
         onclick={() => choose(i)}
       >
         {#if hasChecks}
