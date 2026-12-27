@@ -6,6 +6,7 @@
 import type { Component } from 'svelte';
 import { pointRect, type Align, type RectLike, type Side } from './floating';
 import { focusAgain } from './focus-again';
+import { areKeysLast } from './ring';
 
 export type MenuItem =
   | {
@@ -47,6 +48,8 @@ export interface OpenMenu {
   minWidth?: number;
   /** Whether the focus stays where it is while the menu is open: see `MenuOptions.keepFocus`. */
   keepFocus?: boolean;
+  /** Opened by a key: its first line is marked, so that Enter does it. */
+  byKey?: boolean;
   onclose?: () => void;
 }
 
@@ -62,7 +65,7 @@ class MenuState {
     if (!this.current && typeof document !== 'undefined')
       this.#restore = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     this.current?.onclose?.();
-    this.current = menu;
+    this.current = { ...menu, byKey: !menu.keepFocus && areKeysLast() };
   }
 
   close() {

@@ -10,6 +10,7 @@ vi.mock(
 const { flushSync, mount, unmount } = await import('svelte');
 const { default: MenuHost } = await import('./MenuHost.svelte');
 const { closeMenu, openMenu } = await import('./menu.svelte');
+const { followRing } = await import('./ring');
 
 let shown: Record<string, unknown>[] = [];
 afterEach(() => {
@@ -51,6 +52,25 @@ describe('a menu gone through by the keys', () => {
     flushSync();
     expect(said(at)).toBe('Apple');
     expect(seen.mock.calls.flat()).toEqual(['Alpha', 'Apple']);
+  });
+
+  it('marks the first line as it is opened by a key, and none as it is pressed', () => {
+    const done = followRing();
+    const button = document.body.appendChild(document.createElement('button'));
+    button.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    expect(said(menu())).toBeUndefined();
+    closeMenu();
+    press('Enter', button);
+    const at = menu();
+    expect(said(at)).toBe('Alpha');
+    // The key that opened it, held down, does nothing in it.
+    press('Enter', at, { repeat: true });
+    expect(does).not.toHaveBeenCalled();
+    press('m', at);
+    press('ArrowRight', at);
+    flushSync();
+    expect(said([...document.querySelectorAll<HTMLElement>('.menu')].at(-1)!)).toBe('Alder');
+    done();
   });
 
   it('comes to the first by its letter where none has been come to', () => {

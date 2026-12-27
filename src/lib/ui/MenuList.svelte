@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { tick } from 'svelte';
+  import { onMount, tick } from 'svelte';
   import Check from '@lucide/svelte/icons/check';
   import ChevronRight from '@lucide/svelte/icons/chevron-right';
   import { keyLabel } from '$lib/shell/keys.svelte';
@@ -22,6 +22,8 @@
     autofocus?: boolean;
     /** A press on the menu does not take the focus from where it is: see `MenuOptions.keepFocus`. */
     keepFocus?: boolean;
+    /** Opened by a key: its first line is marked as it opens. */
+    byKey?: boolean;
   }
 
   let {
@@ -34,11 +36,12 @@
     onback,
     autofocus = true,
     keepFocus = false,
+    byKey = false,
   }: Props = $props();
 
   let el = $state<HTMLDivElement>();
   let active = $state(-1);
-  let sub = $state<{ index: number; anchor: RectLike } | null>(null);
+  let sub = $state<{ index: number; anchor: RectLike; byKey: boolean } | null>(null);
   let subTimer: ReturnType<typeof setTimeout> | undefined;
   /** Of the items, for who hears the menu read aloud: the one the keys have come to is said by it. */
   const uid = $props.id();
@@ -80,21 +83,21 @@
     return (row ?? el)?.getBoundingClientRect() ?? null;
   }
 
-  function openSub(i: number) {
+  function openSub(i: number, byKey = false) {
     clearTimeout(subTimer);
     // Not when the menu is gone, as it may be when a timer comes late.
     const anchor = rowRect(i);
-    if (anchor) sub = { index: i, anchor };
+    if (anchor) sub = { index: i, anchor, byKey };
   }
 
   // A submenu about to open, or to close, is not when the menu itself has closed.
   $effect(() => () => clearTimeout(subTimer));
 
-  function choose(i: number) {
+  function choose(i: number, byKey = false) {
     const item = items[i];
     if (!item || !selectable(i)) return;
     if (item.kind === 'submenu') {
-      openSub(i);
+      openSub(i, byKey);
       return;
     }
     if ((item.kind ?? 'item') === 'item' && 'action' in item) {
@@ -121,7 +124,7 @@
         move(-1);
         break;
       case 'ArrowRight':
-        if (items[active]?.kind === 'submenu') openSub(active);
+        if (items[active]?.kind === 'submenu') openSub(active, true);
         else return;
         break;
       case 'ArrowLeft':
@@ -130,7 +133,8 @@
         break;
       case 'Enter':
       case ' ':
-        choose(active);
+        // Held down, the key that opened the menu does nothing in it.
+        if (!event.repeat) choose(active, true);
         break;
       case 'Escape':
         if (onback) onback();
@@ -186,6 +190,10 @@
     void items;
     place(el, anchor, { side, align, gap: onback ? 2 : 5 });
     if (autofocus) el.focus({ preventScroll: true });
+  });
+
+  onMount(() => {
+    if (byKey) move(1);
   });
 
   async function backFromSub() {
@@ -281,6 +289,7 @@
       align="start"
       autofocus={!keepFocus}
       {keepFocus}
+      byKey={sub.byKey}
       {onchoose}
       onback={backFromSub}
     />

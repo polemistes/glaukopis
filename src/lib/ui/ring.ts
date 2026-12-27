@@ -12,9 +12,12 @@ const isShown = (el: Element) => el.matches(':focus-visible');
 /** Whether something has the focus by the keys, and not by a press. */
 export const isByKeys = (el: Element) => el.hasAttribute(MARK) || isShown(el);
 
+/** Whether a key was used last, and not the pointer. */
+let keys = false;
+export const areKeysLast = () => keys;
+
 /** Follows what gives the focus in this window, until what it gives is called. */
 export function followRing(): () => void {
-  let keys = false;
   const onkeydown = () => (keys = true);
   const onpointerdown = () => (keys = false);
   const onfocusin = (event: FocusEvent) => {
@@ -27,6 +30,7 @@ export function followRing(): () => void {
   window.addEventListener('focusin', onfocusin, true);
   window.addEventListener('focusout', onfocusout, true);
   return () => {
+    keys = false;
     window.removeEventListener('keydown', onkeydown, true);
     window.removeEventListener('pointerdown', onpointerdown, true);
     window.removeEventListener('focusin', onfocusin, true);
