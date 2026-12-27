@@ -297,6 +297,8 @@ const ENTRIES = [
   // They move what is taken; to the left and the right they turn the pages where nothing is.
   { id: 'pages-move', keys: '↑↓←→', place: 'pages', bound: true, notInFields: true },
   { id: 'pages-move-far', keys: 'Shift+↑↓←→', place: 'pages', bound: true, notInFields: true },
+  // Where all pages are shown, small: done there (`pages/all/AllPages.svelte`).
+  { id: 'pages-shift', keys: 'Alt+↑↓←→', place: 'pages' },
 
   // A file shown in a side: how large it is, and its pages.
   { id: 'viewer-zoom-in', keys: 'Ctrl++', place: 'viewer', bound: true },

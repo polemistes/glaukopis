@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  fromBy,
   layAll,
   middleOf,
   nearest,
@@ -100,6 +101,34 @@ describe('where a page that is moved will stand', () => {
     expect(nearest(slots, at(4).x + 3, at(4).y + 20)?.to).toBe(4);
     expect(nearest(slots, at(5).x + at(5).width, at(5).y)?.to).toBe(6);
     expect(nearest([], 0, 0)).toBeNull();
+  });
+});
+
+describe('the page that an arrow leads to', () => {
+  it('is beside it, on into the next row, or in the row over it or under it, as they are seen', () => {
+    const all = Array.from({ length: 7 }, (_, i) => i + 1);
+    const laid = layAll(
+      [{ pages: all, headed: false }],
+      sizes(7),
+      ONE,
+      100,
+      2 * ROOM.around + 3 * 87,
+    );
+    const by = (n: number) =>
+      ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].map((arrow) => fromBy(laid, n, arrow));
+    expect(by(1)).toEqual([null, 2, null, 4]);
+    expect(by(3)).toEqual([2, 4, null, 6]);
+    expect(by(5)).toEqual([4, 6, 2, 7]);
+    expect(by(7)).toEqual([6, null, 4, null]);
+    // The first of a book bound at the right stands at the right of the second.
+    const right = layAll(
+      [{ pages: [1, 2, 3, 4], headed: false }],
+      sizes(4),
+      { ...TWO, boundRight: true },
+      100,
+      600,
+    );
+    expect(['ArrowLeft', 'ArrowRight'].map((arrow) => fromBy(right, 1, arrow))).toEqual([2, 4]);
   });
 });
 

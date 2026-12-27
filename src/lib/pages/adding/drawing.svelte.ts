@@ -33,6 +33,7 @@ import {
 import { pictureFileChosen } from './chosen';
 import { Freeform } from './freeform.svelte';
 import { elementWith, type PictureOf } from './picture';
+import { ASIDE, usualAt } from './usual';
 
 /** So near an edge, in pixels of the window, what is drawn takes hold of it. */
 export const NEAR = 6;
@@ -231,6 +232,33 @@ export class Drawing {
     }
     const bare = added === 'box' && !carries;
     await this.#made(now.page, map, carries ? { ...said, carries } : said, { bare });
+  }
+
+  /**
+   * What is chosen is put on a page without being drawn, as Enter does it: of the usual size, with its middle at a point; a
+   * little aside where one stands there already.
+   */
+  async put(page: number, middle: At) {
+    const [added, choice] = [this.#between, this.#choice];
+    const [map, paper] = [await this.#pages.map(page), this.#pages.paper(page, false)];
+    if (!added || !map || !paper || this.#between !== added || choice !== this.#choice) return;
+    const by = paper.width * ASIDE;
+    let at = middle;
+    const stands = () => usualAt(added, map, paper, at, this.picture);
+    let rect = stands();
+    const isThere = ({ x, y }: Rect) =>
+      map.boxes.some((box) => Math.abs(box.x - x) < 1 && Math.abs(box.y - y) < 1);
+    for (let i = 0; i < map.boxes.length && isThere(rect); i++) {
+      at = { x: at.x + by, y: at.y + by };
+      rect = stands();
+    }
+    const { x, y, width } = rect;
+    const drawn: Drawn =
+      added === 'line'
+        ? { ...drawnBetween(added, { x, y }, { x: x + width, y }, NONE, 0, paper), held: NONE }
+        : { rect, held: NONE };
+    this.underway = { page, paper, from: middle, to: middle, drawn, edges: NONE };
+    await this.end();
   }
 
   /** Takes what was drawn, on its page or one near it, where the pages have been made with it. */

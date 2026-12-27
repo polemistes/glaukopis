@@ -6,7 +6,7 @@
    * edges that it holds on to as thin lines across its page, and its size
    * under it; nothing follows the pointer, which is a cross. It may be begun
    * beside a page and be drawn over it. A press beside the pages that is not, and
-   * Escape, give it up.
+   * Escape, give it up. Enter puts it in the middle of what is seen of the page, of the usual size.
    */
   import { onMount } from 'svelte';
   import { testHook } from '$lib/shell/testing';
@@ -23,9 +23,11 @@
     laid: Laid;
     /** The size of each page, in points. */
     sizes: readonly { width: number; height: number }[];
+    /** The page in view, and the middle of what is seen of it, in points. */
+    middle: () => { page: number; x: number; y: number };
   }
 
-  let { drawing, laid, sizes }: Props = $props();
+  let { drawing, laid, sizes, middle }: Props = $props();
 
   let layer = $state<HTMLDivElement>();
   /** The pointer that draws, while it is held, and where it was pressed. */
@@ -91,6 +93,18 @@
     else drawing.giveUp();
   }
 
+  /** What is written in the panel meanwhile, and the buttons there, have the key themselves; the button that this was chosen by has it not. */
+  function onenter(event: KeyboardEvent) {
+    const target = event.target as Element | null;
+    const isOther = 'input, textarea, select, button, a, [contenteditable="true"], [role^="menu"]';
+    if (!drawing.added || drawing.added === 'freeform' || held !== null) return;
+    if (target?.closest?.(isOther) && !target.closest('[data-pages-add]')) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const { page, ...at } = middle();
+    void drawing.put(page, at);
+  }
+
   function onpointercancel() {
     letGo();
     drawing.underway = null;
@@ -99,6 +113,7 @@
   onMount(() => {
     // Escape gives it up, before the pages hear it and let go of what is taken.
     const onkeydown = (event: KeyboardEvent) => {
+      if (event.key === 'Enter') return onenter(event);
       if (event.key !== 'Escape' || !(drawing.added || drawing.underway)) return;
       event.preventDefault();
       event.stopPropagation();

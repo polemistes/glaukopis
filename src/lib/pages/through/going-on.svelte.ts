@@ -109,6 +109,11 @@ export class GoingOn extends Drawing {
     if (this.from && page >= this.from.page) super.begin(page, at, beside);
   }
 
+  /** Nor is one put there. */
+  override async put(page: number, middle: At) {
+    if (this.from && page >= this.from.page) await super.put(page, middle);
+  }
+
   /** The pointer is let go of: the text goes on in what was drawn, or in the box that was pressed. A press on nothing leaves it asked for. */
   override async end() {
     const [now, from] = [this.underway, this.from];

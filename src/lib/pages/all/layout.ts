@@ -187,6 +187,26 @@ export function seenOf(
   return { view: take(from, to), near: take(from - near, to + near) };
 }
 
+/** The page that an arrow leads to from another, as they are seen: beside it, on into the row before or after it; or over it or under it. Nothing past the first and the last. */
+export function fromBy(laid: AllLaid, n: number, arrow: string): number | null {
+  const i = laid.at.get(n);
+  const nth = i === undefined ? -1 : laid.rows.findIndex((row) => row.first <= i && i <= row.last);
+  if (i === undefined || nth < 0) return null;
+  const inRow = (row: Row | undefined) =>
+    row ? laid.placed.slice(row.first, row.last + 1).sort((a, b) => a.x - b.x) : [];
+  const own = inRow(laid.rows[nth]);
+  const from = laid.placed[i];
+  const by = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[arrow];
+  if (!by) return null;
+  const next = inRow(laid.rows[nth + by]);
+  if (arrow === 'ArrowLeft' || arrow === 'ArrowRight')
+    return (own[own.indexOf(from) + by] ?? (by > 0 ? next[0] : next.at(-1)))?.n ?? null;
+  const middle = ({ x, width }: Placed) => x + width / 2;
+  const off = (one: Placed) => Math.abs(middle(one) - middle(from));
+  const [first, ...more] = next;
+  return first ? more.reduce((best, one) => (off(one) < off(best) ? one : best), first).n : null;
+}
+
 /** Where a heading or a page stands, for one that is gone to: its top. */
 export function topOf(laid: AllLaid, n: number): number | null {
   const i = laid.at.get(n);

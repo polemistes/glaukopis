@@ -13,8 +13,19 @@ const { drawnIn } = await import('../drawn-boxes');
 const { Drawing } = await import('./drawing.svelte');
 type Of<T extends new (...args: never[]) => unknown> = ConstructorParameters<T>;
 
-/** A page with no text, or with some, and an image that is drawn on it from one point to another. */
+/** An image that is drawn on a page from one point to another. */
 async function draw(number: number, text?: string) {
+  const { project, drawing } = drawsOn(number, text);
+  drawing.picture = { hash: 'h1', name: 'owl.png', extension: 'png', width: 300, height: 150 };
+  drawing.added = 'picture';
+  drawing.begin(number, { x: 60, y: 100 }, false);
+  drawing.move({ x: 160, y: 120 }, 0);
+  await drawing.end();
+  return project;
+}
+
+/** A page with no text, or with some, that is drawn on. */
+function drawsOn(number: number, text?: string) {
   const project = new Project(null);
   project.begin('A poster');
   const boxes: MapBox[] = [];
@@ -42,12 +53,7 @@ async function draw(number: number, text?: string) {
   const drawing = new Drawing(
     ...([pages, { letGo() {} }, { change }, project, PROJECT] as unknown as Of<typeof Drawing>),
   );
-  drawing.picture = { hash: 'h1', name: 'owl.png', extension: 'png', width: 300, height: 150 };
-  drawing.added = 'picture';
-  drawing.begin(number, { x: 60, y: 100 }, false);
-  drawing.move({ x: 160, y: 120 }, 0);
-  await drawing.end();
-  return project;
+  return { project, drawing, map };
 }
 
 describe('an image that is drawn on a page', () => {
@@ -86,5 +92,51 @@ describe('an image that is drawn on a page', () => {
     expect(path).toMatch(/^pages\/page-/);
     const { element } = (box as { carries: { element: string } }).carries;
     expect(project.node(element)!.title).toBe('owl');
+  });
+});
+
+describe('what is put on a page without being drawn', () => {
+  it('is of the usual size with its middle at a point, one step of undo, and aside where one is there already', async () => {
+    const { project, drawing, map } = drawsOn(1, 'Twice a day the sea rises.');
+    const middle = { x: 200, y: 300 };
+    drawing.added = 'box';
+    await drawing.put(1, middle);
+    const [box] = drawnIn(project);
+    expect(box.said).toMatchObject({
+      carries: 'nothing',
+      inner: 80,
+      top: 220,
+      width: 160,
+      height: 80,
+    });
+    expect(drawing.added).toBeNull();
+    // What was drawn is on the page once that is made with it.
+    map.boxes.push({
+      name: 'b',
+      carries: 'nothing',
+      x: 120,
+      y: 260,
+      width: 160,
+      height: 80,
+      things: [],
+    });
+    drawing.added = 'line';
+    await drawing.put(1, middle);
+    expect(drawnIn(project).find((one) => one.said.shape)?.said).toMatchObject({ top: 259.5 });
+    drawing.added = 'shape';
+    await drawing.put(1, { x: 200, y: 300 });
+    drawing.added = 'box';
+    await drawing.put(1, middle);
+    const places = drawnIn(project)
+      .filter((one) => one.said.empty && !one.said.shape)
+      .map((one) => one.said.inner);
+    expect(places.sort()).toEqual([80, 98]);
+    project.undo();
+    expect(drawnIn(project)).toHaveLength(3);
+    // Nothing is put where nothing was chosen, and what is drawn point by point is not either.
+    await drawing.put(1, middle);
+    drawing.added = 'freeform';
+    await drawing.put(1, middle);
+    expect(drawnIn(project)).toHaveLength(3);
   });
 });

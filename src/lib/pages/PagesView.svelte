@@ -1685,7 +1685,12 @@
           <GoingOnShown {goingOn} {laid} {scale} drawnPages={near.near} pointAt={onPages} />
           <Pen {writing} {project} {at} stands={pen} />
           <!-- What is drawn is added, or is what a text goes on in. -->
-          <Coming drawing={goingOn.from ? goingOn : drawing} {laid} sizes={pages.pages} />
+          <Coming
+            drawing={goingOn.from ? goingOn : drawing}
+            {laid}
+            sizes={pages.pages}
+            middle={() => ({ page, ...middleOf(page) })}
+          />
           <Through
             {project}
             {projectId}

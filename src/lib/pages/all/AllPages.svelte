@@ -14,7 +14,8 @@
    * Its menu, from the three dots at it or its own, has what can be done with it
    * (`doing/actions.ts`), and leads to its design; a page that can be moved
    * is dragged to another place among its pages (`moving.ts`), a line showing
-   * where, and the tab under it says that it can (`row/Tab.svelte`). Only what is in view is drawn, and its pictures asked for.
+   * where, and the tab under it says that it can (`row/Tab.svelte`). The arrows go from page to page, and with Alt they
+   * move one before the one before it, or after the one after it. Only what is in view is drawn, and its pictures asked for.
    */
   import { flushSync, onDestroy, onMount, tick, untrack } from 'svelte';
   import Ellipsis from '@lucide/svelte/icons/ellipsis';
@@ -45,6 +46,7 @@
     HEIGHT,
     HEIGHTS,
     layAll,
+    fromBy,
     middleOf,
     nearest,
     ROOM,
@@ -55,7 +57,7 @@
     type InMiddle,
     type Slot,
   } from './layout';
-  import { seenAs } from '../row/row';
+  import { moveBy, seenAs } from '../row/row';
   import Tab from '../row/Tab.svelte';
   import { movedOf, placesFor, type Moved } from './moving';
 
@@ -132,7 +134,17 @@
     ),
   );
   const seen = $derived(seenOf(laid, scrolled, scrolled + room.height, room.height / 4));
-  const drawnNow = $derived(seen.near.map((i) => laid.placed[i]));
+  /** The page that is marked: the one that was read, gone to, found or laid last. */
+  let marked = $state(untrack(() => current));
+  /** The page that has the keys: that, or the first where it is not among those that are shown. */
+  const keyed = $derived(laid.at.has(marked) ? marked : (laid.placed[0]?.n ?? 0));
+  const drawnNow = $derived.by(() => {
+    // The one with the keys is there wherever it is, so that it does not lose them as the pages are scrolled.
+    const all = new Set(seen.near);
+    const own = laid.at.get(keyed);
+    if (own !== undefined) all.add(own);
+    return [...all].map((i) => laid.placed[i]);
+  });
   const headingsNow = $derived(
     laid.headings.filter(
       (h) => h.y + ROOM.heading >= scrolled - room.height && h.y <= scrolled + 2 * room.height,
@@ -198,15 +210,21 @@
     scrolled = el.scrollTop;
   }
 
-  /** The page that is marked: the one that was read, gone to, found or laid last. */
-  let marked = $state(untrack(() => current));
-
   /** Goes to a page here, and marks it. */
   export function toPage(n: number) {
     const to = Math.min(pages.pages.length, Math.max(1, n));
     if (!laid.at.has(to)) shown = 'all';
     marked = to;
-    void tick().then(() => bringIntoView(to, true));
+    void tick().then(() => {
+      bringIntoView(to, true);
+      if (scroller?.contains(document.activeElement)) giveKeys(to);
+    });
+  }
+  /** The keys are those of a page. */
+  function giveKeys(n: number) {
+    flushSync();
+    const page = scroller?.querySelector<HTMLElement>(`[data-all-page="${n}"] .sheet-of`);
+    page?.focus({ preventScroll: true });
   }
 
   /** Gives the pages here the keys. */
@@ -429,6 +447,30 @@
 
   onDestroy(() => end(false));
 
+  // ---- by the keys ----
+
+  /** The arrows go from page to page, and with Alt move the page that has the keys, where it can be moved. */
+  function onpagekey(event: KeyboardEvent) {
+    const { key } = event;
+    if (event.ctrlKey || event.metaKey || event.shiftKey || !keyed) return;
+    if (key === 'Enter' && event.target === scroller) open(keyed);
+    else if (!/^Arrow/.test(key)) return;
+    else if (event.altKey) {
+      const way = key === 'ArrowLeft' || key === 'ArrowUp' ? -1 : 1;
+      const what = shown === 'all' ? moveBy(pages.pages, keyed, way, pages.sides) : null;
+      if (what) void lay(keyed, what);
+    } else {
+      const to = fromBy(laid, keyed, key);
+      if (to) {
+        marked = to;
+        bringIntoView(to);
+        giveKeys(to);
+      }
+    }
+    event.preventDefault();
+    event.stopPropagation();
+  }
+
   // Escape reads the pages again as they were.
   function onkeydown(event: KeyboardEvent) {
     if (event.key !== 'Escape' || event.defaultPrevented) return;
@@ -549,11 +591,12 @@
       class="scroller"
       bind:this={scroller}
       {onscroll}
+      onkeydown={onpagekey}
       {onpointermove}
       onpointerup={() => end(true)}
       onpointercancel={() => end(false)}
       onlostpointercapture={() => end(false)}
-      tabindex="0"
+      tabindex={laid.placed.length ? -1 : 0}
       data-all-scroller
     >
       {#if !shownGroups.length}
@@ -588,6 +631,7 @@
             <button
               type="button"
               class="sheet-of"
+              tabindex={p.n === keyed ? 0 : -1}
               aria-label={t('pages-page', { number: called(p.n) })}
               onclick={() => onclick(p.n)}
               onpointerdown={(event) => onpointerdown(event, p.n)}
@@ -610,6 +654,7 @@
               <button
                 type="button"
                 class="dots"
+                tabindex={p.n === keyed ? 0 : -1}
                 aria-label={t('pages-all-menu')}
                 aria-haspopup="menu"
                 data-all-menu={p.n}
@@ -855,6 +900,14 @@
   }
   .page.moving {
     opacity: 0.35;
+  }
+  .sheet-of:focus-visible {
+    outline: none;
+  }
+  .page:has(.sheet-of:focus-visible) {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+    z-index: 1;
   }
   .sheet-of {
     position: absolute;

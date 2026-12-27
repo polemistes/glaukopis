@@ -206,3 +206,5 @@ keys-pages-take-all = Select all
 # The arrows: they move what is selected.
 keys-pages-move = Move, or turn the pages
 keys-pages-move-far = Move further
+# The page, where all pages are shown.
+keys-pages-shift = Move the page, in All pages

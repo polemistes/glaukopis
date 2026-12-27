@@ -1869,6 +1869,9 @@ that edge, and a thin line shows which. Let go, and it is there, on that page al
 and selected. **Escape** while you drag gives it up. One thing is
 drawn each time: choose again in **Add** for the next.
 
+**Enter** instead of drawing puts it in the middle of what you see of the page, half as wide as the text, and the arrow keys move it from there. Only a **Freeform**
+is drawn by the pointer alone.
+
 To cover a page to its edges, begin beside it and let go beside it on the other side: what you draw goes as far as the
 page is printed, with its **Bleed** where it has one. Two pages that face each other are covered in one
 movement too.
@@ -2591,6 +2594,8 @@ or words of its text. **Enter** goes to the page they are on, and once more to
 the next place they are found; **Shift+Enter** goes back. The page is marked;
 press it, and the words are lit on it.
 
+The **arrow keys** go from page to page, and **Enter** opens the one that is marked.
+
 A dot under a page says that something was adjusted by hand on it, and a
 triangle at its corner that there is something to look at there, as a box with
 more in it than it has room for, or an image of another chapter or article that reaches over the fold onto the text
@@ -2616,7 +2621,7 @@ page that is selected as you read the pages; what cannot be done with it is grey
   empty before a chapter that begins at the other side, and the only page of a chapter with
   **Pages of its own**, while it has a box for the text.
 - **Move earlier** and **Move later** put the page before the one before it, or after
-  the one after it.
+  the one after it. So do **Alt** and the arrow keys with the page that is marked.
 - **Design…** goes to the page, selected, where the panel says what its design is.
 
 The page that something was done to is then marked, and **Ctrl+Z** takes it back.
@@ -7111,7 +7116,9 @@ leads back to where you were. In the text it leaves the writing, so that the arr
 | **Ctrl+P** | Print: what is typeset in the side you are in, or the file shown in it |
 | **Ctrl+E** | Export: what is typeset in the side you are in, as a file |
 | **Ctrl++**, **Ctrl+-**, **Ctrl+0** | In the pages of a document: larger, smaller, as large as on paper where there is room. In a file: larger pages, smaller pages, pages as wide as the pane. In the diagram and on a surface: larger, smaller, all of it |
-| **↑**, **↓**, **←**, **→** | In the pages of a document: what is selected is moved a millimetre, and with **Shift** ten; where nothing is selected, **←** and **→** turn the pages |
+| **↑**, **↓**, **←**, **→** | In the pages of a document: what is selected is moved a millimetre, and with **Shift** ten; where nothing is selected, **←** and **→** turn the pages. In *All pages*: from page to page, and with **Alt** the page is moved |
+| **Alt**, held while something is dragged or drawn | In the pages of a document: it takes hold of nothing, of no edge, margin, fold or other box, nor of the bleed |
+| **Enter**, after something in **Add** is chosen | In the pages of a document: it is put in the middle of what is seen of the page |
 | **↑**, **↓**, **←**, **→** | In the diagram and on a surface: from one element or card to another; in the diagram with **Shift**, that one selected too. In the list of documents, from row to row |
 | **Ctrl+A** | In the pages of a document: all boxes of the page. In the diagram and on a surface: everything |
 | **Ctrl+X**, **Ctrl+C**, **Ctrl+V**, **Delete** or **Backspace** | In the pages of a document: what is selected is cut, copied, put there, deleted; in the diagram, the elements selected, with all under them |

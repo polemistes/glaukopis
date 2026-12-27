@@ -478,7 +478,7 @@ Lengths are in points from the top left corner of the page, pages are counted fr
 | `shapes/` | The points of a shape, and what is done to them: `runs.ts` as plain functions; *Edit points* on the page |
 | `writing/` | Writing on the pages: the editor that is not seen, the cursor and what is marked, the keys that go by lines, copying, an element made in a box |
 | `designs/` | The design of a page, chosen or made |
-| `all/` | All pages, small; which pages are moved together, and where to |
+| `all/` | All pages, small, with the page in the middle kept there; which pages are moved together, and where to; the arrows from page to page |
 | `row/` | The row of pages: which hang together, which can be deleted (all but those that a text needs) and moved, *Page* and *Pages of its own* in the panel, and the tab under each page, by which it is moved |
 | `levels/` | The panel of levels and other parts |
 | `numbers/` | The numbers of pages |
