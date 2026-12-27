@@ -12,7 +12,7 @@
  * at any time.
  * Photographs and pictures for a document of pictures are made the same
  * way, and their parts then carried to the end of that document, each a
- * part of its own (`pictures.ts`).
+ * part of its own (`addToDocument`).
  * A file that is neither text nor picture goes to Files, said without
  * *Show*: the phone has no Files to show it in. One taking at a time: what is
  * asked while one is made is taken right after it.
@@ -29,17 +29,9 @@ import {
 import { syncNow } from '$lib/api/sync';
 import { t } from '$lib/i18n';
 import type { ForFiles } from '$lib/notebook/collecting';
-import { snippetsOfInbox } from '$lib/notebook/inbox';
-import { documentsOfInbox } from '$lib/notebook/of-inbox';
-import { filesIntoLibrary } from '$lib/notebook/to-library';
-import { treeKeptNowhere } from '$lib/notebook/tree/snippets.svelte';
-import { writeElsewhere } from '$lib/projects/elsewhere';
-import { makePortable, portable } from '$lib/projects/portable';
-import { PROJECT } from '$lib/project/model/types';
-import { settings } from '$lib/state/settings.svelte';
+import { addToDocument, documentsOfInbox } from '$lib/notebook/of-inbox';
 import { notifyError, toasts } from '$lib/ui/toast.svelte';
 import { inbox } from './inbox.svelte';
-import { topIntoPart } from './pictures';
 import { collectFiles, type Sent } from './taking';
 
 let device: Promise<string> | null = null;
@@ -73,40 +65,6 @@ async function intoFiles(given: ForFiles[]): Promise<number> {
 const forDocument = new Map<string, string>();
 
 /**
- * Adds what was made of a thing to the end of a document, each picture a
- * part of its own: made as a document would be, in a tree kept nowhere,
- * its files put among the library's, and its parts carried over (a thing of
- * several is a stack, whose parts are carried). Where the document's one
- * picture is its top's own, it moves into a part first. Whether the thing
- * may leave the inbox: not where a file of it could not be kept, which is
- * said where the files are put.
- */
-async function addTo(document: string, item: InboxItem): Promise<boolean> {
-  const tree = treeKeptNowhere();
-  tree.setPrefix(settings.value.inboxPrefix);
-  try {
-    const others: ForFiles[] = [];
-    const tops = tree.wholes(snippetsOfInbox(tree, [item], (files) => others.push(...files)));
-    if (others.length && (await intoFiles(others)) < others.length) return false;
-    if (!tops.length) return true;
-    if (!(await filesIntoLibrary(tree, tops))) return false;
-    const all = tree.project.tree();
-    const parts = tops.flatMap((id) => {
-      const under = all.children.get(id) ?? [];
-      return under.length ? under : [id];
-    });
-    const carried = portable(tree.project, parts, null);
-    await writeElsewhere(document, (p) => {
-      topIntoPart(p);
-      makePortable(p, carried, { under: PROJECT }, document);
-    });
-    return true;
-  } finally {
-    await tree.close();
-  }
-}
-
-/**
  * Takes what lies in the phone's inbox, once: documents made of it, or what
  * was collected for a document added to it; what could not be added lies in
  * the inbox, and is a document of its own the next time. Gives the ids of
@@ -123,7 +81,7 @@ async function takeOnce(): Promise<string[]> {
     if (!document) continue;
     forDocument.delete(item.id);
     try {
-      if (await addTo(document, item)) await notebookInboxMade([item.id]);
+      if (await addToDocument(document, [item], intoFiles)) await notebookInboxMade([item.id]);
     } catch (error) {
       notifyError(t('phone-pictures-not-added'), error);
     }

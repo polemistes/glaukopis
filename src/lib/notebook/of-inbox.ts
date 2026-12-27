@@ -10,9 +10,19 @@
  */
 
 import { notebookInboxMade, type InboxItem } from '$lib/api/notebook';
+import { PROJECT } from '$lib/project/model/types';
+import { writeElsewhere } from '$lib/projects/elsewhere';
+import { makePortable, portable } from '$lib/projects/portable';
+import { settings } from '$lib/state/settings.svelte';
 import type { ForFiles } from './collecting';
 import { snippetsOfInbox } from './inbox';
 import { documentsOf } from './into-documents';
+import { topIntoPart } from './one-picture';
+import { filesIntoLibrary } from './to-library';
+import { treeKeptNowhere } from './tree/snippets.svelte';
+
+/** Puts files that are neither text nor image in Files, says what could not be put, and gives how many were. */
+export type PutInFiles = (files: ForFiles[]) => Promise<number>;
 
 /** What came of making documents of things of the inbox. */
 export interface OfInbox {
@@ -47,13 +57,50 @@ function together(items: readonly InboxItem[]): InboxItem[][] {
 }
 
 /**
- * Makes documents of things of the inbox. `put` puts files that are neither
- * text nor image in Files, says what could not be put, and gives how many
- * were; `stop` is asked before each thing whether to leave the rest.
+ * Adds what is made of things of the inbox to the end of a document, each
+ * picture a part of its own: made as a document would be, in a tree kept
+ * nowhere, its files put among the library's, and its parts carried over (a
+ * thing of several is a stack, whose parts are carried). Where the
+ * document's one picture is its top's own, it moves into a part first.
+ * Whether the things may leave the inbox: not where a file of them could
+ * not be kept, which is said where the files are put.
+ */
+export async function addToDocument(
+  document: string,
+  items: InboxItem[],
+  put: PutInFiles,
+): Promise<boolean> {
+  const tree = treeKeptNowhere();
+  tree.setPrefix(settings.value.inboxPrefix);
+  try {
+    const others: ForFiles[] = [];
+    const tops = tree.wholes(snippetsOfInbox(tree, items, (files) => others.push(...files)));
+    if (others.length && (await put(others)) < others.length) return false;
+    if (!tops.length) return true;
+    if (!(await filesIntoLibrary(tree, tops))) return false;
+    const all = tree.project.tree();
+    const parts = tops.flatMap((id) => {
+      const under = all.children.get(id) ?? [];
+      return under.length ? under : [id];
+    });
+    const carried = portable(tree.project, parts, null);
+    await writeElsewhere(document, (p) => {
+      topIntoPart(p);
+      makePortable(p, carried, { under: PROJECT }, document);
+    });
+    return true;
+  } finally {
+    await tree.close();
+  }
+}
+
+/**
+ * Makes documents of things of the inbox. `stop` is asked before each thing
+ * whether to leave the rest.
  */
 export async function documentsOfInbox(
   items: readonly InboxItem[],
-  put: (files: ForFiles[]) => Promise<number>,
+  put: PutInFiles,
   stop: () => boolean = () => false,
 ): Promise<OfInbox> {
   const out: OfInbox = { made: [], items: [], failed: [] };

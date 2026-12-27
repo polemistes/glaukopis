@@ -5,7 +5,8 @@ import { Project } from '$lib/project/model/project.svelte';
 import { paragraph } from '$lib/project/model/text';
 import type { Block, FigureBlock } from '$lib/api/text';
 import { PROJECT } from '$lib/project/model/types';
-import { deletePicture, onlyPicture, picturesIn, topIntoPart } from './pictures';
+import { onlyPicture, topIntoPart } from '$lib/notebook/one-picture';
+import { deletePicture, picturesIn } from './pictures';
 
 const words = (text: string): Block => paragraph([{ kind: 'text', text, marks: {} }]);
 const picture = (file: string): FigureBlock => ({
