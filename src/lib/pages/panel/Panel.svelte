@@ -184,6 +184,7 @@
       event.currentTarget as HTMLElement,
       adjusting.places.map((one) => ({
         label: one.name,
+        whole: true,
         checked: !!place && keyOf(one) === keyOf(place),
         disabled: !!one.off,
         action: () => adjusting.choose(one),

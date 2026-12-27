@@ -233,7 +233,7 @@
             ? `${item.depth * 14}px`
             : undefined}
         >
-          <span class="truncate">{item.label}</span>
+          <span class:truncate={item.kind === 'submenu' || !item.whole}>{item.label}</span>
           {#if item.kind !== 'submenu' && item.hint}<span class="hint truncate">{item.hint}</span
             >{/if}
         </span>

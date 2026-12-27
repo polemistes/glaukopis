@@ -10,6 +10,8 @@ export type MenuItem =
   | {
       kind?: 'item';
       label: string;
+      /** All of a long label is read: it goes on on the next line, and is not cut off. */
+      whole?: boolean;
       /** A second, quieter line under the label. */
       hint?: string;
       /** A quiet word at the end of the line, where a shortcut would stand: what it is now. */
