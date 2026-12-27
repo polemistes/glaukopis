@@ -13,7 +13,7 @@
  * that changes something makes the step of undo.
  */
 
-import type { MapBox, PageMap, PageOf } from '$lib/api/pages';
+import type { BoxSaid, MapBox, PageMap, PageOf } from '$lib/api/pages';
 import { asStep, fromStep } from '$lib/document/design-paths';
 import { designSaidIn, sayDesignIn } from '$lib/document/designs';
 import type { Adjusted, Adjustment } from '$lib/project/model/changing/designs';
@@ -30,6 +30,7 @@ import {
   type Carried,
 } from '../drawn-boxes';
 import { designPath } from '../laying';
+import { atLeft, type Sides } from '../sides';
 import type { Kept } from '../through/all-boxes';
 import { textOf } from '../through/text-of';
 import type { OnPages } from '../adjusting';
@@ -168,20 +169,26 @@ export function goWithText(
 
 // ---- the pages that it is on ----
 
-/** The pages, counted from 1, whose design has a box, whatever is said of it on single ones. */
+/** The pages, counted from 1, whose design has a box, whatever is said of it on single ones; where it is on those at one side of the spine alone, these. */
 export function pagesWith(
   project: Project,
   at: string,
   pages: readonly PageOf[],
   name: string,
+  sides: Sides,
 ): number[] {
-  const has = new Map<string, boolean>();
+  const boxes = new Map<string, BoxSaid | null>();
   const said = pagesSaid(project, at);
   return pages.flatMap(({ laid }, i) => {
     if (!laid) return [];
     const { design } = laid;
-    if (!has.has(design)) has.set(design, !!boxSaidIn(project, at, design, name, false, said));
-    return has.get(design) ? [i + 1] : [];
+    if (!boxes.has(design)) boxes.set(design, boxSaidIn(project, at, design, name, false, said));
+    const box = boxes.get(design);
+    if (!box) return [];
+    const isThere =
+      !['left', 'right'].includes(box.onFacing ?? '') ||
+      (box.onFacing === 'left') === atLeft(i + 1, sides);
+    return isThere ? [i + 1] : [];
   });
 }
 
@@ -199,11 +206,12 @@ export function onPages(
   pages: readonly PageOf[],
   map: PageMap,
   box: MapBox,
+  sides: Sides,
 ): OnPages | null {
   // That of the running text goes with the letters of it, which would leave the page with it.
   if (box.drawn || box.byLine || box.carries === 'text' || !box.path) return null;
   const n = map.number;
-  const having = pagesWith(project, at, pages, box.name);
+  const having = pagesWith(project, at, pages, box.name, sides);
   const stops = marksOf(project, box.name, 'stops');
   const next = having.find((one) => one > n);
   return {

@@ -36,7 +36,6 @@ import { designName, kebab } from '../names';
 import { hundredths, lengthTold, mmBoth, pageName, type About } from '../told';
 import { styleName, textStylesOf } from '../boxes/contained';
 import { isHigh } from '../drawn-boxes';
-import { isElsewhereAtLeft, mirrorSaid, sheetOf } from '../boxes/mirrored';
 import { designOf, withDesign, type InRow } from '../fields/in-row';
 import { panelsOf } from '../fields/panels';
 import { edgeOf, edgeSaid, type Edge, type EdgeSaid } from '../fields/sides';
@@ -119,6 +118,10 @@ const GROUND_INSIDE = group('ground', `${SETS.ground} ${SETS.inside}`);
 /** The same of what is cut to a shape, which its corners stand with. */
 const GROUND_CUT = group('ground', `${SETS.ground.replace(' corners', '')} ${SETS.inside}`);
 
+/** The setting of a box that stands with *Applies to* in the panel, over all others (`panel/Panel.svelte`): on which of two pages that face each other that is. */
+export const WITH_APPLIES = 'onFacing';
+const UNDER_APPLIES = group('', WITH_APPLIES);
+
 /** What a paragraph has, of whatever kind, after what it has first. */
 const TEXT: readonly In[] = [
   set('letters'),
@@ -200,25 +203,28 @@ export const GROUPS: Readonly<Record<Kind, readonly In[]>> = {
     group('place', 'across grid'),
   ],
   'text-box': [
+    UNDER_APPLIES,
     group('', 'continuedOn continuedOnSays continuedFrom continuedFromSays'),
     group('', 'boxWidth boxHeight around boxAway columns standsInBox textOrder shrink textStyle'),
-    group('places', 'mirror from panel fromInner fromOuter fromTop fromFoot boxMost order turn'),
+    group('places', 'from panel fromInner fromOuter fromTop fromFoot boxMost order turn'),
     set('columns'),
     group('inside', `${SETS.inside} empty`),
     set('ground'),
   ],
   'picture-box': [
+    UNDER_APPLIES,
     group('', 'boxWidth boxHeight around boxAway fit shrink'),
-    group('places', 'mirror from panel fromInner fromOuter fromTop fromFoot order turn empty'),
+    group('places', 'from panel fromInner fromOuter fromTop fromFoot order turn empty'),
     group('shapes', 'shape corners'),
     GROUND_CUT,
   ],
   box: [
+    UNDER_APPLIES,
     group('', 'same continuedOn continuedOnSays continuedFrom continuedFromSays heading anew'),
     group('', 'boxWidth boxHeight around boxAway asContent standsInBox shrink textStyle'),
     group(
       'places',
-      'mirror from panel fromInner fromOuter fromTop fromFoot boxMost order textOrder turn by',
+      'from panel fromInner fromOuter fromTop fromFoot boxMost order textOrder turn by',
     ),
     group('inside', `${SETS.inside} empty`),
     set('columns'),
@@ -227,9 +233,10 @@ export const GROUPS: Readonly<Record<Kind, readonly In[]>> = {
   ],
   // A shape that is open: nothing stands in it, and it has no ground.
   'drawn-line': [
+    UNDER_APPLIES,
     group('', 'border borderWidth borderDash arrowStart arrowEnd'),
     group('', 'boxWidth boxHeight around boxAway'),
-    group('places', 'mirror from panel fromInner fromOuter fromTop fromFoot order turn'),
+    group('places', 'from panel fromInner fromOuter fromTop fromFoot order turn'),
   ],
   page: [
     group('', 'paper lying pageWidth pageHeight inner outer top foot single'),
@@ -645,8 +652,21 @@ function special(
     // Said the other way about: the same on every page, or not.
     case 'same':
       return { value: look.same === true ? 'same' : 'on', spread: (is) => [is === 'same'] };
-    case 'mirror':
-      return mirrored(taken, about);
+    // It is said of the box on all its pages, or within an element.
+    case 'onFacing': {
+      const { path } = taken.there?.box ?? {};
+      const home = taken.on?.of ?? (path && fromStep(path.split('/')[1]));
+      return {
+        ...(home ? { home } : {}),
+        ...(about.single ? { off: true, value: 'same' } : {}),
+      };
+    }
+    // At the same place on both pages it stands from their left sides and their right sides, and from no spine.
+    case 'fromInner':
+    case 'fromOuter':
+      return look.onFacing === 'same' && !about.single
+        ? { name: t(id === 'fromInner' ? 'adjust-from-left' : 'adjust-from-right') }
+        : {};
     case 'columnWidth':
       return { value: look.columnWidth ?? widthSaid(taken, taken.there?.cell) };
     case 'notesTitle': {
@@ -714,22 +734,6 @@ function lineSaid(
   };
 }
 
-/** Whether a box stands mirrored on the two sides of the spine, which is said at the left alone. */
-function mirrored({ there, map, page }: Taken, { project, at, single }: About): Partial<Dial> {
-  const box = there?.box;
-  const path = box?.path?.replace('/left/boxes/', '/boxes/');
-  if (!box || !path || !map || !page) return {};
-  const design = fromStep(path.split('/')[1]);
-  return {
-    value: !single && !isElsewhereAtLeft(project, at, design, box.name),
-    off: single,
-    spread: (is) =>
-      mirrorSaid(project, at, design, box.name, is === true, sheetOf(map, page), box.width),
-    here: [],
-    paths: ['inner', 'outer'].map((side) => `${path.replace('/boxes/', '/left/boxes/')}/${side}`),
-  };
-}
-
 /** What is said of the line at one side of a border, and of all. */
 function edgeAt(id: string, { told }: Taken, look: Record<string, unknown>): EdgeSaid {
   const [width, colour] = SETTINGS[id].names!;
@@ -739,7 +743,6 @@ function edgeAt(id: string, { told }: Taken, look: Record<string, unknown>): Edg
   };
 }
 
-const isSaid = (value: unknown) => value !== undefined && value !== null;
 const all = (value: unknown) => value as readonly unknown[];
 const numberIn = (value: unknown): Partial<Dial> =>
   typeof value === 'number' ? { from: rounded(value) } : {};
@@ -803,19 +806,19 @@ const OF_TEXTS = new Set([
   'continuedFromSays',
   'heading',
   'anew',
-  'mirror',
+  'onFacing',
 ]);
 function hasIt(id: string, { there, alone, map, told }: Taken): boolean {
   const box = there!.box!;
-  // One that a page alone has comes on no other, nor stands at another side there.
+  // One that a page alone has comes on no other.
   const comes = !alone && !map?.own && !box.byLine;
   // Also of one that waits for an element, which is to have it so then.
   const ofElement = box.carries === 'element' && box.waits !== 'image';
   const image = isPictureBox(box);
   switch (id) {
-    case 'mirror':
-      // That of the running text is as wide as the margins are apart, where nothing is said of where it stands.
-      return comes && (box.carries !== 'text' || [told?.look.inner, told?.look.outer].some(isSaid));
+    // Of one that others have too, on a page laid by hand as on any.
+    case 'onFacing':
+      return !alone && !box.byLine;
     // An image is the same on every page that has it.
     case 'same':
       return comes && ofElement && !image;

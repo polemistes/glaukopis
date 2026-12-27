@@ -116,7 +116,6 @@ import { comesAgain, holdOnAll } from './boxes/again';
 import { canFollow, followText, laidByHand, pageToDrawOn, stayOnPage } from './boxes/following';
 import { isOnly } from './boxes/here';
 import { boxSaidIn, inEveryDesign, settingsSaid } from './boxes/in-design';
-import { keepInPlace, sheetOf } from './boxes/mirrored';
 import {
   aloneFromHereOn,
   fromHereOn,
@@ -238,7 +237,7 @@ export class Adjusting {
   #ofPages(map: PageMap, box: MapBox): Pick<Taken, 'on' | 'alone'> {
     const [project, at] = [this.#project, this.#at];
     if (aloneOf(project, at, map, box)) return { alone: true };
-    return { on: onPages(project, at, this.#pages.pages, map, box) };
+    return { on: onPages(project, at, this.#pages.pages, map, box, this.#pages.sides) };
   }
   /** What is adjusted: what is taken, or the document where everything is shown and nothing is. */
   get now(): Taken | null {
@@ -802,22 +801,12 @@ export class Adjusting {
       place,
       settingsSaid(this.#project, this.#at, path, said, place.alone),
     );
-    this.change(() => {
-      sayDesignIn(this.#project, this.#at, changes, place.element);
-      this.#keepInPlace(changes, place);
-    });
+    this.change(() => sayDesignIn(this.#project, this.#at, changes, place.element));
   }
 
   /** What is said of a box from its page on, so that it holds on all that follow and have it. */
   #fromHere(place: Place, changes: Record<string, unknown>) {
     return place.at === 'on' ? inEveryDesign(this.#project, this.#at, changes) : changes;
-  }
-
-  /** What was said of the place of a box in the design is said anew of the other side of the spine, where it stands at the same place on every page. */
-  #keepInPlace(changes: Record<string, unknown>, place: Place) {
-    const { map, page, there } = this.#now ?? {};
-    if (!map || !page || !there?.box || place.element !== this.#at) return;
-    keepInPlace(this.#project, this.#at, changes, sheetOf(map, page), there.box.width);
   }
 
   /**
@@ -1171,10 +1160,7 @@ export class Adjusting {
       const changes: Record<string, unknown> = {};
       for (const say of ofDesign)
         for (const name of namesOf(say)) changes[name] = say.saying.said[name];
-      const all = this.#fromHere(place, changes);
-      sayDesignIn(project, this.#at, all, this.#keeps(place));
-      // Whether it is mirrored is said there itself.
-      if (!says.some(({ dial }) => dial.id === 'mirror')) this.#keepInPlace(changes, place);
+      sayDesignIn(project, this.#at, this.#fromHere(place, changes), this.#keeps(place));
     }
     const target = this.#target;
     if (!target || !all.length) return;

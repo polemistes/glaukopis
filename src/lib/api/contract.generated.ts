@@ -9651,6 +9651,12 @@ export const pagesKnown: pages.SettingsKnown = {
         "margins",
         "page"
       ],
+      "onFacing": [
+        "mirrored",
+        "same",
+        "left",
+        "right"
+      ],
       "shape": [
         "square",
         "round",
@@ -9709,6 +9715,7 @@ export const pagesKnown: pages.SettingsKnown = {
       "insetTop": null,
       "more": {},
       "most": 1.0,
+      "onFacing": "mirrored",
       "order": 0.0,
       "outer": null,
       "panel": 0,

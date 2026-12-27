@@ -412,8 +412,17 @@ const BOX = [
   share('shrink', { least: 0.05, most: 1 }),
   length('boxAway', { names: ['away'], none: 'adjust-away-none', steps: true }),
   of('words', 'textStyle', { none: 'adjust-text-style-as-document' }),
-  // What is said of its place at the left of the spine (`boxes/mirrored.ts`): after what says its place.
-  on('mirror', { names: ['inner', 'outer'], ofAll: true }),
+  // On which of two pages that face each other, and how it stands on them.
+  choice(
+    'onFacing',
+    [
+      ['mirrored', 'adjust-facing-mirrored'],
+      ['same', 'adjust-facing-same'],
+      ['left', 'adjust-facing-left'],
+      ['right', 'adjust-facing-right'],
+    ],
+    { only: 'design' },
+  ),
 ] as const;
 
 /** The columns of a box, and of the text of a page, which is in a box too. */

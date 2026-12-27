@@ -1089,21 +1089,6 @@ describe('where what is said of a box applies', () => {
 });
 
 describe('where a box stands', () => {
-  it('is said at the other side of the spine too, where it is at the same place on every page', async () => {
-    const { project, adjusting, take, ways, said } = await setUp();
-    const path = 'pages/text/left/boxes/side';
-    project.sayDesign(PROJECT, { [`${path}/inner`]: 0 });
-    await take(ways.box);
-    adjusting.choose(adjusting.places.find((place) => place.name === 'All pages')!);
-    adjusting.sayOfBox({ inner: 30, width: 120 });
-    expect(said().design).toEqual({
-      'pages/text/boxes/side/inner': 30,
-      'pages/text/boxes/side/width': 120,
-      // So far from the spine as brings its left edge to where it is on a page at the right.
-      [`${path}/inner`]: 400 - 2 * 50 - 30 - 120,
-    });
-  });
-
   it('follows the text of its page, or is always on that, where the page alone has it', async () => {
     const { doing, project, adjusting, taking, take, settled } = await setUp();
     const { pages } = doing.lent;

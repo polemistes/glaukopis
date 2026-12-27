@@ -67,24 +67,31 @@
             "top": -24,
             "inner": 40,
             "outer": 40,
+            "onFacing": "right",
+            "style": {"align": "middle", "italic": true}
+          },
+          "head-left": {
+            "carries": {"element": "title"},
+            "same": true,
+            "textStyle": "running",
+            "top": -24,
+            "inner": 40,
+            "outer": 40,
+            "onFacing": "left",
             "style": {"align": "middle", "italic": true}
           }
         },
-        "left": {
-          "boxes": {
-            "number": {"style": {"align": "start"}},
-            "head": {"carries": {"element": "title"}, "same": true, "textStyle": "running"}
-          }
-        }
+        "left": {"boxes": {"number": {"style": {"align": "start"}}}}
       },
       "opening": {
         "boxes": {
           "head": null,
+          "head-left": null,
           "number": {"top": null, "foot": -36, "outer": null, "width": null, "style": {"align": "middle"}}
         },
         "left": {"boxes": {"number": {"style": {"align": "middle"}}}}
       },
-      "quiet": {"boxes": {"head": null, "number": null}},
+      "quiet": {"boxes": {"head": null, "head-left": null, "number": null}},
       "copyright": {"based": "quiet", "boxes": {"text": {"stands": "end"}}},
       "apart": {"based": "quiet", "top": 170}
     },
@@ -275,8 +282,10 @@
           "design": {
             "pages": {
               "text": {
-                "boxes": {"head": {"carries": {"element": "chapter"}, "same": true, "textStyle": "running"}},
-                "left": {"boxes": {"head": {"carries": {"element": "title"}, "same": true, "textStyle": "running"}}}
+                "boxes": {
+                  "head": {"carries": {"element": "chapter"}, "same": true, "textStyle": "running"},
+                  "head-left": {"carries": {"element": "title"}, "same": true, "textStyle": "running"}
+                }
               }
             }
           }
@@ -286,8 +295,10 @@
           "design": {
             "pages": {
               "text": {
-                "boxes": {"head": {"carries": {"element": "section"}, "same": true, "textStyle": "running"}},
-                "left": {"boxes": {"head": {"carries": {"element": "chapter"}, "same": true, "textStyle": "running"}}}
+                "boxes": {
+                  "head": {"carries": {"element": "section"}, "same": true, "textStyle": "running"},
+                  "head-left": {"carries": {"element": "chapter"}, "same": true, "textStyle": "running"}
+                }
               }
             }
           }
@@ -297,13 +308,20 @@
           "design": {
             "pages": {
               "text": {
-                "boxes": {"head": {"carries": {"element": "chapter"}, "same": true, "textStyle": "running"}},
-                "left": {"boxes": {"head": {"carries": {"element": "chapter"}, "same": true, "textStyle": "running"}}}
+                "boxes": {
+                  "head": {
+                    "carries": {"element": "chapter"},
+                    "same": true,
+                    "textStyle": "running",
+                    "onFacing": "mirrored"
+                  },
+                  "head-left": null
+                }
               }
             }
           }
         },
-        {"id": "none", "design": {"pages": {"text": {"boxes": {"head": null}, "left": {"boxes": {"head": null}}}}}}
+        {"id": "none", "design": {"pages": {"text": {"boxes": {"head": null, "head-left": null}}}}}
       ]
     }
   ],

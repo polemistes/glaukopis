@@ -428,6 +428,10 @@ has:
   within the margins, until a `null` lets it go;
 - *left*: what is otherwise where it stands at the left.
 
+A box is on both of two pages that face each other, and each other's mirror image there, being said from the spine; or at
+the *same* place on both; or on those at the *left* or the *right* alone (`OnFacing`, `onFacing`). Where no page faces another all
+count as at the right.
+
 `uses` says which an element has, as a **row**: `page` for its first, `then` for those
 after it. An element with pages of its own begins a page; one has none whose first is said to be as the rest, or not
 said, while those after it are those that the text goes on on in any case. What each page is in its row is

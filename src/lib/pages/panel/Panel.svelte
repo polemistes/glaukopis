@@ -40,7 +40,7 @@
   import type { Doing } from '../doing/doing.svelte';
   import { found, ROWS, type Hit } from '../doing/finding';
   import type { Group } from '../everything/groups';
-  import { beginsRead, beginsTold, kindOf } from '../everything/groups';
+  import { beginsRead, beginsTold, kindOf, WITH_APPLIES } from '../everything/groups';
   import Row from '../everything/Row.svelte';
   import { UNDER } from '../everything/rows';
   import InStep from '../in-step/InStep.svelte';
@@ -126,7 +126,10 @@
     const all = adjusting.groups;
     return waits && !all.length ? held : (held = all);
   });
-  const first = $derived(groups.filter((group) => !group.id));
+  /** What stands with *Applies to* itself, and what is asked for most. */
+  const isWithApplies = ({ id, dials }: Group) => !id && dials[0]?.id === WITH_APPLIES;
+  const withApplies = $derived(groups.find(isWithApplies)?.dials ?? []);
+  const first = $derived(groups.filter((group) => !group.id && !isWithApplies(group)));
   /** The choices of the document stand first among what is said of all of it, and all its styles last. */
   const rest = $derived.by(() => {
     const named = groups.filter((group) => group.id);
@@ -460,6 +463,11 @@
           </div>
         {/if}
         <div inert={waits}>
+          {#if withApplies.length}
+            <div class="with-applies" data-group="">
+              {#each withApplies as dial (dial.id)}<Row {adjusting} {dial} />{/each}
+            </div>
+          {/if}
           {#if stepOf(now.way) === 'page'}
             <PageRows {doing} page={now.way.page} {onkeys} />
             <PageDesign {taking} {adjusting} {onkeys} />

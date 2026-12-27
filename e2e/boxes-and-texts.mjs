@@ -597,10 +597,10 @@ try {
   const were = await across();
   check('it stands mirrored on two pages that face each other', were[0] !== were[1], were.join());
   await takeBox(5, 'mark');
-  await remade(app, async () => app.click(`${await app.panel.to('mirror')} input`));
+  await remade(app, () => app.panel.choose('onFacing', 'The same place'));
   const same = await across();
   check(
-    'Mirror on facing pages turned off, it stands at the same place on both',
+    'The same place on facing pages, it stands so on both',
     same[0] === same[1] && same[1] === were[1],
     same.join(),
   );

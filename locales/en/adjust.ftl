@@ -536,6 +536,9 @@ adjust-from-inner = From the inner side
     .also = position, left
 adjust-from-outer = From the outer side
     .also = position, right
+# The same of a box that stands at the same place on both of two pages that face each other.
+adjust-from-left = From the left
+adjust-from-right = From the right
 adjust-from-top = From the top
     .also = position
 adjust-from-foot = From the foot
@@ -571,9 +574,14 @@ adjust-same = On the next page
     .also = goes on, the same, header, footer, repeat
 adjust-same-goes-on = Goes on
 adjust-same-same = The same
-# A box stands mirrored on two pages that face each other; else at the same place on both. A switch.
-adjust-mirror = Mirror on facing pages
-    .also = left, right, spine, same place
+# On which of two pages that face each other a box is that is on several pages, and how it stands on them: as each other's
+# mirror image, at the same place, or on the one alone. It stands under "Applies to".
+adjust-on-facing = On facing pages
+    .also = left page, right page, mirror, same place, spine, verso, recto, even, odd
+adjust-facing-mirrored = Mirrored
+adjust-facing-same = The same place
+adjust-facing-left = Left page only
+adjust-facing-right = Right page only
 # Whether the name of the element that is in a box is printed over it. A switch.
 adjust-heading = Heading
     .also = name, title

@@ -296,9 +296,10 @@ back (`takenOut`). `boxes/in-design.ts` says what a design has of a box, and mak
 has alone, being laid by hand. The one is made the other by *Follows the text* and *Always this page*
 (`panel/PageField.svelte`), as a page itself is (`row/PageRows.svelte`).
 
-**A box stands from the spine**, and so mirrored on two pages that face each other. One that is not to be
-(*Mirror on facing pages*) is said to stand elsewhere at the left, and is said so anew whenever its place is
-(`boxes/mirrored.ts`, `Adjusting`).
+**A box stands from the spine**, and so mirrored on two pages that face each other. *On facing pages* (`onFacing`) has it
+at the same place on both, which is then said at the left as at the right (`placeOf` in `moving/sizing.ts`), or on those at the one
+side alone. It stands in the panel with *Applies to* (`WITH_APPLIES` in `everything/groups.ts`), and is said in the design that the box
+is of (`Dial.home`), or within an element where one was chosen.
 
 **How far a box is from its outer side or from the foot** is nothing to one that is said to stand from the other side and to be so
 wide or so high: as a number is written there, the width or the height is let go of, in the same step (`GIVES_WAY`, `Adjusting`).
@@ -307,7 +308,7 @@ wide or so high: as a number is written there, the width or the height is let go
 `everything/settings.ts`: it is said in the design whatever place is shown, or in the element that alone has the box
 (`Place.has`).
 
-**At the left of the spine** a design can say something of a box otherwise, under
+**At the left of the spine** a design of a type can say something of a box otherwise, as how its text is aligned, under
 `pages/<design>/left/boxes/<name>`, and the path of a box that it does so of (`MapBox.path`) leads there on a left page. What is said of the
 box is said there only where that very thing is, and else for both sides: whoever says something of a box by that path has
 `settingsSaid` say where (`boxes/in-design.ts`). Of a page laid by hand it is said for both, since that may come to stand on the other.

@@ -2036,9 +2036,17 @@ like it: chosen for a box there, **Every page like this** has pages added for it
 *Pages that repeat*), together with the one that faces it where that repeats already. What else is on the page
 stays on it alone. A box with no text has no pages to come on there, and that choice is grey.
 
-A box stands as far from the spine on a left page as on a right one, and so the two are each other's
-mirror image. Turn off **Mirror on facing pages**, under *Place*, and it stands at the same place on every
-page, however you move it. In a document where no page faces another it is grey.
+Under **Applies to** such a box has **On facing pages**:
+
+- **Mirrored**: it stands as far from the spine on a left page as on a right one, and so the two are each
+  other's mirror image;
+- **The same place** on every page, however you move it;
+- **Left page only**, or **Right page only**: the pages at the other side do not have it.
+
+So a book gets one header on its left pages and another on its right ones: draw a text box, write the header in
+it, choose **All pages** and **Left page only**; and then the same on a right page. The header of a document type is
+made so too, and is changed in the same way. It is said of all pages that have the box, or, where **Applies to** has
+**In “The tides”**, of those of that element alone. In a document where no page faces another it is grey.
 
 **Begins here** says that no page before this one has the box, and **Ends here** that no page after it
 has. A text that comes again in several boxes ends in the box where you say so: those after it are gone

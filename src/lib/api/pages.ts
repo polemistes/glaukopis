@@ -161,6 +161,8 @@ export type CarriesSaid =
  */
 export interface BoxSaid {
   carries?: CarriesSaid;
+  /** On which of two pages that face each other it is, and how it stands on them: each other's mirror image where nothing is said. */
+  onFacing?: 'mirrored' | 'same' | 'left' | 'right';
   /** Of one that was drawn and has a figure of a text: it goes with the text after that, and not with the text before it. */
   with?: 'after';
   from?: 'margins' | 'page';

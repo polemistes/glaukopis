@@ -216,7 +216,9 @@ export function placeOf(
   fills = false,
 ): BoxSaid {
   const { page: fromPage } = frameOf(map, said.from);
-  const sides = sidesOf(map, page, rect, said.from);
+  // At the same place on both of two pages that face each other it is said at the left as at the right.
+  const left = map.left && said.onFacing !== 'same';
+  const sides = sidesOf({ ...map, left }, page, rect, said.from);
   const out: BoxSaid = {};
   // Where a page has no margins to tell, it is said from its edges, as a box that is drawn there is.
   if (fromPage && said.from !== 'page') out.from = 'page';

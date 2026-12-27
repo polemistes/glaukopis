@@ -156,6 +156,20 @@ pub enum By {
     Line,
 }
 
+/// On which of two pages that face each other a box is, and how it stands on them.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum OnFacing {
+    /// On both, as far from the spine on the one as on the other: each other's mirror image.
+    #[default]
+    Mirrored,
+    /// On both, at the same place: at the left it stands as if that page were at the right.
+    Same,
+    /// On those at the left alone, or on those at the right. Where no page faces another all count as at the right.
+    Left,
+    Right,
+}
+
 /// A box on a page. Lengths in points.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
@@ -164,6 +178,7 @@ pub struct BoxDesign {
 
     pub by: By,
     pub from: From,
+    pub on_facing: OnFacing,
     /// The panel of the page it stands in, counted from the inner edge, which its place is then said from as from a
     /// page of its own; the whole page where it is nought, or where the page has no such panel.
     pub panel: u32,
@@ -277,6 +292,7 @@ impl Default for BoxDesign {
             carries: Carries::Nothing,
             by: By::Page,
             from: From::Margins,
+            on_facing: OnFacing::Mirrored,
             panel: 0,
             inner: None,
             outer: None,
@@ -644,6 +660,7 @@ impl BoxDesign {
     /// height is not said, and is not known either, it goes down to the foot
     /// of what it is placed from.
     pub fn place(&self, page: &PageDesign, left: bool, high: Option<f64>) -> Rect {
+        let left = left && self.on_facing != OnFacing::Same;
         // A panel is placed in as a page of its own.
         let panel = page.panel(self.panel, left);
         let (from, wide) = panel.unwrap_or((0.0, page.width));
@@ -690,6 +707,15 @@ impl BoxDesign {
         // Turned a quarter about its middle, it stands in the room said for it.
         let (x, y) = (x + width / 2.0, y + height / 2.0);
         Rect { x: x - height / 2.0, y: y - width / 2.0, width: height, height: width }
+    }
+
+    /// Whether pages at that side of the spine have it.
+    fn is_at(&self, left: bool) -> bool {
+        match self.on_facing {
+            OnFacing::Mirrored | OnFacing::Same => true,
+            OnFacing::Left => left,
+            OnFacing::Right => !left,
+        }
     }
 
     /// It is turned a quarter, to either side.
@@ -912,6 +938,7 @@ impl Design {
         (page.width, page.height) = (page.width.max(LEAST), page.height.max(LEAST));
         let of = |said: &Value| read::<BoxDesign>(said.as_object().unwrap_or(&Said::new()));
         page.boxes = boxes.iter().map(|(name, said)| (name.clone(), of(said))).collect();
+        page.boxes.retain(|_, of| of.is_at(left));
         self.name_behind(&mut page.ground);
         for of in page.boxes.values_mut() {
             self.name_behind(&mut of.ground);
@@ -1161,6 +1188,27 @@ mod tests {
     }
 
     #[test]
+    fn a_box_is_on_the_pages_at_one_side_of_the_spine_where_that_is_said_whatever_their_design() {
+        let d = design(json!({"pages": {
+            "text": {"boxes": {"title": {"onFacing": "left", "top": 1}, "chapter": {"onFacing": "right"}}},
+            "opening": {"boxes": {"title": {"top": 2}}},
+            "both": {"boxes": {"title": {"onFacing": "mirrored"}, "chapter": null}},
+        }}));
+        let names = |page: &str, left: bool| d.page(page, left).boxes.into_keys().collect::<Vec<_>>();
+        assert_eq!((names("text", true), names("text", false)), (names("opening", true), names("opening", false)));
+        assert_eq!(
+            (names("text", true), names("text", false)),
+            (vec!["text".into(), "title".into()], vec!["chapter".into(), "text".into()])
+        );
+        assert_eq!(
+            (names("both", true), names("both", false)),
+            (vec!["text".into(), "title".into()], vec!["text".into(), "title".into()])
+        );
+        assert_eq!(d.page("opening", true).boxes["title"].top, Some(2.0));
+        assert_eq!(d.boxes_of("text").len(), 3);
+    }
+
+    #[test]
     fn what_was_asked_to_be_more_of_a_page_is_more_than_what_that_is_based_on() {
         let d = design(json!({"pages": {
             "text": {"inner": 40, "top": {"by": 5}, "boxes": {"side": {"width": 80, "style": {"size": 8}}}},
@@ -1200,6 +1248,10 @@ mod tests {
         let beside = json!({"outer": -90, "width": 80, "top": 30});
         assert_eq!(at(beside.clone(), false, Some(44.0)), (310.0, 80.0, 80.0, 44.0));
         assert_eq!(at(beside, true, Some(44.0)), (10.0, 80.0, 80.0, 44.0));
+        // At the same place on both: at the left as at the right.
+        let same = json!({"onFacing": "same", "outer": -90, "width": 80, "top": 30});
+        assert_eq!(at(same.clone(), false, Some(44.0)), (310.0, 80.0, 80.0, 44.0));
+        assert_eq!(at(same, true, Some(44.0)), (310.0, 80.0, 80.0, 44.0));
         // Over the edges of the page.
         let past = json!({"from": "page", "inner": -9, "outer": -9, "top": -9, "height": 200});
         assert_eq!(at(past, false, None), (-9.0, -9.0, 418.0, 200.0));

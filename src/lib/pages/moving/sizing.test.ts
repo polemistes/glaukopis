@@ -151,6 +151,19 @@ describe('where a box is then said to stand', () => {
     });
   });
 
+  it('is said at the left as at the right where it stands at the same place on both', () => {
+    const at = (left: boolean, onFacing: string) =>
+      placeOf(
+        { ...right, left },
+        page,
+        { ...rect, x: 130 },
+        { inner: 0, width: 120, onFacing },
+        rect,
+      );
+    expect(at(true, 'same')).toEqual(at(false, 'same'));
+    expect(at(true, 'mirrored').inner).not.toBe(at(false, 'mirrored').inner);
+  });
+
   it('keeps both sides where it is said by both and not by its width', () => {
     const said = { inner: 0, outer: 0, top: 0, height: 40 };
     expect(placeOf(right, page, rect, said, was)).toEqual({

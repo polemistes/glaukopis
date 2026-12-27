@@ -136,6 +136,11 @@ export interface Dial {
   ofAll?: boolean;
   /** It is of the text in a box, and so of every box that this goes through: the names by which each says it. */
   ofText?: readonly string[];
+  /**
+   * It is of a box on all its pages, or of it within an element, and is said in the design that it is of, by the name of
+   * that, unless an element or other pages were chosen: on which of two pages that face each other it is.
+   */
+  home?: string;
   /** It is nothing to what is taken as that stands now: it is seen, and cannot be changed. */
   off?: boolean;
   /** Where the design says it, each by its path; nothing where it is said at its place alone. */
@@ -646,6 +651,12 @@ export function placeFor(
   if (whole) return whole;
   const through = dial.ofText && places.find((place) => place.at === 'through');
   if (through) return through;
+  const isOfMany = (place: Place | undefined) =>
+    place?.at === 'within' || (place?.at === 'everywhere' ? !place.alone : !!place?.begun);
+  if (dial.home !== undefined && !isOfMany(chosen))
+    return places.find(
+      (place) => place.at === 'everywhere' && !place.alone && (place.of ?? TEXT) === dial.home,
+    );
   // The box that is to be there from here on is not on the pages yet.
   if (chosen?.at === 'again' || (chosen?.at === 'on' && !chosen.begun)) return undefined;
   if (!chosen || can(chosen)) return chosen;
@@ -722,9 +733,7 @@ export function namesAt(dial: Dial, place: Place): readonly string[] {
     const part = of.slice(0, of.indexOf('-')) as PartOfTable;
     return at && !at.includes(part) ? [] : here.map((name) => `${of}:${name}`);
   }
-  // Whether it is mirrored is worked out from what the document says of the box.
-  const isHad = !!place.has && dial.id !== 'mirror';
-  if (!paths || ((dial.whole || (dial.ofAll && !isHad)) && place.at === 'within')) return [];
+  if (!paths || ((dial.whole || (dial.ofAll && !place.has)) && place.at === 'within')) return [];
   // What is said of the style of the paragraph is said of the one that it has there.
   if (place.at === 'after')
     return paths.every((path) => path.startsWith('styles/'))

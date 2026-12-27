@@ -717,9 +717,7 @@ async function make(
 
 /** What nothing in the window says yet, by the type, with why. */
 const LACKING: Record<string, string[]> = {
-  // What is otherwise on the pages at the left is changed where it is said, but cannot be begun: of a box is said what holds
-  // at both sides. By hand two pages that face each other repeat together, each with its own boxes, which comes to the same,
-  // but not for every element of a level.
+  // How a text in a box is aligned otherwise on the pages at the left is changed where it is said, but cannot be begun.
   book: ['pages/opening/left', 'pages/text/left'],
   magazine: ['pages/text/left'],
   'non-fiction': ['pages/opening/left', 'pages/text/left'],

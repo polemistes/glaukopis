@@ -535,9 +535,6 @@ adjust-same = På neste side
     .also = fortsetter, den samme, topptekst, bunntekst, gjenta
 adjust-same-goes-on = Fortsetter
 adjust-same-same = Den samme
-# En boks står speilvendt på to sider som vender mot hverandre; ellers på samme sted på begge. En bryter.
-adjust-mirror = Speilvend på motstående sider
-    .also = venstre, høyre, rygg, samme sted
 # Om navnet på elementet som er i en boks, trykkes over det. En bryter.
 adjust-heading = Overskrift
     .also = navn, tittel

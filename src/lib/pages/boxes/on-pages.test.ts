@@ -25,6 +25,9 @@ import {
   takeOut,
 } from './on-pages';
 
+/** The pages face each other two by two, the first at the right. */
+const SIDES = { single: false };
+
 /** A document of six pages with a paragraph each, the first of a design that an opening has, and a mark on every one. */
 function setUp() {
   const project = new Project(null);
@@ -86,7 +89,7 @@ function setUp() {
       adjusted: project.adjustmentsOf(id).map((one) => one.id),
     }));
   const on = (n: number, name = 'mark') =>
-    onPages(project, PROJECT, pages(), map(n, name), map(n, name).boxes[1]);
+    onPages(project, PROJECT, pages(), map(n, name), map(n, name).boxes[1], SIDES);
   /** What is said of boxes on each page, by their names. */
   const said = () =>
     texts.map((id) => project.adjustmentsOf(id).map((one) => [one.box, one.said] as const));
@@ -167,8 +170,8 @@ describe('a box in the design of a document', () => {
 describe('the pages that a box is on', () => {
   it('are all that its design has, but where it begins on one and ends on another', () => {
     const { project, map, pages, on, said } = setUp();
-    expect(pagesWith(project, PROJECT, pages(), 'mark')).toEqual([1, 2, 3, 4, 5, 6]);
-    expect(pagesWith(project, PROJECT, pages(), 'crest')).toEqual([1]);
+    expect(pagesWith(project, PROJECT, pages(), 'mark', SIDES)).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(pagesWith(project, PROJECT, pages(), 'crest', SIDES)).toEqual([1]);
     expect([on(1), on(3)]).toEqual([
       { begins: false, ends: false, first: true, of: 'text' },
       { begins: false, ends: false, first: false, of: 'text' },
@@ -196,6 +199,22 @@ describe('the pages that a box is on', () => {
     beginHere(project, PROJECT, map(3), box(3), false);
     endHere(project, PROJECT, map(5), box(5), false);
     expect(said().flat()).toEqual([]);
+  });
+
+  it('are those at one side of the spine where it is on these alone, and it begins on the first of them', () => {
+    const { project, pages, on } = setUp();
+    const with_ = (onFacing: string) => {
+      project.sayDesign(PROJECT, { 'pages/text/boxes/mark/onFacing': onFacing });
+      return pagesWith(project, PROJECT, pages(), 'mark', SIDES);
+    };
+    expect([with_('same'), with_('left')]).toEqual([
+      [1, 2, 3, 4, 5, 6],
+      [2, 4, 6],
+    ]);
+    expect([on(2)?.first, on(4)?.first]).toEqual([true, false]);
+    expect(with_('right')).toEqual([1, 3, 5]);
+    // Where no page faces another all count as at the right.
+    expect(pagesWith(project, PROJECT, pages(), 'mark', { single: true })).toHaveLength(6);
   });
 
   it('end with the last of the boxes that a text comes again in, and those after it are there no more', () => {
@@ -297,7 +316,14 @@ describe('the pages that a box is on', () => {
   it('are said nothing of where a page alone has it, and else of any page, laid by hand too', () => {
     const { project, map, pages } = setUp();
     const here = (more: Partial<PageMap>, box: Partial<MapBox> = {}) =>
-      onPages(project, PROJECT, pages(), { ...map(3), ...more }, { ...map(3).boxes[1], ...box });
+      onPages(
+        project,
+        PROJECT,
+        pages(),
+        { ...map(3), ...more },
+        { ...map(3).boxes[1], ...box },
+        SIDES,
+      );
     expect(here({})).not.toBeNull();
     expect(here({ own: true })).not.toBeNull();
     expect(here({ from: undefined, boxes: [] })).not.toBeNull();
@@ -332,7 +358,7 @@ describe('from a page on', () => {
       [[name, { width: 5 }]],
       [[name, { here: 'ends' }]],
     ]);
-    expect(pagesWith(project, PROJECT, pages(), name)).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(pagesWith(project, PROJECT, pages(), name, SIDES)).toEqual([1, 2, 3, 4, 5, 6]);
     expect([on(3, name)?.begins, on(2)?.ends, on(1)?.ends]).toEqual([true, true, false]);
 
     // Taken away, those before stay as they were.

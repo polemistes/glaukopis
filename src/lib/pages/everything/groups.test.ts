@@ -605,12 +605,12 @@ describe('everything about one thing', () => {
     };
     const ofText = ['same', 'continuedOn', 'continuedFrom', 'heading', 'anew'];
     const has = (taken: Taken) =>
-      dials(taken).flatMap(({ id }) => ([...ofText, 'mirror'].includes(id) ? [id] : []));
+      dials(taken).flatMap(({ id }) => ([...ofText, 'onFacing'].includes(id) ? [id] : []));
     const element = { carries: 'element', said: 'e1' } as const;
-    expect(has(of(element))).toEqual([...ofText, 'mirror']);
+    expect(has(of(element))).toEqual(['onFacing', ...ofText]);
     // What is the same on every page goes on on none, and a box with nothing in it has no text.
-    expect(has(of({ ...element, same: true }))).toEqual(['same', 'heading', 'anew', 'mirror']);
-    expect(has(of({ carries: 'nothing' }))).toEqual(['mirror']);
+    expect(has(of({ ...element, same: true }))).toEqual(['onFacing', 'same', 'heading', 'anew']);
+    expect(has(of({ carries: 'nothing' }))).toEqual(['onFacing']);
     // The line of one that goes on says what the language has for it, until other words are written.
     const on = of(element, { alone: true });
     on.told = told({ ...usual(['box']), continuedOn: true });
@@ -644,15 +644,21 @@ describe('everything about one thing', () => {
       heading: true,
     });
 
-    // At the left it is as far from the spine as brings it to where it stands at the right.
-    const mirror = dial(all, 'mirror');
-    expect([mirror.value, mirror.off]).toEqual([true, false]);
-    expect(saidAt(all, 'mirror', false, here)[1]).toEqual({
-      'pages/text/left/boxes/head/inner': 400 - 2 * 50 - 300,
-    });
-    expect(saidAt(all, 'mirror', true, here)[1]).toEqual({});
+    // On which of two facing pages it is, is of all its pages too, but in an element that was chosen.
+    const facing = dial(all, 'onFacing');
+    expect([facing.value, facing.off]).toEqual(['mirrored', undefined]);
+    const left = { [`${path}/onFacing`]: 'left' };
+    expect(saidAt(all, 'onFacing', 'left', here)).toEqual(['All pages', left]);
+    const inPart = { at: 'within', element: 'e1', name: 'In “Part One”' } as Place;
+    expect(saidAt(all, 'onFacing', 'left', inPart)).toEqual(['In “Part One”', left]);
+    // At the same place on both it has no inner side. Where no page faces another that is so, and nothing else.
+    const names = (taken: Taken) =>
+      dials(taken).flatMap(({ id, name }) => (/^from(Inner|Outer)$/.test(id) ? [name] : []));
+    expect(names(all)).toEqual(['From the inner side', 'From the outer side']);
+    const same = { ...all, told: told({ ...usual(['box']), onFacing: 'same' }) };
+    expect(names(same)).toEqual(['From the left', 'From the right']);
     const alone = groupsOf(all, { ...about, single: true }).flatMap((group) => group.dials);
-    expect(alone.find((one) => one.id === 'mirror')).toMatchObject({ value: false, off: true });
+    expect(alone.find((one) => one.id === 'onFacing')).toMatchObject({ value: 'same', off: true });
   });
 
   it('of the document says the spine of the book, from what it comes to', () => {

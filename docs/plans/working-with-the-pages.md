@@ -462,8 +462,8 @@ and not explained.
   form that one draws it. An image keeps its own form. With *Shift* anything else is as wide as it is high.
 - **Moving straight.** What is dragged up or down keeps its place across, and the other way, until it is taken
   well aside; with *Shift* it always does. *Centre on page* puts one thing, or several together, in the middle.
-- **Mirrored, or at the same place**: *Mirror on facing pages* is a switch at a box that comes on many pages,
-  and is on from the start.
+- **Mirrored, or at the same place**, or on left pages or right ones alone: *On facing pages*, under *Applies to* at a box that comes
+  on many pages (the owner, 2026-12-27). It is mirrored from the start.
 - **What is said holds for this page alone until more is chosen.** *Applies to* has *From here on* and *Every
   page like this* besides, and for the header, the number and the page itself *All pages*. A box has these on
   every page. *From here on* is this page and those that follow, whatever their design, and adds none (the owner,
@@ -724,7 +724,7 @@ all settings, levels, page numbers, texts in step, *Keep page breaks*, the marks
   are outlined and numbered, with *Previous* and *Next*, and *Line between boxes* is a switch.
 - *Applies to*: *This page*, *From here on*, *Every page like this*, *All pages*; and *Begins here* and *Ends here*. What was
   taken out of a single page stands in *Layers*, to be put back.
-- *Mirror on facing pages*. *Continued on page* and *Continued from page*. *Heading*.
+- *On facing pages*. *Continued on page* and *Continued from page*. *Heading*.
 - *Page*: *Follows the text* or *Always this page*. *Count from 1*.
 
 ### 10. Pages, images and tables (done 2026-12-24)
@@ -993,7 +993,6 @@ When all is finished: what could be lost of the owner's own files, and what was 
 - **In documents that are there already** only *Ctrl+Alt+0* is a key of a kind of paragraph, and the menu has only the kinds in use, until the document type
   is chosen again. So it is with types of the writer's own that were saved before.
 - **Where a paragraph that a page of the writer's own follows is deleted**, or another document type is chosen, that page is no longer shown. Undo brings it back.
-- **Not built**: what is otherwise on pages at the left can be changed where a type says it, but not begun, but for where a box stands (*Mirror on facing pages*).
 - **In the program for the phone** nothing of this was tried.
 - **While one writes on the pages** there are no marks for spelling and no writing tools: these are in the text view. Input methods, for writing Chinese
   and Japanese, were not tried.

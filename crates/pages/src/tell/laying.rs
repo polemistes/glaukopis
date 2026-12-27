@@ -1050,10 +1050,10 @@ fn say_adds(
     say: &mut BTreeMap<String, Value>,
     adds: impl Fn(&str, &BoxDesign) -> Option<bool>,
 ) {
-    let at_right = design.page(of, false).boxes;
+    let at_right = |name: &str| name == TEXT || design.said_of_page(of, false, &["boxes", name]).is_some();
     for (name, there) in design.boxes_of(of).iter().filter(|(_, there)| there.goes_on()) {
         let Some(is) = adds(name, there).filter(|is| *is != there.adds()) else { continue };
-        let side = if at_right.contains_key(name) { "" } else { "left/" };
+        let side = if at_right(name) { "" } else { "left/" };
         say.insert(format!("pages/{}/{side}boxes/{}/adds", step_of(made), step_of(name)), is.into());
     }
 }
