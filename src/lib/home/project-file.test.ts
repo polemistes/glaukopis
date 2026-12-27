@@ -11,6 +11,7 @@ import { PROJECT, type RefRecord } from '$lib/project/model/types';
 
 const api = vi.hoisted(() => ({
   projectFileRead: vi.fn(),
+  projectReadableRead: vi.fn(),
   projectFileReferences: vi.fn(),
   projectFileSettle: vi.fn(),
   projectFileWrite: vi.fn(),
@@ -27,12 +28,13 @@ const api = vi.hoisted(() => ({
     remove: vi.fn(),
     closed: vi.fn(),
   },
-  library: { reload: vi.fn() },
+  library: { reload: vi.fn(), load: vi.fn(), entries: [] as { id: string; key: string }[] },
 }));
 
 vi.mock('$lib/api/projects', async (original) => ({
   ...(await original<typeof import('$lib/api/projects')>()),
   projectFileRead: api.projectFileRead,
+  projectReadableRead: api.projectReadableRead,
   projectFileReferences: api.projectFileReferences,
   projectFileSettle: api.projectFileSettle,
   projectFileWrite: api.projectFileWrite,
@@ -53,6 +55,7 @@ vi.mock('$lib/files/store.svelte', () => ({ files: { reload: vi.fn() } }));
 vi.mock('$lib/projects/projects.svelte', () => ({ projects: api.projects }));
 vi.mock('$lib/references/library.svelte', () => ({ library: api.library }));
 
+import { makeFromOrg } from './org-file';
 import { fileName, freeName, given, makeFromFile, writeProjectFile } from './project-file';
 
 const info = (id: string, name: string): ProjectInfo => ({
@@ -391,4 +394,27 @@ describe('a project file', () => {
     // What was made of it is not left behind.
     expect(api.projects.remove).toHaveBeenCalledWith('n');
   });
+});
+
+it('an Org file written by hand cites the references that have the keys it cites by, where nothing stands beside it', async () => {
+  vi.clearAllMocks();
+  const beside = { ...record('homer', 'The Iliad'), key: 'homer' };
+  api.projectReadableRead.mockResolvedValue({
+    org: '* Songs\nSo [cite:@Lord1960 12; @homer] and [cite:@nobody].\n',
+    records: [beside],
+    pictures: 0,
+  });
+  api.library.entries = [
+    { id: 'lib-1', key: 'lord1960' },
+    { id: 'lib-2', key: 'homer' },
+  ];
+  api.libraryKept.mockResolvedValue([reference('lib-1', 'The Singer of Tales')]);
+  const ended = new Error('no further');
+  api.projectFileReferences.mockRejectedValue(ended);
+  await expect(makeFromOrg('/x/songs.org', vi.fn())).rejects.toBe(ended);
+  expect(api.libraryKept).toHaveBeenCalledWith(['lib-1']);
+  // Compared with the library as the works of any file are.
+  const works = api.projectFileReferences.mock.calls[0][0] as RefRecord[];
+  expect(works.map((r) => r.title).sort()).toEqual(['The Iliad', 'The Singer of Tales']);
+  expect(works.map((r) => r.id)).toContain('lib-1');
 });

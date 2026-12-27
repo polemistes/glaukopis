@@ -7000,7 +7000,8 @@ ticked, as for a document file. Where the folder has a `project.org` or a
 **Import an Org file…**, in the **+** at the head of the list of documents, makes a new document of an Org file,
 or of a folder that holds `project.org`, as a document file does: its works
 are compared with your references, and you choose where they differ or look like
-a work you have. A file
+a work you have. A citation by the key of one of your references, as `[cite:@homer]`, cites
+that where there is no work with the key in a `references.bib` beside the file. A file
 written by Glaukopis comes back as the document it was; one you wrote
 yourself, or one from Org mode, is read as well as it can be, and what has
 no place in a document is kept as a draft paragraph, so that nothing is lost.
