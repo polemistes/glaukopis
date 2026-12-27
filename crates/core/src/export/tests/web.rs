@@ -314,6 +314,11 @@ fn a_book_leaves_the_size_and_the_font_of_the_text_to_the_reader() {
     assert!(!css.replace("pt solid", "").contains("pt;"), "no length is fixed but that of a line: {css}");
     // The contents stand where their element does, and go to the names.
     assert!(text.contains("class=\"gk-made-list\"") && text.contains("#gk-to-e-the-quarrel\""), "{text}");
+    // The number of a note is raised, though Pandoc writes nothing about it but the link; and the note is set as notes are.
+    let call = rule(&css, "a.footnote-ref");
+    assert!(text.contains("class=\"footnote-ref\"") && !text.contains("<sup>1</sup>"), "{text}");
+    assert!(call.contains("vertical-align: ") && call.contains("font-size: "), "{call}");
+    assert!(rule(&css, ".footnotes aside > p").contains("font-size: "), "{css}");
     // What stands before the first name is called by the title in the reader's own list, and shown once.
     assert!(css.contains(".gk-unseen { display: none; }"), "{css}");
     assert_eq!(text.matches("<h1").count(), text.matches("<section id=").count().min(text.matches("<h1").count()));

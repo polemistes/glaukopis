@@ -659,7 +659,11 @@ impl<'a> Sheet<'a> {
         let notes = &f.notes;
         // The notes of a page stand at its foot, which is where it ends.
         let foot = Set { start: 0.0, first: 0.0, ..notes.foot.clone() };
-        self.paragraph(".footnotes li > p", ".footnotes li > p + p", &foot, false);
+        let (of, next) = match self.book {
+            true => (".footnotes aside > p", ".footnotes aside > p + p"),
+            false => (".footnotes li > p", ".footnotes li > p + p"),
+        };
+        self.paragraph(of, next, &foot, false);
         let before = self.em(notes.before.max(f.text.set.line), f.text.set.size);
         self.say(&format!(
             ".footnotes {{ margin-top: {before}; }}\n.footnotes ol {{ margin: 0; padding-left: 1.6em; }}"
@@ -678,7 +682,8 @@ impl<'a> Sheet<'a> {
         }
         self.paragraph("#gk-notes > p", "#gk-notes > p + p", &notes.end, false);
         let rules = self.words(&notes.call, true);
-        self.rule(".footnote-ref sup", &rules);
+        // An e-book has the number of a note in its link alone, and the note by itself.
+        self.rule(if self.book { "a.footnote-ref" } else { ".footnote-ref sup" }, &rules);
         self.say(".footnote-ref, .footnote-back { text-decoration: none; }");
 
         // A list of works: the one of the document, and those that stand under an element.
