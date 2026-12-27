@@ -505,6 +505,7 @@
   .link {
     color: var(--accent-strong);
     font-family: var(--font-text);
+    overflow-wrap: anywhere;
     text-decoration: none;
   }
   .used .link {
