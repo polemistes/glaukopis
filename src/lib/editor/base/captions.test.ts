@@ -1,4 +1,4 @@
-import type { Node } from 'prosemirror-model';
+import { Fragment, Slice, type Node } from 'prosemirror-model';
 import { EditorState, NodeSelection, TextSelection } from 'prosemirror-state';
 import { EditorView } from 'prosemirror-view';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -287,6 +287,20 @@ describe('the captions of a thing', () => {
     drag(w, 'b', at(w, 't'));
     expect(shape(w)).toBe('(T) t b (B) p:One');
   });
+
+  it.each([2, 4, 8])(
+    'are not taken over by an image that is pasted with the cursor in them, at %s',
+    (cursor) => {
+      const v = editor(fig('a'), p('A vase', 'caption'), p('After'));
+      v.setProps({ handleScrollToSelection: () => true });
+      v.dispatch(v.state.tr.setSelection(TextSelection.create(v.state.doc, cursor)));
+      const slice = new Slice(Fragment.from([fig('b'), p('B', 'caption')]), 0, 0);
+      const { innerHTML } = v.serializeForClipboard(slice).dom;
+      v.pasteHTML(innerHTML, new Event('paste') as ClipboardEvent);
+      expect(shape(v)).toBe('a (A vase) b (B) p:After');
+      expect(v.state.selection.$from.parent.textContent).toBe('After');
+    },
+  );
 
   it('are copied with it where it is dragged with Ctrl', () => {
     const v = editor(...pictures());

@@ -376,6 +376,19 @@ export function captions(said: CaptionsSaid): Plugin {
         const group = groupOf(state, slice);
         return group ? new Slice(Fragment.from(group.nodes), 0, 0) : slice;
       },
+      // What is pasted with the cursor in a caption goes after what that is of, as what is put in there does.
+      handlePaste(view, _event, slice) {
+        const { state } = view;
+        const { $from, empty } = state.selection;
+        if (!empty || !isCaption(state, $from.parent) || !thingIn(state, slice)) return false;
+        const at = outsideAt(state, $from.after());
+        const $at = state.doc.resolve(at);
+        if (!$at.parent.canReplace($at.index(), $at.index(), slice.content)) return false;
+        const tr = state.tr.insert(at, slice.content);
+        tr.setSelection(Selection.near(tr.doc.resolve(at + slice.content.size), 1));
+        view.dispatch(tr.scrollIntoView().setMeta('paste', true).setMeta('uiEvent', 'paste'));
+        return true;
+      },
     },
     appendTransaction(transactions, before, state) {
       const isCut = (tr: Transaction) =>
