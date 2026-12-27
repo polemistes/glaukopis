@@ -98,6 +98,9 @@
   --fast: 120ms;
   --slow: 240ms;
 
+  /* Ticks, circles and sliders that the system draws. */
+  accent-color: var(--accent);
+
   color-scheme: light;
 }
 
