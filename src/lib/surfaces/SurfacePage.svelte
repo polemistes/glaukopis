@@ -274,6 +274,7 @@
   function made(id: string | null) {
     if (!id) return;
     select([id]);
+    project.naming.begin(id);
     renaming = id;
   }
 

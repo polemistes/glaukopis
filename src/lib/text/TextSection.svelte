@@ -421,6 +421,10 @@
               autofocus={focus?.part === 'title' ? focus.at : null}
               onaction={(a, v) => onaction(node.id, 'title', a, v)}
               onfocus={() => onfocused(node.id, 'title')}
+              onblur={() => {
+                // An element that is gone leaves its name too, and is no more to be asked of.
+                if (node && project.naming.is(node.id)) project.checkpoint();
+              }}
             />
           {:else if node.titleHtml}
             <!-- The name holds only the marks a name can have; its text is escaped. -->

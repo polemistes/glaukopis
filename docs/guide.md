@@ -346,7 +346,8 @@ order is read off it (see *The text*). A document opens with the document
 itself in view, and its whole tree about it. With nothing selected,
 **Alt+Enter** adds an element under the element in view, and **Enter** selects
 it. In the name of a new element, **Enter** keeps the name, and **Alt+Enter**
-keeps it and makes the next. See *One tree, entered anywhere*.
+keeps it and makes the next. **Ctrl+Z** takes the element back with its name, in
+one step. See *One tree, entered anywhere*.
 
 Lines between an element and what is under it are straight. **Associations**
 are curved. To make one, right-click an element, choose **Associate with…**,
@@ -559,7 +560,8 @@ is in has elements under it, the new one is made first among them, so that it
 stands in the text where the cursor was. In a name, **Alt+Enter** at its end
 makes an empty element after it, and in its middle gives the rest of the name
 to the new element. **Alt+Shift+Enter** does all this with the new element
-under the one the cursor is in. **Ctrl+Z** takes the whole step back.
+under the one the cursor is in. **Ctrl+Z** takes the whole step back, with the name
+you gave the new element.
 
 A text has two breaks: **Enter** begins a new paragraph, and
 **Shift+Enter** breaks the line within the paragraph, as in an address or a

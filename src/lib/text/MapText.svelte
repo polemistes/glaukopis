@@ -618,7 +618,8 @@
       );
       if (named.length) project.threadsTo(named, made);
     }
-    project.checkpoint();
+    if (made && !name) project.naming.begin(made);
+    else project.checkpoint();
     if (!made) return;
     go(made, 'title', name ? 'end' : 'start');
   }
@@ -652,17 +653,20 @@
   /** A new element after this one, the cursor in its name. The centre has nothing beside it: the first under it. */
   function addAfter(id: string) {
     project.checkpoint();
-    const made = id === tree.root ? project.addChild(id, { index: 0 }) : project.addSibling(id);
-    project.checkpoint();
-    if (made) go(made, 'title', 'start');
+    toName(id === tree.root ? project.addChild(id, { index: 0 }) : project.addSibling(id));
   }
 
   /** A new element under this one, the first, right after its text: the cursor in its name. */
   function addUnder(id: string) {
     project.checkpoint();
-    const made = project.addChild(id, { index: 0 });
-    project.checkpoint();
-    if (made) go(made, 'title', 'start');
+    toName(project.addChild(id, { index: 0 }));
+  }
+
+  /** The cursor into the name of an element that was just made. */
+  function toName(made: string | null) {
+    if (!made) return;
+    project.naming.begin(made);
+    go(made, 'title', 'start');
   }
 
   /**
@@ -734,9 +738,11 @@
         const alone = id !== tree.root && !(tree.children.get(id)?.length ?? 0);
         if (node && !node.title && node.empty && alone) {
           const previous = rows[i - 1];
-          project.checkpoint();
-          project.remove([id]);
-          project.checkpoint();
+          if (!project.naming.leave(id)) {
+            project.checkpoint();
+            project.remove([id]);
+            project.checkpoint();
+          }
           if (previous) go(previous.id, endOf(previous.id), 'end');
           return true;
         }

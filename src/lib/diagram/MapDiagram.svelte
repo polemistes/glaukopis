@@ -527,7 +527,8 @@
 
   function rename(id: string) {
     hovered = null;
-    project.checkpoint();
+    // One that was just made is named in the step that made it.
+    if (!fresh.has(id)) project.checkpoint();
     renamedFrom = fresh.has(id) ? null : { id, copy: project.copyTitle(id) };
     renaming = id;
     queueMicrotask(() => bringIntoView(id));
@@ -546,9 +547,11 @@
     const wasFresh = fresh.delete(id);
     const abandoned =
       wasFresh && node && !node.title && node.empty && !(tree.children.get(id)?.length ?? 0);
-    if (abandoned && (action === 'escape' || action === 'blur')) {
+    const isLeft = abandoned && (action === 'escape' || action === 'blur');
+    if (!isLeft || !project.naming.is(id)) project.checkpoint();
+    if (isLeft) {
       const parent = tree.parent.get(id) ?? null;
-      project.remove([id]);
+      if (!project.naming.leave(id)) project.remove([id]);
       select(parent ? [parent] : []);
     }
     if (action !== 'blur') viewport?.focus({ preventScroll: true });
@@ -560,6 +563,7 @@
     if (!id) return;
     fresh.add(id);
     select([id]);
+    project.naming.begin(id);
     // The new element is measured before it is named, so that it appears in its place.
     requestAnimationFrame(() => rename(id));
   }
@@ -770,6 +774,7 @@
     if (!id) return;
     fresh.add(id);
     select([id]);
+    project.naming.begin(id);
     requestAnimationFrame(() => rename(id));
   }
 

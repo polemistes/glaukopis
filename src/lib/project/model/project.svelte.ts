@@ -85,6 +85,7 @@ import {
 import { Copying } from './copying';
 import { REQUIRED, requiredOtherwise, type CompositionChanges, type Required } from './composition';
 import { migrate, needsMigration } from './migrate';
+import { Naming, ONE_STEP } from './naming';
 import {
   BodyReading,
   holdsOwnBreak,
@@ -352,6 +353,8 @@ export class Project {
    */
   readonly yUsers: Y.Map<Y.Map<unknown>>;
   readonly undoManager: Y.UndoManager;
+  /** The element that was just made and is given its name: the two are one step of undo. */
+  readonly naming: Naming;
 
   // ---- what the interface reads ----
   /** The name of the project: that of its element (`PROJECT`), as plain text. */
@@ -496,7 +499,7 @@ export class Project {
       [this.yMeta, this.yNodes, this.yLinks, this.yKinds, this.yPassageKinds, this.yComments],
       {
         trackedOrigins: new Set<unknown>([LOCAL, ySyncPluginKey]),
-        captureTimeout: 600,
+        captureTimeout: ONE_STEP,
         // Taking back a paragraph or an element one began must not take with it
         // what another has written in it since: then only one's own words go.
         // So with a kind, a link or a thread another has changed since.
@@ -520,6 +523,10 @@ export class Project {
       renewPlaces(this);
     });
     this.undoManager.on('stack-cleared', stacks);
+    this.naming = new Naming(
+      this.undoManager,
+      (id) => readTitle(this.fragment(id, 'title') ?? undefined).length > 0,
+    );
     this.doc.on('afterTransaction', (change: Y.Transaction) => followWords(this, change));
 
     this.yMeta.observe(() => this.#readMeta());
@@ -1783,6 +1790,7 @@ export class Project {
 
   /** Ends the current step of undo, so that what follows is undone separately. */
   checkpoint() {
+    this.naming.end();
     this.undoManager.stopCapturing();
   }
 

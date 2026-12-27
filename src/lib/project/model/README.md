@@ -18,6 +18,7 @@ reads it.
 | `labels.ts`, `note-numbers.ts`, `points.ts`, `kinds.ts`, `names.ts`, `picture-width.ts` | How what stands in a text is named, numbered and coloured |
 | `time.ts`, `solve.ts`, `said-words.ts` | When an element is |
 | `spots.ts`, `things-said.ts` | A place in a text as the pages know it, and what was said there |
+| `naming.ts` | An element that was just made and the name it is given, as one step of undo |
 | `renewed.ts` | The places that comments and adjustments are kept at, where an undo or the editor has written their text anew |
 | `saving.svelte.ts`, `copying.ts` | Written to the disk, and the readable copy after |
 | `sources.ts`, `files.ts`, `whence.ts` | Where a thing came from, and what is known of its files |
@@ -37,7 +38,8 @@ reads it.
   writer was told already.
 - The shared document keeps marks of words alone. A field, which has marks too, says them itself (`marks`).
 - Every change is made in `Project.transact` with an origin (`origins.ts`), which says how it is
-  saved and undone. One action is one step of undo.
+  saved and undone. One action is one step of undo, and so are the making of an element and its name:
+  whoever makes one and puts the cursor in its name says so (`Project.naming.begin`) in the place of ending the step.
 - Two may change the same at once. What is read must come out alike in every copy, and nothing is
   written to mend what is read (`tree.ts`).
 - An element is known by its id, a place in a text by Yjs's relative positions, and never by a

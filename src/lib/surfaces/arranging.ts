@@ -200,9 +200,10 @@ export function setSize(
   });
 }
 
-/** Names a thing of the surface. */
+/** Names a thing of the surface: one that was just made, in the step that made it. */
 export function rename(project: Project, id: string, name: string) {
   const clean = name.replace(/\s+/g, ' ').trim();
   if (!project.node(id) || clean === project.node(id)!.title) return;
-  inStep(project, () => project.setTitle(id, clean));
+  if (project.naming.is(id)) project.setTitle(id, clean);
+  else inStep(project, () => project.setTitle(id, clean));
 }
