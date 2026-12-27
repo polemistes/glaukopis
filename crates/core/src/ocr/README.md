@@ -10,7 +10,7 @@ over the pages of the PDF so that it can be searched.
 | `child.rs`, `server.rs` | The PDF taken apart in a child process: one task, or a file kept open while its pages are shown |
 | `layer.rs`, `schemes/` | The text a PDF has, and whether it reads as text; fonts that keep their letters in a way of their own, such as Greek |
 | `drawing.rs`, `pages_cache.rs`, `tesseract.rs` | Pages drawn, those drawn kept on the disk, and a picture read |
-| `text.rs`, `shape.rs`, `shaped.rs`, `rules.rs` | From lines to paragraphs, headings, and lines kept as they stand, by where they are on the page |
+| `text.rs`, `shape.rs`, `shaped.rs`, `rules.rs` | From lines to paragraphs, headings, and lines kept as they stand, by where they are on the page. How lines and words are joined into running text is in `text.rs` alone |
 | `searchable.rs` | The text laid over the pages |
 | `book.rs`, `book/` | A PDF made of images and texts, with the words of the images under them |
 
@@ -26,6 +26,9 @@ it). `images/` asks for the first page of a PDF (`pages_at`). `pdf/` reads and d
   comes back is data. Where no program is set for children, as in the tests here, the same work
   is done in place.
 - A page that has text is not read again. One with only a stamp or a line at its foot is.
+- Whatever joins lines or words asks `text.rs` (`join_to`, `join_lines`), the window too
+  (`ocr_join_lines` in the shell), so that a word broken at the end of a line is mended everywhere
+  alike, and a script that has no spaces gets none.
 - What a page is made of is told by the geometry of its lines, never by what they mean. The
   writer says what a style is.
 - **A PDF made searchable is the same to the byte**, with what is new written after it. It is

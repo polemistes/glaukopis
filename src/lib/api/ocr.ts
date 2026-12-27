@@ -258,6 +258,15 @@ export function isReadPath(path: string): boolean {
 /** Looks at a file before it is read: with `stored`, one of the library, by its path in the store. */
 export const ocrLook = (path: string, stored = false) => call<Looked>('ocr_look', { path, stored });
 
+/**
+ * Lines of the pages of a file as running text, each paragraph by itself, as
+ * the core joins those of a file that is read: a word broken at the end of a
+ * line made whole, by the dictionary of the language where it has one, and a
+ * space between lines where their script has one.
+ */
+export const ocrJoinLines = (paragraphs: string[][], language: string) =>
+  call<string[]>('ocr_join_lines', { paragraphs, language });
+
 /** The text a PDF has, `count` pages from `from` (counted from nought), as it is and as translated. */
 export const ocrText = (path: string, stored: boolean, from: number, count: number) =>
   call<PageTextView[]>('ocr_text', { path, stored, from, count });

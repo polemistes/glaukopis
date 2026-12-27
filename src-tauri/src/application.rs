@@ -384,6 +384,7 @@ pub fn run() {
             commands::ocr::ocr_pages,
             commands::ocr::ocr_searchable,
             commands::ocr::ocr_text,
+            commands::ocr::ocr_join_lines,
             commands::ocr::ocr_picture,
             commands::ocr::ocr_book,
             commands::ocr::ocr_try,

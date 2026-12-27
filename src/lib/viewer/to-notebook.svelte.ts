@@ -71,11 +71,11 @@ export class ToNotebook {
       selection && selection.rangeCount && !selection.isCollapsed
         ? selection.getRangeAt(0).cloneRange()
         : null;
-    const text = range ? joinLines(selectedLines(root, range)) : '';
+    const lines = range ? selectedLines(root, range) : [];
     const button = anchor ?? root.querySelector<HTMLElement>('[data-viewer-notebook]');
     const belongs = await this.#belongsTo(file, button);
     if (!belongs) return;
-    if (!range || !text) {
+    if (!range || !lines.length) {
       this.#belongs = belongs;
       this.marking = true;
       return;
@@ -89,7 +89,7 @@ export class ToNotebook {
     );
     if (!source) return;
     try {
-      const made = await wordsToInbox(text, source);
+      const made = await wordsToInbox(await joinLines(lines), source);
       if (made) sayAdded(made);
     } catch (error) {
       notifyError(t('notebook-from-file-not-added'), error);

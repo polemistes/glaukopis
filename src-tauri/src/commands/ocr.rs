@@ -78,12 +78,13 @@ fn dictionary_tag(tesseract: &str) -> Option<&'static str> {
 /// a line are joined again. Nothing, where none of the languages has a
 /// dictionary.
 fn words_of<'a>(state: &'a AppState, asked: &Asked) -> Option<impl Fn(&str) -> bool + Sync + 'a> {
-    let tags: Vec<&'static str> = asked
-        .all_languages()
-        .iter()
-        .filter_map(|l| dictionary_tag(l))
-        .filter(|tag| !state.spelling.chosen(Some(tag)).is_empty())
-        .collect();
+    words_in(state, asked.all_languages().iter().filter_map(|l| dictionary_tag(l)).map(str::to_owned).collect())
+}
+
+/// Whether a word is a word in one of the languages with these tags; nothing,
+/// where none of them has a dictionary.
+fn words_in(state: &AppState, mut tags: Vec<String>) -> Option<impl Fn(&str) -> bool + Sync + '_> {
+    tags.retain(|tag| !state.spelling.chosen(Some(tag)).is_empty());
     if tags.is_empty() {
         return None;
     }
@@ -93,6 +94,20 @@ fn words_of<'a>(state: &'a AppState, asked: &Asked) -> Option<impl Fn(&str) -> b
             state.spelling.check(Some(tag), &words, Case::Kept).is_ok_and(|known| known.first() == Some(&true))
         })
     })
+}
+
+/// Lines selected in the pages of a file as running text, each paragraph by
+/// itself, joined as those of a file that is read are (`text::join_lines`):
+/// by the dictionary of the language given, where it has one.
+#[tauri::command(async)]
+pub fn ocr_join_lines(
+    state: State<'_, AppState>,
+    paragraphs: Vec<Vec<String>>,
+    language: Option<String>,
+) -> Vec<String> {
+    let words = words_in(&state, language.into_iter().collect());
+    let is_word = words.as_ref().map(|w| w as &IsWord);
+    paragraphs.iter().map(|lines| ocr::text::join_lines(lines.iter().map(String::as_str), is_word)).collect()
 }
 
 /// Looks at a PDF or a picture before it is read: its pages, and how many

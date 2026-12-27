@@ -12,6 +12,10 @@ vi.mock('$lib/notebook/from-file', async (original) => ({
   ...(await original<typeof import('$lib/notebook/from-file')>()),
   ...fromFile,
 }));
+/** The lines as the core joins them: here with what stands between them. */
+vi.mock('$lib/api/ocr', () => ({
+  ocrJoinLines: async (paragraphs: string[][]) => paragraphs.map((lines) => lines.join(' | ')),
+}));
 const store = vi.hoisted(() => ({
   references: [] as { id: string; authors: string; year: string; title: string }[],
 }));
@@ -87,7 +91,7 @@ describe('To the notebook', () => {
     const button = new ToNotebook(() => ({ file: 'H1', facts: facts(['232', '233']), root }));
     await button.press();
     expect(fromFile.wordsToInbox).toHaveBeenCalledWith(
-      'A Short Treatise on owls and their habits in winter.',
+      'A Short Treatise on owls and their hab- | its in winter.',
       { sort: 'reference', reference: 'R1', locator: '232–233' },
     );
     expect(fromFile.sayAdded).toHaveBeenCalledWith('D1');

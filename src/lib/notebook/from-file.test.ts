@@ -7,12 +7,20 @@ import { bodySchema } from '$lib/project/model/schema';
 
 const api = vi.hoisted(() => ({ notebookTakeImage: vi.fn() }));
 vi.mock('$lib/api/notebook', () => api);
+/** How lines are joined is the core's (`ocr/text.rs`): here it is seen which it is given. */
+const core = vi.hoisted(() => ({
+  ocrJoinLines: vi.fn(async (paragraphs: string[][], _language: string) =>
+    paragraphs.map((lines) => `<${lines.join('|')}>`),
+  ),
+}));
+vi.mock('$lib/api/ocr', () => core);
 const toast = vi.hoisted(() => ({ toasts: { show: vi.fn() }, notifyError: vi.fn() }));
 vi.mock('$lib/ui/toast.svelte', () => toast);
 const go = vi.hoisted(() => vi.fn());
 vi.mock('$lib/state/router.svelte', () => ({ router: { go } }));
 const { treeKeptNowhere } = await import('./tree/snippets.svelte');
 const { settings } = await import('$lib/state/settings.svelte');
+const { newTextLanguage } = await import('$lib/i18n');
 /** What is sent is made in a tree of its own and then a document: here the tree is kept, and what was made is said to be a document. */
 const taken = vi.hoisted(() => ({ tree: null as unknown, documentsOf: vi.fn() }));
 vi.mock('./into-documents', () => ({ documentsOf: taken.documentsOf }));
@@ -32,37 +40,27 @@ const {
 } = await import('./from-file');
 
 describe('the lines selected, joined', () => {
-  it('into running text, with a space between lines', () => {
-    expect(joinLines(['The owl of Minerva', 'spreads its wings', 'at dusk.'])).toBe(
-      'The owl of Minerva spreads its wings at dusk.',
+  beforeEach(() => void core.ocrJoinLines.mockClear());
+
+  it('by the core, paragraph by paragraph, with an empty line between them', async () => {
+    expect(await joinLines(['First line', 'goes on.', '', 'Second', 'paragraph.'])).toBe(
+      '<First line|goes on.>\n\n<Second|paragraph.>',
     );
+    // In the language of new texts, whose dictionary knows of a hyphen whether it stays.
+    expect(core.ocrJoinLines).toHaveBeenCalledExactlyOnceWith(
+      [
+        ['First line', 'goes on.'],
+        ['Second', 'paragraph.'],
+      ],
+      newTextLanguage(),
+    );
+    expect(await joinLines(['', '  One  ', '', '', 'Two', ''])).toBe('<  One  >\n\n<Two>');
   });
 
-  it('without the hyphen where a word was broken before a small letter', () => {
-    expect(joinLines(['the hyphen-', 'ated word and an exam-', 'ple'])).toBe(
-      'the hyphenated word and an example',
-    );
-    // A soft hyphen is never kept.
-    expect(joinLines(['Fug\u00ad', 'Lehre'])).toBe('FugLehre');
-  });
-
-  it('keeping a real hyphen before a capital, without a space', () => {
-    expect(joinLines(['the North-', 'American owls'])).toBe('the North-American owls');
-    // A dash with a space before it is no broken word.
-    expect(joinLines(['owls -', 'and hawks'])).toBe('owls - and hawks');
-  });
-
-  it('with an empty line between paragraphs where the selection has one', () => {
-    expect(joinLines(['First line', 'goes on.', '', 'Second', 'paragraph.'])).toBe(
-      'First line goes on.\n\nSecond paragraph.',
-    );
-    expect(joinLines(['', '  One  ', '', '', 'Two', ''])).toBe('One\n\nTwo');
-  });
-
-  it('changing nothing else', () => {
-    expect(joinLines(['«Hello,»  she said;', '— the ‘owl’ (sic)'])).toBe(
-      '«Hello,»  she said; — the ‘owl’ (sic)',
-    );
+  it('asking nothing where there are none', async () => {
+    expect(await joinLines([])).toBe('');
+    expect(await joinLines(['', ' '])).toBe('');
+    expect(core.ocrJoinLines).not.toHaveBeenCalled();
   });
 });
 
@@ -112,9 +110,6 @@ describe('a selection over the pages', () => {
       'and their hab-',
       'its in winter.',
     ]);
-    expect(joinLines(selectedLines(root, range))).toBe(
-      'Treatise on owls and their habits in winter.',
-    );
   });
 
   it('parts paragraphs where the room between lines is larger than a line', () => {
@@ -127,9 +122,13 @@ describe('a selection over the pages', () => {
     const range = document.createRange();
     range.setStart(textOf(root, 1, 0), 0);
     range.setEnd(textOf(root, 1, 3), 8);
-    expect(joinLines(selectedLines(root, range))).toBe(
-      'One line and another.\n\nA new paragraph goes on.',
-    );
+    expect(selectedLines(root, range)).toEqual([
+      'One line',
+      'and another.',
+      '',
+      'A new paragraph',
+      'goes on.',
+    ]);
   });
 
   it('runs on from one page to the next, and knows which pages it is on', () => {
@@ -143,9 +142,11 @@ describe('a selection over the pages', () => {
     const range = document.createRange();
     range.setStart(textOf(root, 1, 0), 0);
     range.setEnd(textOf(root, 2, 0), 14);
-    expect(joinLines(selectedLines(root, range))).toBe(
-      'At the foot of a page the sentence goes on.',
-    );
+    expect(selectedLines(root, range)).toEqual([
+      'At the foot of a page',
+      'the sen-',
+      'tence goes on.',
+    ]);
     expect(pagesOf(root, range)).toEqual([1, 2]);
     const one = document.createRange();
     one.setStart(textOf(root, 2, 0), 0);

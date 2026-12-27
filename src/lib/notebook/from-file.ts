@@ -10,7 +10,8 @@
  */
 
 import { notebookTakeImage, type NotebookFile } from '$lib/api/notebook';
-import { t } from '$lib/i18n';
+import { ocrJoinLines } from '$lib/api/ocr';
+import { newTextLanguage, t } from '$lib/i18n';
 import { router } from '$lib/state/router.svelte';
 import { settings } from '$lib/state/settings.svelte';
 import { toasts } from '$lib/ui/toast.svelte';
@@ -25,37 +26,20 @@ import { aboutOf } from './whence.svelte';
 
 // ---- the words selected ----
 
-/** A line that ends in a hyphen after a letter: a word, or a compound, broken at the line's end. */
-const BROKEN = /\p{L}[-\u2010]$/u;
-/** A soft hyphen, which is never seen but where a line breaks at it. */
-const SOFT = /\u00ad$/;
-const SMALL = /^\p{Ll}/u;
-
 /**
- * Lines as they read joined into running text: a line that ends in a
- * hyphen and is followed by one that begins with a small letter is joined
- * without the hyphen; one that ends in a hyphen before anything else keeps
- * it, joined without a space (a compound, as *North-American*); other lines
- * are joined with a space. An empty line parts paragraphs, which are given
- * with an empty line between them. Nothing else is changed, but the
- * whitespace at the ends of each line.
+ * Lines as they read joined into running text, by the core, as those of a
+ * file that is read into a document are (`join_lines` in `ocr/text.rs`), in
+ * the language of new texts, as there. An empty line parts paragraphs, which
+ * are given with an empty line between them.
  */
-export function joinLines(lines: string[]): string {
-  const paragraphs: string[] = [];
-  let current = '';
-  for (const raw of lines) {
-    const line = raw.trim();
-    if (!line) {
-      if (current) paragraphs.push(current);
-      current = '';
-    } else if (!current) current = line;
-    else if (SOFT.test(current)) current = current.slice(0, -1) + line;
-    else if (BROKEN.test(current))
-      current = SMALL.test(line) ? current.slice(0, -1) + line : current + line;
-    else current = `${current} ${line}`;
+export async function joinLines(lines: string[]): Promise<string> {
+  const paragraphs: string[][] = [[]];
+  for (const line of lines) {
+    if (line.trim()) paragraphs[paragraphs.length - 1].push(line);
+    else paragraphs.push([]);
   }
-  if (current) paragraphs.push(current);
-  return paragraphs.join('\n\n');
+  const some = paragraphs.filter((lines) => lines.length);
+  return some.length ? (await ocrJoinLines(some, newTextLanguage())).join('\n\n') : '';
 }
 
 /** The lines of the text over the pages within a root, in the order they stand. */
