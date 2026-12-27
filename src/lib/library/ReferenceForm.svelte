@@ -273,6 +273,7 @@
     <Select
       bind:value={draft.type}
       options={types}
+      ariaLabel={t('library-filter-kind')}
       onchange={() => {
         added = [];
         onchange();

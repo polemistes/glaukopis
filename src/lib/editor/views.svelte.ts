@@ -438,7 +438,13 @@ export class FootnoteView implements NodeView {
           ),
         ],
       }),
-      attributes: { class: 'prose note', spellcheck: 'false' },
+      attributes: {
+        class: 'prose note',
+        role: 'textbox',
+        'aria-multiline': 'true',
+        'aria-label': t('editor-note'),
+        spellcheck: 'false',
+      },
       // Text pasted as text keeps every line break, as breaks: a note has no paragraphs.
       clipboardTextParser: (text, $context) => pastedTextSlice(text, $context, outer.state.schema),
       transformPasted: (slice) => {

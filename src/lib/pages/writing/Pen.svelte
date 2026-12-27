@@ -10,6 +10,7 @@
   import { keepReference } from '$lib/editor/base/references.svelte';
   import { TAB } from '$lib/editor/spaces';
   import RichText from '$lib/editor/RichText.svelte';
+  import { t } from '$lib/i18n';
   import { holderOf } from '$lib/editor/project-holder';
   import type { Project } from '$lib/project/model/project.svelte';
   import { keyOf } from '$lib/shell/keys.svelte';
@@ -102,6 +103,7 @@
     class="pen"
     style={place}
     data-pen="empty"
+    aria-label={t('editor-text')}
     spellcheck="false"
     oninput={written}
     oncompositionstart={() => (composing = true)}

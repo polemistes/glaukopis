@@ -637,6 +637,10 @@
             : {},
         attributes: {
           class: `prose ${kind}`,
+          // What it is, to who hears the window read aloud.
+          role: 'textbox',
+          'aria-multiline': String(kind === 'body'),
+          'aria-label': t(kind === 'body' ? 'editor-text' : 'project-name-placeholder'),
           // Spelling is checked by the application, in the language of the text.
           spellcheck: 'false',
         },

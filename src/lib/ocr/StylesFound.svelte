@@ -76,6 +76,7 @@
         </div>
         <Select
           value={valueOf(style.id)}
+          ariaLabel={style.sample}
           {options}
           size="sm"
           {disabled}

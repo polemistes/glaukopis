@@ -14,6 +14,7 @@ vi.mock(
 );
 
 const { flushSync, mount, unmount } = await import('svelte');
+const { t } = await import('$lib/i18n');
 const { Project } = await import('$lib/project/model/project.svelte');
 const { PROJECT } = await import('$lib/project/model/types');
 const { NodeSelection } = await import('prosemirror-state');
@@ -63,6 +64,12 @@ describe('a text that is written in', () => {
     flushSync();
     return { view: text.getView()!, oncite };
   }
+
+  it('is told of as a text to write in, to who hears the window read aloud', () => {
+    const { view } = editor();
+    const said = ['role', 'aria-label', 'aria-multiline'].map((of) => view.dom.getAttribute(of));
+    expect(said).toEqual(['textbox', t('editor-text'), 'true']);
+  });
 
   it('has the document keep the works that are cited in it, and that it keeps no copy of', async () => {
     const { view, oncite } = editor(['r2']);
