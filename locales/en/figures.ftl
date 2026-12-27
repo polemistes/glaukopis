@@ -128,7 +128,7 @@ figures-point-elsewhere = Refer to something else…
 ## Choosing what a cross-reference refers to.
 
 figures-targets = Choose what to refer to
-figures-targets-placeholder = Refer to an image, a table, an equation, a part, a place in the text
+figures-targets-placeholder = Image, table, equation, part or place in the text
 figures-targets-search = Search what can be referred to
 figures-targets-results = Results
 figures-targets-figures = Images
