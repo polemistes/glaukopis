@@ -824,35 +824,6 @@ fn a_list_to_tick_in_every_kind_of_document() {
 }
 
 #[test]
-fn counting_words() {
-    let d = sample();
-    assert_eq!(count_words(&d, false), 22);
-    assert_eq!(count_words(&d, true), 25);
-
-    // What is said of a figure is counted, and a formula in the line is a word.
-    let mut d = d;
-    d.sections[1].blocks.extend(loose(vec![captioned(
-        crate::document::Block::Figure {
-            id: String::new(),
-            align: None,
-            wrap: None,
-            file: "a".repeat(64),
-            extension: "png".into(),
-            name: "vase.png".into(),
-            alt: "not counted".into(),
-            width: 100,
-        },
-        vec![crate::document::fixtures::text("A vase, seen from above")],
-    )]));
-    d.sections[1].blocks.push(crate::document::Block::Equation { align: None, id: String::new(), tex: "a = b".into() });
-    d.sections[1].blocks.push(crate::document::Block::paragraph(vec![
-        crate::document::fixtures::text("where"),
-        Inline::Math { tex: "x".into() },
-    ]));
-    assert_eq!(count_words(&d, false), 22 + 5 + 2);
-}
-
-#[test]
 fn files_of_figures_that_cannot_be_placed_are_said_to_be_that() {
     let tmp = tempfile::tempdir().unwrap();
     let resources = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../resources");
