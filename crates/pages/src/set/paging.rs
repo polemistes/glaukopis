@@ -572,6 +572,8 @@ pub(super) struct Maker<'a> {
     pub(super) filling: Cell<usize>,
     /// The boxes that are not on the page after the one that is being made, and whether they never come again.
     pub(super) off: RefCell<Vec<(Arc<str>, bool)>>,
+    /// The page that is being made is without a box that the writer has taken off it, be it off that page alone.
+    pub(super) is_without: Cell<bool>,
     /// The page that is being made is the last of those that come again, though a box on it has more: none has them come.
     pub(super) comes_no_more: Cell<bool>,
     /// The page that is being made is one of those of an element of a text of its own.
@@ -603,6 +605,7 @@ impl<'a> Maker<'a> {
             owed_by: RefCell::default(),
             filling: Cell::default(),
             off: RefCell::default(),
+            is_without: Cell::default(),
             comes_no_more: Cell::default(),
             turned_now: Cell::default(),
         }

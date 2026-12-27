@@ -418,15 +418,21 @@ fn nothing_waits_for_a_box_of_the_pages_of_an_element_that_was_taken_off_them() 
     let d =
         design(json!({"pages": pages, "uses": {"level-1": {"page": "opening", "then": ["text"], "begins": "page"}}}));
     let texts = doc(vec![told("a", 1, 400), told("b", 1, 400), told("c", 1, 20)]);
-    let ends = at_box("1", "a", 5, json!({"here": "ends"}));
-    let nearer = Nearer { adjusted: serde_json::from_value(json!([ends])).unwrap(), ..Nearer::default() };
-    let book = Book::new(read_whole(&texts, &d, &nearer, STYLE, None), d.clone());
-    maps_are_right(&texts, &book);
-    nothing_is_lost(&book.flow, &book.pages);
-    let with = book.pages.iter().filter(|page| page.boxes.iter().any(|of| &*of.name == "side"));
-    assert_eq!(with.map(|page| page.number).collect::<Vec<_>>(), [1]);
-    let without = Book::new(read_in(&texts, &d, STYLE), d);
-    assert_eq!(book.pages.len(), without.pages.len());
+    let without = Book::new(read_in(&texts, &d, STYLE), d.clone());
+    let has = |book: &Book| -> Vec<usize> {
+        let with = book.pages.iter().filter(|page| page.boxes.iter().any(|of| &*of.name == "side"));
+        with.map(|page| page.number).collect()
+    };
+    let all = has(&without);
+    // From the second chapter on, and in the second alone: the pages are as many, and all that comes after is there.
+    for (element, here, there) in [("a", "ends", &all[..1]), ("b", "out", &[all[0], all[2]])] {
+        let said = at_box("1", element, 0, json!({"here": here}));
+        let nearer = Nearer { adjusted: serde_json::from_value(json!([said])).unwrap(), ..Nearer::default() };
+        let book = Book::new(read_whole(&texts, &d, &nearer, STYLE, None), d.clone());
+        maps_are_right(&texts, &book);
+        nothing_is_lost(&book.flow, &book.pages);
+        assert_eq!((has(&book).as_slice(), book.pages.len()), (there, without.pages.len()), "{here}");
+    }
 }
 
 /// A box that was drawn where the text comes to an element is there alone, also where a page of the writer's own stands

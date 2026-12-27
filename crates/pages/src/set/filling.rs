@@ -277,9 +277,16 @@ impl Maker<'_> {
     pub(super) fn pinned(&self, number: usize, from: &State, even: &mut Even) -> Draft {
         let start = even.clone();
         let pins = &self.flow.read.pins;
+        // What this page is without, and what the next is.
+        let tell = |hidden: &Said, shown: &[ShownHere]| {
+            let off = shown.iter().filter(|of| !of.is).map(|of| (of.name.clone(), of.later == 0));
+            self.off.replace(off.collect());
+            self.is_without.set(!hidden.is_empty());
+        };
         if let Some(follows) = from.between.first() {
             let said = self.following(|_| true).find(|(there, _)| there == follows).map(|(_, pin)| pin.said.clone());
-            let (_, hidden, _) = said_alone(pins, &[], from);
+            let (_, hidden, shown) = said_alone(pins, &[], from);
+            tell(&hidden, &shown);
             let mut said = said.unwrap_or_default();
             lay_alone(&mut said, &hidden);
             return self.filled(number, from, even, Some(&said));
@@ -287,8 +294,7 @@ impl Maker<'_> {
         let say = |here: &[usize]| {
             let (mut alone, hidden, shown) = said_alone(pins, here, from);
             lay_alone(&mut alone, &hidden);
-            let off = shown.iter().filter(|of| !of.is).map(|of| (of.name.clone(), of.later == 0));
-            self.off.replace(off.collect());
+            tell(&hidden, &shown);
             (Some(alone).filter(|alone| !alone.is_empty()), shown)
         };
         let (alone, mut shown) = say(&[]);
@@ -606,7 +612,7 @@ impl Maker<'_> {
         }
         // What the pages of an element carry has no place where the writer has taken off the box for it, and no page
         // after this has one: it is not printed, and nothing waits for it.
-        if !self.off.borrow().is_empty() && turned.is_none() {
+        if (self.is_without.get() || !self.off.borrow().is_empty()) && turned.is_none() {
             left_over.retain(|rest| {
                 let of = self.flow.left_of(rest).and_then(|item| self.flow.carried_by(item));
                 let Some(of) = of.map(|of| &self.flow.read.carried[of]).filter(|c| c.of == on && c.on.is_some()) else {

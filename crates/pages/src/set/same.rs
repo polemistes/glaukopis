@@ -149,6 +149,8 @@ impl Same {
         for n in self.items(flow) {
             flow.keys[n].hash(h);
             each_text(&flow.read.items[n], &mut |text| {
+                // One that is not printed there may have the words of one that is.
+                comes_to_nothing(&text.ready, &|late| running.says(flow, late, "")).hash(h);
                 for field in &text.ready.fields {
                     (&field.range, field.with_words(running.says(flow, &field.of, ""))).hash(h);
                 }
@@ -212,6 +214,7 @@ impl<'a> Rooms<'a> {
         for &n in self.things.entry(carried).or_insert_with(of_it).iter() {
             flow.keys[n].hash(&mut h);
             each_text(&flow.read.items[n], &mut |text| {
+                comes_to_nothing(&text.ready, &|late| running.says(flow, late, "")).hash(&mut h);
                 for field in &text.ready.fields {
                     let says = running.says(flow, &field.of, "");
                     let is_number = !says.is_empty() && says.bytes().all(|of| of.is_ascii_digit());

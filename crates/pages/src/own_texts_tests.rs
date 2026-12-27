@@ -19,7 +19,7 @@ use crate::tell::everything::{AskedOf, everything, known};
 use crate::tell::map::{Asked, LookTold, look};
 use crate::tell::map_tests::maps_are_right;
 use crate::tell::on_pages::Rule;
-use crate::tell::told::{Trouble, told as pages_told};
+use crate::tell::told::{Trouble, stamp_of, told as pages_told};
 use glaukopis_document::fixtures::{cite, count, field, field_of, para, text};
 use glaukopis_document::{Block, BreakKind, Contributor, Document, Says, Section};
 
@@ -379,6 +379,23 @@ fn a_paragraph_whose_fields_come_to_nothing_is_not_printed_on_that_page() {
     let book = book(&all, &d);
     let said = on_each(&book, "head");
     assert_eq!((said[0].as_deref(), said.last().unwrap().as_deref()), (None, Some("Of b")));
+}
+
+#[test]
+fn a_page_is_another_where_a_paragraph_goes_from_it_for_a_field_that_says_nothing() {
+    let same = element("head", json!({"top": -40, "same": true}));
+    let d = design(json!({"pages": {"text": {"boxes": {"head": same}}}, "notes": {"again": "page"}}));
+    let of = |more: Option<_>| {
+        let mut header = head(vec![text("The sea")]);
+        // The document has no title: the letters are the same with the field as without it. A note whose number the pages
+        // say has the paragraph come to them, which it would not have done where all that is in it is known before.
+        let words = [Some(text("By the ")), more, Some(text("shore")), Some(note(3, 2))];
+        header.blocks.push(para(words.into_iter().flatten().collect()));
+        book(&with(vec![told("a", 1, 20)], vec![header]), &d)
+    };
+    let (with_it, without) = (of(Some(field(Says::Title))), of(None));
+    assert_ne!(on_each(&with_it, "head"), on_each(&without, "head"));
+    assert_ne!(stamp_of(&with_it, 0), stamp_of(&without, 0));
 }
 
 #[test]
