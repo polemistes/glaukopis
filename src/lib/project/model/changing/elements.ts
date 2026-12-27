@@ -18,6 +18,7 @@ import {
   type DocumentSettings,
   type NodeRecord,
   type Position,
+  type PrintAsked,
   type Status,
   type TimelineSettings,
 } from '../types';
@@ -339,7 +340,7 @@ export const elementChanges = {
   },
 
   /** Changes what is said of an element as a document. What is set empty is no longer said. */
-  setDocument(this: Project, id: string, patch: Partial<DocumentSettings>) {
+  setDocument(this: Project, id: string, patch: Partial<Omit<DocumentSettings, 'print'>>) {
     const n = this.yNodes.get(id);
     if (!n) return;
     this.transact(() => {
@@ -348,6 +349,15 @@ export const elementChanges = {
       if (Object.keys(next).length) n.set('document', next);
       else n.delete('document');
     });
+  },
+
+  /**
+   * Keeps what a file of an element was made for, so that the same is asked the next time. It is recorded, and is
+   * no step of undo. So it stands by itself, and not in what is said of the element as a document: a change
+   * there that is not undone would keep those the writer made before it from being undone.
+   */
+  keepPrint(this: Project, id: string, print: PrintAsked) {
+    this.transact(() => this.yNodes.get(id)?.set('print', structuredClone(print)), RECORD);
   },
 
   /** Changes how an element is shown as a timeline. */

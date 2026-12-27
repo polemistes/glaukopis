@@ -155,6 +155,32 @@ describe('a document printed as a booklet', () => {
     await settle();
   });
 
+  it('is no step of undo, and what had been undone can still be done again', async () => {
+    const project = new Project(null);
+    project.begin('Iliad');
+    const written = project.addChild(PROJECT, { title: 'The catalogue' })!;
+    project.checkpoint();
+    project.setDocument(PROJECT, { subtitle: 'A poem' });
+    project.checkpoint();
+    project.setTitle(written, 'Ships');
+    project.undo();
+    const { target, dialog } = open(project);
+    await settle();
+    press(target, 'Print…');
+    await settle();
+    project.redo();
+    expect(project.node(written)!.title).toBe('Ships');
+    project.undo();
+    expect(project.node(written)!.title).toBe('The catalogue');
+    // What was said of the document before is undone in its turn, and what was asked is there yet.
+    project.undo();
+    expect(project.documentOf(PROJECT).settings.subtitle).toBeUndefined();
+    expect(project.node(written)).toBeDefined();
+    expect(project.documentOf(PROJECT).settings.print?.booklet).toBeDefined();
+    unmount(dialog);
+    await settle();
+  });
+
   it('on a printer that prints on one side prints the fronts, says to turn the pile over, and then prints the backs', async () => {
     const project = new Project(null);
     project.begin('Iliad');

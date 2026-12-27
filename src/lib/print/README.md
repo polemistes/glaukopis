@@ -10,6 +10,7 @@ its text).
 
 - **What is seen is what is printed.** The pages are asked for by the same request as those that are
   shown (`pagesRequest` of `pages/index.ts`), and made out of sight.
+- What was asked is kept with the document to be asked the same the next time (`keepPrint`), and is no step of undo.
 - What is lacking for a press is told, and nothing is refused.
 - The words of a kind of file, and what it can hold, come from the core.
 

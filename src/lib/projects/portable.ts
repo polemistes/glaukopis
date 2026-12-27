@@ -154,6 +154,7 @@ const TOP_TAKES = [
   'status',
   'when',
   'document',
+  'print',
   'heldType',
   'newTextsIn',
   'timeline',
@@ -397,7 +398,7 @@ function profilesNamed(p: Project, elements: PortableElement[]): CarriedProfile[
   const named = new Set<string>();
   const look = (list: PortableElement[]) => {
     for (const { facts, children } of list) {
-      const press = (facts.document as { print?: { press?: unknown } } | undefined)?.print?.press;
+      const press = (facts.print as { press?: unknown } | undefined)?.press;
       if (press && typeof press === 'object' && 'own' in press && typeof press.own === 'string')
         named.add(press.own);
       look(children);

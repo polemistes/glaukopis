@@ -56,7 +56,7 @@
   /** Keeps what is asked with the document, where it is other than it was. */
   function keepAsked(of: PdfOf) {
     if (JSON.stringify(saidBefore(of)) === JSON.stringify(asked)) return;
-    of.project.setDocument(of.at, { print: $state.snapshot(asked) });
+    of.project.keepPrint(of.at, $state.snapshot(asked));
   }
 
   /** What a PDF is asked with: what it is made for, and the pages made for a press. */

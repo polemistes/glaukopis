@@ -113,6 +113,7 @@ import {
   type NodeRecord,
   type PassageKindRecord,
   type Position,
+  type PrintAsked,
   type RefRecord,
   type Thread,
 } from './types';
@@ -201,6 +202,13 @@ function readWhen(value: unknown): When | null {
 /** A record of settings as the document holds it: an object, or nothing. */
 function readRecord<T extends object>(value: unknown): T {
   return value && typeof value === 'object' && !Array.isArray(value) ? (value as T) : ({} as T);
+}
+
+/** What is said of an element as a document, with what its files were made for, which stands by itself (`keepPrint`). */
+function readDocument(n: YNode): DocumentSettings {
+  const document = readRecord<DocumentSettings>(n.get('document'));
+  const print = n.get('print') as PrintAsked | undefined;
+  return print ? { ...document, print } : document;
 }
 
 /**
@@ -1243,7 +1251,7 @@ export class Project {
       status: STATUSES.find((s) => s === n.get('status')) ?? null,
       kind: str(n.get('kind')) || null,
       when: readWhen(n.get('when')),
-      document: readRecord<DocumentSettings>(n.get('document')),
+      document: readDocument(n),
       heldType: heldTypeOf(n.get(HELD_TYPE)),
       timeline: readRecord<TimelineSettings>(n.get('timeline')),
       title: inlineText(title).trim(),

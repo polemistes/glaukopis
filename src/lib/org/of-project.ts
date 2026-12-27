@@ -196,7 +196,11 @@ export function intoProject(org: OrgProject, project: Project) {
       if (e.kind) n.set('kind', e.kind);
       if (e.when) n.set('when', structuredClone(e.when));
       const document = said(e.document);
-      if (document) n.set('document', structuredClone(document));
+      if (document) {
+        const { print, ...own } = structuredClone(document);
+        if (Object.keys(own).length) n.set('document', own);
+        if (print) n.set('print', print);
+      }
       const timeline = said(e.timeline);
       if (timeline) n.set('timeline', structuredClone(timeline));
       const held = cleanHeldType(e.heldType);

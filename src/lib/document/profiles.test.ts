@@ -65,9 +65,10 @@ describe('a profile of a press of the writer’s own', () => {
     p.begin('Wrath');
     await addProfile(p, '/b.icc');
     await addProfile(p, '/c.icc');
-    p.setDocument(PROJECT, { print: { for: 'print', press: { own: hash('c') } } });
+    p.keepPrint(PROJECT, { for: 'print', press: { own: hash('c') } });
     expect(chosenProfiles(p)).toEqual(new Set([hash('c')]));
-    // What was chosen can be undone: nothing is let go.
+    // Something can be undone: nothing is let go.
+    p.setTitle(PROJECT, 'The sea');
     letGoProfiles(p);
     expect(p.profiles.map((one) => one.hash)).toEqual([hash('b'), hash('c')]);
     const q = await again(p);

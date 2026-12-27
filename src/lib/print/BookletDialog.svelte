@@ -80,7 +80,7 @@
     const before = said();
     const booklet = bookletKept($state.snapshot(asked));
     if (JSON.stringify(bookletAskedOf(before?.booklet)) === JSON.stringify(asked)) return;
-    project.setDocument(at, { print: { ...before, booklet } });
+    project.keepPrint(at, { ...before, booklet });
   }
 
   async function print(printing: Printing) {

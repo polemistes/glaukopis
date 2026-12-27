@@ -738,8 +738,8 @@ describe('the profiles of presses that a project carries', () => {
     const plain = p.addChild(root, { title: 'Plain' })!;
     const own = p.addChild(root, { title: 'Own' })!;
     const part = p.addChild(own, { title: 'Part' })!;
-    p.setDocument(part, { print: { for: 'print', press: { own: 'a'.repeat(64) } } });
-    p.setDocument(plain, { print: { for: 'print', press: { included: 'coated' } } });
+    p.keepPrint(part, { for: 'print', press: { own: 'a'.repeat(64) } });
+    p.keepPrint(plain, { for: 'print', press: { included: 'coated' } });
     const other = project('Other');
     makePortable(other.p, portable(p, [plain]), { under: other.root });
     expect(other.p.profiles).toEqual([]);
@@ -755,7 +755,7 @@ describe('the profiles of presses that a project carries', () => {
   it('go with a whole document that is exported for one', () => {
     const { p } = project('Wrath');
     p.keepProfile(profile('b'));
-    p.setDocument(PROJECT, { print: { for: 'print', press: { own: 'b'.repeat(64) } } });
+    p.keepPrint(PROJECT, { for: 'print', press: { own: 'b'.repeat(64) } });
     const other = project('Other');
     makePortable(other.p, portableWhole(p), { under: other.root });
     expect(other.p.profiles.map((one) => one.hash)).toEqual(['b'.repeat(64)]);
