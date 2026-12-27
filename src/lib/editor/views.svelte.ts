@@ -12,6 +12,7 @@ import { EditorView, type NodeView } from 'prosemirror-view';
 import { t } from '$lib/i18n';
 import { isTab } from '$lib/ui/reached';
 import { place } from '$lib/ui/floating';
+import { keepsPlace } from '$lib/ui/panel';
 import { insertMath, splitCitation, toggle, updateCitation } from './base/commands';
 import { dashes, openSelected, passes, placeholder } from './plugins';
 import {
@@ -220,7 +221,7 @@ export class FootnoteView implements NodeView {
   #panel: HTMLElement | null = null;
   #inner: EditorView | null = null;
   /** Keeps the panel in the window as it grows. */
-  #watch: ResizeObserver | null = null;
+  #ends: (() => void) | null = null;
   /** What the note says, as it is drawn in the text: an editor that is only read. */
   #shownText: EditorView;
 
@@ -538,11 +539,8 @@ export class FootnoteView implements NodeView {
         gap: 8,
       });
     stand();
-    // As what is written in it grows it is within the window still.
-    if (typeof ResizeObserver !== 'undefined') {
-      this.#watch = new ResizeObserver(stand);
-      this.#watch.observe(panel);
-    }
+    // As what is written in it grows, and as the window is made smaller, it is within the window still.
+    this.#ends = keepsPlace(panel, stand);
     const inner = this.#inner;
     inner.dispatch(
       inner.state.tr
@@ -593,8 +591,8 @@ export class FootnoteView implements NodeView {
 
   #close() {
     window.removeEventListener('pointerdown', this.#outside, true);
-    this.#watch?.disconnect();
-    this.#watch = null;
+    this.#ends?.();
+    this.#ends = null;
     if (this.#inner && editorUi.selection?.view === this.#inner) editorUi.selection = null;
     this.#inner?.destroy();
     this.#inner = null;

@@ -31,15 +31,29 @@ const UNDER_GAP = 8;
 const OVER = '.popover, .menu, dialog, .backdrop';
 
 /**
+ * Has a panel placed again as what is in it grows, and as the window gets
+ * another size, which moves what it stands beside. Gives what ends it.
+ */
+export function keepsPlace(el: HTMLElement, place: () => void): () => void {
+  const watch = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(place);
+  watch?.observe(el);
+  window.addEventListener('resize', place);
+  return () => {
+    watch?.disconnect();
+    window.removeEventListener('resize', place);
+  };
+}
+
+/**
  * A panel beside something in the text. It stays beside what it belongs to
- * as it grows and shrinks itself.
+ * as it grows and shrinks itself, and as the window does.
  */
 export class Panel {
   readonly el: HTMLElement;
   #anchor: Found;
   /** What the panel keeps clear of, when that is wider than what it belongs to. */
   #beside: Found | null;
-  #watch: ResizeObserver | null = null;
+  #ends: () => void;
 
   /**
    * With `beside`, the panel stands at the side of that, level with its
@@ -57,10 +71,7 @@ export class Panel {
     document.body.append(this.el);
     window.addEventListener('keydown', this.#tab, true);
     this.place();
-    if (typeof ResizeObserver !== 'undefined') {
-      this.#watch = new ResizeObserver(() => this.place());
-      this.#watch.observe(this.el);
-    }
+    this.#ends = keepsPlace(this.el, () => this.place());
   }
 
   place() {
@@ -95,7 +106,7 @@ export class Panel {
 
   remove() {
     window.removeEventListener('keydown', this.#tab, true);
-    this.#watch?.disconnect();
+    this.#ends();
     this.el.remove();
   }
 }

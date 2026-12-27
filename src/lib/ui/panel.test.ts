@@ -79,6 +79,18 @@ describe('a panel beside something in the text', () => {
     expect(panel.el.style.top).toBe('158px');
   });
 
+  it('stands beside it still where the window gets another size, until it is removed', () => {
+    let table = drawn(100, 100, 800, 300);
+    const panel = opened(() => table, null);
+    table = drawn(100, 50, 800, 100);
+    window.dispatchEvent(new Event('resize'));
+    expect(panel.el.style.top).toBe('158px');
+    panel.remove();
+    table = drawn(100, 100, 800, 300);
+    window.dispatchEvent(new Event('resize'));
+    expect(panel.el.style.top).toBe('158px');
+  });
+
   it('is gone from the page when it is removed', () => {
     const panel = opened(drawn(0, 0, 10, 10));
     panel.remove();
