@@ -1255,7 +1255,7 @@ brackets.
 
 Words like *see*, *page* and *section* you write yourself. Press the cross-reference
 to change how it is shown, to go to what it refers to, or to have it refer
-to something else.
+to something else. It is set in bold or in italics as the words about it are.
 
 In a PDF and on a web page a cross-reference leads to what it refers to when
 it is pressed. If that is taken away, or is not printed, it is shown as **?**

@@ -152,7 +152,7 @@ fn what_a_box_names_is_out_of_a_row_and_out_of_a_cell_with_what_goes_along_with_
 
 #[test]
 fn words_point_to_an_image_by_the_count_in_what_goes_along_with_it() {
-    let refers = glaukopis_document::Inline::CrossRef { target: "a".into(), form: Default::default() };
+    let refers = glaukopis_document::Inline::refers("a", Default::default());
     let caption = kind("caption", vec![text("Figure "), count("", "1"), text(". An owl.")]);
     let there = read(vec![para(vec![refers]), image(json!({})), says("source", "By one."), caption], json!({}));
     assert_eq!(printed(&there)[1], "Figure 1");

@@ -69,6 +69,8 @@ export interface InlineCrossRef {
   /** The id of the figure or the equation, or of the element the part is made from. */
   target: string;
   form: RefForm;
+  /** The marks it has, as words have them. */
+  marks?: InlineText['marks'];
 }
 
 /**

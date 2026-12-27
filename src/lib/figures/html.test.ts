@@ -143,6 +143,19 @@ describe('a text as HTML', () => {
     expect(mark.textContent).toBe('marked');
   });
 
+  it('draws a cross-reference among words that are marked as they are', () => {
+    const marks = { em: true } as const;
+    const html = blocksHtml([
+      paragraph([
+        { kind: 'text', text: 'see ', marks },
+        { kind: 'crossref', target: 'f1', form: 'full', marks },
+      ]),
+    ]);
+    expect(html).toContain(
+      '<em>see </em><em><span class="crossref" data-crossref="f1" data-form="full"></span></em>',
+    );
+  });
+
   it('draws words that are made a target as one, though some of them are in italics', () => {
     const target = { id: 'wrath' };
     const root = document.createElement('div');

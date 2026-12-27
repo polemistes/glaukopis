@@ -482,7 +482,7 @@ impl Converter<'_> {
                         out.push(json!({"t": "Math", "c": [{"t": "InlineMath"}, self.formula(tex.trim())]}));
                     }
                 }
-                Inline::CrossRef { target, form } => out.extend(self.pointer(target, *form)),
+                Inline::CrossRef { target, form, marks } => out.extend(self.wrap(self.pointer(target, *form), marks)),
                 Inline::Footnote { content, place } => {
                     let inner = self.inlines(content);
                     if !inner.is_empty() {

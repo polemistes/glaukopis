@@ -394,10 +394,18 @@ describe('what is pointed to by', () => {
     v.dispatch(v.state.tr.insertText('See '));
     expect(insertCrossRef('f1')(v.state, v.dispatch)).toBe(true);
     expect(v.state.doc.firstChild!.lastChild!.type.name).toBe('crossref');
-    expect(v.state.doc.firstChild!.lastChild!.attrs).toEqual({ target: 'f1', form: 'full' });
+    expect(v.state.doc.firstChild!.lastChild!.attrs).toEqual({
+      target: 'f1',
+      form: 'full',
+      marks: null,
+    });
     expect(insertCrossRef('')(v.state, v.dispatch)).toBe(false);
     expect(insertCrossRef('q1', 'page')(v.state, v.dispatch)).toBe(true);
-    expect(v.state.selection.$from.nodeBefore?.attrs).toEqual({ target: 'q1', form: 'page' });
+    expect(v.state.selection.$from.nodeBefore?.attrs).toEqual({
+      target: 'q1',
+      form: 'page',
+      marks: null,
+    });
   });
 
   it('a figure begins with what its image shows', () => {

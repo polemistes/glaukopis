@@ -334,7 +334,7 @@ fn pictures_of_every_kind_links_and_bookmarks_are_in_a_file_for_an_archive() {
 
     let marks = [("link".to_owned(), json!({"href": "https://example.org/owl"}))].into();
     let linked = Inline::Text { text: "elsewhere".into(), marks };
-    let refers = Inline::CrossRef { target: "far".into(), form: RefForm::Name };
+    let refers = Inline::refers("far", RefForm::Name);
     let mut doc = of_blocks(vec![para(vec![text("See "), linked, text(" or "), refers, text(".")]), prose(300, 1)]);
     doc.sections.push(section("far", 1, "Far away", vec![prose(30, 2)]));
     let design = small(200.0, 300.0, json!({}));

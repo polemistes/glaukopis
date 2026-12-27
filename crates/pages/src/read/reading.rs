@@ -2305,7 +2305,7 @@ impl<'a> Reader<'a> {
                         (_, None) => self.made(ready, tex.trim(), &without_capitals(&look), here),
                     }
                 }
-                Inline::CrossRef { target, form } => self.pointer(ready, under, target, *form, here),
+                Inline::CrossRef { target, form, marks } => self.pointer(ready, under, (target, *form, marks), here),
                 Inline::Footnote { .. } | Inline::RefMark { .. } if here.made => continue,
                 Inline::Footnote { content, place } => {
                     if !content.is_empty() {
@@ -2707,23 +2707,30 @@ impl<'a> Reader<'a> {
     // ---- what points elsewhere
 
     /// Words that point to something, as the document calls it.
-    fn pointer(&mut self, ready: &mut Ready, under: &Under, target: &str, form: RefForm, here: &mut Here) {
+    fn pointer(
+        &mut self,
+        ready: &mut Ready,
+        under: &Under,
+        (target, form, marks): (&str, RefForm, &BTreeMap<String, Value>),
+        here: &mut Here,
+    ) {
         let begin = ready.text.len();
+        let look = self.words_look(under, marks);
         let to = To::Thing(target.into());
         match self.targets.get(target) {
             Some(target) if form == RefForm::Page || matches!(target, Target::Words) => {
                 let of = Late::PageOf(to.clone());
-                ready.field(self.noughts, of, &under.look, here.source, Came::Thing);
+                ready.field(self.noughts, of, &look, here.source, Came::Thing);
                 here.fresh = false;
             }
             Some(&Target::Count(n)) => match form {
-                RefForm::Number => self.count_alone(ready, n, &under.look, here),
-                _ => self.count_called(ready, n, &under.look, here),
+                RefForm::Number => self.count_alone(ready, n, &look, here),
+                _ => self.count_called(ready, n, &look, here),
             },
             Some(Target::Thing(written)) => {
                 let words = if form == RefForm::Number { &written.number } else { &written.called };
                 let words = words.clone();
-                self.made(ready, &words, &under.look, here);
+                self.made(ready, &words, &look, here);
             }
             // A level may be written so that it has no number, by nothing or by a word alone: then it is its name that tells
             // which is meant.
@@ -2732,14 +2739,16 @@ impl<'a> Reader<'a> {
             {
                 let words = if form == RefForm::Number { &written.number } else { &written.called };
                 let words = words.clone();
-                self.made(ready, &words, &under.look, here);
+                self.made(ready, &words, &look, here);
             }
             // The words of its name, without what points from it.
             Some(Target::Element { name, .. }) => {
                 let name = *name;
                 for inline in name {
-                    if let Inline::Text { text, marks } = inline {
-                        let look = self.words_look(under, marks);
+                    if let Inline::Text { text, marks: own } = inline {
+                        let all: BTreeMap<_, _> =
+                            marks.iter().chain(own).map(|(name, of)| (name.clone(), of.clone())).collect();
+                        let look = self.words_look(under, &all);
                         self.made(ready, text, &look, here);
                     }
                 }
@@ -2753,6 +2762,7 @@ impl<'a> Reader<'a> {
             return;
         }
         ready.links.push((begin..ready.text.len(), to));
+        stands_at(ready, begin, marks, here);
     }
 
     /// A note: its sign here, and its text among the notes.
@@ -3132,11 +3142,13 @@ pub(super) fn stands_at(ready: &mut Ready, begin: usize, marks: &BTreeMap<String
     }
 }
 
-/// The targets among the words of a line, a field among them, and of the notes in it.
+/// The targets among the words of a line, a field and a cross-reference among them, and of the notes in it.
 fn targets_in<'a>(line: &'a [Inline], out: &mut Vec<&'a str>) {
     for inline in line {
         match inline {
-            Inline::Text { marks, .. } | Inline::Field { marks, .. } => out.extend(target_of(marks)),
+            Inline::Text { marks, .. } | Inline::Field { marks, .. } | Inline::CrossRef { marks, .. } => {
+                out.extend(target_of(marks));
+            }
             Inline::Footnote { content, .. } => targets_in(content, out),
             _ => {}
         }

@@ -196,7 +196,7 @@ fn an_image_can_be_taken_out_of_its_cell_and_put_back() {
     let said = vec![text("Figure "), count("", "1"), text(". Its caption.")];
     let first = vec![cell(vec![captioned(image(), said)]), cell(vec![words("An owl")])];
     let row = |n: usize| vec![cell(vec![words(&format!("Row {n}"))]), cell(vec![prose(70, n)])];
-    let point = |form: RefForm| Inline::CrossRef { target: "f".into(), form };
+    let point = |form: RefForm| Inline::refers("f", form);
     let see = para(vec![point(RefForm::Full), text(" on "), point(RefForm::Page)]);
     let all_rows = (0..8).map(row).chain([first]).collect();
     let doc = of(vec![see, table(all_rows), prose(10, 2)]);

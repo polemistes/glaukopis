@@ -2,7 +2,7 @@
  * Words that are made a target, which a cross-reference elsewhere says the
  * page of: the mark `target` (`project/model/schema.ts`). The words carry it
  * themselves, so it follows them through every change, and where they are cut
- * and put in elsewhere. A field among them is of the target as they are.
+ * and put in elsewhere. A field and a cross-reference among them are of the target as they are.
  */
 
 import type { Fragment, Mark, Node } from 'prosemirror-model';
@@ -11,13 +11,11 @@ import { Mapping, ReplaceAroundStep, ReplaceStep } from 'prosemirror-transform';
 import { ySyncPluginKey } from 'y-prosemirror';
 import { TARGET } from '$lib/project/model/schema';
 import { newId } from '$lib/util/id';
-import { FIELD } from './field-marks';
+import { keepsMarks } from './field-marks';
 
 /** The target some marks say, by its id; nothing where they say none. */
 const targetIn = (marks: readonly Mark[] | undefined): string | null =>
   (marks?.find((mark) => mark.type.name === TARGET)?.attrs.id as string | undefined) || null;
-
-const carries = (node: Node) => node.isText || node.type.name === FIELD;
 
 /** The targets where the cursor stands, or that some of what is selected is of. */
 export function targetsAt(state: EditorState): Set<string> {
@@ -33,7 +31,7 @@ export function targetsAt(state: EditorState): Set<string> {
       doc.nodesBetween($from.pos, $to.pos, (node) => {
         // A note in the midst of it is a text by itself.
         if (node.type.name === 'footnote') return false;
-        if (carries(node)) put(node.marks);
+        if (keepsMarks(node)) put(node.marks);
       });
   return out;
 }
@@ -46,7 +44,7 @@ function wordsSelected({ selection, doc }: EditorState, mark: Mark): [number, nu
   for (const { $from, $to } of selection.ranges)
     doc.nodesBetween($from.pos, $to.pos, (node, pos, parent) => {
       if (node.type.name === 'footnote') return false;
-      if (!carries(node) || !parent?.type.allowsMarkType(mark.type)) return;
+      if (!keepsMarks(node) || !parent?.type.allowsMarkType(mark.type)) return;
       const from = Math.max(pos, $from.pos);
       const words = node.text?.slice(from - pos, $to.pos - pos);
       const to = from + (words?.length ?? node.nodeSize);
@@ -72,7 +70,7 @@ export const toggleTarget: Command = (state, dispatch) => {
     if (dispatch) {
       const { tr } = state;
       state.doc.descendants((node, pos) => {
-        const id = carries(node) ? targetIn(node.marks) : null;
+        const id = keepsMarks(node) ? targetIn(node.marks) : null;
         if (id && there.has(id)) unmark(tr, pos, pos + node.nodeSize);
       });
       dispatch(tr);
@@ -111,7 +109,7 @@ function targetsBetween(
 ) {
   if (from >= to) return;
   doc.nodesBetween(from, to, (node, pos) => {
-    const id = carries(node) ? targetIn(node.marks) : null;
+    const id = keepsMarks(node) ? targetIn(node.marks) : null;
     if (id) show(id, Math.max(pos, from), Math.min(pos + node.nodeSize, to));
   });
 }

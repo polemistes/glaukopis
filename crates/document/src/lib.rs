@@ -88,6 +88,9 @@ pub enum Inline {
         target: String,
         #[serde(default)]
         form: RefForm,
+        /// The marks it has, as words have them.
+        #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+        marks: BTreeMap<String, serde_json::Value>,
     },
     Footnote {
         content: Vec<Inline>,
@@ -158,6 +161,11 @@ pub enum Inline {
 }
 
 impl Inline {
+    /// Words that point to what has this id, with no marks.
+    pub fn refers(target: &str, form: RefForm) -> Inline {
+        Inline::CrossRef { target: target.into(), form, marks: BTreeMap::new() }
+    }
+
     /// A field that says this, and nothing more said of it.
     pub fn field(says: Says) -> Inline {
         Inline::Field {

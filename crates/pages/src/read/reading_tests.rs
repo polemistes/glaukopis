@@ -251,7 +251,7 @@ pub(crate) fn leads_back(doc: &Document, design: &Design, read: &Read) -> usize 
 
 #[test]
 fn headings_have_their_numbers_and_words_point_to_them() {
-    let to = |target: &str, form| Inline::CrossRef { target: target.into(), form };
+    let to = |target: &str, form| Inline::refers(target, form);
     let mut doc = of(vec![para(vec![
         text("See "),
         to("e3", RefForm::Full),
@@ -587,7 +587,7 @@ fn the_scenes_of_a_play_begin_again_in_every_act_whether_they_have_a_name_or_not
     leads_back(&doc, &play(json!({})), &read);
 
     // Where no name of a scene is printed its number is, and what points to one says that.
-    let to = Inline::CrossRef { target: "On the shore".into(), form: RefForm::Full };
+    let to = Inline::refers("On the shore", RefForm::Full);
     let mut doc = tree(PLAY, |_| vec![]);
     doc.parts[0].sections[0].blocks.push(para(vec![text("See "), to, text(".")]));
     let unnamed = play(json!({"parts": {"scene": {"named": false}}}));
@@ -903,7 +903,7 @@ fn things_have_their_captions_and_are_called_by_the_counts_in_them() {
         captioned(figure, caption)
     };
     let cell = |words: &str, header| Written { content: vec![para(vec![text(words)])], header, ..Default::default() };
-    let to = |target: &str| Inline::CrossRef { target: target.into(), form: RefForm::Full };
+    let to = |target: &str| Inline::refers(target, RefForm::Full);
     let alone = |word: &str| vec![text(word), count("", "1")];
     let table = Block::Table(Rows {
         id: "t1".into(),
@@ -1119,7 +1119,7 @@ fn formulas_stand_in_the_line_and_on_lines_of_their_own() {
             text("Let "),
             Inline::Math { tex: "x_1".into() },
             text(" be as in "),
-            Inline::CrossRef { target: "q".into(), form: RefForm::Full },
+            Inline::refers("q", RefForm::Full),
             text("."),
         ]),
         equation("q", "a^2 + b^2 = c^2", true),

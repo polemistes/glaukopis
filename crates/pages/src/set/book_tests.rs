@@ -1106,7 +1106,7 @@ fn change_leads(doc: &mut Document, dice: &mut Dice) -> &'static str {
         let at = content.iter().position(|i| matches!(i, Inline::Text { text, .. } if text.len() > 20)).unwrap();
         let Inline::Text { text: words, .. } = content[at].clone() else { unreachable!() };
         let half = words.match_indices(' ').map(|m| m.0).nth(dice.next(3)).unwrap_or(0);
-        let pointer = [text(&format!("{} (page ", &words[..half])), Inline::CrossRef { target, form }];
+        let pointer = [text(&format!("{} (page ", &words[..half])), Inline::refers(&target, form)];
         content.splice(at..=at, pointer.into_iter().chain([text(&format!("){}", &words[half..]))]));
         return "a pointer put in";
     }

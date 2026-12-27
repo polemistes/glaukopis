@@ -31,7 +31,7 @@ pub(super) fn works() -> Vec<CarriedReference> {
 }
 
 fn to(target: &str, form: RefForm) -> Inline {
-    Inline::CrossRef { target: target.into(), form }
+    Inline::refers(target, form)
 }
 
 /// Some prose with a few things said in it.

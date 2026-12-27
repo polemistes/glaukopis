@@ -225,8 +225,14 @@ function inlinesOf(parent: Y.XmlElement | Y.XmlFragment): Inline[] {
         }
         case 'crossref': {
           const target = text(child.getAttribute('target') as unknown);
+          const marks = marksOf(child.getAttribute('marks') as unknown);
           if (target)
-            out.push({ kind: 'crossref', target, form: refForm(child.getAttribute('form')) });
+            out.push({
+              kind: 'crossref',
+              target,
+              form: refForm(child.getAttribute('form')),
+              ...(Object.keys(marks).length ? { marks } : {}),
+            });
           break;
         }
         case 'refmark': {
@@ -700,7 +706,10 @@ export function bodyFacts(blocks: Block[]): BodyFacts {
         // A formula in the line stands for a word, and so do words that point.
         text += ' x ';
         set++;
-        if (i.kind === 'crossref' && i.target) pointed.add(i.target);
+        if (i.kind === 'crossref') {
+          if (i.target) pointed.add(i.target);
+          targeted(i.marks, '');
+        }
       } else if (i.kind === 'field') {
         // No word, but part of the document.
         set++;

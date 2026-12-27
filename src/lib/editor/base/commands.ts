@@ -23,7 +23,7 @@ import type { InlineField, RefForm } from '$lib/api/text';
 import { newId } from '$lib/util/id';
 import { beginAs } from './begins';
 import { captionEnd, isCaption, outsideAt, placeOutside, withNewCaption } from './captions';
-import { FIELD } from './field-marks';
+import { FIELD, keepsMarks } from './field-marks';
 import { catalogueKindOf, specOf } from './kinds';
 import { bodySchema } from '$lib/project/model/schema';
 import type { CiteItem, CiteMode } from '$lib/api/text';
@@ -244,7 +244,7 @@ export function kindMarkOf(state: EditorState): { name: string; lang: string } |
   let found: Mark | undefined;
   state.doc.nodesBetween(from, to, (node) => {
     if (found) return false;
-    if (node.isText || node.type.name === FIELD) found = type.isInSet(node.marks);
+    if (keepsMarks(node)) found = type.isInSet(node.marks);
     return !found;
   });
   return found ? kindAttrs(found) : null;
@@ -303,7 +303,7 @@ export function languageOf(state: EditorState): string | null {
   else
     state.doc.nodesBetween(from, to, (node) => {
       if (found) return false;
-      if (node.isText || node.type.name === FIELD) found = type.isInSet(node.marks);
+      if (keepsMarks(node)) found = type.isInSet(node.marks);
       return !found;
     });
   const tag = typeof found?.attrs.tag === 'string' ? found.attrs.tag.trim() : '';
@@ -629,7 +629,7 @@ export function insertFigure(picture: FigureOf, at?: number): Command {
   };
 }
 
-/** Words that point to something that stands in the document, where the cursor is. */
+/** Words that point to something that stands in the document, where the cursor is, with the marks that words written there would have. */
 export function insertCrossRef(target: string, form: RefForm = 'full'): Command {
   return (state, dispatch) => {
     const type = state.schema.nodes.crossref;
@@ -638,9 +638,7 @@ export function insertCrossRef(target: string, form: RefForm = 'full'): Command 
     if (!$from.sameParent($to) || !$from.parent.inlineContent) return false;
     if (!$from.parent.canReplaceWith($from.index(), $to.index(), type)) return false;
     if (dispatch)
-      dispatch(
-        state.tr.replaceSelectionWith(type.create({ target, form }), false).scrollIntoView(),
-      );
+      dispatch(state.tr.replaceSelectionWith(type.create({ target, form })).scrollIntoView());
     return true;
   };
 }

@@ -914,7 +914,7 @@ fn what_goes_along_with_several_beside_each_other_stands_under_them_all() {
 fn the_number_beside_an_equation_is_a_caption_that_stands_at_the_end_of_its_line() {
     let equation = |tex: &str| Block::Equation { id: "q".into(), tex: tex.into(), align: None };
     let number = || kind("caption", vec![text("("), count("", "1"), text(")")]);
-    let refers = Inline::CrossRef { target: "q".into(), form: Default::default() };
+    let refers = Inline::refers("q", Default::default());
     let doc = of(vec![para(vec![text("As in "), refers]), equation("a^2 + b^2 = c^2"), number(), prose(30, 1)]);
     let of_equation = |more: Value| {
         let d = plain(json!({"styles": {"equation": more}}));

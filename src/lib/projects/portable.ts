@@ -204,6 +204,7 @@ const pointedInLine = (line: Inline[]): string[] =>
   line.flatMap((i) => {
     if (i.kind === 'footnote') return pointedInLine(i.content);
     if (i.kind === 'text') return targetIn(i.marks);
+    if (i.kind === 'crossref') return targetIn(i.marks);
     return i.kind === 'field' ? [...(i.id ? [i.id] : []), ...targetIn(i.marks)] : [];
   });
 
@@ -501,7 +502,12 @@ function retold(
           ...(i.id ? { id: thing(i.id) } : {}),
           ...(i.marks ? { marks: marks(i.marks) } : {}),
         };
-      if (i.kind === 'crossref') return { ...i, target: point(i.target) };
+      if (i.kind === 'crossref')
+        return {
+          ...i,
+          target: point(i.target),
+          ...(i.marks ? { marks: marks(i.marks) } : {}),
+        };
       if (i.kind === 'footnote') return { ...i, content: line(i.content) };
       return i;
     });

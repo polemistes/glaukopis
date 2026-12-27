@@ -34,7 +34,7 @@ fn caption(label: &str, id: &str, words: &str) -> Block {
 }
 
 fn refers(target: &str, form: RefForm) -> Inline {
-    Inline::CrossRef { target: target.into(), form }
+    Inline::refers(target, form)
 }
 
 #[test]
@@ -111,6 +111,48 @@ fn a_field_has_the_marks_of_the_words_about_it() {
     let mut weights = Vec::new();
     read.each_text(&mut |_, text| weights.push(text.ready.pieces.iter().map(|p| p.look.weight).collect::<Vec<_>>()));
     assert_eq!(weights[1], [400, 700]);
+}
+
+/// So has a cross-reference, whatever it refers to, and the words of a name keep their own besides.
+#[test]
+fn a_cross_reference_has_the_marks_of_the_words_about_it() {
+    let bold = || [("strong".to_owned(), Value::Bool(true))].into();
+    let refers = |to: &str, form| with_marks(refers(to, form), bold());
+    let mut doc = tree("One\nTwo", |n| match n {
+        0 => vec![
+            para(vec![
+                text("See "),
+                refers("f", RefForm::Full),
+                text(", "),
+                refers("Two", RefForm::Full),
+                text(", "),
+                refers("Two", RefForm::Page),
+                text("."),
+            ]),
+            image("f"),
+            caption("Figure ", "", ". An owl."),
+        ],
+        _ => vec![],
+    });
+    doc.sections[1].heading = Some(vec![text("Of "), marked("owls", &["em"])]);
+    let read = read(&doc, &chapters(json!({"parts": {"chapter": {"numbered": "never"}}})));
+    let mut said = Vec::new();
+    read.each_text(&mut |_, text| {
+        if text.ready.text.starts_with("See") {
+            let look =
+                |at: usize| text.ready.pieces.iter().find(|piece| piece.range.contains(&at)).unwrap().look.clone();
+            for words in ["See", "Figure", "Of", "owls", ", "] {
+                let look = look(text.ready.text.find(words).unwrap());
+                said.push((words, look.weight, look.italic));
+            }
+            let late = text.ready.fields.first().unwrap();
+            said.push(("page", look(late.range.start).weight, false));
+        }
+    });
+    let all =
+        [("See", 400, false), ("Figure", 700, false), ("Of", 700, false), ("owls", 700, true), (", ", 400, false)];
+    assert_eq!(said[..5], all);
+    assert_eq!(said[5], ("page", 700, false));
 }
 
 #[test]

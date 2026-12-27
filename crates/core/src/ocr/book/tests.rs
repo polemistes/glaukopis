@@ -567,7 +567,7 @@ fn what_points_out_of_a_text_is_left_out_and_does_not_print_that_it_was_not_foun
         fixtures::text("As said"),
         fixtures::cite("nagy1979", Some("12")),
         fixtures::text(" before, see"),
-        Inline::CrossRef { target: "fig-1".into(), form: Default::default() },
+        Inline::refers("fig-1", Default::default()),
         note,
     ])];
     let items = [Item::Text(Text { name: "Pointers".into(), blocks })];

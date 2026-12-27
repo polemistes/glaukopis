@@ -12,7 +12,7 @@ All that the editor and those that work on a text need, without the editor itsel
 | `references.svelte.ts` | The works that are cited: what a citation says, the project whose texts are written, and the copies of the works that a project keeps, which are as the library has them now for as long as it has them |
 | `places.ts` | A place in a text, as the pages know it, found in an editor |
 | `changes.ts` | What a change touched |
-| `field-marks.ts` | The marks of a field, held alike in the editor and in the shared document, which keeps marks of words alone |
+| `field-marks.ts` | The marks of a field and of a cross-reference, held alike in the editor and in the shared document, which keeps marks of words alone |
 | `targets.ts` | Words that are made the target of a cross-reference, and that a copy of them is none |
 | `dragged.ts`, `language-menu.ts` | What is dragged within a text, or from one element into the text of another, and the menu of languages |
 

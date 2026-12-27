@@ -166,7 +166,14 @@ function inlineChildren(inlines: Inline[], line: Line, known = BODY_MARKS): Chil
         break;
       }
       case 'crossref':
-        if (i.target) out.push(element('crossref', { target: i.target, form: i.form }));
+        if (i.target)
+          out.push(
+            element('crossref', {
+              target: i.target,
+              form: i.form,
+              marks: marksSaid(i.marks, known),
+            }),
+          );
         break;
       case 'refmark':
         if (line !== 'name' && i.label.trim())
@@ -190,19 +197,23 @@ function inlineChildren(inlines: Inline[], line: Line, known = BODY_MARKS): Chil
   return out;
 }
 
-/** A field, with its marks as the plugin of the editors keeps them (`editor/base/field-marks.ts`). */
-function fieldElement(f: InlineField, known: Set<string>): Y.XmlElement {
-  const marks = Object.entries(attributesOf(f.marks ?? {}, known)).map(([name, held]) => [
+/** The marks of a field or a cross-reference as the plugin of the editors keeps them (`editor/base/field-marks.ts`). */
+function marksSaid(said: InlineText['marks'] | undefined, known: Set<string>) {
+  const marks = Object.entries(attributesOf(said ?? {}, known)).map(([name, held]) => [
     name,
     Object.keys(held as object).length ? held : true,
   ]);
+  return marks.length ? Object.fromEntries(marks) : null;
+}
+
+function fieldElement(f: InlineField, known: Set<string>): Y.XmlElement {
   needed = Math.max(needed, formOfNode('field'));
   return element('field', {
     says: f.says,
     of: f.of || null,
     written: f.written || null,
     id: f.id || null,
-    marks: marks.length ? Object.fromEntries(marks) : null,
+    marks: marksSaid(f.marks, known),
     before: f.before || null,
     after: f.after || null,
   });

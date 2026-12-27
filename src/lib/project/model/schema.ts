@@ -785,7 +785,8 @@ const figureNodes: Record<string, NodeSpec> = {
     inline: true,
     atom: true,
     draggable: true,
-    attrs: { target: { default: '' }, form: { default: 'full' } },
+    // `marks` are the marks it has, as a field has them.
+    attrs: { target: { default: '' }, form: { default: 'full' }, marks: { default: null } },
     parseDOM: [
       {
         tag: 'span[data-crossref]',
@@ -793,7 +794,11 @@ const figureNodes: Record<string, NodeSpec> = {
           const target = (el as HTMLElement).getAttribute('data-crossref') ?? '';
           if (!target) return false;
           const form = (el as HTMLElement).getAttribute('data-form') ?? '';
-          return { target, form: ['number', 'name', 'page'].includes(form) ? form : 'full' };
+          return {
+            target,
+            form: ['number', 'name', 'page'].includes(form) ? form : 'full',
+            marks: null,
+          };
         },
       },
     ],

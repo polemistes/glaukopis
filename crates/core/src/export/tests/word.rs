@@ -177,7 +177,7 @@ fn whole(s: &Setup, of: &str) -> Request {
         text(" and a note"),
         note("The first of the notes, with enough words in it that it must go on to another line of the page where it stands at the foot."),
         text(". More of it, "),
-        Inline::CrossRef { target: "table-poems".into(), form: Default::default() },
+        Inline::refers("table-poems", Default::default()),
         text(", and so on, as before. The scholars of Alexandria saw this and said it in few words"),
         note("And a second."),
         text("."),

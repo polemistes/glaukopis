@@ -78,9 +78,9 @@ function marked(words: string, marks: InlineText['marks']): string {
   return html;
 }
 
-/** The target that words are made, or a field, by its id; nothing for what is none. */
+/** The target that words are made, a field and a cross-reference among them, by its id; nothing for what is none. */
 function targetOf(i: Inline): string | null {
-  const said = i.kind === 'text' || i.kind === 'field' ? i.marks?.target : null;
+  const said = 'marks' in i ? i.marks?.target : null;
   return said && typeof said === 'object' && typeof said.id === 'string' ? said.id || null : null;
 }
 
@@ -124,7 +124,10 @@ function inlines(list: Inline[], notes: Notes): string {
         break;
       case 'crossref':
         // What the words say is put in where they are shown: see `figures/hydrate.svelte.ts`.
-        out += `<span class="crossref" data-crossref="${escape(i.target)}" data-form="${i.form}"></span>`;
+        out += marked(
+          `<span class="crossref" data-crossref="${escape(i.target)}" data-form="${i.form}"></span>`,
+          i.marks ?? {},
+        );
         break;
       case 'footnote':
         notes.n++;

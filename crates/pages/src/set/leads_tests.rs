@@ -24,11 +24,11 @@ use glaukopis_document::fixtures::{
 use glaukopis_document::{Block, Document, Inline, NotePlace, RefForm, Says, Section};
 
 fn page_of(target: &str) -> Inline {
-    Inline::CrossRef { target: target.into(), form: RefForm::Page }
+    Inline::refers(target, RefForm::Page)
 }
 
 fn refers(target: &str) -> Inline {
-    Inline::CrossRef { target: target.into(), form: RefForm::Full }
+    Inline::refers(target, RefForm::Full)
 }
 
 /// An image that is known by an id, with its caption where it has one.

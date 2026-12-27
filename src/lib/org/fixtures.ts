@@ -363,6 +363,10 @@ const kinds: Block[] = [
     t(', some', { em: true, target: { id: 'wrath' } }),
     t(' of them in italics: '),
     { kind: 'crossref', target: 'wrath', form: 'page' },
+    t(', and '),
+    t('see ', { em: true }),
+    { kind: 'crossref', target: 'hull', form: 'number', marks: { em: true, strong: true } },
+    t(' in italics', { em: true }),
     t('.'),
   ]),
   p([

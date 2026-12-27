@@ -209,9 +209,9 @@ function fieldSaid(
   };
 }
 
-/** The marks of what can have some: of words, and of a field. */
+/** The marks of what can have some: of words, of a field and of a cross-reference. */
 const marksOf = (i: Inline): Marks | null =>
-  i.kind === 'text' ? i.marks : i.kind === 'field' ? (i.marks ?? {}) : null;
+  i.kind === 'text' || i.kind === 'field' || i.kind === 'crossref' ? (i.marks ?? {}) : null;
 
 /**
  * Inline content as it is written and read: marks in their plain form,
@@ -246,6 +246,10 @@ export function normalInlines(items: readonly Inline[]): Inline[] {
     } else if (i.kind === 'field') {
       const field = fieldSaid(i);
       if (field) out.push(field);
+    } else if (i.kind === 'crossref') {
+      const { marks: had, ...said } = i;
+      const marks = canonicalMarks(had);
+      out.push({ ...said, ...(Object.keys(marks).length ? { marks } : {}) });
     } else out.push({ ...i });
   }
   return out;
@@ -717,10 +721,10 @@ function signBefore(s: string, at: number): string {
   return s[at - 1];
 }
 
-/** Adds a mark to every run of words given and every field, not to what is within a note. */
+/** Adds a mark to every run of words given, every field and every cross-reference, not to what is within a note. */
 function withMark(items: Item[], name: string, value: Record<string, unknown> | true): Item[] {
   return items.map((i) =>
-    (i.kind === 'text' || i.kind === 'field') && !(name in (i.marks ?? {}))
+    (i.kind === 'text' || i.kind === 'field' || i.kind === 'crossref') && !(name in (i.marks ?? {}))
       ? { ...i, marks: { ...i.marks, [name]: value } }
       : i,
   );

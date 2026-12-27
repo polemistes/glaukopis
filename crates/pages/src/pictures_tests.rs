@@ -431,7 +431,7 @@ fn words_that_lead_to_what_stands_sideways_lead_to_where_it_is_seen() {
     use glaukopis_document::{Inline, RefForm};
     let (folder, all) = gallery();
     let shown = given(figure(&all[0], "It is said."));
-    let target = Inline::CrossRef { target: "f".into(), form: RefForm::Page };
+    let target = Inline::refers("f", RefForm::Page);
     let doc = of(vec![glaukopis_document::fixtures::para(vec![text("See "), target, text(".")]), shown]);
     let book = book(&doc, &plain(json!({"sideways": true})), json!([]), folder.path());
     let there = map::find(&book, &Spot { place: at(&[Step::Block(2)]), at: 1 }, 1).unwrap();

@@ -1593,11 +1593,7 @@ fn tables_and_where_things_stand() {
             }
         }
         blocks.push(para(&long));
-        blocks.push(Block::paragraph(vec![
-            text("See "),
-            Inline::CrossRef { target: "t-poems".into(), form: RefForm::Full },
-            text("."),
-        ]));
+        blocks.push(Block::paragraph(vec![text("See "), Inline::refers("t-poems", RefForm::Full), text(".")]));
         blocks.extend(loose(vec![poems_said("t-poems", "The poems")]));
         blocks.push(para(&long));
         let left = Table { align: Some(Stand::Left), wrap: Some(true), ..poems("t-left") };
@@ -1876,7 +1872,7 @@ fn words_that_point() {
     fs::create_dir_all(&out).unwrap();
     let mut r = with_figures(&s);
     r.says(json!({"styles": {"heading": {"numbered": true}}}));
-    let to = |target: &str, form: RefForm| Inline::CrossRef { target: target.into(), form };
+    let to = |target: &str, form: RefForm| Inline::refers(target, form);
     r.document.sections.push(Section {
         level: 2,
         heading: Some(vec![text("Under the word")]),

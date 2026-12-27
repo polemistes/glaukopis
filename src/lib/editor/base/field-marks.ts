@@ -1,8 +1,8 @@
 /**
- * The marks of a field: bold, a kind of words, a colour behind it, as words
+ * The marks of a field and of a cross-reference: bold, a kind of words, a colour behind it, as words
  * have them. The shared document keeps marks of words alone, and of what is
- * no text only what it says, so a field says its marks itself (`marks`,
- * `project/model/schema.ts`). In an editor it has them as words do, for the
+ * no text only what it says, so these say their marks themselves (`marks`,
+ * `project/model/schema.ts`). In an editor they have them as words do, for the
  * tools and for how it is seen. Here the two are held alike: what comes from
  * the shared document is marked as it says, and what is marked in the editor
  * is said.
@@ -17,6 +17,11 @@ import { changedRanges } from './changes';
 
 /** The name of a field in the schema. */
 export const FIELD = 'field';
+
+const saysMarks = (node: Node) => node.type.name === FIELD || node.type.name === 'crossref';
+
+/** Whether a node has marks that are kept: words, and what says its marks itself. */
+export const keepsMarks = (node: Node): boolean => node.isText || saysMarks(node);
 
 /** Marks as a field says them; nothing for none. */
 export function marksSaid(marks: readonly Mark[]): InlineText['marks'] | null {
@@ -42,19 +47,25 @@ export function marksOf(said: unknown, schema: Schema): readonly Mark[] {
   return out;
 }
 
-const held = new WeakMap<Node, number>();
-
-/** How many fields stand in a node: known of a node once it has been asked, since a text that is changed keeps the others. */
-export function fieldsIn(node: Node): number {
-  if (node.isLeaf) return node.type.name === FIELD ? 1 : 0;
-  let n = held.get(node);
-  if (n === undefined) {
-    n = 0;
-    for (let i = 0; i < node.childCount; i++) n += fieldsIn(node.child(i));
-    held.set(node, n);
-  }
-  return n;
+/** How many of some nodes stand in one: known of a node once it has been asked, since a text that is changed keeps the others. */
+function counting(is: (leaf: Node) => boolean): (node: Node) => number {
+  const held = new WeakMap<Node, number>();
+  return function count(node) {
+    if (node.isLeaf) return is(node) ? 1 : 0;
+    let n = held.get(node);
+    if (n === undefined) {
+      n = 0;
+      for (let i = 0; i < node.childCount; i++) n += count(node.child(i));
+      held.set(node, n);
+    }
+    return n;
+  };
 }
+
+/** How many fields stand in a node. */
+export const fieldsIn = counting((leaf) => leaf.type.name === FIELD);
+/** How many that say their marks themselves. */
+const saidIn = counting(saysMarks);
 
 /** Shows each field between two places of a text. What holds none is not gone into. */
 export function eachField(
@@ -70,10 +81,10 @@ export function eachField(
   });
 }
 
-/** A text made of what the shared document holds, by no editor, with its fields marked as they say. */
+/** A text made of what the shared document holds, by no editor, with its fields and its cross-references marked as they say. */
 export function fieldsMarked(node: Node): Node {
-  if (!fieldsIn(node)) return node;
-  if (node.type.name === FIELD) return node.mark(marksOf(node.attrs.marks, node.type.schema));
+  if (!saidIn(node)) return node;
+  if (saysMarks(node)) return node.mark(marksOf(node.attrs.marks, node.type.schema));
   const children: Node[] = [];
   node.forEach((child) => children.push(fieldsMarked(child)));
   return node.copy(Fragment.from(children));
@@ -94,25 +105,26 @@ function markedRanges(transactions: readonly Transaction[]): [number, number][] 
   return out;
 }
 
-/** Holds what each field says of its marks and the marks it has alike, in the part of the text that was changed. */
+/** Holds what each field and cross-reference says of its marks and the marks it has alike, in the part of the text that was changed. */
 export function fieldMarks(): Plugin {
   return new Plugin({
     appendTransaction(transactions, _before, state) {
-      if (!transactions.some((tr) => tr.docChanged) || !fieldsIn(state.doc)) return null;
+      if (!transactions.some((tr) => tr.docChanged) || !saidIn(state.doc)) return null;
       const shared = transactions.some((tr) => tr.getMeta(ySyncPluginKey));
       const { selection, schema } = state;
       let tr: Transaction | null = null;
       for (const [from, to] of [...changedRanges(transactions), ...markedRanges(transactions)])
-        eachField(state.doc, from, Math.min(to, state.doc.content.size), (field, pos) => {
-          const said = marksOf(field.attrs.marks, schema);
-          if (Mark.sameSet(said, field.marks)) return;
+        state.doc.nodesBetween(from, Math.min(to, state.doc.content.size), (node, pos) => {
+          if (!saysMarks(node)) return saidIn(node) > 0;
+          const said = marksOf(node.attrs.marks, schema);
+          if (Mark.sameSet(said, node.marks)) return;
           tr ??= state.tr;
-          if (shared) tr.setNodeMarkup(pos, undefined, field.attrs, said);
+          if (shared) tr.setNodeMarkup(pos, undefined, node.attrs, said);
           else {
-            const attrs = { ...field.attrs, marks: marksSaid(field.marks) };
-            tr.setNodeMarkup(pos, undefined, attrs, field.marks);
+            const attrs = { ...node.attrs, marks: marksSaid(node.marks) };
+            tr.setNodeMarkup(pos, undefined, attrs, node.marks);
           }
-          // It is another field to the editor now: one that was selected stays so.
+          // It is another node to the editor now: one that was selected stays so.
           if (selection instanceof NodeSelection && selection.from === pos)
             tr.setSelection(NodeSelection.create(tr.doc, pos));
         });

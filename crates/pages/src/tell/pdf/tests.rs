@@ -332,7 +332,7 @@ fn a_number_is_the_label_of_its_page_in_every_form() {
 fn what_is_pressed_leads_to_its_address_or_its_page() {
     let marks = [("link".to_owned(), json!({"href": "https://example.org/owl"}))].into();
     let linked = Inline::Text { text: "elsewhere".into(), marks };
-    let refers = Inline::CrossRef { target: "far".into(), form: RefForm::Name };
+    let refers = Inline::refers("far", RefForm::Name);
     let mut doc = of_blocks(vec![para(vec![text("See "), linked, text(" or "), refers, text(".")]), prose(300, 1)]);
     doc.sections.push(section("far", 1, "Far away", vec![prose(30, 2)]));
     for turned in [false, true] {

@@ -158,12 +158,7 @@ fn whole(s: &Setup, design: &str) -> Request {
                     text(LONG),
                 ]),
                 Block::Equation { align: None, id: "eq-1".into(), tex: "\\sum_{i=1}^{n} i = \\frac{n(n+1)}{2}".into() },
-                para(vec![
-                    text("As "),
-                    Inline::CrossRef { target: "fig-1".into(), form: Default::default() },
-                    text(" shows. "),
-                    text(LONG),
-                ]),
+                para(vec![text("As "), Inline::refers("fig-1", Default::default()), text(" shows. "), text(LONG)]),
                 figure("fig-1", &drawing, "svg", "The shield of Achilles, as the poem has it", 40),
                 para(vec![text(LONG)]),
             ],

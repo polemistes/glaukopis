@@ -7,7 +7,7 @@ import { blockElements } from '$lib/project/model/blocks';
 import { bodySchema } from '$lib/project/model/schema';
 import { paragraph, readBody } from '$lib/project/model/text';
 import type { Inline } from '$lib/api/text';
-import { insertField, toggle, toggleKind } from './commands';
+import { insertCrossRef, insertField, toggle, toggleKind } from './commands';
 import { fieldMarks, fieldsIn } from './field-marks';
 
 let views: EditorView[] = [];
@@ -91,6 +91,40 @@ describe('the marks of a field', () => {
     expect(marksIn(other)).toEqual(['strong']);
     undo.undo();
     expect([marksIn(view), marksIn(other), said(text)]).toEqual([[], [], [null]]);
+  });
+
+  it('a cross-reference has as a field does, where it is marked and where it is put in', () => {
+    const text = textOf(
+      words('See '),
+      { kind: 'crossref', target: 'f1', form: 'full' },
+      words('.'),
+    );
+    const view = open(text);
+    view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 1, 7)));
+    run(view, toggle('em'));
+    const referred = (from: Y.XmlFragment) => {
+      const [block] = readBody(from);
+      return block.kind === 'paragraph' ? block.content.filter((i) => i.kind === 'crossref') : [];
+    };
+    const marked = { kind: 'crossref', target: 'f1', form: 'full', marks: { em: true } };
+    expect(referred(text)).toEqual([marked]);
+    // Another who opens the text has them, and so has one that is put in beside it.
+    const other = open(text);
+    other.dispatch(other.state.tr.setSelection(TextSelection.create(other.state.doc, 3)));
+    insertCrossRef('f2')(other.state, other.dispatch);
+    expect(referred(text)).toEqual([{ ...marked, target: 'f2' }, marked]);
+    run(view, toggle('em'));
+    expect(readBody(text)).toEqual(
+      readBody(
+        textOf(
+          words('Se'),
+          { kind: 'crossref', target: 'f2', form: 'full' },
+          words('e '),
+          { kind: 'crossref', target: 'f1', form: 'full' },
+          words('.'),
+        ),
+      ),
+    );
   });
 
   it('are looked for only where fields stand', () => {

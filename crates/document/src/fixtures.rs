@@ -20,7 +20,7 @@ pub fn field(says: Says) -> Inline {
 
 /// The same field, with these marks; anything else as it is.
 pub fn with_marks(mut field: Inline, with: BTreeMap<String, serde_json::Value>) -> Inline {
-    if let Inline::Field { marks, .. } = &mut field {
+    if let Inline::Field { marks, .. } | Inline::CrossRef { marks, .. } = &mut field {
         *marks = with;
     }
     field
