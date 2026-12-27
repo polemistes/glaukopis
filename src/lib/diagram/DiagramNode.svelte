@@ -196,7 +196,7 @@
     {/if}
   </div>
 
-  {#if !renaming && (!node.empty || node.include || node.excluded || behind || node.status || commented.length)}
+  {#if !renaming && (!node.empty || node.include || excluded || behind || node.status || commented.length)}
     <div class="marks">
       {#if node.status}
         <span
@@ -243,7 +243,7 @@
           use:tooltip={t('project-clone-of', { name: originalName })}><FileInput size={11} /></span
         >{/if}
       {#if !node.empty}<span class="mark"><FileText size={11} /></span>{/if}
-      {#if node.excluded}<span class="mark"><EyeOff size={11} /></span>{/if}
+      {#if excluded}<span class="mark"><EyeOff size={11} /></span>{/if}
     </div>
   {/if}
 

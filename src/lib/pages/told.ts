@@ -30,8 +30,6 @@ export interface About {
   called: Readonly<Record<string, string>>;
   /** The elements that boxes contain, by their ids: the first and the last page that each stands on in such a box. */
   boxed?: Readonly<Record<string, readonly [number, number]>>;
-  /** The text of the document runs through boxes on the pages. */
-  runs?: boolean;
 }
 
 /** A page by its number as it is printed, or its count where it has none. */

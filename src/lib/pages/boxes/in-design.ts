@@ -8,7 +8,14 @@
 
 import { asStep, fromStep } from '$lib/document/design-paths';
 import { designOf, designSaidIn, sayDesignIn } from '$lib/document/designs';
-import { isRecord, laidPieces, saidAt, sidesOf, type Said } from '$lib/project/model/page-designs';
+import {
+  chainOf,
+  isRecord,
+  laidPieces,
+  saidAt,
+  sidesOf,
+  type Said,
+} from '$lib/project/model/page-designs';
 import type { Project } from '$lib/project/model/project.svelte';
 
 /**

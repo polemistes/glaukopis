@@ -14,6 +14,7 @@ import { bodySchema } from '$lib/project/model/schema';
 import { nodeOf } from '$lib/search/nodes';
 import type { Spot } from '$lib/api/pages';
 import type { Project } from '$lib/project/model/project.svelte';
+import { isPrinted, standings } from '$lib/project/model/standing';
 import { pageAsked } from '$lib/ui/pages';
 import * as Y from 'yjs';
 
@@ -36,7 +37,8 @@ export function asked(written: string, labels: readonly string[]): Asked {
 export function wordsIn(project: Project, at: string, words: string): Match[] {
   const made = Matcher.make(words, remembered.options);
   if (!made || 'error' in made) return [];
-  const elements = project.tree(at).sequence.filter((id) => !project.node(id)?.excluded);
+  const stands = standings(project, at);
+  const elements = project.tree(at).sequence.filter((id) => isPrinted(stands.get(id)));
   return search(new Texts(project), elements, made.matcher);
 }
 

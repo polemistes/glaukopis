@@ -234,14 +234,16 @@ the page is of, and an image of a text that was given a place on the page (`figu
 number of a page and a mark that is on every page are elements as any other, with a field or an image
 in them.
 
-- **The elements of boxes stand in *Boxes*** (`document/boxes.ts`), which is not printed, or where the
-  writer says that new texts go. What a document type calls those that it brought is kept with them,
+- **What a box needs for itself stands in *Boxes*** (`document/boxes.ts`), or where the
+  writer says that new texts go; what a story or a chapter is stands where it belongs in the tree, and has a box all the same. What a document type calls those that it brought is kept with them,
   and the design names them so; the engine and its maps tell of each by its own id.
-- **A text stands in one place only.** `elementsOf` in `boxes/contained.ts` says which are free for a
-  box: none that is in another box, or in the text of what is, and none of the text of the document where
-  that runs through boxes on the pages (`Pages.runs`). The list of the panel has the others grey, and
-  what is dragged onto the pages is taken only where it is free. So nothing is dragged out of a text on
-  the pages, and nothing goes back into it.
+- **A text stands in one place only**, and what a box shows is out of every other text by that alone (`project/model/standing.ts`): of
+  the main text, and of what another box shows that it stands under. `elementsOf` in `boxes/contained.ts` says which are free for a
+  box: all but those that another box has, and but the element whose own page it is on. The list of the panel has the others grey, and
+  what is dragged onto the pages is taken only where it is free. Nothing goes back into the text by itself: what loses its last box
+  is *Not printed*, in the same step of undo, whatever took the box away (`boxesChanged` in `project/model/changing/in-boxes.ts`).
+- **What was drawn beside a text that is given to a box stays on its page** (`boxes/staying.ts`): its letter goes with the text, and it is
+  given another, or its page. `Adjusting.contain` and what is dragged onto the pages see to it, before the change.
 - **Something new for a box** is made by `Adjusting.containNew`, in the step of undo that has the box
   contain it. An image that is dropped on a box makes an element with that; on one that has an image it
   takes the place of that in the element.
@@ -250,7 +252,7 @@ in them.
   no boxes: it has no *Box 2 of 3*, and its letters say of no page which it is (`isTheSame` in `drawn-boxes.ts`).
 - **A text goes on in another box** by *Go on in another box*, or the red sign at a box that is full
   (`told/Marks.svelte`): `through/going-on.ts` says in which it can, never back, and what is said for it.
-- Whoever deletes a box leaves its element where it is.
+- Whoever deletes a box leaves its element where it is in the tree.
 - **It is a box that has pages added** for its text (*Add pages*, `boxes/add-pages.ts`; `MapBox.adds`), and a page repeats for
   that: the engine tells of none as repeating that has no such box. Where the last goes from all pages like it, `comesNoMore` in `boxes/going.ts` has the page left as one that
   repeats no more.

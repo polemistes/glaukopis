@@ -1,8 +1,8 @@
 // What a box contains, chosen in its panel (typesetting anew, step 19; sketches
-// 18, 18a, 18b, 19 and 14a). A box drawn on the first page, for an element that
-// is not printed, is taken; the list of what it can contain has a new text first,
-// and the elements of the document in the order of the tree, those of the running
-// text grey. One is found by a part of its name and chosen: it stands in the box,
+// 18, 18a, 18b, 19 and 14a). A box drawn on the first page, for an element of
+// the document, is taken; the list of what it can contain has a new text first,
+// and the elements of the document in the order of the tree, those that another
+// box has grey. One is found by a part of its name and chosen: it stands in the box,
 // and the list of documents says on which page. The switch Heading prints the name
 // of that element over its text; the box is given a style for its text, and a new
 // style made by its name. Given the number of the page, an element with that is
@@ -91,12 +91,12 @@ try {
     await app.click(folded);
     await sleep(400);
   }
-  // Two of them are not printed: what is in the text stands in that alone.
-  await remade(app, () => hook(app, 'notPrinted(arguments[0])', [ids.song, ids.table]));
-
   // ---- a box that was drawn, taken ----
   const name = await hook(app, 'draw(1, arguments[0])', { carries: { element: ids.table }, away: 8, inner: 180, top: 20, width: 150, height: 230, ground: '#e3ecf0', inset: 6, style: { size: 9, lineSpacing: 11 } });
   await until('the box to be drawn', async () => !!(await boxNow(app, 1, name)));
+  // Another box has one of them already.
+  const other = await hook(app, 'draw(2, arguments[0])', { carries: { element: ids.dogs }, away: 8, inner: 0, top: 20, width: 150, height: 300, style: { size: 9, lineSpacing: 11 } });
+  await until('the other box to be drawn', async () => (await maps(app)).some((map) => map.boxes.some((box) => box.name === other)));
   await drawn(app);
   let b = await take(app, 1, name);
   check('a box that was drawn is taken, and says what it contains', b?.is === 'box' && (await shown(app)) === 'At table', says(b));
@@ -111,7 +111,7 @@ try {
   check('over them a new text, a new image and the number of the page', rows.slice(0, 3).map((row) => row[0]).join() === 'new-text,new-image,page', rows.slice(0, 3).map((row) => row[1]).join('|'));
   check('and under them the running text, and nothing', rows.slice(-2).map((row) => row[0]).join() === 'text,nothing', rows.slice(-2).map((row) => row[1]).join('|'));
   const grey = rows.filter((row) => row[4] === 'true').map((row) => row[0]);
-  check('those of the running text are grey', [ids.aurora, ids.dogs, ids.bear].every((id) => grey.includes(id)) && !grey.includes(ids.song) && !grey.includes(ids.table), grey.join());
+  check('one that another box has is grey, and none of the running text', grey.join() === ids.dogs, grey.join());
   await app.type('[data-contains-find]', 'song bugs');
   await sleep(300);
   rows = await opened(app, '[data-contains-element]');
@@ -216,12 +216,13 @@ try {
   // ---- deleted ----
   await take(app, 1, name);
   await remade(app, () => app.press('Delete'));
-  check('Delete takes the box away', (await hook(app, 'drawn()')).length === 0);
+  const isDrawn = async () => (await hook(app, 'drawn()')).some((one) => one.box === name);
+  check('Delete takes the box away', !(await isDrawn()));
   check('and what it contained is on no page', !(await thingsOn(app)).some((thing) => thing.words.startsWith('Snow fell')));
   check('but still in the document', (await kept(app)).length === 1);
   await app.screenshot('contains-deleted.png');
   await undo(app);
-  check('undone, it has its box', (await hook(app, 'drawn()')).length === 1);
+  check('undone, it has its box', await isDrawn());
 } catch (err) {
   check('the script ran to its end', false, String(err.stack ?? err).slice(0, 900));
   await app.screenshot('contains-failed.png').catch(() => {});

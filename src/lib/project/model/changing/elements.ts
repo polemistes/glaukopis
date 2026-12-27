@@ -192,6 +192,7 @@ export function elementOf(p: Project, item: Y.Item): Y.AbstractType<any> | null 
 }
 
 export function deleteNodes(p: Project, ids: Set<string>) {
+  p.boxesChange();
   for (const id of ids) p.yNodes.delete(id);
   deleteComments(p, ids);
   for (const [linkId, l] of p.yLinks) {
@@ -344,6 +345,7 @@ export const elementChanges = {
     const n = this.yNodes.get(id);
     if (!n) return;
     this.transact(() => {
+      if ('template' in patch) this.boxesChange();
       const current = (n.get('document') as DocumentSettings | undefined) ?? {};
       const next = clean({ ...current, ...patch });
       if (Object.keys(next).length) n.set('document', next);

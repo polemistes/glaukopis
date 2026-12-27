@@ -63,6 +63,7 @@ import { router } from '$lib/state/router.svelte';
 import type { ProjectInfo } from '$lib/api/projects';
 import { makePortable, portable } from '$lib/projects/portable';
 import type { Project } from './model/project.svelte';
+import { isLeftOut } from './model/standing';
 import { PROJECT, STATUSES, type NodeRecord } from './model/types';
 import { subtree, topmost, type Tree } from './model/tree';
 import { elementFrom, saysWhence } from './from.svelte';
@@ -823,13 +824,16 @@ export function elementMenu(
       });
   }
   if (!isProject) {
-    const allOut = nodes.every((n) => n.excluded);
+    // *Boxes* is no text that could be printed or not: that is said of what is in it.
+    const texts = nodes.filter((n) => !n.boxes);
+    const allOut = texts.length > 0 && texts.every(isLeftOut);
     items.push({
       label: t('project-leave-out'),
       icon: EyeOff,
       checked: allOut,
+      disabled: !texts.length,
       action: () =>
-        project.transact(() => nodes.forEach((n) => project.setExcluded(n.id, !allOut))),
+        project.transact(() => texts.forEach((n) => project.setExcluded(n.id, !allOut))),
     });
     if (one?.include) {
       const original = one.include;

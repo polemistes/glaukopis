@@ -1,17 +1,18 @@
 /**
  * What a box contains, as its panel says it and lets it be chosen: an element
- * that is in no other text on the pages, or the text of the document that runs
+ * that no other box has, or the text of the document that runs
  * from page to page; and the style of the text in it. Plain functions over the
  * project and the map of a page, tested on their own. Nothing is said of a
  * chapter: only what the document itself says.
  */
 
-import type { BoxSaid, MapBox, PageOf, Trouble } from '$lib/api/pages';
+import type { BoxSaid, MapBox, PageOf } from '$lib/api/pages';
 import type { Block } from '$lib/api/text';
 import { asStep, fromStep } from '$lib/document/design-paths';
 import { inHand, kindName, specOf } from '$lib/editor/base/kinds';
 import { t } from '$lib/i18n';
 import type { Project } from '$lib/project/model/project.svelte';
+import { isWithoutText, standingOf } from '$lib/project/model/standing';
 import { designSaidIn, sayDesignIn } from '$lib/document/designs';
 import { documents } from '$lib/document/documents.svelte';
 import { carried, elementName, pageName, styleTold, type About } from '../told';
@@ -67,7 +68,7 @@ export interface ElementRow {
   name: string;
   /** How far under the top of the document it stands, the first level being 0. */
   depth: number;
-  /** It is in no other text on the pages, so that the box can contain it. */
+  /** No other box has it, so that this can contain it. */
   free: boolean;
 }
 
@@ -75,60 +76,48 @@ export interface ElementRow {
 export interface For {
   /** The element that it contains now. */
   now?: string | null;
-  /** No other box has that. */
-  alone?: boolean;
+  /** The element whose page it is on, where that has pages of its own: it stands in no box on them, nor does what it stands in. */
+  on?: string | null;
 }
 
-/**
- * Whether the text of a document runs through boxes on its pages: some of it stands on one before that from which on it
- * has no box. That of a poster has none.
- */
-export function runsOn(pages: readonly PageOf[], trouble: readonly Trouble[]): boolean {
-  const without = trouble.flatMap((one) => (one.kind === 'over' && !one.box ? [one.page] : []));
-  const from = Math.min(Infinity, ...without);
-  return pages.some((page, i) => !!page.begins && i + 1 < from);
-}
-
-/** Whether an element is in the text of another that it stands under: nothing on the way to it is left out of that. */
-export function isInText(project: Project, id: string, over: string): boolean {
-  const way = project.pathTo(id);
-  const at = way.indexOf(over);
-  return at >= 0 && way.slice(at + 1).every((one) => !project.node(one)?.excluded);
+/** Whether an element is in the main text of the document at `at` where it stands: nothing over it is left out of that, or in a box. */
+export function isInText(project: Project, id: string, at: string): boolean {
+  const over = project.pathTo(id).at(-2);
+  if (!over || isWithoutText(project.node(id))) return false;
+  return project.pathTo(id).includes(at) && standingOf(project, at, over) === 'text';
 }
 
 /**
  * The elements of the document at `at`, in the order of the tree, each by its
- * name and whether a box can contain it: a text stands in one place only. So one
- * is not free that is in another box, or in the text of what is in one, or has
- * such in its own text; nor one of the text of the document, where that runs
- * through boxes. What is not printed is no part of the text it stands in. Not
- * the top, whose name is the title. Read from the tree alone, without the texts,
+ * name and whether a box can contain it: any but one that another box has, which is
+ * the only one it stands in. Being chosen takes it out of the text it stands in, that of the document or of what is in
+ * another box; what stands under it goes along, but for what has a box itself. Not
+ * the top, whose name is the title, nor *Boxes*. Read from the tree alone, without the texts,
  * however many there are.
  */
 export function elementsOf(
-  about: Pick<About, 'project' | 'at' | 'called' | 'boxed' | 'runs'>,
-  { now = null, alone = true }: For = {},
+  about: Pick<About, 'project' | 'at' | 'called'>,
+  { now = null, on = null }: For = {},
 ): ElementRow[] {
-  const { project, at, boxed = {}, runs = false } = about;
+  const { project, at } = about;
   const children = project.tree(at).children;
-  const inBox = (id: string) => id in boxed && !(id === now && alone);
+  const boxes = project.inBoxes(at);
+  const itself = new Set(on ? project.pathTo(on) : []);
   const out: ElementRow[] = [];
-  /** Goes through what stands under an element: whether something in its text is in a box. */
-  const walk = (id: string, depth: number, inRunning: boolean, inOther: boolean): boolean => {
-    let any = false;
+  const walk = (id: string, depth: number) => {
     for (const child of children.get(id) ?? []) {
-      const node = project.node(child);
-      const inIt = !node?.excluded;
-      const row = { id: child, name: elementName(about, child), depth, free: false };
-      out.push(row);
-      const [running, other] = [inRunning && inIt, (inOther && inIt) || inBox(child)];
-      const under = walk(child, depth + 1, running, other);
-      row.free = child === now || !(node?.boxes || running || other || under);
-      any ||= inIt && (under || inBox(child));
+      const has = boxes.get(child);
+      const isFree = (!has || has.gone) && !itself.has(child) && !project.node(child)?.boxes;
+      out.push({
+        id: child,
+        name: elementName(about, child),
+        depth,
+        free: child === now || isFree,
+      });
+      walk(child, depth + 1);
     }
-    return any;
   };
-  walk(at, 0, runs, false);
+  walk(at, 0);
   return out;
 }
 

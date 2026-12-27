@@ -193,8 +193,8 @@ pub struct NumbersAsked {
     #[serde(flatten)]
     pub said: DesignSaid,
     /// What is said within elements of it; of one place alone, what is said of the name of an element, that it is to
-    /// have no number, or how it is written; and the designs of the elements that have a type of their own, which count
-    /// by that where a box shows them.
+    /// have no number, or how it is written, and what boxes of single pages show; and the designs of the elements that have
+    /// a type of their own, which count by that where a box shows them.
     #[serde(flatten)]
     pub nearer: NearerSaid,
 }
@@ -229,7 +229,8 @@ pub fn numbers(asked: NumbersAsked) -> Numbers {
     // What cannot be read of a design is passed over: the pages say it.
     let nearer = asked.nearer.laid(&mut Vec::new());
     let design = asked.said.read();
-    let (told, InTexts { things, fields }) = glaukopis_pages::told(&asked.document.for_readers(), &design, &nearer);
+    let (told, InTexts { things, fields }) =
+        glaukopis_pages::told_where_written(&asked.document.for_readers(), &design, &nearer);
     let (mut elements, mut is, mut anew) = (BTreeMap::new(), BTreeMap::new(), Vec::new());
     for of in told {
         let Some(id) = of.element else { continue };

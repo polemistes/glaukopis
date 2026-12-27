@@ -8,6 +8,7 @@
   import { describeWhen } from './model/solve';
   import { blocksHtml, excerpt } from '$lib/figures/html';
   import type { Project } from './model/project.svelte';
+  import { isLeftOut } from './model/standing';
 
   interface Props {
     project: Project;
@@ -45,9 +46,9 @@
         )
       : '',
   );
+  const leftOut = $derived(isLeftOut(node));
   const worth = $derived(
-    !!node &&
-      (!node.empty || !!included || node.excluded || !!copied?.original || !!kind || !!when),
+    !!node && (!node.empty || !!included || leftOut || !!copied?.original || !!kind || !!when),
   );
 
   $effect(() => {
@@ -69,7 +70,7 @@
       </div>
       {#if content.cut}<div class="more">{t('project-read-on')}</div>{/if}
     {/if}
-    {#if included || node.excluded || copied?.original || kind || when}
+    {#if included || leftOut || copied?.original || kind || when}
       <div class="facts" class:alone={!content.html}>
         {#if when}<div>{when}</div>{/if}
         {#if kind}
@@ -88,7 +89,7 @@
             {t('project-clone-of', { name: included.title || t('project-untitled') })}
           </div>
         {/if}
-        {#if node.excluded}<div>{t('project-left-out-of-document')}</div>{/if}
+        {#if leftOut}<div>{t('project-left-out-of-document')}</div>{/if}
       </div>
     {/if}
   </div>

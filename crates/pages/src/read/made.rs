@@ -229,12 +229,22 @@ impl<'a> Reader<'a> {
         self.row[m].as_.is_some_and(Contents::is_list)
     }
 
+    /// Whether an element may be in a contents: not what no box shows of what stands beside the text, nor what is the same
+    /// on many pages, as a header; and what a box shows itself where its name is printed over it.
+    fn is_listed(&self, m: usize) -> bool {
+        let heads_a_box = self.settled[m].within == Some(m);
+        match self.boxed_so(m) {
+            Some(how) => !how.is_header() && (how.heading || !heads_a_box),
+            None => !self.row[m].apart,
+        }
+    }
+
     /// The same in plain words, as the bookmarks of a PDF have it. One with no
     /// name that is printed is called by the division it is, as the window calls
     /// it, with its number: `Chapter 3`. Of one that is none and has no number
     /// either there is nothing to say, as in a contents.
     pub(super) fn listed_plain(&self, m: usize) -> Option<String> {
-        let (number, name) = (!self.row[m].apart && !self.is_list(m)).then(|| self.listed(m))?;
+        let (number, name) = (self.is_listed(m) && !self.is_list(m)).then(|| self.listed(m))?;
         let mut said = String::new();
         for inline in name {
             match inline {
@@ -314,9 +324,9 @@ impl<'a> Reader<'a> {
                 Some(of) => stretch.names().any(|id| id == of) && !self.is_list(m),
                 None => has(stretch),
             };
-            // What only boxes show is in the contents of itself alone.
-            let apart = stretch.apart && !(row[n].apart && over.is_some());
-            if !wanted || stretch.in_place || !about.contains(&m) || Some(m) == over || apart {
+            // A header is in the contents of itself alone.
+            let is_other = !self.is_listed(m) && !(row[n].apart && over.is_some());
+            if !wanted || stretch.in_place || !about.contains(&m) || Some(m) == over || is_other {
                 continue;
             }
             let number = number.to_owned();

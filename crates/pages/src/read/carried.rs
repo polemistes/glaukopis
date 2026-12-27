@@ -134,6 +134,8 @@ pub struct How {
     pub anew: bool,
     /// It is the same on every page that has the box, and does not go on.
     pub same: bool,
+    /// More pages than one have such a box, or one that may come again has.
+    pub many: bool,
     /// Its name is printed over it as a heading.
     pub heading: bool,
     /// What other boxes say of its letters that have the same on every page, where that is another: it is read once for
@@ -145,7 +147,12 @@ impl How {
     /// As a box says it, with the style of the text in it.
     pub(super) fn of(of: &BoxDesign) -> How {
         let (style, same) = (of.of_text(), of.same && of.by == By::Page);
-        How { style, anew: of.anew, same, heading: of.heading, others: Vec::new() }
+        How { style, anew: of.anew, same, heading: of.heading, ..How::default() }
+    }
+
+    /// It is the same on each of many pages, as a header is, and so no part of the text of the book.
+    pub fn is_header(&self) -> bool {
+        self.same && self.many
     }
 }
 
@@ -384,19 +391,22 @@ fn given_on(design: &Design, name: &str) -> Vec<Given> {
     out
 }
 
-/// What some boxes say of the letters of what they name, the first of those that name it: the
+/// What boxes name, each with the element whose page that is, and whether the page may come again: the
 /// document's own pages first, and then those of the elements in their order.
-fn named<'a>(settled: &'a [Settled], whole: &'a Pages) -> impl Iterator<Item = (Option<usize>, &'a Given)> {
+fn named<'a>(settled: &'a [Settled], whole: &'a Pages) -> impl Iterator<Item = (Option<usize>, bool, &'a Given)> {
     let own = settled.iter().enumerate().filter_map(|(n, of)| Some((Some(n), of.pages.as_ref()?)));
     let all = [(None, whole)].into_iter().chain(own);
-    all.flat_map(|(on, pages)| pages.given.iter().flatten().map(move |of| (on, of)))
+    all.flat_map(|(on, pages)| {
+        let each = pages.given.iter().zip(&pages.units);
+        each.flat_map(move |(given, unit)| given.iter().map(move |of| (on, unit.again, of)))
+    })
 }
 
 /// The pictures and tables that boxes name, by their ids, with what those say of the letters in them:
 /// the boxes of the designs first, and then those that were drawn on single pages.
 pub fn figures(settled: &[Settled], whole: &Pages, drawn: &[Drawn]) -> HashMap<String, Said> {
     let mut out = HashMap::new();
-    let of_designs = named(settled, whole).map(|(_, of)| (&of.carries, &of.how.style));
+    let of_designs = named(settled, whole).map(|(.., of)| (&of.carries, &of.how.style));
     for (carries, style) in of_designs.chain(drawn.iter().map(|of| (&of.carries, &of.how.style))) {
         if let Carries::Figure(id) = carries {
             out.entry(id.clone()).or_insert_with(|| style.clone());
@@ -416,9 +426,9 @@ pub fn settle(row: &[Stretch], design: &Design, within: &Within, drawn: &[Drawn]
     for again in 0.. {
         let (settled, whole) = settle_with(row, design, within, &given);
         let mut found: HashMap<usize, How> = HashMap::new();
-        let of_designs = named(&settled, &whole).map(|(on, of)| (on, &of.carries, &of.how));
-        let of_pages = drawn.iter().map(|of| (None, &of.carries, &of.how));
-        for (on, carries, how) in of_designs.chain(of_pages) {
+        let of_designs = named(&settled, &whole).map(|(on, again, of)| (on, again, &of.carries, &of.how));
+        let of_pages = drawn.iter().map(|of| (None, false, &of.carries, &of.how));
+        for (on, again, carries, how) in of_designs.chain(of_pages) {
             let Carries::Element(id) = carries else { continue };
             let at = at.get_or_insert_with(|| {
                 let ids = row.iter().enumerate().rev();
@@ -429,7 +439,9 @@ pub fn settle(row: &[Stretch], design: &Design, within: &Within, drawn: &[Drawn]
             // box that was drawn it is not known before the pages are made whose page it is on.
             let holds_them = std::iter::successors(on, |&on| settled[on].over).any(|on| on == n);
             if !holds_them && !barred.contains(&n) {
+                let is_first = !found.contains_key(&n);
                 let there = found.entry(n).or_insert_with(|| how.clone());
+                there.many |= again || !is_first;
                 // It goes on where any box has it go on.
                 there.same &= how.same;
                 if there.style != how.style && !there.others.contains(&how.style) {

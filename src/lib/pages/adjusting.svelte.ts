@@ -117,6 +117,7 @@ import { comesAgain, holdOnAll } from './boxes/again';
 import { canFollow, followText, laidByHand, pageToDrawOn, stayOnPage } from './boxes/following';
 import { isOnly } from './boxes/here';
 import { boxSaidIn, inEveryDesign, settingsSaid } from './boxes/in-design';
+import { stayingOnFirst, takenOut } from './boxes/staying';
 import {
   aloneFromHereOn,
   fromHereOn,
@@ -127,7 +128,7 @@ import {
   onPages,
   saidHere,
 } from './boxes/on-pages';
-import { stepOf as fromWay, thereOn, type There, type Way } from './ways';
+import { same, stepOf as fromWay, thereOn, type There, type Way } from './ways';
 
 /** What a line was when something was first asked of it, of which a wish for it alone is made. */
 interface LineWas {
@@ -224,7 +225,6 @@ export class Adjusting {
     single: this.#pages.sides.single,
     called: this.#pages.called,
     boxed: this.#pages.boxed,
-    runs: this.#pages.runs,
   }));
   readonly #now = $derived.by((): Taken | null => {
     const whole = this.#taking.document;
@@ -936,6 +936,22 @@ export class Adjusting {
   }
 
   /**
+   * Has the box that is taken contain an element of the document, which that takes out of the text it stood in. What was
+   * drawn beside it there stays on its page (`boxes/staying.ts`). One step of undo.
+   */
+  async contain(element: string): Promise<void> {
+    const now = this.#now;
+    const name = now?.there?.box?.name;
+    const others = await takenOut(this.#project, this.#at, this.#pages, element, name);
+    // Another thing may be taken since it was asked for.
+    if (!now || !name || !this.#now || !same(this.#now.way, now.way)) return;
+    this.change(() => {
+      others();
+      this.sayOfBox({ carries: { element } });
+    });
+  }
+
+  /**
    * Has the box that is taken contain a new element, which goes where new texts
    * of the document do (`document/boxes.ts`), at the place that is shown. One
    * step of undo. Gives its id; nothing where no box is taken.
@@ -1027,7 +1043,12 @@ export class Adjusting {
       // Of a page that has a design of its own, or within one element, the others have it still.
       const isOfAll = place.at !== 'within' && element === this.#at && !!now.map && !now.map.own;
       const left = isOfAll ? await comesNoMore(this.#pages.key, now.page, now.map!, [box]) : null;
+      const isOfText = isOfAll && box.carries === 'text';
+      const stay = isOfText
+        ? await stayingOnFirst(this.#project, this.#at, this.#pages, box.name)
+        : null;
       this.change(() => {
+        stay?.();
         if (left) writeLaid(this.#project, this.#at, left);
         letBoxGo(this.#project, this.#at, path, element);
         besides();

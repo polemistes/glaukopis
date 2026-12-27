@@ -20,7 +20,8 @@ fields.
 
 - **Nothing is counted in the window but notes and points.** Numbers are asked of the core, which is sent the outline of
   the document (`project/model/outline.ts`), and so is what a field says of the document or its element. What
-  was told last is shown meanwhile. What only the pages know is shown by what it is called.
+  was told last is shown meanwhile. What only the pages know is shown by what it is called. What boxes on the pages show is
+  among it, but nothing refers to what is the same on many pages.
 - Notes are added up here, so that a new one has its number at once: from where the core says that they are counted
   anew, and with the citations where the reference style makes a note of each (`numbersOf`, `project/model/note-numbers.ts`).
   The points of a list are counted by `project/model/points.ts`, in an editor and in the drawn text. What the pages do by the

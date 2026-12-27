@@ -26,8 +26,7 @@ mean; that is not repeated here.
 
 - the document (`Document`, in `crates/document/`), with the works it
   cites, and beside its text what only boxes show (`Document::boxed`), as what stands under an
-  element that is not printed. That is in the row after all else, `apart`: it is in no contents,
-  is counted with nothing but by its fields, and is on no page where no box shows it. An anonymous one is read as it is for readers (`Document::for_readers`),
+  element that is not printed. That is in the row after all else, `apart`: it is of no level, and is on no page where no box shows it. An anonymous one is read as it is for readers (`Document::for_readers`),
   so that no page can name who wrote it;
 - its design, as JSON, and the changes of it, each by its path
   (`styles/text/size`). A document that has no design gets the plain one
@@ -48,7 +47,7 @@ mean; that is not repeated here.
 | All that is said of a text, a box, a page or the document, each setting with its value and the path where the design says it | `everything.rs`, `map.rs` (`look`) |
 | Changes of the design that do something to a page: add it, move it, give it another design | `laying.rs` |
 | The PDF: for a screen, a printing press, an archive or a booklet | `pdf.rs`, `booklet.rs` |
-| For Word, Writer, web, e-book and LaTeX, which have no pages of ours, and for a text where it is written: what each element is called, its number and where it begins (`told`); the numbers of what stands in the texts, and what the fields there say that is known without pages (`InTexts`) | `in_files.rs` |
+| For Word, Writer, web, e-book and LaTeX, which have no pages of ours, and for a text where it is written: what each element is called, its number and where it begins (`told`, and `told_where_written` with what only boxes show); the numbers of what stands in the texts, and what the fields there say that is known without pages (`InTexts`) | `in_files.rs` |
 | For Word and Writer: the images that boxes show on every page, as they stand at the head or the foot of one (`Repeated`) | `repeated.rs` |
 
 The engine is a crate of its own. It uses `crates/base/`, `crates/document/`, Typst and
@@ -552,7 +551,8 @@ of that, or as a document type of its own (`Nearer::types`), with what is said w
 that. It can do what the running text can: a page that ends in it, lines that are numbered
 where its own design says so, pages of its own for an element in it (`uses/#<id>`, where those
 have a box for it), and the rules of how pages end. What an element of it is by the tree is
-kept for a contents that lists it from outside (`ByTree`).
+kept for a contents that lists it from outside (`ByTree`). It is there where its name is printed, in the order of the row; but
+what is the same on many pages is a header (`How::is_header`), and is in none (`is_listed` in `made.rs`).
 
 **What is kept with a picture, a table or a formula goes along with it** (`kept.rs`): the
 paragraphs right after it that keep with what is before them (`withBefore`), and those right

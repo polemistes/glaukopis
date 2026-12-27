@@ -64,7 +64,7 @@ fn a_box_shows_what_is_not_printed_with_all_that_stands_under_it() {
 }
 
 #[test]
-fn what_is_not_printed_is_in_no_contents_and_is_counted_with_nothing() {
+fn what_a_box_shows_without_its_name_is_in_no_contents_and_is_counted_with_nothing() {
     let mut shown = beside("b", 0, 4);
     let noted = |words: &str| para(vec![text(words), note(5, 3), text(" Table "), count("", "1")]);
     shown.blocks.push(noted("It says"));
@@ -72,7 +72,7 @@ fn what_is_not_printed_is_in_no_contents_and_is_counted_with_nothing() {
     chapter.blocks.push(noted("It said"));
     let contents = Section { as_: Some("contents".into()), made: Some(Default::default()), ..told("all", 1, 0) };
     let last = told("z", 1, 10);
-    let all = with(vec![contents, chapter, last], vec![shown, beside("c", 1, 6)]);
+    let all = with(vec![contents, chapter, last], vec![shown, beside("c", 0, 6)]);
     let mut d = first(json!({"small": element("b", json!({"outer": -90, "width": 80, "top": 0}))}));
     d.levels = vec!["chapter".into()];
     d.parts = serde_json::from_value(json!({"chapter": {"numbered": "always"}})).unwrap();
@@ -89,6 +89,74 @@ fn what_is_not_printed_is_in_no_contents_and_is_counted_with_nothing() {
     // Nor is it among the bookmarks.
     let listed: Vec<Option<&str>> = flow.read.elements.iter().map(|e| e.listed.as_deref()).collect();
     assert_eq!(listed[listed.len() - 2..], [None, None]);
+}
+
+#[test]
+fn what_a_box_prints_the_name_of_is_in_the_contents_where_it_stands_in_the_tree_but_no_header() {
+    let contents = || Section { as_: Some("contents".into()), made: Some(Default::default()), ..told("all", 1, 0) };
+    let named =
+        |top: Section| Section { heading: Some(vec![text(&format!("Of {}", top.element.as_ref().unwrap()))]), ..top };
+    let all = Document {
+        boxed: vec![named(beside("aside", 0, 5)), beside("under", 1, 5), named(beside("head", 0, 2))],
+        ..doc(vec![contents(), told("a", 1, 300), told("b", 1, 9), told("c", 2, 9), told("d", 1, 9), told("e", 1, 9)])
+    };
+    let listed = |boxes: Value, head: Value| {
+        let pages = json!({"first": {"boxes": boxes}, "text": {"boxes": {"head": head}}});
+        let d = design(json!({"pages": pages, "uses": {"all": {"page": "first", "then": ["text"]}}}));
+        let book = book(&all, &d);
+        let marked: Vec<String> = book.flow.read.elements.iter().filter_map(|e| e.listed.clone()).collect();
+        let first = in_box(&book.flow, &book.pages[0], "text");
+        // The first is the name of the contents, and the last that of the first chapter itself.
+        let of: Vec<&str> = first.split("a0").next().unwrap().split("Of ").skip(2).collect();
+        let of: Vec<String> =
+            of[..of.len() - 1].iter().map(|of| of.chars().take_while(|c| c.is_alphabetic()).collect()).collect();
+        (of.join(" "), marked.join(" ").replace("Of ", ""))
+    };
+    let at = |top: f64, more: Value| {
+        let mut said = json!({"outer": -90, "width": 80, "top": top, "height": 60});
+        said.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
+        said
+    };
+    let head = || element("head", json!({"top": -30, "same": true}));
+    let of_text = |heading: bool| element("b", at(0.0, json!({"heading": heading})));
+    let shown = json!({"one": of_text(true), "two": element("aside", at(70.0, json!({}))), "three": element("d", at(140.0, json!({"same": true})))});
+    // One that is not the text's stands last, with what is under it. What is the same on one page alone is no header.
+    let (contents, marks) = listed(shown, head());
+    assert_eq!(contents, "a b c d e aside under");
+    assert_eq!(marks, contents);
+    // Where its name is not printed it is not there, but what is under it is by its own.
+    assert_eq!(listed(json!({"one": of_text(false)}), head()).0, "a c d e");
+    // One of the text that is the same on every page is a header, wherever its words are kept.
+    assert_eq!(listed(json!({}), element("d", json!({"top": -30, "same": true}))).0, "a b c e");
+}
+
+/// In a file without our pages what a box shows stands where it was written, with its name as what it is there, and with a
+/// number only where it has one on the pages.
+#[test]
+fn what_a_box_shows_is_told_to_other_files_as_what_it_is_in_the_tree() {
+    let all = with(vec![told("a", 1, 9), told("b", 1, 9), told("c", 2, 9), told("d", 1, 9)], vec![beside("e", 0, 4)]);
+    let told_of = |heading: bool| {
+        let mut d = first(json!({"small": element("b", json!({"top": 0, "height": 60, "heading": heading}))}));
+        d.levels = vec!["chapter".into(), "section".into()];
+        d.parts = serde_json::from_value(json!({"chapter": {"numbered": "always"}})).unwrap();
+        d.styles.insert("heading-chapter".into(), json!({"sign": "1"}).as_object().cloned().unwrap());
+        let (told, _) = crate::tell::in_files::told(&all, &d, &Nearer::default());
+        let of = |t: &crate::tell::in_files::Told| {
+            let number = t.number.as_ref().map_or("-", |n| &n.number);
+            format!("{} {} {number} {}", t.element.as_deref().unwrap(), t.style.as_deref().unwrap(), t.printed)
+        };
+        told.iter().map(of).collect::<Vec<_>>()
+    };
+    assert_eq!(
+        told_of(false),
+        [
+            "a heading-chapter 1 true",
+            "b heading-chapter - true",
+            "c heading-section - true",
+            "d heading-chapter 2 true"
+        ]
+    );
+    assert_eq!((&*told_of(true)[1], &*told_of(true)[3]), ("b heading-chapter 2 true", "d heading-chapter 3 true"));
 }
 
 #[test]

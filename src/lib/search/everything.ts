@@ -71,6 +71,8 @@ interface ElementRead {
   body: Passage[];
   blocks: Block[];
   excluded: boolean;
+  /** It is *Boxes*, whose elements boxes on the pages show (`standing.ts`). */
+  boxes: boolean;
   heading: boolean;
   include: string | null;
   set: SetOff[];
@@ -168,6 +170,7 @@ export function readProject(
       body: bodyPassages(blocks),
       blocks,
       excluded: n.get('excluded') === true,
+      boxes: n.get('boxes') === true,
       heading: n.get('heading') !== false,
       include: (n.get('include') as string | null | undefined) || null,
       set,
@@ -283,9 +286,9 @@ function pointersOf(
   const walkBranch = (branch: string, within: Set<string>) => {
     const walk = (id: string, root: boolean) => {
       const e = project.byId.get(id);
-      if (!e || e.excluded) return;
+      if (!e || (e.excluded && !e.boxes)) return;
       const told = parts?.[id];
-      if (!root && (e.name || told) && !out.has(id))
+      if (!root && !e.boxes && (e.name || told) && !out.has(id))
         out.set(id, { kind: 'part', number: null, called: '', ...told, words: e.name });
       /** What the first count in the caption of each thing calls it, by the place of that. */
       const calls = new Map<number, { number: string; called: string }>();

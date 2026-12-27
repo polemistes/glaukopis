@@ -1179,7 +1179,7 @@
           at,
           typeof has === 'string' ? { name, blocks: written(has) } : elementWith(has),
         ),
-      // Elements that are not printed, as *Not printed* in their menu has it: a box can show them.
+      // Has elements not be printed, as *Not printed* in their menu does.
       notPrinted: (ids: string[]) => {
         project.checkpoint();
         project.transact(() => ids.forEach((id) => project.setExcluded(id, true)));

@@ -17,7 +17,7 @@
  * any other's.
  */
 
-import { walkBoxed, walkDocument, type Placed } from '$lib/project/model/document';
+import { walkPrinted, type Placed } from '$lib/project/model/document';
 import type { Project } from '$lib/project/model/project.svelte';
 import { readTitle } from '$lib/project/model/text';
 import type { Block, Inline } from '$lib/api/text';
@@ -195,9 +195,7 @@ export function namesInText(project: Project, at: string, written: AsWritten = {
     if (placed.made && placed.about) titled.add(placed.about);
     if (placed.id !== at) persons.push(...(project.node(placed.id)?.document.contributors ?? []));
   };
-  walkDocument(project, at, visit);
-  // One that stands in the text of the document too is there already.
-  for (const id of project.elementsOnPages(at)) if (!printed.has(id)) walkBoxed(project, id, visit);
+  walkPrinted(project, at, visit);
   const named = namedIn(persons);
   if (!named) return [];
 

@@ -2,8 +2,8 @@
   /**
    * What a box that is taken contains, in the panel beside the pages, and the
    * list it is chosen from (`ElementChosen.svelte`): a new text first, which the
-   * cursor is then in, a new image, and the number of the page; the elements that are
-   * in no other text on the pages, the others grey; and last the text that runs
+   * cursor is then in, a new image, and the number of the page; the elements that
+   * no other box has, the others grey; and last the text that runs
    * from page to page, and nothing.
    */
   import FileText from '@lucide/svelte/icons/file-text';
@@ -38,7 +38,13 @@
   const contains = $derived(containsNow(box));
   const now = $derived(contains && contains !== 'text' ? contains.element : null);
 
-  const elements = () => elementsOf(about, { now, alone: !adjusting.through?.of });
+  const elements = () => elementsOf(about, { now, on: adjusting.now?.page?.on });
+
+  async function contain(id: string) {
+    await adjusting.contain(id);
+    await tick();
+    onkeys();
+  }
 
   function say(said: BoxSaid) {
     adjusting.sayOfBox(said);
@@ -110,7 +116,7 @@
       {over}
       {under}
       pages={(id) => pagesTold(about.boxed ?? {}, about.pages, id)}
-      onchoose={(id) => say({ carries: { element: id } })}
+      onchoose={(id) => void contain(id)}
     />
   </Field>
 </div>

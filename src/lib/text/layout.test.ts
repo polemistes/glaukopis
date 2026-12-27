@@ -57,6 +57,7 @@ function factsOf(
     tree.parent.has(id) || id === tree.root
       ? {
           excluded: false,
+          boxes: false,
           empty: false,
           include: null,
           words: 10,
@@ -97,8 +98,8 @@ describe('the rows of the text', () => {
     // What is folded under what is folded hides nothing of its own while it is away.
     expect(rows.find((r) => r.id === 'one-a')!.hidden).toBe(null);
     // What is left out of the document leaves out what is under it.
-    expect(rows.find((r) => r.id === 'one-b')!.excluded).toBe(true);
-    expect(rows.find((r) => r.id === 'two')!.excluded).toBe(false);
+    expect(rows.find((r) => r.id === 'one-b')!.is).toBe('out');
+    expect(rows.find((r) => r.id === 'two')!.is).toBe('text');
   });
 
   it('never folds the element in view, which has no name to show folded', () => {
@@ -152,6 +153,35 @@ describe('the numbers of the outline', () => {
       'two-a': '2.1',
       three: '3',
     });
+  });
+
+  it('counts what a box shows where it stands, and words of it but not those of a header', () => {
+    const facts = factsOf({ three: { boxes: true, excluded: true }, two: { excluded: true } });
+    const under = buildTree([...nodes, { id: 'head', parent: 'three', order: 'a0' }], 'book');
+    const boxes = new Map([
+      ['one-a', { again: false, gone: false }],
+      ['two-a', { again: false, gone: false }],
+      ['head', { again: true, gone: false }],
+    ]);
+    const rows = textRows(under, (id) => (id === 'head' ? facts('one') : facts(id)), none, boxes);
+    expect(rows.map((r) => [r.id, r.is])).toEqual([
+      ['book', 'text'],
+      ['one', 'text'],
+      ['one-a', 'box'],
+      ['one-a-i', 'box'],
+      ['one-b', 'text'],
+      ['two', 'out'],
+      ['two-a', 'box'],
+      ['three', 'boxes'],
+      ['head', 'again'],
+    ]);
+    expect(Object.fromEntries(outlineNumbers(rows))).toEqual({
+      one: '1',
+      'one-a': '1.1',
+      'one-a-i': '1.1.1',
+      'one-b': '1.2',
+    });
+    expect(totalsOf(rows, facts).words).toBe(60);
   });
 
   it('a level skipped is counted as nought', () => {

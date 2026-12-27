@@ -387,6 +387,34 @@ describe('an element typeset from', () => {
     expect([p.node(PROJECT)!.newTextsIn, p.node(a)!.newTextsIn]).toEqual([null, under]);
   });
 
+  it('is said to be not printed, and is printed again, but for Boxes, of which nothing is said', () => {
+    const { p, a, b } = project();
+    const item = (...ids: string[]) =>
+      elementMenu(p, ids, {}).find((i) => 'label' in i && i.label === 'Not printed') as {
+        checked: boolean;
+        disabled: boolean;
+        action: () => void;
+      };
+    const boxes = p.addChild(PROJECT, { title: 'Boxes' })!;
+    p.transact(() => {
+      p.yNodes.get(boxes)!.set('boxes', true);
+      p.setExcluded(boxes, true);
+    });
+    expect([item(boxes).checked, item(boxes).disabled, item(a).disabled]).toEqual([
+      false,
+      true,
+      false,
+    ]);
+    // One that stands in a box is printed, until that is said of it.
+    p.adjust(PROJECT, { on: 'box', box: 'b1', drawn: true, said: { carries: { element: a } } });
+    expect(item(a).checked).toBe(false);
+    item(a, b, boxes).action();
+    expect([a, b, boxes].map((id) => p.node(id)!.excluded)).toEqual([true, true, true]);
+    expect(item(a, b, boxes).checked).toBe(true);
+    item(a, b, boxes).action();
+    expect([a, b, boxes].map((id) => p.node(id)!.excluded)).toEqual([false, false, true]);
+  });
+
   it('is set as what the document it stands in has, and not as what its own type has', () => {
     const { p, a, b } = project();
     const type = (levels: string[]) => ({

@@ -11,6 +11,7 @@
 
 import { SvelteSet } from 'svelte/reactivity';
 import type { Project } from '$lib/project/model/project.svelte';
+import { standsIn, type Standing } from '$lib/project/model/standing';
 import { isAncestor } from '$lib/project/model/tree';
 import type { Folding } from '$lib/opened/folding.svelte';
 import { dropChoices, nearestChoice, type DropChoice } from './layout';
@@ -20,6 +21,7 @@ export interface OutlineItem {
   level: number;
   /** Folded away in the text, under another. */
   away: boolean;
+  /** It is printed nowhere. */
   excluded: boolean;
   /** How many elements stand directly under it. */
   children: number;
@@ -28,18 +30,19 @@ export interface OutlineItem {
 /** The branch of the element in view, those that are folded away in the text as well, in the order of the text. */
 export function outlineItems(project: Project, at: string, folding: Folding): OutlineItem[] {
   const tree = project.tree(at);
+  const boxes = project.inBoxes(project.pagesOf(at));
   const out: OutlineItem[] = [];
-  const walk = (id: string, level: number, excluded: boolean, top: boolean, away: boolean) => {
+  const walk = (id: string, level: number, over: Standing, top: boolean, away: boolean) => {
     const node = project.nodes.get(id);
     if (!node) return;
-    const left = excluded || node.excluded;
+    const is = standsIn(over, id, node, boxes);
     const under = tree.children.get(id) ?? [];
     const hides = !away && folding.hides(tree, id);
-    out.push({ id, level, away, excluded: left, children: under.length });
+    out.push({ id, level, away, excluded: is === 'out', children: under.length });
     const next = top ? 1 : level + 1;
-    for (const c of under) walk(c, Math.max(1, next), left, false, away || hides);
+    for (const c of under) walk(c, Math.max(1, next), is, false, away || hides);
   };
-  walk(tree.root, 0, false, true, false);
+  walk(tree.root, 0, 'text', true, false);
   return out;
 }
 

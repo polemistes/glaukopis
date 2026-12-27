@@ -673,8 +673,146 @@
        "marks": {}
       }
      ],
-     "blocks": [],
+     "blocks": [
+      {
+       "kind": "figure",
+       "id": "id20#0",
+       "file": "",
+       "extension": "",
+       "name": "",
+       "alt": "",
+       "width": 0
+      },
+      {
+       "kind": "paragraph",
+       "name": "caption",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "text",
+         "text": "Map ",
+         "marks": {}
+        },
+        {
+         "kind": "field",
+         "says": "count",
+         "id": "id20#1"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "text",
+         "text": "Rule ",
+         "marks": {}
+        },
+        {
+         "kind": "field",
+         "says": "count",
+         "id": "id20#2"
+        }
+       ]
+      }
+     ],
      "element": "id20",
+     "depth": 1
+    },
+    {
+     "level": 1,
+     "heading": [
+      {
+       "kind": "text",
+       "text": "-",
+       "marks": {}
+      }
+     ],
+     "blocks": [],
+     "element": "id21",
+     "depth": 1
+    },
+    {
+     "level": 2,
+     "heading": [
+      {
+       "kind": "text",
+       "text": "-",
+       "marks": {}
+      }
+     ],
+     "blocks": [],
+     "element": "id22",
+     "depth": 2
+    },
+    {
+     "level": 1,
+     "heading": [
+      {
+       "kind": "text",
+       "text": "-",
+       "marks": {}
+      }
+     ],
+     "blocks": [],
+     "element": "id27",
+     "depth": 1
+    }
+   ],
+   "boxed": [
+    {
+     "level": 0,
+     "heading": [
+      {
+       "kind": "text",
+       "text": "-",
+       "marks": {}
+      }
+     ],
+     "blocks": [
+      {
+       "kind": "figure",
+       "id": "id24#0",
+       "file": "",
+       "extension": "",
+       "name": "",
+       "alt": "",
+       "width": 0
+      },
+      {
+       "kind": "paragraph",
+       "name": "caption",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "text",
+         "text": "Plan ",
+         "marks": {}
+        },
+        {
+         "kind": "field",
+         "says": "count",
+         "id": "id24#1"
+        }
+       ]
+      }
+     ],
+     "element": "id24",
+     "depth": 1
+    },
+    {
+     "level": 0,
+     "heading": [
+      {
+       "kind": "text",
+       "text": "-",
+       "marks": {}
+      }
+     ],
+     "blocks": [],
+     "element": "id26",
      "depth": 1
     }
    ],
@@ -700,7 +838,7 @@
     {
      "sections": [
       6,
-      12
+      15
      ]
     }
    ],
@@ -735,7 +873,52 @@
     "styles/heading-section/sign": "1.1",
     "styles/heading-point/sign": "",
     "styles/heading-interlude/sign": "Interlude",
-    "styles/heading-appendix/sign": "Appendix A"
+    "styles/heading-appendix/sign": "Appendix A",
+    "pages/text/boxes/header": {
+     "carries": {
+      "element": "id26"
+     },
+     "same": true,
+     "top": -30
+    },
+    "pages/after": {
+     "boxes": {
+      "text": null,
+      "one": {
+       "carries": {
+        "element": "id20"
+       },
+       "heading": true,
+       "height": 200
+      },
+      "two": {
+       "carries": {
+        "element": "id21"
+       },
+       "top": 220,
+       "height": 100
+      },
+      "three": {
+       "carries": {
+        "element": "id24"
+       },
+       "top": 340,
+       "height": 200
+      }
+     }
+    },
+    "uses/all": {
+     "page": {
+      "design": "text",
+      "repeats": "one"
+     },
+     "then": [
+      {
+       "design": "after",
+       "repeats": "not"
+      }
+     ]
+    }
    }
   ]
  },
@@ -1555,6 +1738,115 @@
      "blocks": [],
      "element": "id18",
      "depth": 3
+    },
+    {
+     "level": 1,
+     "heading": [
+      {
+       "kind": "text",
+       "text": "In a box",
+       "marks": {}
+      }
+     ],
+     "blocks": [
+      {
+       "kind": "figure",
+       "id": "image-in-a-box",
+       "file": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "extension": "png",
+       "name": "",
+       "alt": "",
+       "width": 50
+      },
+      {
+       "kind": "paragraph",
+       "name": "caption",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "text",
+         "text": "Map ",
+         "marks": {}
+        },
+        {
+         "kind": "field",
+         "says": "count"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "text",
+         "text": "Rule ",
+         "marks": {}
+        },
+        {
+         "kind": "field",
+         "says": "count",
+         "id": "rule"
+        },
+        {
+         "kind": "text",
+         "text": ", ",
+         "marks": {}
+        },
+        {
+         "kind": "text",
+         "text": "here",
+         "marks": {
+          "target": {
+           "id": "in-a-box"
+          }
+         }
+        }
+       ]
+      }
+     ],
+     "element": "id20",
+     "depth": 1
+    },
+    {
+     "level": 1,
+     "heading": [
+      {
+       "kind": "text",
+       "text": "In a box without its name",
+       "marks": {}
+      }
+     ],
+     "blocks": [
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "text",
+         "text": "Words.",
+         "marks": {}
+        }
+       ]
+      }
+     ],
+     "element": "id21",
+     "depth": 1
+    },
+    {
+     "level": 2,
+     "heading": [
+      {
+       "kind": "text",
+       "text": "Under what is in a box",
+       "marks": {}
+      }
+     ],
+     "blocks": [],
+     "element": "id22",
+     "depth": 2
     },
     {
      "level": 1,
@@ -2389,6 +2681,294 @@
        "content": [
         {
          "kind": "crossref",
+         "target": "id20",
+         "form": "full"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id20",
+         "form": "number"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id20",
+         "form": "name"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id20",
+         "form": "page"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id21",
+         "form": "full"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id21",
+         "form": "number"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id21",
+         "form": "name"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id21",
+         "form": "page"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id22",
+         "form": "full"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id22",
+         "form": "number"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id22",
+         "form": "name"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id22",
+         "form": "page"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id24",
+         "form": "full"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id24",
+         "form": "number"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id24",
+         "form": "name"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id24",
+         "form": "page"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id25",
+         "form": "full"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id25",
+         "form": "number"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id25",
+         "form": "name"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id25",
+         "form": "page"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id26",
+         "form": "full"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id26",
+         "form": "number"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id26",
+         "form": "name"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "id26",
+         "form": "page"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
          "target": "image",
          "form": "full"
         }
@@ -3674,6 +4254,294 @@
         {
          "kind": "crossref",
          "target": "in-a-kind-of-draft-note",
+         "form": "page"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "image-in-a-box",
+         "form": "full"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "image-in-a-box",
+         "form": "number"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "image-in-a-box",
+         "form": "name"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "image-in-a-box",
+         "form": "page"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "rule",
+         "form": "full"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "rule",
+         "form": "number"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "rule",
+         "form": "name"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "rule",
+         "form": "page"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "in-a-box",
+         "form": "full"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "in-a-box",
+         "form": "number"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "in-a-box",
+         "form": "name"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "in-a-box",
+         "form": "page"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "image-in-boxes",
+         "form": "full"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "image-in-boxes",
+         "form": "number"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "image-in-boxes",
+         "form": "name"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "image-in-boxes",
+         "form": "page"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "image-in-no-box",
+         "form": "full"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "image-in-no-box",
+         "form": "number"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "image-in-no-box",
+         "form": "name"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "image-in-no-box",
+         "form": "page"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "in-a-header",
+         "form": "full"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "in-a-header",
+         "form": "number"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "in-a-header",
+         "form": "name"
+        }
+       ]
+      },
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "crossref",
+         "target": "in-a-header",
          "form": "page"
         }
        ]
@@ -3775,7 +4643,78 @@
        ]
       }
      ],
-     "element": "id20",
+     "element": "id27",
+     "depth": 1
+    }
+   ],
+   "boxed": [
+    {
+     "level": 0,
+     "heading": [
+      {
+       "kind": "text",
+       "text": "Beside the text",
+       "marks": {}
+      }
+     ],
+     "blocks": [
+      {
+       "kind": "figure",
+       "id": "image-in-boxes",
+       "file": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "extension": "png",
+       "name": "",
+       "alt": "",
+       "width": 50
+      },
+      {
+       "kind": "paragraph",
+       "name": "caption",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "text",
+         "text": "Plan ",
+         "marks": {}
+        },
+        {
+         "kind": "field",
+         "says": "count"
+        }
+       ]
+      }
+     ],
+     "element": "id24",
+     "depth": 1
+    },
+    {
+     "level": 0,
+     "heading": [
+      {
+       "kind": "text",
+       "text": "A header",
+       "marks": {}
+      }
+     ],
+     "blocks": [
+      {
+       "kind": "paragraph",
+       "name": "text",
+       "indent": 0,
+       "content": [
+        {
+         "kind": "text",
+         "text": "here",
+         "marks": {
+          "target": {
+           "id": "in-a-header"
+          }
+         }
+        }
+       ]
+      }
+     ],
+     "element": "id26",
      "depth": 1
     }
    ],
@@ -3801,7 +4740,7 @@
     {
      "sections": [
       6,
-      12
+      15
      ]
     }
    ],
@@ -3837,9 +4776,54 @@
     "styles/heading-section/sign": "1.1",
     "styles/heading-point/sign": "",
     "styles/heading-interlude/sign": "Interlude",
-    "styles/heading-appendix/sign": "Appendix A"
+    "styles/heading-appendix/sign": "Appendix A",
+    "pages/text/boxes/header": {
+     "carries": {
+      "element": "id26"
+     },
+     "same": true,
+     "top": -30
+    },
+    "pages/after": {
+     "boxes": {
+      "text": null,
+      "one": {
+       "carries": {
+        "element": "id20"
+       },
+       "heading": true,
+       "height": 200
+      },
+      "two": {
+       "carries": {
+        "element": "id21"
+       },
+       "top": 220,
+       "height": 100
+      },
+      "three": {
+       "carries": {
+        "element": "id24"
+       },
+       "top": 340,
+       "height": 200
+      }
+     }
+    },
+    "uses/all": {
+     "page": {
+      "design": "text",
+      "repeats": "one"
+     },
+     "then": [
+      {
+       "design": "after",
+       "repeats": "not"
+      }
+     ]
+    }
    }
   ]
  },
- "last": "id20"
+ "last": "id27"
 }

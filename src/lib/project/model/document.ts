@@ -4,7 +4,7 @@
  *
  * - The name of the element at the top is the title; its text stands before
  *   the first section.
- * - What is excluded is left out, with everything under it.
+ * - What is not printed is left out, with everything under it (`standing.ts`).
  * - A clone has its original's branch in its place: its own name
  *   is the heading, the original's text follows, and then the original's
  *   sections, one level below. Of its own a clone has nothing but its name:
@@ -28,8 +28,9 @@
  * - `order` says where the parts stand among the runs of the text.
  * - What every element is set as (`as`, an id of a level or an other part) is
  *   sent with it, and nothing of the writer's labels, which print nothing.
- * - What boxes on the pages show and is not in the text, as all that stands in
- *   *Boxes*, stands beside it (`boxed`), each as a text of its own with its
+ * - What boxes on the pages show of the text stands in it where it was written, and the pages
+ *   take it out of that. What they show that is not in it, as all that stands in
+ *   *Boxes*, or under something that is not printed, stands beside it (`boxed`), each as a text of its own with its
  *   name. What a document type calls an element that it gave is said of those
  *   of this document alone (`given`), as another in it may have the same type.
  */
@@ -48,8 +49,10 @@ import type {
 } from '$lib/api/documents';
 import { partOf, type PartSpec } from './parts';
 import { ownKindsOf } from './changing/passage-kinds';
+import type { InBoxes } from './changing/in-boxes';
 import type { Project } from './project.svelte';
 import { outlineAsked } from './outline';
+import { isLeftOut, isOfText, isWithoutText, standsIn, type Standing } from './standing';
 import { readTitle } from './text';
 import type { Block, Inline } from '$lib/api/text';
 import type { Contributor } from '$lib/api/people';
@@ -100,11 +103,11 @@ interface Child {
  * The children of an element as the document has them, in the order of the
  * tree: all but what is left out, and what is set as a part printed nowhere.
  */
-function childrenPrinted(project: Project, children: readonly string[]): Child[] {
+function childrenPrinted(project: Project, children: readonly string[], boxes: InBoxes): Child[] {
   const out: Child[] = [];
   for (const id of children) {
     const node = project.node(id);
-    if (!node || node.excluded) continue;
+    if (!node || isWithoutText(node) || boxes.get(id)?.gone) continue;
     const part = partOf(project, id);
     if (part?.place === 'none') continue;
     out.push({ id, part });
@@ -113,8 +116,8 @@ function childrenPrinted(project: Project, children: readonly string[]): Child[]
 }
 
 /**
- * The elements of a document in its order, each with its place there. What
- * is excluded is passed over with everything under it; a branch that stands
+ * The elements of the text of a document in its order, each with its place there. What
+ * is not printed is passed over with everything under it; a branch that stands
  * in the place of an element is walked in that place.
  */
 export function walkDocument(project: Project, id: string, visit: (placed: Placed) => void) {
@@ -122,17 +125,39 @@ export function walkDocument(project: Project, id: string, visit: (placed: Place
 }
 
 /**
- * The same of an element that a box shows and that is not in the text of the
- * document: it is read whether it is left out of that or not, and with what
- * is under it and is not left out itself. It is at level 0 and depth 1, and its
- * children are from level 1.
+ * The same of an element that a box shows and that is not in the text of the document, with what is under it and is
+ * printed with it. It is at level 0 and depth 1, and its children are from level 1.
  */
 export function walkBoxed(project: Project, id: string, visit: (placed: Placed) => void) {
   walk(project, id, visit, true);
 }
 
+/**
+ * All that is printed of a document: its text, and then what boxes on its pages show that is not in that (`boxed`), in
+ * the order of the tree. What stands in the text, or in another of those, is there already; `isThere` says whether one
+ * that was visited is on the pages by that, which a cover is not.
+ */
+export function walkPrinted(
+  project: Project,
+  id: string,
+  visit: (placed: Placed, boxed: boolean) => void,
+  isThere: (placed: Placed) => boolean = () => true,
+) {
+  const there = new Set<string>();
+  const see = (boxed: boolean) => (placed: Placed) => {
+    if (isThere(placed)) there.add(placed.id);
+    visit(placed, boxed);
+  };
+  walkDocument(project, id, see(false));
+  const boxes = project.inBoxes(id);
+  for (const of of project.elementsOnPages(id))
+    if (!there.has(of) && !isLeftOut(project.node(of)) && !boxes.get(of)?.gone)
+      walkBoxed(project, of, see(true));
+}
+
 function walk(project: Project, id: string, visit: (placed: Placed) => void, boxed: boolean) {
   const tree = project.tree();
+  const boxes = project.inBoxes(project.pagesOf(id));
   /**
    * A branch: the document itself, a part of it, or what stands in the
    * place of an element. `part` is the part it stands within, where it
@@ -164,7 +189,7 @@ function walk(project: Project, id: string, visit: (placed: Placed) => void, box
       const node = project.node(nodeId);
       /** The element that a box shows, which is the top of what is walked. */
       const inBox = boxed && isRoot && isTop;
-      if (!node || (node.excluded && !inBox)) return;
+      if (!node || (isWithoutText(node) && !inBox)) return;
       // Of a branch only a part of the document has its name over it: that of another is the title, or that of the clone.
       const printed = (!isRoot || isPart) && node.titleHtml.length > 0;
       const clone = !!node.include;
@@ -216,7 +241,7 @@ function walk(project: Project, id: string, visit: (placed: Placed) => void, box
           : standsFor && !isTop
             ? { over: standsFor, about: nodeId }
             : {};
-      for (const child of childrenPrinted(project, tree.children.get(nodeId) ?? [])) {
+      for (const child of childrenPrinted(project, tree.children.get(nodeId) ?? [], boxes)) {
         // A part of the document: a direct child of the top, of a kind of the catalogue.
         if (isRoot && isTop && child.part && !boxed) {
           walkBranch(child.id, 0, within, false, child.id, child.part.id);
@@ -313,7 +338,6 @@ export function buildDocument(project: Project, id: string): ExportDocument {
   return built(project, id, {
     blocks: (element) => project.blocksOf(element),
     name: (element) => readTitle(project.fragment(element, 'title') ?? undefined),
-    boxes: true,
   });
 }
 
@@ -321,8 +345,6 @@ export function buildDocument(project: Project, id: string): ExportDocument {
 interface Reading {
   blocks: (element: string) => Block[];
   name: (element: string) => Inline[];
-  /** With what only boxes on the pages show. */
-  boxes?: boolean;
 }
 
 /** The id by which something numbered is asked about: the element it stands in, and the how manieth in that it is. */
@@ -362,12 +384,13 @@ export function outlineDocument(project: Project, id: string): OutlineDocument {
           ? readTitle(project.fragment(element, 'title') ?? undefined)
           : named,
   });
-  const { language, parts, sections, order, kinds } = whole;
+  const { language, parts, sections, boxed, order, kinds } = whole;
   const { title, subtitle, contributors, anonymous, date, identifiers } = whole;
   return {
     ...(language ? { language } : {}),
     parts,
     sections,
+    ...(boxed ? { boxed } : {}),
     order,
     ...(kinds?.length ? { kinds } : {}),
     ...(says.size ? { title, subtitle, contributors, anonymous, date, identifiers } : {}),
@@ -398,12 +421,14 @@ function built(project: Project, id: string, read: Reading): ExportDocument {
 
   /** What the type of this document calls the elements that it gave it, by their ids. */
   const given = new Map<string, string>();
-  if (read.boxes) for (const [name, of] of project.givenIn(id)) given.set(of, name);
-  /** The elements that are in the text, or in what a box shows: a cover, which is on no page, only where one does. */
-  const there = new Set<string>();
+  for (const [name, of] of project.givenIn(id)) given.set(of, name);
 
-  const add = (placed: Placed) => {
-    if (!placed.part || partOf(project, placed.part)?.place !== 'cover') there.add(placed.id);
+  const add = (placed: Placed, inBox: boolean) => {
+    // The text ends before the first that only a box shows.
+    if (inBox && list !== boxed) {
+      endRun();
+      list = boxed;
+    }
     if (!placed.clone) for (const ref of project.node(placed.id)?.cited ?? []) cited.add(ref);
     const blocks = placed.clone ? [] : read.blocks(placed.id);
     const calls = given.get(placed.id);
@@ -468,15 +493,10 @@ function built(project: Project, id: string, read: Reading): ExportDocument {
         about: placed.about,
       });
   };
-  walkDocument(project, id, add);
-
+  // A cover is on no page, but where a box shows it.
+  const isOnPages = ({ part }: Placed) => !part || partOf(project, part)?.place !== 'cover';
+  walkPrinted(project, id, add, isOnPages);
   endRun();
-
-  // What boxes show and is not in the text, each once: one that stands in another is in that.
-  if (read.boxes) {
-    list = boxed;
-    for (const of of project.elementsOnPages(id)) if (!there.has(of)) walkBoxed(project, of, add);
-  }
 
   // What each part Glaukopis makes deeper down is about: from the first
   // section of the element over it up to the first section after it that
@@ -583,31 +603,35 @@ export function documentMark(document: LeanDocument): string {
   return `${JSON.stringify(head)}\n${sections.length}\n${parts.join('\n')}`;
 }
 
-/** The words of a document, as they would be counted by a publisher: without the notes, and with them. */
+/**
+ * The words of a document, as they would be counted by a publisher: without the notes, and with them. What a box shows is
+ * counted with the rest, but not what is the same on many pages.
+ */
 export function countWords(project: Project, id: string): { text: number; withNotes: number } {
   // The count of each element includes its notes; the notes are counted apart to take them off.
   let withNotes = 0;
   let notes = 0;
   const tree = project.tree();
-  const visit = (top: string, within: Set<string>) => {
-    const walk = (nodeId: string) => {
+  const boxes = project.inBoxes(project.pagesOf(id));
+  const visit = (top: string, within: Set<string>, over: Standing) => {
+    const walk = (nodeId: string, over: Standing) => {
       const node = project.node(nodeId);
-      if (!node || node.excluded) return;
+      if (!node || (nodeId === top && isWithoutText(node))) return;
+      const is = nodeId === top ? over : standsIn(over, nodeId, node, boxes);
       // A clone counts its original's words, and nothing of its own.
       if (node.include) {
-        if (!within.has(node.include) && project.node(node.include)) {
-          const inner = new Set(within);
-          inner.add(node.include);
-          visit(node.include, inner);
-        }
+        if (is !== 'out' && !within.has(node.include) && project.node(node.include))
+          visit(node.include, new Set(within).add(node.include), is);
         return;
       }
-      withNotes += node.words;
-      notes += node.noteWords;
-      for (const c of tree.children.get(nodeId) ?? []) walk(c);
+      if (isOfText(is)) {
+        withNotes += node.words;
+        notes += node.noteWords;
+      }
+      for (const c of tree.children.get(nodeId) ?? []) walk(c, is);
     };
-    walk(top);
+    walk(top, over);
   };
-  visit(id, new Set([id]));
+  visit(id, new Set([id]), 'text');
   return { text: withNotes - notes, withNotes };
 }

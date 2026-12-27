@@ -45,8 +45,12 @@ reads it.
   paragraph that is divided or gets a note put into it: the places kept in the document are written again then (`renewed.ts`).
 - The core reads the same text by the same rules (`crates/document/`): kinds, parts, lines and spots
   each have a test that holds the two alike.
-- What boxes on the pages show and is not printed is handed over beside the text (`boxed` in `document.ts`), and
-  only what some box names (`changing/in-boxes.ts`).
+- **Whether an element is printed, and where, is asked of `standing.ts`** and nowhere else: by the outline, the text and its count, the
+  diagram, the checklist, the numbers, the names of an anonymized document and what is handed over. `NodeRecord.excluded` alone is what
+  the writer said of the element itself. What boxes show is worked out from what is said of the pages (`Project.inBoxes`), and whoever
+  changes that calls `boxesChange` first.
+- What boxes on the pages show stands in the text where it was written, and the pages take it out of that. What is in no text, as in
+  *Boxes*, is handed over beside it (`boxed` in `document.ts`), and only what some box names (`changing/in-boxes.ts`).
 - An image behind a page or a box is found where it is said, and is used by the project as one in a text is
   (`changing/grounds.ts`).
 - Of what is copied, everything that is pointed to by an id has one of its own, and what points from inside the copy to

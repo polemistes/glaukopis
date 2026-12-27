@@ -234,7 +234,11 @@ export const heldTypeChanges = {
     if (!n || !clean) return false;
     const before = cleanHeldType(n.get(HELD_TYPE));
     if (before && JSON.stringify(before) === JSON.stringify(clean)) return true;
-    if (chosen) this.transact(() => n.set(HELD_TYPE, clean));
+    if (chosen)
+      this.transact(() => {
+        this.boxesChange();
+        n.set(HELD_TYPE, clean);
+      });
     else this.doc.transact(() => n.set(HELD_TYPE, clean), TYPE_HELD);
     return true;
   },

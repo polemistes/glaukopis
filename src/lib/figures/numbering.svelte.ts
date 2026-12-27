@@ -24,8 +24,9 @@ import {
 } from '$lib/api/design';
 import { designAt } from '$lib/document/designs';
 import { documents } from '$lib/document/documents.svelte';
-import { askedId, numberedId, outlineDocument, walkDocument } from '$lib/project/model/document';
+import { askedId, numberedId, outlineDocument, walkPrinted } from '$lib/project/model/document';
 import type { Project } from '$lib/project/model/project.svelte';
+import { boxedOver } from '$lib/project/model/standing';
 import { levelsAt } from '$lib/document/levels';
 import { partOf } from '$lib/project/model/parts';
 import type { RefForm } from '$lib/api/text';
@@ -42,7 +43,7 @@ export interface Within {
   count: (Written | null)[];
   /** What the other fields in its text say, by what they ask for (`askOf`): not there where only the pages can say it. */
   fields: Record<string, string>;
-  /** The notes that stand before the element in the document (`project/model/note-numbers.ts`). */
+  /** The notes that stand before the element in its text, the main one or that of a box (`project/model/note-numbers.ts`). */
   notes: NotesBefore;
 }
 
@@ -98,7 +99,8 @@ function citesInNotes(project: Project, at: string): boolean {
 }
 
 /**
- * What stands in the document of an element that can be pointed to, with the numbers it was told to have. The notes
+ * What stands in the document of an element that can be pointed to, with the numbers it was told to have: also what
+ * boxes on its pages show, but not what is the same on many of them, as a header. The notes
  * before each element are added up here, so that one that is written has its number at once: from where it was told that
  * they are counted anew, and with the citations where each is a note (`cited`).
  */
@@ -123,16 +125,22 @@ export function numbersOf(
     table: documentWord(language, 'Table'),
     equation: '',
   };
-  const notes = { notes: 0, placed: 0 };
+  const boxes = project.inBoxes(project.pagesOf(at));
+  /** The notes there have been in each text: what a box shows has its own, counted from 1. */
+  const noted = new Map<string | null, NotesBefore>();
   const anew = new Set(told.notes.anew);
 
-  walkDocument(project, at, (placed) => {
+  walkPrinted(project, at, (placed) => {
     const node = project.node(placed.id);
     if (!node) return;
     // What a cover output alone prints has no number among the figures of the text.
     if (placed.part && partOf(project, placed.part)?.place === 'cover') return;
+    const top = boxedOver(project, project.pagesOf(at), placed.id);
+    const isHeader = !!top && !!boxes.get(top)?.again;
+    const notes = { ...(noted.get(top) ?? { notes: 0, placed: 0 }) };
     const own = told.elements[placed.id];
-    if (placed.printed) {
+    // What a box shows has its name, whether that is printed over it or not.
+    if ((placed.printed || (placed.top && !!node.titleHtml && placed.id !== at)) && !isHeader) {
       put({
         id: placed.id,
         kind: 'part',
@@ -161,12 +169,13 @@ export function numbersOf(
       notes.notes += node.notes - elsewhere + (cited ? node.citations : 0);
       notes.placed += elsewhere;
     }
+    noted.set(top, notes);
     const captions = node.set.length ? captionsIn(project, node) : null;
     node.set.forEach((s, nth) => {
       const written = told.things[numberedId(placed.id, nth)];
       if (s.kind === 'count') numbers.count.push(written?.number ? written : null);
-      // What stands in a draft note is on no page, and nothing can refer to it.
-      if (s.draft) return;
+      // What stands in a draft note is on no page, and nothing can refer to it; nor to a header, which is on many.
+      if (s.draft || isHeader) return;
       put({
         id: s.id,
         kind: s.kind,
@@ -186,7 +195,8 @@ export function numbersOf(
       });
     });
     for (const { id, words, draft } of node.targets)
-      if (!draft) put({ id, kind: 'words', number: null, called: '', words, element: placed.id });
+      if (!draft && !isHeader)
+        put({ id, kind: 'words', number: null, called: '', words, element: placed.id });
     if (first) within.set(placed.id, numbers);
   });
   return { all, byId, within, counted: { at: told.notes.at, cited }, is: told.is, divided };
@@ -277,8 +287,12 @@ function sameWords(a: Record<string, string>, b: Record<string, string>): boolea
 function numbersAsked(project: Project, at: string): NumbersAsked {
   const document = outlineDocument(project, at);
   const { design, changes, within, types, adjusted } = designAt(project, at, document);
-  // Of what is said of one place alone, what is said of the name of an element.
-  const names = adjusted?.filter(({ on, from }) => on === 'paragraph' && from?.steps[0] === 'name');
+  // Of what is said of one place alone, what is said of the name of an element, and what boxes of single pages show.
+  const names = adjusted?.filter(({ on, from, said }) =>
+    on === 'paragraph'
+      ? from?.steps[0] === 'name'
+      : (on === 'box' && 'carries' in said) || on === 'after',
+  );
   return {
     document,
     ...(design ? { design } : {}),

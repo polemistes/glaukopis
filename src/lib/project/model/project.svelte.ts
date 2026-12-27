@@ -391,7 +391,7 @@ export class Project {
   structure = $state(0);
   /**
    * Rises when what an element says of its document (its type, its title
-   * and the rest) or the type it holds changes, when elements come or go,
+   * and the rest), what it is set as, whether it is printed or the type it holds changes, when elements come or go,
    * and when the shape of the tree changes: and not when a text is written.
    * What watches every element's document follows it, and reads the
    * elements without following them (`documentElements`).
@@ -1378,6 +1378,7 @@ export class Project {
           if (isOfPages(key)) ofPages = true;
           if (key === 'pos' || key === 'collapsed') arranged = true;
           if (key === 'document' || key === HELD_TYPE) said = true;
+          if (key === 'as' || key === 'excluded') said = true;
           if (key === 'body') written.add(where.id);
         }
       } else if (where.text === 'body' && !isOfMarks(event)) {
@@ -1606,9 +1607,11 @@ export class Project {
    * A change of one's own, by `origin`. Where where things came from stays
    * with each writer, what the change wrote of it is moved here before the
    * change ends, so that what is sent of it holds none: see `#holdBack`.
+   * Where it changed what boxes show, what comes of that for the elements is
+   * done right after it, in the same step of undo: see `boxesChanged`.
    */
   transact<T>(change: () => T, origin: unknown = LOCAL): T {
-    return this.doc.transact((transaction) => {
+    const done = this.doc.transact((transaction) => {
       this.#depth++;
       try {
         return change();
@@ -1617,6 +1620,8 @@ export class Project {
         if (this.#depth === 0 && this.whenceHere) this.#holdBack(transaction);
       }
     }, origin);
+    if (this.#depth === 0) this.boxesChanged(origin);
+    return done;
   }
 
   // ---- where things came from, where it stays here: see `whence.ts` ----

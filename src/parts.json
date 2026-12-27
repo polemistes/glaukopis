@@ -468,6 +468,7 @@
       "solve.ts",
       "sources.ts",
       "spots.ts",
+      "standing.ts",
       "text.ts",
       "things-said.ts",
       "time.ts",

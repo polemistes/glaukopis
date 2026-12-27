@@ -173,8 +173,8 @@ export interface ExportDocument {
   parts: ExportPart[];
   sections: ExportSection[];
   /**
-   * What only boxes on its pages show, and is in none of its texts: elements that are not printed, or stand under one
-   * that is not. Each stands `depth` 1 and `level` 0, with those under it after it, whose headings are from level 1.
+   * What only boxes on its pages show, and is in none of its texts: elements in *Boxes*, or that stand under one
+   * that is not printed. Each stands `depth` 1 and `level` 0, with those under it after it, whose headings are from level 1.
    */
   boxed?: ExportSection[];
   /** Where the parts stand among the runs of the text; without it, the order is that of the template's contents. */
@@ -315,7 +315,7 @@ export const openPath = (path: string, reveal = false) => call<void>('open_path'
  */
 export type OutlineDocument = Pick<
   ExportDocument,
-  'language' | 'parts' | 'sections' | 'order' | 'kinds'
+  'language' | 'parts' | 'sections' | 'boxed' | 'order' | 'kinds'
 > &
   Partial<
     Pick<

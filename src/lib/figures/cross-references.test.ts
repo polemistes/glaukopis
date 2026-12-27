@@ -10,6 +10,7 @@
 import { expect, it, vi } from 'vitest';
 import type { DesignNumbers, NumbersAsked } from '$lib/api/design';
 import type { Block, Inline, RefForm } from '$lib/api/text';
+import { newForBox } from '$lib/document/boxes';
 import { writeBody } from '$lib/project/model/blocks';
 import { buildDocument } from '$lib/project/model/document';
 import { Project } from '$lib/project/model/project.svelte';
@@ -82,12 +83,12 @@ function written() {
   const p = new Project(null);
   p.begin('Wrath');
   const top = p.addChild(PROJECT, { title: 'The sea' })!;
-  // What an image without a number is called is in the language of the document.
-  p.setDocument(top, { language: 'nb' });
+  // What an image without a number is called is in the language of the document, which is typeset by itself.
+  p.setDocument(top, { language: 'nb', template: 'own' });
   const say = (id: string, ...blocks: Block[]) =>
     p.transact(() => writeBody(p.fragment(id, 'body')!, blocks));
   const own = p.createPassageKind({ name: 'To do', family: 'paragraph', basedOn: 'draft' })!;
-  p.sayDesign(PROJECT, {
+  p.sayDesign(top, {
     levels: ['chapter', 'section', 'point'],
     others: ['preface', 'interlude', 'appendix'],
     'parts/chapter/numbered': 'named',
@@ -210,6 +211,46 @@ function written() {
   const clone = add(top, 'A clone');
   p.setInclude(clone, elsewhere);
 
+  // What boxes on a page after all of the text show: an element of the text, whose name is printed over it, and one with
+  // another under it that is not; one that stands in *Boxes*; and a header, which is on many pages.
+  const boxed = add(
+    top,
+    'In a box',
+    image('image-in-a-box'),
+    caption(text('Map '), count('')),
+    line('text', text('Rule '), count('rule'), text(', '), place('in-a-box')),
+  );
+  const plain = add(top, 'In a box without its name', line('text', text('Words.')));
+  const within = add(plain, 'Under what is in a box');
+  const inBoxes = (name: string, ...blocks: Block[]) => {
+    const id = newForBox(p, top, { name });
+    say(id, ...blocks);
+    return id;
+  };
+  const beside = inBoxes(
+    'Beside the text',
+    image('image-in-boxes'),
+    caption(text('Plan '), count('')),
+  );
+  const unshown = inBoxes('In no box', image('image-in-no-box'), caption(text('Plan '), count('')));
+  const header = inBoxes('A header', line('text', place('in-a-header')));
+  const shows = (element: string, more = {}) => ({ carries: { element }, ...more });
+  p.sayDesign(top, {
+    'pages/text/boxes/header': shows(header, { same: true, top: -30 }),
+    'pages/after': {
+      boxes: {
+        text: null,
+        one: shows(boxed, { heading: true, height: 200 }),
+        two: shows(plain, { top: 220, height: 100 }),
+        three: shows(beside, { top: 340, height: 200 }),
+      },
+    },
+    'uses/all': {
+      page: { design: 'text', repeats: 'one' },
+      then: [{ design: 'after', repeats: 'not' }],
+    },
+  });
+
   const elements = {
     cover,
     preface,
@@ -228,6 +269,12 @@ function written() {
     elsewhere,
     deeper,
     clone,
+    boxed,
+    'boxed without its name': plain,
+    'under what is boxed': within,
+    beside,
+    unshown,
+    header,
   };
   const things = [
     ...[
@@ -267,6 +314,7 @@ function written() {
       'in-a-draft-note',
       'in-a-kind-of-draft-note',
     ],
+    ...['image-in-a-box', 'rule', 'in-a-box', 'image-in-boxes', 'image-in-no-box', 'in-a-header'],
     'gone',
     'image-of-the-cover',
   ];

@@ -540,6 +540,17 @@ pub fn read(doc: &Document, design: &Design, nearer: &Nearer, answers: Answers, 
     read_counted(doc, design, nearer, &in_order(doc, design), answers, pictures).0
 }
 
+/// The style of the heading of a stretch and its depth, and whether it is
+/// one of its own. The name of a level or an other part has a style of its
+/// own by its id, `heading-chapter`, however deep it stands; in a document
+/// with no levels a name is as deep as it stands, `heading-2`.
+pub(crate) fn heading_style(stretch: &Stretch) -> (String, u32, bool) {
+    match &stretch.is {
+        Some(is) => (format!("heading-{}", is.id), 0, true),
+        None => ("heading".into(), u32::from(stretch.level.clamp(1, 9)), false),
+    }
+}
+
 /// How deep the name of an element stands in a kind of file that has no pages of ours, 1 for the first: a level by its
 /// place among the levels, an other part as the level it is like, or else as deep as it stands.
 pub(crate) fn level_in_files(stretch: &Stretch) -> u8 {
@@ -1179,20 +1190,9 @@ impl<'a> Reader<'a> {
 
     // ---- numbers
 
-    /// The style of the heading of a stretch and its depth, and whether it is
-    /// one of its own. The name of a level or an other part has a style of its
-    /// own by its id, `heading-chapter`, however deep it stands; in a document
-    /// with no levels a name is as deep as it stands, `heading-2`.
-    fn heading_style(&self, stretch: &Stretch) -> (String, u32, bool) {
-        match &stretch.is {
-            Some(is) => (format!("heading-{}", is.id), 0, true),
-            None => ("heading".into(), u32::from(stretch.level.clamp(1, 9)), false),
-        }
-    }
-
     /// How the name of a stretch looks, with what was said of it by hand.
     pub(super) fn name_under(&mut self, stretch: &Stretch) -> Rc<Under> {
-        let (style, depth, _) = self.heading_style(stretch);
+        let (style, depth, _) = heading_style(stretch);
         let under = self.under(Stands { depth, ..Stands::of(&style) });
         let place = Place { element: stretch.element.map(Into::into), steps: vec![Step::Name] };
         let mut by_hand = self.adjusting.whole(On::Paragraph, &place);
@@ -1216,7 +1216,7 @@ impl<'a> Reader<'a> {
     /// The number of a stretch by itself, apart from its name, in the box that carries it: as the number of its name
     /// looks, with what was said by hand of it alone over that.
     fn number_alone(&mut self, stretch: &Stretch, written: &Written) -> Option<Item> {
-        let (style, depth, _) = self.heading_style(stretch);
+        let (style, depth, _) = heading_style(stretch);
         let under = self.under(Stands { depth, ..Stands::of(&style) });
         let place = Place { element: stretch.element.map(Into::into), steps: vec![Step::Number] };
         let mut said = under.said.clone();
@@ -1318,7 +1318,7 @@ impl<'a> Reader<'a> {
             } else if stretch.may_be_numbered() {
                 // In a document with no levels a name is counted by how deep it stands; what stands in an other part,
                 // and what a box names where it was not written, are not counted among the rest.
-                let (style, depth, _) = self.heading_style(stretch);
+                let (style, depth, _) = heading_style(stretch);
                 let look = self.name_under(stretch).look.clone();
                 let sign = Sign::read(&look.sign, self.language);
                 let usual = || self.whole.paragraph(&style, depth, self.own).get("numbered") == Some(&true.into());
@@ -1339,7 +1339,9 @@ impl<'a> Reader<'a> {
                     number = Some(write(sign, &[own]));
                 }
             }
-            if let (Some(id), Some(name)) = (stretch.element, stretch.name) {
+            // Words point to nothing that is on many pages.
+            let is_header = self.is_header(n);
+            if let (false, Some(id), Some(name)) = (is_header, stretch.element, stretch.name) {
                 self.targets.entry(id).or_insert(Target::Element { number: number.clone(), name });
             }
             self.headings.push(number);
@@ -1355,7 +1357,7 @@ impl<'a> Reader<'a> {
                         Block::Equation { id, tex, .. } if !tex.trim().is_empty() => (id, ""),
                         _ => return,
                     };
-                    if !id.is_empty() {
+                    if !id.is_empty() && !is_header {
                         let called = Sign::words(word, self.language);
                         let bare = Written { called, ..Written::default() };
                         self.targets.entry(id).or_insert(Target::Thing(bare));
@@ -1363,12 +1365,23 @@ impl<'a> Reader<'a> {
                 },
                 &mut |line| targets_in(line, &mut words),
             );
-            for id in words {
+            for id in words.into_iter().filter(|_| !is_header) {
                 self.targets.entry(id).or_insert(Target::Words);
             }
             self.count_fields(n);
         }
         self.counted_fields();
+    }
+
+    /// How a box shows the text that an element is in; nothing of what is in none.
+    pub(super) fn boxed_so(&self, n: usize) -> Option<&How> {
+        let top = self.settled.get(n)?.within?;
+        self.settled[top].taken.as_ref().map(|taken| &taken.how)
+    }
+
+    /// Whether an element is in a header: a text that is the same on many pages.
+    pub(super) fn is_header(&self, n: usize) -> bool {
+        self.boxed_so(n).is_some_and(How::is_header)
     }
 
     /// The nearest element over one in its text that is of the level with this id, or an other part that is like it.
@@ -1461,11 +1474,11 @@ impl<'a> Reader<'a> {
         let number = self.headings[n].clone();
         let together = self.together(stretch);
         let heading = stretch.may_be_numbered().then(|| {
-            let (style, depth, _) = self.heading_style(stretch);
+            let (style, depth, _) = heading_style(stretch);
             (self.design.at_depth(&style, depth), self.name_under(stretch).look.clone())
         });
         let sign = (number.is_some() && heading.is_some()).then(|| {
-            let (style, _, _) = self.heading_style(stretch);
+            let (style, _, _) = heading_style(stretch);
             let under = self.name_under(stretch);
             let look = self.number_look(&under, &style, &place.to(Step::Name));
             (style, look)
@@ -1537,7 +1550,7 @@ impl<'a> Reader<'a> {
         if let Some(heading) = stretch.heading.or_else(alone) {
             self.over = room.filter(|_| here.name.is_none());
             let read = |reader: &mut Self| {
-                let (style, depth, _) = reader.heading_style(stretch);
+                let (style, depth, _) = heading_style(stretch);
                 let place = place.to(Step::Name);
                 let stands = Stands { depth, ..Stands::of(&style) };
                 // How the number stands to the name is said of its level; each by itself stands over it where the

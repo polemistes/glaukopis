@@ -24,7 +24,7 @@
  */
 
 import { untrack } from 'svelte';
-import { pagesBoxes, type BoxOn, type PageMap } from '$lib/api/pages';
+import { pagesBoxes, type BoxOn, type MapBox, type PageMap } from '$lib/api/pages';
 import type { Project } from '$lib/project/model/project.svelte';
 import type { DragPayload, DropEvent } from '$lib/ui/drag.svelte';
 import type { Adjusting } from '../adjusting.svelte';
@@ -32,6 +32,7 @@ import { newForBox } from '$lib/document/boxes';
 import { anotherImage, elementWith } from '../adding/picture';
 import { elementsOf } from '../boxes/contained';
 import { pageToDrawOn } from '../boxes/following';
+import { takenOut } from '../boxes/staying';
 import { drawBox, type Rect } from '../drawn-boxes';
 import type { Pages } from '../pages.svelte';
 import type { Point, Taking } from '../taking.svelte';
@@ -323,8 +324,7 @@ export class Through implements BoxesOfText {
   #asked: { id: string | null; pages: unknown; free: boolean } | null = null;
 
   #isFree(id: string): boolean {
-    const { boxed, called, runs } = this.#pages;
-    const about = { project: this.#project, at: this.#at, called, boxed, runs };
+    const about = { project: this.#project, at: this.#at, called: this.#pages.called };
     return !!elementsOf(about).find((row) => row.id === id)?.free;
   }
 
@@ -374,7 +374,7 @@ export class Through implements BoxesOfText {
     this.#adjusting.change(() => {
       if (there) return anotherImage(project, there, picture);
       const id = newForBox(project, this.#at, elementWith(picture));
-      this.#give(map, box.name, id, giveImage);
+      this.#giveImage(map, box, id);
     });
     this.#taking.take({ page: point.page, box: { name: box.name, nth: 0 } });
   }
@@ -399,6 +399,8 @@ export class Through implements BoxesOfText {
       void this.#pages.map(point.page);
       return null;
     }
+    // No element stands in a box on its own pages.
+    if (size.on && this.#project.pathTo(size.on).includes(id)) return null;
     const box = boxUnder(map, point.x, point.y);
     return { id, point, map, size, box };
   }
@@ -443,7 +445,7 @@ export class Through implements BoxesOfText {
     this.over = null;
     if (!at) return;
     const { id, point, map, size, box } = at;
-    const name = box ? this.#give(map, box.name, id) : await this.#draw(map, size, point, id);
+    const name = box ? await this.#contain(map, box, id) : await this.#draw(map, size, point, id);
     if (!name) return;
     await this.#pages.refresh();
     let on: BoxOn[] = [];
@@ -456,24 +458,42 @@ export class Through implements BoxesOfText {
     this.#taking.take({ page, box: { name, nth: 0 } });
   }
 
-  /** Has a box that is there contain an element: the one that is taken as anything is said of it. */
-  #give(map: PageMap, name: string, id: string, give: typeof giveImage = giveToBox) {
-    const taken = this.#taking.taken;
-    const box = map.boxes.find((one) => one.name === name);
-    if (!box) return null;
-    const isTaken =
-      !!taken && stepOf(taken) === 'box' && taken.page === map.number && taken.box?.name === name;
-    if (isTaken) this.#adjusting.sayOfBox({ carries: { element: id } });
-    else this.#adjusting.change(() => give(this.#project, this.#at, map, box, id, this.#pages));
+  /** Has a box that is there contain an element of the document, and what was drawn beside the text of that stay on its page. */
+  async #contain(map: PageMap, box: MapBox, id: string) {
+    const [project, at, { name }] = [this.#project, this.#at, box];
+    if (this.#isTaken(map, name)) {
+      await this.#adjusting.contain(id);
+      return name;
+    }
+    const others = await takenOut(project, at, this.#pages, id, name);
+    this.#adjusting.change(() => {
+      others();
+      giveToBox(project, at, map, box, id);
+    });
     return name;
+  }
+
+  #isTaken(map: PageMap, name: string): boolean {
+    const { taken } = this.#taking;
+    return (
+      !!taken && stepOf(taken) === 'box' && taken.page === map.number && taken.box?.name === name
+    );
+  }
+
+  /** Has a box that is there contain an element with an image: the one that is taken as anything is said of it. */
+  #giveImage(map: PageMap, box: MapBox, id: string) {
+    if (this.#isTaken(map, box.name)) this.#adjusting.sayOfBox({ carries: { element: id } });
+    else giveImage(this.#project, this.#at, map, box, id, this.#pages);
   }
 
   /** Draws a box that contains an element, where it was dropped. */
   async #draw(map: PageMap, size: { width: number; height: number }, point: Point, id: string) {
     const said = newBoxSaid(map, size, newBoxAt(map, size, point.x, point.y), id);
     const on = await pageToDrawOn(this.#project, this.#at, this.#key, map, said.carries);
+    const others = await takenOut(this.#project, this.#at, this.#pages, id);
     let name: string | null = null;
     this.#adjusting.change(() => {
+      others();
       on.lay();
       name = drawBox(this.#project, this.#at, on.map, said);
     });

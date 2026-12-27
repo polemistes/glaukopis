@@ -682,7 +682,8 @@ that it is read without being opened; pressing it opens it. The number is
 the one the note has in the document: the notes are numbered through all
 its elements, or from 1 again in each chapter where the document type says so.
 Where the reference style makes a note of each citation, those are counted too.
-An element that is not printed numbers its own.
+A text that stands in a box on the pages numbers its own, and so does an element
+that is not printed.
 
 Whether notes stand at the foot of the page or at the end of the text is said
 by the document type. Some books keep two kinds of notes apart: the author's
@@ -1841,7 +1842,8 @@ that comes to another: where most of that text stands after something was
 written or taken out before it, there it stands too. **Page**, in the panel of the box, says so:
 **Follows the text**. Choose **Always this page**, and it stays where it is among the pages, whatever is written
 before it; the page is then one laid by hand (see *Pages laid one by one*). On a page with no text
-beside the box there is none to follow. How it comes on other pages too is under *A box on many pages*.
+beside the box there is none to follow. Where the text beside it is given to a box itself, or its box is deleted, what was drawn stays on
+its page; where that text is made **Not printed**, it goes along with what is in it, and is there again with the text. How it comes on other pages too is under *A box on many pages*.
 
 #### Moving a box and an image
 
@@ -1945,8 +1947,20 @@ A box shows an element of the document, or nothing. That holds for the header an
 number of a page too: each is an element with a field in it (see *Fields*), which you
 write in as in any other. Click twice on what stands in a box, and you are in its text.
 
-**Where it stands.** What boxes show stands in *Boxes*, an element that is last in the document
-and is **Not printed** in its text. It is made when something needs it: a document type puts the header,
+**Any element can stand in a box**, a chapter, a story or a list, with all that is under it. Choose it for the box, and
+it is taken out of the main text, where it stood until then; what was drawn beside it there stays on its page. It is
+printed as any other text: it looks so in the outline and in the text, its words are counted, and a cross-reference
+can refer to it, to its images and to its places. It is in the contents, and has the number of its level, where the box has
+**Heading** on. What is the same on many pages, as a header, is no part of the text: it is not counted, is in no contents, and
+nothing refers to it.
+
+**The order is that of the tree.** Where an element stands among the others says where it comes in the contents, in the numbers
+of the levels and in the other kinds of file, on whichever page its box is. Its notes are numbered from 1, by themselves, and so
+is what is counted, as *Figure 1*, until you turn **Count from 1** off at the box. Then it is counted with the rest, on the pages
+in the order of these, and where you write, which has no pages, in that of the tree.
+
+**Boxes.** What belongs to no place in the text, as a header, stands in *Boxes*, an element that is last in the document. What is
+there is printed where a box shows it, and nowhere else. It is made when something needs it: a document type puts the header,
 the page number and what else its boxes show there, and so does what you write in a new
 box. Call it something else, or move it, as you like. **New texts in**, in the panel
 where nothing is selected, chooses another element for new texts to go in, as **New texts here** in
@@ -1956,7 +1970,7 @@ written in.
 
 Files for Word, Writer and LaTeX have the header and the footer of the pages from *Boxes*, and
 those for Word and Writer the images there too. Nothing else that stands in *Boxes* is in any
-file but a PDF.
+file but a PDF. An element that stands elsewhere is in every kind of file, where it stands in the tree.
 
 Select a box on a page, and the panel says what it contains, after **Contains**. Press that
 to choose:
@@ -1965,10 +1979,9 @@ to choose:
 - **New image…** asks for an image, and makes an element with that.
 - **Page number** makes an element with the number of the page, which is then the same in the
   box on every page that has it.
-- Any **element of the document** that is in no other text on the pages, found by its name in
-  the field over them. Those that are grey stand somewhere already: in the text that runs
-  from page to page, or in another box, or as a part of what is in one. An element that is
-  **Not printed** is no part of the text it stands in, and can be chosen.
+- Any **element of the document**, found by its name in the field over them. Those that are grey have a box already. One that
+  stands under what another box contains is taken out of that, and what stands under the one you choose goes along, but for what has a box
+  of its own. One that was **Not printed** is so no more. On the pages that an element has of its own neither that nor what it stands in can be chosen.
 - **Main text** is the text of the document itself, which then goes on in this box.
 - **Nothing** empties the box, which stays.
 
@@ -1990,7 +2003,7 @@ Under it stands what is said of the text in the box:
   where it stands in the tree. It is off from the start: the name is then a title, by which you
   know the element, and is not printed;
 - **Count from 1**: what is counted in the text, as its figures, begins at 1 there. Off, it is
-  counted with the rest of the document.
+  counted with the rest of the document, in the order of the pages.
 
 **Text style** chooses the style of the text in the box: **As in the
 document**, one of the kinds of paragraph, or one of your own; and under
@@ -2005,7 +2018,8 @@ box is selected: from this page alone where **Applies to** has **This page**, or
 pages like it. Several that are selected together are deleted from their pages alone. Every box can be
 deleted so, an empty one, one that the document type
 gave, and the box of the text that runs from page to page. What the box contained stays where
-it is in the document, and is on no page until a box contains it again. A box that comes on
+it is in the document, and is **Not printed** from then on, where no other box has it; so is what gave way to something else in its box. Turn
+that off in the menu of the element, and it is in the main text again, or choose it for another box. A box that comes on
 many pages and was deleted from one alone stands last in **Layers** on that page, grey: press
 it, and it is put back. The box of the text that runs from page to page, deleted from one page,
 makes that page one laid by hand, with a design of its own (see *Pages laid one by one*).
@@ -2065,15 +2079,15 @@ An image that comes on several pages says which of them it is, **Box 2 of 5**, w
 #### An element in a box
 
 Write in an empty box, and it gets an element for that (see *Writing on the pages*). An element
-that is in no other text on the pages can also be dragged onto them, by its row in the
-list at the left, or by its grip in the text or the outline beside the pages. Over a box,
+that has no box can also be dragged onto the pages, by its row in the
+list at the left, or by its grip in the text or the outline beside the pages, and is taken out of the main text so. Over a box,
 the box is marked with the element's name: let go, and the box contains it. Let go where
 no box is, and a box is drawn there for it, as wide as the column under the
 pointer and as high as what is in it, and the text goes round it. The box is
 then selected, so that you can say more of it at once.
 
-Nothing is taken out of a text for a box. What is to stand by itself on the pages
-stands in *Boxes*, or is made **Not printed** in the menu of the element.
+**Not printed** in the menu of an element that stands in a box has it printed no more: its box is gone from the pages, and is there again when you
+turn that off.
 
 #### Boxes that wait
 
@@ -2511,7 +2525,7 @@ page that is selected as you read the pages; what cannot be done with it is grey
   empty, waiting for the elements you give them. **Copy** and **Paste** have copies of their texts
   come along (see *What can be done with it*).
 - **Delete** deletes the page with its boxes, never a text:
-  what the boxes contained stands among what is not placed yet. Every page can be
+  what the boxes contained is **Not printed** until it has a box again. Every page can be
   deleted, also the last one, and with one that repeats go those that came of it. Only a
   page that a text needs is grey: one that the program added since the text goes on, one left
   empty before a chapter that begins at the other side, and the only page of a chapter with
@@ -2595,7 +2609,7 @@ text comes first, plain text, and each element under it
 is a part, its name the heading, with the parts under that, as deep as they
 go. One thing changes that, in
 the menu of an element: **Not printed**. The element stays in the tree, with
-what is under it, and is not printed, wherever the typesetting starts. A
+what is under it, and is not printed, wherever the typesetting starts, but for what under it stands in a box on the pages. A
 thought not yet decided on is kept so; or the book is one tree under the top
 of the document, with the thoughts as trees beside it, and the book is typeset
 by itself.
@@ -3287,7 +3301,7 @@ whole, the first name first or last, and the last name alone where it has a
 capital, as a word of its own: *Berge* is not found in *Bergen*. Looked
 through is everything that is printed: names of elements, titles, text, notes,
 captions, tables, the words about a citation, the keywords and the other details, and what the
-boxes on the pages show, as a header, also where that is *Not printed* in the text. The works you cite are passed over, your own too. The
+boxes on the pages show, as a header. The works you cite are passed over, your own too. The
 checklist says the same of a document that is anonymized; nothing is said when
 you export or print.
 

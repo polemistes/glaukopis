@@ -72,12 +72,9 @@ describe('how the pages of a document are asked for', () => {
       [part]: size({ by: 2 }),
       [tides]: size({ by: 1 }),
     });
-    // One that is not printed there has it as what is in *Boxes* has.
-    p.setExcluded(tides, true);
-    expect(asked(p, PROJECT).within).toEqual({
-      [part]: size({ by: 2 }),
-      [tides]: size({ by: 3 }),
-    });
+    // Where what it stands in is not printed it has it as what is in *Boxes* has.
+    p.setExcluded(part, true);
+    expect(asked(p, PROJECT).within).toEqual({ [tides]: size({ by: 3 }) });
   });
 
   it('has nothing of what a typeset element in it says of its own pages, but for a box that shows it', () => {

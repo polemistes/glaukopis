@@ -226,6 +226,7 @@
       tree,
       (id) => project.nodes.get(id),
       (id) => folding.has(id),
+      project.inBoxes(documentAt),
     ),
   );
 
@@ -1669,7 +1670,7 @@
               active={active.includes(row.id)}
               focus={focus?.id === row.id ? focus : null}
               selected={current === row.id}
-              excluded={row.excluded}
+              excluded={row.is === 'out'}
               drop={filesOver === row.id
                 ? 'inside'
                 : drop?.id === row.id && drag.payload

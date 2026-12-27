@@ -22,6 +22,7 @@
   import { openContextMenu, openMenu, type MenuItem } from '$lib/ui/menu.svelte';
   import { captionFor } from '$lib/document/captions';
   import { isTypeset } from '$lib/document/documents.svelte';
+  import { isLeftOut } from '$lib/project/model/standing';
   import { whatTheyAre } from '$lib/document/window/what-they-are.svelte';
   import { associationMenu, linkHolderOf } from '$lib/project/associations';
   import { tooltip } from '$lib/ui/tooltip';
@@ -1361,7 +1362,7 @@
             still={picturing}
             renaming={renaming === id}
             hasChildren={(tree.children.get(id)?.length ?? 0) > 0}
-            excluded={node.excluded}
+            excluded={isLeftOut(node)}
             typeset={id !== PROJECT && isTypeset(project, id)}
             others={project.othersAt(id)}
             {measuring}

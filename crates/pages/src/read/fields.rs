@@ -381,7 +381,7 @@ impl<'a> Reader<'a> {
             }
             _ => None,
         });
-        if let Some(count) = count.min() {
+        if let Some(count) = count.min().filter(|&count| !self.is_header(self.out.counts[count].element)) {
             self.targets.insert(id, Target::Count(count));
         }
     }
@@ -499,6 +499,7 @@ impl<'a> Reader<'a> {
         counts.after.push(after);
         if let Inline::Field { id, .. } = field
             && !id.is_empty()
+            && !self.is_header(count.element)
         {
             self.targets.entry(id).or_insert(Target::Count(n));
         }

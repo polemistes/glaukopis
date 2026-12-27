@@ -3,10 +3,10 @@
 // pages are laid by the hook, as `laid-pages.mjs` lays them: the first with
 // a box for "The aurora", one for "The bear" and an empty one; the second
 // with two more boxes for "The aurora" and one for the running text. An
-// element that is not printed is dragged from the list onto the empty box, which
+// element of the text is dragged from the list onto the empty box, which
 // then contains it, and another onto the page where no box is, where a box is
-// drawn for it, as wide as the column; one that is in the text is not taken,
-// neither from the list nor from the text. A box of "The aurora" taken, the others
+// drawn for it, as wide as the column; one that has a box already is not taken,
+// and nothing is dragged out of the text on the pages. A box of "The aurora" taken, the others
 // of its text are outlined and numbered, and the panel says "Box 2 of 3";
 // pressed, the boxes are pressed in another order, which the text then runs
 // in, and which one undo takes back. A ground said for all boxes of "The
@@ -150,19 +150,18 @@ try {
   await drawn(app);
   await app.screenshot('through-laid.png');
 
-  // ---- one that is in the text stands there and nowhere else ----
+  // ---- one that has a box stands there and nowhere else ----
   const drawnNow = () => app.exec(`return window.__glaukopisPages.drawn()`);
   const inText = await onView(app, 1, await boxOf(app, 1, 'aside'));
-  await dragTo(app, await rowOf(app, 'The long night'), inText);
+  await dragTo(app, await rowOf(app, 'The bear'), inText);
   await sleep(800);
-  check('an element of the text dragged from the list onto a box is not taken', (await thingsOn(app)).every((thing) => thing.box !== 'aside') && !(await drawnNow()).length);
-  await remade(app, () => app.execAsync(`return await window.__glaukopisPages.notPrinted(arguments[0])`, [ids.dogs, ids.table]));
+  check('an element that has a box, dragged from the list onto another, is not taken', (await thingsOn(app)).every((thing) => thing.box !== 'aside') && !(await drawnNow()).length);
 
   // ---- an element from the list onto a box ----
   const aside = await onView(app, 1, await boxOf(app, 1, 'aside'));
   await dragTo(app, await rowOf(app, 'The dogs let loose'), aside, 'through-18-over-a-box.png');
   await until('the box to contain it', async () => (await thingsOn(app)).some((thing) => thing.page === 1 && thing.box === 'aside' && thing.place.element === ids.dogs), 20000);
-  check('an element dragged from the list onto a box is in that box', true);
+  check('an element dragged from the list onto a box is in that box, and out of the text', (await thingsOn(app)).filter((thing) => thing.place.element === ids.dogs).every((thing) => thing.box === 'aside'));
   let taken = await until('the box taken', async () => ((await takenNow(app))?.is === 'box' ? takenNow(app) : null)).catch(() => null);
   check('and that box is taken', says(taken).includes('Dogs') || says(taken).includes('dogs'), says(taken));
   await drawn(app);

@@ -6,9 +6,18 @@
  *
  * What a box names is read where it is said, and nothing is kept beside it. These are methods of
  * `Project`, which takes them in (see there).
+ *
+ * **What a box shows is out of the main text by that alone** (`standing.ts`). So an element that loses its last
+ * box, whatever takes that away, is said to be *Not printed* in the same step of undo, or it would come back into the
+ * text by itself; and one that is given a box is so no more. Whoever writes what boxes show calls
+ * `boxesChange` before it does, and `Project.transact` has the rest done when the change is over (`boxesChanged`).
  */
 
+import { untrack } from 'svelte';
+import type { DesignChanges } from '$lib/api/pages';
+import { chainOf, isRecord, laidPieces, saidAt, sidesOf, TEXT, type Said } from '../page-designs';
 import type { Project } from '../project.svelte';
+import { isWithoutText, standsIn, type Standing } from '../standing';
 import { PROJECT } from '../types';
 import { ADJUSTED, DESIGN, WITHIN } from './designs';
 import { HELD_TYPE } from './held-types';
@@ -36,16 +45,16 @@ function search(value: unknown, name: string, found: (id: string) => void) {
 }
 
 /** The names that some values hold, which are the same objects for as long as they say the same. */
-const known = new WeakMap<object, readonly string[]>();
+const names = new WeakMap<object, readonly string[]>();
 
 /** The elements that boxes name anywhere in something that is said of pages, under a key or a path: each once. */
 export function namedInBoxes(value: unknown, key = ''): readonly string[] {
   if (!value || typeof value !== 'object') return [];
-  let out = known.get(value);
+  let out = names.get(value);
   if (!out) {
     const all = new Set<string>();
     search(value, saidAs(key), (id) => all.add(id));
-    known.set(value, (out = [...all]));
+    names.set(value, (out = [...all]));
   }
   return out;
 }
@@ -61,10 +70,161 @@ function ofWhom(project: Project, id: string): string {
   return project.pathTo(id).findLast((at) => hasBoxes(project, at)) ?? PROJECT;
 }
 
+/** How boxes show an element. */
+export interface InBox {
+  /** It does not go on, and is the same on each of many pages, as a header is. */
+  again: boolean;
+  /**
+   * No page has such a box now: each goes with something that is not printed itself, as one that was drawn beside a chapter
+   * that is put aside. It is in no text meanwhile, and in its box again with that.
+   */
+  gone: boolean;
+}
+
+/** The elements that boxes show, by their ids. */
+export type InBoxes = ReadonlyMap<string, InBox>;
+
 /** What says of the pages of an element that is typeset what their boxes show, and what says it from within them. */
 const ofItsPages = (key: string) =>
   key === HELD_TYPE || key.startsWith(DESIGN) || key.startsWith(ADJUSTED);
 const fromWithin = (key: string) => key.startsWith(WITHIN) || key.startsWith(ADJUSTED);
+
+/** The name of the design of a page in a row, as a use says it; nothing where that says none. */
+const designIn = (of: unknown): string | null => {
+  const name = isRecord(of) ? of.design : of;
+  return typeof name === 'string' && name.trim() ? name : null;
+};
+
+/** A page, or many that are made alike: told from others by a name, and with the element that it is there with, where that is one. */
+interface Where {
+  page: string;
+  many: boolean;
+  by: string | null;
+}
+
+/**
+ * The designs of pages that some page of what is typeset at `at` has, by what is said of which pages its elements have:
+ * those of the document itself, of an element that is there, of a level, and of an other part that some element is. Of
+ * each whether it may be that of many: the last of a row, or one that is said to come again, and that of a level.
+ */
+function designsUsed(p: Project, at: string, uses: Said, levels: readonly string[]): Where[] {
+  const { depth, sequence } = p.tree(at);
+  let as: Set<string | null> | undefined;
+  const isOfLevel = (of: string) => of.startsWith('level-') || levels.includes(of);
+  const isThere = (of: string) => {
+    if (of === ALL || isOfLevel(of)) return true;
+    if (of.startsWith('#')) return of.slice(1) !== at && depth.has(of.slice(1));
+    as ??= new Set(sequence.map((id) => p.nodes.get(id)?.as ?? null));
+    return as.has(of);
+  };
+  const out: Where[] = [];
+  const all = { [ALL]: {}, ...uses };
+  for (const [of, use] of Object.entries(all)) {
+    if (!isRecord(use) || use.none === true || !isThere(of)) continue;
+    const row = [of === ALL ? (designIn(use.page) ? use.page : TEXT) : use.page];
+    if (Array.isArray(use.then)) row.push(...(use.then as unknown[]));
+    const repeats = row.map((one) => (isRecord(one) ? one.repeats : undefined));
+    const isMarked = repeats.some(Boolean);
+    row.forEach((one, i) => {
+      const page = designIn(one);
+      if (!page) return;
+      const comes = isMarked
+        ? repeats[i] === 'one' || repeats[i] === 'two' || repeats[i - 1] === 'two'
+        : i === row.length - 1;
+      const by = of.startsWith('#') ? of.slice(1) : null;
+      out.push({ page, many: comes || isOfLevel(of), by });
+    });
+  }
+  return out;
+}
+const ALL = 'all';
+
+/** The designs of the pages of `at`, as its type has them with some changes over that, and those of them that pages have (`designsUsed`). */
+function designsOf(p: Project, at: string, changes: readonly DesignChanges[]) {
+  const node = p.nodes.get(at);
+  const { template } = node?.document ?? {};
+  const held = node?.heldType;
+  const typed: Said = (held && (!template || held.type.id === template) && held.design) || {};
+  const { pages, uses } = laidPieces(typed, changes, ['pages', 'uses']);
+  const levels = changes.findLast((said) => 'levels' in said)?.levels ?? typed.levels;
+  const used = designsUsed(p, at, uses, Array.isArray(levels) ? (levels as string[]) : []);
+  return { pages, used };
+}
+
+/** What the boxes on the pages of `at` show, worked out from what is said now. */
+function readInBoxes(p: Project, at: string): InBoxes {
+  const found = new Map<string, { goesOn: boolean; on: Where[] }>();
+  const { depth } = p.tree(at);
+  const given = p.givenIn(at);
+  const put = (said: Readonly<Said>, where: Where) => {
+    const name = elementIn(said.carries);
+    const id = name === null ? null : (given.get(name) ?? name);
+    if (id === null || id === at || !depth.has(id)) return;
+    const there = found.get(id) ?? { goesOn: false, on: [] };
+    // It goes on where any box has it go on.
+    there.goesOn ||= said.same !== true || said.by === 'line';
+    there.on.push(where);
+    found.set(id, there);
+  };
+  /** What is said of the boxes on the pages of a design, at either side of the spine. */
+  const readDesign = (pages: Said, where: Where, design = where.page) => {
+    const boxes = chainOf(pages, design).flatMap((one) =>
+      [saidAt(pages, one, 'boxes'), saidAt(pages, one, 'left', 'boxes')].flatMap((of) =>
+        isRecord(of) ? Object.keys(of) : [],
+      ),
+    );
+    for (const box of new Set(boxes)) {
+      const { both, left } = sidesOf(pages, design, box);
+      for (const said of [both, Object.keys(left).length ? { ...both, ...left } : null])
+        if (said) put(said, where);
+    }
+  };
+  const readDesigns = (changes: DesignChanges[], within: string | null = null) => {
+    const { pages, used } = designsOf(p, at, changes);
+    for (const one of used) readDesign(pages, within ? { ...one, by: within } : one);
+    return pages;
+  };
+  const own = p.designSaid(at);
+  const pages = readDesigns([own]);
+  for (const id of new Set([at, ...p.elementsOfPages()])) {
+    if (!depth.has(id)) continue;
+    const by = id === at ? null : id;
+    // What is said within an element of the pages there.
+    if (by && namedInBoxes(p.withinSaid(id)).length) {
+      const way = p.pathTo(id);
+      const over = way.slice(way.indexOf(at) + 1);
+      readDesigns([own, ...over.map((one) => p.withinSaid(one))], by);
+    }
+    for (const { id: one, on, said } of p.adjustedIn(id)) {
+      const where = { page: one, many: false, by };
+      if (on === 'box') put(said, where);
+      if (on !== 'page' && on !== 'after') continue;
+      for (const element of namedInBoxes(said)) put({ carries: { element } }, where);
+      // A page of the writer's own that follows the text has a design that no row names.
+      const design = on === 'after' && designIn(said);
+      if (design) readDesign(pages, where, design);
+    }
+  }
+  // What a page is there with is itself in the text or in a box, by what all of them show.
+  const all = new Map([...found.keys()].map((id) => [id, { again: false, gone: false }]));
+  const isThere = ({ by }: Where) => {
+    const way = by ? p.pathTo(by) : [];
+    let is: Standing = 'text';
+    for (const id of way.slice(way.indexOf(at) + 1)) is = standsIn(is, id, p.nodes.get(id), all);
+    return is !== 'out';
+  };
+  return new Map(
+    [...found].map(([id, { goesOn, on }]) => {
+      const there = on.filter(isThere);
+      const isOnMany =
+        there.some(({ many }) => many) || new Set(there.map((one) => one.page)).size > 1;
+      return [id, { again: !goesOn && isOnMany, gone: !there.length }];
+    }),
+  );
+}
+
+/** What was worked out of the boxes of each element that is typeset, and for what was said then. */
+const worked = new WeakMap<Project, Map<string, { said: number; is: InBoxes }>>();
 
 export const inBoxesChanges = {
   /**
@@ -111,4 +271,69 @@ export const inBoxesChanges = {
     const ids = new Set([...named].map((name) => given.get(name) ?? name));
     return this.tree(at).sequence.filter((id) => id !== at && ids.has(id));
   },
+
+  /** The element on whose pages one is: the nearest at or over it that is typeset, which the top always is. */
+  pagesOf(this: Project, id: string): string {
+    return this.pathTo(id).findLast((one) => !!this.nodes.get(one)?.document.template) ?? PROJECT;
+  },
+
+  /**
+   * The elements that boxes on the pages of `at`, which is typeset, show, and how: those of the designs that its pages
+   * have, and of single pages. Follows what is said of documents and of pages, and not the texts.
+   */
+  inBoxes(this: Project, at: string): InBoxes {
+    const said = this.documentsSaid;
+    let all = worked.get(this);
+    if (!all) worked.set(this, (all = new Map()));
+    let there = all.get(at);
+    if (there?.said !== said)
+      all.set(at, (there = { said, is: untrack(() => readInBoxes(this, at)) }));
+    return there!.is;
+  },
+
+  /** The elements that boxes show on any pages of the project. */
+  inAnyBox(this: Project): Set<string> {
+    const typeset = this.documentElements().filter((id) => hasBoxes(this, id));
+    return new Set(typeset.flatMap((at) => [...this.inBoxes(at).keys()]));
+  },
+
+  /** What boxes show is about to be changed, as part of a change: what they show before is kept until that is over. */
+  boxesChange(this: Project) {
+    if (!before.has(this))
+      before.set(
+        this,
+        untrack(() => ({ shown: this.inAnyBox(), there: new Set(this.nodes.keys()) })),
+      );
+  },
+
+  /**
+   * A change is over: an element of a text that has lost its last box is *Not printed* from now on, and one that was given
+   * a box is so no more; not one that came with the change, as a copy, which is as it says itself. Nothing where no change
+   * was made of what boxes show.
+   */
+  boxesChanged(this: Project, origin: unknown) {
+    const was = before.get(this);
+    if (!was) return;
+    before.delete(this);
+    untrack(() => {
+      const now = this.inAnyBox();
+      const lost = [...was.shown].filter(
+        (id) =>
+          !now.has(id) &&
+          this.nodes.has(id) &&
+          !this.pathTo(id).some((one) => isWithoutText(this.nodes.get(one))),
+      );
+      const given = [...now].filter(
+        (id) => was.there.has(id) && !was.shown.has(id) && this.nodes.get(id)?.excluded,
+      );
+      if (!lost.length && !given.length) return;
+      this.transact(() => {
+        for (const id of lost) this.setExcluded(id, true);
+        for (const id of given) this.setExcluded(id, false);
+      }, origin);
+    });
+  },
 };
+
+/** What the boxes of a project showed before the change that goes on, and which elements there were. */
+const before = new WeakMap<Project, { shown: Set<string>; there: Set<string> }>();

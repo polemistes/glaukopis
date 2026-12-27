@@ -286,6 +286,8 @@ pub use read::colour::hex as hex_colour;
 
 /// Tells of every element, and the numbers of pictures, tables, formulas and counts, as the pages have them.
 pub use tell::in_files::told;
+/// The same for a text where it is written: also of what only boxes show.
+pub use tell::in_files::told_where_written;
 
 /// The images that boxes show on every page, as a mark at the head of a letter.
 pub use tell::repeated::Repeated;

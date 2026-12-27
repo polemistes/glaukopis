@@ -72,6 +72,10 @@ export function canGoHere(
   return own.every((box) => canTakeOut(project, at, map, box));
 }
 
+/** Whether a box that was drawn shows an image of a text, which goes on with that wherever it goes. */
+const isOfImage = ({ said: { carries } }: Adjusted) =>
+  !!carries && typeof carries === 'object' && 'figure' in carries;
+
 /** What was adjusted of a page alone. */
 function adjustedOfPage(project: Project, at: string, map: PageMap): Adjusted[] {
   const area = { x: 0, y: 0, width: 0, height: 0 };
@@ -126,7 +130,9 @@ function staysHere(
     const drawn = drawnOf(project, box);
     for (const one of drawn ? [drawn] : (adjustedHere(project, at, map, box) ?? [])) {
       const { here, onPage, ...said } = one.said;
-      if (!(one.from || onPage) || !Object.keys(said).length) continue;
+      // One that shows an element of the text begins where the text comes to that, and has no letter.
+      const isKept = one.from || onPage || (one.element !== at && !isOfImage(one));
+      if (!isKept || !Object.keys(said).length) continue;
       const there = boxPath(begun.get(box.name) ?? box.name);
       holdElsewhere(project, at, { drawn: { ...one, said } }, at, there);
       const goes = one.from ? { from: one.from, said: { here } } : { said: { here, onPage } };

@@ -9,15 +9,20 @@
  */
 
 import type { LinkRecord, NodeRecord } from '$lib/project/model/types';
+import type { InBoxes } from '$lib/project/model/changing/in-boxes';
+import { isOfText, standsIn, type Standing } from '$lib/project/model/standing';
 import type { Tree } from '$lib/project/model/tree';
 
 /** What a row needs to know of its element. */
-export type RowFacts = Pick<NodeRecord, 'excluded' | 'empty' | 'include' | 'words'>;
+export type RowFacts = Pick<NodeRecord, 'excluded' | 'boxes' | 'empty' | 'include' | 'words'>;
 
 export interface Row {
   id: string;
   level: number;
-  excluded: boolean;
+  /** Whether it is printed, and where. */
+  is: Standing;
+  /** Whether it has a number in the outline: it is of the text, and so is what it stands in. */
+  numbered: boolean;
   /** Whether it has text of its own or something under it, which can be folded away. */
   foldable: boolean;
   /** What is folded away of it, when it is folded: the elements under it. */
@@ -30,18 +35,22 @@ export interface Row {
  * Every element of the branch, the one in view first, those that are
  * folded away as well (`away`). `folded` says whether an element is
  * folded; one that is folded with something to fold away hides all under
- * it.
+ * it. `boxes` is what boxes show on the pages that the branch is of.
  */
 export function textRows(
   tree: Tree,
   facts: (id: string) => RowFacts | undefined,
   folded: (id: string) => boolean,
+  boxes: InBoxes = new Map(),
 ): Row[] {
   const out: Row[] = [];
-  const walk = (id: string, level: number, excluded: boolean, away: boolean) => {
+  const walk = (id: string, level: number, over: Standing, inText: boolean, away: boolean) => {
     const node = facts(id);
     if (!node) return;
-    const out_ = excluded || node.excluded;
+    const stands = standsIn(over, id, node, boxes);
+    // A header that is in view is what is counted there.
+    const is = level === 0 && stands === 'again' ? 'box' : stands;
+    const numbered = inText && isOfText(is);
     const under = tree.children.get(id) ?? [];
     // The element in view has no name to show of it folded: it is never folded here.
     const foldable = level > 0 && (under.length > 0 || !node.empty || !!node.include);
@@ -49,7 +58,8 @@ export function textRows(
     const row: Row = {
       id,
       level,
-      excluded: out_,
+      is,
+      numbered,
       foldable,
       hidden: hides ? { ids: [] } : null,
       away,
@@ -57,12 +67,12 @@ export function textRows(
     out.push(row);
     // The element in view is the title; every element deepens what is under it.
     const from = out.length;
-    for (const c of under) walk(c, level + 1, out_, away || hides);
+    for (const c of under) walk(c, level + 1, is, numbered, away || hides);
     if (row.hidden) {
       for (const r of out.slice(from)) row.hidden.ids.push(r.id);
     }
   };
-  walk(tree.root, 0, false, false);
+  walk(tree.root, 0, 'text', true, false);
   return out;
 }
 
@@ -70,13 +80,13 @@ export function textRows(
  * The numbers of the elements, as in an outline: 1, 1.2, 1.2.3, counted
  * every element counted, what is folded away as well (pass all the
  * rows), so that they do not change as it is folded. The element in view
- * and what is left out of the document have none.
+ * and what is no part of the text of the document have none.
  */
 export function outlineNumbers(rows: Row[]): Map<string, string> {
   const out = new Map<string, string>();
   const counters: number[] = [];
   for (const r of rows) {
-    if (r.level === 0 || r.excluded) continue;
+    if (r.level === 0 || !r.numbered) continue;
     counters.length = r.level;
     counters[r.level - 1] = (counters[r.level - 1] ?? 0) + 1;
     out.set(r.id, Array.from(counters, (n) => n ?? 0).join('.'));
@@ -84,7 +94,7 @@ export function outlineNumbers(rows: Row[]): Map<string, string> {
   return out;
 }
 
-/** The words and the notes of the document, what is folded away with them, what is left out not. */
+/** The words and the notes of the document, what is folded away and what stands in boxes with them, what is left out not, nor a header. */
 export function totalsOf(
   rows: Row[],
   facts: (id: string) => Pick<NodeRecord, 'words' | 'notes'> | undefined,
@@ -92,7 +102,7 @@ export function totalsOf(
   let words = 0;
   let notes = 0;
   for (const r of rows) {
-    if (r.excluded) continue;
+    if (!isOfText(r.is)) continue;
     const n = facts(r.id);
     if (!n) continue;
     words += n.words;

@@ -327,6 +327,7 @@ function sayChanges(p: Project, element: string, under: string, changes: Record<
   });
   if (!differ.length) return;
   p.transact(() => {
+    if (differ.some(([path]) => /^(pages|uses)(\/|$)/.test(path))) p.boxesChange();
     for (const [path, value] of differ)
       if (value === undefined) n.delete(under + path);
       else n.set(under + path, plain(value));
@@ -404,6 +405,8 @@ export const designChanges = {
     const n = this.yNodes.get(element);
     if (!n) return null;
     return this.transact(() => {
+      if (adjustment.on === 'box' || adjustment.on === 'page' || adjustment.on === 'after')
+        this.boxesChange();
       const value = held(this, element, adjustment);
       if (!value) return null;
       const gone = goneOf(this, n.get(ADJUSTED + id));
@@ -478,6 +481,7 @@ export const designChanges = {
   ) {
     const n = this.yNodes.get(element);
     if (!n) return;
+    this.boxesChange();
     for (const [under, changes] of [
       [DESIGN, said.design],
       [WITHIN, said.within],
@@ -513,6 +517,7 @@ export const designChanges = {
     const value = n.get(ADJUSTED + id) as Held;
     const gone = goneOf(this, value);
     this.transact(() => {
+      this.boxesChange();
       if (gone.length) n.set(ADJUSTED + id, { ...value, said: {}, parts: gone });
       else n.delete(ADJUSTED + id);
     });

@@ -1,5 +1,6 @@
 //! What the kinds of file that have no pages of ours are told of a document (`export/` in the core): what each element
-//! is called, its number and where it begins, as they are on the pages. Nothing is put on a page for it.
+//! is called, its number and where it begins, as they are on the pages. Nothing is put on a page for it. A text where it
+//! is written is told the same ([`told_where_written`]).
 
 use std::collections::HashMap;
 
@@ -10,7 +11,7 @@ use crate::read::counting::Written;
 use crate::read::design::{Design, TEXT, Together};
 use crate::read::made::{AUTHORS, Listed};
 use crate::read::order::{Stretch, in_order};
-use crate::read::reading::{Item, Step, What, level_in_files, read_counted};
+use crate::read::reading::{Item, Step, What, heading_style, level_in_files, read_counted};
 use crate::read::settings::Begins;
 use crate::read::within::Within;
 use crate::set::numbered::{self, InFiles};
@@ -80,7 +81,11 @@ pub struct InTexts {
 pub fn told(doc: &Document, design: &Design, nearer: &Nearer) -> (Vec<Told>, InTexts) {
     // What only boxes show is in no such file.
     let without = (!doc.boxed.is_empty()).then(|| Document { boxed: Vec::new(), ..doc.clone() });
-    let doc = without.as_ref().unwrap_or(doc);
+    told_where_written(without.as_ref().unwrap_or(doc), design, nearer)
+}
+
+/// The same of what only boxes show too, after all the rest: for a text where it is written.
+pub fn told_where_written(doc: &Document, design: &Design, nearer: &Nearer) -> (Vec<Told>, InTexts) {
     let row = in_order(doc, design);
     let within = Within::of(&row, design, &nearer.within);
     let (mut read, headings, things) = read_counted(doc, design, nearer, &row, Answers::default(), None);
@@ -102,7 +107,11 @@ pub fn told(doc: &Document, design: &Design, nearer: &Nearer) -> (Vec<Told>, InT
         on = element.on;
         Told {
             element: stretch.element.map(str::to_owned),
-            style: element.heading.as_ref().map(|(style, _)| style.clone()),
+            style: match element.in_own {
+                // What a box shows stands where it was written in a file, as what it is there.
+                true => stretch.may_be_numbered().then(|| style_of(stretch, design)),
+                false => element.heading.as_ref().map(|(style, _)| style.clone()),
+            },
             number,
             printed: stretch.heading.is_some(),
             text: design.part(stretch.names()).text.filter(|text| text != TEXT),
@@ -123,6 +132,12 @@ pub fn told(doc: &Document, design: &Design, nearer: &Nearer) -> (Vec<Told>, InT
         }
     });
     (all.collect(), InTexts { things, fields })
+}
+
+/// The style of the name of an element by what it is where it stands in the tree.
+fn style_of(stretch: &Stretch, design: &Design) -> String {
+    let (style, depth, _) = heading_style(stretch);
+    design.at_depth(&style, depth)
 }
 
 /// The line of authors among the things of an element, and whether it stands over its name.

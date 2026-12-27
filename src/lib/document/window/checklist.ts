@@ -15,6 +15,7 @@ import type { Template } from '$lib/api/templates';
 import { specOf } from '$lib/editor/base/kinds';
 import { t } from '$lib/i18n';
 import { countWords } from '$lib/project/model/document';
+import { isPrinted, isWithoutText, standings } from '$lib/project/model/standing';
 import type { Project } from '$lib/project/model/project.svelte';
 import { inlineText } from '$lib/project/model/text';
 import type { PassageKindRecord } from '$lib/project/model/types';
@@ -113,7 +114,8 @@ export function checklist(
   if (!project.node(at)) return remarks;
   const tree = project.tree(at);
   const children = (id: string) =>
-    (tree.children.get(id) ?? []).filter((c) => !project.node(c)?.excluded);
+    (tree.children.get(id) ?? []).filter((c) => !isWithoutText(project.node(c)));
+  const stands = standings(project, at);
   const requirements = template?.requirements;
 
   if (requirements?.words) {
@@ -160,7 +162,7 @@ export function checklist(
 
   // What the document is made of, as it stands under the element: each kind of
   // part once, where its first element stands, and the text where it begins.
-  const stands = partsStanding(project, at).filter((what) => {
+  const parts = partsStanding(project, at).filter((what) => {
     const place = partSpec(what)?.place;
     return place !== 'cover' && place !== 'none';
   });
@@ -181,7 +183,7 @@ export function checklist(
     listsWorks &&
     tree.sequence.some((id) => {
       const node = project.node(id);
-      if (!node || node.excluded) return false;
+      if (!node || !isPrinted(stands.get(id))) return false;
       return node.cited.some((work) => !node.citedInDrafts.includes(work)) && !covered(id);
     })
   )
@@ -190,7 +192,7 @@ export function checklist(
   // The parts in another order than the type has them: said, and left as they stand.
   if (template) {
     const usual = partsInOrder(template);
-    const here = stands.filter((what) => usual.includes(what));
+    const here = parts.filter((what) => usual.includes(what));
     const asUsual = usual.filter((what) => here.includes(what));
     if (here.join('/') !== asUsual.join('/'))
       remarks.push({
@@ -222,7 +224,7 @@ export function checklist(
   if (words || lines) {
     const own = project.passageKinds;
     for (const id of tree.sequence) {
-      if (project.node(id)?.excluded) continue;
+      if (!isPrinted(stands.get(id))) continue;
       for (const block of project.blocksOf(id)) {
         if (block.kind !== 'paragraph' || isQuotation(block.name, own)) continue;
         let longest: { words: number; lines: number } | null = null;
