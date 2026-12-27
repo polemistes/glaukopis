@@ -1,13 +1,13 @@
 <script lang="ts">
   /**
-   * *Page numbers…* of an element: what is said of them from the page where it
-   * begins, whether they are shown, whether its pages are counted, the number
-   * of its first page and how they are written, and where that holds; and under
-   * it every place in the document where something is said of them, which
-   * pressed leads there. What a type says of them is among them, and is changed
+   * *Page numbers…* of an element: how they are on the page where it begins,
+   * whether they are shown, whether its pages are counted, the number of that
+   * page and how they are written, whoever said so; and where what is changed
+   * holds. Under it is every place in the document where something is said of
+   * them, which pressed leads there. What a type says of them is among them, and is changed
    * or taken away here as anything else. Each change is one step of undo.
    */
-  import type { NumbersTold, PageNumbers } from '$lib/api/pages';
+  import type { NumbersTold, PageNumbers, PageOf } from '$lib/api/pages';
   import { numbering } from '$lib/figures/numbering.svelte';
   import { t } from '$lib/i18n';
   import { levelsAt } from '$lib/document/levels';
@@ -67,7 +67,25 @@
   });
   const said = $derived(saidAt(project, at, place));
 
+  /** The page that it begins on, asked for again when the pages were made anew. */
+  let page = $state<number | null>(null);
+  $effect(() => {
+    void shown.pages;
+    let isNow = true;
+    void shown.pageOf(element).then((found) => isNow && (page = found));
+    return () => (isNow = false);
+  });
+  /** What was changed, until the pages have been made with it. */
+  let ahead = $state.raw<{ more: PageNumbers; pages: readonly PageOf[] } | null>(null);
+  /** How that page is numbered; of an element that is on none, what is said of it here. */
+  const numbers = $derived.by(() => {
+    const now = page === null ? undefined : shown.pages[page - 1]?.numbers;
+    const so = now ? { ...now, from: now.number } : said;
+    return ahead?.pages === shown.pages ? { ...so, ...ahead.more } : so;
+  });
+
   function say(more: PageNumbers) {
+    ahead = { more, pages: shown.pages };
     sayAt(project, at, place, { ...said, ...more });
   }
 
@@ -104,10 +122,10 @@
         type="button"
         class="switch"
         role="switch"
-        aria-checked={said.shown !== false}
+        aria-checked={numbers.shown !== false}
         aria-label={t('pages-numbers-shown')}
         data-numbers-shown
-        onclick={() => say({ shown: said.shown === false })}
+        onclick={() => say({ shown: numbers.shown === false })}
       >
         <span class="knob"></span>
       </button>
@@ -118,21 +136,22 @@
         type="button"
         class="switch"
         role="switch"
-        aria-checked={said.counted !== false}
+        aria-checked={numbers.counted !== false}
         aria-label={t('pages-numbers-counted')}
         data-numbers-counted
-        onclick={() => say({ counted: said.counted === false })}
+        onclick={() => say({ counted: numbers.counted === false })}
       >
         <span class="knob"></span>
       </button>
     </div>
     <label class="row">
       <span>{t('pages-numbers-first-page')}</span>
-      {#key said.from}
+      {#key numbers.from}
         <input
           type="number"
           min="1"
-          value={said.from ?? ''}
+          value={numbers.from ?? ''}
+          disabled={numbers.counted === false}
           data-numbers-from
           onchange={(event) => say({ from: numberOf(event) })}
         />
@@ -140,9 +159,9 @@
     </label>
     <label class="row">
       <span>{t('pages-numbers-written')}</span>
-      {#key said.written}
+      {#key numbers.written}
         <input
-          value={said.written ?? ''}
+          value={numbers.written ?? ''}
           data-numbers-written
           onchange={(event) => {
             const value = (event.currentTarget as HTMLInputElement).value.trim();

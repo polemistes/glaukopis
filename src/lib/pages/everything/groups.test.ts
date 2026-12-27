@@ -491,12 +491,10 @@ describe('everything about one thing', () => {
       page({ boxes: [box([name])] }),
     );
     const [here, , everywhere] = places(of);
-    // What stands for it at the top of the pages is said of one name alone, and whether it is printed never.
+    // What stands for it at the top of the pages is said of one name alone; whether it is printed of one too.
     expect(saidAt(of, 'short', 'Tides', everywhere)).toEqual(['Only here', { short: 'Tides' }]);
-    expect(saidAt(of, 'named', false, here)).toEqual([
-      'In “Part One”',
-      { 'parts/chapter/named': false },
-    ]);
+    expect(saidAt(of, 'named', false, here)).toEqual(['Only here', { named: false }]);
+    expect(saidAt(of, 'named', false, everywhere)[1]).toEqual({ 'parts/chapter/named': false });
   });
 
   it('of the name of a level has its number and how that stands to it, said as the level says them', () => {

@@ -558,6 +558,11 @@ function special(
     }
     case 'setTogether':
       return { here: [id] };
+    // The top of a document has a title and no heading, and is not asked.
+    case 'named': {
+      const element = taken.way.element ?? taken.way.thing?.place.element;
+      return element && element !== about.at ? { here: [id], printed: element } : {};
+    }
     // The pages of a document are made by the design that every other is based on where nothing is said.
     case 'usesPage': {
       const isWhole = taken.way.over === 'document';

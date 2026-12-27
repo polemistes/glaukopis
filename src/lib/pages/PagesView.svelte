@@ -238,6 +238,8 @@
     get numbering() {
       return pages.numbering;
     },
+    pageOf: async (element: string) =>
+      (await pages.find({ element, steps: ['name'], at: 0 }, 1))?.page ?? null,
     go: (page: number) => toPage(page),
   };
   // svelte-ignore state_referenced_locally

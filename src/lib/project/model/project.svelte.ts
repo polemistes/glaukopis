@@ -1421,7 +1421,8 @@ export class Project {
       if (where.own) {
         for (const key of (event as Y.YMapEvent<unknown>).keysChanged) {
           if (key === 'parent' || key === 'order') structural = true;
-          if (isOfPages(key)) ofPages = true;
+          // Whether its name is printed is said in the panel of the pages too.
+          if (isOfPages(key) || key === 'printed') ofPages = true;
           if (key === 'pos' || key === 'collapsed') arranged = true;
           if (key === 'document' || key === HELD_TYPE) said = true;
           if (key === 'as' || key === 'excluded') said = true;

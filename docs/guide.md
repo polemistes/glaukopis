@@ -1763,8 +1763,8 @@ where the font has one width, as all that come with Glaukopis have.
 - **An element**, selected by the way in from its page and out, has its number, and the pages
   it begins with and those after, and the side it begins
   on: said of it alone, where the level it is of says otherwise (see *Levels and other
-  parts*). **Name shown** and **Authors** are said within an element or of all its level; that the name of one
-  alone is not printed is said by **Name as a heading** in its menu. **Begins** stands under *Keep together* of
+  parts*). **Name shown** is said of it alone too, which is the same as **Name as a heading** in its menu, within
+  an element, or of all its level, and **Authors** of the last two. **Begins** stands under *Keep together* of
   its heading too. **On a new column** is there for one that has no pages of its own.
 - **The document** has its colours and its fonts, by names that everything on the pages
   can be said by: change one, and all that is said by it follows. They are in the panel
@@ -1848,7 +1848,8 @@ There is no one place where page numbers are said: they are said where they are.
 
 What you do not say goes on as before it. **Page numbers…** in the menu of an element,
 while the pages of its document are shown, says the same from the page the element
-begins on, with **Its first page is** in place of **This page is**. Under it, **In
+begins on, with **Its first page is** in place of **This page is**. It has them as they are on that page,
+whether that is said here, elsewhere or by the document type. Under it, **In
 this document** lists every place where something is said of the page numbers, what the
 document type says too, each with the numbers it gives, *i, ii, iii, from 1*: press one
 to go there.

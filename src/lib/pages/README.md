@@ -369,7 +369,7 @@ What is said is kept in the project, with the element it belongs to
 | Where a page of the writer's own stands that follows the text | An adjustment `on: 'after'` with the letter it stands after, which names its design (`writeFollowing` in `laying.ts`). It is not listed with what was adjusted |
 | Of a box drawn on one page | One adjustment that says all of the box (`drawn-boxes.ts`) |
 | Of any box, taken or not, for its page alone | Where such a box is kept, one of the three before this (`sayOfBoxHere` in `boxes/here.ts`) |
-| Whether something has a caption, or whether a name is printed | In the document itself, as its menu there says it |
+| Whether something has a caption, or whether a name is printed (`Dial.printed`) | In the document itself, as its menu there says it |
 
 In a design `undefined` takes away what was said, so that the type's own holds again, and
 `null` says that there is to be none.
@@ -485,7 +485,7 @@ Lengths are in points from the top left corner of the page, pages are counted fr
 | `all/` | All pages, small, with the page in the middle kept there; which pages are moved together, and where to; the arrows from page to page |
 | `row/` | The row of pages: which hang together, which can be deleted (all but those that a text needs) and moved, *Page* and *Pages of its own* in the panel, and the tab under each page, by which it is moved |
 | `levels/` | The panel of levels and other parts |
-| `numbers/` | The numbers of pages |
+| `numbers/` | The numbers of pages: at the box of one, and in *Page numbers…* of an element, in both as the page has them, whoever said so |
 | `styles/` | *Styles* in the panel: every style of the design, each opening what can be said of it, also of what stands on no page |
 | `kinds/` | What is said of a kind of paragraph besides how it looks: the group *Paragraph kind*, where a kind or a paragraph of it is taken; the dialog of a kind has the same rows |
 | `told/` | Marks beside what is wrong, with ways to mend it; what was adjusted by hand on a page |

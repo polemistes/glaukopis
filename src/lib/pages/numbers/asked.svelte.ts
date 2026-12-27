@@ -21,6 +21,8 @@ export interface NumbersShown {
   readonly at: string;
   readonly pages: readonly PageOf[];
   readonly numbering: readonly NumbersTold[];
+  /** The page that an element begins on, counted from 1; nothing of one that is on none. */
+  pageOf(element: string): Promise<number | null>;
   /** Goes to a page of them, counted from 1. */
   go(page: number): void;
 }

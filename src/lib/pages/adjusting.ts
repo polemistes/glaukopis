@@ -127,6 +127,8 @@ export interface Dial {
   here: readonly string[];
   /** What says it of this element alone by a path of the design, where that is how: which pages it has. */
   own?: readonly string[];
+  /** The element whose name it is that is printed or not: at that alone it is said of the element itself, as *Name as a heading* in its menu says it. */
+  printed?: string;
   /** Of which parts of a table it can be said, where not of all. */
   at?: readonly PartOfTable[];
   /** It is of the whole document or of nothing: where notes stand, and how they are counted. */

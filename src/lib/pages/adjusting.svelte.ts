@@ -459,6 +459,10 @@ export class Adjusting {
     }
     if (isOfDesign(dial, place))
       return { said: only(designSaidIn(this.#project, this.#at, this.#keeps(place)), names) };
+    if (dial.printed) {
+      const printed = this.#project.node(dial.printed)?.printed ?? null;
+      return printed === null ? NOTHING : { said: { [names[0]]: printed } };
+    }
     const one = of?.made.findLast((a) => names.some((name) => name in a.said));
     if (!one) return NOTHING;
     const { on, from, to } = one;
@@ -1485,15 +1489,19 @@ export class Adjusting {
         for (const name of namesOf(say)) changes[name] = say.saying.said[name];
       sayDesignIn(project, this.#at, this.#fromHere(place, changes), this.#keeps(place));
     }
+    for (const { dial, saying } of all)
+      if (dial.printed)
+        project.setPrinted([dial.printed], (saying.said[dial.here[0]] as boolean) ?? null);
+    const adjusts = all.filter(({ dial }) => !dial.printed);
     const target = of?.target;
-    if (!target || !all.length) return;
-    this.#writeAt(target, of.made, all, all.flatMap(namesOf));
+    if (!target || !adjusts.length) return;
+    this.#writeAt(target, of.made, adjusts, adjusts.flatMap(namesOf));
     // Where what is marked goes over more paragraphs than the one that the cursor is in, it is said of each of them.
     if (target.on !== 'paragraph') return;
     for (const { element, steps } of this.#taking.follows?.over() ?? []) {
       if (!element || (element === target.element && sameWay(steps, target.from!.steps))) continue;
       const other: Target = { on: 'paragraph', element, from: { steps, at: 0 } };
-      this.#writeAt(other, this.#madeAt(other, this.#now?.map), all, all.flatMap(namesOf));
+      this.#writeAt(other, this.#madeAt(other, this.#now?.map), adjusts, adjusts.flatMap(namesOf));
     }
   }
 

@@ -157,6 +157,7 @@ vi.mock('$lib/api/pages', () => ({
         ...(asked.kind === 'table' ? { width: null, columnWidth: null } : {}),
         ...(core.paths['uses/begins'] ? { 'uses/begins': 'text' } : {}),
         ...(core.paths['parts/together'] ? { 'parts/together': 'over' } : {}),
+        ...(core.paths['parts/named'] ? { 'parts/named': true } : {}),
         // As the letters are drawn, whatever name they were said by.
         colour: '#000000',
       },
@@ -333,11 +334,7 @@ describe('asking, fixing and letting go', () => {
     const { project, adjusting, taking, take, paragraph, settled, all, row } = await setUp();
     await take(paragraph);
     expect([row.dial?.id, row.dial?.value]).toEqual(['size', 10]);
-    expect([adjusting.place?.name, row.said, row.fixed]).toEqual([
-      'All text',
-      false,
-      false,
-    ]);
+    expect([adjusting.place?.name, row.said, row.fixed]).toEqual(['All text', false, false]);
     row.ask(1);
     await settled();
     row.ask(1);
@@ -803,6 +800,31 @@ describe('the pages of an element', () => {
     expect(project.adjustmentsOf(tides)).toMatchObject([{ said: { setTogether: 'apart' } }]);
     project.undo();
     expect(project.designSaid(PROJECT)).toEqual({});
+  });
+
+  it('its name is printed or not, of it alone as its menu says it, and of all like it in the design', async () => {
+    const { project, tides, take, to, adjusting, settled, all } = await setUp();
+    core.paths = { 'parts/named': 'parts/chapter/named' };
+    await take({ over: 'element', element: tides });
+    const named = () => adjusting.dialOf('named')!;
+    const printed = () => project.node(tides)!.printed;
+    to('Only here');
+    const made = core.made.length;
+    adjusting.fix(false, named());
+    // What was just said goes along where it is to hold for more.
+    to('In “Part One”');
+    expect([printed(), all()]).toEqual([null, { part: { 'parts/chapter/named': false } }]);
+    project.undo();
+    expect([printed(), all()]).toEqual([false, {}]);
+    await settled();
+    // The pages are made with it at once.
+    expect(core.made.length).toBeGreaterThan(made);
+    await take({ over: 'element', element: tides });
+    expect(adjusting.stands(named())).toMatchObject({ said: true, place: { name: 'Only here' } });
+    adjusting.letGo(named());
+    expect(printed()).toBeNull();
+    project.undo();
+    expect(printed()).toBe(false);
   });
 
   it('are said of it alone in the design of the document, as its own pages are', async () => {
