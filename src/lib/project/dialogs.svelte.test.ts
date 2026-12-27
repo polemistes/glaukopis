@@ -20,6 +20,7 @@ const { flushSync, mount, unmount } = await import('svelte');
 const { Project } = await import('./model/project.svelte');
 const { PROJECT } = await import('./model/types');
 const { default: CopyDialog } = await import('./CopyDialog.svelte');
+const { default: KindDialog } = await import('./KindDialog.svelte');
 
 let done = () => {};
 afterEach(() => {
@@ -60,5 +61,29 @@ describe('a copy beside its original', () => {
     press('Take the original’s name and text');
     expect(p.blocksOf(copy).map((b) => b.kind)).toEqual(['paragraph', 'figure']);
     expect(p.copyOf(copy)!.changed).toBe(false);
+  });
+});
+
+describe('a new label', () => {
+  it('is made and given to the elements it was asked for in one step of undo', () => {
+    const p = new Project(null);
+    p.begin('Iliad');
+    const one = p.addChild(PROJECT, { title: 'One' })!;
+    p.checkpoint();
+    p.setTitle(one, 'Achilles');
+    const dialog = mount(KindDialog, {
+      target: document.body,
+      props: { project: p, id: null, assign: [one], onclose: () => {} },
+    });
+    done = () => void unmount(dialog);
+    flushSync();
+    const field = document.querySelector<HTMLInputElement>('.form input')!;
+    field.value = 'Character';
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+    flushSync();
+    press('Create');
+    expect([p.kinds.map((k) => k.name), !!p.node(one)!.kind]).toEqual([['Character'], true]);
+    p.undo();
+    expect([p.kinds, p.node(one)!.kind, p.node(one)!.title]).toEqual([[], null, 'Achilles']);
   });
 });

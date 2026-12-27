@@ -81,16 +81,15 @@
 
   function keep() {
     if (!name.trim() || taken) return;
+    // Made and given to the elements it was asked for: one step of undo.
+    project.checkpoint();
     if (id) {
       project.updateKind(id, { name, colour, template, begins });
     } else {
       const made = project.createKind({ name, colour, template, begins });
-      if (made && assign.length) {
-        project.checkpoint();
-        project.setKind(assign, made);
-        project.checkpoint();
-      }
+      if (made && assign.length) project.setKind(assign, made);
     }
+    project.checkpoint();
     rememberKind(name, colour);
     onclose();
   }
