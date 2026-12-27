@@ -44,7 +44,8 @@ describe('the pane of a reference', () => {
   beforeEach(() => void vi.useFakeTimers());
   afterEach(() => void vi.useRealTimers());
 
-  it('keeps the keys that the reference had before, as the core writes them, when it saves again', async () => {
+  const begin = () => {
+    core.asked = [];
     core.held = {
       id: 'r1',
       key: 'fowler2004',
@@ -62,12 +63,16 @@ describe('the pane of a reference', () => {
         modified: '2026-01-01T00:00:00Z',
       },
     };
+  };
+  const settle = async () => {
+    await vi.advanceTimersByTimeAsync(1000);
+    flushSync();
+  };
+
+  it('keeps the keys that the reference had before, as the core writes them, when it saves again', async () => {
+    begin();
     const target = document.body.appendChild(document.createElement('div'));
     const shown = mount(ReferencePane, { target, props: { id: 'r1', ondelete: () => {} } });
-    const settle = async () => {
-      await vi.advanceTimersByTimeAsync(1000);
-      flushSync();
-    };
     await settle();
     const write = async (field: string, value: string) => {
       const input = target.querySelector<HTMLInputElement>(
@@ -85,6 +90,29 @@ describe('the pane of a reference', () => {
     expect(core.asked).toHaveLength(2);
     expect((core.asked[1] as Draft).fields.ids).toBe('fowler2004');
     expect((core.held as Reference).fields.ids).toBe('fowler2004');
+    unmount(shown);
+    target.remove();
+  });
+  it('leaves the note as it is written, with an empty line in its middle, and the cursor with it', async () => {
+    begin();
+    (core.held as Reference).fields.annotation = 'One\n\nTwo';
+    const target = document.body.appendChild(document.createElement('div'));
+    const shown = mount(ReferencePane, { target, props: { id: 'r1', ondelete: () => {} } });
+    await settle();
+    const note = target.querySelector<HTMLTextAreaElement>('textarea.note')!;
+    expect(note.value).toBe('One\nTwo');
+    for (const text of ['One\n\nTwo', 'One\n\nN\nTwo', 'One\n\nNew\nTwo']) {
+      note.setRangeText(text, 0, note.value.length);
+      // As the browser has it: after what was typed.
+      note.setSelectionRange(text.length - 4, text.length - 4);
+      note.dispatchEvent(new Event('input', { bubbles: true }));
+      flushSync();
+      expect(note.value).toBe(text);
+      expect(note.selectionStart).toBe(text.length - 4);
+    }
+    await settle();
+    expect((core.held as Reference).fields.annotation).toBe('One\n\nNew\n\nTwo');
+    expect(note.value).toBe('One\n\nNew\nTwo');
     unmount(shown);
     target.remove();
   });

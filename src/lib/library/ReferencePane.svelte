@@ -130,7 +130,14 @@
 
   // ---- what the user writes about the work ----
 
-  const note = $derived(toLines(draft?.fields.annotation));
+  /** The note as it was last written here, with the empty lines that the file does not keep, and what it is in the file. */
+  let written = $state.raw<{ text: string; field: string | undefined } | null>(null);
+  // While it is what was written here, it stands as it was: put into the field anew, the cursor would go to its end.
+  const note = $derived(
+    written && written.field === draft?.fields.annotation
+      ? written.text
+      : toLines(draft?.fields.annotation),
+  );
 
   function writeNote(text: string) {
     if (!draft) return;
@@ -142,6 +149,7 @@
       .replace(/\n{3,}/g, '\n\n');
     if (field.trim()) draft.fields.annotation = field;
     else delete draft.fields.annotation;
+    written = { text, field: draft.fields.annotation };
     onchange();
   }
 
@@ -167,6 +175,7 @@
     try {
       const loaded = await libraryGet(wanted);
       if (wanted !== id) return;
+      if (wanted !== loadedId) written = null;
       reference = loaded;
       draft = draftOf(loaded);
       loadedId = loaded.id;
