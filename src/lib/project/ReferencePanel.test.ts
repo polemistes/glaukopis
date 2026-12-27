@@ -167,6 +167,33 @@ describe('the references of the document pane', () => {
     done();
   });
 
+  it('say where the one chosen is cited, each element once, while the list shows it', () => {
+    const { project, target, choose, done } = setUp();
+    const chapter = project.addChild(PROJECT, { title: 'Chapter' })!;
+    const section = project.addChild(chapter, { title: 'Section' })!;
+    const other = project.addChild(project.addChild(PROJECT, { title: 'Notes' })!, { title: 'A' })!;
+    for (const id of [chapter, section, other]) project.cite(id, ['lord']);
+    choose('All');
+    const press = (id: string) => {
+      const item = target.querySelector<HTMLElement>(`.item[data-id="${id}"]`)!;
+      for (const type of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click'])
+        item.dispatchEvent(new MouseEvent(type, { bubbles: true, button: 0 }));
+      flushSync();
+    };
+    press('lord');
+    const cited = () =>
+      Array.from(target.querySelectorAll('.cited .tree-name, .cited .element')).map((e) =>
+        e.textContent!.trim(),
+      );
+    expect(cited()).toEqual(['Chapter', 'Section', 'Notes', 'A']);
+    const field = target.querySelector<HTMLInputElement>('input[type="search"]')!;
+    field.value = 'Nagy';
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+    flushSync();
+    expect(target.querySelector('.cited')).toBeNull();
+    done();
+  });
+
   it('leave alone what came as images, for the panel of the images', () => {
     arrive('images', ['abc']);
     const { names, done } = setUp();

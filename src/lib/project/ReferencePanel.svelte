@@ -82,8 +82,13 @@
     void tick().then(() => list?.scrollTo(id));
   });
 
-  /** The one reference chosen, and where it is cited: the elements, by the tree under the project each stands in. */
-  const chosen = $derived(selection.length === 1 ? selection[0] : null);
+  /**
+   * The one reference chosen, where the list shows it, and where it is cited: the elements, by the tree under the
+   * project each stands in.
+   */
+  const chosen = $derived(
+    selection.length === 1 && shown.some((e) => e.id === selection[0]) ? selection[0] : null,
+  );
   const citing = $derived.by(() => {
     if (!chosen) return [];
     const groups = new Map<string, { top: string; elements: NodeRecord[] }>();
@@ -220,7 +225,10 @@
       <h3 class="overline">{t('project-cited-in-heading')}</h3>
       {#each citing as group (group.top)}
         <div class="tree">
-          <span class="tree-name">{project.node(group.top)?.title || t('project-untitled')}</span>
+          <!-- Cited in its own text, the top is itself the first of them, and is not named twice. -->
+          {#if !group.elements.some((e) => e.id === group.top)}
+            <span class="tree-name">{project.node(group.top)?.title || t('project-untitled')}</span>
+          {/if}
           {#each group.elements as element (element.id)}
             <button
               type="button"
