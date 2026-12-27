@@ -67,6 +67,8 @@ export interface Held {
   cut: boolean;
   /** So many times it was put on the page that it came from. */
   times: number;
+  /** What it was before it was put on some pages the last time, and the boxes that came of that: where that is undone, it is this again. */
+  before?: { held: Held; project: Project; at: string; boxes: readonly string[] };
 }
 
 class Clip {

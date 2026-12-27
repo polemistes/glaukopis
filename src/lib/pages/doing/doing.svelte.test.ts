@@ -1252,6 +1252,16 @@ describe('what is held', () => {
     expect(elements()).toHaveLength(2);
     expect(new Set(elements()).size).toBe(2);
     expect(made(there)).toEqual([wordsOf(project, two)]);
+    // Undone, what was put there last is held as it was before: a copy, and with that undone too what was cut.
+    project.undo();
+    await again(there);
+    expect(new Set(elements()).size).toBe(2);
+    project.undo();
+    project.undo();
+    expect(elements()).toEqual([]);
+    await again(there);
+    expect(elements()).toEqual([two]);
+    expect(made(there)).toEqual([]);
   });
 
   it('is the same text also where that had none of it in the box, which another box has', async () => {

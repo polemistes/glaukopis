@@ -40,13 +40,23 @@ import { letGo, putWithin, saidWithin, thingsOf } from '$lib/project/model/thing
 import { putWritten } from '$lib/references/copying';
 import { placeFor } from '../adding/picture';
 import { pageToDrawOn } from '../boxes/following';
-import { carriedOf, drawBox, drawnOf, inFront, placeSaid, roomOf, type Rect } from '../drawn-boxes';
+import { boxSaidAt, pagesSaid } from '../boxes/in-design';
+import {
+  carriedOf,
+  drawBox,
+  drawnBy,
+  drawnOf,
+  inFront,
+  placeSaid,
+  roomOf,
+  type Rect,
+} from '../drawn-boxes';
 import { designPath, laying, ownDesignIn, writeFollowing, writeLaid } from '../laying';
 import { AWAY } from '../moving/placing';
 import { heldBy, stepOf, type Way } from '../ways';
 import { blocksCopied } from '../writing/copying';
 import type { Lent } from './lent';
-import { clip, type BoxHeld, type PageHeld, type ThingHeld } from './clip.svelte';
+import { clip, type BoxHeld, type Held, type PageHeld, type ThingHeld } from './clip.svelte';
 
 type On = Pick<Lent, 'project' | 'at' | 'pages' | 'taking' | 'adjusting'>;
 
@@ -387,9 +397,23 @@ async function lastOf({ pages }: On, map: PageMap, carries: BoxSaid['carries']):
   return { textOrder: Math.max(...said.map((order, i) => order ?? boxes[i].order ?? 0)) + 1 };
 }
 
+/** What is held as it was before it was put on pages where nothing that came of that is any more, as where it was undone. */
+function asNow(held: Held): Held {
+  const { before } = held;
+  if (!before) return held;
+  const { project, at, boxes } = before;
+  const said = pagesSaid(project, at);
+  const isThere = (name: string) =>
+    !!drawnBy(project, name) ||
+    Object.keys(said).some((design) => !!boxSaidAt(said, design, name, false));
+  return boxes.some(isThere) ? held : asNow(before.held);
+}
+
 async function pasteThings(on: On, page: number, all: readonly (BoxHeld | ThingHeld)[]) {
   const { project, at, pages } = on;
-  const held = clip.held!;
+  // Which elements are in a box, and where all stands, is told by the pages: those with what was done last.
+  if (pages.madeWith < project.pagesChanged) await pages.refresh();
+  const held = asNow(clip.held!);
   const there = await pages.map(page);
   const size = pages.pages[page - 1];
   if (!there || !size) return null;
@@ -455,7 +479,8 @@ async function pasteThings(on: On, page: number, all: readonly (BoxHeld | ThingH
   });
   project.checkpoint();
   // What was cut is a copy from then on.
-  clip.held = { ...held, cut: false, times: isBack ? times : held.times };
+  const before = { held, project, at, boxes };
+  clip.held = { ...held, cut: false, times: isBack ? times : held.times, before };
   return { page, boxes };
 }
 

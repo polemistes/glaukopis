@@ -205,7 +205,7 @@ that have a name (`ROWS`).
 **What is copied** (`copying.ts`) is held for the whole window (`clip.svelte.ts`), and holds nothing of the project it came
 from: a text is held as what another project can take in (`Portable`), and a page as the design that the engine gives a copy of it. So it can be put on
 the pages of any document that the window shows. An image, a table or an equation that was cut is the same one where it is put,
-with its id and what was said of it; a copy is another. They are on the clipboard of the system as well, for a
+with its id and what was said of it; a copy is another. Where the putting is undone, what is held is again what it was before that (`asNow`). They are on the clipboard of the system as well, for a
 text; what is on that is never put on the pages.
 
 ## The panel beside the pages
