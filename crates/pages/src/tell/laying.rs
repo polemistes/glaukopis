@@ -1427,6 +1427,16 @@ fn copy_of(book: &Book, n: usize, now: &str) -> Value {
             }
         }
     }
+    // What the page has from the design that it is made on, or is said of it alone, waits too, but for what is the same on
+    // every page: else the two pages would name the same, and its text go on from the one to the other.
+    let same: Vec<String> = design.boxes_of(now).into_iter().filter(|(_, of)| of.same).map(|(name, _)| name).collect();
+    let naming = |of: &&PageBox| ["element", "figure"].contains(&of.carries) && of.waits.is_none();
+    for of in book.pages[n].boxes.iter().filter(naming).filter(|of| !same.iter().any(|name| **name == *of.name)) {
+        let Some(boxes) = said.entry(BOXES).or_insert_with(|| json!({})).as_object_mut() else { continue };
+        if let Value::Object(own) = boxes.entry(&*of.name).or_insert_with(|| json!({})) {
+            own.entry("carries").or_insert_with(|| json!({of.carries: ""}));
+        }
+    }
     emptied(&mut said);
     said.into()
 }

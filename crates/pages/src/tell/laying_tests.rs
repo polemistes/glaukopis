@@ -302,6 +302,25 @@ fn a_page_whose_boxes_are_copied_has_them_waiting_for_what_they_carry() {
 }
 
 #[test]
+fn a_copy_of_a_page_as_the_type_has_it_has_its_boxes_waiting_too_but_for_what_is_the_same_on_every_page() {
+    let boxes = json!({
+        "one": element("a", json!({"top": 0, "height": 200, "ground": "#eeeeee"})),
+        "head": element("b", json!({"top": 250, "height": 40, "same": true})),
+    });
+    let d = design(json!({"pages": {"text": {"boxes": boxes}}}));
+    let all = doc(vec![told("a", 1, 30), told("b", 1, 3), told("c", 1, 30)]);
+    let before = book(&all, &d);
+    assert_eq!(stands_in(&before.flow, &before.pages, "a1"), ["1.one"]);
+    let (_, after, laid) = lay_on(&all, &d, 1, Laying::Copy { id: "y".into() });
+    assert_eq!(names(&after)[laid.page - 1], own("y"));
+    let of = |name: &str| after.pages[laid.page - 1].boxes.iter().find(|b| &*b.name == name).expect("it is copied");
+    let one = of("one");
+    assert_eq!((one.named.as_deref(), one.waits), (Some(""), Some(Waits::Element)));
+    assert_eq!(one.look.ground, Some("#eeeeee".into()));
+    assert_eq!((of("head").named.as_deref(), of("head").waits), (Some("b"), None));
+}
+
+#[test]
 fn a_page_and_two_that_face_each_other_are_moved() {
     let d = design(json!({}));
     let all = three();

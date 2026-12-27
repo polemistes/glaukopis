@@ -1410,6 +1410,27 @@ describe('what is held', () => {
     expect(project.tree(leaflet).sequence).toContain(element);
   });
 
+  it('is a box, or those of a page, that waits for something still where it waited for it', async () => {
+    const there = await setUp();
+    const { take, ways, doing, settled } = there;
+    const bare = { carries: { element: '' }, empty: true };
+    core.made = { ...MADE, bare };
+    core.boxes.push({ ...core.boxes[1], name: 'bare', said: undefined, things: [] });
+    await doing.lent.pages.refresh(true);
+    await take({ page: 1, box: { name: 'bare', nth: 0 } });
+    doing.run('copy');
+    await settled();
+    await again(there);
+    expect(drawn(there)).toMatchObject([bare]);
+    await take(ways.page);
+    doing.run('copy');
+    await settled();
+    await again(there);
+    const [page] = Object.values(there.said().design) as { boxes: Record<string, BoxSaid> }[];
+    expect(page.boxes.bare).toEqual(bare);
+    expect(page.boxes.side).toMatchObject({ empty: false });
+  });
+
   it('comes on the pages of another document with its text', async () => {
     const from = await setUp();
     await from.take(from.ways.box);

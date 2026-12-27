@@ -19,6 +19,7 @@ import {
   pagesLay,
   type BoxOn,
   type BoxSaid,
+  type CarriesSaid,
   type MapBox,
   type PageMap,
   type Step,
@@ -97,8 +98,12 @@ const ownSaid = (project: Project, at: string, map: PageMap, box: MapBox) => {
   return carried && 'said' in carried ? carried.said : null;
 };
 
-const carriesOf = ({ carries }: MapBox): BoxSaid['carries'] & string =>
-  carries === 'element' || carries === 'figure' ? 'nothing' : carries;
+/** What a box contains, where that is no text of its own: one for an element or an image that has none waits for one. */
+const carriesOf = ({ carries, said }: MapBox): CarriesSaid => {
+  if (carries === 'element') return said ? 'nothing' : { element: '' };
+  if (carries === 'figure') return said ? 'nothing' : { figure: '' };
+  return carries;
+};
 
 /** An image, a table or an equation of a text, with its captions, as an element that has nothing else. */
 function thingHeld(
@@ -245,7 +250,7 @@ class Making {
 
   /** What a box contains again. */
   carries({ carries, text }: BoxHeld, cut: boolean, free: (id: string) => boolean): BoxSaid {
-    if (!text) return { carries };
+    if (!text) return { carries, ...(typeof carries === 'object' ? { empty: true } : {}) };
     const { id, portable: of, whole, goesOn } = text;
     const isHere = this.isHere(id);
     // What was cut is the same again, where nothing else has got it since; a text that goes on, goes on.
@@ -419,7 +424,8 @@ async function pastePage(on: On, page: number, { design, boxes: had }: PageHeld)
     const { carries } = (said ?? {}) as BoxSaid;
     // The core tells what named something as waiting, to be told what it contains.
     const waits = typeof carries === 'object' && Object.values(carries).includes('');
-    if (!one || !waits) continue;
+    // One that waited for something on the page that was copied waits here too.
+    if (!one || !waits || (one.is === 'box' && !one.text)) continue;
     // What is the same on every page, as a header, is that on this one too.
     const isSame = (said as BoxSaid).same === true && one.is === 'box' && one.text;
     const element =
