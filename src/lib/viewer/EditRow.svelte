@@ -320,10 +320,13 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
+    max-width: 100%;
     white-space: nowrap;
   }
   .slider input {
+    flex: 0 1 96px;
     width: 96px;
+    min-width: 40px;
     accent-color: var(--accent);
   }
   .amount {
