@@ -210,7 +210,7 @@
       <p class="failed">{t('export-lacks-failed')}</p>
     {:else if lacks.length}
       <ul class="lacks" data-lacks>
-        {#each lacks as lack (lack.first.page + lackWords(lack))}
+        {#each lacks as lack (lack.key)}
           <li>
             {#if ongo}
               <button type="button" onclick={() => ongo(foundOfLack(lack))}

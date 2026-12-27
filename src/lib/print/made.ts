@@ -146,6 +146,8 @@ const SIDES: readonly Side[] = ['top', 'foot', 'left', 'right', 'outer'];
  * the page that a line takes the writer to, and `at` where on it.
  */
 export interface LackSaid {
+  /** What it is known by: two images may have one name, and be said in the same words. */
+  key: string;
   pages: number[];
   first: { page: number; at: [number, number, number, number] };
   what: Lack['what'];
@@ -156,16 +158,16 @@ export function lacksSaid(lacks: readonly Lack[]): LackSaid[] {
   const out = new Map<string, LackSaid>();
   for (const lack of lacks) {
     const { what } = lack;
-    const same =
+    const key =
       what.kind === 'notSharp'
         ? `sharp ${what.file ?? what.name ?? ''} ${Math.round(what.dots)}`
         : what.kind === 'words'
           ? `words ${sidesOf(what).join(' ')}`
           : `edge ${sidesOf(what).join(' ')} ${what.past}`;
-    const had = out.get(same);
+    const had = out.get(key);
     if (had) {
       if (!had.pages.includes(lack.page)) had.pages.push(lack.page);
-    } else out.set(same, { pages: [lack.page], first: { page: lack.page, at: lack.at }, what });
+    } else out.set(key, { key, pages: [lack.page], first: { page: lack.page, at: lack.at }, what });
   }
   return [...out.values()].sort((a, b) => a.first.page - b.first.page);
 }

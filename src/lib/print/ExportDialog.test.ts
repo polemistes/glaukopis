@@ -231,6 +231,23 @@ describe('a PDF where a document is exported', () => {
     unmount(dialog);
   });
 
+  it('for a press says of each of two images with one name that it is not sharp', async () => {
+    const image = (file: string): Lack => ({
+      page: 2,
+      at: [0, 0, 10, 10],
+      what: { kind: 'notSharp', dots: 143, file: file.repeat(64), name: 'image.png' },
+    });
+    api.lacks.mockResolvedValue([image('a'), image('b'), lacks[1]]);
+    const project = new Project(null);
+    project.begin('Iliad');
+    const { target, dialog } = open(project, vi.fn());
+    choosePdf(target);
+    press(target, 'A printing press');
+    await settle();
+    expect(target.querySelectorAll('[data-lacks] li')).toHaveLength(3);
+    unmount(dialog);
+  });
+
   it('for a press says what the document lacks before it is written, and is written of those pages', async () => {
     const project = new Project(null);
     project.begin('Iliad');
