@@ -591,6 +591,10 @@ describe('a box that has no text', () => {
   it('is written in: an element is made in Boxes with the first letter, and named by its first words when it is left', async () => {
     const { click, target, project, cursor, settled, type, panel, key, text } = await setUp([box]);
     const made = () => project.tree().children.get(project.boxesOf(PROJECT) ?? '') ?? [];
+    // It is a box of all pages.
+    project.sayDesign(PROJECT, { 'pages/text/boxes/side/width': 30 });
+    project.checkpoint();
+    await settled(30);
     await click(1, 170, 60);
     await click(1, 170, 60);
     const pen = target.querySelector<HTMLTextAreaElement>('[data-pen="empty"]')!;
@@ -606,8 +610,11 @@ describe('a box that has no text', () => {
     const [id] = made();
     core.boxes = [{ ...box, carries: 'element', said: id }];
     await settled(30);
+    // A first letter has room in it: so it is the same on each.
     expect(project.designSaid(PROJECT)).toEqual({
+      'pages/text/boxes/side/width': 30,
       'pages/text/boxes/side/carries': { element: id },
+      'pages/text/boxes/side/same': true,
     });
     expect(cursor()).toEqual([1, 165, 40]);
     await type('h, the sea, and all that is in it');

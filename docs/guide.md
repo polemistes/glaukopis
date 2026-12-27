@@ -1993,7 +1993,9 @@ name while the pages of the document are shown, so that you see what is left to 
 Under it stands what is said of the text in the box:
 
 - **On the next page**, of a box that comes on many pages: the text **Goes on** there, or is **The
-  same** on each, as a header is. It can be the same where all of it has room in the first of its boxes. An
+  same** on each, as a header is. A text that is put on several pages begins as **The same** where all of it has room in its box, and
+  goes on where it has not, or where the box has pages added for it. From then on it is as you say,
+  also when you write more in it. It can be the same where all of it has room in the first of its boxes. An
   image is the same on every page;
 - **Continued on page** prints a line at the foot of the box where its text goes on on another page, with the
   number of that, and **Continued from page** one at the top where it comes from another. Where it does

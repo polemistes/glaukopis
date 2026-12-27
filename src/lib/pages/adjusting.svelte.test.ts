@@ -42,10 +42,11 @@ const core = {
   things: null as MapThing[] | null,
   /** By which paths the design says more of a text than its style does, as where its element begins. */
   paths: {} as Record<string, string>,
-  /** The boxes that lie on it besides that of the text. */
+  /** The boxes that lie on it besides that of the text; and which of them have no room, by what they contain. */
   more: [] as MapBox[],
   /** The design that the page is told to be of; where it is not told, no other is of its design yet. */
   laid: undefined as { design: string } | undefined,
+  full: () => [] as string[],
   /** Those who wait for the pages, while they are held back. */
   waits: null as (() => void)[] | null,
 };
@@ -125,7 +126,7 @@ vi.mock('$lib/api/pages', () => ({
     return {
       pages: [{ stamp: ++core.stamp, width: 400, height: 600, label: '1', laid: core.laid }],
       single: false,
-      trouble: [],
+      trouble: core.full().map((box) => ({ kind: 'over', page: 1, box, lines: 9 })),
       asleep: core.asleep,
     };
   },
@@ -288,6 +289,7 @@ beforeEach(() => {
     things: null,
     more: [],
     laid: undefined,
+    full: () => [],
     paths: {},
   });
 });
@@ -579,6 +581,77 @@ describe('where a box stands', () => {
     adjusting.fix(10, adjusting.dialOf('fromInner')!);
     adjusting.fix(null, adjusting.dialOf('fromOuter')!);
     expect(said()).toEqual([{ inner: 10, outer: null }]);
+  });
+});
+
+describe('a text in a box of several pages', () => {
+  const place = { x: 50, y: 10, width: 90, height: 12 };
+  const path = 'pages/text/boxes/b1';
+  /** A box of the design, taken, with what is said of it for all pages. */
+  async function ofAll() {
+    const set = await setUp();
+    const { project, take, settled, to } = set;
+    sayDesignIn(project, PROJECT, { [path]: { carries: 'nothing', width: 90, empty: true } });
+    core.more = [{ name: 'b1', carries: 'nothing', path, things: [], ...place }];
+    await settled();
+    await take({ box: { name: 'b1', nth: 0 } });
+    to('All pages');
+    const said = () => {
+      const { [path]: whole, ...more } = project.designSaid(PROJECT);
+      const deeper = Object.entries(more).map(([one, value]) => [
+        one.slice(path.length + 1),
+        value,
+      ]);
+      return { ...(whole as object), ...Object.fromEntries(deeper) } as Record<string, unknown>;
+    };
+    return { ...set, said };
+  }
+
+  it('begins as the same on each where all of it has room in the box that is put there, and else goes on', async () => {
+    for (const isFull of [false, true]) {
+      const { project, tides, take, to, settled } = await setUp();
+      const carries = { element: tides };
+      const said = { carries, width: 90 };
+      project.adjust(PROJECT, { on: 'box', box: 'b1', drawn: true, said });
+      const box = { name: 'b1', carries: 'element' as const, said: tides, drawn: true, path };
+      const { things } = map().boxes[0];
+      core.more = [{ ...box, things, ...place }];
+      core.full = () => (isFull ? ['b1'] : []);
+      await settled();
+      await take({ box: { name: 'b1', nth: 0 } });
+      to('All pages');
+      expect(project.designSaid(PROJECT)).toEqual({
+        [`${path}/carries`]: carries,
+        [`${path}/width`]: 90,
+        ...(isFull ? {} : { [`${path}/same`]: true }),
+      });
+      close();
+    }
+  });
+
+  it('is the same on each where it is new', async () => {
+    const { adjusting, project, said } = await ofAll();
+    const made = adjusting.containNew({}, { empty: true })!;
+    expect(said()).toMatchObject({ carries: { element: made }, same: true });
+    project.undo();
+    expect(said()).toEqual({ carries: 'nothing', width: 90, empty: true });
+  });
+
+  it('is so where it was there already and has room, and else goes on, in one step of undo', async () => {
+    const { adjusting, project, tides, settled, said } = await ofAll();
+    core.full = () => (said().same ? ['b1'] : []);
+    const done = adjusting.contain(tides);
+    await settled();
+    await done;
+    expect(said().carries).toEqual({ element: tides });
+    expect(said().same).toBeUndefined();
+    project.undo();
+    expect(said().carries).toBe('nothing');
+    core.full = () => [];
+    const again = adjusting.contain(tides);
+    await settled();
+    await again;
+    expect(said()).toMatchObject({ carries: { element: tides }, same: true });
   });
 });
 

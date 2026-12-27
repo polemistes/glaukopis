@@ -247,7 +247,9 @@ in them.
 - **Something new for a box** is made by `Adjusting.containNew`, in the step of undo that has the box
   contain it. An image that is dropped on a box makes an element with that; on one that has an image it
   takes the place of that in the element.
-- **On the next page** the text of a box that comes on many goes on, or is the same (`same`). It can be
+- **On the next page** the text of a box that comes on many goes on, or is the same (`same`). It begins as the same where all of it has
+  room (`boxes/same.ts`): as a box is put on more pages than one, as the first letter is written in one that is on many, and as such a box is
+  given an element. That is said once, and is the writer's from then on. It can be
   the same where it is whole in the first of its boxes (`Adjusting.canBeSame`). What is the same runs through
   no boxes: it has no *Box 2 of 3*, and its letters say of no page which it is (`isTheSame` in `drawn-boxes.ts`).
 - **A text goes on in another box** by *Go on in another box*, or the red sign at a box that is full

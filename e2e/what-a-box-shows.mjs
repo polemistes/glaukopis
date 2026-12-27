@@ -1,7 +1,8 @@
 // What a box shows is printed text like any other. Any element of the running text can be chosen under Contains: it is
 // taken out of the main text by that alone, looks so in the outline and in the text, is counted as before, and can be
 // referred to. What was drawn beside it stays on its page. Its box deleted, it is not printed, and one undo brings back
-// both. Not printed in its menu takes it off the pages, and it is there again when that is turned off.
+// both. Not printed in its menu takes it off the pages, and it is there again when that is turned off. A word written in
+// a new box that is put on all pages is the same on each, and so is one that is written in an empty box of all pages.
 // Screenshots in e2e/output/shows-<what>.png.
 
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -167,6 +168,47 @@ try {
   check('the box of the main text deleted from the page, the two others stay there', left.join() === [beside, lead].sort().join(), left.join());
   await undo(app);
 
+  // ---- a word that is put on all pages ----
+  await letGo(app);
+  const pages = await app.exec('return window.__glaukopisPages.stamps().length');
+  await app.click('[data-pages-add]');
+  await app.waitFor('.menu');
+  await sleep(150);
+  await app.clickText('.menu [role="menuitem"]', 'Text box');
+  await sleep(150);
+  await drawOn(app, 1, { x: 40, y: 12 }, { x: width - 40, y: 40 });
+  await until('the box to be written in', () => app.exec(`return !!document.activeElement?.closest?.('[data-pen]')`));
+  await app.keys('The paper of the day');
+  await until('the word on the page', async () => (await thingsOn(app)).some((thing) => thing.words === 'The paper of the day'));
+  await drawn(app);
+  const head = (await thingsOn(app)).find((thing) => thing.words === 'The paper of the day').box;
+  await takeBox(app, 1, head);
+  await remade(app, () => app.panel.applies('All pages'));
+  let on = await boxesOf(app, head);
+  check('a word in a box that is put on all pages stands on every one', on.length === pages && on.every(([, words]) => words.startsWith('The paper')), JSON.stringify(on));
+  check('as the panel says', (await app.panel.value('same')) === 'The same', String(await app.panel.value('same')));
+  await app.screenshot('shows-on-all-pages.png');
+  await undo(app);
+  on = await boxesOf(app, head);
+  check('undone in one step, it is on its page alone', on.length === 1, JSON.stringify(on));
+
+  // ---- an empty box of all pages, written in ----
+  let foot;
+  await remade(app, async () => (foot = await hook(app, 'draw(1, arguments[0])', { carries: 'nothing', empty: true, from: 'page', inner: 40, top: 46, width: 200, height: 26 })));
+  await takeBox(app, 1, foot);
+  await app.panel.applies('All pages');
+  await sleep(900);
+  await drawn(app);
+  const place = await boxNow(app, 1, foot);
+  await letGo(app);
+  const middle = { x: place.x + place.width / 2, y: place.y + place.height / 2 };
+  for (let i = 0; i < 4 && !(await app.exec(`return !!document.querySelector('.pages-view [data-pen]')`)); i++) await click(app, await onView(app, 1, middle));
+  await app.keys('Late news');
+  await until('what was written on the pages', async () => (await boxesOf(app, foot)).length > 0);
+  await sleep(600);
+  on = await boxesOf(app, foot);
+  check('the first letters in an empty box of all pages are the same on each', on.length === pages && on.every(([, words]) => words === 'Late news'), JSON.stringify(on));
+  await app.screenshot('shows-first-letters.png');
 } catch (err) {
   check('the script ran to its end', false, String(err.stack ?? err).slice(0, 900));
   await app.screenshot('shows-failed.png').catch(() => {});

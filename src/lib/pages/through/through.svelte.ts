@@ -24,7 +24,7 @@
  */
 
 import { untrack } from 'svelte';
-import { pagesBoxes, type BoxOn, type MapBox, type PageMap } from '$lib/api/pages';
+import { pagesBoxes, type BoxOn, type BoxSaid, type MapBox, type PageMap } from '$lib/api/pages';
 import type { Project } from '$lib/project/model/project.svelte';
 import type { DragPayload, DropEvent } from '$lib/ui/drag.svelte';
 import type { Adjusting } from '../adjusting.svelte';
@@ -32,6 +32,7 @@ import { newForBox } from '$lib/document/boxes';
 import { anotherImage, elementWith } from '../adding/picture';
 import { elementsOf } from '../boxes/contained';
 import { pageToDrawOn } from '../boxes/following';
+import { goesOnWhereFull, sameOnMany } from '../boxes/same';
 import { takenOut } from '../boxes/staying';
 import { drawBox, type Rect } from '../drawn-boxes';
 import type { Pages } from '../pages.svelte';
@@ -466,10 +467,14 @@ export class Through implements BoxesOfText {
       return name;
     }
     const others = await takenOut(project, at, this.#pages, id, name);
-    this.#adjusting.change(() => {
-      others();
-      giveToBox(project, at, map, box, id);
-    });
+    const give = (more: BoxSaid) =>
+      this.#adjusting.change(() => {
+        others();
+        giveToBox(project, at, map, box, id, more);
+      });
+    const same = map.own ? {} : sameOnMany(project, at, box, map.design);
+    give(same);
+    if (same.same) await goesOnWhereFull(project, this.#pages, name, () => give({}));
     return name;
   }
 

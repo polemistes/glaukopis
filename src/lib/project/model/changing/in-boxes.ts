@@ -291,6 +291,19 @@ export const inBoxesChanges = {
     return there!.is;
   },
 
+  /**
+   * Whether what a design of pages says of a box, by its name, holds for many pages of `at`: more designs than one that pages
+   * have are based on it, itself among them, and have the box, or one does that comes again.
+   */
+  isOfMany(this: Project, at: string, design: string, box: string): boolean {
+    const { pages, used } = designsOf(this, at, [this.designSaid(at)]);
+    const those = used.filter(({ page }) => {
+      const { both, left } = sidesOf(pages, page, box);
+      return chainOf(pages, page).includes(design) && (!!both || !!Object.keys(left).length);
+    });
+    return new Set(those.map(({ page }) => page)).size > 1 || those.some(({ many }) => many);
+  },
+
   /** The elements that boxes show on any pages of the project. */
   inAnyBox(this: Project): Set<string> {
     const typeset = this.documentElements().filter((id) => hasBoxes(this, id));

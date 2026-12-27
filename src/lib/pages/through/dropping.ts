@@ -177,10 +177,17 @@ export function newBoxSaid(
  * Has a box that is there, and is not the one that is taken, contain an
  * element: one that was drawn on its page says so of itself; one of the
  * design, for all pages that are made as this one, where the document says
- * it. Whoever calls it makes the step of undo.
+ * it, with what else is said of it for that. Whoever calls it makes the step of undo.
  */
-export function giveToBox(project: Project, at: string, map: PageMap, box: MapBox, id: string) {
-  const said: BoxSaid = { carries: { element: id } };
+export function giveToBox(
+  project: Project,
+  at: string,
+  map: PageMap,
+  box: MapBox,
+  id: string,
+  more: BoxSaid = {},
+) {
+  const said: BoxSaid = { carries: { element: id }, ...more };
   const drawn = drawnOf(project, box);
   if (drawn) {
     sayOfDrawn(project, at, drawn, said, map);

@@ -8,6 +8,7 @@ import { newForBox } from '$lib/document/boxes';
 import { writeBody } from '$lib/project/model/blocks';
 import type { Project } from '$lib/project/model/project.svelte';
 import { paragraph } from '$lib/project/model/text';
+import { sameOnMany } from '../boxes/same';
 import { giveToBox } from '../through/dropping';
 
 /**
@@ -15,7 +16,7 @@ import { giveToBox } from '../through/dropping';
  * none, where something else is to be put there:
  * they are put in the element that it contains, or where the text of the document
  * runs in the document itself. Where it contains nothing an element is made of them, where new
- * texts go (`document/boxes.ts`), which it contains from then on. Gives the element; nothing where
+ * texts go (`document/boxes.ts`), which it contains from then on, the same on each page where it is on many. Gives the element; nothing where
  * there is a text already.
  */
 export function writtenInBox(
@@ -37,7 +38,15 @@ export function writtenInBox(
     return there;
   }
   const element = newForBox(project, at, { blocks });
-  giveToBox(project, at, map, box, element);
+  // A first letter has room in any box: where that is on many pages it is the same on each.
+  giveToBox(
+    project,
+    at,
+    map,
+    box,
+    element,
+    map.own ? {} : sameOnMany(project, at, box, map.design),
+  );
   return element;
 }
 

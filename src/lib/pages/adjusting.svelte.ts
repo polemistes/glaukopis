@@ -117,6 +117,7 @@ import { comesAgain, holdOnAll } from './boxes/again';
 import { canFollow, followText, laidByHand, pageToDrawOn, stayOnPage } from './boxes/following';
 import { isOnly } from './boxes/here';
 import { boxSaidIn, inEveryDesign, settingsSaid } from './boxes/in-design';
+import { goesOnWhereFull, sameFromOne, sameOnMany } from './boxes/same';
 import { stayingOnFirst, takenOut } from './boxes/staying';
 import {
   aloneFromHereOn,
@@ -705,10 +706,11 @@ export class Adjusting {
     const { path } = box;
     const was = aloneOf(project, at, map, box);
     if (was && !to.alone && to.at !== 'here' && to.at !== 'through') {
+      const said = (of: BoxSaid) => sameFromOne(withSame(project, of), this.canBeSame);
       const same: Carried =
         'drawn' in was
-          ? { drawn: { ...was.drawn, said: { ...withSame(project, was.drawn.said) } } }
-          : { ...was, said: withSame(project, was.said) };
+          ? { drawn: { ...was.drawn, said: { ...said(was.drawn.said) } } }
+          : { ...was, said: said(was.said) };
       const there = pathFor(path, to.at === 'within' ? map.design : to.of);
       // On those that follow it is on the pages that are there. Else, where its page comes again for another already, it
       // does for this too.
@@ -945,10 +947,22 @@ export class Adjusting {
     const others = await takenOut(this.#project, this.#at, this.#pages, element, name);
     // Another thing may be taken since it was asked for.
     if (!now || !name || !this.#now || !same(this.#now.way, now.way)) return;
-    this.change(() => {
-      others();
-      this.sayOfBox({ carries: { element } });
-    });
+    const give = (more: BoxSaid) =>
+      this.change(() => {
+        others();
+        this.sayOfBox({ carries: { element }, ...more });
+      });
+    const begins = this.#sameOnMany();
+    give(begins);
+    if (begins.same) await goesOnWhereFull(this.#project, this.#pages, name, () => give({}));
+  }
+
+  /** What the box that is taken says with a text that it is given, at the place that is shown (`boxes/same.ts`). */
+  #sameOnMany(): BoxSaid {
+    const [now, place] = [this.#now, this.place];
+    const box = now?.there?.box;
+    if (!box || !place || place.alone || place.at === 'here' || place.at === 'through') return {};
+    return sameOnMany(this.#project, this.#at, box, place.of ?? now?.map?.design);
   }
 
   /**
@@ -960,9 +974,11 @@ export class Adjusting {
     const box = this.#now?.there?.box;
     if (!box || fromWay(this.#now!.way) !== 'box') return null;
     let made: string | null = null;
+    // What is new has room in any box, as far as it has come.
+    const same = this.#sameOnMany();
     this.change(() => {
       made = newForBox(this.#project, this.#at, of);
-      this.sayOfBox({ ...more, carries: { element: made } });
+      this.sayOfBox({ ...same, ...more, carries: { element: made } });
     });
     return made;
   }

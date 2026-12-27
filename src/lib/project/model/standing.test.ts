@@ -177,6 +177,22 @@ describe('the designs whose boxes show something', () => {
     expect(at(p, talk)).toBe('out');
   });
 
+  it('hold a box for many pages where one of them comes again, or several have it', () => {
+    const { p, lead } = paper();
+    const pages = {
+      text: { boxes: { one: box(lead) } },
+      more: { boxes: { one: null, two: { carries: 'nothing' } } },
+    };
+    p.setDocument(PROJECT, { template: 'own' });
+    p.holdType(PROJECT, type({ pages, uses: { all: { page: 'text', then: ['more'] } } }), true);
+    const many = (design: string, name: string) => p.isOfMany(PROJECT, design, name);
+    // As on a poster, whose first page is the only one that has it.
+    expect([many('text', 'one'), many('more', 'two')]).toEqual([false, true]);
+    p.sayDesign(PROJECT, { 'uses/all/then': ['text', 'more'] });
+    p.sayDesign(PROJECT, { 'pages/own-1': { own: true, based: 'text' }, 'uses/all/page': 'own-1' });
+    expect([many('text', 'one'), many('own-1', 'one')]).toEqual([true, false]);
+  });
+
   it('are those of the pages laid by hand too, at either side of the spine', () => {
     const { p, lead, talk } = paper();
     p.sayDesign(PROJECT, {
