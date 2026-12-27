@@ -12,8 +12,8 @@
 //! ```
 //!
 //! The copy is written and never read back, but by opening an Org file as a
-//! new project. Pictures are linked to the library where the file system
-//! allows it, so that they take no room twice, and copied where it does not.
+//! new project. Pictures are copied and not linked to the library: what the
+//! writer does with a file here must not be done to the library's.
 
 use std::collections::HashSet;
 use std::fs;
@@ -63,10 +63,7 @@ pub fn write(dir: &Path, readable: &Readable<'_>, images: &impl Images, library:
         if to.is_file() {
             continue;
         }
-        fs::create_dir_all(&pictures).context(|| tr!("io-creating", path = &pictures))?;
-        if fs::hard_link(&from, &to).is_err() {
-            fs::copy(&from, &to).context(|| tr!("io-writing", path = &to))?;
-        }
+        write_atomic(&to, &fs::read(&from).context(|| tr!("io-reading", path = &from))?)?;
     }
     // Pictures the project no longer shows go; nothing else in the folder is touched.
     if let Ok(entries) = fs::read_dir(&pictures) {
@@ -176,6 +173,10 @@ mod tests {
         assert!(fs::read_to_string(dir.join(BIB)).unwrap().contains("@book{nagy1979,"));
         let name = format!("{}.png", picture.hash);
         assert!(dir.join(PICTURES).join(&name).is_file());
+
+        // The picture in the folder is the writer's to draw on: the library's stays as it is.
+        fs::write(dir.join(PICTURES).join(&name), b"drawn on").unwrap();
+        assert_eq!(fs::read(store.image(&picture.hash).unwrap().1).unwrap(), png);
 
         // A picture no longer shown goes, and what is not a picture of ours stays.
         fs::write(dir.join(PICTURES).join("notes.txt"), "mine").unwrap();

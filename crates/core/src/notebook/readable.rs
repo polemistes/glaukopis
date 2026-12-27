@@ -9,9 +9,9 @@
 //! ```
 //!
 //! The interface writes the Org form; the core puts the three together.
-//! The copy is written and never read back. Pictures and files are linked
-//! to the store where the file system allows it, so that they take no room
-//! twice, and copied where it does not.
+//! The copy is written and never read back. Pictures and files are copied and
+//! not linked to the store: what the writer does with a file here must not
+//! be done to the store's.
 
 use std::collections::HashSet;
 use std::fs;
@@ -50,18 +50,13 @@ fn safe_name(name: &str) -> Option<&str> {
     plain.then_some(name)
 }
 
-/// Puts a file of the store into the copy under a name: linked, or copied
-/// where it cannot be linked. What is there already under the name is left.
+/// Copies a file of the store under a name. What is there already under the name is left.
 fn put(from: &Path, folder: &Path, name: &str) -> Result<()> {
     let to = folder.join(name);
     if to.is_file() {
         return Ok(());
     }
-    fs::create_dir_all(folder).context(|| tr!("io-creating", path = folder))?;
-    if fs::hard_link(from, &to).is_err() {
-        fs::copy(from, &to).context(|| tr!("io-writing", path = &to))?;
-    }
-    Ok(())
+    write_atomic(&to, &fs::read(from).context(|| tr!("io-reading", path = from))?)
 }
 
 /// Takes out of a folder of the copy what the notebook no longer has there.
