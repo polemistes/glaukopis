@@ -35,6 +35,7 @@ use crate::tr;
 use crate::written::times::now;
 
 pub mod history;
+pub mod whole;
 use history::{Record, append_record, now_ms, read_records};
 
 const INFO: &str = "project.json";
@@ -72,7 +73,7 @@ static HELD_LOCK: Mutex<()> = Mutex::new(());
 /// What `list` read of each project when it last went through a folder of
 /// projects, by the folder (`projects/` of a data folder) and the name of
 /// each project's folder in it: how its `project.json` lay then (how much it
-/// held and when it was written, as `sync::whole::lying` has it), and what
+/// held and when it was written, as `whole::lying` has it), and what
 /// it said. A project whose file lies as it did is not read and understood
 /// again: the list of a writer's thousands of documents is asked for by
 /// every window whenever any of them is saved, and several times by each
@@ -1411,7 +1412,7 @@ mod tests {
         let (_tmp, p) = projects();
         let id = p.create("Still").unwrap().id;
         let file = p.dir(&id).unwrap().join(INFO);
-        let lay = || crate::sync::whole::lying(&file);
+        let lay = || whole::lying(&file);
         let before = lay();
         std::thread::sleep(std::time::Duration::from_millis(20));
         p.update_info(&id, |info| info.words = 0).unwrap();

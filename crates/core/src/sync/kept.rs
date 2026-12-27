@@ -45,7 +45,7 @@ use crate::fsutil::write_atomic;
 use crate::paths::DataDir;
 use crate::tr;
 
-use super::whole::Lies;
+use crate::projects::whole::Lies;
 
 const JOINED: &str = "sync.json";
 const TOKEN: &str = "sync.key";

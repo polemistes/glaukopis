@@ -103,6 +103,7 @@ use crate::notebook::inbox::Inbox;
 use crate::notebook::into_document::{self, Zone};
 use crate::paths::DataDir;
 use crate::projects::history::{Record, now_ms};
+use crate::projects::whole::{self, Lies};
 use crate::projects::{ProjectInfo, Projects, keep_whole};
 use crate::surfaces::Surfaces;
 use crate::tr;
@@ -124,7 +125,6 @@ use super::remote::{self, Answer, Home, Listing, NewCode, Told};
 use super::settings::Settings;
 use super::shelves::{Folder, InterfaceWords, SpellingWords};
 use super::surfaces::{self, SurfacesShown};
-use super::whole::{self, Lies};
 use super::wrote;
 use super::{FORM, hex, unhex};
 

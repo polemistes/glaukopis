@@ -16,6 +16,8 @@ projects/.trash/             those deleted
   Inbox always among them (`INBOX`); what is known of how a project is shared.
 - `history.rs`: the records that `updates.log` and `changes.log` are made of (`Record`), and the
   full history: read, made smaller, cut, put in an archive.
+- `whole.rs`: a document from its bytes, with none made of it: what it holds, whether it holds what another
+  does, and the moment it is at.
 
 ## What others use
 

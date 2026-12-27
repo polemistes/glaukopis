@@ -6,7 +6,7 @@ computer to be the same as the home, one request at a time.
 | File | What it does |
 | --- | --- |
 | `engine.rs` | **The thread and its rounds**: what is done in which order, and what is said of it (`Status`) |
-| `whole.rs`, `wrote.rs` | A document as bytes: what it has that the server lacks; whether the writer wrote in it |
+| `wrote.rs` | Whether the writer wrote in a project |
 | `home.rs`, `mirror.rs` | The home document, maps of strings for what is no document; how a store and its map become the same |
 | `arrangement.rs`, `facts.rs`, `surfaces.rs`, `settings.rs`, `shelves.rs`, `library.rs` | The stores, one file each: folders, what the list shows, surfaces, settings, own styles and words, the library |
 | `files.rs` | The files of the library, which follow their records |

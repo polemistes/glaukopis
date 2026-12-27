@@ -500,13 +500,13 @@ pub(crate) mod tests {
         assert_eq!(a.kept.base("shelf").unwrap(), Some(BTreeMap::new()));
         a.shelf.put("theme", "dark");
         a.meet(&server);
-        let lay = crate::sync::whole::lying(&file);
+        let lay = crate::projects::whole::lying(&file);
         std::thread::sleep(std::time::Duration::from_millis(20));
         a.meet(&server);
-        assert_eq!(crate::sync::whole::lying(&file), lay, "not written again");
+        assert_eq!(crate::projects::whole::lying(&file), lay, "not written again");
         a.shelf.put("theme", "light");
         a.meet(&server);
-        assert_ne!(crate::sync::whole::lying(&file), lay, "written when it is another");
+        assert_ne!(crate::projects::whole::lying(&file), lay, "written when it is another");
         assert_eq!(a.kept.base("shelf").unwrap().unwrap()["theme"], "light");
     }
 
