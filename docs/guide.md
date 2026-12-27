@@ -7069,6 +7069,7 @@ finds a command by its name, and does it.
 | **Ctrl+/** | All the keys, by where they hold; also the keyboard in the row at the top |
 | **Ctrl+K** | Commands: anything that has a key, and some that have none, found by its name |
 | **Ctrl+1**, **Ctrl+2**, **Ctrl+4** | The list at the left: the documents; the references; the files. What is marked there has the focus |
+| **F6**, **Shift+F6** | The next part of the window, the one before: the list at the left, the row at the top, the bar of a side, what the side shows, the document pane. What had the focus there has it again. In a text, a tool of the bar come to so acts on what is selected |
 | **Ctrl+,** | Settings, in a window over what is open; closing it leaves you where you were. In the text, where you write, it is *Subscript* |
 | **Ctrl+D** | Diagram or text |
 | **Ctrl+T** | The pages, or the text again |

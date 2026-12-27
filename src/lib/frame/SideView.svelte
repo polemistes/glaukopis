@@ -326,6 +326,7 @@
   <!-- the bar -->
   <div
     class="pane-bar"
+    data-window-part
     use:dropTarget={{
       accepts: (d) => d.kind === 'files' && (d.data as string[]).some(mapOfIt),
       ondrop: (e) => documentsIn((e.payload.data as string[]).filter(mapOfIt)),
@@ -390,7 +391,7 @@
           onreset={() => (open.outlineWidth = 240)}
         />
       {/if}
-      <div class="view">
+      <div class="view" data-window-part="view">
         <!-- The pages are of the document, whatever element of it is in view. -->
         {#key spec.mode === 'pages' ? `pages:${documentAt}` : `${at}:${spec.mode}`}
           {#if looking}

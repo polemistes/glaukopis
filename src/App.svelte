@@ -21,7 +21,7 @@
   import { madeAfterTheFirst, placeWindow, windowPlace, windowSays } from '$lib/state/window-place';
   import { watchDrawn } from '$lib/shell/as-drawn';
   import { askIfToldHere } from '$lib/state/new-version.svelte';
-  import { keysUi, shortcuts } from '$lib/shell/keys.svelte';
+  import { behindDialog, keysUi, shortcuts } from '$lib/shell/keys.svelte';
   import KeySheet from '$lib/frame/KeySheet.svelte';
   import Palette from '$lib/frame/Palette.svelte';
   import { settings } from '$lib/state/settings.svelte';
@@ -43,6 +43,7 @@
   import { smallerItems } from '$lib/files/tools/smaller.svelte';
   import { pagesItems } from '$lib/notebook/pdf-pages.svelte';
   import { openContextMenu } from '$lib/ui/menu.svelte';
+  import { followParts, toPart } from '$lib/ui/window-parts';
   import ReadingLine from '$lib/pictures/ReadingLine.svelte';
   import SplitPagesView from '$lib/pictures/SplitPagesView.svelte';
   import { splitPages } from '$lib/pictures/split-pages.svelte';
@@ -443,6 +444,9 @@
     helpUi.hide();
     go();
   };
+  onMount(followParts);
+  /** Whether what the window shows has the keys, and not something that is open over it. */
+  const overNothing = () => !behindDialog() && !document.querySelector('.menu, .popover');
   onMount(() =>
     shortcuts.bind({
       // The three lists of the pane at the left: nothing else of the window is changed.
@@ -456,6 +460,8 @@
       'search-everything': toTheList(toSearch),
       'new-window': () => void newWindow().catch((error) => console.error('No new window', error)),
       palette: () => keysUi.togglePalette(),
+      'next-part': { run: () => toPart(1), when: overNothing },
+      'previous-part': { run: () => toPart(-1), when: overNothing },
       sheet: () => keysUi.toggleSheet(),
     }),
   );

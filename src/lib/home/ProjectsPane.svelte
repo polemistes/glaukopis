@@ -111,6 +111,7 @@
 <aside
   class="projects-pane"
   data-projects-pane
+  data-window-part
   aria-label={t('home-lists')}
   style:width="{width}px"
   bind:this={pane}

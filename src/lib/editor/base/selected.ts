@@ -46,10 +46,22 @@ export function tellSelected(
   };
 }
 
-/** The editor has lost the cursor: nothing of it is selected a moment later, if it has not got it back. A tool takes it for a moment when it is used. */
-export function letGoSelected(view: EditorView) {
+/**
+ * The editor has lost the cursor: nothing of it is selected a moment later, if it has not got it back. A tool
+ * takes it for a moment when it is used. Where the keys have come to the bar with the tools, they act on what is
+ * selected still, for as long as the focus is there or in a menu that was opened from it.
+ */
+export function letGoSelected(view: EditorView, fromTools = false) {
   if (editorUi.selection?.view !== view) return;
   setTimeout(() => {
-    if (!view.hasFocus() && editorUi.selection?.view === view) editorUi.selection = null;
+    if (view.hasFocus() || editorUi.selection?.view !== view) return;
+    const at = document.activeElement;
+    const atTools =
+      !!at?.closest('[data-bar], [data-writing-tools]') && at.matches(':focus-visible');
+    if (at && (atTools || (fromTools && at.closest('.menu')))) {
+      at.addEventListener('focusout', () => letGoSelected(view, true), { once: true });
+      return;
+    }
+    editorUi.selection = null;
   }, 150);
 }

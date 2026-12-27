@@ -1163,7 +1163,7 @@
 
 <div class="project">
   <!-- the top row: the start of the row while the list of projects is hidden; over each side a cell with its path and its ×, as wide as the side, with Split view before the × of one side or on the join of two; the end of the row at the right end. -->
-  <div class="top" data-top bind:this={topEl}>
+  <div class="top" data-top data-window-part bind:this={topEl}>
     {#if !listPane.shown}
       <div class="start" bind:offsetWidth={startWidth}><RowStart /></div>
     {/if}
@@ -1312,6 +1312,7 @@
             class="surface-side"
             data-side-key={spec.key}
             data-surface-side={spec.surface}
+            data-window-part="view"
             style:flex-grow={grow}
             onpointerdowncapture={() => sides.focus(spec.key)}
             onfocusin={() => sides.focus(spec.key)}
@@ -1362,6 +1363,7 @@
       <div
         class="side"
         data-document-pane
+        data-window-part
         bind:this={referencesEl}
         style:width={panes.documentWidth ? `${panes.documentWidth}px` : undefined}
       >

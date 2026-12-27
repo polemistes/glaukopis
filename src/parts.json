@@ -518,12 +518,15 @@
       "pan-zoom.svelte.ts",
       "panel.ts",
       "pieces.ts",
+      "reached.ts",
+      "rows.ts",
       "selecting.ts",
       "settings/Settings.svelte",
       "settings/rows.ts",
       "toast.svelte.ts",
       "tooltip.ts",
       "tree-menu.ts",
+      "window-parts.ts",
       "zoom.ts"
     ],
     "shell": [

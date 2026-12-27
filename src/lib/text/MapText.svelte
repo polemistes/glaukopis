@@ -407,8 +407,9 @@
    */
   function still(change: () => void) {
     // Or what is about to be, whose editor has not taken the cursor yet.
-    const at = scroller?.contains(document.activeElement)
-      ? document.activeElement
+    const written = document.activeElement?.closest('.ProseMirror');
+    const at = scroller?.contains(written ?? null)
+      ? written
       : scroller?.querySelector(`[data-section="${current}"]`);
     const was = at?.getBoundingClientRect().top ?? 0;
     change();
@@ -508,7 +509,7 @@
       at?.closest<HTMLElement>('[data-part]')?.dataset.part === 'title' &&
       at.closest<HTMLElement>('[data-section]')?.dataset.section === id;
     if (current && !inName && (current === id || folding.under(tree, id).includes(current))) {
-      if (at && scroller?.contains(at)) at.blur();
+      if (at && scroller?.contains(at)) scroller.focus({ preventScroll: true });
       current = id;
     }
     tick().then(() =>
@@ -786,7 +787,8 @@
           closeSearch(false);
           return true;
         }
-        (view.dom as HTMLElement).blur();
+        // The text as a whole then has it: it is scrolled by the keys, and Enter goes in again.
+        scroller?.focus({ preventScroll: true });
         return true;
     }
     return false;
@@ -794,6 +796,10 @@
 
   function onkeydown(event: KeyboardEvent) {
     const mod = event.ctrlKey || event.metaKey;
+    if (event.key === 'Enter' && event.target === scroller && !mod && !event.altKey) {
+      event.preventDefault();
+      return enter();
+    }
     // Ctrl+F searches the text and Ctrl+H replaces; F3 goes on to the next that is found.
     const letter = keyOf(event);
     const plain = mod && !event.altKey && !event.shiftKey;
@@ -1000,6 +1006,12 @@
 
   onDestroy(() => void searching?.close(false));
 
+  // The keys are the text's as it is shown, as they are the diagram's and the pages', where nothing in the window has them.
+  onMount(() => {
+    if (focused && (!document.activeElement || document.activeElement === document.body))
+      scroller?.focus({ preventScroll: true });
+  });
+
   // The place in the text is kept as its width changes, as when the outline is closed.
   onMount(() => (scroller && column ? keepPlace(scroller, column) : undefined));
 
@@ -1111,6 +1123,27 @@
     if (!focused || !node?.empty || node.include) return;
     if (reveal && reveal !== root) return;
     void go(root, 'body', 'start');
+  }
+
+  /** The cursor into the text, come to by the keys: to where it was, in view still, or to the paragraph at the top of the view. */
+  function enter() {
+    const spot = spotInView();
+    const name = spot?.steps[0] === 'name';
+    void go(
+      spot?.element ?? tree.root,
+      name ? 'title' : 'body',
+      !spot || name ? 'start' : { block: blockNumber(spot) },
+    );
+  }
+
+  /** The text is come into from another part of the window: see `ui/window-parts`. */
+  function takesCursor(el: HTMLElement) {
+    const comeInto = (event: Event) => {
+      event.preventDefault();
+      enter();
+    };
+    el.addEventListener('comeinto', comeInto);
+    return () => el.removeEventListener('comeinto', comeInto);
   }
 
   /**
@@ -1670,6 +1703,9 @@
   <div
     bind:this={scroller}
     class="scroller"
+    tabindex="-1"
+    data-come-into
+    {@attach takesCursor}
     onscroll={() => {
       searching?.scrolled();
       // What is at the top is kept with the view, whether the outline is there or not.
@@ -1833,6 +1869,7 @@
     overflow-y: auto;
     overflow-x: hidden;
     scroll-padding: 80px 0;
+    outline: none;
   }
   .page {
     display: grid;

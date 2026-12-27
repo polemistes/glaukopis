@@ -73,6 +73,7 @@
 <div
   class="start"
   data-start
+  data-window-part="view"
   use:dropTarget={{
     accepts: (p) => p.kind === 'files' && (p.data as string[]).some(droppedAsProject),
     ondrop: (e) => void actions.fromDocument((e.payload.data as string[]).find(droppedAsProject)),

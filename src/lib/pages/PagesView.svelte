@@ -1721,6 +1721,7 @@
     {/if}
     <div
       class="beside"
+      data-window-part
       class:over={!beside_}
       style:width="{panelWidth}px"
       style:visibility={allPages.shown || choosing.shown ? 'hidden' : null}

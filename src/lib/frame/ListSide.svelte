@@ -22,6 +22,7 @@
   class="list-side"
   data-side-key={spec.key}
   data-list-side={spec.kind}
+  data-window-part="view"
   style:flex-grow={grow}
   class:focused={count > 1 && active}
   onpointerdowncapture={() => sides.focus(spec.key)}

@@ -112,6 +112,9 @@ const ENTRIES = [
   { id: 'search-everything', keys: 'Ctrl+Shift+F', place: 'everywhere', bound: true },
   { id: 'new-window', keys: 'Ctrl+Shift+N', place: 'everywhere', bound: true },
   { id: 'palette', keys: 'Ctrl+K', place: 'everywhere', bound: true },
+  // Out of a text, the diagram and the list, where Tab folds or sets in: as in every program with panes.
+  { id: 'next-part', keys: 'F6', place: 'everywhere', bound: true },
+  { id: 'previous-part', keys: 'Shift+F6', place: 'everywhere', bound: true },
   { id: 'sheet', keys: 'Ctrl+/', place: 'everywhere', bound: true },
 
   // In a project.

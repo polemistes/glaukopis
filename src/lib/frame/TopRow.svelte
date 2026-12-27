@@ -21,7 +21,7 @@
   let { start = true, children }: Props = $props();
 </script>
 
-<div class="top-row" class:without-start={!start} data-top-row>
+<div class="top-row" class:without-start={!start} data-top-row data-window-part>
   {#if start}<RowStart />{/if}
   <div class="between">{@render children?.()}</div>
   <RowEnd />

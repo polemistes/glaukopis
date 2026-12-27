@@ -335,6 +335,7 @@
   bind:this={pane}
   class="pane file-side"
   data-side-key={spec.key}
+  data-window-part="view"
   data-tabs-side={file}
   style:flex-grow={grow}
   class:focused={count > 1 && active}

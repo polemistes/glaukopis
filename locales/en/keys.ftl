@@ -30,6 +30,9 @@ keys-settings = Settings
 keys-help = Help
 keys-search-everything = Search through everything
 keys-palette = Commands
+# The parts of the window: the list at the left, the row at the top, the bar of a side, what it shows, the pane at the right.
+keys-next-part = The next part of the window
+keys-previous-part = The previous part of the window
 keys-sheet = Keyboard shortcuts
 keys-diagram-or-text = Diagram or text
 # The view of the document as printed pages, and from there its text.

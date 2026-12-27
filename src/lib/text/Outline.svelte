@@ -450,7 +450,12 @@
   }
 </script>
 
-<aside class="outline" aria-label={t('text-outline')} style:--outline-width="{width}px">
+<aside
+  class="outline"
+  aria-label={t('text-outline')}
+  data-window-part
+  style:--outline-width="{width}px"
+>
   <header>
     <h2>{t('text-outline')}</h2>
     <IconButton
