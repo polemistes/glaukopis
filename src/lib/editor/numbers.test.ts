@@ -1,5 +1,6 @@
 import { AllSelection, TextSelection } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';
+import { signOf } from '$lib/project/model/points';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   continueLine,
@@ -268,7 +269,17 @@ describe('what is said of a line', () => {
 
 describe('the numbers in the margin', () => {
   it('stand as the core tells of the plain design, and a step is as long, until the design has been told', () => {
-    expect(numbersLayoutOf(undefined)).toEqual(numbersLayoutOf(designShown));
+    const { kinds, ...layout } = numbersLayoutOf(designShown);
+    expect(numbersLayoutOf(undefined)).toEqual(layout);
+    // So with what stands before the points of lists.
+    for (const [sort, deep] of [0, 1, 2, 3].flatMap((n) => [
+      ['item', n] as const,
+      ['numbered', n] as const,
+    ])) {
+      const point = { kind: sort, sort, deep, n: 4 };
+      expect(signOf(point, kinds), `${sort} ${deep}`).toBe(signOf(point));
+      expect(kinds?.[sort].signs?.length).toBeGreaterThan(1);
+    }
     expect(designShown.verse).toMatchObject(LAYOUT_GAPS);
   });
 

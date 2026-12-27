@@ -93,13 +93,13 @@ describe('a text as HTML', () => {
       paragraph([t('anew')], 'item', { indent: 0, new: true }),
     ]);
     expect(html).toBe(
-      '<ul><li><p data-kind="item">one</p>' +
-        '<ol><li value="3"><p data-kind="numbered" data-indent="1" style="--indent: 1" data-number="3">' +
+      '<ul><li><p data-kind="item" data-sign="•">one</p>' +
+        '<ol><li value="3"><p data-kind="numbered" data-indent="1" style="--indent: 1" data-sign="3.">' +
         '<span class="linemark" data-number="3"></span>three</p></li></ol>' +
-        '</li><li><p data-kind="item">two</p></li></ul>' +
+        '</li><li><p data-kind="item" data-sign="•">two</p></li></ul>' +
         '<div class="pagebreak" data-what="column" data-label="Column break"></div>' +
-        '<ul><li><p data-kind="item">again</p></li></ul>' +
-        '<ul><li><p data-kind="item" data-new>anew</p></li></ul>',
+        '<ul><li><p data-kind="item" data-sign="•">again</p></li></ul>' +
+        '<ul><li><p data-kind="item" data-new data-sign="•">anew</p></li></ul>',
     );
   });
 
@@ -118,10 +118,10 @@ describe('a text as HTML', () => {
       paragraph([t('a point')], 'item'),
     ]);
     expect(html).toBe(
-      '<ul><li><p data-kind="todo">open</p></li>' +
-        '<li><p data-kind="todo" data-done>ticked</p>' +
-        '<ul><li><p data-kind="todo" data-indent="1" style="--indent: 1">within</p></li></ul></li>' +
-        '<li><p data-kind="item">a point</p></li></ul>',
+      '<ul><li><p data-kind="todo" data-box>open</p></li>' +
+        '<li><p data-kind="todo" data-done data-box>ticked</p>' +
+        '<ul><li><p data-kind="todo" data-indent="1" style="--indent: 1" data-box>within</p></li></ul></li>' +
+        '<li><p data-kind="item" data-sign="•">a point</p></li></ul>',
     );
   });
 
@@ -132,10 +132,10 @@ describe('a text as HTML', () => {
       paragraph([linemark({ number: '2' }), t('second')], 'numbered'),
       paragraph([t('third')], 'numbered'),
     ]);
-    expect(html.match(/data-number="\d+">(?:<span[^>]*><\/span>)?\w+/g)).toEqual([
-      'data-number="1">first',
-      'data-number="2"><span class="linemark" data-number="2"></span>second',
-      'data-number="3">third',
+    expect(html.match(/data-sign="\d+\.">(?:<span[^>]*><\/span>)?\w+/g)).toEqual([
+      'data-sign="1.">first',
+      'data-sign="2."><span class="linemark" data-number="2"></span>second',
+      'data-sign="3.">third',
     ]);
   });
 

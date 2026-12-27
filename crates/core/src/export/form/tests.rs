@@ -253,3 +253,20 @@ fn a_kind_is_what_the_design_says_of_it_and_words_only_what_is_other() {
     assert!(f.follows.contains(&Follows { style: "attribution".into(), after: "epigraph".into(), room: 0.0 }));
     assert!(f.texts.contains_key("dedication") && f.texts["dedication"].word == "Dedication");
 }
+
+#[test]
+fn a_text_is_told_what_stands_before_the_points_of_a_list_at_each_depth_also_of_ones_own_kind() {
+    let signs = |styles: Value, kind: &str| {
+        let design = laid_over(&of_type("plain"), &json!({"styles": styles}));
+        let kinds = json!([{"id": "own-1", "name": "Steps", "family": "paragraph", "basedOn": "numbered"}]);
+        let said: window::DesignSaid = serde_json::from_value(json!({"design": design, "kinds": kinds})).unwrap();
+        serde_json::to_value(&window::shown(said).kinds[kind].signs).unwrap()
+    };
+    let plain = json!([{"before": "", "form": "1", "after": "."}, {"before": "", "form": "a", "after": "."}, {"before": "", "form": "i", "after": "."}]);
+    assert_eq!(signs(json!({}), "item"), json!([{"before": "•"}, {"before": "–"}]));
+    assert_eq!(signs(json!({}), "numbered"), plain);
+    assert_eq!(signs(json!({}), "own-1"), plain);
+    let changed = json!({"item": {"sign": "‣"}, "own-1": {"sign": "(A)"}});
+    assert_eq!(signs(changed.clone(), "item"), json!([{"before": "‣"}, {"before": "–"}]));
+    assert_eq!(signs(changed, "own-1")[0], json!({"before": "(", "form": "A", "after": ")"}));
+}

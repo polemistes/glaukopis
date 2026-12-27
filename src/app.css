@@ -596,34 +596,40 @@ body.dragging * {
 .prose.static .run-line {
   display: none;
 }
-/* Lists: items with a bullet or a number before them, or a box to tick, a
-   deeper indent a list within the list. The number of a point is said on it,
-   by the editor (lib/editor/point-numbers.ts) or where the text is drawn
-   without one (figures/html.ts), as the document counts it. */
-.prose p[data-kind='item'],
-.prose p[data-kind='numbered'],
-.prose p[data-kind='todo'] {
+/* Lists: points with a sign or a number before them, or a box to tick, a
+   deeper indent a list within the list. What stands before a point is said on
+   it, by the editor (lib/editor/point-numbers.ts) or where the text is drawn
+   without one (figures/html.ts), as the pages have it for its kind, also for
+   one of the writer's own. One that is wider than the room it has reaches out
+   to the left, and never over the words. */
+.prose p[data-sign],
+.prose p[data-box] {
   position: relative;
 }
-.prose p[data-kind='item']::before,
-.prose p[data-kind='numbered']::before,
-.prose p[data-kind='todo']::before {
+.prose p[data-sign]::before,
+.prose p[data-box]::before {
   position: absolute;
-  left: calc(var(--indent, 0) * var(--step, 1.5em) - 1.1em);
   color: var(--ink-3);
+  text-indent: 0;
   user-select: none;
 }
-.prose p[data-kind='item']::before {
-  content: '•';
+.prose p[data-sign]::before {
+  content: attr(data-sign);
+  left: calc(var(--indent, 0) * var(--step, 1.5em) - 0.2em);
+  min-width: 0.9em;
+  transform: translateX(-100%);
+  white-space: pre;
+  font-variant-numeric: tabular-nums;
 }
-/* A point to tick: a box where a point has its dot, which a press in an
+/* A point to tick: a box where a point has its sign, which a press in an
    editor ticks (lib/editor/ticking.ts finds the press by where it fell, so
    the box keeps within the 1.1em before the words); ticked, a tick in it
    and the words a little fainter. */
-.prose p[data-kind='todo']::before {
+.prose p[data-box]::before {
   content: '';
   box-sizing: border-box;
   top: 0.42em;
+  left: calc(var(--indent, 0) * var(--step, 1.5em) - 1.1em);
   width: 0.78em;
   height: 0.78em;
   border: 1.5px solid var(--ink-3);
@@ -633,22 +639,17 @@ body.dragging * {
   font-weight: 700;
   line-height: 0.72em;
   text-align: center;
-  text-indent: 0;
 }
-.prose p[data-kind='todo'][data-done]::before {
+.prose p[data-box][data-done]::before {
   content: '✓';
   color: var(--paper);
   background: var(--ink-3);
 }
-.prose p[data-kind='todo'][data-done] {
+.prose p[data-box][data-done] {
   color: var(--ink-2);
 }
-.prose:not(.static) p[data-kind='todo']::before {
+.prose:not(.static) p[data-box]::before {
   cursor: pointer;
-}
-.prose p[data-kind='numbered'][data-number]::before {
-  content: attr(data-number) '.';
-  font-variant-numeric: tabular-nums;
 }
 /* Drawn without an editor, the points stand in lists of HTML, for other
    programs (figures/html.ts), each with its number written: the

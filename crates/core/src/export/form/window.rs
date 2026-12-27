@@ -18,7 +18,7 @@ use super::{Form, Hung, NearerSaid, Ruled};
 use crate::document::kinds::{self, OwnKind};
 use crate::document::{Document, NotePlace, Side, Stand};
 use crate::templates::Pages;
-use glaukopis_pages::{Caps, Design, InTexts, Look, MadeLine, Nearer, Said, TEXT, Written};
+use glaukopis_pages::{Caps, Design, InTexts, Look, MadeLine, Nearer, Said, Sign, TEXT, Written};
 
 /// A design as it is asked with: as the document holds it, the plain one
 /// where it holds none, and what is said otherwise, one laid on the other.
@@ -77,11 +77,50 @@ pub struct ShownKind {
     pub caps: Option<Caps>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub colour: Option<String>,
+    /// Of a kind that makes a list, what stands before its points, by how deep they stand: the last holds for those
+    /// that stand deeper too.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub signs: Vec<ShownSign>,
 }
+
+/// What stands before a point of a list: a sign; or a number as `form` writes one, by an example, and what is about it.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct ShownSign {
+    pub before: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub form: Option<char>,
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub after: String,
+}
+
+impl ShownSign {
+    /// Those of a kind, as far down as they are another.
+    fn of(design: &Design, id: &str, own: &[OwnKind]) -> Vec<Self> {
+        if kinds::facts(id, own).group != "list" {
+            return Vec::new();
+        }
+        let at = |depth: u32| {
+            let look = design.look(&design.paragraph(id, depth, own));
+            if !look.numbered {
+                return ShownSign { before: look.sign, form: None, after: String::new() };
+            }
+            let (before, form, after) = Sign::read(&look.sign, None).parts();
+            ShownSign { before, form, after }
+        };
+        let mut signs: Vec<Self> = (1..=DEEPEST).map(at).collect();
+        while signs.len() > 1 && signs[signs.len() - 1] == signs[signs.len() - 2] {
+            signs.pop();
+        }
+        signs
+    }
+}
+
+/// As deep as a paragraph can be set in, and the one that is not set in at all.
+const DEEPEST: u32 = 9;
 
 impl ShownKind {
     /// How a kind is set, against how the running text is.
-    fn of(look: &Look, text: &Look) -> Option<Self> {
+    fn of(look: &Look, text: &Look, signs: Vec<ShownSign>) -> Option<Self> {
         let bold = |look: &Look| look.weight >= 600;
         let other = |differs: bool| differs.then_some(());
         let shown = ShownKind {
@@ -89,6 +128,7 @@ impl ShownKind {
             bold: other(bold(look) != bold(text)).map(|()| bold(look)),
             caps: other(look.caps != text.caps).map(|()| look.caps),
             colour: other(!same_colour(&look.colour, &text.colour)).map(|()| look.colour.clone()),
+            signs,
         };
         (shown != ShownKind::default()).then_some(shown)
     }
@@ -103,7 +143,8 @@ fn same_colour(a: &str, b: &str) -> bool {
 fn kinds_shown(design: &Design, own: &[OwnKind]) -> BTreeMap<String, ShownKind> {
     let text = design.look(&design.paragraph(TEXT, 0, own));
     let ids = kinds::CATALOGUE.iter().map(|e| e.id).filter(|id| *id != TEXT).chain(own.iter().map(|k| k.id.as_str()));
-    ids.filter_map(|id| Some((id.to_owned(), ShownKind::of(&design.look(&design.of_kind(id, own)), &text)?))).collect()
+    let shown = |id: &str| ShownKind::of(&design.look(&design.of_kind(id, own)), &text, ShownSign::of(design, id, own));
+    ids.filter_map(|id| Some((id.to_owned(), shown(id)?))).collect()
 }
 
 /// The numbers of lines that a text counts, and the words beside them, where the text does not say otherwise.

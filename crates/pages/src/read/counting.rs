@@ -97,7 +97,7 @@ pub struct Written {
 }
 
 impl Sign {
-    pub(crate) fn read(example: &str, language: Option<&str>) -> Sign {
+    pub fn read(example: &str, language: Option<&str>) -> Sign {
         let chars: Vec<char> = example.chars().collect();
         let mut parts = Vec::new();
         let mut words = String::new();
@@ -131,6 +131,22 @@ impl Sign {
             parts.push(Part::Words(words));
         }
         Sign(parts)
+    }
+
+    /// What stands before its number, how that is written, by an example of it, and what stands after it; where it has
+    /// no number all of it stands before. For who writes the numbers of a list itself, which has one.
+    pub fn parts(&self) -> (String, Option<char>, String) {
+        let at = self.0.iter().position(|part| matches!(part, Part::Number(_)));
+        let words = |parts: &[Part]| {
+            parts
+                .iter()
+                .filter_map(|part| if let Part::Words(words) = part { Some(words.as_str()) } else { None })
+                .collect()
+        };
+        match at.map(|at| (at, &self.0[at])) {
+            Some((at, Part::Number(form))) => (words(&self.0[..at]), Some(*form), words(&self.0[at + 1..])),
+            _ => (words(&self.0), None, String::new()),
+        }
     }
 
     /// Words with those in them that are said by a name after `@`, in the language of the document.

@@ -243,6 +243,7 @@
         now.numbers.side !== was.numbers.side ||
         now.numbers.annotations !== was.numbers.annotations ||
         now.numbers.step !== was.numbers.step ||
+        now.numbers.kinds !== was.numbers.kinds ||
         now.kinds !== was.kinds ||
         now.language !== was.language;
       if (view && kind === 'body' && changed) redrawShape(view);

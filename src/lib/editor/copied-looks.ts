@@ -11,6 +11,7 @@
 
 import type { DesignShown } from '$lib/api/design';
 import { baseOf, type BasedKind } from '$lib/project/model/families';
+import { formOf } from '$lib/project/model/points';
 import { kindLook, quotesIn } from './base/kinds';
 
 /** What is asked of a document to show others what is copied of it. */
@@ -24,8 +25,6 @@ export interface Shown {
 
 /** How wide the text of a page is, in pixels: an image is as wide a part of it as it is of the text. */
 const TEXT = 605;
-/** The signs of the numbers of a list, by how deep it stands in others: as `project/model/points.ts` has them. */
-const FORMS = ['1', 'a', 'i'];
 /** An em space for each step that a line of verse is set in. */
 const STEP = '\u2003';
 
@@ -204,8 +203,10 @@ export function showToOthers(root: ParentNode & Node, { language, own, design, i
   each('ol', (el) => {
     let deep = 0;
     for (let at = el.parentElement; at; at = at.parentElement) if (at.tagName === 'OL') deep++;
+    const kind = el.querySelector(':scope > li > p')?.getAttribute('data-kind') || 'numbered';
+    const form = formOf({ kind, sort: 'numbered', deep }, design?.kinds);
     // Figures are what a list has of itself: said of one within another, LibreOffice gives that dots.
-    if (deep) el.setAttribute('type', FORMS[Math.min(deep, FORMS.length - 1)]);
+    if (form && form !== '1') el.setAttribute('type', form);
   });
   each('table', (el) => {
     showTable(el, design?.lines);

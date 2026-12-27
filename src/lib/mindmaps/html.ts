@@ -19,7 +19,7 @@ import type { CiteItem, CiteMode } from '$lib/api/text';
 import { bodySchema } from '$lib/project/model/schema';
 import { fieldName } from '$lib/figures/fields';
 import { blocksHtml } from '$lib/figures/html';
-import { pointNumbers } from '$lib/project/model/points';
+import { pointsIn, signOf } from '$lib/project/model/points';
 import { paragraph, readBody } from '$lib/project/model/text';
 import type { Block, Inline } from '$lib/api/text';
 import { tablesOfHtml } from '$lib/tables/commands';
@@ -201,7 +201,7 @@ export function notesPlain(blocks: Block[], cite: Cite, left: LeftOut): string {
   const parts: string[] = [];
   /** Goes through some blocks as they are spoken, with the same as they are written, whose marks give points their numbers. */
   const walk = (bs: Block[], written: Block[]) => {
-    const numbers = pointNumbers(written);
+    const points = pointsIn(written);
     for (const [n, b] of bs.entries()) {
       const was = written[n];
       switch (b.kind) {
@@ -210,7 +210,7 @@ export function notesPlain(blocks: Block[], cite: Cite, left: LeftOut): string {
           const indent = '  '.repeat(b.indent);
           if (b.name === 'item') parts.push(`${indent}• ${said}`);
           else if (b.name === 'todo') parts.push(`${indent}${b.done ? '☒' : '☐'} ${said}`);
-          else if (numbers[n]) parts.push(`${indent}${numbers[n]}. ${said}`);
+          else if (points[n]) parts.push(`${indent}${signOf(points[n])} ${said}`);
           else if (said) parts.push(said);
           break;
         }

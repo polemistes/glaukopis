@@ -1,13 +1,16 @@
 // What one meets as one writes. An undo and a redo go to the place of what was
 // undone, also where that is out of view or in another text: by the keys, by the
-// buttons and from a panel, in the text, on the pages and in the diagram.
+// buttons and from a panel, in the text, on the pages and in the diagram. Then
+// how what is written stands: a citation, a formula and an inline number in the
+// marks of the words about them, a caption in a preface, and the signs of lists,
+// in the text as on the pages.
 //
 //     node e2e/as-one-writes.mjs
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { App, sleep } from './harness.mjs';
-import { clickInto, drawn, until, wordAt } from './on-pages.mjs';
+import { App, root, sleep } from './harness.mjs';
+import { clickInto, drawn, letGo, remade, thingsOn, until, wordAt } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -25,6 +28,27 @@ mkdirSync(book);
 writeFileSync(
   join(book, 'project.org'),
   `#+TITLE: Nights\n\n* Nights\n:PROPERTIES:\n:ID: project\n:END:\n\n${['First', 'Second', 'Third', 'Fourth'].map((name, n) => chapter(n + 1, `The ${name.toLowerCase()} night`, `${name}words`)).join('\n')}`,
+);
+
+// A preface with an image, and a chapter with another, words in marks and lists.
+const signs = join(desk, 'signs');
+mkdirSync(join(signs, 'pictures'), { recursive: true });
+const image = 'a1'.repeat(32);
+copyFileSync(join(root, 'e2e/fixtures/photograph.jpg'), join(signs, 'pictures', `${image}.jpg`));
+writeFileSync(join(signs, 'references.bib'), '@book{roland, title = {The Song of Roland}, year = {1978}, publisher = {Penn State}}\n');
+const named = (id, is, title, body) => `** ${title}\n:PROPERTIES:\n:ID: ${id}\n:AS: ${is}\n:END:\n\n${body}\n`;
+writeFileSync(
+  join(signs, 'project.org'),
+  `#+TITLE: Signs\n#+LANGUAGE: en-GB\n#+BIBLIOGRAPHY: references.bib\n\n* Signs\n:PROPERTIES:\n:ID: project\n:STYLE: apa\n:END:\n:PARAGRAPH_KINDS:\n- Steps :: id=own-steps based-on=numbered order=a0\n:END:\n\n${[
+    named('before', 'preface', 'Preface', `Prefacewords.\n\n#+NAME: fig:one\n[[file:pictures/${image}.jpg]]`),
+    named(
+      'within',
+      'chapter',
+      'The signs',
+      `Plainwords [cite:@roland], $x + 1$ and {#3:16}.\n\n/Slantwords [cite:@roland], $x + 1$ and {#3:16}./\n\n*Boldwords [cite:@roland], $x + 1$ and {#3:16}.*\n\n_Underwords [cite:@roland], $x + 1$ and {#3:16}._ and +strokewords [cite:@roland], $x + 1$ and {#3:16}.+\n\n#+NAME: fig:two\n[[file:pictures/${image}.jpg]]\n\nLastwords.`,
+    ),
+    named('alone', 'chapter', 'An image alone', `#+NAME: fig:three\n[[file:pictures/${image}.jpg]]`),
+  ].join('\n')}`,
 );
 
 const app = await App.launch({ width: 1360, height: 860 });
@@ -121,6 +145,80 @@ try {
     JSON.stringify([before?.at, before?.stand?.page, after?.at, after?.stand?.page]),
   );
   await app.screenshot('as-one-writes-2-on-the-pages');
+
+  // ---- beside an image that is all a text has ----
+  await app.exec(`void window.__glaukopisOrg.open(arguments[0])`, signs);
+  await until('the second document opened', () => app.exec(`return [...document.querySelectorAll('.diagram .node')].some((n) => n.textContent.includes('An image alone'))`), 30000);
+  await sleep(1200);
+  await app.doubleClick(await node('An image alone'));
+  await app.waitFor('.box .text .prose');
+  await sleep(500);
+  await app.click('.box [data-insert]');
+  await app.clickText('.menu [role^="menuitem"]', 'Citation');
+  await app.waitFor('.picker input');
+  await app.keys('roland');
+  await sleep(600);
+  await app.press('Enter');
+  await app.waitFor('.editor .locator input', 4000);
+  await app.press('Enter');
+  await app.waitGone('.editor');
+  await sleep(300);
+  await app.keys(' says so.');
+  await sleep(400);
+  const beside = await app.exec(`return [...document.querySelectorAll('.box .text .prose > *')].map((e) => (e.querySelector('.citation') ? 'cited ' : '') + (e.matches('p') ? e.textContent : e.tagName.toLowerCase()))`);
+  check('a citation is put in after an image that is all a text has', beside.length === 2 && beside[0] === 'figure' && beside[1].startsWith('cited (') && beside[1].endsWith('says so.'), JSON.stringify(beside));
+  await app.screenshot('as-one-writes-3-beside-an-image');
+  await app.press('Escape');
+  await app.waitGone('.box');
+
+  // ---- how what is written stands ----
+  check('it is a textbook', await app.chooseWhat('Textbook'));
+  await app.view('text');
+  await into('within');
+  await app.keys(['Control', 'End']);
+  await app.press('Enter');
+  await app.exec(
+    `const data = new DataTransfer(); data.setData('text/html', arguments[0]);
+     document.activeElement.closest('.prose').dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));`,
+    '<p>Listwords.</p>' + ['item', 'numbered', 'own-steps', 'todo'].map((kind) => ['One', 'Two'].flatMap((word) => [0, 1, 2].map((deep) => `<p data-kind="${kind}" data-indent="${deep}">${kind} ${word} ${deep}</p>`)).join('') + '<p>Betweenwords.</p>').join(''),
+  );
+  await sleep(800);
+  /** The points of a kind in the text, each with what stands before it. */
+  const signsInText = (kind) => app.exec(`return [...document.querySelectorAll('.text-view p[data-kind="' + arguments[0] + '"]')].map((p) => p.dataset.sign ?? (p.hasAttribute('data-box') ? 'box' : '')).join(' ')`, kind);
+  const plain = [await signsInText('item'), await signsInText('numbered'), await signsInText('own-steps'), await signsInText('todo')];
+  check(
+    'the points of lists have the signs that the pages have, also those of a kind of one\'s own',
+    plain.join(' | ') === '• – – • – – | 1. a. i. 2. a. i. | 1. a. i. 2. a. i. | box box box box box box',
+    plain.join(' | '),
+  );
+  const looks = await app.exec(
+    `const at = (word) => [...document.querySelectorAll('.text-view .body p')].find((p) => p.textContent.startsWith(word));
+     const of = (word, what) => getComputedStyle(at(word).querySelector(what));
+     return { slant: ['.citation', '.refmark'].map((w) => of('Slantwords', w).fontStyle), bold: ['.citation', '.refmark', 'math'].map((w) => Number(of('Boldwords', w).fontWeight) >= 600), under: ['.citation', '.refmark', '.math'].map((w) => !!at('Underwords').querySelector('u ' + w)) };`,
+  );
+  check(
+    'a citation, an inline number and a formula are in the marks of the words about them',
+    looks.slant.every((one) => one === 'italic') && looks.bold.every(Boolean) && looks.under.every(Boolean),
+    JSON.stringify(looks),
+  );
+  await app.view('pages');
+  await drawn(app);
+  // An image in a preface and one in a chapter are given the caption that the type begins.
+  await letGo(app);
+  await remade(app, () => app.panel.do('captions'));
+  const begun = (await thingsOn(app)).filter((t) => /^caption/.test(t.style)).map((t) => t.words);
+  check('the caption in a preface has no number of a chapter, nor the stop after it', begun.join(' | ') === 'Figure 1. | Figure 1.1. | Figure 2.1.', begun.join(' | '));
+  await remade(app, () => app.exec(`window.__glaukopisPages.design(arguments[0])`, { 'styles/item': { sign: '‣' }, 'styles/own-steps': { sign: '(A)' } }));
+  await clickInto(app, await wordAt(app, 'Slantwords'));
+  await sleep(500);
+  await app.screenshot('as-one-writes-4-on-the-pages');
+  await app.view('text');
+  await sleep(800);
+  const changed = [await signsInText('item'), await signsInText('own-steps')];
+  check('and those that the design is given', changed.join(' | ') === '‣ – – ‣ – – | (A) (A) (A) (B) (A) (A)', changed.join(' | '));
+  await app.exec(`document.querySelector('.text-view p[data-kind="own-steps"]').scrollIntoView({ block: 'center' })`);
+  await sleep(500);
+  await app.screenshot('as-one-writes-5-in-the-text');
 
   const errors = await app.pageErrors();
   check('no errors in the window', errors.length === 0, errors.join(' ‖ '));

@@ -183,6 +183,7 @@
   const every = $derived(numbersLayoutOf(design).every);
   const side = $derived(numbersLayoutOf(design).side);
   const annotations = $derived(numbersLayoutOf(design).annotations);
+  const kinds = $derived(numbersLayoutOf(design).kinds);
   const html = $derived.by(() => {
     if (active) return '';
     // The text as the model read it when the element last changed: it
@@ -191,7 +192,7 @@
     // own say which of their paragraphs a numbering counts.
     const own = project.passageKinds;
     return body
-      ? blocksHtml(project.blocksOf(node.id), language, own, { every, side, annotations })
+      ? blocksHtml(project.blocksOf(node.id), language, own, { every, side, annotations, kinds })
       : '';
   });
   /** Whether the cursor is in its text. */

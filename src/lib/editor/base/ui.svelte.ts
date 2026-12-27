@@ -13,6 +13,7 @@ import type { Pointed } from '$lib/project/model/labels';
 import type { RefForm, CiteItem, CiteMode, Inline } from '$lib/api/text';
 import type { Cited } from '$lib/api/documents';
 import type { FigureOf } from '$lib/project/model/picture-width';
+import type { ShownKind } from '$lib/api/design';
 import type { Side } from '$lib/api/text';
 
 export interface PickRequest {
@@ -382,4 +383,6 @@ export interface NumbersLayout {
   side: Side;
   annotations: Side | null;
   step: number;
+  /** How each kind of paragraph is set, by its id: what stands before the points of a list is of its kind. */
+  kinds?: Readonly<Record<string, ShownKind>>;
 }

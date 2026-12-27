@@ -32,6 +32,7 @@ import {
 } from '$lib/project/model/lines';
 import type { Block, ParagraphBlock } from '$lib/api/text';
 import { bracketsKey } from './brackets';
+import { pointsKey } from './point-numbers';
 import { withinLines } from './base/changes';
 import { paragraphsIn } from './base/commands';
 import { amongOthers } from './base/kinds';
@@ -549,6 +550,7 @@ export function numbersLayoutOf(shown: DesignShown | undefined): NumbersLayout {
     side: verse?.side ?? LAYOUT_NUMBERS.side,
     annotations: verse?.annotations ?? null,
     step: shown?.step || LAYOUT_STEP,
+    kinds: shown?.kinds,
   };
 }
 
@@ -823,12 +825,16 @@ export function stretchNumbersPlugin(
 }
 
 /**
- * Has the numbers of lines and the brackets of runs drawn anew, as when the
+ * Has the numbers of lines, the signs of lists and the brackets of runs drawn anew, as when the
  * layout or the kinds of the writer's own, or the language of the
  * interface, have changed: they are not drawn anew on every keystroke.
  */
 export function redrawShape(view: { state: EditorState; dispatch: (tr: Transaction) => void }) {
   view.dispatch(
-    view.state.tr.setMeta(key, true).setMeta(bracketsKey, true).setMeta('addToHistory', false),
+    view.state.tr
+      .setMeta(key, true)
+      .setMeta(bracketsKey, true)
+      .setMeta(pointsKey, true)
+      .setMeta('addToHistory', false),
   );
 }

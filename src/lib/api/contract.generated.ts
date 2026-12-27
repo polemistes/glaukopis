@@ -1169,6 +1169,35 @@ export const designShown: design.DesignShown = {
     "headword": {
       "bold": true
     },
+    "item": {
+      "signs": [
+        {
+          "before": "•"
+        },
+        {
+          "before": "–"
+        }
+      ]
+    },
+    "numbered": {
+      "signs": [
+        {
+          "after": ".",
+          "before": "",
+          "form": "1"
+        },
+        {
+          "after": ".",
+          "before": "",
+          "form": "a"
+        },
+        {
+          "after": ".",
+          "before": "",
+          "form": "i"
+        }
+      ]
+    },
     "scene": {
       "bold": true,
       "caps": "upper"
@@ -1181,6 +1210,13 @@ export const designShown: design.DesignShown = {
     },
     "title": {
       "italic": true
+    },
+    "todo": {
+      "signs": [
+        {
+          "before": "☐"
+        }
+      ]
     },
     "transition": {
       "caps": "upper"

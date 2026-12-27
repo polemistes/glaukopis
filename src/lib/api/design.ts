@@ -28,6 +28,15 @@ export interface ShownKind {
   caps?: 'none' | 'small' | 'upper';
   /** `#rrggbb`, as the pages have it. */
   colour?: string;
+  /** Of a kind that makes a list, what stands before its points, by how deep they stand: the last holds for those deeper too. */
+  signs?: ShownSign[];
+}
+
+/** What stands before a point of a list: a sign; or a number as `form` writes one, by an example, and what is about it. */
+export interface ShownSign {
+  before: string;
+  form?: string;
+  after?: string;
 }
 
 /** How pictures stand, or tables, of which nothing is said. */

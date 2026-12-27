@@ -29,7 +29,17 @@ const design = {
   lines: { top: true, head: true, foot: true, rows: false, columns: false, sides: false },
   figures: { stand: 'center' },
   tables: { stand: 'left' },
-  kinds: { foreign: { italic: true }, quote: { italic: true }, attribution: { caps: 'small' } },
+  kinds: {
+    foreign: { italic: true },
+    quote: { italic: true },
+    attribution: { caps: 'small' },
+    numbered: {
+      signs: [
+        { before: '', form: '1', after: '.' },
+        { before: '(', form: 'A', after: ')' },
+      ],
+    },
+  },
 } as unknown as DesignShown;
 
 const seen = {
@@ -126,7 +136,7 @@ describe('what is copied, to another program', () => {
     expect(holder.innerHTML).not.toContain('--');
   });
 
-  it('has its paragraphs as they stand, and lists with the numbers of each depth', () => {
+  it('has its paragraphs as they stand, and lists with the numbers of each depth, as the design has them', () => {
     expect(lookOf('blockquote [data-look]')).toBe('font-style: italic;');
     expect(lookOf('p[data-kind="attribution"]')).toContain('text-align: right;');
     expect(lookOf('p[data-kind="attribution"] > [data-look]')).toBe('font-variant: small-caps;');
@@ -135,7 +145,7 @@ describe('what is copied, to another program', () => {
     expect(lookOf('p[data-kind="code"] > [data-look]')).toBe('font-family: monospace;');
     expect([...holder.querySelectorAll('ol')].map((ol) => ol.getAttribute('type'))).toEqual([
       null,
-      'a',
+      'A',
     ]);
     // A point to do has a box, and no bullet before that.
     const todo = [...holder.querySelectorAll('p[data-kind="todo"]')];

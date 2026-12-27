@@ -10,13 +10,13 @@ const p = (kind: string, words: string, indent = 0, number = '') =>
     bodySchema.text(words),
   ]);
 
-/** The number that is drawn before each point, by its words. */
+/** What is drawn before each point, by its words. */
 function drawn(plugin: ReturnType<typeof pointNumbers>, state: EditorState) {
   const all = plugin.getState(state)!.find();
   return Object.fromEntries(
     all.map((one) => [
       state.doc.textBetween(one.from, one.to),
-      (one as unknown as { type: { attrs: Record<string, string> } }).type.attrs['data-number'],
+      (one as unknown as { type: { attrs: Record<string, string> } }).type.attrs['data-sign'],
     ]),
   );
 }
@@ -38,17 +38,18 @@ describe('the points of a numbered list in an editor', () => {
       ]),
       plugins: [plugin],
     });
-    const numbers = { one: '1', 'within it': 'a', two: '2', 'after a break': '1' };
-    expect(drawn(plugin, state)).toEqual({ ...numbers, 'by hand': '7', 'and on': '8' });
+    const signs = { one: '1.', 'within it': 'a.', two: '2.', 'after a break': '1.' };
+    const all = { ...signs, 'with a dot': '–', 'by hand': '7.', 'and on': '8.' };
+    expect(drawn(plugin, state)).toEqual(all);
     // Written in, each keeps its own.
     state = state.apply(state.tr.insertText('x', 1));
-    expect(drawn(plugin, state)).toMatchObject({ xone: '1', two: '2', 'and on': '8' });
+    expect(drawn(plugin, state)).toMatchObject({ xone: '1.', two: '2.', 'and on': '8.' });
     // Set in, the next is a point of the list within the first.
     let at = 0;
     state.doc.forEach((node, offset) => {
       if (node.textContent === 'two') at = offset;
     });
     state = state.apply(state.tr.setNodeAttribute(at, 'indent', 1));
-    expect(drawn(plugin, state)).toMatchObject({ two: 'a', 'after a break': '1' });
+    expect(drawn(plugin, state)).toMatchObject({ two: 'a.', 'after a break': '1.' });
   });
 });

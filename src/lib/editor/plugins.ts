@@ -551,8 +551,8 @@ export function bodyPlugins(schema: Schema, hooks: EditorHooks): Plugin[] {
     continuesPlugin(own),
     // The numbers of the lines of a numbered stretch: see `numbers.ts`.
     stretchNumbersPlugin(own, () => hooks.numbers?.() ?? LAYOUT_NUMBERS),
-    // The numbers of the points of numbered lists: see `point-numbers.ts`.
-    pointNumbers(own),
+    // The signs and the numbers before the points of lists: see `point-numbers.ts`.
+    pointNumbers(own, () => hooks.numbers?.().kinds),
     // A press on the box of a point to tick: see `ticking.ts`.
     ticking(own),
     // The bracket of every run, with its name: see `brackets.ts`.

@@ -17,7 +17,8 @@ import { languageName, t } from '$lib/i18n';
 import { colourOf } from '$lib/util/colours';
 import { groupingOf, type BasedKind } from '$lib/project/model/families';
 import { linesOf, stretches, stretchNumbers, type Shown } from '$lib/project/model/lines';
-import { pointNumbers } from '$lib/project/model/points';
+import { pointsIn, signOf, type Point } from '$lib/project/model/points';
+import type { ShownKind } from '$lib/api/design';
 import type {
   Block,
   Inline,
@@ -245,11 +246,16 @@ const marginHtml = (mark: InlineLineMark | null): string =>
     ? `<span class="line-margin" data-words="${escape(mark.margin.trim())}"></span>`
     : '';
 
-/** What the document says of the numbers of lines where the text does not: every how many are shown, at which side, and at which the words in the margin; those across from the numbers where nothing is said. */
+/**
+ * What the document says of the numbers of lines where the text does not: every how many are shown, at which side, and
+ * at which the words in the margin; those across from the numbers where nothing is said. And how its kinds are set,
+ * among which is what stands before the points of a list.
+ */
 export interface LinesSaid {
   every: number;
   side: Side;
   annotations: Side | null;
+  kinds?: Readonly<Record<string, ShownKind>>;
 }
 
 const LINES: LinesSaid = { every: 5, side: 'left', annotations: null };
@@ -275,8 +281,8 @@ function paragraphHtml(
   shown: (Shown | null)[] | undefined,
   notes: Notes,
   said: LinesSaid,
-  /** Of a point of a numbered list, its number, which the style sheet puts before it. */
-  number: string | null = null,
+  /** Of a point of a list, what the style sheet puts before it. */
+  point: Point | null = null,
 ): string {
   const all = linesOf(p.content);
   const lines = all
@@ -289,10 +295,14 @@ function paragraphHtml(
     )
     .join(BREAK);
   const words = all.some((line) => !!line.mark?.margin?.trim());
-  const numbered = number === null ? '' : ` data-number="${number}"`;
+  const sign = !point
+    ? ''
+    : point.sort === 'todo'
+      ? ' data-box'
+      : ` data-sign="${escape(signOf(point, said.kinds))}"`;
   // Its last line has nothing in it, and is as high as any: an editor keeps a break there, and the style sheet a space here.
   const blank = all.at(-1)?.content.length ? '' : ' data-blank';
-  return `<p${paragraphAttrs(p)}${sidesAttrs(p, !!shown, words, said)}${numbered}${blank}>${lines}</p>`;
+  return `<p${paragraphAttrs(p)}${sidesAttrs(p, !!shown, words, said)}${sign}${blank}>${lines}</p>`;
 }
 
 /** What the lines of each numbered paragraph of a text show, by its index among the blocks. */
@@ -322,7 +332,7 @@ const listed = (b: Block | undefined, own: readonly BasedKind[]): b is Paragraph
  * depth is a list of its own. An item given a number keeps it.
  */
 function listHtml(
-  items: { item: ParagraphBlock; shown: (Shown | null)[] | undefined; number: string | null }[],
+  items: { item: ParagraphBlock; shown: (Shown | null)[] | undefined; point: Point | null }[],
   notes: Notes,
   said: LinesSaid,
 ): string {
@@ -330,15 +340,16 @@ function listHtml(
   const level = (depth: number): string => {
     let out = '';
     while (at < items.length && items[at].item.indent >= depth) {
-      const tag = items[at].item.name === 'numbered' ? 'ol' : 'ul';
+      const tagOf = (point: Point | null) => (point?.sort === 'numbered' ? 'ol' : 'ul');
+      const tag = tagOf(items[at].point);
       out += `<${tag}>`;
       while (at < items.length && items[at].item.indent >= depth) {
-        const { item, shown, number } = items[at];
-        if ((item.name === 'numbered' ? 'ol' : 'ul') !== tag && item.indent === depth) break;
+        const { item, shown, point } = items[at];
+        if (tagOf(point) !== tag && item.indent === depth) break;
         at++;
         const given = linesOf(item.content)[0]?.mark?.number ?? '';
         const value = /^\d+$/.test(given) ? ` value="${given}"` : '';
-        out += `<li${value}>${paragraphHtml(item, shown, notes, said, number)}`;
+        out += `<li${value}>${paragraphHtml(item, shown, notes, said, point)}`;
         // What is deeper stands within this item.
         if (at < items.length && items[at].item.indent > depth) out += level(depth + 1);
         out += '</li>';
@@ -352,7 +363,7 @@ function listHtml(
 
 function blocks(list: Block[], notes: Notes, own: readonly BasedKind[], said: LinesSaid): string {
   const numbers = numbersOf(list, own, said.every);
-  const points = pointNumbers(list, own);
+  const points = pointsIn(list, own);
   let out = '';
   for (let at = 0; at < list.length; at++) {
     const b = list[at];
@@ -360,11 +371,11 @@ function blocks(list: Block[], notes: Notes, own: readonly BasedKind[], said: Li
       case 'paragraph': {
         if (listed(b, own)) {
           // The items that stand together, until one begins a new run.
-          const items = [{ item: b, shown: numbers.get(at), number: points[at] }];
+          const items = [{ item: b, shown: numbers.get(at), point: points[at] }];
           while (listed(list[at + 1], own) && !(list[at + 1] as ParagraphBlock).new) {
             at++;
             const item = list[at] as ParagraphBlock;
-            items.push({ item, shown: numbers.get(at), number: points[at] });
+            items.push({ item, shown: numbers.get(at), point: points[at] });
           }
           out += listHtml(items, notes, said);
           break;

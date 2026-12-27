@@ -1197,7 +1197,9 @@ bold, its indents, the room before and after it, and all the rest. What you do
 not say there is as the kind it is based on has it — one based on a line of
 verse is a stanza of verse, and its lines are indented one by one. Every file
 made of the document sets it so, and the text shows of it whether it is
-italic, bold, in capitals or in a colour, as the pages set it.
+italic, bold, in capitals or in a colour, as the pages set it, and of a list
+what stands before its points at each depth: the sign, or how the number is written, *(a)* or *IV.*. So it is with
+a list of a kind of your own.
 
 **Look**, under **More…** in the menu of paragraph kinds and in the menu of
 words kinds, opens the same for any kind, of Glaukopis or your own: the look of
