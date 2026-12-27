@@ -119,9 +119,9 @@ try {
   await app.rightClick(await app.findByText('.diagram .node', 'Priam'));
   await app.waitFor('.menu');
   await sleep(150);
-  await app.clickText('.menu [role="menuitem"]', 'Label');
+  await app.clickText('.menu [role^="menuitem"]', 'Label');
   await sleep(200);
-  await app.clickText('.menu [role="menuitem"]', 'Character');
+  await app.clickText('.menu [role^="menuitem"]', 'Character');
   await sleep(300);
   await app.click(await app.findByText('.diagram .node', 'Troy'));
   await sleep(300);
