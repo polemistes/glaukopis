@@ -354,6 +354,15 @@ library-map-into = Into the document
 library-map-new-project = A new document, named after it
 library-map-what-library = The collections become elements, nested as they are, and every reference an element under its collection, whose text is a citation of it. References in no collection stand at the top.
 library-map-what-collection = The collections within it become elements, nested as they are, and every reference an element under its collection, whose text is a citation of it.
+# What the map is made of, under the number of them.
+library-map-collections = { $count ->
+    [one] Collection
+   *[other] Collections
+}
+library-map-references = { $count ->
+    [one] Reference
+   *[other] References
+}
 library-map-nothing = There are no references to put on the map.
 library-map-make = Make the map
 library-map-making = Making the map…

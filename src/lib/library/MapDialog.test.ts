@@ -68,7 +68,14 @@ describe('the dialog that makes a map of the library', () => {
     flushSync();
     const laid = vi.mocked(planMap).mock.calls.length;
     expect(laid).toBeGreaterThan(0);
-    expect(target.querySelector('[data-fact="references"] dd')?.textContent).toBe('50');
+    // Each number stands once, over what it is of.
+    const facts = [...target.querySelectorAll('[data-fact]')].map((fact) =>
+      fact.textContent!.trim().split(/\s+/),
+    );
+    expect(facts).toEqual([
+      ['1', 'Collection'],
+      ['50', 'References'],
+    ]);
 
     const field = target.querySelector<HTMLInputElement>('input')!;
     for (const name of ['T', 'Th', 'The', 'The l', 'The library']) {

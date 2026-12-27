@@ -114,11 +114,11 @@
   <dl class="facts">
     <div data-fact="collections">
       <dd>{n(plan.collections)}</dd>
-      <dt>{t('library-collection-count', { count: plan.collections })}</dt>
+      <dt>{t('library-map-collections', { count: plan.collections })}</dt>
     </div>
     <div data-fact="references">
       <dd>{n(plan.references)}</dd>
-      <dt>{t('library-count', { count: plan.references })}</dt>
+      <dt>{t('library-map-references', { count: plan.references })}</dt>
     </div>
   </dl>
   {#if !plan.references}
