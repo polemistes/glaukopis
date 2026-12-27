@@ -85,10 +85,13 @@
     font-size: var(--text-xs);
   }
   .name {
+    min-width: 0;
+    overflow-wrap: anywhere;
     font-weight: 600;
     color: var(--ink);
   }
   .when {
+    flex: none;
     color: var(--ink-4);
   }
 </style>
