@@ -35,7 +35,7 @@ const runs = (box: MapBox) => box.carries === 'text' || box.carries === 'element
  * How text goes about a box, as it says and as the boxes lie on its page: the
  * text of a box that it reaches is printed over it where that is in front of
  * it; and where it is in front itself, that goes round it, or is hidden by it
- * where it says no `away`.
+ * where it says no `away`. One that reaches no text is as it would be to those of its page.
  */
 export function goingOfBox(
   look: Readonly<Record<string, unknown>>,
@@ -47,10 +47,13 @@ export function goingOfBox(
   const me = map.boxes[at];
   if (!me) return pushes ? goingOfPicture(look) : 'over';
   // The map has what is in front last.
-  const reached = map.boxes.filter((box, n) => n !== at && runs(box) && overlap(box, me));
+  const texts = map.boxes.filter((box, n) => n !== at && runs(box));
+  const reached = texts.filter((box) => overlap(box, me));
   const behind = reached.filter((box) => map.boxes.indexOf(box) < at);
   if (pushes && (behind.length || !reached.length)) return goingOfPicture(look);
-  return reached.length && behind.length === reached.length ? 'under' : 'over';
+  // Where it reaches none, by what it would be to any that it is moved to.
+  const those = reached.length ? reached : texts;
+  return those.length && those.every((box) => map.boxes.indexOf(box) < at) ? 'under' : 'over';
 }
 
 /** Whether what is drawn about a thing is cut to its own shape, which a square is not: a picture, or a box of another shape. */

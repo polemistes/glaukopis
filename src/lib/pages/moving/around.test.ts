@@ -29,10 +29,13 @@ describe('how text goes about a picture or a box', () => {
     const mine = box('b1', 'figure', 0, 0);
     expect(goingOfBox({ away: null }, { boxes: [mine, text] }, 'b1')).toBe('over');
     expect(goingOfBox({ away: null }, { boxes: [text, mine] }, 'b1')).toBe('under');
-    // A box it does not reach says nothing of it, nor one that has no text.
-    const far = box('text', 'text', 500, 500);
+    // One that it does not reach says nothing of it where it reaches another, nor one that has no text.
+    const far = box('b2', 'text', 500, 500);
     const number = box('number', 'number', 50, 50);
-    expect(goingOfBox({ away: null }, { boxes: [far, number, mine] }, 'b1')).toBe('over');
+    expect(goingOfBox({ away: null }, { boxes: [far, number, mine, text] }, 'b1')).toBe('over');
+    // Where it reaches none it is as it was said: in front of all of them, or behind.
+    expect(goingOfBox({ away: null }, { boxes: [far, number, mine] }, 'b1')).toBe('under');
+    expect(goingOfBox({ away: null }, { boxes: [number, mine, far] }, 'b1')).toBe('over');
   });
 
   it('is over a box that lies behind the text, whatever that says of its distance, and in front of it round it', () => {
