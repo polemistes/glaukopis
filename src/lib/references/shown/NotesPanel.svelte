@@ -24,7 +24,7 @@
   let global = $state('');
   /** For this project: kept in it. */
   let local = $state(project ? (project.notes.get(id) ?? carriedNote(id)) : '');
-  /** Whether the note for all projects is shown though nothing is in it yet. */
+  /** Whether the note for all projects is shown: once it is, also while nothing is in it. */
   let showGlobal = $state(!project);
   let root = $state<HTMLDivElement>();
 
@@ -38,6 +38,7 @@
       try {
         const reference = await libraryGet(id);
         global = saved = toLines(reference.fields.annotation);
+        if (global) showGlobal = true;
       } catch (error) {
         notifyError(t('library-notes-unread'), error);
       } finally {
@@ -146,7 +147,8 @@
             data-autofocus
             oninput={writeLocal}
             {@attach (el: HTMLTextAreaElement) => {
-              if (!global.trim()) el.focus();
+              // As the panel opens, and not again as the other field is emptied.
+              if (untrack(() => !global.trim())) el.focus();
             }}></textarea>
         </label>
         {#if inLibrary}
@@ -154,7 +156,7 @@
             <button type="button" class="link" disabled={!local.trim()} onclick={forAll}>
               {t('library-notes-keep-for-all')}
             </button>
-            {#if !showGlobal && !global.trim()}
+            {#if !showGlobal}
               <button type="button" class="link quiet" onclick={() => (showGlobal = true)}>
                 {t('library-notes-write-for-all')}
               </button>
@@ -165,7 +167,7 @@
         {/if}
       {/if}
 
-      {#if inLibrary && (showGlobal || global.trim())}
+      {#if inLibrary && showGlobal}
         <label class="note">
           <span class="overline"
             >{project ? t('library-notes-all-projects') : t('library-notes-yours')}</span
