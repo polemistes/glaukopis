@@ -15,8 +15,7 @@ const api = vi.hoisted(() => ({
     folders: [] as Folder[],
     loaded: true,
     load: vi.fn(),
-    closed: vi.fn(async () => {}),
-    closing: vi.fn(),
+    turn: vi.fn(async () => () => {}),
     lastOpened: null as string | null,
   },
   router: { go: vi.fn(), route: { view: 'home' } },
@@ -78,7 +77,6 @@ const stateOf = (p: Project) => Array.from(Y.encodeStateVector(p.doc)).join(',')
 beforeEach(() => {
   closedHere('book');
   api.openProject.mockReset();
-  api.projects.closing.mockReset();
 });
 
 describe('what is brought to a surface', () => {
@@ -163,14 +161,16 @@ describe('what is brought to a surface', () => {
     const close = vi.spyOn(p, 'close').mockResolvedValue();
     const flush = vi.spyOn(p, 'flush');
     api.openProject.mockResolvedValue({ project: p });
+    const done = vi.fn(() => expect(close).toHaveBeenCalled());
+    api.projects.turn.mockResolvedValueOnce(done);
     const carried = await carriedOf({ kind: 'documents', ids: ['book'] });
     expect(api.openProject).toHaveBeenCalledWith('book');
     expect(close).toHaveBeenCalledTimes(1);
     expect(flush).not.toHaveBeenCalled();
     expect(stateOf(p)).toBe(before);
     expect(carried[0].elements[0].children.length).toBe(2);
-    // What opens it meanwhile is told to wait.
-    expect(api.projects.closing).toHaveBeenCalledWith('book', expect.any(Promise));
+    // What opens it meanwhile waits until it is closed.
+    expect(done).toHaveBeenCalledTimes(1);
   });
 
   it('copies elements of a document, each with all under it, into a thing of the surface', async () => {

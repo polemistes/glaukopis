@@ -418,49 +418,46 @@ export async function carryElements(
     b: string,
     place: { parent: string; before: string | null },
   ): Promise<Carried | null> => {
-    const from = await openElsewhere(a);
+    // Always in the same order, so that two that carry between the same two do not wait for one another.
+    const [first, second] = [a, b].sort();
+    const one = await openElsewhere(first);
     // The first is let go where the second cannot be opened.
-    const to = await openElsewhere(b).catch(async (error: unknown) => {
-      await from.close();
+    const two = await openElsewhere(second).catch(async (error: unknown) => {
+      await one.close();
       throw error;
     });
+    const [from, to] = first === a ? [one, two] : [two, one];
     const onDisk = async (side: Elsewhere) => {
       if (!side.here) side.project.undoManager.clear();
       await side.project.written();
     };
-    const done = (async () => {
-      try {
-        const going = topmostOf(
-          from.project.tree(),
-          these.filter((id) => id !== PROJECT && from.project.node(id)),
-        );
-        const list = to.project.tree().children.get(place.parent) ?? [];
-        const at = place.before ? list.indexOf(place.before) : -1;
-        const made = makeCarried(
-          portable(from.project, going),
-          to.project,
-          { under: place.parent, keepFolded: true, index: at < 0 ? undefined : at },
-          true,
-        );
-        if (!made.length) return null;
-        const step = to.here ? lastStep(to.project) : undefined;
-        const as = saidOf(portable(to.project, made));
-        // They are taken away only when they are on the disk where they went: whatever fails, they are in one of the two.
-        await onDisk(to);
-        const move = removeCarried(to.project, step, from.project, going);
-        await onDisk(from);
-        return { made, as, move };
-      } finally {
-        await from.close();
-        await to.close();
-      }
-    })();
-    projects.closing(a, done);
-    projects.closing(b, done);
-    const result = await done;
-    closedTrees.again(a);
-    closedTrees.again(b);
-    return result;
+    try {
+      const going = topmostOf(
+        from.project.tree(),
+        these.filter((id) => id !== PROJECT && from.project.node(id)),
+      );
+      const list = to.project.tree().children.get(place.parent) ?? [];
+      const at = place.before ? list.indexOf(place.before) : -1;
+      const made = makeCarried(
+        portable(from.project, going),
+        to.project,
+        { under: place.parent, keepFolded: true, index: at < 0 ? undefined : at },
+        true,
+      );
+      if (!made.length) return null;
+      const step = to.here ? lastStep(to.project) : undefined;
+      const as = saidOf(portable(to.project, made));
+      // They are taken away only when they are on the disk where they went: whatever fails, they are in one of the two.
+      await onDisk(to);
+      const move = removeCarried(to.project, step, from.project, going);
+      await onDisk(from);
+      return { made, as, move };
+    } finally {
+      await from.close();
+      await to.close();
+      closedTrees.again(a);
+      closedTrees.again(b);
+    }
   };
   let carried: Carried | null;
   try {

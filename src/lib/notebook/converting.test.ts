@@ -15,7 +15,6 @@ const api = vi.hoisted(() => ({
     createFolder: vi.fn(),
     folder: vi.fn(),
     closed: vi.fn(),
-    closing: vi.fn(),
   },
   settings: {
     value: { snippetsConverted: 0, inboxPrefix: '', inboxReceives: '' } as Record<string, unknown>,

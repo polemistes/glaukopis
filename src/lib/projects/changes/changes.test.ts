@@ -15,7 +15,7 @@ const api = vi.hoisted(() => ({
     remove: vi.fn(),
     rename: vi.fn(),
     closed: vi.fn(),
-    closing: vi.fn(),
+    turn: vi.fn(),
     folder: vi.fn(),
     folders: [],
   },
@@ -45,6 +45,10 @@ beforeEach(() => {
   api.projects.create.mockImplementation(async (name: string) => info('x', name));
   api.projects.remove.mockImplementation(async (id: string) => void api.log.push(`trash ${id}`));
   api.projects.closed.mockImplementation(async (id: string) => void api.log.push(`closed ${id}`));
+  api.projects.turn.mockImplementation(async (id: string) => {
+    api.log.push(`turn ${id}`);
+    return () => {};
+  });
   api.projects.rename.mockImplementation(
     async (id: string, name: string) => void api.log.push(`rename ${id} ${name}`),
   );
@@ -148,7 +152,7 @@ describe('the name of a project', () => {
     api.openProject.mockResolvedValue({ project: q });
     await renameProject(info('y', 'Odyssey'), 'Odysseia');
     // Opened once what was written in it before is on disk, as a project opened to be written in is.
-    expect(api.log).toEqual(['rename y Odysseia', 'closed y']);
+    expect(api.log).toEqual(['rename y Odysseia', 'turn y']);
     expect(api.openProject).toHaveBeenCalledWith('y');
     expect(q.name).toBe('Odysseia');
     expect(close).toHaveBeenCalledTimes(1);

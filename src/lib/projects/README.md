@@ -12,7 +12,8 @@
 ## What must be kept
 
 - **A project that is open is never opened a second time from the disk.** `elsewhere.ts` gives the
-  one that is open.
+  one that is open. One at a time opens a project (`projects.turn`): whoever else would waits, and has the one
+  that a side has opened meanwhile.
 - What is written into a project that may not be open here goes by `writeElsewhere`, which sees that it is on the
   disk before it says that it is done.
 - One that is shown no longer is closed only when it is on the disk (`mayGo`).

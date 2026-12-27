@@ -340,40 +340,34 @@ export async function sendElements(
   if (!going.some((id) => project.node(id))) return 0;
 
   const there = await open(to.project);
-  const written = (async () => {
-    try {
-      const under = to.at ?? PROJECT;
-      if (!there.project.node(under)) throw new Error(t('project-send-no-element'));
-      // Read when the other project is open, which may take a while: one may write in them until then. A copy
-      // remembers the project it was copied from; what is moved keeps what it remembered, and no more.
-      const carried = portable(project, going, move ? null : openProjectId(project));
-      // A project open beside keeps its undo: what was made there is a step
-      // of its own, paired below with the step that removes it here.
-      if (there.here) there.project.checkpoint();
-      const made = makePortable(there.project, carried, { under }, to.project);
-      if (there.here) there.project.checkpoint();
-      else there.project.undoManager.clear();
-      /** The step that made them there, where that project is open beside. */
-      const step = there.here ? lastStep(there.project) : undefined;
-      await there.project.flush();
-      if (there.project.status === 'error') throw new Error(there.project.saveError ?? '');
-      // At once, before the other project is let go: what is written in them here until then would go with them. To
-      // a project open beside, the two steps are one, as for a drag: undone in either, the elements are back in
-      // the other.
-      if (move && made.length) {
-        project.checkpoint();
-        if (step && there.project !== project) removeCarried(there.project, step, project, movable);
-        else project.remove(movable);
-        project.checkpoint();
-      }
-      return made.length;
-    } finally {
-      await there.close();
+  try {
+    const under = to.at ?? PROJECT;
+    if (!there.project.node(under)) throw new Error(t('project-send-no-element'));
+    // Read when the other project is open, which may take a while: one may write in them until then. A copy
+    // remembers the project it was copied from; what is moved keeps what it remembered, and no more.
+    const carried = portable(project, going, move ? null : openProjectId(project));
+    // A project open beside keeps its undo: what was made there is a step
+    // of its own, paired below with the step that removes it here.
+    if (there.here) there.project.checkpoint();
+    const made = makePortable(there.project, carried, { under }, to.project);
+    if (there.here) there.project.checkpoint();
+    else there.project.undoManager.clear();
+    /** The step that made them there, where that project is open beside. */
+    const step = there.here ? lastStep(there.project) : undefined;
+    await there.project.written();
+    // At once, before the other project is let go: what is written in them here until then would go with them. To
+    // a project open beside, the two steps are one, as for a drag: undone in either, the elements are back in
+    // the other.
+    if (move && made.length) {
+      project.checkpoint();
+      if (step && there.project !== project) removeCarried(there.project, step, project, movable);
+      else project.remove(movable);
+      project.checkpoint();
     }
-  })();
-  // What reads that project from disk meanwhile waits for it.
-  projects.closing(to.project, written);
-  return written;
+    return made.length;
+  } finally {
+    await there.close();
+  }
 }
 
 /** The document an element's menu speaks of: the one asked for, where the element is a part of that; else the one it is a part of. */

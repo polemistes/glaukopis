@@ -41,7 +41,7 @@
   import { PROJECT } from '$lib/project/model/types';
   import { openProject, projects } from '$lib/projects/projects.svelte';
   import Spinner from '$lib/ui/Spinner.svelte';
-  import { notifyError } from '$lib/ui/toast.svelte';
+  import { describeError, notifyError } from '$lib/ui/toast.svelte';
   import { collect } from './making';
   import { askName } from './naming.svelte';
   import { deletePicture, picturesIn, type DocumentPicture } from './pictures';
@@ -108,19 +108,18 @@
     if (there) show(there);
     else
       // A copy being closed, as by the place left a moment ago, is on disk first.
-      projects
-        .closed(id)
-        .then(() => openProject(id))
-        .then(
-          ({ project: p }) => {
-            if (stopped) void p.close(true);
-            else show(p);
-          },
-          (error) => {
-            failed = String(error?.message ?? error);
-            notifyError(t('phone-document-not-opened'), error);
-          },
-        );
+      void projects.turn(id).then(async (done) => {
+        try {
+          const { project: p } = await openProject(id);
+          if (stopped) await p.close(true);
+          else show(p);
+        } catch (error) {
+          failed = describeError(error) ?? '';
+          notifyError(t('phone-document-not-opened'), error);
+        } finally {
+          done();
+        }
+      });
     return () => {
       stopped = true;
       closesHere(null);

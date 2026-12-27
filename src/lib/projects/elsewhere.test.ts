@@ -6,7 +6,7 @@ vi.mock('./projects.svelte', async (original) => ({
   openProject: vi.fn(),
 }));
 
-import { openProject } from './projects.svelte';
+import { openProject, projects } from './projects.svelte';
 import {
   carryAcross,
   closedHere,
@@ -104,6 +104,50 @@ describe('the projects open in the view', () => {
     // What was done before is still there to be undone.
     iliad.undo();
     expect(iliad.node(a)).toBeUndefined();
+  });
+});
+
+describe('a project that is not open', () => {
+  const states = new Map<string, Uint8Array>();
+  const kept = () => {
+    const p = new Project(null);
+    p.load(states.get('iliad')!, []);
+    return p;
+  };
+  /** Opened from the disk, which takes a while, and saved whole when it is closed. */
+  const slowly = async (id: string) => {
+    const p = new Project({
+      append: async () => {},
+      saveState: async (state) => void states.set(id, state),
+    });
+    p.load(states.get(id)!, []);
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    return { info: { id } as never, project: p };
+  };
+  beforeEach(() => {
+    states.set('iliad', Y.encodeStateAsUpdate(begun('Iliad').doc));
+    vi.mocked(openProject).mockImplementation(slowly);
+  });
+
+  it('is written in by one at a time, so that neither writes over the other', async () => {
+    await Promise.all(
+      ['Achilles', 'Hector'].map((title) =>
+        writeElsewhere('iliad', (p) => p.addChild(PROJECT, { title })),
+      ),
+    );
+    const p = kept();
+    expect(titles(p, p.tree().children.get(PROJECT) ?? [])).toEqual(['Achilles', 'Hector']);
+  });
+
+  it('is written in as it is open here, where it was being opened as it was asked for', async () => {
+    // A side opens it, and has it open once it is read.
+    const done = await projects.turn('iliad');
+    const written = writeElsewhere('iliad', (p) => p.addChild(PROJECT, { title: 'Achilles' }));
+    const { project } = await slowly('iliad');
+    openHere('iliad', project);
+    done();
+    await written;
+    expect(titles(project, project.tree().children.get(PROJECT) ?? [])).toEqual(['Achilles']);
   });
 });
 

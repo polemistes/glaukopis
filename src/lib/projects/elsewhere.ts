@@ -169,22 +169,39 @@ export function openProjectId(project?: Project): string | null {
   return (project && idOf(project)) ?? routeProjectId();
 }
 
+const here = (id: string): Elsewhere => ({
+  project: open.get(id)!,
+  close: async () => {},
+  here: true,
+});
+
+/** Opens a project to be read or written in, or gives the one that is open in the view. What reads it from disk waits until it is let go. */
 export async function openElsewhere(id: string): Promise<Elsewhere> {
-  const there = open.get(id);
-  if (there) return { project: there, close: async () => {}, here: true };
-  // A project that is being closed is opened when what was written in it is on disk.
-  await projects.closed(id);
+  if (open.has(id)) return here(id);
+  // A project that is being closed is opened when what was written in it is on disk, and one that is being
+  // opened for the view is written in there.
+  const done = await projects.turn(id);
+  if (open.has(id)) {
+    done();
+    return here(id);
+  }
   // It is opened only to be written in: not the project last opened.
   const last = projects.lastOpened;
-  const { project } = await openProject(id);
-  projects.lastOpened = last;
-  opened.set(project, id);
-  return { project, close: () => project.close(true), here: false };
+  try {
+    const { project } = await openProject(id);
+    opened.set(project, id);
+    return { project, close: () => project.close(true).finally(done), here: false };
+  } catch (error) {
+    done();
+    throw error;
+  } finally {
+    projects.lastOpened = last;
+  }
 }
 
 /**
  * Writes in a project that is not open: opens it, does what is to be done,
- * makes sure it is on disk, and lets it go. What reads it meanwhile waits.
+ * makes sure it is on disk, and lets it go. Fails where it could not be written.
  * In a project open in the view, what is done is one step its undo takes
  * back. What is to be done may take its time: it is waited for.
  */
@@ -199,19 +216,14 @@ export async function writeElsewhere<T>(
     there.project.checkpoint();
     return result;
   }
-  const done = (async () => {
-    try {
-      const result = await what(there.project);
-      there.project.undoManager.clear();
-      await there.project.flush();
-      if (there.project.status === 'error') throw new Error(there.project.saveError ?? '');
-      return result;
-    } finally {
-      await there.close();
-    }
-  })();
-  projects.closing(id, done);
-  return done;
+  try {
+    const result = await what(there.project);
+    there.project.undoManager.clear();
+    await there.project.written();
+    return result;
+  } finally {
+    await there.close();
+  }
 }
 
 /**
@@ -222,15 +234,11 @@ export async function writeElsewhere<T>(
 export async function readElsewhere<T>(id: string, what: (project: Project) => T): Promise<T> {
   const there = await openElsewhere(id);
   if (there.here) return what(there.project);
-  const done = (async () => {
-    try {
-      return what(there.project);
-    } finally {
-      await there.close();
-    }
-  })();
-  projects.closing(id, done);
-  return done;
+  try {
+    return what(there.project);
+  } finally {
+    await there.close();
+  }
 }
 
 /**

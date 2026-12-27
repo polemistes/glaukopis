@@ -30,7 +30,10 @@ function opener() {
   return {
     calls,
     o: {
-      closed: async () => {},
+      turn: async (id: string) => {
+        calls.push(`turn ${id}`);
+        return () => void calls.push(`done ${id}`);
+      },
       open: vi.fn(async (id: string) => {
         calls.push(`open ${id}`);
         return {
@@ -116,6 +119,8 @@ describe('the projects the sides show', () => {
     expect(one.state).toBe('open');
     expect(o.open).toHaveBeenCalledTimes(1);
     expect(one.left).toEqual({ at: 'x', mode: 'text' });
+    // Who else would open it from disk waits until it is known to be open here.
+    expect(calls).toEqual(['turn a', 'open a', 'here a', 'done a']);
     await open.release('a');
     expect(calls).not.toContain('close a');
     await open.release('a');

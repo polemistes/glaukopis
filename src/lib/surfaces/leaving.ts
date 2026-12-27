@@ -86,30 +86,25 @@ export async function copyInto(
   const nameOf = (id: string) => surface.node(id)?.title || t('project-untitled');
   try {
     const there = await openElsewhere(document.id);
-    const written = (async () => {
-      try {
-        const target = await pickElement(there.project, {
-          title: t('project-pick-copy-title', { count: tops.length, name: nameOf(tops[0]) }),
-          action: t('project-pick-copy'),
-          at: PROJECT,
-        });
-        if (!target || !there.project.node(target)) return 0;
-        // A surface is no document: the copy remembers what the thing remembered, and no surface.
-        const carried = arriving(portable(surface, tops, null));
-        if (there.here) there.project.checkpoint();
-        const made = makePortable(there.project, carried, { under: target }, document.id);
-        if (there.here) there.project.checkpoint();
-        else there.project.undoManager.clear();
-        await there.project.flush();
-        if (there.project.status === 'error') throw new Error(there.project.saveError ?? '');
-        return made.length;
-      } finally {
-        await there.close();
-      }
-    })();
-    // What reads that document from disk meanwhile waits for it.
-    projects.closing(document.id, written);
-    const count = await written;
+    let count: number;
+    try {
+      const target = await pickElement(there.project, {
+        title: t('project-pick-copy-title', { count: tops.length, name: nameOf(tops[0]) }),
+        action: t('project-pick-copy'),
+        at: PROJECT,
+      });
+      if (!target || !there.project.node(target)) return 0;
+      // A surface is no document: the copy remembers what the thing remembered, and no surface.
+      const carried = arriving(portable(surface, tops, null));
+      if (there.here) there.project.checkpoint();
+      const made = makePortable(there.project, carried, { under: target }, document.id);
+      if (there.here) there.project.checkpoint();
+      else there.project.undoManager.clear();
+      await there.project.written();
+      count = made.length;
+    } finally {
+      await there.close();
+    }
     if (count)
       toasts.show({
         kind: 'ok',

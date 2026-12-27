@@ -32,7 +32,6 @@ const api = vi.hoisted(() => ({
     create: vi.fn(),
     date: vi.fn(),
     closed: vi.fn(),
-    closing: vi.fn(),
     folder: vi.fn(),
     folders: [],
   },

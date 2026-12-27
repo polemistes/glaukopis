@@ -71,6 +71,21 @@ class ProjectsState {
     await this.#closing.get(id);
   }
 
+  /**
+   * Waits until nobody has the project open from disk, nor is opening it,
+   * and gives what is to be called when one is done with it oneself: until
+   * then the others wait, so that it is never open twice in the window, of
+   * which one would be saved over the other. A project that is open in the
+   * view is done with once it is known to be (`elsewhere.ts`), and is
+   * written in there.
+   */
+  async turn(id: string): Promise<() => void> {
+    while (this.#closing.has(id)) await this.#closing.get(id);
+    let done!: () => void;
+    this.closing(id, new Promise<void>((resolve) => (done = resolve)));
+    return done;
+  }
+
   async load() {
     try {
       const [list, folders, favourites] = await Promise.all([

@@ -57,8 +57,8 @@ export interface Opened {
 
 /** How a project is opened, kept and let go of. */
 export interface Opener {
-  /** Waits until what was written in the project when it was last let go is on disk. */
-  closed(id: string): Promise<void>;
+  /** Waits until nobody else has the project open from disk, and gives what says that one is done with opening it. */
+  turn(id: string): Promise<() => void>;
   open(id: string): Promise<Opened>;
   share(id: string, project: Project, info: ProjectInfo): SharingOf;
   /** Counts it as open in the window, written in by the one who works here. */
@@ -78,7 +78,7 @@ const stylesKept = new WeakMap<Project, () => void>();
 
 /** The opener of the application. */
 export const opener: Opener = {
-  closed: (id) => projects.closed(id),
+  turn: (id) => projects.turn(id),
   async open(id) {
     const opened = await openProject(id);
     // It is shown, and the start screen counts it among those last opened.
@@ -267,9 +267,10 @@ export class OpenProjects {
   async #opening(open: OpenProject) {
     const o = this.#opener;
     const id = open.id;
+    // What was written in it when it was last let go is on disk first, and whoever else would write in it waits
+    // until it is open here.
+    const done = await o.turn(id);
     try {
-      // What was written in it when it was last let go is on disk first.
-      await o.closed(id);
       // Let go while it waited, as when another project is gone to while
       // this one is opening: then nothing is opened for it.
       if (open.gone) return;
@@ -279,10 +280,7 @@ export class OpenProjects {
       // it is shared or counted as open here, since nothing would close it after.
       if (open.gone) {
         // Nobody wrote in it, so that it may go whatever becomes of it.
-        o.closing(
-          id,
-          p.close(true).catch((error) => console.error(error)),
-        );
+        await p.close(true);
         return;
       }
       const memory = readMemory(opened.info.view);
@@ -315,6 +313,8 @@ export class OpenProjects {
       // What is said of it is looked up when it is shown, in the language of that moment.
       open.failure = describeError(error) ?? '';
       open.state = 'failed';
+    } finally {
+      done();
     }
   }
 

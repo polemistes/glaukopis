@@ -21,7 +21,6 @@ const api = vi.hoisted(() => ({
     loaded: true,
     load: vi.fn(),
     closed: vi.fn(async () => {}),
-    closing: vi.fn(),
     lastOpened: null as string | null,
   },
   router: { go: vi.fn(), route: { view: 'home' } },

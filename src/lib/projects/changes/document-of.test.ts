@@ -14,7 +14,6 @@ const api = vi.hoisted(() => ({
     date: vi.fn(),
     remove: vi.fn(async () => {}),
     closed: vi.fn(),
-    closing: vi.fn(),
     folder: vi.fn(),
     folders: [],
   },
