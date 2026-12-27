@@ -219,7 +219,7 @@ try {
   await owner.type('dialog input[name="server"]', address);
   await owner.click('dialog input[data-your-name]');
   await owner.waitFor('dialog input[type="password"]', 5000);
-  check('the server is found, and asks for its password', await owner.exists('dialog .found'));
+  check('the server is found, and asks for its password', await owner.exists('dialog .there'));
   await owner.keys('Robert');
   check(
     'Include sources and metadata is offered, not ticked',
