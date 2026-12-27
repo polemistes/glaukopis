@@ -18,7 +18,10 @@ decides. Both show a proposal by `ProposedWork.svelte` and `proposed.ts`.
 
 - What was found out and decided of a file is kept for as long as the program runs
   (`files/kept.ts`).
-- Only the rows in view are drawn.
+- Only the rows in view are drawn. So the focus is the list's and never a row's: a row goes as it is
+  scrolled away.
+- While a file is read beside the list, the focus stays in the list, and Escape there goes back too
+  (`ListRoom.svelte`).
 - What can be done with a file stands in one menu (`tool-items.ts`), the same wherever a file is
   shown.
 - What is written of a file is written by `files/tools/doing.svelte.ts`, so that files and
