@@ -22,6 +22,7 @@ pub mod searched;
 pub mod tables;
 pub mod zotero;
 
+use std::collections::HashMap;
 use std::path::Path;
 
 use serde::{Deserialize, Serialize};
@@ -30,6 +31,7 @@ use crate::duplicates::{self, Agreement, Certainty, Reason};
 use crate::error::Result;
 use crate::library::Library;
 use crate::references::entry::{Draft, Entry, FIELD_ZOTERO, Summary};
+use crate::references::inherited;
 use crate::tr;
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
@@ -380,12 +382,16 @@ pub fn apply(library: &mut Library, plan: &Plan) -> Result<Outcome> {
     library.refresh()?;
     let mut outcome = Outcome::default();
     let mut collections_changed = false;
+    // The entry that each has become, or that was here for it.
+    let mut became: Vec<Option<String>> = vec![None; plan.items.len()];
 
-    for item in &plan.items {
+    for (n, item) in plan.items.iter().enumerate() {
         let candidate = &item.candidate;
         let id = match &item.action {
             Action::Skip => {
                 outcome.skipped += 1;
+                let first = item.repeats.and_then(|first| became.get(first).cloned().flatten());
+                became[n] = first.or_else(|| item.matches.first().map(|m| m.id.clone()));
                 // What is left out because the library has it for certain
                 // tells the entry what it is in Zotero, which the entry may
                 // lack: by that, citations Zotero made of it are found.
@@ -428,6 +434,7 @@ pub fn apply(library: &mut Library, plan: &Plan) -> Result<Outcome> {
                 existing.id
             }
         };
+        became[n] = Some(id.clone());
 
         for file in &candidate.files {
             match library.attach_unsaved(&id, Path::new(file)) {
@@ -448,6 +455,8 @@ pub fn apply(library: &mut Library, plan: &Plan) -> Result<Outcome> {
         }
     }
 
+    name_their_books(library, plan, &became);
+
     outcome.updated.sort();
     outcome.updated.dedup();
     if !outcome.added.is_empty() || !outcome.updated.is_empty() {
@@ -457,6 +466,38 @@ pub fn apply(library: &mut Library, plan: &Plan) -> Result<Outcome> {
         library.save_collections()?;
     }
     Ok(outcome)
+}
+
+/// Has each entry that was added name the work it is in by the key that this has here. It names it by the key in the
+/// file, and here the work may have another, or that key be another work's. Where it was left out, what is in it
+/// keeps what it had from it.
+fn name_their_books(library: &mut Library, plan: &Plan, became: &[Option<String>]) {
+    let mut keys: HashMap<String, usize> = HashMap::new();
+    for (n, item) in plan.items.iter().enumerate() {
+        let draft = &item.candidate.draft;
+        for key in
+            std::iter::once(draft.key.as_str()).chain(draft.get("ids").into_iter().flat_map(|ids| ids.split(',')))
+        {
+            keys.entry(key.trim().to_lowercase()).or_insert(n);
+        }
+    }
+    for (item, id) in plan.items.iter().zip(became) {
+        let (Action::Add, Some(id)) = (&item.action, id) else { continue };
+        for field in ["crossref", "xref"] {
+            let named = item.candidate.draft.get(field).map(|key| key.trim().to_lowercase());
+            let Some(&whole) = named.and_then(|key| keys.get(&key)) else { continue };
+            let key = became[whole].as_ref().and_then(|id| library.get(id)).map(|whole| whole.key.clone());
+            library.change_added(id, |entry| match key {
+                Some(key) => entry.set(field, key),
+                None if field == "crossref" => {
+                    inherited::take_in(entry, &plan.items[whole].candidate.draft.to_entry());
+                }
+                None => {
+                    entry.remove(field);
+                }
+            });
+        }
+    }
 }
 
 fn describe(item: &PlanItem) -> String {
@@ -625,6 +666,42 @@ mod tests {
         let p = plan(&lib, vec![other], "x", vec![]);
         assert_eq!(p.items[0].matches[0].reasons, vec![ReasonWord::File]);
         assert_eq!(p.items[0].matches[0].certainty, CertaintyWord::Certain);
+    }
+
+    #[test]
+    fn a_chapter_names_its_book_by_the_key_that_the_book_has_here() {
+        let book = "@collection{Companion, editor={Fowler, R.}, title={The Cambridge Companion to Homer}, date={2004}}";
+        let chapter = "@incollection{foley, author={Foley, J. M.}, title={Epic as Genre}, crossref={companion}}";
+        let file = |lib: &Library| plan(lib, vec![candidate(chapter), candidate(book)], "x", vec![]);
+        let of_chapter = |lib: &Library| lib.by_key("foley").unwrap().get("crossref").map(str::to_owned);
+        let add = |lib: &mut Library, src: &str| lib.add(&draft_from_source(src).unwrap()).unwrap();
+
+        // The book is there under another key, and brings nothing or something.
+        for more in ["", ", publisher={CUP}"] {
+            let (_tmp, mut lib) = library();
+            add(&mut lib, &book.replace("Companion,", "fowler2004,").replace("}}", &format!("}}{more}}}")));
+            let plan = file(&lib);
+            apply(&mut lib, &plan).unwrap();
+            assert_eq!((lib.len(), of_chapter(&lib).as_deref()), (2, Some("fowler2004")));
+        }
+        // Another work has the key that the book has in the file.
+        let (_tmp, mut lib) = library();
+        add(&mut lib, "@book{companion, author={Morris, I.}, title={A New Companion}, date={1997}}");
+        let all = file(&lib);
+        apply(&mut lib, &all).unwrap();
+        let named = of_chapter(&lib).unwrap();
+        assert_eq!(lib.by_key(&named).unwrap().get("editor"), Some("Fowler, R."));
+        // The book is left out: the chapter has what it had from it, and is not said to be in the other work.
+        let (_tmp, mut lib) = library();
+        add(&mut lib, "@book{companion, author={Morris, I.}, title={A New Companion}, date={1997}}");
+        let mut some = file(&lib);
+        some.items[1].action = Action::Skip;
+        apply(&mut lib, &some).unwrap();
+        assert_eq!(of_chapter(&lib), None);
+        assert_eq!(lib.by_key("foley").unwrap().get("booktitle"), Some("The Cambridge Companion to Homer"));
+        // As it is written.
+        let read = Library::open_at(lib.dir()).unwrap();
+        assert_eq!(read.by_key("foley").unwrap().get("date"), Some("2004"));
     }
 
     #[test]

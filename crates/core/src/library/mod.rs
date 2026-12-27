@@ -522,6 +522,13 @@ impl Library {
         Ok(entry)
     }
 
+    /// Changes an entry that was just added, before it is written; its key stays.
+    pub(crate) fn change_added(&mut self, id: &str, change: impl FnOnce(&mut Entry)) {
+        if let Some(&at) = self.by_id.get(id) {
+            change(&mut self.entries[at]);
+        }
+    }
+
     /// As `insert`, under an id that is given: a work that came with a
     /// project, whose citations name it by that id. Where an
     /// entry has the id, or it is no id the library could keep, the new

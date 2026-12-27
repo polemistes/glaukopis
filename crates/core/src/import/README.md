@@ -30,6 +30,8 @@ ask `pdf.rs` for the text of a page and what a file says of itself.
 - Nothing is fetched from the network because a file names it.
 - Zotero's database is copied and the copy is read.
 - A PDF and OneNote's files are read in a child process.
+- A key says something in its own file alone. A chapter that is added names its book by the key
+  that the book has here, or has what it had from the book, where that is left out.
 - What a file says of itself may be certain. Its name and its first page are only ever probable.
 - A citation that cannot be made one of the library stays in the text as it was, under the mark
   `found` (`found/`).
