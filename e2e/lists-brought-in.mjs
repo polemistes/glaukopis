@@ -97,7 +97,7 @@ try {
     app.exec(
       `return Array.from(document.querySelectorAll('.text-view .section .body .prose p')).map((p) => {
          // The number that the style sheet puts before a point.
-         return [p.dataset.kind ?? 'text', p.dataset.indent ?? '0', p.textContent.trim(), p.dataset.number ?? ''];
+         return [p.dataset.kind ?? 'text', p.dataset.indent ?? '0', p.textContent.trim(), p.dataset.sign ?? ''];
        })`,
     );
   const RULES = [
@@ -122,7 +122,7 @@ try {
     );
     check(
       `${how}: and the points are 1, 2 and 3`,
-      JSON.stringify(read.map((r) => r[3])) === JSON.stringify(['1', '', '', '2', '', '3']),
+      JSON.stringify(read.map((r) => r[3])) === JSON.stringify(['1.', '', '', '2.', '', '3.']),
       JSON.stringify(read.map((r) => r[3])),
     );
     await app.screenshot(`lists-brought-in-${file.replace('.odt', '')}`);
@@ -134,7 +134,7 @@ try {
     check(
       `${how}: where it is written, the points have the same numbers`,
       JSON.stringify(written.map((r) => (r[0] === 'numbered' ? r[3] : '-'))) ===
-        JSON.stringify(['1', '-', '-', '2', '-', '3']),
+        JSON.stringify(['1.', '-', '-', '2.', '-', '3.']),
       JSON.stringify(written),
     );
     await app.screenshot(`lists-brought-in-${file.replace('.odt', '')}-written`);
