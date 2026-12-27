@@ -21,7 +21,16 @@ import * as Y from 'yjs';
 import { captionSide } from '$lib/project/model/families';
 import { buildTree, viewOf, type Tree } from '$lib/project/model/tree';
 import { PROJECT } from '$lib/project/model/types';
-import { attributesAt, children, entryAt, idWord, valueAt, type At } from './moments';
+import {
+  attributesAt,
+  children,
+  entryAt,
+  findItem,
+  idWord,
+  valueAt,
+  wordId,
+  type At,
+} from './moments';
 import type {
   BranchChanges,
   Items,
@@ -525,8 +534,27 @@ function movedIn(before: string[], after: string[]): Set<string> {
 export interface ReadOptions {
   /** Only these elements, where given. */
   elements?: Set<string>;
-  /** Stretches accepted, by the block they are in (`client:clock` of its item). */
+  /**
+   * Stretches accepted, by the block they are in (`client:clock` of its item). A block with one in it
+   * was there, though the moment does not know it: it is accepted as new, and all of it with it.
+   */
   overrides?: Map<string, Override[]>;
+}
+
+/** Whether a block was there in what is compared with. */
+type Was = (item: Y.Item) => boolean;
+
+/** That, for the blocks with something accepted in them, and for what those stand in, as a row does. */
+function wasThere(doc: Y.Doc, before: At, options: ReadOptions): Was {
+  const accepted = new Set<Y.Item>();
+  for (const word of options.overrides?.keys() ?? []) {
+    let item = findItem(doc, wordId(word)!);
+    while (item && !accepted.has(item)) {
+      accepted.add(item);
+      item = (item.parent as AnyType)._item;
+    }
+  }
+  return (item) => before.seen(item) || accepted.has(item);
 }
 
 /**
@@ -557,6 +585,7 @@ export function readBranch(
     order: [],
   };
   const nodes = doc.getMap('nodes') as unknown as AnyType;
+  const was = wasThere(doc, before, options);
 
   // ---- the elements themselves ----
   /** The parents among whose children some changed places. */
@@ -677,7 +706,7 @@ export function readBranch(
     for (const part of ['title', 'body'] as const) {
       const fragment = valueAt(node, part, a ? after : before);
       if (!(fragment instanceof Y.XmlFragment)) continue;
-      readBlocks(fragment, [], { element: id, part }, before, after, who, options, reading);
+      readBlocks(fragment, [], { element: id, part }, before, after, was, who, options, reading);
     }
   }
   return reading;
@@ -690,6 +719,7 @@ function readBlocks(
   where: { element: string; part: 'title' | 'body' },
   before: At,
   after: At,
+  was: Was,
   who: Who,
   options: ReadOptions,
   reading: BranchReading,
@@ -700,7 +730,7 @@ function readBlocks(
     const content = item.content;
     if (!(content instanceof Y.ContentType) || !(content.type instanceof Y.XmlElement)) continue;
     const element = content.type;
-    const b = before.seen(item);
+    const b = was(item);
     const a = after.seen(item);
     const here = [...path, index];
     if (a) index++;
@@ -709,19 +739,21 @@ function readBlocks(
     const place: Place = { element: where.element, part: where.part, path: here };
 
     if (name in OBJECTS) {
+      // What is accepted of it as a whole is kept with the review, and not said here.
+      const then = before.seen(item);
       const attrsNow = attributesAt(element, after);
       const attrsThen = attributesAt(element, before);
       const shape = (at: At) => (name === 'tabular' ? tableShape(element, at) : null);
-      const status: ObjectChange['status'] = a && b ? 'changed' : a ? 'added' : 'removed';
+      const status: ObjectChange['status'] = a && then ? 'changed' : a ? 'added' : 'removed';
       const shapeNow = shape(after);
       const shapeThen = shape(before);
-      if (status !== 'changed' || !same(attrsNow, attrsThen) || !same(shapeNow, shapeThen)) {
+      if (a !== then || !same(attrsNow, attrsThen) || !same(shapeNow, shapeThen)) {
         reading.objects.push({
           place,
           block: idWord(item.id),
           kind: OBJECTS[name],
           status,
-          ...(b ? { before: { ...attrsThen, ...(shapeThen ?? {}) } } : {}),
+          ...(then ? { before: { ...attrsThen, ...(shapeThen ?? {}) } } : {}),
           ...(a ? { after: { ...attrsNow, ...(shapeNow ?? {}) } } : {}),
           by:
             status === 'added'
@@ -732,12 +764,12 @@ function readBlocks(
         });
       }
       if (name === 'tabular')
-        readBlocks(element, here, where, before, after, who, options, reading, 'table');
+        readBlocks(element, here, where, before, after, was, who, options, reading, 'table');
       continue;
     }
     if (CONTAINERS.has(name) && (name !== 'passage' || holdsBlocks(element))) {
       const inside = name === 'table_cell' || name === 'table_header' ? 'cell' : within;
-      readBlocks(element, here, where, before, after, who, options, reading, inside);
+      readBlocks(element, here, where, before, after, was, who, options, reading, inside);
       continue;
     }
     const isCaption = () => captionSide(String(attributesAt(element, a ? after : before).kind));
@@ -749,7 +781,7 @@ function readBlocks(
           : isCaption()
             ? 'caption'
             : 'paragraph';
-    readText(element, here, place, kind, a, b, before, after, who, options, reading);
+    readText(element, here, place, kind, a, b, before, after, was, who, options, reading);
   }
 }
 
@@ -795,6 +827,7 @@ function readText(
   b: boolean,
   before: At,
   after: At,
+  was: Was,
   who: Who,
   options: ReadOptions,
   reading: BranchReading,
@@ -821,7 +854,7 @@ function readText(
       place: { ...place, path: notePath },
       block: noteBlock,
       kind: 'note',
-      before: b && before.seen(item),
+      before: b && was(item),
       after: a && after.seen(item),
       pieces: notePieces,
     };

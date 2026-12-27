@@ -134,7 +134,7 @@ export interface Passage {
   block: string;
   /** What block it is: paragraph, name, caption, cell, note, … */
   kind: string;
-  /** Whether it was there at the moment compared with, and whether it is now. */
+  /** Whether it was there in what is compared with, at the moment or accepted since, and whether it is now. */
   before: boolean;
   after: boolean;
   pieces: Piece[];

@@ -639,9 +639,12 @@ export function group(changes: BranchChanges, options: Options = {}): Change[] {
     joined.push(change);
   }
 
-  // One's own are shown only when asked for.
-  const shown =
-    options.me && !options.own ? joined.filter((c) => c.by.some((b) => b !== options.me)) : joined;
+  // One's own are shown only when asked for; and of an empty paragraph put in there is nothing to show.
+  const shown = joined.filter((c) =>
+    options.me && !options.own
+      ? c.by.some((b) => b !== options.me)
+      : c.object || c.change || c.stretches.some((s) => s.pieces.length),
+  );
 
   for (const c of shown) c.key = keyOf(c);
   const seen = new Map<string, number>();

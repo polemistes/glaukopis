@@ -463,8 +463,12 @@ export class Engine {
     // Which accept nothing is told against all the others: not while one
     // of them cannot be placed yet, which may be in the same block.
     if (before && !unknown)
-      for (const { block, list, entries } of blocks.values())
+      for (const { block, list, entries } of blocks.values()) {
+        // That a new block is accepted is said by there being something accepted in it.
+        const item = block._item!;
+        if (!item.deleted && !before.seen(item)) continue;
         for (const k of idleStretches(block, list, before)) idle.push(entries[k]);
+      }
     return {
       overrides: new Map([...blocks].map(([word, { list }]) => [word, list])),
       idle: idle.sort((x, y) => x - y),
