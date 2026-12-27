@@ -266,6 +266,12 @@ export const thingChanges = {
     });
   },
 
+  /** Whether an element can be joined to others: not the top, nor one with elements under it, nor a clone, which has no text of its own. */
+  canBeJoined(this: Project, id: string): boolean {
+    const node = this.node(id);
+    return id !== PROJECT_ID && !!node && !node.include && !this.tree().children.get(id)?.length;
+  },
+
   /**
    * Joins elements with nothing under them, in the order given: the first
    * keeps its name, or takes the first name of the others where it has none
@@ -279,10 +285,7 @@ export const thingChanges = {
    * joined. One step of undo.
    */
   joinElements(this: Project, ids: readonly string[]): string | null {
-    const tree = this.tree();
-    const joined = [...new Set(ids)].filter(
-      (id) => id !== PROJECT_ID && this.node(id) && !(tree.children.get(id) ?? []).length,
-    );
+    const joined = [...new Set(ids)].filter((id) => this.canBeJoined(id));
     if (joined.length < 2) return null;
     const [first, ...others] = joined;
     const keep = this.yNodes.get(first)!;

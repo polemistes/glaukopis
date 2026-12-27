@@ -102,12 +102,9 @@ export interface ElementActions {
   joinOrder?: (ids: string[]) => string[];
 }
 
-/** Whether these are joined: two or more elements, none the top and none with elements under it. */
-export function canJoinElements(project: Project, ids: readonly string[]): boolean {
-  if (ids.length < 2) return false;
-  const tree = project.tree();
-  return ids.every((id) => id !== PROJECT && !(tree.children.get(id) ?? []).length);
-}
+/** Whether these are joined: two or more elements that all can be. */
+export const canJoinElements = (project: Project, ids: readonly string[]): boolean =>
+  ids.length > 1 && ids.every((id) => project.canBeJoined(id));
 
 /** Elements in the order of the tree. */
 function inTreeOrder(project: Project, ids: readonly string[]): string[] {

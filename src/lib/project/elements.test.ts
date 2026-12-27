@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { toasts } from '$lib/ui/toast.svelte';
 import {
+  canJoinElements,
   elementMenu,
   indent,
   outdent,
@@ -33,6 +34,18 @@ function project() {
   };
   return { p, a, b, c, names };
 }
+
+describe('joining elements', () => {
+  it('is offered where all of them can be: not with one that has elements under it, nor with a clone', () => {
+    const { p, a, b, c } = project();
+    expect(canJoinElements(p, [a, b])).toBe(true);
+    expect(canJoinElements(p, [a])).toBe(false);
+    p.setInclude(b, c);
+    expect(canJoinElements(p, [a, b])).toBe(false);
+    p.addChild(a);
+    expect(canJoinElements(p, [a, c])).toBe(false);
+  });
+});
 
 describe('moving an element by the keys', () => {
   it('up and down among those beside it, and no further', () => {

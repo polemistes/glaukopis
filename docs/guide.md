@@ -378,9 +378,9 @@ of the map on the screen.
 
 ### Join
 
-**Join**, in the menu of two or more elements with nothing under them, or
-**Ctrl+J** in the diagram, makes them one: the first keeps its name, or
-takes the first name of the others where it has none, and the texts of the
+**Join**, in the menu of two or more elements with nothing under them and
+none of them a clone, or **Ctrl+J** in the diagram, makes them one: the first
+keeps its name, or takes the first name of the others where it has none, and the texts of the
 others follow its own, in the order of the tree. The name of each of the
 others stands as a paragraph before its text, so that no heading is lost; a
 name that is only the time it came, as what comes without a name is named,
