@@ -125,6 +125,6 @@ export async function filesDropped(event: DropEvent, into: Dropping) {
 
 /** Documents of the library, dragged from the list of files: they go where one from the desktop does. */
 export async function documentsDropped(event: DropEvent, into: Dropping) {
-  const over = into.project && elementUnder(into.project, event.x, event.y);
+  const over = into.project && elementUnder(event.x, event.y);
   await into.documentsIn(documentsDragged(event.payload), over?.id);
 }
