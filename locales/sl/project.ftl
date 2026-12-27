@@ -19,7 +19,6 @@ project-one-at-a-time = Eden naenkrat
 project-side-by-side = Dva vzporedno
 project-close-side = Zapri to stran
 project-references = Viri
-project-side-map = Miselni vzorec
 project-between-maps = Med obema miselnima vzorcema
 
 ## When the sharing ends from the other side

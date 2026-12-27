@@ -19,7 +19,6 @@ project-one-at-a-time = Po jedné
 project-side-by-side = Dvě vedle sebe
 project-close-side = Zavřít tuto stranu
 project-references = Záznamy
-project-side-map = Mapa
 project-between-maps = Mezi oběma mapami
 
 ## When the sharing ends from the other side

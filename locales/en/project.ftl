@@ -51,7 +51,6 @@ project-close-side = Close view
 project-references = References
 project-pictures = Images
 project-side-tabs = What the document pane shows
-project-side-map = Map
 project-between-maps = Between the two maps
 project-between-pictures = Between the sides and the images
 project-between-references = Between the sides and the document pane

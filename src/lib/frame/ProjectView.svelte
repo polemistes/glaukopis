@@ -1370,7 +1370,11 @@
             {#if sideElement}
               <!-- While a file or a list has the focus, the pane is of the map in the other side, and says so. -->
               <span class="overline" data-document-of-other={!mapFocused || undefined}
-                >{mapFocused ? t('project-side-map') : t('project-document-of-other')}</span
+                >{!mapFocused
+                  ? t('project-document-of-other')
+                  : t(
+                      sideElement.id === PROJECT ? 'project-bar-document' : 'project-element',
+                    )}</span
               >
               <!-- Where two projects are shown, which one the pane is about. -->
               {#if sides.across}

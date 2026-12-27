@@ -47,7 +47,6 @@ project-close-side = 表示を閉じる
 project-references = 文献
 project-pictures = 画像
 project-side-tabs = 文書ペインに表示するもの
-project-side-map = マップ
 project-between-maps = 二つのマップの境
 project-between-pictures = 側と画像の境
 project-between-references = 側と文書ペインの境

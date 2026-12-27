@@ -19,7 +19,6 @@ project-one-at-a-time = Una pe rând
 project-side-by-side = Două alăturate
 project-close-side = Închide această parte
 project-references = Referințe
-project-side-map = Hartă
 project-between-maps = Între cele două hărți
 
 ## When the sharing ends from the other side

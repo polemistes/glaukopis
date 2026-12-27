@@ -47,7 +47,6 @@ project-close-side = Lukk visningen
 project-references = Referanser
 project-pictures = Bilder
 project-side-tabs = Hva dokumentpanelet viser
-project-side-map = Kart
 project-between-maps = Mellom de to kartene
 project-between-pictures = Mellom sidene og bildene
 project-between-references = Mellom sidene og dokumentpanelet

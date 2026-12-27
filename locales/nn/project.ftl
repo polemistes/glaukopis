@@ -47,7 +47,6 @@ project-close-side = Lukk visinga
 project-references = Referansar
 project-pictures = Bilete
 project-side-tabs = Kva dokumentpanelet viser
-project-side-map = Kart
 project-between-maps = Mellom dei to karta
 project-between-pictures = Mellom sidene i vindauget og bileta
 project-between-references = Mellom sidene i vindauget og dokumentpanelet

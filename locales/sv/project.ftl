@@ -47,7 +47,6 @@ project-close-side = Stäng vyn
 project-references = Referenser
 project-pictures = Bilder
 project-side-tabs = Vad dokumentpanelen visar
-project-side-map = Karta
 project-between-maps = Mellan de två kartorna
 project-between-pictures = Mellan fönstrets sidor och bilderna
 project-between-references = Mellan fönstrets sidor och dokumentpanelen

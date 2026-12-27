@@ -19,7 +19,6 @@ project-one-at-a-time = По одній
 project-side-by-side = Дві поруч
 project-close-side = Закрити цю частину
 project-references = Джерела
-project-side-map = Мапа
 project-between-maps = Між двома мапами
 
 ## When the sharing ends from the other side

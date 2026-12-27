@@ -19,7 +19,6 @@ project-one-at-a-time = По одной
 project-side-by-side = Две рядом
 project-close-side = Закрыть эту сторону
 project-references = Источники
-project-side-map = Карта
 project-between-maps = Между двумя картами
 
 ## When the sharing ends from the other side

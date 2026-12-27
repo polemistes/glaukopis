@@ -49,7 +49,6 @@ project-close-side = Chiudi la vista
 project-references = Riferimenti
 project-pictures = Immagini
 project-side-tabs = Che cosa mostra il riquadro del documento
-project-side-map = Mappa
 project-between-maps = Tra le due mappe
 project-between-pictures = Tra i lati e le immagini
 project-between-references = Tra i lati e il riquadro del documento

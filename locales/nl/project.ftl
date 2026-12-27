@@ -19,7 +19,6 @@ project-one-at-a-time = Eén tegelijk
 project-side-by-side = Twee naast elkaar
 project-close-side = Deze kant sluiten
 project-references = Referenties
-project-side-map = Mindmap
 project-between-maps = Tussen de twee mindmaps
 
 ## When the sharing ends from the other side

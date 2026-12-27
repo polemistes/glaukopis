@@ -19,7 +19,6 @@ project-one-at-a-time = Uno a la vez
 project-side-by-side = Dos en paralelo
 project-close-side = Cerrar este lado
 project-references = Referencias
-project-side-map = Mapa
 project-between-maps = Entre los dos mapas
 
 ## When the sharing ends from the other side

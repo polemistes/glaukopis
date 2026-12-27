@@ -49,7 +49,6 @@ project-close-side = Fermer la vue
 project-references = Références
 project-pictures = Images
 project-side-tabs = Ce que montre le volet du document
-project-side-map = Carte
 project-between-maps = Entre les deux cartes
 project-between-pictures = Entre les côtés et les images
 project-between-references = Entre les côtés et le volet du document

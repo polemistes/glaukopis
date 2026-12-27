@@ -47,7 +47,6 @@ project-close-side = Ansicht schließen
 project-references = Quellen
 project-pictures = Bilder
 project-side-tabs = Was der Dokumentbereich zeigt
-project-side-map = Karte
 project-between-maps = Zwischen den beiden Karten
 project-between-pictures = Zwischen den Fensterseiten und den Bildern
 project-between-references = Zwischen den Fensterseiten und dem Dokumentbereich

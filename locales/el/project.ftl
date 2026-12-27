@@ -19,7 +19,6 @@ project-one-at-a-time = Ένας κάθε φορά
 project-side-by-side = Δύο δίπλα δίπλα
 project-close-side = Κλείσιμο αυτής της πλευράς
 project-references = Αναφορές
-project-side-map = Χάρτης
 project-between-maps = Ανάμεσα στους δύο χάρτες
 
 ## When the sharing ends from the other side

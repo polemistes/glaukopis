@@ -19,7 +19,6 @@ project-one-at-a-time = Jedna po jedna
 project-side-by-side = Dvije uporedo
 project-close-side = Zatvori ovu stranu
 project-references = Reference
-project-side-map = Mapa
 project-between-maps = Između dviju mapa
 
 ## When the sharing ends from the other side
