@@ -197,7 +197,11 @@
     return project.node(at)?.title ?? '';
   }
 
+  /** What had the focus before the field: the text, whose F2 asked for it, or the name that was pressed. */
+  let before: Element | null = null;
+
   function beginRename(name = nameNow()) {
+    before = document.activeElement;
     renaming = name;
     void tick().then(() => {
       field?.focus();
@@ -218,11 +222,19 @@
   /**
    * Enter keeps what is written: the project is renamed as the list renames
    * it, an element is named in the project, one step of undo each. Escape,
-   * or leaving the field, leaves the name as it was.
+   * or leaving the field, leaves the name as it was. By a key, the focus goes back to where it was.
    */
-  function endRename(keep: boolean) {
+  function endRename(keep: boolean, keyed = false) {
     const written = renaming;
+    const path = field?.closest('[data-path]');
     renaming = null;
+    // The name that was pressed was taken away for the field: the one there now has the focus.
+    if (keyed)
+      void tick().then(() => {
+        const back = before?.isConnected && before !== document.body ? before : null;
+        const to = back ?? path?.querySelector('[data-crumb-last]');
+        (to as HTMLElement | null | undefined)?.focus({ preventScroll: true });
+      });
     if (!keep || written === null) return;
     const name = written.replace(/\s+/g, ' ').trim();
     if (!name || name === nameNow()) return;
@@ -285,11 +297,11 @@
         onkeydown={(e) => {
           if (e.key === 'Enter') {
             e.preventDefault();
-            endRename(true);
+            endRename(true, true);
           } else if (e.key === 'Escape') {
             e.preventDefault();
             e.stopPropagation();
-            endRename(false);
+            endRename(false, true);
           }
         }}
         onblur={() => endRename(false)}
