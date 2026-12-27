@@ -653,6 +653,7 @@ fn what_is_sent_is_what_the_interface_declares() {
                     turned: true,
                     wide: false,
                 },
+                Trouble::Covered { page: 2, by: 3, place: text_place.clone() },
                 Trouble::Font { family: "Brill".into(), instead: "Libertinus Serif".into() },
                 Trouble::Letters {
                     family: "Courier Prime".into(),

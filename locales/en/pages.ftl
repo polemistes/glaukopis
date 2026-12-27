@@ -606,6 +606,8 @@ pages-told-past = { $what ->
 pages-told-past-turned = The head and the first row of this table, turned on its side, are higher than the page is wide, and stand past its side.
 # Of an equation that is wider than the box it stands in, and is not to be made smaller.
 pages-told-past-wide = This equation is wider than its box, and stands past its side.
+# Of the text of one part that an image of another part, on the page that faces it, reaches over the fold; $page is that of the image.
+pages-told-covered = The image on page { $page } reaches over the fold onto this text.
 # The ways to mend what no longer fits.
 pages-told-heading-too = Move the heading too
 pages-told-line-too = Move the line too

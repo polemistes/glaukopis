@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { MapBox, MapThing, PageMap, Trouble } from '$lib/api/pages';
+import type { MapBox, MapThing, PageMap, PageOf, Trouble } from '$lib/api/pages';
 import type { Adjusted } from '$lib/project/model/changing/designs';
 import { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
@@ -16,7 +16,7 @@ function document() {
   const add = (title: string, body: string) => project.addChild(PROJECT, { title, body })!;
   const a = add('Chapter one', 'likely that he may fall in love with one of them, and therefore');
   const b = add('The tides', 'Twice a day the sea rises.');
-  return { project, a, b, about: { project, called: {} } };
+  return { project, a, b, about: { project, called: {}, pages: [] } };
 }
 
 const adjusted = (more: Partial<Adjusted> & Pick<Adjusted, 'on' | 'said'>): Adjusted => ({
@@ -267,6 +267,9 @@ describe('where what is told of stands on a page', () => {
       place: { element: 'a', steps: [{ block: 0 }] },
     };
     expect(troubleArea(map, past)).toMatchObject({ y: 50, height: 60 });
+    // The paragraph that an image over the fold reaches.
+    const covered: Trouble = { kind: 'covered', page: 3, by: 4, place: past.place };
+    expect(troubleArea(map, covered)).toMatchObject({ y: 50, height: 60 });
   });
 });
 
@@ -318,6 +321,14 @@ describe('what is told beside a place, and the ways that mend it', () => {
     );
     // It is told, and left as it is: nothing mends it from its mark.
     expect(mendsOf(past, page(), SIZE)).toEqual(['leave']);
+    // The page of an image over the fold is said by its number as it is printed.
+    const covered: Told = { kind: 'covered', page: 3, by: 4, place: heading.place };
+    const pages = [1, 2, 3, 4].map((n) => ({ label: `${n + 8}` }) as PageOf);
+    expect(wordsOf({ ...about, pages }, covered)).toBe(
+      'The image on page 12 reaches over the fold onto this text.',
+    );
+    expect(mendsOf(covered, page(), SIZE)).toEqual(['leave']);
+    expect(toldOf([covered])).toEqual([covered]);
     expect(keyOf(past)).not.toBe(keyOf({ ...heading, page: 3 }));
   });
 

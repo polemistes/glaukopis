@@ -203,6 +203,9 @@ pub enum Trouble {
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         wide: bool,
     },
+    /// An image on the page `by` reaches over the fold onto text of another part on the page that faces it: the page of
+    /// that text, and the place of the first of it (`on_pages.rs`).
+    Covered { page: usize, by: usize, place: Place },
     /// A font that is not there, and what is set in its place.
     Font { family: String, instead: String },
     /// Letters that a font has not, the first of them, and the fonts they are set in.
@@ -655,6 +658,7 @@ fn trouble(book: &Book, of_fonts: Vec<Trouble>, said: &[String]) -> Vec<Trouble>
         out.extend(grounds_gone(&book.flow, page, &mut gone));
     }
     out.extend(super::on_pages::past(&book.flow, &book.pages));
+    out.extend(super::on_pages::covered(book));
     out.extend(of_fonts);
     let read = &book.flow.read;
     out.extend(read.missing.iter().map(|id| Trouble::Work { id: id.clone() }));

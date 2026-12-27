@@ -2546,7 +2546,8 @@ press it, and the words are lit on it.
 
 A dot under a page says that something was adjusted by hand on it, and a
 triangle at its corner that there is something to look at there, as a box with
-more in it than it has room for. **Adjusted by hand** and **To check**,
+more in it than it has room for, or an image of another chapter or article that reaches over the fold onto the text
+there. **Adjusted by hand** and **To check**,
 over the pages, show only those; **All** shows all again.
 
 #### Pages added and taken away

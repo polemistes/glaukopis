@@ -152,7 +152,8 @@ export function troubleArea(map: PageMap, trouble: Trouble): Area | null {
     }
     return map.boxes.find((box) => box.name === trouble.box) ?? null;
   }
-  if (trouble.kind === 'past') return around(thingsAt(map, trouble.place));
+  if (trouble.kind === 'past' || trouble.kind === 'covered')
+    return around(thingsAt(map, trouble.place));
   if (trouble.kind !== 'broken') return null;
   const things = thingsAt(map, trouble.place);
   const lines = things.flatMap((thing) => thing.lines ?? []);

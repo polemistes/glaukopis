@@ -5,13 +5,15 @@ use serde_json::json;
 
 use super::page_tests::{STYLE, gallery, made_of, pieces};
 use super::types_tests::{image_of, images_of};
+use crate::read::design::Design;
 use crate::read::reading_tests::{read_with_pictures, section};
 use crate::set::book::Book;
 use crate::set::flow::Stands;
 use crate::set::flow_tests::{prose, with};
 use crate::set::paging::Page;
 use crate::tell::map::map;
-use glaukopis_document::Document;
+use crate::tell::told::Trouble;
+use glaukopis_document::{Block, Document};
 
 /// The lines of a box on a page: where each begins across, where its letters stand, and how wide its room is.
 fn lines_in(page: &Page, name: &str) -> Vec<(f64, f64, f64)> {
@@ -41,6 +43,46 @@ fn a_box_that_reaches_no_edge_keeps_its_words_where_they_are() {
     let (_, pages) = made_of(read_with_pictures(&doc, &design, STYLE, None), &design);
     let lines = lines_in(&pages[0], "text");
     assert!(lines.iter().all(|(x, _, wide)| (x - 10.0).abs() < 0.01 && (wide - 380.0).abs() < 0.01), "{lines:?}");
+}
+
+/// An image placed from the spine for the first page of an article, which was at the right when it was placed: it reaches
+/// over the fold, onto the end of the article before it once that has a page more.
+#[test]
+fn an_image_that_reaches_over_the_fold_onto_the_text_of_another_part_is_told_of() {
+    let (folder, all) = gallery();
+    let design = |uses: serde_json::Value| {
+        with(json!({
+            "pages": {
+                "text": {"width": 300, "height": 300, "top": 30, "foot": 30, "inner": 30, "outer": 30, "boxes": {"number": null}},
+                "opening": {"boxes": {"picture": {"carries": {"figure": "f"}, "from": "page", "inner": -200, "width": 300, "top": 150, "height": 100}}}
+            },
+            "uses": uses,
+            "single": false
+        }))
+    };
+    let told = |design: &Design, first: usize| {
+        let mut figure = crate::page_tests::figure(&all[0], "");
+        if let Block::Figure { id, .. } = &mut figure {
+            *id = "f".into();
+        }
+        let before = section("e1", 1, "Before it", vec![prose(first, 1)]);
+        let sections = vec![before, section("e2", 1, "The opening", vec![figure, prose(200, 2)])];
+        let doc = Document { sections, ..Default::default() };
+        let read = read_with_pictures(&doc, design, STYLE, Some(folder.path().into()));
+        let book = Book::new(read, design.clone());
+        let told = crate::tell::told::told(&book, &[]).trouble;
+        let covered = told.into_iter().filter_map(|one| match one {
+            Trouble::Covered { page, by, place } => Some((page, by, place.element.unwrap_or_default().to_string())),
+            _ => None,
+        });
+        covered.collect::<Vec<_>>()
+    };
+    let first = design(json!({"level-1": {"begins": "page"}, "#e2": {"page": "opening", "then": ["text"], "begins": "page"}}));
+    // Where the text before it has one page it stands at the left, and reaches only the text of its own article.
+    assert_eq!(told(&first, 60), []);
+    // Where that has two it reaches the second of them, but for as long as nothing stands so far down there.
+    assert_eq!(told(&first, 130), []);
+    assert_eq!(told(&first, 200), [(2, 3, "e1".to_owned())]);
 }
 
 #[test]

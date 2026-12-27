@@ -506,6 +506,11 @@ export type Trouble =
       turned?: boolean;
       wide?: boolean;
     }
+  /**
+   * An image on the page `by` reaches over the fold onto text of another part on the page that faces
+   * it: the page of that text, and the place of the first of it.
+   */
+  | { kind: 'covered'; page: number; by: number; place: TextPlace }
   /** A font that is not there, and what is set in its place. */
   | { kind: 'font'; family: string; instead: string }
   /** Letters that a font has not, the first of them, and the fonts they are set in. */

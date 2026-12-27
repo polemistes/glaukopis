@@ -27,6 +27,8 @@
 //!   turned a quarter whose head and first row are higher than the page is
 //!   wide, which stands past its side (`past`). It is told once, by
 //!   the first page it stands so on, with its place.
+//! - **An image over the fold** that reaches text of another part on the page that faces its own (`covered`): there
+//!   it came to stand as a text before it grew or shrank by a page, since what is placed from the spine stays there.
 //!
 //! It must cost little: it is told at every making, also of a book of
 //! hundreds of pages. The rules are looked at by the lines at the end of a
@@ -41,12 +43,14 @@ use serde_json::Value;
 
 use super::told::{PagesMade, Trouble};
 use crate::read::adjusting::{Adjusted, DESIGN, ORDER, On, Pin};
-use crate::read::reading::{Cargo, Place, What};
+use crate::read::reading::{Cargo, Lane, Place, What};
 use crate::read::settings::{Begins, Said};
+use crate::read::shapes::turned;
+use crate::read::sheet::Rect;
 use crate::set::book::Book;
 use crate::set::flow::{At, Flow, Of, Put, Rest, Stands, State};
 use crate::set::lines::Line;
-use crate::set::paging::{Holds, Left, Page, PageBox};
+use crate::set::paging::{Holds, Left, Page, PageBox, Piece};
 use crate::set::source::source_of;
 
 /// A rule of how pages end, which a page breaks.
@@ -340,6 +344,92 @@ pub(crate) fn thing_of(flow: &Flow, put: &Put) -> Option<(Thing, Place)> {
         (Stands::Picture { .. }, Of::Item(item)) => Some((Thing::Picture, flow.read.items.get(item)?.place.clone())),
         _ => None,
     }
+}
+
+// ---------------------------------------------------------------------------
+// An image over the fold
+// ---------------------------------------------------------------------------
+
+/// So far onto a line of text an image reaches, in points, that it is said to: less is seen of neither.
+const ONTO: f64 = 1.0;
+
+/// The images that reach over the fold onto running text of another part, on the page that faces their own: where a page
+/// begins between the two, as with a chapter or an article. Each is told once, by the first line that it reaches. What is
+/// the same on every page is there for all of them, and is no such image.
+pub fn covered(book: &Book) -> Vec<Trouble> {
+    let flow = &book.flow;
+    let read = &flow.read;
+    let item_of = |put: &Put| match (&put.what, put.of) {
+        (Stands::Line(_), Of::Item(item)) => Some(item),
+        _ => None,
+    };
+    let items =
+        |page: &Page| page.text().flat_map(|piece| &piece.filled.things).filter_map(item_of).collect::<Vec<_>>();
+    // Where the part begins that something of the running text is of: at the last before it that begins a page.
+    let part = |item: usize| {
+        let mut before = (0..=item).rev().filter(|&n| read.items[n].lane == Lane::Text);
+        before.find(|&n| flow.page_begins(&At::start(n)))
+    };
+    // What a page without any of it is of: the element that it is the first page of, or the text before it.
+    let of_page = |n: usize| {
+        let page = &book.pages[n];
+        let opened = || page.on.filter(|_| page.opens).map(|element| read.elements[element].items.start);
+        let before = || book.pages[..n].iter().rev().find_map(|page| items(page).last().copied());
+        items(page).first().copied().or_else(opened).or_else(before)
+    };
+    let mut out = Vec::new();
+    for (page, running) in book.pages.iter().zip(&book.running) {
+        let Some(facing) = &running.facing else { continue };
+        let by = facing.page.number;
+        let Some(other) = book.pages.iter().position(|page| page.number == by) else { continue };
+        let own = of_page(other).and_then(part);
+        for image in facing.page.boxes.iter().flat_map(|of| images_in(of, facing.left)) {
+            let reached = page.text().find_map(|piece| {
+                let is_reached = |put: &&Put| {
+                    let is_other = item_of(put).is_some_and(|item| part(item) != own);
+                    is_other && line_at(flow, piece, put).is_some_and(|line| lies_on(&image, &line))
+                };
+                piece.filled.things.iter().find(is_reached)
+            });
+            if let Some((_, place)) = reached.and_then(|put| thing_of(flow, put)) {
+                out.push(Trouble::Covered { page: page.number, by, place });
+                break;
+            }
+        }
+    }
+    out
+}
+
+/// Where the images in a box stand, so much further to the left than on its own page, turned as it is.
+fn images_in(of: &PageBox, left: f64) -> impl Iterator<Item = Rect> {
+    let pieces = of.holds.pieces().iter();
+    let images = pieces.flat_map(|piece| piece.filled.things.iter().map(move |put| (piece, put)));
+    images.filter_map(move |(piece, put)| {
+        let Stands::Picture { width, height, .. } = put.what else { return None };
+        let ((x, y), scale) = (piece.at(put), piece.scale());
+        let (right, foot) = (x + width * scale, y + height * scale);
+        let mut corners = [(x, y), (right, y), (right, foot), (x, foot)];
+        turned(&mut corners, (of.room.x + of.room.width / 2.0, of.room.y + of.room.height / 2.0), of.turn);
+        let at = |(x, y): (f64, f64)| Rect { x: x - left, y, ..Rect::default() };
+        corners.into_iter().map(at).reduce(|all, one| all.with(&one))
+    })
+}
+
+/// Where the letters of a line stand on its page; nothing of one that stands sideways, or has none.
+fn line_at(flow: &Flow, piece: &Piece, put: &Put) -> Option<Rect> {
+    let Stands::Line(line) = &put.what else { return None };
+    let text = flow.text(put.of).filter(|_| !piece.filled.is_turned(put))?;
+    let ((x, y), scale) = (piece.at(put), piece.scale());
+    let (up, down) = text.reach(line);
+    let letters = text.set(line).places.into_iter().map(|of| (of.x, of.x + of.width));
+    let (from, to) = letters.reduce(|all, one| (all.0.min(one.0), all.1.max(one.1)))?;
+    Some(Rect { x: x + from * scale, y: y - up * scale, width: (to - from) * scale, height: (up + down) * scale })
+}
+
+/// Whether one reaches onto another, by more than nobody sees.
+fn lies_on(one: &Rect, other: &Rect) -> bool {
+    let across = (one.x + one.width).min(other.x + other.width) - one.x.max(other.x);
+    across > ONTO && one.foot().min(other.foot()) - one.y.max(other.y) > ONTO
 }
 
 // ---------------------------------------------------------------------------

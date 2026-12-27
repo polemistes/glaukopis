@@ -311,8 +311,8 @@ export class Telling {
         await this.#sayOfBox(taken, { shrink: shrinkFor(linesIn(box), one.lines ?? 0) });
       return;
     }
-    // What stands past its page is only told of, and left as it is.
-    if (one.kind === 'past') return;
+    // What stands past its page, or reaches over the fold, is only told of, and left as it is.
+    if (one.kind !== 'broken') return;
     if (way === 'picture-lower' || way === 'picture-smaller') {
       const said = one.room ? pictureSaid(map, one.room, way) : null;
       if (said)

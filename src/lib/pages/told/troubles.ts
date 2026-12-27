@@ -8,12 +8,13 @@
 
 import type { MapBox, PageMap, Trouble } from '$lib/api/pages';
 import { t } from '$lib/i18n';
-import { elementName, type About } from '../told';
+import { elementName, pageName, type About } from '../told';
 import { samePlace } from '../under';
 import type { Area } from '../ways';
 
-/** What is told beside a place: a box that is full, a rule broken, or what stands past the page. */
-export type Told = Extract<Trouble, { kind: 'over' } | { kind: 'broken' } | { kind: 'past' }>;
+/** The kinds of what is told beside a place: a box that is full, a rule broken, what stands past the page, or the text that an image over the fold reaches. */
+const TOLD = ['over', 'broken', 'past', 'covered'] as const;
+export type Told = Extract<Trouble, { kind: (typeof TOLD)[number] }>;
 
 /** A way to mend what is told. */
 export type Mend =
@@ -28,15 +29,13 @@ export type Mend =
 
 /** What of the troubles of the pages is told beside its place, of each page. */
 export const toldOf = (trouble: readonly Trouble[]): Told[] =>
-  trouble.filter(
-    (one): one is Told => one.kind === 'over' || one.kind === 'broken' || one.kind === 'past',
-  );
+  trouble.filter((one): one is Told => (TOLD as readonly string[]).includes(one.kind));
 
 /** What tells one from another, also after the pages have been made anew. */
 export const keyOf = (one: Told): string =>
   one.kind === 'over'
     ? `over ${one.page} ${one.box}`
-    : `${one.kind === 'past' ? 'past' : one.rule} ${one.page} ${one.place.element} ${JSON.stringify(one.place.steps)}`;
+    : `${one.kind === 'broken' ? one.rule : one.kind} ${one.page} ${one.place.element} ${JSON.stringify(one.place.steps)}`;
 
 /** What a box that is full contains, in words. */
 function containsName(about: Pick<About, 'project' | 'called'>, id: string | undefined): string {
@@ -45,7 +44,7 @@ function containsName(about: Pick<About, 'project' | 'called'>, id: string | und
 }
 
 /** What is told, in words. */
-export function wordsOf(about: Pick<About, 'project' | 'called'>, one: Told): string {
+export function wordsOf(about: Pick<About, 'project' | 'called' | 'pages'>, one: Told): string {
   if (one.kind === 'over') {
     if (!one.box) return t('pages-told-no-box');
     const name = containsName(about, one.contains);
@@ -59,6 +58,8 @@ export function wordsOf(about: Pick<About, 'project' | 'called'>, one: Told): st
     if (one.wide) return t('pages-told-past-wide');
     return one.turned ? t('pages-told-past-turned') : t('pages-told-past', { what: one.thing });
   }
+  if (one.kind === 'covered')
+    return t('pages-told-covered', { page: pageName(about.pages, one.by) });
   switch (one.rule) {
     case 'heading': {
       const { element, steps } = one.place;
