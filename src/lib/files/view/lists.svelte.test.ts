@@ -22,6 +22,7 @@ const { library } = await import('$lib/references/library.svelte');
 const { default: FileChooser } = await import('../tools/FileChooser.svelte');
 const { default: ReferenceChooser } = await import('./ReferenceChooser.svelte');
 const { default: FilesView } = await import('./FilesView.svelte');
+const { t } = await import('$lib/i18n');
 const { filesAtFirst } = await import('$lib/sides/lists');
 const { filesViewOf } = await import('$lib/state/settings.svelte');
 
@@ -138,5 +139,40 @@ describe('a list searched in', () => {
     expect(sorted).toBe(0);
     // The rows are drawn as they are scrolled to, which they are not here: File 1 and 10 to 19.
     expect(text).toMatch(/\b11 of 100\b/);
+  });
+});
+
+describe('the files of a type in view that belong to no reference', () => {
+  it('are what is gone through, from the button over the list and from the line that counts them', async () => {
+    const { filesUi } = await import('../tools/doing.svelte');
+    files.reload = vi.fn(async () => {});
+    files.loaded = true;
+    library.load = vi.fn(async () => {});
+    files.files = [file(1), { ...file(2), kind: 'picture' }, { ...file(3), kind: 'picture' }];
+    const showing = $state(filesAtFirst(filesViewOf(undefined)));
+    showing.type = 'picture';
+    const target = document.createElement('div');
+    document.body.append(target);
+    const shown = mount(FilesView, { target, props: { showing } });
+    flushSync();
+    const gone: (string[] | null)[] = [];
+    for (const press of [
+      () => target.querySelector<HTMLElement>('[data-go-through]')!.click(),
+      () =>
+        [...target.querySelectorAll('button')]
+          .find((b) => b.textContent!.trim() === t('files-unassigned-go'))!
+          .click(),
+    ]) {
+      filesUi.going = null;
+      press();
+      gone.push(filesUi.going);
+    }
+    expect(gone).toEqual([
+      ['h2', 'h3'],
+      ['h2', 'h3'],
+    ]);
+    filesUi.going = null;
+    unmount(shown);
+    target.remove();
   });
 });

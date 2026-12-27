@@ -412,14 +412,14 @@
 
   /**
    * The going-through from the head: of the files selected, else of those of
-   * the folder in view and under it that have no reference, else of all
-   * that have none.
+   * the folder in view and under it, or of the type in view, that have no
+   * reference, else of all that have none.
    */
   function goThroughHere() {
     const hashes = showing.selection.length
       ? showing.selection
-      : unassignedIn(folderId).length
-        ? unassignedIn(folderId)
+      : unassignedHere.length
+        ? unassignedHere
         : unassignedIn(null);
     if (hashes.length) goThrough(hashes);
     else notify(t('files-go-through-nothing'));
