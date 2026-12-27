@@ -33,7 +33,7 @@ use unicode_segmentation::UnicodeSegmentation;
 
 use super::counting::{Sign, Written};
 use super::design::{AuthorsAt, AuthorsIn, BYLINE, Contents, ENTRY_AUTHORS, Lists, Order};
-use super::fields::Late;
+use super::fields::{Late, is_draft};
 use super::letters;
 use super::order::Stretch;
 use super::reading::{Here, Item, Place, Reader, Stands, Step, Text, Under, What, name_begins};
@@ -747,9 +747,10 @@ fn has_formula(list: &[Inline]) -> bool {
 }
 
 /// The first paragraph with words in a text, with the kind it is of: none that
-/// stands at the head of a part, as an epigraph and the words under it.
+/// stands at the head of a part, as an epigraph and the words under it, and no note to oneself.
 fn first_paragraph<'b>(blocks: &'b [Block], own: &[OwnKind]) -> Option<(&'b str, &'b [Inline])> {
     blocks.iter().find_map(|block| match block {
+        Block::Paragraph { name, .. } if is_draft(name, own) => None,
         Block::Paragraph { name, content, .. } => {
             let heads = matches!(facts(name, own).base, "epigraph" | "attribution");
             let said = content.iter().any(|inline| is_said(inline) && !matches!(inline, Inline::Break));

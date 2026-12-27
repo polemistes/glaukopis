@@ -9,7 +9,7 @@ use super::settings::Begins;
 use crate::page_tests::made_of;
 use crate::set::flow_tests::{look_at, prose, small, with};
 use crate::tell::in_files::Byline;
-use glaukopis_document::fixtures::{captioned, cite, count, counted, loose, marked, para, reference, text};
+use glaukopis_document::fixtures::{captioned, cite, count, counted, kind, loose, marked, para, reference, text};
 use glaukopis_document::{
     About, Block, Cell as Written, Contributor, Document, Inline, Made, Placed, Role, Says, Section, Table as Rows,
 };
@@ -903,4 +903,16 @@ fn an_anonymized_document_has_no_authors_of_its_chapters() {
     let read = read(&doc.for_readers(), &design);
     assert!(read.items.iter().all(|item| item.kind != "authors"));
     assert!(doc.for_readers().sections.iter().all(|section| section.authors.is_empty()));
+}
+
+/// A note to oneself is in no contents, where an element is listed by its first words.
+#[test]
+fn a_contents_lists_no_words_of_a_note_to_oneself() {
+    let doc = tree("Contents : contents\n-\n-", |n| match n {
+        1 => vec![kind("draft", vec![text("Check the date.")]), kind("line", vec![text("The owl flew.")])],
+        2 => vec![kind("draft", vec![text("Another?")])],
+        _ => vec![],
+    });
+    let read = read(&doc, &with(json!({"contents": {"lists": "both"}})));
+    assert_eq!(lines(&read, "Contents"), ["contents-1| The owl flew.>00"]);
 }
