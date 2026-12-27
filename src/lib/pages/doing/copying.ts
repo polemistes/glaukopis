@@ -53,7 +53,8 @@ type On = Pick<Lent, 'project' | 'at' | 'pages' | 'taking' | 'adjusting'>;
 /** What is said of where a box stands, of what it contains, and of its place among others, which a copy has anew. */
 const ANEW = new Set([
   ...['carries', 'from', 'inner', 'outer', 'top', 'foot', 'width', 'height', 'panel', 'more', 'by'],
-  ...['order', 'textOrder', 'same', 'here', 'with'],
+  // A copy is on its page alone, at whichever side of the spine that is.
+  ...['order', 'textOrder', 'same', 'onFacing', 'here', 'with'],
 ]);
 
 /** What says something: a design tells what nobody said as nothing. */

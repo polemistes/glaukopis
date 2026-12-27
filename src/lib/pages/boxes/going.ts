@@ -117,7 +117,10 @@ function staysHere(
     if (!own) continue;
     // On the pages before the letter there is none of its name.
     begun.set(name, `b${newId().slice(0, 8)}`);
-    sayDesignIn(project, at, { [boxPath(begun.get(name)!)]: own });
+    // The page has it at whichever side of the spine it comes to stand.
+    const { onFacing, ...rest } = own;
+    const has = onFacing === 'left' || onFacing === 'right' ? rest : own;
+    sayDesignIn(project, at, { [boxPath(begun.get(name)!)]: has });
   }
   for (const box of stay) {
     const drawn = drawnOf(project, box);
