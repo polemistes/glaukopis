@@ -43,7 +43,8 @@ impl OwnWords {
         OwnWords { dir: dir.into() }
     }
 
-    fn file(&self, language: &str) -> PathBuf {
+    /// The file of a language's list, which stays also where its last word is taken out.
+    pub(crate) fn file(&self, language: &str) -> PathBuf {
         self.dir.join(format!("{language}.txt"))
     }
 
@@ -83,22 +84,35 @@ impl OwnWords {
         Ok(words)
     }
 
+    /// The languages that have a list, which may be empty.
+    fn languages(&self) -> Result<Vec<String>> {
+        let entries = match fs::read_dir(&self.dir) {
+            Ok(entries) => entries,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
+            Err(e) => return Err(e).context(|| tr!("io-reading", path = &self.dir)),
+        };
+        let names = entries.flatten().filter_map(|entry| {
+            let path = entry.path();
+            if path.extension()? != "txt" {
+                return None;
+            }
+            path.file_stem()?.to_str().map(str::to_owned)
+        });
+        Ok(names.filter(|name| check_language(name).is_ok()).collect())
+    }
+
     /// The words of every language that has some. A list that cannot be
     /// read is said in the log, and left out.
     pub fn all(&self) -> BTreeMap<String, Vec<String>> {
-        let Ok(entries) = fs::read_dir(&self.dir) else { return BTreeMap::new() };
-        entries
-            .flatten()
-            .filter_map(|entry| {
-                let path = entry.path();
-                if path.extension()? != "txt" {
-                    return None;
-                }
-                let language = path.file_stem()?.to_str()?.to_owned();
-                let words = self.list(&language).ok()?;
-                (!words.is_empty()).then_some((language, words))
-            })
-            .collect()
+        let languages = self.languages().unwrap_or_default().into_iter();
+        let lists = languages.filter_map(|language| self.list(&language).ok().map(|words| (language, words)));
+        lists.filter(|(_, words)| !words.is_empty()).collect()
+    }
+
+    /// As `all`, for one who tells of words that are there no more: a list
+    /// that cannot be read, nor set aside, is an error.
+    pub fn read_all(&self) -> Result<BTreeMap<String, Vec<String>>> {
+        self.languages()?.into_iter().map(|language| self.list(&language).map(|words| (language, words))).collect()
     }
 
     fn write(&self, language: &str, words: &[String]) -> Result<()> {

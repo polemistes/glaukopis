@@ -21,7 +21,7 @@ use serde_json::{Map, Value};
 
 use crate::error::{Error, IoContext, Result};
 use crate::fsutil::write_atomic;
-use crate::{notices, tr};
+use crate::{notices, sidefile, tr};
 
 /// What is in the file of the settings.
 enum Read {
@@ -103,6 +103,7 @@ pub fn load_or_set_aside(path: &Path) -> Result<Loaded> {
                 tracing::warn!(path = %path.display(), reason, %e, "the settings cannot be read, nor set aside");
                 return Err(Error::io(tr!("io-reading", path = path), e));
             }
+            sidefile::note_lost(path);
             let mut settings = Map::new();
             let person = person_in(&text);
             if let Some(person) = &person {
@@ -159,6 +160,17 @@ pub fn save(path: &Path, settings: &Map<String, Value>) -> Result<()> {
     write_atomic(path, text.as_bytes())?;
     crate::changes::changed(crate::changes::Area::Settings);
     Ok(())
+}
+
+/// The settings as they are in the file, for one who tells the writer's other
+/// computers of them (`sync`): a damaged file is an error, since it says
+/// nothing of what the settings are.
+pub fn load_undamaged(path: &Path) -> Result<Map<String, Value>> {
+    match read(path)? {
+        Read::Missing => Ok(Map::new()),
+        Read::Good(map) => Ok(map),
+        Read::Damaged(_, message) => Err(Error::Parse { path: path.to_owned(), message }),
+    }
 }
 
 /// Merges `changed` into the settings in the file: each key written as it

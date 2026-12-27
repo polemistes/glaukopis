@@ -11,8 +11,10 @@
 //! cannot even be set aside is it an error, since going on would write over
 //! it.
 
+use std::collections::BTreeSet;
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::sync::{Mutex, PoisonError};
 
 use serde::de::DeserializeOwned;
 
@@ -133,6 +135,23 @@ fn aside_name(path: &Path) -> PathBuf {
     aside
 }
 
+/// The files that were set aside in this run, till one who tells the writer's
+/// other computers of what they held has asked (`take_lost`).
+static LOST: Mutex<BTreeSet<PathBuf>> = Mutex::new(BTreeSet::new());
+
+/// Notes that what a file held is lost to the store that keeps it, and was
+/// taken out by nobody.
+pub fn note_lost(path: &Path) {
+    LOST.lock().unwrap_or_else(PoisonError::into_inner).insert(path.to_owned());
+}
+
+/// Whether what a file held was lost: it was set aside since this was last
+/// asked, which asking forgets, or it is not there. Only of a file that stays
+/// where the writer takes the last out of it.
+pub fn take_lost(path: &Path) -> bool {
+    LOST.lock().unwrap_or_else(PoisonError::into_inner).remove(path) || !path.exists()
+}
+
 /// Sets a file aside that could not be read, says so in the log and to the
 /// page, and gives where it is now.
 pub fn set_aside(path: &Path, cause: &str) -> Result<SetAside> {
@@ -142,6 +161,7 @@ pub fn set_aside(path: &Path, cause: &str) -> Result<SetAside> {
         return Err(Error::io(tr!("io-setting-aside", path = path), e));
     }
     tracing::warn!(path = %path.display(), aside = %aside.display(), cause, "a file could not be read, and is set aside");
+    note_lost(path);
     let set = SetAside { path: path.to_owned(), aside, cause: cause.to_owned() };
     let told = set.clone();
     notices::tell(move || words(&told));

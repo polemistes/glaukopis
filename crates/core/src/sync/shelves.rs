@@ -48,13 +48,18 @@ fn texts(dir: &Path, ending: &str) -> Result<BTreeMap<String, String>> {
             continue;
         }
         let path = entry.path();
-        let small = entry.metadata().is_ok_and(|m| m.is_file() && m.len() <= MOST);
-        if !small {
-            continue;
-        }
-        // What is no text is not the application's own writing, and is left where it is.
-        if let Ok(text) = fs::read_to_string(&path) {
-            out.insert(name, text);
+        let read = entry
+            .metadata()
+            .and_then(|m| if m.is_file() && m.len() <= MOST { fs::read_to_string(&path).map(Some) } else { Ok(None) });
+        match read {
+            Ok(Some(text)) => {
+                out.insert(name, text);
+            }
+            Ok(None) => {}
+            // What is no text is not the application's own writing, and is left where it is.
+            Err(e) if matches!(e.kind(), std::io::ErrorKind::InvalidData | std::io::ErrorKind::NotFound) => {}
+            // One that cannot be read now is not gone, as it would be told if it were left out.
+            Err(e) => return Err(e).context(|| tr!("io-reading", path = &path)),
         }
     }
     Ok(out)
@@ -125,9 +130,13 @@ impl Store for SpellingWords {
         "words"
     }
 
+    fn stands_in(&self, name: &str) -> Option<PathBuf> {
+        name.split_once('/').map(|(language, _)| self.own.file(language))
+    }
+
     fn read(&self) -> Result<BTreeMap<String, String>> {
         let mut out = BTreeMap::new();
-        for (language, words) in self.own.all() {
+        for (language, words) in self.own.read_all()? {
             for word in words {
                 out.insert(format!("{language}/{word}"), "1".to_owned());
             }
@@ -179,7 +188,11 @@ impl Store for InterfaceWords {
 
     fn read(&self) -> Result<BTreeMap<String, String>> {
         let mut out = BTreeMap::new();
-        let Ok(entries) = fs::read_dir(&self.dir) else { return Ok(out) };
+        let entries = match fs::read_dir(&self.dir) {
+            Ok(entries) => entries,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(out),
+            Err(e) => return Err(e).context(|| tr!("io-reading", path = &self.dir)),
+        };
         for entry in entries.flatten() {
             let tag = entry.file_name().to_string_lossy().into_owned();
             if !good_tag(&tag) || !entry.path().is_dir() {
@@ -217,6 +230,9 @@ impl Store for InterfaceWords {
 
 #[cfg(test)]
 mod tests {
+    use super::super::home::HomeDoc;
+    use super::super::kept::Kept;
+    use super::super::mirror;
     use super::*;
 
     fn set(pairs: &[(&str, Option<&str>)]) -> BTreeMap<String, Option<String>> {
@@ -271,6 +287,57 @@ mod tests {
             .unwrap();
         assert_eq!(store.own.list("en").unwrap(), vec!["mênis".to_owned(), "aoidos".to_owned()]);
         assert!(store.own.list("nb").unwrap().is_empty());
+    }
+
+    /// A list of words that cannot be read is set aside (`spelling::own`), and one can be lost: neither was
+    /// taken out by the writer.
+    #[test]
+    fn words_that_were_lost_are_not_taken_out_of_the_home() {
+        let tmp = tempfile::tempdir().unwrap();
+        let store = SpellingWords { own: OwnWords::new(tmp.path().join("words")) };
+        let (home, kept) = (HomeDoc::new(), Kept::at(tmp.path().join("sync")));
+        let meet = || {
+            let (outward, _) = mirror::outward(&home, &kept, &store).unwrap();
+            mirror::inward(&home, &kept, &store, outward).unwrap();
+            home.map("words").into_keys().collect::<Vec<_>>()
+        };
+        store.own.add("en", "mênis").unwrap();
+        store.own.add("en", "aoidos").unwrap();
+        store.own.add("nb", "skolion").unwrap();
+        assert_eq!(meet().len(), 3);
+
+        let file = tmp.path().join("words").join("en.txt");
+        fs::write(&file, b"m\xeanis\naoidos\n").unwrap();
+        store.own.add("en", "kleos").unwrap();
+        assert_eq!(meet(), ["en/aoidos", "en/kleos", "en/mênis", "nb/skolion"]);
+        assert_eq!(store.own.list("en").unwrap().len(), 3, "and they are here again");
+
+        fs::remove_file(&file).unwrap();
+        assert_eq!(meet().len(), 4);
+        assert_eq!(store.own.list("en").unwrap().len(), 3);
+
+        // What the writer takes out goes, also the last of a language.
+        store.own.remove("en", "kleos").unwrap();
+        store.own.remove("nb", "skolion").unwrap();
+        assert_eq!(meet(), ["en/aoidos", "en/mênis"]);
+        assert!(store.own.list("nb").unwrap().is_empty());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_style_that_cannot_be_read_now_is_not_taken_for_gone() {
+        use std::os::unix::fs::PermissionsExt;
+        let tmp = tempfile::tempdir().unwrap();
+        let styles = Folder { map: "styles", dir: tmp.path().to_owned(), ending: ".csl", told: None };
+        styles.write(&set(&[("my-style.csl", Some("<style/>")), ("other.csl", Some("<style/>"))])).unwrap();
+        let file = tmp.path().join("other.csl");
+        fs::set_permissions(&file, fs::Permissions::from_mode(0o000)).unwrap();
+        // One who may read everything has nothing to see here.
+        if fs::read(&file).is_err() {
+            assert!(styles.read().is_err());
+        }
+        fs::set_permissions(&file, fs::Permissions::from_mode(0o600)).unwrap();
+        assert_eq!(styles.read().unwrap().len(), 2);
     }
 
     #[test]

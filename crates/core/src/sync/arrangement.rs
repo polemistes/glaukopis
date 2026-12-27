@@ -5,6 +5,7 @@
 //! project and wrong for one writer's own computers.
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::path::PathBuf;
 
 use crate::error::Result;
 use crate::projects::{Folder, INBOX, Projects};
@@ -30,6 +31,10 @@ impl Store for Folders<'_> {
     /// may say of it, from a version that exchanged it, is left alone.
     fn speaks_of(&self, name: &str) -> bool {
         name.rsplit_once('/').is_none_or(|(id, _)| id != INBOX)
+    }
+
+    fn stands_in(&self, _name: &str) -> Option<PathBuf> {
+        Some(self.projects.arrangement_file())
     }
 
     fn read(&self) -> Result<BTreeMap<String, String>> {
@@ -208,6 +213,10 @@ impl Store for Favourites<'_> {
             .collect())
     }
 
+    fn stands_in(&self, _name: &str) -> Option<PathBuf> {
+        Some(self.projects.arrangement_file())
+    }
+
     fn speaks_of(&self, name: &str) -> bool {
         self.met.contains(name)
     }
@@ -287,6 +296,28 @@ mod tests {
         let inbox = projects.folders().unwrap().into_iter().find(|f| f.id == INBOX).unwrap();
         assert_eq!((inbox.name.as_str(), inbox.parent), ("Inbox", None));
         assert!(!store.speaks_of("inbox/name") && store.speaks_of("new/name"));
+    }
+
+    /// The file of the folders is damaged, and set aside as it is read.
+    #[test]
+    fn folders_that_were_lost_are_not_taken_out_of_the_home() {
+        use super::super::{home::HomeDoc, kept::Kept, mirror};
+        let (tmp, projects) = projects();
+        projects.folder_create("Drafts", None).unwrap();
+        let store = Folders { projects: &projects };
+        let (home, kept) = (HomeDoc::new(), Kept::at(tmp.path().join("sync")));
+        let meet = || {
+            let (outward, _) = mirror::outward(&home, &kept, &store).unwrap();
+            mirror::inward(&home, &kept, &store, outward).unwrap();
+        };
+        meet();
+        std::fs::write(tmp.path().join("projects").join("folders.json"), "{ \"folders\": [").unwrap();
+        projects.folder_create("Letters", None).unwrap();
+        meet();
+        let mut names: Vec<String> = projects.folders().unwrap().into_iter().map(|f| f.name).collect();
+        names.sort();
+        assert_eq!(names, ["Drafts", "Inbox", "Letters"]);
+        assert_eq!(home.map("folders").values().filter(|name| *name == "Drafts").count(), 1);
     }
 
     #[test]

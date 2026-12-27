@@ -23,7 +23,7 @@ No other part of the core knows of it.
 
 - **Nothing is lost.** A project deleted on one computer and written in on another is kept. A
   store that could not be read here is not told to the others as emptied (`Library::take_damaged`,
-  `take_missing`).
+  `take_missing`; of the small stores `Store::stands_in`).
 - What changed here and what changed there is told apart by what both agreed on last
   (`sync/base/`). A store that has never met its map takes what the map says.
 - A document in a later form than this version knows stops the synchronization, and nothing more

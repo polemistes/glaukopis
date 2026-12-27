@@ -910,6 +910,11 @@ impl Projects {
         Ok(arrangement.with_inbox())
     }
 
+    /// The file they are kept in, which stays also where nothing is in it.
+    pub(crate) fn arrangement_file(&self) -> PathBuf {
+        self.root.join(FOLDERS)
+    }
+
     fn write_arrangement(&self, arrangement: &Arrangement) -> Result<()> {
         write_atomic(&self.root.join(FOLDERS), serde_json::to_string_pretty(arrangement)?.as_bytes())?;
         changes::changed(self.area);

@@ -18,14 +18,20 @@
 //! Where the same name changed on both, the one written into the map last
 //! stands on both.
 //!
+//! What is missing here because the file it stood in was lost or set aside
+//! as damaged was taken out by nobody (`Store::stands_in`): such a store and
+//! its map meet as for the first time.
+//!
 //! A store and a map that have never met are not merged so: there, where
 //! both say something of the same name, the map's stands, and the store adds
 //! only the names the map lacks. A computer that joins a home takes the
 //! home's settings, and does not write its own over them.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
+use std::path::PathBuf;
 
 use crate::error::Result;
+use crate::sidefile;
 
 use super::home::HomeDoc;
 use super::kept::Kept;
@@ -44,6 +50,13 @@ pub trait Store {
     /// what the map says of it cannot be written there yet.
     fn speaks_of(&self, _name: &str) -> bool {
         true
+    }
+
+    /// The file that a name of the store stands in, where that file stays
+    /// though the writer takes the last out of it: one that is gone, or was
+    /// set aside as damaged, was then lost, and what it held was not taken out.
+    fn stands_in(&self, _name: &str) -> Option<PathBuf> {
+        None
     }
 
     /// Writes what changed elsewhere: a value set, or with none, the name
@@ -130,7 +143,16 @@ pub fn outward(home: &HomeDoc, kept: &Kept, store: &dyn Store) -> Result<(Outwar
     let here = store.read()?;
     let map = home.map(store.name());
     let mut changes = BTreeMap::new();
-    match kept.base(store.name())? {
+    let mut agreed = kept.base(store.name())?;
+    let missing = agreed.iter().flatten().map(|(name, _)| name).filter(|name| !here.contains_key(*name));
+    let files: BTreeSet<PathBuf> = missing.filter_map(|name| store.stands_in(name)).collect();
+    // Each is asked, since asking forgets it.
+    if files.iter().filter(|file| sidefile::take_lost(file)).count() > 0 {
+        tracing::warn!(store = store.name(), "a file of a store was lost: it meets the home as for the first time");
+        kept.forget_base(store.name())?;
+        agreed = None;
+    }
+    match agreed {
         // They have never met: what the map says stands.
         None => {
             for (name, value) in &here {

@@ -118,7 +118,7 @@ impl Store for Settings {
     }
 
     fn read(&self) -> Result<BTreeMap<String, String>> {
-        let settings = crate::settings::load(&self.path)?;
+        let settings = crate::settings::load_undamaged(&self.path)?;
         Ok(FOLLOW
             .iter()
             .filter_map(|name| {
@@ -126,6 +126,10 @@ impl Store for Settings {
                 Some(((*name).to_owned(), value.to_string()))
             })
             .collect())
+    }
+
+    fn stands_in(&self, _name: &str) -> Option<PathBuf> {
+        Some(self.path.clone())
     }
 
     fn write(&self, changes: &BTreeMap<String, Option<String>>) -> Result<()> {
@@ -180,6 +184,37 @@ mod tests {
         let count = all.len();
         all.dedup();
         assert_eq!(all.len(), count, "a setting is listed twice");
+    }
+
+    /// A comma is missing after an edit by hand: the settings begin anew here, and nowhere else.
+    #[test]
+    fn a_damaged_file_takes_no_setting_out_of_the_home() {
+        use super::super::{home::HomeDoc, kept::Kept, mirror};
+        let tmp = tempfile::tempdir().unwrap();
+        let store = Settings { path: tmp.path().join("settings.json") };
+        let (home, kept) = (HomeDoc::new(), Kept::at(tmp.path().join("sync")));
+        let meet = || {
+            let (outward, _) = mirror::outward(&home, &kept, &store)?;
+            mirror::inward(&home, &kept, &store, outward)
+        };
+        let merge = |set: Value| crate::settings::merge(&store.path, set.as_object().unwrap()).unwrap();
+        merge(json!({ "theme": "dark", "language": "nb", "person": "p-1" }));
+        meet().unwrap();
+        assert_eq!(home.map("settings").len(), 3);
+
+        std::fs::write(&store.path, "{ \"theme\": \"dark\" \"language\": \"nb\" }").unwrap();
+        assert!(meet().is_err(), "nothing is told of what cannot be read");
+        assert_eq!(home.map("settings").len(), 3);
+        // As the page does at the start; and what it writes soon after.
+        assert!(crate::settings::load_or_set_aside(&store.path).unwrap().set_aside.is_some());
+        merge(json!({ "enterBreaks": true }));
+        meet().unwrap();
+        assert_eq!(home.map("settings").len(), 4);
+        assert_eq!(crate::settings::load(&store.path).unwrap()["language"], json!("nb"), "the home gives them back");
+        // One that the writer takes out goes.
+        merge(json!({ "theme": null }));
+        meet().unwrap();
+        assert_eq!(home.map("settings").len(), 3);
     }
 
     #[test]
