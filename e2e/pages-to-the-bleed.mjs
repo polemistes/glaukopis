@@ -115,6 +115,7 @@ try {
   check('and a thin line shows each edge it is held by', lines.x === 2 && lines.y === 2, JSON.stringify(lines));
   let corner = await handle('foot-right');
   check('it is seen past the edge of the page, and can be dragged by its corner there', corner?.seen, JSON.stringify(corner));
+  check('and it is still in view, though the text went to the next page', (await handle('top-left'))?.seen, `${await app.exec(`return window.__glaukopisPages.sizes().length`)} pages`);
 
   // ==== made smaller by that corner, to the edge of the page ====
   let to = await at(1, W + 2, H + 2);

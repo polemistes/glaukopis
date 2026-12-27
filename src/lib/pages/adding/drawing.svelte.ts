@@ -16,7 +16,7 @@ import { newForBox } from '$lib/document/boxes';
 import type { Project } from '$lib/project/model/project.svelte';
 import type { Adjusting } from '../adjusting.svelte';
 import { pageToDrawOn } from '../boxes/following';
-import { drawBox } from '../drawn-boxes';
+import { drawBox, type Rect } from '../drawn-boxes';
 import type { Pages } from '../pages.svelte';
 import { edgesOn, type Edges, type Paper } from '../snapping';
 import type { Taking } from '../taking.svelte';
@@ -75,6 +75,8 @@ export class Drawing {
   #drawn = $state.raw<Made | null>(null);
   /** A box that nothing was put into was drawn and is there: it can be written in. */
   writes: (page: number, box: string) => void = () => {};
+  /** What was drawn is there, on that part of a page, and is to be seen, though the text beside it is on another by now. */
+  shows: (page: number, area: Rect) => void = () => {};
 
   readonly #pages: Pages;
   readonly #taking: Taking;
@@ -261,8 +263,10 @@ export class Drawing {
     const near = [boxed ?? drawn.page, drawn.page, drawn.page + 1, drawn.page - 1, drawn.page + 2];
     for (const n of [...new Set(near)].filter((n) => n >= 1 && n <= count)) {
       const map = await this.#pages.map(n);
-      if (!map?.boxes.some((box) => box.name === drawn.name)) continue;
+      const box = map?.boxes.find((one) => one.name === drawn.name);
+      if (!box) continue;
       void this.#taking.take({ page: n, box: { name: drawn.name, nth: 0 } });
+      this.shows(n, box);
       if (drawn.bare) this.writes(n, drawn.name);
       return;
     }

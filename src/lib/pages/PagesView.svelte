@@ -358,10 +358,14 @@
   let read: typeof taking.seen = [];
   const within = () => {
     const [at, area] = [taking.taken, adjusting.there?.area];
-    if (!at || at.over || !at.box || !area || !laid.tops[at.page - 1]) return false;
-    const top = laid.tops[at.page - 1] + area.y * scale;
-    return top + area.height * scale > scrolled && top < scrolled + room.height;
+    return !!at && !at.over && !!at.box && !!area && inView(at.page, area);
   };
+  /** Whether any of a part of a page is in view. */
+  function inView(page: number, area: { y: number; height: number }): boolean {
+    if (!laid.tops[page - 1]) return false;
+    const top = laid.tops[page - 1] + area.y * scale;
+    return top + area.height * scale > scrolled && top < scrolled + room.height;
+  }
   $effect(() => {
     // Read again as another thing is taken, as it is scrolled, and once all has come of pages made
     // anew: until then the old place of it on them says nothing.
@@ -1240,6 +1244,10 @@
   // svelte-ignore state_referenced_locally
   const drawing = new Drawing(pages, taking, adjusting, project, at);
   drawing.writes = (n, name) => void writing.begin(n, name);
+  drawing.shows = (n, area) => {
+    const middle = { y: area.y + area.height / 2, height: 0 };
+    if (!inView(n, middle)) void tick().then(() => bringIntoView(n, area));
+  };
   drawing.follow();
 
   // ---- a box asked for that a text goes on in (`through/`), pressed or drawn ----
