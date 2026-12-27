@@ -140,6 +140,17 @@
     onclose();
   }
 
+  /**
+   * A field to search in keeps Escape for itself, to be emptied by it (WebKit). Where nothing is
+   * written in it, Escape closes the dialog, as it does anywhere else in it.
+   */
+  function onkeydown(event: KeyboardEvent) {
+    const field = event.target;
+    if (event.key !== 'Escape' || event.defaultPrevented) return;
+    if (field instanceof HTMLInputElement && field.type === 'search' && !field.value)
+      oncancel(event);
+  }
+
   let pressedOutside = false;
   function onpointerdown(event: PointerEvent) {
     pressedOutside = event.target === el;
@@ -203,6 +214,7 @@
     aria-label={title}
     tabindex="-1"
     {oncancel}
+    {onkeydown}
     {onpointerdown}
     {onclick}
   >
