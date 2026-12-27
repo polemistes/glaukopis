@@ -2,6 +2,7 @@
 
 import type { Node } from 'prosemirror-model';
 import { TextSelection, type Command, type EditorState } from 'prosemirror-state';
+import { placeForBlock } from './base/commands';
 
 /** The side of a parallel text the cursor is in. */
 function sideAt(
@@ -24,19 +25,21 @@ function sideAt(
   return null;
 }
 
-/** Two texts side by side where the cursor is, each a paragraph to begin with. */
+/** Whether the cursor is in one of two texts side by side. */
+export const inParallel = (state: EditorState): boolean => sideAt(state) !== null;
+
+/** Two texts side by side where the cursor is, each a paragraph to begin with: in place of an empty paragraph, as all that stands by itself. */
 export const insertParallel: Command = (state, dispatch) => {
   const { parallel, parallel_side, paragraph } = state.schema.nodes;
   if (!parallel || !parallel_side || !paragraph) return false;
   if (sideAt(state)) return false;
+  const at = placeForBlock(state, parallel);
+  if (!at) return false;
   if (dispatch) {
     const side = () => parallel_side.create(null, paragraph.create());
     const made = parallel.create(null, [side(), side()]);
-    const { $from } = state.selection;
-    const depth = $from.depth > 0 ? 1 : 0;
-    const where = depth ? $from.after(depth) : $from.pos;
-    const tr = state.tr.insert(where, made);
-    tr.setSelection(TextSelection.near(tr.doc.resolve(where + 3)));
+    const tr = state.tr.replaceWith(at.from, at.to, made);
+    tr.setSelection(TextSelection.near(tr.doc.resolve(at.from + 3)));
     dispatch(tr.scrollIntoView());
   }
   return true;

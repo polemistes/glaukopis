@@ -13,7 +13,7 @@ import {
   splitBlock,
 } from 'prosemirror-commands';
 import { dropCursor } from 'prosemirror-dropcursor';
-import { gapCursor } from 'prosemirror-gapcursor';
+import { GapCursor, gapCursor } from 'prosemirror-gapcursor';
 import { InputRule, inputRules, undoInputRule } from 'prosemirror-inputrules';
 import { keymap } from 'prosemirror-keymap';
 import type { Node as ProseNode, Schema } from 'prosemirror-model';
@@ -76,7 +76,7 @@ import { fieldMarks, FIELD, fieldsIn } from './base/field-marks';
 import { targetCopies } from './base/targets';
 import { toggleGround } from './ground';
 import { LAYOUT_NUMBERS, stretchNumbersPlugin } from './numbers';
-import { acrossParallel, backOutOfParallel } from './parallel';
+import { acrossParallel, backOutOfParallel, inParallel } from './parallel';
 import { refMarkKey } from './refmarks';
 import { insertHardSpace, insertTab, spaces } from './spaces';
 import type { EditorHooks, KeyAction } from './base/ui.svelte';
@@ -316,10 +316,17 @@ function act(
   };
 }
 
+/** Whether the cursor is before all that the text holds, or after it, where something stands there that is no text: beside it, and in nothing. */
+const besideEdge = ({ selection, doc }: EditorState, edge: 'top' | 'bottom'): boolean =>
+  selection instanceof GapCursor && selection.from === (edge === 'top' ? 0 : doc.content.size);
+
 /** Whether the cursor is on the first or last line of the text, as it is laid out. */
 function onEdgeLine(view: EditorView, edge: 'top' | 'bottom'): boolean {
   const { state } = view;
   if (!state.selection.empty) return false;
+  // Beside a table or two texts side by side, where a paragraph can be begun, one comes first, and then out.
+  if (besideEdge(state, edge)) return true;
+  if (inParallel(state)) return false;
   try {
     const { $from } = state.selection;
     if (edge === 'top') {
@@ -419,8 +426,15 @@ export function bodyPlugins(schema: Schema, hooks: EditorHooks): Plugin[] {
       return !!hooks.cite;
     },
     Escape: act(hooks, 'escape'),
-    ArrowUp: act(hooks, 'up-out', (_s, view) => onEdgeLine(view, 'top')),
-    ArrowDown: act(hooks, 'down-out', (_s, view) => onEdgeLine(view, 'bottom')),
+    // Beside what stands at the edge of a text that nothing is over or under, the cursor stays: it would go back into that.
+    ArrowUp: chainCommands(
+      act(hooks, 'up-out', (_s, view) => onEdgeLine(view, 'top')),
+      (state) => besideEdge(state, 'top'),
+    ),
+    ArrowDown: chainCommands(
+      act(hooks, 'down-out', (_s, view) => onEdgeLine(view, 'bottom')),
+      (state) => besideEdge(state, 'bottom'),
+    ),
     Backspace: chainCommands(
       undoInputRule,
       deleteWithCaptions,

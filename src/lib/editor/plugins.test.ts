@@ -1,9 +1,11 @@
-import { EditorState, NodeSelection, TextSelection } from 'prosemirror-state';
+import { GapCursor } from 'prosemirror-gapcursor';
+import { EditorState, NodeSelection, Selection, TextSelection } from 'prosemirror-state';
 import { EditorView } from 'prosemirror-view';
 import { afterEach, describe, expect, it } from 'vitest';
 import { kindOf, setKind, toggle } from './base/commands';
 import { bodyPlugins } from './plugins';
-import { DOMSerializer } from 'prosemirror-model';
+import { DOMSerializer, type Node } from 'prosemirror-model';
+import { insertParallel } from './parallel';
 import { bodySchema, safeHref } from '$lib/project/model/schema';
 import { editorOf, shapeOf, type as typeIn } from './testing';
 
@@ -118,6 +120,54 @@ describe('a key', () => {
       true,
     ]);
   });
+});
+
+describe('the arrows beside two texts side by side, or a table, that stand at the edge of a text', () => {
+  const { paragraph, parallel, parallel_side } = bodySchema.nodes;
+  const side = () => parallel_side.create(null, paragraph.create());
+  const alone = bodySchema.node('doc', null, [parallel.create(null, [side(), side()])]);
+  /** What the arrow asks of what is around the text, from a place in it, where there is something to go to or not. */
+  const asked = (key: string, from: (doc: Node) => Selection, there = true) => {
+    const actions: string[] = [];
+    const action = (what: string) => (actions.push(what), there);
+    const plugins = bodyPlugins(bodySchema, { undo: () => {}, redo: () => {}, action });
+    const place = document.body.appendChild(document.createElement('div'));
+    const state = EditorState.create({ doc: alone, selection: from(alone), plugins });
+    const view = new EditorView(place, { state });
+    view.endOfTextblock = () => true;
+    view.focus();
+    const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+    view.dom.dispatchEvent(event);
+    const beside = view.state.selection instanceof GapCursor;
+    view.destroy();
+    return { actions, beside, taken: event.defaultPrevented };
+  };
+  const over = (doc: Node) => new GapCursor(doc.resolve(0));
+  const under = (doc: Node) => new GapCursor(doc.resolve(doc.content.size));
+
+  it('go out of the text from there, and stay where nothing is to go to', () => {
+    expect(asked('ArrowUp', over)).toMatchObject({ actions: ['up-out'], taken: true });
+    expect(asked('ArrowDown', under)).toMatchObject({ actions: ['down-out'], taken: true });
+    const none = { beside: true, taken: true };
+    expect(asked('ArrowUp', over, false)).toMatchObject(none);
+    expect(asked('ArrowDown', under, false)).toMatchObject(none);
+  });
+
+  it('come there from within first, where a paragraph can be begun', () => {
+    expect(asked('ArrowUp', Selection.atStart)).toMatchObject({ actions: [], beside: true });
+    expect(asked('ArrowDown', Selection.atEnd)).toMatchObject({ actions: [], beside: true });
+  });
+});
+
+it('puts two texts side by side in the place of an empty paragraph', () => {
+  view = editorOf(['text: One', 'text: |', 'text: Two']);
+  insertParallel(view.state, view.dispatch);
+  expect(view.state.doc.children.map((n) => n.type.name)).toEqual([
+    'paragraph',
+    'parallel',
+    'paragraph',
+  ]);
+  expect(view.state.selection.$from.node(1).type.name).toBe('parallel');
 });
 
 describe('links', () => {
