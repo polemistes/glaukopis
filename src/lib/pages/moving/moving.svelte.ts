@@ -76,6 +76,12 @@ export function placeTold(
 /** Whether a box can be moved: not one of many beside their lines, whose lines say where they stand. */
 export const canMove = (box: MapBox | undefined): box is MapBox => !!box && !box.byLine;
 
+/** Things that are moved, those of each page by themselves. */
+const onEach = (things: readonly Thing[]): Thing[][] =>
+  [...new Set(things.map((one) => one.way.page))].map((page) =>
+    things.filter((one) => one.way.page === page),
+  );
+
 const nameOf = ({ page, box }: Way) => `${page} ${box?.name} ${box?.nth}`;
 
 export class Moving {
@@ -430,19 +436,21 @@ export class Moving {
     }));
   }
 
-  /** Moves the boxes that are taken: one time after another, however quickly it is asked for. */
+  /** Moves the boxes that are taken, those of each page as far as is told: one time after another, however quickly it is asked for. */
   #by(move: (things: readonly Thing[]) => { x: number; y: number }, joins?: string) {
     this.#line = this.#line
       .then(async () => {
         // They may be made anew while the map is on its way.
         for (const { page } of this.#taking.all) await this.#pages.map(page);
         const things = this.#where();
-        const by = things.length ? move(things) : { x: 0, y: 0 };
-        if (!by.x && !by.y) return;
-        const all = things.map((thing) => ({
-          thing,
-          to: { ...thing.rect, x: thing.rect.x + by.x, y: thing.rect.y + by.y },
-        }));
+        const all = onEach(things).flatMap((own) => {
+          const by = move(own);
+          return own.map((thing) => ({
+            thing,
+            to: { ...thing.rect, x: thing.rect.x + by.x, y: thing.rect.y + by.y },
+          }));
+        });
+        if (all.every(({ thing, to }) => thing.rect.x === to.x && thing.rect.y === to.y)) return;
         await this.stand(all, joins);
         const rects = new Map(all.map(({ thing, to }) => [nameOf(thing.way), to]));
         this.#ahead = { rects, said: this.#project.pagesChanged };
@@ -456,22 +464,19 @@ export class Moving {
     this.#by(() => ({ x, y }), 'nudge');
   }
 
-  /** Puts the boxes that are taken in the middle of their page, across or up and down: several as one. */
+  /** Puts the boxes that are taken in the middle of their page, across or up and down: several of one page as one. */
   centre(along: 'x' | 'y') {
     this.#by((things) => this.#offCentre(things, along));
   }
 
   /** Whether they are not in the middle of it already. */
   canCentre(along: 'x' | 'y'): boolean {
-    const by = this.#offCentre(this.boxes, along);
-    return Math.abs(by[along]) > 0.05;
+    return onEach(this.boxes).some((own) => Math.abs(this.#offCentre(own, along)[along]) > 0.05);
   }
 
-  #offCentre(things: readonly Thing[], along: 'x' | 'y'): { x: number; y: number } {
-    const [first] = things;
-    if (!first) return { x: 0, y: 0 };
-    const { size } = first;
-    const own = things.filter((one) => one.way.page === first.way.page);
+  /** How far some things of one page are from the middle of that. */
+  #offCentre(own: readonly Thing[], along: 'x' | 'y'): { x: number; y: number } {
+    const [{ size }] = own;
     const all = bounds(own.map((one) => aroundOf(one.rect, one.turn)));
     const long = along === 'x' ? 'width' : 'height';
     const by = (size[long] - all[long]) / 2 - all[along];

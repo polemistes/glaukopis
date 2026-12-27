@@ -1690,6 +1690,31 @@ describe('Centre on page', () => {
     const tops = said().adjusted.map(({ said: of }) => (of as BoxSaid).top);
     expect(tops).toEqual([100, 100]);
   });
+
+  it('puts those of two pages in the middle of their own', async () => {
+    const there = await setUp();
+    const { doing, project, two, taking, settled } = there;
+    const { moving, pages } = doing.lent;
+    const aside = { ...core.boxes[1], name: 'aside', carries: 'nothing' as const, things: [] };
+    core.second = {
+      boxes: [{ ...aside, x: 60, width: 40 }],
+      from: { element: two, steps: [{ block: 0 }], at: 0 },
+    };
+    project.sayDesign(PROJECT, { 'pages/text/boxes/aside': { carries: 'nothing', width: 40 } });
+    await pages.refresh(true);
+    taking.takeAll([
+      { page: 1, box: { name: 'side', nth: 0 } },
+      { page: 2, box: { name: 'aside', nth: 0 } },
+    ]);
+    await settled();
+    moving.centre('x');
+    await settled();
+    // Each page is 400 wide with an inner margin of 50, which is at the right of the second.
+    const inner = (name: string) =>
+      project.adjustmentsOf(two).find((one) => one.box === name)?.said.inner ??
+      (saidOf(there, name) as BoxSaid).inner;
+    expect([inner('side'), inner('aside')]).toEqual([100, 130]);
+  });
 });
 
 describe('what a box contains', () => {
