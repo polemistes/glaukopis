@@ -113,7 +113,7 @@ import { optionChanged } from './choosing/changing.svelte';
 import { facedBy } from './sides';
 import { comesAgain, holdOnAll } from './boxes/again';
 import { canFollow, followText, laidByHand, pageToDrawOn, stayOnPage } from './boxes/following';
-import { boxSaidIn, settingPath } from './boxes/in-design';
+import { boxSaidIn, settingsSaid } from './boxes/in-design';
 import { keepInPlace, sheetOf } from './boxes/mirrored';
 import {
   aloneFromHereOn,
@@ -777,13 +777,8 @@ export class Adjusting {
       return;
     }
     const path = pathFor(box.path, place.at === 'within' ? now.map?.design : place.of);
-    const said = (name: string) => settingPath(this.#project, this.#at, path, name);
-    const changes = Object.fromEntries(
-      Object.entries(withSame(this.#project, more, box)).map(([name, value]) => [
-        said(name),
-        value,
-      ]),
-    );
+    const said = withSame(this.#project, more, box) as Record<string, unknown>;
+    const changes = settingsSaid(this.#project, this.#at, path, said, place.alone);
     this.change(() => {
       sayDesignIn(this.#project, this.#at, changes, place.element);
       this.#keepInPlace(changes, place);

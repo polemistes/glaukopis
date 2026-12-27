@@ -7,7 +7,7 @@ import { Project } from '$lib/project/model/project.svelte';
 import { drawBox, drawnBy } from '../drawn-boxes';
 import { lineOf } from '../fixtures';
 import type { Kept } from '../through/all-boxes';
-import { boxSaidIn, copyBox, letBoxGoAll, settingPath } from './in-design';
+import { boxSaidIn, copyBox, letBoxGoAll, settingsSaid } from './in-design';
 import {
   aloneFromHereOn,
   beginHere,
@@ -147,10 +147,16 @@ describe('a box in the design of a document', () => {
     const { project } = setUp();
     project.sayDesign(PROJECT, { 'pages/text/left/boxes/mark/inner': 9 });
     const path = 'pages/text/left/boxes/mark';
-    expect(settingPath(project, PROJECT, path, 'inner')).toBe(`${path}/inner`);
-    expect(settingPath(project, PROJECT, path, 'top')).toBe('pages/text/boxes/mark/top');
     const both = 'pages/text/boxes/mark';
-    expect(settingPath(project, PROJECT, both, 'inner')).toBe(`${both}/inner`);
+    const paths = (path: string, alone = false) =>
+      Object.keys(settingsSaid(project, PROJECT, path, { inner: 1, top: 2 }, alone));
+    expect(paths(path)).toEqual([`${path}/inner`, `${both}/top`]);
+    expect(paths(both)).toEqual([`${both}/inner`, `${both}/top`]);
+    // Also where the design that this is based on has it so; and a page laid by hand has it at either side.
+    const [left, own] = ['pages/opening/left/boxes/mark', 'pages/opening/boxes/mark'];
+    expect(paths(left)).toEqual([`${left}/inner`, `${own}/top`]);
+    for (const path of [left, own])
+      expect(paths(path, true)).toEqual([`${own}/inner`, `${left}/inner`, `${own}/top`]);
   });
 });
 

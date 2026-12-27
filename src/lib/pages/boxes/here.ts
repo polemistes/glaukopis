@@ -6,7 +6,6 @@
  */
 
 import type { BoxSaid, MapBox, PageMap, PageOf } from '$lib/api/pages';
-import { asStep } from '$lib/document/design-paths';
 import { sayDesignIn } from '$lib/document/designs';
 import type { Adjusted } from '$lib/project/model/changing/designs';
 import type { Project } from '$lib/project/model/project.svelte';
@@ -15,6 +14,7 @@ import { optionChanged } from '../choosing/changing.svelte';
 import { drawnOf, pathFor, sayOfDrawn } from '../drawn-boxes';
 import type { Pages } from '../pages.svelte';
 import { wayOf } from '../ways';
+import { settingsSaid } from './in-design';
 
 const NONE: ReadonlySet<string> = new Set();
 
@@ -78,7 +78,7 @@ export function sayOfBoxHere(
     else if (last) project.letAdjustmentGo(element, last.id);
   } else if (box.path) {
     const path = pathFor(box.path, map.design);
-    const each = Object.entries(said).map(([name, value]) => [`${path}/${asStep(name)}`, value]);
-    sayDesignIn(project, at, Object.fromEntries(each));
+    const all = said as Record<string, unknown>;
+    sayDesignIn(project, at, settingsSaid(project, at, path, all, map.own));
   }
 }

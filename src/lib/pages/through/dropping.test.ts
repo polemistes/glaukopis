@@ -157,6 +157,31 @@ describe('an element given to a box that is there', () => {
     });
   });
 
+  it('is in the box on both sides of the spine where something else of that is otherwise at the left', () => {
+    const { project, dogs } = document();
+    const [both, left] = ['pages/text/boxes/aside', 'pages/text/left/boxes/aside'];
+    const said = { [both]: { inner: 3 }, [`${left}/inner`]: 9 };
+    project.sayDesign(PROJECT, said);
+    const map = { ...page(), left: true };
+    giveToBox(project, PROJECT, map, box('aside', { path: left }), dogs);
+    const carries = { element: dogs };
+    expect(project.designSaid(PROJECT)).toEqual({ ...said, [`${both}/carries`]: carries });
+    // On a page laid by hand it is on that whichever side that comes to stand on, also where the others have another at the left.
+    const own = { 'pages/own': { own: true, based: 'text' }, [`${left}/carries`]: 'nothing' };
+    project.sayDesign(PROJECT, own);
+    giveToBox(
+      project,
+      PROJECT,
+      { ...map, own: true, design: 'own' },
+      box('aside', { path: left }),
+      dogs,
+    );
+    expect(project.designSaid(PROJECT)).toMatchObject({
+      'pages/own/boxes/aside/carries': carries,
+      'pages/own/left/boxes/aside/carries': carries,
+    });
+  });
+
   it('is the same on every page that has the box where it is an image, and goes on where it is a text again', () => {
     const { project, dogs } = document();
     const map = { ...page(), design: 'opening' };

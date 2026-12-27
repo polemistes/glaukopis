@@ -298,8 +298,10 @@ has alone, being laid by hand. The one is made the other by *Follows the text* a
 (`Place.has`).
 
 **At the left of the spine** a design can say something of a box otherwise, under
-`pages/<design>/left/boxes/<name>`, and the path of a box that it does so of leads there on a left page. What is said of the
-box is said there only where that very thing is (`settingPath`), and else for both sides.
+`pages/<design>/left/boxes/<name>`, and the path of a box that it does so of (`MapBox.path`) leads there on a left page. What is said of the
+box is said there only where that very thing is, and else for both sides: whoever says something of a box by that path has
+`settingsSaid` say where (`boxes/in-design.ts`). Of a page laid by hand it is said for both, since that may come to stand on the other.
+A box that is taken away goes from both sides (`letBoxGo`).
 
 ## How a change is written, and undone
 

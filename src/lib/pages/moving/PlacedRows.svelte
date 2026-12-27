@@ -14,6 +14,7 @@
   import type { Adjusting } from '../adjusting.svelte';
   import { drawBox, drawnOf, letBoxGo, letDrawnGo, sayOfDrawn } from '../drawn-boxes';
   import Field from '../panel/Field.svelte';
+  import { settingsSaid } from '../boxes/in-design';
   import type { Taking } from '../taking.svelte';
   import { stepOf, type Way } from '../ways';
   import { textBeside } from './beside';
@@ -67,9 +68,8 @@
     adjusting.change(() => {
       if (drawn) return sayOfDrawn(project, at, drawn, more as BoxSaid);
       // In a design a box may be said whole: what it is to say no more is nothing there.
-      const path = (name: string) => `${box.path}/${asStep(name)}`;
-      const changes = Object.entries(more).map(([name, value]) => [path(name), value ?? null]);
-      sayDesignIn(project, at, Object.fromEntries(changes));
+      const all = Object.entries(more).map(([name, value]) => [name, value ?? null]);
+      sayDesignIn(project, at, settingsSaid(project, at, box.path!, Object.fromEntries(all), true));
     });
   }
 

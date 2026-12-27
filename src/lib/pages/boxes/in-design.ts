@@ -58,15 +58,11 @@ function chainOf(pages: Said, design: string): string[] {
   return out;
 }
 
-/** What a design of pages says of a box, with what those it is based on say; nothing where its pages have none such. */
-export function boxSaidIn(
-  project: Project,
-  at: string,
-  design: string,
-  name: string,
-  left = false,
-  pages = pagesSaid(project, at),
-): Said | null {
+/**
+ * What a design of pages says of a box, with what those it is based on say: for both sides, nothing where its pages have
+ * none such; and besides at the left of the spine, where that holds over all that is said for both.
+ */
+function sidesOf(pages: Said, design: string, name: string): { both: Said | null; left: Said } {
   // The box of the running text is there without a word of it, on every page that does not say it is gone.
   let out: Said | null = name === TEXT ? { carries: 'text' } : null;
   let atLeft: Said = {};
@@ -77,7 +73,20 @@ export function boxSaidIn(
     const there = saidAt(pages, one, 'left', 'boxes', name);
     if (isRecord(there)) atLeft = { ...atLeft, ...there };
   }
-  return out && left ? { ...out, ...atLeft } : out;
+  return { both: out, left: atLeft };
+}
+
+/** What a design of pages says of a box at one side, with what those it is based on say; nothing where its pages have none such. */
+export function boxSaidIn(
+  project: Project,
+  at: string,
+  design: string,
+  name: string,
+  left = false,
+  pages = pagesSaid(project, at),
+): Said | null {
+  const { both, left: atLeft } = sidesOf(pages, design, name);
+  return both && left ? { ...both, ...atLeft } : both;
 }
 
 /** What is said of a box in a design itself, for both sides or at the left of the spine alone. */
@@ -164,8 +173,7 @@ export function letBoxGoAll(project: Project, at: string, name: string) {
     const places = placesOf(said, name);
     if (element === at) {
       const { design = {} } = designOf(project, at);
-      for (const path of placesOf(design as Said, name).keys())
-        if (!path.includes('/left/')) changes[path] = null;
+      for (const path of placesOf(design as Said, name).keys()) changes[path] = null;
     }
     for (const path of places.keys())
       changes[path] = own.has(path) ? (changes[path] === null ? null : undefined) : null;
@@ -174,14 +182,34 @@ export function letBoxGoAll(project: Project, at: string, name: string) {
   }
 }
 
+/** The path of a box for both sides, and that of what is otherwise at the left of the spine, whichever of the two is given. */
+export function pathsOfBox(path: string): { both: string; left: string } {
+  const both = path.replace('/left/boxes/', '/boxes/');
+  return { both, left: both.replace(/^(pages\/[^/]+)\/boxes\//, '$1/left/boxes/') };
+}
+
 /**
- * Where a setting of a box is said, by the path of the box: at the left of the spine only where it is said
- * there already, as another head is, and else for both sides.
+ * What some settings of a box are said by, each by its path, from the path of the box on a page (`MapBox.path`): at the
+ * left of the spine only where that very thing is said there, by the design or by one that it is based on, and else for
+ * both sides. Of a page laid by hand (`alone`), which stands at one side at a time, they are said for both, so that they
+ * hold wherever it comes to stand; and at the left as well where what is said there would hold instead.
  */
-export function settingPath(project: Project, at: string, path: string, name: string): string {
-  const own = `${path}/${asStep(name)}`;
-  if (!path.includes('/left/boxes/')) return own;
-  const [, ...steps] = own.split('/').map(fromStep);
-  const said = saidAt(pagesSaid(project, at), ...steps);
-  return said === undefined ? own.replace('/left/boxes/', '/boxes/') : own;
+export function settingsSaid(
+  project: Project,
+  at: string,
+  path: string,
+  said: Readonly<Said>,
+  alone = false,
+): Record<string, unknown> {
+  const { both, left } = pathsOfBox(path);
+  const steps = both.split('/').map(fromStep);
+  const isLeft = path === left;
+  const atLeft =
+    isLeft || alone ? sidesOf(pagesSaid(project, at), steps[1], steps[steps.length - 1]).left : {};
+  return Object.fromEntries(
+    Object.entries(said).flatMap(([name, value]) => {
+      const of = name in atLeft ? (alone ? [both, left] : [left]) : [both];
+      return of.map((path) => [`${path}/${asStep(name)}`, value]);
+    }),
+  );
 }

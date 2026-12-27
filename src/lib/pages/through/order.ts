@@ -9,11 +9,10 @@
  */
 
 import type { MapBox, PageMap } from '$lib/api/pages';
-import { asStep } from '$lib/document/design-paths';
 import { sayDesignIn } from '$lib/document/designs';
 import type { Project } from '$lib/project/model/project.svelte';
-import { drawnBy, pathFor, sayOfDrawn, type Rect } from '../drawn-boxes';
-import { keptOf, type Kept } from './all-boxes';
+import { drawnBy, sayOfDrawn, type Rect } from '../drawn-boxes';
+import { keptOf, saidForAll, type Kept } from './all-boxes';
 
 /** A box of a text where it stands on its page, with its number in the order the text runs. */
 export interface Numbered extends Kept, Rect {
@@ -126,7 +125,7 @@ export function sayOrder(
     if (box.drawn) {
       const drawn = drawnBy(project, box.name);
       if (drawn) sayOfDrawn(project, at, drawn, { textOrder: number });
-    } else if (box.path) design[`${pathFor(box.path, box.design)}/${asStep('textOrder')}`] = number;
+    } else Object.assign(design, saidForAll(project, at, box, { textOrder: number }));
   }
   if (Object.keys(design).length) sayDesignIn(project, at, design);
 }

@@ -23,6 +23,7 @@ import { isOnly, sayOfBoxHere, type AsMade } from '../boxes/here';
 import { pathFor, placeSaid, sayOfDrawn, drawnOf, type Rect } from '../drawn-boxes';
 import { isOpen } from '../shapes/runs';
 import { isPictureBox } from '../ways';
+import { settingsSaid } from '../boxes/in-design';
 
 /** So far the texts of the other boxes keep from a box that is drawn for what is dropped, in points. */
 export const AWAY = 8;
@@ -187,8 +188,8 @@ export function giveToBox(project: Project, at: string, map: PageMap, box: MapBo
   }
   if (!box.path) return false;
   const path = pathFor(box.path, map.design);
-  const all = Object.entries(withSame(project, said, box));
-  sayDesignIn(project, at, Object.fromEntries(all.map(([of, value]) => [`${path}/${of}`, value])));
+  const all = withSame(project, said, box) as Record<string, unknown>;
+  sayDesignIn(project, at, settingsSaid(project, at, path, all, map.own));
   return true;
 }
 

@@ -12,9 +12,9 @@
  */
 
 import type { MapBox, PageMap } from '$lib/api/pages';
-import { asStep } from '$lib/document/design-paths';
 import { designSaidIn, sayDesignIn } from '$lib/document/designs';
 import type { Project } from '$lib/project/model/project.svelte';
+import { pathsOfBox, settingsSaid } from '../boxes/in-design';
 import { drawnBy, pathFor, sayOfDrawn } from '../drawn-boxes';
 
 /** A box of a text, as far as it must be known to say something of it where it is kept. */
@@ -54,9 +54,13 @@ export const keptOf = (map: Pick<PageMap, 'number' | 'design'>, box: MapBox): Ke
   ...(map.design ? { design: map.design } : {}),
 });
 
-/** Where the design says a setting of a box for all pages like its own. */
-const pathOf = (box: Kept, name: string) =>
-  box.path ? `${pathFor(box.path, box.design)}/${asStep(name)}` : null;
+/** What the design is to say of a box for all pages like its own, each setting by its path. */
+export const saidForAll = (
+  project: Project,
+  at: string,
+  box: Kept,
+  said: Readonly<Record<string, unknown>>,
+) => (box.path ? settingsSaid(project, at, pathFor(box.path, box.design), said) : {});
 
 /** What is said of some settings of one box where it is kept, by their names. */
 export function saidOf(
@@ -69,8 +73,8 @@ export function saidOf(
     ? (drawnBy(project, box.name)?.said ?? {})
     : Object.fromEntries(
         names.flatMap((name) => {
-          const path = pathOf(box, name);
           const all = designSaidIn(project, at);
+          const [path] = Object.keys(saidForAll(project, at, box, { [name]: null }));
           return path && path in all ? [[name, all[path]]] : [];
         }),
       );
@@ -95,10 +99,7 @@ export function sayOfAll(
       if (drawn) sayOfDrawn(project, at, drawn, said);
       continue;
     }
-    for (const [name, value] of Object.entries(said)) {
-      const path = pathOf(box, name);
-      if (path) design[path] = value;
-    }
+    Object.assign(design, saidForAll(project, at, box, said));
   }
   if (Object.keys(design).length) sayDesignIn(project, at, design);
 }
@@ -107,7 +108,9 @@ export function sayOfAll(
 export function eachOnce(boxes: readonly Kept[]): Kept[] {
   const seen = new Set<string>();
   return boxes.filter((box) => {
-    const key = box.drawn ? `drawn ${box.name}` : `${pathOf(box, '') ?? box.name}`;
+    const key = box.drawn
+      ? `drawn ${box.name}`
+      : pathsOfBox(pathFor(box.path ?? box.name, box.design)).both;
     if (seen.has(key)) return false;
     seen.add(key);
     return true;

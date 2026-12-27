@@ -56,7 +56,7 @@ import type { Project } from '$lib/project/model/project.svelte';
 import { isMade } from '$lib/project/model/spots';
 import { newId } from '$lib/util/id';
 import { isInText } from './boxes/contained';
-import { boxSaidIn, pagesSaid, sayers } from './boxes/in-design';
+import { boxSaidAt, boxSaidIn, pagesSaid, pathsOfBox, sayers } from './boxes/in-design';
 import { optionChanged } from './choosing/changing.svelte';
 import { designPath } from './laying';
 import { sideOn, stepsOf } from './moving/beside';
@@ -381,10 +381,13 @@ export function holdElsewhere(
  * for those of one element on them: what was said of it there is said no more,
  * and where it is there without that, as the type's own, that of the running
  * text and one of the design that this is based on are, it is said to be gone.
+ * It goes from both sides of the spine, whichever its path on a page (`MapBox.path`) is of.
  * For all pages it goes from those of the elements that say something of it too.
  */
 export function letBoxGo(project: Project, at: string, path: string, element = at) {
-  const isOf = (said: string) => said === path || said.startsWith(`${path}/`);
+  const { both, left } = pathsOfBox(path);
+  const isOf = (said: string) =>
+    [both, left].some((one) => said === one || said.startsWith(`${one}/`));
   const ownOf = (one: string) => Object.keys(designSaidIn(project, at, one)).filter(isOf);
   const own = ownOf(element);
   const steps = path.split('/').map(fromStep);
@@ -392,7 +395,9 @@ export function letBoxGo(project: Project, at: string, path: string, element = a
   // What is said within an element lies over what the document says.
   const pages = pagesSaid(project, at, element === at ? isOf : undefined);
   const changes: Record<string, unknown> = Object.fromEntries(own.map((said) => [said, undefined]));
-  if (!own.length || boxSaidIn(project, at, design, name, false, pages)) changes[path] = null;
+  if (!own.length || boxSaidIn(project, at, design, name, false, pages)) changes[both] = null;
+  // What is said to be gone is so at the left too, but for what the same design says there itself.
+  if (boxSaidAt(pages, design, name, true)) changes[left] = null;
   sayDesignIn(project, at, changes, element);
   if (element !== at) return;
   for (const one of sayers(project, at)) {
@@ -469,11 +474,12 @@ export function aloneOf(
 /** The changes that take a box away from the design of a page laid by hand. */
 export function goneFrom(project: Project, at: string, design: string, name: string) {
   const path = boxPath(design, name);
+  const both = Object.values(pathsOfBox(path));
   const said = designSaidIn(project, at);
   const changes: Record<string, unknown> = {};
   const left: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(said)) {
-    if (key === path || key.startsWith(`${path}/`)) changes[key] = undefined;
+    if (both.some((one) => key === one || key.startsWith(`${one}/`))) changes[key] = undefined;
     else left[key] = value;
   }
   // Said within all of that page, as a page whose boxes were copied is, it is said to be gone.

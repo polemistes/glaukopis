@@ -374,6 +374,37 @@ describe('a box that is drawn', () => {
     expect(project.withinSaid(b)).toEqual({ 'pages/text/boxes/side': null });
   });
 
+  it('goes from both sides of the spine where something of it is otherwise at the left', () => {
+    const { project } = document();
+    const [both, left] = ['pages/text/boxes/mark', 'pages/text/left/boxes/mark'];
+    for (const path of [both, left]) {
+      project.sayDesign(PROJECT, {
+        [both]: { carries: 'nothing', inner: 3 },
+        [`${left}/inner`]: 9,
+      });
+      letBoxGo(project, PROJECT, path);
+      expect(project.designSaid(PROJECT)).toEqual({});
+    }
+    // So also one of the type, which has it hold another text there.
+    const head = { carries: { element: 'chapter' }, top: -26 };
+    const design = {
+      pages: {
+        text: { boxes: { head }, left: { boxes: { head: { carries: { element: 'title' } } } } },
+      },
+    };
+    project.holdType(PROJECT, { type: { id: 'x' } as Template, design }, true);
+    for (const side of ['', 'left/']) {
+      const path = `pages/text/${side}boxes/head`;
+      letBoxGo(project, PROJECT, path);
+      const gone = { 'pages/text/boxes/head': null, 'pages/text/left/boxes/head': null };
+      expect(project.designSaid(PROJECT)).toEqual(gone);
+      project.sayDesign(PROJECT, {
+        [Object.keys(gone)[0]]: undefined,
+        [Object.keys(gone)[1]]: undefined,
+      });
+    }
+  });
+
   it('goes from the pages of every element where it goes from all pages, with nothing left of it there', () => {
     const { project, b, c } = document();
     const path = 'pages/text/boxes/head';
