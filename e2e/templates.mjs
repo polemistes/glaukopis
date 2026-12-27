@@ -180,7 +180,7 @@ try {
     'a journal lists what it requires too',
     ofQuarterly?.length === 3 &&
       /^A4 · Liberation Serif 12 pt · Line spacing 2 · Chicago Manual of Style 18th edition \(notes and bibliography\)$/.test(ofQuarterly[1]) &&
-      ofQuarterly[2] === 'Word limit 12,000 · Abstract word limit 250 · Keyword limit 8 · Anonymous',
+      ofQuarterly[2] === 'Word limit 12,000, notes included · Abstract word limit 250 · Keyword limit 8 · Anonymous',
     JSON.stringify(ofQuarterly),
   );
   await app.type(search, 'Yale');

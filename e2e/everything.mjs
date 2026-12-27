@@ -374,7 +374,7 @@ try {
   await app.panel.found('setting paper');
   const ofAll = (await panel()).rows.map((one) => one.name);
   await app.screenshot('everything-12-pages.png');
-  check('with its size, its sides and its four margins, as a page has them', ofAll.join().includes('Page size,Width,Height,Inner margin,Outer margin,Top margin,Bottom margin,Single pages'), ofAll.join());
+  check('with its size, its sides and its four margins, as a page has them', ofAll.join().includes('Page size,Landscape,Width,Height,Inner margin,Outer margin,Top margin,Bottom margin,Single pages'), ofAll.join());
   await say('paper', 'A5');
   await say('outer', '40 mm');
   const ofEach = await maps(app);
