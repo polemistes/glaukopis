@@ -37,7 +37,8 @@ export async function readAgain(area: Area) {
     case 'settings':
       return settings.reload();
     case 'words':
-      return readOwnWords();
+      // The own words of the interface, and those of spelling, which are told of alike.
+      return Promise.all([readOwnWords(), spelling.readAgain()]);
     case 'types':
       // The types of the writer's own, saved, renamed or deleted in another window or on another computer.
       return documents.loaded ? documents.reload() : undefined;

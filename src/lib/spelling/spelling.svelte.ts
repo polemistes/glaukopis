@@ -95,7 +95,8 @@ class Spelling {
   }
 
   /**
-   * The dictionaries may be others now, as when one was imported: how each
+   * The dictionaries or the writer's own words may be others now, as when a
+   * dictionary was imported, or a word added in another window: how each
    * language is checked is asked anew, and so is each word that is known.
    * What was known holds until it is answered, so that no line under a word
    * goes and comes back.

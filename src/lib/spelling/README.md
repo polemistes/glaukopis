@@ -9,8 +9,8 @@ the menu of a word, `row-menu.ts` that of the row of tools. `SpellingSettings.sv
 `OwnWordsDialog.svelte` are in the settings.
 
 - A word is asked about once in each language, however often it stands.
-- What is known is asked again where a dictionary is imported or taken away, in whichever window
-  (`readAgain`, called from `opened/read-again.ts`).
+- What is known is asked again where a dictionary is imported or taken away, or a word added to the
+  writer's own, in whichever window (`readAgain`, called from `opened/read-again.ts`).
 - The language is that of the passage, else of its document.
 - The core finds words by the same rules (`spelling/words.rs`). A change is made in both.
 

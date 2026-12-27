@@ -52,4 +52,11 @@ describe('what is known of the words', () => {
     expect(spelling.checkingOf('nb')).not.toBeNull();
     expect(await judged('nb', 'gods')).toBe(false);
   });
+
+  it('is asked anew where a word was added to the own words in another window', async () => {
+    expect(await judged('en', 'Glaukopis')).toBe(false);
+    wrong.delete('Glaukopis');
+    await readAgain('words');
+    expect(spelling.judge('en', 'Glaukopis')).toBe(true);
+  });
 });
