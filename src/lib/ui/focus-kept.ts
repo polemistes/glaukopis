@@ -43,6 +43,9 @@ export function keepFocus(): () => void {
   };
   const onkeydown = () => {
     timers.forEach(clearTimeout);
+    timers = [];
+    // Lost before the key, as by a press: it is not the key that took it.
+    if (isNowhere()) return;
     timers = LOOKED_AT.map((after) =>
       setTimeout(() => {
         const at = had[had.length - 1]?.el;

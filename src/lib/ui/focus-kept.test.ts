@@ -57,6 +57,15 @@ describe('the focus, where a key takes away what has it', () => {
     expect(after(goes)).toBe('elsewhere');
   });
 
+  it('is left where it was lost before the key, as by a press', () => {
+    the('row').focus();
+    the('field').focus();
+    the('field').remove();
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'x', bubbles: true }));
+    vi.advanceTimersByTime(2000);
+    expect(document.activeElement).toBe(document.body);
+  });
+
   it('is left in a menu and a popover, which give it back themselves', () => {
     the('row').focus();
     const over = document.body.appendChild(document.createElement('div'));
