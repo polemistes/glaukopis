@@ -38,6 +38,8 @@ import { hundredths, lengthTold, mmBoth, pageName, type About } from '../told';
 import { styleName, textStylesOf } from '../boxes/contained';
 import { isHigh, roomOf } from '../drawn-boxes';
 import { sidesOf } from '../moving/sizing';
+import { nameTold } from '$lib/fonts/design-names';
+import { colourTold } from '../fields/colours';
 import { designOf, withDesign, type InRow } from '../fields/in-row';
 import { panelsOf } from '../fields/panels';
 import { edgeOf, edgeSaid, type Edge, type EdgeSaid } from '../fields/sides';
@@ -1036,6 +1038,41 @@ function dialTold(dial: Dial): string {
       return dial.choices?.find((one) => one.value === value)?.label ?? String(value);
     default:
       return Array.isArray(value) || typeof value === 'object' ? '' : String(value);
+  }
+}
+
+/** What was said of a setting, by itself, in words; nothing where it is not said in one or two. */
+export function valueTold(setting: Setting, value: unknown): string | null {
+  const { of, unit, none, zero, bySize, choices } = setting;
+  if (value === null) return none === undefined ? null : t(none);
+  if (typeof value === 'number' && zero !== undefined && value === 0) return t(zero);
+  switch (of) {
+    case 'length':
+      // One that is said in parts of the size of the letters is no length by itself.
+      return typeof value === 'number' && !bySize ? lengthTold(value, unit ?? 'mm') : null;
+    case 'share':
+      return typeof value === 'number' ? shareTold(value) : null;
+    case 'degrees':
+      return t('adjust-degrees', { degrees: Number(value) });
+    case 'switch':
+      return typeof value === 'boolean' ? t(value ? 'adjust-on' : 'adjust-off') : null;
+    case 'choice': {
+      const label = choices?.find(([one]) => one === value)?.[1];
+      return label ? t(label) : null;
+    }
+    case 'language':
+      return languageName(String(value));
+    case 'weight':
+      return weightName(value);
+    case 'colour':
+      return colourTold(String(value));
+    case 'font':
+      return nameTold(String(value).replace(/^@/, ''));
+    case 'count':
+    case 'words':
+      return String(value).trim() || null;
+    default:
+      return null;
   }
 }
 

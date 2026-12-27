@@ -121,15 +121,15 @@ describe('what was adjusted by hand, in words', () => {
     ]);
     const shown = { ground: '@accent', shape: 'round', textStyle: 'quote', borderSides: 'top' };
     expect(Object.entries(shown).map(([name, value]) => here({ [name]: value }))).toEqual([
-      ...['Background', 'Shape', 'Text style', 'Sides'],
+      ...['Background: Accent', 'Shape', 'Text style', 'Sides'],
     ]);
-    // The columns of a page are those of its text; and of a table one is told what was said of a part of it.
+    // The columns of a page are those of its text; and of a table one is told which part of it.
     const of = (on: 'page' | 'table', said: Record<string, unknown>) =>
       told(about, adjusted({ element: a, on, from: at(0), said })).said;
     expect(of('page', { 'boxes/text/columns': 2 })).toBe('Columns: 2');
-    expect(of('table', { 'cell-1-2:weight': 700 })).toBe('Weight: Bold');
+    expect(of('table', { 'cell-1-2:weight': 700 })).toBe('Cell, Weight: Bold');
     expect(of('table', { 'column-2:columnWidth': 30, 'row-1:ground': '#cccccc' })).toBe(
-      'Column width, Background',
+      'Column 2, Column width, Row 1, Background',
     );
     // A picture placed on a page is told as that, whatever letter keeps its box.
     const placed = {
@@ -143,6 +143,46 @@ describe('what was adjusted by hand, in words', () => {
       said: 'Placed on this page',
     });
     expect(lettersAt(project, a, at(7), at(14))).toBe('that he');
+  });
+
+  it('says a value as its row has it, and of a table which part of it that is of', () => {
+    const { a, about } = document();
+    const from = { steps: [{ block: 0 }], at: 0 };
+    const said = (on: Adjusted['on'], one: Record<string, unknown>) =>
+      told(about, adjusted({ element: a, on, from, said: one })).said;
+    expect(
+      [
+        { border: '@text' },
+        { colour: '#c0392b80' },
+        { ground: null },
+        { align: 'start' },
+        { withNext: false },
+        { weight: 600 },
+        { language: 'nb' },
+        { font: '@heading' },
+        { tracking: 0.05 },
+        { begins: 'page' },
+        // Said in parts of the size of the letters, which is not known here.
+        { shortestLast: 1.2 },
+      ].map((one) => said('paragraph', one)),
+    ).toEqual([
+      'Border: Text',
+      'Colour: #c0392b 50 %',
+      'Background: None',
+      'Alignment: Left',
+      'Keep with next: Off',
+      'Weight: Semibold',
+      'Language: Norwegian Bokmål',
+      'Font: Headings',
+      'Space between letters: 5 %',
+      'Begins: On a new page',
+      'Shortest last line',
+    ]);
+    expect(said('table', { 'cell-2-3:ground': '#ffffff' })).toBe('Cell, Background: White');
+    expect(said('table', { 'row-2:weight': 700 })).toBe('Row 2, Weight: Bold');
+    expect(said('table', { 'column-1:columnWidth': { by: 5 } })).toBe(
+      'Column 1, Column width: more',
+    );
   });
 
   it('is shortened at a space where it is long', () => {

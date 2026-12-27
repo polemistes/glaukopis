@@ -7,12 +7,12 @@
 
 import * as Y from 'yjs';
 import type { CarriesSaid, Spot } from '$lib/api/pages';
-import { languageName, t } from '$lib/i18n';
+import { t } from '$lib/i18n';
 import type { Adjustable, Adjusted } from '$lib/project/model/changing/designs';
 import type { Project } from '$lib/project/model/project.svelte';
 import { sharedAt } from '$lib/project/model/spots';
-import { GROUPS, settingName, shareTold, weightName, type Kind } from '../everything/groups';
-import { namesOf, SETTINGS, type Setting } from '../everything/settings';
+import { GROUPS, settingName, valueTold, type Kind } from '../everything/groups';
+import { namesOf, SETTINGS } from '../everything/settings';
 import { endsThePage } from '../ending/ending';
 import { isHalf, tieWith } from '../ties/ties';
 import { elementName, lengthTold, type About } from '../told';
@@ -166,56 +166,47 @@ function containsOf(
   return carries === 'text' ? t('pages-carries-text') : null;
 }
 
-/** What is said of a cell of a table, or of its row or its column, is kept with that before it. */
-const OF_PART = /^(?:cell|row|column)-[\d-]+:/;
 /** The columns of the text of a page are those of the box that has it. */
 const OF_TEXT = /^boxes\/text\//;
-/** A name that something is said by, and what has a setting of that name. */
-const nameIn = (kind: Kind, said: string): [Kind, string] =>
-  OF_PART.test(said) ? ['cell', said.replace(OF_PART, '')] : [kind, said.replace(OF_TEXT, '')];
 
 /** The setting that a name of the core's is, among those that a kind of thing has. */
-function settingOf(thing: Kind, said: string) {
-  const [kind, name] = nameIn(thing, said);
+function settingOf(kind: Kind, said: string) {
+  const name = said.replace(OF_TEXT, '');
   const of = new Set(GROUPS[kind].flatMap(([, ...settings]) => settings));
   const all = Object.values(SETTINGS).filter((one) => namesOf(one).includes(name));
   return all.find((one) => of.has(one.id)) ?? all[0];
 }
 
+/** Of a table: what is said of a cell, a row or a column of it, `cell-2-3:ground`, all counted from 1. */
+const PART = /^(cell|row|column)-(\d+)(?:-\d+)?:(.+)$/;
+const PARTS: Readonly<Record<string, string>> = {
+  cell: 'pages-cell',
+  row: 'tables-row',
+  column: 'tables-column',
+};
+
 /** What something that is said is called: a setting by its name, and what a box contains, which is chosen in a row of its own. */
 function calledOf(kind: Kind, name: string): string {
+  const [, part, nth, of] = PART.exec(name) ?? [];
+  if (part) {
+    const which = part === 'cell' ? t(PARTS.cell) : `${t(PARTS[part])} ${nth}`;
+    return `${which}, ${calledOf('cell', of)}`;
+  }
   if (kind === 'box' && name === 'carries') return t('pages-carries');
   const setting = settingOf(kind, name);
-  return setting ? settingName(setting.id, nameIn(kind, name)[0]) : name;
+  return setting ? settingName(setting.id, kind) : name;
 }
 
-/** What has a name in the design, or is told by how it looks: no words are said of which it is. */
+/** What has a name in the design: no words are said of which it is. */
 const NAMELESS: ReadonlySet<string> = new Set(['textStyle', 'breakStyle']);
 
-/** A value of a setting in the words that its row has for it; nothing where that shows it otherwise, as a colour. */
-function valueOf(
-  value: unknown,
-  setting: Setting | undefined,
-  unit = setting?.unit,
-): string | null {
-  const { of, choices = [], none, zero } = setting ?? {};
-  if (value === null) return none ? t(none) : null;
-  if (typeof value === 'boolean')
-    return of === 'switch' ? t(value ? 'adjust-on' : 'adjust-off') : null;
-  if (typeof value === 'number') {
-    if (value === 0 && zero) return t(zero);
-    if (of === 'share') return shareTold(value);
-    if (of === 'weight') return weightName(value);
-    if (of === 'degrees') return t('adjust-degrees', { degrees: value });
-    return unit ? lengthTold(value, unit) : String(value);
-  }
-  if (typeof value !== 'string' || !value.trim()) return null;
-  const chosen = choices.find(([one]) => one === value)?.[1];
-  if (chosen) return t(chosen);
-  if (of === 'language') return languageName(value);
-  // The name of a font, and words that the writer wrote; what is said by a name of the document's begins with `@`.
-  const isWords = of === 'font' || (of === 'words' && !NAMELESS.has(setting!.id));
-  return isWords && !value.startsWith('@') ? value : null;
+/** A value that is said of a kind of thing, in words. */
+function valueOf(kind: Kind, name: string, value: unknown): string | null {
+  const [, part, , of] = PART.exec(name) ?? [];
+  if (part) return valueOf('cell', of, value);
+  const setting = settingOf(kind, name);
+  if (!setting || namesOf(setting).length > 1 || NAMELESS.has(setting.id)) return null;
+  return valueTold(setting, value);
 }
 
 /** On which of its pages a box is, as it is said on one (`boxes/on-pages.ts`). */
@@ -247,17 +238,16 @@ function saidOf(one: Adjusted): string {
   const names = Object.keys(said).filter((name) => name !== 'parts');
   if (names.length === 1) {
     const [name] = names;
-    const setting = settingOf(kind, name);
     const value = said[name];
     const called = calledOf(kind, name);
     if (value && typeof value === 'object' && 'by' in value) {
       const by = Number((value as { by: unknown }).by);
       return t(by < 0 ? 'pages-told-less' : 'pages-told-more', { setting: called });
     }
-    const told = valueOf(value, setting, one.on === 'space' ? 'pt' : undefined);
     // What a space is, is its width: that is not said.
-    if (told && one.on === 'space' && name === 'width')
-      return t('pages-told-fixed', { value: told });
+    if (one.on === 'space' && name === 'width' && typeof value === 'number')
+      return t('pages-told-fixed', { value: lengthTold(value, 'pt') });
+    const told = valueOf(kind, name, value);
     if (told) return t('pages-told-set', { setting: called, value: told });
     return called;
   }
