@@ -137,9 +137,6 @@ style-particles-sort-only = Zůstávají s ním, ale neřadí se podle nich
 style-particles-display-and-sort = Jdou za křestní jméno: Gogh, Vincent van
 style-hyphen = Spojovník mezi iniciálami
 style-hyphen-hint = J.-P. Sartre, ne J.P. Sartre
-style-locale = Slova stylu jsou v
-style-locale-document = Jazyce dokumentu
-style-locale-hint = „ed.“, „in“, „cit.“, měsíce
 
 ## Part by part.
 

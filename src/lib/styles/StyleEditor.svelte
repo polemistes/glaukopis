@@ -13,7 +13,7 @@
     type ExportReference,
   } from '$lib/api/documents';
   import { libraryGetMany } from '$lib/api/library';
-  import { languageName, primary, t } from '$lib/i18n';
+  import { t } from '$lib/i18n';
   import { pieces } from '$lib/ui/pieces';
   import { library, sortEntries } from '$lib/references/library.svelte';
   import Button from '$lib/ui/Button.svelte';
@@ -572,28 +572,6 @@
     ],
   });
 
-  /** The languages CSL has words in that a style can be set to, as `default-locale` names them. */
-  const LOCALES = [
-    'en-GB',
-    'en-US',
-    'nb-NO',
-    'nn-NO',
-    'da-DK',
-    'sv-SE',
-    'de-DE',
-    'fr-FR',
-    'it-IT',
-    'es-ES',
-    'el-GR',
-  ];
-  /** Named by the system, by the language alone where no other in the list shares it. */
-  const locales = $derived(
-    LOCALES.map((tag): [string, string] => {
-      const alone = LOCALES.filter((other) => primary(other) === primary(tag)).length === 1;
-      return [tag, languageName(alone ? primary(tag) : tag)];
-    }),
-  );
-
   // ---- the rows of the forms ----
 
   /** A row's reach into an attribute of an element: nothing where it is not there. */
@@ -761,12 +739,6 @@
       },
       { hint: t('style-hyphen-hint') },
     ),
-    page.choice(
-      t('style-locale'),
-      attributeOf(root, 'default-locale'),
-      [['', t('style-locale-document')], ...locales],
-      { hint: t('style-locale-hint') },
-    ),
   ]);
 
   // Those of a part, from the attributes of the element it is.
@@ -832,7 +804,6 @@
       attribute('form'),
       [
         ['', t('style-term-form-long')],
-  onbeside={null}
         ['short', t('style-term-form-short')],
         ['verb', t('style-term-form-verb')],
         ['verb-short', t('style-term-form-verb-short')],
@@ -861,6 +832,7 @@
   tall
   padded={false}
   onclose={close}
+  onbeside={null}
 >
   {#snippet header()}
     <div class="head">

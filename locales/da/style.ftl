@@ -137,9 +137,6 @@ style-particles-sort-only = Bliver ved det, men sorteres ikke efter
 style-particles-display-and-sort = Kommer efter fornavnet: Gogh, Vincent van
 style-hyphen = En bindestreg mellem initialer
 style-hyphen-hint = J.-P. Sartre, ikke J.P. Sartre
-style-locale = Stilens ord er på
-style-locale-document = Dokumentets sprog
-style-locale-hint = »red.«, »i«, »hentet«, månederne
 
 ## Part by part.
 

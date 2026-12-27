@@ -137,9 +137,6 @@ style-particles-sort-only = Blijven erbij, maar sorteren niet mee
 style-particles-display-and-sort = Komen na de voornaam: Gogh, Vincent van
 style-hyphen = Een koppelteken tussen initialen
 style-hyphen-hint = J.-P. Sartre, niet J.P. Sartre
-style-locale = De woorden van de stijl zijn in
-style-locale-document = De taal van het document
-style-locale-hint = ‘red.’, ‘in’, ‘geraadpleegd’, de maanden
 
 ## Part by part.
 

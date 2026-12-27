@@ -137,9 +137,6 @@ style-particles-sort-only = Rămân cu el, dar nu se ordonează după ele
 style-particles-display-and-sort = Trec după prenume: Gogh, Vincent van
 style-hyphen = O cratimă între inițiale
 style-hyphen-hint = J.-P. Sartre, nu J.P. Sartre
-style-locale = Cuvintele stilului sunt în
-style-locale-document = Limba documentului
-style-locale-hint = „ed.”, „în”, „accesat”, lunile
 
 ## Part by part.
 

@@ -137,9 +137,6 @@ style-particles-sort-only = Bleiben bei ihm, aber ohne danach zu sortieren
 style-particles-display-and-sort = Kommen hinter den Vornamen: Gogh, Vincent van
 style-hyphen = Ein Bindestrich zwischen Initialen
 style-hyphen-hint = J.-P. Sartre, nicht J.P. Sartre
-style-locale = Die Wörter des Stils sind in
-style-locale-document = Der Sprache des Dokuments
-style-locale-hint = „Hrsg.“, „in“, „abgerufen“, die Monate
 
 ## Part by part.
 

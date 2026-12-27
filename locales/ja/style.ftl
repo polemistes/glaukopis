@@ -137,9 +137,6 @@ style-particles-sort-only = 姓に付けたまま、並べ替えには使わな�
 style-particles-display-and-sort = 名の後に置く：Gogh, Vincent van
 style-hyphen = イニシャルの間のハイフン
 style-hyphen-hint = J.P. SartreではなくJ.-P. Sartre
-style-locale = スタイルの語の言語
-style-locale-document = 文書の言語
-style-locale-hint = 「ed.」「in」「accessed」、月の名前
 
 ## 部分ごと。
 

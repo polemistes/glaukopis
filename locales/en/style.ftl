@@ -150,9 +150,6 @@ style-particles-sort-only = Stay with it, but are not sorted by
 style-particles-display-and-sort = Go after the given name: Gogh, Vincent van
 style-hyphen = A hyphen between initials
 style-hyphen-hint = J.-P. Sartre, not J.P. Sartre
-style-locale = Language
-style-locale-document = The language of the document
-style-locale-hint = “ed.”, “in”, “accessed”, the months
 
 ## Part by part.
 
