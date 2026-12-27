@@ -19,7 +19,7 @@ import { editorRange, readEditor } from '$lib/search/marking';
 import { pieceAt, type Passage } from '$lib/search/passages';
 import { positionOf, readLine, type ReadDoc } from '$lib/search/prosemirror';
 import type { Match } from '$lib/search/searching';
-import type { Surface } from '$lib/search/text.svelte';
+import { bringTo, type Surface } from '$lib/search/text.svelte';
 import type { Target } from './change';
 import { gatherElement } from './gather';
 
@@ -71,7 +71,8 @@ export async function revealFound(
         to: positionOf(note, 0, target.end, true),
         focus: false,
       };
-      scrollTo(surface, view, read, shown);
+      const mark = editorRange(view, read, shown, null);
+      bringTo(surface, () => mark?.getBoundingClientRect());
       view.nodeDOM(at.pos)?.dispatchEvent(new CustomEvent(SHOW, { detail }));
       return true;
     }
@@ -80,7 +81,8 @@ export async function revealFound(
     quietly(view, () =>
       view.dispatch(view.state.tr.setSelection(TextSelection.create(doc, from, to))),
     );
-    scrollTo(surface, view, read, shown);
+    const mark = editorRange(view, read, shown, null);
+    bringTo(surface, () => mark?.getBoundingClientRect());
     return true;
   } catch (error) {
     console.error('the citation that was found could not be shown', error);
@@ -114,17 +116,4 @@ function leaveNote() {
   quietly(view, () =>
     view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, after))),
   );
-}
-
-/** Brings what is shown into the middle of the view, unless it is in view. */
-function scrollTo(surface: Surface, view: EditorView, read: ReadDoc, m: Match) {
-  const scroller = surface.scroller();
-  if (!scroller) return;
-  const mark = editorRange(view, read, m, null);
-  const rect = mark?.getBoundingClientRect();
-  if (!rect || (!rect.width && !rect.height)) return;
-  const box = scroller.getBoundingClientRect();
-  const margin = Math.min(80, box.height / 4);
-  if (rect.top >= box.top + margin && rect.bottom <= box.bottom - margin) return;
-  scroller.scrollTop += rect.top - (box.top + box.height / 2) + rect.height / 2;
 }

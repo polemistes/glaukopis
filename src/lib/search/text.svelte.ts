@@ -50,6 +50,30 @@ export interface Surface extends Shown {
   looked?(): string | null;
   /** What scrolls, to bring what is shown into view. */
   scroller(): HTMLElement | null;
+  /** Goes to a place by `bring`, and holds it there for a moment, where what stands over it may come after it. */
+  hold?(bring: () => void): void;
+}
+
+/**
+ * Brings what is shown on a surface into the middle of its view, unless it is in view, and holds it where it is then: the
+ * images over it may come only after it. `at` tells where it is now, if it is anywhere.
+ */
+export function bringTo(surface: Surface, at: () => DOMRect | undefined) {
+  const scroller = surface.scroller();
+  const isShown = (rect: DOMRect | undefined): rect is DOMRect =>
+    !!rect && (rect.width > 0 || rect.height > 0);
+  const rect = scroller ? at() : undefined;
+  if (!scroller || !isShown(rect)) return;
+  const view = scroller.getBoundingClientRect();
+  const margin = Math.min(80, view.height / 4);
+  const isSeen = rect.top >= view.top + margin && rect.bottom <= view.bottom - margin;
+  const under = isSeen ? rect.top - view.top : (view.height - rect.height) / 2;
+  const bring = () => {
+    const now = at();
+    if (isShown(now)) scroller.scrollTop += now.top - scroller.getBoundingClientRect().top - under;
+  };
+  if (surface.hold) surface.hold(bring);
+  else bring();
 }
 
 /** The words and the options, as they were last: a search that is opened again begins with them. */
@@ -424,18 +448,13 @@ export class TextSearch {
     );
   }
 
-  /** Brings the one that is shown into the middle of the view, unless it is in view. */
+  /** Brings the one that is shown into view. */
   #scrollTo(m: Match) {
-    const scroller = this.surface.scroller();
-    const holder = this.surface.holder(m.element, m.part);
-    if (!scroller || !holder) return;
-    const mark = rangeOf(holder, m.element, m.part, this.texts, this.#labels(), m);
-    const rect = mark?.getBoundingClientRect();
-    if (!rect || (!rect.width && !rect.height)) return;
-    const view = scroller.getBoundingClientRect();
-    const margin = Math.min(80, view.height / 4);
-    if (rect.top >= view.top + margin && rect.bottom <= view.bottom - margin) return;
-    scroller.scrollTop += rect.top - (view.top + view.height / 2) + rect.height / 2;
+    bringTo(this.surface, () => {
+      const holder = this.surface.holder(m.element, m.part);
+      const mark = holder && rangeOf(holder, m.element, m.part, this.texts, this.#labels(), m);
+      return mark?.getBoundingClientRect();
+    });
   }
 
   #frame = 0;

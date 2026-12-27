@@ -919,6 +919,7 @@
     },
     looked: () => current ?? [...inView()][0] ?? null,
     scroller: () => scroller ?? null,
+    hold,
   };
 
   /** The surface on which what is searched for is shown, for what else is to be shown in the text: a citation that was found. */
@@ -1109,9 +1110,8 @@
     if (!jump.part) {
       // Not in a text, as an association: the element is shown.
       if (folding.reveal(tree, jump.element)) await tick();
-      scroller
-        ?.querySelector(`[data-section="${jump.element}"]`)
-        ?.scrollIntoView({ block: 'center' });
+      const section = scroller?.querySelector(`[data-section="${jump.element}"]`);
+      hold(() => section?.scrollIntoView({ block: 'center' }));
       current = jump.element;
       return;
     }

@@ -1,8 +1,8 @@
 // Searching: in the text of the element in view, with the options and
 // replacing; in the edit box of an element in the diagram; and through
-// everything, in two documents.
+// everything, in two documents, and under images that come after it.
 
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, root, sleep } from './harness.mjs';
@@ -513,6 +513,49 @@ $$E = mc^2$$
     return { said: document.querySelector('.search-bar .said').textContent.trim(), equation: !!el?.closest('.equation'), selected: !!document.querySelector('.text-view .equation.ProseMirror-selectednode, .text-view .equation.selected') };`);
   check('unless that is asked for: then it is found, marked and selected', equation?.said === '1 of 1' && equation.equation && equation.selected, JSON.stringify(equation));
   await option('Citations, formulas and cross-references as well');
+
+  // ---- what was found stays in view as the images over it come ----
+  copyFileSync(join(root, 'e2e/fixtures/photograph.jpg'), join(desk, 'photograph.jpg'));
+  const before = Array.from({ length: 4 }, (_, i) => `Paragraph ${i} of the harbour.\n\n![](photograph.jpg)\n`).join('\n');
+  const after = Array.from({ length: 30 }, (_, i) => `Paragraph ${i} of the ships that lie there and wait for a wind.\n`).join('\n');
+  writeFileSync(join(desk, 'harbour.md'), `---\ntitle: The harbour\n---\n\n${before}\nHere Cassandra stood.\n\n${after}`);
+  await app.home();
+  await sleep(600);
+  await drop([join(desk, 'harbour.md')], 700, 400);
+  await app.waitFor('dialog [data-fact="words"]', 15000);
+  await app.clickText('dialog footer button', 'Make the document');
+  await app.waitGone('dialog[open]', 15000);
+  await app.waitFor('.text-view .section', 10000);
+  await sleep(1500);
+  // Opened anew from another document, so that no image has been read for the text yet.
+  await app.home();
+  await sleep(600);
+  await app.beginProject();
+  await app.waitFor('dialog input');
+  await app.type('dialog input', 'Third');
+  await app.clickText('dialog footer button', 'Create');
+  await app.waitFor('.text-view .section', 8000);
+  await sleep(1500);
+  await app.exec('location.reload();');
+  await sleep(1500);
+  await app.installErrorHook();
+  await app.keys(['Control', 'Shift', 'f']);
+  await app.waitFor(field, 8000);
+  await sleep(300);
+  if (await app.exec(`return document.querySelector(arguments[0]).placeholder === 'Find a document'`, field)) await searchIn('All documents');
+  await retype('Cassandra');
+  await until('Cassandra', async () => (await results()).length === 1, 15000);
+  await app.click('[data-found-list] .hit');
+  const isMarked = await until('Cassandra in the text', async () => (await app.exists('.search-bar .said')) && (await markedNow()).text === 'Cassandra', 10000).catch(() => false);
+  check('what was found in the text of a document itself is gone to from the text of another', isMarked);
+  await until('the images', () => app.exec(`const all = [...document.querySelectorAll('.text-view .figure img')]; return all.length === 4 && all.every((one) => one.naturalWidth > 0)`), 10000);
+  await sleep(500);
+  const [stands, high] = await app.exec(
+    `let marked = null; for (const r of CSS.highlights.get('search-current') ?? []) marked = r;
+     const s = document.querySelector('.text-view .scroller').getBoundingClientRect(); return [marked ? marked.getBoundingClientRect().top - s.top : null, s.height];`,
+  );
+  await app.screenshot('search-11-under-images');
+  check('what was found stands in the middle of the text also as the images over it have come', stands !== null && Math.abs(stands - high / 2) < 30, `${stands} of ${high}`);
 
   const errors = await app.pageErrors();
   check('no errors in the window', errors.length === 0, errors.join(' ‖ '));
