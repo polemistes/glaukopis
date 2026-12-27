@@ -212,6 +212,8 @@
   }
 
   const CHAR = 6.6;
+  /** The room of the sign of what cannot be placed. */
+  const SIGN = 14;
 
   function labelWidth(name: string): number {
     return Math.min((name || t('project-untitled')).length * CHAR + 10, LABEL_MOST);
@@ -226,6 +228,8 @@
     left: number;
     right: number;
     chips: Chip[];
+    /** Where what the box holds is said: after the last of the cards. */
+    legend: { row: number; x: number };
   }
 
   /** An element that says nothing of its time, as a card in a box. */
@@ -244,29 +248,40 @@
   }
 
   const BOX_PAD = 6;
+  /** A letter of what a box holds, as it is set. */
+  const LEGEND_CHAR = 7.2;
 
   /**
    * Lays the chips of a box out from its left edge, as far as the view
-   * reaches, then in a row below, as cards lie on a table. Returns the
-   * chips, with their rows counted from nought, and how far the box reaches.
+   * reaches, then in a row below, as cards lie on a table, and after them
+   * what the box holds. Returns the chips, with their rows counted from
+   * nought, and how far the box reaches.
    */
-  function layBox(items: Waiting[], left: number): { chips: Chip[]; rows: number; right: number } {
+  function layBox(
+    items: Waiting[],
+    left: number,
+  ): Pick<Box, 'chips' | 'legend' | 'rows' | 'right'> {
     const limit = Math.max(width - 12, left + 160);
     const chips: Chip[] = [];
     let x = left + BOX_PAD;
     let row = 0;
     let right = left;
-    for (const item of items) {
-      const w = chipWidth(item);
+    const stand = (w: number) => {
       if (x + w > limit && x > left + BOX_PAD) {
         row++;
         x = left + BOX_PAD;
       }
-      chips.push({ item, row, x, width: w });
+      const at = { row, x };
       x += w + BOX_PAD;
       right = Math.max(right, x);
+      return at;
+    };
+    for (const item of items) {
+      const width = chipWidth(item);
+      chips.push({ item, ...stand(width), width });
     }
-    return { chips, rows: items.length ? row + 1 : 0, right };
+    const legend = stand(t('timeline-without').length * LEGEND_CHAR);
+    return { chips, legend, rows: items.length ? row + 1 : 0, right };
   }
 
   /** The lanes whose events are folded away, by the id of the lane; its own span stays. */
@@ -330,8 +345,10 @@
         const fadeLeft = before > 0 ? x(event.placed.from - before) : left;
         const fadeRight = after > 0 ? Math.max(x(event.placed.to + after), right) : right;
         const lw = labelWidth(event.name);
-        const labelLeft = event.placed.span && right - left > lw ? left + 4 : right + 6;
-        const extent = Math.max(right, fadeRight, labelLeft + lw);
+        // After the sign of what cannot be placed, which stands right after the event.
+        const clear = right + (event.placed.problem ? SIGN : 0);
+        const labelLeft = event.placed.span && right - left > lw ? left + 4 : clear + 6;
+        const extent = Math.max(clear, fadeRight, labelLeft + lw);
         // What says nothing of its time under it stands in a box in the rows
         // directly under its own, from its left edge, where the view shows it.
         const kids = byUnder.get(event.id);
@@ -354,6 +371,7 @@
             left: boxLeft,
             right: box.right,
             chips: box.chips,
+            legend: box.legend,
           });
         }
         drawn.push({ event, row, left, right, labelLeft, labelWidth: lw, fadeLeft, fadeRight });
@@ -372,6 +390,7 @@
           left: LABEL_WIDTH + 4,
           right: box.right,
           chips: box.chips,
+          legend: box.legend,
         });
         rows += box.rows;
       }
@@ -742,7 +761,11 @@
               style:top="{LANE_HEAD + box.row * ROW + 1}px"
               style:height="{box.rows * ROW - 2}px"
             >
-              <span class="without-label">{t('timeline-without')}</span>
+              <span
+                class="without-label"
+                style:left="{box.legend.x - box.left}px"
+                style:top="{box.legend.row * ROW}px">{t('timeline-without')}</span
+              >
             </div>
             {#each box.chips as c (c.item.id)}
               <button
@@ -785,7 +808,7 @@
                 class="fade before"
                 style:left="{d.fadeLeft}px"
                 style:width="{d.left - d.fadeLeft}px"
-                style:top="{y + 4}px"
+                style:top="{y + 7}px"
                 style:--event={d.event.colour ?? 'var(--accent)'}
               >
                 {#if moving}
@@ -804,7 +827,7 @@
                 class="fade after"
                 style:left="{d.right}px"
                 style:width="{d.fadeRight - d.right}px"
-                style:top="{y + 4}px"
+                style:top="{y + 7}px"
                 style:--event={d.event.colour ?? 'var(--accent)'}
               >
                 {#if moving}
@@ -1169,16 +1192,12 @@
     background: color-mix(in srgb, var(--paper-sunken, var(--paper)) 60%, transparent);
     pointer-events: none;
   }
-  /* The box says what it holds, as the legend of a fieldset does, on its upper edge. */
+  /* The box says what it holds, after the last of the cards in it. */
   .without-label {
     position: absolute;
-    top: -8px;
-    left: 8px;
-    padding: 0 4px;
-    background: var(--paper);
     color: var(--ink-4);
     font-size: 10px;
-    line-height: 14px;
+    line-height: 24px;
     letter-spacing: 0.02em;
     text-transform: uppercase;
     white-space: nowrap;
