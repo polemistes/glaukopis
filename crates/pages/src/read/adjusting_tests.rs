@@ -690,3 +690,16 @@ fn a_kind_is_told_as_the_design_has_it_whether_anything_is_of_it_or_not() {
     let asked: AskedOf = serde_json::from_value(json!({"style": "k1"})).unwrap();
     assert_eq!(asked, AskedOf::Kind { style: "k1".into() });
 }
+
+#[test]
+fn what_is_said_to_be_in_the_language_of_the_document_is_in_that() {
+    let mut doc = Document { language: Some("nb".into()), ..Default::default() };
+    doc.sections = vec![section("a", 1, "En", vec![prose(30, 1)])];
+    let at = json!({"steps": [{"block": 0}], "at": 0});
+    let own = |on: &str, to: Value| json!([{"id": "1", "element": "a", "on": on, "from": at, "to": to, "said": {"language": null}}]);
+    let design = small(280.0, 300.0, json!({}));
+    for said in [own("paragraph", json!(null)), own("words", json!({"steps": [{"block": 0}], "at": 6}))] {
+        let book = made(&doc, &design, &adjusted(said));
+        assert_eq!(ask(&book, &place("a", 0), 0, None, false).look().language.as_deref(), Some("nb"));
+    }
+}

@@ -962,9 +962,6 @@ impl<'a> Reader<'a> {
             let styles: Vec<&str> = [Some(style), deeper, Some(after)].into_iter().flatten().collect();
             self.within.over_box(self.by, &mut said, &of_box, &styles);
         }
-        if let Some(language) = self.language {
-            said.entry("language").or_insert_with(|| language.into());
-        }
         let under = self.come_to(said, steps, point);
         self.unders.insert(key, under.clone());
         under
@@ -975,8 +972,16 @@ impl<'a> Reader<'a> {
         matches!(self.lane, Lane::Box(n) if self.out.carried[n].same)
     }
 
+    /// What is said to be in no language of its own is in that of the document.
+    fn in_a_language(&self, said: &mut Said) {
+        if let Some(language) = self.language {
+            said.entry("language").or_insert_with(|| language.into());
+        }
+    }
+
     /// What all that is said of a paragraph comes to.
-    fn come_to(&mut self, said: Said, steps: u32, point: Option<(u64, u32)>) -> Rc<Under> {
+    fn come_to(&mut self, mut said: Said, steps: u32, point: Option<(u64, u32)>) -> Rc<Under> {
+        self.in_a_language(&mut said);
         let mut look = self.design.look(&said);
         // Under a point it begins where the words of that do, and goes on in from there.
         let (from, of) = point.map_or((0.0, 0), |(words, of)| (f64::from_bits(words), of + 1));
@@ -1091,6 +1096,7 @@ impl<'a> Reader<'a> {
         }
         let mut said = under.said.clone();
         lay(&mut said, self);
+        self.in_a_language(&mut said);
         let look = if said == under.said { under.look.clone() } else { Arc::new(self.design.look(&said)) };
         self.looks.insert(key, look.clone());
         look
