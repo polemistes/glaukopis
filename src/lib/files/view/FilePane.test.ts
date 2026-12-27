@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { FileView } from '$lib/api/files';
+import type { Looked } from '$lib/api/ocr';
 
 // The pane is mounted and pressed, so with the browser's Svelte: the tests
 // otherwise run with the server's, in which nothing is followed.
@@ -40,6 +41,7 @@ vi.mock('$lib/api/ocr', async (actual) => ({
 }));
 
 const { flushSync, mount, unmount, tick } = await import('svelte');
+const { ocrLook } = await import('$lib/api/ocr');
 const { default: FilePane } = await import('./FilePane.svelte');
 
 function view(
@@ -95,6 +97,39 @@ function headings(target: HTMLElement): string[] {
 }
 
 describe('the pane of a file', () => {
+  it('has the pages of a PDF that is looked at still, as it is come back to', async () => {
+    store.shown.set('scan', view('scan', [], 'pdf'));
+    let found!: (looked: Looked) => void;
+    vi.mocked(ocrLook).mockReturnValueOnce(new Promise((done) => (found = done)));
+    pane('scan').done();
+    const { target, done } = pane('scan');
+    expect(target.querySelector('[data-pages]')).toBeNull();
+    found({ pages: 271, withText: 0, picture: false } as Looked);
+    await tick();
+    await tick();
+    expect(target.querySelector('[data-pages]')?.textContent).toContain('271');
+    // It was looked at once.
+    expect(vi.mocked(ocrLook)).toHaveBeenCalledTimes(1);
+    done();
+  });
+
+  it('says why a PDF could not be read, as it is come back to, and looks again after that', async () => {
+    store.shown.set('broken', view('broken', [], 'pdf'));
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    vi.mocked(ocrLook).mockClear();
+    let failed!: (why: unknown) => void;
+    vi.mocked(ocrLook).mockReturnValueOnce(new Promise((_, no) => (failed = no)));
+    pane('broken').done();
+    const { target, done } = pane('broken');
+    failed({ kind: 'invalid', message: 'the file is damaged' });
+    await tick();
+    await tick();
+    expect(target.querySelector('[data-pages]')?.textContent).toContain('the file is damaged');
+    done();
+    pane('broken').done();
+    expect(vi.mocked(ocrLook)).toHaveBeenCalledTimes(2);
+  });
+
   it('offers to find the reference of a file that belongs to none, beside assigning it', () => {
     store.shown.set('a', view('a', []));
     const { target, done } = pane('a');

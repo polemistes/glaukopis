@@ -1,8 +1,11 @@
 <script lang="ts" module>
   import type { Looked } from '$lib/api/ocr';
 
-  /** What was found of a PDF when it was first selected, by its hash: not asked again. */
-  const looks = new Map<string, Looked | null>();
+  /**
+   * The look at a PDF, begun when it is first selected, by its hash: not
+   * asked for again, and told to every pane that shows the file meanwhile.
+   */
+  const looks = new Map<string, Promise<Looked>>();
 </script>
 
 <script lang="ts">
@@ -70,7 +73,7 @@
     if (file && name.trim() && name.trim() !== file.name) await renameFile(file, name);
   }
 
-  let looked = $state.raw<Looked | null>(looks.get(own) ?? null);
+  let looked = $state.raw<Looked | null>(null);
   /**
    * Why the PDF could not be looked at, shown where its pages would be, so
    * that a look that failed is not taken for one not made. Not kept: the
@@ -79,18 +82,20 @@
   let lookFailed = $state<string | null>(null);
   onMount(() => {
     const f = files.get(own);
-    if (!f || f.kind !== 'pdf' || !f.exists || looks.has(own)) return;
-    looks.set(own, null);
-    ocrLook(f.path, true)
-      .then((found) => {
-        looks.set(own, found);
-        looked = found;
-      })
-      .catch((error) => {
+    if (!f || f.kind !== 'pdf' || !f.exists) return;
+    let look = looks.get(own);
+    if (!look) {
+      look = ocrLook(f.path, true);
+      looks.set(own, look);
+      look.catch((error) => {
         console.warn(`the PDF ${f.path} could not be looked at`, error);
         looks.delete(own);
-        lookFailed = describeError(error) ?? String(error);
       });
+    }
+    look.then(
+      (found) => (looked = found),
+      (error) => (lookFailed = describeError(error) ?? String(error)),
+    );
   });
 
   // ---- of an image: its description ----
