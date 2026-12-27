@@ -185,6 +185,14 @@ describe('the fonts a document carries', () => {
     expect((await again(p)).fontsChosen).toEqual(new Map([['own', true]]));
   });
 
+  it('are not asked of any more when the document is closed', async () => {
+    const p = book();
+    await carryFonts(p, [{ ...used('Own', 'b'), largest: LARGE + 1 }]);
+    expect(toasts.list).toHaveLength(1);
+    await p.close(true);
+    expect(toasts.list).toEqual([]);
+  });
+
   it('are let go where the writer leaves them out, and not taken in again', async () => {
     const p = book();
     const large = { ...used('Own', 'b'), largest: LARGE + 1 };

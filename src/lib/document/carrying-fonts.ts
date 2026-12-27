@@ -203,7 +203,8 @@ const asked = new WeakMap<Project, Set<string>>();
 /**
  * Asks the writer of each font that is carried only as the writer says and
  * of which nothing is said yet: once in this window for each document and
- * each reason, by a message that stays until it is answered or put away.
+ * each reason, by a message that stays until it is answered or put away, or
+ * the document is closed.
  */
 function ask(project: Project, used: readonly FontUsed[]) {
   const seen = asked.get(project) ?? new Set<string>();
@@ -231,6 +232,8 @@ function ask(project: Project, used: readonly FontUsed[]) {
       },
       0,
     );
+    // Closed, the document can be given no answer; opened again, it asks again, and once.
+    project.doc.on('destroy', () => toasts.dismiss(id));
   }
 }
 
