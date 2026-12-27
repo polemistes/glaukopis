@@ -326,7 +326,7 @@ impl<'a> Reader<'a> {
             };
             // A header is in the contents of itself alone.
             let is_other = !self.is_listed(m) && !(row[n].apart && over.is_some());
-            if !wanted || stretch.in_place || !about.contains(&m) || Some(m) == over || is_other {
+            if !wanted || !about.contains(&m) || Some(m) == over || is_other {
                 continue;
             }
             let number = number.to_owned();
@@ -453,7 +453,7 @@ impl<'a> Reader<'a> {
     fn entry_style(&self, stretch: &Stretch) -> (String, u32) {
         let ids = stretch.is.iter().flat_map(|is| self.design.with_like(&is.id));
         let named = ids.into_iter().find_map(|id| self.design.style_named(&format!("{CONTENTS}-{id}")));
-        let depth = u32::from(if stretch.is.is_some() { stretch.deep() } else { stretch.level }.max(1));
+        let depth = u32::from(if stretch.is.is_some() { stretch.depth } else { stretch.level }.max(1));
         named.map_or_else(|| (self.design.at_depth(CONTENTS, depth), 0), |named| (named.to_owned(), depth))
     }
 

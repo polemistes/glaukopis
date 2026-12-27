@@ -159,7 +159,7 @@ impl Extras {
     }
 
     /// The place of something that is pointed to, the first time it is
-    /// asked for: what stands twice in a document can be gone to once.
+    /// asked for: of two that have the same id the first is gone to.
     pub(super) fn anchor(&self, id: &str) -> Option<Value> {
         let pointed = self.targets.get(id).filter(|p| p.pointed_to)?;
         if !self.anchored.borrow_mut().insert(id.to_owned()) {

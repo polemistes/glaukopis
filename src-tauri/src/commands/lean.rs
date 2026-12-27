@@ -42,9 +42,6 @@ pub struct LeanSection {
     /// How deep the element stands in the tree of the document.
     #[serde(default)]
     pub depth: u8,
-    /// It is the text of an element that stands in the place of the one before it, a clone.
-    #[serde(default)]
-    pub in_place: bool,
     /// Of a kind Glaukopis makes, deeper down than the parts: what it is about.
     #[serde(default)]
     pub made: Option<Made>,
@@ -143,7 +140,6 @@ impl Sent {
                 given: section.given,
                 printed: section.printed,
                 depth: section.depth,
-                in_place: section.in_place,
                 made: section.made,
                 authors: section.authors,
                 affiliation: section.affiliation,
@@ -209,7 +205,6 @@ mod tests {
             given: Some("Chapter".into()),
             printed: Some(false),
             depth: 3,
-            in_place: true,
             made: None,
             authors: vec!["Anna Grey".into()],
             affiliation: Some("Oslo".into()),

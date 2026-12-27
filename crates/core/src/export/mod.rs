@@ -737,7 +737,6 @@ fn part_sections(part: &Part, form: &Form) -> Vec<Section> {
         subtitle: None,
         bounds,
         there: part.there,
-        in_place: false,
     };
     let mut out = vec![head];
     out.extend(

@@ -202,7 +202,7 @@ pub struct NumbersAsked {
 /// The numbers of a document as its pages print them.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Numbers {
-    /// Of every element that has one, by its id; of one that stands twice, as it stands first.
+    /// Of every element that has one, by its id.
     pub elements: BTreeMap<String, Written>,
     /// Of every figure, table, formula and count, by its id. One without a number
     /// has what such things are called.
