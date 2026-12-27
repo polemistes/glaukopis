@@ -236,7 +236,9 @@
           place.element === PROJECT ? `p:${place.project}` : `e:${place.project}/${place.element}`;
       }
       void tick().then(() => {
-        if (focusField) listEl?.querySelector<HTMLInputElement>('.tools input')?.focus();
+        // The place is what is brought into view: WebKit scrolls to a field a moment after it has the cursor, and away from the place.
+        if (focusField)
+          listEl?.querySelector<HTMLInputElement>('.tools input')?.focus({ preventScroll: true });
         if (key) bringRow(key, true);
       });
     });
@@ -948,7 +950,7 @@
   bind:this={listEl}
   use:dropTarget={{ accepts: accepts(null), ondrop: (e) => drop(e, null) }}
 >
-  <div class="tools">
+  <div class="tools" class:stays={focusField}>
     <ListField
       {search}
       bind:filter
@@ -1364,6 +1366,15 @@
     align-items: center;
     gap: 4px;
     margin-bottom: 6px;
+  }
+  /* The field that has the cursor is seen, wherever in the list it is opened. */
+  .tools.stays {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    margin-top: -4px;
+    padding-top: 4px;
+    background: var(--paper-raised);
   }
   .tools :global(.field) {
     flex: 1;
