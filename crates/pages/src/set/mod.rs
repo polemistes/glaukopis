@@ -1,6 +1,5 @@
 //! What sets: pages made of what was read, and nothing else. It does not use what tells of them.
 
-mod abbreviations;
 mod around;
 pub(crate) mod blocks;
 pub(crate) mod book;

@@ -21,7 +21,8 @@ use typst::text::TextItem;
 use typst::visualize::Paint;
 use unicode_segmentation::UnicodeSegmentation;
 
-use super::abbreviations;
+use glaukopis_document::abbreviations;
+
 use crate::read::colour;
 use crate::read::letters::{self, Cluster, Kind, Shaped, Stretches};
 use crate::read::ready::{Came, Piece, Ready, Wished};

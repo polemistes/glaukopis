@@ -10,6 +10,7 @@
 //! kinds of paragraph and of parts there are, the numbers of its lines, and
 //! the works it carries, as BibLaTeX writes them (`bib/`).
 
+pub mod abbreviations;
 pub mod beside;
 pub mod bib;
 pub mod breaks;
@@ -38,6 +39,12 @@ pub use people::{affiliation_lines, joined, role_lines};
 /// where documents have no words in that language.
 pub fn term(language: Option<&str>, id: &str) -> String {
     i18n::term(language, id).or_else(|| i18n::term(None, id)).unwrap_or_else(|| id.to_owned())
+}
+
+/// The language of some words, where it is said: by itself, or with their kind.
+pub fn language_of(marks: &BTreeMap<String, serde_json::Value>) -> Option<&str> {
+    let said = |mark: &str, name: &str| marks.get(mark)?.get(name)?.as_str().map(str::trim).filter(|l| !l.is_empty());
+    said("lang", "tag").or_else(|| said("kind", "lang"))
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Deserialize, Serialize)]

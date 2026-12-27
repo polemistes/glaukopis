@@ -50,8 +50,8 @@ use glaukopis_document::beside::{self, Piece};
 use glaukopis_document::grounds::ground_of;
 use glaukopis_document::kinds::{self, OwnKind};
 use glaukopis_document::{
-    Block, BreakKind, Document, Inline, Mark, NotePlace, Numbering, RefForm, Shown, Side, Stand, plain, safe_href,
-    stretch_numbers, stretches, term, walk,
+    Block, BreakKind, Document, Inline, Mark, NotePlace, Numbering, RefForm, Shown, Side, Stand, language_of, plain,
+    safe_href, stretch_numbers, stretches, term, walk,
 };
 
 /// How much of the width of the text a picture has that the text goes beside, where nothing is said of it.
@@ -3115,12 +3115,6 @@ fn targets_in<'a>(line: &'a [Inline], out: &mut Vec<&'a str>) {
             _ => {}
         }
     }
-}
-
-/// The language of some words, where it is said: by itself, or with their kind.
-fn language_of(marks: &BTreeMap<String, Value>) -> Option<&str> {
-    let said = |mark: &str, name: &str| marks.get(mark)?.get(name)?.as_str().map(str::trim).filter(|l| !l.is_empty());
-    said("lang", "tag").or_else(|| said("kind", "lang"))
 }
 
 /// The words from a place on lead somewhere, but for those that do already:

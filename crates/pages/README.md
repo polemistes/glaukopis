@@ -190,7 +190,7 @@ begins to ask for something. What the rest of the engine asks for is `pub(crate)
 
 | File | |
 | --- | --- |
-| `lines.rs`, `abbreviations.rs` | Where lines end, and every letter of a line in its place; which full stops end no sentence |
+| `lines.rs` | Where lines end, and every letter of a line in its place |
 | `blocks.rs` | A thing measured, and its key |
 | `rows.rs` | The ways of the texts through the row |
 | `flow.rs` | The whole document measured (`Flow`), and `State`, `Space`, `Put` |

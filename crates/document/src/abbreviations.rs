@@ -1,6 +1,6 @@
 //! Words shortened with a full stop, which ends no sentence: so a paragraph
-//! that is parted only where a sentence ends (`Parted::Sentence`, `lines.rs`)
-//! is not parted after *Dr.* or *f.eks.* A short list for each language the
+//! that is parted only where a sentence ends (`Parted::Sentence`, `lines.rs` of
+//! the pages) is not parted after *Dr.* or *f.eks.* A short list for each language the
 //! program is written in, by the language of the word; where that is not
 //! known, all of them. Besides those, a single capital letter with a full stop,
 //! as in *J. R. Tully*, and any word with a full stop within it, as *e.g.* or
@@ -82,7 +82,7 @@ fn of(language: &str) -> Option<&'static [&'static str]> {
 }
 
 /// Whether the last word of some words, which ends with a full stop, is shortened, in a language where it is known.
-pub(super) fn is_shortened(words: &str, language: Option<&str>) -> bool {
+pub fn is_shortened(words: &str, language: Option<&str>) -> bool {
     let Some(word) = words.trim_end().strip_suffix('.') else { return false };
     // An ellipsis of full stops ends a sentence.
     if word.ends_with('.') {
