@@ -135,7 +135,9 @@ among them the page is laid by hand, since what is said of a page goes with a le
 only one of its design yet, both are of all pages that come of it (`isOnly`).
 
 **What stands on its side**, turned a quarter, says the room that it has there, while the map tells of it as it is before
-it is turned: `roomOf` in `drawn-boxes.ts` stands between the two, wherever a place is said.
+it is turned: `roomOf` in `drawn-boxes.ts` stands between the two, wherever a place is said. **What stands in a panel of a
+folded page** says its place from that, as from a page of its own: the map tells which it is (`MapBox.panel`). **The image of an
+image box** is moved with its box, and has no place of its own to be given.
 
 **The points of a shape** (`EditingPoints` in `shapes/points.svelte.ts`) are changed over what is taken, by *Edit points*: each is
 told where it stands on the page before that is turned, and is said again in parts of the box, which is made as large as the
@@ -276,7 +278,9 @@ its settings. The plain functions under it are in `adjusting.ts`.
 **A dial** (`Dial`) is one setting of what is taken: its name, its value as it is now, how
 it is turned or chosen, and by which names it is said. They are in groups (`everything/`):
 `settings.ts` has every setting once, `groups.ts` which kind of thing has which, what is asked for
-most in the first group, which has no name.
+most in the first group, which has no name. What does nothing to it as it is now, as the thickness of a border that
+it has not, is `off`, and its row is grey; and where nothing is said, less and more begin from what it comes to (`from`).
+Both are in `special` of `groups.ts`.
 
 **A place** (`Place`) is where what is said holds: here alone, from this page on, all boxes that a text runs
 through, within one element, or everywhere (`placesOf`). Of a page and a box on it that is this page
