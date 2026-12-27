@@ -28,7 +28,7 @@
   import Search from '@lucide/svelte/icons/search';
   import Share from '@lucide/svelte/icons/share';
   import Undo2 from '@lucide/svelte/icons/undo-2';
-  import { aboutDocumentUi } from '$lib/sides/about-document.svelte';
+  import { aboutDocumentUi, aboutTitle } from '$lib/sides/about-document.svelte';
   import WritingTools from '$lib/editor/WritingTools.svelte';
   import { t } from '$lib/i18n';
   import { PagesTools, type PagesView } from '$lib/pages';
@@ -371,7 +371,7 @@
   <!-- The end of the bar stays whole, whatever the room: More is always to be reached. -->
   <div class="row end" bind:this={end}>
     <IconButton
-      label={t('about-window')}
+      label={aboutTitle(documentAt)}
       shortcut={focused ? keysFor('document-settings') : undefined}
       size="sm"
       disabled={!documented}

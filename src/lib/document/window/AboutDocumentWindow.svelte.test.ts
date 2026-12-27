@@ -60,11 +60,11 @@ const clear = () => {
   document.body.replaceChildren();
 };
 afterEach(clear);
-/** The window over a document. */
-function open(project: InstanceType<typeof Project>) {
+/** The window over a document, or over an element in it. */
+function open(project: InstanceType<typeof Project>, at = PROJECT) {
   const onclose = vi.fn();
   const ongo = vi.fn();
-  const props = { project, at: PROJECT, ongo, onclose };
+  const props = { project, at, ongo, onclose };
   shown = mount(AboutDocumentWindow, { target: document.body, props });
   flushSync();
   return { onclose, ongo };
@@ -145,6 +145,17 @@ describe('Document properties', () => {
     expect(details(project)).toEqual(said);
     project.undo();
     expect(project.node(PROJECT)!.title).toBe('The sea');
+  });
+
+  it('are Properties of an element in the document', () => {
+    const project = new Project(null);
+    project.begin('The sea');
+    const title = () => one('dialog h2').textContent!.trim();
+    open(project);
+    expect(title()).toBe('Document properties');
+    clear();
+    open(project, project.addChild(PROJECT)!);
+    expect(title()).toBe('Properties');
   });
 
   it('and where one goes to what the checklist names', async () => {

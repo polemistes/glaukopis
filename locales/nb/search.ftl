@@ -57,7 +57,6 @@ search-everything-found = { $count ->
     [one] i ett dokument
    *[other] i { $projects } dokumenter
 }
-search-where-details = Dokumentegenskaper
 # En assosiasjon som har et navn, med elementene i endene og tegnet for pilen imellom: «Del 1 → Del 2», «Del 1 – Del 2» der den ikke har noen.
 search-where-association = Assosiasjonen { $ends }
 search-where-note = Notat om { $work }

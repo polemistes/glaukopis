@@ -682,7 +682,7 @@ export function elementMenu(
     // What the document of the element is, and a document brought in under it.
     items.push(
       {
-        label: t('about-menu'),
+        label: t(isProject ? 'about-menu' : 'about-menu-element'),
         icon: FileCog,
         shortcut: keysFor('document-settings'),
         action: () => aboutDocumentUi.open({ project, at: one.id }),

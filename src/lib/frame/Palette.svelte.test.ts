@@ -35,6 +35,15 @@ function offered(): string[] {
   return [...document.querySelectorAll('.list .label')].map((l) => l.textContent!.trim());
 }
 
+it('calls a thing what it is called where one is', () => {
+  let of = 'Document properties';
+  undone.push(shortcuts.bind({ 'document-settings': { run: () => {}, called: () => of } }));
+  expect(offered()).toEqual(['Document properties']);
+  void unmount(shown!);
+  of = 'Properties';
+  expect(offered()).toEqual(['Properties']);
+});
+
 it('offers what can be done in the document, and over another dialog only what holds everywhere', () => {
   undone.push(shortcuts.bind({ 'close-side': () => {}, settings: () => {} }));
   expect(offered()).toEqual([t('keys-settings'), t('keys-close-side')]);

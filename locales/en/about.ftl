@@ -3,8 +3,12 @@
 # style, its language and the checklist of what is required of it.
 
 about-window = Document properties
-# In the menu of an element.
+# The same window, of an element in the document: a chapter, an article.
+about-window-element = Properties
+# In the menu of a document.
 about-menu = Document properties…
+# In the menu of an element in it.
+about-menu-element = Properties…
 about-sections = Parts of the window
 
 ## The parts of the window, as they stand down its left.

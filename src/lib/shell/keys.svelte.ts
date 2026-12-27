@@ -506,6 +506,8 @@ export interface Binding {
   run: (event: KeyboardEvent) => void;
   /** Whether it can be done now, with the key where it is asked by one; a key that cannot is left to others. */
   when?: (event?: KeyboardEvent) => boolean;
+  /** What the palette calls it, where what is in view gives it another name than the table's. */
+  called?: () => string;
 }
 
 /**

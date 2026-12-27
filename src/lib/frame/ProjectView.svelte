@@ -91,7 +91,7 @@
   import { bookletUi } from '$lib/print/booklet.svelte';
   import { exportDocument, printDocument } from '$lib/print/document';
   import { exportUi } from '$lib/print/export.svelte';
-  import { aboutDocumentUi } from '$lib/sides/about-document.svelte';
+  import { aboutDocumentUi, aboutTitle } from '$lib/sides/about-document.svelte';
   import { historyOf } from '$lib/history/history.svelte';
   import { me } from '$lib/history/me.svelte';
   import HistoryPanel from '$lib/history/HistoryPanel.svelte';
@@ -1087,6 +1087,7 @@
           if (project) aboutDocumentUi.open({ project, at: activeDocument });
         },
         when: () => !!project,
+        called: () => aboutTitle(activeDocument),
       },
       'what-document': {
         run: () => {

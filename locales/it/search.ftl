@@ -62,7 +62,6 @@ search-everything-found = { $count ->
     [many] in { $projects } progetti
    *[other] in { $projects } progetti
 }
-search-where-details = I dati del documento
 # An association that has a name, with the elements at its ends: "Part 1 ↔ Part 2".
 search-where-association = L'associazione { $ends }
 search-where-note = Che cosa pensi di { $work }

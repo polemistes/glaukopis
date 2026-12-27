@@ -61,7 +61,6 @@ search-everything-found = { $count ->
     [few] ve { $projects } projektech
    *[other] v { $projects } projektech
 }
-search-where-details = Údaje dokumentu
 # An association that has a name, with the elements at its ends: "Part 1 ↔ Part 2".
 search-where-association = Spojení { $ends }
 search-where-note = Co si myslíte o { $work }

@@ -1,6 +1,7 @@
 <script lang="ts">
   /**
-   * Document properties: what an element's document says of itself, one
+   * Document properties, called Properties for an element in the document:
+   * what an element's document says of itself, one
    * window per element (as it stands since 2026-10-23): the
    * details that stand on its first page and in the metadata of its files,
    * with whether the lines of its pages are numbered; its type, what you are
@@ -27,7 +28,7 @@
   import Dialog from '$lib/ui/Dialog.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';
   import Select from '$lib/ui/Select.svelte';
-  import { ABOUT_SECTIONS, type AboutSection } from '$lib/sides/about-document.svelte';
+  import { ABOUT_SECTIONS, aboutTitle, type AboutSection } from '$lib/sides/about-document.svelte';
   import { checklist, type Remark } from './checklist';
   import { namesInText } from './names-in-text';
   import DocumentType from './DocumentType.svelte';
@@ -281,7 +282,7 @@
 
 <Dialog
   open
-  title={t('about-window')}
+  title={aboutTitle(at)}
   subtitle={node?.title || t('project-untitled')}
   width={760}
   tall

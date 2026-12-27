@@ -91,8 +91,8 @@ language would use, not a transliteration of the English.
 - **choice**, **option** — what a document type offers to be chosen, as
   *Page size*, and what it can be, as *A5* and *A4*. In Bokmål *valg* and
   *alternativ*.
-- **Document properties** — the window of what is typeset from an
-  element: its document type, its details (title, authors, date, keywords,
+- **Document properties**, of an element in the document **Properties** — the
+  window of what is typeset from an element: its document type, its details (title, authors, date, keywords,
   identifiers), its parts, its look and style, its language, and the
   checklist.
 - **part** — what an element is in the document: a chapter, a scene, the

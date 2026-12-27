@@ -2656,7 +2656,7 @@ itself:
   document, which then prints none;
 - a **title block**, a **half title** or the **keywords** under chapter
   three print the chapter's own details: its title, the name of the
-  chapter or the title written in its *Document properties*, and the
+  chapter or the title written in its *Properties*, and the
   subtitle, the contributors, the date and the keywords as they are there.
 
 A table of contents lists what you choose. Select an entry of it on the pages,
@@ -2674,7 +2674,7 @@ the entry. Said **In** the contents itself, it holds for that one alone: a book
 of songs can have one register of titles and one of first lines. A poem without
 a title is in the contents of *Poems* by its first line.
 
-**Authors** has the authors of a chapter in its entry, as its own *Document properties* say them:
+**Authors** has the authors of a chapter in its entry, as its own *Properties* say them:
 **Before the name** or **After the name**, with what you write in **Between authors and name**, a comma from
 the start, or **Under the name**, on a line of their own under the entry. An element that says no authors has none
 there. How they look is said once, as *Authors in the contents*: click them in an entry you
@@ -3020,7 +3020,7 @@ in every kind of file (see *The pages*):
 - the **magazine**, in three columns: the cover with its title over an image box,
   and its own text follows; each element is an article, an image box across
   the top of its opening page, under its name the byline, the authors that the article's
-  own *Document properties* say, and then its standfirst. For lines on the cover, make an element and give it to the
+  own *Properties* say, and then its standfirst. For lines on the cover, make an element and give it to the
   cover's box. A page can be laid by **Round an image**, **Pull quote**, **Image**,
   **Contents** or plain columns;
 - the **presentation**, of pages for a screen, 16:9 or 4:3: a title page from the title
@@ -3202,10 +3202,11 @@ document. The button of that name in the bar of a side, the page
 with the cogwheel before **Document**, opens it, as **Ctrl+Shift+D** does, for
 what is typeset in the side you are in: the document, or the nearest element at
 or over the one in view that is typeset by itself (*Typeset from here*). **Document properties…**
-in the right-click menu of any element, in the diagram and in the text, opens
-it for that element, as for the language of a part or the author of a chapter,
-and in the menu of a document in the list at the left,
-for the document whole, which is opened where it is not open. A document type
+in the menu of a document in the list at the left opens it for the document whole,
+which is opened where it is not open. **Properties…** in the right-click menu of any
+element in the document, in the diagram and in the text, opens it for that element,
+as for the language of a part or the author of a chapter. Of an element the window, and
+the button, are called **Properties**. A document type
 chosen for an element has it be typeset by itself. Down its left
 stand its parts: **Details**, **Document type** (see *What you are writing*),
 **Reference style**, **Language** and **Checklist**. The type, the reference
@@ -5329,7 +5330,7 @@ chapter four entered the first section reads *4.1*.
 Any element can be typeset by itself besides. **Typeset from here**, in its
 right-click menu, in the diagram or the text, or in the palette (**Ctrl+K**)
 for the element in view, gives it a document type and pages of its own: the
-plain document, until you choose another for it in *Document properties*. While
+plain document, until you choose another for it in its *Properties*. While
 it is in view, or anything under it, what is shown, printed and exported is of
 that element alone, and it is numbered from its beginning; in the rest of the
 document everything is as before, and the pages of the book have the chapter as
@@ -5374,7 +5375,7 @@ path has a red sign, and the pointer on it says why. If you leave it then, you
 are told, and it stays open until it is saved. What is done with an
 element is in its right-click menu, in the diagram, in the text, and for the
 element in view on its name in the path:
-**Rename**, **Document properties…**, **Typeset from here**, **A file
+**Rename**, **Properties…**, **Typeset from here**, **A file
 into it…**, **Add
 child element**, **Delete**, and the rest. **Delete with sub-elements**
 takes all under the element with it; **Delete and promote sub-elements**
@@ -6637,8 +6638,7 @@ of the computer, where it has it, and English where it does not.
 
 Your texts have a language of their own, which need not be that of
 Glaukopis. It is chosen under **Language** in *Document properties* for an
-element (**Ctrl+Shift+D**, or **Languages…** in the menu of the element in
-view, which opens it there): that of the document, for everyone it is shared
+element (**Ctrl+Shift+D**, or **Properties…** in the right-click menu of the element): that of the document, for everyone it is shared
 with, and that of an element written in another language than the rest,
 which holds for everything under it that is given no other. See *Document
 properties*.
@@ -6862,7 +6862,7 @@ what Glaukopis works from:
   (`/italic/`, `*bold*`), its notes as `[fn::…]` and its citations as
   `[cite:@key]`, its fields as Org's macros, `{{{title}}}`. What is said of an element (its part, how far it has come,
   when it is, its associations with their words, arrows and colours, its
-  *Document properties*) is in a drawer under its headline, and its
+  *Properties*) is in a drawer under its headline, and its
   comments in another. The reference styles the document holds follow
   the first headline, each in a block of its own.
 - `references.bib`: the works the document cites, by the keys the citations

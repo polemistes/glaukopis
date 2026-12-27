@@ -2,7 +2,8 @@
 
 The window in which an element says what it is as a document: title, people, language, type,
 reference style, limits. `AboutDocumentWindow.svelte` is the window, opened by
-`sides/about-document.svelte.ts`.
+`sides/about-document.svelte.ts`, which also says what it is called (`aboutTitle`): *Properties* where it is
+of an element in the document, so that nobody takes it for the whole.
 
 | File | What it does |
 | --- | --- |

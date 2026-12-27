@@ -22,7 +22,10 @@
     const seen = new Set<string>();
     return KEYS.filter((k) => k.bound && k.id !== 'palette' && shortcuts.binding(k.id))
       .filter((k) => !everywhere || k.place === 'everywhere')
-      .map((k) => ({ ...k, label: t(`keys-${k.id}`) }))
+      .map((k) => ({
+        ...k,
+        label: shortcuts.binding(k.id)?.called?.() ?? t(`keys-${k.id}`),
+      }))
       .filter((k) => !seen.has(k.label) && !!seen.add(k.label));
   });
   const shown = $derived.by(() => {

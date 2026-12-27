@@ -330,6 +330,15 @@ describe('Set as and Label, in the menu of an element', () => {
   });
 });
 
+it('has Properties… of an element in the document, and Document properties… of the document', () => {
+  const { p, a } = project();
+  const named = (id: string) =>
+    elementMenu(p, [id], {}).flatMap((i) =>
+      'label' in i && i.label.toLowerCase().includes('properties') ? [i.label] : [],
+    );
+  expect([named(PROJECT), named(a)]).toEqual([['Document properties…'], ['Properties…']]);
+});
+
 describe('an element typeset from', () => {
   const item = (p: Project, id: string) =>
     elementMenu(p, [id], {}).find((i) => 'label' in i && i.label === 'Typeset from here') as {

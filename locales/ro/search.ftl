@@ -61,7 +61,6 @@ search-everything-found = { $count ->
     [few] în { $projects } proiecte
    *[other] în { $projects } de proiecte
 }
-search-where-details = Datele documentului
 # An association that has a name, with the elements at its ends: "Part 1 ↔ Part 2".
 search-where-association = Asocierea { $ends }
 search-where-note = Ce credeți despre { $work }

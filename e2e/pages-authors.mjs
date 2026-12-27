@@ -76,8 +76,8 @@ try {
   await sleep(400);
   const elements = () => app.exec(`return document.querySelectorAll('.text-view .section').length`);
   const before = await elements();
-  await app.elementMenu('The bear', 'Document properties…');
-  await app.waitForText('dialog[open] h2', 'Document properties', 5000);
+  await app.elementMenu('The bear', 'Properties…');
+  await app.waitForText('dialog[open] h2', 'Properties', 5000);
   await app.documentSection('Details');
   const grey = await app.exec(`return document.querySelector('dialog[open]')?.innerHTML.includes('Robert Book') ?? false`);
   check("the chapter shows the book's author, in grey", grey);

@@ -17,6 +17,8 @@
   import Tag from '@lucide/svelte/icons/tag';
   import WholeWord from '@lucide/svelte/icons/whole-word';
   import { t } from '$lib/i18n';
+  import { PROJECT } from '$lib/project/model/types';
+  import { aboutTitle } from '$lib/sides/about-document.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';
   import Spinner from '$lib/ui/Spinner.svelte';
   import { tooltip } from '$lib/ui/tooltip';
@@ -96,7 +98,7 @@
   function placeOf(found: Found): string {
     switch (found.where) {
       case 'details':
-        return t('search-where-details');
+        return aboutTitle(found.element ?? PROJECT);
       case 'association':
         return t('search-where-association', { ends: found.elementName });
       case 'note':

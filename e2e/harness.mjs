@@ -1686,10 +1686,10 @@ export class App {
 
   // ---- Document properties: the details, the type, the reference style, the language and the checklist of an element's document ----
 
-  /** Opens Document properties for the element in view by Ctrl+Shift+D, at a part of the window named as it names it. */
+  /** Opens the properties of what the element in view is typeset from by Ctrl+Shift+D, at a part of the window named as it names it. */
   async openAbout(section) {
     await this.keys(['Control', 'Shift', 'd']);
-    await this.waitForText('dialog[open] h2', 'Document properties', 5000);
+    await this.waitFor('dialog[open] .window nav', 5000);
     await sleep(200);
     if (section) await this.documentSection(section);
   }

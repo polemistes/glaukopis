@@ -6,7 +6,8 @@
 // at the left Document properties… stands after Rename: of a document that
 // is not open it opens the document and the window, from the start screen
 // too, and of one that is open the window alone, where the writer is, for
-// the document whole. No errors in the page. Screenshots in
+// the document whole. Of an element in the document it is called Properties,
+// in the menu, on the button and over the window. No errors in the page. Screenshots in
 // e2e/output/document-properties-<n>-<what>.png.
 
 import { App, sleep } from './harness.mjs';
@@ -28,6 +29,11 @@ const about = () =>
      if (!d?.querySelector('.window nav')) return null;
      const title = d.querySelector('.details input');
      return title ? title.value || title.placeholder : '';`,
+  );
+/** What the open window is called, and what the button of the first side says. */
+const called = () =>
+  app.exec(
+    `return [document.querySelector('dialog[open] h2')?.textContent.trim(), document.querySelector('[data-document-properties]')?.getAttribute('aria-label')]`,
   );
 const opened = async () => {
   await app.waitFor('dialog[open] .window .details', 8000);
@@ -110,12 +116,15 @@ try {
   await app.click(await button(0));
   check('within an element, it is of the document that is typeset', (await opened()) === 'Iliad', String(await about()));
   await app.closeAbout();
-  await app.thisElement('Document properties…');
+  await app.thisElement('Properties…');
   check('from the menu of the element it is of that', (await opened()) === 'Book one', String(await about()));
+  check('and is called Properties, while the button is of the document', String(await called()) === 'Properties,Document properties', String(await called()));
+  await app.screenshot('document-properties-5-element');
   await app.closeAbout();
   await app.typesetHere();
   await app.click(await button(0));
   check('where the element in view is typeset by itself, it is of that element', (await opened()) === 'Book one', String(await about()));
+  check('and both are called Properties', String(await called()) === 'Properties,Properties', String(await called()));
   await app.closeAbout();
   const hash = await app.exec('return location.hash');
 
