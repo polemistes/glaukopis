@@ -90,6 +90,67 @@ fn three() -> Document {
     doc(vec![told("a", 1, 400), told("b", 1, 200), told("c", 1, 200)])
 }
 
+/// A part of a book with something said of all its pages, as another head: a page of it is laid as any other, and the
+/// one that is added has what is said of the others.
+#[test]
+fn the_pages_of_a_part_are_laid_by_hand_also_where_something_is_said_of_all_of_them() {
+    let texts = doc(vec![told("a", 1, 300), told("b", 1, 700), told("c", 2, 60), told("d", 1, 300)]);
+    let mark = json!({"carries": "nothing", "empty": true, "inner": 0, "width": 40, "top": -15, "height": 5});
+    let said: Said = [("pages/text/boxes/mark".to_owned(), mark)].into_iter().collect();
+    let nearer = || Nearer { within: [("b".to_owned(), said.clone())].into(), ..Nearer::default() };
+    let book = |design: &Design| {
+        let book = Book::new(read_whole(&texts, design, &nearer(), STYLE, None), design.clone());
+        nothing_is_lost(&book.flow, &book.pages);
+        maps_are_right(&texts, &book);
+        book
+    };
+    // Where the document has no pages for it, and where every one of its level has. In the first the text comes back to
+    // the pages of the document after it, which are not laid then, as after any element that has pages of its own.
+    let own = json!({"level-1": {"page": "text", "then": ["text"], "begins": "page"}});
+    for (d, all) in [(design(json!({})), false), (design(json!({"uses": own})), true)] {
+        let before = book(&d);
+        let marked = |book: &Book| -> Vec<usize> {
+            let has = |page: &&crate::set::paging::Page| page.boxes.iter().any(|of| &*of.name == "mark");
+            book.pages.iter().filter(has).map(|page| page.number).collect()
+        };
+        let had = marked(&before);
+        let (first, last, count) = (had[0], had[had.len() - 1], before.pages.len());
+        assert!(first > 1 && had.len() > 3 && last < count && last - first + 1 == had.len(), "{had:?} of {count}");
+        let can_be = |page: usize| laid_of(&before, page - 1).is_some();
+        assert!(had.iter().all(|page| can_be(*page)) && (!all || (1..=count).all(can_be)));
+        let id = || "x".to_owned();
+        let on = |design: &Design, page: usize, laying: Laying| {
+            let laid = lay(&book(design), page, &laying).unwrap_or_else(|| panic!("{laying:?} on page {page}"));
+            assert!(laid.say.keys().all(|path| !path.starts_with("uses/") || path.starts_with("uses/#b/")), "{laid:?}");
+            let design = written(design, &laid);
+            let after = book(&design);
+            (design, after, laid.page)
+        };
+        // One that is copied has the box for the text too, which then goes on on it: so they are as many as before.
+        for (laying, at, more) in [
+            (Laying::After { id: id() }, first + 2, 1),
+            (Laying::Before { id: id() }, first + 1, 1),
+            (Laying::Copy { id: id() }, first + 2, 0),
+        ] {
+            let (with, after, seen) = on(&d, first + 1, laying);
+            assert_eq!((names(&after)[at - 1].as_str(), seen), ("page-x", at));
+            // It is of the part; and the pages of the others are as many as they were.
+            assert_eq!(marked(&after), (first..=last + more).collect::<Vec<_>>());
+            assert_eq!(after.pages.len(), count + more);
+            let is = laid_of(&after, at - 1).unwrap();
+            assert!(is.own && is.once && is.based.as_deref() == Some("text"), "{is:?}");
+            // It is moved, and taken away again.
+            let (_, moved, seen) = on(&with, at, Laying::Move { count: 1, to: at - 1 });
+            assert_eq!((names(&moved)[at - 2].as_str(), seen), ("page-x", at - 1));
+            let (_, gone, _) = on(&with, at, Laying::Away);
+            assert_eq!((names(&gone), marked(&gone)), (names(&before), had.clone()));
+        }
+        // One of them is given a design of its own, and is of the part all the same.
+        let (_, alone, _) = on(&d, first + 1, Laying::Design { name: "text".into(), every: false, id: id() });
+        assert_eq!((names(&alone)[first].as_str(), marked(&alone)), ("page-x", had.clone()));
+    }
+}
+
 /// As in a book, whose half title and title page have pages of their own: what is done to a page of the text is done
 /// there, and nothing comes before the book.
 #[test]

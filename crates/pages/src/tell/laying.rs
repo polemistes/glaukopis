@@ -43,7 +43,10 @@
 //!   they carry, with a name the writer gives it; the page is then made by it,
 //!   and keeps what each of its boxes carries.
 //!
-//! The pages of a design that holds within one element are not laid by hand.
+//! The pages of an element that has something said within it are laid as any others: what is done to them is said in the
+//! design of the document, which the one that holds in the element is made of. So a page added there has what is said of
+//! the pages of the element, as another head, since its design is made on theirs. Those of an element in a text of its own,
+//! which a box shows, are not laid by hand.
 
 use std::collections::BTreeMap;
 use std::sync::Arc;
@@ -233,6 +236,7 @@ pub struct PageLaid {
 /// The pages that a page is one of.
 #[derive(Clone)]
 struct Run<'a> {
+    /// The design that they are made by, which holds within the element where anything is said in that.
     design: &'a Design,
     /// What `uses` says them by: `all`, or `#` and the id of the element.
     key: String,
@@ -501,6 +505,7 @@ pub fn laid_of(book: &Book, n: usize) -> Option<PageLaid> {
         return Some(PageLaid { design, based, own: true, once: true, follows, ..PageLaid::default() });
     }
     let run = run_of(book, n)?;
+    let design = run.design;
     let name = run.name().to_owned();
     let (page_key, then_key) = keys_of(design, &run);
     let key = if run.nth == 0 { page_key } else { then_key };
@@ -557,7 +562,7 @@ pub fn lay(book: &Book, number: usize, laying: &Laying) -> Option<Laid> {
         return lay_follower(book, n, name, laying);
     }
     let run = run_of(book, n)?;
-    let design = &book.design;
+    let design = run.design;
     let unit = run.pages.unit(run.nth);
     // Those that come again with it, where any do.
     let whole = run_of(book, n)?.whole();
@@ -636,6 +641,8 @@ pub fn lay(book: &Book, number: usize, laying: &Laying) -> Option<Laid> {
         Laying::Repeat { repeats, name: of, .. } if *repeats == whole.repeats_for(of).unwrap_or(Repeats::Not) => {
             return None;
         }
+        // Of a box that is only there within the element the document has nothing to say.
+        Laying::Repeat { name: of, .. } if is_only_within(book, &run, of) => return None,
         // The pages come as they did: for another box still, or for one more.
         Laying::Repeat { repeats, name: of, .. } if whole.repeats_besides(of, *repeats) => {
             say_adds(design, (whole.name(), whole.name()), &mut out.say, |name, _| {
@@ -884,6 +891,12 @@ fn first_page(design: &Design, laying: &Laying) -> Option<Laid> {
     out.say.insert(format!("uses/{ALL}/then"), row_said(&row[1..]));
     out.say.insert(format!("uses/{ALL}/none"), false.into());
     Some(out)
+}
+
+/// Whether a box of a page is there only by what is said within the element whose pages these are.
+fn is_only_within(book: &Book, run: &Run, of: &str) -> bool {
+    let has = |design: &Design| design.boxes_of(run.name()).iter().any(|(name, _)| name == of);
+    run.pages.by != 0 && has(run.design) && !has(&book.design)
 }
 
 /// Whether the design of a page is that page's alone, so that what is said of it alone is said there: a design that is a
@@ -1328,7 +1341,7 @@ fn apart_on(
 
 /// The pages a page is one of, and where it stands among them; none of one
 /// left empty, of one of pages that the text comes back to after those of
-/// another element, and of one of pages of a design within an element. Of those of the document that the text comes to
+/// another element, and of one of an element in a text of its own. Of those of the document that the text comes to
 /// first it is known also after elements that have others.
 fn run_of(book: &Book, n: usize) -> Option<Run<'_>> {
     let page = book.pages.get(n).filter(|page| page.follows.is_none())?;
@@ -1341,7 +1354,7 @@ fn run_of(book: &Book, n: usize) -> Option<Run<'_>> {
             (format!("#{}", element.id.as_deref()?), Some(element), element.pages.as_deref()?)
         }
     };
-    if pages.by != 0 {
+    if element.is_some_and(|element| element.in_own) {
         return None;
     }
     let nth = pages.nth(if page.opens { 0 } else { page.from.nth });
@@ -1367,7 +1380,7 @@ fn run_of(book: &Book, n: usize) -> Option<Run<'_>> {
             }
         }
     }
-    Some(Run { design: &book.design, key, element, pages, nth, copy, before: 0 })
+    Some(Run { design: book.design_of(page), key, element, pages, nth, copy, before: 0 })
 }
 
 /// Whether a page is the first after all of some pages.
