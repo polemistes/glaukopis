@@ -366,10 +366,12 @@ export interface Curve {
   path: string;
   /** The middle of the curve, where its label goes. */
   middle: Point;
-  /** Where it leaves the first box, the point it bows towards, and where it meets the second box. */
+  /** On which side of the middle its label stands, where that is not on it. */
+  beside?: 'left' | 'right';
+  /** Where it leaves the first box and where it meets the second, each with the point it bows towards there. */
   start: Point;
-  control: Point;
   end: Point;
+  bows: [Point, Point];
 }
 
 /** How long an arrowhead is along the curve, and how wide across it. */
@@ -397,21 +399,30 @@ export function arrowhead(tip: Point, behind: Point): string {
  * The arrowheads of an association drawn along a curve from its first box to
  * its second: at the second for `to`, at the first for `from`, at both, or
  * none. Each where the curve meets the box, turned as the curve arrives
- * there (a quadratic curve arrives from its control point).
+ * there (from the point that it bows towards).
  */
 export function arrowheadsOf(c: Curve, arrow: 'to' | 'from' | 'both' | undefined): string[] {
   const out: string[] = [];
-  if (arrow === 'from' || arrow === 'both') out.push(arrowhead(c.start, c.control));
-  if (arrow === 'to' || arrow === 'both') out.push(arrowhead(c.end, c.control));
+  if (arrow === 'from' || arrow === 'both') out.push(arrowhead(c.start, c.bows[0]));
+  if (arrow === 'to' || arrow === 'both') out.push(arrowhead(c.end, c.bows[1]));
   return out;
 }
 
+const tenth = (n: number) => Math.round(n * 10) / 10;
+
+/** How far two boxes are from one another, 0 where they touch. */
+function apart(a: Box, b: Box): number {
+  const across = Math.max(0, Math.abs(a.x - b.x) - (a.w + b.w) / 2);
+  const down = Math.max(0, Math.abs(a.y - b.y) - (a.h + b.h) / 2);
+  return Math.hypot(across, down);
+}
+
 /**
- * The curve of an association between two elements. It bows to one side, by
+ * The curve between two boxes that have room between them. It bows to one side, by
  * an amount that grows with the distance, so that it is never mistaken for a
  * line of the hierarchy.
  */
-export function associationCurve(a: Box, b: Box): Curve {
+function bowed(a: Box, b: Box): Curve {
   const dx = b.x - a.x;
   const dy = b.y - a.y;
   const distance = Math.hypot(dx, dy) || 1;
@@ -428,14 +439,95 @@ export function associationCurve(a: Box, b: Box): Curve {
     x: 0.25 * start.x + 0.5 * control.x + 0.25 * end.x,
     y: 0.25 * start.y + 0.5 * control.y + 0.25 * end.y,
   };
-  const r = (n: number) => Math.round(n * 10) / 10;
   return {
-    path: `M ${r(start.x)} ${r(start.y)} Q ${r(control.x)} ${r(control.y)} ${r(end.x)} ${r(end.y)}`,
+    path: `M ${tenth(start.x)} ${tenth(start.y)} Q ${tenth(control.x)} ${tenth(control.y)} ${tenth(end.x)} ${tenth(end.y)}`,
     middle,
     start,
-    control,
     end,
+    bows: [control, control],
   };
+}
+
+/** How much of such a curve is seen: what lies under no box. */
+function seenOf({ start, end, bows: [control] }: Curve, boxes: readonly Box[]): number {
+  const STEPS = 24;
+  const at = (t: number): Point => {
+    const [p, q, r] = [(1 - t) ** 2, 2 * t * (1 - t), t ** 2];
+    return {
+      x: p * start.x + q * control.x + r * end.x,
+      y: p * start.y + q * control.y + r * end.y,
+    };
+  };
+  let seen = 0;
+  for (let n = 0; n < STEPS; n++) {
+    const [from, to, on] = [at(n / STEPS), at((n + 1) / STEPS), at((n + 0.5) / STEPS)];
+    if (!boxes.some((z) => Math.abs(on.x - z.x) < z.w / 2 && Math.abs(on.y - z.y) < z.h / 2))
+      seen += Math.hypot(to.x - from.x, to.y - from.y);
+  }
+  return seen;
+}
+
+/** Boxes that are no further from one another than this may have too little room between them for a curve. */
+const CLOSE = 90;
+/** How much of a curve is to be seen: room for an arrowhead at each end, and as much between them. */
+const SEEN = 3 * ARROWHEAD.length;
+/** How far outside the boxes a curve goes that goes round them. */
+const ROUND = 22;
+
+/**
+ * The curve that goes round two boxes that stand close, one over the other: out
+ * at their outer side and in again, past what stands between them.
+ */
+function round(a: Box, b: Box, outer: 1 | -1, boxes: readonly Box[]): Curve {
+  const edge = (z: Box) => z.x + (outer * z.w) / 2;
+  const between = boxes.filter(
+    (z) =>
+      (z.y - a.y) * (z.y - b.y) < 0 &&
+      [a, b].some((one) => Math.abs(z.x - one.x) < (z.w + one.w) / 2),
+  );
+  const furthest = outer * Math.max(...[a, b, ...between].map((z) => outer * edge(z)));
+  // Not from the middle of the side, where the line to what stands under an element begins.
+  const from = (z: Box, other: Box): Point => ({
+    x: edge(z) + outer * 3,
+    y: z.y + Math.sign(other.y - z.y) * Math.min(8, z.h / 4),
+  });
+  const [start, end] = [from(a, b), from(b, a)];
+  const middle = { x: furthest + outer * ROUND, y: (start.y + end.y) / 2 };
+  const out = (middle.x - (start.x + end.x) / 8) / 0.75;
+  const bows: Curve['bows'] = [
+    { x: out, y: start.y },
+    { x: out, y: end.y },
+  ];
+  const said = [start, ...bows, end].map(({ x, y }) => `${tenth(x)} ${tenth(y)}`);
+  return {
+    path: `M ${said[0]} C ${said.slice(1).join(' ')}`,
+    middle,
+    beside: outer > 0 ? 'right' : 'left',
+    start,
+    end,
+    bows,
+  };
+}
+
+/**
+ * The curve of an association between two elements: from the one to the other,
+ * or round them where they stand so close that nearly nothing of it would be
+ * seen between them. `boxes` are those it may be hidden by, and `outer` the side
+ * of them that is away from the middle of the map, 1 to the right.
+ */
+export function associationCurve(
+  a: Box,
+  b: Box,
+  boxes: Iterable<Box> = [],
+  outer: 1 | -1 = 1,
+): Curve {
+  const curve = bowed(a, b);
+  const isOver = Math.abs(a.y - b.y) >= (a.h + b.h) / 2;
+  if (!isOver || apart(a, b) > CLOSE) return curve;
+  const others = [...boxes].filter(
+    (z) => z.id !== a.id && z.id !== b.id && Math.min(apart(z, a), apart(z, b)) < CLOSE,
+  );
+  return seenOf(curve, [a, b, ...others]) < SEEN ? round(a, b, outer, others) : curve;
 }
 
 /** The element nearest in a direction, for moving the selection with the arrow keys. */

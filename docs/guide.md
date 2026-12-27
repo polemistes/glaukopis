@@ -353,7 +353,8 @@ Lines between an element and what is under it are straight. **Associations**
 are curved. To make one, right-click an element, choose **Associate with…**,
 and click the other element; or, from the keys, **Shift+F10**, **Associate
 with…**, the arrows to the other element, and **Enter**. There is one
-association between two elements, whichever way it was drawn.
+association between two elements, whichever way it was drawn. Where two stand so close
+that no line would be seen between them, it goes round them.
 
 Click an association to select it, and **Delete** removes it. Double-click
 it to write a few words that say what it is: **Shift+Enter** begins a new

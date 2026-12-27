@@ -549,9 +549,9 @@ describe('lines', () => {
 
     const corners = (d: string) =>
       [...d.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map((m) => ({ x: +m[1], y: +m[2] }));
-    for (const [head, tip] of [
-      [to, c.end],
-      [from, c.start],
+    for (const [head, tip, bows] of [
+      [to, c.end, c.bows[1]],
+      [from, c.start, c.bows[0]],
     ] as const) {
       expect(head).toMatch(/^M .* L .* L .* Z$/);
       const [t, b1, b2] = corners(head);
@@ -564,7 +564,7 @@ describe('lines', () => {
       expect(Math.hypot(t.x - base.x, t.y - base.y)).toBeCloseTo(ARROWHEAD.length, 0);
       // Turned as the curve arrives: the base lies towards the point the curve bows to.
       const along = { x: t.x - base.x, y: t.y - base.y };
-      const arriving = { x: tip.x - c.control.x, y: tip.y - c.control.y };
+      const arriving = { x: tip.x - bows.x, y: tip.y - bows.y };
       const cos =
         (along.x * arriving.x + along.y * arriving.y) /
         (Math.hypot(along.x, along.y) * Math.hypot(arriving.x, arriving.y));

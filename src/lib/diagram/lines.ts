@@ -13,6 +13,7 @@ import {
   edgePoint,
   hierarchyLine,
   type Box,
+  type Curve,
   type Layout,
   type Placed,
 } from './layout';
@@ -30,7 +31,9 @@ export interface Line {
 export interface DrawnAssociation {
   id: string;
   path: string;
+  /** The middle of the curve, where its label stands, or which that stands beside. */
   middle: Position;
+  beside?: Curve['beside'];
   label: string;
   /** The arrowheads, filled paths of their own: see `arrowheadsOf`. */
   heads: string[];
@@ -64,17 +67,28 @@ export function visibleEnd(lay: Layout, tree: Tree, id: string): Placed | null {
   return null;
 }
 
+/** The curve between two elements of a diagram, by what stands about them there. */
+function curveIn(lay: Layout, a: Placed, b: Placed): Curve {
+  const { side } = a.depth ? a : b;
+  return associationCurve(a, b, lay.placed.values(), side === 'left' ? -1 : 1);
+}
+
 /**
  * An association drawn between two boxes: those of its ends, or of what
  * is shown in place of an end, which makes it faint. Whatever holds the
  * links (a project, the notebook) draws each of them with this.
  */
-export function associationDrawn(link: LinkRecord, a: Box, b: Box): DrawnAssociation {
-  const c = associationCurve(a, b);
+export function associationDrawn(
+  link: LinkRecord,
+  a: Box,
+  b: Box,
+  c: Curve = associationCurve(a, b),
+): DrawnAssociation {
   return {
     id: link.id,
     path: c.path,
     middle: c.middle,
+    ...(c.beside ? { beside: c.beside } : {}),
     label: link.label,
     heads: arrowheadsOf(c, link.arrow),
     colour: link.colour ? kindColour(link.colour).ink : null,
@@ -89,7 +103,7 @@ export function associationsOf(links: LinkRecord[], lay: Layout, tree: Tree): Dr
     const a = visibleEnd(lay, tree, link.from);
     const b = visibleEnd(lay, tree, link.to);
     if (!a || !b || a.id === b.id) continue;
-    out.push(associationDrawn(link, a, b));
+    out.push(associationDrawn(link, a, b, curveIn(lay, a, b)));
   }
   return out;
 }
@@ -102,7 +116,7 @@ export function drawing(
   const from = lay.placed.get(linking.from);
   if (!from) return null;
   const over = linking.over ? lay.placed.get(linking.over) : null;
-  if (over) return associationCurve(from, over).path;
+  if (over) return curveIn(lay, from, over).path;
   const start = edgePoint(from, linking);
   return `M ${start.x} ${start.y} L ${linking.x} ${linking.y}`;
 }

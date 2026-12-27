@@ -27,14 +27,20 @@
   }
 
   let { associations, selected, writing, onselect, onwrite, ondone, oncancel }: Props = $props();
+
+  /** Where the words stand from the middle of the curve: on it, or beside a curve that goes round what it joins. */
+  const FROM = {
+    on: 'translate(-50%, -50%)',
+    right: 'translate(5px, -50%)',
+    left: 'translate(calc(-100% - 5px), -50%)',
+  };
+  const placed = ({ middle, beside }: DrawnAssociation) =>
+    `translate(${middle.x}px, ${middle.y}px) ${FROM[beside ?? 'on']}`;
 </script>
 
 {#each associations as c (c.id)}
   {#if writing === c.id}
-    <div
-      class="link-field"
-      style:transform="translate(-50%, -50%) translate({c.middle.x}px, {c.middle.y}px)"
-    >
+    <div class="link-field" style:transform={placed(c)}>
       <LinesField
         value={c.label}
         placeholder={t('project-link-placeholder')}
@@ -50,7 +56,7 @@
       class:selected={selected === c.id}
       data-link={c.id}
       style:--link={c.colour}
-      style:transform="translate(-50%, -50%) translate({c.middle.x}px, {c.middle.y}px)"
+      style:transform={placed(c)}
       onpointerdown={(e) => {
         e.stopPropagation();
         onselect(c.id);
