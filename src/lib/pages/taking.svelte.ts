@@ -25,6 +25,7 @@ import {
   isPictureBox,
   isText,
   outOfSign,
+  madeAnew,
   renewed,
   same,
   stepOf,
@@ -517,6 +518,9 @@ export class Taking {
     const into = way.cell && !way.thing ? [{ cell: way.cell }, { block: 0 }] : [];
     const spot = { element: of, steps: [...steps, ...into], at };
     const found = await this.#pages.find(spot, way.page - 1);
-    return found && on(found.page);
+    const there = found && (await on(found.page));
+    if (there) return there;
+    const map = await this.#pages.map(found?.page ?? still);
+    return map && madeAnew(way, map);
   }
 }

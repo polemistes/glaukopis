@@ -5,6 +5,7 @@ import {
   holderOf,
   inwards,
   isText,
+  madeAnew,
   pathOf,
   renewed,
   same,
@@ -386,6 +387,27 @@ describe('a table', () => {
     expect(renewed(its, anew, size)).toMatchObject({ page: 3, cell: [1, 0] });
     expect(renewed(its, page(3, box(tableAt(60, [0, 2]))), size)).toBeNull();
     expect(renewed(into(map, at), anew, size)?.cell).toEqual([1, 0]);
+  });
+
+  it('is the entry that is nearest to it where one of a contents is there no more', () => {
+    const entry = (made: number, style: string, y: number): MapThing => ({
+      ...text(50, y, []),
+      place: { element: 'contents', steps: [{ made }] },
+      style,
+    });
+    const styles = ['title', 'part', 'chapter', 'section', 'chapter'];
+    const of = (all: string[]) => page(1, box(all.map((s, i) => entry(i, s, 60 + 20 * i))));
+    const way = (made: number): Way => ({
+      page: 1,
+      box: { name: 'text', nth: 0 },
+      thing: { kind: 'text', place: { element: 'contents', steps: [{ made }] }, style: 'chapter' },
+    });
+    const without = of(styles.filter((style) => style !== 'part'));
+    const found = (made: number, map: PageMap) => madeAnew(way(made), map)?.thing?.place.steps;
+    expect(found(2, of(styles))).toEqual([{ made: 2 }]);
+    expect(found(2, without)).toEqual([{ made: 1 }]);
+    expect(found(4, without)).toEqual([{ made: 3 }]);
+    expect(found(2, of(['title', 'part']))).toBeUndefined();
   });
 
   it('has no part in a note that is called in it', () => {

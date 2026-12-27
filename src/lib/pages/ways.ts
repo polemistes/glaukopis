@@ -575,3 +575,23 @@ export function renewed(way: Way, map: PageMap, page: PageSize): Way | null {
   }
   return null;
 }
+
+/**
+ * What the program made of an element, as an entry in a contents, has no other place than its number among them, which is
+ * another where one more or one less is made: then it is the nearest that is alike. Nothing of any other.
+ */
+export function madeAnew({ thing, over }: Way, map: PageMap): Way | null {
+  const nth = ({ steps }: TextPlace) =>
+    steps.length === 1 && isMade(steps) ? (steps[0] as { made: number }).made : null;
+  const was = thing && !over ? nth(thing.place) : null;
+  if (!thing || was === null) return null;
+  const all = map.boxes.flatMap((box) => box.things.map((one) => ({ box, one })));
+  const far = ({ one }: (typeof all)[number]) => Math.abs((nth(one.place) ?? Infinity) - was);
+  const alike = all
+    .filter(({ one }) => one.place.element === thing.place.element && one.style === thing.style)
+    .filter((one) => Number.isFinite(far(one)))
+    .sort((a, b) => far(a) - far(b))[0];
+  if (!alike) return null;
+  const { place, kind, style } = alike.one;
+  return { page: map.number, box: boxOf(map, alike.box), thing: { place, kind, style } };
+}
