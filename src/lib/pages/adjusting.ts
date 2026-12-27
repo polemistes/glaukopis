@@ -570,8 +570,10 @@ export function placesOf(taken: Taken, about: About): Place[] {
   // Its page comes again from then on, where there is none like it yet.
   const again = !!taken.alone && !!laid?.noneLike;
   const from = !!on || (!!taken.alone && !laid?.follows);
-  // An image of a text stands in it once.
-  if (step === 'box' && from && boxPath && there?.box?.carries !== 'figure') {
+  // An image of a text stands in it once: one that was placed is on its page, and on no others.
+  const ofText = step === 'box' && there?.box?.carries === 'figure' && !there.box.waits;
+  if (ofText && taken.alone && out.length) return out;
+  if (step === 'box' && from && boxPath && !ofText) {
     out.push({
       at: 'on',
       element: about.at,

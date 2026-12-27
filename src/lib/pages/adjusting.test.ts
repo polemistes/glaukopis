@@ -587,6 +587,15 @@ describe('where it can hold', () => {
     const there = { ...bare.there!, box: shape };
     const places = placesOf({ ...bare, there } as Taken, about());
     expect(places.filter(({ off }) => off).map(({ at }) => at)).toEqual(['again']);
+    // An image of a text that was placed stands on its page and on no other. An image box that waits for one can be on
+    // all, as any box.
+    const image = (more: object) => {
+      const taken = { ...onPage(box), alone: true };
+      const figure = { ...taken.there!.box!, carries: 'figure' as const, ...more };
+      return names(placesOf({ ...taken, there: { ...taken.there!, box: figure } }, about()));
+    };
+    expect(image({ said: 'f' })).toEqual(['This page']);
+    expect(image({ waits: 'image' })).toEqual(['This page', 'From here on', ...usual.slice(1)]);
     // One that follows the text is on no page that a box can begin on.
     const follows = at(undefined, { alone: true, map: none, page: own({ follows: 'a' }) });
     expect(names(follows)).not.toContain('From here on');
