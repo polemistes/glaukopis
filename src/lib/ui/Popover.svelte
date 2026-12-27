@@ -5,6 +5,7 @@
 
 <script lang="ts">
   import type { Snippet } from 'svelte';
+  import { leaveField } from '$lib/util/leave-field';
   import { place, type Align, type RectLike, type Side } from './floating';
   import { onTop } from './top';
 
@@ -55,11 +56,17 @@
     };
   });
 
+  /** Closed by a press beside it, or by Escape: a field that keeps what is written in it as it is left has been left. */
+  function close() {
+    leaveField(el);
+    onclose();
+  }
+
   function onkeydown(event: KeyboardEvent) {
     if (event.key === 'Escape') {
       event.stopPropagation();
       event.preventDefault();
-      onclose();
+      close();
     }
   }
 
@@ -75,7 +82,7 @@
       if ((event.target as HTMLElement | null)?.closest?.('.menu')) return;
       event.stopPropagation();
       event.preventDefault();
-      onclose();
+      close();
     };
     window.addEventListener('keydown', escape, true);
     return () => {
@@ -91,7 +98,7 @@
   <div class="holder">
     {#if dismissable}
       <!-- svelte-ignore a11y_no_static_element_interactions -->
-      <div class="backdrop" use:onTop onpointerdown={onclose}></div>
+      <div class="backdrop" use:onTop onpointerdown={close}></div>
     {/if}
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div
