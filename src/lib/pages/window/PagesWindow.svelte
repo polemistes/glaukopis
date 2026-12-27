@@ -30,9 +30,12 @@
   import { windowPlace } from '$lib/state/window-place';
   import EmptyState from '$lib/ui/EmptyState.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';
+  import { followArrows } from '$lib/ui/arrows';
+  import { keepFocus } from '$lib/ui/focus-kept';
   import MenuHost from '$lib/ui/MenuHost.svelte';
   import Spinner from '$lib/ui/Spinner.svelte';
   import Toaster from '$lib/ui/Toaster.svelte';
+  import { followParts, toPart } from '$lib/ui/window-parts';
   import { wantOnPages } from '../going.svelte';
   import PagesTools from '../PagesTools.svelte';
   import PagesView from '../PagesView.svelte';
@@ -195,8 +198,13 @@
       undo: () => project?.undo(),
       redo: () => project?.redo(),
       'redo-y': () => project?.redo(),
+      'next-part': () => toPart(1),
+      'previous-part': () => toPart(-1),
     }),
   );
+  onMount(followParts);
+  onMount(keepFocus);
+  onMount(followArrows);
 </script>
 
 <svelte:window
@@ -205,7 +213,7 @@
 />
 
 <div class="window" data-pages-window-of={of} data-side-key={HERE}>
-  <div class="row">
+  <div class="row" data-window-part>
     <span class="name" data-pages-window-name>{name}</span>
     <PagesTools {view} />
     <span class="end">
@@ -214,7 +222,7 @@
       </IconButton>
     </span>
   </div>
-  <div class="pages">
+  <div class="pages" data-window-part="view">
     {#if open?.state === 'failed'}
       <EmptyState
         icon={CircleAlert}

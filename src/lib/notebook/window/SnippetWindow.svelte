@@ -54,6 +54,7 @@
   import MenuHost from '$lib/ui/MenuHost.svelte';
   import Toaster from '$lib/ui/Toaster.svelte';
   import { describeError } from '$lib/ui/toast.svelte';
+  import { followParts, toPart } from '$lib/ui/window-parts';
   import { tooltip } from '$lib/ui/tooltip';
   import { pastedFiles, pastedPaths } from '$lib/shell/paste';
   import { addBlob, addPaths, CLEARED, figureOfAdded, snippetHolder } from './holder';
@@ -332,8 +333,22 @@
   /** The keys of what the window does not make (a note, a formula, a table, a reference to a place, a mark of a place): not taken. */
   const NOT_MADE = new Set(['f', 'm', 'e', 'r', 'k', 't']);
 
+  onMount(followParts);
+
   function onkeydown(event: KeyboardEvent) {
     const mod = event.ctrlKey || event.metaKey;
+    // Between the tools and the text, where Tab sets a line in: as in the window of the application.
+    if (
+      event.key === 'F6' &&
+      !mod &&
+      !event.altKey &&
+      !document.querySelector('.menu, dialog[open]')
+    ) {
+      event.preventDefault();
+      event.stopPropagation();
+      toPart(event.shiftKey ? -1 : 1);
+      return;
+    }
     if (mod && !event.shiftKey && !event.altKey && keyOf(event) === 's') {
       event.preventDefault();
       event.stopPropagation();
@@ -410,7 +425,7 @@
 <!-- The window's own keys and pastes, seen before the editor sees them. -->
 <div class="note-window" onkeydowncapture={onkeydown} onpastecapture={onpaste} role="presentation">
   <!-- The one row of tools, with what the window adds at its end. -->
-  <div class="tools" data-note-window-tools>
+  <div class="tools" data-note-window-tools data-window-part>
     <WritingTools project={null} narrow alone>
       {#snippet middle()}
         <IconButton
@@ -487,7 +502,7 @@
       }
     }}
   />
-  <div class="field" data-note-window-field>
+  <div class="field" data-note-window-field data-window-part="view">
     <RichText
       bind:this={editor}
       {holder}

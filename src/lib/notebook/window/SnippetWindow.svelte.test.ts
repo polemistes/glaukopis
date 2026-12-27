@@ -137,6 +137,17 @@ describe('what is pasted from a document of Glaukopis', () => {
     `<figure data-picture="${hash}.png" data-name="${name}" class="figure"></figure>`;
   const sent = () => (api.noteWindowSend.mock.calls[0][0] as NoteText).files.map((f) => f.hash);
 
+  it('has the tools and the text come to from each other by F6, since Tab sets a line in', async () => {
+    const w = await setUp();
+    w.view.focus();
+    w.press('F6');
+    expect(document.activeElement!.closest('[data-note-window-tools]')).not.toBeNull();
+    document.activeElement!.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'F6', bubbles: true, cancelable: true }),
+    );
+    expect(document.activeElement).toBe(w.view.dom);
+  });
+
   it('has its images copied beside the snippet, so that it can be sent', async () => {
     const { button, paste, view } = await setUp();
     api.noteWindowAddStored.mockImplementationOnce(async (hashes) => hashes);
