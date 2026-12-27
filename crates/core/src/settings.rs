@@ -9,9 +9,10 @@
 //! set aside under its name with `.broken-<time>` added, the defaults are
 //! used, the page is told so that it can say so, and the id of the person
 //! is kept where it can still be read from what is left, so that the
-//! installation stays who it was in the history of every project. (The
-//! other stores are to share one helper for this; the settings do it here,
-//! since they also keep the person.)
+//! installation stays who it was in the history of every project. One that is
+//! damaged while the application runs is set aside so before anything is
+//! written into it. (The other stores share one helper for this, `sidefile`;
+//! the settings do it here, since they also keep the person.)
 
 use std::path::Path;
 
@@ -20,7 +21,7 @@ use serde_json::{Map, Value};
 
 use crate::error::{Error, IoContext, Result};
 use crate::fsutil::write_atomic;
-use crate::tr;
+use crate::{notices, tr};
 
 /// What is in the file of the settings.
 enum Read {
@@ -55,7 +56,7 @@ fn read(path: &Path) -> Result<Read> {
 
 /// The settings, for a reader that only looks: a damaged file gives the
 /// defaults, and is said in the log; it is set aside by `load_or_set_aside`
-/// when the page reads the settings at the start.
+/// when the page reads the settings at the start, or writes them.
 pub fn load(path: &Path) -> Result<Map<String, Value>> {
     Ok(match read(path)? {
         Read::Missing => Map::new(),
@@ -163,11 +164,17 @@ pub fn save(path: &Path, settings: &Map<String, Value>) -> Result<()> {
 /// Merges `changed` into the settings in the file: each key written as it
 /// is given, a key given as null taken out, the rest of the file as it was.
 /// Each window writes only what it changed, so that no window writes over
-/// what another changed. One merge at a time; whole or not at all.
+/// what another changed. One merge at a time; whole or not at all. A damaged
+/// file is set aside first, and the page is told.
 pub fn merge(path: &Path, changed: &Map<String, Value>) -> Result<()> {
     static MERGING: std::sync::Mutex<()> = std::sync::Mutex::new(());
     let _one = MERGING.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-    let mut settings = load(path)?;
+    let Loaded { mut settings, set_aside } = load_or_set_aside(path)?;
+    if let Some(SetAside { path: aside, reason, .. }) = set_aside {
+        let path = path.to_owned();
+        let aside = Path::new(&aside).file_name().unwrap_or_default().to_string_lossy().into_owned();
+        notices::tell(move || tr!("core-set-aside", path = &path, aside = &aside, cause = &reason));
+    }
     for (key, value) in changed {
         if value.is_null() {
             settings.remove(key);
@@ -232,6 +239,21 @@ mod tests {
         assert!(load(&path).unwrap().is_empty());
         assert!(path.exists());
         assert!(set_aside_in(dir.path()).is_empty());
+    }
+
+    /// The file is edited by hand while the application runs, and a comma is missing.
+    #[test]
+    fn what_changed_is_not_written_over_a_damaged_file() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("settings.json");
+        let text = "{ \"theme\": \"dark\" \"person\": \"0b8e7c1e\", \"language\": \"nb\" }";
+        std::fs::write(&path, text).unwrap();
+        merge(&path, serde_json::json!({ "textSize": 19 }).as_object().unwrap()).unwrap();
+        let names = set_aside_in(dir.path());
+        assert_eq!(names.len(), 1, "it is set aside as it was");
+        assert_eq!(std::fs::read_to_string(dir.path().join(&names[0])).unwrap(), text);
+        let now = load(&path).unwrap();
+        assert_eq!((now["textSize"].as_i64(), now["person"].as_str()), (Some(19), Some("0b8e7c1e")));
     }
 
     #[test]
