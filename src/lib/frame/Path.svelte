@@ -439,6 +439,10 @@
     min-width: 0;
     overflow: hidden;
   }
+  /* What has no room is cut, and a ring outside a name would be with it: it stands within. */
+  .room :focus-visible {
+    outline-offset: -2px;
+  }
   .measuring {
     position: absolute;
     top: 0;

@@ -428,6 +428,10 @@
     min-width: 0;
     overflow: hidden;
   }
+  /* What has no room is cut, and a ring outside a button would be with it: it stands within. */
+  .clip :global(:focus-visible) {
+    outline-offset: -2px;
+  }
   .row {
     display: flex;
     flex: none;

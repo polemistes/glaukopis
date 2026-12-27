@@ -168,8 +168,9 @@
   }
   .kinds {
     list-style: none;
-    margin: 0;
-    padding: 0;
+    /* Room for the ring of a box, which would be cut. */
+    margin: -3px;
+    padding: 3px;
     max-height: 200px;
     overflow-y: auto;
   }

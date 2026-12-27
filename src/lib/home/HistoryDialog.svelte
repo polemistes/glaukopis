@@ -126,8 +126,9 @@
     overflow-wrap: anywhere;
   }
   ul {
-    margin: 0;
-    padding: 0;
+    /* Room for the ring of a button, which would be cut. */
+    margin: 0 -3px;
+    padding: 0 3px;
     list-style: none;
     max-height: 52vh;
     overflow-y: auto;
