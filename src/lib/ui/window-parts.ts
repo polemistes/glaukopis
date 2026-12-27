@@ -23,7 +23,7 @@ export function followParts(): () => void {
   return () => window.removeEventListener('focusin', onfocusin);
 }
 
-const isSeen = (el: Element) => el.checkVisibility?.() ?? true;
+export const isSeen = (el: Element) => el.checkVisibility?.() ?? true;
 
 /** The parts that are seen, as they stand: those of the side at the left before those of the other, however the sides were switched. */
 function parts(): HTMLElement[] {
@@ -39,7 +39,7 @@ function parts(): HTMLElement[] {
  * Gives a part the focus: what had it there last, else what is marked with `data-come-into` in it does as it is
  * told so by the event `comeinto`, else the row of a list that is marked, or the first that Tab comes to. Whether it has it.
  */
-function into(part: HTMLElement): boolean {
+export function into(part: HTMLElement): boolean {
   const was = last.get(part);
   if (was?.isConnected && part.contains(was) && isSeen(was) && !was.matches(':disabled')) {
     was.focus({ preventScroll: true });

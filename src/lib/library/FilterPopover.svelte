@@ -49,6 +49,12 @@
     if (from !== filters.from || to !== filters.to) filters = { ...filters, from, to };
   }
 
+  /** Done with, the button that it was opened by has the focus. */
+  function done() {
+    onclose();
+    anchor?.querySelector<HTMLElement>('button')?.focus();
+  }
+
   const n = (count: number) => count.toLocaleString(languages.current);
 </script>
 
@@ -149,7 +155,7 @@
       >
         {t('library-filter-clear')}
       </Button>
-      <Button size="sm" variant="primary" onclick={onclose}>{t('common-done')}</Button>
+      <Button size="sm" variant="primary" onclick={done}>{t('common-done')}</Button>
     </footer>
   </div>
 </Popover>

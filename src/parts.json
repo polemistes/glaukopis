@@ -511,6 +511,7 @@
       "confirm.svelte.ts",
       "drag.svelte.ts",
       "floating.ts",
+      "focus-kept.ts",
       "folders.ts",
       "menu.svelte.ts",
       "over.ts",

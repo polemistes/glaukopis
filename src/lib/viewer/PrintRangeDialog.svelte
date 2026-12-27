@@ -57,6 +57,7 @@
         max={count}
         bind:value={from}
         onfocus={() => (all = false)}
+        aria-label={t('viewer-print-from')}
         data-print-from
       />
       <span>{t('viewer-print-to')}</span>
@@ -66,6 +67,7 @@
         max={count}
         bind:value={to}
         onfocus={() => (all = false)}
+        aria-label={t('viewer-print-to')}
         data-print-to
       />
     </label>

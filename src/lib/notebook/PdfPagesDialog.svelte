@@ -70,6 +70,7 @@
             value={choices.from}
             oninput={(e) => choose({ all: false, from: e.currentTarget.valueAsNumber })}
             onfocus={() => choose({ all: false })}
+            aria-label={t('notebook-pages-from')}
             data-pages-from
           />
           <span>{t('notebook-pages-to')}</span>
@@ -80,6 +81,7 @@
             value={choices.to}
             oninput={(e) => choose({ all: false, to: e.currentTarget.valueAsNumber })}
             onfocus={() => choose({ all: false })}
+            aria-label={t('notebook-pages-to')}
             data-pages-to
           />
         </label>

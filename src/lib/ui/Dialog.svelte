@@ -3,6 +3,7 @@
   import X from '@lucide/svelte/icons/x';
   import { t } from '$lib/i18n';
   import { leaveField } from '$lib/util/leave-field';
+  import { giveBack } from './focus-kept';
   import IconButton from './IconButton.svelte';
   import { focusAgain } from './focus-again';
   import { over } from './over';
@@ -107,10 +108,13 @@
       before = null;
       const now = document.activeElement;
       const lost = !now || now === document.body || (!!el && el.contains(now));
-      if (back?.isConnected && back !== document.body && lost)
+      if (back && back !== document.body && lost)
         queueMicrotask(() => {
           const still = document.activeElement;
-          if (!still || still === document.body) focusAgain(back);
+          if (still && still !== document.body) return;
+          // What it was opened from may be gone, as a row that was deleted.
+          if (back.isConnected) focusAgain(back);
+          else giveBack(back);
         });
     };
   });
@@ -328,12 +332,10 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  /* What Tab comes to is brought into view with its ring, not only to the edge. */
   .body {
     flex: 1 1 auto;
     min-height: 0;
     overflow: auto;
-    scroll-padding-block: 8px;
     outline: none;
   }
   .body.padded {

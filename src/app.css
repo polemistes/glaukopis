@@ -282,6 +282,14 @@ a:hover {
   outline: 2px solid var(--focus-ring);
   outline-offset: 1px;
 }
+/* What Tab comes to is brought into view with its ring, not only to the edge of what scrolls. */
+a,
+button,
+input,
+select,
+textarea {
+  scroll-margin: 8px;
+}
 
 /* Scrollbars: thin and quiet */
 * {

@@ -1,0 +1,56 @@
+/**
+ * The focus as a key takes away what has it: a name that was written in place and is kept, a row that is deleted,
+ * a button that cannot be pressed any more. The web view gives it to nothing then, and the next key does nothing.
+ * It goes back to what had it before, where that is still there, else to the first in the same part of the window
+ * or the same dialog. Menus, popovers and what is written on the pages have rules of their own, and what is pressed
+ * with the pointer is left.
+ */
+
+import { into, isSeen } from './window-parts';
+
+const WITHIN = 'dialog, .popover, [data-window-part]';
+
+/** What had the focus, the last of them last, and what each stood in. */
+let had: { el: HTMLElement; within: HTMLElement | null }[] = [];
+const MOST = 40;
+
+const isThere = (el: HTMLElement) => el.isConnected && !el.matches(':disabled') && isSeen(el);
+const isNowhere = () => !document.activeElement || document.activeElement === document.body;
+
+/** Gives the focus to what had it last and is still there, within the same as what `lost` it, else to the first there. */
+export function giveBack(lost: HTMLElement | null = null) {
+  const within = (had.find((one) => one.el === lost) ?? had[had.length - 1])?.within;
+  const back = had.findLast((one) => (!within || one.within === within) && isThere(one.el));
+  if (back) back.el.focus({ preventScroll: true });
+  if (isNowhere() && within?.isConnected && isSeen(within)) into(within);
+}
+
+/** How long after a key what it did is looked at: at once, and as what it asked for has been written to disk. */
+const LOOKED_AT = [40, 400];
+
+/** Keeps the focus in this window, until what it gives is called. */
+export function keepFocus(): () => void {
+  let timers: ReturnType<typeof setTimeout>[] = [];
+  const onfocusin = (event: FocusEvent) => {
+    const el = event.target as HTMLElement;
+    had = had.filter((one) => one.el !== el).slice(1 - MOST);
+    had.push({ el, within: el.closest<HTMLElement>(WITHIN) });
+  };
+  const onkeydown = () => {
+    const at = document.activeElement as HTMLElement | null;
+    timers.forEach(clearTimeout);
+    if (!at || at === document.body || at.closest('.menu, .popover, [data-pen]')) return;
+    timers = LOOKED_AT.map((after) =>
+      setTimeout(() => {
+        if (isNowhere() && !isThere(at)) giveBack(at);
+      }, after),
+    );
+  };
+  window.addEventListener('focusin', onfocusin);
+  window.addEventListener('keydown', onkeydown, true);
+  return () => {
+    timers.forEach(clearTimeout);
+    window.removeEventListener('focusin', onfocusin);
+    window.removeEventListener('keydown', onkeydown, true);
+  };
+}
