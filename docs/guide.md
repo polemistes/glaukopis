@@ -1624,7 +1624,9 @@ that page. Press **Layers** to fold the list away.
 **Find an action or a setting** by writing a word of its name in the field at the top of
 the panel, **Actions and settings**. Other words for it find it too, and those of the
 trade: *trash* finds **Delete**, *leading* the line spacing, *widow* the least lines
-at the top of a page, *bleed* what is printed past the edge of the page. Beside each is
+at the top of a page, *bleed* what is printed past the edge of the page, and *page size* **Size**. A header, a footer
+and the number of a page are each a text box: write *header*, *footer*, *running head* or *page number*, and you find
+**Add text box**. What is called just what you wrote stands first. Beside each is
 what it is of. What is of what you have selected stands first, then what is of the box, the page
 and the document it stands in: press one, or go through them with the arrows and press
 **Enter**, and it is done, or you are at it. What is of other things than these is grey, and
@@ -1702,7 +1704,9 @@ beside its name, and **Fix** where it was asked for.
   stay round where the lines differ: the one goes over into the other in the corner, and a line that is dashed is
   whole there. A box that is cut to a shape has one line about it, as is said of all sides.
 - **A page** has its size and its margins, its columns, its ground and the grid its lines
-  stand on. Where its design is another than that of the other pages, as of those that
+  stand on. **Size**, **Width**, **Height** and the margins stand under **Pages** in the panel too when nothing is
+  selected, and are there those of the whole document. A page that says otherwise of itself, as one where a chapter
+  opens or one you have made larger, keeps what it says. Where its design is another than that of the other pages, as of those that
   a chapter opens with, you choose between **Every page of “Opening”** and **All pages**.
   Its number is said at the number itself (see *Page numbers*).
 - **A box**, every box, the one of the text that runs from page to page too, can make

@@ -9,6 +9,7 @@ use crate::read::design::Design;
 use crate::read::reading_tests::{read_in, read_whole, shows, with_boxed};
 use crate::set::book::Book;
 use crate::set::feet_tests::note;
+use crate::tell::everything::{AskedOf, everything};
 use crate::tell::map_tests::maps_are_right;
 use crate::tell::told::Trouble;
 use glaukopis_document::fixtures::{boxed, para, text};
@@ -510,4 +511,29 @@ fn the_first_page_and_the_spine_stand_at_the_side_that_is_said() {
     // Bound at the right they begin at the right, and the first page faces none where it stands at the left.
     assert_eq!(sides(true, true, true), of("own-first one other one other", "lrlrl", &[3, 2, 5, 4]));
     assert_eq!(sides(false, true, false), of("one other one other", "rlrl", &[2, 1, 4, 3]));
+}
+
+/// Of the size and the margins of all pages the document is told where its own pages have them from: also where none of
+/// them is based on what the design says of them all, as those of a poster that lies.
+#[test]
+fn the_document_is_told_of_the_size_of_its_pages_where_they_have_it_from() {
+    let sizes = |uses: Value| {
+        let d = design(json!({
+            "pages": {"lying": {"width": 500}, "more": {"based": "lying", "width": 600, "top": 30}, "opening": {"top": 90}},
+            "uses": {"all": uses}
+        }));
+        let book = Book::new(read_in(&doc(vec![told("a", 1, 9)]), &d, STYLE), d);
+        let told = everything(&book, &AskedOf::Document { document: true }).unwrap();
+        let of = |name: &str| -> Vec<String> {
+            let there = told.look.iter().filter(|(path, _)| path.starts_with("pages/") && path.ends_with(name));
+            there.map(|(path, value)| format!("{path} {value}")).collect()
+        };
+        assert!(told.look.keys().filter(|path| path.starts_with("pages/")).all(|path| told.paths[path] == *path));
+        [of("/width"), of("/top")].concat()
+    };
+    assert_eq!(sizes(json!({"page": "opening", "then": ["text"]})), ["pages/text/width 340.0", "pages/text/top 20.0"]);
+    assert_eq!(
+        sizes(json!({"page": "lying", "then": ["more"]})),
+        ["pages/lying/width 500.0", "pages/more/width 600.0", "pages/text/top 20.0"]
+    );
 }

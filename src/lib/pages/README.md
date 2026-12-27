@@ -200,7 +200,9 @@ search all read the same table, so that they never say different things.
 point; `pile.ts` puts it in another order, for the page alone, as a line of *Layers* is dragged, or in front of
 all else and behind it;
 `finding.ts` is the search, over the actions, the settings of `everything/` and the rows of their own
-that have a name (`ROWS`).
+that have a name (`ROWS`). Each is found by its name and by the words in `.also` of its message, which are never shown: so *page
+size* leads to *Size*, and *header* to *Add text box*. What is called just what was written stands first, then what has it in
+its name. The palette of Ctrl+K is another search, of what has keys.
 
 **What is copied** (`copying.ts`) is held for the whole window (`clip.svelte.ts`), and holds nothing of the project it came
 from: a text is held as what another project can take in (`Portable`), and a page as the design that the engine gives a copy of it. So it can be put on
@@ -287,6 +289,10 @@ wider one alone, which has all that the other has (`isWider`); else it stays, an
 
 **Of a text in a box that says something of all text in it**, as that a page number is centred, *Every …* is said of the box, and
 *In “…”* of the style of the text, which is nearer to it and holds over what the box says (`withinOf`).
+
+**The document has the size and the margins of its pages**, as a page has them (`dialOfAll` in `everything/groups.ts`): they are said
+in the design that all pages are based on, or, where none of those of the document has them from there, as in a poster that
+lies, in each that they have them from. What a page of another design says of itself stands.
 
 A length is asked to be so much more than it would be, `{ by: 2 }`, or fixed as a number.
 

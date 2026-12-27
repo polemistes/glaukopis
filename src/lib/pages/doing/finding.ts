@@ -84,6 +84,7 @@ export type RowId =
   | 'newTextsIn'
   | 'centre'
   | 'addPages'
+  | 'inStep'
   | 'follows'
   | 'ownPages'
   | 'position'
@@ -127,6 +128,12 @@ export const ROWS: Readonly<Record<RowId, RowOf>> = {
     of: ['box'],
     css: '[data-add-pages]',
     has: ({ there }) => hasPages(there?.box),
+  },
+  inStep: {
+    name: 'pages-in-step',
+    of: ['box'],
+    css: '[data-in-step]',
+    has: ({ there }) => offersContains(there?.box) && there?.box?.carries === 'element',
   },
   follows: {
     name: 'pages-page-is',
@@ -371,10 +378,15 @@ export function found(written: string, asked: Asked, kindOf: (taken: Taken) => K
       can: false,
     });
 
-  // Those whose name begins with what was written stand before those that are found by other words.
-  const first = (hit: Hit) =>
-    wordsOf(hit.name).some((word) => word.startsWith(sought[0])) ? 0 : 1;
-  const sorted = (list: Hit[]) => list.sort((a, b) => first(a) - first(b));
+  // What is called just what was written stands first, then those that have it in their name, and then those that are
+  // found by other words.
+  const asWritten = sought.join(' ');
+  const rank = (hit: Hit) => {
+    const words = wordsOf(hit.name);
+    if (words.join(' ') === asWritten) return 0;
+    return sought.every((one) => words.some((word) => word.startsWith(one))) ? 1 : 2;
+  };
+  const sorted = (list: Hit[]) => list.sort((a, b) => rank(a) - rank(b));
   return [...sorted(hits), ...sorted(others).slice(0, OTHERS)];
 }
 

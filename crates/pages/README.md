@@ -421,8 +421,9 @@ have a meaning:
 | `lead` | the first words of a paragraph, where that says how many |
 | `entry-authors` | the authors of an element in its entry in a contents, where that has them (`contents/authors`) |
 
-**A page** (`PageDesign`, `sheet.rs`) is based on another, in the end on `text`. It
-has:
+**A page** (`PageDesign`, `sheet.rs`) is based on another, in the end on `text`. The document is told of the size and the
+margins of all pages from there, or, where none of its own pages has them from that, from each that they have them from
+(`of_all_pages` in `everything.rs`). It has:
 
 - its size and its margins, *inner* being at the spine; how far *past* the edge it
   is printed; a ground, which may be an image, as that of a box may;

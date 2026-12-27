@@ -85,7 +85,7 @@ doing-untie = Untie
 ## What is added by drawing it on a page, as the search has it.
 
 doing-add-box = Add text box
-    .also = new, insert, text box, frame
+    .also = new, insert, text box, frame, header, footer, running head, page number, folio
 doing-add-picture = Add image
     .also = new, insert, picture, photo, figure
 doing-add-line = Add line

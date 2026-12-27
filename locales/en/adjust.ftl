@@ -233,7 +233,7 @@ adjust-more-lines = Lines more or fewer
 adjust-based = Based on
     .also = parent, inherits
 adjust-begins = Begins
-    .also = page break, new page, recto
+    .also = page break, new page, column break, new column, recto
 adjust-begins-text = Continuous
 adjust-begins-column = On a new column
 adjust-begins-page = On a new page
@@ -478,7 +478,7 @@ adjust-point-comma = Comma
 ## A page.
 
 adjust-paper = Size
-    .also = format, paper, trim size, A4, A5, Letter
+    .also = page size, format, paper, trim size, A4, A5, Letter
 adjust-paper-own = Custom
 adjust-page-width = Width
     .also = trim size
@@ -710,7 +710,7 @@ adjust-spine-paper = Paper weight
     .also = gsm, grammage
 adjust-spine-thickness = Thickness of a leaf
     .also = caliper, bulk
-adjust-by-the-paper = By the paper weight
+adjust-by-the-paper = By the paper
 adjust-spine-width = Width of the spine
     .also = spine, backbone
 adjust-by-the-pages = By the pages

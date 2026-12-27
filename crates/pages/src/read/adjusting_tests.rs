@@ -595,6 +595,10 @@ fn everything_about_a_page_and_a_box_is_told_with_where_the_design_says_it() {
         (&json!(9.0), "notes/before")
     );
     assert_eq!(document.look["designs"], json!(["text", "opening"]));
+    // Its size and its margins are those of the design that all pages are based on, whatever an opening says of itself.
+    assert_eq!(document.look["pages/text/width"], page(3).look["width"]);
+    assert_eq!(document.paths["pages/text/width"], "pages/text/width");
+    assert!(!document.look.contains_key("pages/opening/top"));
     let name = Asked {
         kind: Kind::Text,
         style: String::new(),

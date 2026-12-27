@@ -1334,6 +1334,24 @@ describe('the panel beside the pages', () => {
       expect([sought(target).value, read(target)!.is]).toEqual(['', 'thing']);
     });
 
+    it('leads from what a header is called to the box that it is made of, and what is called as written stands first', async () => {
+      const { target } = await taken();
+      for (const words of ['header', 'footer', 'running head', 'page number', 'folio']) {
+        write(sought(target), words);
+        expect([words, found(target).find(([, , can]) => can)?.[0]]).toEqual([
+          words,
+          'Add text box',
+        ]);
+      }
+      write(sought(target), 'side by side');
+      expect(found(target)).toContainEqual(['In step with', 'Text box', true]);
+      // Also before what has more words, or longer ones, of which there are several over it in the panel.
+      write(sought(target), 'width');
+      const names = found(target).map(([name]) => name);
+      expect(names[0]).toBe('Width');
+      expect(names.length).toBeGreaterThan(3);
+    });
+
     it('is gone through by the arrows, and Enter chooses; what is added is drawn', async () => {
       const { target, view } = await taken();
       write(sought(target), 'add');

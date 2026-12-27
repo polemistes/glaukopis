@@ -371,6 +371,56 @@ describe('everything about one thing', () => {
     ]);
   });
 
+  it('of the document has the size and the margins of all its pages, each where they have it from', () => {
+    const all = (look: Record<string, unknown>) => ({ ...whole, look: { ...whole.look, ...look } });
+    const of = (look: Record<string, unknown>) =>
+      ({ way: { over: 'document', page: 1 }, told: all(look), whole }) as Taken;
+    const a5 = { 'pages/text/width': 419.53, 'pages/text/height': 595.28 };
+    const margins = { inner: 40, outer: 50, top: 60, foot: 70 };
+    const sides = Object.fromEntries(
+      Object.entries(margins).map(([name, value]) => [`pages/text/${name}`, value]),
+    );
+    const usual = of({ ...a5, ...sides });
+    const pages = groupsOf(usual, about).find(({ id }) => id === 'pages')!;
+    // By the names that they have of a page, and in the same order.
+    const names = (kind: 'page' | 'document') => {
+      const has = Object.keys(margins).concat('paper', 'pageWidth', 'pageHeight', 'single');
+      const settings = GROUPS[kind].find((group) => group.includes('paper'))!;
+      return settings.filter((id) => has.includes(id)).map((id) => settingName(id, kind));
+    };
+    expect(pages.dials.slice(0, 8).map(({ name }) => name)).toEqual(names('page'));
+    expect(names('document')).toEqual(names('page'));
+    expect(pages.told).toBe('A5');
+    expect(dial(usual, 'outer').value).toBe(50);
+    expect(saidAt(usual, 'outer', 30)).toEqual(['The whole document', { 'pages/text/outer': 30 }]);
+    expect(saidAt(usual, 'paper', 'A6')[1]).toEqual({
+      'pages/text/width': 297.6378,
+      'pages/text/height': 419.5276,
+    });
+    // Those of a poster that lies say themselves how large they are: it is said of each of them.
+    const lying = of({
+      ...{ 'pages/lying/width': 300, 'pages/lying/height': 200 },
+      ...{ 'pages/more/width': 300, 'pages/lying/top': 10 },
+    });
+    expect(saidAt(lying, 'pageWidth', 400)[1]).toEqual({
+      'pages/lying/width': 400,
+      'pages/more/width': 400,
+    });
+    expect(saidAt(lying, 'paper', 'A5')[1]).toEqual({
+      'pages/lying/width': 595.2756,
+      'pages/more/width': 595.2756,
+      'pages/lying/height': 419.5276,
+    });
+    // What is folded is as wide as its panels, and says nothing of a width.
+    const folded = of({ 'pages/fold/height': 595.28, ...sides });
+    const has = dials(folded).map(({ id }) => id);
+    expect([has.includes('pageHeight'), has.includes('pageWidth'), has.includes('paper')]).toEqual([
+      true,
+      false,
+      false,
+    ]);
+  });
+
   it('is said by what the core calls it, at the place that is chosen', () => {
     const of = taken(textOf());
     const [here, , , everywhere] = places(of);
@@ -945,6 +995,8 @@ describe('finding a setting', () => {
     ]);
     expect(names('paragraph', 'leading')).toEqual(['Line spacing']);
     expect(names('page', 'bleed')).toEqual(['Bleed']);
+    for (const kind of ['page', 'document'] as const)
+      expect(names(kind, 'page size')[0]).toBe('Size');
     expect(names('word', 'nonbreaking')).toEqual(['Not parted', 'Not parted from the next']);
     expect(names('note', 'footnote rule').length).toBeGreaterThan(0);
   });

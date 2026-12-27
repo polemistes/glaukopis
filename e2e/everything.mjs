@@ -2,7 +2,7 @@
 // table: it has all that can be said of what is taken, what is asked for most first
 // and the rest in groups; a setting is said there and let go of, at the place that is
 // chosen; an action and a setting are found by their names, by what the trade calls
-// them, and where they are of the page or the document; the layers of a page are there,
+// them, and where they are of the page or the document, plain words lead to what does the thing; the layers of a page are there,
 // and take what is pressed; and the same of a heading, an image, a table and its cells,
 // a note, a page, a box and the document. What is said is seen on the pages, undone,
 // and done again.
@@ -146,6 +146,17 @@ try {
      return Math.max(...[...document.querySelectorAll('.panel [data-found]')].map((one) => Math.round(one.getBoundingClientRect().right - body.right)));`,
   );
   check('no row of what is found is wider than the panel', hits.some((hit) => hit.of.length > 40) && over <= 0, `${over} over, ${hits.map((hit) => hit.of).join(' / ')}`);
+  await app.panel.find('');
+
+  // ---- from plain words to what does the thing ----
+  for (const words of ['header', 'footer', 'running head', 'page number']) {
+    hits = await app.panel.find(words);
+    check(`${words} leads to the box that it is made of`, hits.find((hit) => hit.can)?.is === 'add box', hits.map((hit) => `${hit.name} (${hit.of})`).join(', '));
+  }
+  hits = await app.panel.find('page size');
+  check('page size leads to the size of the page', hits[0]?.is === 'setting paper' && hits[0].of === 'Page 1', hits.map((hit) => `${hit.name} (${hit.of})`).join(', '));
+  hits = await app.panel.find('width');
+  check('what is called just what is written stands first', hits[0]?.name === 'Width', hits.map((hit) => hit.name).join(', '));
   await app.panel.find('');
 
   // ---- the page ----
@@ -353,6 +364,26 @@ try {
   // The levels and how they are numbered are said in the panel of levels, and no more here (step 29).
   for (const group of ['fonts', 'notes', 'contents']) await open(group);
   await app.screenshot('everything-11-document.png');
+  for (const group of ['fonts', 'notes', 'contents']) await close(group);
+
+  // ---- the size and the margins of all pages, in Pages ----
+  const large = (await panel()).groups.find(([name]) => name === 'Pages')[1];
+  check('Pages says how large they are, while it is closed', large === 'A4', large);
+  hits = await app.panel.find('page size');
+  check('page size leads there where nothing is taken', hits[0]?.is === 'setting paper' && hits[0].of === 'The Sea' && hits[0].can, hits.map((hit) => `${hit.name} (${hit.of})`).join(', '));
+  await app.panel.found('setting paper');
+  const ofAll = (await panel()).rows.map((one) => one.name);
+  await app.screenshot('everything-12-pages.png');
+  check('with its size, its sides and its four margins, as a page has them', ofAll.join().includes('Size,Width,Height,Inner margin,Outer margin,Top margin,Bottom margin,Single pages'), ofAll.join());
+  await say('paper', 'A5');
+  await say('outer', '40 mm');
+  const ofEach = await maps(app);
+  const sides = await app.exec('return window.__glaukopisPages.sizes()');
+  check('said there, they are those of all pages', sides.length > 2 && sides.every(([w, h]) => Math.abs(h / w - 210 / 148) < 0.01) && ofEach.every((map) => Math.abs(map.margins.outer - 113.4) < 0.2), ofEach.map((map) => Math.round(map.margins.outer)).join());
+  check('and are read there', (await row('paper')).raw === 'A5' && (await row('outer')).said && (await row('outer')).value === '40 mm', JSON.stringify(await row('outer')));
+  await remade(app, () => app.keys(['Control', 'z']));
+  await remade(app, () => app.keys(['Control', 'z']));
+  check('and are as they were, undone', (await row('paper')).raw === 'A4' && !(await row('outer')).said);
 
   // ---- what lies on the page ----
   await app.exec(`document.querySelector('.pages-view .scroller').scrollTop = 0`);
@@ -370,7 +401,7 @@ try {
   check('it is closed', !(await panel()));
   await app.panel.open();
   now = await panel();
-  check('and opened again, with the groups that were open', now.rows.some((one) => one.id === 'notesAt'), now.rows.map((one) => one.id).join(' '));
+  check('and opened again, with the groups that were open', now.rows.some((one) => one.id === 'usesPage'), now.rows.map((one) => one.id).join(' '));
 } finally {
   await app.close();
   rmSync(dataDir, { recursive: true, force: true });

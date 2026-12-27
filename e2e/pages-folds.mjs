@@ -165,7 +165,7 @@ try {
   await until('the document', async () => (await panel())?.is === 'document');
   await app.panel.group('spine');
   const thickness = await app.panel.value('spineThickness');
-  check('the thickness of a leaf is by the paper weight where nothing is said of it', thickness === 'By the paper weight', thickness);
+  check('the thickness of a leaf is by the paper weight where nothing is said of it', thickness === 'By the paper', thickness);
   const widths = [];
   for (const [id, value, spine] of [
     ['spinePages', '240', 12],

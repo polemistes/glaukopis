@@ -436,6 +436,7 @@ pages-order-pages = Order of the pages
 
 # Before what the text of a box is in step with: "In step with [The speech]", or None; and over the list of the texts it can be in step with.
 pages-in-step = In step with
+    .also = parallel, side by side, facing texts
 # The same, where its text is in step with another: $name is that one. Also how this is told of a page among what was adjusted.
 pages-in-step-with = In step with { $name }
 # Over the ways two texts are kept in step: "The speech and The translation".

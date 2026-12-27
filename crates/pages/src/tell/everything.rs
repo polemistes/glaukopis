@@ -94,6 +94,8 @@ impl OfLevel {
 
 /// What is said of the columns of a page, of the box that its text stands in.
 const COLUMNS: [&str; 6] = ["columns", "widths", "gap", "gapLine", "even", "stands"];
+/// What is said of the size and the margins of all pages, which the document is told of too.
+const OF_PAGES: [&str; 6] = ["width", "height", "inner", "outer", "top", "foot"];
 /// What is said by the name of a colour or a font of the document.
 const NAMED: [&str; 15] = [
     "font",
@@ -229,6 +231,10 @@ fn of_document(book: &Book) -> LookTold {
             told.look.insert(format!("uses/{name}"), value);
         }
     }
+    for (path, value) in OF_PAGES.iter().flat_map(|name| of_all_pages(design, name)) {
+        told.look.insert(path.clone(), value);
+        told.paths.insert(path.clone(), path);
+    }
     let designs = names_of(design);
     let more = [
         ("single", json!(design.single)),
@@ -247,6 +253,24 @@ fn of_document(book: &Book) -> LookTold {
         told.paths.insert(name.to_owned(), name.to_owned());
     }
     told
+}
+
+/// What holds of the size or a margin of all pages of a document, with where that is said: in the design that all others
+/// are based on; but where none of its own pages has it from there, in each of those that they have it from. What a page of
+/// another kind says of itself stands. One that is folded is as wide as its panels, and has its width from nowhere.
+fn of_all_pages(design: &Design, name: &str) -> BTreeMap<String, Value> {
+    let at = |of: &str| {
+        let value = said_of(&design.page(of, false)).remove(name).unwrap_or_default();
+        (design.where_said(of, false, &[name]), value)
+    };
+    let row = Pages::of_all(design).row;
+    let has = row.iter().filter(|page| name != "width" || design.page(&page.design, false).panels.is_empty());
+    let mut out: BTreeMap<String, Value> = has.map(|page| at(&page.design)).collect();
+    let (of_text, _) = at(TEXT);
+    if out.contains_key(&of_text) {
+        out.retain(|path, _| *path == of_text);
+    }
+    out
 }
 
 /// How a kind looks as the design has it, by itself: a kind of paragraph as a

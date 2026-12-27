@@ -254,7 +254,10 @@ export const GROUPS: Readonly<Record<Kind, readonly In[]>> = {
   document: [
     group('', 'colours'),
     group('fonts', 'fonts'),
-    group('pages', 'single firstLeft boundRight usesPage usesThen'),
+    group(
+      'pages',
+      'paper pageWidth pageHeight inner outer top foot single firstLeft boundRight usesPage usesThen',
+    ),
     set('notes'),
     set('contents'),
     set('lines'),
@@ -313,6 +316,8 @@ export const settingName = (id: string, kind?: Kind) => t(messageOf(id, kind));
 
 /** Where the settings of the columns of a page are, which are those of the box of its text. */
 const OF_COLUMNS = 'boxes/text/';
+/** What a page has of its size and its margins, which is said of all pages of the document too. */
+const OF_ALL_PAGES = new Set('paper pageWidth pageHeight inner outer top foot'.split(' '));
 /** What is said of the whole document though a page is taken. */
 const OF_WHOLE = ['single'];
 const IN_COLUMNS = new Set(SETS.columns.split(' '));
@@ -836,6 +841,29 @@ function hasIt(id: string, { there, alone, map, told }: Taken): boolean {
   }
 }
 
+/**
+ * The size or a margin of all pages, as the document is told of it: by its path in the design that they are based on, or,
+ * where none of them has it from there, in each that they have it from. Else it is as that of a page.
+ */
+function dialOfAll(setting: Setting, taken: Taken, about: About): Dial | null {
+  const { look = {}, named } = taken.told ?? {};
+  const names = namesOf(setting);
+  const paths = names.map((name) =>
+    Object.keys(look).filter((path) => /^pages\/[^/]+\/([^/]+)$/.exec(path)?.[1] === name),
+  );
+  if (!paths.every((some) => some.length)) return null;
+  const ofPage = Object.fromEntries(names.map((name, i) => [name, look[paths[i][0]]]));
+  const dial = dialFrom(setting, { ...taken, told: { look: ofPage, named } as AllTold }, about);
+  if (!dial) return null;
+  const each = (value: unknown) => dial.spread?.(value) ?? names.map(() => value);
+  return {
+    ...dial,
+    here: [],
+    paths: paths.flat(),
+    spread: (value) => paths.flatMap((some, i) => some.map(() => each(value)[i])),
+  };
+}
+
 /** A setting as a dial of what is taken; nothing where what is told of it has none such. */
 function dialFrom(setting: Setting, taken: Taken, about: About): Dial | null {
   const { id, names: _names, choices, bySize, none, zero, only, ofText, ...rest } = setting;
@@ -943,6 +971,12 @@ function groupTold(id: string, dials: readonly Dial[], taken: Taken): string {
   const list = (...parts: (string | false | undefined)[]) =>
     parts.filter((part) => part).join(', ') || t('adjust-none');
   const is = (of: string) => value(of) === true;
+  /** How large pages are: by the name of that size, or by their two sides. */
+  const pagesAre = (): string => {
+    const [paper, width, height] = ['paper', 'pageWidth', 'pageHeight'].map(value);
+    if (paper) return String(paper);
+    return typeof width === 'number' && typeof height === 'number' ? mmBoth(width, height) : '';
+  };
   switch (id) {
     case 'letters':
       // Of a formula there is its colour alone.
@@ -1021,9 +1055,9 @@ function groupTold(id: string, dials: readonly Dial[], taken: Taken): string {
       return comes === undefined ? '' : lengthTold(comes, 'mm');
     }
     case 'pages':
-      // Of an element the design that it begins with; of the whole, whether its pages stand by themselves.
+      // Of an element the design that it begins with; of the whole, how large its pages are, and whether they stand by themselves.
       if (!dial('single')) return told('usesPage');
-      return is('single') ? dial('single')!.name : '';
+      return [pagesAre(), is('single') && dial('single')!.name].filter(Boolean).join(', ');
     case 'fonts':
       return (value('fonts') as Record<string, string> | undefined)?.text ?? '';
     case 'place':
@@ -1049,7 +1083,8 @@ export function groupsOf(taken: Taken, about: About): Group[] {
     if (id === 'spaces') return lineSpaces(taken);
     if (id === 'space') return spaceBetween(taken);
     if (id === 'over') return lineOver(taken);
-    return dialFrom(SETTINGS[id], taken, about);
+    const ofAll = stepOf(taken.way) === 'document' && OF_ALL_PAGES.has(id);
+    return (ofAll ? dialOfAll : dialFrom)(SETTINGS[id], taken, about);
   };
   return GROUPS[kindOf(taken)].flatMap(([id, ...settings]) => {
     const dials = settings.flatMap((setting) =>

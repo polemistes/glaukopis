@@ -380,6 +380,8 @@ export interface Place {
   has?: boolean;
   /** It cannot be chosen: a page comes again only for a box with a text. */
   off?: boolean;
+  /** It is the document itself, of which what is said is said wherever its settings are. */
+  document?: boolean;
 }
 
 /** The margins of a page, as the dials they are. */
@@ -533,7 +535,7 @@ export function placesOf(taken: Taken, about: About): Place[] {
     ...{ at: 'everywhere', element: about.at },
     name: everyTold(about, fromStep(path.split('/')[1] ?? '')),
   });
-  if (step === 'document') return [everywhere('pages-whole-document')];
+  if (step === 'document') return [{ ...everywhere('pages-whole-document'), document: true }];
   // A kind is said for the whole document, of its style, and nowhere nearer.
   if (step === 'kind') return told?.path === undefined ? [] : [like(told.path)];
   if (step === 'box' && !there?.box) return [];
@@ -758,7 +760,7 @@ export function namesAt(dial: Dial, place: Place): readonly string[] {
       ? paths.map((path) => path.replace(/^styles\/[^/]+/, of!))
       : [];
   if (place.at === 'within') return dial.within ?? paths;
-  if (!paths.every((path) => path.startsWith('pages/'))) return paths;
+  if (place.document || !paths.every((path) => path.startsWith('pages/'))) return paths;
   // Of these pages alone it can always be said; of all, only where no nearer design says it.
   if (of) return paths.map((path) => path.replace(/^pages\/[^/]+\//, `pages/${asStep(of)}/`));
   return paths.every((path) => path.startsWith(OF_TEXT)) ? paths : [];
