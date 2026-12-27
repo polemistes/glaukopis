@@ -44,15 +44,34 @@ pub fn write_atomic_with_backup(path: &Path, bytes: &[u8]) -> Result<()> {
 
 /// Turns a title into something safe to use as a file name on every
 /// platform: cleaned as [`clean_file_name`] cleans it, and cut to 120
-/// characters, with the dots and spaces of the end of the cut taken off as
-/// well, which Windows would drop and so name the file otherwise than it is
-/// recorded. The page proposes names by the same rule
-/// (src/lib/util/file-name.ts).
+/// characters and to 240 bytes, with the dots and spaces of the end of the cut
+/// taken off as well, which Windows would drop and so name the file otherwise
+/// than it is recorded. The ending of a name that is cut stays. The page
+/// proposes names by the same rule (src/lib/util/file-name.ts).
 pub fn safe_file_name(name: &str, fallback: &str) -> String {
-    let cut: String = clean_file_name(name).chars().take(120).collect();
-    let cut = cut.trim_matches(|c: char| c == '.' || c == ' ');
+    let clean = clean_file_name(name);
+    let (stem, ending) = clean.rsplit_once('.').map_or((clean.as_str(), ""), |(stem, _)| {
+        let ending = &clean[stem.len()..];
+        let is_one = (2..=9).contains(&ending.len()) && ending[1..].bytes().all(|b| b.is_ascii_alphanumeric());
+        if is_one { (stem, ending) } else { (clean.as_str(), "") }
+    });
+    let mut cut = String::new();
+    for c in stem.chars().take(LONGEST - ending.len()) {
+        if cut.len() + c.len_utf8() + ending.len() > LONGEST_BYTES {
+            break;
+        }
+        cut.push(c);
+    }
+    let cut = format!("{}{ending}", cut.trim_end_matches(['.', ' ']));
+    let cut = cut.trim_matches(['.', ' ']);
     if cut.is_empty() { fallback.to_owned() } else { not_a_device(cut) }
 }
+
+/// How long the name of a file is at the most, in characters.
+const LONGEST: usize = 120;
+/// And in bytes: the file systems take 255, and a letter of Devanagari is
+/// three, so that a number and an ending have room after it.
+const LONGEST_BYTES: usize = 240;
 
 /// The stem of a name Windows keeps for a device, in any case and whatever
 /// follows it after a dot: "con.docx" and "Aux. notes.docx" are no files
@@ -138,5 +157,9 @@ mod tests {
         let long = format!("{} Vol. 2", "a".repeat(115));
         let cut = safe_file_name(&long, "x");
         assert_eq!(cut, format!("{} Vol", "a".repeat(115)));
+        // In bytes too, and never within a letter; the ending of what is cut stays.
+        assert_eq!(safe_file_name(&"क".repeat(200), "x"), "क".repeat(80));
+        assert_eq!(safe_file_name(&format!("{}.pdf", "क".repeat(200)), "x"), format!("{}.pdf", "क".repeat(78)));
+        assert_eq!(safe_file_name(&format!("{}.pdf", "a".repeat(200)), "x"), format!("{}.pdf", "a".repeat(116)));
     }
 }

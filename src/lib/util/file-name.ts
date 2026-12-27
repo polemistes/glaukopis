@@ -20,8 +20,21 @@ export function fileEnding(path: string): string {
   return dot > 0 ? name.slice(dot + 1).toLowerCase() : '';
 }
 
-/** The longest name proposed, in characters, as the core cuts it. */
+/** The longest name proposed, in characters and in bytes, as the core cuts it: an ending has room after it. */
 const LONGEST = 120;
+const LONGEST_BYTES = 240;
+
+/** As much of a name as such a one may be, never within a letter. */
+function cutToLength(name: string): string {
+  let bytes = 0;
+  const letters = Array.from(name).slice(0, LONGEST);
+  const end = letters.findIndex((c) => {
+    const code = c.codePointAt(0)!;
+    bytes += code < 0x80 ? 1 : code < 0x800 ? 2 : code < 0x10000 ? 3 : 4;
+    return bytes > LONGEST_BYTES;
+  });
+  return (end < 0 ? letters : letters.slice(0, end)).join('');
+}
 
 /**
  * The names Windows keeps for its devices, in any case and whatever follows
@@ -33,7 +46,8 @@ const DEVICE = /^(con|prn|aux|nul|com[1-9¹²³]|lpt[1-9¹²³])$/i;
 /**
  * A name with what no system takes in a file name (`/ \ : * ? " < > |`,
  * the null sign and the other control signs) made spaces, the spaces made
- * single, dots and spaces taken off its ends, cut to 120 characters, and a
+ * single, dots and spaces taken off its ends, cut to 120 characters and to 240
+ * bytes, and a
  * device name of Windows given an underscore after it. The fallback where
  * nothing is left.
  */
@@ -43,7 +57,7 @@ export function safeFileName(name: string, fallback: string): string {
       .replace(/[\\/:*?"<>|\p{Cc}]/gu, ' ')
       .replace(/\s+/g, ' ')
       .replace(/^[.\s]+|[.\s]+$/g, '');
-  const cut = clean(Array.from(clean(name)).slice(0, LONGEST).join(''));
+  const cut = clean(cutToLength(clean(name)));
   if (!cut) return fallback;
   const dot = cut.indexOf('.');
   const stem = (dot < 0 ? cut : cut.slice(0, dot)).trimEnd();

@@ -43,8 +43,13 @@ describe('a name a file may have on every system', () => {
 
   it('cuts a long name to 120 characters, counting a character beyond the basic plane as one', () => {
     expect(safeFileName('a'.repeat(200), 'x')).toBe('a'.repeat(120));
-    expect(Array.from(safeFileName('𝔄'.repeat(200), 'x'))).toHaveLength(120);
+    expect(Array.from(safeFileName('α'.repeat(200), 'x'))).toHaveLength(120);
     expect(safeFileName(`${'a'.repeat(118)} .b`, 'x')).toBe('a'.repeat(118));
+  });
+
+  it('cuts it to 240 bytes as well, since a file system takes 255 with the ending', () => {
+    expect(safeFileName('क'.repeat(200), 'x')).toBe('क'.repeat(80));
+    expect(safeFileName('𝔄'.repeat(200), 'x')).toBe('𝔄'.repeat(60));
   });
 });
 

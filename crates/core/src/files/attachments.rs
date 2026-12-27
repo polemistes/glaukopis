@@ -94,7 +94,10 @@ pub fn store_file(library_dir: &Path, source: &Path, name: &str) -> Result<Strin
     let target = target_dir.join(&name);
     // Copy to a temporary name first: a crash must not leave half a file under its final name.
     let tmp = target_dir.join(format!(".tmp-{}", uuid::Uuid::new_v4()));
-    fs::copy(source, &tmp).context(|| tr!("io-copying", path = source))?;
+    if let Err(e) = fs::copy(source, &tmp) {
+        let _ = fs::remove_file(&tmp);
+        return Err(e).context(|| tr!("io-copying", path = source));
+    }
     // On disk before the rename, or a crash may leave an empty file under
     // the final name, which the next attach of the same content would find.
     // Opened for writing: Windows flushes only a file it may write.
@@ -102,7 +105,10 @@ pub fn store_file(library_dir: &Path, source: &Path, name: &str) -> Result<Strin
         let _ = fs::remove_file(&tmp);
         return Err(Error::io(tr!("io-flushing", path = &target), e));
     }
-    fs::rename(&tmp, &target).context(|| tr!("io-storing", path = &target))?;
+    if let Err(e) = fs::rename(&tmp, &target) {
+        let _ = fs::remove_file(&tmp);
+        return Err(e).context(|| tr!("io-storing", path = &target));
+    }
     told_if_stays(library_dir, &name, meta.len());
     Ok(format!("{dir}/{name}"))
 }
@@ -229,6 +235,21 @@ mod tests {
         // And nothing once they go nowhere any more.
         goes_elsewhere(&lib, None);
         assert!(!told_if_stays(&lib, "large-scan.pdf", 700));
+    }
+
+    /// A letter of Devanagari is three bytes, and a file system takes 255 of them.
+    #[test]
+    fn a_name_is_no_longer_than_a_file_system_takes() {
+        let tmp = tempfile::tempdir().unwrap();
+        let lib = tmp.path().join("library");
+        let pdf = tmp.path().join("scan.pdf");
+        fs::write(&pdf, b"%PDF-1.4 one").unwrap();
+        let name = |stored: &str| stored.rsplit('/').next().unwrap().to_owned();
+        let long = format!("{} 1979 - {}", "क".repeat(10), "क".repeat(80));
+        let stored = name(&store_file(&lib, &pdf, &long).unwrap());
+        assert!(stored.len() <= 255 && stored.ends_with("क.pdf"), "{stored}");
+        let stored = name(&store_bytes(&lib, b"a picture", &format!("{}.png", "क".repeat(100))).unwrap());
+        assert!(stored.len() <= 255 && stored.ends_with("क.png"), "{stored}");
     }
 
     #[test]
