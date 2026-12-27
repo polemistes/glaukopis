@@ -64,7 +64,7 @@ fn not_found() -> glaukopis_core::Error {
     glaukopis_core::Error::not_found(tr!("core-library-the-file-of-library"))
 }
 
-/// The file a figure shows of an image the notebook holds; none where it
+/// The file a figure shows of an image that was taken in; none where it
 /// cannot be told, which is said in the log and does not stop the rest. A
 /// copy made to be shown is kept as `keep` says, the writer's setting for
 /// what Glaukopis makes of an image; the file that came is kept as it came.
@@ -112,9 +112,9 @@ fn loaded_bytes(notebook: &notebook::Notebook) -> CommandResult<Response> {
     Ok(Response::new(out))
 }
 
-/// Takes files of this computer into the notebook, and every file in the
+/// Takes in files of this computer, and every file in the
 /// folders among them: each is copied into the store with the library
-/// free, and entered after as a file the notebook holds, with what it says
+/// free, and entered after, with what it says
 /// of itself, read from the file where it lies (which copying does not
 /// change). A file the store has already is that file. Run on the threads
 /// for blocking work: many files take long.
@@ -195,10 +195,9 @@ pub async fn notebook_pdf_pages(
     .await
 }
 
-/// Copies the pictures of the pages into the store and enters them as files
-/// the notebook holds, each with what it says of itself read from where it
-/// lies, and what a figure shows of it. A page taken in is the notebook's:
-/// where the pictures lie is not the store.
+/// Copies the pictures of the pages into the store and enters them, each
+/// with what it says of itself read from where it lies, which is not the
+/// store, and what a figure shows of it.
 fn take_pages(state: &AppState, made: &pages::Made) -> glaukopis_core::Result<PdfPages> {
     let dir = state.library().dir().to_owned();
     let keep = state.snippet_images();

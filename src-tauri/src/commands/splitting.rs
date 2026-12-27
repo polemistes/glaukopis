@@ -3,7 +3,7 @@
 //! and where its fold is, each of many images split in two and straightened,
 //! and many images given one edit, in a process of the core's own, one after
 //! another, told by `ocr-progress` with a ticket and stopped by `ocr_stop`.
-//! What is made is taken into the notebook as files it holds, each made from
+//! What is made is taken into the library, each file made from
 //! the image it is made of. Mirrors `src/lib/api/splitting.ts`.
 
 use std::path::PathBuf;
@@ -97,10 +97,10 @@ pub struct ImageToSplit {
 pub struct ImageSplit {
     /// The image, by its hash.
     pub hash: String,
-    /// Its two halves, in the order they are to be read, as files the
-    /// notebook holds; none where it could not be split, or was not to be.
+    /// Its two halves, in the order they are to be read, as files of the
+    /// library; none where it could not be split, or was not to be.
     pub halves: Option<[FileView; 2]>,
-    /// Where it was not split but straightened: the image straightened, as a file the notebook holds.
+    /// Where it was not split but straightened: the image straightened, as a file of the library.
     pub straightened: Option<FileView>,
 }
 
@@ -109,7 +109,7 @@ pub struct ImageSplit {
 /// the left page first or the right, a strip of `cut` of the width taken from
 /// each side of the line. An image given no line is not split, and is made
 /// again straightened where it has an angle. What is made is taken into the
-/// notebook as files it holds, each made from its image. Nothing is kept
+/// library, each file made from its image. Nothing is kept
 /// where the work is stopped. Run on the threads for blocking work.
 #[tauri::command]
 pub async fn notebook_split_images(
@@ -174,7 +174,7 @@ pub async fn notebook_split_images(
 pub struct ImageEdited {
     /// The image, by its hash.
     pub hash: String,
-    /// The image edited, as a file the notebook holds; none where it could not be edited (a
+    /// The image edited, as a file of the library; none where it could not be edited (a
     /// drawing, one that cannot be read, one that is too large) and is left as it is.
     pub file: Option<FileView>,
 }
@@ -182,8 +182,8 @@ pub struct ImageEdited {
 /// Gives each of the images, by their hashes, the same edit, one after
 /// another, in a process of its own (the plan of the pages of a scan, stage
 /// 8): the turns and flips, the slight turn, the crop in each image's own
-/// frame and the colours; no split. What is made is taken into the notebook
-/// as files it holds, each made from its image. Nothing is kept where the
+/// frame and the colours; no split. What is made is taken into the library,
+/// each file made from its image. Nothing is kept where the
 /// work is stopped. Run on the threads for blocking work.
 #[tauri::command]
 pub async fn notebook_edit_images(
@@ -224,8 +224,8 @@ fn not_found() -> glaukopis_core::Error {
     glaukopis_core::Error::not_found(tr!("core-library-the-file-of-library"))
 }
 
-/// Copies what was made into the store and enters it as files the notebook
-/// holds, each made from the image it was made of, the record written once.
+/// Copies what was made into the store and enters it as files of the
+/// library, each made from the image it was made of, the record written once.
 /// A file is named after its image with the word given for it, which for a
 /// half is the side it lay on. Gives for each image its files, in order, or
 /// none where nothing was made of it.

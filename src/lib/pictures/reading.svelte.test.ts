@@ -8,9 +8,7 @@ const DRAWING = 'c'.repeat(64);
 
 const api = vi.hoisted(() => ({
   ocrPicture: vi.fn(),
-  ocrTry: vi.fn(),
   ocrStop: vi.fn(() => Promise.resolve()),
-  notebookFile: vi.fn(),
   tools: { tesseract: '5.5.0', ocrLanguages: ['eng', 'nor'] } as {
     tesseract: string | null;
     ocrLanguages: string[];
@@ -19,12 +17,7 @@ const api = vi.hoisted(() => ({
 vi.mock('$lib/api/ocr', async (original) => ({
   ...(await original<typeof import('$lib/api/ocr')>()),
   ocrPicture: api.ocrPicture,
-  ocrTry: api.ocrTry,
   ocrStop: api.ocrStop,
-}));
-vi.mock('$lib/api/notebook', async (original) => ({
-  ...(await original<typeof import('$lib/api/notebook')>()),
-  notebookFile: api.notebookFile,
 }));
 vi.mock('$lib/ocr/reader.svelte', () => ({
   reader: {
@@ -34,7 +27,7 @@ vi.mock('$lib/ocr/reader.svelte', () => ({
 }));
 vi.mock('$lib/ui/toast.svelte', () => ({ notifyError: vi.fn(), notifyOk: vi.fn() }));
 
-const { imageReading, textOfTried } = await import('./reading.svelte');
+const { imageReading } = await import('./reading.svelte');
 const { heldPicturesIn } = await import('./elements');
 const { treeKeptNowhere } = await import('$lib/notebook/tree/snippets.svelte');
 const { notifyError, notifyOk } = await import('$lib/ui/toast.svelte');
@@ -143,30 +136,6 @@ describe('reading the text of images', () => {
     expect(imageReading.busy).toBe(false);
   });
 
-  it('reads an image the library does not list by its place in the store', async () => {
-    const { nb, one } = withImages();
-    api.ocrPicture.mockRejectedValue(backendError('not-found'));
-    api.notebookFile.mockResolvedValue({ hash: HASH, path: `files/${HASH}.png` });
-    api.ocrTry.mockResolvedValue({
-      paragraphs: [
-        [
-          { text: 'To', line: true },
-          { text: 'the', line: false },
-          { text: 'Pnyx', line: true },
-        ],
-      ],
-    });
-    expect(await imageReading.read(nb.project, heldPicturesIn(nb.project, [one]))).toBe(1);
-    expect(api.ocrTry).toHaveBeenCalledWith(
-      `files/${HASH}.png`,
-      true,
-      1,
-      expect.objectContaining({ languages: ['eng'] }),
-      expect.any(String),
-    );
-    expect(nb.files.get(HASH)!.text).toBe('To the\nPnyx');
-  });
-
   it('says that Tesseract is not installed, and reads nothing', async () => {
     const { nb, one } = withImages();
     api.tools = { tesseract: null, ocrLanguages: [] };
@@ -220,22 +189,5 @@ describe('reading the text of images', () => {
   it('reads nothing by itself', () => {
     withImages();
     expect(api.ocrPicture).not.toHaveBeenCalled();
-    expect(api.ocrTry).not.toHaveBeenCalled();
-  });
-});
-
-describe('the words of a picture tried', () => {
-  it('are its lines as Tesseract found them', () => {
-    expect(
-      textOfTried({
-        paragraphs: [
-          [
-            { text: 'One', line: true },
-            { text: 'two', line: false },
-          ],
-          [{ text: 'Three', line: true }],
-        ],
-      } as never),
-    ).toBe('One two\nThree');
   });
 });

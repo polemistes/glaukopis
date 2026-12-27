@@ -367,9 +367,7 @@ pub async fn file_find_reference(
 }
 
 /// The files of these hashes, with what is needed of the library to compare
-/// them with it, copied so that it is let go at once. One Snippets holds
-/// alone is among them: the list shows it, and given a
-/// reference it is the library's own.
+/// them with it, copied so that it is let go at once.
 fn wanted_of(state: &AppState, hashes: &[String]) -> CommandResult<(Vec<Entry>, Index, Vec<Wanted>)> {
     let mut library = state.library();
     library.refresh()?;

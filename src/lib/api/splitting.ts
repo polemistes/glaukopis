@@ -40,9 +40,9 @@ export interface ImageToSplit {
 export interface ImageSplit {
   /** The image, by its hash. */
   hash: string;
-  /** Its two halves, in the order they are to be read, as files the notebook holds; none where it could not be split, or was not to be. */
+  /** Its two halves, in the order they are to be read, as files of the library; none where it could not be split, or was not to be. */
   halves: [FileView, FileView] | null;
-  /** Where it had no line: the image straightened, as a file the notebook holds; none where it could not be. */
+  /** Where it had no line: the image straightened, as a file of the library; none where it could not be. */
   straightened: FileView | null;
 }
 
@@ -50,7 +50,7 @@ export interface ImageSplit {
 export interface ImageEdited {
   /** The image, by its hash. */
   hash: string;
-  /** The image edited, as a file the notebook holds; none where it could not be edited and is left as it is. */
+  /** The image edited, as a file of the library; none where it could not be edited and is left as it is. */
   file: FileView | null;
 }
 

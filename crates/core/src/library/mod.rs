@@ -1553,8 +1553,7 @@ impl Library {
         Some(self.view_of(record))
     }
 
-    /// Every file of the store, in the order of the record: those Snippets
-    /// holds alone too, which the list shows at the top.
+    /// Every file of the library, in the order of the record.
     pub fn file_views(&self) -> Vec<FileView> {
         let mut by_hash: HashMap<&str, Vec<Summary>> = HashMap::new();
         for e in &self.entries {

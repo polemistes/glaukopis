@@ -6,21 +6,14 @@
  * as the window of the reading chooses them; one image after another, said
  * in a line at the foot of the window that can stop it; what was read kept
  * with what the project knows of the file (`project/model/files.ts`), in the
- * place of what was read before, and found in Snippets by the field that
- * finds. Where Tesseract is not
+ * place of what was read before. Where Tesseract is not
  * installed, or has no language, it is said as the reading of text says
  * it, and nothing is read.
- *
- * A picture lies in the library's store, but the library may not list it
- * (Snippets holds files of its own): one the library lists is read by its
- * hash, as the window of the reading reads a picture; one Snippets holds
- * alone by its place in the store.
  */
 
 import { isBackendError } from '$lib/api/backend';
 import type { Imported } from '$lib/api/imported';
-import { notebookFile } from '$lib/api/notebook';
-import { ocrPicture, ocrStop, ocrTry, type Asked, type Tried } from '$lib/api/ocr';
+import { ocrPicture, ocrStop, type Asked } from '$lib/api/ocr';
 import { languages, newTextLanguage, t } from '$lib/i18n';
 import { howFromSettings } from '$lib/ocr/how';
 import { reader } from '$lib/ocr/reader.svelte';
@@ -35,26 +28,6 @@ export function textOfImported(read: Imported): string {
   return read.sections
     .flatMap((s) => s.blocks)
     .map((b) => (b.kind === 'paragraph' ? inlineText(b.content).trim() : ''))
-    .filter(Boolean)
-    .join('\n');
-}
-
-/** The words of a picture tried as one page, as plain text: its lines as Tesseract found them. */
-export function textOfTried(tried: Tried): string {
-  const lines: string[] = [];
-  for (const paragraph of tried.paragraphs) {
-    let line = '';
-    for (const word of paragraph) {
-      if (word.line && line) {
-        lines.push(line);
-        line = '';
-      }
-      line = line ? `${line} ${word.text}` : word.text;
-    }
-    if (line) lines.push(line);
-  }
-  return lines
-    .map((l) => l.trim())
     .filter(Boolean)
     .join('\n');
 }
@@ -122,7 +95,7 @@ class ImageReading {
         const ticket = newId();
         this.#ticket = ticket;
         try {
-          const text = await readImage(image.hash, asked, ticket);
+          const text = textOfImported(await ocrPicture(image.hash, asked, ticket));
           if (this.#stopped || project.closed) break;
           project.setFileText(image.hash, text, image);
           read++;
@@ -142,17 +115,6 @@ class ImageReading {
     if (read && !this.#stopped && !quiet) notifyOk(t('notebook-read-done', { count: read }));
     return read;
   }
-}
-
-/** Reads one image of the store: by its hash where the library lists it, else by its place in the store. */
-async function readImage(hash: string, asked: Asked, ticket: string): Promise<string> {
-  try {
-    return textOfImported(await ocrPicture(hash, asked, ticket));
-  } catch (error) {
-    if (!(isBackendError(error) && error.kind === 'not-found')) throw error;
-  }
-  const file = await notebookFile(hash);
-  return textOfTried(await ocrTry(file.path, true, 1, asked, ticket));
 }
 
 export const imageReading = new ImageReading();
