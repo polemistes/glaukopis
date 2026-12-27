@@ -1,0 +1,23 @@
+[
+  {"of": "a list within the list, after which the one goes on",
+    "text": [["numbered", 0], ["numbered", 1], ["numbered", 0]], "numbers": ["1", "a", "2"]},
+  {"of": "a list with dots within the list",
+    "text": [["numbered", 0], ["item", 1], ["numbered", 0]], "numbers": ["1", null, "2"]},
+  {"of": "a list with dots after the list",
+    "text": [["numbered", 0], ["item", 0], ["numbered", 0]], "numbers": ["1", null, "1"]},
+  {"of": "a paragraph between two lists",
+    "text": [["numbered", 0], ["numbered", 1], ["text", 0], ["numbered", 1], ["numbered", 0]],
+    "numbers": ["1", "a", null, "a", "1"]},
+  {"of": "a draft note, which is nowhere",
+    "text": [["numbered", 0], ["draft", 0], ["numbered", 0]], "numbers": ["1", null, "2"]},
+  {"of": "a number given by hand",
+    "text": [["numbered", 0, {"given": "7"}], ["numbered", 0], ["numbered", 1], ["numbered", 1], ["numbered", 2], ["numbered", 1], ["numbered", 0]],
+    "numbers": ["7", "8", "a", "b", "i", "c", "9"]},
+  {"of": "a list that begins by itself",
+    "text": [["numbered", 0], ["numbered", 0, {"isNew": true}], ["numbered", 1], ["numbered", 1, {"isNew": true}], ["numbered", 0]],
+    "numbers": ["1", "1", "a", "a", "2"]},
+  {"of": "a numbered list within one with dots, which is the first with numbers",
+    "text": [["item", 0], ["numbered", 1], ["numbered", 1], ["numbered", 2]], "numbers": [null, "1", "2", "a"]},
+  {"of": "a point that is set in twice at once",
+    "text": [["numbered", 0], ["numbered", 2], ["numbered", 1], ["numbered", 0]], "numbers": ["1", "i", "a", "2"]}
+]

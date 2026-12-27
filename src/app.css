@@ -574,8 +574,9 @@ body.dragging * {
   display: none;
 }
 /* Lists: items with a bullet or a number before them, or a box to tick, a
-   deeper indent a list within the list. The count of numbered items begins
-   again where they begin. */
+   deeper indent a list within the list. The number of a point is said on it,
+   by the editor (lib/editor/point-numbers.ts) or where the text is drawn
+   without one (figures/html.ts), as the document counts it. */
 .prose p[data-kind='item'],
 .prose p[data-kind='numbered'],
 .prose p[data-kind='todo'] {
@@ -622,23 +623,9 @@ body.dragging * {
 .prose:not(.static) p[data-kind='todo']::before {
   cursor: pointer;
 }
-.prose p[data-kind='numbered'] {
-  counter-increment: item;
-}
-.prose p[data-kind='numbered']:first-child,
-.prose p[data-kind='numbered'][data-new],
-.prose :not(p[data-kind='numbered']) + p[data-kind='numbered'] {
-  counter-reset: item;
-  counter-increment: item;
-}
-.prose p[data-kind='numbered']::before {
-  content: counter(item) '.';
+.prose p[data-kind='numbered'][data-number]::before {
+  content: attr(data-number) '.';
   font-variant-numeric: tabular-nums;
-}
-/* A point given its number by hand, as `7. ` typed at its start gives it,
-   counts on from it, as the document does (lib/editor/given-numbers.ts). */
-.prose p[data-kind='numbered'][data-given] {
-  counter-set: item var(--given);
 }
 /* Drawn without an editor, the points stand in lists of HTML, for other
    programs (figures/html.ts), each with its number written: the
@@ -654,9 +641,6 @@ body.dragging * {
 .prose.static :is(ol, ul, li) + :is(p, ol, ul, li),
 .prose.static p + :is(ol, ul) {
   margin-top: 0.62em;
-}
-.prose li > p[data-kind='numbered'][data-number]::before {
-  content: attr(data-number) '.';
 }
 .prose a {
   color: var(--accent-strong);

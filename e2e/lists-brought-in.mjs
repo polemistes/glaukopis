@@ -96,8 +96,8 @@ try {
   const paragraphs = () =>
     app.exec(
       `return Array.from(document.querySelectorAll('.text-view .section .body .prose p')).map((p) => {
-         // The number the style sheet puts before a point: written, or counted on from one given.
-         return [p.dataset.kind ?? 'text', p.dataset.indent ?? '0', p.textContent.trim(), p.dataset.number ?? p.dataset.given ?? ''];
+         // The number that the style sheet puts before a point.
+         return [p.dataset.kind ?? 'text', p.dataset.indent ?? '0', p.textContent.trim(), p.dataset.number ?? ''];
        })`,
     );
   const RULES = [
@@ -132,9 +132,9 @@ try {
     await sleep(400);
     const written = await paragraphs();
     check(
-      `${how}: where it is written, the second and the third point count on from their numbers`,
+      `${how}: where it is written, the points have the same numbers`,
       JSON.stringify(written.map((r) => (r[0] === 'numbered' ? r[3] : '-'))) ===
-        JSON.stringify(['', '-', '-', '2', '-', '3']),
+        JSON.stringify(['1', '-', '-', '2', '-', '3']),
       JSON.stringify(written),
     );
     await app.screenshot(`lists-brought-in-${file.replace('.odt', '')}-written`);

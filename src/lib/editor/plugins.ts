@@ -1,6 +1,6 @@
 /** The behaviour of an editor: keys, rules for what is typed, the placeholder. */
 
-import { givenNumbers } from './given-numbers';
+import { pointNumbers } from './point-numbers';
 import {
   baseKeymap,
   chainCommands,
@@ -522,8 +522,8 @@ export function bodyPlugins(schema: Schema, hooks: EditorHooks): Plugin[] {
     continuesPlugin(own),
     // The numbers of the lines of a numbered stretch: see `numbers.ts`.
     stretchNumbersPlugin(own, () => hooks.numbers?.() ?? LAYOUT_NUMBERS),
-    // The number given a point of a numbered list by hand: see `given-numbers.ts`.
-    givenNumbers(),
+    // The numbers of the points of numbered lists: see `point-numbers.ts`.
+    pointNumbers(own),
     // A press on the box of a point to tick: see `ticking.ts`.
     ticking(own),
     // The bracket of every run, with its name: see `brackets.ts`.

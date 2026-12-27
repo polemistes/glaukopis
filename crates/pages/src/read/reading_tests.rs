@@ -843,6 +843,34 @@ fn a_list_with_numbers_in_one_with_dots_begins_as_the_first_of_its_kind() {
     assert_eq!(printed(&read_plain(&doc))[1..], all);
 }
 
+/// The window counts them by the same where one writes (`src/lib/project/model/points.ts`).
+#[test]
+fn the_points_of_lists_have_the_numbers_that_the_window_shows() {
+    #[derive(serde::Deserialize)]
+    struct Said {
+        of: String,
+        text: Vec<Value>,
+        numbers: Vec<Option<String>>,
+    }
+    let said = include_str!("../../../../tests/points-of-lists.json");
+    for Said { of: what, text: points, numbers } in serde_json::from_str::<Vec<Said>>(said).unwrap() {
+        let blocks = points.iter().enumerate().map(|(n, point)| {
+            let mut content = vec![text(&format!("at {n}"))];
+            if let Some(given) = point[2]["given"].as_str() {
+                content.insert(0, mark().number(given.to_owned().leak()).done());
+            }
+            let block = kind(point[0].as_str().unwrap(), content).indented(point[1].as_u64().unwrap() as u32);
+            if point[2]["isNew"] == true { block.begins_run() } else { block }
+        });
+        let printed = printed(&read_plain(&of(blocks.collect())));
+        for (n, number) in numbers.iter().enumerate() {
+            let line = printed.iter().find(|line| line.ends_with(&format!("at {n}")));
+            let of = |number: &String| line.is_some_and(|line| *line == format!("[{number}.] at {n}"));
+            assert!(number.as_ref().is_none_or(of), "{what}: {number:?} is not that of {line:?}");
+        }
+    }
+}
+
 #[test]
 fn lists_count_by_their_depths() {
     let doc = of(vec![

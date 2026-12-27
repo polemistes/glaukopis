@@ -1078,7 +1078,8 @@ kind, by its group:
 Typing `> `, `- ` or `1. ` at the start of a paragraph of text makes it a
 quotation, a point or a numbered point, as Markdown has it; `7. ` begins a
 numbered list at 7, and the points after it count on from it: so a list
-goes on after paragraphs of text between its points.
+goes on after paragraphs of text between its points. A numbered list within
+another has letters, *a.*, and the one that it stands in goes on after it.
 
 **To do** is a point with a box before it. A press on the box ticks it,
 and a second press unticks it; **Ctrl+Enter** does the same for the

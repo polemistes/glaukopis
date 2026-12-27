@@ -458,6 +458,7 @@
       "outline.ts",
       "parts.ts",
       "picture-width.ts",
+      "points.ts",
       "project.svelte.ts",
       "rewrite-refs.ts",
       "said-words.ts",

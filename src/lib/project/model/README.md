@@ -15,7 +15,7 @@ reads it.
 | `document.ts`, `composition.ts`, `parts.ts` | An element as a document for the core, what it requires, and the parts there are |
 | `captions.ts` | Which paragraphs are the captions of what: those based on *Caption* right after an image or an equation, and those based on *Table caption* right before a table |
 | `outline.ts` | As much of a text as its numbers go by, for asking the core for them |
-| `labels.ts`, `note-numbers.ts`, `kinds.ts`, `names.ts`, `picture-width.ts` | How what stands in a text is named, numbered and coloured |
+| `labels.ts`, `note-numbers.ts`, `points.ts`, `kinds.ts`, `names.ts`, `picture-width.ts` | How what stands in a text is named, numbered and coloured |
 | `time.ts`, `solve.ts`, `said-words.ts` | When an element is |
 | `spots.ts`, `things-said.ts` | A place in a text as the pages know it, and what was said there |
 | `renewed.ts` | The places that comments and adjustments are kept at, where an undo or the editor has written their text anew |

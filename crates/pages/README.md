@@ -631,6 +631,7 @@ some 25 without. All of them are run without it, since they run twice as fast th
 | `book_tests.rs` | That pages which follow a change are the same as pages made from the start, and that two pages that look otherwise never have one stamp, through hundreds of changes by a throw of dice. **What is added to a document or a design is to be among what is changed there** |
 | `whole_tests.rs`, `types_*_tests.rs` | Whole documents, and each document type that comes with Glaukopis: nothing is lost, and the maps are right |
 | `choices_tests.rs` | Every type with every option of its choices that says something of boxes, on a small document: what they show is brought by the type, is printed, and stands over nothing else |
+| `read/counting.rs`, `read/reading_tests.rs`, with the lists in `tests/` of the repository | That a word after an `@`, a number as a letter and the numbers of points are what the window shows where one writes. The window's tests read the same lists: `named-words.json`, `number-forms.json`, `points-of-lists.json` |
 | `tell/pdf/tests.rs` | That the PDF is drawn as Typst's own step draws the same |
 | `tell/pdf/standard_tests.rs`, `tell/pdf/inks_tests.rs` | What is asked of a file for a press or an archive |
 | `memory_tests.rs` | Memory and time for a long book; run alone, as it says |

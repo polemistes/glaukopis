@@ -17,6 +17,7 @@ import { languageName } from '$lib/i18n';
 import { colourOf } from '$lib/util/colours';
 import { groupingOf, type BasedKind } from '$lib/project/model/families';
 import { linesOf, stretches, stretchNumbers, type Shown } from '$lib/project/model/lines';
+import { PointsCounted } from '$lib/project/model/points';
 import type {
   Block,
   Inline,
@@ -260,7 +261,7 @@ function paragraphHtml(
   notes: Notes,
   said: LinesSaid,
   /** Of a point of a numbered list, its number, which the style sheet puts before it. */
-  number?: number,
+  number: string | null = null,
 ): string {
   const all = linesOf(p.content);
   const lines = all
@@ -273,7 +274,7 @@ function paragraphHtml(
     )
     .join(BREAK);
   const words = all.some((line) => !!line.mark?.margin?.trim());
-  const numbered = number === undefined ? '' : ` data-number="${number}"`;
+  const numbered = number === null ? '' : ` data-number="${number}"`;
   return `<p${paragraphAttrs(p)}${sidesAttrs(p, !!shown, words, said)}${numbered}>${lines}</p>`;
 }
 
@@ -293,6 +294,16 @@ function numbersOf(
   return out;
 }
 
+/** The number of each point of a numbered list among the blocks of a text, by its place; nothing of what is none. */
+function pointNumbers(list: Block[], own: readonly BasedKind[]): (string | null)[] {
+  const counted = new PointsCounted(own);
+  return list.map((b) => {
+    if (b.kind !== 'paragraph') return counted.other();
+    const given = linesOf(b.content)[0]?.mark?.number ?? '';
+    return counted.next({ kind: b.name, indent: b.indent, isNew: !!b.new, given });
+  });
+}
+
 /** Whether a paragraph is an item of a list, by its kind. */
 const listed = (b: Block | undefined, own: readonly BasedKind[]): b is ParagraphBlock =>
   b?.kind === 'paragraph' && groupingOf(b.name, own) === 'list';
@@ -304,7 +315,7 @@ const listed = (b: Block | undefined, own: readonly BasedKind[]): b is Paragraph
  * depth is a list of its own. An item given a number keeps it.
  */
 function listHtml(
-  items: { item: ParagraphBlock; shown: (Shown | null)[] | undefined }[],
+  items: { item: ParagraphBlock; shown: (Shown | null)[] | undefined; number: string | null }[],
   notes: Notes,
   said: LinesSaid,
 ): string {
@@ -314,16 +325,12 @@ function listHtml(
     while (at < items.length && items[at].item.indent >= depth) {
       const tag = items[at].item.name === 'numbered' ? 'ol' : 'ul';
       out += `<${tag}>`;
-      // The count of the points, from one or from the number given a point by hand.
-      let count = 0;
       while (at < items.length && items[at].item.indent >= depth) {
-        const { item, shown } = items[at];
+        const { item, shown, number } = items[at];
         if ((item.name === 'numbered' ? 'ol' : 'ul') !== tag && item.indent === depth) break;
         at++;
         const given = linesOf(item.content)[0]?.mark?.number ?? '';
         const value = /^\d+$/.test(given) ? ` value="${given}"` : '';
-        count = value ? Number(given) : count + 1;
-        const number = tag === 'ol' && item.name === 'numbered' ? count : undefined;
         out += `<li${value}>${paragraphHtml(item, shown, notes, said, number)}`;
         // What is deeper stands within this item.
         if (at < items.length && items[at].item.indent > depth) out += level(depth + 1);
@@ -338,6 +345,7 @@ function listHtml(
 
 function blocks(list: Block[], notes: Notes, own: readonly BasedKind[], said: LinesSaid): string {
   const numbers = numbersOf(list, own, said.every);
+  const points = pointNumbers(list, own);
   let out = '';
   for (let at = 0; at < list.length; at++) {
     const b = list[at];
@@ -345,10 +353,11 @@ function blocks(list: Block[], notes: Notes, own: readonly BasedKind[], said: Li
       case 'paragraph': {
         if (listed(b, own)) {
           // The items that stand together, until one begins a new run.
-          const items = [{ item: b, shown: numbers.get(at) }];
+          const items = [{ item: b, shown: numbers.get(at), number: points[at] }];
           while (listed(list[at + 1], own) && !(list[at + 1] as ParagraphBlock).new) {
             at++;
-            items.push({ item: list[at] as ParagraphBlock, shown: numbers.get(at) });
+            const item = list[at] as ParagraphBlock;
+            items.push({ item, shown: numbers.get(at), number: points[at] });
           }
           out += listHtml(items, notes, said);
           break;
