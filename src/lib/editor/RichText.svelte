@@ -255,9 +255,12 @@
     return { paragraphKinds: holder.passageKinds, references };
   };
 
-  /** Text pasted as text; the works it cites that the project keeps no copy of are kept. */
-  function pastedText(text: string, $context: ResolvedPos): Slice {
-    const slice = pastedTextSlice(text, $context, bodySchema, orgOptions);
+  /** Text pasted as text. */
+  const pastedText = (text: string, $context: ResolvedPos): Slice =>
+    pastedTextSlice(text, $context, bodySchema, orgOptions);
+
+  /** What is pasted or dropped, as it is: the works it cites that the project keeps no copy of are kept. */
+  function keepsCited(slice: Slice): Slice {
     const cited = new Set<string>();
     slice.content.descendants((node) => {
       if (node.type.name !== 'citation') return;
@@ -281,7 +284,7 @@
     const at = v.state.selection.$from;
     if (!empty || at.depth !== 1 || !at.parent.isTextblock || at.parent.content.size) return false;
     event.preventDefault();
-    put(v, pastedText(text, at), cameOf(event));
+    put(v, keepsCited(pastedText(text, at)), cameOf(event));
     return true;
   }
 
@@ -563,6 +566,7 @@
       action: (action: KeyAction, v: EditorView) => untrack(() => onaction?.(action, v) ?? false),
       // Not where the holder's texts cite nothing: `@` is then a sign as any other.
       cite: kind === 'body' && holder.cites !== false ? cite : undefined,
+      keepsCited,
       // Not where the holder keeps pictures apart from its texts.
       picture: kind === 'body' && !holder.pictureElsewhere ? picture : undefined,
       tablesAndFormulas: kind === 'body' && holder.tablesAndFormulas !== false,
@@ -666,6 +670,7 @@
         },
         // Text pasted as text is read as Org where it is, and keeps every line break where it is not (see `clipboard.ts`).
         clipboardTextParser: kind === 'body' ? pastedText : undefined,
+        transformPasted: keepsCited,
         // What is copied as text is as it is seen; as HTML, it has lists as lists and says all that Glaukopis reads back.
         clipboardTextSerializer: (slice, v) =>
           seenText(slice, {

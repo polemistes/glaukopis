@@ -1,0 +1,89 @@
+import type { EditorView } from 'prosemirror-view';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+// An editor is mounted, so with the browser's Svelte: the tests otherwise run with the server's.
+vi.mock(
+  'svelte',
+  // @ts-expect-error: the browser's Svelte, as a file, has no types of its own.
+  () => import('../../../node_modules/svelte/src/index-client.js'),
+);
+vi.mock(
+  'svelte/reactivity',
+  // @ts-expect-error: the same.
+  () => import('../../../node_modules/svelte/src/reactivity/index-client.js'),
+);
+
+const { flushSync, mount, unmount } = await import('svelte');
+const { Project } = await import('$lib/project/model/project.svelte');
+const { PROJECT } = await import('$lib/project/model/types');
+const { NodeSelection } = await import('prosemirror-state');
+const { holderOf } = await import('./project-holder');
+const { default: RichText } = await import('./RichText.svelte');
+
+/** A citation in the HTML that Glaukopis copies. */
+const cited = (id: string) =>
+  `<span class="citation" data-citation='[{"id":"${id}"}]' data-mode="normal">Nagy 1979</span>`;
+
+/** Pastes HTML into an editor, as a web view does. */
+function paste(view: EditorView, html: string) {
+  const event = new Event('paste', { bubbles: true, cancelable: true });
+  const data = {
+    files: [],
+    types: ['text/html'],
+    getData: (as: string) => (as === 'text/html' ? html : ''),
+  };
+  Object.defineProperty(event, 'clipboardData', { value: data });
+  view.dom.dispatchEvent(event);
+}
+
+describe('what is pasted into a text', () => {
+  let shown: ReturnType<typeof mount> | undefined;
+  afterEach(() => {
+    if (shown) unmount(shown);
+    shown = undefined;
+    document.body.innerHTML = '';
+  });
+
+  function editor(refs: string[] = []) {
+    const project = new Project(null);
+    project.begin('Wrath');
+    for (const id of refs) project.putReference({ id, modified: '2026-01-01T00:00:00Z' } as never);
+    const oncite = vi.fn();
+    const text = mount(RichText, {
+      target: document.body,
+      props: {
+        holder: holderOf(project),
+        fragment: project.fragment(PROJECT, 'body')!,
+        kind: 'body' as const,
+        element: PROJECT,
+        oncite,
+      },
+    });
+    shown = text;
+    flushSync();
+    return { view: text.getView()!, oncite };
+  }
+
+  it('has the document keep the works that are cited in it, and that it keeps no copy of', async () => {
+    const { view, oncite } = editor(['r2']);
+    paste(view, `<p data-pm-slice="1 1 []">See ${cited('r1')} and ${cited('r2')}.</p>`);
+    await Promise.resolve();
+    expect(view.dom.querySelectorAll('.citation')).toHaveLength(2);
+    expect(oncite.mock.calls).toEqual([['r1']]);
+  });
+
+  it('has it keep those of what is pasted into a note as well', async () => {
+    const { view, oncite } = editor();
+    const { footnote } = view.state.schema.nodes;
+    view.dispatch(view.state.tr.insert(1, footnote.create()));
+    view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, 1)));
+    const { viewsByDom } = await import('./base/ui.svelte');
+    const note = viewsByDom.get(document.querySelector<HTMLElement>('.note-panel .prose')!)!;
+    // jsdom has no places for the editor to ask for.
+    note.coordsAtPos = () => ({ left: 0, right: 0, top: 0, bottom: 0 });
+    paste(note, `<p data-pm-slice="1 1 []">See ${cited('r1')}.</p>`);
+    await Promise.resolve();
+    expect(note.dom.querySelectorAll('.citation')).toHaveLength(1);
+    expect(oncite.mock.calls).toEqual([['r1']]);
+  });
+});

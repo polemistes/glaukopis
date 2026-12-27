@@ -4,6 +4,7 @@
  * by `editor/EditorHost.svelte`.
  */
 
+import type { Slice } from 'prosemirror-model';
 import type { EditorView } from 'prosemirror-view';
 import type { RectLike } from '$lib/ui/floating';
 import type { Captioned } from '$lib/project/model/captions';
@@ -283,6 +284,8 @@ export interface EditorHooks {
   action?: (action: KeyAction, view: EditorView) => boolean;
   /** Asks for a work to cite. `typed` is true when the user typed "@". */
   cite?: (view: EditorView, typed: boolean) => void;
+  /** Has what holds the text keep the works that something pasted cites, and gives it back as it is. */
+  keepsCited?: (slice: Slice) => Slice;
   /** Asks for a picture, and puts a figure with it where the cursor is. */
   picture?: (view: EditorView) => void;
   /** Whether the text holds tables and formulas: where it does not, they are not offered. */

@@ -420,7 +420,10 @@ export class FootnoteView implements NodeView {
       attributes: { class: 'prose note', spellcheck: 'false' },
       // Text pasted as text keeps every line break, as breaks: a note has no paragraphs.
       clipboardTextParser: (text, $context) => pastedTextSlice(text, $context, outer.state.schema),
-      transformPasted: pastedInNote,
+      transformPasted: (slice) => {
+        const made = pastedInNote(slice);
+        return hooks?.keepsCited?.(made) ?? made;
+      },
       // What is copied in it reads as in the text: a citation, a field and what points elsewhere have their words.
       clipboardTextSerializer: (slice, v) =>
         seenText(slice, { language: hooks?.language?.(), ...wordsIn(v) }),
