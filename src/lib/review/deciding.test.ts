@@ -98,7 +98,7 @@ const TEXT: Json[] = [
 ];
 
 /** Ann and Bo with the same text, and Ann's review of what Bo does in it. */
-async function setUp(content: Json[] = TEXT) {
+async function setUp(content: Json[] = TEXT, other = { id: 'bo', name: 'Bo' }) {
   const ann = new Store();
   const a = new Project(ann);
   const b = new Project(new Store());
@@ -112,7 +112,7 @@ async function setUp(content: Json[] = TEXT) {
     if (origin !== 'remote') Y.applyUpdate(a.doc, u, 'remote');
   });
   a.setMe({ id: 'ann', name: 'Ann' });
-  b.setMe({ id: 'bo', name: 'Bo' });
+  b.setMe(other);
   const write = (project: Project, blocks: Json[]) =>
     project.transact(() =>
       updateYFragment(
@@ -356,8 +356,13 @@ describe('a change that is decided on', () => {
 
 describe('a change that is accepted', () => {
   it.each(Object.entries(DOINGS))('is done with: %s', async (_, does) => {
+    for (const unit of ['sentence', 'paragraph'] as const) await isDoneWith(does, unit);
+  });
+
+  const isDoneWith = async (does: Doing | Doing[], unit: 'sentence' | 'paragraph') => {
     const set = await setUp();
     const { a, b, review } = set;
+    review.setUnit(unit);
     // Something is left all the while, or the review would begin anew from now.
     b.addChild(PROJECT, { title: 'Another element' });
     await set.bo(does);
@@ -375,7 +380,7 @@ describe('a change that is accepted', () => {
     expect(review.changes.map((c) => c.change?.kind)).toEqual(['added']);
     expect(set.text()).toEqual(now);
     set.close();
-  });
+  };
 });
 
 describe('one of two changes', () => {
@@ -453,9 +458,18 @@ describe('what was put in and accepted', () => {
 
 describe('a change that is taken back', () => {
   it.each(Object.entries(DOINGS))('leaves the text as it was: %s', async (_, does) => {
-    for (const last of [false, true]) {
-      const set = await setUp();
+    // Sentence by sentence from the first and from the last, by paragraph, and where both are the same person,
+    // who wrote on two computers.
+    for (const [last, unit, other] of [
+      [false, 'sentence', undefined],
+      [true, 'sentence', undefined],
+      [false, 'paragraph', undefined],
+      [false, 'sentence', { id: 'ann', name: 'Ann' }],
+    ] as const) {
+      const set = await setUp(TEXT, other);
       const before = set.text();
+      set.review.setUnit(unit);
+      set.review.setOwn(!!other);
       await set.bo(does);
       expect(set.review.changes.length).toBeGreaterThan(0);
       expect(set.text()).not.toEqual(before);

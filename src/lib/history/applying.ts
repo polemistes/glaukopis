@@ -91,7 +91,7 @@ function writeLine(doc: Y.Doc, line: Y.XmlElement, puts: Put[]): Run[] {
   const first = ([client, clock]: Run) => Y.createID(client, clock);
   for (let i = puts.length - 1; i >= 0; i--) {
     const put = puts[i];
-    if (put.kind === 'keep') next = first(put.runs[0]);
+    if (put.kind === 'keep') next = standing(doc, first(put.runs[0])) ? first(put.runs[0]) : next;
     else if (put.kind === 'drop') {
       for (const run of [...put.runs].reverse())
         for (const { item, clock, length } of partsOf(doc, run))
