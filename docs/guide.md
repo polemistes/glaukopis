@@ -1377,6 +1377,10 @@ counted, and each is counted by itself. For numbers within a chapter, put
 **Chapter number** before the *Count*, with a stop **After** it (see below): *Figure 2.1*, *Figure 2.2*, in
 the next chapter *Figure 3.1*, and *Figure 1* in a preface. A cross-reference can refer to it (see above).
 
+Where you write, the number of a *Count* stands between square brackets, in grey: *Figure [2]*. It is what it comes to by now,
+and may be another on the pages. So it is in a cross-reference to it, and in the list of what you can refer to. The brackets are
+not part of your text: they are not copied, nor searched, and on the pages and in every file there are none.
+
 Press a field for its menu. A *Count* has there how it is written: *1, 2, 3*;
 *i, ii, iii*; *I, II, III*; *a, b, c*; *A, B, C*. **Shows** makes it another field, and
 **Remove** takes it away.

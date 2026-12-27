@@ -31,7 +31,15 @@ import { givingWay, layRow } from './row';
 import FormulaPanel from './FormulaPanel.svelte';
 import { openThingMenu } from './thing-menu';
 import { showFormula } from './math.svelte';
-import { formsOf, numbering, pointerText, topOf, type Numbers } from './numbering.svelte';
+import { inBrackets, showWords } from './counted';
+import {
+  formsOf,
+  numbering,
+  pointerShown,
+  pointerText,
+  topOf,
+  type Numbers,
+} from './numbering.svelte';
 import { pictures, PICTURE_ENDINGS, showPicture } from '$lib/files/pictures.svelte';
 import { outwardItems } from '$lib/files/tools/outward';
 import { smallerItems } from '$lib/files/tools/smaller.svelte';
@@ -791,8 +799,9 @@ export class CrossRefView implements NodeView {
       $effect(() => {
         const { target, form } = this.#attrs;
         const of = documentOf(this.#view);
-        const text = of ? pointerText(of.numbers.byId.get(target), refForm(form)) : '';
-        this.dom.textContent = text || '?';
+        const shown = pointerShown(of?.numbers.byId.get(target), refForm(form));
+        const { text } = shown;
+        showWords(this.dom, text ? shown : { text: '?' });
         this.dom.classList.toggle('missing', !text);
         if (text) this.dom.removeAttribute('title');
         else this.dom.title = t('figures-pointed-gone');
@@ -835,7 +844,7 @@ export class CrossRefView implements NodeView {
                     { kind: 'heading' as const, label: t('figures-points-by') },
                     ...formsOf(pointed.kind, pointed.number !== null).map((f) => ({
                       label: f.label,
-                      hint: pointerText(pointed, f.form),
+                      hint: inBrackets(pointerShown(pointed, f.form)),
                       checked:
                         f.form === form ||
                         (f.form === 'full' && form === 'number' && pointed.kind === 'part'),

@@ -208,6 +208,18 @@ function drawnRange(root: HTMLElement, read: Passage[], m: Match): Range | Eleme
 
 // ---- in an editor ----
 
+/** Where a letter stands in words that are shown and not written: the number of a count in them stands in an element of its own. */
+function shownAt(dom: Node, offset: number, end = false): [Node, number] | null {
+  const texts = document.createTreeWalker(dom, NodeFilter.SHOW_TEXT);
+  let at = 0;
+  for (let text = texts.nextNode() as Text | null; text; text = texts.nextNode() as Text | null) {
+    if (offset < at + text.length || (end && offset === at + text.length))
+      return [text, offset - at];
+    at += text.length;
+  }
+  return null;
+}
+
 /** Where a match is in an editor, or the number of the note it is in. */
 export function editorRange(
   view: EditorView,
@@ -244,15 +256,14 @@ export function editorRange(
       (piece.kind === 'citation' || piece.kind === 'crossref')
     ) {
       const dom = view.nodeDOM(read.refs[m.passage][i].pos);
-      const text = dom?.firstChild;
-      if (
-        text &&
-        text.nodeType === Node.TEXT_NODE &&
-        dom?.textContent === passage.text.slice(piece.start, piece.start + piece.length)
-      ) {
-        range.setStart(text, m.start - piece.start);
-        range.setEnd(text, m.end - piece.start);
-        return range;
+      if (dom?.textContent === passage.text.slice(piece.start, piece.start + piece.length)) {
+        const from = shownAt(dom, m.start - piece.start);
+        const to = shownAt(dom, m.end - piece.start, true);
+        if (from && to) {
+          range.setStart(...from);
+          range.setEnd(...to);
+          return range;
+        }
       }
     }
     const from = view.domAtPos(positionOf(read, m.passage, m.start));

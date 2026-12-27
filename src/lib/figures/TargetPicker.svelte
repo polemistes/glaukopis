@@ -17,7 +17,8 @@
   import type { Project } from '$lib/project/model/project.svelte';
   import Popover from '$lib/ui/Popover.svelte';
   import { comesTo } from '$lib/ui/rows';
-  import { numbering, pointerText } from './numbering.svelte';
+  import { showWords, type Shown } from './counted';
+  import { numbering, pointerShown } from './numbering.svelte';
   import type { Pointed } from '$lib/project/model/labels';
   import { pictures } from '$lib/files/pictures.svelte';
 
@@ -61,9 +62,9 @@
   const keyOf = (p: Pointed) => p.id || (p.kind === 'count' ? `${p.element} ${p.nth}` : '');
 
   /** What is called what: "Figure 2", "(1)", "2.1". Words in a text are called nothing. */
-  const called = (p: Pointed) => {
-    if (p.kind === 'words') return '';
-    return p.kind === 'part' ? (p.number ?? '') : pointerText(p, 'full');
+  const called = (p: Pointed): Shown => {
+    if (p.kind === 'words') return { text: '' };
+    return p.kind === 'part' ? { text: p.number ?? '' } : pointerShown(p, 'full');
   };
 
   const rows = $derived.by(() => {
@@ -77,7 +78,7 @@
       seen.add(key);
       if ((p.kind === 'equation' || p.kind === 'count') && p.number === null) return false;
       if (p.kind === 'words' && !p.words.trim()) return false;
-      const hay = `${called(p)} ${p.words}`.toLowerCase();
+      const hay = `${called(p).text} ${p.words}`.toLowerCase();
       return words.every((w) => hay.includes(w));
     });
     return ORDER.flatMap((kind) => {
@@ -200,7 +201,7 @@
               <Heading size={15} />
             {/if}
           </span>
-          <span class="called">{called(row)}</span>
+          <span class="called" {@attach (el) => showWords(el, called(row))}></span>
           <span class="words truncate" class:formula={row.kind === 'equation'}>
             {row.words ||
               (row.kind === 'figure'

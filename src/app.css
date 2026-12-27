@@ -1206,6 +1206,15 @@ span.math.selected {
   background: var(--danger-soft);
   color: var(--danger);
 }
+/* The number of a count where one writes, for the time being: another on the pages it may be (`figures/counted.ts`). */
+.counted::before {
+  content: '[';
+  color: var(--ink-3);
+}
+.counted::after {
+  content: ']';
+  color: var(--ink-3);
+}
 /* A field: what it says, and quieter what it is called where that is known only on the pages. */
 .doc-field {
   padding: 0.02em 0.16em;

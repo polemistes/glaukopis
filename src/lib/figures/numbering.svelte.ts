@@ -34,8 +34,9 @@ import type { RefForm } from '$lib/api/text';
 import { captionFacts, type CaptionFacts } from '$lib/project/model/captions';
 import { PROJECT, type NodeRecord } from '$lib/project/model/types';
 import type { NotesBefore, NotesCountedBy } from '$lib/project/model/note-numbers';
-import { pointerText as pointerWords, type PointedKind } from '$lib/project/model/labels';
+import { countIn, pointerText as pointerWords, type PointedKind } from '$lib/project/model/labels';
 import type { Pointed } from '$lib/project/model/labels';
+import type { Shown } from './counted';
 
 export type { PointedKind };
 
@@ -214,6 +215,13 @@ export function pointerText(pointed: Pointed | undefined, form: RefForm): string
     page: t('figures-page-of', { what: '{}' }),
     pageOfWords: t('figures-page-of-words', { words: '{}' }),
   });
+}
+
+/** The same as it is shown where one writes: with the number of a count told from the rest (`counted.ts`). */
+export function pointerShown(pointed: Pointed | undefined, form: RefForm): Shown {
+  const text = pointerText(pointed, form);
+  const counted = countIn(pointed, text);
+  return { text, ...(counted ? { counted } : {}) };
 }
 
 /** The forms words can point by, for each kind, with what each is called in the interface. */

@@ -2,7 +2,8 @@
  * Fields in a text: names and numbers that follow what they say. In the text
  * a field shows what it says where that is known without the pages, the
  * title, the name of the chapter, a count, as the core tells it with the
- * numbers (`numbering.svelte.ts`); else what it is called, as *Page number*.
+ * numbers (`numbering.svelte.ts`); else what it is called, as *Page number*. The
+ * number of a count is for the time being, and shown so (`counted.ts`).
  * How it stands in an editor is in `field-view.svelte.ts`.
  */
 
@@ -11,6 +12,7 @@ import { levelsAt } from '$lib/document/levels';
 import { t } from '$lib/i18n';
 import { askOf, isAsked } from '$lib/project/model/outline';
 import type { Project } from '$lib/project/model/project.svelte';
+import { showWords, type Shown } from './counted';
 import type { Within } from './numbering.svelte';
 
 /** What a field is: which it is, and of which level. */
@@ -49,18 +51,24 @@ export function fieldSays(field: Asked, within: Within | undefined, nth = 0): st
 
 /**
  * How a field is shown in a text: what it says, or what it is called, with the words that go with it, as the
- * pages print them. Of one that has nothing to say these are not printed, and it is what it is called alone.
+ * pages print them. Of one that has nothing to say these are not printed, and it is what it is called alone. The
+ * number of a count is told from the rest.
  */
 export function fieldShown(
   field: Worded,
   within: Within | undefined,
   nth = 0,
   document: InDocument | null = null,
-): { says: string; text: string } {
+): Shown & { says: string } {
   const says = fieldSays(field, within, nth);
   const text = says || fieldName(field, document);
   const alone = !says && within && (field.says === 'count' || isAsked({ kind: 'field', ...field }));
-  return { says, text: alone ? text : `${field.before ?? ''}${text}${field.after ?? ''}` };
+  const { before = '', after = '' } = alone ? {} : field;
+  const from = before.length;
+  return {
+    ...{ says, text: `${before}${text}${after}` },
+    ...(says && field.says === 'count' ? { counted: { from, to: from + says.length } } : {}),
+  };
 }
 
 /** The fields there are to choose among, in groups: for each level that the document has, its name and its number. */
@@ -82,7 +90,7 @@ export function fieldsThere(document: InDocument | null): Asked[][] {
 }
 
 /** Shows a field: what it says, or what it is called, which looks another way. */
-export function showField(el: HTMLElement, { says, text }: { says: string; text: string }) {
-  if (el.textContent !== text) el.textContent = text;
-  el.classList.toggle('named', !says);
+export function showField(el: HTMLElement, shown: Shown & { says: string }) {
+  showWords(el, shown);
+  el.classList.toggle('named', !shown.says);
 }

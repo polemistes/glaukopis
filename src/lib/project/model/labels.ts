@@ -140,6 +140,20 @@ export function pointerText(
   return form === 'number' && number !== null ? number : called;
 }
 
+/**
+ * Where the number of a count stands in the words that point to something by it, as in *page of Figure 2*: the last
+ * thing in what that is called, but for what closes it. The number of an element is none.
+ */
+export function countIn(
+  pointed: { kind: PointedKind; number: string | null } | undefined,
+  text: string,
+): { from: number; to: number } | undefined {
+  const { kind, number } = pointed ?? {};
+  if (!number || kind === 'part' || kind === 'words') return undefined;
+  const from = text.lastIndexOf(number);
+  return from < 0 ? undefined : { from, to: from + number.length };
+}
+
 // ---- the words, as data, for where the interface is not ----
 
 /**

@@ -9,6 +9,7 @@ fields.
 | `html.ts`, `hydrate.svelte.ts` | A text drawn without an editor, and what is put into it after |
 | `numbering.svelte.ts` | The number and the name of each heading, figure, table, formula and count, and what fields say |
 | `fields.ts`, `field-view.svelte.ts` | What a field is called and what it says; how one stands in an editor, and its menu |
+| `counted.ts` | The number of a count where one writes, in square brackets that are no text |
 | `math.svelte.ts`, `FormulaPanel.svelte`, `breaking.ts` | Formulas |
 | `FigurePanel.svelte`, `images.svelte.ts`, `row.ts` | Images, and several beside each other |
 | `thing-menu.ts` | The menu of a right click on an image or an equation |
@@ -28,6 +29,9 @@ fields.
   anew, and with the citations where the reference style makes a note of each (`numbersOf`, `project/model/note-numbers.ts`).
   The points of a list are counted by `project/model/points.ts`, in an editor and in the drawn text. What the pages do by the
   same rule is held alike by lists in `tests/` that the tests of both read.
+- **The number of a count is shown as one for the time being**, *Figure [2]*, wherever the window shows what a field or a
+  cross-reference says: by `showWords`, and in a menu by `inBrackets`. Where in the words it stands is told by `fieldShown` and
+  `pointerShown`. What is copied and searched goes by `text` and `pointerText`, which have no brackets.
 - A *Count* is known by how many stand before it in the text of its element, its notes among them, in the order of
   that. What any other field says is the same in all of the text of an element. The words that go with a field are put
   to what it says here (`fieldShown`), and are not asked for with it.

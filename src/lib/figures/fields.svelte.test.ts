@@ -72,7 +72,8 @@ const { fieldItems, fieldsShown, FieldView } = await import('./field-view.svelte
 const { fieldName, fieldsThere } = await import('./fields');
 const { blocksHtml } = await import('./html');
 const { hydrate } = await import('./hydrate.svelte');
-const { numbering, pointerText } = await import('./numbering.svelte');
+const { numbering, pointerShown, pointerText } = await import('./numbering.svelte');
+const { inBrackets } = await import('./counted');
 
 const t = (text: string): Inline => ({ kind: 'text', text, marks: {} });
 const field = (says: string, more: object = {}) => ({ kind: 'field', says, ...more }) as Inline;
@@ -302,6 +303,53 @@ describe('a field in a text', () => {
     press();
     choose('Remove');
     expect(view.state.doc.firstChild!.textContent).toBe('Figure . An owl.');
+  });
+});
+
+describe('the number of a count where one writes', () => {
+  it('is told from the words about it, in a field and in what refers to it, and is no other text', async () => {
+    const plate = [
+      t('See plate '),
+      count({ id: 'plate', before: 'no. ', after: ', ' }),
+      t('here.'),
+    ];
+    const { p, top, a, b } = novel(CAPTIONS, [paragraph(plate)]);
+    const view = edited(p, a, top);
+    const drawn = document.body.appendChild(document.createElement('div'));
+    const refers = (target: string, form: string) => ({ kind: 'crossref', target, form }) as Inline;
+    const html =
+      blocksHtml(p.blocksOf(b)) +
+      blocksHtml([
+        paragraph([
+          ...['full', 'number', 'page'].map((form) => refers('plate', form)),
+          refers(b, 'full'),
+        ]),
+      ]);
+    drawn.innerHTML = html;
+    const follows = hydrate(drawn, { html, project: p, element: b, at: top });
+    undone.push(follows.destroy);
+    await told();
+    const counted = (root: Element, css: string) =>
+      [...root.querySelectorAll(css)].map((el) => [
+        el.textContent!.replaceAll('\u00a0', ' '),
+        [...el.querySelectorAll('.counted')].map((one) => one.textContent).join(),
+      ]);
+    // The three of the text and that in a note, and none of what else is there.
+    expect(counted(view.dom, '.doc-field').filter(([, number]) => number)).toEqual([
+      ['1', '1'],
+      ['2', '2'],
+      ['3', '3'],
+    ]);
+    expect(counted(drawn, '.doc-field')).toEqual([['no. 1, ', '1']]);
+    const [full, number, page, chapter] = counted(drawn, '.crossref');
+    expect([full, number]).toEqual([
+      ['See plate 1', '1'],
+      ['1', '1'],
+    ]);
+    expect(page).toEqual(['page of See plate 1', '1']);
+    expect(chapter[1]).toBe('');
+    const pointed = numbering.of(p, top).byId.get('plate');
+    expect(inBrackets(pointerShown(pointed, 'full'))).toBe('See\u00a0plate\u00a0[1]');
   });
 });
 

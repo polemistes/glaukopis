@@ -10,9 +10,10 @@ import { untrack } from 'svelte';
 import type { Project } from '$lib/project/model/project.svelte';
 import { refForm } from '$lib/project/model/text';
 import type { Says } from '$lib/api/text';
+import { showWords } from './counted';
 import { fieldShown, showField } from './fields';
 import { showFormula } from './math.svelte';
-import { numbering, pointerText, topOf } from './numbering.svelte';
+import { numbering, pointerShown, topOf } from './numbering.svelte';
 import { layRow } from './row';
 import { pictures, showPicture } from '$lib/files/pictures.svelte';
 import { dress } from './table-look';
@@ -87,9 +88,9 @@ function fill(root: HTMLElement, shown: Shown) {
   }
   for (const el of root.querySelectorAll<HTMLElement>('[data-crossref]')) {
     const pointed = numbers.byId.get(el.dataset.crossref ?? '');
-    const text = pointerText(pointed, refForm(el.dataset.form));
-    el.textContent = text || '?';
-    el.classList.toggle('missing', !text);
+    const shown = pointerShown(pointed, refForm(el.dataset.form));
+    showWords(el, shown.text ? shown : { text: '?' });
+    el.classList.toggle('missing', !shown.text);
   }
 }
 
