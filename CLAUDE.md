@@ -21,7 +21,8 @@ owner to try it. What the pages lacked, `docs/plans/what-the-pages-lacked.md`, a
 the owner chose after that, `docs/plans/chosen-from-the-doubts.md`, are built, and wait for
 the owner too. Now the whole is gone through by `docs/plans/going-through-the-whole.md`:
 trials with real publications, the code, the interface. Nothing new is built meanwhile. The trials are done (`docs/plans/what-the-trials-showed.md`), and the owner
-said yes to all that they led to (2026-12-27): `docs/plans/chosen-from-the-trials.md`, which is begun when the owner says so. The work is done on the branch `modular`, which goes into `main` after
+said yes to all that they led to (2026-12-27): `docs/plans/chosen-from-the-trials.md`, which is built when the
+code has been reviewed, and the interface is checked after it. The work is done on the branch `modular`, which goes into `main` after
 each finished step. The owner says when each step begins, and nothing of it is built
 before. What is not done, not right or not certain about the pages is in
 `docs/plans/page-engine-doubts.md`: the owner decides about each, and nothing of it is

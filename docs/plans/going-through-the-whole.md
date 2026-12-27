@@ -21,7 +21,7 @@ first*; what must never be read, written, driven or sent.
 2. The trials. They are what the owner wants most, and so they come before the review, which may be cut short.
 3. The summary, which is handed over as soon as it is written.
 4. The code.
-5. The interface.
+5. The interface, after what the owner chose of the summary is built (`chosen-from-the-trials.md`; settled 2026-12-27), so that it is checked once.
 
 What parts 4 and 5 find that is a choice, and the bugs that were mended there, are added to the summary at the end.
 

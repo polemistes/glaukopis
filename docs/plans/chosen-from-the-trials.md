@@ -1,7 +1,7 @@
 # Chosen from the trials
 
 A plan. The owner said yes to all that was proposed in `what-the-trials-showed.md`, the fifteen changes and the seventeen
-smaller choices, 2026-12-27. **Nothing of it is built, and it is not begun before the owner says so.** Each point is told there
+smaller choices, 2026-12-27, and that it is to be built when the code has been reviewed, without waiting for them. **Nothing of it is built yet.** Each point is told there
 with what one meets today and why. Here is only what is to be, and the order. When a point is built, the `README.md` of its part and the
 guide say how it is, and where they differ from this file, they hold.
 
