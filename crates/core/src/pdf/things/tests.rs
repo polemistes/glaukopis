@@ -164,3 +164,21 @@ fn a_date_as_a_pdf_writes_it_is_read() {
     assert_eq!(readable_date("D:2023"), "2023");
     assert_eq!(readable_date("yesterday"), "yesterday");
 }
+
+#[test]
+fn a_field_of_the_metadata_is_said_once() {
+    let packet = "<x:xmpmeta xmlns:x='adobe:ns:meta/'><rdf:RDF xmlns:rdf='http://www.w3.org/1999/02/22-rdf-syntax-ns#'>\
+        <rdf:Description rdf:about='' xmlns:dc='http://purl.org/dc/elements/1.1/' xmlns:pdf='http://ns.adobe.com/pdf/1.3/'>\
+        <dc:title> <rdf:Alt> <rdf:li xml:lang='x-default'>The Making of Bread</rdf:li> </rdf:Alt> </dc:title>\
+        <dc:creator><rdf:Seq><rdf:li>Anna Baker</rdf:li><rdf:li>Homer</rdf:li></rdf:Seq></dc:creator>\
+        <pdf:Keywords>bread</pdf:Keywords></rdf:Description></rdf:RDF></x:xmpmeta>";
+    let said = |name: &str, value: &str| (name.to_owned(), value.to_owned());
+    assert_eq!(
+        xmp_fields(packet).unwrap(),
+        [
+            said("dc:title", "The Making of Bread"),
+            said("dc:creator", "Anna Baker; Homer"),
+            said("pdf:Keywords", "bread")
+        ]
+    );
+}

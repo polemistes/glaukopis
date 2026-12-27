@@ -875,6 +875,12 @@ fn xmp_fields(packet: &str) -> Option<Vec<(String, String)>> {
         let text = text.split_whitespace().collect::<Vec<_>>().join(" ");
         readable_xmp_date(&text).unwrap_or(text)
     };
+    // Of the texts themselves: an element says its first text for its own, and it would be said twice.
+    let words = |node: &roxmltree::Node| -> String {
+        value(
+            &node.descendants().filter(roxmltree::Node::is_text).filter_map(|n| n.text()).collect::<Vec<_>>().join(" "),
+        )
+    };
     let mut out = Vec::new();
     for description in parsed.descendants().filter(|n| n.has_tag_name((RDF, "Description"))) {
         for attribute in description.attributes() {
@@ -887,14 +893,10 @@ fn xmp_fields(packet: &str) -> Option<Vec<(String, String)>> {
             let items: Vec<String> = field
                 .descendants()
                 .filter(|n| n.has_tag_name((RDF, "li")))
-                .map(|li| value(&li.descendants().filter_map(|n| n.text()).collect::<Vec<_>>().join(" ")))
+                .map(|li| words(&li))
                 .filter(|v| !v.is_empty())
                 .collect();
-            let said = if items.is_empty() {
-                value(&field.descendants().filter_map(|n| n.text()).collect::<Vec<_>>().join(" "))
-            } else {
-                items.join("; ")
-            };
+            let said = if items.is_empty() { words(&field) } else { items.join("; ") };
             if !said.is_empty() {
                 out.push((named(&field, field.tag_name().namespace(), field.tag_name().name()), said));
             }
