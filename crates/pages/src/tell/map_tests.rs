@@ -510,6 +510,30 @@ fn a_letter_is_found_where_it_stands() {
 }
 
 #[test]
+fn a_letter_is_found_in_its_box_where_the_text_goes_from_one_in_front_to_one_behind_it() {
+    let doc = of(vec![para(vec![text(&"some more words that go on ".repeat(20)), note(30, 3), text(" and after")])]);
+    let mut design = small(220.0, 300.0, json!({}));
+    let boxes = json!({
+        "text": {"inner": 0, "width": 220, "top": 0, "height": 60, "order": 2, "textOrder": 1},
+        "more": {"carries": "text", "inner": 0, "width": 220, "top": 100, "foot": 0, "order": 1, "textOrder": 2},
+    });
+    say(&mut design, json!({"boxes": boxes}));
+    let book = book(&doc, &design);
+    let mut boxes = Vec::new();
+    for of in map(&book, 0).boxes {
+        for thing in of.things.iter().filter(|thing| thing.place == at("e1", &[Step::Block(0)])) {
+            for (line, word) in thing.lines.iter().flatten().flat_map(|l| l.words.iter().map(move |w| (l, w))) {
+                let found = find(&book, &Spot { place: thing.place.clone(), at: word.2 }, 1).unwrap();
+                assert_eq!((found.x, found.y), (word.0, line.y), "{} in {}", word.2, of.name);
+                boxes.push(of.name.clone());
+            }
+        }
+    }
+    boxes.dedup();
+    assert_eq!(boxes, ["more", "text"]);
+}
+
+#[test]
 fn a_letter_that_is_printed_twice_is_found_at_the_page_that_is_read_or_after_it() {
     let once = |id: &str| section(id, 1, "A chapter", (0..12).map(|n| prose(50, n)).collect());
     let doc = Document { sections: vec![once("e1"), once("e2"), once("e1")], ..Default::default() };

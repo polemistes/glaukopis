@@ -177,6 +177,23 @@ fn the_page_of_words_and_of_a_count_is_that_of_the_line_they_begin_on() {
 }
 
 #[test]
+fn words_are_led_to_in_their_box_where_the_text_goes_from_one_in_front_to_one_behind_it() {
+    let long = "The owl flies by night and is heard by all who wake. ".repeat(8);
+    let words = para(vec![text("Of "), target("wrath", "wrath"), text(&format!(". {long}"))]);
+    let doc = of(vec![para(vec![text("See page "), page_of("wrath"), text(".")]), words]);
+    let boxes = json!({
+        "text": {"inner": 0, "width": 220, "top": 0, "height": 160, "order": 2, "textOrder": 1},
+        "more": {"carries": "text", "inner": 0, "width": 220, "top": 200, "foot": 0, "order": 1, "textOrder": 2},
+    });
+    let mut design = pages_of("1");
+    say(&mut design, json!({"boxes": boxes}));
+    let book = made(&doc, &design);
+    let (spot, found) = there(leads(&book, &at("e1", &[Step::Block(0)]), Kind::Text, 9, None));
+    assert_eq!(spot, Spot { place: at("e1", &[Step::Block(1)]), at: 3 });
+    assert!(found.page == 1 && found.y < 180.0, "{found:?}");
+}
+
+#[test]
 fn a_line_ends_where_it_did_whatever_its_numbers_are_and_is_as_wide() {
     let mut design = pages_of("1");
     design.styles.get_mut("text").unwrap().insert("align".into(), "justified".into());

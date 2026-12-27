@@ -77,7 +77,14 @@ impl<'a> Where<'a> {
                 Some(note) => &mut notes[note],
                 None => &mut items[at.put.of.item()],
             };
-            there.get_or_insert(at);
+            // The first line of a text that goes from a box to one that is drawn before it comes after others of it.
+            let is_later = |of: &At| match (&of.put.what, &at.put.what) {
+                (Stands::Line(of_it), Stands::Line(line)) => of.put.of == at.put.of && of_it.start > line.start,
+                _ => false,
+            };
+            if there.as_ref().is_none_or(is_later) {
+                *there = Some(at);
+            }
         }
         Where { flow, pages, items, notes, ids: OnceCell::new(), within: OnceCell::new() }
     }
@@ -262,11 +269,13 @@ impl<'a> Where<'a> {
             for at in source::all_put(self.pages) {
                 let Stands::Line(line) = &at.put.what else { continue };
                 for (to, letter) in held.get(&at.put.of).into_iter().flatten() {
-                    // What stands in the large letters that a paragraph begins with is in none of its lines.
-                    if *letter < line.next
-                        && let Some(within) = out.get_mut(to)
-                    {
-                        within.line.get_or_insert(at);
+                    let Some(within) = out.get_mut(to) else { continue };
+                    // The first of its lines that does not end before it, which need not come first of them: the text may go
+                    // from a box to one that is drawn before it. What stands in the large letters that a paragraph begins
+                    // with is in none.
+                    let is_later = |of: &At| matches!(&of.put.what, Stands::Line(of) if of.next > line.next);
+                    if *letter < line.next && within.line.as_ref().is_none_or(is_later) {
+                        within.line = Some(at);
                     }
                 }
             }

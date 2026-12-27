@@ -1443,11 +1443,13 @@ pub fn find(book: &Book, spot: &Spot, from: usize) -> Option<Found> {
         let is_there = |source: &Source| source.place == spot.place && source.made.is_none();
         let Some(source) = source_of(flow, of).filter(is_there) else { continue };
         let letter = source.text.ready.place(spot.at);
-        // Its lines come in their order: the first that does not end before the letter has it.
-        let there = all_put(&book.pages).find(|at| match &at.put.what {
-            Stands::Line(line) => at.put.of == of && (letter < line.next || line.end_of_paragraph),
-            _ => false,
+        // The first of its lines that does not end before the letter has it. They do not come in their order where the text
+        // goes from a box to one that is drawn before it.
+        let there = all_put(&book.pages).filter(|at| at.put.of == of).filter_map(|at| match &at.put.what {
+            Stands::Line(line) if letter < line.next || line.end_of_paragraph => Some((line.next, at)),
+            _ => None,
         });
+        let there = there.min_by_key(|(next, _)| *next).map(|(_, at)| at);
         found.extend(there.and_then(|at| found_at(book, &at, Some(spot.at))));
     }
     if !found.is_empty() {
