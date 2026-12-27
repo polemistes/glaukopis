@@ -6,6 +6,7 @@
 -->
 <script lang="ts">
   import { onMount } from 'svelte';
+  import type { Target } from '$lib/api/documents';
   import type { OutputTarget } from '$lib/api/templates';
   import { t } from '$lib/i18n';
   import { documents, templateUsed } from '$lib/document/documents.svelte';
@@ -22,10 +23,12 @@
     at: string;
     /** The side that asked, whose pages a page of the document is shown in. */
     side?: string;
+    /** The kind of file that is chosen as the dialog opens. */
+    kind?: Target;
     onclose: () => void;
   }
 
-  let { project, projectId, at, side, onclose }: Props = $props();
+  let { project, projectId, at, side, kind, onclose }: Props = $props();
 
   /** Shows a place on a page, where something lacks for a press or a box is full, in the pages of the side, and closes. */
   function goTo(side: string, found: Found) {
@@ -57,6 +60,7 @@
   <ExportDialog
     make={(target, path, asked) => exportDocument(project, projectId, at, target, path, asked)}
     {targets}
+    begin={kind}
     pdf={{ project, at, ongo: side ? (found) => goTo(side, found) : undefined }}
     name={project.node(at)?.title || t('export-file-name')}
     {onclose}

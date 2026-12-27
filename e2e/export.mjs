@@ -164,9 +164,23 @@ try {
     lines.join(' | '),
   );
 
-  // --- Export, as the dialog would ask for it ---
-  await app.keys(['Control', 'e']);
-  await app.waitFor('dialog .kinds', 10000);
+  // --- Export, as the dialog would ask for it: from the pages at PDF, from the text at Word ---
+  const opensAt = async (view) => {
+    await app.view(view);
+    await app.keys(['Control', 'e']);
+    await app.waitFor('dialog .kinds', 10000);
+    await sleep(200);
+    return app.exec(
+      `return [...document.querySelectorAll('dialog .kind.chosen input'), document.activeElement].map((i) => i.value ?? i.tagName).join(' ')`,
+    );
+  };
+  const fromPages = await opensAt('pages');
+  check('from the pages it opens at PDF, and no other kind looks chosen', fromPages === 'pdf pdf', fromPages);
+  await app.screenshot('export-3-from-the-pages');
+  await app.clickText('dialog footer button', 'Cancel');
+  await app.waitGone('dialog .kinds', 5000);
+  const fromText = await opensAt('text');
+  check('and from the text at Word', fromText === 'docx docx', fromText);
   const kinds = await app.exec(`return Array.from(document.querySelectorAll('dialog .kinds input')).map((i) => i.value)`);
   check(
     'the kinds of file a document is made as, an e-book among them, and one PDF',

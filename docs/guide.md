@@ -3357,7 +3357,8 @@ colours of the pages (see *The other kinds of file*). What stands in them all, a
 
 ### Exporting
 
-**Export…** asks what kind of file, and then where to put it. The document
+**Export…** asks what kind of file, and then where to put it. From **Pages** it opens
+at PDF, from elsewhere at Word. The document
 is made as PDF, Word, OpenDocument, LaTeX, Markdown, a web page, or an
 **e-book** (EPUB), in which the reader sets the text and each chapter is a
 part of its own. The cover of the e-book is the first image in an element

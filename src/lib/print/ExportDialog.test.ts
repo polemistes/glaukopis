@@ -51,7 +51,7 @@ vi.mock('@tauri-apps/plugin-dialog', () => ({ save: api.save, open: api.open }))
 const { flushSync, mount, unmount, tick } = await import('svelte');
 const { Project } = await import('$lib/project/model/project.svelte');
 const { PROJECT } = await import('$lib/project/model/types');
-const { asked: askedByScript } = await import('./export.svelte');
+const { asked: askedByScript, kindFor } = await import('./export.svelte');
 const { default: ExportDialog } = await import('./ExportDialog.svelte');
 
 const hash = 'd'.repeat(64);
@@ -131,6 +131,33 @@ beforeEach(() => {
     empty: 2,
     moved: 0,
   }));
+});
+
+it('opens at a PDF from the pages and at Word from elsewhere, else at the first that is made, and one alone looks chosen', () => {
+  HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+    this.open = true;
+  };
+  const at = (mode: string, targets?: ('pdf' | 'html')[]) => {
+    const target = document.createElement('div');
+    document.body.append(target);
+    const props = {
+      make: vi.fn(),
+      name: 'Iliad',
+      targets,
+      begin: kindFor(mode),
+      onclose: () => {},
+    };
+    const dialog = mount(ExportDialog, { target, props });
+    flushSync();
+    const chosen = [...target.querySelectorAll('.kind.chosen .name')].map((k) => k.textContent);
+    const focused = (document.activeElement as HTMLInputElement).value;
+    void unmount(dialog);
+    target.remove();
+    return [chosen, focused];
+  };
+  expect(at('pages')).toEqual([['PDF.pdf'], 'pdf']);
+  expect(at('text')).toEqual([['Word.docx'], 'docx']);
+  expect(at('diagram', ['html'])[1]).toBe('html');
 });
 
 describe('a PDF where a document is exported', () => {

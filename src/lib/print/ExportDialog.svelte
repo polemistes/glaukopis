@@ -34,12 +34,14 @@
     name: string;
     /** The kinds of file the template makes the document as; every kind where nothing is said. */
     targets?: OutputTarget[];
+    /** The kind of file that is chosen as the dialog opens; Word where nothing is said. */
+    begin?: Target;
     /** The document, where a PDF is asked what it is made for. */
     pdf?: PdfOf;
     onclose: () => void;
   }
 
-  let { make, name, targets, pdf, onclose }: Props = $props();
+  let { make, name, targets, begin = 'docx', pdf, onclose }: Props = $props();
 
   /** What the document said the last time; what is asked begins there. */
   const saidBefore = (of: PdfOf) =>
@@ -133,11 +135,9 @@
     },
   ]);
 
-  let chosen = $state<Target>('docx');
   // What the template does not make is not offered; the first that is, is chosen instead.
-  $effect(() => {
-    if (kinds.length && !kinds.some((k) => k.target === chosen)) chosen = kinds[0].target;
-  });
+  // svelte-ignore state_referenced_locally
+  let chosen = $state<Target>((kinds.find((k) => k.target === begin) ?? kinds[0])?.target ?? begin);
   let biblatex = $state(false);
   let working = $state(false);
   let error = $state<string | null>(null);
@@ -219,7 +219,13 @@
     <div class="kinds" role="radiogroup" aria-label={t('export-kind')}>
       {#each kinds as k (k.target)}
         <label class="kind" class:chosen={chosen === k.target}>
-          <input type="radio" bind:group={chosen} value={k.target} disabled={working} />
+          <input
+            type="radio"
+            name="export-kind"
+            bind:group={chosen}
+            value={k.target}
+            disabled={working}
+          />
           <span class="name">{k.label}<small>.{k.extension}</small></span>
           <span class="about">{k.about}</span>
         </label>

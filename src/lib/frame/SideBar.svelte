@@ -34,7 +34,7 @@
   import { PagesTools, type PagesView } from '$lib/pages';
   import { bookletUi } from '$lib/print/booklet.svelte';
   import { printDocument } from '$lib/print/document';
-  import { exportUi } from '$lib/print/export.svelte';
+  import { exportUi, kindFor } from '$lib/print/export.svelte';
   import { keysFor } from '$lib/shell/keys.svelte';
   import type { MapMode, MapSide } from '$lib/api/arrangement';
   import IconButton from '$lib/ui/IconButton.svelte';
@@ -238,7 +238,13 @@
         disabled: !documented,
         action: () =>
           project &&
-          exportUi.open({ project, projectId: spec.project, at: documentAt, side: spec.key }),
+          exportUi.open({
+            project,
+            projectId: spec.project,
+            at: documentAt,
+            side: spec.key,
+            kind: kindFor(spec.mode),
+          }),
       },
     ];
   }

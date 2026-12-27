@@ -5,6 +5,7 @@
  * The window mounts it once (`ProjectDialogs.svelte`).
  */
 
+import type { Target } from '$lib/api/documents';
 import type { Project } from '$lib/project/model/project.svelte';
 import { testHook } from '$lib/shell/testing';
 
@@ -17,7 +18,13 @@ export interface ExportRequest {
   at: string;
   /** The side that asked, whose pages a page of the document is shown in. */
   side?: string;
+  /** The kind of file that is chosen as the dialog opens; Word where nothing is said. */
+  kind?: Target;
 }
+
+/** The kind of file that is chosen for a side by what it shows: the PDF, which is the pages, from the pages. */
+export const kindFor = (mode: string | undefined): Target | undefined =>
+  mode === 'pages' ? 'pdf' : undefined;
 
 class ExportUi {
   /** What the dialog is asked for; nothing while it is closed. */

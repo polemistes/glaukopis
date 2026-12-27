@@ -90,7 +90,7 @@
   import type { Target } from '$lib/api/documents';
   import { bookletUi } from '$lib/print/booklet.svelte';
   import { exportDocument, printDocument } from '$lib/print/document';
-  import { exportUi } from '$lib/print/export.svelte';
+  import { exportUi, kindFor } from '$lib/print/export.svelte';
   import { aboutDocumentUi, aboutTitle } from '$lib/sides/about-document.svelte';
   import { historyOf } from '$lib/history/history.svelte';
   import { me } from '$lib/history/me.svelte';
@@ -1078,6 +1078,7 @@
               projectId: active.project,
               at: activeDocument,
               side: active.key,
+              kind: kindFor(active.mode),
             });
         },
         when: onMap,

@@ -58,9 +58,14 @@
     if (open && !el.open) {
       el.showModal();
       // The focus goes to what the dialog is for, not to its close button.
+      const field = el.querySelector<HTMLElement>(
+        '.body :is(input, textarea, select):not(:disabled)',
+      );
       const first =
         el.querySelector<HTMLElement>('[data-autofocus]') ??
-        el.querySelector<HTMLElement>('.body :is(input, textarea, select):not(:disabled)') ??
+        // Of things to choose among, the one that is chosen, so that another does not look so too.
+        field?.closest('[role="radiogroup"]')?.querySelector<HTMLElement>('input:checked') ??
+        field ??
         el.querySelector<HTMLElement>('footer .button.primary:not(:disabled)');
       (first ?? el).focus();
     }
