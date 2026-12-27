@@ -19,9 +19,13 @@ vi.mock('$lib/api/viewer', async (actual) => ({
   ...(await actual<typeof import('$lib/api/viewer')>()),
   fileFacts: api.fileFacts,
 }));
-/** The pages are not drawn here. */
+/** The pages are not drawn here: what they were handed, to tell the page in view by. */
+const pages = vi.hoisted(() => ({ onmiddle: (_page: number) => {} }));
 vi.mock('$lib/viewer/PdfView.svelte', () => ({
-  default: () => ({ percent: () => 100 }),
+  default: (_anchor: unknown, props: { onmiddle: (page: number) => void }) => {
+    pages.onmiddle = props.onmiddle;
+    return { percent: () => 100 };
+  },
 }));
 
 const { flushSync, mount, tick, unmount } = await import('svelte');
@@ -68,7 +72,27 @@ async function reader(hash: string) {
   return { target, props };
 }
 
+/** What the bar says of the page and of how many there are. */
+const said = (target: HTMLElement) =>
+  target
+    .querySelector('[data-viewer-page]')
+    ?.textContent?.replace(/[\u2068\u2069]/g, '')
+    .trim();
+
 describe('the reader of a file', () => {
+  it('says the first page of the file that is read after another', async () => {
+    api.fileFacts.mockImplementation(async (hash: string) =>
+      hash === 'long' ? facts('long.pdf', 50) : facts('short.pdf', 12),
+    );
+    const { target, props } = await reader('long');
+    pages.onmiddle(40);
+    flushSync();
+    expect(said(target)).toContain('Page 40 of 50');
+    props.hash = 'short';
+    await settled();
+    expect(said(target)).toContain('Page 1 of 12');
+  });
+
   it('follows the list of the files, where the file is renamed, removed and taken in again', async () => {
     files.files = [listed('scan', 'scan.pdf')];
     api.fileFacts.mockResolvedValueOnce(facts('scan.pdf', 3));

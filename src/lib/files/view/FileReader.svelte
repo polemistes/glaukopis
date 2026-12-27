@@ -61,7 +61,12 @@
 
   let view = $state<PdfView | ImageView>();
   let zoom = $state<number | null>(null);
+  /** The page at the middle of the view, as the bar says it: the first of each file, until the view tells. */
   let middle = $state(1);
+  $effect(() => {
+    void hash;
+    middle = 1;
+  });
   const percent = $derived.by(() => {
     void zoom;
     void middle;
