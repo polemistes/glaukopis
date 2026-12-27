@@ -1043,6 +1043,24 @@ fn notes_are_counted_and_stand_by_themselves() {
     leads_back(&doc, &Design::plain(), &read);
 }
 
+/// The number of a note that is called in a name stands before the note as before any other, however the number of the
+/// name stands to that.
+#[test]
+fn a_note_in_a_name_has_its_number_before_it() {
+    let mut doc = of(vec![para(vec![text("The owl.")])]);
+    let note = Inline::Footnote { content: vec![text("Of owls.")], place: None };
+    doc.sections[0].heading = Some(vec![text("First"), note]);
+    for (together, name) in [("over", "1\nFirst1"), ("under", "First1\n1"), ("before", "1_First1")] {
+        let design = with(json!({
+            "levels": ["chapter"],
+            "parts": {"chapter": {"numbered": "always", "together": together}},
+            "styles": {"heading-chapter": {"sign": "1"}}
+        }));
+        let read = read_in(&doc, &design, "chicago-author-date");
+        assert_eq!(printed(&read), [name, "The owl.", "1_Of owls."], "{together}");
+    }
+}
+
 #[test]
 fn citations_are_what_the_style_makes_of_them() {
     let mut doc = sample();

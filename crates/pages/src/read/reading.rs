@@ -2828,6 +2828,8 @@ impl<'a> Reader<'a> {
             }
         }
         let sign = (of.look.numbered && !by_line).then_some(&written);
+        // How the number of a name stands to that is nothing to a note that is called in it.
+        let together = self.together.take();
         self.waits = by_page.then_some(Late::Sign(n)).filter(|_| sign.is_some());
         self.box_ = box_;
         let mut text = match contents {
@@ -2851,7 +2853,7 @@ impl<'a> Reader<'a> {
                 Some(Text { ready: Arc::new(ready.done()), sign: apart, beside: Vec::new(), broken: None })
             }
         };
-        self.box_ = given;
+        (self.box_, self.together) = (given, together);
         if let (Some(text), Some(_)) = (&mut text, sign) {
             leads_back(text, To::Call(n));
         }
