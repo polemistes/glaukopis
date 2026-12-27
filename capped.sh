@@ -22,6 +22,10 @@
 # machine's memory. Cargo gets one compiler for every 5 GB of the cap, which is
 # what one that builds the core takes, never more than there are processors,
 # unless CARGO_BUILD_JOBS says how many.
+# It gets the processors when others do not want them: a fifth of what any other
+# program gets, since others work on the computer too. CAPPED_WEIGHT says
+# otherwise, 100 being as others have it, for what is measured by the clock, as
+# the scripts of e2e/.
 # Nothing else of the environment goes with the command: give it by
 # `env NAME=… `.
 #
@@ -178,6 +182,7 @@ rm -f "$most"
 # shellcheck disable=SC2016  # the line is for the shell inside the unit
 systemd-run --user --unit="$unit" --collect --wait \
   -p MemoryMax="$max" -p MemorySwapMax=0 -p OOMPolicy=stop \
+  -p CPUWeight="${CAPPED_WEIGHT:-20}" \
   --working-directory="$PWD" --setenv=PATH="$PATH" --setenv=HOME="$HOME" \
   --setenv=CARGO_BUILD_JOBS="$jobs" \
   /bin/sh -c 'log="$1"; shift; "$@" > "$log" 2>&1; code=$?; echo "exit $code" >> "$log"; exit $code' \
