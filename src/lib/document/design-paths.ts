@@ -4,14 +4,9 @@
  * has `~1` for a `/` of its own and `~0` for a `~`, as the core reads them.
  */
 
-/** A name, as it stands in a path. */
-export const asStep = (name: string) => name.replace(/~/g, '~0').replace(/\//g, '~1');
+import { fromStep, isRecord } from '$lib/project/model/page-designs';
 
-/** A name in a path, as it is. */
-export const fromStep = (step: string) => step.replace(/~1/g, '/').replace(/~0/g, '~');
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  !!value && typeof value === 'object' && !Array.isArray(value);
+export { asStep, fromStep } from '$lib/project/model/page-designs';
 
 /**
  * What the changes of a design come to at a path: each that is said there,

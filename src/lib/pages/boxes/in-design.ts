@@ -8,72 +8,16 @@
 
 import { asStep, fromStep } from '$lib/document/design-paths';
 import { designOf, designSaidIn, sayDesignIn } from '$lib/document/designs';
+import { isRecord, laidPieces, saidAt, sidesOf, type Said } from '$lib/project/model/page-designs';
 import type { Project } from '$lib/project/model/project.svelte';
-
-/** The design of pages that all others are based on, but where they say another. */
-const TEXT = 'text';
-
-type Said = Record<string, unknown>;
-const isRecord = (value: unknown): value is Said =>
-  !!value && typeof value === 'object' && !Array.isArray(value);
-
-/** What is said at some steps into something; nothing where that is not there. */
-const saidAt = (of: unknown, ...steps: string[]): unknown =>
-  steps.reduce<unknown>((there, step) => (isRecord(there) ? there[step] : undefined), of);
 
 /**
  * The designs of pages of the document, by their names: what its type gave, with what was changed laid over
- * that, in the order the core lays it, but for changes that are to be `without`. Worked out once where several things are
- * asked of them.
+ * that, but for changes that are to be `without`. Worked out once where several things are asked of them.
  */
-export function pagesSaid(
-  project: Project,
-  at: string,
-  without: (path: string) => boolean = () => false,
-): Said {
+export function pagesSaid(project: Project, at: string, without?: (path: string) => boolean): Said {
   const { design = {}, changes = [] } = designOf(project, at);
-  const root: Said = { pages: structuredClone((design as Said).pages ?? {}) };
-  for (const said of changes)
-    for (const path of Object.keys(said).sort()) {
-      const steps = path.split('/').map(fromStep);
-      if (steps[0] !== 'pages' || without(path)) continue;
-      let there = root;
-      for (const step of steps.slice(0, -1)) {
-        if (!isRecord(there[step])) there[step] = {};
-        there = there[step] as Said;
-      }
-      there[steps[steps.length - 1]] = structuredClone(said[path]);
-    }
-  return isRecord(root.pages) ? root.pages : {};
-}
-
-/** A design of pages and those it is based on, the nearest first. */
-function chainOf(pages: Said, design: string): string[] {
-  const out: string[] = [];
-  for (let name: string | null = design; name !== null && !out.includes(name);) {
-    out.push(name);
-    const based: unknown = saidAt(pages, name, 'based');
-    name = typeof based === 'string' ? based : name === TEXT ? null : TEXT;
-  }
-  return out;
-}
-
-/**
- * What a design of pages says of a box, with what those it is based on say: for both sides, nothing where its pages have
- * none such; and besides at the left of the spine, where that holds over all that is said for both.
- */
-function sidesOf(pages: Said, design: string, name: string): { both: Said | null; left: Said } {
-  // The box of the running text is there without a word of it, on every page that does not say it is gone.
-  let out: Said | null = name === TEXT ? { carries: 'text' } : null;
-  let atLeft: Said = {};
-  for (const one of chainOf(pages, design).reverse()) {
-    const said = saidAt(pages, one, 'boxes', name);
-    if (said === null) [out, atLeft] = [null, {}];
-    else if (isRecord(said)) out = { ...out, ...said };
-    const there = saidAt(pages, one, 'left', 'boxes', name);
-    if (isRecord(there)) atLeft = { ...atLeft, ...there };
-  }
-  return { both: out, left: atLeft };
+  return laidPieces(design as Said, changes, ['pages'], without).pages;
 }
 
 /** What a design of pages says of a box at one side, with what those it is based on say; nothing where its pages have none such. */
