@@ -257,8 +257,7 @@ impl<'a> Reader<'a> {
     /// document, as where no element says any.
     fn told_by_element(&self, n: usize, says: Says) -> Option<Result<String, (Late, String)>> {
         let row = self.row;
-        let text = self.settled.get(n).and_then(|of| of.within);
-        let of_page = text.and_then(|m| self.settled[m].taken.as_ref()).is_some_and(|taken| taken.how.same);
+        let of_page = self.boxed_so(n).is_some_and(|how| how.same);
         let mut over = std::iter::successors(row.get(n).map(|_| n), |&m| self.settled[m].over);
         if let Some(said) =
             over.find_map(|m| OwnDetails::of(&row[m]).says(says).map(str::to_owned)).filter(|_| !of_page)

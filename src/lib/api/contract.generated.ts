@@ -1301,7 +1301,18 @@ export const designNumbers: design.DesignNumbers = {
     }
   },
   "fields": {},
-  "is": {},
+  "is": {
+    "c": "contents"
+  },
+  "made": {
+    "c": [
+      {
+        "element": "e",
+        "level": 1,
+        "words": "1 x"
+      }
+    ]
+  },
   "notes": {
     "anew": [],
     "at": "foot"

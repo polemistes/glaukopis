@@ -167,6 +167,7 @@ describe('the words a document shows, for the worker', () => {
       fields: {},
       is: {},
       notes: { at: 'foot', anew: [] },
+      made: {},
     });
     everything.words = 'neap';
     await everything.search();

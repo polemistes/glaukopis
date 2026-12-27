@@ -295,8 +295,8 @@ pub use tell::repeated::Repeated;
 /// One of them as a file of another program can have it.
 pub use tell::repeated::Flat;
 
-/// These numbers, and what the fields say that is known without the pages.
-pub use tell::in_files::InTexts;
+/// These numbers, what the fields say that is known without the pages, and what the program prints in some elements.
+pub use tell::in_files::{InTexts, MadeLine};
 
 /// What is told of one element: its style, its number, and what it begins on.
 pub use tell::in_files::Told;

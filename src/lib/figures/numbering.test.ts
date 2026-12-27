@@ -39,6 +39,7 @@ function tell({ sections, parts }: NumbersAsked['document']): DesignNumbers {
     fields: {},
     is: {},
     notes: { at: 'foot', anew: [] },
+    made: {},
   };
   const counted: Record<string, number> = { chapter: 0 };
   for (const section of [...sections, ...parts.flatMap((part) => part.sections)]) {
@@ -255,6 +256,34 @@ describe('the numbers of a document', () => {
     const n = count(p, top);
     expect(n.byId.get('f1')).toMatchObject({ number: '2', words: 'A vase' });
     expect(n.within.get(b)?.count.map((w) => w?.number)).toEqual(['3', '4']);
+  });
+});
+
+describe('what the program prints in an element', () => {
+  it('is asked for with the names and the title where something prints them, and known by the element that says them', () => {
+    const p = new Project(null);
+    p.begin('Book');
+    p.setDocument(PROJECT, { title: 'The sea' });
+    const one = p.addChild(PROJECT, { title: 'Tides' })!;
+    // Nothing prints them yet: what is written in a name changes no number.
+    const plain = outlineDocument(p, PROJECT);
+    expect([plain.title, inlineText(plain.sections[0].heading!)]).toEqual([undefined, '-']);
+    const block = p.addChild(one, { title: 'Title block' })!;
+    p.setAs([block], 'title-page');
+    expect(outlineDocument(p, PROJECT).title).toBeDefined();
+    const contents = p.addChild(PROJECT, { title: 'Contents', index: 0 })!;
+    p.setAs([contents], 'contents');
+    const [first] = outlineDocument(p, PROJECT).sections;
+    expect(inlineText(first.heading!)).toBe('Tides');
+    const told = tell(outlineDocument(p, PROJECT));
+    const lines = [{ words: 'Tides', level: 1, element: one }];
+    told.made = { [contents]: lines, [block]: [{ words: 'A. Scholar', level: 0 }], [one]: [] };
+    const now = numbersOf(p, PROJECT, told);
+    expect(now.made.get(contents)).toEqual({ lines, about: PROJECT });
+    // That of a chapter is about the chapter.
+    expect(now.made.get(block)!.about).toBe(one);
+    expect(now.made.has(one)).toBe(false);
+    expect(sameNumbers(now, numbersOf(p, PROJECT, { ...told, made: {} }))).toBe(false);
   });
 });
 

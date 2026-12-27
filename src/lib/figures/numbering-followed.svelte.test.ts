@@ -20,6 +20,7 @@ vi.mock('$lib/api/design', () => ({
       things: Object.fromEntries(things),
       is: {},
       notes: { at: 'foot', anew: [] },
+      made: {},
     };
   },
 }));

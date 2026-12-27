@@ -23,6 +23,7 @@ vi.mock('$lib/api/design', () => ({
       fields: {},
       is: {},
       notes: { at: 'foot', anew: [] },
+      made: {},
     };
     const counted = new Map<string, number>();
     const line = (list: Inline[], name: string) => {

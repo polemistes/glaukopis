@@ -19,6 +19,7 @@ import {
   designNumbers,
   type DesignNumbers,
   type DesignShown,
+  type MadeLine,
   type NumbersAsked,
   type Written,
 } from '$lib/api/design';
@@ -57,6 +58,8 @@ export interface Numbers {
   counted: NotesCountedBy;
   /** What each element is that is of a level or an other part, by the id of that, as the core tells it. */
   is: Record<string, string>;
+  /** What the program prints in each half title, title block and contents, and the element whose Document properties say the title and the rest there. */
+  made: Map<string, { lines: MadeLine[]; about: string }>;
   /** The levels and other parts the design had when they were told: while the document has others, what its elements are is still to be told. */
   divided?: string[];
 }
@@ -68,6 +71,7 @@ const NOT_TOLD: DesignNumbers = {
   fields: {},
   is: {},
   notes: { at: 'foot', anew: [] },
+  made: {},
 };
 
 /** A word and its number stay on one line: the spaces in what something is called do not break. */
@@ -115,6 +119,7 @@ export function numbersOf(
   const all: Pointed[] = [];
   const byId = new Map<string, Pointed>();
   const within: Numbers['within'] = new Map();
+  const made: Numbers['made'] = new Map();
   const put = (p: Pointed) => {
     all.push(p);
     // What stands twice in a document is pointed to where it stands first.
@@ -139,6 +144,9 @@ export function numbersOf(
     const isHeader = !!top && !!boxes.get(top)?.again;
     const notes = { ...(noted.get(top) ?? { notes: 0, placed: 0 }) };
     const own = told.elements[placed.id];
+    const lines = told.made[placed.id];
+    if (lines?.length && !made.has(placed.id))
+      made.set(placed.id, { lines, about: placed.about ?? at });
     // What a box shows has its name, whether that is printed over it or not.
     if ((placed.printed || (placed.top && !!node.titleHtml && placed.id !== at)) && !isHeader) {
       put({
@@ -199,7 +207,7 @@ export function numbersOf(
         put({ id, kind: 'words', number: null, called: '', words, element: placed.id });
     if (first) within.set(placed.id, numbers);
   });
-  return { all, byId, within, counted: { at: told.notes.at, cited }, is: told.is, divided };
+  return { all, byId, within, counted: { at: told.notes.at, cited }, is: told.is, made, divided };
 }
 
 /**
@@ -273,6 +281,7 @@ export function sameNumbers(a: Numbers, b: Numbers): boolean {
   }
   if (a.counted.at !== b.counted.at || a.counted.cited !== b.counted.cited) return false;
   if (a.divided?.join('\n') !== b.divided?.join('\n')) return false;
+  if (JSON.stringify([...a.made]) !== JSON.stringify([...b.made])) return false;
   return sameWords(a.is, b.is);
 }
 

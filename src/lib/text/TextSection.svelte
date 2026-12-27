@@ -58,6 +58,8 @@
   import { kindColour } from '$lib/project/model/kinds';
   import { kindLabel, placeOf, placeWords } from '$lib/project/model/parts';
   import PartWord from '$lib/project/PartWord.svelte';
+  import { aboutDocumentUi } from '$lib/sides/about-document.svelte';
+  import MadeHere from './MadeHere.svelte';
   import { describeWhen } from '$lib/project/model/solve';
   import { pieces } from '$lib/ui/pieces';
   import { reviewing } from '$lib/review/context';
@@ -117,6 +119,8 @@
     onkeep: (ref: string) => void;
     /** Shows a place in its text on the pages. */
     onpage?: (spot: Spot) => void;
+    /** Goes to the name of another element. */
+    ongo: (element: string) => void;
     /** Enters the element a clone stands for. */
     onenter: (id: string) => void;
     /** Makes a change of the text after which what is written in stands where it stood in the view. */
@@ -156,6 +160,7 @@
     onpick,
     onkeep,
     onpage,
+    ongo,
     onenter,
     still = (change) => change(),
     onready,
@@ -173,6 +178,8 @@
   const language = $derived(project.documentOf(node.id).settings.language ?? null);
   /** What its document says of how it is shown, which the editor asks for itself. */
   const design = $derived(active ? undefined : numbering.shown(project, documentAt));
+  /** What the program prints in it, where it is a half title, a title block or a contents. */
+  const made = $derived(node.as ? numbering.of(project, documentAt).made.get(node.id) : undefined);
   // Each by itself, so that the text is not made anew where something else of the design is another.
   const every = $derived(numbersLayoutOf(design).every);
   const side = $derived(numbersLayoutOf(design).side);
@@ -494,6 +501,14 @@
         </span>
         <span class="go">{t('text-clone-go')}</span>
       </button>
+    {/if}
+
+    {#if made && !folded}
+      <MadeHere
+        lines={made.lines}
+        {ongo}
+        onabout={() => aboutDocumentUi.open({ project, at: made.about, section: 'details' })}
+      />
     {/if}
 
     <!-- A clone has no text of its own: its original's is read where it is written. -->

@@ -4,6 +4,8 @@
 
 use std::collections::HashMap;
 
+use serde::Serialize;
+
 use crate::read::adjusting::Nearer;
 use crate::read::asked::Answers;
 use crate::read::carried::AsDeep;
@@ -11,10 +13,12 @@ use crate::read::counting::Written;
 use crate::read::design::{Design, TEXT, Together};
 use crate::read::made::{AUTHORS, Listed};
 use crate::read::order::{Stretch, in_order};
-use crate::read::reading::{Item, Step, What, heading_style, level_in_files, read_counted};
+use crate::read::reading::{Item, Read, Step, What, heading_style, level_in_files, read_counted};
+use crate::read::ready::To;
 use crate::read::settings::Begins;
 use crate::read::within::Within;
 use crate::set::numbered::{self, InFiles};
+use glaukopis_document::parts::GeneratedPart;
 use glaukopis_document::{Document, joined};
 
 /// What the kinds of file that have no pages of ours are told of an element
@@ -73,6 +77,20 @@ pub struct InTexts {
     pub things: HashMap<String, Written>,
     /// What each other field that has an id says, by that, where it is known without the pages.
     pub fields: HashMap<String, String>,
+    /// What the program prints in the elements that are a half title, a title block or a contents, line by line, by
+    /// their ids.
+    pub made: HashMap<String, Vec<MadeLine>>,
+}
+
+/// A line that the program makes, as it is printed, but for the number of a page.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
+pub struct MadeLine {
+    pub words: String,
+    /// Of an entry of a contents: how deep the name of what it tells of stands, 1 for the first. Nought of all else.
+    pub level: u8,
+    /// The id of that.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub element: Option<String>,
 }
 
 /// Tells of all elements of a document in their order, and of what stands in
@@ -90,6 +108,7 @@ pub fn told_where_written(doc: &Document, design: &Design, nearer: &Nearer) -> (
     let within = Within::of(&row, design, &nearer.within);
     let (mut read, headings, things) = read_counted(doc, design, nearer, &row, Answers::default(), None);
     let fields = std::mem::take(&mut read.fields);
+    let made = made_in(&read, &row);
     let mut on = None;
     let mut numbers = numbered::in_files(&read, design);
     let mut anew = AsDeep::of(&design.notes.again, design);
@@ -131,7 +150,38 @@ pub fn told_where_written(doc: &Document, design: &Design, nearer: &Nearer) -> (
             notes_anew,
         }
     });
-    (all.collect(), InTexts { things, fields })
+    (all.collect(), InTexts { things, fields, made })
+}
+
+/// What is made in the elements that say who and what the document is and what is in it, for these to be seen where the
+/// text is written.
+fn made_in(read: &Read, row: &[Stretch]) -> HashMap<String, Vec<MadeLine>> {
+    use GeneratedPart::{Contents, HalfTitle, TitlePage};
+    let shown = |of: &Stretch| {
+        let part = GeneratedPart::of_kind(of.as_.unwrap_or_default());
+        matches!(part, Some(HalfTitle | TitlePage | Contents))
+    };
+    let line = |item: &Item| {
+        let What::Text(text) = &item.what else { return None };
+        if !matches!(item.place.steps[..], [Step::Made(_)]) {
+            return None;
+        }
+        let (said, _) = text.ready.with_said(&(0..text.ready.text.len()), |_| "".into());
+        let sign = text.sign.as_ref().map_or("", |sign| sign.text.as_str());
+        // The authors may stand on a line under the name of what an entry tells of.
+        let lines = format!("{sign} {}", said.text);
+        let lines = lines.lines().map(|line| line.split_whitespace().collect::<Vec<_>>().join(" "));
+        let words = lines.filter(|line| !line.is_empty()).collect::<Vec<_>>().join("\n");
+        let to = text.ready.links.iter().find_map(|(_, to)| match to {
+            To::Element(n) => row.get(*n),
+            _ => None,
+        });
+        let level = to.map_or(0, |to| level_in_files(to).max(1));
+        (!words.is_empty()).then(|| MadeLine { words, level, element: to.and_then(|to| to.element).map(str::to_owned) })
+    };
+    let elements = row.iter().zip(&read.elements).filter(|(of, _)| shown(of));
+    let lines = |items: std::ops::Range<usize>| read.items[items].iter().filter_map(line).collect();
+    elements.filter_map(|(of, element)| Some((of.element?.to_owned(), lines(element.items.clone())))).collect()
 }
 
 /// The style of the name of an element by what it is where it stands in the tree.

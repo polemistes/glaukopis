@@ -1598,7 +1598,8 @@ fn what_is_sent_is_what_the_interface_declares() {
     let shown = glaukopis_core::export::form::window::shown(serde_json::from_value(serde_json::json!({})).unwrap());
     put("designShown", "design.DesignShown", &shown);
     let numbers = serde_json::json!({"document": {"sections": [{"element": "e", "level": 1, "heading":
-        [{"kind": "text", "text": "x"}], "blocks": [{"kind": "figure", "id": "f", "file": ""}]}]},
+        [{"kind": "text", "text": "x"}], "blocks": [{"kind": "figure", "id": "f", "file": ""}]},
+        {"element": "c", "level": 1, "as": "contents", "made": {}}]},
         "changes": [{"styles/heading/numbered": true}]});
     let numbers = glaukopis_core::export::form::window::numbers(serde_json::from_value(numbers).unwrap());
     put("designNumbers", "design.DesignNumbers", &numbers);

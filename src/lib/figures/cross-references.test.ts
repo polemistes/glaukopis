@@ -42,6 +42,7 @@ vi.mock('$lib/api/design', () => ({
       told?.numbers ?? {
         ...{ elements: {}, things: {}, fields: {}, is: {} },
         notes: { at: 'foot', anew: [] },
+        made: {},
       }
     );
   },

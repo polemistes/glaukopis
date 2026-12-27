@@ -20,7 +20,8 @@ fields.
 ## What must be kept
 
 - **Nothing is counted in the window but notes and points.** Numbers are asked of the core, which is sent the outline of
-  the document (`project/model/outline.ts`), and so is what a field says of the document or its element. What
+  the document (`project/model/outline.ts`), and so is what a field says of the document or its element, and what the
+  program prints in a half title, a title block and a contents. What
   was told last is shown meanwhile. What only the pages know is shown by what it is called. What boxes on the pages show is
   among it, but nothing refers to what is the same on many pages.
 - Notes are added up here, so that a new one has its number at once: from where the core says that they are counted

@@ -18,7 +18,7 @@ use super::{Form, Hung, NearerSaid, Ruled};
 use crate::document::kinds::{self, OwnKind};
 use crate::document::{Document, NotePlace, Side, Stand};
 use crate::templates::Pages;
-use glaukopis_pages::{Caps, Design, InTexts, Look, Nearer, Said, TEXT, Written};
+use glaukopis_pages::{Caps, Design, InTexts, Look, MadeLine, Nearer, Said, TEXT, Written};
 
 /// A design as it is asked with: as the document holds it, the plain one
 /// where it holds none, and what is said otherwise, one laid on the other.
@@ -212,6 +212,8 @@ pub struct Numbers {
     /// What every element is that is of a level or an other part, by the id of that: `chapter`.
     pub is: BTreeMap<String, String>,
     pub notes: NotesCounted,
+    /// What the program prints in every half title, title block and contents, line by line, by its id.
+    pub made: BTreeMap<String, Vec<MadeLine>>,
 }
 
 /// How the pages count the notes, which the window adds up as they are written.
@@ -229,7 +231,7 @@ pub fn numbers(asked: NumbersAsked) -> Numbers {
     // What cannot be read of a design is passed over: the pages say it.
     let nearer = asked.nearer.laid(&mut Vec::new());
     let design = asked.said.read();
-    let (told, InTexts { things, fields }) =
+    let (told, InTexts { things, fields, made }) =
         glaukopis_pages::told_where_written(&asked.document.for_readers(), &design, &nearer);
     let (mut elements, mut is, mut anew) = (BTreeMap::new(), BTreeMap::new(), Vec::new());
     for of in told {
@@ -245,7 +247,9 @@ pub fn numbers(asked: NumbersAsked) -> Numbers {
         }
     }
     let notes = NotesCounted { at: design.notes.at, anew };
-    Numbers { elements, things: things.into_iter().collect(), fields: fields.into_iter().collect(), is, notes }
+    let (things, fields, made) =
+        (things.into_iter().collect(), fields.into_iter().collect(), made.into_iter().collect());
+    Numbers { elements, things, fields, is, notes, made }
 }
 
 #[cfg(test)]
@@ -449,6 +453,48 @@ mod tests {
         document["anonymous"] = true.into();
         let now = numbers(asked(json!({"document": document, "changes": changes})));
         assert_eq!(now.fields["author2"], "");
+    }
+
+    /// Where a text is written it is seen what the program prints in the elements that are there for that, without the
+    /// numbers of pages.
+    #[test]
+    fn what_a_title_block_and_a_contents_print_is_told_line_by_line() {
+        let part = |id: &str| json!({"as": id, "element": id, "title": [{"kind": "text", "text": "Its own name"}]});
+        let named = |id: &str, level: u8| {
+            json!({"element": id, "level": level, "depth": level,
+                "heading": [{"kind": "text", "text": format!("Of {id}")}]})
+        };
+        let mut document = json!({
+            "language": "en", "title": [{"kind": "text", "text": "The owl"}], "subtitle": "Essays",
+            "contributors": [{"name": "A. Scholar", "affiliation": "Oslo"}, {"name": "B. Editor", "role": "editor"}],
+            "parts": [part("half-title"), part("title-page"), part("contents"), part("preface")],
+            "sections": [named("one", 1), named("in", 2), named("two", 1)],
+            "order": [{"part": 0}, {"part": 1}, {"part": 2}, {"part": 3}, {"sections": [0, 3]}],
+        });
+        let told = |document: &Value| {
+            let changes = json!([{"styles/heading/numbered": true}]);
+            numbers(asked(json!({"document": document, "changes": changes}))).made
+        };
+        let made = told(&document);
+        let words = |id: &str| made[id].iter().map(|line| line.words.as_str()).collect::<Vec<_>>();
+        assert_eq!(words("half-title"), ["The owl"]);
+        assert_eq!(words("title-page"), ["The owl", "Essays", "A. Scholar", "Oslo", "Edited by B. Editor"]);
+        let entries: Vec<_> =
+            made["contents"].iter().map(|line| (line.words.as_str(), line.level, line.element.as_deref())).collect();
+        assert_eq!(
+            entries,
+            [
+                ("Its own name", 1, Some("preface")),
+                ("1 Of one", 1, Some("one")),
+                ("1.1 Of in", 2, Some("in")),
+                ("2 Of two", 1, Some("two")),
+            ]
+        );
+        assert!(!made.contains_key("preface") && !made.contains_key("one"));
+        // Of an anonymous document nobody is told here either.
+        document["anonymous"] = true.into();
+        let now: Vec<String> = told(&document)["title-page"].iter().map(|line| line.words.clone()).collect();
+        assert_eq!(now, ["The owl", "Essays"]);
     }
 
     #[test]

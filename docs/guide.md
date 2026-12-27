@@ -2692,6 +2692,11 @@ table of contents, the lists and the bibliography, so *Works cited* is a
 bibliography named so; the title block, the half title and the keywords print
 no name. Text written in such an element is printed after what it makes.
 
+Where you write, a **half title**, a **title block** and a **table of contents** show in
+grey what they print, as it is now, without the numbers of the pages. It is not written
+there. Press the title or what stands under it, and *Document properties* opens, where it
+is said; press a line of the contents, and the text goes to that heading.
+
 Some parts have **a page of their own**: a dedication, an epigraph, the
 copyright page, and a title block where the document type says so. That is said
 of the part in **Levels**, where it **Begins** and what its **First page** is, as

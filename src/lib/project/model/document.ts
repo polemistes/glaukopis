@@ -366,14 +366,16 @@ export const askedId = (element: string, ask: string) => `${element}?${ask}`;
  * has a name, and not which, and of the texts as much as the numbers in them
  * go by (`outline.ts`), so that no text is read, and nothing in it is other
  * for a word written elsewhere than right before a count. The names, and what
- * is told of the document, are there only where some field says them.
+ * is told of the document, are there only where some field says them, or an
+ * element prints them: a contents, and a half title or a title block.
  */
 export function outlineDocument(project: Project, id: string): OutlineDocument {
   const named: Inline[] = [{ kind: 'text', text: '-', marks: {} }];
   let says = new Set<string>();
   for (const { asks } of project.nodes.values())
     if (asks.length) says = new Set([...says, ...asks.map((ask) => ask.split(':')[0])]);
-  const names = says.delete('name');
+  const set = new Set([...project.nodes.values()].map((node) => node.as));
+  const names = says.delete('name') || set.has('contents');
   says.delete('number');
   const whole = built(project, id, {
     blocks: (element) => {
@@ -401,7 +403,9 @@ export function outlineDocument(project: Project, id: string): OutlineDocument {
     ...(boxed ? { boxed } : {}),
     order,
     ...(kinds?.length ? { kinds } : {}),
-    ...(says.size ? { title, subtitle, contributors, anonymous, date, identifiers } : {}),
+    ...(says.size || set.has('half-title') || set.has('title-page')
+      ? { title, subtitle, contributors, anonymous, date, identifiers }
+      : {}),
   };
 }
 

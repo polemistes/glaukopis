@@ -1727,6 +1727,7 @@
               onpick={pick}
               {onkeep}
               {onpage}
+              ongo={(id) => void go(id, 'title', 'start')}
               {onenter}
               {still}
               onready={(id, e) => {

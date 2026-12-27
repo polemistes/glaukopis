@@ -101,6 +101,8 @@ export interface DesignNumbers {
   /** What every element is that is of a level or an other part, by the id of that: `chapter`. */
   is: Record<string, string>;
   notes: NotesCounted;
+  /** What the program prints in every half title, title block and contents, line by line, by its id. */
+  made: Record<string, MadeLine[]>;
 }
 
 /** How the pages count the notes. */
@@ -109,6 +111,15 @@ export interface NotesCounted {
   at: 'foot' | 'end';
   /** The elements that they are counted from 1 again in, by their ids. Where that is on every page none is told: only the pages know it. */
   anew: string[];
+}
+
+/** A line that the program makes, as it is printed, but for the number of a page. */
+export interface MadeLine {
+  words: string;
+  /** Of an entry of a contents: how deep the name that it tells of stands, 1 for the first; nought of all else. */
+  level: number;
+  /** The id of that element. */
+  element?: string;
 }
 
 /** A document of which the numbers are asked for, without its texts, and the design it has. */
