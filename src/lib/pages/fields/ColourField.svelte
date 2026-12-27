@@ -62,9 +62,21 @@
     image?: () => Promise<Pick<GroundImage, 'file' | 'extension' | 'name'> | null>;
     /** The word for no colour; without it there is always one. */
     none?: string;
+    /** It is not the same of all that it is of: nothing is told. */
+    mixed?: boolean;
   }
 
-  let { label, value, named, onchange, colours, shades = false, image, none }: Props = $props();
+  let {
+    label,
+    value,
+    named,
+    onchange,
+    colours,
+    shades = false,
+    image,
+    none,
+    mixed = false,
+  }: Props = $props();
 
   /** As it is said, and as it was just said to be until that comes back. */
   let now = $derived((named ?? value) || null);
@@ -107,7 +119,7 @@
     inks.map((ink, i) => `${'CMYK'[i]} ${numberTold(ink, 0)}`).join(' ');
   /** A colour in words. */
   function toldOf(said: string | null): string {
-    if (said === null) return none ?? '–';
+    if (said === null) return mixed ? '' : (none ?? '–');
     const image = groundImageRead(said);
     if (image) return image.name || t('dials-image-unnamed');
     const round = shadingRead(said);

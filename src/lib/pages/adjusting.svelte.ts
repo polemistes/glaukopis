@@ -89,6 +89,7 @@ import {
 import { edgesOf, type Edge } from './dragging';
 import { endsThePage } from './ending/ending';
 import { groupsOf, type Group } from './everything/groups';
+import { sharedBy, withPart } from './everything/shared';
 import { writeLaid } from './laying';
 import {
   backFrom,
@@ -133,6 +134,18 @@ interface LineWas {
   spaces: number;
   asked: AskedIn;
   target: Target;
+}
+
+/** One thing that something is said of: what is known of it, and the adjustments that were made of it and hold, the surest last. */
+interface One {
+  now: Taken;
+  target: Target | null;
+  made: readonly Adjusted[];
+}
+/** One of several boxes: where what is said of it holds, and its settings. */
+interface OneOfAll extends One {
+  place: Place | undefined;
+  dials: readonly Dial[];
 }
 
 /** What was said since something was taken: so many steps more, or a value it was fixed at. */
@@ -217,18 +230,22 @@ export class Adjusting {
     const whole = this.#taking.document;
     const way = this.#taking.taken;
     if (!way) return this.whole ? { way: DOCUMENT, told: whole, whole } : null;
+    return this.#asTaken(way, this.#taking.look);
+  });
+  /** What is known of something by the way to it, with how it is. */
+  #asTaken(way: Way, told: Taken['told']): Taken {
     const page = this.#pages.pages[way.page - 1];
     const map = this.#taking.maps.get(way.page);
     const there = map && page ? thereOn(way, map, page)[0] : undefined;
     const box = fromWay(way) === 'box' ? there?.box : undefined;
     const drawn = drawnOf(this.#project, box);
     return {
-      ...{ way, page, map, there, told: this.#taking.look, whole },
+      ...{ way, page, map, there, told, whole: this.#taking.document },
       ...(drawn ? { drawn } : {}),
       ...(map && (box || fromWay(way) === 'page') ? { only: this.#isOnly(map) } : {}),
       ...(map && box ? this.#ofPages(map, box) : {}),
     };
-  });
+  }
   /** Whether a page is the only one of its design yet, or what is said is of all pages of that: while an option of a choice is changed it is of all that this is of. */
   #isOnly(map: PageMap): boolean {
     return isOnly(this.#pages.pages, map) || (!map.own && optionChanged(this.#project, this.#at));
@@ -259,14 +276,15 @@ export class Adjusting {
   get there(): There | undefined {
     return this.#now?.there;
   }
-  readonly #target = $derived(this.#now && targetOf(this.#now));
-  /** The adjustments that were made of it and hold, the surest last. */
-  readonly #made = $derived.by((): Adjusted[] => {
-    const [now, target] = [this.#now, this.#target];
-    if (!now || !target) return [];
-    if (now.drawn) return [now.drawn];
-    return this.#madeAt(target, now.map);
-  });
+  readonly #one = $derived(this.#now && this.#oneOf(this.#now));
+  #oneOf(now: Taken): One {
+    const target = targetOf(now);
+    if (!target) return { now, target, made: [] };
+    return { now, target, made: now.drawn ? [now.drawn] : this.#madeAt(target, now.map) };
+  }
+  get #target(): Target | null {
+    return this.#one?.target ?? null;
+  }
   #madeAt(target: Target, map: PageMap | undefined): Adjusted[] {
     const all = keepersOf(target, map, this.#at).flatMap((id) => [...this.#project.adjustedIn(id)]);
     return madeOf(
@@ -275,6 +293,40 @@ export class Adjusting {
       all.filter((one) => !this.#pages.asleep.has(one.id) && !endsThePage(one)),
       map,
     );
+  }
+
+  // ---- several boxes together ----
+
+  /** Those that are taken together, each as one that is taken alone; none before it is told how all of them are. */
+  readonly together = $derived.by((): Taken[] => {
+    const { several, looks } = this.#taking;
+    if (looks.length !== several.length) return [];
+    return several.map((way, i) => this.#asTaken(way, looks[i]));
+  });
+  readonly #all = $derived.by((): OneOfAll[] =>
+    this.together.map((now) => {
+      const one = this.#oneOf(now);
+      const dials = groupsOf(now, this.about).flatMap((group) => group.dials);
+      return { ...one, dials, place: this.#alone(one) };
+    }),
+  );
+  /** Of one of several what is said holds for its page alone; and for all like it where that is the only one yet, or nothing can be said of it alone (`sayOfBoxHere`). */
+  #alone({ now, made }: One): Place | undefined {
+    const places = placesOf(now, this.about);
+    const here = places.find((place) => place.at === 'here' || place.alone);
+    const all = places.find((place) => place.at === 'everywhere' && !place.alone);
+    return here && (!now.only || here.alone || made.length) ? here : (all ?? here);
+  }
+  /** Each of them with a setting that all of them have. */
+  #each(id: DialId): { one: OneOfAll; dial: Dial; place: Place }[] {
+    return this.#all.flatMap((one) => {
+      const dial = one.dials.find((dial) => dial.id === id);
+      return dial && one.place ? [{ one, dial, place: one.place }] : [];
+    });
+  }
+  /** What the settings that are shown are of: what is taken, or the first of several boxes. */
+  get shownOf(): Taken | null {
+    return this.together[0] ?? this.#now;
   }
 
   // ---- what is chosen ----
@@ -302,14 +354,13 @@ export class Adjusting {
     };
   });
   /** All that can be adjusted of it, in groups, what is asked for most first. */
-  readonly groups = $derived.by((): Group[] =>
-    this.#now
-      ? groupsOf(this.#now, this.about).map((group) => ({
-          ...group,
-          dials: group.dials.map(this.#shown),
-        }))
-      : [],
-  );
+  readonly groups = $derived.by((): Group[] => {
+    const isOne = this.#now && !this.#taking.several.length;
+    const groups = isOne
+      ? groupsOf(this.#now, this.about)
+      : sharedBy(this.together.map((one) => groupsOf(one, this.about)));
+    return groups.map((group) => ({ ...group, dials: group.dials.map(this.#shown) }));
+  });
   /** The same without the groups, each once. */
   readonly dials = $derived.by((): Dial[] => {
     const all = this.groups.flatMap((group) => group.dials);
@@ -320,7 +371,8 @@ export class Adjusting {
     return this.dials.find((dial) => dial.id === id);
   }
   readonly places = $derived.by((): Place[] => {
-    const places = this.#now ? placesOf(this.#now, this.about) : [];
+    const isOne = this.#now && !this.#taking.several.length;
+    const places = isOne ? placesOf(this.#now, this.about) : [];
     const box = this.#now?.there?.box;
     if (!box || !places.some((place) => place.at === 'within')) return places;
     // What a box contains is said where it is made: in an element, where it was drawn on a page of that and is to be on all of those.
@@ -340,7 +392,7 @@ export class Adjusting {
   readonly place = $derived.by((): Place | undefined => {
     const { place: chosen, said } = this.#mine ?? {};
     const found = chosen && this.places.find((place) => keyOf(place) === chosen);
-    if (!this.#now) return found || undefined;
+    if (!this.#now || !this.places.length) return undefined;
     // What is said of the design of the whole, as of all notes, is not said of this.
     const own = this.dials.filter(
       (dial) => dial.own || !dial.here.some((name) => name.includes('/')),
@@ -363,7 +415,7 @@ export class Adjusting {
   readonly #keeps = (place: Place) => (place.at === 'here' ? this.#at : place.element);
 
   /** What is said of a dial at a place, and nowhere else. */
-  #saying(place: Place, dial: Dial): Saying {
+  #saying(place: Place, dial: Dial, of: One | null = this.#one): Saying {
     // A length said as a part of what it would be is said of it too.
     const names = withParts(namesAt(dial, place));
     if (place.at === 'through') {
@@ -372,7 +424,7 @@ export class Adjusting {
     }
     if (isOfDesign(dial, place))
       return { said: only(designSaidIn(this.#project, this.#at, this.#keeps(place)), names) };
-    const one = this.#made.findLast((a) => names.some((name) => name in a.said));
+    const one = of?.made.findLast((a) => names.some((name) => name in a.said));
     if (!one) return NOTHING;
     const { on, from, to } = one;
     return {
@@ -389,6 +441,7 @@ export class Adjusting {
    * it can be fixed there, and asked to be less.
    */
   stands(dial: Dial) {
+    if (this.#all.length) return this.#standsOfAll(dial);
     const place = placeFor(dial, this.places, this.place);
     const saying = place ? this.#saying(place, dial) : NOTHING;
     return {
@@ -397,6 +450,24 @@ export class Adjusting {
       fixed: !isChosen(dial) && !dial.steps && isFixed(saying),
       canFix: !!place && canFix(dial, place),
       canLess: !!place && canLess(dial, place, this.#now?.told),
+    };
+  }
+
+  /** The same of what several boxes have: what holds of all of them. */
+  #standsOfAll({ id }: Dial) {
+    const each = this.#each(id).map(({ one, dial, place }) => {
+      const saying = this.#saying(place, dial, one);
+      return {
+        said: isSaid(saying),
+        fixed: !isChosen(dial) && !dial.steps && isFixed(saying),
+        canFix: canFix(dial, place),
+        canLess: canLess(dial, place, one.now.told),
+      };
+    });
+    const all = (what: 'said' | 'fixed' | 'canFix' | 'canLess') => each.every((one) => one[what]);
+    return {
+      place: undefined,
+      ...{ said: all('said'), fixed: all('fixed'), canFix: all('canFix'), canLess: all('canLess') },
     };
   }
 
@@ -410,6 +481,7 @@ export class Adjusting {
 
   /** Asks for less, or for more; of what is fixed, for another number. */
   ask(way: -1 | 1, of: Dial) {
+    if (this.#all.length) return this.#askAll(way, of);
     const { dial, place, before } = this.#where(of);
     if (!place || isChosen(dial)) return;
     if (way < 0 && !canLess(dial, place, this.#now?.told)) return;
@@ -421,7 +493,7 @@ export class Adjusting {
     const next = asked(dial, place, before, way, line ?? { spaces: 0, asked: around });
     const was = this.#sinceOf(dial, place, before).states.get(sign(before));
     const value = rounded(((dial.value as number | null) ?? dial.from ?? 0) + way * dial.step);
-    if (this.#turnsOver(dial, value)) return;
+    if (this.#turnOver(dial, value)) return;
     if (way > 0 && dial.of !== 'spaces' && !within(dial, value)) return;
     let since: SaidSince;
     if (isFixed(next)) since = { to: value };
@@ -436,13 +508,14 @@ export class Adjusting {
 
   /** Fixes it, at a value or as it is now, or chooses it; whether it could be. */
   fix(value: unknown, of: Dial): boolean {
+    if (this.#all.length) return this.#fixAll(value, of);
     const { dial, place } = this.#where(of);
     if (!place) return false;
     const to = value === undefined ? dial.value : value;
     if (dial.id === 'setTogether' && to === 'apart' && this.#setApart(dial, place)) return true;
     // Where it may be nothing, that is said as any other.
     if (to === null ? dial.none === undefined : !this.#can(dial, place, to)) return false;
-    if (this.#turnsOver(dial, to)) return true;
+    if (this.#turnOver(dial, to)) return true;
     // The words of a line are kept where they stand, and nowhere else.
     const since = dial.of === 'spaces' ? null : { to };
     this.#say(dial, place, fixed(dial, place, to), since, dial.of === 'spaces' ? undefined : to);
@@ -450,25 +523,73 @@ export class Adjusting {
   }
 
   /**
-   * A box that is turned so that it stands on its side, or no longer does: it stands where it would if it were turned
-   * by any other angle, about its middle, and says the room that it has there (`roomOf`). Whether it was such.
+   * What is said of a box that is turned so that it stands on its side, or no longer does: it stands where it would if it
+   * were turned by any other angle, about its middle, and says the room that it has there (`roomOf`). Nothing of any other.
    */
-  #turnsOver(dial: Dial, to: unknown): boolean {
-    const now = this.#now;
+  #turned({ id, value }: Dial, to: unknown, now: Taken | null): BoxSaid | null {
     const box = now?.there?.box;
-    if (dial.id !== 'turn' || !now?.map || !now.page || !box || fromWay(now.way) !== 'box')
-      return false;
-    const [was, turn] = [Number(dial.value ?? 0), Number(to ?? 0)];
-    if (isOnSide(was) === isOnSide(turn)) return false;
+    if (id !== 'turn' || !now?.map || !now.page || !box || fromWay(now.way) !== 'box') return null;
+    const [was, turn] = [Number(value ?? 0), Number(to ?? 0)];
+    if (isOnSide(was) === isOnSide(turn)) return null;
     const { x, y, width, height } = box;
     const rect = { x, y, width, height };
     const said = now.drawn?.said ?? now.told?.look ?? {};
     const room = roomOf(rect, was, isHigh(said));
-    this.sayOfBox({
-      turn,
-      ...placeOf(now.map, now.page, roomOf(rect, turn, true), said, room),
+    return { turn, ...placeOf(now.map, now.page, roomOf(rect, turn, true), said, room) };
+  }
+  /** Turns the box that is taken so. Whether it was such. */
+  #turnOver(dial: Dial, to: unknown): boolean {
+    const said = this.#turned(dial, to, this.#now);
+    if (said) this.sayOfBox(said);
+    return !!said;
+  }
+
+  /** Asks for less, or for more, of each of several boxes than it has itself. Where one of them cannot have that, nothing is asked. */
+  #askAll(way: -1 | 1, of: Dial) {
+    const each = this.#each(of.id).map(({ one, dial, place }) => {
+      const now = rounded(((dial.value as number | null) ?? dial.from ?? 0) + way * dial.step);
+      const can = way < 0 ? canLess(dial, place, one.now.told) : within(dial, now);
+      const saying = asked(dial, place, this.#saying(place, dial, one), way);
+      return { one, dial, place, can, now, saying };
     });
+    if (!isChosen(of) && each.every(({ can }) => can))
+      this.#sayOfAll(of, each, of.mixed ? undefined : each[0]?.now);
+  }
+
+  /** Fixes it for each of several boxes, at one value, or each as it is now; whether it could be. */
+  #fixAll(value: unknown, of: Dial): boolean {
+    const each = this.#each(of.id).map(({ one, dial, place }) => {
+      const now = value === undefined ? dial.value : withPart(dial, value);
+      const can = now === null ? dial.none !== undefined : this.#can(dial, place, now);
+      return { one, dial, place, can, now, saying: fixed(dial, place, now) };
+    });
+    if (!each.length || !each.every(({ can }) => can)) return false;
+    this.#sayOfAll(of, each, value === undefined ? undefined : each[0].now);
     return true;
+  }
+
+  /** Says something of each of several boxes, all in one step of undo. */
+  #sayOfAll(
+    of: Dial,
+    each: readonly { one: OneOfAll; dial: Dial; place: Place; now: unknown; saying: Saying }[],
+    value: unknown,
+  ) {
+    this.change(() => {
+      for (const { one, dial, place, now, saying } of each) {
+        const turned = this.#turned(dial, now, one.now);
+        if (turned) this.#sayOfBox(turned, one, place);
+        else this.#write(place, [{ dial, saying }, ...this.#givesWay(dial, place, now, one)], one);
+      }
+    });
+    const said = this.#project.pagesChanged;
+    this.#ahead = value === undefined ? null : { dial: of.id, value, said };
+  }
+
+  /** Says something of each of several boxes, by what is known of it, as how text goes about it. One step of undo. */
+  sayOfEach(more: (now: Taken) => BoxSaid) {
+    this.change(() => {
+      for (const one of this.#all) this.#sayOfBox(more(one.now), one, one.place);
+    });
   }
 
   #can(dial: Dial, place: Place, to: unknown): boolean {
@@ -500,6 +621,10 @@ export class Adjusting {
 
   /** Takes away what is said of it at the place shown: it is then as it would be without. */
   letGo(of: Dial) {
+    if (this.#all.length) {
+      const each = this.#each(of.id).map((one) => ({ ...one, now: undefined, saying: NOTHING }));
+      return this.#sayOfAll(of, each, undefined);
+    }
     const { dial, place, before } = this.#where(of);
     if (!place || !isSaid(before)) return;
     this.#say(dial, place, NOTHING, null);
@@ -697,7 +822,7 @@ export class Adjusting {
   }
 
   #say(dial: Dial, place: Place, next: Saying, since: SaidSince | null, value?: unknown) {
-    const goes = typeof value === 'number' ? this.#givesWay(dial, place) : [];
+    const goes = this.#givesWay(dial, place, value);
     const [of, ofThem] = [
       this.#sinceOf(dial, place, this.#saying(place, dial)),
       goes.map((one) => this.#sinceOf(one.dial, place, this.#saying(place, one.dial))),
@@ -720,12 +845,12 @@ export class Adjusting {
   }
 
   /** What is let go of as a number is written that would else say nothing of a box (`GIVES_WAY`). */
-  #givesWay({ id }: Dial, place: Place): Say[] {
+  #givesWay({ id }: Dial, place: Place, to: unknown, one?: OneOfAll): Say[] {
     const [near, size, other] = GIVES_WAY[id] ?? [];
-    const look = (this.#now?.told?.look ?? {}) as Record<string, unknown>;
-    if (!near || !size || typeof look[near] !== 'number' || typeof look[size] !== 'number')
-      return [];
-    const dial = other && this.dialOf(other);
+    if (!near || !size || typeof to !== 'number') return [];
+    const look = ((one?.now ?? this.#now)?.told?.look ?? {}) as Record<string, unknown>;
+    if (typeof look[near] !== 'number' || typeof look[size] !== 'number') return [];
+    const dial = (one?.dials ?? this.dials).find((dial) => dial.id === other);
     return dial ? [{ dial, saying: fixed(dial, place, null) }] : [];
   }
 
@@ -772,27 +897,25 @@ export class Adjusting {
    * is said no more. One step of undo.
    */
   sayOfBox(more: BoxSaid) {
-    const [now, place] = [this.#now, this.place];
-    const box = now?.there?.box;
-    if (!now || !box || fromWay(now.way) !== 'box') return;
-    if (place?.at === 'through') {
-      this.change(() => sayOfAll(this.#project, this.#at, this.#allThrough(), more));
-      return;
-    }
-    if (now.drawn) {
-      const drawn = now.drawn;
-      this.change(() => sayOfDrawn(this.#project, this.#at, drawn, more, now.map));
-      return;
-    }
+    const [one, place] = [this.#one, this.place];
+    if (one?.now.there?.box && fromWay(one.now.way) === 'box')
+      this.change(() => this.#sayOfBox(more, one, place));
+  }
+
+  /** The same of a box at a place, as part of a change. */
+  #sayOfBox(more: BoxSaid, { now, target, made }: One, place: Place | undefined) {
+    const box = now.there?.box;
+    if (!box) return;
+    if (place?.at === 'through') return sayOfAll(this.#project, this.#at, this.#allThrough(), more);
+    if (now.drawn) return sayOfDrawn(this.#project, this.#at, now.drawn, more, now.map);
     if (!place || !box.path) return;
     if (place.at === 'here') {
-      const target = this.#target;
       if (!target) return;
-      const last = this.#made.at(-1);
+      const last = made.at(-1);
       const said = Object.fromEntries(
         Object.entries({ ...last?.said, ...more }).filter(([, value]) => value !== undefined),
       );
-      this.change(() => this.#keep(last ?? target, said, last));
+      this.#keep(last ?? target, said, last);
       return;
     }
     const path = pathFor(box.path, place.at === 'within' ? now.map?.design : place.of);
@@ -801,7 +924,7 @@ export class Adjusting {
       place,
       settingsSaid(this.#project, this.#at, path, said, place.alone),
     );
-    this.change(() => sayDesignIn(this.#project, this.#at, changes, place.element));
+    sayDesignIn(this.#project, this.#at, changes, place.element);
   }
 
   /** What is said of a box from its page on, so that it holds on all that follow and have it. */
@@ -1142,7 +1265,7 @@ export class Adjusting {
   }
 
   /** Says of some dials at a place what is given, and nothing else of them. */
-  #write(place: Place, says: readonly Say[]) {
+  #write(place: Place, says: readonly Say[], of: One | null = this.#one) {
     const project = this.#project;
     // What says a length as a part of what it would be goes with it where it is fixed or let go of.
     const namesOf = ({ dial, saying }: Say) => writtenNames(namesAt(dial, place), saying.said);
@@ -1162,9 +1285,9 @@ export class Adjusting {
         for (const name of namesOf(say)) changes[name] = say.saying.said[name];
       sayDesignIn(project, this.#at, this.#fromHere(place, changes), this.#keeps(place));
     }
-    const target = this.#target;
+    const target = of?.target;
     if (!target || !all.length) return;
-    this.#writeAt(target, this.#made, all, all.flatMap(namesOf));
+    this.#writeAt(target, of.made, all, all.flatMap(namesOf));
     // Where what is marked goes over more paragraphs than the one that the cursor is in, it is said of each of them.
     if (target.on !== 'paragraph') return;
     for (const { element, steps } of this.#taking.follows?.over() ?? []) {

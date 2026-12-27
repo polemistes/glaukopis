@@ -18,6 +18,9 @@
     none?: string;
     /** From where less and more go, where there is nothing. */
     from?: number;
+    /** It is not the same of all that it is of: nothing is told, and less and more are asked of each. */
+    mixed?: boolean;
+    onask?: (way: -1 | 1) => void;
   }
 
   let {
@@ -30,6 +33,8 @@
     zero,
     none,
     from,
+    mixed = false,
+    onask,
   }: Props = $props();
 
   /** As it is, and as it was just said to be until that comes back. */
@@ -59,7 +64,13 @@
 
 <Stepped
   {label}
-  told={now === null ? none || '–' : now === 0 && zero !== undefined ? zero : told(now)}
+  told={mixed && now === null
+    ? ''
+    : now === null
+      ? none || '–'
+      : now === 0 && zero !== undefined
+        ? zero
+        : told(now)}
   written={now === null ? '' : String(now)}
   nothing={now === null || (now === 0 && zero !== undefined)}
   {now}
@@ -68,5 +79,5 @@
   canLess={now === null || now > least}
   canMore={now === null || now < most}
   {onsay}
-  {onstep}
+  onstep={mixed && now === null && onask ? onask : onstep}
 />

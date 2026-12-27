@@ -8,18 +8,20 @@
 
   interface Props {
     label: string;
-    value: Edge;
+    /** Nothing where it is not the same of all that it is of. */
+    value: Edge | null;
     /** The document's colours by their names. */
     colours: Colours;
     /** How far less and more go, and the least that a line is, in points. */
     step: number;
     least: number;
-    onchange: (value: Edge) => void;
+    /** Of several that are not alike it gives what was said alone. */
+    onchange: (value: Partial<Edge>) => void;
   }
 
   let { label, value, colours, step, least, onchange }: Props = $props();
 
-  let now = $derived(value);
+  let now = $derived<Partial<Edge>>(value ?? {});
 
   function say(change: Partial<Edge>) {
     now = { ...now, ...change };
@@ -30,16 +32,18 @@
 <span class="edge">
   <LengthStep
     label="{label}: {t('adjust-border-width')}"
-    value={now.width}
+    value={now.width ?? null}
+    mixed={now.width === undefined}
     unit="pt"
     {least}
-    onask={(way) => say({ width: Math.max(least, now.width + way * step) })}
+    onask={(way) => say({ width: Math.max(least, (now.width ?? least) + way * step) })}
     onfix={(width) => width !== null && say({ width })}
   />
   <ColourField
     label="{label}: {t('adjust-colour')}"
-    value={now.colour}
+    value={now.colour ?? null}
     named={now.named}
+    mixed={now.colour === undefined}
     {colours}
     onchange={(colour) => colour && say({ colour, named: colour.startsWith('@') ? colour : null })}
   />

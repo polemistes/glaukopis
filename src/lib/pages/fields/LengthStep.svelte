@@ -27,6 +27,8 @@
     part?: number;
     /** Says it as a part of what it would be, where it can be said so; false where it cannot be that. */
     onpart?: (share: number) => boolean | void;
+    /** It is not the same of all that it is of: nothing is told. */
+    mixed?: boolean;
   }
 
   let {
@@ -41,6 +43,7 @@
     none,
     part,
     onpart,
+    mixed = false,
   }: Props = $props();
 
   /** A part as it is told: 120 %. */
@@ -64,13 +67,15 @@
 
 <Stepped
   {label}
-  told={part !== undefined
-    ? partTold(part)
-    : value === null
-      ? none || '–'
-      : value === 0 && zero !== undefined
-        ? zero
-        : lengthShown(value, unit)}
+  told={mixed
+    ? ''
+    : part !== undefined
+      ? partTold(part)
+      : value === null
+        ? none || '–'
+        : value === 0 && zero !== undefined
+          ? zero
+          : lengthShown(value, unit)}
   written={part !== undefined ? partTold(part) : value === null ? '' : lengthShown(value, unit)}
   nothing={value === null || (value === 0 && zero !== undefined)}
   now={value}

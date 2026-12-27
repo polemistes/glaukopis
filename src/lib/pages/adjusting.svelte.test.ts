@@ -44,6 +44,8 @@ const core = {
   paths: {} as Record<string, string>,
   /** The boxes that lie on it besides that of the text. */
   more: [] as MapBox[],
+  /** The design that the page is told to be of; where it is not told, no other is of its design yet. */
+  laid: undefined as { design: string } | undefined,
   /** Those who wait for the pages, while they are held back. */
   waits: null as (() => void)[] | null,
 };
@@ -121,7 +123,7 @@ vi.mock('$lib/api/pages', () => ({
     if (core.waits) await new Promise<void>((done) => core.waits!.push(done));
     core.made.push(structuredClone(request));
     return {
-      pages: [{ stamp: ++core.stamp, width: 400, height: 600, label: '1' }],
+      pages: [{ stamp: ++core.stamp, width: 400, height: 600, label: '1', laid: core.laid }],
       single: false,
       trouble: [],
       asleep: core.asleep,
@@ -285,6 +287,7 @@ beforeEach(() => {
     waits: null,
     things: null,
     more: [],
+    laid: undefined,
     paths: {},
   });
 });
@@ -501,6 +504,53 @@ describe('a box that is on the pages of one element alone', () => {
     expect(all()).toEqual({ part: { ...said, [`${path}/same`]: true } });
     await adjusting.letBoxGo();
     expect(all()).toEqual({});
+  });
+});
+
+describe('several boxes', () => {
+  it('have what is said of one, each on its page, in one step of undo', async () => {
+    const { project, tides, taking, adjusting, settled, all } = await setUp();
+    const box = (name: string, y: number, carries: MapBox['carries']): MapBox => ({
+      ...{ name, carries, path: `pages/text/boxes/${name}`, x: 50, y, width: 90, height: 12 },
+      ...(carries === 'element' ? { said: tides } : {}),
+      things: [],
+    });
+    core.more = [box('one', 10, 'element'), box('two', 40, 'nothing')];
+    core.laid = { design: 'text' };
+    sayDesignIn(project, PROJECT, {
+      'pages/text/boxes/one/carries': { element: tides },
+      'pages/text/boxes/two/carries': 'nothing',
+    });
+    await settled();
+    taking.takeAll(['one', 'two'].map((name) => ({ page: 1, box: { name, nth: 0 } })));
+    expect(adjusting.groups).toEqual([]);
+    await settled();
+    expect(adjusting.together.map((one) => one.there?.box?.name)).toEqual(['one', 'two']);
+    const top = () => adjusting.dialOf('fromTop')!;
+    expect([top().value, top().mixed]).toEqual([50, undefined]);
+    // What is of a box on all its pages is not among them.
+    expect(adjusting.dialOf('onFacing')).toBeUndefined();
+    const said = () => new Map(all().here?.map((one) => [one.box!, one.said]));
+    expect(adjusting.fix(20, top())).toBe(true);
+    expect(top().value).toBe(20);
+    const both = (top: unknown) =>
+      new Map([
+        ['one', { top }],
+        ['two', { top }],
+      ]);
+    expect(said()).toEqual(both(20));
+    await settled();
+    expect(adjusting.stands(top()).said).toBe(true);
+    // Less and more are asked of each.
+    adjusting.fix(30, adjusting.dialOf('fromOuter')!);
+    expect(said().get('two')).toEqual({ top: 20, outer: 30, width: null });
+    project.undo();
+    adjusting.letGo(top());
+    expect(said()).toEqual(new Map());
+    project.undo();
+    expect(said()).toEqual(both(20));
+    project.undo();
+    expect(said()).toEqual(new Map());
   });
 });
 

@@ -84,7 +84,7 @@ design), `editor/base/places.ts` (a place in the text, in an editor), `ui/FontFi
    how the thing is set (`look`).
 
 **Several boxes** are held as `Taking.several`, and then `taken` is nothing: `Taking.all` has what is
-taken, be it one or several. They are taken with Shift (`pressMore`), or by drawing round them
+taken, be it one or several. How each of them is, is in `Taking.looks`, and `Adjusting.together` has each as one that is taken by itself. They are taken with Shift (`pressMore`), or by drawing round them
 (`drawn-round.svelte.ts`), which begins where a press could be for nothing else. What the other boxes
 stand on, as the running text and the header (`isGround`), is not taken so.
 
@@ -301,6 +301,10 @@ at the same place on both, which is then said at the left as at the right (`plac
 side alone. It stands in the panel with *Applies to* (`WITH_APPLIES` in `everything/groups.ts`), and is said in the design that the box
 is of (`Dial.home`), or within an element where one was chosen.
 
+**Several boxes have the settings that all of them have** (`sharedBy` in `everything/shared.ts`), but what is of a box on all its
+pages. Where they are not alike a dial is `mixed`, with nothing as its value, and its field is empty. What is said is said of each by
+its own dial, on its page alone, or for all like it where that is the only one yet, in one step of undo (`Adjusting`, `#sayOfAll`).
+
 **How far a box is from its outer side or from the foot** is nothing to one that is said to stand from the other side and to be so
 wide or so high: as a number is written there, the width or the height is let go of, in the same step (`GIVES_WAY`, `Adjusting`).
 
@@ -430,7 +434,7 @@ Lengths are in points from the top left corner of the page, pages are counted fr
 | --- | --- |
 | `doing/` | What can be done with what is taken: the table of it, a right click, the search, what is copied, and what lies on a page and in which order |
 | `panel/` | The panel beside the pages |
-| `everything/` | All that can be said of what is taken: every setting, which thing has which, and the row of one |
+| `everything/` | All that can be said of what is taken: every setting, which thing has which, what several boxes have together, and the row of one |
 | `fields/` | The fields that a setting is changed in |
 | `boxes/` | What a box contains, and which elements are free for it; where new texts go; the style of its text, whether it can be taken away; what is said of one for its page alone; whether pages are added for its text; on which page an element has its box |
 | `moving/` | What is moved, by the pointer, the keys or to the middle of its page: boxes, to another page too, and an image of a text to a place of its own, or by its *Position*; a box made another size; the number of a heading off its name; how near text comes |

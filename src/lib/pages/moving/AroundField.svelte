@@ -7,6 +7,7 @@
    */
   import { t } from '$lib/i18n';
   import Select from '$lib/ui/Select.svelte';
+  import type { Taken } from '../adjusting';
   import type { Adjusting } from '../adjusting.svelte';
   import { isPictureBox } from '../ways';
   import { goingOfBox, isShaped, saidOfBox, type Going } from './around';
@@ -18,17 +19,25 @@
 
   let { adjusting, label }: Props = $props();
 
-  const now = $derived(adjusting.now);
-  const look = $derived((now?.told?.look ?? {}) as Readonly<Record<string, unknown>>);
-  const box = $derived(now?.there?.box);
+  type Look = Readonly<Record<string, unknown>>;
+  const lookOf = ({ told }: Taken) => (told?.look ?? {}) as Look;
+  const several = $derived(adjusting.together);
+  const all = $derived(several.length ? several : adjusting.now ? [adjusting.now] : []);
   /** Along the shape of a square and along a square is the same, and is one choice. */
-  const shaped = $derived(isShaped(look, isPictureBox(box)));
-  const going = $derived.by((): Going => {
-    if (!now?.map || !box) return 'over';
-    const is = goingOfBox(look, now.map, box.name);
+  const shaped = $derived(all.some((one) => isShaped(lookOf(one), isPictureBox(one.there?.box))));
+  const goingOf = (one: Taken): Going => {
+    const [map, box] = [one.map, one.there?.box];
+    if (!map || !box) return 'over';
+    const is = goingOfBox(lookOf(one), map, box.name);
     return !shaped && is === 'square' ? 'shape' : is;
+  };
+  /** Nothing where several boxes are not alike. */
+  const going = $derived.by((): Going | '' => {
+    const [first, ...others] = all.map(goingOf);
+    return others.every((other) => other === first) ? (first ?? 'over') : '';
   });
-  const options = $derived<{ value: Going; label: string }[]>([
+  const options = $derived<{ value: Going | ''; label: string }[]>([
+    ...(going === '' ? [{ value: '' as const, label: '' }] : []),
     ...(shaped
       ? [
           { value: 'shape' as const, label: t('adjust-around-shape') },
@@ -48,7 +57,13 @@
     value={going}
     {options}
     onchange={(value) => {
-      if (now?.map && box) adjusting.sayOfBox(saidOfBox(value as Going, look, now.map, box.name));
+      const saidOf = (one: Taken) =>
+        one.map && one.there?.box
+          ? saidOfBox(value as Going, lookOf(one), one.map, one.there.box.name)
+          : {};
+      if (!value || !all.length) return;
+      if (several.length) adjusting.sayOfEach(saidOf);
+      else adjusting.sayOfBox(saidOf(all[0]));
     }}
   />
 </span>

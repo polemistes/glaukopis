@@ -22,12 +22,14 @@
     at: string;
     /** What the button says where nothing is chosen. */
     none?: string;
+    /** It is not the same of all that it is of: nothing is told. */
+    mixed?: boolean;
     onchange: (name: string | null) => void;
     /** A new style, by the name that was written. */
     onnew: (written: string) => void;
   }
 
-  let { label, value, project, at, none, onchange, onnew }: Props = $props();
+  let { label, value, project, at, none, mixed = false, onchange, onnew }: Props = $props();
 
   let open = $state(false);
   let naming = $state(false);
@@ -65,7 +67,9 @@
   {#if told}
     <span class="told" data-text-style={value}>{told}</span>
   {:else}
-    <span class="told quiet" data-text-style="">{none ?? t('adjust-text-style-as-document')}</span>
+    <span class="told quiet" data-text-style=""
+      >{mixed ? '' : (none ?? t('adjust-text-style-as-document'))}</span
+    >
   {/if}
 {/snippet}
 
@@ -75,14 +79,14 @@
     <button
       type="button"
       class="row"
-      class:now={!value}
+      class:now={!value && !mixed}
       role="option"
-      aria-selected={!value}
+      aria-selected={!value && !mixed}
       data-style-choice=""
       onclick={() => choose(null)}
     >
       <span class="what">{t('adjust-text-style-as-document')}</span>
-      {#if !value}<Check size={14} aria-hidden="true" />{/if}
+      {#if !value && !mixed}<Check size={14} aria-hidden="true" />{/if}
     </button>
     {#each styles as style, i (style.name)}
       {#if style.ofType && !styles[i - 1]?.ofType}

@@ -7,14 +7,15 @@
 
   interface Props {
     label: string;
-    value: Shape;
+    /** Nothing where it is not the same of all that it is of. */
+    value: Shape | null;
     onchange: (value: Shape) => void;
   }
 
   let { label, value, onchange }: Props = $props();
 
   let now = $derived(value);
-  const id = $derived(shapeId(now));
+  const id = $derived(now && shapeId(now));
 
   const NAMES: Record<ShapeId, () => string> = {
     square: () => t('dials-shape-square'),
@@ -27,11 +28,14 @@
 
   const all = $derived<[ShapeId | 'own', Shape][]>([
     ...SHAPES.map(([of, shape]): [ShapeId, Shape] => [of, shape]),
-    ...(id ? [] : [['own', now] as ['own', Shape]]),
+    ...(id || !now ? [] : [['own', now] as ['own', Shape]]),
   ]);
 
+  /** That which it is; none where there is none. */
+  const chosen = $derived(now && (id ?? 'own'));
+
   function choose([of, shape]: [ShapeId | 'own', Shape]) {
-    if (of === (id ?? 'own')) return;
+    if (of === chosen) return;
     now = shape;
     onchange(shape);
   }
@@ -39,7 +43,7 @@
     const way = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
     if (!way) return;
     event.preventDefault();
-    const at = all.findIndex(([of]) => of === (id ?? 'own'));
+    const at = all.findIndex(([of]) => of === chosen);
     const next = all[(at + way + all.length) % all.length];
     const buttons = (event.currentTarget as HTMLElement).querySelectorAll('button');
     buttons[all.indexOf(next)]?.focus();
@@ -50,13 +54,13 @@
 <div class="shapes" role="radiogroup" aria-label={label} tabindex="-1" {onkeydown}>
   {#each all as [of, shape] (of)}
     {@const name = of === 'own' ? t('dials-shape-own') : NAMES[of]()}
-    {@const on = of === (id ?? 'own')}
+    {@const on = of === chosen}
     <button
       type="button"
       role="radio"
       aria-checked={on}
       aria-label={name}
-      tabindex={on ? 0 : -1}
+      tabindex={on || (!chosen && of === all[0][0]) ? 0 : -1}
       data-shape={of}
       use:tooltip={name}
       onclick={() => choose([of, shape])}

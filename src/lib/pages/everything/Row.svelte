@@ -77,14 +77,14 @@
         : stands.place.name
       : null,
   );
-  const look = $derived(adjusting.now ? lookOf(adjusting.now) : undefined);
+  const look = $derived(adjusting.shownOf ? lookOf(adjusting.shownOf) : undefined);
   /** It does nothing where what is taken stands: it is grey, and where the core tells so it can be said all the same. */
   const idle = $derived.by(() => {
-    const told = adjusting.now?.told;
+    const told = adjusting.shownOf?.told;
     if (dial.off) return true;
     return !!told && 'idle' in told && !!told.idle?.includes(dial.id);
   });
-  const whole = $derived(adjusting.now?.whole?.look);
+  const whole = $derived(adjusting.shownOf?.whole?.look);
   const colours = $derived((whole?.colours as Record<string, string>) ?? {});
   const fonts = $derived((whole?.fonts as Record<string, string>) ?? {});
   /** The lines of a table are told of in words, and need the room of those. */
@@ -94,13 +94,15 @@
 
   /** What is behind a page or a box may be an image; what is behind a paragraph or a cell may not. */
   const hasImage = $derived(
-    dial.id === 'ground' && !!adjusting.now && ['page', 'box'].includes(stepOf(adjusting.now.way)),
+    dial.id === 'ground' &&
+      !!adjusting.shownOf &&
+      ['page', 'box'].includes(stepOf(adjusting.shownOf.way)),
   );
   async function groundImage() {
-    const taken = adjusting.now?.way;
+    const taken = adjusting.shownOf?.way;
     const picture = await pictureChosen();
     // Another thing may be taken since it was asked for.
-    const now = adjusting.now?.way;
+    const now = adjusting.shownOf?.way;
     if (!picture || !taken || !now || !same(now, taken)) return null;
     return { file: picture.hash, extension: picture.extension, name: picture.name };
   }
@@ -121,16 +123,19 @@
         }))
       : null,
   );
+  /** What stands in a list where several boxes are not alike: nothing. */
+  const MIXED = '\u0000mixed';
   /** What is chosen from, with a word for nothing where it may be that. */
   const options = $derived([
+    ...(dial.mixed ? [{ value: MIXED, label: '' }] : []),
     ...(dial.none === undefined ? [] : [{ value: '', label: dial.none }]),
     ...(dial.choices ?? []),
   ]);
   /** The words that a sign has after `@`, as the document has them. */
   const words = $derived.by(() => {
-    const told = adjusting.now?.told;
+    const told = adjusting.shownOf?.told;
     const division = told && 'division' in told ? told.division : undefined;
-    const all = adjusting.now ? divisionsOf(adjusting.about, adjusting.now.whole) : [];
+    const all = adjusting.shownOf ? divisionsOf(adjusting.about, adjusting.shownOf.whole) : [];
     const one = all.find(({ label }) => label === division);
     const { project, at } = adjusting.about;
     return {
@@ -213,6 +218,7 @@
         most={dial.most}
         none={dial.none}
         part={dial.part}
+        mixed={dial.mixed}
         onpart={dial.id === 'size' || dial.id === 'lineSpacing'
           ? (share) => adjusting.part(share, dial)
           : undefined}
@@ -227,6 +233,8 @@
         most={dial.most}
         step={dial.step}
         none={dial.none}
+        mixed={dial.mixed}
+        onask={(way) => adjusting.ask(way, dial)}
         onchange={fix}
       />
     {:else if dial.of === 'count' || dial.of === 'degrees'}
@@ -242,6 +250,8 @@
           : dial.id === 'spinePaper'
             ? (n) => t('adjust-grams', { grams: n })
             : undefined}
+        mixed={dial.mixed}
+        onask={(way) => adjusting.ask(way, dial)}
         onchange={fix}
       />
     {:else if dial.of === 'spaces'}
@@ -266,6 +276,7 @@
         type="checkbox"
         aria-label={label}
         checked={dial.value === true}
+        indeterminate={dial.mixed}
         disabled={dial.off}
         onchange={(event) => fix(event.currentTarget.checked)}
       />
@@ -277,7 +288,7 @@
         size="sm"
         onchange={(value) => fix(value)}
       />
-    {:else if dial.id === 'around' && adjusting.now && stepOf(adjusting.now.way) === 'box'}
+    {:else if dial.id === 'around' && adjusting.shownOf && stepOf(adjusting.shownOf.way) === 'box'}
       <AroundField {adjusting} {label} />
     {:else if dial.id === 'same'}
       <Segmented
@@ -294,9 +305,10 @@
       <Select
         ariaLabel={label}
         size="sm"
-        value={dial.value === null ? '' : String(dial.value)}
+        value={dial.mixed ? MIXED : dial.value === null ? '' : String(dial.value)}
         {options}
-        onchange={(value) => fix(value === '' && dial.none !== undefined ? null : value)}
+        onchange={(value) =>
+          value !== MIXED && fix(value === '' && dial.none !== undefined ? null : value)}
       />
     {:else if dial.of === 'colour'}
       <ColourField
@@ -307,6 +319,7 @@
         shades={/ground$/i.test(dial.id)}
         image={hasImage ? groundImage : undefined}
         none={dial.none}
+        mixed={dial.mixed}
         onchange={fix}
       />
       {#if dial.id === 'transparent'}
@@ -373,6 +386,7 @@
       <TextStyleField
         {label}
         value={(dial.value as string | null) || null}
+        mixed={dial.mixed}
         project={adjusting.about.project}
         at={adjusting.about.at}
         onchange={(name) => fix(name)}
@@ -396,14 +410,14 @@
       <FieldsText
         {label}
         value={String(dial.value ?? '')}
-        fields={fieldsOf(dial.id, adjusting.now!, adjusting.about)}
+        fields={fieldsOf(dial.id, adjusting.shownOf!, adjusting.about)}
         onchange={fix}
       />
     {:else if dial.of === 'begins'}
       <BeginsField
         {label}
         value={dial.value as CaptionSaid}
-        fields={fieldsOf(dial.id, adjusting.now!, adjusting.about)}
+        fields={fieldsOf(dial.id, adjusting.shownOf!, adjusting.about)}
         kinds={dial.choices ?? []}
         onchange={fix}
       />
@@ -413,15 +427,21 @@
         value={String(dial.value ?? '')}
         of={dial.id === 'lines' ? tableLines() : borderSides()}
         emptyIsAll={dial.id !== 'lines'}
+        mixed={dial.mixed}
         onchange={fix}
       />
     {:else if dial.of === 'dash'}
-      <DashField {label} value={dial.value as number[]} onchange={fix} />
+      <DashField
+        {label}
+        value={(dial.value as number[] | null) ?? []}
+        mixed={dial.mixed}
+        onchange={fix}
+      />
     {:else if dial.of === 'edge'}
       <EdgeField
         {label}
         {colours}
-        value={dial.value as Edge}
+        value={dial.value as Edge | null}
         step={dial.step}
         least={dial.least ?? 0}
         onchange={fix}
@@ -429,11 +449,12 @@
     {:else if dial.of === 'tabs'}
       <TabsField {label} value={dial.value as Tab[]} onchange={fix} />
     {:else if dial.of === 'shape'}
-      <ShapeField {label} value={dial.value as Shape} onchange={fix} />
+      <ShapeField {label} value={dial.value as Shape | null} onchange={fix} />
     {:else if dial.of === 'widths'}
       <WidthsField
         {label}
-        value={dial.value as number[]}
+        value={(dial.value as number[] | null) ?? []}
+        mixed={dial.mixed}
         count={adjusting.columns}
         onchange={fix}
       />
@@ -441,7 +462,7 @@
       <PanelsField
         {label}
         value={dial.value as Panel[]}
-        width={adjusting.now?.page?.width ?? 0}
+        width={adjusting.shownOf?.page?.width ?? 0}
         spine={typeof whole?.['spine/comes'] === 'number' ? whole['spine/comes'] : null}
         onchange={fix}
       />
@@ -449,7 +470,7 @@
       <DesignsField
         {label}
         value={(dial.value as InRow[] | null) ?? []}
-        designs={designsOf(adjusting.now?.whole).map(({ value, label }) => ({
+        designs={designsOf(adjusting.shownOf?.whole).map(({ value, label }) => ({
           name: value,
           label,
         }))}

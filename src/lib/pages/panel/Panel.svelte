@@ -1,7 +1,7 @@
 <script lang="ts">
   /**
    * The panel beside the pages: what is taken of them and what can be done with it, or, where nothing
-   * is taken, of all that is typeset; or several boxes together, of which it has no settings. First the way in to it and its name; then its actions
+   * is taken, of all that is typeset; or several boxes together, of which it has the settings that all of them have. First the way in to it and its name; then its actions
    * (`doing/`); where what is said of it applies; its settings in groups (`everything/`), of which
    * those that are asked for most stand open; and at the foot *Layers*, all that lies on the page.
    *
@@ -120,7 +120,9 @@
   // ---- its settings ----
 
   /** What is told of what is taken has not come yet. */
-  const waits = $derived(!!taking.taken && taking.known !== taking.takes);
+  const waits = $derived(
+    (!!taking.taken || !!taking.several.length) && taking.known !== taking.takes,
+  );
   let held: Group[] = [];
   const groups = $derived.by(() => {
     const all = adjusting.groups;
@@ -133,7 +135,7 @@
   /** The choices of the document stand first among what is said of all of it, and all its styles last. */
   const rest = $derived.by(() => {
     const named = groups.filter((group) => group.id);
-    if (!first.length || stepOf(now.way) !== 'document') return named;
+    if (is !== 'taken' || !first.length || stepOf(now.way) !== 'document') return named;
     const own = (id: string, told: string) => ({
       id,
       name: t(`adjust-group-${id}`),
@@ -207,6 +209,7 @@
             with: doing.on,
             can: (id, on) => doing.can(id, on),
             ofKind: !!kind,
+            together: adjusting.together[0],
             groups: adjusting.groups,
           },
           kindOf,
@@ -259,7 +262,7 @@
     if (what.group) panel.opened.add(what.group);
     if (way) {
       if (way !== taking.taken) void taking.take(way);
-    } else taking.letGo();
+    } else if (!hit.together) taking.letGo();
     // What a contents has is one setting, with a row for each level.
     const row = `[data-setting="${what.id}"], [data-setting^="${what.id}/"]`;
     void show(`[data-group="${what.group}"] :is(${row})`);
@@ -342,6 +345,42 @@
     </span>
     {#if !open}<span class="now">{told}</span>{/if}
   </button>
+{/snippet}
+
+<!-- The settings that are asked for most, and the others in their groups. -->
+{#snippet asked()}
+  {#each first as group, i (i)}
+    <div data-group="">
+      {#each group.dials as dial (dial.id)}<Row {adjusting} {dial} />{/each}
+    </div>
+  {/each}
+{/snippet}
+{#snippet others()}
+  {#each rest as group (group.id)}
+    {@render head(
+      group.id,
+      group.name,
+      group.told,
+      group.dials.some((dial) => adjusting.stands(dial).said),
+    )}
+    {#if panel.opened.has(group.id)}
+      <div class="in" data-group={group.id}>
+        {#if group.id === 'choices'}<Choices {changing} />{/if}
+        {#if group.id === 'styles'}
+          <StylesRows
+            project={about.project}
+            at={about.at}
+            change={(what) => adjusting.change(what)}
+            onlook={(kind) => taking.take({ over: 'kind', kind, page: doing.lent.pageNow() })}
+          />
+        {/if}
+        {#each group.dials as dial (dial.id)}
+          <Row {adjusting} {dial} alone={group.dials.length === 1 && UNDER.has(dial.of)} />
+        {/each}
+        {#if group.id === 'places' && canMove(box)}<Centre {moving} {onkeys} />{/if}
+      </div>
+    {/if}
+  {/each}
 {/snippet}
 
 <!-- What is written here is no key of the pages. -->
@@ -444,6 +483,10 @@
         <TieRows {tying} tie={tying.tie} labels={about.pages} />
       {:else if is === 'several'}
         <Centre {moving} {onkeys} />
+        <div inert={waits}>
+          {@render asked()}
+          <div class="groups">{@render others()}</div>
+        </div>
       {:else if is === 'taken'}
         {#if adjusting.place && (taking.taken || adjusting.places.length > 1)}
           <div class="applies">
@@ -489,11 +532,7 @@
           {#if !taking.taken}
             <TypeRow project={about.project} at={about.at} onchoose={ontypes} />
           {/if}
-          {#each first as group, i (i)}
-            <div data-group="">
-              {#each group.dials as dial (dial.id)}<Row {adjusting} {dial} />{/each}
-            </div>
-          {/each}
+          {@render asked()}
           <ShortCaption {adjusting} />
           {#if !taking.taken}<NewTextsIn {adjusting} {onkeys} />{/if}
           <div class="groups">
@@ -513,36 +552,7 @@
                 </div>
               {/if}
             {/if}
-            {#each rest as group (group.id)}
-              {@render head(
-                group.id,
-                group.name,
-                group.told,
-                group.dials.some((dial) => adjusting.stands(dial).said),
-              )}
-              {#if panel.opened.has(group.id)}
-                <div class="in" data-group={group.id}>
-                  {#if group.id === 'choices'}<Choices {changing} />{/if}
-                  {#if group.id === 'styles'}
-                    <StylesRows
-                      project={about.project}
-                      at={about.at}
-                      change={(what) => adjusting.change(what)}
-                      onlook={(kind) =>
-                        taking.take({ over: 'kind', kind, page: doing.lent.pageNow() })}
-                    />
-                  {/if}
-                  {#each group.dials as dial (dial.id)}
-                    <Row
-                      {adjusting}
-                      {dial}
-                      alone={group.dials.length === 1 && UNDER.has(dial.of)}
-                    />
-                  {/each}
-                  {#if group.id === 'places' && canMove(box)}<Centre {moving} {onkeys} />{/if}
-                </div>
-              {/if}
-            {/each}
+            {@render others()}
           </div>
         </div>
       {/if}

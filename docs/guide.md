@@ -1445,6 +1445,11 @@ beside the pages, and drag. All boxes that the frame touches are selected, but n
 document with its notes, nor the header and the number of the page. **Ctrl+A** selects the same of the
 whole page. What you then do is done with all of them, as one thing.
 
+The panel has the settings that all of them have, as for one box. Where they are not alike the field is empty.
+What you say there holds for each of them, on its own page: write one number at **From the top**, under *Place*,
+and they stand in line. **−** and **+** ask a little less or more of each than it has. What is not a setting of
+all of them, as the columns of a line, is not there.
+
 Beside the pages stands the **panel**, which is of what you have selected, and of the
 whole document where nothing is selected. Nothing on the pages moves when you
 select something. The last button in the bar over the pages, **Actions and

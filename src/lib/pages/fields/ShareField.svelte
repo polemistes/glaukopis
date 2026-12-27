@@ -20,6 +20,9 @@
     none?: string;
     /** From where less and more go, where there is nothing. */
     from?: number;
+    /** It is not the same of all that it is of: nothing is told, and less and more are asked of each. */
+    mixed?: boolean;
+    onask?: (way: -1 | 1) => void;
   }
 
   let {
@@ -32,6 +35,8 @@
     zero,
     none,
     from = 1,
+    mixed = false,
+    onask,
   }: Props = $props();
 
   let now = $derived(value);
@@ -65,7 +70,13 @@
 
 <Stepped
   {label}
-  told={now === null ? none || '–' : now === 0 && zero !== undefined ? zero : shareTold(now)}
+  told={mixed && now === null
+    ? ''
+    : now === null
+      ? none || '–'
+      : now === 0 && zero !== undefined
+        ? zero
+        : shareTold(now)}
   written={now === null ? '' : t('dials-percent', { percent: numberTold(now * 100, 4) })}
   nothing={now === null || (now === 0 && zero !== undefined)}
   now={now === null ? null : rounded(now * 100)}
@@ -74,5 +85,5 @@
   canLess={now === null || now > least}
   canMore={now === null || now < most}
   {onsay}
-  {onstep}
+  onstep={mixed && now === null && onask ? onask : onstep}
 />

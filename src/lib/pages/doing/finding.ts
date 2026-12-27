@@ -184,6 +184,8 @@ export interface Hit {
   on?: On;
   /** Whether it can be gone to, or done, from where one is. */
   can: boolean;
+  /** It is a setting of several boxes that are taken together, which stay taken. */
+  together?: boolean;
 }
 
 /** What is asked of the panel to find in what is taken. */
@@ -197,6 +199,8 @@ export interface Asked {
   can: (id: ActionId, on: On) => boolean;
   /** What is taken is of a kind of paragraph, of which something is said besides how it looks. */
   ofKind?: boolean;
+  /** The first of several boxes that are taken together. */
+  together?: Taken;
   /** The settings that what is taken has, by its groups. */
   groups: readonly { id: string; dials: readonly { id: string }[] }[];
 }
@@ -309,15 +313,26 @@ export function found(written: string, asked: Asked, kindOf: (taken: Taken) => K
 
   // ---- settings ----
   const atHand = new Set<string>();
+  const isThere = (group: string, setting: string) =>
+    groups.some(({ id, dials }) => id === group && dials.some((d) => isOf(d.id, setting)));
+  const { together } = asked;
+  // Of several boxes there is only what all of them have.
+  if (together)
+    for (const { group, setting, kind } of settingsFound(kindOf(together), written)) {
+      if (!isThere(group, setting) || atHand.has(setting)) continue;
+      atHand.add(setting);
+      hits.push({
+        what: { is: 'setting', id: setting, group },
+        name: settingName(setting, kind),
+        of: t(CALLED.several),
+        ...{ way: null, can: true, together: true },
+      });
+    }
   ways.forEach((way, i) => {
     const there = i ? on(way) : now.there;
     for (const { group, setting, kind } of settingsFound(kindOf({ way, there }), written)) {
       // What is taken has only those that it is told of.
-      if (
-        !i &&
-        !groups.some(({ id, dials }) => id === group && dials.some((d) => isOf(d.id, setting)))
-      )
-        continue;
+      if (!i && !together && !isThere(group, setting)) continue;
       if (atHand.has(setting)) continue;
       atHand.add(setting);
       hits.push({

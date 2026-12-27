@@ -11,12 +11,15 @@
     of: readonly Side[];
     /** All are there where nothing is said. There is then always one. */
     emptyIsAll?: boolean;
+    /** They are not the same of all that it is of: none is shown to be there. */
+    mixed?: boolean;
   }
 
-  let { label, value, onchange, of, emptyIsAll = false }: Props = $props();
+  let { label, value, onchange, of, emptyIsAll = false, mixed = false }: Props = $props();
 
-  let now = $derived(value);
+  let now = $derived(mixed ? null : value);
   const on = $derived.by(() => {
+    if (now === null) return [];
     const words = now.split(/\s+/).filter(Boolean);
     const all = of.map((side) => side.said);
     return emptyIsAll && !words.length ? all : all.filter((side) => words.includes(side));
@@ -27,8 +30,8 @@
       .map((side) => side.said)
       .filter((side) => (side === said ? !on.includes(side) : on.includes(side)));
     if (emptyIsAll && !next.length) return;
-    now = emptyIsAll && next.length === of.length ? '' : next.join(' ');
-    onchange(now);
+    const all = emptyIsAll && next.length === of.length;
+    onchange((now = all ? '' : next.join(' ')));
   }
 </script>
 

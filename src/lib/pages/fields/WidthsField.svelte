@@ -13,19 +13,22 @@
     onchange: (value: number[]) => void;
     /** How many columns there are. */
     count: number;
+    /** They are not the same of all that it is of: nothing is told. */
+    mixed?: boolean;
   }
 
-  let { label, value, onchange, count }: Props = $props();
+  let { label, value, onchange, count, mixed = false }: Props = $props();
 
-  let now = $derived(value);
+  let now = $derived(mixed ? null : value);
   const parts = $derived(
-    Array.from({ length: Math.max(1, count) }, (_, i) => (now[i] > 0 ? now[i] : 1)),
+    Array.from({ length: Math.max(1, count) }, (_, i) => (now && now[i] > 0 ? now[i] : 1)),
   );
-  const alike = $derived(parts.every((part) => part === parts[0]));
+  const alike = $derived(!!now && parts.every((part) => part === parts[0]));
 
   function say(next: number[]) {
-    now = next.every((part) => part === next[0]) ? [] : next;
-    onchange([...now]);
+    const said = next.every((part) => part === next[0]) ? [] : next;
+    now = said;
+    onchange([...said]);
   }
   function onsay(i: number, written: string): boolean {
     const part = numberRead(written);
@@ -40,7 +43,7 @@
     <span class="column" style:flex-grow={part}>
       <Written
         label={t('dials-column', { number: i + 1 })}
-        told={numberTold(part)}
+        told={now ? numberTold(part) : ''}
         align="middle"
         wide
         onsay={(written) => onsay(i, written)}

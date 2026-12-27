@@ -13,12 +13,14 @@
     onchange: (value: number[]) => void;
     /** How thick the line is, in points, by which the dots and dashes go. */
     width?: number;
+    /** It is not the same of all that it is of: nothing is shown. */
+    mixed?: boolean;
   }
 
-  let { label, value, onchange, width = 0.5 }: Props = $props();
+  let { label, value, onchange, width = 0.5, mixed = false }: Props = $props();
 
-  let now = $derived(value);
-  const id = $derived(dashId(now, width || 0.5));
+  let now = $derived(mixed ? null : value);
+  const id = $derived(now && dashId(now, width || 0.5));
 
   const NAMES: Record<DashId, () => string> = {
     whole: () => t('dials-dash-whole'),
@@ -46,8 +48,8 @@
   </svg>
 {/snippet}
 {#snippet face()}
-  {@render line(now)}
-  {#if !id}<span class="own">{t('dials-dash-own')}</span>{/if}
+  {#if now}{@render line(now)}{/if}
+  {#if now && !id}<span class="own">{t('dials-dash-own')}</span>{/if}
 {/snippet}
 
 <Opened {label} {face} width={244}>
@@ -67,7 +69,7 @@
       <span>{t('dials-dash-lengths')}</span>
       <Written
         label={t('dials-dash-lengths')}
-        told={now.map((n) => numberTold(n)).join('  ')}
+        told={(now ?? []).map((n) => numberTold(n)).join('  ')}
         placeholder="–"
         align="start"
         {onsay}

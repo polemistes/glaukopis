@@ -141,6 +141,8 @@ export interface Dial {
    * that, unless an element or other pages were chosen: on which of two pages that face each other it is.
    */
   home?: string;
+  /** Of several boxes: it is not the same of all of them, and `value` is nothing. */
+  mixed?: boolean;
   /** It is nothing to what is taken as that stands now: it is seen, and cannot be changed. */
   off?: boolean;
   /** Where the design says it, each by its path; nothing where it is said at its place alone. */
