@@ -25,7 +25,7 @@ import {
   type ShowIn,
 } from './base/ui.svelte';
 import { pressedFound } from '$lib/sides/found.svelte';
-import { pastedTextSlice } from './clipboard';
+import { pastedInNote, pastedTextSlice } from './clipboard';
 import { refMarkKey, RefMarkView } from './refmarks';
 import { citationLabel, currentProject, isMissing, languageOf } from './base/references.svelte';
 import { notePlace } from '$lib/project/model/schema';
@@ -419,6 +419,7 @@ export class FootnoteView implements NodeView {
       attributes: { class: 'prose note', spellcheck: 'false' },
       // Text pasted as text keeps every line break, as breaks: a note has no paragraphs.
       clipboardTextParser: (text, $context) => pastedTextSlice(text, $context, outer.state.schema),
+      transformPasted: pastedInNote,
       // A citation that was found is gone through where it is pressed.
       handleClick: (_v, _pos, event) =>
         event.button === 0 && pressedFound(event.target, viewedAt(hooks)),

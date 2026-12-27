@@ -11,8 +11,8 @@
  * the paragraph, a blank line parts paragraphs, and each further blank line is
  * an empty paragraph. A list or a table among such lines comes as one all the
  * same, where it can be nothing else (`orgEnd`). Where only inline text can
- * stand, as in a note, every line break is a break;
- * in a name, which is one line, it is a space.
+ * stand, as in a note, every line break is a break, and so is the end of a paragraph.
+ * In a name, which is one line, both are a space.
  */
 
 import {
@@ -239,6 +239,19 @@ export function pastedInName(slice: Slice): Slice {
     words.push(...(isParted ? [] : [line.type.schema.text(' ')]), ...line.children);
   }
   return new Slice(Fragment.from(first.copy(Fragment.from(words))), 1, 1);
+}
+
+/** What is pasted into a note, which has no paragraphs: a break stands where one ended. */
+export function pastedInNote(slice: Slice): Slice {
+  const lines = paragraphsIn(slice);
+  while (lines.length && !lines[0].content.size) lines.shift();
+  while (lines.length && !lines.at(-1)!.content.size) lines.pop();
+  if (lines.length < 2) return slice;
+  const { hard_break } = lines[0].type.schema.nodes;
+  const words = lines.flatMap((line, i) =>
+    i ? [hard_break.create(), ...line.children] : line.children,
+  );
+  return new Slice(Fragment.from(words), 0, 0);
 }
 
 /**

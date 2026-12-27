@@ -2,7 +2,9 @@ import { NodeSelection } from 'prosemirror-state';
 import { EditorView } from 'prosemirror-view';
 import { afterEach, describe, expect, it } from 'vitest';
 import { bodySchema } from '$lib/project/model/schema';
-import { editorOf } from './testing';
+import { insertFootnote } from './base/commands';
+import { viewsByDom } from './base/ui.svelte';
+import { editorOf, shapeOf } from './testing';
 import { FootnoteView } from './views.svelte';
 
 let view: EditorView | undefined;
@@ -32,5 +34,26 @@ describe('a note that is open', () => {
     view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, 4)));
     expect(document.querySelector('.note-panel .prose')?.textContent).toBe('The two of them.');
     expect(may(true)).toBe(false);
+  });
+
+  it('has a break between the paragraphs that are pasted into it', () => {
+    view = editorOf(['text: See|']);
+    view.posAtCoords = () => null;
+    let open: FootnoteView | undefined;
+    view.setProps({
+      nodeViews: { footnote: (node, v, getPos) => (open = new FootnoteView(node, v, getPos)) },
+    });
+    insertFootnote(view.state, view.dispatch);
+    expect(open).toBeDefined();
+    const inner = viewsByDom.get(document.querySelector('.note-panel .prose')!)!;
+    inner.setProps({ handleScrollToSelection: () => true });
+    const paste = (html: string) => inner.pasteHTML(html, new Event('paste') as ClipboardEvent);
+    paste('<p>One.</p><p><em>Two</em>.</p><p></p>');
+    expect(shapeOf(view)).toEqual(['text: See[footnote]']);
+    const note = () =>
+      view!.state.doc.nodeAt(4)!.children.map((n) => (n.isText ? n.text : `[${n.type.name}]`));
+    expect(note()).toEqual(['One.', '[hard_break]', 'Two', '.']);
+    paste('<p>Alone.</p>');
+    expect(note().at(-1)).toBe('.Alone.');
   });
 });
