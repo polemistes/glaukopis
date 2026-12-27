@@ -556,15 +556,19 @@ async fn what_is_lost_on_the_way_is_asked_for_or_sent_again() {
         a.round();
         b.round();
 
-        // A window of the second saves a state that lacks what had just come into the log.
-        let before = whole::read(&b.projects.dir(&iliad).unwrap()).unwrap().unwrap();
+        let dir = b.projects.dir(&iliad).unwrap();
+        let before = whole::read(&dir).unwrap().unwrap();
         a.write(&iliad, 13, ", the wrath");
         a.take_out(&iliad, 0, 6);
         a.round();
         b.round();
         assert_eq!(b.text(&iliad), "goddess, the wrath");
+        // A window of the second saves a state that lacks what had just come into the log.
         b.projects.save_state(&iliad, &before, None).unwrap();
-        assert_eq!(b.text(&iliad), "Sing, goddess", "what came is gone from the disk");
+        assert_eq!(b.text(&iliad), "goddess, the wrath", "what came is on the disk still");
+        // The disk loses it.
+        std::fs::write(dir.join("state.bin"), &before).unwrap();
+        assert_eq!(b.text(&iliad), "Sing, goddess");
         b.round();
         assert_eq!(b.text(&iliad), "goddess, the wrath", "and is asked for again");
 
