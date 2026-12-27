@@ -10,9 +10,11 @@
 // locale: the application runs with LC_ALL=C.
 
 import { execFileSync } from 'node:child_process';
-import { existsSync, rmSync, statSync } from 'node:fs';
+import { existsSync, mkdtempSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, outputDir, root, sleep } from './harness.mjs';
+import { broughtIn } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -83,6 +85,7 @@ async function fromMore(item) {
   return rows;
 }
 
+const desk = mkdtempSync(join(tmpdir(), 'glaukopis-e2e-print-'));
 const near = (a, b) => Math.abs(a - b) <= 1;
 
 const PARAGRAPH =
@@ -95,16 +98,11 @@ try {
   await app.installErrorHook();
 
   // ---- a document of a few pages, printed ----
-  await app.beginProject();
-  await app.type('dialog input', 'Printed matter');
-  await app.clickText('dialog footer button', 'Create');
-  await app.waitFor('.text-view .section', 8000);
-  await app.click('.text-view .section .body');
-  await sleep(300);
-  for (let i = 0; i < 14; i++) {
-    await app.keys(PARAGRAPH.repeat(2));
-    await app.press('Enter');
-  }
+  // Brought in from a file: written letter by letter it takes minutes on a busy computer.
+  writeFileSync(join(desk, 'matter.md'), Array.from({ length: 14 }, () => PARAGRAPH.repeat(2)).join('\n\n'));
+  await broughtIn(app, 'Printed matter', join(desk, 'matter.md'));
+  await app.view('text');
+  await app.waitFor('.text-view .section .body', 8000);
   const count = (await app.pages()).length;
   check('the document has more than one page', count >= 2, `${count}`);
 
@@ -385,6 +383,7 @@ try {
   await app.screenshot('print-failure').catch(() => {});
 } finally {
   await app.close();
+  rmSync(desk, { recursive: true, force: true });
 }
 
 const failed = checks.filter((c) => !c.ok);
