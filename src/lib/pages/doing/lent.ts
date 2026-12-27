@@ -62,6 +62,7 @@ export type Writes = Pick<
   | 'across'
   | 'head'
   | 'copy'
+  | 'paste'
   | 'word'
   | 'line'
   | 'inLine'

@@ -75,20 +75,26 @@ export function anotherImage(project: Project, box: MapBox, picture: PictureOf) 
 const isFigure = (node: unknown): node is Y.XmlElement =>
   node instanceof Y.XmlElement && node.nodeName === 'figure';
 
-/** Puts blocks into the text of an element, where `into` says. */
-export function blocksInto(project: Project, { element, index }: Into, blocks: readonly Block[]) {
-  const body = project.fragment(element, 'body');
-  if (!body) return;
+/** Puts blocks into the text of an element, where `into` says. One in which nothing is written, as a cell, has them in the place of its empty paragraph. */
+export function blocksInto(project: Project, { holder, index }: Into, blocks: readonly Block[]) {
   const elements = blockElements([...blocks]);
   project.transact(() => {
-    sayFormOf(body, elements);
-    body.insert(Math.min(index, body.length), elements);
+    sayFormOf(holder as Y.XmlFragment, elements);
+    const [only, ...more] = holder.toArray();
+    const isBare = only instanceof Y.XmlElement && only.nodeName === 'paragraph' && !only.length;
+    if (isBare && !more.length) holder.delete(0, 1);
+    holder.insert(Math.min(index, holder.length), elements);
   });
 }
 
-/** An image as it is put into the text of an element, with a caption where the document says what one begins with. */
-export function figureIn(project: Project, element: string, picture: PictureOf): Block[] {
-  const figure = figureOf(picture);
+/** An image as it is put into a text: in a cell as wide as it would be in the text itself, and with a caption where the document says what one begins with. */
+export function figureIn(
+  project: Project,
+  { element, share = 1 }: Into,
+  picture: PictureOf,
+): Block[] {
+  const plain = figureOf(picture);
+  const figure = { ...plain, width: Math.min(100, Math.round(plain.width / share)) };
   const caption = captionFor(project, element, 'figure');
   return caption ? captioned(figure, caption) : [figure];
 }

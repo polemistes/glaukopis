@@ -175,6 +175,8 @@ export class Writing implements Writer, Follows {
   editor: () => EditorView | undefined = () => undefined;
   /** What puts the first letters in a box, in an element that is made of them where there is none: gives the element. */
   makes: (at: Empty, text: string) => string | null = () => null;
+  /** What is pasted there may be for the box itself, as an image is, and no text in it: whether it was. */
+  pastes: (at: Empty, data: DataTransfer) => boolean = () => false;
   /** An element that was made here is named by its first words when it is left. */
   leaves: (element: string) => void = () => {};
   /** The words of the lines that the box which is taken prints itself. */
@@ -890,6 +892,18 @@ export class Writing implements Writer, Follows {
     putWritten(this.copied()).catch((error) => console.warn('the words were not copied', error));
   }
 
+  /** Pastes what the clipboard had into the text that is written in, or that is to be, as the key does. */
+  paste(data: DataTransfer | null) {
+    if (!data?.types.length) return;
+    if (this.empty)
+      return void this.pasteFirst(new ClipboardEvent('paste', { clipboardData: data }));
+    this.#with((view) => {
+      const paste = { clipboardData: data, bubbles: true, cancelable: true };
+      view.dom.dispatchEvent(new ClipboardEvent('paste', paste));
+      view.focus();
+    });
+  }
+
   // ---- by the pointer ----
 
   /**
@@ -1111,6 +1125,7 @@ export class Writing implements Writer, Follows {
   pasteFirst(event: ClipboardEvent): boolean {
     const data = event.clipboardData;
     if (!data?.types.length || !this.empty) return false;
+    if (this.pastes(this.empty, data)) return true;
     this.first('');
     const html = data.getData('text/html');
     return this.with((view) =>

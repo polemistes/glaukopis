@@ -362,7 +362,7 @@ export class Through implements BoxesOfText {
     return null;
   }
 
-  /** Images that were let go of are put where they were: one step of undo, and what has them is taken. Into a box goes the first alone. */
+  /** Images that were let go of are put where they were: one step of undo, and what has them is taken. A box has the first, and the others get boxes of their own beside it. */
   async #dropImages(event: DropEvent, scale: number) {
     const at = this.#imageAt(event, scale);
     if (!at) return;
@@ -375,44 +375,52 @@ export class Through implements BoxesOfText {
     if (!all.length) return;
     const { goes, on, point, size } = at;
     if (goes?.into) return this.#intoText(goes, all, point.page);
-    if (!goes) return this.#boxesFor(on.map, size, point, all);
-    const [project, { box }, [picture]] = [this.#project, goes, all];
+    const [project, box, names] = [this.#project, goes?.box, [] as string[]];
+    const own = box ? all.slice(1) : all;
+    const draws = own.length ? await this.#boxesFor(on.map, size, point, own, box ? 1 : 0) : null;
     this.#adjusting.change(() => {
-      if (isPictureBox(box)) return anotherImage(project, box, picture);
-      const id = newForBox(project, this.#at, elementWith(picture));
-      this.#giveImage(on.map, box, id);
+      if (box) {
+        const [picture] = all;
+        if (isPictureBox(box)) anotherImage(project, box, picture);
+        else this.#giveImage(on.map, box, newForBox(project, this.#at, elementWith(picture)));
+        names.push(box.name);
+      }
+      names.push(...(draws?.() ?? []));
     });
-    this.#taking.take({ page: point.page, box: { name: box.name, nth: 0 } });
+    await this.#pages.refresh();
+    if (names.length) await this.#taking.takeNamed(names, point.page);
   }
 
   /** Puts images into a text, one after the other, and takes the last of them once the pages have it. */
   async #intoText({ into }: Goes, all: readonly PictureOf[], page: number) {
     const project = this.#project;
-    const blocks = all.flatMap((picture) => figureIn(project, into!.element, picture));
+    const blocks = all.flatMap((picture) => figureIn(project, into!, picture));
     this.#adjusting.change(() => blocksInto(project, into!, blocks));
     const last = blocks.findLast((block) => block.kind === 'figure');
     if (last) await this.#taking.takeThing(last.id, page);
   }
 
-  /** Draws a box for each of some images, the first with its middle where it was let go of, and the others a little aside; they are taken. */
-  async #boxesFor(map: PageMap, size: Paper, point: Point, all: readonly PictureOf[]) {
+  /** Draws a box for each of some images as part of a change, the first with its middle so many steps aside of where it was let go of, and the others after that; and gives their names. */
+  async #boxesFor(
+    map: PageMap,
+    size: Paper,
+    point: Point,
+    all: readonly PictureOf[],
+    from: number,
+  ): Promise<() => string[]> {
     const [project, at] = [this.#project, this.#at];
     const on = await pageToDrawOn(project, at, this.#key, map, 'nothing');
-    const names: string[] = [];
-    this.#adjusting.change(() => {
+    return () => {
       on.lay();
-      all.forEach((picture, i) => {
-        const by = i * ASIDE * size.width;
+      return all.flatMap((picture, i) => {
+        const by = (from + i) * ASIDE * size.width;
         const rect = usualAt('picture', map, size, { x: point.x + by, y: point.y + by }, picture);
         const said = saidOf('picture', { rect }, on.map, size);
         const element = newForBox(project, at, elementWith(picture));
         const order = inFront(on.map) + i;
-        const name = drawBox(project, at, on.map, { ...said, carries: { element }, order });
-        if (name) names.push(name);
+        return drawBox(project, at, on.map, { ...said, carries: { element }, order }) ?? [];
       });
-    });
-    await this.#pages.refresh();
-    if (names.length) await this.#taking.takeNamed(names, point.page);
+    };
   }
 
   /** Where on which page a point of the window is, in points; nothing where no page is there. */

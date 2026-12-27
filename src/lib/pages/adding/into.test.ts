@@ -4,8 +4,8 @@ import type { Block } from '$lib/api/text';
 import { writeBody } from '$lib/project/model/blocks';
 import { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
-import { goesAt, placeIn, takesImage } from './into';
-import { elementWith } from './picture';
+import { afterSelected, goesAt, placeIn, takesImage } from './into';
+import { blocksInto, elementWith, figureIn } from './picture';
 
 /** A document of two elements, the first of three paragraphs. */
 function document() {
@@ -44,7 +44,7 @@ const page = (...boxes: MapBox[]): PageMap => ({
 function at(project: Project, map: PageMap, y?: number, next: PageMap | null = null) {
   const point = y === undefined ? undefined : { x: 100, y };
   const into = placeIn(project, PROJECT, { map, next }, map.boxes[0], point);
-  return into && { ...into, line: into.line.y };
+  return into && { element: into.element, index: into.index, line: into.line.y };
 }
 
 describe('where an image goes into the text of a box', () => {
@@ -129,6 +129,90 @@ describe('where an image goes into the text of a box', () => {
     const bare = new Project(null);
     bare.begin('The North');
     expect(at(bare, page(box('text', [])), 110)).toMatchObject({ element: PROJECT, index: 0 });
+  });
+});
+
+describe('where an image goes into a table', () => {
+  /** A text with a table of two cells, the first with a line in it, and a paragraph under that. */
+  function withTable() {
+    const project = new Project(null);
+    project.begin('The North');
+    const a = project.addChild(PROJECT, { title: 'The aurora', body: '' })!;
+    const words = (text: string): Block => ({
+      ...{ kind: 'paragraph', name: 'text', indent: 0 },
+      content: text ? [{ kind: 'text', text, marks: {} }] : [],
+    });
+    const cell = (text: string) => ({
+      content: [words(text)],
+      colspan: 1,
+      rowspan: 1,
+      header: false,
+    });
+    const table: Block = {
+      kind: 'table',
+      id: 't',
+      rows: [[cell('A cell.'), cell('')]],
+      width: 100,
+    };
+    project.transact(() => writeBody(project.fragment(a, 'body')!, [table, words('Two.')]));
+    const at = { x: 50, y: 100, width: 300, height: 40 };
+    const cells = [0, 1].map((n) => ({
+      at: [0, n],
+      ...at,
+      x: 50 + 150 * n,
+      width: 150,
+      column: n,
+    }));
+    const there = { place: { element: a, steps: [{ block: 0 }] }, style: 'table', cells };
+    const inside = text(a, [{ block: 0 }, { cell: [0, 0] }, { block: 0 }], 105);
+    const map = page(
+      box('text', [
+        { ...at, ...there, kind: 'table' } as MapThing,
+        { ...inside, width: 150, height: 12 },
+        text(a, [{ block: 1 }], 150),
+      ]),
+    );
+    const goes = (x: number, y: number) =>
+      goesAt(project, PROJECT, { map, next: null }, { x, y })?.into;
+    return { project, a, map, goes };
+  }
+  const kinds = (project: Project, a: string) => {
+    const [table, ...more] = project.blocksOf(a);
+    const cells = table.kind === 'table' ? table.rows[0] : [];
+    return [...cells.map(({ content }) => content), more].map((all) => all.map(({ kind }) => kind));
+  };
+
+  it('is in the cell that it was let go of in, and as wide a part of that as it is large', () => {
+    const { project, a, goes } = withTable();
+    const small = { hash: 'h1', name: 'moon.png', extension: 'png', width: 238 };
+    const put = (x: number, y: number) => {
+      const into = goes(x, y)!;
+      blocksInto(project, into, figureIn(project, into, small));
+    };
+    put(100, 130);
+    expect(kinds(project, a)).toEqual([['paragraph', 'figure'], ['paragraph'], ['paragraph']]);
+    // One in which nothing is written has it in the place of its empty paragraph.
+    put(300, 130);
+    expect(kinds(project, a)).toEqual([['paragraph', 'figure'], ['figure'], ['paragraph']]);
+    const [table] = project.blocksOf(a);
+    expect(table.kind === 'table' && table.rows[0][1].content[0]).toMatchObject({ width: 50 });
+    // Beside the table it is in the text.
+    put(100, 146);
+    expect(kinds(project, a).at(-1)).toEqual(['figure', 'paragraph']);
+  });
+
+  it('is in the cell that is selected, and after the table where that is', () => {
+    const { project, a, map } = withTable();
+    const [table] = map.boxes[0].things;
+    const of = { kind: 'table' as const, place: table.place, style: 'table' };
+    const way = { page: 1, box: { name: 'text', nth: 0 }, table: of };
+    const after = (more = {}) =>
+      afterSelected(project, { map, next: null }, { ...way, ...more })?.into;
+    expect(after({ cell: [0, 0] })).toMatchObject({ index: 1, share: 0.5 });
+    expect(after()).toMatchObject({ element: a, index: 1, holder: project.fragment(a, 'body') });
+    const word = map.boxes[0].things[2];
+    const text = { kind: 'text' as const, place: word.place, style: 'text' };
+    expect(after({ table: undefined, thing: text })).toBeUndefined();
   });
 });
 

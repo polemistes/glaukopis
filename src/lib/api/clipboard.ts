@@ -33,9 +33,9 @@ export const clipboardRead = (primary: boolean) => call<Pasted>('clipboard_read'
  * done: on Linux; elsewhere the page copies a picture itself.
  */
 export const clipboardFiles = (hashes: string[]) => {
-  copies.count++;
+  filesCopied.dispatchEvent(new Event('copy'));
   return call<boolean>('clipboard_files', { hashes });
 };
 
-/** How many times files were put on the clipboard, of which no event of the page tells. */
-export const copies = { count: 0 };
+/** Tells that files are put on the clipboard, as the page tells of a copy that it makes itself. */
+export const filesCopied = new EventTarget();

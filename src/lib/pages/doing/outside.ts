@@ -4,9 +4,9 @@
  * is copied on the pages is (`clip.svelte.ts`), and put on them as that (`copying.ts`), in the middle of what is seen of
  * the page where it gets a box of its own.
  *
- * The clipboard of the system is read by the paste that the web view makes (`shell/paste.ts`). It is looked at only where
- * something may have been copied elsewhere since what is held was; and what is on it is taken once (`Clip.sign`), so
- * that what is copied on the pages after that is what is pasted.
+ * The clipboard of the system is read by the paste that the web view makes, and for a button or a menu as it is pressed
+ * (`shell/paste.ts`). It is looked at only where something may have been copied elsewhere since what is held was; and what is
+ * on it is taken once (`Clip.sign`), so that what is copied on the pages after that is what is pasted.
  */
 
 import { DOMParser as SchemaParser } from 'prosemirror-model';
@@ -80,9 +80,14 @@ export const outsideOf = (data: DataTransfer, own: Project['passageKinds'] = [])
   thingOf(data, own) ?? imagesOf(data);
 
 /** Has what was copied elsewhere held, where it is newer than what is; it comes to stand in the middle of what is seen of a page. */
-async function take(lent: Lent, data: DataTransfer, page: number) {
+export async function takeOutside(
+  lent: Pick<Lent, 'project' | 'at' | 'pages' | 'middleOf'>,
+  data: DataTransfer | null,
+  page: number,
+) {
   const { project, at } = lent;
-  const found = clip.isOlder && outsideOf(data, project.passageKinds);
+  const found = clip.isOlder && data && outsideOf(data, project.passageKinds);
+  clip.looked();
   if (!found || found.sign === clip.sign) return;
   const [map, size] = [await lent.pages.map(page), lent.pages.pages[page - 1]];
   const all = await found.read();
@@ -134,7 +139,7 @@ export function watchPastes(
     if (!isOurs(event) || !data || pastedByMiddle(data)) return;
     event.preventDefault();
     event.stopPropagation();
-    void take(lent, data, page()).then(paste);
+    void takeOutside(lent, data, page()).then(paste);
   };
   window.addEventListener('beforepaste', onbeforepaste, true);
   window.addEventListener('paste', onpaste, true);

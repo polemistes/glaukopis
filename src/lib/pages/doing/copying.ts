@@ -38,7 +38,7 @@ import type { Project } from '$lib/project/model/project.svelte';
 import { readBody } from '$lib/project/model/text';
 import { letGo, putWithin, saidWithin, thingsOf } from '$lib/project/model/things-said';
 import { putWritten } from '$lib/references/copying';
-import { goesInto, type Goes } from '../adding/into';
+import { afterSelected, goesInto, type Goes } from '../adding/into';
 import { anotherImage, blocksInto, imageOf, nameOfFile, type PictureOf } from '../adding/picture';
 import { ASIDE } from '../adding/usual';
 import { pageToDrawOn } from '../boxes/following';
@@ -355,9 +355,10 @@ function sayAgain(
 /** So much of what is put on a page is within it at least, in points. */
 const WITHIN = 20;
 
-/** Whether what is held can be put on a page. */
+/** Whether what is held can be put on a page, or something that was copied elsewhere may be. */
 export function canPaste({ pages }: Pick<On, 'pages'>, page: number): boolean {
   const { held } = clip;
+  if (clip.isOlder && page <= pages.pages.length) return true;
   if (!held) return false;
   return Array.isArray(held.all) ? page <= pages.pages.length : !!pages.pages[page - 1]?.laid;
 }
@@ -369,12 +370,12 @@ export interface Put {
   thing?: string;
 }
 
-/** Puts what is held on a page, into the box of that which is selected (`into`, by its name), or after the page. */
-export async function pasteOn(on: On, page: number, into?: string): Promise<Put | null> {
+/** Puts what is held on a page, into what is selected there where it can go into that, or after the page. */
+export async function pasteOn(on: On, page: number, selected?: Way | null): Promise<Put | null> {
   const { held } = clip;
   if (!held) return null;
   const { all } = held;
-  return Array.isArray(all) ? pasteThings(on, page, all, into) : pastePage(on, page, all);
+  return Array.isArray(all) ? pasteThings(on, page, all, selected) : pastePage(on, page, all);
 }
 
 /**
@@ -419,15 +420,19 @@ function pictureOf({ portable: { elements } }: ThingHeld): PictureOf | null {
   return figure ? { ...figure, hash: figure.file, width: null } : null;
 }
 
-/** The box that is selected, where what is held goes into that: not an image into the box that shows the same, which is one more of it. */
+/**
+ * Where what is held goes by what is selected: into a box, or a cell, or after something of a text. Not an image into the box
+ * that shows the same, which is one more of it. Nothing where it gets a box of its own.
+ */
 function goesFor(
   project: Project,
   at: string,
   on: { map: PageMap; next: PageMap | null },
-  name: string,
+  way: Way,
   one: ThingHeld,
 ): Goes | null {
-  const box = on.map.boxes.find((box) => box.name === name);
+  if (stepOf(way) !== 'box') return afterSelected(project, on, way);
+  const box = on.map.boxes.filter((box) => box.name === way.box?.name)[way.box?.nth ?? 0];
   const goes = box ? goesInto(project, at, on, box) : null;
   if (!goes || goes.into || !isPictureBox(goes.box)) return goes;
   const [is, has] = [pictureOf(one), imageOf(project, goes.box)?.node.getAttribute('file')];
@@ -467,7 +472,7 @@ async function pasteThings(
   on: On,
   page: number,
   all: readonly (BoxHeld | ThingHeld)[],
-  into?: string,
+  selected?: Way | null,
 ): Promise<Put | null> {
   const { project, at, pages } = on;
   // Which elements are in a box, and where all stands, is told by the pages: those with what was done last.
@@ -477,9 +482,9 @@ async function pasteThings(
   const size = pages.pages[page - 1];
   if (!there || !size) return null;
   const [only] = all;
-  if (into && all.length === 1 && only.is === 'thing') {
+  if (selected && all.length === 1 && only.is === 'thing') {
     const next = page < pages.pages.length ? await pages.map(page + 1) : null;
-    const goes = goesFor(project, at, { map: there, next }, into, only);
+    const goes = goesFor(project, at, { map: there, next }, selected, only);
     if (goes) return pasteInto(on, page, goes, only, held);
   }
   const { map, lay } = await pageToDrawOn(project, at, pages.key, there);

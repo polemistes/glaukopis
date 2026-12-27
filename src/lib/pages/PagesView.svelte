@@ -60,7 +60,7 @@
   import { Adjusting } from './adjusting.svelte';
   import Asked from './Asked.svelte';
   import { Doing } from './doing/doing.svelte';
-  import { watchPastes } from './doing/outside';
+  import { outsideOf, takeOutside, watchPastes } from './doing/outside';
   import { rightClick } from './doing/right-click';
   import type { On } from './doing/things';
   import Panel from './panel/Panel.svelte';
@@ -1346,6 +1346,17 @@
     press: (point) => press(point, 1, false),
     toText: (place, from, to) => void toText(place, from, to),
   });
+  // An image that is pasted where the first letter of a box is waited for is what that contains.
+  writing.pastes = ({ page, box }, data) => {
+    if (!outsideOf(data, project.passageKinds)) return false;
+    const way: Way = { page, box: { name: box, nth: 0 } };
+    writing.leave();
+    void takeOutside(doing.lent, data, page)
+      .then(() => taking.take(way))
+      .then(() => doing.run('paste', { thing: 'box', way }));
+    return true;
+  };
+
   /** The keys are those of the pages as they are read. */
   const isRead = () => here() && !allPages.shown && !choosing.shown;
   onMount(() => shortcuts.bind(doing.keys(isRead)));

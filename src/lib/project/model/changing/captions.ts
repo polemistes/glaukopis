@@ -181,22 +181,21 @@ export const captionChanges = {
   },
 
   /**
-   * What a part of the text of an element belongs with, by their places in it: `at`, itself, or what it is a caption of;
-   * and from the first caption of that up to the place after the last.
+   * What a part of a text, or of a cell of a table in it, belongs with, by their places in that: `at`, itself, or what it is a
+   * caption of; and from the first caption of that up to the place after the last.
    */
   belongsWith(
     this: Project,
-    element: string,
+    holder: Holder,
     part: number,
   ): { from: number; to: number; at: number } {
-    const body = this.fragment(element, 'body')!;
-    const parts = body.toArray();
+    const parts = holder.toArray();
     const kindOf = kindsOf(parts);
     const side = (n: number) => captionSide(kindOf(n) ?? '', this.passageKinds);
     let at = part;
     while (at + 1 < parts.length && side(at) === 'before') at++;
     while (at > 0 && side(at) === 'after') at--;
-    return { ...around(this, body, at), at };
+    return { ...around(this, holder, at), at };
   },
 
   /** The ways to the captions that one has. */

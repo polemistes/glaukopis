@@ -6,7 +6,7 @@
  * too, once it is pasted (`outside.ts`).
  */
 
-import { copies } from '$lib/api/clipboard';
+import { filesCopied } from '$lib/api/clipboard';
 import type { BoxSaid, CarriesSaid } from '$lib/api/pages';
 import type { Portable } from '$lib/projects/portable';
 import type { Project } from '$lib/project/model/project.svelte';
@@ -81,27 +81,26 @@ export interface Held {
 
 class Clip {
   held = $state.raw<Held | null>(null);
-  /** What the clipboard of the system had when something was last taken from there or put there, by its sign: it is held already (`outside.ts`). */
+  /** What was last taken from the clipboard of the system, or put there, by its sign: it is held already (`outside.ts`). */
   sign: string | null = null;
-  /** Something may have been copied elsewhere since: in another program, or in a text of this window. */
-  #left = false;
-  #copies = 0;
+  /** Whether that clipboard may have something newer than what is held: something may have been copied elsewhere since, in another program or in a text of this window. */
+  isOlder = $state(true);
   #watches = false;
 
   /** Holds what was copied on the pages just now. */
   hold(held: Held) {
     this.held = held;
-    this.#left = false;
-    this.#copies = copies.count;
-    if (this.#watches) return;
-    this.#watches = true;
-    for (const event of ['blur', 'copy', 'cut'])
-      window.addEventListener(event, () => (this.#left = true), true);
+    this.looked();
   }
 
-  /** Whether the clipboard of the system may have something that is newer than what is held. */
-  get isOlder(): boolean {
-    return !this.held || this.#left || this.#copies !== copies.count;
+  /** The clipboard of the system was looked at, and what it has is held, or is nothing for the pages. */
+  looked() {
+    this.isOlder = false;
+    if (this.#watches) return;
+    this.#watches = true;
+    const other = () => (this.isOlder = true);
+    for (const event of ['blur', 'copy', 'cut']) window.addEventListener(event, other, true);
+    filesCopied.addEventListener('copy', other);
   }
 }
 export const clip = new Clip();

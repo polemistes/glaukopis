@@ -231,11 +231,121 @@ try {
   await undo();
   await undo();
 
+  // In a box that was just drawn the cursor waits for the first letter.
+  await choose('Text box');
+  await remade(app, async () => {
+    await press(await at(1, text.x + 40, text.y + 120), await at(1, text.x + 200, text.y + 230));
+    await release();
+  });
+  await until('the cursor to be in it', () => app.exec(`return !!document.querySelector('[data-pen]')`));
+  await paste();
+  check('pasted where the cursor waits in a box that was just drawn, that contains it', (await figures()).length === 1 && (await drawnNow()).length === 1);
+  await letGo(app);
+  await undo();
+  await undo();
+  check('and two undos take both away', !(await figures()).length && !(await drawnNow()).length, JSON.stringify([await figures(), await drawnNow()]));
+
   await letGo(app);
   await writeAt(app, await wordAt(app, 'Para0x2'));
   await paste();
   check('pasted where one writes it is in the text at the cursor', (await figures()).length === 1 && !(await drawnNow()).length);
   await undo();
+
+  // By the menu of a right click, and by the panel.
+  const menu = async (to) => {
+    await app.exec(
+      `const at = { bubbles: true, cancelable: true, view: window, clientX: arguments[0], clientY: arguments[1], button: 2 };
+       document.elementFromPoint(arguments[0], arguments[1]).dispatchEvent(new MouseEvent('contextmenu', at));`,
+      to.x,
+      to.y,
+    );
+    await app.waitFor('.menu');
+    await sleep(150);
+  };
+  await letGo(app);
+  const into = await wordAt(app, 'Para0x2');
+  await writeAt(app, into);
+  await menu(into);
+  await remade(app, () => app.clickText('.menu [role^="menuitem"]', 'Paste'));
+  check('so it is by the menu there', (await figures()).length === 1 && !(await drawnNow()).length);
+  await undo();
+  await letGo(app);
+  await menu(await at(1, text.x / 2, text.y + 60));
+  await remade(app, () => app.clickText('.menu [role^="menuitem"]', 'Paste'));
+  check('and by the menu of the page it has a box', (await figures()).length === 1 && (await drawnNow()).length === 1);
+  await undo();
+
+  // ==== the images of the document pane ====
+
+  await writeAt(app, await wordAt(app, 'Para0x2'));
+  await paste();
+  await letGo(app);
+  await app.keys(['Control', 'Shift', 'p']);
+  const small = await until('the image in the pane', () =>
+    app.exec(
+      `const one = document.querySelector('[data-beside-text] .list [data-hash]'); if (!one) return null;
+       const r = one.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) };`,
+    ), 5000).catch(() => null);
+  check('the pane has the image', !!small);
+  if (small) {
+    await drawn(app);
+    const to = await wordAt(app, 'Para0x4');
+    await press(small, { x: to.x, y: to.y - 3 });
+    await sleep(200);
+    await shot('from-the-pane');
+    line = await shown();
+    await remade(app, release);
+    check('dragged from the pane into the text it is in that, at the line', line?.line && (await figures()).length === 2 && !(await drawnNow()).length, JSON.stringify(line));
+    await undo();
+  }
+  await app.keys(['Control', 'Shift', 'p']);
+  await sleep(300);
+  await undo();
+
+  // ==== placed from other edges (62), and all boxes of a text (63) ====
+
+  await letGo(app);
+  await choose('Text box');
+  await remade(app, async () => {
+    await press(await at(1, text.x + 40, text.y + 120), await at(1, text.x + 200, text.y + 230));
+    await release();
+  });
+  [one] = await drawnNow();
+  await until('the cursor to be in it', () => app.exec(`return !!document.querySelector('[data-pen]')`));
+  await remade(app, () => app.keys('The owl.'));
+  await letGo(app);
+  await select(1, one.box);
+  const stands = async (name = one.box, n = 1) => {
+    const { x, y, width, height } = await boxOf(n, name);
+    return [x, y, width, height].map((so) => Math.round(so * 10) / 10);
+  };
+  const was = await stands();
+  const saidOf = async () => (await drawnNow()).find((other) => other.box === one.box).said;
+  const before = await saidOf();
+  await app.panel.choose('from', 'page');
+  await until('it to be said', async () => (await saidOf()).from === 'page');
+  await drawn(app);
+  const after = await saidOf();
+  check('placed from the edges of the page a box stays where it is, and the numbers are others', (await stands()).join() === was.join() && near(after.inner, before.inner + text.x) && near(after.top, before.top + text.y), JSON.stringify([was, await stands(), before, after]));
+  await shot('placed-from');
+
+  // Its text goes on in another box, which is wider.
+  await app.panel.do('goOn');
+  await remade(app, async () => {
+    await press(await at(1, text.x + 60, text.y + 300), await at(1, text.x + 300, text.y + 400));
+    await release();
+  });
+  const all = await drawnNow();
+  const other = all.find((two) => two.box !== one.box).box;
+  await app.panel.applies('All boxes of “The owl”');
+  await sleep(300);
+  const wide = async () => [(await boxOf(1, one.box)).width, (await boxOf(1, other)).width];
+  const wides = await wide();
+  await remade(app, () => app.panel.more('boxWidth'));
+  const wider = await wide();
+  check('with all boxes of a text, + makes each a little wider than it is', wides[1] > wides[0] + 20 && wider.every((so, i) => near(so, wides[i] + 72 / 25.4, 0.1)), JSON.stringify([wides, wider]));
+  await undo();
+  check('one undo has both as they were', (await wide()).every((so, i) => near(so, wides[i], 0.1)));
 
   const errors = await app.pageErrors();
   check('no errors in the page', !errors.length, errors.join(' | '));

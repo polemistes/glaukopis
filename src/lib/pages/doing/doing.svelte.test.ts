@@ -190,7 +190,14 @@ const FIGURE: Block = {
 const TABLE: Block = {
   kind: 'table',
   id: 't',
-  rows: [[{ content: [], colspan: 1, rowspan: 1, header: false }]],
+  rows: [
+    [
+      {
+        content: [{ kind: 'paragraph', name: 'text', content: [], indent: 0 }],
+        ...{ colspan: 1, rowspan: 1, header: false },
+      },
+    ],
+  ],
   width: 0,
 };
 const EQUATION: Block = { kind: 'equation', id: 'e', tex: 'a = b' };
@@ -253,7 +260,12 @@ async function setUp() {
   });
   const [image, table, equation] = [
     thing('picture', 1, 'figure'),
-    thing('table', 2, 'table'),
+    {
+      ...thing('table', 2, 'table'),
+      cells: [
+        { at: [0, 0] as [number, number], column: 0, x: 200, y: 150, width: 100, height: 30 },
+      ],
+    },
     thing('formula', 3, 'equation'),
   ];
   const box = (name: string, x: number, more: Partial<MapBox>): MapBox => ({
@@ -311,6 +323,7 @@ async function setUp() {
     empty: false,
     head: { element: one, steps, at: 2 },
     copied: 0,
+    pasted: 0,
     /** The cursor is in the line that a box prints itself, which is in no element. */
     intoLine: () => {
       written.inLine = { element: null, part: 'line', onward: 0, box: 'side' };
@@ -349,6 +362,7 @@ async function setUp() {
     },
     head: written.head,
     copy: () => void written.copied++,
+    paste: () => void written.pasted++,
     word: () => ({ element: one, steps, from: 0, to: 5 }),
     line: () => ({ way: { ...paragraph, line }, map: map(1) }),
     with: (what) => {
@@ -475,6 +489,10 @@ async function setUp() {
       text: project
         .blocksOf(two)
         .map((b) => (b.kind === 'paragraph' ? inlineText(b.content) : 'id' in b ? b.id : b.kind)),
+      cells: project
+        .blocksOf(two)
+        .flatMap((b) => (b.kind === 'table' ? b.rows.flat() : []))
+        .map(({ content }) => content.map(({ kind }) => kind)),
       adjusted: [PROJECT, one, two].flatMap((id) =>
         project.adjustmentsOf(id).map(({ on, box, said }) => ({ on, box, said })),
       ),
@@ -626,16 +644,22 @@ const texts =
   (...left: string[]): Case['changes'] =>
   ({ said }) =>
     expect(said().text.slice(1)).toEqual(left);
-/** An image, a table or an equation that is put on a page is there once more, in a box of its own, and the text as it was. */
+/** An image, a table or an equation that is put where one is selected in a text is in that once more, right after it. */
 const twice =
   (id: string): Case['changes'] =>
   (there) => {
-    const [first] = drawn(there);
-    const { element } = first.carries as { element: string };
-    const [block] = there.project.blocksOf(element);
-    expect(there.said().text.slice(1)).toEqual(['f', 't', 'e']);
-    expect(['id' in block && !!block.id, 'id' in block && block.id === id]).toEqual([true, false]);
+    const { text } = there.said();
+    const after = text[text.indexOf(id) + 1];
+    expect([text.length, drawn(there)]).toEqual([5, []]);
+    expect(['f', 't', 'e'].includes(after)).toBe(false);
   };
+/** Where one writes what is pasted goes into the text, as the key has it. */
+const pastedIn = (thing: 'paragraph' | 'word'): Case => ({
+  given: inBox(thing),
+  then: async ({ settled }) => settled(),
+  changes: ({ written: now }) => expect(now.pasted).toBe(1),
+  nothing: true,
+});
 
 /** A point of a shape by its key, dragged so far. */
 const drag = ({ points }: There, run: number, nth: number, [x, y]: [number, number]) => {
@@ -797,6 +821,21 @@ const CASES: Partial<Record<`${Thing} ${ActionId}`, Case>> = {
   'equation paste': pasted(inBox('equation'), twice('e')),
   'equation delete': { given: inBox('equation'), changes: texts('f', 't') },
   'number cut': cutOf(inBox('number'), out('number')),
+  'paragraph paste': pastedIn('paragraph'),
+  'word paste': pastedIn('word'),
+  'cell paste': {
+    given: async ({ take, ways, doing, settled }) => {
+      await take(ways.image);
+      doing.run('copy');
+      await settled();
+      await take(ways.cell);
+    },
+    changes: ({ project, two }) => {
+      const [, , table] = project.blocksOf(two);
+      const [[cell]] = table.kind === 'table' ? table.rows : [[]];
+      expect(cell.content).toMatchObject([{ kind: 'figure', file: 'f' }]);
+    },
+  },
   'number copy': copied(inBox('number'), 'box'),
   'number paste': pasted(inBox('number'), (there) =>
     expect(drawn(there)).toMatchObject([{ carries: 'number' }]),

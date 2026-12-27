@@ -52,13 +52,16 @@ import { heldBy, same, stepOf, thereOn, type Way } from '../ways';
 import { canGoHere, goingHere, isForTextIn } from '../boxes/going';
 import { isOnly } from '../boxes/here';
 import type { Lent } from './lent';
+import { clip } from './clip.svelte';
 import { canCopyWay, canPaste, copyForTexts, copyWays, pasteOn } from './copying';
+import { takeOutside } from './outside';
 import { bringToEnd, ordersToEnd } from './pile';
 import { isMade } from '$lib/project/model/spots';
 import type { On, Thing } from './things';
 import { fieldItems } from '$lib/figures/field-view.svelte';
 import { insertField } from '$lib/editor/base/commands';
 import { putField, type FieldOf } from '../fields/fields-text';
+import { clipboardNow } from '$lib/shell/paste';
 import { openMenu } from '$lib/ui/menu.svelte';
 
 export interface Action {
@@ -209,6 +212,15 @@ const takesField = ({ writing }: Lent): boolean => {
   return can;
 };
 
+/** Whether it is a text that something is done with, or a box in which the first letter is waited for. */
+const isInText = (lent: Lent, on: On) =>
+  on.thing === 'paragraph' ||
+  on.thing === 'word' ||
+  (on.thing === 'box' && !!lent.writing.empty && isTaken(lent, on));
+/** Whether the cursor is there. */
+const writes = (lent: Lent, on: On): boolean =>
+  !!lent.writing.empty || (!on.marked && isTaken(lent, on) && lent.writing.with(() => {}));
+
 /** Where in the text something that is taken stands: at the cursor, where that is in it. */
 function placeOf(
   { writing }: Lent,
@@ -337,10 +349,13 @@ export const ACTIONS = {
     name: 'doing-paste',
     icon: ClipboardPaste,
     keys: 'pages-paste',
-    can: (lent, on) => canPaste(lent, pageOf(lent, on)),
-    run: (lent, on) => {
-      const box = on.way && stepOf(on.way) === 'box' ? on.way.box!.name : undefined;
-      void pasteOn(lent, pageOf(lent, on), box).then(async (made) => {
+    can: (lent, on) => (isInText(lent, on) ? writes(lent, on) : canPaste(lent, pageOf(lent, on))),
+    run: async (lent, on) => {
+      // Where one writes it is a paste as any other, of whatever there is.
+      if (isInText(lent, on)) return lent.writing.paste(await clipboardNow());
+      const page = pageOf(lent, on);
+      if (clip.isOlder) await takeOutside(lent, await clipboardNow(), page);
+      void pasteOn(lent, page, on.way).then(async (made) => {
         if (!made) return;
         if (made.thing) {
           const there = await lent.taking.takeThing(made.thing, made.page);
@@ -496,9 +511,9 @@ export const HAS: Readonly<Record<Thing, readonly ActionId[]>> = {
   image: ['caption', 'cut', 'copy', 'paste', 'delete', 'points', 'goToText'],
   table: ['caption', 'cut', 'copy', 'paste', 'delete', 'goToText'],
   equation: ['caption', 'cut', 'copy', 'paste', 'delete', 'goToText'],
-  cell: ['goToText'],
-  paragraph: ['field', 'tie', 'untie', 'pageEnds', 'goToText'],
-  word: ['field', 'copy', 'tie', 'untie', 'goToText'],
+  cell: ['paste', 'goToText'],
+  paragraph: ['paste', 'field', 'tie', 'untie', 'pageEnds', 'goToText'],
+  word: ['field', 'copy', 'paste', 'tie', 'untie', 'goToText'],
   onward: ['field', 'copy'],
   number: ['toName', 'cut', 'copy', 'paste', 'delete', 'front', 'back'],
   tie: ['untie'],

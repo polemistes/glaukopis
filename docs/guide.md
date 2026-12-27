@@ -1906,18 +1906,20 @@ its page; where that text is made **Not printed**, it goes along with what is in
 
 #### Images put on the pages
 
-Drag an image onto the pages from your desktop or a program of files, from your files, or from the images of the document pane,
-and it goes into what you let go of it on:
+There is one rule, whichever way an image comes: pasted, dropped from your desktop or a program of files, or dragged from your files or from the images of
+the document pane.
 
-- **on a text** it stands in that, between the two paragraphs where a line shows while you drag, and has a caption where the document
-  says what one begins with;
-- **on a box** that has nothing in it, or waits for something, that box has it; and on a box that shows an image it takes the place of that;
-- **beside all of these** it gets a box of its own there.
+- **Into a text** it goes where the cursor is, or where you let go of it: a line shows between which two paragraphs while you drag. It has a caption where the document
+  says what one begins with. In a cell of a table it goes into that.
+- **Into a box** it goes that is selected, or that you let go of it over. A box with nothing in it, or that waits for something, has it then; in a box that shows an
+  image it takes the place of that; and in a box with a text it is in that text, pasted after what stands of it in the box.
+- **Beside all of these** it gets a box of its own, with an element in *Boxes* that is called as its file: where you let go of it, or in the middle of what you see of the page.
 
-An image that you **paste** (**Ctrl+V**) follows the same rule. It goes into the text where the cursor is. With a box selected it goes into that:
-into the text there, after what stands of it in that box; in the place of another image; or as what the box has, where that was nothing. With neither it
-gets a box of its own, in the middle of what you see of the page. It can come from another program, as an image or as a file, from a text of yours or from
-the pages. The same image pasted again gets a box of its own, a little aside.
+Pasted while an image in a text is selected it stands after that. The same image as the box has that is selected gets a box of its own, a little aside, so that you can paste it several times.
+Several that are dropped together all come: one after the other in a text, and else each in a box, the first in that which you let go of them over.
+
+**Paste** is **Ctrl+V**, in the menu of a right click, and in the panel. The image can have been copied in another program, as an image or as a file, in a text of yours, or on
+the pages.
 
 #### Moving a box and an image
 

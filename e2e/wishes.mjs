@@ -843,7 +843,7 @@ try {
             .filter((one) => one.page === 1 && one.lines && one.words.includes('Rhine'))
             .flatMap((one) => one.lines);
           const beside = lines.some((line) => line.y > image.y && line.y < image.y + image.height);
-          return [image.page === 1 && image.box.carries === 'figure' && beside, `${image.y}`];
+          return [image.page === 1 && image.box.carries === 'element' && beside, `${image.y}`];
         },
       );
       await wish(

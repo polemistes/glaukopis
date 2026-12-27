@@ -206,15 +206,15 @@ that have a name (`ROWS`). Each is found by its name and by the words in `.also`
 size* leads to *Size*, and *header* to *Add text box*. What is called just what was written stands first, then what has it in
 its name. The palette of Ctrl+K is another search, of what has keys.
 
-**Where an image goes that is put on the pages** is one rule, in `adding/into.ts`: into a text where the cursor is, or where it is let go of; into a box
+**Where an image goes that is put on the pages** is one rule, in `adding/into.ts`, whichever way it comes: into a text where the cursor is, or where it is let go of, also in a cell of a table; into a box
 that is selected, or that it is let go of on; and else into a box of its own, with an element in *Boxes*, as one that is drawn has wherever that is. So are a table and an equation
-pasted. In a text it stands between two paragraphs, and never in a place of its own on the page, which it is given by dragging it there.
+pasted. In a text it stands between two paragraphs, and never in a place of its own on the page, which it is given by dragging it there. Where one writes, a paste by the menu is given to the editor as that of the key is (`Writing.paste`).
 
 **What is copied** (`copying.ts`) is held for the whole window (`clip.svelte.ts`), and holds nothing of the project it came
 from: a text is held as what another project can take in (`Portable`), and a page as the design that the engine gives a copy of it. So it can be put on
 the pages of any document that the window shows. An image, a table or an equation that was cut is the same one where it is put,
 with its id and what was said of it; a copy is another. Where the putting is undone, what is held is again what it was before that (`asNow`). They are on the clipboard of the system as well, for a
-text. An image that was copied elsewhere since, or one thing of a text with its captions, is taken from there as it is pasted, and is held from then on (`outside.ts`).
+text. An image that was copied elsewhere since, or one thing of a text with its captions, is taken from there as it is pasted, and is held from then on (`outside.ts`). *Paste* can be done as long as nobody has looked whether there is such a thing (`clip.isOlder`).
 
 ## The panel beside the pages
 

@@ -69,6 +69,23 @@ async function pasteAgain(target: EventTarget | null, primary: boolean) {
     document.execCommand('insertText', false, pasted.text);
 }
 
+/** What the clipboard has now, as a paste hands it over: for a button or a menu, of which the web view makes no paste. Nothing where it may not be read. */
+export async function clipboardNow(): Promise<DataTransfer | null> {
+  try {
+    if (pastesThroughGtk) return dataOf(await clipboardRead(false));
+    const data = new DataTransfer();
+    for (const item of await navigator.clipboard.read())
+      for (const type of item.types) {
+        const has = await item.getType(type);
+        if (type.startsWith('text/')) data.setData(type, await has.text());
+        else data.items.add(new File([has], '', { type }));
+      }
+    return data;
+  } catch {
+    return null;
+  }
+}
+
 /** Where the pictures of a paste are, by the order of its files: see `pastedPaths`. */
 const PATHS = 'application/x-glaukopis-picture-paths';
 
