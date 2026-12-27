@@ -3,6 +3,7 @@
   application do, and what has no key, as sharing a project.
 -->
 <script lang="ts">
+  import { tick } from 'svelte';
   import { t } from '$lib/i18n';
   import { fold } from '$lib/references/library.svelte';
   import Dialog from '$lib/ui/Dialog.svelte';
@@ -13,6 +14,7 @@
   let query = $state('');
   let active = $state(0);
   let field = $state<HTMLInputElement>();
+  let list = $state<HTMLElement>();
 
   /** Over another dialog, only what holds everywhere is done, as by the keys themselves. */
   const everywhere = $derived(!!field && behindDialog(field));
@@ -55,6 +57,10 @@
     else if (event.key === 'Enter') run(shown[active]?.id);
     else return;
     event.preventDefault();
+    // What the arrows go to is in view; the pointer is on what it goes to already.
+    void tick().then(() =>
+      list?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' }),
+    );
   }
 </script>
 
@@ -71,7 +77,7 @@
     spellcheck="false"
     {onkeydown}
   />
-  <ul class="list" role="listbox" aria-label={t('keys-palette-title')}>
+  <ul class="list" role="listbox" bind:this={list} aria-label={t('keys-palette-title')}>
     {#each shown as c, i (c.id)}
       <li
         role="option"

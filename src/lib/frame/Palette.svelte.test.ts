@@ -7,7 +7,7 @@ vi.mock(
   () => import('../../../node_modules/svelte/src/index-client.js'),
 );
 
-const { flushSync, mount, unmount } = await import('svelte');
+const { flushSync, mount, tick, unmount } = await import('svelte');
 const { shortcuts } = await import('$lib/shell/keys.svelte');
 const { t } = await import('$lib/i18n');
 const { default: Palette } = await import('./Palette.svelte');
@@ -54,4 +54,18 @@ it('offers what can be done in the document, and over another dialog only what h
   under.setAttribute('open', '');
   document.body.append(under);
   expect(offered()).toEqual([t('keys-settings')]);
+});
+
+it('has in view what the arrows go to', async () => {
+  undone.push(shortcuts.bind({ 'close-side': () => {}, settings: () => {} }));
+  offered();
+  const brought: string[] = [];
+  Element.prototype.scrollIntoView = function () {
+    brought.push(this.querySelector('.label')!.textContent!.trim());
+  };
+  const down = new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true });
+  document.querySelector('.query')!.dispatchEvent(down);
+  flushSync();
+  await tick();
+  expect(brought).toEqual([t('keys-close-side')]);
 });
