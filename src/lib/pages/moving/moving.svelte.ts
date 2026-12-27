@@ -25,7 +25,7 @@ import type { Pages } from '../pages.svelte';
 import { aroundOf, bounds, edgesOn, linesAt, type Edges, type Paper } from '../snapping';
 import type { Taking } from '../taking.svelte';
 import { lengthTold } from '../told';
-import { same, stepOf, thereOn, type Way } from '../ways';
+import { isPictureBox, same, stepOf, thereOn, type Way } from '../ways';
 import { edgeBy, standsAt, type Across } from './across';
 import { areaWithCaptions, placeableOf, placedSaid, type Placeable } from './placing';
 import { dragged, placeOf, sidesOf } from './sizing';
@@ -150,9 +150,14 @@ export class Moving {
     const there = map && size && thereOn(way, map, size)[0];
     if (!map || !there?.box) return null;
     const { box } = there;
-    if (stepOf(way) === 'box') {
+    // The image of an image box stands where that does, and is moved with it.
+    const isAll = isPictureBox(box) && way.thing?.kind === 'picture';
+    if (stepOf(way) === 'box' || isAll) {
       const { x, y, width, height, turn = 0 } = box;
-      return canMove(box) ? { way, map, size, rect: { x, y, width, height }, turn, box } : null;
+      const rect = { x, y, width, height };
+      return canMove(box)
+        ? { way: { page: way.page, box: way.box }, map, size, rect, turn, box }
+        : null;
     }
     const of = there.area.turns?.length ? null : placeableOf(this.#project, way, there);
     if (!of || !there.thing) return null;
@@ -161,11 +166,12 @@ export class Moving {
     return { way, map, size, rect, turn: 0, box, placed: { of, own: { x, y, width, height } } };
   }
 
-  /** The boxes that are taken and can be moved. */
+  /** The boxes that are taken and can be moved, that of an image too which is all that it has. */
   get boxes(): Thing[] {
-    return this.#taking.all.flatMap((way) =>
-      stepOf(way) === 'box' ? (this.thingOf(way) ?? []) : [],
-    );
+    return this.#taking.all.flatMap((way) => {
+      const thing = this.thingOf(way);
+      return thing && !thing.placed ? [thing] : [];
+    });
   }
 
   /** A page as what is dragged on it meets it. */
@@ -183,7 +189,11 @@ export class Moving {
     const from = this.#across.sheet(event.clientX, event.clientY);
     const to = things.map((one) => one.rect);
     const grab = this.#grabbed(things);
-    this.#held = { things, from, at: this.#last, fresh, grab, straight: false, to, onto: null };
+    // The box of an image that is taken is itself taken as it is dragged.
+    const takes = fresh || !things.every((one) => ways.some((way) => same(way, one.way)));
+    this.#held = {
+      ...{ things, from, at: this.#last, fresh: takes, grab, straight: false, to, onto: null },
+    };
     window.addEventListener('pointermove', this.#move, true);
     window.addEventListener('pointerup', this.#up, true);
     window.addEventListener('pointercancel', this.#cancel, true);

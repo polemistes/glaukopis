@@ -1611,6 +1611,25 @@ describe('what is dragged', () => {
     expect(await size(50, 150)).toEqual([50, undefined]);
     expect(await size(200, 310)).toEqual([200, 310]);
   });
+
+  it('is the box of an image that is all it has, which is taken as it is dragged', async () => {
+    const there = await setUp();
+    const { take, taking, moving, ways, settled, project } = there;
+    const [text, side, number] = core.boxes;
+    const picture = side.things.find((thing) => thing.kind === 'picture')!;
+    core.boxes = [text, { ...side, things: [picture] }, number];
+    await there.doing.lent.pages.refresh(true);
+    await take(ways.image);
+    expect(moving.boxes.map((one) => [one.way, !!one.placed])).toEqual([[ways.box, false]]);
+    moving.nudge(10, 0);
+    await settled();
+    expect(saidOf(there, 'side')).toMatchObject({ inner: 160 });
+    project.undo();
+    await take(ways.image);
+    await drag(there, [ways.image], [30, 20]);
+    expect(taking.taken).toEqual(ways.box);
+    expect(saidOf(there, 'side')).toMatchObject({ inner: 180, top: 20 });
+  });
 });
 
 describe('a box turned a quarter', () => {

@@ -66,6 +66,10 @@ describe('what can be placed', () => {
     expect(placeableOf(project, picture(element, beside))).toBeNull();
     const placed = { area: { x: 0, y: 0, width: 1, height: 1 }, box: { carries: 'figure' } };
     expect(placeableOf(project, picture(element, [{ block: 1 }]), placed as never)).toBeNull();
+    // Nor what a box is there for alone, which is moved with that.
+    const box = { carries: 'element', things: [{ kind: 'picture' }] };
+    const alone = { ...placed, box } as never;
+    expect(placeableOf(project, picture(element, [{ block: 1 }]), alone)).toBeNull();
   });
 
   it('is not a paragraph', () => {

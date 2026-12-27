@@ -15,7 +15,7 @@ import type { Project } from '$lib/project/model/project.svelte';
 import { sameWay, sharedAt } from '$lib/project/model/spots';
 import { namedBy, placeSaid, type Home, type Rect } from '../drawn-boxes';
 import { bounds } from '../snapping';
-import { stepOf, type There, type Way } from '../ways';
+import { isPictureBox, stepOf, type There, type Way } from '../ways';
 
 /** What can be placed: a picture, a table or a formula of the writer's, by the id that a box names it by. */
 export interface Placeable {
@@ -34,8 +34,8 @@ function heldThing(way: Way): (TextPlace & { kind: Placeable['kind'] }) | null {
   return { ...way.thing!.place, kind };
 }
 
-/** Whether a box has its place of its own already: it names one picture, table or formula. */
-const isPlaced = (box: MapBox | undefined) => box?.carries === 'figure';
+/** Whether what a box holds has a place of its own already: it names one picture, table or formula, or has nothing in it but an image. */
+const isPlaced = (box: MapBox | undefined) => box?.carries === 'figure' || isPictureBox(box);
 
 /** Whether a way leads to what the pages have out of its text where a box names it (`box_of` in the engine): also out of a cell, or from beside others, but not out of one of two texts beside each other. */
 const canGo = ({ steps }: TextPlace) =>
