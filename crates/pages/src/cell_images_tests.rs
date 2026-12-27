@@ -298,3 +298,17 @@ fn images_in_cells_to_look_at() {
     look_at_maps(&made, "images-in-cells");
     assert_eq!(made.pages.iter().flat_map(pictures).count(), 16);
 }
+
+#[test]
+fn how_wide_the_letters_of_the_text_are_is_nothing_to_an_image_or_a_table() {
+    let (folder, all) = gallery();
+    let row = |of: [&str; 2]| of.map(|of| cell(vec![words(of)])).to_vec();
+    let doc = of(vec![figure(&all[0], ""), table(vec![row(["Place", "Depth"]), row(["Deepwater", "140"])])]);
+    let made = |styles: Value| book(&doc, &plain(styles), json!([]), folder.path());
+    let of_it = |book: &Book| (pictures(&book.pages[0])[0].1.clone(), cells(book, 0).iter().map(|c| c.width).collect());
+    let usual: (Rect, Vec<f64>) = of_it(&made(json!({})));
+    assert_eq!(of_it(&made(json!({"text": {"width": 1.05}}))), usual);
+    // How wide an image is itself is said in its own style.
+    let own = of_it(&made(json!({"text": {"width": 1.05}, "figure": {"width": 60}})));
+    assert_eq!((own.0.width, own.1), (60.0, usual.1));
+}

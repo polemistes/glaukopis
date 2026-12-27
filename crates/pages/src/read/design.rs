@@ -27,11 +27,13 @@ use std::collections::BTreeMap;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
+use super::cells::TABLE;
 use super::colour;
 use super::counting::Sign;
 use super::fonts;
 use super::settings::{Look, Said, asked, more, over, scale_of};
 use super::sheet::Use;
+use super::standing::FIGURE;
 use glaukopis_document::kinds::{self, OwnKind};
 use glaukopis_document::parts::GeneratedPart;
 use glaukopis_document::{NotePlace, Side};
@@ -44,6 +46,14 @@ const FORMULA: &str = "formula";
 
 /// What a style, or a design of pages, is said to be based on.
 const BASED: &str = "based";
+
+/// Takes what is said of the letters of a text, of all of it or of a box, out of what is said of an image or a table in
+/// it: `width` is there how wide they are, and here how wide the thing is.
+pub(super) fn without_width_of_letters(said: &mut Said, style: &str) {
+    if matches!(style, FIGURE | TABLE) {
+        said.remove("width");
+    }
+}
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
@@ -681,6 +691,7 @@ impl Design {
     pub fn paragraph(&self, style: &str, depth: u32, own: &[OwnKind]) -> Said {
         let mut said = Said::new();
         self.lay(&mut said, TEXT);
+        without_width_of_letters(&mut said, style);
         for name in self.chain(style, own).iter().rev() {
             self.lay(&mut said, name);
             let deeper = self.at_depth(name, depth);

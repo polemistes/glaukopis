@@ -27,7 +27,7 @@ use super::carried::{How, Pages, Settled, Taken, figures, once_for_each, settle}
 use super::cells::{self, Own, Parts, Ruled, TABLE};
 use super::cleared::Cleared;
 use super::counting::{Counted, Sign, Written};
-use super::design::{After, AuthorsAt, Design, DownTo, Shown as NumberShown, Together};
+use super::design::{After, AuthorsAt, Design, DownTo, Shown as NumberShown, Together, without_width_of_letters};
 use super::ends::{End, Ending};
 use super::fields::{Count, Counts, Late};
 use super::formula;
@@ -953,13 +953,14 @@ impl<'a> Reader<'a> {
         if !after.is_empty() {
             self.design.words(&mut said, after, self.own);
         }
-        let of_box = &self.given[self.box_];
-        over(&mut said, of_box);
+        let mut of_box = self.given[self.box_].clone();
+        without_width_of_letters(&mut of_box, style);
+        over(&mut said, &of_box);
         if self.box_ > 0 {
             let deeper = self.design.at_depth(style, depth);
             let deeper = Some(&*deeper).filter(|deeper| *deeper != style);
             let styles: Vec<&str> = [Some(style), deeper, Some(after)].into_iter().flatten().collect();
-            self.within.over_box(self.by, &mut said, of_box, &styles);
+            self.within.over_box(self.by, &mut said, &of_box, &styles);
         }
         if let Some(language) = self.language {
             said.entry("language").or_insert_with(|| language.into());
@@ -1957,15 +1958,7 @@ impl<'a> Reader<'a> {
                 let by_hand = self.adjusting.whole(On::Picture, place);
                 // In a cell no text goes round it.
                 let wrap = if place.is_in_cell() { Some(false) } else { *wrap };
-                // How wide the letters of a cell are says nothing of how wide it is.
-                let before = self.box_;
-                if place.is_in_cell() && self.given[before].contains_key("width") {
-                    let mut said = self.given[before].clone();
-                    said.remove("width");
-                    self.box_ = self.given_as(said);
-                }
                 let (look, stands, _) = self.standing(FIGURE, (*align, wrap, &mut wide), &by_hand);
-                self.box_ = before;
                 let made = (Cleared::of(&stands), Toned::of(&stands));
                 let own = OwnWidth::of(&by_hand, &stands);
                 let picture = Picture {
