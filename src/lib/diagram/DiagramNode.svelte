@@ -332,22 +332,9 @@
 </div>
 
 <style>
-  /* An element with open comments stands out a little; more while its comment is pointed at. */
-  .node.commented {
-    border-color: color-mix(in srgb, var(--gold) 70%, var(--line-strong));
-  }
-  .node.hot {
-    box-shadow:
-      0 0 0 2px color-mix(in srgb, var(--gold) 60%, transparent),
-      var(--shadow-1);
-  }
-  /* An element of a kind carries the kind's colour at its left edge. */
-  .node.kinded {
-    box-shadow:
-      inset 4px 0 0 var(--kind),
-      var(--shadow-1);
-  }
   .node {
+    /* Every shadow of a box begins with its edge: the colour of its label, where it has one. */
+    --edge: 0 0 transparent;
     position: absolute;
     left: 0;
     top: 0;
@@ -362,7 +349,7 @@
     background: var(--paper-raised);
     border: 1px solid var(--line-strong);
     border-radius: 9px;
-    box-shadow: var(--shadow-1);
+    box-shadow: var(--edge), var(--shadow-1);
     color: var(--ink);
     font-family: var(--font-text);
     font-size: 14.5px;
@@ -385,7 +372,7 @@
     font-size: 18px;
     font-weight: 600;
     letter-spacing: -0.005em;
-    box-shadow: var(--shadow-2);
+    box-shadow: var(--edge), var(--shadow-2);
   }
   .node.depth-1 {
     font-weight: 600;
@@ -397,8 +384,22 @@
     padding: 4px 10px;
     background: color-mix(in srgb, var(--paper-raised) 70%, transparent);
     border-color: var(--line);
-    box-shadow: none;
+    box-shadow: var(--edge);
     font-size: 13.5px;
+  }
+  /* An element of a kind carries the kind's colour at its left edge, however deep it stands, selected or not. */
+  .node.kinded {
+    --edge: inset 4px 0 0 var(--kind);
+  }
+  /* An element with open comments stands out a little; more while its comment is pointed at. */
+  .node.commented {
+    border-color: color-mix(in srgb, var(--gold) 70%, var(--line-strong));
+  }
+  .node.hot {
+    box-shadow:
+      var(--edge),
+      0 0 0 2px color-mix(in srgb, var(--gold) 60%, transparent),
+      var(--shadow-1);
   }
   .node.plain .name {
     font-style: italic;
@@ -419,11 +420,13 @@
   .node.selected {
     border-color: var(--accent);
     box-shadow:
+      var(--edge),
       0 0 0 2px var(--focus-ring),
       var(--shadow-1);
   }
   .node.root.selected {
     box-shadow:
+      var(--edge),
       0 0 0 3px var(--focus-ring),
       var(--shadow-2);
   }
@@ -432,13 +435,14 @@
     background: var(--accent-soft);
     color: var(--ink);
     box-shadow:
+      var(--edge),
       0 0 0 4px var(--focus-ring),
       0 0 0 1px var(--accent);
   }
   /* Lifted, it is seen through, so that what it is over is seen: the element it will go under. */
   .node.lifted {
     opacity: 0.45;
-    box-shadow: var(--shadow-3);
+    box-shadow: var(--edge), var(--shadow-3);
     z-index: 5;
     transition: none;
   }
@@ -446,6 +450,7 @@
     z-index: 6;
     border-color: var(--accent);
     box-shadow:
+      var(--edge),
       0 0 0 3px var(--focus-ring),
       var(--shadow-2);
     background: var(--paper-raised);

@@ -54,6 +54,10 @@ try {
   await app.keys('Wants');
   await app.keys(['Shift', 'Enter']);
   await app.keys('Fears');
+  const ringed = await app.exec(
+    `return Array.from(document.querySelectorAll('dialog[open] .swatch')).filter((s) => { const c = getComputedStyle(s); return c.backgroundClip !== 'padding-box' || !/, 0\\)$|transparent/.test(c.borderTopColor); }).map((s) => s.getAttribute('aria-label')).join(', ')`,
+  );
+  check('the colour chosen has a ring, and no other has', ringed === 'Rose', ringed);
   await app.clickText('dialog[open] footer button', 'Create');
   await app.waitGone('dialog[open]', 3000);
   await sleep(300);
@@ -62,6 +66,14 @@ try {
      return n.classList.contains('kinded') + ' ' + getComputedStyle(n).getPropertyValue('--kind').trim()`,
   );
   check('the element is of the kind, in its colour', kinded === 'true #be185d', kinded);
+  /** Whether an element of the diagram has the colour of its label at its edge. */
+  const edged = (name) =>
+    app.exec(
+      `const n = Array.from(document.querySelectorAll('.diagram .node')).find((e) => e.textContent.includes(arguments[0]));
+       return (n.classList.contains('selected') ? 'selected ' : '') + /rgb\\(190, 24, 93\\)[^,]*inset/.test(getComputedStyle(n).boxShadow)`,
+      name,
+    );
+  check('the colour is seen at once, while the element is selected', (await edged('Achilles')) === 'selected true', await edged('Achilles'));
   await app.screenshot('kinds-1-diagram');
 
   // --- The text began with the kind's lines ---
@@ -100,6 +112,23 @@ try {
   await app.clickText('.menu [role="menuitem"]', 'None');
   await sleep(300);
   check('and taken away', (await app.exec(`return document.querySelectorAll('.diagram .node.kinded').length`)) === 1);
+
+  // --- An element further out shows its label as those at the first level do ---
+  await app.click(await app.findByText('.diagram .node', 'Troy'));
+  await add('under', 'Priam');
+  await app.rightClick(await app.findByText('.diagram .node', 'Priam'));
+  await app.waitFor('.menu');
+  await sleep(150);
+  await app.clickText('.menu [role="menuitem"]', 'Label');
+  await sleep(200);
+  await app.clickText('.menu [role="menuitem"]', 'Character');
+  await sleep(300);
+  await app.click(await app.findByText('.diagram .node', 'Troy'));
+  await sleep(300);
+  check('an element of the second level shows the colour of its label', (await edged('Priam')) === 'true', await edged('Priam'));
+  await app.click(await app.findByText('.diagram .node', 'Priam'));
+  await app.press('Delete');
+  await sleep(300);
 
   // --- The kinds of the document: changed, and deleted ---
   await app.rightClick(await app.findByText('.diagram .node', 'Troy'));

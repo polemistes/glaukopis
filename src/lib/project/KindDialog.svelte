@@ -209,7 +209,8 @@
     padding: 0;
     border: 2px solid transparent;
     border-radius: 50%;
-    background: var(--ink);
+    /* Not under the border, which is the ring of the one chosen. */
+    background: var(--ink) padding-box;
     cursor: pointer;
     box-shadow: inset 0 0 0 2px var(--paper-raised);
   }
