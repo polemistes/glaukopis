@@ -637,9 +637,12 @@
   );
   /** The room kept above the rows drawn: where the rows begin. */
   let head = $state<HTMLDivElement>();
+  /** The search over the rows, which stays in view. */
+  let tools = $state<HTMLDivElement>();
   const inView = new RowsInView(
     () => head,
     () => stand.tops,
+    () => tools?.offsetHeight ?? 0,
   );
   $effect(() => {
     if (head) return untrack(() => inView.follow());
@@ -955,7 +958,7 @@
   bind:this={listEl}
   use:dropTarget={{ accepts: accepts(null), ondrop: (e) => drop(e, null) }}
 >
-  <div class="tools" class:stays={focusField}>
+  <div class="tools" bind:this={tools}>
     <ListField
       {search}
       bind:filter
@@ -1370,16 +1373,17 @@
     display: flex;
     align-items: center;
     gap: 4px;
-    margin-bottom: 6px;
-  }
-  /* The field that has the cursor is seen, wherever in the list it is opened. */
-  .tools.stays {
+    /* It stays in view as the list is scrolled, over the room above it too, which what the list stands in says. */
     position: sticky;
     top: 0;
     z-index: 1;
-    margin-top: -4px;
-    padding-top: 4px;
-    background: var(--paper-raised);
+    margin-top: calc(-1 * var(--list-over, 4px));
+    padding: var(--list-over, 4px) 0 6px;
+    background: var(--list-ground, var(--paper-raised));
+  }
+  /* What the keys come to is not brought to a halt under the search. */
+  .list :global(:is([data-row], [data-hit])) {
+    scroll-margin-top: 42px;
   }
   .tools :global(.field) {
     flex: 1;

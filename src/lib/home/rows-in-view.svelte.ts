@@ -55,15 +55,22 @@ export class RowsInView {
   end = $state(0);
   #head: () => HTMLElement | undefined;
   #tops: () => readonly number[];
+  #over: () => number;
 
   /**
    * `head` is the element the rows begin at: the room kept above those
    * drawn. `tops` says where each row begins, and after the last where the
-   * rows end.
+   * rows end. `over` is how high what stays in view above the rows is, which
+   * they go under.
    */
-  constructor(head: () => HTMLElement | undefined, tops: () => readonly number[]) {
+  constructor(
+    head: () => HTMLElement | undefined,
+    tops: () => readonly number[],
+    over: () => number = () => 0,
+  ) {
     this.#head = head;
     this.#tops = tops;
+    this.#over = over;
   }
 
   /** How much room is kept above the rows drawn, and below them, in pixels. */
@@ -131,7 +138,8 @@ export class RowsInView {
       const view = scroller.getBoundingClientRect();
       const top = el.getBoundingClientRect().top - view.top + scroller.scrollTop + tops[index];
       if (centre) scroller.scrollTop = top - (scroller.clientHeight - high) / 2;
-      else if (top < scroller.scrollTop) scroller.scrollTop = top;
+      else if (top < scroller.scrollTop + this.#over())
+        scroller.scrollTop = Math.max(0, top - this.#over());
       else if (top + high > scroller.scrollTop + scroller.clientHeight)
         scroller.scrollTop = top + high - scroller.clientHeight;
     }

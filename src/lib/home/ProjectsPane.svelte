@@ -208,6 +208,8 @@
     min-height: 0;
     overflow-y: auto;
     padding: 8px 6px 0;
+    --list-over: 8px;
+    --list-ground: var(--paper-sunken);
   }
   .body[hidden] {
     display: none;

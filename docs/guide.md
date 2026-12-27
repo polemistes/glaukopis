@@ -106,7 +106,7 @@ documents, with their number, **A document of all the documents…** and **New
 window**. Under the head, a field searches
 what is written in the documents, or, chosen in the menu of its glass, finds a
 document by its name (see *Searching through everything*); beside it are
-**Sort** and the button that makes a folder.
+**Sort** and the button that makes a folder. They stay in view as the list is scrolled.
 
 A folder is opened and closed with a click. The folders are closed when Glaukopis starts; tick
 **Unfolded at start** in a folder's menu to have that one open. Make one inside another from that folder's menu; drag a document onto

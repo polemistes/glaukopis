@@ -56,4 +56,26 @@ describe('the rows in view', () => {
     expect([view.first, view.end]).toEqual([0, 5000]);
     head.remove();
   });
+
+  it('brings a row out from under what stays over the rows', () => {
+    const scroller = document.createElement('div');
+    scroller.style.overflowY = 'auto';
+    const head = document.createElement('div');
+    scroller.append(head);
+    document.body.append(scroller);
+    const rect = (top: number, height: number) => () => ({ top, height }) as DOMRect;
+    scroller.getBoundingClientRect = rect(0, 400);
+    Object.defineProperty(scroller, 'clientHeight', { value: 400 });
+    // As scrolled: where the rows begin goes up by as much.
+    head.getBoundingClientRect = () => rect(-scroller.scrollTop, 0)();
+    const view = new RowsInView(
+      () => head,
+      () => tops,
+      () => 40,
+    );
+    scroller.scrollTop = tops[20];
+    view.bring(20, 28);
+    expect(scroller.scrollTop).toBe(tops[20] - 40);
+    scroller.remove();
+  });
 });
