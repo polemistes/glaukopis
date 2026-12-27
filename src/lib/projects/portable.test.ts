@@ -6,7 +6,7 @@ import { levelsAt } from '$lib/document/levels';
 import { makeOwnPart } from '$lib/project/own-part.svelte';
 import { makePortable, portable, portableWhole } from './portable';
 import { Project } from '$lib/project/model/project.svelte';
-import { linemark, paragraph } from '$lib/project/model/text';
+import { bodyFacts, linemark, paragraph } from '$lib/project/model/text';
 import type { Block, Inline } from '$lib/api/text';
 import { PROJECT, type RefRecord } from '$lib/project/model/types';
 
@@ -234,12 +234,14 @@ describe('elements to another project', () => {
     // The text reads back as it was, the kinds being of the same ids.
     const [a1, a2] = d.p.tree().children.get(a)!;
     const text = d.p.blocksOf(a);
-    const point = (b: Block[]) =>
-      things(b).reduce(
-        (all, id, i) => all.replaceAll(`"${id}"`, `"thing ${i}"`),
-        JSON.stringify(b).replaceAll(s.a1, 'A1').replaceAll(a1, 'A1'),
-      );
-    expect(point(text)).toEqual(point(s.p.blocksOf(s.a)));
+    const point = (p: Project, id: string) =>
+      p
+        .node(id)!
+        .set.reduce(
+          (all, one, i) => all.replaceAll(`"${one.id}"`, `"thing ${i}"`),
+          JSON.stringify(p.blocksOf(id)).replaceAll(s.a1, 'A1').replaceAll(a1, 'A1'),
+        );
+    expect(point(d.p, a)).toEqual(point(s.p, s.a));
     // Words that point to what came with them point to it there, and to what did not as before.
     expect(JSON.stringify(text)).toContain(`"target":"${a1}"`);
     expect(JSON.stringify(d.p.blocksOf(a1))).toContain(`"target":"${s.outside}"`);
@@ -285,6 +287,33 @@ describe('elements to another project', () => {
     expect(makePortable(d.p, carried, { under: 'nobody' })).toEqual([]);
     // The project itself is never carried.
     expect(portable(s.p, [PROJECT]).elements).toEqual([]);
+  });
+
+  it('have counts and targets of their own there, however often they come, and point each to its own', () => {
+    const { p, root } = project('Iliad');
+    const a = p.addChild(root, { title: 'A' })!;
+    const wrath = t('wrath', { target: { id: 'w1' } });
+    const to = (target: string): Inline => ({ kind: 'crossref', target, form: 'page' });
+    write(p, a, [para({ kind: 'field', says: 'count', id: 'c1' }, wrath, to('w1'), to('c1'))]);
+    // An image that a tool made has the id of its element (`addPicture`), and is one with it still.
+    const file = { extension: 'png', name: '', alt: '', width: 50, file: HASH };
+    const b = p.addThing({ under: a }, { name: 'B' }, (body, id) =>
+      writeBody(body, [{ kind: 'figure', id, ...file }]),
+    );
+    p.adjust(b, { on: 'box', box: 'b1', drawn: true, said: { carries: { figure: b } } });
+    const d = project('Lectures');
+    const carried = portable(p, [a]);
+    const all = [1, 2].flatMap(() => {
+      const [made] = makePortable(d.p, carried, { under: d.root });
+      const { set, targets } = d.p.node(made)!;
+      const [count, target] = [set[0].id, targets[0].id];
+      expect(bodyFacts(d.p.blocksOf(made)).pointed).toEqual([target, count]);
+      const [under] = d.p.tree().children.get(made)!;
+      expect(things(d.p.blocksOf(under))).toEqual([under]);
+      expect(d.p.adjustmentsOf(under)[0].said).toEqual({ carries: { figure: under } });
+      return [count, target];
+    });
+    expect(new Set(['c1', 'w1', ...all]).size).toBe(6);
   });
 
   it('carry the arrow, the colour and the lines of the words of an association', () => {

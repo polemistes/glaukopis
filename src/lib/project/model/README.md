@@ -46,6 +46,9 @@ reads it.
   only what some box names (`changing/in-boxes.ts`).
 - An image behind a page or a box is found where it is said, and is used by the project as one in a text is
   (`changing/grounds.ts`).
+- Of what is copied, everything that is pointed to by an id has one of its own, and what points from inside the copy to
+  something that was copied with it points to the copy: within a project by `changing/copied.ts`, to another by
+  `projects/portable.ts`.
 - *Boxes* (`NodeRecord.boxes`) stands last under what is typeset: what is added at the end goes before it.
 - Nothing here knows the interface but for words (`i18n`), and nothing knows an editor.
 

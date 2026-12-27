@@ -46,6 +46,7 @@ import { ownPartsOf, takeOwnParts, type CarriedPart } from '$lib/document/levels
 import type { Project } from '$lib/project/model/project.svelte';
 import { nowIso } from '$lib/project/model/origins';
 import { plain, sourceOf, type NewSource, type Source } from '$lib/project/model/sources';
+import { TARGET } from '$lib/project/model/schema';
 import { inlineText, readTitle } from '$lib/project/model/text';
 import type { Block, Inline, InlineText } from '$lib/api/text';
 import { topmost } from '$lib/project/model/tree';
@@ -180,14 +181,31 @@ function filesShown(blocks: Block[], into: Set<string>) {
   }
 }
 
-/** The images, the equations and the tables of a text, each by the id that it is pointed to by. */
-function thingsIn(blocks: Block[]): string[] {
+/** The words that are made a target which some marks say, by the id that they are pointed to by. */
+const targetIn = (marks: InlineText['marks'] | undefined): string[] => {
+  const said = marks?.[TARGET];
+  return said && typeof said === 'object' && typeof said.id === 'string' && said.id
+    ? [said.id]
+    : [];
+};
+
+/** What stands in a line and is pointed to, by its id: a count, and words that are made a target. */
+const pointedInLine = (line: Inline[]): string[] =>
+  line.flatMap((i) => {
+    if (i.kind === 'footnote') return pointedInLine(i.content);
+    if (i.kind === 'text') return targetIn(i.marks);
+    return i.kind === 'field' ? [...(i.id ? [i.id] : []), ...targetIn(i.marks)] : [];
+  });
+
+/** What stands in a text and is pointed to, by its id: beside those the images, the equations and the tables. */
+function pointedIn(blocks: Block[]): string[] {
   return blocks.flatMap((b) => {
+    if (b.kind === 'paragraph') return pointedInLine(b.content);
     if (b.kind === 'figure' || b.kind === 'equation') return b.id ? [b.id] : [];
-    if (b.kind === 'parallel') return [...thingsIn(b.left), ...thingsIn(b.right)];
-    if (b.kind === 'row') return thingsIn(b.items);
+    if (b.kind === 'parallel') return [...pointedIn(b.left), ...pointedIn(b.right)];
+    if (b.kind === 'row') return pointedIn(b.items);
     if (b.kind !== 'table') return [];
-    const within = b.rows.flatMap((row) => row.flatMap((cell) => thingsIn(cell.content)));
+    const within = b.rows.flatMap((row) => row.flatMap((cell) => pointedIn(cell.content)));
     return b.id ? [b.id, ...within] : within;
   });
 }
@@ -448,7 +466,7 @@ function takeKinds(p: Project, carried: Portable, passages: Map<string, string>)
  * and of words named as they are there (`kind`), words that point to
  * an element that came with it pointing to what it is there (`point`), and
  * a field of a part of the writer's own of what that is there (`part`). An image, an
- * equation or a table is called what it is there (`thing`).
+ * equation, a table, a count and words that are made a target are called what they are there (`thing`).
  */
 function retold(
   blocks: Block[],
@@ -459,9 +477,14 @@ function retold(
 ) {
   const marks = (had: InlineText['marks']): InlineText['marks'] => {
     const said = had.kind;
-    return said && typeof said === 'object' && typeof said.name === 'string'
-      ? { ...had, kind: { ...said, name: kind(said.name) } }
-      : had;
+    const [target] = targetIn(had);
+    return {
+      ...had,
+      ...(said && typeof said === 'object' && typeof said.name === 'string'
+        ? { kind: { ...said, name: kind(said.name) } }
+        : {}),
+      ...(target ? { [TARGET]: { id: thing(target) } } : {}),
+    };
   };
   const line = (inlines: Inline[]): Inline[] =>
     inlines.map((i): Inline => {
@@ -470,6 +493,7 @@ function retold(
         return {
           ...i,
           ...(i.of ? { of: part(i.of) } : {}),
+          ...(i.id ? { id: thing(i.id) } : {}),
           ...(i.marks ? { marks: marks(i.marks) } : {}),
         };
       if (i.kind === 'crossref') return { ...i, target: point(i.target) };
@@ -540,19 +564,25 @@ export function makePortable(
   const tree = p.tree();
 
   const ids = new Map<string, string>();
-  // Kept by themselves: an image may be of the same id as the element it stands in.
   const things = new Map<string, string>();
   const name = (list: PortableElement[]) => {
     for (const e of list) {
       ids.set(e.id, how.keepIds && !p.yNodes.has(e.id) && !ids.has(e.id) ? e.id : newId());
-      // Two of one id could not be told apart where a box or a cross-reference points to one of them. In a new document
-      // that is made of one element there are no others.
-      if (!how.keepIds && !how.fill) for (const id of thingsIn(e.text)) things.set(id, newId());
       name(e.children);
     }
   };
   name(carried.elements);
   if (filled) ids.set(filled.id, parent.id);
+  // What stands in the texts has ids of its own here (`changing/copied.ts`), and that of the element it stands in where it had
+  // that, as an image can. In a new document that is made of one element there are no others that it could be taken for.
+  const rename = (list: PortableElement[]) => {
+    for (const e of list) {
+      for (const id of [...pointedInLine(e.name), ...pointedIn(e.text)])
+        if (!things.has(id)) things.set(id, ids.get(id) ?? newId());
+      rename(e.children);
+    }
+  };
+  if (!how.keepIds && !how.fill) rename(carried.elements);
   const thing = (id: string) => things.get(id) ?? id;
   const point = (id: string) => ids.get(id) ?? thing(id);
   const made: string[] = [];

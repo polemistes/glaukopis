@@ -1,10 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
 import * as Y from 'yjs';
 import type { Template } from '$lib/api/templates';
+import type { Inline, InlineText } from '$lib/api/text';
 import { writeBody } from './blocks';
 import type { HeldType } from './changing/held-types';
 import { Project, type Persistence, type Summary } from './project.svelte';
-import { fillBody, paragraph } from './text';
+import { bodyFacts, fillBody, paragraph } from './text';
 import { PROJECT } from './types';
 import { finishBeforeClose } from '$lib/ui/closing';
 
@@ -255,6 +256,61 @@ describe('working across the trees of the project', () => {
     p.takeOriginal(copy);
     expect(p.node(copy)!.title).toBe('A, revised');
     expect(imageOf(copy)).not.toBe('f1');
+  });
+
+  it('what points from inside a copy to something that was copied with it points to the copy, and else where it did', () => {
+    const { p, root } = project();
+    const a = p.addChild(root, { title: 'A' })!;
+    const a1 = p.addChild(a, { title: 'A1' })!;
+    const b = p.addChild(root, { title: 'B' })!;
+    const to = (target: string) => ({ kind: 'crossref' as const, target, form: 'full' as const });
+    const words = (marks: InlineText['marks']): Inline => ({ kind: 'text', text: 'here', marks });
+    const target = { target: { id: 'w1' } };
+    const line = (name: string, ...content: Inline[]) => paragraph(content, name);
+    p.transact(() => {
+      writeBody(p.fragment(a, 'body')!, [
+        line('text', ...['c1', 'f1', 'w1', a1, b, 'gone'].map(to)),
+        {
+          kind: 'figure',
+          id: 'f1',
+          file: 'b'.repeat(64),
+          extension: 'png',
+          name: '',
+          alt: '',
+          width: 50,
+        },
+        line('caption', { kind: 'field', says: 'count', id: 'c1' }),
+      ]);
+      // The words of one target are of one, also where some of them are bold.
+      const note: Inline = { kind: 'footnote', content: [to('f1')] };
+      writeBody(p.fragment(a1, 'body')!, [
+        line('text', words(target), words({ ...target, strong: true }), note),
+      ]);
+    });
+    const ids = (id: string) => {
+      const { set, targets } = p.node(id)!;
+      return [...set.map((one) => one.id), ...targets.map((one) => one.id)];
+    };
+
+    const pointed = (id: string) => bodyFacts(p.blocksOf(id)).pointed;
+
+    const [copy] = p.copy([a], root, 0);
+    const [copy1] = p.tree().children.get(copy)!;
+    const [figure, count] = ids(copy);
+    const [target1, ...more] = ids(copy1);
+    expect(new Set(['f1', 'c1', 'w1', figure, count, target1]).size).toBe(6);
+    expect(more).toEqual([]);
+    expect(pointed(copy)).toEqual([count, figure, target1, copy1, b, 'gone']);
+    expect(pointed(copy1)).toEqual([figure]);
+    // Those of the original are as they were.
+    expect([...ids(a), ...ids(a1)]).toEqual(['f1', 'c1', 'w1']);
+    expect(pointed(a)).toEqual(['c1', 'f1', 'w1', a1, b, 'gone']);
+
+    // So also where a copy takes the text of its original again.
+    p.takeOriginal(copy);
+    const [again, counted] = ids(copy);
+    expect([again, counted]).not.toContain('f1');
+    expect(pointed(copy)).toEqual([counted, again, 'w1', copy1, b, 'gone']);
   });
 
   it('a move to another tree under the project takes the branch along', () => {

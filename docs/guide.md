@@ -1247,7 +1247,8 @@ The cross-reference then says what the document calls the thing:
 to refer to. The cross-reference is the number of the page that they begin on, and reads *page of
 “the wrath of Achilles”* where you write. The words can be in the text, in a note, in a caption or in a table,
 and the same words belong to one target. They are the target wherever they come to stand, also when they
-are cut and pasted elsewhere; a copy of them is none. To take the target away, put the cursor in the
+are cut and pasted elsewhere; a copy of them is none, but in a copy of an element they are a target of their own.
+To take the target away, put the cursor in the
 words and choose **Cross-reference target** again. **Formatting marks** show such words between thin
 brackets.
 
@@ -5385,7 +5386,8 @@ consumed by the writing:
   and what its original was. When the original changes, the copy is marked;
   the mark, or **Compare with the original…** in its menu, shows where the
   two differ now. The copy can then take the original's name and text, or
-  keep its own.
+  keep its own. A cross-reference in a copy refers to the copy of what was
+  copied with it, and else to what it referred to.
 - **Copy to** and **Move to**, in the menu of an element, list the document
   itself and the other trees under it: a chapter is lifted out of the plan
   for the book as a tree of its own, or a tree is put into the book where it

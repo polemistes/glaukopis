@@ -22,6 +22,7 @@ import {
   type TimelineSettings,
 } from '../types';
 import { deleteComments } from './comments';
+import { pointAnew, renewIds } from './copied';
 import { isOfPages, keptPointed } from './designs';
 import { HELD_TYPE, heldPointed, type HeldType } from './held-types';
 import { hasBoxes } from './in-boxes';
@@ -105,7 +106,7 @@ export function cloneNode(
   // What the original is now is kept with the copy, to tell whether it changes.
   const print = p.fingerprint(from);
   if (change.origin) n.set('origin', print ? { ...change.origin, print } : change.origin);
-  for (const key of ['title', 'body'] as const) {
+  for (const key of TEXTS) {
     const f = source.get(key);
     n.set(key, f instanceof Y.XmlFragment ? f.clone() : new Y.XmlFragment());
   }
@@ -113,24 +114,17 @@ export function cloneNode(
   return n;
 }
 
-/** What a text has that is pointed to by an id of its own: an image, an equation, a table. */
-const THINGS = new Set(['figure', 'equation', 'tabular']);
+/** What makes the name and the text of an element that is a copy. */
+const TEXTS = ['title', 'body'] as const;
 
-/**
- * Gives what stands in a text that was copied ids of its own, since two of one id could not be told apart where a box or
- * a cross-reference points to one of them. Each is put in `ids`, by the id it had.
- */
-function renewThings(within: Y.XmlFragment | null, ids = new Map<string, string>()) {
-  for (const one of within?.toArray() ?? []) {
-    if (!(one instanceof Y.XmlElement)) continue;
-    const had = THINGS.has(one.nodeName) && one.getAttribute('id');
-    if (had) {
-      const id = newId();
-      ids.set(had, id);
-      one.setAttribute('id', id);
-    }
-    renewThings(one, ids);
-  }
+/** The elements that were copied together with one, itself among them, by those that they are copies of. */
+function copiedWith(p: Project, id: string): Map<string, string> {
+  const tree = p.tree();
+  const from = (one: string) => p.node(one)?.origin?.node ?? '';
+  const over = (one: string) => tree.parent.get(one) ?? '';
+  let top = id;
+  while (from(over(top)) && from(over(top)) === over(from(top))) top = over(top);
+  return new Map(subtree(tree, top).flatMap((one) => (from(one) ? [[from(one), one]] : [])));
 }
 
 /** Copies the links among a set of copied elements. */
@@ -531,10 +525,12 @@ export const elementChanges = {
       }
       cloneLinks(this, map);
       const things = new Map<string, string>();
-      for (const id of map.values()) renewThings(this.fragment(id, 'body'), things);
+      const texts = [...map.values()].flatMap((id) => TEXTS.map((of) => this.fragment(id, of)));
+      for (const text of texts) renewIds(text, things, map);
       // The boxes of what was copied show the copies of the elements and images that they showed; and what a document type gave is
       // of the one that has the type, and is the writer's own where that was not copied with it.
       const point = (id: string) => map.get(id) ?? things.get(id) ?? id;
+      for (const text of texts) pointAnew(text, point);
       for (const [old, id] of map) {
         const n = this.yNodes.get(id);
         const over = pathTo(tree, old).slice(0, -1);
@@ -619,18 +615,22 @@ export const elementChanges = {
   takeOriginal(this: Project, id: string) {
     const origin = this.node(id)?.origin;
     if (!origin || !this.node(origin.node)) return;
+    const copies = copiedWith(this, id);
     this.transact(() => {
-      for (const which of ['title', 'body'] as const) {
+      const things = new Map<string, string>();
+      const texts = TEXTS.flatMap((which) => {
         const from = this.fragment(origin.node, which);
         const to = this.fragment(id, which);
-        if (!from || !to) continue;
+        if (!from || !to) return [];
         to.delete(0, to.length);
         to.insert(
           0,
           from.toArray().map((part) => (part as Y.XmlElement | Y.XmlText).clone()),
         );
-        renewThings(to);
-      }
+        renewIds(to, things, copies);
+        return [to];
+      });
+      for (const text of texts) pointAnew(text, (to) => copies.get(to) ?? things.get(to) ?? to);
     });
     // Then it is no longer behind its original.
     this.settleCopy(id);
