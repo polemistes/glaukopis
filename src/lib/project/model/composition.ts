@@ -16,6 +16,7 @@ import type { Template } from '$lib/api/templates';
 /** What is required, set otherwise than the template; null takes a requirement away. */
 export interface RequirementChanges {
   words?: number | null;
+  withNotes?: boolean | null;
   abstractWords?: number | null;
   keywords?: number | null;
   quoteWords?: number | null;
@@ -41,7 +42,7 @@ export type Quoted = (typeof QUOTED)[number];
 const COUNTED = [...LIMITS, ...QUOTED];
 
 /** Every requirement a document can say otherwise. */
-export const REQUIRED: readonly Required[] = [...COUNTED, 'anonymous', 'note'];
+export const REQUIRED: readonly Required[] = [...COUNTED, 'withNotes', 'anonymous', 'note'];
 
 /**
  * What the changes of one element say of each requirement, as far as it is
@@ -56,8 +57,10 @@ export function requiredOtherwise(changes: CompositionChanges | undefined): Requ
     if (value === null || (typeof value === 'number' && Number.isFinite(value) && value >= 0))
       out[limit] = value;
   }
-  if (said.anonymous === null || typeof said.anonymous === 'boolean')
-    out.anonymous = said.anonymous;
+  for (const which of ['withNotes', 'anonymous'] as const) {
+    const value = said[which];
+    if (value === null || typeof value === 'boolean') out[which] = value;
+  }
   if (said.note === null || typeof said.note === 'string') out.note = said.note;
   return out;
 }
@@ -109,6 +112,8 @@ export function composed(template: Template, changes: CompositionChanges | undef
     if (from) out.requirements[quoted] = from;
     else if (from !== undefined) delete out.requirements[quoted];
   }
+  if (asked.withNotes) out.requirements.withNotes = true;
+  else if (asked.withNotes !== undefined) delete out.requirements.withNotes;
   if (asked.anonymous !== undefined) out.requirements.anonymous = asked.anonymous ?? false;
   if (asked.note !== undefined) out.requirements.note = asked.note ?? '';
   return out;

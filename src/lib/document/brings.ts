@@ -52,6 +52,9 @@ export function limitsBrought(requirements: Requirements): string {
     if (most) out.push(`${words} ${number(most)}`);
   };
   limit(t('template-requirement-words'), requirements.words);
+  // Said of the limit itself, as the journals do.
+  if (requirements.words && requirements.withNotes)
+    out[0] = `${out[0]}, ${t('template-requirement-with-notes')}`;
   limit(t('template-requirement-abstract-words'), requirements.abstractWords);
   limit(t('template-requirement-keywords'), requirements.keywords);
   if (requirements.anonymous) out.push(t('template-requirement-anonymity'));

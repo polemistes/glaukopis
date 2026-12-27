@@ -80,6 +80,29 @@ describe('the checklist of a document', () => {
     for (const r of remarks) expect(r.text).not.toMatch(/^checklist-/);
   });
 
+  it('counts the notes where the type counts them, and not else', () => {
+    const p = project();
+    const article = p.addChild(PROJECT, { title: 'Article' })!;
+    const text = p.addChild(article, { title: 'Text' })!;
+    const noted: Block = {
+      ...paragraph('text', 'One two three'),
+      content: [
+        { kind: 'text', text: 'One two three', marks: {} },
+        {
+          kind: 'footnote',
+          content: [{ kind: 'text', text: 'and five words more here', marks: {} }],
+        },
+      ],
+    } as Block;
+    p.transact(() => writeBody(p.fragment(text, 'body')!, [noted]));
+    const limit = { words: 5, abstractWords: null, keywords: null, anonymous: false, note: '' };
+    expect(checklist(p, article, template({ requirements: limit }))).toEqual([]);
+    const said = checklist(p, article, template({ requirements: { ...limit, withNotes: true } }));
+    expect(said.map((r) => r.text)).toEqual([
+      '8 words, notes included; the document type allows 5.',
+    ]);
+  });
+
   it('says where works are cited and no bibliography stands under the document', () => {
     const p = project();
     const article = p.addChild(PROJECT, { title: 'Article' })!;

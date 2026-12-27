@@ -60,6 +60,8 @@ template-own-delete-failed = The document type could not be deleted.
 ## The requirements.
 
 template-requirement-words = Word limit
+# After the limit of words, where a journal counts the notes in it: “Word limit 12,000, notes included”.
+template-requirement-with-notes = notes included
 template-requirement-abstract-words = Abstract word limit
 template-requirement-keywords = Keyword limit
 # Beside a number of 0, in the place of its unit.

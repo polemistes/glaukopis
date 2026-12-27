@@ -64,6 +64,9 @@ pub enum ContentsItem {
 #[serde(rename_all = "camelCase", default)]
 pub struct Requirements {
     pub words: Option<u32>,
+    /// Whether the words of the notes are counted in the limit of words.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub with_notes: bool,
     pub abstract_words: Option<u32>,
     pub keywords: Option<u32>,
     /// The authors are not to be named: for review.

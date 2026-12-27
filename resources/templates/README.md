@@ -11,7 +11,8 @@ What a type says of the document and not of how it looks stands under names
 of its own, and is as its base has it where it says nothing: `style`, the
 reference style, where the document says no other; `lineNumbers`, that every line
 of the pages has its number; `called`, what it calls the `bibliography` and the
-`notes`; and in `requirements`, beside the lengths, `quoteWords` and `quoteLines`:
+`notes`; and in `requirements`, beside the lengths, `withNotes`, that the words of the notes are
+counted in the limit of `words`, as the `note` beside it says of the journal, and `quoteWords` and `quoteLines`:
 from how many words or lines a quotation stands by itself, of which the writer
 is reminded.
 

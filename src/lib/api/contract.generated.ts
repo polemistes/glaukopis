@@ -3158,6 +3158,7 @@ export const templateSummaries: templates.TemplateSummary[] = [
       "anonymous": true,
       "keywords": null,
       "note": "Research articles at most 8,000 words at first submission, including figures, tables, references and notes, and excluding transcriptions and the abstract; up to 10,500 after acceptance. Abstract of 200 words.",
+      "withNotes": true,
       "words": 8000
     }
   },
@@ -3308,6 +3309,7 @@ export const templateSummaries: templates.TemplateSummary[] = [
       "anonymous": true,
       "keywords": 5,
       "note": "At most 15,000 words including text, references and footnotes, excluding tables and figures. Abstract of 150 to 200 words; four or five key words.",
+      "withNotes": true,
       "words": 15000
     }
   },
@@ -3457,6 +3459,7 @@ export const templateSummaries: templates.TemplateSummary[] = [
       "keywords": null,
       "note": "At most 10,000 words including footnotes, roughly 38-40 pages. Abstract of no more than 200 words.",
       "quoteLines": 5,
+      "withNotes": true,
       "words": 10000
     }
   },
@@ -3509,6 +3512,7 @@ export const templateSummaries: templates.TemplateSummary[] = [
       "keywords": 7,
       "note": "Abstract of about 100 words (the Cambridge page: at most 200); 5-7 keywords. Research articles ideally at most 12,000 words and never more than 18,000, including notes, charts, tables and appendices but excluding references.",
       "quoteWords": 40,
+      "withNotes": true,
       "words": 18000
     }
   },
@@ -3561,6 +3565,7 @@ export const templateSummaries: templates.TemplateSummary[] = [
       "keywords": 7,
       "note": "Research articles ideally at most 12,000 words and never more than 18,000, including notes, charts, tables and appendices but excluding references; research reports under 9,000. Abstract of at most 200 words; 5-7 keywords.",
       "quoteWords": 40,
+      "withNotes": true,
       "words": 18000
     }
   },
@@ -3710,6 +3715,7 @@ export const templateSummaries: templates.TemplateSummary[] = [
       "keywords": null,
       "note": "The target is 8,000-10,000 words excluding notes; articles should not exceed 12,000 words including footnotes. Abstract of 200-250 words. Up to twelve illustrations.",
       "quoteWords": 50,
+      "withNotes": true,
       "words": 12000
     }
   },
@@ -3964,6 +3970,7 @@ export const templateSummaries: templates.TemplateSummary[] = [
       "keywords": null,
       "note": "At most 16,000 words including endnotes. Abstract of 100 words. The title, subtitle included, has at most 85 characters. At most 20 figures.",
       "quoteWords": 50,
+      "withNotes": true,
       "words": 16000
     }
   },
@@ -4015,6 +4022,7 @@ export const templateSummaries: templates.TemplateSummary[] = [
       "anonymous": true,
       "keywords": 8,
       "note": "At most 12,000 words, footnotes and abstract included: 'a maximum, not a target'. Abstract of up to 250 words; six to eight keywords.",
+      "withNotes": true,
       "words": 12000
     }
   },
@@ -4067,6 +4075,7 @@ export const templateSummaries: templates.TemplateSummary[] = [
       "keywords": 5,
       "note": "Normally at most 9,000 words including footnotes. Abstract of at most 200 words; up to 5 keywords.",
       "quoteLines": 5,
+      "withNotes": true,
       "words": 9000
     }
   },
@@ -4358,6 +4367,7 @@ export const templateSummaries: templates.TemplateSummary[] = [
       "keywords": 7,
       "note": "50-100 standard pages (17,500-35,000 words), notes, bibliography and illustrations included. English abstract of 150-250 words; 5-7 English keywords.",
       "quoteLines": 4,
+      "withNotes": true,
       "words": 35000
     }
   },

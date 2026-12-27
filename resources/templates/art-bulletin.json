@@ -49,6 +49,7 @@
   },
   "requirements": {
     "words": 16000,
+    "withNotes": true,
     "abstractWords": 100,
     "keywords": null,
     "anonymous": true,

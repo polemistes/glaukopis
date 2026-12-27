@@ -5,6 +5,11 @@ checklist-words = { $count ->
     [one] { $count } word; the document type allows { $limit }.
    *[other] { $count } words; the document type allows { $limit }.
 }
+# Where the document type counts the notes in its limit.
+checklist-words-with-notes = { $count ->
+    [one] { $count } word, notes included; the document type allows { $limit }.
+   *[other] { $count } words, notes included; the document type allows { $limit }.
+}
 checklist-abstract-words = { $count ->
     [one] The abstract has { $count } word; the document type allows { $limit }.
    *[other] The abstract has { $count } words; the document type allows { $limit }.

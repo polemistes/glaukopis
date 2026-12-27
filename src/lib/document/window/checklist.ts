@@ -119,11 +119,15 @@ export function checklist(
   const requirements = template?.requirements;
 
   if (requirements?.words) {
-    const { text } = countWords(project, at);
-    if (text > requirements.words)
+    const { text, withNotes } = countWords(project, at);
+    const count = requirements.withNotes ? withNotes : text;
+    if (count > requirements.words)
       remarks.push({
         kind: 'words',
-        text: t('checklist-words', { count: text, limit: requirements.words }),
+        text: t(requirements.withNotes ? 'checklist-words-with-notes' : 'checklist-words', {
+          count,
+          limit: requirements.words,
+        }),
       });
   }
 

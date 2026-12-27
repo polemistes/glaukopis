@@ -49,8 +49,8 @@
   };
 
   function set<K extends Required>(which: K, value: RequirementChanges[K]) {
-    // A note that is not there is said as nothing written.
-    const none = which === 'note' ? '' : null;
+    // A note that is not there is said as nothing written, and notes that are not counted as not.
+    const none = which === 'note' ? '' : which === 'withNotes' ? false : null;
     const said = value === (unsaid?.[which] ?? none) ? undefined : value;
     const composition = withRequired(project.node(at)?.document.composition, which, said);
     project.checkpoint();
@@ -89,6 +89,18 @@
         <em>{used[limit] ? '' : t('template-no-limit')}</em>
       </span>
     </label>
+    {#if limit === 'words'}
+      <label class="row check" class:waits={!used.words}>
+        <span class="what">{t('about-limit-with-notes')}</span>
+        <input
+          type="checkbox"
+          data-limit="withNotes"
+          disabled={!used.words}
+          checked={!!used.words && !!used.withNotes}
+          onchange={(e) => set('withNotes', e.currentTarget.checked)}
+        />
+      </label>
+    {/if}
   {/each}
   <div class="row two">
     <span class="what">{t('about-quoted-from')}</span>

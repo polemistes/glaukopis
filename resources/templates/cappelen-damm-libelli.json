@@ -85,6 +85,7 @@
   },
   "requirements": {
     "words": 35000,
+    "withNotes": true,
     "abstractWords": 250,
     "keywords": 7,
     "anonymous": true,

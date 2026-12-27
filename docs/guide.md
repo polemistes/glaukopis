@@ -3055,8 +3055,8 @@ in their groups:
 Under the name of each stands what it brings, and nothing else: its parts in
 their order; the paper, the font with its size and the line spacing of its
 pages, and the reference style where it has one of its own; and what it
-requires, where it requires anything, as *Word limit 12,000 · Abstract word
-limit 250 · Keyword limit 8 · Anonymous*. Of the plain document it says *Generic
+requires, where it requires anything, as *Word limit 12,000, notes included ·
+Abstract word limit 250 · Keyword limit 8 · Anonymous*. Of the plain document it says *Generic
 text*.
 
 The one in use is marked. Choosing takes effect at once, as a step of undo; a
@@ -3395,8 +3395,8 @@ spelling button over the text, sets it as well (see *Spelling*).
 
 **Checklist** is what is required of the document, against the text and the
 tree; nothing is cut. It says the words of the text against the limit, with
-what is required under it: **Word limit**, **Abstract word limit**,
-**Keyword limit**, **Quotation set off from** so many words or lines, whether the
+what is required under it: **Word limit**, and whether it counts the words of the notes,
+**Notes included**, as journals differ in this; **Abstract word limit**, **Keyword limit**, **Quotation set off from** so many words or lines, whether the
 document is to be **Anonymous**, for review, and a **Note**, as of what the limits
 count. They are as the document type has them until you write your own, for
 what an editor has asked of you; an empty field is no limit. What you write

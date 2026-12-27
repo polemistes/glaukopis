@@ -105,7 +105,14 @@ about-words-of = { $limit ->
     [one] { $count } of { $limit } word
    *[other] { $count } of { $limit } words
 }
+# Where the notes are counted in the limit.
+about-words-of-with-notes = { $limit ->
+    [one] { $count } of { $limit } word, notes included
+   *[other] { $count } of { $limit } words, notes included
+}
 about-limit-words = Word limit
+# A tick under the word limit: the words of the notes are counted in it.
+about-limit-with-notes = Notes included
 about-limit-abstract-words = Abstract word limit
 about-limit-keywords = Keyword limit
 # From how many words, or lines, a quotation is to stand by itself: a number and its unit twice in one row.

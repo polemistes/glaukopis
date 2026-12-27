@@ -38,6 +38,8 @@ export type ContentsItem = { part: GeneratedPart } | { kind: string };
 
 export interface Requirements {
   words: number | null;
+  /** Whether the words of the notes are counted in the limit of words; not where nothing is said. */
+  withNotes?: boolean;
   abstractWords: number | null;
   keywords: number | null;
   /** The authors are not to be named: for review. */

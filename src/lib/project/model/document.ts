@@ -618,7 +618,8 @@ export function documentMark(document: LeanDocument): string {
 }
 
 /**
- * The words of a document, as they would be counted by a publisher: without the notes, and with them. What a box shows is
+ * The words of a document, as they would be counted by a publisher: without the notes, and with them, since some
+ * count them in their limit and some do not (`Requirements.withNotes`). What a box shows is
  * counted with the rest, but not what is the same on many pages.
  */
 export function countWords(project: Project, id: string): { text: number; withNotes: number } {

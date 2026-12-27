@@ -64,5 +64,8 @@ describe('what a document type brings', () => {
     expect(
       limitsBrought({ ...none, words: 8000, abstractWords: 200, keywords: 5, anonymous: true }),
     ).toBe('Word limit 8,000 · Abstract word limit 200 · Keyword limit 5 · Anonymous');
+    expect(limitsBrought({ ...none, words: 12000, withNotes: true, keywords: 8 })).toBe(
+      'Word limit 12,000, notes included · Keyword limit 8',
+    );
   });
 });

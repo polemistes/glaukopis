@@ -62,6 +62,19 @@ describe('what a document sets otherwise than its template', () => {
     });
   });
 
+  it('says whether the notes are counted, and takes it back', () => {
+    const template = article();
+    template.requirements.withNotes = true;
+    expect(composed(template, undefined).requirements.withNotes).toBe(true);
+    const without = withRequired(undefined, 'withNotes', false);
+    expect(composed(template, without).requirements).not.toHaveProperty('withNotes');
+    expect(
+      composed(article(), withRequired(undefined, 'withNotes', true)).requirements,
+    ).toMatchObject({
+      withNotes: true,
+    });
+  });
+
   it('sets what is required, null and nought taking a limit away', () => {
     const template = article();
     template.requirements = {

@@ -50,6 +50,8 @@ const PARAGRAPH_KINDS = new Set([
   'headword', 'gloss', 'code', 'break', 'draft',
 ]);
 const REQUIREMENT_FIELDS = ['words', 'abstractWords', 'keywords', 'anonymous', 'note'];
+/** Said where the notes are counted in the limit of words, and nowhere else. */
+const WITH_NOTES = 'withNotes';
 /** What a type may say of quotations: from how many words or lines one stands by itself. */
 const REQUIREMENT_FIELDS_OF_FEW = ['quoteWords', 'quoteLines'];
 const TARGETS = new Set(['pdf', 'docx', 'odt', 'latex', 'markdown', 'html', 'epub']);
@@ -231,10 +233,11 @@ for (const file of files) {
   const r = template.requirements;
   if (!r || typeof r !== 'object') fault(file, 'requirements is not an object');
   else {
-    for (const field of Object.keys(r)) if (![...REQUIREMENT_FIELDS, ...REQUIREMENT_FIELDS_OF_FEW].includes(field)) fault(file, `a requirement there is not: ${field}`);
+    for (const field of Object.keys(r)) if (![...REQUIREMENT_FIELDS, ...REQUIREMENT_FIELDS_OF_FEW, WITH_NOTES].includes(field)) fault(file, `a requirement there is not: ${field}`);
     for (const field of ['words', 'abstractWords', 'keywords', ...REQUIREMENT_FIELDS_OF_FEW.filter((f) => f in r)]) {
       if (!isCount(r[field])) fault(file, `requirements.${field} is neither null nor a count`);
     }
+    if (WITH_NOTES in r && (r[WITH_NOTES] !== true || !r.words)) fault(file, 'requirements.withNotes is said where no notes are counted');
     if (typeof r.anonymous !== 'boolean') fault(file, 'requirements.anonymous is not true or false');
     if (typeof r.note !== 'string') fault(file, 'requirements.note is not text');
   }

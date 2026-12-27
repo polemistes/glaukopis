@@ -261,7 +261,12 @@
   const remarks = $derived<Remark[]>(
     template ? checklist(project, at, template, letters, listsWorks) : [],
   );
-  const words = $derived(countWords(project, at));
+  /** How many words there are, counted as the limit is: with the notes where the type counts them. */
+  const withNotes = $derived(!!template?.requirements.words && !!template.requirements.withNotes);
+  const words = $derived.by(() => {
+    const count = countWords(project, at);
+    return withNotes ? count.withNotes : count.text;
+  });
   const wordsMost = $derived(template?.requirements.words ?? null);
 
   const sections = $derived(ABOUT_SECTIONS.map((key) => [key, t(`about-section-${key}`)] as const));
@@ -523,10 +528,13 @@
         <h3>{t('about-section-checklist')}</h3>
         <div class="row">
           <span class="what">{t('about-requirement-words')}</span>
-          <span class="count" class:over={!!wordsMost && words.text > wordsMost}>
+          <span class="count" class:over={!!wordsMost && words > wordsMost}>
             {wordsMost
-              ? t('about-words-of', { count: words.text, limit: wordsMost })
-              : t('about-words', { count: words.text })}
+              ? t(withNotes ? 'about-words-of-with-notes' : 'about-words-of', {
+                  count: words,
+                  limit: wordsMost,
+                })
+              : t('about-words', { count: words })}
           </span>
         </div>
         <Requirements {project} {at} />
