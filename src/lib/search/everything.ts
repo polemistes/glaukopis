@@ -160,7 +160,7 @@ export function readProject(
     if (!n) continue;
     const title = readTitle(n.get('title') as Y.XmlFragment | undefined);
     const blocks = readBody(n.get('body') as Y.XmlFragment | undefined, own);
-    const { set, targets, pointed } = bodyFacts(blocks);
+    const { set, targets, pointed } = bodyFacts(blocks, own);
     elements.push({
       id: nodeId,
       name: inlineText(title).trim(),
@@ -300,7 +300,8 @@ function pointersOf(
         });
       };
       e.set.forEach((s, nth) => {
-        if (s.kind !== 'count') return;
+        // What stands in a draft note is counted nowhere.
+        if (s.kind !== 'count' || s.draft) return;
         const before = s.before ?? '';
         const n = (counted.get(before) ?? 0) + 1;
         counted.set(before, n);
@@ -315,8 +316,8 @@ function pointersOf(
         if (thing !== undefined && !calls.has(thing)) calls.set(thing, call);
       });
       e.set.forEach((s, nth) => s.kind !== 'count' && put(s, nth, calls.get(nth)));
-      for (const { id, words } of e.targets)
-        if (!out.has(id)) out.set(id, { kind: 'words', number: null, called: '', words });
+      for (const { id, words, draft } of e.targets)
+        if (!draft && !out.has(id)) out.set(id, { kind: 'words', number: null, called: '', words });
       if (!root && e.include && !within.has(e.include))
         walkBranch(e.include, new Set([...within, e.include]));
       for (const child of project.tree.children.get(id) ?? []) walk(child, false);

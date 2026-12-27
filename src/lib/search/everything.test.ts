@@ -286,6 +286,19 @@ describe('what stands outside the text, as each document of a project says it', 
     ]);
   });
 
+  it('count nothing in a draft note, as the document does not', () => {
+    const drafted = { ...caption, name: 'draft' };
+    const { pr, elements } = project([
+      drafted,
+      figure('f1'),
+      caption,
+      p(t('See '), { kind: 'crossref', target: 'f1', form: 'full' }, t(' on this.')),
+    ]);
+    const labels = { [elements[0]]: PLAIN_WORDS };
+    const [one] = found(searchProject(read(pr), 'this', options(), 300, labels)).found;
+    expect(one.before).toBe('See Plate 1 on ');
+  });
+
   it('call a chapter that words point to by the number they were told, and else by its name', () => {
     const { pr, elements } = project([p(t('The tides.'))]);
     const [one] = elements;
