@@ -3,8 +3,8 @@
  * library's as soon as the core has taken them in; where they came from is
  * known in the tree in which a thing is made before it is a document
  * (`tree/snippets.svelte.ts`). So before an element goes from such a tree
- * into a document, the library is told it of the files that it does not list
- * yet: its images, and files that are no images.
+ * into a document, the library is told it of the files the element shows. A
+ * file that has an address already keeps it (`Library::to_library`).
  */
 
 import { notebookToLibrary } from '$lib/api/notebook';
@@ -15,17 +15,9 @@ import { originOf } from './sources';
 import type { SnippetTree } from './tree/snippets.svelte';
 
 /**
- * Whether a file is the tree's and not yet among the library's files: one
- * that went there before is listed by the library.
- */
-function heldAlone(tree: SnippetTree, hash: string): boolean {
-  return tree.files.has(hash) && !files.get(hash);
-}
-
-/**
- * Puts the files of these hashes that the tree alone holds among the
- * library's files, with where they came from. Gives those that could not
- * be, which are said.
+ * Tells the library where the files of these hashes came from, those that
+ * the tree holds. Gives those that are not there, which are said: a file of
+ * which nothing is known is asked for too, where the list has it not.
  */
 export async function heldIntoLibrary(
   tree: SnippetTree,
@@ -34,12 +26,12 @@ export async function heldIntoLibrary(
   const failed = new Set<string>();
   let moved = false;
   for (const hash of new Set(hashes)) {
-    if (!heldAlone(tree, hash)) continue;
     const held = tree.files.get(hash);
     if (!held) continue;
-    const source = held.source ? (tree.sources.get(held.source) ?? null) : null;
+    const origin = originOf(held.source ? (tree.sources.get(held.source) ?? null) : null);
+    if (!origin && files.get(hash)) continue;
     try {
-      await notebookToLibrary(hash, originOf(source));
+      await notebookToLibrary(hash, origin);
       moved = true;
     } catch (error) {
       failed.add(hash);
@@ -51,10 +43,10 @@ export async function heldIntoLibrary(
 }
 
 /**
- * Puts among the library's files what the tree alone holds of the files the
- * elements show, each with all under it. Whether all of it is there now: a
- * file that could not be put there is said, and nothing is carried, so that
- * no element arrives with a picture that is nowhere.
+ * Tells the library where the files came from that the elements show, each
+ * with all under it. Whether all of them are there: one that is not is said,
+ * and nothing is carried, so that no element arrives with an image that is
+ * nowhere.
  */
 export async function filesIntoLibrary(tree: SnippetTree, going: string[]): Promise<boolean> {
   const hashes = new Set<string>();

@@ -62,14 +62,15 @@ describe('the files of what was taken in, put among the library’s', () => {
     expect(api.notebookToLibrary.mock.calls.map((c) => c[0]).sort()).toEqual([HASH, OTHER]);
   });
 
-  it('a file the library lists already is not put there again', async () => {
-    const id = image('An owl');
-    vi.spyOn(files, 'get').mockImplementation((hash) =>
-      hash === HASH ? ({ hash } as ReturnType<typeof files.get>) : undefined,
-    );
-    expect(await filesIntoLibrary(tree, [id])).toBe(true);
+  it('a file the library lists already is given where it came from too, and one of which nothing is known is left', async () => {
+    vi.spyOn(files, 'get').mockImplementation((hash) => ({ hash }) as ReturnType<typeof files.get>);
+    expect(await filesIntoLibrary(tree, [image('An owl')])).toBe(true);
+    expect(api.notebookToLibrary).toHaveBeenCalledWith(HASH, 'https://owls.example/owl.png');
+    api.notebookToLibrary.mockClear();
+    const plate = { hash: OTHER, name: 'plate.png', extension: 'png' };
+    tree.holdFile(plate, null);
+    expect(await filesIntoLibrary(tree, [tree.addImageSnippet(plate)])).toBe(true);
     expect(api.notebookToLibrary).not.toHaveBeenCalled();
-    expect(files.reload).not.toHaveBeenCalled();
   });
 
   it('a thing of words alone asks nothing of the library', async () => {
