@@ -4,6 +4,9 @@
  * text that is closed again. So the place is kept from the corner of what was pressed, and not from that of the window.
  */
 
+import type { ResolvedPos } from 'prosemirror-model';
+import { TextSelection } from 'prosemirror-state';
+
 /** A point of the window, or of an element that stays where the text is (`on`). */
 export interface Pressed {
   left: number;
@@ -21,4 +24,23 @@ export function pressedOn(on: Element, { left, top }: { left: number; top: numbe
 export function pressedNow({ left, top, on }: Pressed): { left: number; top: number } {
   const corner = on?.getBoundingClientRect();
   return corner ? { left: left + corner.left, top: top + corner.top } : { left, top };
+}
+
+const words = new Intl.Segmenter(undefined, { granularity: 'word' });
+
+/** What is selected where a text was pressed more than once, as a browser selects it: by two presses the word, by three the paragraph. */
+export function takenAt(at: ResolvedPos, presses: number): TextSelection {
+  const { parent, parentOffset, doc } = at;
+  const start = at.start();
+  if (presses > 2) return TextSelection.create(doc, start, at.end());
+  let text = '';
+  // What is no text, as a note, takes its room among the letters.
+  parent.forEach((node) => (text += node.isText ? node.text : '\ufffc'.repeat(node.nodeSize)));
+  const all = words.segment(text);
+  // Pressed at the end of a word the letter before is the one that was under the pointer.
+  const word = [parentOffset, parentOffset - 1]
+    .map((offset) => (offset >= 0 ? all.containing(offset) : undefined))
+    .find((one) => one?.isWordLike);
+  if (!word) return TextSelection.create(doc, at.pos);
+  return TextSelection.create(doc, start + word.index, start + word.index + word.segment.length);
 }

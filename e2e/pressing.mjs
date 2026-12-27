@@ -229,7 +229,7 @@ try {
     did[way] = (did[way] ?? 0) + 1;
     // Now and then twice, which takes the word; and held for as long as a hand does, or hardly at all.
     const [before, after] = was.about.split('|');
-    const [head, tail] = [/[a-z0-9]*$/.exec(before)[0], /^[a-z0-9]*/.exec(after)[0]];
+    const [head, tail] = [/[a-z0-9]*$/i.exec(before)[0], /^[a-z0-9]*/i.exec(after)[0]];
     const word = head + tail;
     const twice = head.length > 0 && tail.length > 1 && word.length < 12 && chance() < 0.3;
     const held = twice ? 50 : [0, 50, 50, 130][among(4)];
@@ -239,11 +239,29 @@ try {
     if (!(twice ? is.words === word : isThere(was.about, is.about)) || is.section !== was.section || !is.has) wrong.push(told);
     else if (Math.abs(is.top - was.top) > 1.5 && !is.atTop) moved.push(told);
   }
+  // ---- on a slow computer: the second of two presses has come before the cursor is put where the first was ----
+  // What is to be done in a moment is done late, as where much else is at work.
+  await app.exec(`const soon = window.setTimeout.bind(window); window.setTimeout = (does, ms = 0, ...more) => soon(does, ms < 100 ? 260 : ms, ...more);`);
+  const lost = [];
+  let slow = 0;
+  for (let n = 0; slow < 8 && n < 60; n++) {
+    await goTo(among(ids.length));
+    await sleep(100);
+    const was = await place(chance(), chance());
+    const [before, after] = (was?.about ?? '|').split('|');
+    const word = /[a-z0-9]*$/i.exec(before)[0] + /^[a-z0-9]*/i.exec(after)[0];
+    if (!was || was.written || word.length < 3 || word.length > 11 || !/^[a-z0-9]/i.test(after) || was.x < was.left - 3) continue;
+    slow++;
+    const is = await press(was, 2).then(() => sleep(400)).then(now);
+    if (is.words !== word) lost.push(`${was.kind}: ${was.about} -> ${is.words}`);
+  }
+
   const took = Math.round((Date.now() - began) / 1000);
   const some = (all) => (all.length ? `${all.length} of ${tried}:\n      ${all.slice(0, 12).join('\n      ')}` : '');
   console.log(`      ${tried} presses in ${took} s: ${JSON.stringify(did)}`);
   check('there are as many places as were asked for', tried === PRESSES, String(tried));
   check('the cursor comes to the letter that was pressed', wrong.length === 0, some(wrong));
+  check('two presses take the word also where the cursor is put only after the second', slow === 8 && !lost.length, lost.join('\n      ') || `${slow}`);
   check('what is pressed does not move under the pointer', moved.length === 0, some(moved));
   check('nothing failed in the page', (await app.pageErrors()).length === 0, (await app.pageErrors()).join(' | '));
 } catch (error) {

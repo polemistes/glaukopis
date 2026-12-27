@@ -81,7 +81,7 @@
     RowView,
   } from '$lib/figures/views.svelte';
   import { fieldsShown, FieldView } from '$lib/figures/field-view.svelte';
-  import { pressedNow, type Pressed } from './pressed';
+  import { pressedNow, takenAt, type Pressed } from './pressed';
   import { insertCrossRef, insertFigure } from './base/commands';
   import { letGoAt } from './base/dragged';
   import { spotAt } from './base/places';
@@ -757,7 +757,12 @@
     if (how) {
       // The content arrives from the document a moment after the editor is made.
       const before = document.activeElement;
+      // On a slow computer the second press of two may come within that moment.
+      let presses = 1;
+      const pressed = (event: MouseEvent) => (presses = event.detail);
+      target.addEventListener('mousedown', pressed);
       setTimeout(() => {
+        target.removeEventListener('mousedown', pressed);
         if (view !== created) return;
         // The cursor may have been put into another text meanwhile, as at a
         // word gone to from the pages: it is left there.
@@ -767,6 +772,10 @@
         // it takes the cursor there but leaves the focus to the menu, so that
         // the menu's keys and Escape reach it.
         if (!elsewhere) focus(how, !!menuState.current);
+        if (!elsewhere && presses > 1) {
+          const { state } = created;
+          created.dispatch(state.tr.setSelection(takenAt(state.selection.$from, presses)));
+        }
         untrack(() => onready)?.(created);
       }, 20);
     }
