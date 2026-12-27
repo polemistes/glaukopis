@@ -260,6 +260,10 @@ export class FootnoteView implements NodeView {
     this.dom.addEventListener('mousedown', (event) => {
       if (event.shiftKey && this.#inner) event.preventDefault();
     });
+    // Pressed while it is selected already, as where the cursor has passed over it, it is not selected anew.
+    this.dom.addEventListener('click', (event) => {
+      if (event.button === 0 && this.dom.classList.contains('selected')) this.#asked();
+    });
     this.#number();
   }
 

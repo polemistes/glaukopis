@@ -1,5 +1,5 @@
 import type { Node } from 'prosemirror-model';
-import { EditorState, NodeSelection } from 'prosemirror-state';
+import { EditorState, NodeSelection, TextSelection } from 'prosemirror-state';
 import { EditorView } from 'prosemirror-view';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { shortCaptionAt } from '$lib/editor/base/captions';
@@ -153,6 +153,23 @@ describe('a right click on an image or an equation', () => {
     menuOn(v, '.equation').get('Cut')!();
     await vi.waitFor(() => expect(shape(v)).toBe('One | Two'));
     expect(written).toHaveLength(1);
+  });
+
+  it('leaves it selected, and it opens when it is pressed then', () => {
+    for (const [thing, at, panel] of [
+      [fig('a'), '.figure .picture', '.figure-panel'],
+      [eq('a'), '.equation', '.formula-panel'],
+    ] as const) {
+      const v = opened('a', thing, p('Two'));
+      press(document.body, 'Escape');
+      v.dispatch(v.state.tr.setSelection(TextSelection.atEnd(v.state.doc)));
+      menuOn(v, at);
+      expect(document.querySelector(panel)).toBeNull();
+      v.dom.querySelector(at)!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      flushSync();
+      expect(document.querySelector(panel)).not.toBeNull();
+      v.destroy();
+    }
   });
 
   it('gives it a caption, and takes that away', () => {

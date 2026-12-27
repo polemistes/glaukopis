@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { bodySchema } from '$lib/project/model/schema';
 import { insertFootnote } from './base/commands';
 import { citationLabel } from './base/references.svelte';
-import { viewsByDom } from './base/ui.svelte';
+import { quietly, viewsByDom } from './base/ui.svelte';
 import { editorOf, shapeOf } from './testing';
 import { FootnoteView } from './views.svelte';
 
@@ -36,6 +36,21 @@ describe('a note that is open', () => {
     view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, 4)));
     expect(document.querySelector('.note-panel .prose')?.textContent).toBe('The two of them.');
     expect(may(true)).toBe(false);
+  });
+
+  it('opens where it is pressed also when the cursor has passed over it and it is selected', () => {
+    view = editorOf(['text: See|']);
+    view.posAtCoords = () => null;
+    view.setProps({
+      nodeViews: { footnote: (node, v, getPos) => new FootnoteView(node, v, getPos) },
+    });
+    const note = bodySchema.nodes.footnote.create(null, bodySchema.text('The two of them.'));
+    view.dispatch(view.state.tr.insert(4, note));
+    const v = view;
+    quietly(v, () => v.dispatch(v.state.tr.setSelection(NodeSelection.create(v.state.doc, 4))));
+    expect(document.querySelector('.note-panel')).toBeNull();
+    v.dom.querySelector('.footnote')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(document.querySelector('.note-panel')).not.toBeNull();
   });
 
   it('has a break between the paragraphs that are pasted into it', () => {

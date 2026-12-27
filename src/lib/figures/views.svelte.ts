@@ -170,6 +170,7 @@ export class FormulaView implements NodeView {
     }
     this.dom.contentEditable = 'false';
     this.dom.addEventListener(OPEN, this.#asked);
+    this.dom.addEventListener('click', this.#press);
     if (this.#display) this.dom.addEventListener('contextmenu', this.#menu);
     this.#read();
     this.#stop = $effect.root(() => {
@@ -198,6 +199,11 @@ export class FormulaView implements NodeView {
 
   #asked = () => {
     if (!this.#panel && this.#view.editable) this.#open();
+  };
+
+  /** Pressed while it is selected already, as after its menu, it is not selected anew. */
+  #press = (event: MouseEvent) => {
+    if (event.button === 0 && this.dom.classList.contains('selected')) this.#asked();
   };
 
   #menu = (event: MouseEvent) => openThingMenu(event, this.#view, this.#getPos());
@@ -349,6 +355,7 @@ export class FormulaView implements NodeView {
 
   destroy() {
     this.dom.removeEventListener(OPEN, this.#asked);
+    this.dom.removeEventListener('click', this.#press);
     this.dom.removeEventListener('contextmenu', this.#menu);
     this.#close();
     this.#stop();
