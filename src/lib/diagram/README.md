@@ -18,6 +18,8 @@ dragged; the reckoning is in plain functions.
 - **Boxes are measured together, after all are drawn**, never as each is put there: a size told in
   the middle makes what the next one reads stale, and it is worked out anew for each of thousands.
   `huge-shared` measures it.
+- **The diagram is laid out where the tree, a place, a fold or a size has changed, never for a letter that is
+  written in a text** (`Project.arranged`): each letter gives its element a new record.
 - A place given by hand is kept. It changes the order of nothing.
 - The keys that make, enter and move elements are the same as in the text (`text/`).
 

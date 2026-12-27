@@ -220,8 +220,19 @@
     return data.project === project ? data : null;
   });
 
+  /**
+   * Where everything stands: laid out anew as the tree, the places given by
+   * hand, what is folded, or a size is another, and not as a text is written,
+   * which gives its element a new record (`Project.arranged`).
+   */
+  function laidOut(held?: ReadonlyMap<string, Position>): Layout {
+    void project.arranged;
+    const of = [tree, sizes] as const;
+    return untrack(() => layout(of[0], project.nodes, of[1], held));
+  }
+
   /** The map as it rests, nothing held: where everything stands before a drag moves it. */
-  const resting = $derived(layout(tree, project.nodes, sizes));
+  const resting = $derived(laidOut());
 
   /** Whether elements stand on this map: shown on it, and not the element in view, which stays at the centre. */
   function shownHere(ids: string[]): boolean {
@@ -244,7 +255,7 @@
     return out;
   });
 
-  const lay = $derived(layout(tree, project.nodes, sizes, held));
+  const lay = $derived(laidOut(held));
 
   /** The element something dragged would go under, if dropped now. */
   const dropOn = $derived.by(() => {

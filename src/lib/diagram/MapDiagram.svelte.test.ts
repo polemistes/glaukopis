@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import type * as Y from 'yjs';
 
 // The diagram is mounted and written beside, so with the browser's Svelte: see `Outline.svelte.test.ts`.
 vi.mock(
@@ -24,11 +25,17 @@ class Observer {
   disconnect() {}
 }
 Object.assign(globalThis, { ResizeObserver: Observer });
+// How often the diagram is laid out is counted.
+vi.mock('./layout', async (original) => {
+  const real = await original<typeof import('./layout')>();
+  return { ...real, layout: vi.fn(real.layout) };
+});
 
 const { flushSync, mount, tick, unmount } = await import('svelte');
 const { outsideDrop, outsideLeave, outsideOver } = await import('$lib/ui/drag.svelte');
 const { Project } = await import('$lib/project/model/project.svelte');
 const { PROJECT } = await import('$lib/project/model/types');
+const { layout } = await import('./layout');
 const { default: MapDiagram } = await import('./MapDiagram.svelte');
 
 type Mounted = ReturnType<typeof MapDiagram>;
@@ -88,5 +95,37 @@ describe('what is let go of on a box', () => {
       ['nagy'],
       [chapter],
     ]);
+  });
+});
+
+describe('the layout', () => {
+  it('is made anew where an element is moved, folded, made or deleted, and not for what is written in one', async () => {
+    const { project, ids, box } = await diagram('One', 'Two');
+    const [one, two] = ids;
+    const under = project.addChild(two, { title: 'Under Two', body: 'Sing' })!;
+    flushSync();
+    await tick();
+    flushSync();
+    const laid = vi.mocked(layout);
+    const often = (does: () => void) => {
+      laid.mockClear();
+      does();
+      flushSync();
+      return laid.mock.calls.length;
+    };
+    const text = (project.fragment(under, 'body')!.get(0) as Y.XmlElement).get(0) as Y.XmlText;
+    expect(often(() => text.insert(4, ', goddess'))).toBe(0);
+    expect(project.node(under)!.words).toBe(2);
+    expect(often(() => project.setTitle(one, 'Another name'))).toBe(0);
+    expect(box(one).textContent).toContain('Another name');
+
+    expect(often(() => project.setPosition(one, { x: 300, y: 80 }))).toBe(1);
+    expect(box(one).style.transform).toBe('translate(250px, 65px)');
+    project.checkpoint();
+    expect(often(() => project.setCollapsed(two, true))).toBe(1);
+    expect(box(under)).toBeNull();
+    expect(often(() => project.undo())).toBe(1);
+    expect(often(() => project.remove([two]))).toBe(1);
+    expect(box(two)).toBeNull();
   });
 });

@@ -403,6 +403,12 @@ export class Project {
    * on them at once.
    */
   pagesChanged = $state(0);
+  /**
+   * Rises when an element is given another place in the diagram, or is
+   * folded or unfolded there, and not when a text is written: what lays the
+   * diagram out follows it, with the shape of the tree.
+   */
+  arranged = $state(0);
   /** Rises with every change to the project, whoever made it. */
   revision = $state(0);
   canUndo = $state(false);
@@ -1349,6 +1355,7 @@ export class Project {
     /** Whether what an element says of its document or its pages, or the type it holds, was changed. */
     let said = false;
     let ofPages = false;
+    let arranged = false;
     const touched = new Set<string>();
     /** The elements whose text was changed. */
     const written = new Set<string>();
@@ -1368,6 +1375,7 @@ export class Project {
         for (const key of (event as Y.YMapEvent<unknown>).keysChanged) {
           if (key === 'parent' || key === 'order') structural = true;
           if (isOfPages(key)) ofPages = true;
+          if (key === 'pos' || key === 'collapsed') arranged = true;
           if (key === 'document' || key === HELD_TYPE) said = true;
           if (key === 'body') written.add(where.id);
         }
@@ -1380,6 +1388,7 @@ export class Project {
     if (structural) this.structure++;
     if (structural || said || ofPages) this.documentsSaid++;
     if (ofPages) this.pagesChanged++;
+    if (arranged) this.arranged++;
   }
 
   /**
