@@ -237,6 +237,7 @@
         most={dial.most}
         step={dial.step}
         none={dial.none}
+        from={dial.from}
         mixed={dial.mixed}
         onask={(way) => adjusting.ask(way, dial)}
         onchange={fix}

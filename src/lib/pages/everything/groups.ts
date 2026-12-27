@@ -36,6 +36,7 @@ import {
 import { designName, kebab } from '../names';
 import { hundredths, lengthTold, mmBoth, pageName, type About } from '../told';
 import { styleName, textStylesOf } from '../boxes/contained';
+import { columnOf } from '../dragging';
 import { isHigh, roomOf } from '../drawn-boxes';
 import { sidesOf } from '../moving/sizing';
 import { nameTold } from '$lib/fonts/design-names';
@@ -791,6 +792,15 @@ function special(
       const { step = 0 } = SETTINGS[id];
       const line = look['grid/text'];
       return typeof line === 'number' ? { from: rounded(line - step) } : {};
+    }
+    case 'between':
+      return numberIn(Math.max(Number(look.before) || 0, Number(look.after) || 0));
+    // So much of its column as it takes now.
+    case 'wide': {
+      const { box, thing } = taken.there ?? {};
+      if (!box || !thing) return {};
+      const share = Math.min(1, thing.width / columnOf(box, thing).width);
+      return { from: Math.round(share * 100) / 100 };
     }
     case 'spineThickness':
       return numberIn(look['spine/leaf']);

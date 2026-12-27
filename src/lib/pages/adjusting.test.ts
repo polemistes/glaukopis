@@ -308,7 +308,7 @@ describe('of a table', () => {
     expect(factsOf(over.way, about(), over.there)).toMatchObject([{ id: 'width' }]);
   });
 
-  it('is made higher and lower from as high as it comes, a row and an image', () => {
+  it('is made higher, lower and wider from what it comes to, a row, an image and a table', () => {
     const tall = { ...look, look: { ...look.look, height: null } } as LookTold;
     const first = things.find((one) => one.cells)!.cells!.find(({ at }) => at[0] === 1)!;
     const row = dialOf(
@@ -318,6 +318,11 @@ describe('of a table', () => {
     expect([row.value, row.from]).toEqual([null, first.height]);
     const said = asked(row, { at: 'here', element: tides, of: 'row-2', name: '' }, { said: {} }, 1);
     expect(said.said).toEqual({ 'row-2:height': rounded(first.height + PT_PER.mm) });
+    // How much of its column a table takes that is as wide as it needs.
+    const narrow = things.map((one) => (one.cells ? { ...one, width: 105 } : one));
+    const needs = { ...look, look: { ...look.look, wide: null } } as LookTold;
+    const some = onPage(table as Partial<Way>, page({ boxes: [box(narrow)] }), needs);
+    expect([dialOf(some, 'wide')!.value, dialOf(some, 'wide')!.from]).toEqual([null, 0.35]);
     const picture = thing({ kind: 'picture', style: 'figure', height: 90 });
     const way = { box: table.box, thing: picture } as Partial<Way>;
     const image = onPage(way, page({ boxes: [box([picture])] }), tall);

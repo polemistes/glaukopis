@@ -865,6 +865,12 @@ describe('everything about one thing', () => {
     });
   });
 
+  it('of what is as the rest begins less and more from that', () => {
+    const look = { before: 6, after: 8, between: null, inset: 10, insetTop: null, insetEnd: null };
+    const of = taken(textOf(), told(look));
+    expect(['between', 'insetTop', 'insetEnd'].map((id) => dial(of, id).from)).toEqual([8, 10, 10]);
+  });
+
   it('holds of the pages made as this one, or of all, where those are not the same', () => {
     const paths = { ground: 'pages/text/ground', top: 'pages/opening/top' };
     const look = { ...usual(['page']) };

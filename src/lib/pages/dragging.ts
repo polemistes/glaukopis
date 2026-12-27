@@ -35,7 +35,7 @@ const LEFT_BETWEEN = 10 * PT_PER.mm;
 const NEAR = 1;
 
 /** How wide the column is that a thing stands in: that of the text in it, or else its box. */
-function columnOf(box: MapBox, thing: MapThing): { x: number; width: number } {
+export function columnOf(box: MapBox, thing: MapThing): { x: number; width: number } {
   const round = box.things.filter(
     (one) =>
       one.kind === 'text' &&
