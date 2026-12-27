@@ -5,6 +5,7 @@
   import { languages, t } from '$lib/i18n';
   import Button from '$lib/ui/Button.svelte';
   import Popover from '$lib/ui/Popover.svelte';
+  import Select from '$lib/ui/Select.svelte';
   import TextField from '$lib/ui/TextField.svelte';
   import { activeFilters, kindsOf, parseYear, publishersOf, yearSpan } from './filters';
   import { typeLabel } from '$lib/references/schema';
@@ -96,17 +97,16 @@
     <section>
       <div class="overline">{t('library-filter-publisher')}</div>
       {#if listed && publishers.length}
-        <select
+        <Select
           class="publishers"
-          aria-label={t('library-filter-publisher')}
+          ariaLabel={t('library-filter-publisher')}
           value={publishers.some((p) => p.value === filters.publisher) ? filters.publisher : ''}
-          onchange={(e) => (filters = { ...filters, publisher: e.currentTarget.value })}
-        >
-          <option value="">{t('library-filter-any-publisher')}</option>
-          {#each publishers as p (p.value)}
-            <option value={p.value}>{p.value} ({n(p.count)})</option>
-          {/each}
-        </select>
+          options={[
+            { value: '', label: t('library-filter-any-publisher') },
+            ...publishers.map((p) => ({ value: p.value, label: `${p.value} (${n(p.count)})` })),
+          ]}
+          onchange={(publisher) => (filters = { ...filters, publisher })}
+        />
       {:else}
         <TextField
           value={filters.publisher}
@@ -202,15 +202,6 @@
     font-size: var(--text-xs);
     color: var(--ink-4);
     font-variant-numeric: tabular-nums;
-  }
-  .publishers {
-    width: 100%;
-    height: var(--control-h);
-    padding: 0 8px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-s);
-    background: var(--paper-sunken);
-    color: var(--ink);
   }
   .years {
     display: grid;

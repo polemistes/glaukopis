@@ -247,18 +247,12 @@
           use:grow={{ value: draft.fields[name] ?? '', most: 260 }}
           oninput={(e) => setField(name, e.currentTarget.value)}></textarea>
       {:else if def.kind === 'select' && def.options}
-        <select
+        <Select
           {id}
           value={draft.fields[name] ?? ''}
-          onchange={(e) => setField(name, e.currentTarget.value)}
-        >
-          {#each def.options as [value, label] (value)}
-            <option {value}>{label}</option>
-          {/each}
-          {#if draft.fields[name] && !def.options.some(([v]) => v === draft.fields[name])}
-            <option value={draft.fields[name]}>{draft.fields[name]}</option>
-          {/if}
-        </select>
+          options={def.options.map(([value, label]) => ({ value, label }))}
+          onchange={(value) => setField(name, value)}
+        />
       {:else if def.kind === 'title' || def.kind === 'text' || def.kind === 'list'}
         <!-- One line that grows: titles in the humanities are long. -->
         <textarea
@@ -404,8 +398,7 @@
     min-width: 0;
   }
   input,
-  textarea,
-  select {
+  textarea {
     width: 100%;
     min-height: 28px;
     padding: 0 7px;
@@ -424,15 +417,10 @@
     line-height: 1.45;
     font-family: var(--font-text);
   }
-  select {
-    appearance: none;
-    -webkit-appearance: none;
-    cursor: pointer;
-  }
-  :is(input, textarea, select):hover {
+  :is(input, textarea):hover {
     border-color: var(--line-strong);
   }
-  :is(input, textarea, select):focus {
+  :is(input, textarea):focus {
     border-color: var(--accent);
     background: var(--paper-raised);
     box-shadow: 0 0 0 3px var(--focus-ring);

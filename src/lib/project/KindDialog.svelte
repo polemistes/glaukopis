@@ -14,6 +14,7 @@
   import Button from '$lib/ui/Button.svelte';
   import { confirm } from '$lib/ui/confirm.svelte';
   import Dialog from '$lib/ui/Dialog.svelte';
+  import Select from '$lib/ui/Select.svelte';
   import TextField from '$lib/ui/TextField.svelte';
   import { KIND_COLOURS, nextKindColour } from './model/kinds';
   import { rememberKind } from './kinds.svelte';
@@ -115,7 +116,12 @@
   }
 </script>
 
-<Dialog open title={id ? t('kinds-change') : t('kinds-new')} width={440} {onclose}>
+<Dialog
+  open
+  title={id ? t('kinds-change') : t('kinds-new')}
+  width={440}
+  {onclose}
+>
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <div class="form" {onkeydown}>
     <TextField
@@ -159,18 +165,19 @@
       <span class="hint">{t('kinds-template-hint')}</span>
     </label>
 
-    <label class="begins">
-      <span class="label">{t('kinds-begins')}</span>
-      <select bind:value={begins}>
-        <option value="">{t('editor-text')}</option>
-        {#each beginsKinds as k (k.id)}<option value={k.id}>{k.label()}</option>{/each}
-        {#if ownParagraphs.length}
-          <optgroup label={t('editor-kinds-own')}>
-            {#each ownParagraphs as k (k.id)}<option value={k.id}>{k.name}</option>{/each}
-          </optgroup>
-        {/if}
-      </select>
-    </label>
+    <Select
+      bind:value={begins}
+      label={t('kinds-begins')}
+      options={[
+        { value: '', label: t('editor-text') },
+        ...beginsKinds.map((k) => ({ value: k.id, label: k.label() })),
+        ...ownParagraphs.map((k) => ({
+          value: k.id,
+          label: k.name,
+          group: t('editor-kinds-own'),
+        })),
+      ]}
+    />
   </div>
 
   {#snippet footer()}
@@ -231,22 +238,6 @@
     resize: vertical;
   }
   .template textarea:focus {
-    outline: none;
-    border-color: var(--accent);
-  }
-  .begins select {
-    display: block;
-    width: 100%;
-    height: 30px;
-    padding: 0 8px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-s);
-    background: var(--paper);
-    color: var(--ink);
-    font: inherit;
-    font-size: var(--text-md);
-  }
-  .begins select:focus {
     outline: none;
     border-color: var(--accent);
   }

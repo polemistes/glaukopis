@@ -8,6 +8,7 @@
   import X from '@lucide/svelte/icons/x';
   import { t } from '$lib/i18n';
   import { frakturHint, ocrLanguageName } from '$lib/languages/languages';
+  import Select from '$lib/ui/Select.svelte';
 
   interface Props {
     /** Tesseract's names of the languages chosen, in order. */
@@ -44,23 +45,19 @@
       </span>
     {/each}
     {#if others.length}
-      <select
+      <Select
         id="add-{uid}"
         class="add"
+        size="sm"
         {disabled}
-        aria-label={t('ocr-language-add')}
+        ariaLabel={t('ocr-language-add')}
         value=""
-        onchange={(e) => {
-          const code = e.currentTarget.value;
-          e.currentTarget.value = '';
-          if (code) onchange([...value, code]);
-        }}
-      >
-        <option value="" disabled>{t('ocr-language-add')}</option>
-        {#each others as code (code)}
-          <option value={code}>{ocrLanguageName(code)}</option>
-        {/each}
-      </select>
+        options={[
+          { value: '', label: t('ocr-language-add'), disabled: true },
+          ...others.map((code) => ({ value: code, label: ocrLanguageName(code), acts: true })),
+        ]}
+        onchange={(code) => onchange([...value, code])}
+      />
     {/if}
   </div>
   {#if hint}<p class="hint">{hint}</p>{/if}
@@ -113,25 +110,6 @@
   }
   .chip button:hover:not(:disabled) {
     background: var(--paper-raised);
-  }
-  .add {
-    /* As the languages beside it, and not as the system draws a list, in a frame of its own that cuts the letters. */
-    appearance: none;
-    -webkit-appearance: none;
-    height: 24px;
-    max-width: 220px;
-    padding: 0 9px;
-    border: 1px dashed var(--line-strong);
-    border-radius: 12px;
-    background: transparent;
-    color: var(--ink-2);
-    font-size: var(--text-sm);
-    cursor: pointer;
-  }
-  .add:focus {
-    outline: none;
-    border-color: var(--accent);
-    box-shadow: 0 0 0 3px var(--focus-ring);
   }
   .hint {
     margin: 0;

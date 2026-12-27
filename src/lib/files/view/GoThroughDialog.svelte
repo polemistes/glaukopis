@@ -19,6 +19,7 @@
   import Button from '$lib/ui/Button.svelte';
   import Dialog from '$lib/ui/Dialog.svelte';
   import Segmented from '$lib/ui/Segmented.svelte';
+  import Select from '$lib/ui/Select.svelte';
   import Spinner from '$lib/ui/Spinner.svelte';
   import { describeError, notifyError, toasts } from '$lib/ui/toast.svelte';
   import { newId } from '$lib/util/id';
@@ -327,17 +328,13 @@
       {#if options.length > 1}
         <!-- Children stand in place of the work: given only where there are several to choose among. -->
         <ProposedWork proposed={options[at]} searched={p.searched}>
-          <select
+          <Select
             class="matches"
             value={String(at)}
-            aria-label={t('files-going-which')}
-            onchange={(e) =>
-              decide(p.hash, { ...d, choice: 'this', match: Number(e.currentTarget.value) })}
-          >
-            {#each options as o, i (i)}
-              <option value={String(i)}>{proposedWords(o)}</option>
-            {/each}
-          </select>
+            ariaLabel={t('files-going-which')}
+            options={options.map((o, i) => ({ value: String(i), label: proposedWords(o) }))}
+            onchange={(match) => decide(p.hash, { ...d, choice: 'this', match: Number(match) })}
+          />
         </ProposedWork>
       {:else if options.length}
         <ProposedWork proposed={options[0]} searched={p.searched} />
@@ -589,15 +586,6 @@
   .nothing {
     color: var(--ink-3);
     font-style: italic;
-  }
-  .matches {
-    width: 100%;
-    height: var(--control-h);
-    padding: 0 8px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-s);
-    background: var(--paper-raised);
-    color: var(--ink);
   }
   .chosen {
     background: var(--accent-soft);

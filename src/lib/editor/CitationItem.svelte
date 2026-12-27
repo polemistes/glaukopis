@@ -12,6 +12,7 @@
   import NoteButton from '$lib/references/shown/NoteButton.svelte';
   import ShowFileButton from '$lib/sides/ShowFileButton.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';
+  import Select from '$lib/ui/Select.svelte';
   import { lookup } from './base/references.svelte';
   import { LOCATOR_LABELS } from '$lib/project/model/schema';
   import type { CiteMode } from '$lib/api/text';
@@ -92,25 +93,23 @@
       <span>{t('editor-citation-before')}</span>
       <input bind:value={said.prefix} oninput={onchange} />
     </label>
-    <label class="locator">
-      <select
-        aria-label={t('editor-citation-locator-kind')}
+    <div class="locator">
+      <Select
         value={said.label ?? 'page'}
-        onchange={(e) => {
-          said.label = e.currentTarget.value;
+        options={LOCATOR_LABELS.map(([value]) => ({ value, label: t(`editor-locator-${value}`) }))}
+        ariaLabel={t('editor-citation-locator-kind')}
+        size="sm"
+        onchange={(kind) => {
+          said.label = kind;
           onchange?.();
         }}
-      >
-        {#each LOCATOR_LABELS as [value] (value)}
-          <option {value}>{t(`editor-locator-${value}`)}</option>
-        {/each}
-      </select>
+      />
       <input
         bind:value={said.locator}
         aria-label={t(`editor-locator-${said.label ?? 'page'}`)}
         oninput={onchange}
       />
-    </label>
+    </div>
     <label class="suffix">
       <span>{t('editor-citation-after')}</span>
       <input bind:value={said.suffix} oninput={onchange} />
@@ -167,32 +166,15 @@
     margin-top: 8px;
     align-items: end;
   }
-  .fields label {
+  .fields :is(label, .locator) {
     display: flex;
     flex-direction: column;
     gap: 2px;
     min-width: 0;
   }
-  .fields span {
+  .fields label span {
     font-size: var(--text-xs);
     color: var(--ink-3);
-  }
-  .fields select {
-    appearance: none;
-    -webkit-appearance: none;
-    height: 17px;
-    padding: 0;
-    border: none;
-    background: transparent;
-    font-size: var(--text-xs);
-    color: var(--accent-strong);
-    font-weight: 500;
-    cursor: pointer;
-    outline: none;
-  }
-  .fields select:focus-visible {
-    border-radius: 3px;
-    box-shadow: 0 0 0 2px var(--focus-ring);
   }
   .fields input {
     width: 100%;

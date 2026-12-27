@@ -1,5 +1,6 @@
 <script lang="ts" generics="T">
   import FontField from '$lib/ui/FontField.svelte';
+  import Select from '$lib/ui/Select.svelte';
   import { PLAIN_COLOURS } from '$lib/util/colours';
   import { t } from '$lib/i18n';
   import { fromCm, setValue, shownCm, toCm, valueOf, type Row } from './rows';
@@ -113,24 +114,18 @@
               class:none={!(colour || row.shown)}
               style:background={colour || row.shown || null}
             ></span>
-            <select
+            <Select
               value={colour}
-              onchange={(e) => {
-                const chosen = e.currentTarget.value;
-                if (chosen === OTHER) {
-                  e.currentTarget.value = colour;
-                  pickers[i]?.click();
-                } else setValue(row, target, chosen);
-              }}
+              options={[
+                ...(row.blank === undefined ? [] : [{ value: '', label: row.blank }]),
+                ...PLAIN_COLOURS.map(([name, c]) => ({ value: c, label: t(`ui-colour-${name}`) })),
+                ...(colour && !plain ? [{ value: colour, label: colour }] : []),
+                { value: OTHER, label: t('ui-colour-other'), acts: true },
+              ]}
+              onchange={(chosen) =>
+                chosen === OTHER ? pickers[i]?.click() : setValue(row, target, chosen)}
               data-colour
-            >
-              {#if row.blank !== undefined}<option value="">{row.blank}</option>{/if}
-              {#each PLAIN_COLOURS as [name, c] (c)}
-                <option value={c}>{t(`ui-colour-${name}`)}</option>
-              {/each}
-              {#if colour && !plain}<option value={colour}>{colour}</option>{/if}
-              <option value={OTHER}>{t('ui-colour-other')}</option>
-            </select>
+            />
             <input
               class="picker"
               type="color"
@@ -142,20 +137,14 @@
             />
           </span>
         {:else if row.kind === 'choice'}
-          <select
+          <Select
             value={String(value)}
-            onchange={(e) => {
-              const found = row.options.find(([v]) => String(v) === e.currentTarget.value);
+            options={row.options.map(([v, words]) => ({ value: String(v), label: words }))}
+            onchange={(chosen) => {
+              const found = row.options.find(([v]) => String(v) === chosen);
               if (found) setValue(row, target, found[0]);
             }}
-          >
-            {#each row.options as [v, words] (v)}
-              <option value={String(v)}>{words}</option>
-            {/each}
-            {#if !row.options.some(([v]) => v === value)}
-              <option value={String(value)}>{value}</option>
-            {/if}
-          </select>
+          />
         {/if}
       </svelte:element>
     {/if}

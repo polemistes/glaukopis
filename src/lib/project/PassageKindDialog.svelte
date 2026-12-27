@@ -19,6 +19,7 @@
   import Button from '$lib/ui/Button.svelte';
   import { confirm } from '$lib/ui/confirm.svelte';
   import Dialog from '$lib/ui/Dialog.svelte';
+  import Select from '$lib/ui/Select.svelte';
   import TextField from '$lib/ui/TextField.svelte';
   import type { Project } from './model/project.svelte';
   import { openProjects } from '$lib/opened/open-projects.svelte';
@@ -162,25 +163,16 @@
     <div class="settings">
       <label class="row">
         <span class="what">{t('editor-own-kind-based-on')}</span>
-        <select bind:value={basedOn}>
-          {#if family === 'words'}
-            <option value="">{t('editor-plain-words')}</option>
-          {/if}
-          {#each groups as g (g.label)}
-            <optgroup label={g.label}>
-              {#each g.kinds as k (k.id)}
-                <option value={k.id}>{k.label()}</option>
-              {/each}
-            </optgroup>
-          {/each}
-          {#if others.length}
-            <optgroup label={t('editor-kinds-own')}>
-              {#each others as k (k.id)}
-                <option value={k.id}>{k.name}</option>
-              {/each}
-            </optgroup>
-          {/if}
-        </select>
+        <Select
+          bind:value={basedOn}
+          options={[
+            ...(family === 'words' ? [{ value: '', label: t('editor-plain-words') }] : []),
+            ...groups.flatMap((g) =>
+              g.kinds.map((k) => ({ value: k.id, label: k.label(), group: g.label })),
+            ),
+            ...others.map((k) => ({ value: k.id, label: k.name, group: t('editor-kinds-own') })),
+          ]}
+        />
       </label>
     </div>
     {#if family === 'paragraph'}

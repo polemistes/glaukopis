@@ -22,6 +22,8 @@ drags, a view that pans and zooms, a list that draws only the rows in view.
 
 - Look here before a new widget is made. A widget knows nothing of documents.
 - The browser's own drag and drop is not used: it fights with files dropped from the desktop.
+- **A list to choose from is `Select`**, wherever it stands, on a phone too. What is seen of it is drawn there; the list
+  that opens is the system's, by the web view's own chooser under it, which also has the keys.
 - Escape closes the thing that lies over the others, and that alone. What opens says so (`over.ts`),
   so that *Back* on a phone closes it.
 - **The keyboard is never lost.** A dialog, a menu and a popover have it while they are open, Tab goes round in them,

@@ -1,5 +1,12 @@
 <script lang="ts" generics="T extends string">
+  /**
+   * A list to choose from, which looks the same wherever it stands. What is seen of it is drawn here: the web view
+   * cuts a name it has no room for in the middle, and draws the rest as the system has it. Under that lies the web
+   * view's own chooser, which takes the press and the keys and opens the list: so the list itself is the system's,
+   * and on a phone the one its other apps have.
+   */
   import ChevronDown from '@lucide/svelte/icons/chevron-down';
+  import type { HTMLSelectAttributes } from 'svelte/elements';
 
   interface Option {
     value: T;
@@ -7,15 +14,18 @@
     group?: string;
     /** It is grey, and cannot be chosen. */
     disabled?: boolean;
+    /** It does something, as opening a window, and is no value: what was chosen stays. */
+    acts?: boolean;
   }
 
-  interface Props {
+  interface Props extends Omit<HTMLSelectAttributes, 'value' | 'size' | 'onchange' | 'disabled'> {
     value: T;
     options: Option[];
     label?: string;
     /** The name a screen reader gives it, where no label is shown. */
     ariaLabel?: string;
-    size?: 'sm' | 'md';
+    /** `lg` is as large as a finger wants it. */
+    size?: 'sm' | 'md' | 'lg';
     disabled?: boolean;
     onchange?: (value: T) => void;
   }
@@ -28,9 +38,12 @@
     size = 'md',
     disabled = false,
     onchange,
+    id,
+    ...rest
   }: Props = $props();
 
   const uid = $props.id();
+  const its = $derived(id ?? `select-${uid}`);
 
   const groups = $derived.by(() => {
     const out: { name: string | undefined; options: Option[] }[] = [];
@@ -41,37 +54,49 @@
     }
     return out;
   });
+  const chosen = $derived(options.find((o) => o.value === value));
+
+  function choose(select: HTMLSelectElement) {
+    const taken = select.value as T;
+    if (options.find((o) => o.value === taken)?.acts) select.value = value;
+    else value = taken;
+    onchange?.(taken);
+  }
 </script>
 
+{#snippet one(option: Option)}
+  <option value={option.value} disabled={option.disabled}>{option.label}</option>
+{/snippet}
+
 <div class="field {size}">
-  {#if label}<label for="select-{uid}">{label}</label>{/if}
+  {#if label}<label for={its}>{label}</label>{/if}
   <div class="box">
     <select
-      id="select-{uid}"
+      {...rest}
+      id={its}
       aria-label={label ? undefined : ariaLabel}
-      bind:value
+      {value}
       {disabled}
-      onchange={(e) => onchange?.(e.currentTarget.value as T)}
+      onchange={(e) => choose(e.currentTarget)}
     >
       {#each groups as group}
         {#if group.name}
           <optgroup label={group.name}>
-            {#each group.options as option (option.value)}
-              <option value={option.value} disabled={option.disabled}>{option.label}</option>
-            {/each}
+            {#each group.options as option (option.value)}{@render one(option)}{/each}
           </optgroup>
         {:else}
-          {#each group.options as option (option.value)}
-            <option value={option.value} disabled={option.disabled}>{option.label}</option>
-          {/each}
+          {#each group.options as option (option.value)}{@render one(option)}{/each}
         {/if}
       {/each}
-      <!-- A value among none of the options, such as a font removed since, is shown as it is, as the rows of the settings show it, not as an empty chooser. -->
-      {#if !options.some((o) => o.value === value)}
+      <!-- A value among none of the options, such as a font removed since, is shown as it is, not as an empty chooser. -->
+      {#if !chosen}
         <option {value}>{value}</option>
       {/if}
     </select>
-    <span class="chevron"><ChevronDown size={14} /></span>
+    <span class="face" aria-hidden="true">
+      <span class="name">{chosen?.label ?? value}</span>
+      <ChevronDown size={14} />
+    </span>
   </div>
 </div>
 
@@ -90,41 +115,63 @@
   .box {
     position: relative;
     display: flex;
+    min-width: 0;
     align-items: center;
   }
   select {
     appearance: none;
     -webkit-appearance: none;
     width: 100%;
+    min-width: 0;
     /* WebKit lays out the options as wide as the longest is, past the
        chooser: they would widen what it stands in, and have it scroll. */
     overflow-x: clip;
     height: var(--control-h);
     padding: 0 28px 0 9px;
+    border: 1px solid transparent;
+    /* It is there to be pressed and to have the focus: what is seen is drawn after it. */
+    opacity: 0;
+    cursor: pointer;
+  }
+  .face {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 8px 0 9px;
     background: var(--paper-raised);
     border: 1px solid var(--line-strong);
     border-radius: var(--radius-s);
-    cursor: pointer;
-    text-overflow: ellipsis;
+    pointer-events: none;
   }
-  .sm select {
+  .name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .face :global(svg) {
+    flex: none;
+    color: var(--ink-3);
+  }
+  .sm :is(select, .face) {
     height: 26px;
     font-size: var(--text-sm);
   }
-  select:focus-visible {
-    outline: none;
+  .lg :is(select, .face) {
+    height: 44px;
+    padding-left: 12px;
+  }
+  select:is(:focus-visible, :global([data-by-keys]):focus) + .face {
     border-color: var(--accent);
     box-shadow: 0 0 0 3px var(--focus-ring);
   }
   select:disabled {
-    opacity: 0.5;
     cursor: default;
   }
-  .chevron {
-    position: absolute;
-    right: 8px;
-    display: inline-flex;
-    color: var(--ink-3);
-    pointer-events: none;
+  select:disabled + .face {
+    opacity: 0.5;
   }
 </style>

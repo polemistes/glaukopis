@@ -11,12 +11,12 @@
    * `docs/plans/a-general-writing-program.md`).
    */
   import { onMount } from 'svelte';
-  import ChevronDown from '@lucide/svelte/icons/chevron-down';
   import { systemInfo, type Theme } from '$lib/api/system';
   import { languages, t } from '$lib/i18n';
   import { phonePhotographsOf, settings, type PhonePhotographs } from '$lib/state/settings.svelte';
   import SyncSettings from '$lib/sync/SyncSettings.svelte';
   import Segmented from '$lib/ui/Segmented.svelte';
+  import Select from '$lib/ui/Select.svelte';
   import TextField from '$lib/ui/TextField.svelte';
   import TopBar from './TopBar.svelte';
 
@@ -97,20 +97,14 @@
 
     <section class="block">
       <h2>{t('settings-language')}</h2>
-      <!-- The system's own chooser of one of a list. -->
-      <div class="choose">
-        <select
-          value={chosen}
-          aria-label={t('settings-language')}
-          data-phone-language
-          onchange={(e) => settings.set('language', e.currentTarget.value)}
-        >
-          {#each options as option (option.value)}
-            <option value={option.value}>{option.label}</option>
-          {/each}
-        </select>
-        <span class="chevron"><ChevronDown size={14} /></span>
-      </div>
+      <Select
+        value={chosen}
+        {options}
+        ariaLabel={t('settings-language')}
+        size="lg"
+        data-phone-language
+        onchange={(tag) => settings.set('language', tag)}
+      />
     </section>
 
     <section class="block">
@@ -171,37 +165,6 @@
     font-size: var(--text-xl);
     font-weight: 600;
     letter-spacing: -0.005em;
-  }
-  .choose {
-    position: relative;
-    display: flex;
-    align-items: center;
-  }
-  select {
-    appearance: none;
-    -webkit-appearance: none;
-    width: 100%;
-    min-height: 44px;
-    /* WebKit lays out the options as wide as the longest is, past the
-       chooser: they would widen what it stands in, and have it scroll. */
-    overflow-x: clip;
-    padding: 0 32px 0 12px;
-    background: var(--paper-raised);
-    border: 1px solid var(--line-strong);
-    border-radius: var(--radius-s);
-    text-overflow: ellipsis;
-  }
-  select:focus-visible {
-    outline: none;
-    border-color: var(--accent);
-    box-shadow: 0 0 0 3px var(--focus-ring);
-  }
-  .chevron {
-    position: absolute;
-    right: 12px;
-    display: inline-flex;
-    color: var(--ink-3);
-    pointer-events: none;
   }
   /* The three choices share the width there is, and what they say may take
      a line more where the system sets the letters large: nothing is cut

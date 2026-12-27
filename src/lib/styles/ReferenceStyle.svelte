@@ -12,6 +12,7 @@
   import { t } from '$lib/i18n';
   import type { Project } from '$lib/project/model/project.svelte';
   import Button from '$lib/ui/Button.svelte';
+  import Select from '$lib/ui/Select.svelte';
   import { styleChosen } from './held-styles.svelte';
   import NewStyleDialog from './NewStyleDialog.svelte';
   import StyleBrowser from './StyleBrowser.svelte';
@@ -51,6 +52,29 @@
   /** A style by its name: as the document holds it, else as this computer has it. */
   const nameOf = (id: string) => project.styleCopy(id)?.title || documents.style(id)?.title || id;
 
+  /** What the last of the list is known by: it opens the window that searches among all the styles there are. */
+  const MORE = '…';
+  const options = $derived([
+    {
+      value: '',
+      label: overIt
+        ? t('languages-map-none')
+        : t('about-style-of-type', { name: ofType ? nameOf(ofType) : '' }),
+    },
+    ...styleGroups().flatMap(([group, styles]) =>
+      styles.map((s) => ({ value: s.id, label: nameOf(s.id), group })),
+    ),
+    ...(own && !documents.style(own)
+      ? [
+          {
+            value: own,
+            label: project.styleCopy(own) ? t('style-held', { name: nameOf(own) }) : own,
+          },
+        ]
+      : []),
+    { value: MORE, label: t('about-style-more'), acts: true },
+  ]);
+
   function choose(id: string) {
     project.checkpoint();
     project.setDocument(at, { style: id || undefined });
@@ -59,34 +83,16 @@
   }
 </script>
 
-<select
+<Select
   data-style
-  aria-label={t('about-section-style')}
+  ariaLabel={t('about-section-style')}
   value={own}
-  onchange={(e) => {
-    const id = e.currentTarget.value;
-    if (id !== '…') return choose(id);
-    e.currentTarget.value = own;
-    browsing = true;
+  {options}
+  onchange={(id) => {
+    if (id === MORE) browsing = true;
+    else choose(id);
   }}
->
-  <option value=""
-    >{overIt
-      ? t('languages-map-none')
-      : t('about-style-of-type', { name: ofType ? nameOf(ofType) : '' })}</option
-  >
-  {#each styleGroups() as [name, styles] (name)}
-    <optgroup label={name}>
-      {#each styles as s (s.id)}<option value={s.id}>{nameOf(s.id)}</option>{/each}
-    </optgroup>
-  {/each}
-  {#if own && !documents.style(own)}
-    <option value={own} data-held={project.styleCopy(own) ? '' : undefined}
-      >{project.styleCopy(own) ? t('style-held', { name: nameOf(own) }) : own}</option
-    >
-  {/if}
-  <option value="…">{t('about-style-more')}</option>
-</select>
+/>
 {#if from}
   <p class="from" data-from>{t('documents-inherited-from', { name: from })} · {nameOf(style)}</p>
 {/if}
@@ -136,10 +142,6 @@
 {/if}
 
 <style>
-  /* As wide as the tab: the names of styles are long. */
-  select {
-    width: 100%;
-  }
   .from {
     margin: 0 0 10px;
     font-size: var(--text-sm);

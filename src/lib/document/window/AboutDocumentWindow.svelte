@@ -507,15 +507,17 @@
         <h3>{t('about-section-language')}</h3>
         <label class="row">
           <span class="what">{t('about-language')}</span>
-          <select value={own.language ?? ''} onchange={(e) => setLanguage(e.currentTarget.value)}>
-            <option value="">{noLanguage}</option>
-            {#each TEXT_LANGUAGES as tag (tag)}
-              <option value={tag}>{languageName(tag)}</option>
-            {/each}
-            {#if own.language && !TEXT_LANGUAGES.includes(own.language)}
-              <option value={own.language}>{languageName(own.language)}</option>
-            {/if}
-          </select>
+          <Select
+            value={own.language ?? ''}
+            options={[
+              { value: '', label: noLanguage },
+              ...[
+                ...TEXT_LANGUAGES,
+                ...(own.language && !TEXT_LANGUAGES.includes(own.language) ? [own.language] : []),
+              ].map((tag) => ({ value: tag, label: languageName(tag) })),
+            ]}
+            onchange={setLanguage}
+          />
         </label>
         {#if languageFrom && inherited.settings.language}
           <p class="from">
