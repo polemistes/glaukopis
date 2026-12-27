@@ -95,7 +95,7 @@
 >
   <div class="body" data-smaller-many>
     <SmallerChoices choices={smallerMany.choices} {choose} />
-    <div class="list" style:height="{Math.min(rows.length * ROW, MOST)}px">
+    <div class="list" style:height="{Math.min(rows.length * ROW, MOST) + 2}px">
       <FixedRows
         items={rows}
         rowHeight={ROW}

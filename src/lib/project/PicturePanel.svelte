@@ -428,7 +428,7 @@
     overflow-y: auto;
     outline: none;
   }
-  .row {
+  .list .row {
     display: flex;
     align-items: center;
     gap: 10px;
@@ -437,10 +437,10 @@
     border-bottom: 1px solid var(--line);
     cursor: default;
   }
-  .row:hover {
+  .list .row:hover {
     background: var(--paper-hover);
   }
-  .row[aria-selected='true'] {
+  .list .row[aria-selected='true'] {
     background: var(--accent-soft);
     border-bottom-color: transparent;
   }
