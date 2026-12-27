@@ -189,3 +189,61 @@ describe('what is adjusted on the pages within a text', () => {
     ]);
   });
 });
+
+describe('a text that undo or redo brings back', () => {
+  const at = (block: number, letter: number) => ({ steps: [{ block }], at: letter });
+  /** The document as it is when it is opened again. */
+  const opened = (p: Project) => {
+    const again = new Project(null);
+    again.load(Y.encodeStateAsUpdate(p.doc), []);
+    return again;
+  };
+
+  it.each<[string, (p: Project, two: string, scene: string) => void]>([
+    ['the element was removed', (p, two) => p.remove([two])],
+    ['it was joined to another', (p, two, scene) => p.joinElements([scene, two])],
+    ['its text was moved', (p, two) => p.removeKeeping(two)],
+    ['a paragraph of it was deleted', (p, two) => p.fragment(two, 'body')!.delete(1, 1)],
+  ])('has its comments and what was adjusted in it, also after closing: %s', (_, change) => {
+    const { p, scene, two } = aDocument();
+    const words = p.comment(two, passage(p, two, 1, 0, 4), 'Is it?')!;
+    p.adjust(two, { on: 'paragraph', from: at(1, 0), said: { size: 12 } });
+    p.adjust(two, { on: 'words', from: at(1, 0), to: at(1, 4), said: { italic: true } });
+    const before = adjusted(p, two);
+    expect(before).toHaveLength(2);
+    // Twice, since what is brought back is another each time.
+    for (let round = 0; round < 2; round++) {
+      p.checkpoint();
+      p.transact(() => change(p, two, scene));
+      p.undo();
+      const again = opened(p);
+      expect(adjusted(again, two)).toEqual(before);
+      expect(held(again, words)).toBe('More');
+    }
+  });
+
+  it('leaves the steps of undo as they were: what was adjusted before it is taken back and done again', () => {
+    const { p, two } = aDocument();
+    const size = () => p.adjustmentsOf(two).map((one) => one.said.size);
+    const id = p.adjust(two, { on: 'paragraph', from: at(1, 0), said: { size: 12 } })!;
+    p.checkpoint();
+    p.adjust(two, { on: 'paragraph', from: at(1, 0), said: { size: 14 } }, id);
+    p.checkpoint();
+    p.transact(() => p.fragment(two, 'body')!.delete(1, 1));
+    for (let round = 0; round < 2; round++) {
+      p.undo();
+      expect(size()).toEqual([14]);
+      p.undo();
+      expect(size()).toEqual([12]);
+      p.undo();
+      expect(size()).toEqual([]);
+      p.redo();
+      expect(size()).toEqual([12]);
+      p.redo();
+      expect(size()).toEqual([14]);
+      expect(adjusted(opened(p), two)).toEqual(adjusted(p, two));
+      p.redo();
+      expect(size()).toEqual([]);
+    }
+  });
+});

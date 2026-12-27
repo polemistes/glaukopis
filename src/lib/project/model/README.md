@@ -18,6 +18,7 @@ reads it.
 | `labels.ts`, `note-numbers.ts`, `kinds.ts`, `names.ts`, `picture-width.ts` | How what stands in a text is named, numbered and coloured |
 | `time.ts`, `solve.ts`, `said-words.ts` | When an element is |
 | `spots.ts`, `things-said.ts` | A place in a text as the pages know it, and what was said there |
+| `renewed.ts` | The places that comments and adjustments are kept at, after an undo has written their text anew |
 | `saving.svelte.ts`, `copying.ts` | Written to the disk, and the readable copy after |
 | `sources.ts`, `files.ts`, `whence.ts` | Where a thing came from, and what is known of its files |
 | `migrate.ts`, `import.ts`, `sheets.ts` | An earlier version's project brought into shape, and what was read from a file made elements |
@@ -37,7 +38,8 @@ reads it.
 - Two may change the same at once. What is read must come out alike in every copy, and nothing is
   written to mend what is read (`tree.ts`).
 - An element is known by its id, a place in a text by Yjs's relative positions, and never by a
-  number of letters.
+  number of letters. What an undo brings back has other numbers in the shared document, so the places kept in the document
+  are written again after it (`renewed.ts`).
 - The core reads the same text by the same rules (`crates/document/`): kinds, parts, lines and spots
   each have a test that holds the two alike.
 - What boxes on the pages show and is not printed is handed over beside the text (`boxed` in `document.ts`), and

@@ -72,6 +72,7 @@ import {
 } from './whence';
 import { beforeClose } from '$lib/ui/closing';
 import { People, type Me } from './people';
+import { renewPlaces } from './renewed';
 import { Presence, type Other } from './presence.svelte';
 import {
   Saving,
@@ -498,7 +499,10 @@ export class Project {
       this.canRedo = this.undoManager.redoStack.length > 0;
     };
     this.undoManager.on('stack-item-added', stacks);
-    this.undoManager.on('stack-item-popped', stacks);
+    this.undoManager.on('stack-item-popped', () => {
+      stacks();
+      renewPlaces(this);
+    });
     this.undoManager.on('stack-cleared', stacks);
 
     this.yMeta.observe(() => this.#readMeta());
