@@ -3867,7 +3867,8 @@ the work among your references. A work that is not there, and that
 the file tells of, can be **added to your references** from what the file says.
 Where the text is open beside the panel, the one that is looked at is shown
 there as well: the text is scrolled to it and it is selected,
-and a note is opened at it. Where in the list it stands is said over the
+and a note is opened at it. Where you correct it in the text itself, the
+panel follows, and your cursor stays where you write. Where in the list it stands is said over the
 passage, with arrows to the one before and the next; **Show the list** opens
 the list of all there is.
 

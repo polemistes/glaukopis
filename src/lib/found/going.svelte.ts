@@ -185,6 +185,13 @@ export class Going {
   #before: Set<string> | null = null;
   /** The state of the project that was last looked at. */
   seen = -1;
+  /**
+   * Whether the text was written in since the writer last did something in
+   * the panel. What is looked at is then not shown in the text, whatever it
+   * has become: the cursor is there, and what is written next would take the
+   * place of what was selected.
+   */
+  written = false;
 
   constructor(
     project: Project,
@@ -314,6 +321,12 @@ export class Going {
     return typeof at === 'string' ? null : at;
   }
 
+  /** Whether text that was proposed no longer reads as it did, in a passage that is still there. */
+  #corrected(entry: Entry): boolean {
+    const place = this.#places.get(entry.target.passage);
+    return !!place && standing(place, entry.target) === 'changed';
+  }
+
   #settle(entry: Entry) {
     const place = this.#places.get(entry.target.passage);
     entry.order = placeOf(this.#places, entry.target.passage, entry.target.start);
@@ -328,14 +341,17 @@ export class Going {
 
   /**
    * Reads from the project what there is to go through. What the writer has
-   * chosen for something that is still there is kept.
+   * chosen for something that is still there is kept. The one that is looked
+   * at, where it was `written` in, is there until the library has said what
+   * is proposed in its place (`#proposed`).
    */
-  look() {
+  look(written = false) {
     const { places, marked } = gather(this.project, this.within);
     this.seen = this.project.revision;
     this.#places = new Map(places.map((p) => [p.id, p]));
     const before = new Map(this.entries.map((e) => [e.key, e]));
     const was = this.index;
+    const current = this.current;
     const next: Entry[] = [];
 
     const met = new Map<string, number>();
@@ -355,7 +371,10 @@ export class Going {
     for (const old of this.entries) {
       if (old.marked) continue;
       const still = this.proposing ? this.#still(old.target) : null;
-      if (!still) continue;
+      if (!still) {
+        if (written && this.proposing && old === current && this.#corrected(old)) next.push(old);
+        continue;
+      }
       old.target.start = still.start;
       old.target.end = still.end;
       const place = this.#places.get(old.target.passage);
@@ -481,9 +500,20 @@ export class Going {
     }
     next.sort((a, b) => inOrder(a.order, b.order));
     const was = this.index;
+    const current = this.current;
     this.entries = next;
-    if (!next.some((e) => e.key === this.at))
-      this.at = next[Math.min(Math.max(was, 0), next.length - 1)]?.key ?? null;
+    if (next.some((e) => e.key === this.at)) return;
+    // What was looked at and has been corrected in the text, as it reads now; else what stands where it stood.
+    const now =
+      current &&
+      next.find(
+        ({ marked, target: { passage, start, end } }) =>
+          !marked &&
+          passage === current.target.passage &&
+          start < current.target.end &&
+          end > current.target.start,
+      );
+    this.at = (now || next[Math.min(Math.max(was, 0), next.length - 1)])?.key ?? null;
   }
 
   /** Looks, and asks the library. `at` is the id of a citation that was found, to begin with. */
@@ -505,7 +535,8 @@ export class Going {
     // Before it was looked at for the first time, there is nothing to read anew.
     if (this.#closed || this.seen < 0 || this.project.revision === this.seen) return false;
     const known = new Set(this.entries.map((e) => e.key));
-    this.look();
+    this.written = true;
+    this.look(true);
     // What has come back, as by undo, is what is looked at.
     const back = this.entries.find((e) => !known.has(e.key));
     if (back) this.at = back.key;
@@ -521,6 +552,7 @@ export class Going {
   undone() {
     const known = new Set(this.entries.map((e) => e.key));
     const back = this.changed(150);
+    this.written = false;
     this.#before = !back && this.proposing ? known : null;
   }
 
@@ -533,6 +565,7 @@ export class Going {
   async take(change: Partial<Pick<Kept, 'years' | 'named' | 'notes'>>): Promise<void> {
     this.kept = { ...this.kept, ...change };
     this.#remember($state.snapshot(this.kept));
+    this.written = false;
     this.look();
     await this.ask();
   }
@@ -549,6 +582,7 @@ export class Going {
   // ---- going from one to the next ----
 
   show(key: string) {
+    this.written = false;
     if (this.entries.some((e) => e.key === key)) this.at = key;
   }
 
@@ -556,6 +590,7 @@ export class Going {
   move(by: number) {
     const n = this.entries.length;
     if (!n) return;
+    this.written = false;
     this.at = this.entries[(((this.index + by) % n) + n) % n].key;
   }
 
@@ -666,6 +701,7 @@ export class Going {
   }
 
   #done(entry: Entry, next: string | null) {
+    this.written = false;
     this.entries = this.entries.filter((e) => e !== entry);
     this.look();
     if (next && this.entries.some((e) => e.key === next)) this.at = next;
@@ -674,6 +710,7 @@ export class Going {
   }
 
   #failed(entry: Entry, why: Trouble) {
+    this.written = false;
     entry.trouble = troubleWords(why);
     const key = entry.key;
     this.look();
@@ -753,6 +790,7 @@ export class Going {
       this.entries.find((e) => !done.has(e)) ??
       null;
     this.entries = this.entries.filter((e) => !done.has(e));
+    this.written = false;
     this.look();
     if (next && this.entries.some((e) => e.key === next.key)) this.at = next.key;
     if (this.proposing) this.#later(400);

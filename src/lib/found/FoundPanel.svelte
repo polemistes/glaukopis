@@ -11,8 +11,8 @@
    * column: what is taken for citations at the top, then where in the list
    * the one that is looked at stands, the passage it stands in, the works,
    * and the buttons at the foot. The list of all there is folds open when
-   * it is asked for. Whenever another is looked at, the view of the project
-   * is told, so that it is shown where the text in view is shown.
+   * it is asked for. Whenever the writer goes to another, the view of the
+   * project is told, so that it is shown where the text in view is shown.
    */
   import type { Snippet } from 'svelte';
   import { onMount, tick, untrack } from 'svelte';
@@ -56,7 +56,7 @@
     head?: Snippet;
     /** Called when a work has been cited, with the id of its reference: the project keeps a copy. */
     onkeep: (reference: string) => void;
-    /** Another is looked at: it is to be shown where the text in view is shown. */
+    /** The writer has gone to another: it is to be shown where the text in view is shown. */
     onshow?: (entry: Entry) => void;
   }
 
@@ -130,7 +130,8 @@
   const current = $derived(going.current);
   const certain = $derived(going.certain.length);
 
-  // The one that is looked at is in view in the list and in the panel, and shown in the text.
+  // The one that is looked at is in view in the list and in the panel, and shown in the text, unless
+  // it is what is written there that has made it another.
   $effect(() => {
     const key = current?.key;
     untrack(() => {
@@ -139,7 +140,7 @@
         block: 'nearest',
       });
       detail?.scrollIntoView({ block: 'nearest' });
-      onshow?.(current);
+      if (!going.written) onshow?.(current);
     });
   });
 

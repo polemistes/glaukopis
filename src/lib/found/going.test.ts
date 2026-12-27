@@ -410,6 +410,28 @@ describe('text that was proposed', () => {
     expect(g.entries).toEqual([]);
   });
 
+  it('corrected in the text, is what is looked at still, as it then reads', async () => {
+    const { g, pr, elements } = going(
+      [[p(t('Said (Nagy 1997, 73) and (Lord 1960).'))]],
+      { Nagy: likely('r-nagy') },
+      { years: true },
+    );
+    await g.open();
+    const line = pr.fragment(elements[0], 'body')!.get(0) as import('yjs').XmlElement;
+    const words = line.get(0) as import('yjs').XmlText;
+    words.delete('Said (Nagy 1997, 7'.length, 1);
+    g.changed();
+    expect(g.current?.target.text).toBe('(Nagy 1997, 73)');
+    await vi.advanceTimersByTimeAsync(500);
+    expect(texts(g)).toEqual(['(Nagy 1997, 7)', '(Lord 1960)']);
+    expect(g.current?.target.text).toBe('(Nagy 1997, 7)');
+    // What is no longer like a citation gives way to the next.
+    words.delete('Said '.length, '(Nagy '.length);
+    g.changed();
+    await vi.advanceTimersByTimeAsync(500);
+    expect(g.current?.target.text).toBe('(Lord 1960)');
+  });
+
   it('is made a citation, and what was proposed after it is where it now stands', async () => {
     const { g, pr, elements, calls } = going(
       [plain],

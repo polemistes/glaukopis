@@ -17,6 +17,8 @@ The panel is opened by `sides/found.svelte.ts`.
 
 - Nothing is made a citation where there is doubt: the writer answers.
 - The project says what is left. The panel keeps only what the writer has chosen and not yet done.
+- What the writer goes to in the panel is selected in the text. What becomes another because the text is
+  written in is not (`written` in `going.svelte.ts`): the next key would write over it.
 - A change is written into the one paragraph it is in, so that what others write meanwhile is not
   touched.
 
