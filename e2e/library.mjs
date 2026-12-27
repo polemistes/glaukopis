@@ -267,6 +267,40 @@ try {
   );
   await app.screenshot('library-7-collection');
 
+  // A reference of a collection within another is shown there too, and is taken out of its own alone.
+  await app.rightClick(await app.findByText('[data-collections] .item', 'Oral poetry'));
+  await app.clickText('[role="menuitem"]', 'New collection inside');
+  await app.waitFor('[data-collections] .naming input');
+  await app.type('[data-collections] .naming input', 'Formulas');
+  await app.press('Enter');
+  await app.waitForText('[data-collections] .item', 'Formulas');
+  await app.click(await app.findByText('[data-collections] .item', 'All references'));
+  await sleep(300);
+  await app.drag(
+    await app.findByText('.list .item', 'Homeric Questions'),
+    await app.findByText('[data-collections] .item', 'Formulas'),
+  );
+  await sleep(500);
+  await app.click(await app.findByText('[data-collections] .item', 'Oral poetry'));
+  await sleep(300);
+  const takenOut = {};
+  for (const title of ['The Singer of Tales', 'Homeric Questions']) {
+    await app.rightClick(await app.findByText('.list .item', title));
+    await sleep(250);
+    takenOut[title] = !(await app.exec(
+      `return Array.from(document.querySelectorAll('[role="menuitem"]')).find((e) => e.textContent.includes('Remove from')).getAttribute('aria-disabled') === 'true'`,
+    ));
+    await app.press('Escape');
+    await sleep(100);
+  }
+  check(
+    'a reference can be taken out of the collection it is in, and not out of the one around that',
+    takenOut['The Singer of Tales'] && !takenOut['Homeric Questions'],
+    JSON.stringify(takenOut),
+  );
+  await app.click(await app.findByText('[data-collections] .item', 'All references'));
+  await sleep(300);
+
   // --- The file on disk ---
   const file = readFileSync(join(app.dataDir, 'library', 'library.bib'), 'utf8');
   check(
@@ -330,7 +364,7 @@ try {
   );
   check(
     'and counts its collections and references',
-    mapFacts.collections === '1' && Number(mapFacts.references) >= 18,
+    mapFacts.collections === '2' && Number(mapFacts.references) >= 18,
     JSON.stringify(mapFacts),
   );
   await app.screenshot('library-7b-map-dialog');

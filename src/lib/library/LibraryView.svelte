@@ -272,6 +272,8 @@
             {
               label: t('library-remove-from', { name: collection.name }),
               icon: FolderMinus,
+              // What is shown of the collections within it is taken out of them, not of this one.
+              disabled: !ids.some((id) => collection.entries.includes(id)),
               action: () => removeFrom(collection.id, ids),
             } as MenuItem,
           ]
