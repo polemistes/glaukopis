@@ -17,7 +17,7 @@ import {
   readFileSync,
 } from 'node:fs';
 import { createServer } from 'node:net';
-import { tmpdir } from 'node:os';
+import { homedir, tmpdir } from 'node:os';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -512,7 +512,8 @@ export class App {
     // data is stands: a folder of the run beside the data, so that
     // no script reads or writes the one of the computer it runs on.
     app.configDir = `${app.dataDir}-config`;
-    mkdirSync(app.configDir, { recursive: true });
+    const home = join(app.configDir, 'home');
+    mkdirSync(home, { recursive: true });
     // The scripts were written when a new document opened on its text: so it
     // does for them, where the settings say nothing yet. `newProjectView:
     // null` leaves the settings as the application makes them.
@@ -603,6 +604,11 @@ export class App {
       LIBGL_ALWAYS_SOFTWARE: '1',
       GLAUKOPIS_DATA_DIR: app.dataDir,
       XDG_CONFIG_HOME: app.configDir,
+      // A home folder of its own: what the program looks for there, as a library of Zotero, is never that of the one
+      // whose computer it is. What the system has found out about its fonts is asked for where it lies, which is quicker.
+      HOME: home,
+      XDG_DATA_HOME: join(home, '.local', 'share'),
+      XDG_CACHE_HOME: process.env.XDG_CACHE_HOME ?? join(homedir(), '.cache'),
       GLAUKOPIS_LOG: process.env.GLAUKOPIS_LOG ?? 'info',
       // The hooks the scripts reach the page by, which a working window has not.
       GLAUKOPIS_E2E: '1',

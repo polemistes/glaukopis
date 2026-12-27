@@ -157,7 +157,9 @@ after (`cargo fmt --all`, `pnpm format`).
 ## Never
 
 - Read or write `~/.local/share/glaukopis`, `~/.local/share/org.glaukopis.Glaukopis`
-  or `~/.mozilla`: they are the owner's own. Tests make folders of their own.
+  or `~/.mozilla`: they are the owner's own. Tests make folders of their own. A program that is
+  tried is opened with `HOME` set to an empty folder, as `e2e/harness.mjs` does: it looks for Zotero, Firefox and
+  fonts in the home folder otherwise.
 - Drive the owner's screen or keyboard, or stop a program by name; stop only
   what you started, by its number.
 - Send any personal detail anywhere, or connect to a service the program does
