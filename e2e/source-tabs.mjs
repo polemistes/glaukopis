@@ -144,6 +144,12 @@ try {
     return got.tabs.length === 4 && got.image ? got : null;
   }, 10000);
   check('the plus adds a file, an image here, in a tab', s.tabs.includes(hashes.owl) && s.file === hashes.owl);
+  const cell = await app.exec(
+    `const tab = document.querySelector('[data-tab][aria-selected="true"]').closest('[data-tab-cell]').getBoundingClientRect();
+     const row = document.querySelector('[data-viewer-tabs] [role="tablist"]').getBoundingClientRect();
+     return [tab.left >= row.left - 1, tab.right <= row.right + 1];`,
+  );
+  check('the tab shown is seen whole, with its menu and its close mark', cell.every(Boolean), cell.join());
   await app.screenshot('sources-1-tabs');
 
   // ---- the map closes: the side with tabs keeps its document ----

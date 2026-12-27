@@ -140,11 +140,11 @@
     menu(event.currentTarget as HTMLElement, id);
   }
 
-  // The tab shown is kept in sight.
+  // The tab shown is kept in sight, with the marks beside its name.
   $effect(() => {
     const id = sources.active;
     const el = id ? row?.querySelector<HTMLElement>(`[data-tab="${CSS.escape(id)}"]`) : null;
-    el?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    el?.closest('[data-tab-cell]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   });
 </script>
 
