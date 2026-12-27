@@ -28,6 +28,7 @@ fn combining(accent: char) -> Option<char> {
 /// Commands that stand for a character.
 fn symbol(name: &str) -> Option<&'static str> {
     Some(match name {
+        "textasciitilde" => "~",
         "ss" => "ß",
         "o" => "ø",
         "O" => "Ø",
@@ -331,6 +332,11 @@ fn decode_at(raw: &str, depth: usize) -> String {
                 out.push('\u{a0}');
                 cur.pos += 1;
             }
+            // Two signs that are one in TeX, kept two by an empty group between them (`encode`).
+            '-' | '`' | '\'' if [1, 2, 3].map(|n| cur.peek_at(n)) == [Some('{'), Some('}'), Some(c)] => {
+                out.push(c);
+                cur.pos += 3;
+            }
             '-' => {
                 let mut n = 0;
                 while cur.peek() == Some('-') {
@@ -361,7 +367,10 @@ fn decode_at(raw: &str, depth: usize) -> String {
     out.nfc().collect()
 }
 
-/// Text to raw: what is written to a `.bib` file.
+/// Text to raw: what is written to a `.bib` file. What the text says is read
+/// back as it was: a tilde, which is a hard space in TeX, by its name, and two
+/// hyphens or two quotation marks side by side, which are one sign there, with
+/// an empty group between them. Between two pages, two hyphens are a dash.
 pub fn encode(text: &str, range_field: bool) -> String {
     let mut out = String::with_capacity(text.len() + 8);
     let mut chars = text.chars().peekable();
@@ -383,6 +392,11 @@ pub fn encode(text: &str, range_field: bool) -> String {
                 out.push(c);
             }
             '–' if range_field => out.push_str("--"),
+            '~' if !in_math => out.push_str("\\textasciitilde{}"),
+            '-' | '`' | '\'' if !in_math && !range_field && chars.peek() == Some(&c) => {
+                out.push(c);
+                out.push_str("{}");
+            }
             _ => out.push(c),
         }
     }
@@ -672,6 +686,13 @@ mod tests {
         {
             assert_eq!(decode(&encode(text, false)), text, "{text}");
         }
+        // Signs that are others in TeX: a hard space, dashes and quotation marks.
+        for text in ["~40 of 100", "about ~ 40", "~", "a -- b --- c ---- d", "--", "5'' and ``so''", "$x~y$ -- ~"] {
+            assert_eq!(decode(&encode(text, false)), text, "{text}");
+        }
+        // Read from a file that another program wrote, they are what they are there.
+        assert_eq!(decode("Od.~9 -- ``so'' {}"), "Od.\u{a0}9 – “so” {}");
+        assert_eq!(encode("10--20", true), "10--20", "between two pages it is a dash");
     }
 
     #[test]
