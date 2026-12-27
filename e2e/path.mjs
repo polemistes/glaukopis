@@ -360,7 +360,8 @@ try {
   const order = () =>
     app.exec(
       `const at = (sel) => Array.from(document.querySelectorAll(sel)).map((e) => Math.round(e.getBoundingClientRect().left));
-       const c = at('.top .cell'); const p = at('.pane');
+       // The cells stand in the page as they are seen, for Tab, and the sides do not.
+       const c = [0, 1].map((side) => at(\`.top .cell[data-side="\${side}"]\`)[0]); const p = at('.pane');
        return { cells: c[0] < c[1] ? '01' : '10', panes: p[0] < p[1] ? '01' : '10', text: !!document.querySelectorAll('.pane')[0].querySelector('.diagram') };`,
     );
   const before = await order();
