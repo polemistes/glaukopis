@@ -16,14 +16,14 @@ import { apply, overOwn, type Applied } from '$lib/i18n/fluent';
 import { ownWordsOf, writeOwnWords } from './own';
 import { changesIn, fillWords, projectWords, written } from './project';
 
-/** Makes a project of the words of a language, and opens it. */
+/** Makes a project of the words of a language, and opens its text, where the words are read and changed. */
 export async function makeWordsProject(tag: string): Promise<void> {
   const [english, own] = await Promise.all([localeSources('en'), localeSources(tag)]);
   const info = await projectCreate(t('words-project-name', { language: languageName(tag) }));
   await writeElsewhere(info.id, (project) => fillWords(project, tag, english, own));
   await projects.load();
   projectMade(info);
-  router.go({ view: 'project', project: info.id });
+  router.go({ view: 'project', project: info.id, mode: 'text' });
 }
 
 /** What came of writing out the words: what was written, and what was not, and why. */

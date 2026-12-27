@@ -6777,7 +6777,7 @@ The words of the interface in any language can be read through and mended
 in Glaukopis itself. Near the foot of *Settings*, under **Make a translation document
 of Glaukopis strings**, **Make the document** makes a document of the language you choose, *Words:* and the language, with an element
 for each part of the application, and under it an element for each message,
-named by it.
+named by it. It opens as text.
 In its text the English stands above, as a quotation, with what it says to
 translators where it says anything; under it are the words of the language,
 which are what you change. Spelling is checked in the language, search and
