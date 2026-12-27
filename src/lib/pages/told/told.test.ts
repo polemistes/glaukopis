@@ -123,6 +123,14 @@ describe('what was adjusted by hand, in words', () => {
     expect(Object.entries(shown).map(([name, value]) => here({ [name]: value }))).toEqual([
       ...['Background', 'Shape', 'Text style', 'Sides'],
     ]);
+    // The columns of a page are those of its text; and of a table one is told what was said of a part of it.
+    const of = (on: 'page' | 'table', said: Record<string, unknown>) =>
+      told(about, adjusted({ element: a, on, from: at(0), said })).said;
+    expect(of('page', { 'boxes/text/columns': 2 })).toBe('Columns: 2');
+    expect(of('table', { 'cell-1-2:weight': 700 })).toBe('Weight: Bold');
+    expect(of('table', { 'column-2:columnWidth': 30, 'row-1:ground': '#cccccc' })).toBe(
+      'Column width, Background',
+    );
     // A picture placed on a page is told as that, whatever letter keeps its box.
     const placed = {
       ...box,

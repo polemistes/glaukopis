@@ -1030,7 +1030,7 @@ const WEIGHTS: Record<number, string> = {
   900: 'black',
 };
 /** What a weight is called, or else its number. */
-const weightName = (weight: unknown): string =>
+export const weightName = (weight: unknown): string =>
   WEIGHTS[weight as number] ? t(`adjust-weight-${WEIGHTS[weight as number]}`) : String(weight);
 
 /** What a group is set to: what is most worth knowing of it without opening it. */

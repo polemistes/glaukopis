@@ -11,7 +11,7 @@ import { languageName, t } from '$lib/i18n';
 import type { Adjustable, Adjusted } from '$lib/project/model/changing/designs';
 import type { Project } from '$lib/project/model/project.svelte';
 import { sharedAt } from '$lib/project/model/spots';
-import { GROUPS, settingName, shareTold, type Kind } from '../everything/groups';
+import { GROUPS, settingName, shareTold, weightName, type Kind } from '../everything/groups';
 import { namesOf, SETTINGS, type Setting } from '../everything/settings';
 import { endsThePage } from '../ending/ending';
 import { isHalf, tieWith } from '../ties/ties';
@@ -166,8 +166,17 @@ function containsOf(
   return carries === 'text' ? t('pages-carries-text') : null;
 }
 
+/** What is said of a cell of a table, or of its row or its column, is kept with that before it. */
+const OF_PART = /^(?:cell|row|column)-[\d-]+:/;
+/** The columns of the text of a page are those of the box that has it. */
+const OF_TEXT = /^boxes\/text\//;
+/** A name that something is said by, and what has a setting of that name. */
+const nameIn = (kind: Kind, said: string): [Kind, string] =>
+  OF_PART.test(said) ? ['cell', said.replace(OF_PART, '')] : [kind, said.replace(OF_TEXT, '')];
+
 /** The setting that a name of the core's is, among those that a kind of thing has. */
-function settingOf(kind: Kind, name: string) {
+function settingOf(thing: Kind, said: string) {
+  const [kind, name] = nameIn(thing, said);
   const of = new Set(GROUPS[kind].flatMap(([, ...settings]) => settings));
   const all = Object.values(SETTINGS).filter((one) => namesOf(one).includes(name));
   return all.find((one) => of.has(one.id)) ?? all[0];
@@ -177,7 +186,7 @@ function settingOf(kind: Kind, name: string) {
 function calledOf(kind: Kind, name: string): string {
   if (kind === 'box' && name === 'carries') return t('pages-carries');
   const setting = settingOf(kind, name);
-  return setting ? settingName(setting.id, kind) : name;
+  return setting ? settingName(setting.id, nameIn(kind, name)[0]) : name;
 }
 
 /** What has a name in the design, or is told by how it looks: no words are said of which it is. */
@@ -196,6 +205,7 @@ function valueOf(
   if (typeof value === 'number') {
     if (value === 0 && zero) return t(zero);
     if (of === 'share') return shareTold(value);
+    if (of === 'weight') return weightName(value);
     if (of === 'degrees') return t('adjust-degrees', { degrees: value });
     return unit ? lengthTold(value, unit) : String(value);
   }
