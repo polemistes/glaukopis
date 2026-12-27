@@ -524,7 +524,7 @@
     max-width: 100%;
     border: 1px solid var(--accent);
     background: var(--paper);
-    color: var(--ink);
+    color: var(--field-ink, var(--ink));
     cursor: text;
     font-family: var(--font-text);
     font-size: 15px;

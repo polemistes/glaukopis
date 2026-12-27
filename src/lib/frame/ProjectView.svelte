@@ -1508,6 +1508,8 @@
   }
   /* The top row: the places of the window at both ends, and between them the paths of the sides. */
   .top {
+    /* What is written in a field of the row is in the window's own ink, whatever the ink of its cell is. */
+    --field-ink: var(--ink);
     display: flex;
     align-items: stretch;
     height: var(--bar-h);
@@ -1541,6 +1543,7 @@
     --ink-2: var(--accent-ink);
     --ink-3: color-mix(in srgb, var(--accent-ink) 78%, transparent);
     --ink-4: color-mix(in srgb, var(--accent-ink) 55%, transparent);
+    --accent-strong: var(--accent-ink);
     --paper-hover: color-mix(in srgb, var(--accent-ink) 14%, transparent);
     --line: color-mix(in srgb, var(--accent-ink) 30%, transparent);
   }

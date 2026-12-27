@@ -386,6 +386,23 @@ try {
   check('the list marks both documents', JSON.stringify(marked) === JSON.stringify([PROJECT, 'Notes'].sort()), JSON.stringify(marked));
   await focusSide(app, notesSide);
   await sleep(200);
+  // The path of the side with the focus is on the accent: what is on it, and what is written in it, is seen there.
+  const active = '.top .cell.active';
+  await app.click(`${active} [data-crumb-last]`);
+  await app.waitFor(`${active} [data-crumb-rename]`, 3000);
+  const seen = await app.exec(
+    `const light = (colour) => { const [r, g, b] = colour.match(/[\\d.]+/g).map((n) => ((n / 255) + 0.055) / 1.055).map((n) => n ** 2.4); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+     const contrast = (a, b) => { const [x, y] = [light(a), light(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+     const cell = document.querySelector(arguments[0]), of = (e) => getComputedStyle(e);
+     const field = of(cell.querySelector('[data-crumb-rename]'));
+     return [contrast(field.color, field.backgroundColor), of(cell).backgroundColor, of(cell).color];`,
+    active,
+  );
+  check('the name written there can be read', seen[0] > 4.5, JSON.stringify(seen));
+  await app.press('Escape');
+  await app.waitFor(`${active} .badge`, 3000);
+  const [badge, ink] = await app.exec(`return ['.badge', ''].map((of) => getComputedStyle(document.querySelector(arguments[0] + (of && ' ' + of))).color)`, active);
+  check('and the sign of the document is in the ink of the path', badge === ink, `${badge} ${ink}`);
   // The Document button of the side that has the focus opens the document pane, of that side
   // (where the pane does not obey it yet, before the panes are built, its key).
   await app.click(await app.exec(`return document.querySelectorAll('.pane')[arguments[0]].querySelector('[data-document]')`, notesSide));
