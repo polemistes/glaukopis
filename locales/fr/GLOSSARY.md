@@ -326,8 +326,6 @@ est devenu **Propriétés du document** ; « Ouvrir comme carte » est devenu
 - **Inline number** → le **numéro dans la ligne** (ce qu’on insère : 3:16,
   327a). Les **marques de référence** restent le nom de ces numéros dans
   l’aspect du document (« Les marques de référence sont rendues »).
-- **clone** → le **clone** ; **cloner** : « Cloner un autre élément… »,
-  « Clone de « … » », « Aller à l’original », « Ne plus être un clone »
 - **sub-elements** → les **sous-éléments** ; **child element** →
   **sous-élément** ; **sibling element** → **élément de même niveau**
 - **fold** / **unfold** → **replier** / **déplier**, comme plus haut

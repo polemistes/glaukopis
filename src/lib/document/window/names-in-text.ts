@@ -182,16 +182,15 @@ export function namesInText(project: Project, at: string, written: AsWritten = {
   const persons: Pick<Contributor, 'name'>[] = [
     ...(written.contributors ?? settings.contributors ?? []),
   ];
-  // What is printed, each element once, however many times it is: whether it has a name, and whether that is over its text.
+  // What is printed: whether it has a name, and whether that is over its text.
   const printed = new Map<string, { name: boolean; over: boolean }>();
   /** The elements whose own title a title block or a half title under them prints. */
   const titled = new Set<string>([at]);
   const visit = (placed: Placed) => {
-    const entry = printed.get(placed.id) ?? { name: false, over: false };
-    entry.name ||= placed.printed;
-    entry.over ||= placed.printed && placed.said !== false;
-    // A clone has no text of its own: its original's follows it.
-    printed.set(placed.id, entry);
+    printed.set(placed.id, {
+      name: placed.printed,
+      over: placed.printed && placed.said !== false,
+    });
     if (placed.made && placed.about) titled.add(placed.about);
     if (placed.id !== at) persons.push(...(project.node(placed.id)?.document.contributors ?? []));
   };
@@ -205,7 +204,7 @@ export function namesInText(project: Project, at: string, written: AsWritten = {
   const pointedTo = new Set(design.named);
   let { names } = design;
   for (const id of printed.keys()) {
-    const blocks = project.node(id)?.include && id !== at ? [] : project.blocksOf(id);
+    const blocks = project.blocksOf(id);
     texts.set(id, blocks);
     for (const one of within(blocks)) {
       if (one.kind === 'field' && one.says === 'name') names = true;

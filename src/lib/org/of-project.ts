@@ -64,7 +64,6 @@ export function orgOf(project: Project): OrgProject {
       boxes: n.boxes,
       given: n.given,
       newTextsIn: n.newTextsIn,
-      include: n.include,
       origin: n.origin?.node ?? null,
       pos: n.pos,
       collapsed: n.collapsed,
@@ -203,8 +202,6 @@ export function intoProject(org: OrgProject, project: Project) {
       if (e.given) n.set('given', e.given);
       const newTextsIn = known(e.newTextsIn);
       if (newTextsIn) n.set('newTextsIn', newTextsIn);
-      const include = known(e.include);
-      if (include && include !== id) n.set('include', include);
       const origin = known(e.origin) ?? e.origin;
       if (origin) n.set('origin', { node: origin });
       if (e.status) n.set('status', e.status);

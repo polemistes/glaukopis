@@ -3,8 +3,7 @@
  * A lane is an element: it holds the placed elements of its branch, and
  * its own placement, if it has one, is the span of the lane (a person's
  * lifetime, a city's existence). By default every child of the element in
- * view is a lane. An element that stands for another element brings that
- * one's placed elements with it, as its own.
+ * view is a lane.
  *
  * An element that says nothing of its time is not on the timeline. When
  * what waits is wanted, it is listed in its lane as **waiting**, under the
@@ -68,22 +67,19 @@ export interface Timeline {
 }
 
 /**
- * The branch of an element: itself, all under it, and the branches those
- * stand for, in the order of the text, each element once. Without the
- * branches of `apart`, but its own.
+ * The branch of an element: itself and all under it, in the order of the
+ * text. Without the branches of `apart`, but its own.
  */
 function branchOf(project: Project, top: string, apart: ReadonlySet<string> = new Set()): string[] {
   const { children } = project.tree();
-  const out = new Set<string>();
+  const out: string[] = [];
   const walk = (id: string) => {
-    const node = project.node(id);
-    if (!node || out.has(id) || (id !== top && apart.has(id))) return;
-    out.add(id);
-    if (node.include) walk(node.include);
+    if (!project.node(id) || (id !== top && apart.has(id))) return;
+    out.push(id);
     for (const child of children.get(id) ?? []) walk(child);
   };
   walk(top);
-  return [...out];
+  return out;
 }
 
 /**
@@ -129,7 +125,7 @@ export function timelineOf(
   const chosen: Lane[] = settings.lanes?.length ? settings.lanes : [{ element: at, each: true }];
   for (const lane of chosen) {
     if (lane.kind) {
-      // Every element of the kind, in the order of the text, the branches brought in included.
+      // Every element of the kind, in the order of the text.
       for (const id of all) if (project.node(id)?.kind === lane.kind) laneElements.push(id);
     } else if (lane.element && lane.each) {
       laneElements.push(...(tree.children.get(lane.element) ?? []));
@@ -142,34 +138,16 @@ export function timelineOf(
     if (!node || !placed) return null;
     return { id, name: node.title, node, placed, colour: colourOf(node) };
   };
-  // The element that stands for each branch that is brought in, so that
-  // what is over an element is followed up through the branches as they are walked.
-  const inView = new Set(all);
-  const includer = new Map<string, string>();
-  for (const id of all) {
-    const include = project.node(id)?.include;
-    if (include && include !== at && !includer.has(include)) includer.set(include, id);
-  }
-  /**
-   * The element over one, within the view: its parent, or, at the top of a
-   * branch brought in, the element that stands for it. Nothing over the
-   * element in view.
-   */
+  /** The element over one, within the view. Nothing over the element in view. */
   const upOf = (id: string): string | null => {
-    if (id === at) return null;
-    const node = project.node(id);
-    if (!node) return null;
-    if (node.parent !== null && inView.has(node.parent)) return node.parent;
-    return includer.get(id) ?? null;
+    const parent = id === at ? null : tree.parent.get(id);
+    return parent && tree.depth.has(parent) ? parent : null;
   };
   /** The names between an element over another and the other, from the top down. */
   const pathOf = (top: string, id: string): string[] => {
     const names: string[] = [];
-    let at = upOf(id);
-    for (let depth = 0; at && at !== top && depth < 40; depth++) {
-      names.unshift(project.node(at)?.title || '?');
-      at = upOf(at);
-    }
+    for (let up = upOf(id); up && up !== top; up = upOf(up))
+      names.unshift(project.node(up)?.title || '?');
     return names;
   };
   /**
@@ -178,12 +156,8 @@ export function timelineOf(
    * nearest is in another lane. The lane itself ends the search.
    */
   const over = (lane: string, id: string, here: ReadonlySet<string>): string | null => {
-    let at = upOf(id);
-    for (let depth = 0; at && depth < 40; depth++) {
-      if (at === lane) return null;
-      if (solved.placed.has(at)) return here.has(at) ? at : null;
-      at = upOf(at);
-    }
+    for (let up = upOf(id); up && up !== lane; up = upOf(up))
+      if (solved.placed.has(up)) return here.has(up) ? up : null;
     return null;
   };
   const waiting = (lane: string, id: string, here: ReadonlySet<string>): Waiting | null => {

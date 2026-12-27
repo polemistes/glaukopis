@@ -311,8 +311,6 @@ Die Elemente:
 
 - **enter** (ein Element, so dass es allein angezeigt wird) — hineingehen:
   „Hineingehen“, „Daneben hineingehen“; das Gegenstück zu „Nach oben“
-- **clone** — der Klon; **Clone other element…** — „Anderes Element
-  klonen…“; **Clone of „…“** — „Klon von „…““
 - **sub-elements** — die Unterelemente; **Add child element** —
   „Unterelement hinzufügen“; **Add sibling element** — „Element auf
   gleicher Ebene hinzufügen“ (nicht „Kind-“ und „Geschwisterelement“)

@@ -104,7 +104,7 @@ describe('how the pages of a document are asked for', () => {
     });
   });
 
-  it('has what is adjusted at one place in any element of it, also one that stands for another', () => {
+  it('has what is adjusted at one place in any element of it', () => {
     const { p, part, tides, other } = book();
     const from = { steps: [{ block: 0 }], at: 0 };
     const id = p.adjust(tides, { on: 'paragraph', from, said: { size: 12 } });
@@ -112,9 +112,6 @@ describe('how the pages of a document are asked for', () => {
     expect(asked(p, PROJECT).adjusted).toEqual([there]);
     expect(asked(p, part).adjusted).toEqual([there]);
     expect(asked(p, other).adjusted).toBeUndefined();
-    const clone = p.addChild(other, { title: '', body: '' })!;
-    p.transact(() => p.yNodes.get(clone)!.set('include', tides));
-    expect(asked(p, other).adjusted).toEqual([there]);
   });
 
   it('is read at once where few of very many elements say anything', () => {

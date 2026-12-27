@@ -41,9 +41,6 @@ text-keys = { $alt }+{ $enter }で新しい要素 · { $alt }+{ $shift }+{ $ente
 
 ## 言葉を減らす、第2段階（エージェント「chrome」）
 
-# テキストの中のクローン：変数の所に、原本の名前が太字で出る。
-text-clone = { $name }のクローン
-text-clone-go = 原本へ移動
 text-unfold = この要素を展開
 text-fold-this = この要素を折りたたむ
 text-unfold-all-under = 下位要素をすべて展開

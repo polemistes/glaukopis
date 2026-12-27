@@ -157,9 +157,6 @@ prosjekt hadde vorte eitt tre.
   kursiv, feit og dei andre merka
 - **hard space** — **hardt mellomrom** (eit hardt mellomrom), der linja
   ikkje blir broten
-- **clone** — **klon** (ein klon, klonen, klonar, klonane), **klone** (å
-  klone): eit element som står ein annan stad med eige namn og teksten og
-  underelementa til originalen; «Klon av «…»», «Gå til originalen»
 - **sub-element** — **underelement** (eit underelement, underelementa);
   *Add child element* — «Legg til underelement»; *Add sibling element* —
   «Legg til element på same nivå». Som i bokmål

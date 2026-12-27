@@ -43,9 +43,6 @@ text-keys = { $alt }+{ $enter } nytt element · { $alt }+{ $shift }+{ $enter } e
 
 ## Fewer words, stage 2 (agent "chrome")
 
-# A clone in the text: the original's name is shown in bold where the variable stands.
-text-clone = Klon av { $name }
-text-clone-go = Gå til originalen
 text-unfold = Brett ut dette elementet
 text-fold-this = Brett sammen dette elementet
 text-unfold-all-under = Brett ut alle underelementer

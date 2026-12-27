@@ -59,7 +59,7 @@ type Elements = {
   boxed?: { element?: string | null }[];
 };
 
-/** The elements that a document is made of, also those that stand in it in the place of another, and those that only boxes show. */
+/** The elements that a document is made of, also those that only boxes show. */
 function* elementsOf(document: Elements): Generator<string> {
   const all = [
     ...document.parts.flatMap((part) => [part, ...part.sections]),
@@ -106,9 +106,8 @@ export function designWithin(
   const of = designOf(project, at);
   if (element === at) return of;
   const way = project.pathTo(element);
-  // One that stands there in the place of another is under nothing of it.
-  const under = way.includes(at) ? way.slice(way.indexOf(at) + 1) : [element];
-  const within = under
+  const within = way
+    .slice(way.indexOf(at) + 1)
     .map((id) => project.withinSaid(id))
     .filter((said) => Object.keys(said).length);
   return within.length ? { ...of, changes: [...(of.changes ?? []), ...within] } : of;

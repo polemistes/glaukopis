@@ -5,10 +5,6 @@
  * - The name of the element at the top is the title; its text stands before
  *   the first section.
  * - What is not printed is left out, with everything under it (`standing.ts`).
- * - A clone has its original's branch in its place: its own name
- *   is the heading, the original's text follows, and then the original's
- *   sections, one level below. Of its own a clone has nothing but its name:
- *   text or sub-elements an older project gave it are not printed.
  * - An element without a name gives its text only, and does not deepen
  *   what is under it.
  * - The children of every element stand in the order of the tree:
@@ -70,14 +66,10 @@ export interface Placed {
   printed: boolean;
   /** Whether it says its name is printed, which wins over what its level says. */
   said?: boolean;
-  /** A clone, whose own text is not printed: its original's follows it. */
-  clone?: boolean;
-  /** The top of a branch: of the document itself, of a part of it, or of one that stands in the place of an element. */
+  /** The top of a branch: of the document itself, or of a part of it. */
   root: boolean;
   /** The element the document is made of, whose name is the title. */
   top: boolean;
-  /** The original of a clone, which stands in the place of that: its text is no element beside what stands under it. */
-  inPlace?: boolean;
   /** The part of the catalogue it is set as, by its id; nothing where it is set as none of them. */
   kind?: string;
   /** The part of the document it is, or stands within: a direct child of the top, of a matter or cover kind. */
@@ -85,12 +77,10 @@ export interface Placed {
   /** Of a kind Glaukopis makes, deeper down than the parts: printed where it stands, and about what is over it. */
   made?: boolean;
   /**
-   * The element whose section begins what a part Glaukopis makes here would
-   * be about, where that is no top of a list: the element directly over it,
-   * or the clone a branch stands for.
+   * The element that a part Glaukopis makes here would be about, and whose
+   * details it would print, where that is no top of a list: the element
+   * directly over it.
    */
-  over?: string;
-  /** The element whose details a part Glaukopis makes here would print, with `over`. */
   about?: string;
 }
 
@@ -117,8 +107,7 @@ function childrenPrinted(project: Project, children: readonly string[], boxes: I
 
 /**
  * The elements of the text of a document in its order, each with its place there. What
- * is not printed is passed over with everything under it; a branch that stands
- * in the place of an element is walked in that place.
+ * is not printed is passed over with everything under it.
  */
 export function walkDocument(project: Project, id: string, visit: (placed: Placed) => void) {
   walk(project, id, visit, false);
@@ -158,124 +147,67 @@ export function walkPrinted(
 function walk(project: Project, id: string, visit: (placed: Placed) => void, boxed: boolean) {
   const tree = project.tree();
   const boxes = project.inBoxes(project.pagesOf(id));
-  /**
-   * A branch: the document itself, a part of it, or what stands in the
-   * place of an element. `part` is the part it stands within, where it
-   * does; `kind` what its top is in the document.
-   */
-  const walkBranch = (
-    top: string,
-    level: number,
-    within: Set<string>,
-    isTop: boolean,
-    part: string | undefined,
-    kind: string | undefined,
-    /** How deep its top stands. */
-    topDepth = 0,
-    /** The clone it stands for, where it does. */
-    standsFor?: string,
-  ) => {
-    const isPart = part === top;
+  /** A branch: the document itself, or a part of it, `kind` of the catalogue. */
+  const walkBranch = (top: string, kind?: string) => {
+    const isPart = kind !== undefined;
+    const part = isPart ? top : undefined;
     const walk = (
       nodeId: string,
       at: number,
       isRoot: boolean,
       kind: string | undefined,
       depth: number,
-      /** What is over it, for a part Glaukopis makes. */
-      under: { over?: string; about?: string },
+      /** The element over it, for a part Glaukopis makes. */
+      about: string | undefined,
       made: boolean,
     ) => {
       const node = project.node(nodeId);
       /** The element that a box shows, which is the top of what is walked. */
-      const inBox = boxed && isRoot && isTop;
+      const inBox = boxed && isRoot;
       if (!node || (isWithoutText(node) && !inBox)) return;
-      // Of a branch only a part of the document has its name over it: that of another is the title, or that of the clone.
+      // The name of the document itself is the title, and stands over nothing.
       const printed = (!isRoot || isPart) && node.titleHtml.length > 0;
-      const clone = !!node.include;
       visit({
         ...(node.printed !== null ? { said: node.printed } : {}),
         id: nodeId,
-        level: isRoot ? (isTop || isPart ? 0 : Math.max(at, 1)) : Math.min(at, DEEPEST),
+        level: Math.min(at, DEEPEST),
         depth,
         printed,
-        ...(clone ? { clone } : {}),
         root: isRoot,
-        top: isRoot && isTop && !standsFor,
-        ...(isRoot && !isTop && standsFor ? { inPlace: true } : {}),
+        top: isRoot && !isPart,
         ...(kind ? { kind } : {}),
         ...(part ? { part } : {}),
         ...(made ? { made } : {}),
-        ...under,
+        ...(about ? { about } : {}),
       });
 
-      const next = isRoot ? at + (isTop || isPart ? 1 : 0) : printed ? at + 1 : at;
+      const next = isRoot ? 1 : printed ? at + 1 : at;
 
-      if (clone) {
-        // The original's branch, where it does not hold the document itself; nothing of the clone's own.
-        if (node.include && !within.has(node.include) && project.node(node.include)) {
-          const inner = new Set(within);
-          inner.add(node.include);
-          // Of a clone that is typeset by itself, the original is what is typeset.
-          if (isRoot && isTop && !boxed)
-            return walkBranch(node.include, 0, inner, true, undefined, undefined, 0, nodeId);
-          walkBranch(
-            node.include,
-            Math.max(next, 1),
-            inner,
-            false,
-            part,
-            undefined,
-            depth + 1,
-            nodeId,
-          );
-        }
-        return;
-      }
       // What a part Glaukopis makes among the children would be about: the
-      // whole list, under the top of the document or of a part; else this
-      // element, or the clone that stands for the branch it is the top of.
-      const over: { over?: string; about?: string } =
-        !isRoot || inBox
-          ? { over: nodeId, about: nodeId }
-          : standsFor && !isTop
-            ? { over: standsFor, about: nodeId }
-            : {};
+      // whole list, under the top of the document or of a part; else this element.
+      const over = !isRoot || inBox ? nodeId : undefined;
       for (const child of childrenPrinted(project, tree.children.get(nodeId) ?? [], boxes)) {
         // A part of the document: a direct child of the top, of a kind of the catalogue.
-        if (isRoot && isTop && child.part && !boxed) {
-          walkBranch(child.id, 0, within, false, child.id, child.part.id);
+        if (isRoot && !isPart && child.part && !boxed) {
+          walkBranch(child.id, child.part.id);
           continue;
         }
         // Deeper down, what a cover output alone prints is not printed. What
         // Glaukopis makes is printed where it stands, about what is over it.
         if (child.part?.place === 'cover') continue;
-        walk(
-          child.id,
-          Math.max(next, 1),
-          false,
-          child.part?.id,
-          depth + 1,
-          over,
-          !!child.part?.made,
-        );
+        walk(child.id, next, false, child.part?.id, depth + 1, over, !!child.part?.made);
       }
     };
-    walk(top, level, true, kind, topDepth, {}, false);
+    walk(top, 0, true, kind, boxed ? 1 : 0, undefined, false);
   };
-  if (project.node(id)) walkBranch(id, 0, new Set([id]), true, undefined, undefined, boxed ? 1 : 0);
+  if (project.node(id)) walkBranch(id);
 }
 
-/**
- * A list of sections as it is made: how deep each stands, and where each
- * element's section stands last, which is where it stands as its children
- * are walked: the same element may stand twice, where a branch stands in
- * the place of two elements.
- */
+/** A list of sections as it is made: how deep each stands, and where each element's section stands. */
 interface Listed {
   sections: ExportSection[];
   depths: number[];
-  last: Map<string, number>;
+  where: Map<string, number>;
 }
 
 /** A part Glaukopis makes, deeper down, waiting for the end of what it is about. */
@@ -410,7 +342,7 @@ export function outlineDocument(project: Project, id: string): OutlineDocument {
 }
 
 function built(project: Project, id: string, read: Reading): ExportDocument {
-  const body: Listed = { sections: [], depths: [], last: new Map() };
+  const body: Listed = { sections: [], depths: [], where: new Map() };
   const sections = body.sections;
   const parts: ExportPart[] = [];
   const order: ExportPlaced[] = [];
@@ -422,11 +354,11 @@ function built(project: Project, id: string, read: Reading): ExportDocument {
   };
   const cited = new Set<string>();
   let list = body;
-  const boxed: Listed = { sections: [], depths: [], last: new Map() };
+  const boxed: Listed = { sections: [], depths: [], where: new Map() };
   const waiting: Waiting[] = [];
   const partLists: Listed[] = [];
   const push = (section: ExportSection, depth: number) => {
-    if (section.element) list.last.set(section.element, list.sections.length);
+    if (section.element) list.where.set(section.element, list.sections.length);
     list.sections.push(section);
     list.depths.push(depth);
   };
@@ -441,8 +373,8 @@ function built(project: Project, id: string, read: Reading): ExportDocument {
       endRun();
       list = boxed;
     }
-    if (!placed.clone) for (const ref of project.node(placed.id)?.cited ?? []) cited.add(ref);
-    const blocks = placed.clone ? [] : read.blocks(placed.id);
+    for (const ref of project.node(placed.id)?.cited ?? []) cited.add(ref);
+    const blocks = read.blocks(placed.id);
     const calls = given.get(placed.id);
     if (list !== boxed) list = body;
     if (placed.part) {
@@ -458,14 +390,13 @@ function built(project: Project, id: string, read: Reading): ExportDocument {
           ...(placed.said !== undefined ? { printed: placed.said } : {}),
         };
         parts.push(part);
-        partLists.push({ sections: part.sections, depths: [], last: new Map() });
+        partLists.push({ sections: part.sections, depths: [], where: new Map() });
       }
       list = partLists[partLists.length - 1];
     }
     if (placed.root && !(placed.top && list === boxed)) {
       // The text of the top of a branch, before its first section. Its name
-      // is the title of the document or of the part, or the heading of what
-      // stood for it.
+      // is the title of the document or of the part.
       // A part has its authors there; those of the document are on its title page.
       const own = placed.part === placed.id ? ownDetails(project, placed.id) : {};
       if (blocks.length || Object.keys(own).length)
@@ -476,7 +407,6 @@ function built(project: Project, id: string, read: Reading): ExportDocument {
             blocks,
             element: placed.id,
             ...(calls ? { given: calls } : {}),
-            ...(placed.inPlace ? { inPlace: true as const, depth: placed.depth } : {}),
             ...own,
           },
           placed.depth,
@@ -501,7 +431,7 @@ function built(project: Project, id: string, read: Reading): ExportDocument {
       waiting.push({
         list,
         section,
-        at: placed.over === undefined ? undefined : list.last.get(placed.over),
+        at: placed.about === undefined ? undefined : list.where.get(placed.about),
         about: placed.about,
       });
   };
@@ -584,7 +514,6 @@ export function leanDocument(
         ? { printed: section.printed }
         : {}),
       ...(section.depth ? { depth: section.depth } : {}),
-      ...(section.inPlace ? { inPlace: true as const } : {}),
       ...(section.made ? { made: section.made } : {}),
       ...(section.authors ? { authors: section.authors } : {}),
       ...(section.affiliation ? { affiliation: section.affiliation } : {}),
@@ -628,25 +557,16 @@ export function countWords(project: Project, id: string): { text: number; withNo
   let notes = 0;
   const tree = project.tree();
   const boxes = project.inBoxes(project.pagesOf(id));
-  const visit = (top: string, within: Set<string>, over: Standing) => {
-    const walk = (nodeId: string, over: Standing) => {
-      const node = project.node(nodeId);
-      if (!node || (nodeId === top && isWithoutText(node))) return;
-      const is = nodeId === top ? over : standsIn(over, nodeId, node, boxes);
-      // A clone counts its original's words, and nothing of its own.
-      if (node.include) {
-        if (is !== 'out' && !within.has(node.include) && project.node(node.include))
-          visit(node.include, new Set(within).add(node.include), is);
-        return;
-      }
-      if (isOfText(is)) {
-        withNotes += node.words;
-        notes += node.noteWords;
-      }
-      for (const c of tree.children.get(nodeId) ?? []) walk(c, is);
-    };
-    walk(top, over);
+  const walk = (nodeId: string, over: Standing) => {
+    const node = project.node(nodeId);
+    if (!node || (nodeId === id && isWithoutText(node))) return;
+    const is = nodeId === id ? over : standsIn(over, nodeId, node, boxes);
+    if (isOfText(is)) {
+      withNotes += node.words;
+      notes += node.noteWords;
+    }
+    for (const c of tree.children.get(nodeId) ?? []) walk(c, is);
   };
-  visit(id, new Set([id]), 'text');
+  walk(id, 'text');
   return { text: withNotes - notes, withNotes };
 }

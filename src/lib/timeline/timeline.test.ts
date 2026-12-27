@@ -459,17 +459,6 @@ describe('where elements stand in time', () => {
     p.setTimeline(root, { lanes: [{ kind: place }] });
     p.setWhen(war, null);
     expect(lanes()).toEqual(parted);
-    // A clone of the war in Sparta brings nothing there of what has a lane.
-    const sparta = p.addChild(root, { title: 'Sparta' })!;
-    p.setInclude(p.addChild(sparta, { title: 'Clone' })!, war);
-    p.move([sparta], root, 0);
-    p.setTimeline(root, { lanes: [{ element: sparta }, { element: athens }, { element: war }] });
-    expect(lanes()).toEqual(parted);
-    p.setTimeline(root, { lanes: [{ element: sparta }, { element: athens }] });
-    expect(lanes()).toEqual([
-      ['Sparta', ['The peace']],
-      ['Athens', ['The plague']],
-    ]);
   });
 
   it('forgets a chosen lane whose element is deleted, and the choice when none is left', () => {

@@ -256,10 +256,9 @@ export const thingChanges = {
     });
   },
 
-  /** Whether an element can be joined to others: not the top, nor one with elements under it, nor a clone, which has no text of its own. */
+  /** Whether an element can be joined to others: not the top, nor one with elements under it. */
   canBeJoined(this: Project, id: string): boolean {
-    const node = this.node(id);
-    return id !== PROJECT_ID && !!node && !node.include && !this.tree().children.get(id)?.length;
+    return id !== PROJECT_ID && !!this.node(id) && !this.tree().children.get(id)?.length;
   },
 
   /**

@@ -32,8 +32,6 @@
     const { language } = project.documentOf(id).settings;
     return { html: blocksHtml(blocks, language, own), cut, language };
   });
-  /** The element whose branch stands in this element's place in the document. */
-  const included = $derived(node?.include ? project.node(node.include) : undefined);
   /** Where the element was copied from, if it is a copy of what is still there. */
   const copied = $derived(node?.origin ? project.copyOf(id) : null);
   const kind = $derived(kindLabel(project, node?.kind));
@@ -48,7 +46,7 @@
   );
   const leftOut = $derived(isLeftOut(node));
   const worth = $derived(
-    !!node && (!node.empty || !!included || leftOut || !!copied?.original || !!kind || !!when),
+    !!node && (!node.empty || leftOut || !!copied?.original || !!kind || !!when),
   );
 
   $effect(() => {
@@ -70,7 +68,7 @@
       </div>
       {#if content.cut}<div class="more">{t('project-read-on')}</div>{/if}
     {/if}
-    {#if included || leftOut || copied?.original || kind || when}
+    {#if leftOut || copied?.original || kind || when}
       <div class="facts" class:alone={!content.html}>
         {#if when}<div>{when}</div>{/if}
         {#if kind}
@@ -82,11 +80,6 @@
           {@const said = { name: copied.original.title || t('project-untitled') }}
           <div>
             {copied.changed ? t('copy-copied-from-changed', said) : t('copy-copied-from', said)}
-          </div>
-        {/if}
-        {#if included}
-          <div>
-            {t('project-clone-of', { name: included.title || t('project-untitled') })}
           </div>
         {/if}
         {#if leftOut}<div>{t('project-left-out-of-document')}</div>{/if}

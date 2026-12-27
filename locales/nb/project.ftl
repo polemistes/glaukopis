@@ -138,7 +138,6 @@ project-pick-move = Flytt hit
 project-pick-find = Finn et element etter navn
 project-pick-none = Ingen elementer har det navnet
 project-pick-itself = Et element kan ikke legges i seg selv eller i det som står under det
-project-pick-loop = Elementet ville inneholde seg selv
 project-tidy-branch = Rydd i denne grenen
 project-place-automatically = Plasser automatisk
 project-itself-stays = Selve dokumentet blir stående
@@ -275,18 +274,8 @@ project-bar-export = Eksporter …
 project-bar-print-booklet = Skriv ut som hefte …
 project-print-setting = Bryter om sidene …
 
-## Fewer words, stage 2 (agent "chrome"): the clone, which has nothing of its own but its name.
+## Fewer words, stage 2 (agent "chrome")
 
-project-clone-other = Klon av et annet element …
-# The submenu of a clone, and the mark of a clone in the diagram: the original's name.
-project-clone-of = Klon av «{ $name }»
-project-clone-choose = Velg et annet element …
-project-clone-go = Gå til originalen
-project-clone-none = Ikke lenger en klon
-# The dialog with the tree of the project, choosing the original of a clone.
-project-pick-clone-title = Hvilket element skal klones inn i «{ $name }»?
-project-pick-clone = Klon det
-project-pick-clone-self = Et element kan ikke være en klon av seg selv
 project-add-child = Legg til underelement
 project-add-sibling = Legg til element på samme nivå
 project-delete-promote = Slett og flytt underelementene opp

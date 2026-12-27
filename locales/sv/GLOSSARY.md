@@ -249,8 +249,6 @@ Page Down, piltangenterna. Pluralformer: one, other.
 - **hard space** — hårt mellanslag (där raden inte bryts)
 - **Inline number** — nummer i raden (*Nummer i raden…*): ett nummer som
   327a eller 3:16 i prosan; till 2026-10-24 *referensmärke*
-- **clone** — klon (klonen, kloner); verbet *klona*: *Klon av ”…”*,
-  *Klona ett annat element…*, *Gå till originalet*, *Inte längre en klon*
 - **sub-element** — underelement (underelementet, underelementen); *fold* /
   *unfold* = fälla ihop / fälla ut (*Fäll ut underelementen*); **Add child
   element** — Lägg till underelement; **Add sibling element** — Lägg till

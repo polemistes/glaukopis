@@ -45,7 +45,6 @@ export interface OrgElement {
   given: string | null;
   /** The element that new texts of its boxes go in, by its id; null where that is *Boxes*. */
   newTextsIn: string | null;
-  include: string | null;
   origin: string | null;
   pos: Position | null;
   collapsed: boolean;

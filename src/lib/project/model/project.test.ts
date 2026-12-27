@@ -388,51 +388,6 @@ describe('working across the trees of the project', () => {
     expect(p.nodes.size).toBe(3);
     expect(p.links).toHaveLength(1);
   });
-
-  it('an element cannot come to include itself, nor one over it, nor one that holds it by inclusion', () => {
-    const { p, root } = project();
-    const holder = p.addChild(root, { title: 'The first chapter' })!;
-    const chapter = p.addChild(root, { title: 'Chapter 1' })!;
-    const b = p.addChild(chapter, { title: 'Section' })!;
-    const section = p.addChild(root, { title: 'Section' })!;
-    const c = p.addChild(section, { title: 'Back to the book' })!;
-    expect(p.setInclude(holder, holder)).toBe(false);
-    expect(p.setInclude(holder, root)).toBe(false);
-    expect(p.setInclude(holder, 'nobody')).toBe(false);
-    expect(p.setInclude(holder, chapter)).toBe(true);
-    expect(p.setInclude(b, section)).toBe(true);
-    expect(p.node(b)!.include).toBe(section);
-    // Through the chapter and its section, the book would come to hold itself.
-    expect(p.setInclude(c, root)).toBe(false);
-    expect(p.setInclude(c, chapter)).toBe(false);
-    expect(p.setInclude(c, holder)).toBe(false);
-    expect(p.setInclude(c, section)).toBe(false);
-    expect(p.wouldLoop(c, b)).toBe(true);
-    expect(p.wouldLoop(holder, section)).toBe(false);
-    // What stood for an element that is deleted stands for nothing.
-    p.remove([chapter]);
-    expect(p.node(holder)!.include).toBeNull();
-    expect(p.setInclude(holder, section)).toBe(true);
-    expect(p.setInclude(holder, null)).toBe(true);
-    expect(p.node(holder)!.include).toBeNull();
-  });
-
-  it('a clone takes nothing into a text of its own, and nothing under it', () => {
-    const { p, root } = project();
-    const [chapter, other, clone] = ['Chapter', 'Another', 'Clone'].map((title) =>
-      p.addChild(root, { title })!,
-    );
-    p.setInclude(clone, chapter);
-    p.cite(clone, ['nagy']);
-    p.addFigure(clone, { hash: 'a'.repeat(64), extension: 'png', name: 'Achilles' });
-    expect(p.buildBranch(clone, 'A letter', [], () => {})).toBeNull();
-    // Nor does it begin with the text that the label it is given begins with.
-    p.setKind([clone], p.createKind({ name: 'Character', colour: 'rose', template: 'Who?' })!);
-    expect(p.node(clone)!.empty).toBe(true);
-    expect(p.tree().children.get(clone) ?? []).toEqual([]);
-    // It can still be made a clone of another.
-    expect(p.setInclude(clone, other)).toBe(true);
-  });
 });
 
 describe('what is told of changes', () => {

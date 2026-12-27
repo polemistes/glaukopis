@@ -586,97 +586,10 @@
        "marks": {}
       }
      ],
-     "blocks": [],
-     "element": "id16",
-     "depth": 1
-    },
-    {
-     "level": 2,
-     "heading": [
-      {
-       "kind": "text",
-       "text": "-",
-       "marks": {}
-      }
-     ],
-     "blocks": [],
-     "element": "id7",
-     "depth": 3
-    },
-    {
-     "level": 1,
-     "heading": [
-      {
-       "kind": "text",
-       "text": "-",
-       "marks": {}
-      }
-     ],
-     "blocks": [],
-     "element": "id19",
-     "depth": 1
-    },
-    {
-     "level": 2,
-     "heading": null,
      "blocks": [
       {
        "kind": "figure",
-       "id": "id17#0",
-       "file": "",
-       "extension": "",
-       "name": "",
-       "alt": "",
-       "width": 0
-      },
-      {
-       "kind": "paragraph",
-       "name": "caption",
-       "indent": 0,
-       "content": [
-        {
-         "kind": "text",
-         "text": "Figure ",
-         "marks": {}
-        },
-        {
-         "kind": "field",
-         "says": "count",
-         "id": "id17#1"
-        }
-       ]
-      }
-     ],
-     "element": "id17",
-     "inPlace": true,
-     "depth": 2
-    },
-    {
-     "level": 2,
-     "heading": [
-      {
-       "kind": "text",
-       "text": "-",
-       "marks": {}
-      }
-     ],
-     "blocks": [],
-     "element": "id18",
-     "depth": 3
-    },
-    {
-     "level": 1,
-     "heading": [
-      {
-       "kind": "text",
-       "text": "-",
-       "marks": {}
-      }
-     ],
-     "blocks": [
-      {
-       "kind": "figure",
-       "id": "id20#0",
+       "id": "id18#0",
        "file": "",
        "extension": "",
        "name": "",
@@ -696,7 +609,7 @@
         {
          "kind": "field",
          "says": "count",
-         "id": "id20#1"
+         "id": "id18#1"
         }
        ]
       },
@@ -713,12 +626,12 @@
         {
          "kind": "field",
          "says": "count",
-         "id": "id20#2"
+         "id": "id18#2"
         }
        ]
       }
      ],
-     "element": "id20",
+     "element": "id18",
      "depth": 1
     },
     {
@@ -731,7 +644,7 @@
       }
      ],
      "blocks": [],
-     "element": "id21",
+     "element": "id19",
      "depth": 1
     },
     {
@@ -744,7 +657,7 @@
       }
      ],
      "blocks": [],
-     "element": "id22",
+     "element": "id20",
      "depth": 2
     },
     {
@@ -757,7 +670,7 @@
       }
      ],
      "blocks": [],
-     "element": "id27",
+     "element": "id25",
      "depth": 1
     }
    ],
@@ -774,7 +687,7 @@
      "blocks": [
       {
        "kind": "figure",
-       "id": "id24#0",
+       "id": "id22#0",
        "file": "",
        "extension": "",
        "name": "",
@@ -794,12 +707,12 @@
         {
          "kind": "field",
          "says": "count",
-         "id": "id24#1"
+         "id": "id22#1"
         }
        ]
       }
      ],
-     "element": "id24",
+     "element": "id22",
      "depth": 1
     },
     {
@@ -812,7 +725,7 @@
       }
      ],
      "blocks": [],
-     "element": "id26",
+     "element": "id24",
      "depth": 1
     }
    ],
@@ -838,7 +751,7 @@
     {
      "sections": [
       6,
-      15
+      10
      ]
     }
    ],
@@ -876,7 +789,7 @@
     "styles/heading-appendix/sign": "Appendix A",
     "pages/text/boxes/header": {
      "carries": {
-      "element": "id26"
+      "element": "id24"
      },
      "same": true,
      "top": -30
@@ -886,21 +799,21 @@
       "text": null,
       "one": {
        "carries": {
-        "element": "id20"
+        "element": "id18"
        },
        "heading": true,
        "height": 200
       },
       "two": {
        "carries": {
-        "element": "id21"
+        "element": "id19"
        },
        "top": 220,
        "height": 100
       },
       "three": {
        "carries": {
-        "element": "id24"
+        "element": "id22"
        },
        "top": 340,
        "height": 200
@@ -1658,92 +1571,6 @@
      "heading": [
       {
        "kind": "text",
-       "text": "Tides again",
-       "marks": {}
-      }
-     ],
-     "blocks": [],
-     "element": "id16",
-     "depth": 1
-    },
-    {
-     "level": 2,
-     "heading": [
-      {
-       "kind": "text",
-       "text": "High water",
-       "marks": {}
-      }
-     ],
-     "blocks": [],
-     "element": "id7",
-     "depth": 3
-    },
-    {
-     "level": 1,
-     "heading": [
-      {
-       "kind": "text",
-       "text": "A clone",
-       "marks": {}
-      }
-     ],
-     "blocks": [],
-     "element": "id19",
-     "depth": 1
-    },
-    {
-     "level": 2,
-     "heading": null,
-     "blocks": [
-      {
-       "kind": "figure",
-       "id": "image-of-a-clone",
-       "file": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-       "extension": "png",
-       "name": "",
-       "alt": "",
-       "width": 50
-      },
-      {
-       "kind": "paragraph",
-       "name": "caption",
-       "indent": 0,
-       "content": [
-        {
-         "kind": "text",
-         "text": "Figure ",
-         "marks": {}
-        },
-        {
-         "kind": "field",
-         "says": "count"
-        }
-       ]
-      }
-     ],
-     "element": "id17",
-     "inPlace": true,
-     "depth": 2
-    },
-    {
-     "level": 2,
-     "heading": [
-      {
-       "kind": "text",
-       "text": "Deeper",
-       "marks": {}
-      }
-     ],
-     "blocks": [],
-     "element": "id18",
-     "depth": 3
-    },
-    {
-     "level": 1,
-     "heading": [
-      {
-       "kind": "text",
        "text": "In a box",
        "marks": {}
       }
@@ -1806,7 +1633,7 @@
        ]
       }
      ],
-     "element": "id20",
+     "element": "id18",
      "depth": 1
     },
     {
@@ -1832,7 +1659,7 @@
        ]
       }
      ],
-     "element": "id21",
+     "element": "id19",
      "depth": 1
     },
     {
@@ -1845,7 +1672,7 @@
       }
      ],
      "blocks": [],
-     "element": "id22",
+     "element": "id20",
      "depth": 2
     },
     {
@@ -2729,54 +2556,6 @@
        "content": [
         {
          "kind": "crossref",
-         "target": "id21",
-         "form": "full"
-        }
-       ]
-      },
-      {
-       "kind": "paragraph",
-       "name": "text",
-       "indent": 0,
-       "content": [
-        {
-         "kind": "crossref",
-         "target": "id21",
-         "form": "number"
-        }
-       ]
-      },
-      {
-       "kind": "paragraph",
-       "name": "text",
-       "indent": 0,
-       "content": [
-        {
-         "kind": "crossref",
-         "target": "id21",
-         "form": "name"
-        }
-       ]
-      },
-      {
-       "kind": "paragraph",
-       "name": "text",
-       "indent": 0,
-       "content": [
-        {
-         "kind": "crossref",
-         "target": "id21",
-         "form": "page"
-        }
-       ]
-      },
-      {
-       "kind": "paragraph",
-       "name": "text",
-       "indent": 0,
-       "content": [
-        {
-         "kind": "crossref",
          "target": "id22",
          "form": "full"
         }
@@ -2825,7 +2604,7 @@
        "content": [
         {
          "kind": "crossref",
-         "target": "id24",
+         "target": "id23",
          "form": "full"
         }
        ]
@@ -2837,7 +2616,7 @@
        "content": [
         {
          "kind": "crossref",
-         "target": "id24",
+         "target": "id23",
          "form": "number"
         }
        ]
@@ -2849,7 +2628,7 @@
        "content": [
         {
          "kind": "crossref",
-         "target": "id24",
+         "target": "id23",
          "form": "name"
         }
        ]
@@ -2861,7 +2640,7 @@
        "content": [
         {
          "kind": "crossref",
-         "target": "id24",
+         "target": "id23",
          "form": "page"
         }
        ]
@@ -2873,7 +2652,7 @@
        "content": [
         {
          "kind": "crossref",
-         "target": "id25",
+         "target": "id24",
          "form": "full"
         }
        ]
@@ -2885,7 +2664,7 @@
        "content": [
         {
          "kind": "crossref",
-         "target": "id25",
+         "target": "id24",
          "form": "number"
         }
        ]
@@ -2897,7 +2676,7 @@
        "content": [
         {
          "kind": "crossref",
-         "target": "id25",
+         "target": "id24",
          "form": "name"
         }
        ]
@@ -2909,55 +2688,7 @@
        "content": [
         {
          "kind": "crossref",
-         "target": "id25",
-         "form": "page"
-        }
-       ]
-      },
-      {
-       "kind": "paragraph",
-       "name": "text",
-       "indent": 0,
-       "content": [
-        {
-         "kind": "crossref",
-         "target": "id26",
-         "form": "full"
-        }
-       ]
-      },
-      {
-       "kind": "paragraph",
-       "name": "text",
-       "indent": 0,
-       "content": [
-        {
-         "kind": "crossref",
-         "target": "id26",
-         "form": "number"
-        }
-       ]
-      },
-      {
-       "kind": "paragraph",
-       "name": "text",
-       "indent": 0,
-       "content": [
-        {
-         "kind": "crossref",
-         "target": "id26",
-         "form": "name"
-        }
-       ]
-      },
-      {
-       "kind": "paragraph",
-       "name": "text",
-       "indent": 0,
-       "content": [
-        {
-         "kind": "crossref",
-         "target": "id26",
+         "target": "id24",
          "form": "page"
         }
        ]
@@ -4643,7 +4374,7 @@
        ]
       }
      ],
-     "element": "id27",
+     "element": "id25",
      "depth": 1
     }
    ],
@@ -4684,7 +4415,7 @@
        ]
       }
      ],
-     "element": "id24",
+     "element": "id22",
      "depth": 1
     },
     {
@@ -4714,7 +4445,7 @@
        ]
       }
      ],
-     "element": "id26",
+     "element": "id24",
      "depth": 1
     }
    ],
@@ -4740,7 +4471,7 @@
     {
      "sections": [
       6,
-      15
+      10
      ]
     }
    ],
@@ -4779,7 +4510,7 @@
     "styles/heading-appendix/sign": "Appendix A",
     "pages/text/boxes/header": {
      "carries": {
-      "element": "id26"
+      "element": "id24"
      },
      "same": true,
      "top": -30
@@ -4789,21 +4520,21 @@
       "text": null,
       "one": {
        "carries": {
-        "element": "id20"
+        "element": "id18"
        },
        "heading": true,
        "height": 200
       },
       "two": {
        "carries": {
-        "element": "id21"
+        "element": "id19"
        },
        "top": 220,
        "height": 100
       },
       "three": {
        "carries": {
-        "element": "id24"
+        "element": "id22"
        },
        "top": 340,
        "height": 200
@@ -4825,5 +4556,5 @@
    }
   ]
  },
- "last": "id27"
+ "last": "id25"
 }

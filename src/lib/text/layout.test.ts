@@ -59,7 +59,6 @@ function factsOf(
           excluded: false,
           boxes: false,
           empty: false,
-          include: null,
           words: 10,
           notes: 0,
           ...over[id],
@@ -108,24 +107,17 @@ describe('the rows of the text', () => {
     expect(rows.every((r) => !r.away)).toBe(true);
   });
 
-  it('an empty element with nothing under it has nothing to fold, unless it takes in a branch', () => {
+  it('an empty element with nothing under it has nothing to fold', () => {
     const rows = textRows(
       tree,
-      factsOf({ three: { empty: true, words: 0 }, 'two-a': { empty: true, include: 'one' } }),
-      (id) => id === 'three' || id === 'two-a' || id === 'two',
+      factsOf({ three: { empty: true, words: 0 } }),
+      (id) => id === 'three' || id === 'two',
     );
     const three = rows.find((r) => r.id === 'three')!;
     expect(three.foldable).toBe(false);
     expect(three.hidden).toBe(null);
     const two = rows.find((r) => r.id === 'two')!;
     expect(two.hidden).toEqual({ ids: ['two-a'] });
-    const alone = textRows(
-      tree,
-      factsOf({ 'two-a': { empty: true, include: 'one' } }),
-      (id) => id === 'two-a',
-    ).find((r) => r.id === 'two-a')!;
-    expect(alone.foldable).toBe(true);
-    expect(alone.hidden).toEqual({ ids: [] });
   });
 });
 

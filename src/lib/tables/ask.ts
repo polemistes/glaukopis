@@ -103,11 +103,11 @@ function review(path: string, sheets: Sheet[]) {
   );
 }
 
-/** A table at the end of the text of an element, where no text is being written. A clone has no text to put it in. */
+/** A table at the end of the text of an element, where no text is being written. */
 export function addTable(project: Project, element: string, given: TableOf): boolean {
   const body = project.fragment(element, 'body');
   const node = tableNode(bodySchema, given);
-  if (!body || !node || project.node(element)?.include) return false;
+  if (!body || !node) return false;
   const said = given.caption?.trim();
   const caption = said
     ? paragraph(

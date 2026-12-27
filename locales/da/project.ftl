@@ -139,7 +139,6 @@ project-pick-find = Find et element ved navn
 project-pick-none = Intet element har det navn
 # Why an element cannot be chosen, when it is hovered.
 project-pick-itself = Et element kan ikke flyttes ind i sig selv eller i det, der er under det
-project-pick-loop = Dokumentet ville indeholde sig selv
 project-tidy-branch = Ryd op i denne gren
 project-place-automatically = Placer automatisk
 project-itself-stays = Selve projektet bliver
@@ -305,18 +304,8 @@ project-bar-export = Eksporter…
 # Told at once when a document is printed with the typesetting pane closed, while the pages are set.
 project-print-setting = Ombryder siderne…
 
-## Fewer words, stage 2 (agent "chrome"): the clone, which has nothing of its own but its name.
+## Fewer words, stage 2 (agent "chrome")
 
-project-clone-other = Klon af et andet element…
-# The submenu of a clone, and the mark of a clone in the diagram: the original's name.
-project-clone-of = Klon af »{ $name }«
-project-clone-choose = Vælg et andet element…
-project-clone-go = Gå til originalen
-project-clone-none = Ikke længere en klon
-# The dialog with the tree of the project, choosing the original of a clone.
-project-pick-clone-title = Hvilket element skal klones ind i »{ $name }«?
-project-pick-clone = Klon det
-project-pick-clone-self = Et element kan ikke være en klon af sig selv
 project-add-child = Tilføj underelement
 project-add-sibling = Tilføj element på samme niveau
 project-delete-promote = Slet og flyt underelementerne op

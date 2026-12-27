@@ -313,10 +313,7 @@ export class OpenProjects {
       const folded = (opened.info.view as { folded?: unknown } | undefined)?.folded;
       open.folding = new Folding(
         Array.isArray(folded) ? folded.filter((f): f is string => typeof f === 'string') : [],
-        (e) => {
-          const node = p.nodes.get(e);
-          return !!node && (!node.empty || !!node.include);
-        },
+        (e) => p.nodes.get(e)?.empty === false,
       );
       open.cameras = memory.cameras;
       open.tops = memory.tops;

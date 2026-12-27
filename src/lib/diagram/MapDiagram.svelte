@@ -272,8 +272,6 @@
     if (!panZoom.pointerInside(drag.x, drag.y)) return null;
     const world = toWorld(drag.x, drag.y);
     const target = hit(world, p.kind === 'elements' ? lifted : new Set());
-    // No promise of what the project would refuse: a clone has nothing but its name, and takes nothing.
-    if (target && project.node(target)?.include) return null;
     if (target && p.kind === 'elements' && underItself(p.data as ElementsPayload, target))
       return null;
     return target;
@@ -513,8 +511,6 @@
   function open(id: string, begin: 'title' | 'body' = 'body') {
     const p = lay.placed.get(id);
     if (!p) return;
-    // A clone has no text of its own to write: its name is what can be changed.
-    if (project.node(id)?.include) return rename(id);
     hovered = null;
     clearTimeout(hoverTimer);
     if (renaming) finishRename(renaming, 'blur');
@@ -591,7 +587,7 @@
 
     if (payload.kind === 'references') {
       const target = hit(world);
-      if (!target || project.node(target)?.include) return;
+      if (!target) return;
       // A reference dropped on an element is cited at the end of its text.
       const refs = payload.data as string[];
       project.checkpoint();
@@ -605,7 +601,7 @@
     const hashes = imagesDragged(payload);
     if (hashes.length) {
       const target = hit(world);
-      if (!target || project.node(target)?.include) return;
+      if (!target) return;
       // A picture dropped on an element is a figure at the end of its text,
       // of the file a figure shows: itself, or a copy made of it.
       void (async () => {

@@ -69,7 +69,6 @@ project-understood = Understood
 ## Files dropped on the document
 
 project-drop-picture = Drop an image on the element it belongs to
-project-drop-document = Drop a document on the element it belongs to
 project-cited-in = { $count ->
     [one] The reference is cited in “{ $name }”
    *[other] { $count } references are cited in “{ $name }”
@@ -161,7 +160,6 @@ project-pick-find = Find an element by name
 project-pick-none = No element has that name
 # Why an element cannot be chosen, when it is hovered.
 project-pick-itself = An element cannot go into itself, or into what is under it
-project-pick-loop = The element would hold itself
 project-tidy-branch = Tidy this branch
 project-place-automatically = Place automatically
 project-itself-stays = The document itself stays
@@ -327,18 +325,8 @@ project-bar-print-booklet = Print as a booklet…
 # Told at once when a document is printed with the typesetting pane closed, while the pages are set.
 project-print-setting = Setting the pages…
 
-## Fewer words, stage 2 (agent "chrome"): the clone, which has nothing of its own but its name.
+## Fewer words, stage 2 (agent "chrome")
 
-project-clone-other = Clone other element…
-# The submenu of a clone, and the mark of a clone in the diagram: the original's name.
-project-clone-of = Clone of “{ $name }”
-project-clone-choose = Choose another element…
-project-clone-go = Go to the original
-project-clone-none = No longer a clone
-# The dialog with the tree of the document, choosing the original of a clone.
-project-pick-clone-title = Clone which element into “{ $name }”?
-project-pick-clone = Clone it
-project-pick-clone-self = An element cannot be a clone of itself
 project-add-child = Add child element
 project-add-sibling = Add sibling element
 project-delete-promote = Delete and promote sub-elements

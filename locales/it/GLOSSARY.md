@@ -246,7 +246,6 @@ Il senso di ciascuna parola è in `locales/GLOSSARY.md`.
 | paragraph kind, words kind | tipo di paragrafo, tipo di parole | «Tipi di paragrafo», «Tipi di parole» |
 | enter (an element) | entrare in | l'elemento diventa quello in vista: «Entra», «Entra accanto»; al posto di «Apri come mappa» |
 | open beside | aprire accanto | «Apri accanto» |
-| clone | clone, clonare | un elemento che sta altrove con un nome suo e il testo e i figli dell'originale: «Clona un altro elemento…», «Clone di «…»», «Non più un clone» |
 | sub-elements | sottoelementi | gli elementi sotto un elemento: «Elimina con i sottoelementi», «Elimina e alza di livello i sottoelementi» |
 | child element, sibling element | sottoelemento, elemento allo stesso livello | «Aggiungi un sottoelemento», «Aggiungi un elemento allo stesso livello»; non «figlio», «fratello», da informatici |
 | fold, unfold | ripiegare, dispiegare | «Ripiega questo elemento», «Dispiega tutti i sottoelementi» |

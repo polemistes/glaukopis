@@ -16,12 +16,11 @@ import type { RefRecord } from '../types';
 export const referenceChanges = {
   /**
    * Cites works at the end of the text of an element: for a reference that
-   * is dropped on an element, where there is no cursor to say where. A clone
-   * has no text of its own that it could be cited in.
+   * is dropped on an element, where there is no cursor to say where.
    */
   cite(this: Project, id: string, refs: string[]) {
     const body = this.fragment(id, 'body');
-    if (!body || !refs.length || this.node(id)?.include) return;
+    if (!body || !refs.length) return;
     this.transact(() => {
       let last = body.length ? body.get(body.length - 1) : null;
       if (!(last instanceof Y.XmlElement) || last.nodeName !== 'paragraph') {
@@ -72,8 +71,7 @@ export const referenceChanges = {
 
   /**
    * A figure at the end of the text of an element: for a picture that is
-   * dropped on an element, where there is no cursor to say where. Not of a
-   * clone, which has none of its own.
+   * dropped on an element, where there is no cursor to say where.
    */
   addFigure(
     this: Project,
@@ -83,7 +81,7 @@ export const referenceChanges = {
     caption: ParagraphBlock | null = null,
   ) {
     const body = this.fragment(id, 'body');
-    if (!body || this.node(id)?.include) return;
+    if (!body) return;
     this.transact(() => {
       // An empty paragraph at the end gives way.
       const last = body.length ? body.get(body.length - 1) : null;

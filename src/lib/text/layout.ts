@@ -14,7 +14,7 @@ import { isOfText, standsIn, type Standing } from '$lib/project/model/standing';
 import type { Tree } from '$lib/project/model/tree';
 
 /** What a row needs to know of its element. */
-export type RowFacts = Pick<NodeRecord, 'excluded' | 'boxes' | 'empty' | 'include' | 'words'>;
+export type RowFacts = Pick<NodeRecord, 'excluded' | 'boxes' | 'empty' | 'words'>;
 
 export interface Row {
   id: string;
@@ -53,7 +53,7 @@ export function textRows(
     const numbered = inText && isOfText(is);
     const under = tree.children.get(id) ?? [];
     // The element in view has no name to show of it folded: it is never folded here.
-    const foldable = level > 0 && (under.length > 0 || !node.empty || !!node.include);
+    const foldable = level > 0 && (under.length > 0 || !node.empty);
     const hides = !away && foldable && folded(id);
     const row: Row = {
       id,
@@ -186,7 +186,7 @@ export interface DropChoice {
  * it at each depth out, as far out as beside the element below. Where
  * that is beside the element below, it is said to be before it. `refuses`
  * says of an element that what is dragged cannot go under it: it would go
- * into itself there, or the element is a clone.
+ * into itself there.
  */
 export function dropChoices(
   tree: Tree,

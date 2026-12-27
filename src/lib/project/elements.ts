@@ -67,7 +67,7 @@ import { isLeftOut } from './model/standing';
 import { PROJECT, STATUSES, type NodeRecord } from './model/types';
 import { subtree, topmost, type Tree } from './model/tree';
 import { elementFrom, saysWhence } from './from.svelte';
-import { carriedWithin, cloneRefuses, pickElement } from './picker.svelte';
+import { carriedWithin, pickElement } from './picker.svelte';
 import { sideApis } from '$lib/opened/side-api.svelte';
 import { sides } from '$lib/sides/sides.svelte';
 import { pictureItems } from '$lib/pictures/items';
@@ -161,8 +161,7 @@ export function indent(project: Project, tree: Tree, id: string): boolean {
   if (!parent) return false;
   const siblings = tree.children.get(parent) ?? [];
   const i = siblings.indexOf(id);
-  // Nothing goes under a clone.
-  if (i <= 0 || project.node(siblings[i - 1])?.include) return false;
+  if (i <= 0) return false;
   project.checkpoint();
   project.move([id], siblings[i - 1], undefined, { pos: null });
   project.checkpoint();
@@ -479,8 +478,7 @@ export function labelItems(project: Project, ids: string[]): MenuItem[] {
 
 /**
  * *New texts here* for the menu of an element: what the writer writes in a new box of what is typeset over it goes in it,
- * and in *Boxes* again where that is turned off. It is checked at *Boxes* where nothing else is said, and grey at an
- * element that stands for another, which has nothing of its own.
+ * and in *Boxes* again where that is turned off. It is checked at *Boxes* where nothing else is said.
  */
 function newTextsHere(project: Project, one: NodeRecord): MenuItem {
   const of = one.id === PROJECT ? PROJECT : typesetOver(project, one.id);
@@ -490,7 +488,6 @@ function newTextsHere(project: Project, one: NodeRecord): MenuItem {
     label: t('project-new-texts-here'),
     icon: SquarePen,
     checked: here || undefined,
-    disabled: !!one.include,
     action: () => {
       project.checkpoint();
       project.setNewTextsIn(of, here || one.boxes ? null : one.id);
@@ -520,11 +517,10 @@ export function elementMenu(
   const movable = topmost(tree, ids).filter((id) => id !== PROJECT);
   const nodes = ids.map((id) => project.node(id)!).filter(Boolean);
   // The trees of the project, under its own element: those the elements
-  // can go to, which is every one but the one they stand in and the clones,
-  // which can have nothing under them.
+  // can go to, which is every one but the one they stand in.
   const holding = project.pathTo(first.id)[1];
   const trees = (tree.children.get(PROJECT) ?? []).filter(
-    (id) => id !== holding && !ids.includes(id) && !project.node(id)?.include,
+    (id) => id !== holding && !ids.includes(id),
   );
   const nameOf = (id: string) =>
     id === PROJECT ? project.name : project.node(id)?.title || t('project-untitled');
@@ -557,14 +553,14 @@ export function elementMenu(
     }
   };
 
-  // Any element of the project, chosen in its tree: not one carried, nor one under it, nor a clone.
+  // Any element of the project, chosen in its tree: not one carried, nor one under it.
   const chooseWhere = async (copy: boolean) => {
     const carried = carriedWithin(project.tree(), movable);
     const words = { count: movable.length, name: nameOf(movable[0]) };
     const target = await pickElement(project, {
       title: copy ? t('project-pick-copy-title', words) : t('project-pick-move-title', words),
       action: copy ? t('project-pick-copy') : t('project-pick-move'),
-      refuse: (id) => (carried.has(id) ? t('project-pick-itself') : cloneRefuses(project, id)),
+      refuse: (id) => (carried.has(id) ? t('project-pick-itself') : null),
       at: inView,
     });
     if (target) sendHere(target, copy);
@@ -608,33 +604,6 @@ export function elementMenu(
     })),
   ];
 
-  // The original of a clone, entered as the view enters an element; where the view does not say, in the side that shows the project.
-  const goToOriginal = (id: string) => {
-    if (actions.enter) return actions.enter(id);
-    const spec = [sides.active, ...sides.sides].find(
-      (s) => s && sideApis.get(s.key)?.open.project === project,
-    );
-    if (spec) sideApis.get(spec.key)?.goTo(id);
-  };
-
-  // Any element of the project, chosen in its tree, but itself and what would loop; of a clone, its original.
-  const chooseIncluded = async (id: string) => {
-    const target = await pickElement(project, {
-      title: t('project-pick-clone-title', { name: nameOf(id) }),
-      action: t('project-pick-clone'),
-      refuse: (e) => {
-        const original = project.originalOf(e);
-        return e === id || original === id
-          ? t('project-pick-clone-self')
-          : !original || project.wouldLoop(id, original)
-            ? t('project-pick-loop')
-            : null;
-      },
-      at: project.node(id)?.include ?? inView,
-    });
-    if (target) asOneStep(project, () => project.setInclude(id, target));
-  };
-
   const items: MenuItem[] = [];
   /** The key that does the same where the menu is opened, where there is one. */
   const key = (id: Parameters<typeof keysFor>[0]) =>
@@ -642,9 +611,6 @@ export function elementMenu(
     (where === 'paragraph' && (id === 'tree-new' || id === 'tree-new-under'))
       ? undefined
       : keysFor(id);
-
-  // A clone has nothing of its own but its name.
-  const clone = !!one?.include;
 
   if (one) {
     const add = (how: 'after' | 'under') => {
@@ -661,7 +627,6 @@ export function elementMenu(
         label: t('project-add-child'),
         icon: CornerDownRight,
         shortcut: key('tree-new-under'),
-        disabled: clone,
         action: () => add('under'),
       },
       // The project itself has no siblings: one item adds under it.
@@ -682,7 +647,6 @@ export function elementMenu(
         label: t('project-write-text'),
         icon: Pencil,
         shortcut: key('tree-open'),
-        disabled: clone,
         action: () => actions.edit!(one.id),
       });
     if (actions.rename)
@@ -713,7 +677,6 @@ export function elementMenu(
       {
         label: t('project-document-into'),
         icon: FileInput,
-        disabled: clone,
         action: () => void documentInto(project, one.id),
       },
     );
@@ -856,35 +819,6 @@ export function elementMenu(
           project.transact(() => texts.forEach((n) => project.setExcluded(n.id, !allOut))),
         ),
     });
-    if (one?.include) {
-      const original = one.include;
-      items.push({
-        kind: 'submenu',
-        label: t('project-clone-of', { name: nameOf(original) }),
-        icon: FileInput,
-        items: [
-          {
-            label: t('project-clone-choose'),
-            icon: ListTree,
-            action: () => void chooseIncluded(one.id),
-          },
-          { label: t('project-clone-go'), action: () => goToOriginal(original) },
-          { kind: 'separator' },
-          {
-            label: t('project-clone-none'),
-            action: () => asOneStep(project, () => project.setInclude(one.id, null)),
-          },
-        ],
-      });
-    } else if (one) {
-      // Only an element without text or sub-elements can become a clone.
-      items.push({
-        label: t('project-clone-other'),
-        icon: FileInput,
-        disabled: !one.empty || hasChildren,
-        action: () => void chooseIncluded(one.id),
-      });
-    }
     items.push({ kind: 'separator' });
   }
 
@@ -910,7 +844,7 @@ export function elementMenu(
         label: t('project-paste-under'),
         icon: ClipboardPaste,
         shortcut: keyed ? keysFor('diagram-paste') : undefined,
-        disabled: clone || !canPaste(project),
+        disabled: !canPaste(project),
         action: () => actions.paste?.(one.id),
       });
   }
@@ -951,7 +885,7 @@ export function elementMenu(
     items.push({ kind: 'separator' });
     // The element alone goes, where anything is under its name: the text stands on at the end of
     // what is before it, the sub-elements stand at its level.
-    const hasText = !!one && !one.include && !one.empty;
+    const hasText = !!one && !one.empty;
     if (one && (hasText || hasChildren)) {
       items.push({
         label: t(
@@ -962,7 +896,6 @@ export function elementMenu(
               : 'project-delete-keep-text',
         ),
         icon: Scissors,
-        disabled: hasText && !project.textGoesTo(one.id),
         action: () => removeElements(project, ids, true),
       });
     }

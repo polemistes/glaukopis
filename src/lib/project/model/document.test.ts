@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import type { ExportSection } from '$lib/api/documents';
 import { buildDocument, countWords, documentMark, leanDocument } from './document';
 import { Project } from './project.svelte';
-import { blocksText, fillBody, inlineText } from './text';
+import { fillBody, inlineText } from './text';
 import { PROJECT } from './types';
 
 function project(): Project {
@@ -79,101 +78,6 @@ describe('an element as a document', () => {
       [1, 2],
       [2, 3],
     ]);
-  });
-
-  it('a clone prints its own name, then its original under it, and nothing of its own', () => {
-    const p = project();
-    const book = p.addChild(PROJECT, { title: 'The book' })!;
-    const chapter = p.addChild(PROJECT, { title: 'Chapter one', body: 'It begins.' })!;
-    p.addChild(chapter, { title: 'First section', body: 'Text.' });
-    const clone = p.addChild(book, { title: 'Wrath' })!;
-    expect(p.setInclude(clone, chapter)).toBe(true);
-    // Text and a sub-element an older project gave the clone are not printed.
-    p.transact(() => fillBody(p.fragment(clone, 'body')!, 'Its own words.'));
-    p.yNodes.get(clone)!.delete('include');
-    p.addChild(clone, { title: 'Its own child' });
-    p.yNodes.get(clone)!.set('include', chapter);
-
-    expect(outline(p, book)).toEqual(['1 Wrath', '2 — +text', '2 First section +text']);
-    // Its original is no element beside what stands under it, and is said to stand in its place.
-    const stands = leanDocument(p, book).sections.map((s) => [s.depth, s.inPlace ?? false]);
-    expect(stands).toEqual([
-      [1, false],
-      [2, true],
-      [3, false],
-    ]);
-    // The original prints at its own place as well, where it is within the document.
-    expect(outline(p, PROJECT)).toEqual([
-      '1 The book',
-      '2 Wrath',
-      '3 — +text',
-      '3 First section +text',
-      '1 Chapter one +text',
-      '2 First section +text',
-    ]);
-    // The words are the original's, counted where the clone stands.
-    expect(countWords(p, book)).toEqual(countWords(p, chapter));
-  });
-
-  it('a clone that is an other part, or is typeset by itself, prints its original as well', () => {
-    const p = project();
-    const book = p.addChild(PROJECT, { title: 'The book' })!;
-    const chapter = p.addChild(PROJECT, { title: 'Chapter one', body: 'It begins.' })!;
-    p.addChild(chapter, { title: 'First section', body: 'Text.' });
-    const abstract = p.addChild(chapter, { title: 'In short', body: 'Wrath.' })!;
-    p.setAs([abstract], 'abstract');
-    const clone = p.addChild(book, { title: 'Wrath' })!;
-    p.setInclude(clone, chapter);
-    const said = (all: ExportSection[]) =>
-      all.map(({ level, heading, element, inPlace }) => [
-        level,
-        heading ? inlineText(heading) : inPlace ? 'in its place' : null,
-        blocksText(p.blocksOf(element!)),
-      ]);
-
-    // By itself it is as its original is by itself, under its own name.
-    const [alone, own] = [buildDocument(p, clone), buildDocument(p, chapter)];
-    expect(inlineText(alone.title)).toBe('Wrath');
-    expect(said(alone.sections)).toEqual([
-      [0, null, 'It begins.'],
-      [1, 'First section', 'Text.'],
-    ]);
-    const { title: _a, ...rest } = alone;
-    const { title: _b, ...as } = own;
-    expect(rest).toEqual(as);
-
-    p.setAs([clone], 'appendix');
-    const [part] = buildDocument(p, book).parts;
-    expect([part.element, inlineText(part.title)]).toEqual([clone, 'Wrath']);
-    expect(said(part.sections)).toEqual([
-      [1, 'in its place', 'It begins.'],
-      [1, 'First section', 'Text.'],
-      [1, 'In short', 'Wrath.'],
-    ]);
-    expect(countWords(p, book)).toEqual(countWords(p, chapter));
-  });
-
-  it('an element with text or sub-elements cannot become a clone; a clone of a clone is one of the original', () => {
-    const p = project();
-    const chapter = p.addChild(PROJECT, { title: 'Chapter one', body: 'It begins.' })!;
-    const written = p.addChild(PROJECT, { title: 'Written', body: 'Words.' })!;
-    const parent = p.addChild(PROJECT, { title: 'Parent' })!;
-    p.addChild(parent, { title: 'Child' });
-    expect(p.setInclude(written, chapter)).toBe(false);
-    expect(p.setInclude(parent, chapter)).toBe(false);
-    const first = p.addChild(PROJECT, { title: 'First' })!;
-    const second = p.addChild(PROJECT, { title: 'Second' })!;
-    expect(p.setInclude(first, chapter)).toBe(true);
-    expect(p.setInclude(second, first)).toBe(true);
-    expect(p.node(second)!.include).toBe(chapter);
-    // Nothing goes under a clone: not a new element, nor one moved, copied or pasted.
-    expect(p.addChild(first, { title: 'Under' })).toBeNull();
-    expect(p.move([written], first)).toEqual([]);
-    expect(p.copy([written], first)).toEqual([]);
-    expect(p.tree().children.get(first) ?? []).toEqual([]);
-    // Its name is its own.
-    p.setTitle(first, 'Another name');
-    expect(p.node(first)!.title).toBe('Another name');
   });
 
   it('the title and the particulars of the document', () => {
@@ -309,45 +213,6 @@ describe('an element as a document', () => {
     // The project prints with its own.
     expect(inlineText(buildDocument(p, PROJECT).title)).toBe('The wrath of Achilles');
     expect(buildDocument(p, PROJECT).subtitle).toBe('A reading');
-  });
-
-  it('the original of a clone stands in the clone’s place, and at its own', () => {
-    const p = project();
-    const book = p.addChild(PROJECT, { title: 'The book' })!;
-    const chapter = p.addChild(PROJECT, { title: 'Chapter one' })!;
-    p.addChild(chapter, { title: 'First section', body: 'Text.' });
-    const second = p.addChild(chapter, { title: 'Second section' })!;
-    p.addChild(second, { title: 'Below' });
-
-    p.addChild(book, { title: 'Preface', body: 'Before.' });
-    const holder = p.addChild(book, { title: 'The first chapter' })!;
-    expect(p.setInclude(holder, chapter)).toBe(true);
-    p.addChild(book, { title: 'Afterword' });
-
-    expect(outline(p, book)).toEqual([
-      '1 Preface +text',
-      '1 The first chapter',
-      '2 First section +text',
-      '2 Second section',
-      '3 Below',
-      '1 Afterword',
-    ]);
-    // The chapter alone is a document too.
-    expect(outline(p, chapter)).toEqual(['1 First section +text', '1 Second section', '2 Below']);
-    // The whole project holds both, the chapter twice.
-    expect(outline(p, PROJECT)).toEqual([
-      '1 The book',
-      '2 Preface +text',
-      '2 The first chapter',
-      '3 First section +text',
-      '3 Second section',
-      '4 Below',
-      '2 Afterword',
-      '1 Chapter one',
-      '2 First section +text',
-      '2 Second section',
-      '3 Below',
-    ]);
   });
 
   it('carries the references that are cited, and counts words', () => {
@@ -517,33 +382,6 @@ describe('the kinds of elements that make a document', () => {
     expect(documentMark(leanDocument(p, book))).not.toBe(before);
   });
 
-  it('what Glaukopis makes under a branch that stands for an element is about it as it stands there', () => {
-    const p = project();
-    const book = p.addChild(PROJECT, { title: 'Book' })!;
-    const article = p.addChild(PROJECT, { title: 'Article', body: 'It begins.' })!;
-    p.addChild(article, { title: 'Argument', body: 'At length.' });
-    const works = p.addChild(article, { title: 'Works' })!;
-    p.setAs([works], 'bibliography');
-    p.addChild(book, { title: 'Before', body: 'First.' });
-    const holder = p.addChild(book, { title: 'The article as a chapter' })!;
-    expect(p.setInclude(holder, article)).toBe(true);
-    p.addChild(book, { title: 'After', body: 'Last.' });
-    expect(kinded(p, book)).toEqual([
-      '1 Before',
-      '1 The article as a chapter',
-      '2 —',
-      '2 Argument',
-      '2 Works [bibliography]',
-      '1 After',
-    ]);
-    const d = buildDocument(p, book);
-    // From the section of the clone, which prints the name, to the end of the original's branch.
-    expect(d.sections[4].made?.of).toEqual([1, 5]);
-    expect(d.sections[4].made?.about?.title).toEqual([
-      { kind: 'text', text: 'Article', marks: {} },
-    ]);
-  });
-
   it('a part is a branch of its own: its text at level 0, its children from level 1', () => {
     const p = project();
     const book = p.addChild(PROJECT, { title: 'Book', body: 'Preamble.' })!;
@@ -610,32 +448,6 @@ describe('the kinds of elements that make a document', () => {
     const now = buildDocument(p, PROJECT);
     expect(now.parts.map((part) => part.element)).toEqual([back]);
     expect(now.boxed?.map((section) => section.element)).toEqual([back]);
-  });
-
-  it('the parts of an element that is included belong to it', () => {
-    const p = project();
-    const book = p.addChild(PROJECT, { title: 'Book' })!;
-    const article = p.addChild(PROJECT, { title: 'Article' })!;
-    const abstract = p.addChild(article, { title: 'Abstract', body: 'In short.' })!;
-    p.addChild(article, { title: 'Argument', body: 'At length.' });
-    p.setAs([abstract], 'abstract');
-    const holder = p.addChild(book, { title: 'The article as a chapter' })!;
-    expect(p.setInclude(holder, article)).toBe(true);
-    const bookAbstract = p.addChild(book, { title: 'Of the book' })!;
-    p.setAs([bookAbstract], 'abstract');
-
-    // Printed alone, the article's abstract is its part.
-    const alone = buildDocument(p, article);
-    expect(alone.parts.map((part) => part.element)).toEqual([abstract]);
-    expect(kinded(p, article)).toEqual(['1 Argument']);
-    // Within the book, it is a section at the head of the chapter that stands for the article.
-    const within = buildDocument(p, book);
-    expect(within.parts.map((part) => part.element)).toEqual([bookAbstract]);
-    expect(kinded(p, book)).toEqual([
-      '1 The article as a chapter',
-      '2 Abstract [abstract]',
-      '2 Argument',
-    ]);
   });
 
   it('goes with the lean document and its mark, and the words are counted as before', () => {

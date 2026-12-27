@@ -114,7 +114,7 @@ export function boxesCalled(project: Project, at: string): string {
 /** The element that new texts for the boxes of a typeset one go in, where that is another than its *Boxes*: it is there, and is of what is typeset. */
 export function newTextsIn(project: Project, at: string): string | null {
   const said = project.node(at)?.newTextsIn;
-  const there = said && !project.node(said)?.include && project.tree(at).depth.has(said);
+  const there = said && project.tree(at).depth.has(said);
   return there && said !== project.boxesOf(at) ? said : null;
 }
 

@@ -330,8 +330,7 @@
       else void documentsDropped(e, into);
     },
     onover: (e) => {
-      const over = e && project ? elementUnder(project, e.x, e.y) : null;
-      filesOver = over?.clone ? null : over;
+      filesOver = e && project ? elementUnder(e.x, e.y) : null;
     },
   }}
 >

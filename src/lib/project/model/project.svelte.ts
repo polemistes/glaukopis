@@ -1249,7 +1249,6 @@ export class Project {
       boxes: n.get('boxes') === true,
       given: str(n.get('given')) || null,
       newTextsIn: str(n.get('newTextsIn')) || null,
-      include: (n.get('include') as string | null | undefined) || null,
       origin:
         origin && origin.node
           ? { node: origin.node, ...(origin.print ? { print: origin.print } : {}) }

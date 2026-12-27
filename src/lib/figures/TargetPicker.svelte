@@ -70,7 +70,7 @@
     const words = query.toLowerCase().split(/\s+/).filter(Boolean);
     const seen = new Set<string>();
     const found = numbers.all.filter((p) => {
-      // What has nothing to be pointed by, or stands in the document twice, is offered once or not at all.
+      // What has nothing to be pointed by is not offered, and of two that have the same id the first alone.
       const key = keyOf(p);
       // A count in the caption of something is that thing, which stands here itself.
       if (!key || p.inCaption || seen.has(key)) return false;

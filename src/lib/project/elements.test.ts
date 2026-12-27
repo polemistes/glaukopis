@@ -60,14 +60,12 @@ describe('the keys in the menu of an element', () => {
 });
 
 describe('joining elements', () => {
-  it('is offered where all of them can be: not with one that has elements under it, nor with a clone', () => {
-    const { p, a, b, c } = project();
+  it('is offered where all of them can be: not with one that has elements under it', () => {
+    const { p, a, b } = project();
     expect(canJoinElements(p, [a, b])).toBe(true);
     expect(canJoinElements(p, [a])).toBe(false);
-    p.setInclude(b, c);
-    expect(canJoinElements(p, [a, b])).toBe(false);
     p.addChild(a);
-    expect(canJoinElements(p, [a, c])).toBe(false);
+    expect(canJoinElements(p, [a, b])).toBe(false);
   });
 });
 
@@ -92,13 +90,6 @@ describe('moving an element by the keys', () => {
     expect(names()).toBe('Wrath -A --C -B');
     // A child of the project has nothing beside the project to go out to.
     expect(outdent(p, p.tree(), a)).toBe(false);
-  });
-
-  it('not under a clone, which can have nothing under it', () => {
-    const { p, a, b, c, names } = project();
-    p.setInclude(b, a);
-    expect(indent(p, p.tree(), c)).toBe(false);
-    expect(names()).toBe('Wrath -A -B -C');
   });
 
   it('leaves the element in view where it is, and what is under it within it', () => {
@@ -127,16 +118,16 @@ describe('moving an element by the keys', () => {
 });
 
 describe('the places in the menu that an element can be moved or copied to', () => {
-  it('have no clone among them, which can have nothing under it, and it is grey in the tree', () => {
-    const { p, a, b, c } = project();
-    p.setInclude(b, c);
+  it('are the document and all that stands right under it, but itself, which is grey in the tree', () => {
+    const { p, a, b } = project();
+    const under = p.addChild(a, { title: 'Under it' })!;
     for (const label of ['Move to', 'Copy to']) {
       const menu = elementMenu(p, [a], {}).find((i) => i.kind === 'submenu' && i.label === label);
       if (menu?.kind !== 'submenu') throw new Error('no such menu');
       const places = menu.items.flatMap((i) => ('action' in i && 'label' in i ? [i] : []));
-      expect(places.map((i) => i.label)).toEqual(['Choose where…', 'Wrath', 'C']);
+      expect(places.map((i) => i.label)).toEqual(['Choose where…', 'Wrath', 'B', 'C']);
       places[0].action();
-      const refused = [PROJECT, a, b, c].map((id) => !!picker.current!.refuse!(id));
+      const refused = [PROJECT, a, under, b].map((id) => !!picker.current!.refuse!(id));
       expect(refused).toEqual([false, true, true, false]);
       picker.answer(null);
     }
@@ -451,8 +442,8 @@ describe('an element typeset from', () => {
     expect([a, b, boxes].map((id) => p.node(id)!.excluded)).toEqual([false, false, true]);
   });
 
-  it('has its status, its heading, whether it is printed and what it is a clone of each as a step of undo of its own', () => {
-    const { p, a, b, c } = project();
+  it('has its status, its heading and whether it is printed each as a step of undo of its own', () => {
+    const { p, a, b } = project();
     p.checkpoint();
     const choose = (id: string, ...path: string[]) => {
       let items = elementMenu(p, [id], {}) as { label?: string; items?: never[] }[];
@@ -472,12 +463,6 @@ describe('an element typeset from', () => {
     choose(b, 'Status', 'Done');
     choose(b, 'Name as a heading', 'Not printed');
     choose(b, 'Not printed');
-    p.checkpoint();
-    p.setInclude(c, a);
-    choose(c, 'Clone of “A”', 'No longer a clone');
-    p.undo();
-    expect(p.node(c)!.include).toBe(a);
-    p.undo();
     p.undo();
     p.undo();
     expect(said()).toEqual(['draft  false', 'done  false']);

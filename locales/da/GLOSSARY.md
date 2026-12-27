@@ -288,9 +288,7 @@ Hvor dette afsnit og et ældre siger noget forskelligt, gælder dette.
   whitespace** (¶, ↵ og ringen om et hårdt mellemrum) — tegn for mellemrum
   og afsnit; ikke »mærker«
 - **hard space** — hårdt mellemrum (som i dansk Word)
-- **clone** — klon (klonen, kloner): et element et andet sted, med sit eget
-  navn og originalens tekst og underelementer; *the original* — originalen;
-  *Clone of “X”* — Klon af »X«
+- **the original** (det, en kopi er kopieret fra) — originalen
 - **sub-elements** — underelementer; *Add child element* — Tilføj
   underelement; *Add sibling element* — Tilføj element på samme niveau
 - **fold / unfold** — folde sammen / folde ud, som før: *Fold* — Fold

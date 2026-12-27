@@ -56,11 +56,11 @@ function oldDocument() {
     });
     node('c1', 'm1', null, 'a0', 'First', { pos: { x: 0, y: 0 } });
     node('a', 'm1', 'c1', 'a0', 'A');
-    node('b', 'm1', 'c1', 'a1', 'B', { include: 'm2' });
+    node('b', 'm1', 'c1', 'a1', 'B');
     node('l1', 'm1', null, 'a1', 'Loose one', { pos: { x: 300, y: 10 }, side: 'left' });
     node('c2', 'm2', null, 'a0', '');
     node('l2', 'm2', 'gone', 'a0', 'Loose two');
-    node('x', 'm2', 'c2', 'a0', 'X', { include: 'm1' });
+    node('x', 'm2', 'c2', 'a0', 'X');
   });
   return doc;
 }
@@ -207,9 +207,6 @@ describe('a project brought into one tree', () => {
     // Folded where they stand under the project, when they hold anything.
     expect(p.node('c1')?.collapsed).toBe(true);
     expect(p.node('l1')?.collapsed).toBe(false);
-    // What stood for a map stands for its centre.
-    expect(p.node('b')?.include).toBe('c2');
-    expect(p.node('x')?.include).toBe('c1');
     // Loose elements keep where they stood.
     expect(p.node('l1')?.pos).toEqual({ x: 300, y: 10 });
     expect(needsMigration(p.doc)).toBe(false);

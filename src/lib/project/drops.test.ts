@@ -70,17 +70,6 @@ describe('files let go of on an element', () => {
     expect(files()).toEqual(['a', 'b']);
   });
 
-  it('are not put into a clone, which has no text: images are not, and a work is not said to be cited there', async () => {
-    const clone = p.addChild(PROJECT, { title: 'Clone' })!;
-    p.setInclude(clone, chapter);
-    const kept = await dropOn(p, clone, ['/a.png', '/nagy.pdf']);
-    expect(p.node(clone)!.empty).toBe(true);
-    expect(kept).toEqual([]);
-    expect(toasts.list.map((one) => one.message)).toEqual([
-      'Drop an image on the element it belongs to',
-    ]);
-  });
-
   it('go into it where they are documents, on its box, in the text and on its row, and into the one in view beside them all', async () => {
     for (const shown of ['node', 'section', 'outline', 'other'] as const)
       await dropOn(p, chapter, ['/sea.docx', '/lake.md'], shown);
@@ -90,16 +79,6 @@ describe('files let go of on an element', () => {
       [both, chapter],
       [both, chapter],
       [both, undefined],
-    ]);
-  });
-
-  it('go nowhere where they are documents let go of on a clone', async () => {
-    const clone = p.addChild(PROJECT, { title: 'Clone' })!;
-    p.setInclude(clone, chapter);
-    await dropOn(p, clone, ['/sea.docx']);
-    expect(brought).toEqual([]);
-    expect(toasts.list.map((one) => one.message)).toEqual([
-      'Drop a document on the element it belongs to',
     ]);
   });
 });

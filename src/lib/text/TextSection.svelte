@@ -28,7 +28,6 @@
   import ChevronDown from '@lucide/svelte/icons/chevron-down';
   import ChevronRight from '@lucide/svelte/icons/chevron-right';
   import Ellipsis from '@lucide/svelte/icons/ellipsis';
-  import FileInput from '@lucide/svelte/icons/file-input';
   import GripVertical from '@lucide/svelte/icons/grip-vertical';
   import MessageSquare from '@lucide/svelte/icons/message-square';
   import type { EditorView } from 'prosemirror-view';
@@ -62,7 +61,6 @@
   import { besidePart } from './beside';
   import MadeHere from './MadeHere.svelte';
   import { describeWhen } from '$lib/project/model/solve';
-  import { pieces } from '$lib/ui/pieces';
   import { reviewing } from '$lib/review/context';
   import { reviewDrawn } from '$lib/review/drawn';
   import { markReview } from '$lib/review/editor';
@@ -124,8 +122,6 @@
     onreferred?: (element: string, id: string) => void;
     /** Goes to the name of another element. */
     ongo: (element: string) => void;
-    /** Enters the element a clone stands for. */
-    onenter: (id: string) => void;
     /** Makes a change of the text after which what is written in stands where it stood in the view. */
     still?: (change: () => void) => void;
     onready?: (
@@ -165,7 +161,6 @@
     onpage,
     onreferred,
     ongo,
-    onenter,
     still = (change) => change(),
     onready,
   }: Props = $props();
@@ -199,14 +194,6 @@
       ? blocksHtml(project.blocksOf(node.id), language, own, { every, side, annotations })
       : '';
   });
-  /** The original, where the element is a clone: its text is read there. */
-  const included = $derived(node.include ? project.node(node.include) : undefined);
-  /** What it is a clone of, with the original's name in bold. */
-  const includedWords = $derived(
-    included
-      ? pieces((m) => t('text-clone', m), { name: included.title || t('project-untitled') })
-      : [],
-  );
   /** Whether the cursor is in its text. */
   let writing = $state(false);
   /** Whether the text was left for a box it asked for, a work to cite or a label: it stays open while the box does. */
@@ -300,7 +287,7 @@
   function pressGap(event: MouseEvent) {
     if (event.button !== 0) return;
     const target = event.target as HTMLElement;
-    if (target.closest('.heading, .body, .include, button, a, input')) return;
+    if (target.closest('.heading, .body, button, a, input')) return;
     if (linkable) {
       event.preventDefault();
       onpick(node.id);
@@ -479,18 +466,6 @@
       </div>
     {/if}
 
-    {#if included && !folded}
-      <button type="button" class="include" onclick={() => onenter(included.id)}>
-        <FileInput size={14} />
-        <span>
-          {#each includedWords as piece, i (i)}
-            {#if piece.name}<strong>{piece.text}</strong>{:else}{piece.text}{/if}
-          {/each}
-        </span>
-        <span class="go">{t('text-clone-go')}</span>
-      </button>
-    {/if}
-
     {#if made && !folded}
       <MadeHere
         lines={made.lines}
@@ -499,8 +474,7 @@
       />
     {/if}
 
-    <!-- A clone has no text of its own: its original's is read where it is written. -->
-    {#if !folded && !node.include}
+    {#if !folded}
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
       <div class="body" class:closed data-part="body" onmousedown={(e) => press(e, 'body')}>
         {#if active && body}
@@ -941,35 +915,5 @@
     box-shadow:
       0 0 0 4px var(--accent-soft),
       0 0 0 5px var(--accent);
-  }
-
-  .include {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    width: 100%;
-    margin: 0.2em 0 0.6em;
-    padding: 9px 12px;
-    border: 1px solid var(--line);
-    border-left: 2px solid var(--gold);
-    border-radius: var(--radius-s);
-    background: var(--paper);
-    color: var(--ink-2);
-    font-family: var(--font-ui);
-    font-size: var(--text-md);
-    text-align: left;
-    cursor: pointer;
-  }
-  .include :global(svg) {
-    color: var(--gold);
-    flex: none;
-  }
-  .include .go {
-    margin-left: auto;
-    color: var(--accent-strong);
-    font-weight: 500;
-  }
-  .include:hover {
-    background: var(--paper-hover);
   }
 </style>

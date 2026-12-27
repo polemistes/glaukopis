@@ -77,19 +77,14 @@ async function diagram(...names: string[]) {
 }
 
 describe('what is let go of on a box', () => {
-  it('goes into the text of the element, but into no text of a clone, which does not light up either', async () => {
-    const { project, ids, kept, view, box, middle } = await diagram('Chapter', 'Clone', 'Another');
-    const [chapter, clone, other] = ids;
-    project.setInclude(clone, other);
+  it('goes into the text of the element, which lights up while it is held there', async () => {
+    const { project, ids, kept, view, box, middle } = await diagram('Chapter', 'Another');
+    const [chapter, other] = ids;
     const work = { kind: 'references', data: ['nagy'], label: '' };
-    const lit = (id: string) => {
-      outsideOver(work, ...middle(id));
-      flushSync();
-      return box(id).classList.contains('target');
-    };
-    expect([lit(chapter), lit(clone)]).toEqual([true, false]);
-    outsideDrop(work, ...middle(clone));
-    expect([project.node(clone)!.empty, kept, view.chosen()]).toEqual([true, [], []]);
+    outsideOver(work, ...middle(chapter));
+    flushSync();
+    const lit = [chapter, other].map((id) => box(id).classList.contains('target'));
+    expect(lit).toEqual([true, false]);
     outsideDrop(work, ...middle(chapter));
     expect([project.node(chapter)!.empty, kept, view.chosen()]).toEqual([
       false,

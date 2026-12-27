@@ -16,30 +16,15 @@
         "number": "A.1",
         "whole": "A.1"
       },
-      "id16": {
+      "id18": {
         "called": "Chapter 2",
         "number": "2",
         "whole": "Chapter 2."
       },
-      "id18": {
-        "called": "3.1",
-        "number": "3.1",
-        "whole": "3.1"
-      },
-      "id19": {
+      "id25": {
         "called": "Chapter 3",
         "number": "3",
         "whole": "Chapter 3."
-      },
-      "id20": {
-        "called": "Chapter 4",
-        "number": "4",
-        "whole": "Chapter 4."
-      },
-      "id27": {
-        "called": "Chapter 5",
-        "number": "5",
-        "whole": "Chapter 5."
       },
       "id5": {
         "called": "Chapter 1",
@@ -68,13 +53,10 @@
       "id11": "appendix",
       "id12": "section",
       "id13": "bibliography",
-      "id16": "chapter",
-      "id18": "section",
+      "id18": "chapter",
       "id19": "chapter",
-      "id20": "chapter",
-      "id21": "chapter",
-      "id22": "section",
-      "id27": "chapter",
+      "id20": "section",
+      "id25": "chapter",
       "id4": "preface",
       "id5": "chapter",
       "id6": "section",
@@ -112,43 +94,31 @@
         "number": "2",
         "whole": "(2"
       },
-      "id17#0": {
-        "called": "Figure 6",
-        "label": "Figure",
-        "number": "6",
-        "whole": ""
-      },
-      "id17#1": {
-        "called": "Figure 6",
-        "label": "Figure",
-        "number": "6",
-        "whole": "Figure 6"
-      },
-      "id20#0": {
+      "id18#0": {
         "called": "Map 1",
         "label": "Map",
         "number": "1",
         "whole": ""
       },
-      "id20#1": {
+      "id18#1": {
         "called": "Map 1",
         "label": "Map",
         "number": "1",
         "whole": "Map 1"
       },
-      "id20#2": {
+      "id18#2": {
         "called": "Rule 1",
         "label": "Rule",
         "number": "1",
         "whole": "Rule 1"
       },
-      "id24#0": {
+      "id22#0": {
         "called": "Plan 1",
         "label": "Plan",
         "number": "1",
         "whole": ""
       },
-      "id24#1": {
+      "id22#1": {
         "called": "Plan 1",
         "label": "Plan",
         "number": "1",
@@ -331,24 +301,16 @@
     "?",
     "?",
     "?",
+    "?",
+    "?",
+    "?",
+    "?",
+    "?",
+    "?",
+    "?",
+    "?",
     "Chapter 2",
     "2",
-    "Tides again",
-    "a page",
-    "?",
-    "?",
-    "?",
-    "?",
-    "3.1",
-    "3.1",
-    "Deeper",
-    "a page",
-    "Chapter 3",
-    "3",
-    "A clone",
-    "a page",
-    "Chapter 4",
-    "4",
     "In a box",
     "a page",
     "In a box without its name",

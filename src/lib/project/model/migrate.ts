@@ -440,16 +440,6 @@ function oneTree(yMaps: Y.Map<YNode>, yNodes: Y.Map<YNode>) {
     n.delete('side');
   }
 
-  // What stood for a map stands for its centre.
-  for (const [, n] of yNodes) {
-    const include = n.get('include');
-    if (typeof include === 'string' && yMaps.has(include)) {
-      const centre = centres.get(include);
-      if (centre) n.set('include', centre);
-      else n.delete('include');
-    }
-  }
-
   for (const map of maps) yMaps.delete(map.id);
 }
 

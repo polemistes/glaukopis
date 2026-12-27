@@ -121,7 +121,7 @@ export function elementsOf(
   return out;
 }
 
-/** The elements that new texts can go in, in the same order: the document itself first, and none that stands for another. */
+/** The elements that new texts can go in, in the same order: the document itself first. */
 export function placesForNew(about: Pick<About, 'project' | 'at' | 'called'>): ElementRow[] {
   const { project, at } = about;
   const rows = elementsOf({ project, at, called: about.called }).filter(
@@ -129,11 +129,7 @@ export function placesForNew(about: Pick<About, 'project' | 'at' | 'called'>): E
   );
   return [
     { id: at, name: elementName(about, at), depth: 0, free: true },
-    ...rows.map((row) => ({
-      ...row,
-      depth: row.depth + 1,
-      free: !project.node(row.id)?.include,
-    })),
+    ...rows.map((row) => ({ ...row, depth: row.depth + 1, free: true })),
   ];
 }
 

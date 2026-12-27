@@ -352,7 +352,6 @@ export function writeProperties(e: OrgElement, w: DrawerWriting): string[] {
     ['BOXES', e.boxes ? 't' : undefined],
     ['GIVEN', e.given ? propertyText(e.given) : undefined],
     ['NEW_TEXTS_IN', e.newTextsIn ?? undefined],
-    ['INCLUDE', e.include ?? undefined],
     ['ORIGIN', e.origin ?? undefined],
     ['POS', e.pos ? `${Math.round(e.pos.x)},${Math.round(e.pos.y)}` : undefined],
     ['COLLAPSED', e.collapsed ? 't' : undefined],
@@ -421,7 +420,6 @@ export interface ReadProperties {
   boxes: boolean;
   given: string | null;
   newTextsIn: string | null;
-  include: string | null;
   origin: string | null;
   pos: Position | null;
   collapsed: boolean;
@@ -445,7 +443,6 @@ export function readProperties(lines: string[]): ReadProperties {
     boxes: false,
     given: null,
     newTextsIn: null,
-    include: null,
     origin: null,
     pos: null,
     collapsed: false,
@@ -502,7 +499,7 @@ export function readProperties(lines: string[]): ReadProperties {
         out.newTextsIn = v || null;
         break;
       case 'INCLUDE':
-        out.include = v || null;
+        // What it was a clone of, as files of before say it. It is an element with a name, as any other.
         break;
       case 'ORIGIN':
         out.origin = v || null;

@@ -149,7 +149,6 @@ project-pick-find = Trova un elemento per nome
 project-pick-none = Nessun elemento ha quel nome
 # Why an element cannot be chosen, when it is hovered.
 project-pick-itself = Un elemento non può andare dentro sé stesso, né dentro ciò che ha sotto
-project-pick-loop = Il documento conterrebbe sé stesso
 project-tidy-branch = Riordina questo ramo
 project-place-automatically = Colloca automaticamente
 project-itself-stays = Il progetto stesso resta
@@ -323,18 +322,8 @@ project-bar-export = Esporta…
 # Told at once when a document is printed with the typesetting pane closed, while the pages are set.
 project-print-setting = Composizione delle pagine…
 
-## Fewer words, stage 2 (agent "chrome"): the clone, which has nothing of its own but its name.
+## Fewer words, stage 2 (agent "chrome")
 
-project-clone-other = Clona un altro elemento…
-# The submenu of a clone, and the mark of a clone in the diagram: the original's name.
-project-clone-of = Clone di «{ $name }»
-project-clone-choose = Scegli un altro elemento…
-project-clone-go = Vai all'originale
-project-clone-none = Non più un clone
-# The dialog with the tree of the project, choosing the original of a clone.
-project-pick-clone-title = Quale elemento clonare in «{ $name }»?
-project-pick-clone = Clonalo
-project-pick-clone-self = Un elemento non può essere un clone di sé stesso
 project-add-child = Aggiungi un sottoelemento
 project-add-sibling = Aggiungi un elemento allo stesso livello
 project-delete-promote = Elimina e alza di livello i sottoelementi

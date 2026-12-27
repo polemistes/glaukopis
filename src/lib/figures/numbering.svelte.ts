@@ -122,7 +122,7 @@ export function numbersOf(
   const made: Numbers['made'] = new Map();
   const put = (p: Pointed) => {
     all.push(p);
-    // What stands twice in a document is pointed to where it stands first.
+    // Of two that have the same id, as two that were pasted at once can have, the first is meant.
     if (p.id && !byId.has(p.id)) byId.set(p.id, p);
   };
   const usually = {
@@ -145,8 +145,7 @@ export function numbersOf(
     const notes = { ...(noted.get(top) ?? { notes: 0, placed: 0 }) };
     const own = told.elements[placed.id];
     const lines = told.made[placed.id];
-    if (lines?.length && !made.has(placed.id))
-      made.set(placed.id, { lines, about: placed.about ?? at });
+    if (lines?.length) made.set(placed.id, { lines, about: placed.about ?? at });
     // What a box shows has its name, whether that is printed over it or not.
     if ((placed.printed || (placed.top && !!node.titleHtml && placed.id !== at)) && !isHeader) {
       put({
@@ -158,9 +157,6 @@ export function numbersOf(
         element: placed.id,
       });
     }
-    // The same element may stand twice in a document, where a branch stands
-    // in the place of an element: its numbers are those of the first.
-    const first = !within.has(placed.id);
     if (anew.has(placed.id)) notes.notes = notes.placed = 0;
     const numbers: Within = {
       count: [],
@@ -171,12 +167,9 @@ export function numbersOf(
       const said = told.fields[askedId(placed.id, ask)];
       if (said !== undefined) numbers.fields[ask] = said;
     }
-    // A clone's own text is not printed.
-    if (!placed.clone) {
-      const elsewhere = node.placedNotes[told.notes.at === 'end' ? 'foot' : 'end'];
-      notes.notes += node.notes - elsewhere + (cited ? node.citations : 0);
-      notes.placed += elsewhere;
-    }
+    const elsewhere = node.placedNotes[told.notes.at === 'end' ? 'foot' : 'end'];
+    notes.notes += node.notes - elsewhere + (cited ? node.citations : 0);
+    notes.placed += elsewhere;
     noted.set(top, notes);
     const captions = node.set.length ? captionsIn(project, node) : null;
     node.set.forEach((s, nth) => {
@@ -205,7 +198,7 @@ export function numbersOf(
     for (const { id, words, draft } of node.targets)
       if (!draft && !isHeader)
         put({ id, kind: 'words', number: null, called: '', words, element: placed.id });
-    if (first) within.set(placed.id, numbers);
+    within.set(placed.id, numbers);
   });
   return { all, byId, within, counted: { at: told.notes.at, cited }, is: told.is, made, divided };
 }

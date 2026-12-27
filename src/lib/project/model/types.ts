@@ -214,8 +214,6 @@ export interface NodeRecord {
   given: string | null;
   /** Of what is typeset: the element that new texts of its boxes go in, by its id; nothing where that is *Boxes*. */
   newTextsIn: string | null;
-  /** An element whose branch stands in this element's place in the document. */
-  include: string | null;
   /** Where the element was copied from. */
   origin: Origin | null;
   /** How far its writing has come; nothing where that is not said. */

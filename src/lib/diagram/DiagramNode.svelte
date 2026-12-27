@@ -2,7 +2,6 @@
   import BookOpenText from '@lucide/svelte/icons/book-open-text';
   import FileText from '@lucide/svelte/icons/file-text';
   import EyeOff from '@lucide/svelte/icons/eye-off';
-  import FileInput from '@lucide/svelte/icons/file-input';
   import GitCompare from '@lucide/svelte/icons/git-compare';
   import Maximize2 from '@lucide/svelte/icons/maximize-2';
   import Minimize2 from '@lucide/svelte/icons/minimize-2';
@@ -108,10 +107,6 @@
   const title = $derived(project.fragment(node.id, 'title'));
   /** A copy whose original has changed since it was copied. */
   const behind = $derived(!!node.origin && project.copyOf(node.id)?.changed === true);
-  /** The name of the original, where the element is a clone. */
-  const originalName = $derived(
-    node.include ? project.node(node.include)?.title || t('project-untitled') : '',
-  );
   /** The threads of comments on it that are open. */
   const commented = $derived(project.threadsOf(node.id).filter((th) => !th.resolved));
   /** Its kind, with its colour, where it has one. */
@@ -199,7 +194,7 @@
     {/if}
   </div>
 
-  {#if !renaming && (!node.empty || node.include || excluded || behind || node.status || commented.length)}
+  {#if !renaming && (!node.empty || excluded || behind || node.status || commented.length)}
     <div class="marks">
       {#if node.status}
         <span
@@ -240,11 +235,6 @@
           }}><MessageSquare size={10} />{commented.length}</button
         >
       {/if}
-      {#if node.include}<span
-          class="mark include"
-          aria-label={t('project-clone-of', { name: originalName })}
-          use:tooltip={t('project-clone-of', { name: originalName })}><FileInput size={11} /></span
-        >{/if}
       {#if !node.empty}<span class="mark"><FileText size={11} /></span>{/if}
       {#if excluded}<span class="mark"><EyeOff size={11} /></span>{/if}
     </div>
@@ -535,9 +525,6 @@
     display: inline-flex;
     align-items: center;
     gap: 2px;
-  }
-  .mark.include {
-    color: var(--gold);
   }
   /* How far the writing has come: an empty ring, half full, full. */
   .mark.status {

@@ -198,13 +198,10 @@ export function deleteNodes(p: Project, ids: Set<string>) {
   for (const [linkId, l] of p.yLinks) {
     if (ids.has(str(l.get('from'))) || ids.has(str(l.get('to')))) p.yLinks.delete(linkId);
   }
-  // What stood for one of them stands for nothing. A lane of a timeline
-  // that was one of them is a lane no more: a choice of lanes that named
-  // only what is gone goes with it, and each child of the element in view
-  // is a lane again.
+  // A lane of a timeline that was one of them is a lane no more: a choice
+  // of lanes that named only what is gone goes with it, and each child of
+  // the element in view is a lane again.
   for (const n of p.yNodes.values()) {
-    const include = n.get('include');
-    if (typeof include === 'string' && ids.has(include)) n.delete('include');
     const timeline = n.get('timeline') as TimelineSettings | undefined;
     const lanes = timeline?.lanes;
     if (!lanes?.some((l) => l.element && ids.has(l.element))) continue;
@@ -220,16 +217,14 @@ export const elementChanges = {
   /**
    * Adds an element under another. `index` is its place among the children,
    * at the end when absent, before *Boxes*; `pos` where it stands, relative to its parent,
-   * when it is not to be placed automatically. Nothing is added under a
-   * clone, which has no sub-elements of its own.
+   * when it is not to be placed automatically.
    */
   addChild(
     this: Project,
     parentId: string,
     options: { title?: string; body?: string; index?: number; pos?: Position } = {},
   ): string | null {
-    const parent = this.node(parentId);
-    if (!parent || parent.include) return null;
+    if (!this.node(parentId)) return null;
     const tree = this.tree();
     const siblings = tree.children.get(parentId) ?? [];
     const id = newId();
@@ -374,61 +369,6 @@ export const elementChanges = {
     });
   },
 
-  /**
-   * Whether an element `at` that was a clone of `id` would make a document
-   * hold itself: when `id` is `at` or over it, or holds, by the clones
-   * within it, an element that is.
-   */
-  wouldLoop(this: Project, at: string, id: string): boolean {
-    const tree = this.tree();
-    const seen = new Set<string>();
-    const visit = (e: string): boolean => {
-      if (e === at || isAncestor(tree, e, at)) return true;
-      if (seen.has(e)) return false;
-      seen.add(e);
-      for (const d of subtree(tree, e)) {
-        const include = this.nodes.get(d)?.include;
-        if (include && visit(include)) return true;
-      }
-      return false;
-    };
-    return visit(id);
-  },
-
-  /**
-   * Makes an element a clone of another: in the document, the
-   * other's text and sub-elements stand under the clone's name. A clone of
-   * a clone is a clone of its original. Returns false where the element has
-   * text or sub-elements of its own, which a clone cannot have, or where
-   * the document would hold itself.
-   */
-  setInclude(this: Project, id: string, element: string | null): boolean {
-    const node = this.node(id);
-    if (!node) return false;
-    if (element) {
-      if (!node.empty || (this.tree().children.get(id)?.length ?? 0) > 0) return false;
-      const original = this.originalOf(element);
-      if (!original || this.wouldLoop(id, original)) return false;
-      element = original;
-    }
-    set(this, id, 'include', element, null);
-    return true;
-  },
-
-  /** The original of an element: itself, or, of a clone, what it is a clone of, followed through clones. */
-  originalOf(this: Project, id: string): string | null {
-    const seen = new Set<string>();
-    let at: string | null = id;
-    while (at && !seen.has(at)) {
-      seen.add(at);
-      const node = this.node(at);
-      if (!node) return null;
-      if (!node.include) return at;
-      at = node.include;
-    }
-    return null;
-  },
-
   /** Removes the positions the user gave, so that the branches are laid out automatically. */
   tidy(this: Project, ids: string[]) {
     this.transact(() => {
@@ -458,8 +398,7 @@ export const elementChanges = {
     index?: number,
     options: { pos?: Position | null; keepFolded?: boolean } = {},
   ): string[] {
-    // Nothing goes under a clone, which has no sub-elements of its own.
-    if (!this.node(parentId) || this.node(parentId)!.include) return [];
+    if (!this.node(parentId)) return [];
     const tree = this.tree();
     const movable = topmost(
       tree,
@@ -507,7 +446,7 @@ export const elementChanges = {
     index?: number,
     options: { pos?: Position | null } = {},
   ): string[] {
-    if (!this.node(parentId) || this.node(parentId)!.include) return [];
+    if (!this.node(parentId)) return [];
     const tree = this.tree();
     const tops = topmost(
       tree,
@@ -572,7 +511,7 @@ export const elementChanges = {
           for (const key of OF_THE_TYPESET) n?.delete(key);
         for (const [key, value] of [...(n ?? [])])
           if (key === HELD_TYPE) n!.set(key, heldPointed(value as HeldType, point));
-          else if ((key === 'newTextsIn' || key === 'include') && typeof value === 'string')
+          else if (key === 'newTextsIn' && typeof value === 'string')
             n!.set(key, map.get(value) ?? value);
           else if (key === 'when') n!.set(key, whenPointed(value as When, point));
           else if (key === 'timeline')
@@ -693,7 +632,7 @@ export const elementChanges = {
    * stands after it. `fill` writes the name and the text of each; without
    * parts, one element is made, named `name`. `document` is said of the top.
    * With `itself` no top is made: `under` is it, and has its name and its text.
-   * A clone has nothing under it, so nothing is made there. Returns the top and every element, in the order of the parts.
+   * Returns the top and every element, in the order of the parts.
    */
   buildBranch(
     this: Project,
@@ -704,8 +643,7 @@ export const elementChanges = {
     document: DocumentSettings = {},
     itself = false,
   ): { top: string; nodes: string[] } | null {
-    const there = this.node(under);
-    if (!there || there.include) return null;
+    if (!this.node(under)) return null;
     const tree = this.tree();
     const siblings = tree.children.get(under) ?? [];
     const nodes = parts.length ? parts.map(() => newId()) : [newId()];

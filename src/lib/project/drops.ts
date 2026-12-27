@@ -6,8 +6,7 @@
  * element they were dropped on. Documents become trees of their own, under
  * the element they were dropped on, or the one in view beside them all. The
  * rest is taken into the library, and where it was dropped on an element,
- * what it is is cited at the end of its text. A clone has no text of its own
- * and nothing under it: what is dropped on one is dropped on no element.
+ * what it is is cited at the end of its text.
  */
 
 import { isDocumentPath, isPlainTextPath } from '$lib/api/imported';
@@ -48,12 +47,10 @@ export const mapOfIt = (path: string) =>
 export interface ElementUnder {
   id: string;
   where: 'diagram' | 'text' | 'outline';
-  /** Whether it is a clone, which takes nothing. */
-  clone: boolean;
 }
 
 /** The element under a point of the window: the one that lights up while files are held there, and takes them. */
-export function elementUnder(project: Project, x: number, y: number): ElementUnder | null {
+export function elementUnder(x: number, y: number): ElementUnder | null {
   const shown = document
     .elementFromPoint(x, y)
     ?.closest<HTMLElement>('[data-node], [data-section], [data-outline]');
@@ -61,15 +58,14 @@ export function elementUnder(project: Project, x: number, y: number): ElementUnd
   const { node, section, outline } = shown.dataset;
   const id = node ?? section ?? outline!;
   const where = node ? 'diagram' : section ? 'text' : 'outline';
-  return { id, where, clone: !!project.node(id)?.include };
+  return { id, where };
 }
 
 /** Takes in files dropped from the desktop, where they were dropped. */
 export async function filesDropped(event: DropEvent, into: Dropping) {
   const under = document.elementFromPoint(event.x, event.y);
   const p = into.project;
-  const over = p && elementUnder(p, event.x, event.y);
-  const element = over && !over.clone ? over.id : null;
+  const element = p ? (elementUnder(event.x, event.y)?.id ?? null) : null;
   const all = event.payload.data as string[];
   const shown = all.filter(isPicturePath);
   if (shown.length && p) {
@@ -113,10 +109,7 @@ export async function filesDropped(event: DropEvent, into: Dropping) {
   // Documents become trees of their own; text without marks is one when nothing else claims it.
   const written = (path: string) => isDocumentPath(path) || isPlainTextPath(path);
   const texts = rest.filter(written);
-  if (p && texts.length) {
-    if (over?.clone) notify(t('project-drop-document'));
-    else await into.documentsIn(texts, element ?? undefined);
-  }
+  if (p && texts.length) await into.documentsIn(texts, element ?? undefined);
   const others = rest.filter((path) => !written(path));
   if (!others.length) return;
   const outcome = await importDropped(others);

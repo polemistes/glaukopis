@@ -109,22 +109,6 @@ describe('elements joined', () => {
     expect(p.joinElements([one, other])).toBeNull();
     expect(p.joinElements([child])).toBeNull();
   });
-
-  it('joins no clone, which has no text: neither what is put in one nor what one shows is lost', () => {
-    const { p, one } = project();
-    const original = p.addWords('Original.', { after: one }, {});
-    const clone = p.addChild(PROJECT, { title: 'Clone' })!;
-    expect(p.setInclude(clone, original)).toBe(true);
-    const words = p.addWords('Words of B.', { under: PROJECT }, { name: 'B' });
-    for (const order of [
-      [clone, words],
-      [words, clone],
-    ]) {
-      expect(p.joinElements(order)).toBeNull();
-    }
-    expect(p.node(clone)?.include).toBe(original);
-    expect(blocksText(p.blocksOf(words))).toBe('Words of B.');
-  });
 });
 
 /** The name Snippets gives at a time, with what names begin with. */

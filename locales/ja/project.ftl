@@ -139,7 +139,6 @@ project-pick-find = 名前で要素を探す
 project-pick-none = その名前の要素はありません
 # ポインターを重ねたとき、その要素を選べない理由。
 project-pick-itself = 要素を、それ自身やその下にあるものの中には入れられません
-project-pick-loop = 文書が自分自身を含むことになります
 project-tidy-branch = この枝を整理
 project-place-automatically = 自動で配置
 project-itself-stays = プロジェクト自体は残ります
@@ -273,18 +272,8 @@ project-bar-export = 書き出す…
 # Told at once when a document is printed with the typesetting pane closed, while the pages are set.
 project-print-setting = ページを組版しています…
 
-## 言葉を減らす、第2段階（エージェント「chrome」）：クローン。自分のものは名前のほかに何も持たない。
+## 言葉を減らす、第2段階（エージェント「chrome」）
 
-project-clone-other = 別の要素のクローンにする…
-# クローンのサブメニュー、そしてダイアグラムでのクローンの印：原本の名前。
-project-clone-of = 「{ $name }」のクローン
-project-clone-choose = 別の要素を選択…
-project-clone-go = 原本へ移動
-project-clone-none = クローンをやめる
-# プロジェクトのツリーを表示するダイアログ。クローンの原本を選ぶ。
-project-pick-clone-title = 「{ $name }」にどの要素をクローンしますか？
-project-pick-clone = クローンにする
-project-pick-clone-self = 要素を自分自身のクローンにはできません
 project-add-child = 子要素を追加
 project-add-sibling = 同じ階層に要素を追加
 project-delete-promote = 削除して下位要素を一段上げる

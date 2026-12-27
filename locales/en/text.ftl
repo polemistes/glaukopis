@@ -50,9 +50,6 @@ text-keys-selection = { $alt }+{ $enter } make the selection an element · { $al
 
 ## Fewer words, stage 2 (agent "chrome")
 
-# A clone in the text: the original's name is shown in bold where the variable stands.
-text-clone = Clone of { $name }
-text-clone-go = Go to the original
 text-unfold = Unfold this element
 text-fold-this = Fold this element
 text-unfold-all-under = Unfold all sub-elements

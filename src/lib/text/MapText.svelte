@@ -446,14 +446,8 @@
 
   async function go(id: string | undefined | null, part: Part, at: FocusAt) {
     if (!id) return;
-    // The element in view has no name drawn: the cursor goes to its text, and
-    // where it is a clone, which has none of its own, nowhere.
-    if (id === tree.root) {
-      if (project.node(id)?.include) return;
-      part = 'body';
-    }
-    // A clone has no text of its own: the cursor goes to its name.
-    if (part === 'body' && project.node(id)?.include) part = 'title';
+    // The element in view has no name drawn: the cursor goes to its text.
+    if (id === tree.root) part = 'body';
     // What is folded away is shown before the cursor goes there.
     let opened = folding.reveal(tree, id);
     if (part === 'body' && folding.has(id)) {
@@ -698,7 +692,6 @@
     const node = project.node(id);
     if (!node || !joinable(id)) return;
     const before = rows[i - 1];
-    if (project.node(before.id)?.include) return;
     project.checkpoint();
     project.transact(() => {
       project.moveText(id, before.id, { named: true });
@@ -1124,7 +1117,7 @@
   function beginEmpty() {
     const root = tree.root;
     const node = project.node(root);
-    if (!focused || !node?.empty || node.include) return;
+    if (!focused || !node?.empty) return;
     if (reveal && reveal !== root) return;
     void go(root, 'body', 'start');
   }
@@ -1493,11 +1486,11 @@
     });
   }
 
-  /** For a picture or a reference: the element it is dropped on, whose text takes it. A clone has none. */
+  /** For a picture or a reference: the element it is dropped on, whose text takes it. */
   function targetAt(event: DropEvent): { id: string; where: 'before' | 'after' | 'inside' } | null {
     const el = document.elementFromPoint(event.x, event.y)?.closest<HTMLElement>('[data-section]');
     const id = el?.dataset.section;
-    return el && id && !project.node(id)?.include ? { id, where: 'after' } : null;
+    return el && id ? { id, where: 'after' } : null;
   }
 
   /**
@@ -1510,7 +1503,7 @@
    */
   function slotAt(event: DropEvent): DropSlot | null {
     if (!column) return null;
-    // Elements of this project are not put into themselves, and nothing goes under a clone.
+    // Elements of this project are not put into themselves.
     const payload =
       event.payload.kind === 'elements' ? (event.payload.data as ElementsPayload) : null;
     const sections = [...column.querySelectorAll<HTMLElement>(':scope > [data-section]')];
@@ -1520,10 +1513,9 @@
     const a = sections[above].dataset.section!;
     const b = sections[above + 1]?.dataset.section ?? null;
     const refuses = (id: string) =>
-      !!project.node(id)?.include ||
-      (!!payload &&
-        payload.project === project &&
-        payload.ids.some((d) => d === id || isAncestor(tree, d, id)));
+      !!payload &&
+      payload.project === project &&
+      payload.ids.some((d) => d === id || isAncestor(tree, d, id));
     const choices = dropChoices(tree, a, b, refuses);
     if (!choices.length) return null;
     const box = column.getBoundingClientRect();
@@ -1836,7 +1828,6 @@
               {onpage}
               onreferred={toReferred}
               ongo={(id) => void go(id, 'title', 'start')}
-              {onenter}
               {still}
               onready={(id, e) => {
                 if (e) editors.set(id, e);

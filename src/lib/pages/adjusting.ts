@@ -18,7 +18,6 @@
  * paths are told by the core, and never worked out here.
  */
 
-import { untrack } from 'svelte';
 import type {
   AllTold,
   AskedIn,
@@ -499,14 +498,8 @@ export function targetOf({ way, map, there, drawn }: Taken): Target | null {
 /** The elements of the document that something stands in, the nearest first, without the document itself. */
 function standsIn({ project, at }: About, element: string): string[] {
   const way = project.pathTo(element);
-  let from = way.indexOf(at) + 1;
-  if (!from) {
-    // It stands here in the place of another: what is over that elsewhere has no part in it.
-    const all = untrack(() => [...project.nodes.values()].map((node) => node.include));
-    from = way.findIndex((id) => all.includes(id));
-    if (from < 0) return [];
-  }
-  return way.slice(from).reverse();
+  const from = way.indexOf(at);
+  return from < 0 ? [] : way.slice(from + 1).reverse();
 }
 
 /** The design of pages that all others are based on. */

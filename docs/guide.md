@@ -387,8 +387,8 @@ of the map on the screen.
 
 ### Join
 
-**Join**, in the menu of two or more elements with nothing under them and
-none of them a clone, or **Ctrl+J** in the diagram, makes them one: the first
+**Join**, in the menu of two or more elements with nothing under them,
+or **Ctrl+J** in the diagram, makes them one: the first
 keeps its name, or takes the first name of the others where it has none, and the texts of the
 others follow its own, in the order of the tree. The name of each of the
 others stands as a paragraph before its text, so that no heading is lost; a
@@ -3282,8 +3282,7 @@ that is.
 
 A document type holds for everything under the element it is chosen on. Any
 element may have one of its own, and is then typeset by itself, as with
-*Typeset from here* (see *One tree, entered anywhere*): a clone of a chapter
-sends the chapter as
+*Typeset from here* (see *One tree, entered anywhere*): a chapter can be sent as
 an article, with the journal's document type, while the book stays a book. An
 element's own document type holds on its own pages, and not on those of what is
 over it: the book printed whole prints that
@@ -5309,8 +5308,7 @@ included, is not shown: what says nothing of its time stays out of the
 timeline. The button with the rows among the timeline's controls chooses the
 lanes: any branch can be one lane, or each of its children a lane of their
 own; a lane chosen within another holds what is under it, and the other the
-rest. A clone of another element brings that element's placed elements with
-it. Elements that are in no lane stand in a lane of
+rest. Elements that are in no lane stand in a lane of
 their own at the foot. Where you have chosen the lanes, a new child of the
 element in view is not a lane until you choose it, and stands at the foot
 too: the lanes button is marked while lanes are chosen, and pressing the
@@ -5543,7 +5541,7 @@ consumed by the writing:
   belongs. Enter the tree to work in it alone. **Choose where…**, first in
   both, shows the whole tree, with a field that finds an element by its
   name, so that the elements can be put under any element of the document;
-  what cannot take them, they themselves, what is under them and clones, is grey.
+  what cannot take them, they themselves and what is under them, is grey.
 - **To another document** as well: below them, **Copy to** and **Move to**
   list the other documents; the elements go in under the top of the document
   chosen, without its having to be open, and **Show** in the message that
@@ -5557,28 +5555,11 @@ consumed by the writing:
   view, where you clicked. They go with their names, texts and notes, what they are
   set as, their labels and times, and all that is under them; the labels and the
   parts of your own go with them, unless the other document has some of the
-  same names. A clone is a clone there too where its original goes along, and
-  else a name with nothing under it. Comments stay behind, and a copy in another document does not
+  same names. Comments stay behind, and a copy in another document does not
   remember its original as a copy within a document does, but it remembers
   where it came from: see *Where an element came from* below. A move to
   another document can be undone here, which brings the elements back, but
   leaves the copy there.
-- An element can be a **clone** of another element: **Clone other element…**,
-  in its menu, shows the tree of the document, and the element chosen is
-  printed in the clone's place, its text and all under it, under the clone's
-  own name; what would make the element hold itself cannot be chosen. A clone
-  has a name of its own and nothing else: no text and no elements under it. So
-  **Clone other element…** is offered only on an element that has neither, and
-  grey on one that has; on a clone, nothing can be added, written or pasted
-  under it, but it can be renamed. The tree of the book then has one clone for
-  each chapter, written elsewhere in the document, and the chapter can have
-  another title in the book than where it is written. The original is printed
-  at its own place as well, where that is within what is typeset. On a clone
-  the menu says **Clone of “…”**, with **Choose another element…**, **Go to
-  the original** and **No longer a clone**; a clone of a clone is a clone of
-  the original. In the text, a clone is its name, with a line that says what
-  it is a clone of: its text is read in the original. What is printed of the
-  book has the whole text.
 - **Split view**, the button before the **×** of the side's path
   (**Ctrl+Shift+S**), opens a menu of what the other side shows. **This
   element, as diagram and text** shows the element in view both ways,
@@ -7066,7 +7047,7 @@ in XMind, the label also in its colour in Freeplane; and the associations with
 their words, and in Freeplane with their arrows and colours too, a colour
 brought to the nearest of the colours labels have, and black or a grey to none.
 What does not cross: where you put elements by hand (a map opened is laid out
-anew), images, comments, that a clone is a clone, the document type, and the
+anew), images, comments, the document type, and the
 records of the works cited. Where something of the document has no place in
 the file, Glaukopis says what and how much.
 

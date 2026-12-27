@@ -791,11 +791,6 @@ describe('a table in the project', () => {
     p.undo();
     expect(readBody(p.fragment(a, 'body')!).map((b) => b.kind)).toEqual(['paragraph']);
     expect(addTable(p, 'no such element', POEMS)).toBe(false);
-    // A clone has no text of its own to put it in.
-    const clone = p.addChild(PROJECT, { title: 'Clone' })!;
-    p.setInclude(clone, a);
-    expect(addTable(p, clone, POEMS)).toBe(false);
-    expect(p.node(clone)!.empty).toBe(true);
   });
 });
 

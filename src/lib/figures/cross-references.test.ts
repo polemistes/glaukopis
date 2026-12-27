@@ -199,18 +199,14 @@ function written() {
   const left = add(top, 'Left out', image('image-left-out'), caption(text('Figure '), count('')));
   p.setExcluded(left, true);
   const inside = add(left, 'Under what is left out');
-  // What stands in the place of an element: of one that is in the document too, and of one that is not.
-  const again = add(top, 'Tides again');
-  p.setInclude(again, tides);
+  // One that is not in the document.
   const elsewhere = add(
     PROJECT,
     'Elsewhere',
-    image('image-of-a-clone'),
+    image('image-elsewhere'),
     caption(text('Figure '), count('')),
   );
   const deeper = add(elsewhere, 'Deeper');
-  const clone = add(top, 'A clone');
-  p.setInclude(clone, elsewhere);
 
   // What boxes on a page after all of the text show: an element of the text, whose name is printed over it, and one with
   // another under it that is not; one that stands in *Boxes*; and a header, which is on many pages.
@@ -266,10 +262,8 @@ function written() {
     works,
     left,
     inside,
-    again,
     elsewhere,
     deeper,
-    clone,
     boxed,
     'boxed without its name': plain,
     'under what is boxed': within,

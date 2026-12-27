@@ -219,13 +219,12 @@ describe('the numbers of a document', () => {
     write(p, other, fig('g0', 'e', 'At the top'));
     write(p, x, fig('g1', 'f', 'Elsewhere'), eq('r1', 'x = y'));
     expect(count(p, other).byId.get('g1')?.number).toBe('2');
-    // Cloned into the document, it is counted where the clone stands.
-    const clone = p.addChild(top, { title: 'Another, here' })!;
-    expect(p.setInclude(clone, other)).toBe(true);
+    // Moved into the document, it is counted where it stands there.
+    p.move([other], top);
     const n = count(p, top);
     expect(['f3', 'g0', 'g1'].map((id) => n.byId.get(id)?.number)).toEqual(['3', '4', '5']);
     expect(n.byId.get('r1')?.number).toBe('3');
-    expect(n.byId.get(clone)?.number).toBe('3');
+    expect(n.byId.get(other)?.number).toBe('3');
     // And as the document is made, so it is counted.
     const sections = buildDocument(p, top).sections;
     const figures = sections.flatMap((s) =>
@@ -250,7 +249,7 @@ describe('the numbers of a document', () => {
     expect(numbersOf(p, top, told).byId.has(b)).toBe(false);
   });
 
-  it('what stands twice is pointed to where it stands first', () => {
+  it('are those of the first of two that have the same id', () => {
     const { p, top, b } = sample();
     write(p, b, fig('f1', 'z', 'A copy'), fig('f3', 'd', 'The shield'));
     const n = count(p, top);

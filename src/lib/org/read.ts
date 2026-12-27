@@ -235,7 +235,6 @@ function readWhole(
           element.boxes = got.boxes;
           element.given = got.given;
           element.newTextsIn = got.newTextsIn;
-          element.include = got.include;
           element.origin = got.origin;
           element.pos = got.pos;
           element.collapsed = got.collapsed;
@@ -344,7 +343,6 @@ function blankElement(id: string, depth: number): OrgElement {
     boxes: false,
     given: null,
     newTextsIn: null,
-    include: null,
     origin: null,
     pos: null,
     collapsed: false,

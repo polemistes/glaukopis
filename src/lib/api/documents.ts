@@ -93,8 +93,6 @@ export interface ExportSection {
   printed?: boolean;
   /** How deep the element stands in the tree of the document, whatever names there are. */
   depth?: number;
-  /** It is the text of the original of the clone before it, and no element beside what stands under it. */
-  inPlace?: true;
   /** Of a kind Glaukopis makes, deeper down than the parts: what it is about. */
   made?: ExportMade;
   /**
@@ -212,7 +210,6 @@ export interface LeanSection {
   given?: string;
   printed?: boolean;
   depth?: number;
-  inPlace?: true;
   made?: ExportMade;
   authors?: string[];
   affiliation?: string;

@@ -25,13 +25,14 @@ describe('the way back of a change', () => {
     p.comment(a, { from: place(6, 0), to: place(13, -1), text: 'goddess' }, 'Who?');
     p.comment(h, null, 'Look here');
     const link = p.addLink(h, a)!;
-    const clone = p.addChild(PROJECT, { title: 'Again' })!;
-    p.transact(() => p.yNodes.get(clone)!.set('include', a));
+    const lanes = [{ element: a }, { element: h }];
+    p.setTimeline(book, { lanes });
     const said = p.blocksOf(a);
 
     const back = changed(p, () => p.remove([a]));
     expect(p.node(a)).toBeUndefined();
     expect(p.links).toEqual([]);
+    expect(p.node(book)?.timeline.lanes).toEqual([{ element: h }]);
 
     const again = openedAnew(p);
     again.addChild(book, { title: 'Written since' });
@@ -42,7 +43,7 @@ describe('the way back of a change', () => {
     expect(again.tree().children.get(a)).toEqual([son]);
     expect(again.blocksOf(a)).toEqual(said);
     expect(again.links.map((l) => l.id)).toEqual([link]);
-    expect(again.node(clone)?.include).toBe(a);
+    expect(again.node(book)?.timeline.lanes).toEqual(lanes);
     expect(again.node(h)?.title).toBe('Hector, son of Priam');
     // It is no step of its own undo.
     expect(again.canUndo).toBe(false);

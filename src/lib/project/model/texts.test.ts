@@ -59,15 +59,11 @@ describe('an element deleted, and what is under its name kept', () => {
     expect(under(p, PROJECT)).toEqual([scene, two]);
   });
 
-  it('is not deleted where its text has nowhere to go: the top, and after a clone', () => {
-    const { p, one, scene, two } = aDocument();
-    const clone = p.addChild(one, { title: 'Again' })!;
-    p.setInclude(clone, two);
-    expect(p.textGoesTo(two)).toBeNull();
-    expect(p.removeKeeping(two)).toBeNull();
-    expect(p.node(two)).toBeTruthy();
-    expect(p.textGoesTo(clone)).toBe(scene);
+  it('is not deleted where its text has nowhere to go: the top', () => {
+    const { p } = aDocument();
+    expect(p.textGoesTo(PROJECT)).toBeNull();
     expect(p.removeKeeping(PROJECT)).toBeNull();
+    expect(p.node(PROJECT)).toBeTruthy();
   });
 
   it('keeps the comments on its passages, each on its words, and lets those on itself go', () => {

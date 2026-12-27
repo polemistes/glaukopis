@@ -1173,6 +1173,17 @@ describe('reading an Org file written by hand', () => {
       growth((n) => readBlocks(writeBlocks(blocks.slice(0, n))), blocks.length / 8),
     ).toBeLessThan(8);
   });
+
+  it('reads what a file of before says was a clone as an element with its name', () => {
+    const org = readProject(
+      '* Sea\n** Tides\n:PROPERTIES:\n:ID: a\n:END:\nTwice a day.\n** Again\n:PROPERTIES:\n:ID: b\n:INCLUDE: a\n:END:\n',
+    );
+    expect(org.elements.slice(1).map((e) => [e.name, e.blocks.length])).toEqual([
+      [[t('Sea')], 0],
+      [[t('Tides')], 1],
+      [[t('Again')], 0],
+    ]);
+  });
 });
 
 describe('captions in Org', () => {

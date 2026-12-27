@@ -207,13 +207,10 @@ export const textChanges = {
 
   /**
    * Where the text of an element goes when the element is deleted and its
-   * text kept (`elementBefore`); nothing where that is a clone, which has
-   * no text of its own, or for the top.
+   * text kept (`elementBefore`); nothing for the top.
    */
   textGoesTo(this: Project, id: string): string | null {
-    if (id === PROJECT) return null;
-    const before = elementBefore(this.tree(), id);
-    return before && !this.node(before)?.include ? before : null;
+    return id === PROJECT ? null : elementBefore(this.tree(), id);
   },
 
   /**

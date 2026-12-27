@@ -74,7 +74,7 @@ export const kindChanges = {
    * they have none. An element without text that is given a kind with a
    * text to begin with begins with it, in the kind of paragraph the kind
    * writes in; one given a kind that only says the kind of paragraph
-   * begins in that. A clone has no text to begin.
+   * begins in that.
    */
   setKind(this: Project, ids: string[], kind: string | null) {
     const record = kind ? this.kinds.find((k) => k.id === kind) : undefined;
@@ -86,7 +86,7 @@ export const kindChanges = {
         if (kind) n.set('kind', kind);
         else n.delete('kind');
         const node = this.node(id);
-        if ((record?.template || record?.begins) && node?.empty && !node.include) {
+        if ((record?.template || record?.begins) && node?.empty) {
           const body = n.get('body');
           if (body instanceof Y.XmlFragment)
             fillBody(body, record.template, record.begins, this.passageKinds);

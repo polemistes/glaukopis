@@ -74,7 +74,6 @@ interface ElementRead {
   /** It is *Boxes*, whose elements boxes on the pages show (`standing.ts`). */
   boxes: boolean;
   heading: boolean;
-  include: string | null;
   set: SetOff[];
   /** The words in its text that are made a target. */
   targets: TargetWords[];
@@ -172,7 +171,6 @@ export function readProject(
       excluded: n.get('excluded') === true,
       boxes: n.get('boxes') === true,
       heading: n.get('heading') !== false,
-      include: (n.get('include') as string | null | undefined) || null,
       set,
       targets,
       pointed,
@@ -283,51 +281,46 @@ function pointersOf(
   const out = new Map<string, Pointed>();
   // By what stands before the counts.
   const counted = new Map<string, number>();
-  const walkBranch = (branch: string, within: Set<string>) => {
-    const walk = (id: string, root: boolean) => {
-      const e = project.byId.get(id);
-      if (!e || (e.excluded && !e.boxes)) return;
-      const told = parts?.[id];
-      if (!root && !e.boxes && (e.name || told) && !out.has(id))
-        out.set(id, { kind: 'part', number: null, called: '', ...told, words: e.name });
-      /** What the first count in the caption of each thing calls it, by the place of that. */
-      const calls = new Map<number, { number: string; called: string }>();
-      const put = (s: SetOff, nth: number, call?: { number: string; called: string }) => {
-        if (!s.id || out.has(s.id)) return;
-        const word = s.kind === 'figure' || s.kind === 'table' ? words[s.kind] : '';
-        out.set(s.id, {
-          kind: s.kind,
-          number: call?.number ?? null,
-          called: call?.called ?? word,
-          words: e.captions.words.get(nth) || s.words,
-        });
-      };
-      e.set.forEach((s, nth) => {
-        // What stands in a draft note is counted nowhere.
-        if (s.kind !== 'count' || s.draft) return;
-        const before = s.before ?? '';
-        const n = (counted.get(before) ?? 0) + 1;
-        counted.set(before, n);
-        const closed = /\([^)]*$/.test(before) ? ')' : '';
-        // A space that does not break: "Figure" and its number stay on one line.
-        const call = {
-          number: String(n),
-          called: `${before}${n}${closed}`.replace(/ /g, '\u00a0'),
-        };
-        put(s, nth, call);
-        const thing = e.captions.of.get(nth);
-        if (thing !== undefined && !calls.has(thing)) calls.set(thing, call);
+  const walk = (id: string) => {
+    const e = project.byId.get(id);
+    if (!e || (e.excluded && !e.boxes)) return;
+    const told = parts?.[id];
+    if (id !== top && !e.boxes && (e.name || told) && !out.has(id))
+      out.set(id, { kind: 'part', number: null, called: '', ...told, words: e.name });
+    /** What the first count in the caption of each thing calls it, by the place of that. */
+    const calls = new Map<number, { number: string; called: string }>();
+    const put = (s: SetOff, nth: number, call?: { number: string; called: string }) => {
+      if (!s.id || out.has(s.id)) return;
+      const word = s.kind === 'figure' || s.kind === 'table' ? words[s.kind] : '';
+      out.set(s.id, {
+        kind: s.kind,
+        number: call?.number ?? null,
+        called: call?.called ?? word,
+        words: e.captions.words.get(nth) || s.words,
       });
-      e.set.forEach((s, nth) => s.kind !== 'count' && put(s, nth, calls.get(nth)));
-      for (const { id, words, draft } of e.targets)
-        if (!draft && !out.has(id)) out.set(id, { kind: 'words', number: null, called: '', words });
-      if (!root && e.include && !within.has(e.include))
-        walkBranch(e.include, new Set([...within, e.include]));
-      for (const child of project.tree.children.get(id) ?? []) walk(child, false);
     };
-    walk(branch, true);
+    e.set.forEach((s, nth) => {
+      // What stands in a draft note is counted nowhere.
+      if (s.kind !== 'count' || s.draft) return;
+      const before = s.before ?? '';
+      const n = (counted.get(before) ?? 0) + 1;
+      counted.set(before, n);
+      const closed = /\([^)]*$/.test(before) ? ')' : '';
+      // A space that does not break: "Figure" and its number stay on one line.
+      const call = {
+        number: String(n),
+        called: `${before}${n}${closed}`.replace(/ /g, '\u00a0'),
+      };
+      put(s, nth, call);
+      const thing = e.captions.of.get(nth);
+      if (thing !== undefined && !calls.has(thing)) calls.set(thing, call);
+    });
+    e.set.forEach((s, nth) => s.kind !== 'count' && put(s, nth, calls.get(nth)));
+    for (const { id, words, draft } of e.targets)
+      if (!draft && !out.has(id)) out.set(id, { kind: 'words', number: null, called: '', words });
+    for (const child of project.tree.children.get(id) ?? []) walk(child);
   };
-  walkBranch(top, new Set([top]));
+  walk(top);
   return out;
 }
 
