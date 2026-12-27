@@ -6,6 +6,7 @@
    */
   import { tick } from 'svelte';
   import { asStep } from '$lib/document/design-paths';
+  import { namesIn } from '$lib/document/words';
   import { t } from '$lib/i18n';
   import type { Project } from '$lib/project/model/project.svelte';
   import Select from '$lib/ui/Select.svelte';
@@ -27,7 +28,6 @@
     TOGETHER,
     sayLine,
     sayTextStyle,
-    wordsOf,
     type Line,
     type LinesOf,
   } from './lines';
@@ -95,7 +95,7 @@
   });
 
   const sign = $derived(text('number'));
-  const words = $derived(wordsOf(sign, language));
+  const words = $derived(namesIn(sign, language));
 
   const choices = (line: Line): { value: string; label: string }[] => {
     switch (line) {

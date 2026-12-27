@@ -2776,7 +2776,8 @@ type of your own that is saved from it.
   that comes with it, in the language of the document: *Kapittel* in a Norwegian one.
   A word that you write with an @ before it, as *@chapter*, is that word in the language of
   whatever document has it, also in a type of your own; so it is in what captions and
-  paragraphs of a kind begin with, as *@figure*.
+  paragraphs of a kind begin with, as *@figure*. Any other word stays as you wrote it, with
+  its @.
 - **Begins**: **Continuous**, **On a new page**, **On a right-hand page** or
   **On a left-hand page**. Each level says this of itself, and never of what comes
   after it: so a part can stand alone on its page while the chapter after it begins

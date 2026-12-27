@@ -16,6 +16,7 @@
   import Plus from '@lucide/svelte/icons/plus';
   import RotateCcw from '@lucide/svelte/icons/rotate-ccw';
   import type { CaptionSaid } from '$lib/document/captions';
+  import { namesIn } from '$lib/document/words';
   import type { InRow } from '../fields/in-row';
   import type { Shape } from '../fields/shapes';
   import { borderSides, tableLines, type Edge } from '../fields/sides';
@@ -55,7 +56,7 @@
   import { spacesTold } from '../told';
   import { pictureChosen } from '../adding/chosen';
   import { same, stepOf } from '../ways';
-  import { designsOf, divisionsOf, laidNumbers, namesIn, shareTold } from './groups';
+  import { designsOf, divisionsOf, laidNumbers, shareTold } from './groups';
   import { fieldsOf, shareRead, UNDER } from './rows';
 
   interface Props {
@@ -131,8 +132,9 @@
     const division = told && 'division' in told ? told.division : undefined;
     const all = adjusting.now ? divisionsOf(adjusting.about, adjusting.now.whole) : [];
     const one = all.find(({ label }) => label === division);
+    const { project, at } = adjusting.about;
     return {
-      ...namesIn(String(dial.value ?? ''), adjusting.about),
+      ...namesIn(String(dial.value ?? ''), project.documentOf(at).settings.language),
       ...(one ? { [one.value]: one.label } : {}),
     };
   });

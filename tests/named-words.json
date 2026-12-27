@@ -1,0 +1,13 @@
+[
+  ["@chapter 1", "nb", "Kapittel 1"],
+  ["@chapter 1", "en", "Chapter 1"],
+  ["@slide 1.", "en", "Slide 1."],
+  ["@figure-1", "en", "Figure-1"],
+  ["@page-number: 1", "en", "Page number: 1"],
+  ["(@figure @table)", "nb", "(Figur Tabell)"],
+  ["@Chapter 1", "en", "@Chapter 1"],
+  ["@verse 1", "nb", "@verse 1"],
+  ["@verse-1", "en", "@verse-1"],
+  ["ann@example.org", "en", "ann@example.org"],
+  ["@ 1", "en", "@ 1"]
+]

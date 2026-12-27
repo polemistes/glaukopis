@@ -6,14 +6,13 @@
  * `crates/pages/src/read/counting.rs`.
  */
 
-/** What the words said by a name after `@` come to in the document. */
-export type Words = Readonly<Record<string, string>>;
+import { withNames, type NamedWords } from '$lib/document/words';
 
-const NAMED = /@([\p{L}-]+)/gu;
+/** What the words said by a name after `@` come to in the document. */
+export type Words = NamedWords;
 
 /** A sign as it is printed, where the words of it are known. */
-export const signTold = (sign: string, words: Words = {}) =>
-  sign.replace(NAMED, (said, name: string) => (Object.hasOwn(words, name) ? words[name] : said));
+export const signTold = (sign: string, words: Words = {}) => withNames(sign, words);
 
 /**
  * A sign as it is written by hand: as it was typed, whatever words of the

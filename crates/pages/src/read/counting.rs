@@ -5,7 +5,10 @@
 //! that form, an `*` one of the signs notes had before they were numbered;
 //! a letter within a word is a letter. Of several numbers the last is that
 //! of the thing itself and those before it of what it stands under. `@` and
-//! a name is the word for it in the language of the document.
+//! a name is the word for it in the language of the document; what stands after
+//! an `@` and is no such name is as it was written, with its `@`. The window reads
+//! them by the same rule (`src/lib/document/words.ts`), and what each comes to is held
+//! for both by `tests/named-words.json`.
 //!
 //! What those numbers are is kept by [`Counted`] as one goes through the
 //! document: an element of a level or an other part is counted with those of
@@ -19,8 +22,7 @@ use std::sync::Arc;
 
 use serde::Serialize;
 
-use glaukopis_base::roman;
-use glaukopis_document::term;
+use glaukopis_base::{i18n, roman};
 
 /// So deep are elements counted in a document that has no levels.
 const DEEP: usize = 6;
@@ -107,10 +109,11 @@ impl Sign {
         while i < chars.len() {
             let c = chars[i];
             if c == '@' {
-                let name: String = chars[i + 1..].iter().take_while(|c| c.is_alphabetic() || **c == '-').collect();
+                let after: String = chars[i + 1..].iter().take_while(|c| is_of_name(**c)).collect();
+                let name = name_in(&after);
                 if !name.is_empty() {
                     i += 1 + name.chars().count();
-                    words.push_str(&word(&name, language));
+                    words.push_str(&word(name, language));
                     continue;
                 }
             }
@@ -137,7 +140,7 @@ impl Sign {
         while let Some(at) = rest.find('@') {
             out.push_str(&rest[..at]);
             let name = &rest[at + 1..];
-            let name = &name[..name.find(|c: char| !c.is_alphabetic() && c != '-').unwrap_or(name.len())];
+            let name = name_in(&name[..name.find(|c| !is_of_name(c)).unwrap_or(name.len())]);
             if name.is_empty() {
                 out.push('@');
             } else {
@@ -223,10 +226,22 @@ impl Sign {
     }
 }
 
-/// What a thing is called in the language of the document: `figure`.
+/// Whether a letter may stand in a name after an `@`: `list-of-figures`.
+fn is_of_name(c: char) -> bool {
+    c.is_alphabetic() || c == '-'
+}
+
+/// The name in such letters after each other: a hyphen after the last word is none of it, as in `@figure-1`.
+fn name_in(letters: &str) -> &str {
+    letters.trim_end_matches('-')
+}
+
+/// What a thing is called in the language of the document, or in English where that has no word for it: `figure`. What is
+/// no such name stays as it was written.
 fn word(name: &str, language: Option<&str>) -> String {
     let message = format!("document-{name}");
-    term(language, &message)
+    let said = i18n::term(language, &message).or_else(|| i18n::term(None, &message));
+    said.unwrap_or_else(|| format!("@{name}"))
 }
 
 /// A number in a form.
@@ -267,6 +282,17 @@ mod tests {
         // A letter within a word is no number.
         assert_eq!(written("Chapter 1", &[7]), "Chapter 7");
         assert_eq!(written("Kapittel i", &[7]), "Kapittel vii");
+    }
+
+    /// The window is held to the same (`src/lib/document/words.test.ts`).
+    #[test]
+    fn a_word_after_an_at_is_one_of_the_document_or_stays_as_it_was_written() {
+        let said = include_str!("../../../../tests/named-words.json");
+        let said: Vec<[String; 3]> = serde_json::from_str(said).unwrap();
+        for [written, language, comes_to] in &said {
+            assert_eq!(&Sign::words(written, Some(language)), comes_to, "{written} in {language}");
+            assert_eq!(&Sign::read(written, Some(language)).write(&[1]).whole, comes_to, "{written} in {language}");
+        }
     }
 
     #[test]

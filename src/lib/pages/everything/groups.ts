@@ -40,6 +40,7 @@ import { designOf, withDesign, type InRow } from '../fields/in-row';
 import { panelsOf } from '../fields/panels';
 import { edgeOf, edgeSaid, type Edge, type EdgeSaid } from '../fields/sides';
 import { isList, levelsAt } from '$lib/document/levels';
+import { inLanguage } from '$lib/document/words';
 import { rasterOf } from '../images/raster';
 import { isOpen } from '../shapes/runs';
 import { isPictureBox, stepOf, type Way } from '../ways';
@@ -329,15 +330,8 @@ const paperOf = (width: number, height: number): string =>
   )?.[0] ?? '';
 
 /** Words in which `@` and a name is the word that the document has for that. */
-function wordOf(words: string, { project, at }: Pick<About, 'project' | 'at'>): string {
-  const { language } = project.documentOf(at).settings;
-  return words.replace(/@([\p{L}-]+)/gu, (all, name) => term(language, `document-${name}`) ?? all);
-}
-/** The names after an `@` in some words, each with what it comes to in the document. */
-export const namesIn = (words: string, about: About): Record<string, string> =>
-  Object.fromEntries(
-    [...words.matchAll(/@([\p{L}-]+)/gu)].map(([said, name]) => [name, wordOf(said, about)]),
-  );
+const wordOf = (words: string, { project, at }: Pick<About, 'project' | 'at'>): string =>
+  inLanguage(words, project.documentOf(at).settings.language);
 
 /** The levels of the document as the core tells them, each by its id with what it is called (`document/levels.ts`). */
 export function divisionsOf({ project, at }: About, whole: AllTold | null | undefined): Choice[] {

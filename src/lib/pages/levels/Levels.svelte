@@ -16,21 +16,14 @@
   import { numbering } from '$lib/figures/numbering.svelte';
   import { t } from '$lib/i18n';
   import { levelsAt } from '$lib/document/levels';
+  import { namesIn } from '$lib/document/words';
   import type { Project } from '$lib/project/model/project.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';
   import { openContextMenu, openMenu, type MenuItem } from '$lib/ui/menu.svelte';
   import { signTold } from '../fields/signs';
   import type { LevelOf } from '../ways';
   import Lines from './Lines.svelte';
-  import {
-    addLevel,
-    addOther,
-    asInTheType,
-    countsOf,
-    LinesOf,
-    takeLevelAway,
-    wordsOf,
-  } from './lines';
+  import { addLevel, addOther, asInTheType, countsOf, LinesOf, takeLevelAway } from './lines';
 
   interface Props {
     project: Project;
@@ -71,7 +64,7 @@
   function example(id: string): string {
     if (lines.value(id, 'numbered') === 'never') return t('levels-no-number');
     const sign = String(lines.value(id, 'number') ?? '');
-    return signTold(sign, wordsOf(sign, language)).trim() || t('levels-no-number');
+    return signTold(sign, namesIn(sign, language)).trim() || t('levels-no-number');
   }
 
   /** Those other parts that the document has, by what they are called. */

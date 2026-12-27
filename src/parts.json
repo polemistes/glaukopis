@@ -400,7 +400,8 @@
       "profiles.ts",
       "stands.ts",
       "templates.ts",
-      "type-file.ts"
+      "type-file.ts",
+      "words.ts"
     ],
     "files": [
       "Thumb.svelte",

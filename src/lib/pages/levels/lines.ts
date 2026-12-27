@@ -13,13 +13,11 @@ import { partsInOrder } from '$lib/project/model/composition';
 import { asStep } from '$lib/document/design-paths';
 import { designSaidIn, sayDesignIn } from '$lib/document/designs';
 import { typeAtCached } from '$lib/document/documents.svelte';
-import { term } from '$lib/i18n';
 import { addPartOfType, firstName } from '$lib/document/adding-parts';
 import { designReader, isList } from '$lib/document/levels';
 import type { Project } from '$lib/project/model/project.svelte';
 import { newId } from '$lib/util/id';
 import { newStyle } from '../boxes/contained';
-import type { Words } from '../fields/signs';
 
 /** A line of a level, by what it is called here. */
 export type Line =
@@ -191,16 +189,6 @@ export class LinesOf {
 }
 
 const escaped = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
-/** What the names after `@` in a sign come to in a language: `@chapter` is *Chapter*. */
-export function wordsOf(sign: string, language: string | undefined): Words {
-  const out: Record<string, string> = {};
-  for (const [, name] of sign.matchAll(/@([\p{L}-]+)/gu)) {
-    const word = term(language, `document-${name}`);
-    if (word) out[name] = word;
-  }
-  return out;
-}
 
 // ---- changes, each one step of undo ----
 
