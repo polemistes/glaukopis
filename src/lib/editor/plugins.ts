@@ -60,6 +60,7 @@ import {
 import { kindName } from './base/kinds';
 import { kindKeyOf } from '$lib/shell/keys.svelte';
 import { settings } from '$lib/state/settings.svelte';
+import { pastedInName } from './clipboard';
 import { continuesPlugin } from './continues';
 import { movesDragged } from './base/dragged';
 import {
@@ -533,6 +534,15 @@ export function bodyPlugins(schema: Schema, hooks: EditorHooks): Plugin[] {
   ];
 }
 
+/** What is pasted into a name comes on its one line (`clipboard.ts`): a break within a paragraph is a space too. */
+const pastesInName = (): Plugin =>
+  new Plugin({
+    props: {
+      transformPastedHTML: (html) => html.replace(/<br\b[^>]*>/gi, '\n'),
+      transformPasted: pastedInName,
+    },
+  });
+
 export function titlePlugins(hooks: EditorHooks): Plugin[] {
   const keys: Record<string, Command> = {
     'Mod-z': () => (hooks.undo(), true),
@@ -563,6 +573,7 @@ export function titlePlugins(hooks: EditorHooks): Plugin[] {
     keysOfItsOwn(),
     passes(),
     inputRules({ rules: dashes }),
+    pastesInName(),
     hardSpaces(),
     keymap(keys),
     keymap(baseKeymap),

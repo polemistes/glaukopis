@@ -570,7 +570,8 @@ everywhere.
 
 Text pasted as text keeps every line break: a lone one as a break within
 the paragraph, an empty line between paragraphs, and each further empty line
-as an empty paragraph.
+as an empty paragraph. In a name, which is one line, there is a space where a line
+ended.
 
 **What you copy** is what you selected, as it is seen. Pasted into another
 program as plain text, it is the words: a line break is a new line, an empty

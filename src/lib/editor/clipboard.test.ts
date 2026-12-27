@@ -1,4 +1,4 @@
-import { EditorState } from 'prosemirror-state';
+import { AllSelection, EditorState, TextSelection } from 'prosemirror-state';
 import { describe, expect, it } from 'vitest';
 import { DOMParser as PMParser, Fragment, Slice, type Node as PMNode } from 'prosemirror-model';
 import { EditorView } from 'prosemirror-view';
@@ -12,7 +12,8 @@ import {
 } from './clipboard';
 import { citationLabel } from './base/references.svelte';
 import { citationWritten } from '$lib/references/written';
-import { bodySchema } from '$lib/project/model/schema';
+import { bodySchema, titleSchema } from '$lib/project/model/schema';
+import { titlePlugins } from './plugins';
 
 /** What is pasted into an empty paragraph of a text, as the editor then holds it. */
 function pasted(text: string): string[] {
@@ -43,6 +44,55 @@ describe('text pasted as text', () => {
     const content: string[] = [];
     slice.content.forEach((n) => content.push(n.type.name === 'hard_break' ? '⏎' : (n.text ?? '')));
     expect(content).toEqual(['One', '⏎', '⏎', 'Two', '⏎', 'three']);
+  });
+});
+
+describe('what is pasted into a name', () => {
+  /** The name *Old*, with all of it selected or the cursor after so many letters, once this is pasted into it. */
+  function named(at: 'all' | number, how: (view: EditorView, paste: ClipboardEvent) => void) {
+    const old = titleSchema.node('doc', null, [
+      titleSchema.node('title', null, [titleSchema.text('Old')]),
+    ]);
+    const plugins = titlePlugins({ undo: () => {}, redo: () => {} });
+    const state = EditorState.create({ doc: old, plugins });
+    const selection =
+      at === 'all' ? new AllSelection(old) : TextSelection.create(old, 1 + at, 1 + at);
+    const view = new EditorView(document.createElement('div'), {
+      state: state.apply(state.tr.setSelection(selection)),
+    });
+    how(view, new Event('paste') as ClipboardEvent);
+    const { doc } = view.state;
+    view.destroy();
+    return doc;
+  }
+  const text = (at: 'all' | number, words: string) =>
+    named(at, (view, paste) => view.pasteText(words, paste)).textContent;
+  const html = (at: 'all' | number, words: string) =>
+    named(at, (view, paste) => view.pasteHTML(words, paste)).textContent;
+
+  it('is on its one line, with a space where a line ended', () => {
+    expect(text('all', 'A study of\nmonks')).toBe('A study of monks');
+    expect(text('all', 'A study of \r\n\r\nmonks\n')).toBe('A study of monks');
+    expect(text(1, 'x\n')).toBe('Oxld');
+    expect(text(1, 'x\ny')).toBe('Ox yld');
+    expect(html('all', '<p>A study of</p><p>monks</p>')).toBe('A study of monks');
+    expect(html(1, '<p>x</p><ul><li>y</li><li>z</li></ul>')).toBe('Ox y zld');
+    expect(html('all', '<h1>A study of<br>monks</h1>')).toBe('A study of monks');
+    expect(html('all', 'A study of<br>monks')).toBe('A study of monks');
+  });
+
+  it('keeps the looks that a name can have', () => {
+    const doc = named('all', (view, paste) =>
+      view.pasteHTML('<p>On the <em>Iliad</em></p><p><em>and</em> after</p>', paste),
+    );
+    const said = doc.firstChild!.children.map((n) => [n.text, n.marks.map((m) => m.type.name)]);
+    expect(said).toEqual([
+      ['On the ', []],
+      ['Iliad', ['em']],
+      [' ', []],
+      ['and', ['em']],
+      [' after', []],
+    ]);
   });
 });
 
