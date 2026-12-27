@@ -736,6 +736,9 @@ function special(
     // A box whose height is said is so high whatever is in it.
     case 'boxMost':
       return nothingTo(isHigh(look));
+    // One that is to have nothing in it is there as it is, and beside a line stands only what there is.
+    case 'empty':
+      return nothingTo(taken.there?.box?.carries === 'nothing' || look.by === 'line');
     // Beside a line stands what a box has of the document. One with nothing in it has no such line, and one that is the
     // same on every page has none on each. One that is said to stand so can be let stand on its page again.
     case 'by': {

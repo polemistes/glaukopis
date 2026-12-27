@@ -748,9 +748,9 @@ describe('everything about one thing', () => {
     expect(of(bordered, { ...image, things: [picture, thing()] })).toEqual([]);
     // With nothing in it there is no line that it belongs to, nor one on each page that has the same.
     const two = { columns: 2, border: '#000000' };
-    expect(of(two, { carries: 'nothing', said: undefined })).toEqual(['asContent', 'by']);
+    expect(of(two, { carries: 'nothing', said: undefined })).toEqual(['asContent', 'by', 'empty']);
     expect(of({ ...two, same: true }, { same: true })).toEqual(['by']);
-    expect(of({ ...two, same: true, by: 'line' }, { same: true })).toEqual([]);
+    expect(of({ ...two, same: true, by: 'line' }, { same: true })).toEqual(['empty']);
   });
 
   it('of a box says what is of its text first, and of what comes on more pages than one what is of all of them', () => {
