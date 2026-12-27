@@ -1,7 +1,7 @@
 /**
  * The menu of what is chosen on a surface of cards
  * (`docs/plans/the-inbox-and-surfaces.md`, stage 2): expanded or collapsed,
- * named, gathered; where it came from; saved as a document or copied into
+ * named, gathered; where it came from; saved as a document, copied, or copied into
  * one, the copy staying on the surface; and taken off the surface, which has
  * no key. What it does not have is what a surface does not do: nothing
  * writes or changes a text, joins or divides one.
@@ -21,10 +21,11 @@ import type { Project } from '$lib/project/model/project.svelte';
 import { projects } from '$lib/projects/projects.svelte';
 import { keysFor } from '$lib/shell/keys.svelte';
 import type { MenuItem } from '$lib/ui/menu.svelte';
-import { copyInto, saveAsDocuments } from './leaving';
+import { copyInto, copyThings, saveAsDocuments } from './leaving';
 
 /** The keys of a surface that its menus show beside what they do (`keys.ts`), as the table of keys writes them. */
 export const KEYS = {
+  copy: keysFor('surface-copy'),
   gather: keysFor('surface-gather'),
   rename: keysFor('surface-rename'),
   fit: keysFor('surface-whole'),
@@ -82,6 +83,12 @@ export function thingMenu(surface: Project, ids: string[], actions: ThingActions
       label: t('surface-save-document'),
       icon: FilePlus,
       action: () => void saveAsDocuments(surface, ids),
+    },
+    {
+      label: t('project-copy'),
+      icon: Copy,
+      shortcut: KEYS.copy,
+      action: () => copyThings(surface, ids),
     },
     {
       kind: 'submenu',

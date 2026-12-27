@@ -50,20 +50,19 @@ export async function imagesIn(
     for (const one of [node, ...descendants(node)])
       if (one.type.name === 'figure')
         files.set(String(one.attrs.file), String(one.attrs.extension));
-  const read = await Promise.all(
-    [...files].map(async ([file, extension]) => {
-      try {
-        const image = new Image();
-        image.src = await shownUrl(file, extension);
-        await image.decode();
-        return [file, drawn(image, extension)] as const;
-      } catch {
-        // One that is not on this computer is left out, as it is where it is shown.
-        return [file, null] as const;
-      }
-    }),
-  );
-  const all = new Map(read);
+  const all = new Map<string, ImageCopied | null>();
+  // One after another, and the window has its turn between two: each takes a while to draw, and much memory.
+  for (const [file, extension] of files) {
+    try {
+      const image = new Image();
+      image.src = await shownUrl(file, extension);
+      await image.decode();
+      all.set(file, drawn(image, extension));
+    } catch {
+      // One that is not on this computer is left out, as it is where it is shown.
+    }
+    await new Promise((done) => setTimeout(done));
+  }
   return (file) => all.get(file) ?? null;
 }
 

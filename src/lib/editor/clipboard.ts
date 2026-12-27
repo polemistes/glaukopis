@@ -28,7 +28,7 @@ import { groupingOf, renamed, type BasedKind } from '$lib/project/model/families
 import type { DesignShown } from '$lib/api/design';
 import type { CiteItem, CiteMode } from '$lib/api/text';
 import { citationLabel } from './base/references.svelte';
-import { showToOthers, type Shown } from './copied-looks';
+import { showToOthers, type NotesHeld, type Shown } from './copied-looks';
 
 const isBlank = (line: string | undefined) => !line?.trim();
 
@@ -315,6 +315,8 @@ export interface Seen {
   image?: Shown['image'];
   /** The paragraphs that are names of elements, and how deep each stands. */
   headings?: ReadonlyMap<Node, number>;
+  /** The notes of a copy that is made a part at a time (`copiedInParts`). */
+  notes?: NotesHeld;
 }
 
 /** A paragraph as it is seen, or a row of a table, and whether it stands right under the one before it, with no blank line between. */
@@ -630,9 +632,9 @@ export function copiedHtml(schema: Schema, seen: () => Seen): DOMSerializer {
       target?: HTMLElement | DocumentFragment,
     ): HTMLElement | DocumentFragment {
       const out = super.serializeFragment(fragment, options, target);
-      const { language, own = [], design, image } = seen();
+      const { language, own = [], design, image, notes } = seen();
       grouped(out, own);
-      if (!target) showToOthers(out, { language, own, design, image });
+      if (!target) showToOthers(out, { language, own, design, image, notes });
       return out;
     }
   })(nodes, base.marks);
@@ -646,10 +648,42 @@ export function copiedHtml(schema: Schema, seen: () => Seen): DOMSerializer {
  * tells a text it is pasted into that it comes from Glaukopis.
  */
 export function copiedOf(slice: Slice, seen: Seen): { text: string; html: string } {
-  const holder = document.createElement('div');
-  const schema = slice.content.firstChild?.type.schema;
-  if (schema) holder.append(copiedHtml(schema, () => seen).serializeFragment(slice.content));
-  const first = holder.firstElementChild;
-  if (first) first.setAttribute('data-pm-slice', `${slice.openStart} ${slice.openEnd} []`);
+  const holder = writtenOf(slice, seen);
+  opens(holder, slice);
   return { text: seenText(slice, seen), html: holder.innerHTML };
+}
+
+/** A slice as elements of HTML. */
+function writtenOf({ content }: Slice, seen: Seen): HTMLElement {
+  const holder = document.createElement('div');
+  const schema = content.firstChild?.type.schema;
+  if (schema) holder.append(copiedHtml(schema, () => seen).serializeFragment(content));
+  return holder;
+}
+
+/** Says at the first of them how far a slice is open at its ends. */
+function opens({ firstElementChild }: HTMLElement, { openStart, openEnd }: Slice) {
+  firstElementChild?.setAttribute('data-pm-slice', `${openStart} ${openEnd} []`);
+}
+
+/**
+ * The same of what is too much to be made at once: whole paragraphs, a part of them at a time, in the order they stand
+ * (`add`), and what has come of all (`whole`). What stands together, as the points of a list, is to be in one part.
+ */
+export function copiedInParts(seen: Seen) {
+  const notes: NotesHeld = { count: 0, words: [] };
+  const [html, text]: [string[], string[]] = [[], []];
+  return {
+    add(paragraphs: readonly Node[]) {
+      const part = new Slice(Fragment.from([...paragraphs]), 0, 0);
+      const holder = writtenOf(part, { ...seen, notes });
+      if (!html.length) opens(holder, part);
+      html.push(holder.innerHTML);
+      text.push(seenText(part, seen));
+    },
+    whole: () => ({
+      text: text.filter(Boolean).join('\n\n'),
+      html: [...html, ...notes.words.map((note) => note.outerHTML)].join(''),
+    }),
+  };
 }

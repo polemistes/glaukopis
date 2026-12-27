@@ -1,6 +1,7 @@
 /**
  * The texts of a project read for a copy that no editor makes, as one from the text is made (`clipboard.ts`): of what is
- * marked over several elements on the pages (`pages/writing/copying.ts`).
+ * marked over several elements on the pages (`pages/writing/copying.ts`), and of elements that are copied whole
+ * (`project/copied-out.ts`).
  */
 
 import { Fragment, type Node, type Schema } from 'prosemirror-model';

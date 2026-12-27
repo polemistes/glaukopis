@@ -167,6 +167,7 @@ keys-new-window = New window
 
 keys-place-surface = On a surface
 keys-surface-expand = Expand the cards chosen, or collapse them
+keys-surface-copy = Copy the cards chosen, with all under them
 keys-surface-gather = Gather what is chosen under a new element
 keys-surface-rename = Rename
 keys-surface-shift = Move a card inside another up or down

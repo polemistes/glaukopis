@@ -119,6 +119,7 @@
       "ReferencePanel.svelte",
       "associations.ts",
       "clipboard.svelte.ts",
+      "copied-out.ts",
       "copies.svelte.ts",
       "drops.ts",
       "elements.ts",

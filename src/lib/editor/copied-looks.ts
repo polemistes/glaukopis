@@ -21,6 +21,14 @@ export interface Shown {
   design?: DesignShown;
   /** An image as others can take it, with its size; nothing where it cannot be had now. */
   image?: (file: string, extension: string) => { src: string; ratio: number } | null;
+  /** The notes of what is made a part at a time. */
+  notes?: NotesHeld;
+}
+
+/** The notes of the parts of a copy: how many there have been, and their words, which stand after the last part. */
+export interface NotesHeld {
+  count: number;
+  words: Element[];
 }
 
 /** How wide the text of a page is, in pixels: an image is as wide a part of it as it is of the text. */
@@ -57,16 +65,17 @@ function style(el: Element, said: string) {
 }
 
 /** The notes, each a note where the program that takes them knows the HTML of LibreOffice, and else a raised number that leads to its words. */
-function showNotes(root: ParentNode & Node, doc: Document) {
+function showNotes(root: ParentNode & Node, doc: Document, held?: NotesHeld) {
   const holders = [...root.querySelectorAll('span[data-footnote]')];
   const first = root.firstElementChild;
   // Rows of a table by themselves have nothing after them where the words could stand.
   const loose = !!first && ['TR', 'TD', 'TH', 'TBODY'].includes(first.tagName);
+  const before = held?.count ?? 0;
   holders.forEach((note, i) => {
     const words = note.querySelector(':scope > span')!;
     note.setAttribute('data-note', words.innerHTML);
     if (loose) return note.replaceChildren(` [${words.textContent}]`);
-    const n = i + 1;
+    const n = before + i + 1;
     const link = (name: string, to: string, className: string) => {
       const a = doc.createElement('a');
       a.className = className;
@@ -79,16 +88,18 @@ function showNotes(root: ParentNode & Node, doc: Document) {
     anchor.append(doc.createElement('sup'));
     anchor.firstElementChild!.textContent = String(n);
     note.replaceChildren(anchor);
-    const held = doc.createElement('div');
-    held.id = `sdfootnote${n}`;
-    held.setAttribute('data-for-others', '');
-    const line = held.appendChild(doc.createElement('p'));
+    const said = doc.createElement('div');
+    said.id = `sdfootnote${n}`;
+    said.setAttribute('data-for-others', '');
+    const line = said.appendChild(doc.createElement('p'));
     line.className = 'sdfootnote';
     const back = line.appendChild(link(text, sign, 'sdfootnotesym'));
     back.textContent = String(n);
     line.append(' ', ...words.childNodes);
-    root.appendChild(held);
+    if (held) held.words.push(said);
+    else root.appendChild(said);
   });
+  if (held && !loose) held.count += holders.length;
 }
 
 /** Where something that stands by itself does: as it says itself, or as the design has it. */
@@ -151,7 +162,10 @@ function showTable(table: Element, lines: DesignShown['lines'] | undefined) {
 }
 
 /** Has what is copied look, to other programs, as it does where it is written. */
-export function showToOthers(root: ParentNode & Node, { language, own, design, image }: Shown) {
+export function showToOthers(
+  root: ParentNode & Node,
+  { language, own, design, image, notes }: Shown,
+) {
   const doc = root.ownerDocument ?? document;
   const each = (selector: string, does: (el: HTMLElement) => void) =>
     root.querySelectorAll<HTMLElement>(selector).forEach(does);
@@ -237,5 +251,5 @@ export function showToOthers(root: ParentNode & Node, { language, own, design, i
     if (said) el.setAttribute('style', said);
     else el.removeAttribute('style');
   });
-  showNotes(root, doc);
+  showNotes(root, doc, notes);
 }

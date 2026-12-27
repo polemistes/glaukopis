@@ -91,6 +91,7 @@
   import { cardsSource, type Sizing } from './model/source';
   import { holdTree } from './open.svelte';
   import type { Brought } from '$lib/sides/onto-surface';
+  import { copyThings } from './leaving';
   import { broughtBy, carriedOf, makeOn } from './taking';
 
   interface Props {
@@ -643,6 +644,12 @@
       escape: () => {
         if (!selection.length) return false;
         select([]);
+        return true;
+      },
+      copy: () => {
+        // Text that is marked in a card is what is copied then.
+        if (!selection.length || getSelection()?.isCollapsed === false) return false;
+        copyThings(project, chosenInOrder());
         return true;
       },
       gather: () => doGather(selection),

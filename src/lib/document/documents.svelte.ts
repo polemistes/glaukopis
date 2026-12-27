@@ -234,27 +234,33 @@ class Documents {
   shownOf(said: DesignSaid): DesignShown | undefined {
     const key = this.#keyOf(said);
     const known = this.#shown.get(key);
-    if (known === undefined)
-      queueMicrotask(() => {
-        if (this.#shown.has(key) || this.#asking.has(key)) return;
-        this.#asking.add(key);
-        designShown(said).then(
-          (shown) => {
-            this.#asking.delete(key);
-            if (this.#shown.size > 64) this.#shown.clear();
-            this.#shown.set(key, shown);
-          },
-          (error) => {
-            console.warn('What a text shows of a design could not be told', error);
-            this.#asking.delete(key);
-            this.#shown.set(key, null);
-          },
-        );
-      });
+    if (known === undefined) queueMicrotask(() => void this.#ask(key, said));
     return known ?? undefined;
   }
 
-  #asking = new Set<string>();
+  #asking = new Map<string, Promise<void>>();
+
+  /** Asks what a text shows of a design, once; done when that has been told, or could not be. */
+  #ask(key: string, said: DesignSaid): Promise<void> {
+    if (this.#shown.has(key)) return Promise.resolve();
+    let asking = this.#asking.get(key);
+    if (!asking) {
+      asking = designShown(said).then(
+        (shown) => {
+          this.#asking.delete(key);
+          if (this.#shown.size > 64) this.#shown.clear();
+          this.#shown.set(key, shown);
+        },
+        (error) => {
+          console.warn('What a text shows of a design could not be told', error);
+          this.#asking.delete(key);
+          this.#shown.set(key, null);
+        },
+      );
+      this.#asking.set(key, asking);
+    }
+    return asking;
+  }
 
   /**
    * What the texts of the document of an element show of its design: reactive;
@@ -265,12 +271,22 @@ class Documents {
   shownAt(project: Project, at: string): DesignShown | undefined {
     let last = this.#shownLast.get(project);
     if (!last) this.#shownLast.set(project, (last = new Map()));
-    const kinds = ownKindsOf(project);
-    const shown =
-      this.shownOf({ ...designOf(project, at), ...(kinds.length ? { kinds } : {}) }) ??
-      last.get(at);
+    const shown = this.shownOf(this.#saidAt(project, at)) ?? last.get(at);
     if (shown) last.set(at, shown);
     return shown;
+  }
+
+  /** The same, waited for: for what is made of it once, and not again when it has been told. */
+  async shownFor(project: Project, at: string): Promise<DesignShown | undefined> {
+    const said = this.#saidAt(project, at);
+    await this.#ask(this.#keyOf(said), said);
+    return this.shownAt(project, at);
+  }
+
+  /** The design of the document of an element as it is asked about, with the kinds of the writer's own. */
+  #saidAt(project: Project, at: string): DesignSaid {
+    const kinds = ownKindsOf(project);
+    return { ...designOf(project, at), ...(kinds.length ? { kinds } : {}) };
   }
 
   templateSummary(id: string | undefined): TemplateSummary | undefined {

@@ -612,7 +612,10 @@ looks: bold, italics and the rest of *Marks*, highlights in their colour, the ki
 of paragraph and of words as the document has them, lists with their depth and
 their numbers, tables with their lines and joined cells, links, images, and
 notes, which are notes in LibreOffice Writer and numbers that lead to their words
-elsewhere. On the pages the names of elements come along, as headings. Pasted into a text in
+elsewhere. On the pages the names of elements come along, as headings. Elements that are copied, in
+the diagram, in the outline, from the menu of a name or on a surface, come to another program in the same way: the
+name of each as a heading, by how deep it stands, and its text, with all that is under it, in the order of the
+text. Pasted among the elements of a document they are elements. Pasted into a text in
 Glaukopis, what you copied is what it was: its kinds of paragraph, its
 indents and numbers, its citations, its fields and its notes.
 
@@ -4746,7 +4749,8 @@ is under it. **Shift+F10** opens the menu of what is chosen. **Ctrl+Z** takes ba
 
 **Off a surface.** **Save as a document**, in the menu of a card, makes a
 new document of it, with all under it. **Copy to** copies it into a
-document, at the place you choose in its tree. Dragged onto the list at the
+document, at the place you choose in its tree, and **Copy** (**Ctrl+C**) holds it, to be pasted among the elements
+of a document or in another program. Dragged onto the list at the
 left, a card is copied to the end of the document, or of the element, whose
 row you drop it on, and onto the row of a folder it is a new document in
 that folder. The card stays on the surface: nothing is ever moved off one.
@@ -5754,14 +5758,14 @@ What becomes of what is in the file:
   their own, as a word processor writes them between the points, stand
   under the point as text, set in, and the count of the points goes on past
   them.
-- **Tables** become tables, with their headings, cells that span, and their
-  captions. An image in a cell stays in it.
-- **Captions** are found where the file has them: with the figure or
-  the table, or as a paragraph beside it, as Word and LibreOffice write
 - **Bold, italics, small capitals, raised and lowered letters, and what is struck through, underlined
   or highlighted** are so here, in the words and in the citations. An OpenDocument file is read without
   its highlights, and has italics for what is underlined; and a highlight is yellow, unless
   Glaukopis wrote the file.
+- **Tables** become tables, with their headings, cells that span, and their
+  captions. An image in a cell stays in it.
+- **Captions** are found where the file has them: with the figure or
+  the table, or as a paragraph beside it, as Word and LibreOffice write
   them, also where the image stands in a frame. Each becomes a paragraph of the kind
   *Caption* or *Table caption* (see *Captions*), in the words of the file. With **Leave
   out the numbers** checked, the number in *Figure 1:*, *Table 1.*, *Map 3:* or *Plate
@@ -7142,6 +7146,7 @@ leads back to where you were. In the text it leaves the writing, so that the arr
 | **Ctrl+Shift+B** | In a PDF: mark the place in view |
 | **Ctrl+Shift+J** | In a file: to the Inbox, the words selected, or a part of the page that you then mark |
 | **Ctrl+J** | In the diagram: join what is chosen |
+| **Ctrl+C** | On a surface: copy what is chosen, with all under it |
 | **Ctrl+G** | On a surface: gather what is chosen under a new element |
 | **Enter** | On a surface: expand the cards chosen, or collapse them |
 | **Ctrl+Shift+S** | Split view: this element as diagram and text, another element or another document beside it, the references, the files or a surface, switch sides, or one at a time |

@@ -6,7 +6,7 @@
  * names the one chosen, Alt with the arrows moves a card inside another
  * among those beside it; Shift+F10 or the menu key opens the menu of what is
  * chosen; Ctrl+Z and Ctrl+Shift+Z (or Ctrl+Y) take back and do again what was
- * done on the surface; Ctrl+0, Ctrl++ and Ctrl+- show it
+ * done on the surface; Ctrl+C copies what is chosen, where no text is marked; Ctrl+0, Ctrl++ and Ctrl+- show it
  * all and zoom. There is no key that takes a thing off the surface. What
  * each does is the surface's, through `CardKeys`.
  */
@@ -20,6 +20,8 @@ export interface CardKeys {
   /** Gives whether anything was chosen to be expanded or collapsed. */
   toggle: () => boolean;
   escape: () => boolean;
+  /** Copies what is chosen; gives whether it did. */
+  copy: () => boolean;
   gather: () => void;
   rename: () => void;
   shift: (by: -1 | 1) => void;
@@ -43,6 +45,7 @@ export function cardKey(event: KeyboardEvent, to: CardKeys): boolean {
   const key = keyOf(event);
   const ctrl = event.ctrlKey || event.metaKey;
   if (ctrl && !event.altKey) {
+    if (key === 'c' && !event.shiftKey) return to.copy();
     if (key === 'g' && !event.shiftKey) to.gather();
     else if (key === 'a' && !event.shiftKey) to.all();
     else if (key === 'z' && !event.shiftKey) to.undo();

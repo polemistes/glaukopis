@@ -11,7 +11,7 @@
 // written at once; a card is made wider by its edge, collapsed and expanded
 // each its own; Remove from surface takes a copy away; Save as a document
 // makes a document of a card and Copy to copies one into a document at a
-// place chosen in its tree, the copy staying; a document dropped on the row
+// place chosen in its tree, the copy staying, and Ctrl+C gives a card to other programs; a document dropped on the row
 // of the surface in the list is copied onto it. Through all of it the documents
 // the copies came from are on disk what they were. And a card of a thousand
 // elements, expanded, draws only what it shows, and is scrolled and dragged
@@ -463,6 +463,12 @@ try {
   await unfold('Gathered');
   const saved = await until(() => rowsUnder('Gathered'), (r) => r?.length === 2);
   check('with all that stood under it', JSON.stringify(saved?.slice().sort()) === JSON.stringify(['A second section', 'Shelf two']), JSON.stringify(saved));
+
+  await app.click(await headOf(await ground('A letter')));
+  await app.keys(['Control', 'c']);
+  const clip = () => app.execAsync(`return (await window.__TAURI_INTERNALS__.invoke('clipboard_read', { primary: false })).text ?? ''`);
+  const given = await until(clip, (text) => text.startsWith('A letter'));
+  check('Ctrl+C gives the name and the text of a card to other programs', given?.startsWith('A letter\n\n') && given.length > 3000, JSON.stringify(given?.slice(0, 80)));
 
   await app.rightClick(await headOf(await ground('A letter')));
   await choose('Copy to', 'Target');

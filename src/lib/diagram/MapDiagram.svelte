@@ -30,11 +30,10 @@
   import {
     canPaste,
     clipboard,
-    copyElements,
-    cutElements,
     pasteElements,
     pastesUnderItself,
   } from '$lib/project/clipboard.svelte';
+  import { holdElements } from '$lib/project/copied-out';
   import { asOneStep, elementMenu, setAsItems, type ElementActions } from '$lib/project/elements';
   import type { ElementsPayload } from '$lib/projects/elements-of';
   import { carryAcross } from '$lib/projects/elsewhere';
@@ -925,11 +924,8 @@
     });
   }
 
-  /** Holds the elements, each with all under it, copied or cut, and says how many. */
-  function hold(ids: string[], cut = false) {
-    const n = cut ? cutElements(project, ids) : copyElements(project, ids);
-    if (n) notifyOk(t(cut ? 'diagram-cut' : 'diagram-copied', { count: n }));
-  }
+  /** Holds the elements, each with all under it, copied or cut. */
+  const hold = (ids: string[], cut = false) => holdElements(project, documentAt, ids, cut);
 
   /** Where the pointer was last over the map, in the page: what is pasted on the background goes there. */
   let pointer: { x: number; y: number } | null = null;

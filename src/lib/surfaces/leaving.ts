@@ -1,7 +1,7 @@
 /**
  * Off a surface (`docs/plans/the-inbox-and-surfaces.md`, stage 2, *Off a
- * surface*): a thing of a surface is saved as a new document, or copied into
- * a document at a place in its tree. **The copy stays on the surface**:
+ * surface*): a thing of a surface is saved as a new document, copied into
+ * a document at a place in its tree, or copied to be pasted. **The copy stays on the surface**:
  * nothing is ever moved off one. What goes is the thing with all that stands
  * under it and what it remembers of where it came from, without how it lay
  * and was drawn on the surface.
@@ -15,9 +15,11 @@ import type { Project } from '$lib/project/model/project.svelte';
 import { topmost } from '$lib/project/model/tree';
 import { PROJECT } from '$lib/project/model/types';
 import { pickElement } from '$lib/project/picker.svelte';
+import { clipboard } from '$lib/project/clipboard.svelte';
+import { giveOut } from '$lib/project/copied-out';
 import { projects } from '$lib/projects/projects.svelte';
 import { router } from '$lib/state/router.svelte';
-import { notifyError, toasts } from '$lib/ui/toast.svelte';
+import { notifyError, notifyOk, toasts } from '$lib/ui/toast.svelte';
 import { arriving, NOT_BROUGHT } from './taking';
 
 /** Of these, the things of the surface that go: each without what stands under another of them. */
@@ -26,6 +28,20 @@ function going(surface: Project, ids: readonly string[]): string[] {
     surface.tree(),
     ids.filter((id) => id !== PROJECT && surface.node(id)),
   );
+}
+
+/**
+ * *Copy*: holds the things, in the order given, to be pasted in a document as the elements they are, gives them to other
+ * programs, and says how many there are.
+ */
+export function copyThings(surface: Project, ids: readonly string[]) {
+  const tops = going(surface, ids);
+  if (!tops.length) return;
+  // A surface is no document: the copy remembers what the thing remembered, and no surface.
+  const carried = arriving(portable(surface, tops, null));
+  clipboard.held = { project: surface, from: null, ids: tops, portable: carried, cut: false };
+  giveOut(surface, PROJECT, tops, true);
+  notifyOk(t('diagram-copied', { count: tops.length }));
 }
 
 /**

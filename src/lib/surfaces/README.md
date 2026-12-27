@@ -20,8 +20,8 @@ Where a card lies and how large it is, is reckoned in `surfaces/model/`.
 
 - **What is seen is the surface's own tree.** Where a card lies stands with the top of it
   (`surface`), its sizes with the element (`card`, `expanded`).
-- What is put on a surface is always a copy. What goes off it is saved as a document, or copied into
-  one.
+- What is put on a surface is always a copy. What goes off it is saved as a document, copied into
+  one, or copied to be pasted.
 - Only what is in view inside a card is drawn, and heights are measured together after drawing.
 - Each change is one step of undo, in the surface's own document.
 

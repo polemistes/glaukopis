@@ -7,6 +7,7 @@ function keys(): CardKeys {
     all: vi.fn(),
     toggle: vi.fn(() => true),
     escape: vi.fn(() => true),
+    copy: vi.fn(() => true),
     gather: vi.fn(),
     rename: vi.fn(),
     shift: vi.fn(),
@@ -32,6 +33,12 @@ describe('the keys of a surface of cards', () => {
     expect(to.rename).toHaveBeenCalledTimes(1);
     expect(to.toggle).toHaveBeenCalledTimes(1);
     expect(to.all).toHaveBeenCalledTimes(1);
+  });
+
+  it('copies by Ctrl+C where something is chosen, and else leaves the key to others', () => {
+    const to = keys();
+    expect(cardKey(press('c', { ctrlKey: true }), to)).toBe(true);
+    expect(cardKey(press('c', { ctrlKey: true }), { ...to, copy: () => false })).toBe(false);
   });
 
   it('opens the menu of what is chosen by Shift+F10 and by the menu key', () => {

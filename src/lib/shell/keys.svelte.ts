@@ -266,6 +266,7 @@ const ENTRIES = [
 
   // On a surface, a thing of its own (the plan of the Inbox and surfaces, stage 2): done by its page (`surfaces/keys.ts`), and shown here.
   { id: 'surface-expand', keys: 'Enter', place: 'surface' },
+  { id: 'surface-copy', keys: 'Ctrl+C', place: 'surface' },
   { id: 'surface-gather', keys: 'Ctrl+G', place: 'surface' },
   { id: 'surface-rename', keys: 'F2', place: 'surface' },
   { id: 'surface-shift', keys: 'Alt+↑↓←→', place: 'surface' },

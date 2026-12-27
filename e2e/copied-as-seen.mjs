@@ -4,7 +4,9 @@
 // clipboard; its words are as the text shows them, with no signs; its
 // HTML, read by Pandoc, has the lists, the table and the quotation; and
 // pasted into another element by Ctrl+V it is the text it was. The signs
-// of Org and Markdown in text that is pasted stay as they are written.
+// of Org and Markdown in text that is pasted stay as they are written. And
+// an element that is copied in the diagram gives other programs its name and
+// its text, and is pasted there as an element.
 
 import { execFileSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
@@ -211,6 +213,26 @@ try {
     plain.join(' | '),
   );
   await app.screenshot('copied-as-seen-3-signs');
+
+  // --- The element itself, copied in the diagram ---
+  await app.view('diagram');
+  await app.waitFor('.diagram .node.root', 8000);
+  await sleep(400);
+  await app.click(await app.findByText('.diagram .node', 'Written'));
+  await sleep(200);
+  await app.keys(['Control', 'c']);
+  for (let i = 0; i < 30 && !held.text.startsWith('Written'); i++) {
+    await sleep(250);
+    held = await clip();
+  }
+  check('an element that is copied gives other programs its name and its text', held.text === `Written\n\n${SEEN}`, JSON.stringify(held.text));
+  check('the name as a heading, and its text with all it has', /<h1[^>]*>Written<\/h1>/.test(held.html) && held.html.includes('sdfootnote1') && held.html.includes('<table'), held.html.slice(0, 200));
+  const before = await app.count('.diagram .node');
+  await app.keys(['Control', 'v']);
+  await app.waitUntil(`return document.querySelectorAll('.diagram .node').length > ${before}`, 4000, 'the element pasted').catch(() => {});
+  const nodes = await app.exec(`return [...document.querySelectorAll('.diagram .node')].map((n) => n.textContent.trim())`);
+  check('and is pasted there as the element it is', nodes.length === before + 1 && nodes.filter((n) => n.startsWith('Written')).length === 2, nodes.join(' | '));
+  await app.screenshot('copied-as-seen-4-an-element');
 
   const errors = await app.pageErrors();
   check('no errors in the page', errors.length === 0, errors.join(' | '));

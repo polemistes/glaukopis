@@ -53,14 +53,9 @@
   import PartWord from '$lib/project/PartWord.svelte';
   import type { Project } from '$lib/project/model/project.svelte';
   import { subtree, topmost } from '$lib/project/model/tree';
-  import {
-    canPaste,
-    copyElements,
-    cutElements,
-    pasteElements,
-    pastesUnderItself,
-  } from '$lib/project/clipboard.svelte';
-  import { notify, notifyOk } from '$lib/ui/toast.svelte';
+  import { canPaste, pasteElements, pastesUnderItself } from '$lib/project/clipboard.svelte';
+  import { holdElements } from '$lib/project/copied-out';
+  import { notify } from '$lib/ui/toast.svelte';
   import {
     between,
     depthWanted,
@@ -207,11 +202,8 @@
     paste: (id) => paste(id),
   };
 
-  /** Holds elements, each with all under it, copied or cut, and says how many. */
-  function hold(ids: string[], cut: boolean) {
-    const n = cut ? cutElements(project, ids) : copyElements(project, ids);
-    if (n) notifyOk(t(cut ? 'diagram-cut' : 'diagram-copied', { count: n }));
-  }
+  /** Holds elements, each with all under it, copied or cut. */
+  const hold = (ids: string[], cut: boolean) => holdElements(project, documentAt, ids, cut);
 
   /** Pastes what is held under an element, at the end of what is under it. */
   function paste(id: string) {

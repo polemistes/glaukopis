@@ -449,6 +449,7 @@ describe('a surface of cards', () => {
       'Rename',
       'Gather',
       'Save as a document',
+      'Copy',
       'Copy to',
       'Remove from surface',
     ]);

@@ -1,13 +1,8 @@
 <script lang="ts">
   import { select as selectPlace, spotAt } from '$lib/editor/base/places';
-  import { notify, notifyOk } from '$lib/ui/toast.svelte';
-  import {
-    canPaste,
-    copyElements,
-    cutElements,
-    pasteElements,
-    pastesUnderItself,
-  } from '$lib/project/clipboard.svelte';
+  import { notify } from '$lib/ui/toast.svelte';
+  import { canPaste, pasteElements, pastesUnderItself } from '$lib/project/clipboard.svelte';
+  import { holdElements } from '$lib/project/copied-out';
   import { TextSelection } from 'prosemirror-state';
   import type { EditorView } from 'prosemirror-view';
   import { flushSync, onDestroy, onMount, tick, untrack } from 'svelte';
@@ -1295,16 +1290,10 @@
     add: (id, where) => (where === 'under' ? addUnder(id) : addAfter(id)),
     link: (id) => (linkFrom = id),
     enter: (id) => onenter(id),
-    copy: (ids) => holdElements(ids, false),
-    cut: (ids) => holdElements(ids, true),
+    copy: (ids) => holdElements(project, documentAt, ids),
+    cut: (ids) => holdElements(project, documentAt, ids, true),
     paste: (id) => pasteUnder(id),
   };
-
-  /** Holds elements, each with all under it, copied or cut, and says how many. */
-  function holdElements(ids: string[], cut: boolean) {
-    const n = cut ? cutElements(project, ids) : copyElements(project, ids);
-    if (n) notifyOk(t(cut ? 'diagram-cut' : 'diagram-copied', { count: n }));
-  }
 
   /** Pastes what is held under an element, at the end of what is under it. */
   function pasteUnder(id: string) {

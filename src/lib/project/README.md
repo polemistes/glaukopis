@@ -8,6 +8,7 @@ of references and images.
 | --- | --- |
 | `elements.ts` | The menu of an element, and what it does. The largest file here, and where a new action goes |
 | `clipboard.svelte.ts`, `drops.ts` | Elements copied and pasted, and what is dropped from the desktop, or a document from the list of files: the element that lights up under it (`elementUnder`) is the one that takes it |
+| `copied-out.ts` | What elements that are copied give to other programs: their names and their texts. Made after the key has been answered, a little at a time |
 | `ElementPicker.svelte`, `picker.svelte.ts` | Another element chosen |
 | `ElementBox.svelte`, `ElementTooltip.svelte`, `PartWord.svelte` | A text in a box over the diagram, the tooltip, and what the element is |
 | `KindDialog.svelte`, `PassageKindDialog.svelte`, `OwnPartDialog.svelte` | Labels, kinds of paragraph, and parts of the writer's own |

@@ -4,7 +4,7 @@ import { Slice, type Node } from 'prosemirror-model';
 import { describe, expect, it } from 'vitest';
 import type { DesignShown } from '$lib/api/design';
 import { bodySchema } from '$lib/project/model/schema';
-import { copiedOf } from './clipboard';
+import { copiedInParts, copiedOf } from './clipboard';
 
 /** How what is copied looks to other programs (`copied-looks.ts`), and that Glaukopis reads none of it. */
 
@@ -153,6 +153,15 @@ describe('what is copied, to another program', () => {
       ['☐ Open', null],
       ['☑ Done', null],
     ]);
+  });
+
+  it('is the same made a part at a time as made at once, with its notes after the last', () => {
+    const more = [...everything, p(null, 'End.', nodes.footnote.create(null, [w('Another')]))];
+    const parts = copiedInParts(seen);
+    [more.slice(0, 7), more.slice(7, 10), more.slice(10)].forEach((part) => parts.add(part));
+    expect(parts.whole()).toEqual(
+      copiedOf(new Slice(bodySchema.node('doc', null, more).content, 0, 0), seen),
+    );
   });
 
   it('has a note as a note, its words after the text and its number in it', () => {
