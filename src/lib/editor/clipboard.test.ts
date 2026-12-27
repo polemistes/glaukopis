@@ -245,6 +245,18 @@ describe('what is copied', () => {
     expect(back(dom.innerHTML)).toEqual(doc().toJSON());
   });
 
+  it('has the words of a cross-reference in the HTML too, from the text and from the pages, and is one when it is pasted back', () => {
+    const pointer = nodes.crossref.create({ target: 'f', form: 'number' });
+    const text = bodySchema.node('doc', null, [p(null, 'as ', pointer, ' shows')]);
+    const slice = new Slice(text.content, 0, 0);
+    const pointed = (target: string, form: string) => `Figure 3 (${target}, ${form})`;
+    const holder = document.createElement('div');
+    const { html } = copiedOf(slice, 'en', [], pointed);
+    holder.innerHTML = html;
+    expect(holder.textContent).toBe('as Figure 3 (f, number) shows');
+    expect(back(html)).toEqual(text.toJSON());
+  });
+
   it('pasted back from the HTML that the pages copy, it is the text it was', () => {
     expect(back(copiedOf(new Slice(doc().content, 0, 0), 'en').html)).toEqual(doc().toJSON());
   });

@@ -678,7 +678,10 @@
           schema,
           () => language,
           () => holder.passageKinds,
-          (field) => (view ? fieldsShown(view)(field) : ''),
+          {
+            field: (field) => (view ? fieldsShown(view)(field) : ''),
+            pointed: (target, form) => (view ? pointedIn(view)(target, form) : ''),
+          },
         ),
         // A citation that was found is gone through where it is pressed; a
         // commented passage shows its thread.

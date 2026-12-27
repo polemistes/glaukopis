@@ -565,8 +565,8 @@ function listOf(run: HTMLElement[], doc: Document, own: readonly BasedKind[]): D
 /**
  * The HTML of what is copied, for other programs and for Glaukopis: as the
  * schema writes it, with the points of a list in lists and quotations in
- * block quotations (`grouped`), and a citation and a field with their words inside their
- * span, so that what is pasted elsewhere reads as the text does; pasted
+ * block quotations (`grouped`), and a citation, a field and what points elsewhere with
+ * their words inside their span, so that what is pasted elsewhere reads as the text does; pasted
  * back here, all is read by what is said of each paragraph and citation as
  * before.
  */
@@ -574,7 +574,7 @@ export function copiedHtml(
   schema: Schema,
   language: () => string | null | undefined,
   own: () => readonly BasedKind[] = () => [],
-  field: Seen['field'] = () => '',
+  { field = () => '', pointed = () => '' }: Pick<Seen, 'field' | 'pointed'> = {},
 ): DOMSerializer {
   const base = DOMSerializer.fromSchema(schema);
   const nodes = { ...base.nodes };
@@ -591,6 +591,11 @@ export function copiedHtml(
     ];
     const plain = nodes.field;
     nodes.field = (node) => [...(plain(node) as [string, object]), field(node)] as DOMOutputSpec;
+    const pointer = nodes.crossref;
+    nodes.crossref = (node) => {
+      const words = pointed(String(node.attrs.target), String(node.attrs.form));
+      return [...(pointer(node) as [string, object]), words] as DOMOutputSpec;
+    };
   }
   // What has no letter is nothing to the web view, which puts no HTML on the clipboard where all of it is so: an image
   // that was copied or cut by itself was then gone. A space in it is read back as nothing.
@@ -633,7 +638,7 @@ export function copiedOf(
         schema,
         () => language,
         () => own,
-        field,
+        { field, pointed },
       ).serializeFragment(slice.content),
     );
   const first = holder.firstElementChild;
