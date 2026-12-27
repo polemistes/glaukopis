@@ -34,16 +34,26 @@ const LEFT_BETWEEN = 10 * PT_PER.mm;
 /** Two sides as far from their edges as each other, as near as a map tells it. */
 const NEAR = 1;
 
+/** Set to the width of what they are of, and not to that of their column. */
+const isCaption = ({ style }: MapThing) => /(^|-)caption(-|$)/.test(style);
+
 /** How wide the column is that a thing stands in: that of the text in it, or else its box. */
 export function columnOf(box: MapBox, thing: MapThing): { x: number; width: number } {
   const round = box.things.filter(
     (one) =>
       one.kind === 'text' &&
+      !isCaption(one) &&
       !inTable(box, one) &&
       one.x <= thing.x + NEAR &&
       one.x + one.width >= thing.x + thing.width - NEAR,
   );
-  return [...round, box].reduce((least, one) => (one.width < least.width ? one : least));
+  const middle = thing.x + thing.width / 2;
+  const columns = (box.columns ?? [])
+    .map(([x, width]) => ({ x, width }))
+    .filter(({ x, width }) => x <= middle && middle <= x + width && thing.width <= width + NEAR);
+  return [...round, ...columns, box].reduce((least, one) =>
+    one.width < least.width ? one : least,
+  );
 }
 
 /** Whether a line is read from right to left, as its words tell. */

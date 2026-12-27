@@ -108,6 +108,36 @@ describe('the edges that something is dragged by', () => {
     expect(at(90, 100, columns)).toEqual([['left', 90, -1]]);
   });
 
+  it('goes as far as the column, whatever caption the thing has, which is only as wide as that', () => {
+    const table = thing({ kind: 'table', style: 'table', x: 140, width: 120, lines: undefined });
+    const caption = thing({ style: 'table-caption', x: 140, width: 120 });
+    const { kind, place, style } = table;
+    const way = { box: { name: 'text', nth: 0 }, table: { kind, place, style } } as Partial<Way>;
+    const most = (more: Partial<MapBox>, ...others: MapThing[]) =>
+      edgesOf(taken(way, page({ boxes: [box([caption, table, ...others], more)] })), [
+        dial('hungWidth', 120),
+      ]).map((edge) => edge.most);
+    expect(most({})).toEqual([300, 300]);
+    // The column of the box that it stands in, and the text beside which the margins of its element leave less.
+    expect(
+      most({
+        columns: [
+          [50, 140],
+          [210, 140],
+        ],
+      }),
+    ).toEqual([300, 300]);
+    expect(
+      most({
+        columns: [
+          [120, 160],
+          [290, 60],
+        ],
+      }),
+    ).toEqual([160, 160]);
+    expect(most({}, thing({ x: 100, width: 200 }))).toEqual([200, 200]);
+  });
+
   it('of a table is the side that stands free, and of a cell the end of its column', () => {
     const things = tableAt(60);
     const at = (way: Partial<Way>, wide: Partial<MapThing> = {}, dials?: Dial[]) => {
