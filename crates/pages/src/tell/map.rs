@@ -919,18 +919,35 @@ fn design_at(book: &Book, of: Of) -> &Design {
     page.map_or(&book.design, |page| book.design_of(page))
 }
 
+/// What is said of a paragraph among those before and after it, on its page: nothing to what stands in or with something
+/// else, as a caption, a note and the words of a cell.
+const OF_THE_ROW: [&str; 9] =
+    ["begins", "across", "grid", "withNext", "withBefore", "runIn", "breakUnder", "breakOver", "breakStyle"];
+
 /// Tells what of the settings of a text is said by the name of a colour or a font, and what the design says besides of notes and the like.
 fn tell_more(book: &Book, of: Of, told: &mut LookTold) {
     tell_names(book, of, told);
     of_design(told, design_at(book, of));
-    if let Of::Item(item) = of {
-        let across = all_put(&book.pages).find(|at| at.put.of == of).and_then(|at| at.piece.space.across);
-        told.idle = book.flow.idle(item, across);
+    let across = all_put(&book.pages).find(|at| at.put.of == of).and_then(|at| at.piece.space.across);
+    let mut idle = book.flow.idle(of, across);
+    match of {
         // No page begins within a box.
-        if matches!(book.flow.read.items[item].lane, Lane::Box(_)) {
-            told.idle.extend(["begins", "uses/begins"].map(String::from));
+        Of::Item(item) if matches!(book.flow.read.items[item].lane, Lane::Box(_)) => {
+            idle.extend(["begins", "uses/begins"]);
         }
+        Of::Caption { .. } | Of::Kept { .. } | Of::Cell { .. } | Of::Note { .. } if book.flow.text(of).is_some() => {
+            idle.extend(OF_THE_ROW);
+            if matches!(of, Of::Cell { .. }) {
+                idle.extend(cells::WHOLE);
+            }
+            // Notes that stand after one another have that room between them.
+            if !matches!(of, Of::Note { .. }) || !design_at(book, of).notes.together {
+                idle.push("runRoom");
+            }
+        }
+        _ => {}
     }
+    told.idle = idle.into_iter().map(String::from).collect();
 }
 
 fn tell_names(book: &Book, of: Of, told: &mut LookTold) {

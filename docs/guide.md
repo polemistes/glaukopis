@@ -1643,7 +1643,8 @@ when you press them. A group that is open stays so when you select something els
 hold only in one way: that all notes stand in the margin is
 said of the document or of an element, and how wide a column of a table is of that
 column; then the row says where. What you have said there is marked, with **Reset**
-beside its name, and **Fix** where it was asked for.
+beside its name, and **Fix** where it was asked for. What does nothing where the thing stands is grey,
+as the page that a caption begins on, or the background of the words in a cell, since that is of the cell.
 
 - **A word** can be kept from being divided, be divided only where you say, with a
   hyphen at each place, and be kept on one line with the next.
@@ -1664,7 +1665,7 @@ beside its name, and **Fix** where it was asked for.
   page or a header at the outer edge. Where no pages face each other it is as **Right**, and so it is in a file of another kind than PDF, but in
   the headers of Word and Writer.
 - **A heading** can have its text begin on the same line, and another, shorter name at
-  the top of the pages. *Text on the same line* is grey where it does nothing: where
+  the top of the pages. *Run-in heading* is grey where it does nothing: where
   the heading or the text after it has a ground, the text has a large first letter,
   or the heading goes over several columns.
 - **An image** can be cut to a height or a shape, with the part of it shown that you

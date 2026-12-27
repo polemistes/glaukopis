@@ -153,10 +153,20 @@ impl Flow {
     /// goes over the columns of its box and the next does not; and where
     /// nothing comes after it. Where there is too little room on its last line
     /// it is no less said: that is another wherever the text changes.
-    pub(crate) fn idle(&self, item: usize, across: Option<bool>) -> Vec<String> {
-        let idle = self.paragraph(Of::Item(item)).is_some()
-            && self.next(item).is_none_or(|next| !self.may_run_into(item, next, across));
-        if idle { vec!["runIn".into()] } else { Vec::new() }
+    ///
+    /// Nor does what is said of large first letters, where a sign stands apart before the text.
+    pub(crate) fn idle(&self, of: Of, across: Option<bool>) -> Vec<&'static str> {
+        let Some(paragraph) = self.paragraph(of) else { return Vec::new() };
+        let mut out = Vec::new();
+        if paragraph.sign.is_some() {
+            out.extend(["dropLines", "dropLetters", "dropGap", "dropFont", "dropColour"]);
+        }
+        if let Of::Item(item) = of
+            && self.next(item).is_none_or(|next| !self.may_run_into(item, next, across))
+        {
+            out.push("runIn");
+        }
+        out
     }
 
     /// Two texts may stand on one line: both run the same way, and neither has large first letters.

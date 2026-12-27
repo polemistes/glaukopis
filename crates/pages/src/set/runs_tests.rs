@@ -18,8 +18,8 @@ use crate::read::reading::Step;
 use crate::read::reading_tests::{of, read_in, section};
 use crate::read::settings::Look;
 use crate::tell::map_tests::{look_at_maps, maps_are_right};
-use glaukopis_document::fixtures::{kind, lines, para, text};
-use glaukopis_document::{Block, Document, Inline, Numbering};
+use glaukopis_document::fixtures::{captioned, kind, lines, para, text};
+use glaukopis_document::{Block, Cell, Document, Inline, Numbering, Table};
 
 /// Headings that the text after them is run into.
 fn heading(more: Value) -> Value {
@@ -699,4 +699,45 @@ fn the_panel_is_told_where_text_on_the_same_line_would_do_nothing() {
     assert!(idle(json!({"heading-1": {"across": true}}), columns.clone()));
     assert!(!idle(json!({"heading-1": {"across": true}}), json!({})));
     assert!(!idle(json!({}), columns));
+}
+
+#[test]
+fn what_does_nothing_where_a_text_stands_is_told_so() {
+    use super::source::{Kind, Spot};
+    use crate::read::reading::Place;
+    use crate::tell::map::{self, Asked};
+    let cell = |of: &str| Cell { content: vec![para(vec![text(of)])], ..Cell::default() };
+    let table = Table { id: "t".into(), rows: vec![vec![cell("one"), cell("two")]], ..Table::default() };
+    let table = captioned(Block::Table(table), vec![text("one")]);
+    let doc = named("Of the owl", vec![noted(9, 1, &[(3, 3)]), kind("item", vec![text("one")]), table, prose(9, 1)]);
+    let note = super::feet_tests::note(3, 3);
+    let Block::Paragraph { content, .. } = &doc.sections[0].blocks[0] else { panic!() };
+    let called = content.iter().position(|one| std::mem::discriminant(one) == std::mem::discriminant(&note)).unwrap();
+    let Inline::Text { text: before, .. } = &content[called - 1] else { panic!() };
+    let called = Step::Note(before.encode_utf16().count() as u32);
+    let idle = |steps: &[Step], together: bool| {
+        let mut design = small(300.0, 300.0, json!({}));
+        design.notes.together = together;
+        let book = made(&doc, &design, &adjusted(json!([])));
+        let spot = Spot { place: Place { element: Some("e1".into()), steps: steps.to_vec() }, at: 0 };
+        let of_note = matches!(steps.last(), Some(Step::Note(_)));
+        let (kind, style) = match steps {
+            [Step::Block(3)] => (Kind::Table, "table"),
+            _ if of_note => (Kind::Note, "note"),
+            _ => (Kind::Text, "text"),
+        };
+        let asked = Asked { kind, style: style.into(), spot, letter: false, to: None, cell: None };
+        let idle = map::look(&book, &asked).unwrap().idle;
+        ["begins", "grid", "runRoom", "dropLines", "ground"].map(|name| idle.iter().any(|one| one == name))
+    };
+    // The running text; a point of a list, which has a sign; a caption; the words of a cell; a note, and one that others
+    // stand after on its line.
+    let block = Step::Block;
+    assert_eq!(idle(&[block(0)], false), [false; 5]);
+    assert_eq!(idle(&[block(1)], false), [false, false, false, true, false]);
+    assert_eq!(idle(&[block(2)], false), [true, true, true, false, false]);
+    assert_eq!(idle(&[block(3)], false), [false; 5]);
+    assert_eq!(idle(&[block(3), Step::Cell(0, 1), block(0)], false), [true, true, true, false, true]);
+    assert_eq!(idle(&[block(0), called.clone()], false), [true, true, true, false, false]);
+    assert_eq!(idle(&[block(0), called], true), [true, true, false, false, false]);
 }

@@ -153,7 +153,7 @@ pub struct Celled {
 }
 
 /// The settings of [`Look`] that are of a cell as a whole, and not of the text in it.
-const WHOLE: [&str; 19] = [
+pub(crate) const WHOLE: [&str; 19] = [
     "ground",
     "border",
     "borderWidth",
