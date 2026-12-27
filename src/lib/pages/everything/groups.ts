@@ -151,7 +151,10 @@ export const GROUPS: Readonly<Record<Kind, readonly In[]>> = {
   heading: [
     group('', `${FIRST} before after number setTogether based`),
     group('name', 'named authors short runIn runRoom'),
-    ...TEXT,
+    // Where an element begins is said of that, or of its level, and never of how its name looks.
+    ...TEXT.map((one) =>
+      one[0] === 'keep' ? group('keep', SETS.keep.replace('begins', 'usesBegins')) : one,
+    ),
   ],
   entry: [
     group('', `${FIRST} before after based`),
@@ -451,6 +454,15 @@ function choicesOf(id: string, taken: Taken, about: About): Choice[] | undefined
     }
     case 'contentsOf':
       return levelsAndOthers(about);
+    // One that has pages of its own begins none of them in a column.
+    case 'usesBegins': {
+      const all = SETTINGS.usesBegins.choices!.map(([value, label]) => ({
+        value,
+        label: t(label),
+      }));
+      const own = told?.look['uses/page'] as InRow | undefined;
+      return own && designOf(own) ? all.filter(({ value }) => value !== 'column') : all;
+    }
     case 'usesPage': {
       const all = designsOf(whole);
       const now = told?.look['uses/page'] as InRow | undefined;
@@ -961,9 +973,11 @@ function dialFrom(setting: Setting, taken: Taken, about: About): Dial | null {
   const value = look[names[0]];
   // What is said of the design is said of one thing alone only where that is an element.
   const ofDesign = names.some((name) => name.includes('/') && !name.startsWith(OF_COLUMNS));
+  // An element may be taken by its name too.
+  const element = step === 'element' ? way.element : way.thing?.place.element;
   const own =
-    step === 'element' && way.element && names[0].startsWith('uses/')
-      ? names.map((name) => name.replace('uses/', `uses/#${way.element}/`))
+    element && names[0].startsWith('uses/')
+      ? names.map((name) => name.replace('uses/', `uses/#${element}/`))
       : undefined;
   const given =
     choicesOf(id, taken, about) ??

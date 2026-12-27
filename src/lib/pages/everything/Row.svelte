@@ -59,6 +59,7 @@
   import { same, stepOf } from '../ways';
   import { designsOf, divisionsOf, laidNumbers, shareTold } from './groups';
   import { fieldsOf, shareRead, UNDER } from './rows';
+  import { namesOf, SETTINGS } from './settings';
 
   interface Props {
     adjusting: Adjusting;
@@ -83,7 +84,8 @@
   const idle = $derived.by(() => {
     const told = adjusting.shownOf?.told;
     if (dial.off) return true;
-    return !!told && 'idle' in told && !!told.idle?.includes(dial.id);
+    const names = SETTINGS[dial.id] ? namesOf(SETTINGS[dial.id]) : [];
+    return !!told && 'idle' in told && names.some((name) => told.idle?.includes(name));
   });
   const whole = $derived(adjusting.shownOf?.whole?.look);
   const colours = $derived((whole?.colours as Record<string, string>) ?? {});

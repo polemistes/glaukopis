@@ -742,3 +742,23 @@ fn whether_names_and_authors_are_printed_holds_within_an_element_and_where_there
         assert_eq!(printed(of_none, within), [(true, false), (true, false), (true, false), (false, true)], "{of}");
     }
 }
+
+#[test]
+fn a_name_begins_as_its_level_or_it_alone_says_also_in_a_new_column() {
+    let mut doc = Document { language: Some("en".into()), ..Default::default() };
+    doc.sections = ["a", "b"].map(|id| section(id, 1, "One", vec![prose(9, 1)])).into();
+    let page = json!({"width": 300, "height": 440, "inner": 20, "outer": 20, "boxes": {"text": {"columns": 2, "even": false}}});
+    // The page and the column that the second name stands in, and how that is told.
+    let begins = |uses: Value| {
+        let book = made(&doc, &with(json!({"pages": {"text": page}, "uses": uses})), &Nearer::default());
+        let maps = maps(&book);
+        let name = Place { element: Some("b".into()), steps: vec![Step::Name] };
+        let (map, _, thing) = things(&maps, Kind::Text).find(|(.., thing)| thing.place == name).unwrap();
+        (map.number, thing.x > 140.0, ask(&book, &name, 0, None, false).look["uses/begins"].clone())
+    };
+    assert_eq!(begins(json!({})), (1, false, "text".into()));
+    for of in ["level-1", "#b"] {
+        assert_eq!(begins(json!({(of): {"begins": "page"}})), (2, false, "page".into()), "{of}");
+    }
+    assert_eq!(begins(json!({"#b": {"begins": "column"}})), (1, true, "column".into()));
+}

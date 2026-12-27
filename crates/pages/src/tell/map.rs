@@ -928,7 +928,7 @@ fn tell_more(book: &Book, of: Of, told: &mut LookTold) {
         told.idle = book.flow.idle(item, across);
         // No page begins within a box.
         if matches!(book.flow.read.items[item].lane, Lane::Box(_)) {
-            told.idle.push("begins".into());
+            told.idle.extend(["begins", "uses/begins"].map(String::from));
         }
     }
 }

@@ -73,12 +73,10 @@ describe('everything the core can do', () => {
         const here = all.filter((one) => one.of === 'choice' && namesOf(one).includes(as(name)));
         for (const { id, choices } of here) {
           const offered = (choices ?? []).map(([value]) => value);
-          // A page begins on no column; an image stands at no side by being justified, and the outer side is of words,
+          // An image stands at no side by being justified, and the outer side is of words,
           // where the last line stands with those over it.
           const left = options.filter((option) => !offered.includes(option));
-          const none =
-            { usesBegins: ['column'], stands: ['justified', 'outer'], lastLine: ['outer'] }[id] ??
-            [];
+          const none = { stands: ['justified', 'outer'], lastLine: ['outer'] }[id] ?? [];
           const stands = ['cellStands', 'standsInCell', 'standsInBox'].includes(id);
           expect([id, left]).toEqual([id, stands ? ['justified', 'outer'] : none]);
         }
@@ -902,6 +900,30 @@ describe('everything about one thing', () => {
       'Opening',
       'Mine',
     ]);
+  });
+
+  it('of a name says where its element begins, of that alone or of its level, and not of how names look', () => {
+    const name = thing({ place: { element: tides, steps: ['name'] }, style: 'heading-1' });
+    const at = (own: string) =>
+      taken(
+        textOf(name),
+        told(
+          { begins: 'text', 'uses/page': own, 'uses/begins': 'text' },
+          { path: 'styles/heading-1', paths: { 'uses/begins': 'uses/level-1/begins' } },
+        ),
+        page({ boxes: [box([name])] }),
+      );
+    const [here, , all] = places(at(''));
+    expect(saidAt(at(''), 'usesBegins', 'right', here)).toEqual([
+      'Only here',
+      { [`uses/#${tides}/begins`]: 'right' },
+    ]);
+    expect(saidAt(at(''), 'usesBegins', 'right', all)[1]).toEqual({
+      'uses/level-1/begins': 'right',
+    });
+    const offered = (own: string) => dial(at(own), 'usesBegins').choices!.map((one) => one.value);
+    expect(offered('')).toEqual(['text', 'column', 'page', 'right', 'left']);
+    expect(offered('opening')).toEqual(['text', 'page', 'right', 'left']);
   });
 
   it('of an entry of a contents says what it lists, in which order and of which, and for that contents alone', () => {

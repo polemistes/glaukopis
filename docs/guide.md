@@ -1726,7 +1726,8 @@ beside its name, and **Fix** where it was asked for.
 - **An element**, selected by the way in from its page and out, has its number, whether its
   name is printed, and the pages it begins with and those after, and the side it begins
   on: said of it alone, where the level it is of says otherwise (see *Levels and other
-  parts*).
+  parts*). **Begins** stands under *Keep together* of its heading too. **On a new column** is there for one that
+  has no pages of its own.
 - **The document** has its colours and its fonts, by names that everything on the pages
   can be said by: change one, and all that is said by it follows. They are in the panel
   while nothing is selected.

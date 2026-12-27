@@ -558,8 +558,8 @@ fn settle_with(
             // Where its level says where it begins and nothing of its pages, it has none of its own, and its name begins there.
             // One whose name is not printed, as a title page, has no name that could: it has pages as those where it stands.
             (Some(used), None) if only_begins(&used) && as_the_rest(&used) => {
-                here.begins = used.begins.filter(|begins| *begins >= Begins::Page);
-                let is_nameless = here.begins.is_some() && stretch.heading.is_none();
+                here.begins = used.begins.filter(|begins| *begins > Begins::Text);
+                let is_nameless = here.begins.is_some_and(|b| b >= Begins::Page) && stretch.heading.is_none();
                 is_nameless.then(|| Use { then: Vec::new(), ..used }.over(&as_there()))
             }
             (used, own) => used.or(own),

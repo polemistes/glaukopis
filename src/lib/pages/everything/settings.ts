@@ -534,7 +534,7 @@ const USES = [
   choice('usesPage', [], { names: ['uses/page'] }),
   of('designs', 'usesThen', { names: ['uses/then'] }),
   // Where nothing is said of it, it begins where it comes, as the core tells it.
-  choice('usesBegins', [BEGINS[0], ...BEGINS.slice(2)], { names: ['uses/begins'] }),
+  choice('usesBegins', BEGINS, { names: ['uses/begins'] }),
   on('named', { names: ['parts/named'], only: 'design' }),
   // How the number of a level stands to the name, in the words of the panel of levels; of one alone it is said by hand of its name.
   choice(
