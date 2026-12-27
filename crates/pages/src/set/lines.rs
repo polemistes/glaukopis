@@ -1468,11 +1468,15 @@ fn divide(begin: usize, (word, then): (&str, &str), look: &Look, whole: &impl Fn
     }
 }
 
-/// Some words end with the end of a sentence: a full stop, a question or an exclamation mark, or an ellipsis, and
+/// Some words end with the end of a sentence: a full stop, a question or an exclamation mark, or an ellipsis, also those
+/// of Chinese and Japanese and the question mark of Greek, which is written as a semicolon after a Greek letter; and
 /// whatever closes a quotation or a bracket after it.
-fn ends_a_sentence(words: &str) -> bool {
-    let closed = words.trim_end().trim_end_matches(['"', '\'', '”', '’', '»', '›', '«', ')', ']', '}']);
-    closed.ends_with(['.', '!', '?', '…', '‽', '。', '！', '？'])
+pub(super) fn ends_a_sentence(words: &str) -> bool {
+    const CLOSERS: [char; 16] = ['"', '\'', '”', '’', '»', '›', '«', ')', ']', '}', '」', '』', '）', '】', '》', '〉'];
+    let closed = words.trim_end().trim_end_matches(CLOSERS);
+    let is_greek = |c: char| matches!(c, '\u{370}'..='\u{3FF}' | '\u{1F00}'..='\u{1FFF}');
+    closed.ends_with(['.', '!', '?', '…', '‽', '。', '！', '？', '\u{37E}'])
+        || closed.strip_suffix(';').is_some_and(|before| before.ends_with(is_greek))
 }
 
 /// What a measured text holds, in bytes, as `memory_tests.rs` counts it.

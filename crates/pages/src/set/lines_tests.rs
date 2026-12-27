@@ -718,3 +718,14 @@ fn no_line_ends_within_what_waits_for_the_pages() {
         }
     }
 }
+
+#[test]
+fn a_sentence_ends_with_the_signs_of_greek_and_of_chinese_and_japanese_too() {
+    for ends in ["He left.", "«Left?»", "(so…)", "τί λέγεις;", "τί λέγεις\u{37e}", "「行く。」", "『何？』）"]
+    {
+        assert!(ends_a_sentence(ends), "{ends}");
+    }
+    for goes_on in ["He left;", "ἦλθε·", "so:", "「行く」", ";"] {
+        assert!(!ends_a_sentence(goes_on), "{goes_on}");
+    }
+}
