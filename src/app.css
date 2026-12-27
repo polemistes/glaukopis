@@ -271,6 +271,10 @@ textarea {
   font: inherit;
   color: inherit;
 }
+/* What a field has no room for is seen to go on. */
+input:not(:focus) {
+  text-overflow: ellipsis;
+}
 
 input,
 textarea,
