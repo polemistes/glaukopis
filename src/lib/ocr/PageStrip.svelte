@@ -589,7 +589,7 @@
     background: var(--paper-raised);
   }
   .blank.drawing {
-    animation: waiting 1.2s var(--ease) infinite alternate;
+    animation: waiting 1.2s steps(6) infinite alternate;
   }
   @keyframes waiting {
     to {

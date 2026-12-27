@@ -18,7 +18,9 @@
     border-radius: 50%;
     border: 2px solid var(--line-strong);
     border-top-color: var(--accent);
-    animation: spin 0.8s linear infinite;
+    /* In steps, with time between them: where each frame takes long, one that turns smoothly is all that the
+       window comes to, and what it waits for does not get through (moving.test.ts). */
+    animation: spin 0.8s steps(10) infinite;
     flex: none;
   }
   @keyframes spin {

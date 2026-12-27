@@ -11,6 +11,8 @@ drags, a view that pans and zooms, a list that draws only the rows in view.
   rest.
 - `folders.ts`, `tree-menu.ts`, `pieces.ts`, `pages.ts`, `selecting.ts`, `camera.ts` and `zoom.ts`
   are plain functions that several views share.
+- **What moves without end moves in steps** (`moving.test.ts`). The web view draws every frame before it comes to
+  anything else: on a busy computer a wheel that turned smoothly held up the document it was shown for.
 
 ## What must be kept
 
