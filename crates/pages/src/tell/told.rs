@@ -27,7 +27,7 @@ use crate::read::order::Is;
 use crate::read::picture::Framed;
 use crate::read::reading::{Element, Item, Place, Step, Text, What};
 use crate::read::ready::InFonts;
-use crate::read::settings::key_of;
+use crate::read::settings::{Look, key_of};
 use crate::read::shapes::{Node, Run, Shape};
 use crate::read::sheet::{ALL, BoxDesign, Fit, Rect, Waits};
 use crate::set::book::Book;
@@ -277,13 +277,40 @@ fn is_nought(length: &f64) -> bool {
     *length == 0.0
 }
 
-/// A box as it waits; or one that is to be seen though nothing is in it, or that a page laid by hand (`own`) has for a
-/// text that does not come so far, and that has neither a ground nor a line about it.
-fn waiting(of: &PageBox, own: bool) -> Option<Waiting> {
-    let Rect { x, y, width, height } = of.room;
-    let bare = of.holds.pieces().is_empty() && !matches!(of.holds, Holds::Same(_));
-    let bare = bare && of.look.ground.is_none() && of.look.border.is_none() && width > 0.0 && height > 0.0;
-    let is_there = of.waits.is_some() || bare && (of.stays || own && of.named.is_some());
+/// The boxes of a page of which nothing is seen on paper: those that wait; that are to be there though nothing is in them;
+/// that a page laid by hand has for a text that does not come so far; and that of the number of the page, where this is not
+/// shown. Where one of a number stands is asked for once for all pages where it stands alike (`known`).
+fn waiting(book: &Book, page: &Page, running: &Running, known: &mut HashMap<u64, Option<Rect>>) -> Vec<Waiting> {
+    let flow = &book.flow;
+    let own = page.design.as_deref().is_some_and(|name| book.design_of(page).is_own(name));
+    let mut numberless = |of: &PageBox| match &of.holds {
+        Holds::Same(same) if page.shows(same, flow) && same.lacks_number(flow, of, running) => {
+            let mut h = DefaultHasher::new();
+            (same.mark, format!("{:?}", same.away)).hash(&mut h);
+            room_of(&of.room, &mut h);
+            let room = || same.without_number(flow, of, running).map(|of| of.room);
+            *known.entry(h.finish()).or_insert_with(room)
+        }
+        _ => None,
+    };
+    page.boxes.iter().filter_map(|of| waits(of, own, numberless(of))).collect()
+}
+
+/// Neither a ground nor a line about it is seen of a box.
+fn is_bare(of: &Look) -> bool {
+    of.ground.is_none() && of.border.is_none()
+}
+
+/// One of them; `numberless` is where that of a number stands which is not shown.
+fn waits(of: &PageBox, own: bool, numberless: Option<Rect>) -> Option<Waiting> {
+    let Rect { x, y, width, height } = numberless.unwrap_or(of.room);
+    // Of a text that is the same on every page the ground is printed only with that, or where the box is to be there.
+    let bare = match of.holds {
+        Holds::Same(_) => numberless.is_some() && (!of.stays || is_bare(&of.look)),
+        _ => of.holds.pieces().is_empty() && is_bare(&of.look),
+    };
+    let bare = bare && width > 0.0 && height > 0.0;
+    let is_there = of.waits.is_some() || bare && (of.stays || numberless.is_some() || own && of.named.is_some());
     is_there.then(|| Waiting { name: of.name.to_string(), waits: of.waits, x, y, width, height, turn: of.turn })
 }
 
@@ -299,6 +326,7 @@ fn said_in(book: &Book, element: &Element) -> Option<String> {
 /// What is told of the pages of a book; `said` is what there is to say of it besides.
 pub fn told(book: &Book, said: &[String]) -> PagesMade {
     let numbered = Numbered::of(book);
+    let mut known = HashMap::new();
     let one = |(n, (page, running)): (usize, (&Page, &Running))| PageOf {
         stamp: stamp(&book.flow, page, running),
         width: page.width,
@@ -312,10 +340,7 @@ pub fn told(book: &Book, said: &[String]) -> PagesMade {
         begins: begins(book, page),
         given: given(book, page),
         moved: moved(book, page),
-        waits: {
-            let own = page.design.as_deref().is_some_and(|name| book.design_of(page).is_own(name));
-            page.boxes.iter().filter_map(|of| waiting(of, own)).collect()
-        },
+        waits: waiting(book, page, running, &mut known),
         numbers: numbers_of(book, page, running),
     };
     let pages = book.pages.iter().zip(&book.running).enumerate().map(one).collect();

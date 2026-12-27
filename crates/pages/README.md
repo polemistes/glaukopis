@@ -520,7 +520,9 @@ one says the first count in what is kept with it.
 - *what becomes of an element on the next page* (`same`): it goes on there, or it is the same on
   every page that has the box, from its beginning and with its fields as they are on that page.
   Then it is set when it is drawn, so what is written in it has no page made again, unless
-  the text gives room for it; and once for each thing that its fields come to say, to tell whether it has room (`Rooms` in `same.rs`). A paragraph whose fields all come to nothing is not printed there;
+  the text gives room for it; and once for each thing that its fields come to say, to tell whether it has room (`Rooms` in `same.rs`). A paragraph whose fields all come to nothing is not printed there. Where
+  that is all there is, and the number of the page is what lacks, not shown or not counted, the box is told of all the
+  same, where it would stand with the number and with nothing in it (`Same::lacks_number`), so that it can be shown again;
 - *where it stands*: from the margins, the edges of the page or a panel. What is not
   said follows from the rest, or from what is in it. `by: "line"` makes one box for
   each thing it carries, beside the line that this belongs to;

@@ -237,8 +237,7 @@ fn head(content: Vec<glaukopis_document::Inline>) -> Section {
 fn on_each(book: &Book, name: &str) -> Vec<Option<String>> {
     let said = |n: usize| {
         let map = crate::tell::map::map(book, n);
-        let of = map.boxes.iter().find(|of| of.name == name)?;
-        assert!(!of.things.is_empty());
+        map.boxes.iter().find(|of| of.name == name && !of.things.is_empty())?;
         let same = book.pages[n].boxes.iter().find(|of| &*of.name == name).unwrap();
         let crate::set::paging::Holds::Same(there) = &same.holds else { panic!("{:?}", same.holds) };
         let set = there.set(&book.flow, same, &book.running[n]).unwrap();
@@ -399,6 +398,50 @@ fn the_words_that_go_with_a_field_are_printed_on_the_pages_where_it_says_somethi
     d.numbering.insert("all".into(), serde_json::from_value(json!({"shown": false})).unwrap());
     let said = on_each(&book(&all, &d), "head");
     assert_eq!(said.last().unwrap().as_deref(), Some("Of it (Of b)"));
+}
+
+/// *Shown*, or *Counted*, off at the number of a page: its box is found there all the same, and nothing of it is printed.
+#[test]
+fn the_box_of_a_number_that_is_not_shown_is_there_with_nothing_in_it() {
+    let head = || head(vec![text("– "), field(Says::Page), text(" –")]);
+    let all = with(vec![told("a", 1, 700)], vec![head()]);
+    let with_head = |head: Value, numbers: Value| {
+        let mut d = design(json!({"pages": {"text": {"boxes": {"head": head}}}}));
+        d.numbering.insert("all".into(), serde_json::from_value(numbers).unwrap());
+        book(&all, &d)
+    };
+    let same = |more: Value| {
+        let mut said = json!({"foot": -30, "same": true});
+        said.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
+        element("head", said)
+    };
+    let of = |book: &Book| crate::tell::map::map(book, 1).boxes.into_iter().find(|of| of.name == "head");
+    let waits = |book: &Book| pages_told(book, &[]).pages[1].waits.clone();
+    let drawn = |book: &Book| crate::tell::drawing::svg(&book.flow, &book.pages[1], &book.running[1]);
+    let place = |of: &crate::tell::map::MapBox| [of.x, of.y, of.width, of.height];
+    let shown = with_head(same(json!({})), json!({}));
+    let there = of(&shown).unwrap();
+    assert!(!there.things.is_empty() && waits(&shown).is_empty());
+    let without = drawn(&book(&all, &design(json!({}))));
+    for numbers in [json!({"shown": false}), json!({"counted": false})] {
+        for more in [json!({}), json!({"ground": "#cccccc"})] {
+            let book = with_head(same(more), numbers.clone());
+            let empty = of(&book).expect("the box is there");
+            assert!(empty.things.is_empty() && empty.same);
+            assert_eq!(
+                (place(&empty), empty.said, empty.path),
+                (place(&there), there.said.clone(), there.path.clone())
+            );
+            let [waiting] = &waits(&book)[..] else { panic!("{:?}", waits(&book)) };
+            assert_eq!((&*waiting.name, waiting.waits), ("head", None));
+            assert!((waiting.y - there.y).abs() < 0.01 && (waiting.height - there.height).abs() < 0.01);
+            assert_eq!(drawn(&book), without);
+        }
+        // One that is to be there with nothing in it has its ground, and is no empty frame then.
+        let kept = with_head(same(json!({"ground": "#cccccc", "empty": true, "height": 20})), numbers.clone());
+        assert!(waits(&kept).is_empty() && drawn(&kept) != without);
+        assert_eq!(waits(&with_head(same(json!({"empty": true})), numbers)).len(), 1);
+    }
 }
 
 /// An edited book: a header says the author of the chapter that the page is of, with where they are and its subtitle, as it

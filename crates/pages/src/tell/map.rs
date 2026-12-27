@@ -1002,12 +1002,15 @@ fn nearer(book: &Book, of: Of, item: &Item) -> BTreeMap<String, String> {
     out
 }
 
-/// Something is seen of a box, if only its ground.
+/// Something is seen of a box, if only its ground; or it is that of the number of the page, which is not shown.
 fn is_drawn(book: &Book, n: usize, page: &Page, of: &PageBox) -> bool {
     match &of.holds {
         _ if of.stays => true,
         Holds::Carried(pieces) => !pieces.is_empty(),
-        Holds::Same(same) => page.shows(same, &book.flow) && same.set(&book.flow, of, &book.running[n]).is_some(),
+        Holds::Same(same) => {
+            let (flow, running) = (&book.flow, &book.running[n]);
+            page.shows(same, flow) && (same.lacks_number(flow, of, running) || same.set(flow, of, running).is_some())
+        }
         // One that is as high as what is in it is not there where nothing is.
         Holds::Text(_) if of.room.height <= 0.0 => false,
         Holds::Text(_) | Holds::Nothing => true,
@@ -1020,6 +1023,11 @@ fn of_box(flow: &Flow, of: &PageBox, running: &Running) -> MapBox {
         && let Some(Set { flow, of }) = same.set(flow, of, running)
     {
         return MapBox { same: true, ..of_box(&flow, &of, running) };
+    }
+    if let Holds::Same(same) = &of.holds
+        && let Some(of) = same.without_number(flow, of, running)
+    {
+        return MapBox { same: true, ..of_box(flow, &of, running) };
     }
     let mut things = Vec::new();
     for piece in of.holds.pieces() {

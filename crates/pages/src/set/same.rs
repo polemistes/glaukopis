@@ -22,6 +22,7 @@ use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 
 use super::filling::{GoesOn, Pouring};
 use super::flow::{Flow, Rest};
+use super::numbered::{self, Numbered};
 use super::paging::{Holds, Maker, PageBox, Sheet, SheetBox};
 use super::running::Running;
 use crate::read::design::{Design, TEXT};
@@ -107,6 +108,36 @@ impl Same {
         let of = of.placed(&flow, self.left);
         drop(maker);
         Some(Set { flow, of })
+    }
+
+    /// Nothing of it is printed on a page for want of the number of that: the page is not counted, or its number is not
+    /// shown. Not so of one that has more to say, or says no number.
+    pub fn lacks_number(&self, flow: &Flow, there: &PageBox, running: &Running) -> bool {
+        if running.numbered.shown && running.numbered.counted {
+            return false;
+        }
+        let says = |late: &Late| running.says(flow, late, &there.name);
+        let mut has_number = false;
+        self.items(flow).all(|n| match &flow.read.items[n].what {
+            What::Text(Text { ready, .. }) => {
+                has_number |= ready.fields.iter().any(|field| field.of == Late::Page);
+                comes_to_nothing(ready, &says)
+            }
+            _ => false,
+        }) && has_number
+    }
+
+    /// Its box on such a page: it stands as it would with the number, and holds nothing. There it is found, and the number
+    /// can be shown again.
+    pub fn without_number(&self, flow: &Flow, there: &PageBox, running: &Running) -> Option<PageBox> {
+        if !self.lacks_number(flow, there, running) {
+            return None;
+        }
+        let numbered = Numbered { shown: true, counted: true, ..running.numbered.clone() };
+        let page = numbered::written(&numbered.written, numbered.number);
+        let with = Running { page, numbered, ..running.clone() };
+        let Set { of, .. } = self.set(flow, there, &with)?;
+        Some(PageBox { holds: Holds::Nothing, onward: Vec::new(), ..of })
     }
 
     /// What is seen of it on a page, into the stamp of that.
@@ -235,6 +266,16 @@ fn each_text<'a>(item: &'a Item, show: &mut dyn FnMut(&'a Text)) {
     }
 }
 
+/// All that the fields of a paragraph say comes to nothing on a page, so that it is not printed there.
+fn comes_to_nothing<'a>(ready: &Ready, says: &dyn Fn(&Late) -> Cow<'a, str>) -> bool {
+    if ready.fields.is_empty() || ready.says == Some(true) {
+        return false;
+    }
+    let mut fields = ready.fields.iter().filter(|field| field.of.is_field()).peekable();
+    let has_some = ready.says.is_some() || fields.peek().is_some();
+    has_some && fields.all(|field| says(&field.of).trim().is_empty())
+}
+
 /// What a page says in a text, and what of the document goes with that.
 struct Filled<'a> {
     read: &'a Read,
@@ -247,15 +288,10 @@ struct Filled<'a> {
 impl Filled<'_> {
     /// A paragraph with what the page says in it; none where all that its fields say comes to nothing.
     fn text(&mut self, text: &Text) -> Option<Text> {
-        let ready = &text.ready;
-        if !ready.fields.is_empty() && ready.says != Some(true) {
-            let mut fields = ready.fields.iter().filter(|field| field.of.is_field()).peekable();
-            let has_some = ready.says.is_some() || fields.peek().is_some();
-            if has_some && fields.all(|field| (self.says)(&field.of).trim().is_empty()) {
-                return None;
-            }
+        if comes_to_nothing(&text.ready, self.says) {
+            return None;
         }
-        let mut ready = self.said(ready);
+        let mut ready = self.said(&text.ready);
         let sign = text.sign.as_ref().map(|sign| self.said(sign));
         if !ready.notes.is_empty() {
             let mut with = (*ready).clone();

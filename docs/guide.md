@@ -1855,7 +1855,8 @@ to go there.
 
 A page that is not counted has no number, and counts nothing: the contents and the
 words that point to it show none. A page whose number is not shown has its number all
-the same, for the contents, and prints none. Nothing is put in for it: no empty page.
+the same, for the contents, and prints none. Its box stays there, empty and dashed on the screen alone,
+and in **Layers**: click it to show the number again. Nothing is put in for it: no empty page.
 A book's document type numbers the pages before the text by themselves, *i, ii, iii*,
 and the text from 1, as said from where the levels begin; change it in the same way.
 
