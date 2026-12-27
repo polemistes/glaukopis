@@ -615,7 +615,7 @@ impl<'a> Reader<'a> {
     /// under it, which prints them; nor of an element that the program makes.
     pub(super) fn authors(&mut self, n: usize, at: AuthorsAt, place: &Place, items: &mut Vec<Item>) {
         let stretch = &self.row[n];
-        let said = self.design.part(stretch.names());
+        let said = stretch.said(self.design);
         if said.authors != Some(at) || stretch.makes || self.titled_under(n) {
             return;
         }

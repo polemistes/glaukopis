@@ -20,8 +20,7 @@ use crate::read::carried::Pages;
 use crate::read::cells::{Celled, Ruled};
 use crate::read::colour;
 use crate::read::design::{
-    AuthorsAt, Captions, Contents, Design, LineNumbers, Notes, PageNumbers, PartSaid, Shown, Spine, TEXT, Together,
-    step_of,
+    Captions, Contents, Design, LineNumbers, Notes, PageNumbers, PartSaid, Shown, Spine, TEXT, Together, step_of,
 };
 use crate::read::reading::Element;
 use crate::read::settings::{Begins, Look, Said};
@@ -192,8 +191,7 @@ pub(super) fn of_element(told: &mut LookTold, element: &Element, design: &Design
     let path = format!("parts/{}", step_of(&element.like));
     let mut part = Part { told, name: "parts", path };
     part.tell("named", element.printed.into());
-    let authors = design.part([element.like.as_str()]).authors.unwrap_or(AuthorsAt::Nowhere);
-    part.tell("authors", serde_json::to_value(authors).unwrap_or_default());
+    part.tell("authors", serde_json::to_value(element.authors).unwrap_or_default());
     if element.is.is_some() {
         of_number(told, &element.like, element.number.is_some(), element.numbered, element.together);
     }

@@ -20,7 +20,7 @@ use crate::tell::map::{Asked, LookTold, MapBox, MapLine, MapThing, PageMap, look
 use crate::tell::told::told;
 use glaukopis_document::fixtures::{marked, para, text};
 use glaukopis_document::kinds::{Family, OwnKind};
-use glaukopis_document::{Block, Document, Inline, Stand};
+use glaukopis_document::{Block, Document, Inline, Section, Stand};
 
 pub(crate) fn made(doc: &Document, design: &Design, nearer: &Nearer) -> Book {
     let book = Book::new(read_whole(doc, design, nearer, "chicago-author-date", None), design.clone());
@@ -701,5 +701,44 @@ fn what_is_said_to_be_in_the_language_of_the_document_is_in_that() {
     for said in [own("paragraph", json!(null)), own("words", json!({"steps": [{"block": 0}], "at": 6}))] {
         let book = made(&doc, &design, &adjusted(said));
         assert_eq!(ask(&book, &place("a", 0), 0, None, false).look().language.as_deref(), Some("nb"));
+    }
+}
+
+#[test]
+fn whether_names_and_authors_are_printed_holds_within_an_element_and_where_there_are_no_levels() {
+    let mut doc = Document { language: Some("en".into()), ..Default::default() };
+    doc.sections = [("a", 1, "One"), ("b", 2, "Under one"), ("c", 1, "Two"), ("d", 2, "Under two")]
+        .map(|(id, level, name)| Section {
+            authors: vec!["Bo Wren".into()],
+            ..section(id, level, name, vec![prose(9, 1)])
+        })
+        .into();
+    // Of each element, whether its name is printed, and its authors; the panel is told the same.
+    let printed = |design: Value, within: Value| {
+        let design = with(
+            json!({"pages": {"text": {"width": 300, "height": 440}}, "parts": design["parts"], "levels": design["levels"]}),
+        );
+        let book = made(&doc, &design, &nearer(json!([]), within));
+        let maps = maps(&book);
+        let is = |id: &str, name: &str| {
+            things(&maps, Kind::Text)
+                .any(|(.., thing)| thing.place.element.as_deref() == Some(id) && thing.style.contains(name))
+        };
+        ["a", "b", "c", "d"].map(|id| {
+            let there = (is(id, "heading"), is(id, "byline"));
+            let told = ask(&book, &Place { element: Some(id.into()), steps: vec![Step::Name] }, 0, None, false).look;
+            let authors = if there.1 { "under" } else { "nowhere" };
+            assert_eq!((&told["parts/named"], &told["parts/authors"]), (&there.0.into(), &authors.into()), "{id}");
+            there
+        })
+    };
+    for (of, levels) in [("level-2", json!([])), ("part", json!(["chapter", "part"]))] {
+        let of_none = json!({"levels": levels, "parts": {}});
+        assert_eq!(printed(of_none.clone(), json!({})), [(true, false); 4]);
+        let said = json!({(of): {"named": false, "authors": "under"}});
+        let whole = printed(json!({"levels": levels, "parts": said}), json!({}));
+        assert_eq!(whole, [(true, false), (false, true), (true, false), (false, true)], "{of}");
+        let within = json!({"c": {format!("parts/{of}/named"): false, format!("parts/{of}/authors"): "under"}});
+        assert_eq!(printed(of_none, within), [(true, false), (true, false), (true, false), (false, true)], "{of}");
     }
 }

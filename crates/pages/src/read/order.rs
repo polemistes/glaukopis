@@ -13,7 +13,8 @@
 
 use std::sync::Arc;
 
-use super::design::{Design, IsOf};
+use super::design::{Design, IsOf, PartSaid};
+use super::within::Within;
 use glaukopis_document::parts::GeneratedPart;
 use glaukopis_document::parts::{self as parts, Place};
 use glaukopis_document::{Block, Document, Inline, Made, Placed, Section, plain};
@@ -87,6 +88,17 @@ impl<'a> Stretch<'a> {
     /// what it is, then of the level that is like, where it is an other part.
     pub fn names(&self) -> impl Iterator<Item = &str> {
         self.is.iter().map(|is| &*is.id)
+    }
+
+    /// What the design says of all that are what it is; in a document with no levels, of all whose names are as deep.
+    pub(crate) fn said(&self, design: &Design) -> PartSaid {
+        let deep = self.is.is_none().then(|| format!("level-{}", self.level));
+        design.part(self.names().chain(deep.as_deref()))
+    }
+
+    /// Its name is printed where it stands: as its menu says, or else as the design does.
+    fn is_printed(&self, design: &Design) -> bool {
+        self.printed.or(self.said(design).named).unwrap_or(true)
     }
 
     /// It is an other part, a preface, a contents.
@@ -166,10 +178,19 @@ pub fn in_order<'a>(doc: &'a Document, design: &Design) -> Vec<Stretch<'a>> {
     out.extend(doc.boxed.iter().map(|s| Stretch { apart: true, ..section(s) }));
     settle(&mut out, design);
     for stretch in &mut out {
-        let shown = stretch.printed.or(design.part(stretch.names()).named).unwrap_or(true);
-        stretch.heading = stretch.heading.filter(|_| shown);
+        stretch.heading = stretch.heading.filter(|_| stretch.is_printed(design));
     }
     out
+}
+
+/// Has the names printed that are to be by the design that holds within each element, where that is not the one of the
+/// document.
+pub(crate) fn print_names(row: &mut [Stretch], within: &Within) {
+    for (n, stretch) in row.iter_mut().enumerate() {
+        if let Some(design) = within.design(within.nth(n)).filter(|_| stretch.level > 0) {
+            stretch.heading = stretch.name.filter(|_| stretch.is_printed(design));
+        }
+    }
 }
 
 /// Settles what each element is: the level as deep as it stands under what it
@@ -222,8 +243,8 @@ pub(super) fn settle_levels(row: &mut [Stretch], design: &Design, heading: bool)
         top.is = top.is.take().filter(Is::is_other);
     } else if top.level == 0 {
         // What only boxes show is handed over at no level, with its name.
-        let shown = top.printed.or(design.part(top.names()).named).unwrap_or(true);
-        (top.level, top.heading) = (1, top.name.filter(|_| shown));
+        top.level = 1;
+        top.heading = top.name.filter(|_| top.is_printed(design));
     }
     // The first headings in it are as those of the first level.
     let least = under.iter().map(|stretch| stretch.level).min().unwrap_or(1);
@@ -236,8 +257,7 @@ pub(super) fn settle_levels(row: &mut [Stretch], design: &Design, heading: bool)
         let (is, below) = if stretch.in_place { (None, by_place) } else { is_at(stretch.as_, by_place, design) };
         open.push((stretch.depth, below));
         (stretch.is, stretch.level) = (is, stretch.level.saturating_sub(least) + 1);
-        let shown = stretch.printed.or(design.part(stretch.names()).named).unwrap_or(true);
-        stretch.heading = stretch.name.filter(|_| shown);
+        stretch.heading = stretch.name.filter(|_| stretch.is_printed(design));
     }
 }
 

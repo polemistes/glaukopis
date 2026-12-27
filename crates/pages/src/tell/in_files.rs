@@ -12,7 +12,7 @@ use crate::read::carried::AsDeep;
 use crate::read::counting::Written;
 use crate::read::design::{Design, TEXT, Together};
 use crate::read::made::{AUTHORS, Listed};
-use crate::read::order::{Stretch, in_order};
+use crate::read::order::{Stretch, in_order, print_names};
 use crate::read::reading::{Item, Read, Step, What, heading_style, level_in_files, read_counted};
 use crate::read::ready::To;
 use crate::read::settings::Begins;
@@ -104,8 +104,9 @@ pub fn told(doc: &Document, design: &Design, nearer: &Nearer) -> (Vec<Told>, InT
 
 /// The same of what only boxes show too, after all the rest: for a text where it is written.
 pub fn told_where_written(doc: &Document, design: &Design, nearer: &Nearer) -> (Vec<Told>, InTexts) {
-    let row = in_order(doc, design);
+    let mut row = in_order(doc, design);
     let within = Within::of(&row, design, &nearer.within);
+    print_names(&mut row, &within);
     let (mut read, headings, things) = read_counted(doc, design, nearer, &row, Answers::default(), None);
     let fields = std::mem::take(&mut read.fields);
     let made = made_in(&read, &row);
@@ -133,7 +134,7 @@ pub fn told_where_written(doc: &Document, design: &Design, nearer: &Nearer) -> (
             },
             number,
             printed: stretch.heading.is_some(),
-            text: design.part(stretch.names()).text.filter(|text| text != TEXT),
+            text: stretch.said(design).text.filter(|text| text != TEXT),
             begins: begins.or(other.then_some(Begins::Page)),
             pages: element
                 .pages
@@ -143,7 +144,7 @@ pub fn told_where_written(doc: &Document, design: &Design, nearer: &Nearer) -> (
             is: stretch.is.as_ref().map(|is| is.id.to_string()),
             other: stretch.is_other(),
             level: level_in_files(stretch),
-            number_over: design.part(stretch.names()).together.map(|together| together != Together::Before),
+            number_over: stretch.said(design).together.map(|together| together != Together::Before),
             numbers: numbers.get_mut(n).and_then(Option::take),
             authors: byline(&read.items[element.items.clone()], stretch, doc.language.as_deref()),
             listed: read.listed.get(&n).cloned(),

@@ -35,7 +35,7 @@ use super::kept::id_of;
 use super::letters::Shaped;
 use super::made::AUTHORS;
 pub use super::made::Listed;
-use super::order::{Is, Stretch, in_order};
+use super::order::{Is, Stretch, in_order, print_names};
 use super::own;
 use super::picture::{self, Shown as Seen};
 use super::ready::{Came, Ready, Thing, To, Wish, Wished, without_capitals};
@@ -137,6 +137,8 @@ pub struct Element {
     pub numbered: NumberShown,
     /// How its number and its name stand to each other, where it has both.
     pub together: Together,
+    /// Where its authors stand, of its name.
+    pub authors: AuthorsAt,
     /// What it is called where all elements are listed, in plain words: none
     /// of one that a contents has not, however deep that goes.
     pub listed: Option<String>,
@@ -585,12 +587,13 @@ pub(crate) fn read_counted(
     pictures: Option<&Path>,
 ) -> (Read, Vec<Option<Written>>, HashMap<String, Written>) {
     let mut within = Within::of(row, design, &nearer.within);
+    let mut row = row.to_vec();
+    print_names(&mut row, &within);
     // The boxes that were drawn on single pages: all that is sent is of this document, also what the document itself keeps.
     let drawn: Vec<Drawn> = nearer.adjusted.iter().flat_map(|one| one.all_named(design)).collect();
-    let (mut settled, pages) = settle(row, design, &within, &drawn);
+    let (mut settled, pages) = settle(&row, design, &within, &drawn);
     let figures = figures(&settled, &pages, &drawn);
     // What a box shows is a text of its own, whose levels and design are not those of the document.
-    let mut row = row.to_vec();
     once_for_each(&mut row, &mut settled, &mut within);
     own::settle(&mut row, &mut settled, &mut within, design, nearer);
     let row = &row[..];
@@ -1247,7 +1250,7 @@ impl<'a> Reader<'a> {
         let place = Place { element: stretch.element.map(Into::into), steps: vec![Step::Name] };
         let said = self.adjusting.whole(On::Paragraph, &place);
         let by_hand = said.iter().rev().find_map(|said| serde_json::from_value(said.get("setTogether")?.clone()).ok());
-        by_hand.or(self.design.part(stretch.names()).together).unwrap_or_else(|| {
+        by_hand.or(stretch.said(self.design).together).unwrap_or_else(|| {
             let over = stretch.may_be_numbered() && self.name_under(stretch).look.sign_over;
             if over { Together::Over } else { Together::Before }
         })
@@ -1302,7 +1305,7 @@ impl<'a> Reader<'a> {
             if let Some(is) = &stretch.is {
                 // Counted with those of its id, from 1 again in each element of the level said, where it stands in one:
                 // as the design that holds in it says, which may be that of an element it stands in.
-                let said = self.design.part(stretch.names());
+                let said = stretch.said(self.design);
                 // Whether its number is shown, and whether it is counted: where numbers are shown only where there is
                 // no name, those with a name are counted all the same, and where only where there is one, those
                 // without are not.
@@ -1533,8 +1536,9 @@ impl<'a> Reader<'a> {
             printed: stretch.heading.is_some() || stretch.name.is_none(),
             own: OwnDetails::of(stretch),
             number: number.as_ref().map(|w| w.number.clone()),
-            numbered: self.design.part(stretch.names()).numbered.unwrap_or(NumberShown::Never),
+            numbered: stretch.said(self.design).numbered.unwrap_or(NumberShown::Never),
             together,
+            authors: stretch.said(self.design).authors.unwrap_or_default(),
             listed: self.listed_plain(n),
             level: stretch.by_tree.as_ref().map_or(stretch.level, |there| there.level),
             depth: stretch.depth,
@@ -1558,7 +1562,7 @@ impl<'a> Reader<'a> {
         });
         // The style of its text: what it is as a part, or what the box says that it stands in.
         let boxed = self.given[self.box_].get(TEXT_STYLE).and_then(Value::as_str).map(str::to_owned);
-        self.text = self.design.part(stretch.names()).text.or(boxed).unwrap_or_else(|| super::design::TEXT.into());
+        self.text = stretch.said(self.design).text.or(boxed).unwrap_or_else(|| super::design::TEXT.into());
 
         let mut items = Vec::new();
         if let Some(pages) = &here.pages {
@@ -1569,7 +1573,7 @@ impl<'a> Reader<'a> {
         // stand over that.
         self.begins = here.begins.filter(|_| here.pages.is_none()).unwrap_or_default();
         self.authors(n, AuthorsAt::Over, &place, &mut items);
-        let said = self.design.part(stretch.names());
+        let said = stretch.said(self.design);
         // Each by itself, the number stands in a box of its own on the first page of the element, where that has one,
         // and its name without it; one that shows no number leaves that box empty.
         let number_box = here.number.as_ref().filter(|_| together == Together::Apart);

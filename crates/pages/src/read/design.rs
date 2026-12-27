@@ -261,11 +261,12 @@ pub struct PageNumbers {
 }
 
 /// Where the authors of an element stand, of its name.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum AuthorsAt {
     Under,
     Over,
+    #[default]
     Nowhere,
 }
 
