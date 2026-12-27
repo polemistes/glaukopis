@@ -478,13 +478,15 @@ impl Maker<'_> {
             follows,
         };
         self.look(self.flow.decides(&from.at), from.at.item);
-        // What is to begin at the other side leaves this page empty, and so do two pages that face each other.
+        // What is to begin at the other side leaves this page empty, and so do two pages that face each other; but not one of
+        // the writer's own with no box for that, which stands where it is.
         let unit = pages.unit(nth);
+        let is_bare = self.design.is_own(&sheet.name) && !sheet.boxes.iter().any(|b| b.of.carries == Carries::Text);
         let astray = match from.begins {
             _ if follows.is_some() => false,
             _ if unit.is_two() => !self.design.single && self.design.opens(number) != (pages.nth(nth) == unit.first),
-            Begins::Right => left && !held,
-            Begins::Left => !left && !self.design.single && !held,
+            Begins::Right => left && !held && !is_bare,
+            Begins::Left => !left && !self.design.single && !held && !is_bare,
             _ => false,
         };
         if astray {

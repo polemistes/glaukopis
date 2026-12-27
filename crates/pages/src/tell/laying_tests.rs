@@ -240,6 +240,17 @@ fn a_page_is_put_where_it_is_asked_for_among_chapters_that_begin_on_a_new_page()
 }
 
 #[test]
+fn a_page_that_is_added_before_a_chapter_that_begins_at_the_right_stands_at_the_left_where_an_empty_one_was() {
+    let two = doc(["a", "b"].map(|id| told(id, 1, 30)).to_vec());
+    let d = design(json!({"uses": {"level-1": {"begins": "right"}}}));
+    let printed = |book: &Book| -> Vec<bool> { book.pages.iter().map(|page| page.design.is_some()).collect() };
+    assert_eq!(printed(&book(&two, &d)), [true, false, true]);
+    let (_, after, laid) = lay_on(&two, &d, 1, Laying::After { id: "x".into() });
+    assert_eq!((printed(&after), laid.page), (vec![true; 3], 2));
+    assert_eq!(names(&after)[1], own("x"));
+}
+
+#[test]
 fn a_page_is_put_after_text_whose_last_letter_is_of_several_bytes() {
     let words = "οὐκ οἶδα, ὦ ἄνδρες Ἀθηναῖοι, αὐτὸς δ’ οὖν ὀλίγου ἐμαυτοῦ ἐπελαθόμην ὑπὸ";
     let greek = doc(vec![section("a", 1, "Of a", vec![para(vec![text(words)])])]);
