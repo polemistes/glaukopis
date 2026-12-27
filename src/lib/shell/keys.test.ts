@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import guide from '/docs/guide.md?raw';
 import { HELP_OFFERED } from './help-ui.svelte';
-import { has } from '$lib/i18n';
+import { has, t } from '$lib/i18n';
 import {
   KEYS,
   TOGETHER,
@@ -49,6 +50,21 @@ describe('the keys', () => {
       unbind();
     }
     expect(() => shortcuts.bind({ 'no-such-key': () => {} })).toThrow();
+  });
+
+  it('are told of in the guide also where they do something else while one writes', () => {
+    const table = guide.slice(guide.indexOf('\n## Keys\n')).split('\n## ')[1];
+    const rows = table.split('\n').filter((row) => row.startsWith('| **'));
+    const words = (id: string) => t(wordsOf(id));
+    for (const { id, keys, over } of KEYS.filter((e) => e.place === 'writing')) {
+      const others = (over ?? []).filter((other) => words(other) !== words(id));
+      const told = rows.filter((row) => row.split(' | ')[0].includes(`**${keys}**`));
+      if (others.length)
+        expect(
+          told.some((row) => row.includes('In the text')),
+          id,
+        ).toBe(true);
+    }
   });
 
   it('find a clash that is not declared', () => {

@@ -6942,7 +6942,7 @@ finds a command by its name, and does it.
 | **Ctrl+/** | All the keys, by where they hold; also the keyboard in the row at the top |
 | **Ctrl+K** | Commands: anything that has a key, and some that have none, found by its name |
 | **Ctrl+1**, **Ctrl+2**, **Ctrl+4** | The list at the left: the documents; the references; the files. What is marked there has the focus |
-| **Ctrl+,** | Settings, in a window over what is open; closing it leaves you where you were |
+| **Ctrl+,** | Settings, in a window over what is open; closing it leaves you where you were. In the text, where you write, it is *Subscript* |
 | **Ctrl+D** | Diagram or text |
 | **Ctrl+T** | The pages, or the text again |
 | **Alt+Shift+Up** | Up to the element over this one, in the diagram and in the text; from the top of a document, to its row in the list of documents |
@@ -6984,6 +6984,7 @@ finds a command by its name, and does it.
 | **F2** | Rename; in the text, go to the name of the element the cursor is in |
 | **@** | In the text: cite |
 | **Ctrl+I**, **Ctrl+B**, **Ctrl+U** | In the text: italics, bold, underlined |
+| **Ctrl+.**, **Ctrl+,** | In the text: superscript, subscript |
 | **Enter**, **Shift+Enter**, **Escape** | In the field of the chat: send, a new line, give up an answer, a quote or a change; the marks by the keys of the text, and **Ctrl+Z** for what was written there |
 | **Ctrl+Alt+F** | In the text: a note |
 | **Ctrl+Alt+P** | In the text: an image |
