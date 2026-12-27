@@ -1,5 +1,6 @@
 //! What the application holds while it runs.
 
+use std::collections::HashSet;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicUsize};
 use std::sync::{Arc, Mutex, MutexGuard, RwLock};
@@ -49,9 +50,10 @@ pub struct AppState {
     pub notebook_refused: bool,
     /// What the plugin for Firefox handed to the helper, until it is taken in.
     pub inbox: Inbox,
-    /// Held while what lies in the inbox is taken, so that two windows never
-    /// get the same thing.
-    pub inbox_taking: Mutex<()>,
+    /// What of the inbox was given to a window in this run and still lies
+    /// there, by its id: no window is told of it again. Held while what lies
+    /// there is taken: one taking at a time.
+    pub inbox_given: Mutex<HashSet<String>>,
     /// The files the page holds that are being taken in piece by piece.
     pub pieces: Pieces,
     /// The store of pictures.
@@ -197,7 +199,7 @@ impl AppState {
             notebook_swept: AtomicBool::new(false),
             notebook_refused: glaukopis_core::sync::notebook_refused(&data),
             inbox: Inbox::new(&data),
-            inbox_taking: Mutex::new(()),
+            inbox_given: Mutex::default(),
             pieces,
             resources,
             styles,

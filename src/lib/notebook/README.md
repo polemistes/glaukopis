@@ -8,7 +8,7 @@ once was.
 | File | What it does |
 | --- | --- |
 | `into-documents.ts` | **The one way in** (`documentsOf`): what came is made snippets in a tree kept nowhere (`tree/snippets.svelte.ts`), and each at the top of that a document |
-| `arriving.svelte.ts`, `inbox.ts` | What waits is taken in, as it arrives |
+| `arriving.svelte.ts`, `of-inbox.ts`, `inbox.ts` | What waits is taken in, as it arrives: a thing at a time (`documentsOfInbox`, which the phone uses too), each made as `inbox.ts` reads it |
 | `taking.ts`, `collecting.ts`, `from-file.ts`, `importing.ts` | Each kind of thing: pasted or dropped, of several parts, from a file, from another program |
 | `pdf-pages.svelte.ts`, `pdf-pages.ts`, `PdfPagesDialog.svelte` | The pages of a PDF as pictures |
 | `whence.svelte.ts`, `about-words.ts`, `sources.ts` | What is known of where a thing came from |
@@ -23,6 +23,9 @@ once was.
 - What is stored or sent keeps its old names: the kind `note`, the label of the window, the
   commands, the settings.
 - One taking at a time: what comes while something is taken in is taken right after it.
+- A thing leaves the inbox on the disk when a document was made of it, and not before
+  (`notebookInboxMade`). What cannot be made stays, stops no other, and is tried again with the next
+  that comes and when the application starts.
 - Read the head of `model/reshape.ts` before anything of it is changed. Two devices must read the
   same thing the same way.
 - The old notebook is read, and never written.

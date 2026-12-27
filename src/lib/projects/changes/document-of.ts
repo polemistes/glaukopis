@@ -98,7 +98,9 @@ export function nameOfCarried(carried: Portable): string {
  * Makes a document of an element of a tree that is open, in a folder or at
  * the top, and gives the new document's id. The document is written and on
  * disk when this returns, and is not opened in the view. Where it cannot be
- * written, the failure is thrown and nothing is taken out.
+ * written, the failure is thrown and nothing is taken out; and where nothing
+ * was remembered of it, what was begun goes to the trash, so that no empty
+ * document is left for each time it is tried.
  */
 export async function documentOf(from: Project, id: string, to: DocumentTo = {}): Promise<string> {
   const came = to.came === undefined ? openProjectId(from) : to.came;
@@ -113,12 +115,20 @@ export async function documentOf(from: Project, id: string, to: DocumentTo = {})
     to.quiet || to.id
       ? await projects.create(name, folder, to.id)
       : await makeProject(name, folder, { quietly: to.unsaid });
-  await writeElsewhere(info.id, (made) =>
-    makePortable(made, carried, { under: PROJECT }, info.id, {
-      fill: true,
-      keepIds: to.keepIds,
-    }),
-  );
+  try {
+    await writeElsewhere(info.id, (made) =>
+      makePortable(made, carried, { under: PROJECT }, info.id, {
+        fill: true,
+        keepIds: to.keepIds,
+      }),
+    );
+  } catch (error) {
+    if (to.quiet && !to.id)
+      await projects
+        .remove(info.id)
+        .catch((e) => console.warn('a document that was not written could not be put away', e));
+    throw error;
+  }
   // The day it was collected is the day of the document, where the element says one.
   const collected = carried.elements[0].facts.made;
   if (typeof collected === 'string' && collected) await projects.date(info.id, collected);

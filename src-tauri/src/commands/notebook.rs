@@ -530,9 +530,29 @@ pub const NOTEBOOK_INBOX: &str = "notebook-inbox";
 /// The name a picture handed over is taken in by, where it has none.
 const PICTURE_NAME: &str = "image.png";
 
-/// Takes one thing out of the inbox: its picture, where it has one, into
-/// the store as a picture of a note.
-pub(crate) fn take(state: &AppState, id: &str) -> glaukopis_core::Result<InboxItem> {
+/// Why a thing of the inbox was not given.
+#[derive(Debug)]
+pub(crate) enum NotGiven {
+    /// It cannot be read, or its picture is none that can be taken: it is set aside.
+    Unreadable(glaukopis_core::Error),
+    /// The store could not keep a file of it, as where the disk is full: it stays for the next time.
+    NotKept(glaukopis_core::Error),
+}
+
+impl From<glaukopis_core::Error> for NotGiven {
+    fn from(error: glaukopis_core::Error) -> Self {
+        NotGiven::Unreadable(error)
+    }
+}
+
+/// What the store answered as it was given a picture: where the disk refused it, the picture is as good as it was.
+fn of_the_store(error: glaukopis_core::Error) -> NotGiven {
+    if error.kind() == "io" { NotGiven::NotKept(error) } else { NotGiven::Unreadable(error) }
+}
+
+/// Reads one thing of the inbox, which stays there: its picture, where it
+/// has one, is taken into the store as a picture of a note.
+pub(crate) fn take(state: &AppState, id: &str) -> Result<InboxItem, NotGiven> {
     let (collected, picture) = state.inbox.read(id)?;
     // A part of the screen lies as a note's files do, and is taken in as a
     // part of a page is: its picture the thing's image.
@@ -555,7 +575,7 @@ pub(crate) fn take(state: &AppState, id: &str) -> glaukopis_core::Result<InboxIt
                 _ => collected.name.as_str(),
             };
             let mut library = state.library();
-            let file = library.notebook_take_image_as(name, &bytes, keep)?;
+            let file = library.notebook_take_image_as(name, &bytes, keep).map_err(of_the_store)?;
             let shown = shown(&mut library, &file.hash, keep);
             let facts = kept_facts(library.dir(), &file);
             Some(NotebookFile { file, shown, facts })
@@ -568,9 +588,9 @@ pub(crate) fn take(state: &AppState, id: &str) -> glaukopis_core::Result<InboxIt
     // no page running, which has nothing to make it smaller with, so the core does it, here, for the
     // door's writing into the document and for the page that takes it out of the inbox alike.
     let files = match collected.kind {
-        inbox::Kind::Note => held(state, id, &collected.files, true, None),
+        inbox::Kind::Note => held(state, id, &collected.files, true, None)?,
         inbox::Kind::Shared | inbox::Kind::Camera => {
-            held(state, id, &collected.files, false, state.phone_photographs())
+            held(state, id, &collected.files, false, state.phone_photographs())?
         }
         _ => Vec::new(),
     };
@@ -591,7 +611,7 @@ pub(crate) fn take(state: &AppState, id: &str) -> glaukopis_core::Result<InboxIt
         app,
     } = collected;
     let inbox::FromPage { meta, series, parts } = from_page;
-    let parts = parts.into_iter().map(|part| taken_part(state, id, part)).collect();
+    let parts = parts.into_iter().map(|part| taken_part(state, id, part)).collect::<Result<_, _>>()?;
     Ok(InboxItem {
         id: id.to_owned(),
         kind,
@@ -615,28 +635,32 @@ pub(crate) fn take(state: &AppState, id: &str) -> glaukopis_core::Result<InboxIt
 
 /// A part of a page whole in the inbox, its picture taken into the store
 /// where it is an image, by the name of its file made a PNG's (the plugin
-/// hands every image over as PNG). One that cannot be taken in has none,
-/// and the rest go on.
-fn taken_part(state: &AppState, id: &str, part: inbox::Part) -> TakenPart {
-    let image = part.picture.and_then(|n| {
-        let taken = state.inbox.picture_of(id, n).and_then(|bytes| {
-            let name = picture_name(&part.name);
-            // The images of a page whole are cuts the plugin drew: kept as the writer's settings say.
-            let keep = state.snippet_images();
-            let mut library = state.library();
-            let file = library.notebook_take_image_as(&name, &bytes, keep)?;
-            let shown = shown(&mut library, &file.hash, keep);
-            let facts = kept_facts(library.dir(), &file);
-            Ok(NotebookFile { file, shown, facts })
-        });
-        taken
-            .inspect_err(
-                |error| tracing::warn!(%error, id, n, "a picture of a page in the inbox could not be taken in"),
-            )
-            .ok()
+/// hands every image over as PNG). One that is not there or is no picture
+/// has none, and the rest go on; where the store cannot keep it, the page
+/// is not given.
+fn taken_part(state: &AppState, id: &str, part: inbox::Part) -> Result<TakenPart, NotGiven> {
+    let taken = part.picture.map(|n| -> Result<NotebookFile, NotGiven> {
+        let bytes = state.inbox.picture_of(id, n)?;
+        let name = picture_name(&part.name);
+        // The images of a page whole are cuts the plugin drew: kept as the writer's settings say.
+        let keep = state.snippet_images();
+        let mut library = state.library();
+        let file = library.notebook_take_image_as(&name, &bytes, keep).map_err(of_the_store)?;
+        let shown = shown(&mut library, &file.hash, keep);
+        let facts = kept_facts(library.dir(), &file);
+        Ok(NotebookFile { file, shown, facts })
     });
+    let image = match taken {
+        Some(Ok(image)) => Some(image),
+        Some(Err(NotGiven::NotKept(error))) => return Err(NotGiven::NotKept(error)),
+        Some(Err(NotGiven::Unreadable(error))) => {
+            tracing::warn!(%error, id, n = part.picture, "a picture of a page in the inbox could not be taken in");
+            None
+        }
+        None => None,
+    };
     let inbox::Part { kind, name, text, html, alt, caption, src, picture: _ } = part;
-    TakenPart { kind, name, text, html, alt, caption, src, image }
+    Ok(TakenPart { kind, name, text, html, alt, caption, src, image })
 }
 
 /// The name a picture of a part is taken in by: the name of its file with the extension of a PNG, else `PICTURE_NAME`.
@@ -655,12 +679,12 @@ fn held(
     held: &[inbox::HeldFile],
     time_said: bool,
     smaller: Option<Smaller>,
-) -> Vec<NotebookFile> {
+) -> Result<Vec<NotebookFile>, NotGiven> {
     let keep = state.snippet_images();
-    into_document::take_files(state.library_shared().as_ref(), &state.inbox, id, held, time_said, smaller, keep)
-        .into_iter()
-        .map(|(file, shown, facts)| NotebookFile { file, shown, facts })
-        .collect()
+    let library = state.library_shared();
+    let taken = into_document::take_files(library.as_ref(), &state.inbox, id, held, time_said, smaller, keep)
+        .map_err(NotGiven::NotKept)?;
+    Ok(taken.into_iter().map(|(file, shown, facts)| NotebookFile { file, shown, facts }).collect())
 }
 
 /// A file a note holds, as the notebook's readable copy names it.
@@ -701,52 +725,70 @@ pub fn snippets_readable_write(
     Ok(glaukopis_core::notebook::readable::write(state.snippets.dir(), &org, &pictures, &held, &library)?)
 }
 
-/// How many things lie in the notebook's inbox: one look at a folder. The
-/// window asks before it takes, so that the notebook is read first and
-/// nothing leaves the inbox that the notebook is not there to receive.
+/// How many things lie in the notebook's inbox: one look at a folder, which
+/// the window asks for before it takes.
 #[tauri::command(async)]
 pub fn notebook_inbox_waiting(state: State<'_, AppState>) -> usize {
     state.inbox.ids().len()
 }
 
-/// Takes what lies in the notebook's inbox out of it, in the order it came:
-/// each thing given once, to whichever window asks first, and removed from
-/// the inbox then. A thing that cannot be read or taken is set aside and
-/// said in the log, and the rest go on. Run on the threads for blocking
-/// work: pictures and files are read and copied.
+/// Gives what lies in the notebook's inbox, in the order it came. Each thing
+/// stays there until the window says that a document was made of it
+/// (`notebook_inbox_made`), so that whatever ends the making loses nothing:
+/// what was not made is given again the next time something comes, or the
+/// next time the application starts. A thing that cannot be read is set
+/// aside and said in the log, and the rest go on. Run on the threads for
+/// blocking work: pictures and files are read and copied.
 #[tauri::command]
 pub async fn notebook_inbox_take(app: AppHandle) -> CommandResult<Vec<InboxItem>> {
     blocking(move || Ok(take_all(&app.state::<AppState>()))).await
 }
 
-/// Takes everything that lies in the inbox, one taking at a time.
+/// Gives everything that lies in the inbox, one taking at a time.
 pub(crate) fn take_all(state: &AppState) -> Vec<InboxItem> {
-    let _taking = state.inbox_taking.lock().unwrap_or_else(PoisonError::into_inner);
+    let mut given = state.inbox_given.lock().unwrap_or_else(PoisonError::into_inner);
     let mut items = Vec::new();
     for id in state.inbox.ids() {
         match take(state, &id) {
-            Ok(item) => {
-                items.push(item);
-                if let Err(error) = state.inbox.remove(&id) {
-                    // Left there, it would be given again: set aside.
-                    tracing::warn!(%error, id, "a thing taken from the inbox could not be removed from it");
-                    if let Err(error) = state.inbox.set_aside(&id) {
-                        tracing::error!(%error, id, "a thing taken from the inbox could not be set aside");
-                    }
-                }
+            Ok(item) => items.push(item),
+            Err(NotGiven::NotKept(error)) => {
+                tracing::warn!(%error, id, "a file of a thing in the inbox could not be kept: it stays in the inbox");
             }
-            Err(error) => {
+            Err(NotGiven::Unreadable(error)) => {
                 tracing::warn!(%error, id, "a thing in the inbox could not be taken in: it is set aside");
                 if let Err(error) = state.inbox.set_aside(&id) {
                     tracing::error!(%error, id, "a thing in the inbox could not be set aside");
                 }
             }
         }
+        given.insert(id);
     }
     if !items.is_empty() {
-        tracing::info!(count = items.len(), "taken from the notebook's inbox");
+        tracing::info!(count = items.len(), "given from the notebook's inbox");
     }
     items
+}
+
+/// Removes things from the inbox, by their ids there: the window has made
+/// documents of them, or there was nothing in them to make one of.
+#[tauri::command(async)]
+pub fn notebook_inbox_made(state: State<'_, AppState>, ids: Vec<String>) {
+    let_go(&state, &ids);
+}
+
+/// Removes from the inbox what documents were made of. What cannot be
+/// removed is set aside: left there, it would be made a document again.
+pub(crate) fn let_go(state: &AppState, ids: &[String]) {
+    let mut given = state.inbox_given.lock().unwrap_or_else(PoisonError::into_inner);
+    for id in ids {
+        if let Err(error) = state.inbox.remove(id) {
+            tracing::warn!(%error, id, "a thing taken from the inbox could not be removed from it");
+            if let Err(error) = state.inbox.set_aside(id) {
+                tracing::error!(%error, id, "a thing taken from the inbox could not be set aside");
+            }
+        }
+        given.remove(id);
+    }
 }
 
 /// How often the inbox is looked at while the application runs.
@@ -757,8 +799,9 @@ const TELL_AGAIN_AFTER: u32 = 20;
 
 /// Looks at the inbox every second and a half, on a thread of its own, and
 /// tells one window (`main` where it is there, else the first) when
-/// something has come and lies there, which then asks for it. One look at
-/// a folder while nothing comes. The thread holds the application from
+/// something has come and lies there, which then asks for it. It is not
+/// told of what it was given and could make nothing of, which it is given
+/// again with the next that comes. One look at a folder while nothing comes. The thread holds the application from
 /// nothing: it ends with the process.
 pub fn look_at_the_inbox(app: AppHandle) {
     let looking = std::thread::Builder::new().name("notebook-inbox".into()).spawn(move || {
@@ -769,7 +812,10 @@ pub fn look_at_the_inbox(app: AppHandle) {
             let Some(state) = app.try_state::<AppState>() else { continue };
             let stamp = state.inbox.stamp();
             unchanged = if stamp == last { unchanged + 1 } else { 0 };
-            if stamp.waiting() && unchanged.is_multiple_of(TELL_AGAIN_AFTER) {
+            if unchanged.is_multiple_of(TELL_AGAIN_AFTER) && {
+                let given = state.inbox_given.lock().unwrap_or_else(PoisonError::into_inner);
+                stamp.waiting(&given)
+            } {
                 tell_one_window(&app);
             }
             last = stamp;
@@ -859,6 +905,95 @@ pub(crate) mod tests {
         }
     }
 
+    /// What lies in the inbox, given, and gone from it as when a document was made of each.
+    fn taken_out(state: &AppState) -> Vec<InboxItem> {
+        let items = take_all(state);
+        let_go(state, &items.iter().map(|item| item.id.clone()).collect::<Vec<_>>());
+        items
+    }
+
+    #[test]
+    fn a_thing_of_the_inbox_lies_there_until_a_document_was_made_of_it_and_is_told_of_once() {
+        let tmp = tempfile::tempdir().unwrap();
+        let state = run(&tmp.path().join("data"));
+        let picture = include_bytes!("../../icons/32x32.png");
+        let first = state.inbox.put(&collected(Kind::Region, ""), Some(picture)).unwrap();
+        let second = state.inbox.put(&collected(Kind::Page, ""), None).unwrap();
+        let waits = || state.inbox.stamp().waiting(&state.inbox_given.lock().unwrap());
+        assert!(waits());
+        assert_eq!(take_all(&state).len(), 2);
+        assert_eq!(state.inbox.ids(), vec![first.clone(), second.clone()], "given, and not gone");
+        assert!(!waits(), "no window is told of them again");
+
+        // The window made a document of the first alone: the second is given with what comes next.
+        let_go(&state, std::slice::from_ref(&first));
+        assert_eq!(state.inbox.ids(), vec![second.clone()]);
+        assert!(!waits());
+        let third = state.inbox.put(&collected(Kind::Page, ""), None).unwrap();
+        assert!(waits());
+        let ids: Vec<String> = take_all(&state).into_iter().map(|item| item.id).collect();
+        assert_eq!(ids, vec![second.clone(), third.clone()]);
+        drop(state);
+
+        // And a run that ended before anything was made of them leaves them to the next.
+        let state = run(&tmp.path().join("data"));
+        let ids: Vec<String> = taken_out(&state).into_iter().map(|item| item.id).collect();
+        assert_eq!(ids, vec![second, third]);
+        assert!(state.inbox.ids().is_empty());
+    }
+
+    #[test]
+    fn a_thing_whose_file_the_store_cannot_keep_stays_in_the_inbox_and_the_others_are_given() {
+        use glaukopis_core::notebook::shared::{Shared, SharedFile, put};
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path().join("data");
+        let state = run(&root);
+        let picture = include_bytes!("../../icons/32x32.png");
+        let region = state.inbox.put(&collected(Kind::Region, ""), Some(picture)).unwrap();
+        let mut whole = collected(Kind::Page, "");
+        whole.from_page.parts = vec![inbox::Part {
+            kind: inbox::PartKind::Image,
+            name: "owl.png".into(),
+            text: String::new(),
+            html: String::new(),
+            alt: String::new(),
+            caption: String::new(),
+            src: String::new(),
+            picture: Some(1),
+        }];
+        let page = state.inbox.put_with_pictures(&whole, None, &[picture.to_vec()]).unwrap();
+        let from = root.join("notebook").join("sharing").join("1-abcdefgh");
+        std::fs::create_dir_all(&from).unwrap();
+        std::fs::write(from.join("0"), b"%PDF-1.4 a letter").unwrap();
+        let files = vec![SharedFile { at: "0".into(), name: "Letter.pdf".into() }];
+        let shared = put(
+            &state.inbox,
+            Shared { text: "Words".into(), subject: String::new(), files, app: String::new() },
+            &from,
+        )
+        .unwrap()
+        .id;
+        let words = state.inbox.put(&collected(Kind::Selection, ""), None).unwrap();
+
+        // Where the store keeps its files something else lies: nothing can be written there, as on a full disk.
+        let store = state.library().dir().join("attachments");
+        let _ = std::fs::remove_dir(&store);
+        std::fs::write(&store, b"").unwrap();
+        let ids: Vec<String> = taken_out(&state).into_iter().map(|item| item.id).collect();
+        assert_eq!(ids, vec![words], "what has no file is given");
+        assert_eq!(
+            state.inbox.ids(),
+            vec![region.clone(), page.clone(), shared.clone()],
+            "the rest are where they were"
+        );
+
+        std::fs::remove_file(&store).unwrap();
+        let items = taken_out(&state);
+        assert_eq!(items.iter().map(|item| item.id.clone()).collect::<Vec<_>>(), vec![region, page, shared]);
+        assert!(items[0].image.is_some() && items[1].parts[0].image.is_some());
+        assert_eq!(items[2].files.len(), 1);
+    }
+
     #[test]
     fn a_note_in_the_inbox_is_taken_with_its_files_into_the_store() {
         use glaukopis_core::notebook::note_window::{NoteText, NoteWindow};
@@ -885,7 +1020,7 @@ pub(crate) mod tests {
         ];
         window.send(&NoteText { doc: doc.clone(), words: "Words".into(), files, title: String::new() }).unwrap();
 
-        let items = take_all(&state);
+        let items = taken_out(&state);
         assert_eq!(items.len(), 1);
         let note = &items[0];
         assert_eq!(note.kind, Kind::Note);
@@ -968,7 +1103,7 @@ pub(crate) mod tests {
         let pictures =
             vec![include_bytes!("../../icons/32x32.png").to_vec(), include_bytes!("../../icons/64x64.png").to_vec()];
         state.inbox.put_with_pictures(&whole, None, &pictures).unwrap();
-        let items = take_all(&state);
+        let items = taken_out(&state);
         assert_eq!(items.len(), 1);
         let parts = &items[0].parts;
         assert_eq!(parts.len(), 4);
@@ -999,7 +1134,7 @@ pub(crate) mod tests {
         // out of the inbox: a region of a page, as a picture.
         let state = run(&root);
         state.inbox.put(&collected(Kind::Region, ""), Some(include_bytes!("../../icons/64x64.png"))).unwrap();
-        let items = take_all(&state);
+        let items = taken_out(&state);
         let region = items[0].image.as_ref().expect("the picture was taken into the store").file.hash.clone();
         assert!(state.inbox.ids().is_empty(), "it is nowhere but in the store now");
 
@@ -1043,7 +1178,7 @@ pub(crate) mod tests {
         };
         let put = put(&state.inbox, shared, &from).unwrap();
 
-        let items = take_all(&state);
+        let items = taken_out(&state);
         assert_eq!(items.len(), 1);
         let thing = &items[0];
         assert_eq!(thing.id, put.id, "named as the inbox names it");
@@ -1121,7 +1256,7 @@ pub(crate) mod tests {
             app: String::new(),
         };
         put(&state.inbox, shared, &from).unwrap();
-        let mut items = take_all(state);
+        let mut items = taken_out(state);
         assert_eq!(items.len(), 1);
         items.remove(0)
     }
@@ -1189,7 +1324,7 @@ pub(crate) mod tests {
                 files: vec![SharedFile { at: "0".into(), name: name.into() }],
             };
             put(&state.inbox, shared, &from).unwrap();
-            let mut items = take_all(&state);
+            let mut items = taken_out(&state);
             assert_eq!(items.len(), 1);
             items.remove(0).files.remove(0)
         };
@@ -1218,7 +1353,7 @@ pub(crate) mod tests {
         let state = run(&tmp.path().join("data"));
         let first = state.inbox.put(&collected(Kind::Page, ""), None).unwrap();
         let second = state.inbox.put(&collected(Kind::Selection, ""), None).unwrap();
-        let ids: Vec<String> = take_all(&state).into_iter().map(|item| item.id).collect();
+        let ids: Vec<String> = taken_out(&state).into_iter().map(|item| item.id).collect();
         assert_eq!(ids, vec![first, second]);
     }
 
@@ -1299,7 +1434,7 @@ pub(crate) mod tests {
         std::fs::write(state.inbox.dir().join(&broken).join("item.json"), "{ not whole").unwrap();
         state.inbox.put(&collected(Kind::Image, "owl.png"), Some(picture)).unwrap();
 
-        let items = take_all(&state);
+        let items = taken_out(&state);
         let kinds: Vec<Kind> = items.iter().map(|item| item.kind).collect();
         assert_eq!(kinds, vec![Kind::Page, Kind::Region, Kind::Image], "the one that cannot be read is left out");
         assert!(items[0].image.is_none());
@@ -1312,7 +1447,7 @@ pub(crate) mod tests {
         assert!(items[2].image.is_some());
 
         assert!(state.inbox.ids().is_empty(), "taken once");
-        assert!(take_all(&state).is_empty());
+        assert!(taken_out(&state).is_empty());
         assert!(state.inbox.dir().join(format!(".unread-{broken}")).is_dir(), "set aside, not lost");
     }
 
@@ -1326,7 +1461,7 @@ pub(crate) mod tests {
         };
         let picture = include_bytes!("../../icons/128x128.png");
         glaukopis_core::notebook::cut::put(&state.data, picture, "", Vec::new()).unwrap();
-        let items = take_all(&state);
+        let items = taken_out(&state);
         assert_eq!(items.len(), 1);
         assert_eq!(items[0].kind, Kind::Screen);
         assert!(items[0].files.is_empty(), "its one file is its picture, not a file it holds");
@@ -1338,7 +1473,7 @@ pub(crate) mod tests {
         let set = serde_json::json!({ "snippetImages": { "format": "jpeg", "quality": 60 } });
         glaukopis_core::settings::merge(&state.data.settings_file(), set.as_object().unwrap()).unwrap();
         glaukopis_core::notebook::cut::put(&state.data, picture, "", Vec::new()).unwrap();
-        let items = take_all(&state);
+        let items = taken_out(&state);
         assert_eq!(items[0].image.as_ref().unwrap().file.name, "screen.jpg");
     }
 
@@ -1354,7 +1489,7 @@ pub(crate) mod tests {
         let picture = include_bytes!("../../icons/128x128.png");
         let take = |kind: Kind, name: &str, picture: &[u8]| {
             state.inbox.put(&collected(kind, name), Some(picture)).unwrap();
-            let items = take_all(&state);
+            let items = taken_out(&state);
             assert_eq!(items.len(), 1);
             items[0].image.as_ref().expect("the picture was taken into the store").file.clone()
         };

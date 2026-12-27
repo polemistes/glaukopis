@@ -239,6 +239,7 @@ pub fn run() {
             commands::notebook::snippets_readable_write,
             commands::notebook::notebook_inbox_waiting,
             commands::notebook::notebook_inbox_take,
+            commands::notebook::notebook_inbox_made,
             commands::notebook::notebook_device,
             commands::notebook::firefox_setup,
             commands::notebook::firefox_set_up,

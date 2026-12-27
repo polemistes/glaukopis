@@ -171,6 +171,7 @@ pub fn run() {
             // What is collected put into the phone's own inbox, from which the page makes documents.
             commands::collected::collected_take,
             commands::notebook::notebook_inbox_take,
+            commands::notebook::notebook_inbox_made,
             // A file the page holds, sent piece by piece, and taken in by `collected_take`.
             commands::notebook::notebook_take_piece,
             commands::notebook::notebook_take_dropped,
@@ -330,6 +331,7 @@ mod tests {
             "clipboard_read",
             "collected_take",
             "notebook_inbox_take",
+            "notebook_inbox_made",
             "favourites_list",
             "notebook_take_piece",
             "notebook_take_dropped",

@@ -5,6 +5,7 @@ import type { InboxItem } from '$lib/api/notebook';
 const api = vi.hoisted(() => ({
   heard: null as (() => void) | null,
   notebookInboxTake: vi.fn(),
+  notebookInboxMade: vi.fn(),
   notebookInboxWaiting: vi.fn(),
   onNotebookInbox: vi.fn(async (heard: () => void) => {
     api.heard = heard;
@@ -15,6 +16,7 @@ const api = vi.hoisted(() => ({
 }));
 vi.mock('$lib/api/notebook', () => ({
   notebookInboxTake: api.notebookInboxTake,
+  notebookInboxMade: api.notebookInboxMade,
   notebookInboxWaiting: api.notebookInboxWaiting,
   onNotebookInbox: api.onNotebookInbox,
   notebookTakeFiles: vi.fn(),
@@ -34,6 +36,7 @@ vi.mock('$lib/ui/toast.svelte', () => ({
 const went = vi.hoisted(() => ({ go: vi.fn() }));
 vi.mock('$lib/state/router.svelte', () => ({ router: went }));
 
+const { finishBeforeClose } = await import('$lib/ui/closing');
 const { watchInbox, takeInbox, arrivedWords } = await import('./arriving.svelte');
 const { treeKeptNowhere } = await import('./tree/snippets.svelte');
 
@@ -57,6 +60,15 @@ const item = (over: Partial<InboxItem> = {}): InboxItem => ({
 
 /** Until what was asked has been done. */
 const settled = () => new Promise((r) => setTimeout(r, 0));
+
+/** What lies in the inbox, as the core keeps it: given each time it is asked for, until it is said to be made. */
+function lying(...items: InboxItem[]) {
+  api.notebookInboxTake.mockImplementation(async () => [...items]);
+  api.notebookInboxMade.mockImplementation(async (ids: string[]) => {
+    items = items.filter((item) => !ids.includes(item.id));
+  });
+  return () => items.map((item) => item.text);
+}
 
 /** The trees what arrived was made in, in the order it was taken. */
 const trees = () => taken.trees as InstanceType<typeof SnippetTree>[];
@@ -166,7 +178,8 @@ describe('what arrives from the plugin', () => {
     api.heard!();
     await settled();
     await settled();
-    expect(trees()[0].list.length).toBe(2);
+    // Each is made by itself.
+    expect(trees().map((tree) => tree.list.length)).toEqual([1, 1]);
     expect(shown.show.mock.calls[0][0].message).toBe('2 things added to the Inbox');
     stop();
     expect(api.heard).toBeNull();
@@ -200,6 +213,63 @@ describe('what arrives from the plugin', () => {
     await takeInbox();
     expect(shown.notifyError).toHaveBeenCalledWith(expect.any(String), expect.any(Error));
     expect(shown.show).not.toHaveBeenCalled();
+  });
+
+  it('one that no document can be made of lies in the inbox still, and the others go on', async () => {
+    const left = lying(item({ text: 'One' }), item({ text: 'Two' }), item({ text: 'Three' }));
+    const make = taken.documentsOf.getMockImplementation()!;
+    let count = 0;
+    taken.documentsOf.mockImplementation(async (...given: unknown[]) => {
+      if (++count === 2) throw new Error('no disk');
+      return make(...given);
+    });
+    await takeInbox();
+    expect(left()).toEqual(['Two']);
+    expect(shown.notifyError).toHaveBeenCalledTimes(1);
+    expect(shown.show.mock.calls[0][0].message).toBe('2 things added to the Inbox');
+    // The next taking makes it.
+    await takeInbox();
+    expect(left()).toEqual([]);
+    expect(trees().map((tree) => tree.list[0].begins)).toEqual(['One', 'Three', 'Two']);
+  });
+
+  it('one whose image could not be kept lies in the inbox still, with its text', async () => {
+    const left = lying(item({ text: 'One' }));
+    taken.documentsOf.mockImplementationOnce(
+      async (
+        take: (tree: SnippetTree) => readonly string[] | Promise<readonly string[]>,
+        _folder: unknown,
+        notKept: (id: string) => void,
+      ) => {
+        for (const id of await take(treeKeptNowhere())) notKept(id);
+        return [];
+      },
+    );
+    await takeInbox();
+    expect(left()).toEqual(['One']);
+    // It was said where the image was not kept.
+    expect(shown.notifyError).not.toHaveBeenCalled();
+  });
+
+  it('a window that closes waits for the thing it is making, and leaves the rest in the inbox', async () => {
+    const left = lying(item({ text: 'One' }), item({ text: 'Two' }));
+    let go!: () => void;
+    const make = taken.documentsOf.getMockImplementation()!;
+    taken.documentsOf.mockImplementation(async (...given: unknown[]) => {
+      await new Promise<void>((r) => (go = r));
+      return make(...given);
+    });
+    const stop = watchInbox();
+    await vi.waitFor(() => expect(taken.documentsOf).toHaveBeenCalledTimes(1));
+    let closed = false;
+    const closing = finishBeforeClose().then(() => (closed = true));
+    await settled();
+    expect(closed).toBe(false);
+    go();
+    await closing;
+    expect(left()).toEqual(['Two']);
+    expect(taken.documentsOf).toHaveBeenCalledTimes(1);
+    stop();
   });
 });
 

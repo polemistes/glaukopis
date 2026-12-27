@@ -108,8 +108,12 @@ describe('what is taken in', () => {
     await documentsOf((tree) => [tree.addTextSnippet({ name: 'Here' })], 'scans');
     expect(asked).toEqual([{ name: 'Here', folder: 'scans' }]);
     api.filesIntoLibrary.mockResolvedValue(false);
-    expect(await documentsOf((tree) => [tree.addTextSnippet({ name: 'Lost' })])).toEqual([]);
+    const left = vi.fn();
+    expect(
+      await documentsOf((tree) => [tree.addTextSnippet({ name: 'Left' })], 'scans', left),
+    ).toEqual([]);
     expect(asked).toHaveLength(1);
+    expect(left).toHaveBeenCalledTimes(1);
   });
 
   it('asks for a folder that is made for what comes once there is something to make, and never for nothing', async () => {

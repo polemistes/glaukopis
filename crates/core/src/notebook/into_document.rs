@@ -1137,8 +1137,10 @@ fn blocks_of<T: ReadTxn>(txn: &T, fragment: &XmlFragmentRef) -> Vec<Value> {
 /// The files a thing of the inbox holds, taken into the store as the
 /// notebook's, each with what it says of itself, read from where it lies,
 /// and under the name the thing gives it; its own time only where
-/// `time_said`. A file the store has already is that file. One that cannot
-/// be taken in is left out, and the rest go on. Where `smaller` is given, a
+/// `time_said`. A file the store has already is that file. One that is not
+/// there or is refused is left out, and the rest go on; where the store
+/// cannot keep one, as where the disk is full, that is the answer, so that
+/// the thing stays in the inbox with all it holds. Where `smaller` is given, a
 /// photograph is stored made smaller, and what it said of itself is read
 /// from it first (`smaller::take_in`). Each with the file a figure shows of
 /// it, as `keep` says (none for a file that is no picture).
@@ -1150,13 +1152,19 @@ pub fn take_files(
     time_said: bool,
     smaller: Option<Smaller>,
     keep: Keep,
-) -> Vec<(FileView, Option<FileView>, Facts)> {
+) -> Result<Vec<(FileView, Option<FileView>, Facts)>> {
     let lock = || library.lock().unwrap_or_else(PoisonError::into_inner);
     let dir = lock().dir().to_owned();
     let mut taken = Vec::new();
     let mut facts = Vec::new();
     for file in held {
-        let stored = inbox.file_of(id, &file.hash).and_then(|path| smaller::take_in(&dir, &path, &file.name, smaller));
+        let stored = match inbox.file_of(id, &file.hash) {
+            Ok(path) => match smaller::take_in(&dir, &path, &file.name, smaller) {
+                Err(error) if error.kind() == "io" => return Err(error),
+                stored => stored,
+            },
+            Err(error) => Err(error),
+        };
         match stored {
             Ok((stored, said)) => {
                 // What it said where it was collected, before it was made smaller there; its size as it is kept.
@@ -1173,10 +1181,7 @@ pub fn take_files(
         }
     }
     let mut library = lock();
-    if let Err(error) = library.notebook_take(&taken) {
-        tracing::warn!(%error, id, "the files of a thing in the inbox could not be entered as the notebook's");
-        return Vec::new();
-    }
+    library.notebook_take(&taken)?;
     let mut out = Vec::with_capacity(taken.len());
     for (t, facts) in taken.iter().zip(facts) {
         let Some(hash) = attachments::hash_of_path(&t.stored) else { continue };
@@ -1188,7 +1193,7 @@ pub fn take_files(
         let time = if time_said { facts.time.clone() } else { None };
         out.push((file, shown, Facts { time, ..facts }));
     }
-    out
+    Ok(out)
 }
 
 /// The folder that receives what comes from outside: the one the settings
@@ -1229,8 +1234,8 @@ pub enum Came {
 /// Makes a document of one thing of the inbox, as the page makes it, in the
 /// folder that receives; puts its pictures among the library's files and
 /// what is no picture in Files; and takes it out of the inbox. A thing
-/// whose pictures could not be put among the library's is not made a
-/// document and stays, for the next time. `device` tells the name of the
+/// whose files could not be kept, or whose pictures could not be put among
+/// the library's, is not made a document and stays, for the next time. `device` tells the name of the
 /// device, which the synchronization knows (`sync::device_of`).
 pub fn take_in(
     data: &DataDir,
@@ -1249,7 +1254,7 @@ pub fn take_in(
         _ => return Ok(Came::Left),
     };
     let keep = Keep::of_settings(&settings);
-    let files = take_files(library, inbox, id, &collected.files, time_said, smaller, keep);
+    let files = take_files(library, inbox, id, &collected.files, time_said, smaller, keep)?;
     let thing = Thing {
         id: id.to_owned(),
         kind: Some(collected.kind),
@@ -1420,5 +1425,34 @@ mod tests {
         for not in ["owls", "https://", "ftp://example.org", "see https://example.org", "mailto:a@b"] {
             assert_eq!(address_alone(not), None, "{not}");
         }
+    }
+
+    #[test]
+    fn a_thing_whose_file_the_store_cannot_keep_stays_in_the_inbox_and_is_no_document() {
+        use crate::notebook::shared::{Shared, SharedFile, put};
+        let tmp = tempfile::tempdir().unwrap();
+        let data = DataDir::at(tmp.path().join("data"));
+        let (inbox, projects) = (Inbox::new(&data), Projects::new(&data));
+        let library = Mutex::new(Library::open(&data).unwrap());
+        let from = data.notebook().join("sharing");
+        std::fs::create_dir_all(&from).unwrap();
+        std::fs::write(from.join("0"), b"%PDF-1.4 a letter").unwrap();
+        let files = vec![SharedFile { at: "0".into(), name: "Letter.pdf".into() }];
+        let shared = Shared { text: "Words".into(), subject: String::new(), files, app: String::new() };
+        let id = put(&inbox, shared, &from).unwrap().id;
+        let take = || take_in(&data, &inbox, &projects, &library, &id, Zone::Here, |_| String::new());
+
+        // Something else lies where the store keeps its files: nothing can be written there, as on a full disk.
+        let store = data.attachments();
+        let _ = std::fs::remove_dir(&store);
+        std::fs::create_dir_all(store.parent().unwrap()).unwrap();
+        std::fs::write(&store, b"").unwrap();
+        assert!(take().is_err());
+        assert_eq!(inbox.ids(), vec![id.clone()]);
+        assert!(projects.list().unwrap().is_empty());
+
+        std::fs::remove_file(&store).unwrap();
+        assert!(matches!(take().unwrap(), Came::Document(_)));
+        assert!(inbox.ids().is_empty());
     }
 }

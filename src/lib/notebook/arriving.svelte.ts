@@ -4,10 +4,11 @@
  * of the screen and from a phone: the first window of the application asks
  * for what lies in the inbox when it starts and whenever the shell says
  * something has come, makes documents of it in the folder of the Inbox that
- * receives (`into-documents.ts`, as `inbox.ts` reads each thing), and says
+ * receives (`of-inbox.ts`, a thing at a time), and says
  * what arrived at the foot of the window, with **Show**, which opens the
  * document. One taking at a time: what comes while one is made is taken
- * right after it.
+ * right after it. A window that closes waits for the thing it is making,
+ * and leaves the rest in the inbox.
  */
 
 import {
@@ -18,9 +19,10 @@ import {
 } from '$lib/api/notebook';
 import { t } from '$lib/i18n';
 import { router } from '$lib/state/router.svelte';
+import { beforeClose } from '$lib/ui/closing';
 import { notifyError, toasts } from '$lib/ui/toast.svelte';
-import { snippetsOfInbox } from './inbox';
-import { documentsOf } from './into-documents';
+import { putInFiles } from './collecting';
+import { documentsOfInbox } from './of-inbox';
 
 /** What is said of what arrived: the page's title where one thing came and has one, else how many. */
 export function arrivedWords(items: InboxItem[], count: number): string {
@@ -46,20 +48,24 @@ async function takeOnce() {
     return;
   }
   if (!items.length) return;
-  let made: string[];
-  try {
-    made = await documentsOf((tree) => snippetsOfInbox(tree, items));
-  } catch (error) {
-    notifyError(t('notebook-unreadable'), error);
-    return;
-  }
+  const {
+    made,
+    items: these,
+    failed,
+  } = await documentsOfInbox(
+    items,
+    async (files) => (await putInFiles(files)).length,
+    () => closing,
+  );
+  // Said once, however many could not be made.
+  if (failed.length) notifyError(t('notebook-unreadable'), failed[0]);
   if (!made.length) return;
   // The newest of them is the one shown.
   const newest = made[made.length - 1];
   toasts.show(
     {
       kind: 'ok',
-      message: arrivedWords(items, made.length),
+      message: arrivedWords(these, made.length),
       action: {
         label: t('common-show'),
         // As its text: as a diagram, a document of one thing is a name and nothing of what came.
@@ -70,24 +76,28 @@ async function takeOnce() {
   );
 }
 
-let taking = false;
+let taking: Promise<void> | null = null;
 let again = false;
+/** The window closes: nothing more is begun, and what is not made lies in the inbox. */
+let closing = false;
 
 /** Takes what lies in the inbox; asked while a taking is made, it takes again right after. */
-export async function takeInbox(): Promise<void> {
+export function takeInbox(): Promise<void> {
   if (taking) {
     again = true;
-    return;
+    return taking;
   }
-  taking = true;
-  try {
-    do {
-      again = false;
-      await takeOnce();
-    } while (again);
-  } finally {
-    taking = false;
-  }
+  taking = (async () => {
+    try {
+      do {
+        again = false;
+        await takeOnce();
+      } while (again && !closing);
+    } finally {
+      taking = null;
+    }
+  })();
+  return taking;
 }
 
 /**
@@ -97,6 +107,11 @@ export async function takeInbox(): Promise<void> {
 export function watchInbox(): () => void {
   let stop: (() => void) | null = null;
   let stopped = false;
+  closing = false;
+  const release = beforeClose(async () => {
+    closing = true;
+    await taking;
+  });
   void takeInbox();
   onNotebookInbox(() => void takeInbox())
     .then((unlisten) => {
@@ -106,6 +121,7 @@ export function watchInbox(): () => void {
     .catch((error) => console.warn('what comes into the notebook is not heard', error));
   return () => {
     stopped = true;
+    release();
     stop?.();
   };
 }

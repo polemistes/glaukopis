@@ -299,16 +299,16 @@ export interface PageMeta {
 }
 
 /**
- * Takes what lies in the notebook's inbox out of it: each thing is given
- * once, to whichever window asks first, and is gone from the inbox then.
+ * Gives what lies in the notebook's inbox. Each thing lies there until
+ * `notebookInboxMade` says that a document was made of it: what was not made
+ * is given again the next time.
  */
 export const notebookInboxTake = () => call<InboxItem[]>('notebook_inbox_take');
 
-/**
- * How many things lie in the notebook's inbox: asked before they are taken,
- * so that the notebook is read first and nothing leaves the inbox that the
- * notebook is not there to receive.
- */
+/** Removes things from the notebook's inbox, by their ids there: documents were made of them. */
+export const notebookInboxMade = (ids: string[]) => call<void>('notebook_inbox_made', { ids });
+
+/** How many things lie in the notebook's inbox: one look at a folder, asked before they are taken. */
 export const notebookInboxWaiting = () => call<number>('notebook_inbox_waiting');
 
 /**

@@ -30,11 +30,12 @@ import { treeKeptNowhere, type SnippetTree } from './tree/snippets.svelte';
  * and never where there is nothing: for a folder that is made for what
  * comes. Gives the ids of the documents, in the order of the things. A
  * thing whose files could not be put among the library's is not made a
- * document, which is said where the files are put.
+ * document, which is said where the files are put, and to `left`.
  */
 export async function documentsOf(
   take: (tree: SnippetTree) => readonly string[] | Promise<readonly string[]>,
   folder?: string | null | (() => string | null | Promise<string | null>),
+  left?: (id: string) => void,
 ): Promise<string[]> {
   const tree = treeKeptNowhere();
   // A thing made without a name is named by the time it came, beginning as the settings say.
@@ -46,7 +47,10 @@ export async function documentsOf(
       typeof folder === 'function' ? await folder() : folder === undefined ? receiving() : folder;
     const made: string[] = [];
     for (const id of tops) {
-      if (!(await filesIntoLibrary(tree, [id]))) continue;
+      if (!(await filesIntoLibrary(tree, [id]))) {
+        left?.(id);
+        continue;
+      }
       // Not a copy of anything: the tree it was made in is no document.
       made.push(await documentOf(tree.project, id, { folder: into, quiet: true, came: null }));
     }

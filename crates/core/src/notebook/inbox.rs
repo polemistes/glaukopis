@@ -25,6 +25,7 @@
 //! application never takes half of one. A name that begins with a dot is
 //! no thing.
 
+use std::collections::HashSet;
 use std::fs;
 use std::io::Write;
 use std::path::{Path, PathBuf};
@@ -377,9 +378,9 @@ pub(crate) fn cut_bytes(text: &mut String, most: usize) {
 pub struct Stamp(Vec<String>);
 
 impl Stamp {
-    /// Whether things lie in the inbox.
-    pub fn waiting(&self) -> bool {
-        !self.0.is_empty()
+    /// Whether things lie in the inbox beside those a window was given already.
+    pub fn waiting(&self, given: &HashSet<String>) -> bool {
+        self.0.iter().any(|id| !given.contains(id))
     }
 }
 
@@ -744,7 +745,7 @@ mod tests {
     fn an_inbox_not_there_is_empty_and_is_not_made_by_looking() {
         let (_tmp, inbox) = inbox();
         assert!(inbox.ids().is_empty());
-        assert!(!inbox.stamp().waiting());
+        assert!(!inbox.stamp().waiting(&HashSet::new()));
         assert!(!inbox.dir().exists());
     }
 
@@ -779,9 +780,14 @@ mod tests {
         let empty = inbox.stamp();
         inbox.put(&page("One"), None).unwrap();
         let one = inbox.stamp();
-        assert!(one.waiting());
+        assert!(one.waiting(&HashSet::new()));
         assert_ne!(one, empty);
         assert_eq!(inbox.stamp(), one, "nothing came: the same");
+        // What a window was given already waits for no other telling; what comes after it does.
+        let given: HashSet<String> = inbox.ids().into_iter().collect();
+        assert!(!one.waiting(&given));
+        inbox.put(&page("Two"), None).unwrap();
+        assert!(inbox.stamp().waiting(&given));
     }
 
     #[test]

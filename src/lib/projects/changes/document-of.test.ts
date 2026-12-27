@@ -12,7 +12,7 @@ const api = vi.hoisted(() => ({
     list: [] as ProjectInfo[],
     create: vi.fn(),
     date: vi.fn(),
-    remove: vi.fn(),
+    remove: vi.fn(async () => {}),
     closed: vi.fn(),
     closing: vi.fn(),
     folder: vi.fn(),
@@ -111,6 +111,22 @@ describe('a document made of an element', () => {
     expect([...asked[0].name].length).toBeLessThanOrEqual(200);
     expect(asked[0].name.endsWith('owl \u{1f989}…')).toBe(true);
     expect(made.node(PROJECT)!.title).toBe(title);
+  });
+
+  it('that could not be written is not left in the list, empty', async () => {
+    const from = project('Notes');
+    const a = from.addChild(PROJECT, { title: 'A letter' })!;
+    const make = api.projects.create.getMockImplementation()!;
+    api.projects.create.mockImplementationOnce(async (...given: unknown[]) => {
+      const info = await make(...given);
+      vi.spyOn(made, 'transact').mockImplementation(() => {
+        throw new Error('no disk');
+      });
+      return info;
+    });
+    await expect(documentOf(from, a, { quiet: true })).rejects.toThrow('no disk');
+    expect(api.projects.remove).toHaveBeenCalledWith('new');
+    expect(from.node(a)).toBeDefined();
   });
 
   it('moved, is taken out of where it stood, in a step that undo takes back', async () => {
