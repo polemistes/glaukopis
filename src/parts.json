@@ -414,15 +414,7 @@
       "store.svelte.ts",
       "versions.ts"
     ],
-    "org": [
-      "OrgDiff.svelte",
-      "folder.ts",
-      "of-project.ts",
-      "past.ts",
-      "read.ts",
-      "types.ts",
-      "write.ts"
-    ],
+    "org": ["OrgDiff.svelte", "folder.ts", "of-project.ts", "past.ts", "read.ts", "write.ts"],
     "project/model": [
       "blocks.ts",
       "captions.ts",

@@ -351,7 +351,7 @@ function blankElement(id: string, depth: number): OrgElement {
   };
 }
 
-/** One element's text from Org, as the clipboard gives it. */
+/** One element's text from Org. */
 export function readBlocks(text: string, options: OrgTextOptions = {}): Block[] {
   const ctx = textContext({
     paragraphKinds: options.paragraphKinds ?? [],

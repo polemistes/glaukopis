@@ -5,8 +5,8 @@ import { EditorView } from 'prosemirror-view';
 import {
   copiedHtml,
   copiedOf,
+  hasList,
   loneCitation,
-  looksLikeOrg,
   pastedTextSlice,
   seenText,
 } from './clipboard';
@@ -275,101 +275,88 @@ describe('what is copied', () => {
   });
 });
 
-describe('text pasted as Org', () => {
-  /** What is pasted, as kinds and words of paragraphs. */
+describe('a list in text pasted as text', () => {
+  /** What is pasted, as kinds, depths and words of paragraphs, with a number that is given by hand before its words. */
   function kinds(text: string): string[] {
     const state = EditorState.create({ schema: bodySchema });
     const tr = state.tr.replaceSelection(pastedTextSlice(text, state.doc.resolve(1), bodySchema));
-    const out: string[] = [];
-    tr.doc.forEach((block) => {
-      let line = '';
-      block.forEach((n) => (line += n.type.name === 'hard_break' ? '⏎' : (n.text ?? '')));
-      out.push(`${block.attrs.kind}: ${line}`);
+    return tr.doc.children.map((block) => {
+      const line = block.children.map((n) => {
+        if (n.type.name === 'linemark') return `[${n.attrs.number}]`;
+        return n.type.name === 'hard_break' ? '⏎' : n.text;
+      });
+      return `${block.attrs.kind}${block.attrs.indent || ''}: ${line.join('')}`;
     });
-    return out;
   }
 
-  it('is read as Org where it holds a sign of Org at the start of a line', () => {
+  it('has its points, by a hyphen or a number, and the lines about it are as they were', () => {
     expect(kinds('- One\n- Two')).toEqual(['item: One', 'item: Two']);
     expect(kinds('1. First\n2. Second')).toEqual(['numbered: First', 'numbered: Second']);
-    expect(kinds('- [ ] Open\n- [x] Done')).toEqual(['todo: Open', 'todo: Done']);
-    expect(kinds('#+BEGIN_VERSE\n@ Nurse\nIf only the Argo\nhad never flown\n#+END_VERSE')).toEqual(
-      ['speaker: Nurse', 'line: If only the Argo⏎had never flown'],
-    );
-    expect(kinds('#+begin_quote\nSing.\n#+end_quote')).toEqual(['quote: Sing.']);
-  });
-
-  it('and where it holds a citation or a note of Org', () => {
-    const state = EditorState.create({ schema: bodySchema });
-    const slice = pastedTextSlice(
-      'As [cite:@west2001] says.',
-      state.doc.resolve(1),
-      bodySchema,
-      () => ({
-        references: [{ id: 'W1', key: 'west2001' } as never],
-      }),
-    );
-    let cited: unknown = null;
-    slice.content.descendants((n) => {
-      if (n.type.name === 'citation') cited = n.attrs.items;
-    });
-    expect(cited).toEqual([{ id: 'W1' }]);
-  });
-
-  /** The numbers given by hand to the first line of each paragraph pasted. */
-  function numbersByHand(text: string): (string | null)[] {
-    const state = EditorState.create({ schema: bodySchema });
-    const { doc } = state.tr.replaceSelection(
-      pastedTextSlice(text, state.doc.resolve(1), bodySchema),
-    );
-    return doc.children.map((block) => {
-      const first = block.firstChild;
-      return first?.type.name === 'linemark' ? ((first.attrs.number as string) ?? null) : null;
-    });
-  }
-
-  it('is text as it was written where a line of it only begins as a point of a list does', () => {
-    expect(kinds('They met.\n17. mai 1814 they signed.')).toEqual([
-      'text: They met.⏎17. mai 1814 they signed.',
-    ]);
-    expect(kinds('1945. After that\nall was over.')).toEqual([
-      'text: 1945. After that⏎all was over.',
-    ]);
-    expect(kinds('17. mai 1814 they signed.')).toEqual(['text: 17. mai 1814 they signed.']);
-    expect(kinds('the man\n- who was old -\ncame')).toEqual(['text: the man⏎- who was old -⏎came']);
-    expect(kinds('A title\n-----\nand\n* a note\n| it')).toEqual([
-      'text: A title⏎-----⏎and⏎* a note⏎| it',
-    ]);
-    expect(kinds('* See the note.\nAnd so\non.')).toEqual(['text: * See the note.⏎And so⏎on.']);
-    expect(looksLikeOrg('They met.\n17. mai 1814 they signed.')).toBe(false);
-  });
-
-  it('keeps the numbers of a list that begins at another than one', () => {
-    expect(kinds('3. Third\n4. Fourth')).toEqual(['numbered: Third', 'numbered: Fourth']);
-    expect(numbersByHand('3. Third\n4. Fourth')).toEqual(['3', null]);
-    expect(numbersByHand('1. First\n2. Second')).toEqual([null, null]);
-  });
-
-  it('has a list among its lines as a list, and the lines about it as they are', () => {
+    expect(kinds('1) First\n2) Second')).toEqual(['numbered: First', 'numbered: Second']);
+    expect(kinds('- Alone')).toEqual(['item: Alone']);
     expect(kinds('As follows,\nin two:\n- One\n- Two\n\nThen\nhe went.')).toEqual([
       'text: As follows,⏎in two:',
       'item: One',
       'item: Two',
       'text: Then⏎he went.',
     ]);
-    expect(kinds('1. First\n   and on\n\n2. Second')).toEqual([
-      'numbered: First and on',
-      'numbered: Second',
-    ]);
-    expect(kinds('* One\n* Two\nmore')).toEqual(['item: One', 'item: Two', 'text: more']);
   });
 
-  it('is text as before where it holds no sign of Org', () => {
-    expect(kinds('One\ntwo\n\nThree')).toEqual(['text: One⏎two', 'text: Three']);
-    expect(kinds('> quoted mail\n> more')).toEqual(['text: > quoted mail⏎> more']);
-    expect(looksLikeOrg('a *bold* word')).toBe(false);
-    expect(looksLikeOrg('* A headline')).toBe(true);
-    expect(looksLikeOrg('| a | b |')).toBe(true);
+  it('has each point at its depth, whatever a step is', () => {
+    const at = (step: string) =>
+      kinds(`- One\n${step}1. First\n${step}2. Second\n${step}${step}- Deep\n- Two`);
+    const nested = ['item: One', 'numbered1: First', 'numbered1: Second', 'item2: Deep'];
+    for (const step of ['  ', '    ', '\t']) expect(at(step)).toEqual([...nested, 'item: Two']);
+  });
+
+  it('has the numbers that it had', () => {
+    expect(kinds('3. Third\n4. Fourth')).toEqual(['numbered: [3]Third', 'numbered: Fourth']);
+    expect(kinds('1. One\n1. Two')).toEqual(['numbered: One', 'numbered: [1]Two']);
+    // What was counted goes on past a list within the point, and begins again in the next.
+    expect(kinds('1. A\n   - a\n2. B\n   - b\n\n1. C\n2. D')).toEqual([
+      ...['numbered: A', 'item1: a', 'numbered: B', 'item1: b'],
+      ...['numbered: [1]C', 'numbered: D'],
+    ]);
+  });
+
+  it('keeps a line break within a point, and has what stands under it after a blank line as a paragraph there', () => {
+    expect(kinds('1. First\n   and on\n\n   Under it.\n\n2. Second')).toEqual([
+      'numbered: First⏎and on',
+      'text1: Under it.',
+      'numbered: [2]Second',
+    ]);
+  });
+
+  it('is none where a line only begins as a point does', () => {
+    const none = (text: string) => {
+      expect(kinds(text)).toEqual([`text: ${text.replaceAll('\n', '⏎')}`]);
+      expect(hasList(text)).toBe(false);
+    };
+    none('They met.\n17. mai 1814 they signed.');
+    none('1945. After that\nall was over.');
+    none('17. mai 1814 they signed.');
+    none('the man\n- who was old -\ncame');
+    expect(kinds('1. They met\n   17. mai 1814.\n2. They signed.')).toEqual([
+      'numbered: They met⏎17. mai 1814.',
+      'numbered: They signed.',
+    ]);
+  });
+
+  it('has its signs as they are written, as all that is pasted has', () => {
+    expect(kinds('- /etc/hosts/ and *all*\n- [ ] Buy =bread=')).toEqual([
+      'item: /etc/hosts/ and *all*',
+      'item: [ ] Buy =bread=',
+    ]);
+    for (const text of [
+      'As [cite:@west2001] says.[fn:: So he does.]',
+      '#+begin_quote\nSing.\n#+end_quote',
+      '* A headline\n** Another',
+      '| a | b |\n| c | d |',
+      '@ Nurse\nIf only',
+      '-----',
+      '> quoted mail\n> more',
+    ])
+      expect(kinds(text)).toEqual([`text: ${text.replaceAll('\n', '⏎')}`]);
   });
 });
 

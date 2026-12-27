@@ -585,8 +585,11 @@ everywhere.
 
 Text pasted as text keeps every line break: a lone one as a break within
 the paragraph, an empty line between paragraphs, and each further empty line
-as an empty paragraph. In a name, which is one line, there is a space where a line
-ended.
+as an empty paragraph. Every sign in it stays as it is written. Lines that
+begin with a hyphen or with a number come in as a list, with the numbers that
+they had and set in as they were; a single line that begins with a number, as
+*17. mai 1814*, is no list. In a name, which is one line, there is a space where a
+line ended.
 
 **What you copy** is what you selected, as it is seen. Pasted into another
 program as plain text, it is the words: a line break is a new line, an empty
@@ -7031,12 +7034,6 @@ references has the key either, it stays as it is written, a loose citation, and 
 written by Glaukopis comes back as the document it was; one you wrote
 yourself, or one from Org mode, is read as well as it can be, and what has
 no place in a document is kept as a draft paragraph, so that nothing is lost.
-
-**Text pasted that is written in Org** (a block, a list, a citation) comes
-in with its kinds and marks. Text that is not Org is pasted line by line. A
-list among such lines comes in as a list, with the numbers that it had; a
-single line that begins with a number, as *17. mai 1814*, is no list. What you
-copy is not Org, but as it is seen (see *What you copy*, under *The text*).
 
 **The history and the review** can show what changed as Org: tick **Show as
 Org** to see the text as it was and as it is, the lines taken out and put in

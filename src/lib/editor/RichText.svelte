@@ -18,8 +18,6 @@
   import type { Came, TextHolder } from './holder';
   import type { Captioned } from '$lib/project/model/captions';
   import type { RectLike } from '$lib/ui/floating';
-  import type { RefRecord } from '$lib/project/model/types';
-  import { library } from '$lib/references/library.svelte';
   import type { ResolvedPos, Slice } from 'prosemirror-model';
   import { languages, t } from '$lib/i18n';
   import { edgeOf, gapAt, insertCitation } from './base/commands';
@@ -43,8 +41,8 @@
   import {
     copiedHtml,
     copiedOf,
+    hasList,
     loneCitation,
-    looksLikeOrg,
     pastedTextSlice,
     seenText,
   } from './clipboard';
@@ -249,31 +247,9 @@
     });
   });
 
-  /**
-   * What the Org form of what is copied or pasted needs: the kinds of the
-   * writer's own, and the works, by whose keys citations are written and
-   * read: those of the library, and over them those the project keeps.
-   */
-  const orgOptions = () => {
-    const references: RefRecord[] = library.entries.map((e) => ({
-      id: e.id,
-      key: e.key,
-      type: e.type,
-      fields: {},
-      names: {},
-      modified: '',
-      authors: e.authors,
-      year: e.year,
-      title: e.title,
-      container: e.container,
-    }));
-    references.push(...holder.refs.values());
-    return { paragraphKinds: holder.passageKinds, references };
-  };
-
   /** Text pasted as text. */
   const pastedText = (text: string, $context: ResolvedPos): Slice =>
-    pastedTextSlice(text, $context, bodySchema, orgOptions);
+    pastedTextSlice(text, $context, bodySchema);
 
   /** What is pasted or dropped, as it is: the works it cites that the project keeps no copy of are kept. */
   function keepsCited(slice: Slice): Slice {
@@ -288,19 +264,19 @@
   }
 
   /**
-   * Org pasted as text into an empty paragraph of the text: its first
-   * paragraph comes whole, of its own kind, where the editor would have
-   * it take the kind of the paragraph it is pasted into.
+   * Text with a list in it, pasted into an empty paragraph of the text: the
+   * first point comes whole, of its own kind, where the editor would have it
+   * take the kind of the paragraph it is pasted into.
    */
-  function pastedOrg(v: EditorView, event: ClipboardEvent): boolean {
+  function pastedList(v: EditorView, event: ClipboardEvent): boolean {
     const data = event.clipboardData;
     const text = data?.getData('text/plain') ?? '';
-    if (!text || data?.getData('text/html') || !looksLikeOrg(text)) return false;
+    if (!text || data?.getData('text/html') || !hasList(text)) return false;
     const { empty } = v.state.selection;
     const at = v.state.selection.$from;
     if (!empty || at.depth !== 1 || !at.parent.isTextblock || at.parent.content.size) return false;
     event.preventDefault();
-    put(v, keepsCited(pastedText(text, at)), cameOf(event));
+    put(v, pastedText(text, at), cameOf(event));
     return true;
   }
 
@@ -495,7 +471,7 @@
 
   /** Pictures that were pasted become figures. Returns whether there were any. */
   function pasted(v: EditorView, event: ClipboardEvent): boolean {
-    if (pastedOrg(v, event)) return true;
+    if (pastedList(v, event)) return true;
     // A picture copied as a file in a file manager is taken in from where it is.
     const paths = pastedPaths(event.clipboardData);
     const files = [...(event.clipboardData?.files ?? [])]

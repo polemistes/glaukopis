@@ -5,12 +5,11 @@
  * copied beside it has lists as lists and quotations as block quotations
  * for other programs, and says all of each paragraph, so that a paste into
  * Glaukopis is what was copied: its kinds, indents, numbering, citations
- * and notes. Text pasted as text
- * is read as Org where it holds what only Org has: a block, a citation or a
- * note of Org's; otherwise it keeps every line break: a lone one is a break in
- * the paragraph, a blank line parts paragraphs, and each further blank line is
- * an empty paragraph. A list or a table among such lines comes as one all the
- * same, where it can be nothing else (`orgEnd`). Where only inline text can
+ * and notes. Text pasted as text is what is written there, and no sign in
+ * it is read. It keeps every line break: a lone one is a break in the
+ * paragraph, a blank line parts paragraphs, and each further blank line is
+ * an empty paragraph. Only lines that begin with a hyphen or with a number
+ * are a list, where they can be nothing else (`listEnd`). Where only inline text can
  * stand, as in a note, every line break is a break, and so is the end of a paragraph.
  * In a name, which is one line, both are a space.
  */
@@ -25,37 +24,36 @@ import {
   type ResolvedPos,
   type Schema,
 } from 'prosemirror-model';
-import { yXmlFragmentToProseMirrorRootNode } from 'y-prosemirror';
-import * as Y from 'yjs';
-import { readBlocks } from '$lib/org/read';
-import type { OrgTextOptions } from '$lib/org/types';
-import { blockElements } from '$lib/project/model/blocks';
 import { groupingOf, renamed, type BasedKind } from '$lib/project/model/families';
-import type { Block, CiteItem, CiteMode } from '$lib/api/text';
-import { fieldsMarked } from './base/field-marks';
+import type { CiteItem, CiteMode } from '$lib/api/text';
 import { citationLabel } from './base/references.svelte';
-
-/** What only Org has: a block of Org, a citation or a note of Org's. Text that holds one is Org as a whole. */
-const ORG_SIGN = /^[ \t]*#\+(?:begin_|attr_glaukopis|caption|name)|\[cite[:/]|\[fn:/im;
 
 const isBlank = (line: string | undefined) => !line?.trim();
 
-/** A line that begins a point of a list: how far it is set in, and its bullet or its number. */
-const POINT = /^([ \t]*)(?:[-+*]|(\d+)[.)])[ \t]/;
+/** A line that begins a point of a list: how far it is set in, its hyphen or its number, and its words. */
+const POINT = /^([ \t]*)(?:-|(\d+)[.)])[ \t]+(.*)$/;
+
+/** How far a line is set in, where a tab is as wide as a step of what is copied here. */
+const setIn = (line: string) => /^[ \t]*/.exec(line)![0].replaceAll('\t', STEP).length;
+
+/** What a line says as the beginning of a point; nothing where it can be none. */
+function pointAt(line: string): { at: number; number: number | null; words: string } | null {
+  const point = POINT.exec(line);
+  return point && { at: setIn(line), number: point[2] ? Number(point[2]) : null, words: point[3] };
+}
 
 /**
  * Where the list ends that begins at a line of plain text; that line where
  * none does. A line of plain text can begin with a number and a full stop or
- * with a dash and be no point, *17. mai 1814*, as where a PDF has broken its
+ * with a hyphen and be no point, *17. mai 1814*, as where a PDF has broken its
  * lines: so the points of a list are two at the least, one after the other,
- * and their numbers count on. A lone point with a bullet, with nothing right
- * over or under it, is one.
+ * and their numbers count on. A lone point with a hyphen is one where nothing
+ * stands right over or under it, and where it stands `within` another point.
  */
-function listEnd(lines: readonly string[], from: number): number {
-  const first = POINT.exec(lines[from]);
+function listEnd(lines: readonly string[], from: number, within = false): number {
+  const first = pointAt(lines[from]);
   if (!first) return from;
-  const setIn = first[1].length;
-  let number = first[2] ? Number(first[2]) : null;
+  let { number } = first;
   let points = 1;
   let end = from + 1;
   while (end < lines.length) {
@@ -63,131 +61,141 @@ function listEnd(lines: readonly string[], from: number): number {
     const at = isBlank(lines[end]) ? end + 1 : end;
     const line = lines[at];
     if (isBlank(line)) break;
-    const point = POINT.exec(line);
-    if (point?.[1].length === setIn) {
-      const next = point[2] ? Number(point[2]) : null;
+    const point = pointAt(line);
+    if (point?.at === first.at) {
       const follows =
-        next === null || number === null
-          ? next === number
-          : next === number + 1 || (next === 1 && number === 1);
+        point.number === null || number === null
+          ? point.number === number
+          : point.number === number + 1 || (point.number === 1 && number === 1);
       if (!follows) break;
-      number = next;
+      number = point.number;
       points++;
-    } else if (/^[ \t]*/.exec(line)![0].length <= setIn) break;
+    } else if (setIn(line) <= first.at) break;
     end = at + 1;
   }
-  const alone = number === null && isBlank(lines[from - 1]) && isBlank(lines[end]);
+  const alone = number === null && (within || (isBlank(lines[from - 1]) && isBlank(lines[end])));
   return points > 1 || alone ? end : from;
 }
 
+/** A paragraph of pasted text: text as it was written, or a point of a list with the number that it had. */
+interface PastedParagraph {
+  kind: 'text' | 'item' | 'numbered';
+  indent: number;
+  number: number | null;
+  lines: string[];
+}
+
 /**
- * Where what can be nothing but Org ends among lines of plain text, where such
- * begins at a line; that line where none does. A list; and with nothing right
- * over it, a table, a rule, and a speaker with what is said. A line that
- * begins "> " is no sign: mail quotes so.
+ * Adds the points of the list that stands from one line to another, set in by
+ * how deep they stand. A line under a point that is set in further goes on in
+ * the point; after a blank line, or after a list within the point, it is a
+ * paragraph under it.
  */
-function orgEnd(lines: readonly string[], from: number): number {
-  const list = listEnd(lines, from);
-  if (list > from || !isBlank(lines[from - 1])) return list;
-  let end = from;
-  while (!isBlank(lines[end])) end++;
-  const part = lines.slice(from, end);
-  const table = part.every((line) => /^[ \t]*\|.*\|[ \t]*$/.test(line));
-  const rule = part.length === 1 && /^-{5,}[ \t]*$/.test(part[0]);
-  return part.length && (table || rule || part[0].startsWith('@ ')) ? end : from;
-}
-
-/** Pasted text in its parts: what is Org, and between them the lines of plain text. */
-function partsOf(text: string): { org: boolean; lines: string[] }[] {
-  const lines = text.replace(/\r\n?/g, '\n').replace(/\n+$/, '').split('\n');
-  if (ORG_SIGN.test(text)) return [{ org: true, lines }];
-  const parts: { org: boolean; lines: string[] }[] = [];
-  let plain: string[] = [];
-  for (let i = 0; i < lines.length;) {
-    const end = orgEnd(lines, i);
-    if (end === i) {
-      plain.push(lines[i++]);
-      continue;
-    }
-    if (plain.length) parts.push({ org: false, lines: plain });
-    plain = [];
-    parts.push({ org: true, lines: lines.slice(i, end) });
-    i = end;
-  }
-  if (plain.length) parts.push({ org: false, lines: plain });
-  return parts;
-}
-
-/** Whether pasted text is Org, or has something in it that is. */
-export function looksLikeOrg(text: string): boolean {
-  return partsOf(text).some((part) => part.org);
-}
-
-/** Blocks as an editor holds them. */
-function blocksNode(blocks: Block[], schema: Schema): Node {
-  const held = new Y.Doc().getXmlFragment('pasted');
-  held.insert(0, blockElements(blocks));
-  return fieldsMarked(yXmlFragmentToProseMirrorRootNode(held, schema));
-}
-
-/** Lines of plain text as paragraphs, parted by blank lines, each further blank line an empty one. */
-function plainParagraphs(
+function addPoints(
   lines: readonly string[],
-  schema: Schema,
-  marks: ReturnType<ResolvedPos['marks']>,
-): Node[] {
-  const out: Node[] = [];
-  let words: Node[] = [];
-  let blanks = 0;
-  const close = () => {
-    if (words.length) out.push(schema.nodes.paragraph.create(null, words));
-    words = [];
+  from: number,
+  to: number,
+  depth: number,
+  out: PastedParagraph[],
+) {
+  const { at } = pointAt(lines[from])!;
+  /** The paragraph that the next line goes on in. */
+  let goesOn: PastedParagraph | null = null;
+  const add = (paragraph: PastedParagraph) => {
+    out.push(paragraph);
+    goesOn = paragraph;
   };
-  for (const line of lines) {
-    if (isBlank(line)) {
-      close();
-      if (++blanks > 1) out.push(schema.nodes.paragraph.create());
+  for (let i = from; i < to;) {
+    const point = pointAt(lines[i]);
+    const inner = point && point.at > at ? listEnd(lines, i, true) : i;
+    if (inner > i) {
+      addPoints(lines, i, inner, depth + 1, out);
+      goesOn = null;
+      i = inner;
       continue;
     }
-    blanks = 0;
-    if (words.length) words.push(schema.nodes.hard_break.create());
-    words.push(schema.text(line, marks));
+    if (point?.at === at) {
+      const kind = point.number === null ? 'item' : 'numbered';
+      add({ kind, indent: depth, number: point.number, lines: [point.words.trimEnd()] });
+    } else if (isBlank(lines[i])) goesOn = null;
+    else {
+      if (!goesOn) add({ kind: 'text', indent: depth + 1, number: null, lines: [] });
+      goesOn!.lines.push(lines[i].trim());
+    }
+    i++;
   }
-  close();
+}
+
+/** Pasted text as its paragraphs: those that blank lines part, each further blank line an empty one, and the points of lists. */
+function pastedParagraphs(text: string): PastedParagraph[] {
+  const lines = text.replace(/\r\n?/g, '\n').replace(/\n+$/, '').split('\n');
+  const out: PastedParagraph[] = [];
+  let goesOn: PastedParagraph | null = null;
+  let blanks = 0;
+  for (let i = 0; i < lines.length;) {
+    const end = listEnd(lines, i);
+    if (end > i) {
+      addPoints(lines, i, end, 0, out);
+      goesOn = null;
+      blanks = 0;
+      i = end;
+      continue;
+    }
+    const line = lines[i++];
+    if (isBlank(line) && !blanks++) goesOn = null;
+    else if (isBlank(line)) out.push({ kind: 'text', indent: 0, number: null, lines: [] });
+    else {
+      blanks = 0;
+      if (!goesOn) out.push((goesOn = { kind: 'text', indent: 0, number: null, lines: [] }));
+      goesOn.lines.push(line);
+    }
+  }
   return out;
 }
 
+/** Whether pasted text has a list in it. */
+export function hasList(text: string): boolean {
+  return pastedParagraphs(text).some((p) => p.kind !== 'text');
+}
+
 /**
- * Text pasted as text, as an editor takes it: what is Org in it
- * (`partsOf`) read as that, with `org` saying the kinds of the writer's own
- * and the works cited; the rest line by line.
+ * The paragraphs of pasted text as an editor holds them. A point has the
+ * number that it had: it is given it by hand where the count comes to another.
  */
-export function pastedTextSlice(
-  text: string,
-  $context: ResolvedPos,
+function paragraphNodes(
+  paragraphs: readonly PastedParagraph[],
   schema: Schema,
-  org?: () => OrgTextOptions,
-): Slice {
-  const inline = $context.depth === 0 && $context.parent.inlineContent;
-  const parts = !inline && schema.nodes.paragraph ? partsOf(text) : [];
-  if (parts.some((part) => part.org)) {
-    try {
-      const options = org?.() ?? {};
-      const nodes = parts.flatMap((part) => {
-        if (!part.org) return plainParagraphs(part.lines, schema, $context.marks());
-        const blocks = readBlocks(part.lines.join('\n'), options);
-        return blocks.length ? blocksNode(blocks, schema).children : [];
-      });
-      if (nodes.length) {
-        const open = Slice.maxOpen(Fragment.from(nodes));
-        // Into an empty paragraph, the first paragraph pasted comes whole, of its own kind.
-        return $context.parent.isTextblock && !$context.parent.content.size
-          ? new Slice(open.content, 0, open.openEnd)
-          : open;
-      }
-    } catch (error) {
-      console.warn('the text pasted could not be read as Org', error);
+  marks: ReturnType<ResolvedPos['marks']>,
+): Node[] {
+  /** How far each depth is counted, as `project/model/points.ts` counts them. */
+  let counts: number[] = [];
+  return paragraphs.map(({ kind, indent, number, lines }) => {
+    const words = lines.flatMap((line, i) => [
+      ...(i ? [schema.nodes.hard_break.create()] : []),
+      ...(line ? [schema.text(line, marks)] : []),
+    ]);
+    if (kind === 'text') counts = [];
+    else {
+      counts.length = Math.min(counts.length, indent + 1);
+      const counted = (counts[indent] ?? 0) + 1;
+      counts[indent] = number ?? 0;
+      if (number !== null && number !== counted)
+        words.unshift(schema.nodes.linemark.create({ number: String(number) }));
     }
+    return schema.nodes.paragraph.create({ kind, indent: Math.min(8, indent) }, words);
+  });
+}
+
+/** Text pasted as text, as an editor takes it: line by line, with its lists as lists. */
+export function pastedTextSlice(text: string, $context: ResolvedPos, schema: Schema): Slice {
+  const inline = $context.depth === 0 && $context.parent.inlineContent;
+  if (!inline && schema.nodes.paragraph && hasList(text)) {
+    const nodes = paragraphNodes(pastedParagraphs(text), schema, $context.marks());
+    const open = Slice.maxOpen(Fragment.from(nodes));
+    // Into an empty paragraph, the first paragraph pasted comes whole, of its own kind.
+    return $context.parent.isTextblock && !$context.parent.content.size
+      ? new Slice(open.content, 0, open.openEnd)
+      : open;
   }
   const marks = $context.marks();
   const serializer = DOMSerializer.fromSchema(schema);

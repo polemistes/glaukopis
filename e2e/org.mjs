@@ -1,6 +1,6 @@
 // Every document kept as Org: a document with verse (numbered, with a
 // speaker), a quotation, a list, a note, a citation of a work of the
-// library and a comment, written in by pasting Org; its folder holds
+// library and a comment, pasted as what Glaukopis copies; its folder holds
 // project.org and references.bib once it is saved, each line as the Org
 // form has it; what is copied of the text is as it is seen, not Org, and
 // its HTML has the quotation and the list as such; and the folder, opened
@@ -40,26 +40,17 @@ function projectFolders(data) {
     });
 }
 
-/** The Org text pasted into the text: everything the script checks, in Org. */
-const PASTED = [
-  '#+ATTR_GLAUKOPIS: :numbering counted :every 5',
-  '#+BEGIN_VERSE',
-  '@ Nurse',
-  'If only the Argo had never flown',
-  'through the dark Clashing Rocks',
-  '#+END_VERSE',
-  '',
-  '#+BEGIN_QUOTE',
-  'Sing, goddess, the wrath of Achilles.',
-  '#+END_QUOTE',
-  '',
-  '- The ship',
-  '- The fleece',
-  '',
-  'As Nagy says [cite:@nagy1979 73], the gods came first.[fn::So Nagy, who is not alone.]',
-  '',
-  'It belongs to gods before men.',
-].join('\n');
+/** Everything the script checks, as Glaukopis copies it, with a citation of the work with this id. */
+const pastedHtml = (work) =>
+  [
+    '<p data-pm-slice="0 0 []" data-kind="speaker" data-numbering="counted" data-every="5">Nurse</p>',
+    '<p data-kind="line" data-numbering="counted" data-every="5">If only the Argo had never flown<br>through the dark Clashing Rocks</p>',
+    '<p data-kind="quote">Sing, goddess, the wrath of Achilles.</p>',
+    '<p data-kind="item">The ship</p>',
+    '<p data-kind="item">The fleece</p>',
+    `<p>As Nagy says <span data-citation='${JSON.stringify([{ id: work, locator: '73' }])}' data-mode="normal">x</span>, the gods came first.<span data-footnote><span>So Nagy, who is not alone.</span></span></p>`,
+    '<p>It belongs to gods before men.</p>',
+  ].join('');
 
 const app = await App.launch({ width: 1360, height: 900 });
 try {
@@ -82,8 +73,9 @@ try {
   await app.clickText('dialog footer button', 'Add reference');
   await app.waitGone('dialog');
   await app.waitFor('.list .item');
+  const work = await app.execAsync(`return (await window.__TAURI_INTERNALS__.invoke('library_list')).entries[0].id`);
 
-  // --- A document, an element with a kind, and its text pasted as Org ---
+  // --- A document, an element with a kind, and its text ---
   await app.go('#/');
   await app.waitForText('h2', 'Welcome to Glaukopis');
   await app.beginProject();
@@ -130,17 +122,16 @@ try {
   await app.click(body['element-6066-11e4-a52e-4f735466cecf']);
   await app.waitFor('.text-view .section .body .prose[contenteditable="true"]');
   await sleep(200);
-  // Pasted as text, as from a plain text editor.
   await app.exec(
-    `const text = arguments[0];
+    `const html = arguments[0];
      const pm = document.activeElement.closest('.prose');
      const e = new Event('paste', { bubbles: true, cancelable: true });
      Object.defineProperty(e, 'clipboardData', { value: {
-       getData: (t) => (t === 'text/plain' ? text : ''),
-       types: ['text/plain'], files: [], items: [],
+       getData: (t) => (t === 'text/html' ? html : ''),
+       types: ['text/html'], files: [], items: [],
      } });
      pm.dispatchEvent(e);`,
-    PASTED,
+    pastedHtml(work),
   );
   await sleep(500);
   const shape = await app.exec(
@@ -150,7 +141,7 @@ try {
   // The bracket of a run names it before its first paragraph: only the end of each is the text.
   const is = (kind, words) => shape.some((p) => p.startsWith(`${kind}:`) && p.endsWith(words));
   check(
-    'the Org pasted is read as a speaker, verse, a quotation, a list and paragraphs',
+    'the text has a speaker, verse, a quotation, a list and paragraphs',
     /^speaker:.*Nurse$/.test(shape[0]) &&
       is('line', 'If only the Argo had never flownthrough the dark Clashing Rocks') &&
       is('quote', 'Sing, goddess, the wrath of Achilles.') &&

@@ -3,7 +3,8 @@
 // list, a table and a quotation is copied by Ctrl+C through the system's
 // clipboard; its words are as the text shows them, with no signs; its
 // HTML, read by Pandoc, has the lists, the table and the quotation; and
-// pasted into another element by Ctrl+V it is the text it was.
+// pasted into another element by Ctrl+V it is the text it was. The signs
+// of Org and Markdown in text that is pasted stay as they are written.
 
 import { execFileSync } from 'node:child_process';
 import { App, sleep } from './harness.mjs';
@@ -14,25 +15,18 @@ function check(name, ok, detail = '') {
   console.log(`${ok ? 'ok  ' : 'FAIL'}  ${name}${detail ? `  (${detail})` : ''}`);
 }
 
-/** The text, pasted as Org, as from a plain text editor. */
-const PASTED = [
-  'As was said [cite:@nagy1979 73] \\\\',
-  'and /more/.[fn::A note.]',
-  '',
-  '- One',
-  '  1. First',
-  '  2. Second',
-  '- Two',
-  '',
-  '| Achaeans | 1186 |',
-  '| Trojans | 0 |',
-  '',
-  '#+BEGIN_QUOTE',
-  'Sing, goddess.',
-  '#+END_QUOTE',
-  '',
-  'The end.',
-].join('\n');
+/** The text, pasted as what Glaukopis copies, with a citation of the work with this id. */
+const pastedHtml = (work) =>
+  [
+    `<p>As was said <span data-citation='${JSON.stringify([{ id: work, locator: '73' }])}' data-mode="normal">x</span><br>and <em>more</em>.<span data-footnote><span>A note.</span></span></p>`,
+    '<p data-kind="item">One</p>',
+    '<p data-kind="numbered" data-indent="1">First</p>',
+    '<p data-kind="numbered" data-indent="1">Second</p>',
+    '<p data-kind="item">Two</p>',
+    '<table><tr><td>Achaeans</td><td>1186</td></tr><tr><td>Trojans</td><td>0</td></tr></table>',
+    '<p data-kind="quote">Sing, goddess.</p>',
+    '<p>The end.</p>',
+  ].join('');
 
 /** The words that are to be copied of it. */
 const SEEN = [
@@ -70,6 +64,7 @@ try {
   await app.clickText('dialog footer button', 'Add reference');
   await app.waitGone('dialog');
   await app.waitFor('.list .item');
+  const work = await app.execAsync(`return (await window.__TAURI_INTERNALS__.invoke('library_list')).entries[0].id`);
 
   // --- A document of two elements ---
   await app.go('#/');
@@ -122,15 +117,15 @@ try {
 
   await into('Written');
   await app.exec(
-    `const text = arguments[0];
+    `const html = arguments[0];
      const pm = document.activeElement.closest('.prose');
      const e = new Event('paste', { bubbles: true, cancelable: true });
      Object.defineProperty(e, 'clipboardData', { value: {
-       getData: (t) => (t === 'text/plain' ? text : ''),
-       types: ['text/plain'], files: [], items: [],
+       getData: (t) => (t === 'text/html' ? html : ''),
+       types: ['text/html'], files: [], items: [],
      } });
      pm.dispatchEvent(e);`,
-    PASTED,
+    pastedHtml(work),
   );
   await sleep(600);
   const written = await shape('Written');
@@ -183,6 +178,31 @@ try {
   const pasted = await shape('Pasted');
   check('pasted into another element, it is the text it was', JSON.stringify(pasted) === JSON.stringify(written), pasted.join(' | '));
   await app.screenshot('copied-as-seen-2-pasted');
+
+  // --- Text with the signs of Org and Markdown in it, pasted as text: the signs stay, and its lists are lists ---
+  const signs = 'As [cite:@nagy1979] *says*:\n\n3. /One/\n   - =in= it\n4. Two\n\n#+begin_quote\nSing.\n#+end_quote';
+  await app.keys(['Control', 'a']);
+  await app.exec(
+    `const dt = new DataTransfer();
+     dt.setData('text/plain', arguments[0]);
+     document.activeElement.closest('.prose').dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }));`,
+    signs,
+  );
+  await sleep(500);
+  const plain = await shape('Pasted');
+  check(
+    'the signs in pasted text stay as they are written, and its lists are lists',
+    JSON.stringify(plain) ===
+      JSON.stringify([
+        'text:As [cite:@nagy1979] *says*:',
+        'numbered:/One/',
+        'item/1:=in= it',
+        'numbered:Two',
+        'text:#+begin_quoteSing.#+end_quote +break',
+      ]),
+    plain.join(' | '),
+  );
+  await app.screenshot('copied-as-seen-3-signs');
 
   const errors = await app.pageErrors();
   check('no errors in the page', errors.length === 0, errors.join(' | '));

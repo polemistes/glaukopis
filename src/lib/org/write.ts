@@ -115,7 +115,7 @@ export function writeProject(p: OrgProject): string {
   return `${out.join('\n')}\n`;
 }
 
-/** One element's text as Org, for the clipboard. */
+/** One element's text as Org. */
 export function writeBlocks(blocks: Block[], options: OrgTextOptions = {}): string {
   const unsure = unsureWords();
   const ctx = textContext({
@@ -123,7 +123,6 @@ export function writeBlocks(blocks: Block[], options: OrgTextOptions = {}): stri
     references: options.references ?? [],
     targets: options.targets ?? targetsOf(blocks),
     unsure: unsure.add,
-    trimmedLines: options.trimmedLines,
   });
   const lines = bodyLines(blocks, ctx);
   unsure.tell('text');

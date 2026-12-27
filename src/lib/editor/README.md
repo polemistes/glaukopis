@@ -36,6 +36,8 @@ Commands, kinds and keys are under it, in `editor/base/`. What a text may hold i
   a place in the text asks where that is by `anchorOf` and `standing` (`editor/base/ui.svelte.ts`), and never the DOM itself: they ask
   `seenAt` of the editor where it was given one.
 - A paste on Linux comes from the core and not from WebKit (`shell/paste.ts`).
+- No sign in pasted text is read: it is not taken for Org or Markdown. Only its lists are found, by a rule of
+  `clipboard.ts` alone.
 - A new block or mark in the schema raises `FORM` in `project/model/form.ts`.
 
 ## Tests
