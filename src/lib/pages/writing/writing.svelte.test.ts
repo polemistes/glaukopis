@@ -373,6 +373,21 @@ describe('writing on the pages', () => {
     expect(at()?.at).toMatchObject({ element: one, at: 20 });
   });
 
+  it('marks only what is in the first again as the mark is taken back into it', async () => {
+    const { click, key, marks, type, text, one, editor } = await setUp();
+    await click(1, 65, 116);
+    await click(1, 65, 116);
+    await key('End', { shiftKey: true });
+    await key('ArrowRight', { shiftKey: true });
+    expect(marks().length).toBe(1);
+    await key('ArrowLeft', { shiftKey: true });
+    expect(marks()).toEqual([[65, 110, 10]]);
+    const { from, to } = editor().state.selection;
+    expect(to - from).toBe(2);
+    await type('ing');
+    expect(text(one).at(-1)).toBe('So it has always doning');
+  });
+
   it('lets go of what is marked where the way in is pressed, and stays there', async () => {
     const { click, key, panel, marks, cursor, target, settled } = await setUp();
     await click(1, ...FIRST);

@@ -646,18 +646,26 @@ export class Writing implements Writer, Follows {
     this.#follow();
   }
 
-  /** The cursor at the beginning or the end of a name or a text, whether that is on the pages or not. */
-  #goInto(to: PartOf, end: 'start' | 'end', on: OnLine | null) {
+  /** The cursor at the beginning or the end of a name or a text, whether that is on the pages or not; with `anchor` what is from there to it is marked. */
+  #goInto(to: PartOf, end: 'start' | 'end', on: OnLine | null, anchor: Spot | null = null) {
     this.#turn++;
     this.#into(to);
     const track = this.#track;
     if (!track) return;
-    this.anchor = null;
+    this.anchor = anchor;
     this.#on = on;
     this.moves++;
     const { view } = track;
     const { doc } = view.state;
-    const selection = end === 'start' ? Selection.atStart(doc) : Selection.atEnd(doc);
+    const edge = end === 'start' ? Selection.atStart(doc) : Selection.atEnd(doc);
+    // What is marked in the text itself is so in its editor too, as in `#go`.
+    const inside = anchor && samePart(this.#partOf(anchor), to);
+    const selection = inside
+      ? TextSelection.between(
+          doc.resolve(Math.min(this.#now(anchor), doc.content.size)),
+          edge.$head,
+        )
+      : edge;
     quietly(view, () => view.dispatch(view.state.tr.setSelection(selection)));
     view.focus();
     void this.#letters().then(() => this.#follow());
@@ -1284,8 +1292,7 @@ export class Writing implements Writer, Follows {
     if (!to || turn !== this.#turn) return;
     const place = partOf(to.row.thing.place)!;
     const on = { page: to.page, box: to.row.box.name, y: to.row.line.y };
-    this.#goInto(place, way > 0 ? 'start' : 'end', on);
-    if (anchor) this.anchor = anchor;
+    this.#goInto(place, way > 0 ? 'start' : 'end', on, anchor);
   }
 
   /** What a key means that the editor leaves to what is about it (`RichText`). */
