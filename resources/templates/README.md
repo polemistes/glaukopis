@@ -108,6 +108,7 @@ what else a journal wants, the type says it.
 checks every file here: that it reads, that it uses only the fields there
 are, only the generated parts and the kinds of the catalogue, only the kinds
 of passage of ADR 0029, that its design is an object, that its base exists,
+that every element which its boxes contain is brought by it or by its base,
 and that the reference style it names exists. The core's tests
 (`crates/core/src/templates/mod.rs`) hold every design to be one that can be
 read, and every type to name a reference style of the index.

@@ -5,9 +5,11 @@
 // kinds of passage only those there are, the keys of its kinds digits that
 // give kinds of paragraph of the catalogue or of its own (0 only text),
 // its group one of the groups, its outputs only the targets there are, that what it is based on exists, that
-// the reference style it names exists, that its design is an object, and
+// the reference style it names exists, that its design is an object,
 // that each option of its choices is an id with a piece of design (the
-// core's tests hold every design to be one that can be read). The root,
+// core's tests hold every design to be one that can be read), that each of its
+// elements has an id and a name, and that the boxes of its design name no element that
+// neither it nor what it is based on brings. The root,
 // plain, is valid as a base whether or not its file is present.
 //
 //   node scripts/check-templates.mjs
@@ -25,7 +27,7 @@ const cslDir = join(root, 'csl');
 const ROOT = 'plain';
 const FIELDS = new Set([
   'id', 'name', 'group', 'source', 'basedOn', 'style', 'lineNumbers', 'called', 'design', 'choices',
-  'contents', 'kinds', 'passageKinds', 'kindKeys', 'requirements', 'outputs',
+  'elements', 'contents', 'kinds', 'passageKinds', 'kindKeys', 'requirements', 'outputs',
 ]);
 const REQUIRED = ['id', 'name', 'group', 'contents', 'kinds', 'passageKinds', 'requirements', 'outputs'];
 const SOURCE_FIELDS = ['name', 'url', 'checked', 'confidence', 'notes'];
@@ -73,6 +75,28 @@ const files = readdirSync(templatesDir).filter((f) => f.endsWith('.json')).sort(
 const ids = new Set(files.map((f) => f.slice(0, -5)));
 const faults = [];
 const fault = (file, what) => faults.push(`${file}: ${what}`);
+
+const ELEMENT_FIELDS = new Set(['id', 'name', 'blocks', 'under']);
+/** The elements that a type brings for its boxes, by their ids, with those of what it is based on and of the plain document. */
+function elementsOf(id, seen = new Set()) {
+  if (seen.has(id) || !ids.has(id)) return new Set();
+  seen.add(id);
+  let template = null;
+  try {
+    template = JSON.parse(readFileSync(join(templatesDir, `${id}.json`), 'utf8'));
+  } catch {
+    // Told of where that file itself is checked.
+  }
+  const own = Array.isArray(template?.elements) ? template.elements.map((one) => one?.id) : [];
+  return new Set([...own, ...elementsOf(template?.basedOn, seen), ...elementsOf(ROOT, seen)]);
+}
+/** The elements that the boxes of a piece of design contain, by their ids; none of one that waits for an element. */
+const contained = (of) =>
+  !of || typeof of !== 'object'
+    ? []
+    : Object.entries(of).flatMap(([name, value]) =>
+        name === 'carries' && value?.element ? [value.element] : contained(value),
+      );
 
 const isWord = (v) => typeof v === 'string' && v.length > 0;
 const isCount = (v) => v === null || (Number.isInteger(v) && v >= 0);
@@ -135,6 +159,25 @@ for (const file of files) {
         }
       }
   }
+  // What its boxes contain that is an element: each with an id that the design names it by, and a name.
+  if (template.elements !== undefined) {
+    if (!Array.isArray(template.elements)) fault(file, 'elements is not a list');
+    else {
+      const seen = new Set();
+      const look = (one) => {
+        if (!isWord(one?.id) || !isWord(one.name)) fault(file, `an element has no id or no name: ${JSON.stringify(one?.id)}`);
+        else if (seen.has(one.id)) fault(file, `brings the element ${one.id} twice`);
+        seen.add(one?.id);
+        for (const field of Object.keys(one ?? {})) if (!ELEMENT_FIELDS.has(field)) fault(file, `an element has a field it has not: ${field}`);
+        for (const field of ['blocks', 'under']) if (one?.[field] !== undefined && !Array.isArray(one[field])) fault(file, `${field} of the element ${one.id} is not a list`);
+        if (Array.isArray(one?.under)) one.under.forEach(look);
+      };
+      template.elements.forEach(look);
+    }
+  }
+  const brought = elementsOf(template.id);
+  for (const id of new Set(contained([template.design, template.choices])))
+    if (!brought.has(id)) fault(file, `a box contains an element that no type brings: ${id}`);
   if (template.style !== undefined && !STYLES.has(template.style)) {
     fault(file, `names a reference style that is neither bundled nor in the index: ${template.style}`);
   }
