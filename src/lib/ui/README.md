@@ -29,6 +29,8 @@ drags, a view that pans and zooms, a list that draws only the rows in view.
   `isTab` (`reached.ts`), never by its name. Where a key takes away what has the focus, `focus-kept.ts` gives it back.
 - Many fields keep what is written in them as they are left, and the web view tells a field that is taken out of the
   page nothing. What closes by a key, or by a press that takes it away at once, leaves the field first (`util/leave-field.ts`).
+- A press beside a menu or a popover closes it and goes on to the text that lies there, where it puts the cursor
+  (`press-on.ts`): the web view sends nothing of a press on, once what was pressed is gone.
 - What closes over a text gives it the focus again by `focus-again.ts`: WebKitGTK scrolls to the cursor of a text that
   gets the focus, also where it is asked not to.
 - Icons come from Lucide. A tooltip that repeats its button is not made.

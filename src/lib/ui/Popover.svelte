@@ -7,7 +7,9 @@
   import type { Snippet } from 'svelte';
   import { leaveField } from '$lib/util/leave-field';
   import { place, type Align, type RectLike, type Side } from './floating';
+  import { focusAgain } from './focus-again';
   import { goRound, isTab, reached } from './reached';
+  import { pressOn } from './press-on';
   import { onTop } from './top';
 
   interface Props {
@@ -73,7 +75,7 @@
     queueMicrotask(() => {
       const now = document.activeElement;
       if (now && now !== document.body && !was?.contains(now)) return;
-      if (before?.isConnected) before.focus({ preventScroll: true });
+      if (before?.isConnected) focusAgain(before);
     });
   }
 
@@ -134,7 +136,14 @@
   <div class="holder">
     {#if dismissable}
       <!-- svelte-ignore a11y_no_static_element_interactions -->
-      <div class="backdrop" use:onTop onpointerdown={close}></div>
+      <div
+        class="backdrop"
+        use:onTop
+        onpointerdown={(event) => {
+          close();
+          pressOn(event);
+        }}
+      ></div>
     {/if}
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div

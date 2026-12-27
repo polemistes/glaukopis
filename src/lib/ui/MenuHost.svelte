@@ -3,6 +3,7 @@
   import { followMenuKey } from './menu-key';
   import MenuList from './MenuList.svelte';
   import { menuState } from './menu.svelte';
+  import { pressOn } from './press-on';
   import { onTop } from './top';
 
   /** Whether a point lies on what the menu was opened from: a press there only closes it. */
@@ -42,8 +43,10 @@
         // A press elsewhere closes the menu and goes on to what lies under it,
         // as a click into the text puts the cursor there; one on what opened
         // the menu only closes it.
-        if (onAnchor(e.clientX, e.clientY)) e.preventDefault();
+        const only = onAnchor(e.clientX, e.clientY);
+        if (only) e.preventDefault();
         menuState.close();
+        if (!only) pressOn(e);
       }}
       oncontextmenu={(e) => {
         e.preventDefault();

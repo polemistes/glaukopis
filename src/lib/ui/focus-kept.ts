@@ -6,6 +6,7 @@
  * with the pointer is left.
  */
 
+import { focusAgain } from './focus-again';
 import { into, isSeen } from './window-parts';
 
 const WITHIN = 'dialog, .popover, [data-window-part]';
@@ -26,7 +27,7 @@ export function takeIfNowhere(el: HTMLElement | null | undefined) {
 export function giveBack(lost: HTMLElement | null = null) {
   const within = (had.find((one) => one.el === lost) ?? had[had.length - 1])?.within;
   const back = had.findLast((one) => (!within || one.within === within) && isThere(one.el));
-  if (back) back.el.focus({ preventScroll: true });
+  if (back) focusAgain(back.el);
   if (isNowhere() && within?.isConnected && isSeen(within)) into(within);
 }
 
