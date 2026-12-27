@@ -95,6 +95,14 @@ function groupBefore(state: EditorState, group: Group): Group | null {
 const things = (nodes: readonly Node[]): number => nodes.filter((node) => !node.isTextblock).length;
 const childrenOf = (node: Node): Node[] =>
   Array.from({ length: node.childCount }, (_, n) => node.child(n));
+const sizeOf = (nodes: readonly Node[]): number =>
+  nodes.reduce((sum, node) => sum + node.nodeSize, 0);
+
+/** What is said of a whole row, over it and under it: it stays so where the row becomes another. */
+function captionsAbout({ nodes, thing }: Group): [Node[], Node[]] {
+  const at = nodes.indexOf(thing);
+  return [nodes.slice(0, at), nodes.slice(at + 1)];
+}
 
 /** Whether what stands at a position could stand beside what is before it. */
 export function canStandBeside(state: EditorState, pos: number): boolean {
@@ -123,13 +131,12 @@ export function standBeside(pos: number): Command {
     if (dispatch) {
       const tr = state.tr;
       const { row } = state.schema.nodes;
-      const inRow = before.thing.type.name === 'row' ? childrenOf(before.thing) : before.nodes;
-      const captions =
-        before.thing.type.name === 'row' ? before.nodes.filter((n) => n.isTextblock) : [];
+      const isRow = before.thing.type.name === 'row';
+      const inRow = isRow ? childrenOf(before.thing) : before.nodes;
+      const [over, under] = isRow ? captionsAbout(before) : [[], []];
       const made = row.create(null, [...inRow, ...group.nodes]);
-      // What was said of the whole row stands after it still.
-      tr.replaceWith(before.from, group.to, [made, ...captions]);
-      const within = inRow.reduce((sum, node) => sum + node.nodeSize, 0) + (group.pos - group.from);
+      tr.replaceWith(before.from, group.to, [...over, made, ...under]);
+      const within = sizeOf([...over, ...inRow]) + (group.pos - group.from);
       tr.setSelection(NodeSelection.create(tr.doc, before.from + 1 + within));
       dispatch(tr.scrollIntoView());
     }
@@ -153,12 +160,12 @@ export function standAlone(pos: number): Command {
         if (at < group.from || at >= group.to) others.push(node);
         at += node.nodeSize;
       }
-      const captions = row.nodes.filter((node) => node.isTextblock);
+      const [over, under] = captionsAbout(row);
       // A row of one is no row: the other stands by itself as well.
       const left = things(others) > 1 ? [state.schema.nodes.row.create(null, others)] : others;
-      const before = [...left, ...captions];
+      const before = [...over, ...left, ...under];
       tr.replaceWith(row.from, row.to, [...before, ...group.nodes]);
-      const now = row.from + before.reduce((sum, node) => sum + node.nodeSize, 0);
+      const now = row.from + sizeOf(before);
       tr.setSelection(NodeSelection.create(tr.doc, now + (group.pos - group.from)));
       dispatch(tr.scrollIntoView());
     }

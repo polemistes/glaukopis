@@ -134,6 +134,23 @@ describe('beside each other', () => {
     expect(shape(v)).toBe('b (B) (source) (C) c a (A) p');
   });
 
+  it('leaves what is said of a whole row over it or under it, as it stood', () => {
+    const v = editor(
+      said('Both', 'table-caption'),
+      row.create(null, [tab('1'), tab('2')]),
+      said('source'),
+      tab('3'),
+    );
+    expect(standBeside(at(v, '3'))(v.state, v.dispatch)).toBe(true);
+    expect(shape(v)).toBe('(Both) [1 2 3] (source)');
+    expect((v.state.selection as NodeSelection).node.attrs.id).toBe('3');
+    expect(standAlone(at(v, '3'))(v.state, v.dispatch)).toBe(true);
+    expect(shape(v)).toBe('(Both) [1 2] (source) 3');
+    expect((v.state.selection as NodeSelection).node.attrs.id).toBe('3');
+    expect(standAlone(at(v, '2'))(v.state, v.dispatch)).toBe(true);
+    expect(shape(v)).toBe('(Both) 1 (source) 2 3');
+  });
+
   it('a row holds so many and no more, and a row of one is no row', () => {
     const v = editor(fig('a'), fig('b'), fig('c'), fig('d'), fig('e'));
     for (const id of ['b', 'c', 'd']) standBeside(at(v, id))(v.state, v.dispatch);
