@@ -944,8 +944,8 @@ there, and the second part goes on from the number it had. **Line
 numbering…** in the menu of a bracket does the same for the whole run it is
 beside (see *Kinds of paragraph and of words*).
 
-In its window, **Numbering** is one of three: **Not numbered**; **Counted**,
-which counts the lines; or **Only the numbers given**, which shows the numbers
+In its window, **Numbering** is one of three: **Not numbered**; **Counted from the
+first number given**, which counts the lines; or **Only the numbers given**, which shows the numbers
 you gave and counts nothing. **Number from** is where the count begins: it is
 filled in with the number the first counted line from here has now, and 1
 where nothing is counted yet; write 45 for lines that begin at line 45. It is
@@ -1108,7 +1108,7 @@ kind, by its group:
 | **Verse** | **Verse**, a stanza of poetry, drama or a transcript, its lines kept as lines; **Speaker** and **Stage direction**: see *Lines and paragraphs, verse, and texts side by side* |
 | **Script** | **Scene heading**, **Action**, **Character**, **Dialogue**, **Parenthetical** and **Transition**: the parts of a screenplay |
 | **List** | **List**, a point with a mark before it; **Numbered list**, a point that is counted; and **To do**, a point with a box before it, to tick when it is done; an indent makes a list within the list |
-| **More** | **Headword** and **Gloss**, the two paragraphs of a glossary; **Code**, a line kept letter for letter; **Break**, a pause between parts, which holds no text and prints the sign the document type gives it; **Draft note**, for your eyes, which is not printed |
+| **More** | **Caption** and **Table caption** (see *Captions*); **Headword** and **Gloss**, the two paragraphs of a glossary; **Code**, a line kept letter for letter; **Break**, a pause between parts, which holds no text and prints the sign the document type gives it; **Draft note**, for your eyes, which is not printed |
 
 Typing `> `, `- ` or `1. ` at the start of a paragraph of text makes it a
 quotation, a point or a numbered point, as Markdown has it; `7. ` begins a
@@ -6703,8 +6703,9 @@ What is one change:
   text of a note, of what is said of an image, and of a cell is gone through
   sentence by sentence.
 
-**By paragraph**, at the top of the panel, makes each paragraph that changed
-one change: for a quick look at text much rewritten.
+**Paragraph**, beside **Sentence** at the top of the panel, makes each paragraph that changed
+one change: for a quick look at text much rewritten. **Show as Org** shows the text of
+the element that the change is in as Org, as it was and as it is.
 
 | To | Do this |
 | --- | --- |
@@ -6733,7 +6734,8 @@ in the document, so that it holds on every computer you work on. When nothing
 is left that you have not accepted, anywhere in the document, the review
 begins anew from then. Your first review goes from when the history began.
 At the top of the panel another moment can be chosen to review from: a
-session of the history, or a moment given a name. Your own changes are left
+session of the history, or a moment given a name; and **Forget what you accepted**
+shows again what you have accepted since then. Your own changes are left
 out, unless you ask for **Your own changes too**.
 
 ## Languages

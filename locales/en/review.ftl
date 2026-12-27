@@ -25,7 +25,7 @@ review-working = Working out the changes…
 review-failed = The changes could not be worked out.
 review-nothing = Nothing left to review
 review-nothing-text = Every change the others have made since then has been accepted.
-review-list = The changes of this map
+review-list = The changes
 
 ## What a change is.
 
