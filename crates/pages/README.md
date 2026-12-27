@@ -535,8 +535,8 @@ sideways on a page by itself.
 **An element that a box shows is a text of its own** (`own.rs`), and as a new document. Its name
 is a title and not printed, but where the box says so (`heading`), and is then the heading that
 it would be where it stands in the tree. Its levels are counted from it, and what is numbered in it is
-numbered by itself: its notes stand in its box, or in the box for notes of the page. It
-looks as the document whose pages it is on, without the levels, the numbers and the other parts
+numbered by itself: its notes stand in its box, or in the box for notes of the page, which those of one that stands
+by its line come too late for. It looks as the document whose pages it is on, without the levels, the numbers and the other parts
 of that, or as a document type of its own (`Nearer::types`), with what is said within it over
 that. It can do what the running text can: a page that ends in it, lines that are numbered
 where its own design says so, pages of its own for an element in it (`uses/#<id>`, where those

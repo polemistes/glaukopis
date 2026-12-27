@@ -579,6 +579,21 @@ fn the_notes_of_a_text_in_a_box_are_printed_though_a_header_is_filled_after_it()
 }
 
 #[test]
+fn the_notes_of_a_text_that_stands_by_its_line_are_printed_where_the_page_has_a_box_for_notes() {
+    let notes = json!({"carries": "notes", "foot": 0, "away": 8});
+    let mut d = leveled(json!({"by": "line", "top": null, "foot": null}));
+    crate::read::reading_tests::over(&mut d, json!({"pages": {"text": {"boxes": {"notes": notes}}}}));
+    let book = book(&three(), &d);
+    // Where it stands is known only when that box is filled: so they are in the box of the text that calls them.
+    assert_eq!((noted_in(&book, "notes"), noted_in(&book, "small")), (names_of("ade"), names_of("bc")));
+}
+
+/// Elements whose names are a letter each.
+fn names_of(all: &str) -> Vec<String> {
+    all.chars().map(String::from).collect()
+}
+
+#[test]
 fn the_box_of_the_text_is_as_high_as_what_is_in_it_and_has_a_text_style_where_that_is_said() {
     let ground = json!({"asContent": true, "ground": "#eeeeee", "inset": 6, "textStyle": "quote"});
     let d = |more: Value| {

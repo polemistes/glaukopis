@@ -581,6 +581,8 @@ impl Maker<'_> {
         }
         // What is to stand beside its line, now that every line has its place.
         if sheet.boxes.iter().any(|b| b.of.by == By::Line) {
+            // The box for the notes is filled by now: those called in what stands there have no place but in that.
+            self.notes_apart.set(false);
             let owed = next.owed.take_if(|_| beside_lines);
             let (there, rest, owed) = self.beside_lines(&sheet, &boxes, left_over, owed, &pages, at);
             boxes.extend(there);
