@@ -199,7 +199,7 @@ try {
     'the map is named Documents unless told otherwise',
     (await app.exec(`return document.querySelector('dialog input').value`)) === 'Documents',
   );
-  await app.clickText('dialog footer button', 'Make the map');
+  await app.clickText('dialog footer button', 'Make the document');
   await app.waitFor('.text-view .section', 10000);
   await sleep(500);
   // The map in view is named by the path, its elements are the headings.

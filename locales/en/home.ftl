@@ -79,16 +79,16 @@ home-map-menu = A document of all the documents…
 home-map-title = A document of all the documents
 home-map-about = A new document: the folders as elements, and under each folder the documents in it.
 home-map-name-default = Documents
-home-map-what = What the map holds
+home-map-what = What the document holds
 home-map-names = Only the names
 home-map-names-hint = An element for each document, with its description as its text.
 home-map-everything = With everything in them
 home-map-everything-hint = Under each document all its elements, with their names and texts.
 home-map-note = The citations keep their references. A cross-reference to an image, a table or a part points at nothing in the new document, and comments stay behind.
 home-map-reading = Reading “{ $name }”…
-home-map-working = Making the map…
-home-map-make = Make the map
-home-map-failed = The map of the documents could not be made
+home-map-working = Making the document…
+home-map-make = Make the document
+home-map-failed = The document could not be made
 
 ## When there are none yet
 
@@ -181,7 +181,7 @@ home-file-opened = “{ $name }” was made of the file
 home-file-opened-added = “{ $name }” was made of the file. { $count ->
     [one] One work was
    *[other] { $count } works were
-} added to your library.
+} added to your references.
 home-file-problems = { $count ->
     [one] One work could not be brought in among your references. It is cited as it was in the file.
    *[other] { $count } works could not be brought in among your references. They are cited as they were in the file.
