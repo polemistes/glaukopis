@@ -153,6 +153,73 @@ function holdsBlocks(element: Element): boolean {
 }
 
 /**
+ * What is preformatted (`<pre>`: a plain text shown in the browser, a poem,
+ * code) made paragraphs whose lines and spaces are as they were: a line
+ * break is one, and an empty line parts two paragraphs, as in a book that is
+ * a plain text. The marks and the links in it go with their words.
+ */
+function preformatted(
+  pre: Element,
+  make: (tag: string) => HTMLElement,
+  linked: (element: Element) => HTMLElement | null,
+): HTMLElement[] {
+  const out: HTMLElement[] = [];
+  /** How many lines have ended since the last words, and the spaces the line begins with. */
+  let ended = 0;
+  let spaces = '';
+  const words = (text: string, within: readonly HTMLElement[]) => {
+    if (!text.trim()) {
+      spaces += text;
+      return;
+    }
+    let p = out.at(-1);
+    if (!p || ended > 1) {
+      p = make('p');
+      // The schema's reading keeps the spaces of what says so.
+      p.style.whiteSpace = 'pre';
+      out.push(p);
+    } else if (ended) p.appendChild(make('br'));
+    ended = 0;
+    let node: globalThis.Node = pre.ownerDocument.createTextNode(spaces + text);
+    spaces = '';
+    for (const mark of within) {
+      const around = mark.cloneNode(false);
+      around.appendChild(node);
+      node = around;
+    }
+    p.appendChild(node);
+  };
+  const lineEnds = () => {
+    ended++;
+    spaces = '';
+  };
+  /** `within`: the marks and the links the words stand in, the innermost first. */
+  const visit = (from: globalThis.Node, within: readonly HTMLElement[]) => {
+    for (const node of from.childNodes) {
+      if (node.nodeType === 3) {
+        (node.nodeValue ?? '').split(/\r\n?|\n/).forEach((line, i) => {
+          if (i) lineEnds();
+          if (line) words(line, within);
+        });
+        continue;
+      }
+      if (node.nodeType !== 1) continue;
+      const element = node as Element;
+      const tag = element.tagName.toUpperCase();
+      if (DROPPED.has(tag)) continue;
+      if (tag === 'BR') {
+        lineEnds();
+        continue;
+      }
+      const mark = tag === 'A' ? linked(element) : MARKS.has(tag) ? make(tag.toLowerCase()) : null;
+      visit(element, mark ? [mark, ...within] : within);
+    }
+  };
+  visit(pre, []);
+  return out;
+}
+
+/**
  * HTML made again from what the texts can hold, in the inert document it
  * was read into: paragraphs (of a list's kinds, and of the kind Quotation
  * within a quotation), line breaks, the marks of words, and links to whole
@@ -163,6 +230,14 @@ function holdsBlocks(element: Element): boolean {
 export function cleanHtml(html: string, base: string): HTMLElement {
   const read = new globalThis.DOMParser().parseFromString(html, 'text/html');
   const make = (tag: string) => read.createElement(tag);
+  /** A link made again, where it may be followed. */
+  const linked = (element: Element): HTMLElement | null => {
+    const href = linkOf(element.getAttribute('href'), base);
+    if (!href) return null;
+    const a = make('a');
+    a.setAttribute('href', href);
+    return a;
+  };
   const copy = (from: globalThis.Node, into: HTMLElement, kind: string | null) => {
     for (const node of from.childNodes) {
       if (node.nodeType === 3) {
@@ -178,12 +253,8 @@ export function cleanHtml(html: string, base: string): HTMLElement {
         continue;
       }
       if (tag === 'A') {
-        const href = linkOf(element.getAttribute('href'), base);
-        if (href) {
-          const a = make('a');
-          a.setAttribute('href', href);
-          copy(element, into.appendChild(a), kind);
-        } else copy(element, into, kind);
+        const a = linked(element);
+        copy(element, a ? into.appendChild(a) : into, kind);
         continue;
       }
       if (MARKS.has(tag)) {
@@ -205,6 +276,13 @@ export function cleanHtml(html: string, base: string): HTMLElement {
                 : kind;
       if (CONTAINERS.has(tag) || (PARAGRAPHS.has(tag) && holdsBlocks(element))) {
         copy(element, into.appendChild(make('div')), within);
+        continue;
+      }
+      if (tag === 'PRE') {
+        for (const p of preformatted(element, make, linked)) {
+          if (within) p.setAttribute('data-kind', within);
+          into.appendChild(p);
+        }
         continue;
       }
       if (PARAGRAPHS.has(tag)) {
@@ -238,6 +316,18 @@ export function paragraphsOfHtml(html: string, base: string): Node[] {
     return true;
   });
   return paragraphs;
+}
+
+/**
+ * The HTML of a selection with its line breaks. What is selected within one
+ * preformatted text comes as the words alone, without what says that their
+ * lines are lines: the browser reads several lines in it where the HTML has
+ * no block and no break.
+ */
+function selectedHtml(html: string, text: string): string {
+  if (!/\n/.test(text.trim())) return html;
+  const { body } = new globalThis.DOMParser().parseFromString(html, 'text/html');
+  return holdsBlocks(body) || body.querySelector('br') ? html : `<pre>${html}</pre>`;
 }
 
 /**
@@ -594,7 +684,8 @@ function ofPlugin(m: Making, item: InboxItem, sourceOf: SourceOf): Made {
       ? inSeries(m.notebook, id, series, { name: item.title, made: m.made, id: m.next() })
       : id;
   }
-  const paragraphs = item.html.trim() ? paragraphsOfHtml(item.html, item.url) : [];
+  const html = item.kind === 'selection' ? selectedHtml(item.html, item.text) : item.html;
+  const paragraphs = html.trim() ? paragraphsOfHtml(html, item.url) : [];
   return textTaken(
     m,
     item.kind === 'page' ? 'page' : 'selection',

@@ -852,6 +852,49 @@ describe('HTML that tries to do harm', () => {
   });
 });
 
+describe('what is preformatted', () => {
+  /** The paragraphs of a text, each with its lines, and the words of its marks. */
+  const lines = (nb: Book, id: string) => {
+    const out: string[] = [];
+    docOf(nb, id).forEach((p) => {
+      let words = '';
+      p.forEach((n) => {
+        words += n.isText ? `${n.marks.map((m) => `${m.type.name}:`).join('')}${n.text}` : '|';
+      });
+      out.push(words);
+    });
+    return out;
+  };
+
+  it('keeps its lines and their spaces, and is parted where a line is empty', () => {
+    const nb = treeKeptNowhere();
+    const html =
+      '<h2>The Iliad</h2><pre>\nSing, goddess,\n  the <b>wrath\n of</b>  Achilles\n \n\n<a href="/2">And\nthen</a></pre><p>Two\nwords</p>';
+    const [id] = snippetsOfInbox(nb, [item({ kind: 'page', html, text: 'The Iliad' })]);
+    expect(lines(nb, id)).toEqual([
+      'The Iliad',
+      'Sing, goddess,|  the strong:wrath|strong: of  Achilles',
+      'link:And|link:then',
+      // A line that ends in the HTML alone is a space, as everywhere else.
+      'Two words',
+    ]);
+    expect(nb.snippet(id)!.first).toContain('Sing, goddess,\n  the wrath\n of  Achilles\nAnd');
+  });
+
+  it('is so where a part of it was selected, which comes without what says it is preformatted', () => {
+    const nb = treeKeptNowhere();
+    const verse = 'Sing, goddess,\nthe wrath\n\nof Achilles';
+    const [selected, prose, broken] = snippetsOfInbox(nb, [
+      item({ html: verse, text: verse }),
+      item({ html: 'one\ntwo', text: 'one two' }),
+      item({ html: 'one\ntwo<br>three', text: 'one two\nthree' }),
+    ]);
+    expect(lines(nb, selected)).toEqual(['Sing, goddess,|the wrath', 'of Achilles']);
+    expect(lines(nb, prose)).toEqual(['one two']);
+    expect(lines(nb, broken)).toEqual(['one two|three']);
+  });
+});
+
 describe('what another app handed over on a phone', () => {
   const PHOTO = 'a'.repeat(64);
   const PDF = 'b'.repeat(64);
