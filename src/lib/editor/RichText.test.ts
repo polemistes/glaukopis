@@ -17,7 +17,7 @@ const { flushSync, mount, unmount } = await import('svelte');
 const { t } = await import('$lib/i18n');
 const { Project } = await import('$lib/project/model/project.svelte');
 const { PROJECT } = await import('$lib/project/model/types');
-const { NodeSelection } = await import('prosemirror-state');
+const { NodeSelection, TextSelection } = await import('prosemirror-state');
 const { holderOf } = await import('./project-holder');
 const { default: RichText } = await import('./RichText.svelte');
 
@@ -177,6 +177,24 @@ describe('a text that is written in', () => {
       'equation',
       'paragraph',
     ]);
+  });
+
+  it('is as it was where an equation is put in and left with nothing written in it', async () => {
+    const { insertEquation } = await import('./base/commands');
+    const { view } = editor();
+    const { paragraph } = view.state.schema.nodes;
+    const words = [paragraph.create(null, view.state.schema.text('One two')), paragraph.create()];
+    view.dispatch(view.state.tr.replaceWith(0, view.state.doc.content.size, words));
+    const { doc } = view.state;
+    // In the middle of a paragraph, and in an empty one, whose place it takes.
+    for (const at of [4, 10]) {
+      view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, at)));
+      insertEquation(view.state, view.dispatch);
+      const key = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+      document.querySelector('.formula-panel')!.dispatchEvent(key);
+      expect(document.querySelector('.formula-panel')).toBeNull();
+      expect([view.state.doc.eq(doc), view.state.selection.from]).toEqual([true, at]);
+    }
   });
 
   it('has the cursor in the line that was pressed beside, as in the margin of a quotation', () => {

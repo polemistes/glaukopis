@@ -24,7 +24,15 @@ import { captionSide, renamed, type BasedKind } from '$lib/project/model/familie
 import type { InlineField, RefForm } from '$lib/api/text';
 import { newId } from '$lib/util/id';
 import { beginAs } from './begins';
-import { captionEnd, isCaption, outsideAt, placeOutside, withNewCaption } from './captions';
+import {
+  captionEnd,
+  groupAt,
+  isCaption,
+  outsideAt,
+  placeOutside,
+  removeGroup,
+  withNewCaption,
+} from './captions';
 import { FIELD, keepsMarks } from './field-marks';
 import { catalogueKindOf, specOf } from './kinds';
 import { bodySchema } from '$lib/project/model/schema';
@@ -583,6 +591,9 @@ export function goOnAfter(view: EditorView, pos: number | undefined) {
   view.focus();
 }
 
+/** What stood where an equation was put in, and where the cursor was, by the id of the equation. */
+const before = new Map<string, { was: Fragment; cursor: number }>();
+
 /** An equation on a line of its own, with its number where the document says one. It is left selected, which opens it. */
 export const insertEquation: Command = (state, dispatch) => {
   const type = state.schema.nodes.equation;
@@ -590,13 +601,29 @@ export const insertEquation: Command = (state, dispatch) => {
   const at = placeForBlock(state, type);
   if (!at) return false;
   if (dispatch) {
-    const made = withNewCaption(state, type.create({ id: newId() }));
+    const id = newId();
+    const made = withNewCaption(state, type.create({ id }));
     const tr = state.tr.replaceWith(at.from, at.to, made);
+    before.set(id, {
+      was: state.doc.slice(at.from, at.to).content,
+      cursor: state.selection.from,
+    });
     tr.setSelection(NodeSelection.create(tr.doc, at.from));
     dispatch(tr.scrollIntoView());
   }
   return true;
 };
+
+/** Takes away an equation. Where nothing was ever written in it, all is as before it was put in, and the cursor where it was. */
+export function withoutEquation(state: EditorState, pos: number): Transaction | null {
+  const { id, tex } = state.doc.nodeAt(pos)?.attrs ?? {};
+  const had = tex ? undefined : before.get(String(id));
+  const group = had && groupAt(state, pos);
+  if (!group) return removeGroup(state, pos);
+  const tr = state.tr.replaceWith(group.from, group.to, had.was);
+  const there = tr.doc.resolve(Math.min(had.cursor, tr.doc.content.size));
+  return tr.setSelection(Selection.near(there));
+}
 
 /** How much of the width of the text a place has, in parts of one: in the cell of a table its columns, as if all were alike. */
 function shareAt($at: ResolvedPos): number {

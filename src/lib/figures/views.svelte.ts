@@ -17,7 +17,7 @@ import {
   setShortCaption,
   shortCaptionAt,
 } from '$lib/editor/base/captions';
-import { goOnAfter, textAfter } from '$lib/editor/base/commands';
+import { goOnAfter, textAfter, withoutEquation } from '$lib/editor/base/commands';
 import { figureWidth, flow, stand, tableWidth } from '$lib/project/model/schema';
 import { hooksOf, OPEN, passing, standing } from '$lib/editor/base/ui.svelte';
 import type { FigureOf } from '$lib/project/model/picture-width';
@@ -308,7 +308,7 @@ export class FormulaView implements NodeView {
     if (!node || node.type !== this.#node.type) return false;
     if (!tex) {
       // An equation that was not wanted goes with the number it was given.
-      const tr = this.#display ? removeGroup(view.state, pos) : null;
+      const tr = this.#display ? withoutEquation(view.state, pos) : null;
       view.dispatch(tr ?? view.state.tr.delete(pos, pos + node.nodeSize));
       return false;
     }
