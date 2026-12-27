@@ -172,6 +172,54 @@ describe('the projects the sides show', () => {
     expect(one.toStore()).not.toHaveProperty('commenting');
   });
 
+  it('keep what another window wrote and did not send, which has the same document open', async () => {
+    // The one view that is stored, kept as the core keeps it: of what is not sent, only what is named is taken.
+    let stored: Record<string, unknown> = {};
+    const saveView = async (_id: string, view: unknown, written: string[]) => {
+      const drafts = { ...(stored.drafts as Record<string, string>) };
+      const { drafts: mine = {}, commenting, ...now } = view as Record<string, never>;
+      for (const field of written) delete drafts[field];
+      for (const [field, text] of Object.entries<string>(mine))
+        if (written.includes(field)) drafts[field] = text;
+      const begun = written.includes('commenting') ? commenting : stored.commenting;
+      stored = { ...now, drafts, ...(begun ? { commenting: begun } : {}) };
+    };
+    const window = () => {
+      const { o } = opener();
+      const open = o.open.getMockImplementation()!;
+      o.open.mockImplementation(async (id) => {
+        const opened = (await open(id)) as { info: object };
+        return { ...opened, info: { ...opened.info, view: stored } } as never;
+      });
+      return new OpenProjects({ ...o, saveView });
+    };
+    const one = window();
+    const two = window();
+    const first = one.acquire('a');
+    const second = two.acquire('a');
+    await settle();
+    first.drafts.write('comment', 'Half a thought');
+    first.commenting = { element: 'chapter', passage: null };
+    await one.release('a');
+    second.drafts.write('chat', 'Shall we');
+    await two.snapshotAll();
+    const again = window();
+    const third = again.acquire('a');
+    await settle();
+    expect(third.drafts.of('comment')).toBe('Half a thought');
+    expect(third.commenting).toEqual({ element: 'chapter', passage: null });
+    expect(third.drafts.of('chat')).toBe('Shall we');
+    // What was sent or given up in the one is not brought back by the other, which has it yet.
+    second.drafts.drop('chat');
+    await two.snapshotAll();
+    third.drafts.drop('comment');
+    third.commenting = null;
+    await again.snapshotAll();
+    await two.release('a');
+    expect(stored.drafts).toEqual({});
+    expect(stored).not.toHaveProperty('commenting');
+  });
+
   it('are there when they are open with what they hold, or known not to open', async () => {
     const { o } = opener();
     const all = new OpenProjects(o);

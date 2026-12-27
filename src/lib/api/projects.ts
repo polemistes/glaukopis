@@ -183,8 +183,9 @@ export const projectSaveState = (
   summary: ProjectSummary | null,
   keep = false,
 ) => call<ProjectInfo>('project_save_state', withHead({ id, summary, keep }, document));
-export const projectSaveView = (id: string, view: unknown) =>
-  call<void>('project_save_view', { id, view });
+/** `written`: of what is written in the view and not sent, what is of this window; the rest is left as it is kept. */
+export const projectSaveView = (id: string, view: unknown, written: string[]) =>
+  call<void>('project_save_view', { id, view, written });
 
 /** The sources of a project as they were kept; null where none were. */
 export const projectSources = (id: string) => call<unknown>('project_sources', { id });

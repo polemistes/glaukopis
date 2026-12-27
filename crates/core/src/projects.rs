@@ -48,6 +48,8 @@ const TOKEN: &str = "sharing.key";
 /// shared project to the others. The interface owns its shape.
 const KEPT: &str = "kept.json";
 const FOLDERS: &str = "folders.json";
+/// In the view of a project, the comment that is being begun: see `save_view`.
+const COMMENTING: &str = "commenting";
 
 /// The three forms of the page of projects: the last used, as cards; all of
 /// them, as a list in folders; all of them, as a map around the owl.
@@ -542,6 +544,35 @@ impl Projects {
             self.write_info(&dir, &info)?;
         }
         Ok(info)
+    }
+
+    /// Keeps where the writer was in the project, as a window has it. The view is the interface's own; of what
+    /// is in it, two things are known here: `drafts`, what is written in fields of the project and not yet
+    /// sent, by the field, and `commenting`, the comment that is being begun. Another window that has the project
+    /// open may have kept its own there, which this one does not know of. Only what is named in `written` is
+    /// taken from `view`: the fields this window has written in, sent or given up, and `commenting` where it
+    /// began or ended one. The rest stays as it is kept.
+    pub fn save_view(&self, id: &str, mut view: serde_json::Value, written: &[String]) -> Result<()> {
+        self.update_info(id, |info| {
+            if let Some(now) = view.as_object_mut() {
+                let fields = |view: &serde_json::Value| view["drafts"].as_object().cloned().unwrap_or_default();
+                let mut drafts = fields(&info.view);
+                let mine = now.remove("drafts").and_then(|d| d.as_object().cloned()).unwrap_or_default();
+                drafts.retain(|field, _| !written.contains(field));
+                drafts.extend(mine.into_iter().filter(|(field, _)| written.contains(field)));
+                if !drafts.is_empty() {
+                    now.insert("drafts".to_owned(), drafts.into());
+                }
+                if !written.iter().any(|w| w == COMMENTING) {
+                    match info.view.get(COMMENTING) {
+                        Some(begun) => now.insert(COMMENTING.to_owned(), begun.clone()),
+                        None => now.remove(COMMENTING),
+                    };
+                }
+            }
+            info.view = view;
+        })?;
+        Ok(())
     }
 
     /// Has the tabs beside every project that show the file `from` of the
@@ -1742,6 +1773,34 @@ mod tests {
         let back = p.restore(&trash[0].0).unwrap();
         assert_eq!(back.id, a.id);
         assert_eq!(p.list().unwrap().len(), 2);
+    }
+
+    #[test]
+    fn a_view_that_is_kept_leaves_what_another_window_wrote_and_did_not_send() {
+        let (_tmp, p) = projects();
+        let id = p.create("A").unwrap().id;
+        let written = |names: &[&str]| names.iter().map(|n| (*n).to_string()).collect::<Vec<_>>();
+        let view = || p.info(&id).unwrap().view;
+        // One window begins a comment.
+        let begun = serde_json::json!({ "at": "a", "drafts": { "comment": "Half" }, "commenting": { "element": "a" } });
+        p.save_view(&id, begun, &written(&["comment", "commenting"])).unwrap();
+        // Another, which read the project before, writes in the chat, and later leaves it.
+        let chat = serde_json::json!({ "at": "b", "drafts": { "chat": "Shall we" } });
+        p.save_view(&id, chat, &written(&["chat"])).unwrap();
+        assert_eq!(
+            view(),
+            serde_json::json!({
+                "at": "b", "drafts": { "chat": "Shall we", "comment": "Half" }, "commenting": { "element": "a" }
+            })
+        );
+        // It sends the message, and the first gives up the comment.
+        p.save_view(&id, serde_json::json!({ "at": "b" }), &written(&["chat"])).unwrap();
+        assert_eq!(view()["drafts"], serde_json::json!({ "comment": "Half" }));
+        p.save_view(&id, serde_json::json!({ "at": "a" }), &written(&["comment", "commenting"])).unwrap();
+        assert_eq!(view(), serde_json::json!({ "at": "a" }));
+        // What a window has of the others and did not write in is not brought back by it.
+        p.save_view(&id, serde_json::json!({ "at": "a", "drafts": { "chat": "Shall we" } }), &[]).unwrap();
+        assert_eq!(view(), serde_json::json!({ "at": "a" }));
     }
 
     #[test]

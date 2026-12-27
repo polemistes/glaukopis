@@ -16,6 +16,8 @@ view, search. A view that wants something of a side asks here, by the side's key
 - Never open a project from the disk that is open here. `projects/elsewhere.ts` asks which are.
 - How a project is opened and closed is handed in (`Opener`), so that it can be tested without the
   program.
+- What is written and not sent is kept with the view, and another window may have the same project open: each says
+  what it wrote itself (`OpenProject.written`), and the core leaves the rest as it is kept (`save_view`).
 - `SideApi` names what is asked, and never a component. A new question is added there and answered
   in `frame/SideView.svelte`.
 - A new store that every window holds is entered in `read-again.ts`, by the area that the core tells

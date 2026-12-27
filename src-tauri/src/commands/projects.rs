@@ -249,11 +249,16 @@ pub fn project_keep_version(state: State<'_, AppState>, request: Request<'_>) ->
     Ok(())
 }
 
-/// Remembers where the user was in the project.
+/// Remembers where the user was in the project. `written` names what this window has written there and not sent,
+/// or has sent or given up since: see `Projects::save_view`.
 #[tauri::command(async)]
-pub fn project_save_view(state: State<'_, AppState>, id: String, view: serde_json::Value) -> CommandResult<()> {
-    state.projects.update_info(&id, |info| info.view = view)?;
-    Ok(())
+pub fn project_save_view(
+    state: State<'_, AppState>,
+    id: String,
+    view: serde_json::Value,
+    written: Vec<String>,
+) -> CommandResult<()> {
+    Ok(state.projects.save_view(&id, view, &written)?)
 }
 
 /// Where things came from that is kept on this computer for a project,

@@ -16,10 +16,10 @@ const { pagesOpener } = await import('./opener');
 
 it('a document whose pages are shown in their own window is opened, but not as something the writer opened', async () => {
   await pagesOpener.open('a');
-  await pagesOpener.saveView('a', {});
+  await pagesOpener.saveView('a', {}, []);
   expect(kept).toEqual({ opened: ['a'], remembered: [], views: 0 });
   // As a side opens one, it is.
   await opener.open('a');
-  await opener.saveView('a', {});
+  await opener.saveView('a', {}, []);
   expect(kept).toEqual({ opened: ['a', 'a'], remembered: ['a'], views: 1 });
 });

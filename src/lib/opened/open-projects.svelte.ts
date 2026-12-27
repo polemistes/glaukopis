@@ -27,7 +27,7 @@ import { describeError } from '$lib/ui/toast.svelte';
 import { closedHere, mayGo, openHere } from '$lib/projects/elsewhere';
 import { sayShared } from '$lib/project/model/shared-through';
 import type { ReadMark } from '$lib/project/model/chat-read';
-import { fieldThere, type Beginning } from '$lib/sides/unsent';
+import { fieldThere, keptBeginning, type Beginning } from '$lib/sides/unsent';
 import {
   leftAt,
   readMemory,
@@ -35,6 +35,7 @@ import {
   type Beside,
   type Left,
   type Memory,
+  type StoredView,
 } from '$lib/sides/layout';
 import type { PagesLeft } from '$lib/api/pages';
 import type { Camera } from '$lib/ui/camera';
@@ -68,8 +69,8 @@ export interface Opener {
   away(id: string, project: Project): void;
   /** Says that it is being closed, so that what reads it from disk meanwhile waits for it. */
   closing(id: string, done: Promise<unknown>): void;
-  /** Saves what it keeps of how it was looked at. */
-  saveView(id: string, view: unknown): Promise<unknown>;
+  /** Saves what it keeps of how it was looked at; `written` names what of it that is not sent was written here (`OpenProject.written`). */
+  saveView(id: string, view: unknown, written: string[]): Promise<unknown>;
   /** Stops the history's keeping of its moments. */
   stop(id: string, project: Project): void;
 }
@@ -110,7 +111,7 @@ export const opener: Opener = {
       id,
       done.then(() => projects.load()),
     ),
-  saveView: (id, view) => projectSaveView(id, view),
+  saveView: (id, view, written) => projectSaveView(id, view, written),
   stop: (id, project) => historyOf(project, id).stop(),
 };
 
@@ -155,6 +156,8 @@ export class OpenProject {
   /** It was let go while it was still being opened. */
   gone = false;
   #timer: ReturnType<typeof setTimeout> | undefined;
+  /** What was written and not sent as it was last read or saved: see `written`. */
+  #unsent: Pick<StoredView, 'drafts' | 'commenting'> = {};
 
   constructor(id: string) {
     this.id = id;
@@ -190,6 +193,26 @@ export class OpenProject {
       p?.nodes ?? new Map(),
       this.folding.kept((id) => !!p?.node(id)),
     );
+  }
+
+  /**
+   * What is not sent and was written here since it was last read or saved: the fields that were written in,
+   * sent or given up, and `commenting` where a comment was begun or ended. Another window that has the
+   * project open may have written in others: of those it knows more than this one, and they are left as they are kept.
+   */
+  written(view: StoredView): string[] {
+    const mine = view.drafts ?? {};
+    const were = this.#unsent.drafts ?? {};
+    const fields = new Set([...Object.keys(mine), ...Object.keys(were)]);
+    const written = [...fields].filter((field) => mine[field] !== were[field]);
+    if (JSON.stringify(view.commenting) !== JSON.stringify(this.#unsent.commenting))
+      written.push('commenting');
+    return written;
+  }
+
+  /** The view was read from the disk, or saved there: see `written`. */
+  stored(view: Pick<StoredView, 'drafts' | 'commenting'>) {
+    this.#unsent = { drafts: view.drafts, commenting: view.commenting };
   }
 
   /** Something it keeps has changed: it is saved a moment after, once, however often it changes meanwhile. */
@@ -303,6 +326,10 @@ export class OpenProjects {
       open.chatRead = memory.chat;
       open.drafts.load(memory.drafts);
       open.commenting = memory.commenting;
+      open.stored({
+        drafts: memory.drafts,
+        commenting: memory.commenting ? keptBeginning(memory.commenting) : undefined,
+      });
       open.pages = memory.pages;
       open.info = opened.info;
       open.sharing = o.share(id, p, opened.info);
@@ -325,8 +352,10 @@ export class OpenProjects {
   async save(open: OpenProject) {
     open.cancel();
     if (!open.project) return;
+    const view = open.toStore();
     try {
-      await this.#opener.saveView(open.id, open.toStore());
+      await this.#opener.saveView(open.id, view, open.written(view));
+      open.stored(view);
     } catch (error) {
       console.error(error);
     }
