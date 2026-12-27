@@ -69,9 +69,15 @@ pub(super) fn of_type(id: &str) -> Design {
     Design::deserialize(&said_by(id)).unwrap()
 }
 
+/// The types whose designs a type has, and the choices it offers.
+pub(super) fn offered(id: &str) -> (&'static [String], Value) {
+    let laid = &all_laid()[id];
+    (&laid.designs, laid.choices.as_deref().map_or(Value::Null, |of| file_of(of)["choices"].take()))
+}
+
 /// The design of a type with some of its choices taken, each of which the type offers.
 pub(super) fn of_type_with(id: &str, chosen: &[(&str, &str)]) -> Design {
-    let choices = all_laid()[id].choices.as_deref().map_or(Value::Null, |of| file_of(of)["choices"].take());
+    let (_, choices) = offered(id);
     let mut design = said_by(id);
     let mut taken = 0;
     // In the order in which the type names its choices.

@@ -17,6 +17,8 @@ The shell uses all of it, and the export reads the order of the parts from the t
 - A type that comes with Glaukopis says only what is other than the type it is based on, one
   chain down to `plain`. What its design comes to is `design_of`, laid together here before the
   page engine sees it.
+- **A type that something is sent in by has the pages of the manuscript**, and the choices of that, which are of those
+  pages; all else is as the type it is based on has it.
 - A type of the writer's own holds its design whole, as the document had it that it was saved
   of. Nothing is laid under it but the plain design.
 - **What a type says of the document and is said otherwise there is put in its design**

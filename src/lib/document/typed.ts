@@ -36,9 +36,10 @@ function designed(id: string): string[] {
   return chain.filter((one) => TYPES[one].design && (id === 'plain' || one !== 'plain'));
 }
 
-/** What a file does not say is as the type it is based on has it, but for its design. */
+/** What a file does not say is as the type it is based on has it, but for its design; and what there is to choose of that is with it. */
 function filled<K extends keyof Template>(id: string, key: K): Template[K] | undefined {
-  const says = chainOf(id).find((one) => TYPES[one][key] !== undefined);
+  const chain = key === 'choices' ? designed(id) : chainOf(id);
+  const says = chain.find((one) => TYPES[one][key] !== undefined);
   return says === undefined ? undefined : (TYPES[says][key] as Template[K]);
 }
 

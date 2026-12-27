@@ -1,7 +1,7 @@
 {
   "american-anthropologist": {
     "besides": null,
-    "choices": "article",
+    "choices": "manuscript",
     "designs": [
       "manuscript"
     ],
@@ -9,7 +9,7 @@
   },
   "american-economic-review": {
     "besides": null,
-    "choices": "article",
+    "choices": "manuscript",
     "designs": [
       "manuscript"
     ],
@@ -17,7 +17,7 @@
   },
   "american-historical-review": {
     "besides": null,
-    "choices": "article",
+    "choices": "manuscript",
     "designs": [
       "manuscript"
     ],
@@ -25,7 +25,7 @@
   },
   "american-political-science-review": {
     "besides": null,
-    "choices": "article",
+    "choices": "manuscript",
     "designs": [
       "manuscript"
     ],
@@ -44,7 +44,7 @@
         "title": "NOTES"
       }
     },
-    "choices": "article",
+    "choices": "manuscript",
     "designs": [
       "manuscript"
     ],
@@ -52,7 +52,7 @@
   },
   "apa-7-professional": {
     "besides": null,
-    "choices": "article",
+    "choices": "manuscript",
     "designs": [
       "manuscript"
     ],
@@ -60,7 +60,7 @@
   },
   "apa-7-student": {
     "besides": null,
-    "choices": "paper",
+    "choices": "manuscript",
     "designs": [
       "manuscript"
     ],
@@ -68,7 +68,7 @@
   },
   "art-bulletin": {
     "besides": null,
-    "choices": "article",
+    "choices": "manuscript",
     "designs": [
       "manuscript"
     ],
@@ -92,7 +92,7 @@
   },
   "bloomsbury-academic": {
     "besides": null,
-    "choices": "book",
+    "choices": "manuscript",
     "designs": [
       "manuscript"
     ],
@@ -116,7 +116,7 @@
   },
   "brill-books": {
     "besides": null,
-    "choices": "book",
+    "choices": "manuscript",
     "designs": [
       "manuscript"
     ],
@@ -124,7 +124,7 @@
   },
   "cappelen-damm-kunst-og-kultur": {
     "besides": null,
-    "choices": "book",
+    "choices": "manuscript",
     "designs": [
       "manuscript"
     ],
@@ -132,7 +132,7 @@
   },
   "cappelen-damm-libelli": {
     "besides": null,
-    "choices": "book",
+    "choices": "manuscript",
     "designs": [
       "manuscript"
     ],
@@ -140,7 +140,7 @@
   },
   "chicago-turabian-paper": {
     "besides": null,
-    "choices": "paper",
+    "choices": "manuscript",
     "designs": [
       "manuscript"
     ],
@@ -148,7 +148,7 @@
   },
   "classical-philology": {
     "besides": null,
-    "choices": "article",
+    "choices": "manuscript",
     "designs": [
       "manuscript"
     ],
@@ -156,7 +156,7 @@
   },
   "classical-quarterly": {
     "besides": null,
-    "choices": "article",
+    "choices": "manuscript",
     "designs": [
       "manuscript"
     ],
@@ -164,7 +164,7 @@
   },
   "history-and-theory": {
     "besides": null,
-    "choices": "article",
+    "choices": "manuscript",
     "designs": [
       "manuscript"
     ],
@@ -172,7 +172,7 @@
   },
   "journal-of-biblical-literature": {
     "besides": null,
-    "choices": "article",
+    "choices": "manuscript",
     "designs": [
       "manuscript"
     ],
@@ -180,7 +180,7 @@
   },
   "journal-of-hellenic-studies": {
     "besides": null,
-    "choices": "article",
+    "choices": "manuscript",
     "designs": [
       "manuscript"
     ],
@@ -188,7 +188,7 @@
   },
   "language-accepted": {
     "besides": null,
-    "choices": "article",
+    "choices": "manuscript",
     "designs": [
       "manuscript"
     ],
@@ -196,7 +196,7 @@
   },
   "language-submission": {
     "besides": null,
-    "choices": "article",
+    "choices": "manuscript",
     "designs": [
       "manuscript"
     ],
@@ -236,7 +236,7 @@
   },
   "mhra-4": {
     "besides": null,
-    "choices": "paper",
+    "choices": "manuscript",
     "designs": [
       "manuscript"
     ],
@@ -250,7 +250,7 @@
         "side": "left"
       }
     },
-    "choices": "article",
+    "choices": "manuscript",
     "designs": [
       "manuscript"
     ],
@@ -258,7 +258,7 @@
   },
   "mla-9": {
     "besides": null,
-    "choices": "paper",
+    "choices": "manuscript",
     "designs": [
       "manuscript"
     ],
@@ -272,7 +272,7 @@
         "side": "left"
       }
     },
-    "choices": "article",
+    "choices": "manuscript",
     "designs": [
       "manuscript"
     ],
@@ -321,7 +321,7 @@
   },
   "past-and-present": {
     "besides": null,
-    "choices": "article",
+    "choices": "manuscript",
     "designs": [
       "manuscript"
     ],
@@ -359,7 +359,7 @@
         "side": "left"
       }
     },
-    "choices": "article",
+    "choices": "manuscript",
     "designs": [
       "manuscript"
     ],
@@ -391,7 +391,7 @@
   },
   "psychological-review": {
     "besides": null,
-    "choices": "article",
+    "choices": "manuscript",
     "designs": [
       "manuscript"
     ],
@@ -407,7 +407,7 @@
   },
   "routledge-books": {
     "besides": null,
-    "choices": "book",
+    "choices": "manuscript",
     "designs": [
       "manuscript"
     ],
@@ -415,7 +415,7 @@
   },
   "sage-books": {
     "besides": null,
-    "choices": "book",
+    "choices": "manuscript",
     "designs": [
       "manuscript"
     ],
@@ -423,7 +423,7 @@
   },
   "sbl-2-student": {
     "besides": null,
-    "choices": "paper",
+    "choices": "manuscript",
     "designs": [
       "manuscript"
     ],
@@ -431,7 +431,7 @@
   },
   "science": {
     "besides": null,
-    "choices": "article",
+    "choices": "manuscript",
     "designs": [
       "manuscript"
     ],
@@ -465,7 +465,7 @@
   },
   "taylor-francis-journals": {
     "besides": null,
-    "choices": "article",
+    "choices": "manuscript",
     "designs": [
       "manuscript"
     ],
@@ -489,7 +489,7 @@
   },
   "universitetsforlaget-books": {
     "besides": null,
-    "choices": "book",
+    "choices": "manuscript",
     "designs": [
       "manuscript"
     ],
@@ -497,7 +497,7 @@
   },
   "universitetsforlaget-open-access": {
     "besides": null,
-    "choices": "book",
+    "choices": "manuscript",
     "designs": [
       "manuscript"
     ],
@@ -505,7 +505,7 @@
   },
   "university-of-chicago-press-books": {
     "besides": null,
-    "choices": "book",
+    "choices": "manuscript",
     "designs": [
       "manuscript"
     ],
@@ -513,7 +513,7 @@
   },
   "yale-university-press": {
     "besides": null,
-    "choices": "book",
+    "choices": "manuscript",
     "designs": [
       "manuscript"
     ],

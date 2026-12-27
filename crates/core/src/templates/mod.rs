@@ -44,6 +44,13 @@ pub enum Group {
     Own,
 }
 
+impl Group {
+    /// A document of its types is sent in by it: to a journal, a publisher, or one who asks for the pages of a style guide.
+    fn is_sent(self) -> bool {
+        matches!(self, Group::Journal | Group::Publisher | Group::StyleGuide)
+    }
+}
+
 /// One item of the order of a document: a generated part, or every element
 /// of a kind.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -623,7 +630,14 @@ impl Templates {
         let based_on = value.get("basedOn").and_then(Value::as_str).map(str::to_owned).filter(|_| !self.is_own(path));
         if let Some(base) = based_on.filter(|b| *b != stem(path)) {
             let base = if depth < 8 { self.base(&base, depth + 1) } else { None };
-            let base = serde_json::to_value(base.unwrap_or_else(Template::plain))?;
+            let mut base = base.unwrap_or_else(Template::plain);
+            // It has the pages of the manuscript ([`Templates::designed`]), and what there is to choose is of the pages.
+            let group = value.get("group").and_then(|group| Group::deserialize(group).ok()).unwrap_or_default();
+            if group.is_sent() && !base.group.is_sent() {
+                base.choices =
+                    self.base(MANUSCRIPT, depth + 1).map(|manuscript| manuscript.choices).unwrap_or_default();
+            }
+            let base = serde_json::to_value(base)?;
             if let (Some(own), Some(from)) = (value.as_object_mut(), base.as_object()) {
                 for (key, v) in from {
                     if !OWN_FIELDS.contains(&key.as_str()) && !own.contains_key(key) {
@@ -894,12 +908,11 @@ impl Templates {
     /// document says is its own alone: it is a blank page, with nothing on it
     /// that the writer did not put there, and every other type is something.
     fn designed(&self, first: Template) -> Vec<Template> {
-        let sent = |t: &Template| matches!(t.group, Group::Journal | Group::Publisher | Group::StyleGuide);
-        let to_be_sent = sent(&first);
+        let to_be_sent = first.group.is_sent();
         let mut chain = self.chain(first).unwrap_or_default();
         let plain = chain.first().is_some_and(|t| t.id == PLAIN);
         if to_be_sent {
-            let own = chain.iter().position(|t| !sent(t)).unwrap_or(chain.len());
+            let own = chain.iter().position(|t| !t.group.is_sent()).unwrap_or(chain.len());
             chain.truncate(own);
             chain.extend(self.read(MANUSCRIPT).and_then(|manuscript| self.chain(manuscript)).unwrap_or_default());
         }
@@ -1112,10 +1125,8 @@ mod tests {
                 .collect();
             let besides = (!besides.is_empty()).then_some(Value::Object(besides));
             assert_eq!(besides.iter().fold(under, |d, said| laid_over(&d, said)), whole, "{}", t.id);
-            // The nearest that names choices has them for those that name none.
-            let named = |id: &String| file(id)["choices"].is_array();
-            let over = |id: &String| file(id)["basedOn"].as_str().map(str::to_owned);
-            let choices = std::iter::successors(Some(t.id.clone()), over).find(named);
+            // The nearest whose design it has that names choices has them.
+            let choices = designs.iter().rev().find(|id| file(id)["choices"].is_array()).cloned();
             let as_there = choices.as_ref().map_or(Value::Null, |id| file(id)["choices"].clone());
             let offered: Vec<Choice> = serde_json::from_value(as_there).unwrap_or_default();
             assert_eq!(offered, t.choices, "{}", t.id);

@@ -376,6 +376,8 @@ mod breaks_tests;
 #[cfg(test)]
 mod cell_images_tests;
 #[cfg(test)]
+mod choices_tests;
+#[cfg(test)]
 mod drawn_tests;
 #[cfg(test)]
 mod edge_tests;
