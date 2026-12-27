@@ -56,6 +56,8 @@
     --bar-h: 40px;
     flex: 1 1 0;
     min-width: 0;
+    /* A row that is wider than a very narrow side does not lie over the side beside it. */
+    overflow: hidden;
     min-height: 0;
     background: var(--paper);
   }
