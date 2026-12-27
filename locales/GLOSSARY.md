@@ -17,12 +17,11 @@ language would use, not a transliteration of the English.
   a *project* (the owner's word); the code, the names of the messages and
   the files on disk still say *project*. Never used of a file: what is
   brought in, and what is exported, is a *file*. In Bokmål *dokument*.
-- **map** — a mind map: the elements under one element, drawn around it.
-  Any element of a document can be opened as a map, and one goes back up to
-  the one above it. The text of a map, read in order, is what is typeset
-  from its element. Each has a language.
-  The home page can also show all the documents as a map around the owl,
-  their folders as labels: *the owl map*, *the map of the documents*.
+- **mind map** — a file of another program, as Freeplane and XMind: a document
+  can be imported from one, and exported as one. Nothing in Glaukopis itself
+  is called a *map*: the view is *the diagram*, and what is made is a
+  *document* or an *element* (the owner, 2026-12-27). The names of the
+  messages, and the code, still say *map*.
 - **element** — one node of a document's tree: a name, a text, a part,
   children. In the text view an element is a heading with its text under
   it; in the diagram it is a box. Any element can be typeset by itself.
@@ -37,10 +36,9 @@ language would use, not a transliteration of the English.
   and is left out of what is typeset is *not printed* (never *left out of
   the document*); so is a name that is no heading, a draft note and a
   highlight. In Bokmål *skrives ut*, *skrives ikke ut*.
-- **the centre** — the element in view, which the map is drawn around; its
-  name is the name of the map.
-- **the diagram** — the view where the map is drawn as boxes and lines.
-- **the text** — the view where the map is read and written as a running
+- **the centre** — the element in view, which the diagram is drawn around.
+- **the diagram** — the view where the elements are drawn as boxes and lines.
+- **the text** — the view where the document is read and written as a running
   text with headings; "text mode".
 - **passage** — a stretch of the text: a paragraph or a run of paragraphs
   that is spoken of as one, as in "the passage selected".
@@ -159,19 +157,19 @@ language would use, not a transliteration of the English.
   box receives what comes from outside. Not the box of a diagram, which is
   how an element is drawn. In Bokmål *boks*.
 - **stack** — snippets in order, with stacks in it: the shape of a branch
-  of a map and nothing else of one. It goes into a map as elements. A
+  of a document and nothing else of one. It goes into a document as elements. A
   snippet lies in one place, loose in its box or in one stack. In Bokmål
   *bunke*.
 
 ## Words and marks
 
 - **foreign words** — a kind of words: words in another language than the
-  map's, which carry their language, for spelling and for the document.
+  document's, which carry their language, for spelling and for the document.
 - **title of a work** — a kind of words: the title of a book or article
   named in the text, set as the document type says (usually italics).
 - **term** — a kind of words: a word where it is introduced or defined.
 - **mention** — a kind of words: a word spoken of *as a word*, set in the
-  quotation marks of the language of the map.
+  quotation marks of the language of the document.
 - **highlight** — a kind of words for the eye on the screen; it does not
   print.
 - **marks** — italics, bold, small capitals, underline, superscript,
