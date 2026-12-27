@@ -694,7 +694,7 @@ describe('what is taken of a page', () => {
     expect(read(target)).toMatchObject({ is: 'box', facts: ['Size 105.8 × 176.4 mm'] });
     step(target, 'page').click();
     await settled();
-    expect(read(target)).toMatchObject({ is: 'page', facts: ['Size 141.1 × 211.7 mm'] });
+    expect(read(target)).toMatchObject({ is: 'page', facts: ['Page size 141.1 × 211.7 mm'] });
     // Where nothing can be said of it, nothing says where that would hold.
     expect(target.querySelector('[data-holds]')).toBeNull();
     expect(read(target)!.path).toEqual(['Wrath', 'Page 1']);

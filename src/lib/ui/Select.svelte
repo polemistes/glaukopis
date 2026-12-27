@@ -94,7 +94,7 @@
       {/if}
     </select>
     <span class="face" aria-hidden="true">
-      <span class="name">{chosen?.label ?? value}</span>
+      <span class="face-text">{chosen?.label ?? value}</span>
       <ChevronDown size={14} />
     </span>
   </div>
@@ -145,7 +145,7 @@
     border-radius: var(--radius-s);
     pointer-events: none;
   }
-  .name {
+  .face-text {
     flex: 1;
     min-width: 0;
     overflow: hidden;
