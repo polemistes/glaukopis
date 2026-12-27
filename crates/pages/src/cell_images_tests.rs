@@ -1,13 +1,14 @@
 //! Images in the cells of a table: how wide they are, what goes along with
 //! them, what is said of them, and one that is taken out of its cell.
 
+use std::collections::BTreeSet;
 use std::path::Path;
 
 use serde_json::{Value, json};
 
 use super::grounds_tests::kept;
 use super::page_tests::{STYLE, design, figure, figure_with, gallery, in_box, nothing_is_lost};
-use crate::read::adjusting::Nearer;
+use crate::read::adjusting::{Adjusted, Nearer};
 use crate::read::design::Design;
 use crate::read::picture::Framed;
 use crate::read::reading::{Place, Step};
@@ -20,6 +21,7 @@ use crate::set::paging::Page;
 use crate::set::source::{self, Kind, Spot};
 use crate::tell::map::{self, Asked, LookTold, MapCell};
 use crate::tell::map_tests::{look_at_maps, maps_are_right};
+use crate::tell::on_pages::tell;
 use crate::tell::told::told;
 use glaukopis_document::fixtures::{captioned, count, loose, para, text};
 use glaukopis_document::{Block, Cell, Document, Inline, RefForm, Stand, Table};
@@ -286,7 +288,12 @@ fn images_in_cells_to_look_at() {
         {"id": "3", "element": "e1", "on": "picture", "from": from(0, 2), "said": {"border": "#8a1c1c", "borderWidth": 1, "inset": 4}},
         {"id": "4", "element": "e1", "on": "picture", "from": from(1, 0), "said": {"turn": 20}}
     ]);
-    let made = book(&doc, &d, adjusted, folder.path());
+    let made = book(&doc, &d, adjusted.clone(), folder.path());
+    // Each is told by the page that it acts on.
+    let mut pages = told(&made, &[]);
+    tell(&mut pages, &made, &serde_json::from_value::<Vec<Adjusted>>(adjusted).unwrap());
+    let acting: Vec<&str> = pages.pages.iter().flat_map(|page| &page.adjusted).map(String::as_str).collect();
+    assert_eq!(BTreeSet::from_iter(acting), ["0", "1", "2", "3", "4"].into());
     kept(&made, "images-in-cells");
     look_at_maps(&made, "images-in-cells");
     assert_eq!(made.pages.iter().flat_map(pictures).count(), 16);

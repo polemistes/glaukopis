@@ -201,7 +201,8 @@ fn acts_on(flow: &Flow, one: &Adjusted, of: Of, what: &Stands) -> bool {
         }
         (On::Picture, Stands::Picture { .. } | Stands::Whole { .. }) | (On::Table, Stands::Table { .. }) => {
             let place = match of {
-                Of::Picture { .. } => flow.shown(of).map(|item| &item.place),
+                // One beside others, or in a cell, has a place of its own within that of the thing in the row.
+                Of::Picture { .. } | Of::Cell { .. } => flow.shown(of).map(|item| &item.place),
                 _ => flow.read.items.get(of.item()).map(|item| &item.place),
             };
             place.is_some_and(|place| place.element.as_deref() == Some(&*one.element) && place.steps == from.steps)
