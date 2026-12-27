@@ -20,7 +20,6 @@
     groundImageWritten,
     type GroundImage,
   } from '$lib/project/model/changing/grounds';
-  import { PLAIN_COLOURS } from '$lib/util/colours';
   import IconButton from '$lib/ui/IconButton.svelte';
   import Segmented from '$lib/ui/Segmented.svelte';
   import { tooltip } from '$lib/ui/tooltip';
@@ -29,11 +28,13 @@
     colourMeant,
     colourRead,
     colourSaid,
+    colourTold,
     colourWritten,
+    PLAIN,
+    plainTold,
     inkNamed,
     shadingRead,
     shadingWritten,
-    type Colour,
     type Colours,
     type Inks,
     type Look,
@@ -110,35 +111,9 @@
   /** Another colour, which stays a special ink where this is one, and is printed as this is. */
   const chooseKept = (next: Look) => choose(colourWritten(colourKept(read, next)));
 
-  /** The plain ones, with white, which a ground may well be. */
-  const PLAIN = [['white', '#ffffff'], ...PLAIN_COLOURS] as const;
-  const plainTold = (name: string) =>
-    name === 'white' ? t('dials-white') : t(`ui-colour-${name}`);
-
-  const inksTold = (inks: Inks) =>
-    inks.map((ink, i) => `${'CMYK'[i]} ${numberTold(ink, 0)}`).join(' ');
   /** A colour in words. */
-  function toldOf(said: string | null): string {
-    if (said === null) return mixed ? '' : (none ?? '–');
-    const image = groundImageRead(said);
-    if (image) return image.name || t('dials-image-unnamed');
-    const round = shadingRead(said);
-    if (round) return t(round.of === 'linear' ? 'dials-shade-linear' : 'dials-shade-round');
-    const colour = colourRead(said);
-    if (!colour) return said;
-    const printed = colour.printed ? `, ${t(`dials-printed-${colour.printed}`)}` : '';
-    return `${colourTold(colour)}${printed}`;
-  }
-  function colourTold(colour: Colour): string {
-    if (colour.of === 'name') return nameTold(colour.name);
-    if (colour.of === 'special')
-      return colour.tint < 1 ? `${colour.name} ${shareOf(colour.tint)}` : colour.name;
-    if (colour.of === 'inks') return inksTold(colour.inks);
-    const plain = PLAIN.find(([, hex]) => hex === colour.hex);
-    const told = plain ? plainTold(plain[0]) : colour.hex;
-    return colour.shows < 1 ? `${told} ${shareOf(colour.shows)}` : told;
-  }
-  const shareOf = (share: number) => t('dials-percent', { percent: numberTold(share * 100, 0) });
+  const toldOf = (said: string | null): string =>
+    said === null ? (mixed ? '' : (none ?? '–')) : colourTold(said);
 
   // ---- a shading ----
 
