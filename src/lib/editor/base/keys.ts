@@ -35,6 +35,7 @@ import { ySyncPluginKey } from 'y-prosemirror';
 import type { BasedKind } from '$lib/project/model/families';
 import { catalogueKindOf } from './kinds';
 import { changedRanges } from './changes';
+import { inParagraph } from './in-paragraph';
 import { kindOfNode, linesOfNode, marksAnything, STRETCH_ATTRS, type LineAt } from './shape';
 
 /** The paragraph a place is in, with where it begins, its lines, and the line the place is in; nothing outside a paragraph. */
@@ -149,7 +150,7 @@ export const enterKey: Command = (state, dispatch) => {
  * Shift+Enter: a new line within the paragraph. At the start of a line,
  * the break stands before the line's mark, which stays with its line.
  */
-export const breakKey: Command = (state, dispatch) => {
+export const breakKey = inParagraph((state, dispatch) => {
   const br = state.schema.nodes.hard_break;
   if (!br) return false;
   const { $from, empty } = state.selection;
@@ -164,7 +165,7 @@ export const breakKey: Command = (state, dispatch) => {
     } else dispatch(state.tr.replaceSelectionWith(br.create()).scrollIntoView());
   }
   return true;
-};
+});
 
 /**
  * Enter, where the writer has it make a line break (the owner's word,

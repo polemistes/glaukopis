@@ -13,6 +13,7 @@ import { testHook } from '$lib/shell/testing';
 import { colourOf } from '$lib/util/colours';
 import type { MenuItem } from '$lib/ui/menu.svelte';
 import { GROUND, MARKER } from '$lib/project/model/schema';
+import { inParagraph } from './base/in-paragraph';
 
 /** The colours offered, those of marker pens, by their plain names. */
 export const GROUNDS: readonly (readonly [string, string])[] = [
@@ -37,7 +38,7 @@ const isOld = (mark: { type: { name: string }; attrs: Record<string, unknown> })
  * in its place, or nothing.
  */
 export function setGround(value: unknown): Command {
-  return (state, dispatch) => {
+  return inParagraph((state, dispatch) => {
     const type = state.schema.marks[GROUND];
     if (!type) return false;
     const none = value == null || value === '';
@@ -63,7 +64,7 @@ export function setGround(value: unknown): Command {
       dispatch(tr.scrollIntoView());
     }
     return true;
-  };
+  });
 }
 
 /**

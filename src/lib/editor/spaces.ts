@@ -14,6 +14,7 @@ import type { Node } from 'prosemirror-model';
 import { Plugin, PluginKey, type Command } from 'prosemirror-state';
 import { Decoration, DecorationSet } from 'prosemirror-view';
 import { changedRanges } from './base/changes';
+import { inParagraph } from './base/in-paragraph';
 
 /** The hard space, a space at which a line does not break. */
 export const HARD_SPACE = '\u00a0';
@@ -27,13 +28,12 @@ const CLASSES: Readonly<Record<string, string>> = {
 };
 
 /** Writes one of them where the cursor is, in the place of what is selected. */
-const insert =
-  (space: string): Command =>
-  (state, dispatch) => {
+const insert = (space: string): Command =>
+  inParagraph((state, dispatch) => {
     if (!state.selection.$from.parent.inlineContent) return false;
     if (dispatch) dispatch(state.tr.insertText(space).scrollIntoView());
     return true;
-  };
+  });
 
 export const insertHardSpace = insert(HARD_SPACE);
 export const insertTab = insert(TAB);

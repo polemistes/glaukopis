@@ -10,6 +10,7 @@ import type { Node } from 'prosemirror-model';
 import { NodeSelection, TextSelection, type Command, type EditorState } from 'prosemirror-state';
 import type { EditorView, NodeView } from 'prosemirror-view';
 import { goOnAfter } from './base/commands';
+import { inParagraph } from './base/in-paragraph';
 import { OPEN, editorUi, rectAt } from './base/ui.svelte';
 
 /**
@@ -41,7 +42,7 @@ export function labelBefore(doc: Node, pos: number): string | null {
 
 /** A reference mark with this label where the cursor is, in place of what is selected. */
 export function insertRefMark(label: string): Command {
-  return (state, dispatch) => {
+  return inParagraph((state, dispatch) => {
     const type = state.schema.nodes.refmark;
     const given = label.trim();
     if (!type || !given) return false;
@@ -53,7 +54,7 @@ export function insertRefMark(label: string): Command {
         state.tr.replaceSelectionWith(type.create({ label: given }), false).scrollIntoView(),
       );
     return true;
-  };
+  });
 }
 
 /** Whether a reference mark can stand where the cursor is. */

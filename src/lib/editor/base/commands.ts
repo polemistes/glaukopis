@@ -34,6 +34,7 @@ import {
   withNewCaption,
 } from './captions';
 import { FIELD, keepsMarks } from './field-marks';
+import { inParagraph } from './in-paragraph';
 import { catalogueKindOf, specOf } from './kinds';
 import { bodySchema } from '$lib/project/model/schema';
 import type { CiteItem, CiteMode } from '$lib/api/text';
@@ -55,10 +56,10 @@ export function insideNode(state: EditorState, type: NodeType): boolean {
 }
 
 export function toggle(name: keyof typeof bodySchema.marks): Command {
-  return (state, dispatch, view) => {
+  return inParagraph((state, dispatch, view) => {
     const type = state.schema.marks[name];
     return type ? toggleMark(type)(state, dispatch, view) : false;
-  };
+  });
 }
 
 /** A paragraph, with where it begins and its depth. */
@@ -131,7 +132,7 @@ const KEEPS_INDENT = ['item', 'numbered', 'todo', 'line'];
  * kind of the writer's own, which `own` says what it is based on.
  */
 export function setKind(id: string, own: readonly BasedKind[] = []): Command {
-  return (state, dispatch, view) => {
+  return inParagraph((state, dispatch, view) => {
     const kind = renamed(id);
     if (specOf(kind)?.family === 'words') return toggleKind(kind)(state, dispatch, view);
     const paragraphs = paragraphsIn(state);
@@ -162,7 +163,7 @@ export function setKind(id: string, own: readonly BasedKind[] = []): Command {
       dispatch(tr.scrollIntoView());
     }
     return true;
-  };
+  });
 }
 
 /** Whether a paragraph is a point to tick, or of a kind of the writer's own based on one. */
@@ -280,7 +281,7 @@ function markApplies(state: EditorState, type: MarkType): boolean {
  * With nothing selected, what is typed next is of the kind.
  */
 export function toggleKind(name: string, lang = ''): Command {
-  return (state, dispatch) => {
+  return inParagraph((state, dispatch) => {
     const type = state.schema.marks.kind;
     if (!type || !name || !markApplies(state, type)) return false;
     const current = kindMarkOf(state);
@@ -298,7 +299,7 @@ export function toggleKind(name: string, lang = ''): Command {
       dispatch(tr.scrollIntoView());
     }
     return true;
-  };
+  });
 }
 
 /**
@@ -328,7 +329,7 @@ export function languageOf(state: EditorState): string | null {
  * selected, what is typed next is in it.
  */
 export function setLanguage(tag: string | null): Command {
-  return (state, dispatch) => {
+  return inParagraph((state, dispatch) => {
     const type = state.schema.marks.lang;
     if (!type || !markApplies(state, type)) return false;
     const lang = tag?.trim() ?? '';
@@ -343,11 +344,11 @@ export function setLanguage(tag: string | null): Command {
       dispatch(tr.scrollIntoView());
     }
     return true;
-  };
+  });
 }
 
 export function insertCitation(items: CiteItem[], mode: CiteMode = 'normal'): Command {
-  return (state, dispatch) => {
+  return inParagraph((state, dispatch) => {
     const type = state.schema.nodes.citation;
     if (!type || !items.length) return false;
     const { $from } = state.selection;
@@ -358,7 +359,7 @@ export function insertCitation(items: CiteItem[], mode: CiteMode = 'normal'): Co
       dispatch(tr.scrollIntoView());
     }
     return true;
-  };
+  });
 }
 
 /** Changes the citation at a position, or removes it when no items are left. */
@@ -422,7 +423,7 @@ export function splitCitation(pos: number): Command {
  * note; the words of a note in it stand in brackets where that note was, as
  * where text is copied. The note is left selected, which opens it.
  */
-export const insertFootnote: Command = (state, dispatch) => {
+export const insertFootnote = inParagraph((state, dispatch) => {
   const type = state.schema.nodes.footnote;
   if (!type) return false;
   const { $from, $to, empty } = state.selection;
@@ -453,10 +454,10 @@ export const insertFootnote: Command = (state, dispatch) => {
     dispatch(tr);
   }
   return true;
-};
+});
 
 /** A formula in the line, where the cursor is. What is selected becomes what it holds. */
-export const insertMath: Command = (state, dispatch) => {
+export const insertMath = inParagraph((state, dispatch) => {
   const type = state.schema.nodes.math;
   if (!type) return false;
   const { $from, $to, empty } = state.selection;
@@ -471,7 +472,7 @@ export const insertMath: Command = (state, dispatch) => {
     dispatch(tr.scrollIntoView());
   }
   return true;
-};
+});
 
 /**
  * Where something that stands by itself goes: in place of the paragraph the
@@ -688,7 +689,7 @@ export function insertFigure(picture: FigureOf, at?: number): Command {
 
 /** Words that point to something that stands in the document, where the cursor is, with the marks that words written there would have. */
 export function insertCrossRef(target: string, form: RefForm = 'full'): Command {
-  return (state, dispatch) => {
+  return inParagraph((state, dispatch) => {
     const type = state.schema.nodes.crossref;
     if (!type || !target) return false;
     const { $from, $to } = state.selection;
@@ -697,12 +698,12 @@ export function insertCrossRef(target: string, form: RefForm = 'full'): Command 
     if (dispatch)
       dispatch(state.tr.replaceSelectionWith(type.create({ target, form })).scrollIntoView());
     return true;
-  };
+  });
 }
 
 /** A field where the cursor is, with the marks that words written there would have. */
 export function insertField(said: Pick<InlineField, 'says' | 'of'>): Command {
-  return (state, dispatch) => {
+  return inParagraph((state, dispatch) => {
     const type = state.schema.nodes[FIELD];
     if (!type) return false;
     const { $from, $to } = state.selection;
@@ -713,7 +714,7 @@ export function insertField(said: Pick<InlineField, 'says' | 'of'>): Command {
       dispatch(state.tr.replaceSelectionWith(field).scrollIntoView());
     }
     return true;
-  };
+  });
 }
 
 export function isAtStart(state: EditorState): boolean {

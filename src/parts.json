@@ -304,6 +304,7 @@
       "commands.ts",
       "dragged.ts",
       "field-marks.ts",
+      "in-paragraph.ts",
       "keys.ts",
       "kinds.ts",
       "language-menu.ts",
