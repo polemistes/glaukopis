@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import * as Y from 'yjs';
 import type { LoadedProject, ProjectInfo } from '$lib/api/projects';
+import { projectLoad } from '$lib/api/projects';
 import { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
 
@@ -14,6 +15,10 @@ function onDisk(id: string): LoadedProject {
     updates: [new Uint8Array(Y.encodeStateAsUpdate(p.doc))],
   };
 }
+
+/** What stands right under the top, by its names. */
+const titles = (p: Project) =>
+  (p.tree().children.get(PROJECT) ?? []).map((id) => p.node(id)?.title);
 
 vi.mock('$lib/api/projects', async (original) => ({
   ...(await original<typeof import('$lib/api/projects')>()),
@@ -41,5 +46,26 @@ describe('a project open in two windows', () => {
     // A project closed here takes nothing more.
     await here.close();
     expect(() => fromAnotherWindow('one', written[0])).not.toThrow();
+  });
+
+  it('has what the other window wrote while it was being read from the disk', async () => {
+    const written: Uint8Array[] = [];
+    vi.mocked(projectLoad).mockImplementationOnce(async (id) => {
+      const loaded = onDisk(id);
+      // The other window goes on writing: the first of it comes after the disk was read.
+      const there = new Project(null);
+      there.load(null, loaded.updates);
+      there.doc.on('update', (u: Uint8Array) => written.push(u));
+      there.addChild(PROJECT, { title: 'Written meanwhile' });
+      for (const u of written) fromAnotherWindow(id, u);
+      return loaded;
+    });
+    const { project } = await openProject('three');
+    expect(titles(project)).toEqual(['Written meanwhile']);
+    // It is the other window's, which saves it: here nothing is to be saved, nor to be undone.
+    expect(project.canUndo).toBe(false);
+    // Read again, what came meanwhile then is not applied to it.
+    const { project: again } = await openProject('three');
+    expect(titles(again)).toEqual([]);
   });
 });

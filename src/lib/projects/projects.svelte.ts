@@ -213,13 +213,17 @@ export function rememberOpened(id: string) {
 
 /** The projects open in this window, by id, that another window's changes are applied to. */
 const openHere = new Map<string, Set<Project>>();
+/** What came for a project while it was being read, for each reading of it: applied once it is read. */
+const beingRead = new Map<string, Set<Uint8Array[]>>();
 let listening: Promise<unknown> | null = null;
 
 /**
  * Applies what another window wrote into a project to every copy of it open
- * in this window; the closed are forgotten as they are met.
+ * in this window; the closed are forgotten as they are met. One that is being
+ * read from disk is given it when it is read.
  */
 export function fromAnotherWindow(id: string, update: Uint8Array) {
+  for (const heard of beingRead.get(id) ?? []) heard.push(update);
   const here = openHere.get(id);
   if (!here) return;
   for (const project of [...here]) {
@@ -236,13 +240,32 @@ function heldOpen(id: string, project: Project) {
     if (!set.size) openHere.delete(key);
   }
   openHere.set(id, (openHere.get(id) ?? new Set()).add(project));
-  listening ??= onProjectUpdate(fromAnotherWindow).catch((error) =>
-    console.warn('The changes of other windows are not heard', error),
-  );
 }
 
+/**
+ * Opens a project from disk. It listens before it reads: what another window
+ * writes meanwhile may not be in what is read, and what is written after it
+ * could not be applied without it.
+ */
 export async function openProject(id: string): Promise<OpenProject> {
   projects.lastOpened = id;
+  const heard: Uint8Array[] = [];
+  beingRead.set(id, (beingRead.get(id) ?? new Set()).add(heard));
+  try {
+    listening ??= onProjectUpdate(fromAnotherWindow).catch((error) =>
+      console.warn('The changes of other windows are not heard', error),
+    );
+    await listening;
+    return await readProject(id, heard);
+  } finally {
+    const reading = beingRead.get(id);
+    reading?.delete(heard);
+    if (!reading?.size) beingRead.delete(id);
+  }
+}
+
+/** Reads a project from disk and makes it, with what came of it from other windows meanwhile. */
+async function readProject(id: string, heard: Uint8Array[]): Promise<OpenProject> {
   const [loaded, kept] = await Promise.all([projectLoad(id), projectKept(id)]);
   // A project of a later form of the texts is not opened: its editors would
   // take out of it what this version does not know. Asked of
@@ -267,6 +290,7 @@ export async function openProject(id: string): Promise<OpenProject> {
   // Where things came from, where it stays here, read with the document.
   project.loadKept(kept);
   project.load(loaded.state, loaded.updates);
+  for (const update of heard) project.applyFromWindow(update);
   heldOpen(id, project);
   // A new project begins with its own element, named after it, and one
   // written before is brought into one tree. One that was joined
