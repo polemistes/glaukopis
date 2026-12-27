@@ -29,8 +29,17 @@ vi.mock('$lib/references/library.svelte', async (original) => ({
 }));
 
 const { files } = await import('../store.svelte');
-const { filesUi, fontIn, profileIn, rememberGoing, removeFile, unassignedIn, undoLast, usedIn } =
-  await import('./doing.svelte');
+const {
+  filesUi,
+  fontIn,
+  profileIn,
+  rememberGoing,
+  removeFile,
+  removeFiles,
+  unassignedIn,
+  undoLast,
+  usedIn,
+} = await import('./doing.svelte');
 const { projects } = await import('$lib/projects/projects.svelte');
 const { toasts } = await import('$lib/ui/toast.svelte');
 
@@ -145,5 +154,32 @@ describe('the profile of a press that documents carry', () => {
     api.ask.mockClear();
     expect(await removeFile(files.files[0])).toBe(false);
     expect(api.ask.mock.calls[0][0].message).toContain('the press 2 documents are exported for');
+  });
+});
+
+describe('several files that are removed at once', () => {
+  const file = (hash: string, name: string) =>
+    ({ hash, kind: 'other', name, folder: null, references: [] }) as never;
+
+  it('are said to be images, fonts and profiles of documents, as one is', async () => {
+    projects.list = [
+      { id: 'p1', name: 'The Sea', pictures: ['a', 'b'] },
+      { id: 'p2', name: 'The Night', pictures: ['b'], fonts: ['font'] },
+      { id: 'p3', name: 'The Day', profiles: ['press'] },
+    ] as never;
+    const said = async (...hashes: string[]) => {
+      api.ask.mockClear();
+      await removeFiles(hashes.map((hash) => file(hash, `${hash}.png`)));
+      return api.ask.mock.calls[0][0].message;
+    };
+    // Each document once, however many of its images go.
+    expect(await said('a', 'b')).toContain('images in 2 documents, which will show nothing');
+    expect(await said('a', 'loose')).toContain('images in a document, which will show nothing');
+    const both = await said('font', 'press');
+    expect(both).toContain('A document is set in a font among them');
+    expect(both).toContain('the profile of the press a document is exported for');
+    expect(both).not.toContain('images');
+    expect(await said('loose', 'other')).toBe('The files are deleted.');
+    expect(await said('a')).toContain('It is an image in a document');
   });
 });

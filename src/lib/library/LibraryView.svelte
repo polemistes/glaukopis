@@ -35,7 +35,7 @@
   import { dropTarget } from '$lib/ui/drag.svelte';
   import FileReader from '$lib/files/view/FileReader.svelte';
   import { files as filesState } from '$lib/files/store.svelte';
-  import { giveFiles } from '$lib/files/tools/doing.svelte';
+  import { giveFiles, useSaid } from '$lib/files/tools/doing.svelte';
   import type { ReferencesShown, SortKey } from '$lib/api/arrangement';
   import { library, search, sortEntries } from '$lib/references/library.svelte';
   import { noFilters } from '$lib/sides/lists';
@@ -159,12 +159,20 @@
     const message = one
       ? t('library-delete-one-message', { projects })
       : t('library-delete-many-message', { projects });
+    // What goes with them, where it is asked to: the files that no other reference has.
+    if (files) await filesState.load();
+    const ids = new Set(entries.map((e) => e.id));
+    const theirs = filesState.files.filter(
+      ({ references }) => references.length && references.every((r) => ids.has(r.id)),
+    );
     // The files stay among the files of the library, unless they are asked to go too.
     const answer = await ask({
       title: one
         ? t('library-delete-one-title', { name: one.title || one.key })
         : t('library-delete-many-title', { count: entries.length }),
-      message: files ? `${message}\n\n${t('library-delete-files', { files })}` : message,
+      message: files
+        ? `${message}\n\n${[t('library-delete-files', { files }), ...useSaid(theirs)].join(' ')}`
+        : message,
       confirm: files ? t('library-delete-keep-files') : t('common-delete'),
       alternative: files ? t('files-remove-with-files') : undefined,
       // Where there are files, what Enter chooses keeps them, and is not marked as what loses most.
@@ -172,9 +180,8 @@
     });
     if (answer === 'cancel') return;
     try {
-      const ids = entries.map((e) => e.id);
-      await libraryRemove(ids, answer === 'alternative');
-      library.forget(ids);
+      await libraryRemove([...ids], answer === 'alternative');
+      library.forget([...ids]);
       showing.selection = [];
       // The files that were theirs are unassigned now, or gone.
       if (files) void filesState.reload();

@@ -323,27 +323,56 @@ export function usedIn(hash: string): ProjectInfo[] {
 }
 
 /**
+ * What is said of files that are to be removed, wherever it is asked for: in
+ * how many projects any of them is a figure, which will show nothing in its
+ * place, how many are set in a font among them, and how many are exported
+ * for a press whose profile is. A sentence each, and none where no project
+ * uses them.
+ */
+export function useSaid(chosen: readonly FileView[]): string[] {
+  const hashes = new Set(chosen.map((f) => f.hash));
+  const using = (of: (p: ProjectInfo) => string[] | undefined) =>
+    projects.list.filter((p) => of(p)?.some((hash) => hashes.has(hash))).length;
+  const many = hashes.size > 1;
+  const said = (count: number, one: string, several: string) =>
+    count ? [t(many ? several : one, { count })] : [];
+  return [
+    ...said(
+      using((p) => p.pictures),
+      'files-remove-used',
+      'files-remove-many-used',
+    ),
+    ...said(
+      using((p) => p.fonts),
+      'files-remove-used-font',
+      'files-remove-many-used-font',
+    ),
+    ...said(
+      using((p) => p.profiles),
+      'files-remove-used-profile',
+      'files-remove-many-used-profile',
+    ),
+  ];
+}
+
+/**
  * Removes a file from the library, after asking, and saying which
- * references it belongs to, in how many projects it is a figure, which
- * will show nothing in its place, how many are set in the font it is, and how
- * many are exported for the press it is the profile of. Removal is never refused.
+ * references it belongs to and what uses it (`useSaid`). Removal is never
+ * refused.
  */
 export function removeFile(file: FileView): Promise<boolean> {
   const names = listed(file.references.map(referenceWords));
   const said = file.references.length
     ? t('files-remove-message-assigned', { count: file.references.length, names })
     : t('files-remove-message');
-  const used = figuresIn(file.hash).length;
-  const parts = [said];
-  if (used) parts.push(t('files-remove-used', { count: used }));
-  const set = fontIn(file.hash).length;
-  if (set) parts.push(t('files-remove-used-font', { count: set }));
-  const pressed = profileIn(file.hash).length;
-  if (pressed) parts.push(t('files-remove-used-profile', { count: pressed }));
-  return removeAsked([file], t('files-remove-title', { name: file.name }), parts.join(' '));
+  return removeAsked(
+    [file],
+    t('files-remove-title', { name: file.name }),
+    [said, ...useSaid([file])].join(' '),
+  );
 }
 
-/** Removes several files at once, after asking once. */
+/** Removes several files at once, after asking once, with what is said of one. */
 export function removeFiles(chosen: FileView[]): Promise<boolean> {
   if (chosen.length === 1) return removeFile(chosen[0]);
   if (!chosen.length) return Promise.resolve(false);
@@ -351,7 +380,11 @@ export function removeFiles(chosen: FileView[]): Promise<boolean> {
   const said = assigned
     ? t('files-remove-many-assigned', { count: assigned })
     : t('files-remove-many-message');
-  return removeAsked(chosen, t('files-remove-many-title', { count: chosen.length }), said);
+  return removeAsked(
+    chosen,
+    t('files-remove-many-title', { count: chosen.length }),
+    [said, ...useSaid(chosen)].join(' '),
+  );
 }
 
 /**

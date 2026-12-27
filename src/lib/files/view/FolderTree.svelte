@@ -49,6 +49,7 @@
     moveFiles,
     takeIn,
     unassignedIn,
+    useSaid,
   } from '../tools/doing.svelte';
   import { smallerManyItems } from '../tools/smaller-many.svelte';
   import { copyManyItems } from '../tools/copy-many.svelte';
@@ -229,9 +230,11 @@
       );
       const answer = await ask({
         title,
-        message: assigned
-          ? `${said} ${t('files-folder-delete-files-assigned', { count: assigned })}`
-          : said,
+        message: [
+          said,
+          ...(assigned ? [t('files-folder-delete-files-assigned', { count: assigned })] : []),
+          ...useSaid(inside),
+        ].join(' '),
         confirm: t('files-folder-files-delete'),
         alternative: t('files-folder-files-to-parent'),
         danger: true,

@@ -472,6 +472,20 @@ files-remove-used-profile = { $count ->
    *[other] It is the profile of the press { $count } documents are exported for, which cannot be done without it.
 }
 
+# The same three, said where several files are to be removed.
+files-remove-many-used = { $count ->
+    [one] Among them are images in a document, which will show nothing in their place.
+   *[other] Among them are images in { $count } documents, which will show nothing in their place.
+}
+files-remove-many-used-font = { $count ->
+    [one] A document is set in a font among them, and will look otherwise where the font is not installed.
+   *[other] { $count } documents are set in fonts among them, and will look otherwise where the fonts are not installed.
+}
+files-remove-many-used-profile = { $count ->
+    [one] Among them is the profile of the press a document is exported for, which cannot be done without it.
+   *[other] Among them are profiles of the presses { $count } documents are exported for, which cannot be done without them.
+}
+
 # A simple image editor (docs/plans/a-simple-image-editor.md): the copies made from a file, as links.
 files-copies = Copies made from it
 
