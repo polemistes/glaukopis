@@ -6,6 +6,7 @@ import { Project } from '$lib/project/model/project.svelte';
 import { paragraph } from '$lib/project/model/text';
 import type { Block } from '$lib/api/text';
 import { PROJECT } from '$lib/project/model/types';
+import { t } from '$lib/i18n';
 import { toasts } from '$lib/ui/toast.svelte';
 
 const api = vi.hoisted(() => ({
@@ -125,6 +126,19 @@ describe('a whole document dropped into another', () => {
     expect(branch(book)).toEqual(['Book', '-Chapter']);
   });
 
+  it('is brought back by undo, and stays where it went too, where it has been written in there since', async () => {
+    const { book, chapter } = two();
+    await documentInto('letters', { project: 'book' }, false);
+    const made = book.tree().children.get(PROJECT)![1];
+    book.transact(() => writeBody(book.fragment(made, 'body')!, [words('Written since.')]));
+    book.move([chapter], made, 0);
+    api.log = [];
+    await homeUndo.undo();
+    expect(api.log).toEqual(['restore letters']);
+    expect(branch(book).slice(0, 3)).toEqual(['Book', '-Letters', '--Chapter']);
+    expect(JSON.stringify(book.blocksOf(made))).toContain('Written since.');
+  });
+
   it('stays as it is where the answer is no', async () => {
     const { book } = two();
     api.confirm.mockResolvedValue(false);
@@ -198,5 +212,21 @@ describe('elements dragged by their rows into another document', () => {
     expect(book.sourcesOf(made)).toMatchObject([{ sort: 'element', project: 'letters' }]);
     await homeUndo.undo();
     expect(branch(book)).toEqual(['Book', '-Chapter']);
+  });
+
+  it('are kept as a copy that has been written in since, and undo says that it could not be done', async () => {
+    const { book, first } = two();
+    await elementsInto({ project: 'letters', ids: [first] }, { project: 'book' }, true);
+    const made = book.tree().children.get(PROJECT)![1];
+    book.transact(() => writeBody(book.fragment(made, 'body')!, [words('Written since.')]));
+    await homeUndo.undo();
+    expect(branch(book)).toEqual(['Book', '-Chapter', '-First', '--Its page']);
+    expect(toasts.list.at(-1)!.message).toBe(t('home-undo-failed'));
+    expect(homeUndo.undone).toEqual([]);
+    // One that is deleted already is nothing to take away.
+    await documentInto('letters', { project: 'book' }, true);
+    book.remove([book.tree().children.get(PROJECT)![2]]);
+    await homeUndo.undo();
+    expect(homeUndo.undone).toHaveLength(1);
   });
 });

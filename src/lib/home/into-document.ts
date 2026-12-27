@@ -13,12 +13,13 @@
  *
  * Each is one change of the list, undone as one (`projects/changes/undo.svelte.ts`): what
  * was made is taken away, and a document that went to the trash is brought
- * back.
+ * back. What was made and has been written in since is never taken away: it
+ * stays where it is, beside the document that is brought back.
  */
 
 import { t } from '$lib/i18n';
 import type { ElementsOf } from '$lib/projects/elements-of';
-import { readElsewhere, writeElsewhere } from '$lib/projects/elsewhere';
+import { readElsewhere, saidOf, writeElsewhere } from '$lib/projects/elsewhere';
 import { makePortable, portable, portableWhole, type Portable } from '$lib/projects/portable';
 import { inlineText } from '$lib/project/model/text';
 import { PROJECT } from '$lib/project/model/types';
@@ -37,24 +38,40 @@ export interface Into {
 
 const named = (id: string) => projects.list.find((p) => p.id === id);
 
-/** Makes the elements carried at the end of what stands under the place, and gives the topmost made. */
-async function makeIn(to: Into, carried: Portable): Promise<string[]> {
+/** What was made in a document: the topmost of the elements, and what they were as they were made. */
+interface Made {
+  ids: string[];
+  as: string;
+}
+
+/** Makes the elements carried at the end of what stands under the place. */
+async function makeIn(to: Into, carried: Portable): Promise<Made> {
   const made = await writeElsewhere(to.project, (p) => {
     const under = to.at ?? PROJECT;
     if (!p.node(under)) throw new Error(t('project-send-no-element'));
-    return makePortable(p, carried, { under, keepFolded: true }, to.project);
+    const ids = makePortable(p, carried, { under, keepFolded: true }, to.project);
+    return { ids, as: saidOf(portable(p, ids)) };
   });
   // The list shows the tree of a document that is not open as it was read.
   closedTrees.again(to.project);
-  if (!made.length) throw new Error(t('project-send-no-element'));
+  if (!made.ids.length) throw new Error(t('project-send-no-element'));
   return made;
 }
 
-/** Takes elements out of a document again, each with all under it. */
-async function takeOut(project: string, ids: string[]) {
-  if (!ids.length) return;
-  await writeElsewhere(project, (p) => void p.remove(ids));
+/**
+ * Takes what was made out of a document again, each with all under it. Not where it has been written in
+ * since, or something put under it: the document may be closed by now, and there would be no way back of
+ * that. Whether nothing of it is left.
+ */
+async function takeOut(project: string, { ids, as }: Made): Promise<boolean> {
+  const gone = await writeElsewhere(project, (p) => {
+    if (!ids.some((id) => p.node(id))) return true;
+    if (saidOf(portable(p, ids)) !== as) return false;
+    p.remove(ids);
+    return true;
+  });
   closedTrees.again(project);
+  return gone;
 }
 
 /** Says that it could not be done: a document that stays open is no failure, and is said as it is. */
@@ -92,7 +109,7 @@ export async function documentInto(sourceId: string, to: Into, copy: boolean): P
     if (!sure) return false;
   }
 
-  let made: string[] = [];
+  let made: Made;
   const put = async () => {
     // A copy remembers the document it was copied from; what is moved keeps what it remembered.
     const carried = await readElsewhere(sourceId, (p) => portableWhole(p, copy ? sourceId : null));
@@ -103,7 +120,6 @@ export async function documentInto(sourceId: string, to: Into, copy: boolean): P
     } catch (error) {
       // It is still a document: what was made of it is taken away again.
       await takeOut(to.project, made);
-      made = [];
       throw error;
     }
   };
@@ -117,8 +133,8 @@ export async function documentInto(sourceId: string, to: Into, copy: boolean): P
     message: copy ? t('home-copied-into', words) : t('home-moved-into', words),
     undo: async () => {
       if (!copy) await bringBack(sourceId);
-      await takeOut(to.project, made);
-      made = [];
+      const gone = await takeOut(to.project, made);
+      if (copy && !gone) throw new Error('');
     },
     redo: put,
   });
@@ -166,8 +182,7 @@ export async function elementsInto(of: ElementsOf, to: Into, copy: boolean): Pro
     homeUndo.remember({
       message: message('home-copied-into', 'home-copied-many-into'),
       undo: async () => {
-        await takeOut(to.project, made);
-        made = [];
+        if (!(await takeOut(to.project, made))) throw new Error('');
       },
       redo: async () => {
         made = await makeIn(to, carried);

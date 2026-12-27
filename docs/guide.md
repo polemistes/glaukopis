@@ -125,7 +125,8 @@ its elements, is moved into it: it becomes an element there, named as the
 document was, with its text and all that stood in it, and is no longer a
 document of its own. You are asked first, each time; the document then goes
 to the trash, from which it can be brought back, and **Ctrl+Z** in the list
-takes the move back. A document you share is not moved into another, since
+takes the move back. What you have written in it since where it went is not
+taken away: it stays there, beside the document that is brought back. A document you share is not moved into another, since
 others write in it, and you are told so. With **Ctrl** held a document is
 copied into the other, shared or not, and nothing is asked. An element
 dragged by its row onto the row of another document, or of one of its
