@@ -237,9 +237,10 @@
   }
   .grid {
     flex: 1;
-    min-width: 0;
+    /* In a narrow window the panel gives way, so that one can still choose. */
+    min-width: min(196px, 45%);
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(196px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(196px, 100%), 1fr));
     align-content: start;
     gap: 8px 12px;
     padding: 16px 20px 32px;
@@ -313,13 +314,11 @@
     font-weight: 500;
   }
   .panel {
-    flex: none;
+    flex: 0 1 300px;
     display: flex;
     flex-direction: column;
     gap: 14px;
-    width: 300px;
-    /* No wider than the side, or its cross would stand out of it. */
-    max-width: 100%;
+    min-width: 0;
     padding: 18px 20px;
     border-left: 1px solid var(--line);
     background: var(--paper);
