@@ -27,9 +27,6 @@ pub const FOLLOW: &[&str] = &[
     "firstName",
     "lastName",
     "organization",
-    "position",
-    "address",
-    "phone",
     "orcid",
     "contactEmail",
     // The languages, and the look chosen.

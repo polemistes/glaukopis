@@ -312,7 +312,6 @@ const more = (kept: Partial<AllSettings> = {}): MoreSettings => ({
  * The writer as an author of a document, from their details in the
  * settings: the name, the organisation, the email and the ORCID, as the
  * settings of a document take an author. Nothing where no name is given.
- * The position, the address and the phone have no place there yet.
  */
 export function authorOf(value: Settings): Person | null {
   const name = [value.firstName, value.lastName]

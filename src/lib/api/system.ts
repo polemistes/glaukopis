@@ -159,16 +159,11 @@ export interface Settings {
   displayName: string | null;
   /**
    * The user's details. The name, the organisation, the email and the ORCID
-   * make the author of a new project (`authorOf` in state/settings); the
-   * position, the address and the phone are kept for documents that will
-   * ask for them, and used by nothing yet.
+   * make the author of a new project (`authorOf` in state/settings).
    */
   firstName: string | null;
   lastName: string | null;
   organization: string | null;
-  position: string | null;
-  address: string | null;
-  phone: string | null;
   orcid: string | null;
   /** The font the text editor sets the user's text in; none for that of the interface's text. */
   editorFont: string | null;
@@ -236,9 +231,6 @@ export const defaultSettings: Settings = {
   firstName: null,
   lastName: null,
   organization: null,
-  position: null,
-  address: null,
-  phone: null,
   orcid: null,
   editorFont: null,
   person: null,

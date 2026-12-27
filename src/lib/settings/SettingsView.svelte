@@ -71,9 +71,6 @@
   let firstName = $state('');
   let lastName = $state('');
   let organization = $state('');
-  let position = $state('');
-  let address = $state('');
-  let phone = $state('');
   let contact = $state('');
   let orcid = $state('');
   let pandoc = $state('');
@@ -111,9 +108,6 @@
       lastName = v.lastName ?? '';
     }
     organization = v.organization ?? '';
-    position = v.position ?? '';
-    address = v.address ?? '';
-    phone = v.phone ?? '';
     contact = v.contactEmail ?? '';
     orcid = v.orcid ?? '';
     pandoc = v.pandocPath ?? '';
@@ -477,28 +471,6 @@
           onblur={() => keep('organization', organization)}
         />
         <TextField
-          bind:value={position}
-          label={t('settings-position')}
-          autocomplete="organization-title"
-          onblur={() => keep('position', position)}
-        />
-        <div class="wide">
-          <TextField
-            bind:value={address}
-            label={t('settings-address')}
-            autocomplete="street-address"
-            onblur={() => keep('address', address)}
-          />
-        </div>
-        <TextField
-          bind:value={phone}
-          type="tel"
-          label={t('settings-phone')}
-          autocomplete="tel"
-          spellcheck="false"
-          onblur={() => keep('phone', phone)}
-        />
-        <TextField
           bind:value={contact}
           type="email"
           label={t('settings-email')}
@@ -858,9 +830,6 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 16px;
-  }
-  .fields .wide {
-    grid-column: 1 / -1;
   }
   .program {
     display: flex;
