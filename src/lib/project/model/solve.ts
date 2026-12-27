@@ -157,10 +157,19 @@ export function solve(items: { id: string; when: When }[], axis: Axis): Solved {
 
   // Propagate until nothing tightens, or too long: a circle of contradictions
   // would tighten for ever.
-  const tighten = (node: Node, which: 'start' | 'end', lo: number, hi: number): boolean => {
+  const tighten = (
+    node: Node,
+    which: 'start' | 'end',
+    lo: number,
+    hi: number,
+    /** By what another says of it, which is what cannot be where a written time stands in its way. */
+    byAnother = false,
+  ): boolean => {
     const was = node[which];
     const next: Interval = [Math.max(was[0], lo), Math.min(was[1], hi)];
     if (next[0] === was[0] && next[1] === was[1]) return false;
+    const written = which === 'start' ? node.fixedStart : node.fixedEnd;
+    if (byAnother && written && next[0] > next[1]) return false;
     node[which] = next;
     if (!node.when.end) {
       // A point: one interval for both.
@@ -186,12 +195,12 @@ export function solve(items: { id: string; when: When }[], axis: Axis): Solved {
         const after = other(bound.after);
         if (after) {
           changed = tighten(node, which, after.end[0], Infinity) || changed;
-          changed = tighten(after, 'end', -Infinity, node[which][1]) || changed;
+          changed = tighten(after, 'end', -Infinity, node[which][1], true) || changed;
         }
         const before = other(bound.before);
         if (before) {
           changed = tighten(node, which, -Infinity, before.start[1]) || changed;
-          changed = tighten(before, 'start', node[which][0], Infinity) || changed;
+          changed = tighten(before, 'start', node[which][0], Infinity, true) || changed;
         }
         const during = other(bound.during);
         if (during) {

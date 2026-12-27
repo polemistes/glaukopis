@@ -307,6 +307,8 @@ describe('where elements stand in time', () => {
       'dates',
     );
     expect(s.placed.get('g')!.problem).toBe('contradiction');
+    // The written times it is told against stand where they were written, and are not what is wrong.
+    expect([s.placed.get('a')!.problem, s.placed.get('b')!.problem]).toEqual([null, null]);
     // What is written stands where it is written, whatever contradicts it.
     expect(s.placed.get('b')!.from).toBe(-399);
     expect(s.placed.get('a')!.from).toBe(-430);
