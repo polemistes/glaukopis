@@ -3,7 +3,7 @@ use std::path::Path;
 use serde_json::{Value, json};
 
 use super::as_before_tests;
-use crate::read::adjusting::{NumbersAt, NumbersHold, NumbersSaid};
+use crate::read::adjusting::{Here, NumbersAt, NumbersHold, NumbersSaid, Pin};
 use crate::read::design::{Design, PageNumbers};
 use crate::read::reading::{Read, Step, What};
 use crate::read::reading_tests::{
@@ -270,8 +270,11 @@ pub(super) fn may_be_left_out(flow: &Flow, pages: &[Page], element: usize) -> bo
         left_out.extend(text.map(|item| item.element));
     }
     for page in pages {
-        // What a box would have had that the writer has taken off the page of its element.
-        if page.on.is_some() && page.next.shown.iter().any(|of| !of.is) {
+        // What a box would have had that the writer has taken off the page of its element, or off that page alone.
+        let out =
+            |pin: &Pin| pin.here.as_ref().is_some_and(|(_, here)| *here == Here::Out) && page.has(pin.item, pin.at);
+        let is_off = page.next.shown.iter().any(|of| !of.is) || flow.read.pins.iter().any(out);
+        if page.on.is_some() && is_off {
             let here = (0..carried.len()).filter(|&m| carried[m].of == page.on);
             left_out.extend(here.filter_map(|m| Some(items[flow.rows.carried(m)?].element)));
         }

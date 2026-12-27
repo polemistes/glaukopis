@@ -90,9 +90,10 @@ pub(crate) fn maps_are_right(doc: &Document, book: &Book) {
                         let (about, own) = (of_table(table), of_table(thing));
                         let y =
                             if thing.turn == 0.0 { thing.y } else { about.1 + own.0 - about.0 - thing.height / 2.0 };
-                        // An image is no wider than its cell; what is written may have a word that is.
+                        // An image is no wider than its cell; what is written may have a word that is. Where a cell is
+                        // narrower than what it is set in by, an image has a point, and may stand past it.
                         let across = thing.x > cell.x - 0.1 && thing.x + thing.width < cell.x + cell.width + 0.1;
-                        let across = across || thing.kind == Kind::Text;
+                        let across = across || thing.kind == Kind::Text || (cell.width < 15.0 && thing.width <= 1.0);
                         across && y > cell.y - 0.1 && y + thing.height < cell.y + cell.height + 0.1
                     };
                     // An image that was taken out of its cell stands in a box of its own, with its caption.

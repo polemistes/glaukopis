@@ -9,6 +9,7 @@ use crate::page_tests::{STYLE, corners, design, figure, figure_with, gallery, in
 use crate::read::adjusting::Nearer;
 use crate::read::adjusting_tests::{adjusted, made as made_with};
 use crate::read::design::Design;
+use crate::read::reading::Step;
 use crate::read::reading_tests::{
     of, read_in, read_whole, read_with_pictures, section, shows, with_boxed, with_number,
 };
@@ -61,6 +62,17 @@ pub(super) fn nothing_stands_on_a_picture(flow: &Flow, pages: &[Page]) {
             // What stands sideways has nothing beside it.
             for put in things.iter().filter(|p| matches!(p.what, Stands::Picture { .. }) && !piece.filled.is_turned(p))
             {
+                // In a cell nothing goes round it, and what is written there stands over it or under it.
+                if let Some(cell) = cell_of(flow, put.of) {
+                    let (top, foot) = (put.y, put.y + picture_height(put));
+                    for line in things.iter().filter(|line| cell_of(flow, line.of) == Some(cell)) {
+                        let Stands::Line(chosen) = &line.what else { continue };
+                        let up = flow.text(line.of).unwrap().reach(chosen).0;
+                        let is_clear = line.y < top + 5.5 || line.y - up * 0.5 > foot - 0.1;
+                        assert!(is_clear, "{} {up} on {top} {foot} in {cell:?} of {}", line.y, page.number);
+                    }
+                    continue;
+                }
                 let stands = flow.standing(put.of.item()).unwrap();
                 let (around, away) = match stands.around {
                     Around::None => (Around::Square, 0.0),
@@ -72,6 +84,18 @@ pub(super) fn nothing_stands_on_a_picture(flow: &Flow, pages: &[Page]) {
             }
         }
     }
+}
+
+/// The cell that something stands in: its table, and its place there.
+fn cell_of(flow: &Flow, of: Of) -> Option<(usize, &[Step])> {
+    let Of::Cell { item, .. } = of else { return None };
+    let (_, cell) = flow.in_cell_of(of)?.place.steps.split_last()?;
+    Some((item, cell))
+}
+
+fn picture_height(put: &Put) -> f64 {
+    let Stands::Picture { height, .. } = put.what else { unreachable!() };
+    height
 }
 
 fn stands_clear(flow: &Flow, piece: &Piece, about: &[Outline], number: usize, but: Option<usize>) {
