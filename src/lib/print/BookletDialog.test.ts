@@ -246,6 +246,32 @@ describe('a document printed as a booklet', () => {
     await settle();
   });
 
+  it('has a weight that a paper can have, and shows the one that holds when its field is left', async () => {
+    const project = new Project(null);
+    project.begin('Iliad');
+    const { target, dialog } = open(project);
+    await settle();
+    target.querySelector<HTMLInputElement>('[data-booklet-moved]')!.click();
+    flushSync();
+    const field = target.querySelector<HTMLInputElement>('[data-booklet-grams]')!;
+    const write = async (value: string) => {
+      field.value = value;
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+      await settle();
+    };
+    await write('160');
+    const holds = { by: 'weight', grams: 160 };
+    expect(api.booklet.mock.calls.at(-1)![1].moved).toEqual(holds);
+    for (const value of ['99999', '-3', '']) {
+      await write(value);
+      expect(api.booklet.mock.calls.at(-1)![1].moved, value).toEqual(holds);
+      field.dispatchEvent(new Event('blur'));
+      expect(field.value).toBe('160');
+    }
+    unmount(dialog);
+    await settle();
+  });
+
   it('is not begun while a document is being printed', async () => {
     const project = new Project(null);
     project.begin('Iliad');

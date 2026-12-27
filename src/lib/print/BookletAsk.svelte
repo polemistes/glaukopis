@@ -56,10 +56,10 @@
   });
   const lines = $derived(told ? toldLines(told) : []);
 
-  /** A number of a field, where it is one that can be said. */
+  /** A number of a field, where a paper can be so heavy or so thick. */
   function numberOf(input: HTMLInputElement): number | null {
     const n = input.valueAsNumber;
-    return Number.isFinite(n) && n > 0 ? n : null;
+    return n >= Number(input.min) && n <= Number(input.max) ? n : null;
   }
 </script>
 
@@ -110,6 +110,7 @@
             const grams = numberOf(e.currentTarget);
             if (grams) onchange({ ...asked, grams });
           }}
+          onblur={(e) => (e.currentTarget.value = String(asked.grams))}
           data-booklet-grams
         />
         <span class="unit">{t('export-booklet-grams')}</span>
@@ -126,6 +127,7 @@
             const millimetres = numberOf(e.currentTarget);
             if (millimetres) onchange({ ...asked, millimetres });
           }}
+          onblur={(e) => (e.currentTarget.value = String(asked.millimetres))}
           data-booklet-millimetres
         />
         <span class="unit">mm</span>
