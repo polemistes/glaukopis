@@ -1,4 +1,7 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { Project } from '$lib/project/model/project.svelte';
+import { PROJECT } from '$lib/project/model/types';
+import { toasts } from '$lib/ui/toast.svelte';
 
 vi.mock('$lib/ui/closing', () => ({ beforeClose: () => () => {} }));
 vi.mock('$lib/projects/projects.svelte', () => ({
@@ -10,6 +13,7 @@ vi.mock('$lib/history/history.svelte', () => ({ historyOf: vi.fn() }));
 vi.mock('$lib/sharing/sharing.svelte', () => ({ ProjectSharing: vi.fn() }));
 
 const { OpenProjects } = await import('./open-projects.svelte');
+const { TRY_AGAIN } = await import('$lib/projects/elsewhere');
 
 function opener() {
   const calls: string[] = [];
@@ -54,6 +58,52 @@ function opener() {
 }
 
 const settle = () => new Promise((r) => setTimeout(r, 0));
+
+describe('a project that cannot be written', () => {
+  afterEach(() => vi.useRealTimers());
+
+  it('stays open where its last side shows something else, until it is on disk', async () => {
+    vi.useFakeTimers();
+    const said = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { o, calls } = opener();
+    let full = true;
+    const log: Uint8Array[] = [];
+    const p = new Project({
+      append: async (update) => {
+        if (full) throw new Error('disk full');
+        log.push(update);
+      },
+      saveState: async () => {},
+    });
+    p.begin('Iliad');
+    o.open.mockImplementationOnce(async (id: string) => ({
+      project: p as never,
+      info: { id, view: null } as never,
+    }));
+    const open = new OpenProjects(o);
+    const one = open.acquire('a');
+    await vi.advanceTimersByTimeAsync(0);
+    p.addChild(PROJECT, { title: 'Last words' });
+    void open.release('a');
+    await vi.advanceTimersByTimeAsync(100);
+    // It is open yet, as whoever writes in it from elsewhere finds it, and the writer is told.
+    expect(p.closed).toBe(false);
+    expect(calls).not.toContain('away a');
+    expect(toasts.list.map((t) => t.kind)).toEqual(['error']);
+    // Gone back to, it is the one that is open, and not one read from the disk.
+    expect(open.acquire('a')).toBe(one);
+    void open.release('a');
+    full = false;
+    await vi.advanceTimersByTimeAsync(2 * TRY_AGAIN);
+    expect(p.closed).toBe(true);
+    expect(calls).toContain('away a');
+    expect(open.get('a')).toBeUndefined();
+    const q = new Project(null);
+    q.load(null, log);
+    expect([...q.nodes.values()].map((n) => n.title)).toEqual(['Iliad', 'Last words']);
+    said.mockRestore();
+  });
+});
 
 describe('the projects the sides show', () => {
   it('are opened once, however many sides show them, and let go by the last', async () => {

@@ -10,7 +10,8 @@
   import { SvelteMap } from 'svelte/reactivity';
   import { depthsIn, makeImported, titleOf, type StyleChoice } from '$lib/project/model/import';
   import { PROJECT } from '$lib/project/model/types';
-  import { openProject, projects } from '$lib/projects/projects.svelte';
+  import { writeElsewhere } from '$lib/projects/elsewhere';
+  import { projects } from '$lib/projects/projects.svelte';
   import Button from '$lib/ui/Button.svelte';
   import Dialog from '$lib/ui/Dialog.svelte';
   import Spinner from '$lib/ui/Spinner.svelte';
@@ -151,14 +152,15 @@
       // A document of its own, which is what was read: its name that of the file's, its parts under it.
       const name = title.replace(/\s+/g, ' ').trim() || titleOf(read) || t('documents-untitled');
       const info = await projects.create(name);
-      const opened = await openProject(info.id);
-      const depths = type.depthsMade(depthsIn(text));
-      const made = makeImported(opened.project, PROJECT, text, title, styles, true, depths);
-      if (made) {
-        await keepReferences(opened.project, made.cited);
-        await type.give(opened.project);
-      }
-      await opened.project.close();
+      const made = await writeElsewhere(info.id, async (project) => {
+        const depths = type.depthsMade(depthsIn(text));
+        const made = makeImported(project, PROJECT, text, title, styles, true, depths);
+        if (made) {
+          await keepReferences(project, made.cited);
+          await type.give(project);
+        }
+        return made;
+      });
       if (!made) throw new Error(t('documents-failed'));
       done({ top: made.top, project: info, goThrough });
     } catch (error) {

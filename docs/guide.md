@@ -5348,7 +5348,8 @@ place of what it showed, and **Enter** in the field shows the first found.
 Where the path does not fit, the names in the middle make way for
 **…**, which lists them; the first name, the document and the element in
 view always show. Where the document could not be saved, its name in the
-path has a red sign, and the pointer on it says why. What is done with an
+path has a red sign, and the pointer on it says why. If you leave it then, you
+are told, and it stays open until it is saved. What is done with an
 element is in its right-click menu, in the diagram, in the text, and for the
 element in view on its name in the path:
 **Rename**, **Document properties…**, **Typeset from here**, **A file

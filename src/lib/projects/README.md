@@ -12,6 +12,9 @@
 
 - **A project that is open is never opened a second time from the disk.** `elsewhere.ts` gives the
   one that is open.
+- What is written into a project that may not be open here goes by `writeElsewhere`, which sees that it is on the
+  disk before it says that it is done.
+- One that is shown no longer is closed only when it is on the disk (`mayGo`).
 - A project of a later form of the texts is not opened (`project/model/form.ts`).
 - What goes from one project to another goes by `portable.ts`, with its pictures, kinds, parts and
   works. Something new that an element can have is taken into it, or is lost on the way.

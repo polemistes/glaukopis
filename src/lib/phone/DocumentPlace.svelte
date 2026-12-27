@@ -1,3 +1,10 @@
+<script module lang="ts">
+  import type { Project } from '$lib/project/model/project.svelte';
+
+  /** The document that is shown now: one that was left stays open until it is on disk, and may be shown again before. */
+  let shown: Project | null = null;
+</script>
+
 <script lang="ts">
   /**
    * A document of the Inbox opened on the phone
@@ -29,9 +36,8 @@
   import Thumb from '$lib/files/Thumb.svelte';
   import { deleteThings, renameProject } from '$lib/projects/changes/changes';
   import { t } from '$lib/i18n';
-  import { closedHere, closesHere, openHere } from '$lib/projects/elsewhere';
+  import { closedHere, closesHere, mayGo, openedHere, openHere } from '$lib/projects/elsewhere';
   import { holderOf } from '$lib/editor/project-holder';
-  import type { Project } from '$lib/project/model/project.svelte';
   import { PROJECT } from '$lib/project/model/types';
   import { openProject, projects } from '$lib/projects/projects.svelte';
   import Spinner from '$lib/ui/Spinner.svelte';
@@ -89,41 +95,49 @@
     closesHere((closing) => {
       if (closing === id) places.replace({ at: 'inbox', folder: folderOfIt() });
     });
-    // A copy being closed, as by the place left a moment ago, is on disk first.
-    projects
-      .closed(id)
-      .then(() => openProject(id))
-      .then(
-        ({ project: p }) => {
-          if (stopped) {
-            void p.close();
-            return;
-          }
-          opened = p;
-          project = p;
-          openHere(id, p);
-          unlisten = p.onChange(() => changed++);
-          p.undoManager.on('stack-item-added', undoable);
-          p.undoManager.on('stack-item-popped', undoable);
-        },
-        (error) => {
-          failed = String(error?.message ?? error);
-          notifyError(t('phone-document-not-opened'), error);
-        },
-      );
+    const show = (p: Project) => {
+      opened = shown = p;
+      project = p;
+      openHere(id, p);
+      unlisten = p.onChange(() => changed++);
+      p.undoManager.on('stack-item-added', undoable);
+      p.undoManager.on('stack-item-popped', undoable);
+      undoable();
+    };
+    const there = openedHere(id);
+    if (there) show(there);
+    else
+      // A copy being closed, as by the place left a moment ago, is on disk first.
+      projects
+        .closed(id)
+        .then(() => openProject(id))
+        .then(
+          ({ project: p }) => {
+            if (stopped) void p.close(true);
+            else show(p);
+          },
+          (error) => {
+            failed = String(error?.message ?? error);
+            notifyError(t('phone-document-not-opened'), error);
+          },
+        );
     return () => {
       stopped = true;
       closesHere(null);
       unlisten?.();
       if (opened) {
         const p = opened;
-        closedHere(id, p);
-        projects.closing(
-          id,
-          p
-            .close()
-            .catch((error) => console.warn('the document was not closed as it should', error)),
-        );
+        shown = null;
+        void mayGo(p, () => shown === p || p.closed).then((may) => {
+          if (!may) return;
+          closedHere(id, p);
+          projects.closing(
+            id,
+            p
+              .close()
+              .catch((error) => console.warn('the document was not closed as it should', error)),
+          );
+        });
       }
     };
   });

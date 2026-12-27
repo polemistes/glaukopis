@@ -19,6 +19,8 @@ export class SurfacesDisk {
   /** How many times a surface was read, and the names its whole was saved with. */
   loads = 0;
   saved: { id: string; name: string | null }[] = [];
+  /** Whether nothing more can be written on it. */
+  full = false;
   /** What the window listens with for the changes of others, once it does. */
   heard: ((id: string, update: Uint8Array) => void) | null = null;
   #made = 0;
@@ -28,6 +30,7 @@ export class SurfacesDisk {
     this.trash.clear();
     this.loads = 0;
     this.saved = [];
+    this.full = false;
     this.#made = 0;
   }
 
@@ -90,6 +93,7 @@ export function calls(disk: SurfacesDisk) {
     },
     surfaceAppend: async (id: string, update: Uint8Array) => {
       disk.info(id);
+      if (disk.full) throw new Error('disk full');
       disk.stored.get(id)!.updates.push(update);
     },
     surfaceSaveState: async (id: string, state: Uint8Array, name: string | null) => {

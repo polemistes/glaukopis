@@ -7,6 +7,8 @@
  * one that is open.
  */
 
+import { t } from '$lib/i18n';
+import { notifyError } from '$lib/ui/toast.svelte';
 import { openProject, projects } from './projects.svelte';
 import { router } from '$lib/state/router.svelte';
 import { makePortable, portable, type Place, type Portable } from './portable';
@@ -16,6 +18,10 @@ import { PROJECT } from '$lib/project/model/types';
 
 export interface Elsewhere {
   project: Project;
+  /**
+   * Lets it go, whatever became of what was written in it: who writes in it
+   * asks first whether that is on disk, and tells the writer where it is not.
+   */
   close(): Promise<void>;
   /** The project is open in the view: what is written in it is a step its undo takes back, and it stays open. */
   here?: boolean;
@@ -87,6 +93,30 @@ export function openedHere(id: string): Project | undefined {
   return open.get(id);
 }
 
+/** How long a project that could not be written waits before it is tried again, where nothing shows it. */
+export const TRY_AGAIN = 10_000;
+
+/**
+ * Waits until what was written in a project that was shown is on disk, so
+ * that it can be closed with nothing lost, and gives whether it may be: not
+ * where `shown` says that it is shown again. Where it cannot be written, the
+ * writer is told, once; it stays open meanwhile, and is tried again.
+ */
+export async function mayGo(project: Project, shown: () => boolean): Promise<boolean> {
+  let told = false;
+  while (project.unwritten && !shown()) {
+    try {
+      await project.written();
+    } catch (error) {
+      const name = project.name || t('project-untitled');
+      if (!told) notifyError(t('project-kept-open', { name }), error);
+      told = true;
+      await new Promise((resolve) => setTimeout(resolve, TRY_AGAIN));
+    }
+  }
+  return !shown();
+}
+
 /**
  * Trees opened by the project's code that are no project of the list:
  * Snippets. What is carried out of one says it came from no
@@ -135,7 +165,7 @@ export async function openElsewhere(id: string): Promise<Elsewhere> {
   const last = projects.lastOpened;
   const { project } = await openProject(id);
   projects.lastOpened = last;
-  return { project, close: () => project.close(), here: false };
+  return { project, close: () => project.close(true), here: false };
 }
 
 /**

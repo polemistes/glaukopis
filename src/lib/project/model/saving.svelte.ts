@@ -185,9 +185,17 @@ export class Saving<S = Summary> {
     return this.#writing;
   }
 
-  /** Whether changes are waiting to be written, or could not be: kept to be tried again. */
+  /** Whether changes are waiting to be written, are being written, or could not be: kept to be tried again. */
   get unwritten(): boolean {
-    return this.#pending.length > 0;
+    return this.#pending.length > 0 || this.status === 'saving';
+  }
+
+  /** Writes to the log all that is not written, with what comes meanwhile; throws where it cannot be written. */
+  async written(): Promise<void> {
+    while (this.unwritten) {
+      await this.flush();
+      if (this.unwritten && this.saveError) throw new Error(this.saveError);
+    }
   }
 
   /** Follows the changes as they are made, until the function returned is called. */

@@ -13,13 +13,14 @@
  * drop that writes on it, and each surface is open once however many hold
  * it. When the last lets it go it is closed a moment after, which writes
  * what was not yet written, as a project is let go; asked for again within
- * that moment, it is the one still open.
+ * that moment, it is the one still open. One that cannot be written stays
+ * open until it can.
  */
 
 import { onSurfaceUpdate, surfaceAppend, surfaceLoad, surfaceSaveState } from '$lib/api/surfaces';
 import { FORM, formOfStored, LaterForm } from '$lib/project/model/form';
 import { t } from '$lib/i18n';
-import { markUnlisted } from '$lib/projects/elsewhere';
+import { markUnlisted, mayGo } from '$lib/projects/elsewhere';
 import { Project } from '$lib/project/model/project.svelte';
 import { surfaces } from '$lib/projects/surfaces.svelte';
 
@@ -109,9 +110,12 @@ function opened(id: string): Promise<Open> {
 function letGoSoon(id: string, now: Open) {
   clearTimeout(now.idle);
   if (now.holders > 0) return;
-  now.idle = setTimeout(() => {
-    if (now.holders === 0 && open.get(id) === now) void letGo(id, now);
+  const idle = setTimeout(async () => {
+    // Not where it was asked for again while it was being written.
+    const asked = () => now.holders > 0 || now.idle !== idle || open.get(id) !== now;
+    if (await mayGo(now.project, asked)) void letGo(id, now);
   }, LET_GO_AFTER);
+  now.idle = idle;
 }
 
 /** Closes a surface: what was written in it is on disk when this is done. */
@@ -189,6 +193,8 @@ export async function closeSurface(id: string): Promise<void> {
   const reading = opening.get(id);
   if (reading) await reading.catch(() => {});
   const now = open.get(id);
+  // Where what was written in it cannot be put on disk, it is not closed, and this fails.
+  await now?.project.written();
   if (now) await letGo(id, now);
   else await closing.get(id);
 }

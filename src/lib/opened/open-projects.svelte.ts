@@ -6,7 +6,8 @@
  * read, its outline, where it was left, where its pages were, what is written
  * in a field and not yet sent), saved a moment after that changes and when it is let go. A side takes a project (`acquire`) and gives it
  * back (`release`); the last to give it back lets it go: what was written is
- * put on disk, it is out of touch with the others, and closed.
+ * put on disk, it is out of touch with the others, and closed. Where what was
+ * written cannot be put on disk, it stays open until it can.
  *
  * How a project is opened, shared and closed is the opener's, so that this
  * can be tested without the application.
@@ -22,7 +23,7 @@ import { ProjectSharing } from '$lib/sharing/sharing.svelte';
 import { beforeClose } from '$lib/ui/closing';
 import { openProject, projects, rememberOpened } from '$lib/projects/projects.svelte';
 import { describeError } from '$lib/ui/toast.svelte';
-import { closedHere, openHere } from '$lib/projects/elsewhere';
+import { closedHere, mayGo, openHere } from '$lib/projects/elsewhere';
 import { sayShared } from '$lib/project/model/shared-through';
 import type { ReadMark } from '$lib/project/model/chat-read';
 import { fieldThere, type Beginning } from '$lib/sides/unsent';
@@ -242,12 +243,18 @@ export class OpenProjects {
     return open;
   }
 
-  /** A side gives a project back: the last to do so lets it go. */
-  release(id: string): Promise<void> {
+  /**
+   * A side gives a project back: the last to do so lets it go. One that
+   * cannot be written to disk stays open until it is, as it was: a side that
+   * takes it again has it, and the window does not close without asking.
+   */
+  async release(id: string): Promise<void> {
     const open = this.#open.get(id);
-    if (!open) return Promise.resolve();
+    if (!open) return;
     open.refs--;
-    if (open.refs > 0) return Promise.resolve();
+    const p = open.project;
+    if (open.refs <= 0 && p?.unwritten && !(await mayGo(p, () => open.refs > 0))) return;
+    if (open.refs > 0 || this.#open.get(id) !== open) return;
     this.#open.delete(id);
     open.gone = true;
     if (!this.#open.size) {
@@ -271,9 +278,10 @@ export class OpenProjects {
       // Let go while it was read: what was opened is let go at once, before
       // it is shared or counted as open here, since nothing would close it after.
       if (open.gone) {
+        // Nobody wrote in it, so that it may go whatever becomes of it.
         o.closing(
           id,
-          p.close().catch((error) => console.error(error)),
+          p.close(true).catch((error) => console.error(error)),
         );
         return;
       }

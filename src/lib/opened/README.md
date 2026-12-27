@@ -3,7 +3,8 @@
 `open-projects.svelte.ts` holds each project that a side shows, opened once however many show it,
 with what is kept of how it was looked at: cameras, what is folded (`folding.svelte.ts`), where it
 was left, what is written and not sent. A side takes a project (`acquire`) and gives it back
-(`release`). The last to give it back lets it go: saved, out of touch, closed.
+(`release`). The last to give it back lets it go: saved, out of touch, closed. Where it cannot be
+written it stays open, for a side that takes it again, until it can (`mayGo`).
 
 `side-api.svelte.ts` is what can be asked of a side that is shown: go to an element, turn to another
 view, search. A view that wants something of a side asks here, by the side's key.

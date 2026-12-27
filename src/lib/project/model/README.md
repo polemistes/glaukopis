@@ -32,6 +32,9 @@ reads it.
   (`projectfile.rs`, `sync/mod.rs`), and tests hold them alike. What came with a form is named in `form.ts` (`SINCE_MARKS`, `SINCE_NODES`).
 - **A document that holds something of an earlier form that this schema has not** is not opened, and nothing is written in it
   (`holdsOldShape`): the editor would take it out for everyone.
+- **A project is not closed over what is not on the disk**: `close` fails then, and the project stays open
+  with all it holds. `close(true)` is for one that nothing of the writer's was written in, or where the
+  writer was told already.
 - The shared document keeps marks of words alone. A field, which has marks too, says them itself (`marks`).
 - Every change is made in `Project.transact` with an origin (`origins.ts`), which says how it is
   saved and undone. One action is one step of undo.

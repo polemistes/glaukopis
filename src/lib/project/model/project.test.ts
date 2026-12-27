@@ -848,6 +848,49 @@ describe('saving', () => {
     error.mockRestore();
   });
 
+  it('a project that could not be written stays open, with all that was written in it', async () => {
+    const disk = new Disk();
+    const p = new Project(disk);
+    p.begin('Draft');
+    await p.flush();
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    disk.fail = true;
+    p.addChild(PROJECT, { title: 'Last words' });
+    await expect(p.close()).rejects.toThrow('disk full');
+    expect(p.closed).toBe(false);
+    // The window is still kept from closing over it.
+    expect(await finishBeforeClose()).toEqual([new Error('disk full')]);
+    disk.fail = false;
+    await p.close();
+    expect(p.closed).toBe(true);
+    const q = new Project(null);
+    q.load(disk.state, disk.log);
+    expect(titles(q, q.tree().sequence)).toEqual(['Draft', 'Last words']);
+
+    // One that may go whatever comes is closed all the same.
+    const other = new Project(disk);
+    disk.fail = true;
+    other.begin('Given up');
+    await other.close(true);
+    expect(other.closed).toBe(true);
+    error.mockRestore();
+  });
+
+  it('what is written while a project is closed is on disk before it is gone', async () => {
+    const disk = new Disk();
+    const p = new Project(disk);
+    p.begin('Draft');
+    const saved = disk.saveState.bind(disk);
+    disk.saveState = async (state, summary) => {
+      await saved(state, summary);
+      p.addChild(PROJECT, { title: 'Last words' });
+    };
+    await p.close();
+    const q = new Project(null);
+    q.load(disk.state, disk.log);
+    expect(titles(q, q.tree().sequence)).toEqual(['Draft', 'Last words']);
+  });
+
   it('what another window wrote is drawn here, and neither saved again nor undone here', async () => {
     const there = new Project(null);
     there.begin('Shared');

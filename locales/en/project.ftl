@@ -32,6 +32,8 @@ project-shaped-failed = { $count ->
 project-fetching = Fetching the document
 project-fetching-on-the-way = It is on its way from the server.
 project-not-saved = Not saved
+# Said where a document that is shown no longer cannot be written to the disk.
+project-kept-open = The last changes in “{ $name }” could not be saved. It stays open until they are.
 project-redo = Redo
 project-view-this = View of this map
 project-diagram = Diagram

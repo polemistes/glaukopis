@@ -8,7 +8,7 @@ vi.mock('$lib/api/surfaces', async () => {
 });
 
 const { theDisk: disk } = await import('./fixtures');
-const { isUnlisted, openProjectId } = await import('$lib/projects/elsewhere');
+const { isUnlisted, openProjectId, TRY_AGAIN } = await import('$lib/projects/elsewhere');
 const { Project } = await import('$lib/project/model/project.svelte');
 const { PROJECT } = await import('$lib/project/model/types');
 const { surfaces } = await import('$lib/projects/surfaces.svelte');
@@ -149,6 +149,29 @@ describe('a surface open in the window', () => {
     // One that is not open is closed already.
     await closeSurface('s1');
     await closeSurface('never-there');
+  });
+
+  it('stays open while what was laid on it cannot be written, and is written once it can', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    disk.put('s1', 'Letters');
+    const held = await holdSurface('s1');
+    await held.project.flush();
+    disk.full = true;
+    held.project.addChild(PROJECT, { title: 'A letter' });
+    held.release();
+    await aMomentLater();
+    expect(held.project.closed).toBe(false);
+    expect(await surfaceProject('s1')).toBe(held.project);
+    // Nor is it closed for the trash.
+    await expect(closeSurface('s1')).rejects.toThrow('disk full');
+    expect(openedSurface('s1')).toBe(held.project);
+    disk.full = false;
+    await vi.advanceTimersByTimeAsync(TRY_AGAIN + LET_GO_AFTER);
+    expect(held.project.closed).toBe(true);
+    const again = await holdSurface('s1');
+    expect(again.project.tree().children.get(PROJECT)).toHaveLength(1);
+    again.release();
+    error.mockRestore();
   });
 
   it('is named in the list and in its top element, open or not', async () => {

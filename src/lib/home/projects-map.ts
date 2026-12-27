@@ -11,7 +11,8 @@ import * as Y from 'yjs';
 import { projectLoad, type Folder, type ProjectInfo } from '$lib/api/projects';
 import { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
-import { openProject, projects } from '$lib/projects/projects.svelte';
+import { writeElsewhere } from '$lib/projects/elsewhere';
+import { projects } from '$lib/projects/projects.svelte';
 import { byName } from '$lib/ui/tree-menu';
 import { folderOf, parentOf } from '$lib/ui/folders';
 
@@ -109,30 +110,22 @@ export async function makeProjectsMap(
   options: MapOptions,
 ): Promise<{ project: string; at: string }> {
   const made = await projects.create(options.name);
-  const { project } = await openProject(made.id);
-  const closing = (async () => {
-    try {
-      const write = async (items: Outline[], under: string) => {
-        for (const item of items) {
-          const element = project.addChild(under, {
-            title: item.name,
-            body: item.text.trim() || undefined,
-          });
-          if (!element) continue;
-          if (item.kind === 'folder') await write(item.children, element);
-          else if (options.everything && item.project) {
-            options.onprogress?.(item.name);
-            await copyEverything(project, element, item.project);
-          }
+  await writeElsewhere(made.id, async (project) => {
+    const write = async (items: Outline[], under: string) => {
+      for (const item of items) {
+        const element = project.addChild(under, {
+          title: item.name,
+          body: item.text.trim() || undefined,
+        });
+        if (!element) continue;
+        if (item.kind === 'folder') await write(item.children, element);
+        else if (options.everything && item.project) {
+          options.onprogress?.(item.name);
+          await copyEverything(project, element, item.project);
         }
-      };
-      await write(outline(options.folders, options.list), PROJECT);
-      project.undoManager.clear();
-      return PROJECT;
-    } finally {
-      await project.close();
-    }
-  })();
-  projects.closing(made.id, closing);
-  return { project: made.id, at: await closing };
+      }
+    };
+    await write(outline(options.folders, options.list), PROJECT);
+  });
+  return { project: made.id, at: PROJECT };
 }

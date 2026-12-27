@@ -635,6 +635,19 @@ export class Project {
     return this.#saving.flush();
   }
 
+  /** Whether something written in it is not on disk yet. */
+  get unwritten(): boolean {
+    return this.#saving.unwritten;
+  }
+
+  /**
+   * Writes to the log all that is not on disk yet, and fails where it cannot
+   * be written: what failed is kept, and is tried again.
+   */
+  written(): Promise<void> {
+    return this.#saving.written();
+  }
+
   /**
    * Before the window closes, first of all: the changes not yet written
    * are appended to the log, which is quick, before the whole state is
@@ -642,11 +655,7 @@ export class Project {
    * they could not be written, so that the window stays open and says so.
    */
   async #writeBeforeClose(): Promise<void> {
-    if (this.#closed) return;
-    await this.#saving.flush();
-    // What failed is kept to be tried again; what came from others meanwhile only waits.
-    const error = this.#saving.saveError;
-    if (this.#saving.unwritten && error) throw new Error(error);
+    if (!this.#closed) await this.written();
   }
 
   /** Follows the changes as they are made, until the function returned is called. */
@@ -1054,11 +1063,20 @@ export class Project {
     Y.applyUpdate(this.doc, update, WINDOW);
   }
 
-  async close(): Promise<void> {
+  /**
+   * Saves the project and lets its document go. Where something written in
+   * it cannot be put on disk this fails, and the project stays open with
+   * all it holds, to be closed later; with `anyway`, for one that may go
+   * whatever becomes of it, it is closed all the same.
+   */
+  async close(anyway = false): Promise<void> {
     if (this.#closed) return;
     await this.snapshot();
     // What the readable copy waits to write is written while the document is there.
     await this.#copy?.finish();
+    // And what was written in the project meanwhile.
+    if (!anyway) await this.written();
+    if (this.#closed) return;
     this.#closed = true;
     this.#releaseClose?.();
     this.#listeners.clear();
