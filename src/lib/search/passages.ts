@@ -355,6 +355,32 @@ export function placeIn(j: Joined, offset: number): { passage: number; offset: n
   return { passage: j.passages[low].index, offset: offset - j.starts[low] };
 }
 
+/**
+ * How far into a text each of its passages begins, all its lines read one
+ * after the other with a paragraph separator between them. A place counted
+ * so moves by the length of what is put in before it, whether paragraphs
+ * are joined or split by it. A note stands in a line, and is counted for
+ * nothing.
+ */
+export function startsOf(passages: Passage[]): number[] {
+  let far = 0;
+  return passages.map((p) => {
+    const start = far;
+    if (!p.within) far += p.text.length + 1;
+    return start;
+  });
+}
+
+/** Which passage a place so far into a text is in (`startsOf`), and where in it. */
+export function placeAt(passages: Passage[], far: number): { passage: number; offset: number } {
+  let at = { passage: 0, offset: 0 };
+  startsOf(passages).forEach((start, passage) => {
+    const { within, text } = passages[passage];
+    if (!within && start <= far) at = { passage, offset: Math.min(far - start, text.length) };
+  });
+  return at;
+}
+
 /** Which piece of a passage a place in it is in: the last that begins at or before it. */
 export function pieceAt(passage: Passage, offset: number): number {
   let low = 0;

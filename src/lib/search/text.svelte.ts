@@ -15,7 +15,7 @@ import type { Project } from '$lib/project/model/project.svelte';
 import { quietly, SHOW, type ShowIn } from '$lib/editor/base/ui.svelte';
 import { editorOf, Marking, rangeOf, readEditor, type Shown } from './marking';
 import { Matcher, NO_OPTIONS, type SearchOptions } from './matching';
-import { pieceAt, translate, type Labels } from './passages';
+import { pieceAt, placeAt, startsOf, translate, type Labels, type Passage } from './passages';
 import { offsetOf, positionOf, readLine } from './prosemirror';
 import { replaceAll, type Replacing } from './replacing';
 import {
@@ -494,8 +494,9 @@ export class TextSearch {
     }
     const [change] = this.#replacing([m]);
     if (!change) return;
+    const moveScope = this.#movingScope([change]);
     const done = replaceAll(this.project, [change]);
-    if (done) this.#moveScope([change]);
+    if (done) moveScope();
     // On from where it was, past what was put in its place.
     this.#origin = orderOf(this.#elements, {
       ...m,
@@ -514,29 +515,53 @@ export class TextSearch {
     if (!this.replacing) return 0;
     this.now(false);
     const changes = this.#replacing(this.matches);
+    const moveScope = this.#movingScope(changes);
     const done = replaceAll(this.project, changes);
-    if (done) this.#moveScope(changes);
+    if (done) moveScope();
     this.#replacedAt = this.project.revision;
     this.now(false);
     this.replaced = done;
     return done;
   }
 
-  /** What was put in the place of what was found moves the end of the selection the search is kept to. */
-  #moveScope(changes: Replacing[]) {
-    const scope = this.scope;
-    if (!scope) return;
-    const move = (place: Place): Place => {
-      let offset = place.offset;
-      for (const c of changes) {
-        if (c.element !== scope.element || c.part !== scope.part || c.passage !== place.passage)
-          continue;
-        if (c.end <= place.offset) offset += c.text.length - (c.end - c.start);
-      }
-      return { passage: place.passage, offset };
+  /** The passages of a name or a text, as the project has it now. */
+  #passages(of: { element: string; part: Part }): Passage[] {
+    const read = this.texts.of(of.element, null);
+    if (!read) return [];
+    return of.part === 'title' ? [read.title] : read.body;
+  }
+
+  /**
+   * Where a place of a name or a text, outside its notes, has come to when
+   * what was found is replaced: asked for before it is, and answered after.
+   * What joins paragraphs or splits them changes which passage it is in.
+   */
+  #moving(of: { element: string; part: Part }, changes: Replacing[]): (place: Place) => Place {
+    const before = this.#passages(of);
+    const starts = startsOf(before);
+    const far = (place: Place) => (starts[place.passage] ?? Infinity) + place.offset;
+    const moves = changes
+      .filter((c) => c.element === of.element && c.part === of.part && !before[c.passage]?.within)
+      .map((c) => ({
+        after: far({ passage: c.last ?? c.passage, offset: c.end }),
+        by: c.text.length - c.found.length,
+      }));
+    return (place) => {
+      const was = far(place);
+      const by = moves.reduce((sum, move) => sum + (move.after <= was ? move.by : 0), 0);
+      return placeAt(this.#passages(of), was + by);
     };
-    this.scope = { ...scope, from: move(scope.from), to: move(scope.to) };
-    this.selected = this.scope;
+  }
+
+  /** What is put in the place of what was found moves the text that was selected, to which the search is or can be kept. */
+  #movingScope(changes: Replacing[]): () => void {
+    const scope = this.scope ?? this.selected;
+    if (!scope) return () => {};
+    const moved = this.#moving(scope, changes);
+    return () => {
+      this.selected = { ...scope, from: moved(scope.from), to: moved(scope.to) };
+      if (this.scope) this.scope = this.selected;
+    };
   }
 
   // ---- closing ----
