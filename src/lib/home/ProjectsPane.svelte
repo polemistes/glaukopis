@@ -26,6 +26,7 @@
   import { PROJECT } from '$lib/project/model/types';
   import { projects } from '$lib/projects/projects.svelte';
   import { router } from '$lib/state/router.svelte';
+  import { keyOf } from '$lib/shell/keys.svelte';
   import type { MapMode } from '$lib/api/arrangement';
   import CollectionTree from '$lib/library/CollectionTree.svelte';
   import { library } from '$lib/references/library.svelte';
@@ -88,17 +89,32 @@
     });
   });
 
+  /**
+   * Undo and redo pressed in a list are not those of the document beside it, which is seen as the side with
+   * the focus still: the list of documents takes them itself, and in the others there is nothing to undo.
+   */
+  function onkeydown(event: KeyboardEvent) {
+    if (!(event.ctrlKey || event.metaKey) || event.altKey || !['z', 'y'].includes(keyOf(event)))
+      return;
+    const at = event.target as HTMLElement;
+    if (!at.closest('.body') || at.closest('input, textarea, [contenteditable="true"]')) return;
+    event.preventDefault();
+    event.stopPropagation();
+  }
+
   // A paste while a row of the list has the focus is a document in the folder that receives.
   let pane = $state<HTMLElement>();
   onMount(() => watchPastes(() => pane));
 </script>
 
+<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <aside
   class="projects-pane"
   data-projects-pane
   aria-label={t('home-lists')}
   style:width="{width}px"
   bind:this={pane}
+  {onkeydown}
 >
   <!-- The start of the row at the top of the window stands in the head of the list while it is shown. -->
   <header>

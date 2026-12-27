@@ -72,4 +72,17 @@ describe('undo in the pane at the left', () => {
     expect(passed).toHaveBeenCalledTimes(1);
     await vi.waitFor(() => expect(change.undo).toHaveBeenCalledTimes(1));
   });
+
+  it.each(['references', 'files'] as const)(
+    'undoes nothing in the document beside while the list of %s has the focus',
+    (which) => {
+      const press = shown(which, `[data-list="${which}"] *`);
+      press('z', 'KeyZ');
+      press('Z', 'KeyZ');
+      press('y', 'KeyY');
+      expect(passed).not.toHaveBeenCalled();
+      press('w', 'KeyW');
+      expect(passed).toHaveBeenCalledTimes(1);
+    },
+  );
 });
