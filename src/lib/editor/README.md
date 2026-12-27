@@ -13,6 +13,7 @@ caption, a note and the text of a snippet are all written in it.
 | `holder.ts` | What an editor asks of whatever holds its text. It knows nothing else of where the text is kept |
 | `project-holder.ts`, `things-moved.ts` | A project as what holds the texts of its elements; what was said on the pages of a thing that moves in them |
 | `clipboard.ts`, `copied-looks.ts` | What is copied and pasted, and how what is copied looks to other programs |
+| `copied-texts.ts` | The texts of a project read for a copy that no editor makes |
 | `point-numbers.ts` | What stands before the points of lists, as the design of the document has it for their kind (`project/model/points.ts`) |
 | `brackets.ts`, `numbers.ts`, `continues.ts`, `parallel.ts`, `ticking.ts`, `refmarks.ts`, `ground.ts`, `spaces.ts` | One thing each that a text can have |
 | `continued.ts` | The lines that begin where the one before ended, in a text drawn without an editor |

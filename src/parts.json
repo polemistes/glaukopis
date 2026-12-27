@@ -209,6 +209,7 @@
       "WritingTools.svelte",
       "clipboard.ts",
       "continued.ts",
+      "copied-texts.ts",
       "holder.ts",
       "numbers.ts",
       "own-kinds.svelte.ts",

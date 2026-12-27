@@ -16,6 +16,7 @@
 import { Fragment, Slice, type Node, type Schema } from 'prosemirror-model';
 import type { Step } from '$lib/api/pages';
 import { selectedAt } from '$lib/editor/base/places';
+import { inSchema } from '$lib/editor/copied-texts';
 import { isMade } from '$lib/project/model/spots';
 import type { Stretch } from './marked';
 
@@ -48,23 +49,6 @@ interface Cut {
 /** Words as a text of their own: a paragraph of them. */
 function paragraphOf(schema: Schema, content: Fragment): Node {
   return schema.topNodeType.create(null, schema.nodes.paragraph.create(null, content));
-}
-
-/** The inline content of a line as the schema of a text has it: what it does not know is left out, and the words stay. */
-function inSchema(schema: Schema, content: Fragment): Fragment {
-  const nodes: Node[] = [];
-  content.forEach((node) => {
-    if (!node.isText) {
-      if (node.textContent) nodes.push(schema.text(node.textContent));
-      return;
-    }
-    const marks = node.marks.flatMap((mark) => {
-      const type = schema.marks[mark.type.name];
-      return type ? [type.create(mark.attrs)] : [];
-    });
-    nodes.push(schema.text(node.text!, marks));
-  });
-  return Fragment.from(nodes);
 }
 
 /**
