@@ -184,6 +184,12 @@ try {
 
   await go('[data-crumb-last]');
   await app.keys(['Shift', 'F10']);
+  // What the web view tells of the key, and the driver leaves out: a right click at the lower left corner, which is round.
+  await app.exec(
+    `const { left, bottom } = document.activeElement.getBoundingClientRect();
+     const at = { clientX: left, clientY: bottom - 1, bubbles: true, cancelable: true };
+     document.elementFromPoint(left, bottom - 1).dispatchEvent(new MouseEvent('contextmenu', at));`,
+  );
   await app.waitFor('.menu', 3000);
   check('Shift+F10 has the menu of what has the focus', await on('.menu'));
   await app.press('Escape');
