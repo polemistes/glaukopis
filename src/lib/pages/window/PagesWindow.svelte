@@ -12,6 +12,7 @@
    */
   import { flushSync, onMount, tick, untrack } from 'svelte';
   import CircleAlert from '@lucide/svelte/icons/circle-alert';
+  import Ellipsis from '@lucide/svelte/icons/ellipsis';
   import PictureInPicture from '@lucide/svelte/icons/picture-in-picture';
   import { getCurrentWindow } from '@tauri-apps/api/window';
   import { inTauri } from '$lib/api/backend';
@@ -33,6 +34,7 @@
   import { followArrows } from '$lib/ui/arrows';
   import { keepFocus } from '$lib/ui/focus-kept';
   import MenuHost from '$lib/ui/MenuHost.svelte';
+  import { openMenu } from '$lib/ui/menu.svelte';
   import Spinner from '$lib/ui/Spinner.svelte';
   import { followRing } from '$lib/ui/ring';
   import Toaster from '$lib/ui/Toaster.svelte';
@@ -194,6 +196,12 @@
     void speak(now).then(() => look(now));
   });
 
+  // What the row has no room for: the words of its buttons, and then what goes into More, as in the bar of a side.
+  let wide = $state(0);
+  let tools = $state<ReturnType<typeof PagesTools>>();
+  const narrow = $derived(wide < 860);
+  const tuck = $derived({ steps: wide < 640, two: wide < 640, keep: wide < 520 });
+
   onMount(() =>
     shortcuts.bind({
       undo: () => project?.undo(),
@@ -210,6 +218,7 @@
 </script>
 
 <svelte:window
+  bind:innerWidth={wide}
   onkeydown={(event) => shortcuts.handle(event)}
   oncontextmenu={(event) => event.preventDefault()}
 />
@@ -217,8 +226,19 @@
 <div class="window" data-pages-window-of={of} data-side-key={HERE}>
   <div class="row" data-window-part>
     <span class="name" data-pages-window-name>{name}</span>
-    <PagesTools {view} />
+    <PagesTools bind:this={tools} {view} {narrow} {tuck} />
     <span class="end">
+      {#if tuck.steps}
+        <IconButton
+          label={t('editor-more')}
+          size="sm"
+          data-bar-more
+          onclick={(e) =>
+            openMenu(e.currentTarget as HTMLElement, tools?.tuckedItems() ?? [], { align: 'end' })}
+        >
+          <Ellipsis size={15} />
+        </IconButton>
+      {/if}
       <IconButton label={t('pages-window-back')} size="sm" data-pages-window-back onclick={putBack}>
         <PictureInPicture size={15} />
       </IconButton>

@@ -318,6 +318,8 @@
     flex-direction: column;
     gap: 14px;
     width: 300px;
+    /* No wider than the side, or its cross would stand out of it. */
+    max-width: 100%;
     padding: 18px 20px;
     border-left: 1px solid var(--line);
     background: var(--paper);
