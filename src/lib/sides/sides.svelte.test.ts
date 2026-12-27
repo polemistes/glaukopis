@@ -129,6 +129,20 @@ describe('the sides of the window', () => {
     expect(maps(s.sides).map((x) => x.project)).toEqual(['a']);
   });
 
+  it('are those that are left where the project of the address was among them and is gone', () => {
+    const map = (project: string) => ({ kind: 'map', project });
+    const gone = (id: string) => id !== 'a';
+    const s = new Sides(new FakeSources());
+    s.arrange({ sides: [map('a'), map('b')], focused: 0 } as never, route('a'), gone);
+    expect(maps(s.sides).map((x) => x.project)).toEqual(['b']);
+    // Alone, it leaves none, and the window stays at the start screen.
+    s.arrange({ sides: [map('a')], focused: 0 } as never, route('a'), gone);
+    expect(s.sides).toEqual([]);
+    // One that is gone and was not in view is said to be, as where a link leads to it.
+    s.arrange({ sides: [map('b')], focused: 0 } as never, route('a'), gone);
+    expect(maps(s.sides).map((x) => x.project)).toEqual(['a']);
+  });
+
   it('read the tabs of an older arrangement: what is gone as the references, the pictures as the images', () => {
     expect(paneParts({ tab: 'look' } as never).tab).toBe('references');
     expect(paneParts({ tab: 'pictures' } as never).tab).toBe('images');

@@ -943,10 +943,10 @@ export class Sides {
     exists: (project: string) => boolean = () => true,
   ) {
     this.exists = exists;
-    const keptSides = (Array.isArray(kept?.sides) ? kept.sides : [])
+    const were = (Array.isArray(kept?.sides) ? kept.sides : [])
       .map(readSide)
-      .filter((s): s is SideSpec => !!s && (s.project === null || exists(s.project)))
-      .slice(0, 2);
+      .filter((s): s is SideSpec => !!s);
+    const keptSides = were.filter((s) => s.project === null || exists(s.project)).slice(0, 2);
     const last = kept?.lastProject;
     this.lastProject = typeof last === 'string' && last && exists(last) ? last : null;
     const keptFocus = Number.isInteger(kept?.focused) ? (kept!.focused as number) : 0;
@@ -983,7 +983,12 @@ export class Sides {
       return;
     }
     if (route.view === 'project') {
-      if (isMap(keptActive) && keptActive.project === route.project) {
+      const wasThere = were.some((s) => isMap(s) && s.project === route.project);
+      if (wasThere && !exists(route.project)) {
+        // Deleted since it was in view: the others are as they were, or none is there.
+        if (keptSides.length) lay();
+        else this.clear();
+      } else if (isMap(keptActive) && keptActive.project === route.project) {
         if (route.at) keptActive.at = route.at;
         if (route.mode) keptActive.mode = route.mode;
         lay();
