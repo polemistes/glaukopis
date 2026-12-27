@@ -11,6 +11,7 @@ fields.
 | `fields.ts`, `field-view.svelte.ts` | What a field is called and what it says; how one stands in an editor, and its menu |
 | `math.svelte.ts`, `FormulaPanel.svelte`, `breaking.ts` | Formulas |
 | `FigurePanel.svelte`, `images.svelte.ts`, `row.ts` | Images, and several beside each other |
+| `thing-menu.ts` | The menu of a right click on an image or an equation |
 | `placing.ts`, `Placing.svelte`, `CaptionSwitch.svelte` | Where one stands, whether it has a caption, and the shorter one of that for a list |
 | `TargetPicker.svelte` | What the words are to point to |
 | `file-view.ts`, `HeldFile.svelte`, `held-files.ts` | A file in a text |

@@ -1,5 +1,6 @@
 /** How formulas and figures appear in the text, and how they are changed there. */
 
+import ImageUp from '@lucide/svelte/icons/image-up';
 import { open as openFile } from '@tauri-apps/plugin-dialog';
 import type { Node } from 'prosemirror-model';
 import { NodeSelection, TextSelection, type Command } from 'prosemirror-state';
@@ -28,9 +29,12 @@ import { belongs, Panel } from '$lib/ui/panel';
 import FigurePanel from './FigurePanel.svelte';
 import { givingWay, layRow } from './row';
 import FormulaPanel from './FormulaPanel.svelte';
+import { openThingMenu } from './thing-menu';
 import { showFormula } from './math.svelte';
 import { formsOf, numbering, pointerText, topOf, type Numbers } from './numbering.svelte';
 import { pictures, PICTURE_ENDINGS, showPicture } from '$lib/files/pictures.svelte';
+import { outwardItems } from '$lib/files/tools/outward';
+import { smallerItems } from '$lib/files/tools/smaller.svelte';
 import {
   canStandBeside,
   inRow,
@@ -166,6 +170,7 @@ export class FormulaView implements NodeView {
     }
     this.dom.contentEditable = 'false';
     this.dom.addEventListener(OPEN, this.#asked);
+    if (this.#display) this.dom.addEventListener('contextmenu', this.#menu);
     this.#read();
     this.#stop = $effect.root(() => {
       $effect(() => showFormula(this.#body, this.#tex, this.#display));
@@ -194,6 +199,8 @@ export class FormulaView implements NodeView {
   #asked = () => {
     if (!this.#panel && this.#view.editable) this.#open();
   };
+
+  #menu = (event: MouseEvent) => openThingMenu(event, this.#view, this.#getPos());
 
   deselectNode() {
     this.dom.classList.remove('selected');
@@ -342,6 +349,7 @@ export class FormulaView implements NodeView {
 
   destroy() {
     this.dom.removeEventListener(OPEN, this.#asked);
+    this.dom.removeEventListener('contextmenu', this.#menu);
     this.#close();
     this.#stop();
   }
@@ -452,7 +460,22 @@ export class FigureView implements NodeView {
       });
     });
     this.#picture.addEventListener('click', this.#press);
+    this.#picture.addEventListener('contextmenu', this.#menu);
   }
+
+  /** What is done with the image in the text, and with its file outside Glaukopis. */
+  #menu = (event: MouseEvent) =>
+    openThingMenu(event, this.#view, this.#getPos(), () => {
+      const { file, extension } = this.#file;
+      const files = file ? [{ hash: file, extension }] : [];
+      return [
+        { label: t('figures-another-picture'), icon: ImageUp, action: () => void this.#replace() },
+        { kind: 'separator' },
+        // The image itself is copied above, as it stands in the text.
+        ...outwardItems(files, null),
+        ...smallerItems(files),
+      ];
+    });
 
   #read() {
     const a = this.#node.attrs;
@@ -714,6 +737,7 @@ export class FigureView implements NodeView {
 
   destroy() {
     this.#picture.removeEventListener('click', this.#press);
+    this.#picture.removeEventListener('contextmenu', this.#menu);
     this.dom.removeEventListener(OPEN, this.#asked);
     this.#close();
     this.#stop();

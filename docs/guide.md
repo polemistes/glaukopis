@@ -731,6 +731,11 @@ Pressing the image opens the rest that can be said of it:
   document alone; every other place it stands goes on showing the one it
   names. See *Editing an image*.
 
+A right click on an image has what can be done with it: **Caption**, **Cut**, **Copy** and
+**Delete**, its caption going along, **Show on the page**, **Another image…**, and what
+can be done with its file outside Glaukopis. A right click on an equation has the first
+of these, and one in a table has what can be done with the cell and the table.
+
 PNG, JPEG and SVG are kept as they are. GIF, WebP, TIFF and BMP are made
 into PNG when they are put in, since not every kind of file can hold
 them. One image may hold 50 MB.

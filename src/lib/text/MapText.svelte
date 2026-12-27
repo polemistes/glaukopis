@@ -1323,6 +1323,30 @@
     event.stopPropagation();
   }
 
+  /**
+   * An image, an equation and a table have menus of their own, which are the editor's. In a text that was only drawn the
+   * press makes the editor, and the menu is asked for there as soon as it is.
+   */
+  function menuWhenShown(id: string, thing: string, { clientX, clientY }: MouseEvent) {
+    const until = performance.now() + 1500;
+    const attempt = () => {
+      const view = editors.get(id)?.body?.getView();
+      let shown: globalThis.Node | null = null;
+      view?.state.doc.descendants((node, pos) => {
+        if (node.attrs.id === thing) shown ??= view.nodeDOM(pos);
+        return !shown && !node.isTextblock;
+      });
+      const dom = shown as HTMLElement | null;
+      if (dom) {
+        const under = document.elementFromPoint(clientX, clientY);
+        const on = under && dom.contains(under) ? under : dom.querySelector('.picture, td, th');
+        const said = { clientX, clientY, button: 2, bubbles: true, cancelable: true };
+        (on ?? dom).dispatchEvent(new MouseEvent('contextmenu', said));
+      } else if (performance.now() < until) setTimeout(attempt, 40);
+    };
+    setTimeout(attempt, 0);
+  }
+
   function oncontextmenu(event: MouseEvent) {
     // A misspelt word in text that is not being written has its own menu. What
     // is chosen in its place is put in by the editor, which is opened there.
@@ -1338,6 +1362,13 @@
     current = id;
     // A paragraph of the text itself: not a cell of a table or a note.
     const target = event.target as HTMLElement;
+    const thing = target.closest<HTMLElement>('.body.static :is(.figure, .equation, .tabular)');
+    if (thing?.dataset.id && active.includes(id)) {
+      event.preventDefault();
+      event.stopPropagation();
+      menuWhenShown(id, thing.dataset.id, event);
+      return;
+    }
     const inParagraph = !!target.closest('.body p') && !target.closest('table, .footnote');
     // The cursor goes where the text was pressed, unless it was pressed within
     // what is selected, so that the menu speaks of that line and that
@@ -1695,6 +1726,7 @@
               {onmenu}
               onpick={pick}
               {onkeep}
+              {onpage}
               {onenter}
               {still}
               onready={(id, e) => {

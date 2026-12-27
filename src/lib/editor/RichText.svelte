@@ -84,6 +84,8 @@
   import { pressedNow, type Pressed } from './pressed';
   import { insertCrossRef, insertFigure } from './base/commands';
   import { letGoAt } from './base/dragged';
+  import { spotAt } from './base/places';
+  import type { Spot } from '$lib/api/pages';
   import { refForm } from '$lib/project/model/text';
   import { pressedFound } from '$lib/sides/found.svelte';
   import { searchMarks } from '$lib/search/decorations';
@@ -119,6 +121,8 @@
     onaction?: (action: KeyAction, view: EditorView) => boolean;
     /** Called when a work has been cited, with its id: the project keeps a copy of the reference. */
     oncite?: (id: string) => void;
+    /** Shows a place in the text on the pages, where its document can be seen so. */
+    onpage?: (spot: Omit<Spot, 'element'>) => void;
     onfocus?: (view: EditorView) => void;
     onblur?: (view: EditorView) => void;
     /** Called once `autofocus` has put the cursor in the editor. */
@@ -144,6 +148,7 @@
     autofocus = null,
     editable = true,
     onaction,
+    onpage,
     oncite,
     onfocus,
     onblur,
@@ -578,6 +583,10 @@
         untrack(() => (owner && holder.has(owner) ? (holder.kindBegins?.(owner, of) ?? []) : [])),
       takePicture: (path: string) => holder.pictureFromFile(path),
       point: kind === 'body' ? point : undefined,
+      get showOnPage() {
+        const show = untrack(() => onpage);
+        return show && ((v: EditorView, pos: number) => show(spotAt(v.state.doc, pos, kind)));
+      },
       isElsewhere: (id: string) => untrack(() => !!owner && !!holder.isElsewhere?.(owner, id)),
       element: untrack(() => element),
       at: untrack(() => at),

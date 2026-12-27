@@ -323,6 +323,8 @@ export interface EditorHooks {
    * not given.
    */
   passageKinds?: () => { id: string; name?: string; basedOn: string }[];
+  /** Shows on the pages what stands at a place in the text, where the document can be seen so. */
+  showOnPage?: (view: EditorView, pos: number) => void;
   /** Asks how the lines are numbered from the paragraph the cursor is in, in *Line numbering from here*. */
   askNumbering?: (view: EditorView) => void;
   /** Asks what is said of the line the cursor is in, in *Numbering of this line*. */

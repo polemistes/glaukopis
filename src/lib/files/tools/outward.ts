@@ -156,9 +156,10 @@ function shownUrl(hash: string, extension: string): Promise<string> {
 /**
  * The items for these files: Open in another program, Open with… and Show
  * in the file manager for one, Copy for as many as can be copied here. `copyLabel`
- * names what is copied where Copy alone would not say it.
+ * names what is copied where Copy alone would not say it; with null the menu
+ * has a Copy of its own.
  */
-export function outwardItems(files: readonly Outward[], copyLabel?: string): MenuItem[] {
+export function outwardItems(files: readonly Outward[], copyLabel?: string | null): MenuItem[] {
   const one = files.length === 1 ? files[0] : null;
   return [
     ...(one
@@ -175,7 +176,7 @@ export function outwardItems(files: readonly Outward[], copyLabel?: string): Men
           } as MenuItem,
         ]
       : []),
-    ...(canCopy(files)
+    ...(copyLabel !== null && canCopy(files)
       ? [
           {
             label:

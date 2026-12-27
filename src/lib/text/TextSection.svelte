@@ -33,6 +33,7 @@
   import MessageSquare from '@lucide/svelte/icons/message-square';
   import type { EditorView } from 'prosemirror-view';
   import type { KeyAction } from '$lib/editor/base/ui.svelte';
+  import type { Spot } from '$lib/api/pages';
   import type { TextDepth } from '$lib/api/system';
   import type { Says } from '$lib/document/window/what-they-are.svelte';
   import { commentsUi } from '$lib/comments/ui.svelte';
@@ -114,6 +115,8 @@
     onmenu: (id: string, event: MouseEvent, anchor: HTMLElement) => void;
     onpick: (id: string) => void;
     onkeep: (ref: string) => void;
+    /** Shows a place in its text on the pages. */
+    onpage?: (spot: Spot) => void;
     /** Enters the element a clone stands for. */
     onenter: (id: string) => void;
     /** Makes a change of the text after which what is written in stands where it stood in the view. */
@@ -152,6 +155,7 @@
     onmenu,
     onpick,
     onkeep,
+    onpage,
     onenter,
     still = (change) => change(),
     onready,
@@ -507,6 +511,7 @@
             inView={at}
             autofocus={focus?.part === 'body' ? focus.at : null}
             onaction={(a, v) => onaction(node.id, 'body', a, v)}
+            onpage={onpage && ((spot) => onpage({ element: node.id, ...spot }))}
             onfocus={() => {
               intoText();
               onfocused(node.id, 'body');

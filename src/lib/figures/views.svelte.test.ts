@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { shortCaptionAt } from '$lib/editor/base/captions';
 import { bodyPlugins } from '$lib/editor/plugins';
 import { bodySchema } from '$lib/project/model/schema';
+import { menuState } from '$lib/ui/menu.svelte';
 
 // The panels are mounted and written in, so with the browser's Svelte: see `FormulaPanel.svelte.test.ts`.
 vi.mock(
@@ -112,5 +113,53 @@ describe('what is written in the panel of an image', () => {
     expect(v.state.doc.child(1).attrs.alt).toBe('Two women');
     write(shows, ' ');
     expect(v.state.doc.child(1).attrs.alt).toBe('');
+  });
+});
+
+describe('a right click on an image or an equation', () => {
+  const written: string[] = [];
+  vi.stubGlobal('ClipboardItem', undefined);
+  vi.stubGlobal('navigator', {
+    ...navigator,
+    clipboard: { writeText: async (text: string) => void written.push(text) },
+  });
+  /** What the menu has on it, by what it is called. */
+  const menuOn = (v: EditorView, at: string) => {
+    const asked = new MouseEvent('contextmenu', { bubbles: true, cancelable: true });
+    v.dom.querySelector(at)!.dispatchEvent(asked);
+    expect(asked.defaultPrevented).toBe(true);
+    return new Map(
+      (menuState.current?.items ?? []).flatMap((item) =>
+        'label' in item && 'action' in item ? [[item.label!, item.action!]] : [],
+      ),
+    );
+  };
+
+  it('is about it alone, with its caption', async () => {
+    const v = opened('b', fig('a'), p('A vase', 'caption'), p('Two'), eq('b'));
+    const menu = menuOn(v, '.figure .picture');
+    expect([...menu.keys()].slice(0, 5)).toEqual([
+      'Caption',
+      'Cut',
+      'Copy',
+      'Delete',
+      'Another image…',
+    ]);
+    // It is selected, and its panel is not opened over the menu.
+    expect((v.state.selection as NodeSelection).node.attrs.id).toBe('a');
+    expect(document.querySelector('.figure-panel')).toBeNull();
+    menu.get('Delete')!();
+    expect(shape(v)).toBe('One | Two | b');
+    menuOn(v, '.equation').get('Cut')!();
+    await vi.waitFor(() => expect(shape(v)).toBe('One | Two'));
+    expect(written).toHaveLength(1);
+  });
+
+  it('gives it a caption, and takes that away', () => {
+    const v = opened('a', fig('a'));
+    menuOn(v, '.figure .picture').get('Caption')!();
+    expect(v.state.doc.childCount).toBe(3);
+    menuOn(v, '.figure .picture').get('Caption')!();
+    expect(shape(v)).toBe('One | a');
   });
 });
