@@ -37,6 +37,8 @@
   let showing = $state(false);
   /** Whether its pages are open, to be looked at and tried. */
   let pages_ = $state(false);
+  /** Whether a scan is being read. */
+  let reading = $state(false);
   /** What the main button does while the workbench is shown. */
   let action = $state<{ label: string; enabled: boolean; run: () => void } | null>(null);
 
@@ -226,6 +228,7 @@
   padded={!(showing && !read)}
   dismissable={!making}
   onclose={cancel}
+  onbeside={reading || (scanned && read) ? null : undefined}
 >
   {#if failure && !read}
     <p class="failure selectable" role="alert"><CircleAlert size={15} /> <span>{failure}</span></p>
@@ -236,6 +239,7 @@
       name={request.name}
       bind:showing
       bind:pages={pages_}
+      bind:reading
       bind:action
       onread={(imported, token, count) => {
         read = imported;

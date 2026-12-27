@@ -57,6 +57,8 @@
   /** Whether the reading step of a file of the library shows the workbench: the dialog is wide and tall for it. */
   let showing = $state(false);
   let pagesOpen = $state(false);
+  /** Whether that step is reading. */
+  let reading = $state(false);
   let action = $state<{ label: string; enabled: boolean; run: () => void } | null>(null);
   const bench = $derived(showing && phase === 'asking' && !!file);
 
@@ -147,6 +149,7 @@
   inline={bench && pagesOpen}
   padded={!bench}
   onclose={cancel}
+  onbeside={reading || phase === 'reading' || phase === 'shown' ? null : undefined}
 >
   <div class="body" class:bench data-ocr={phase}>
     {#if phase === 'asking' && file}
@@ -161,6 +164,7 @@
         }}
         bind:showing
         bind:pages={pagesOpen}
+        bind:reading
         bind:action
       />
     {:else if phase === 'asking'}

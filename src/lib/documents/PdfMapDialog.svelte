@@ -53,6 +53,8 @@
   let showing = $state(false);
   /** Whether its pages are open, to be looked at and tried. */
   let pagesOpen = $state(false);
+  /** Whether its pages are being read. */
+  let reading = $state(false);
   /** What the main button does while the workbench is shown. */
   let action = $state<{ label: string; enabled: boolean; run: () => void } | null>(null);
 
@@ -177,6 +179,7 @@
   padded={!bench}
   dismissable={!making}
   {onclose}
+  onbeside={reading || read ? null : undefined}
 >
   <div class="body" class:bench>
     <div data-ocr-into>
@@ -221,6 +224,7 @@
           onread={readDone}
           bind:showing
           bind:pages={pagesOpen}
+          bind:reading
           bind:action
         />
       </div>

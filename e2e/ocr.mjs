@@ -993,6 +993,9 @@ try {
   );
   check('the pages are shown as they are read', /^\d+ of 12 pages read$/.test(shown), shown);
   await app.screenshot('ocr-4-reading');
+  await app.clickAt(6, 450);
+  await sleep(400);
+  check('a press beside the window does not stop it', await app.exists('dialog [data-ocr="reading"]'));
   await app.clickText('dialog footer button', 'Cancel');
   await app.waitGone('dialog[open]', 5000);
   await sleep(1500);

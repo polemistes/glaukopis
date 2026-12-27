@@ -51,3 +51,39 @@ describe('Escape in a field to search in', () => {
     expect(onclose).toHaveBeenCalledOnce();
   });
 });
+
+describe('A press beside the dialog', () => {
+  const beside = (onbeside?: (() => void) | null) => {
+    const onclose = vi.fn();
+    shown = mount(Dialog, {
+      target: document.body,
+      props: {
+        open: true,
+        title: 'Read',
+        onclose,
+        ...(onbeside === undefined ? {} : { onbeside }),
+        children: createRawSnippet(() => ({ render: () => '<p>12 of 400 pages</p>' })),
+      },
+    });
+    flushSync();
+    const dialog = document.querySelector('dialog')!;
+    dialog.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    dialog.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    return { onclose, dialog };
+  };
+
+  it('closes it as its cross does, unless it is said to do something else', () => {
+    expect(beside().onclose).toHaveBeenCalledOnce();
+    void unmount(shown!);
+    const other = vi.fn();
+    expect(beside(other).onclose).not.toHaveBeenCalled();
+    expect(other).toHaveBeenCalledOnce();
+  });
+
+  it('does nothing where a scan is being read, which Escape still stops', () => {
+    const { onclose, dialog } = beside(null);
+    expect(onclose).not.toHaveBeenCalled();
+    dialog.dispatchEvent(new Event('cancel', { cancelable: true }));
+    expect(onclose).toHaveBeenCalledOnce();
+  });
+});

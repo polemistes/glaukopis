@@ -10,7 +10,8 @@
    *
    * The workbench stays while the pages are read, so that a reading stopped
    * or failed comes back to it as it was, with its trials and its marks.
-   * Leaving the dialog stops the reading.
+   * Leaving the dialog stops the reading, and a press beside it does not leave
+   * it (`reading`).
    */
   import { onMount } from 'svelte';
   import CircleAlert from '@lucide/svelte/icons/circle-alert';
@@ -39,6 +40,8 @@
     showing?: boolean;
     /** Whether its pages are open, to be looked at and tried: the dialog is wide and tall for them. */
     pages?: boolean;
+    /** Whether the pages are being read: a press beside the dialog does nothing while they are. */
+    reading?: boolean;
     /** What the dialog's main button does while the workbench is shown: nothing otherwise. */
     action?: { label: string; enabled: boolean; run: () => void } | null;
   }
@@ -50,6 +53,7 @@
     onread,
     showing = $bindable(false),
     pages = $bindable(false),
+    reading = $bindable(false),
     action = $bindable(null),
   }: Props = $props();
 
@@ -122,6 +126,7 @@
   $effect(() => {
     showing = phase === 'asking' && !!looked;
     pages = showing && view === 'pages';
+    reading = phase === 'reading';
   });
   $effect(() => {
     action =

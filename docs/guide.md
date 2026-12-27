@@ -5922,8 +5922,8 @@ languages** says of each whether it is the system's or imported, and **×**
 takes an imported one away. A language you have imported is read with
 before the computer's of the same name. **Default OCR settings**, below,
 are how a text is read at first. A page takes a few seconds; several are read at a time,
-and you are shown how many are read. **Cancel** stops the reading, and
-nothing is made or changed.
+and you are shown how many are read. **Cancel**, or **Escape**, stops the
+reading, and nothing is made or changed; a press beside the window does not.
 
 What is read is set in paragraphs. A word broken with a hyphen at the end of
 a line is joined again when the next line begins with a small letter and the

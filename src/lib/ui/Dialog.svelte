@@ -30,8 +30,11 @@
     /** The subtitle on the title's line, and the header lower: for a dialog whose body needs the height. */
     inline?: boolean;
     onclose: () => void;
-    /** What a press beside the dialog does, where that is not to close it as its cross does. */
-    onbeside?: () => void;
+    /**
+     * What a press beside the dialog does, where that is not to close it as its cross does. With
+     * null it does nothing, and only the cross, Escape and the dialog's own buttons lead out.
+     */
+    onbeside?: (() => void) | null;
     header?: Snippet;
     children: Snippet;
     footer?: Snippet;
@@ -199,7 +202,8 @@
     event.preventDefault();
   }
   function onclick(event: MouseEvent) {
-    if (dismissable && pressedOutside && event.target === el) (onbeside ?? onclose)();
+    if (dismissable && pressedOutside && event.target === el)
+      (onbeside === undefined ? onclose : onbeside)?.();
     pressedOutside = false;
   }
 </script>

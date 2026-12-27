@@ -15,7 +15,8 @@ The windows in which a PDF or a picture is read. Tesseract, which reads, is run 
 ## What must be kept
 
 - A reading that is stopped or fails comes back to the workbench as it was, with its trials.
-- Leaving the window stops the reading.
+- Leaving the window stops the reading, by its button, its cross or Escape. A press beside a window in
+  which a scan is being read, or has been read, does nothing.
 - In what is read, old forms of letters stand for the letters: ſ is s, and ff, fi, ſt come out as
   two.
 
