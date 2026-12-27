@@ -697,6 +697,14 @@ describe('everything about one thing', () => {
     expect(from(of({}, { panel })).slice(0, 2)).toEqual([5, 14]);
   });
 
+  it('of a box that stands on its side is as wide as the room it has there, where that is not said', () => {
+    const lies = { x: 100, y: 150, width: 300, height: 100 };
+    const map = page({ boxes: [box([], { ...lies, name: 'head', carries: 'nothing', turn: 90 })] });
+    const look = { ...usual(['box']), turn: 90, height: 300 };
+    const of = taken({ box: { name: 'head', nth: 0 } }, { look }, map);
+    expect([dial(of, 'boxWidth').value, dial(of, 'boxHeight').value]).toEqual([100, 300]);
+  });
+
   it('of a box is as high as its text where nobody says how high it is, and as high as it is now where that goes off', () => {
     const path = 'pages/text/boxes/head';
     const of = (look: Record<string, unknown>, more: Partial<MapBox> = {}): Taken => {

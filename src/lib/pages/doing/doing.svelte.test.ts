@@ -1653,6 +1653,26 @@ describe('a box turned a quarter', () => {
   });
 });
 
+describe('a box that was drawn and turned a quarter', () => {
+  it('lies as it did when what is said of its turning is taken away', async () => {
+    const { take, adjusting, settled, project, two, before, doing, said } = await setUp();
+    const look = { inner: 150, width: 100, top: 0, height: 300, turn: -90 };
+    before(() => void project.adjust(two, { on: 'box', box: 'b1', drawn: true, said: look }));
+    const [, side] = core.boxes;
+    const lies = { x: 100, y: 150, width: 300, height: 100 };
+    core.boxes.push({ ...side, ...lies, name: 'b1', things: [], drawn: true, turn: -90 });
+    core.looks = { b1: look };
+    await doing.lent.pages.refresh(true);
+    await take({ page: 1, box: { name: 'b1', nth: 0 } });
+    adjusting.letGo(adjusting.dialOf('turn')!);
+    await settled();
+    // As it is told of before it is turned: 300 wide and 100 high, about the same middle.
+    expect(said().adjusted.find((one) => one.box === 'b1')!.said).toEqual({
+      ...{ inner: 50, width: 300, top: 100, height: 100 },
+    });
+  });
+});
+
 describe('Centre on page', () => {
   it('puts what is taken in the middle of its page, several as one', async () => {
     const there = await setUp();

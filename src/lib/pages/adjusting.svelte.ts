@@ -629,6 +629,9 @@ export class Adjusting {
     }
     const { dial, place, before } = this.#where(of);
     if (!place || !isSaid(before)) return;
+    // One that was drawn is then turned by nothing, as where that is written.
+    const said = this.#now?.drawn ? this.#turned(dial, 0, this.#now) : null;
+    if (said) return this.sayOfBox({ ...said, turn: undefined });
     this.#say(dial, place, NOTHING, null);
   }
 

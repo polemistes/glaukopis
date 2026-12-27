@@ -640,7 +640,9 @@ function special(
     case 'boxWidth':
     case 'boxHeight': {
       const side = id === 'boxWidth' ? 'width' : 'height';
-      return { value: look[side] ?? taken.there?.box?.[side] ?? null };
+      const box = taken.there?.box;
+      // One that stands on its side is as wide as the room that it has there.
+      return { value: look[side] ?? (box ? roomOf(box, look.turn, isHigh(look))[side] : null) };
     }
     // So high is a box of which nobody says how high it is: where that is said, it is said no more, and else it is
     // what it is now. Of one that says its foot as well as its top, the top holds.
