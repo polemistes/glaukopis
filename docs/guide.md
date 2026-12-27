@@ -5555,7 +5555,8 @@ consumed by the writing:
   view, where you clicked. They go with their names, texts and notes, what they are
   set as, their labels and times, and all that is under them; the labels and the
   parts of your own go with them, unless the other document has some of the
-  same names. Comments stay behind, and a copy in another document does not
+  same names. The comments on them go along where they are moved, and stay
+  behind where they are copied. A copy in another document does not
   remember its original as a copy within a document does, but it remembers
   where it came from: see *Where an element came from* below. A move to
   another document can be undone here, which brings the elements back, but

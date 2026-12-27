@@ -23,6 +23,7 @@
 - A project of a later form of the texts is not opened (`project/model/form.ts`).
 - What goes from one project to another goes by `portable.ts`, with its pictures, kinds, parts and
   works. Something new that an element can have is taken into it, or is lost on the way.
+- The comments on elements go along where these are moved (`Making.moved`), and not where they are copied.
 - Moved from one to another is one step of undo in both, and the elements are always in one of the two at least:
   given back where they came from also where that was written in, closed or opened anew since (`Move`).
 

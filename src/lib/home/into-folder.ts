@@ -100,7 +100,7 @@ export async function elementsIntoFolder(
                 keepFolded: true,
               },
               of.project,
-              { keepIds: true },
+              { keepIds: true, moved: true },
             ),
           );
         await trash(m.document);

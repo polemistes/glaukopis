@@ -341,7 +341,7 @@ export async function sendElements(
     // A project open beside keeps its undo: what was made there is a step
     // of its own, paired below with the step that removes it here.
     if (there.here) there.project.checkpoint();
-    const made = makePortable(there.project, carried, { under }, to.project);
+    const made = makePortable(there.project, carried, { under }, to.project, { moved: move });
     if (there.here) there.project.checkpoint();
     else there.project.undoManager.clear();
     /** The step that made them there, where that project is open beside. */

@@ -20,10 +20,14 @@ import {
   writeElsewhere,
 } from './elsewhere';
 import { router } from '$lib/state/router.svelte';
-import { clipboard, cutElements, pasteElements } from '$lib/project/clipboard.svelte';
+import { clipboard, copyElements, cutElements, pasteElements } from '$lib/project/clipboard.svelte';
 import { sendElements } from '$lib/project/elements';
+import type { Inline } from '$lib/api/text';
+import { passageGone } from '$lib/comments/marks';
+import { writeBody } from '$lib/project/model/blocks';
 import { Project } from '$lib/project/model/project.svelte';
-import { PROJECT } from '$lib/project/model/types';
+import { paragraph } from '$lib/project/model/text';
+import { PROJECT, type Thread } from '$lib/project/model/types';
 import { toasts } from '$lib/ui/toast.svelte';
 
 function begun(name: string) {
@@ -289,6 +293,102 @@ describe('elements carried from one project to another', () => {
     to.redo();
     expect(titles(to, to.tree().children.get(x) ?? [])).toEqual(['Achilles']);
     expect(from.node(a)).toBeUndefined();
+  });
+
+  describe('with comments on them', () => {
+    const sent = (from: Project, ids: string[], move: boolean) =>
+      sendElements(from, ids, { project: 'odyssey' }, move);
+    const pasted = (from: Project, to: Project, ids: string[], cut: boolean) => {
+      copyElements(from, ids, cut);
+      pasteElements(to, { under: PROJECT });
+    };
+    it.each([
+      ['Move to', (from: Project, _: Project, a: string) => sent(from, [a], true)],
+      ['cut and paste', (from: Project, to: Project, a: string) => pasted(from, to, [a], true)],
+      [
+        'a drag',
+        (from: Project, to: Project, a: string) =>
+          carryAcross(from, [a], to, { under: PROJECT }, true),
+      ],
+    ])(
+      'take them along by %s, each on its words, and undone they are where they were',
+      async (_, move) => {
+        const { from, to, a } = two();
+        openHere('iliad', from);
+        openHere('odyssey', to);
+        const text = [
+          ...[{ kind: 'text', text: 'Sing', marks: { em: {} } }],
+          { kind: 'footnote', content: [{ kind: 'text', text: 'Or tell.', marks: {} }] },
+          { kind: 'text', text: ', goddess, the wrath', marks: {} },
+        ] as Inline[];
+        from.transact(() => writeBody(from.fragment(a, 'body')!, [paragraph(text)]));
+        const line = from.fragment(a, 'body')!.get(0) as Y.XmlElement;
+        const words = line.toArray().at(-1) as Y.XmlText;
+        const place = (index: number, assoc: number) =>
+          Y.encodeRelativePosition(Y.createRelativePositionFromTypeIndex(words, index, assoc));
+        const on = from.comment(
+          a,
+          { from: place(2, 0), to: place(9, -1), text: 'goddess' },
+          'Who?',
+        )!;
+        from.reply(on, 'The Muse.');
+        from.setCard(on, { x: 40, y: 20 });
+        const son = from.tree().children.get(a)![0];
+        from.setResolved(from.comment(son, null, 'Settled')!, true);
+        const gone = from.comment(
+          a,
+          { from: place(0, 0), to: place(0, -1), text: 'gone' },
+          'Which?',
+        )!;
+        from.undoManager.clear();
+        const byWords = (a: Thread, b: Thread) => a.notes[0].text.localeCompare(b.notes[0].text);
+        const said = (p: Project) =>
+          [...p.comments.values()]
+            .sort(byWords)
+            .map(({ element, passage, resolved, card, notes }) => {
+              const at = (bytes: Uint8Array) =>
+                Y.createAbsolutePositionFromRelativePosition(
+                  Y.decodeRelativePosition(bytes),
+                  p.doc,
+                )!;
+              const [begins, ends] = [passage && at(passage.from), passage && at(passage.to)];
+              const has =
+                begins && ends && begins.type === ends.type && begins.type instanceof Y.XmlText
+                  ? begins.type.toString().slice(begins.index, ends.index)
+                  : '';
+              return [p.node(element)?.title, has, passage?.text, resolved, card, notes];
+            });
+        const before = said(from);
+        expect(before.map((one) => one.slice(0, 4))).toEqual([
+          ['Peleus', '', undefined, true],
+          ['Achilles', '', 'gone', false],
+          ['Achilles', 'goddess', 'goddess', false],
+        ]);
+
+        await move(from, to, a);
+        expect([from.comments.size, said(to)]).toEqual([0, before]);
+        expect(passageGone(to.doc, to.comments.get(gone)!.passage!)).toBe(true);
+        to.undo();
+        expect([said(from), to.comments.size]).toEqual([before, 0]);
+        to.redo();
+        expect([from.comments.size, said(to)]).toEqual([0, before]);
+      },
+    );
+
+    it('leave them where they are copied', async () => {
+      const { from, to, a } = two();
+      openHere('iliad', from);
+      openHere('odyssey', to);
+      from.comment(a, null, 'Who?');
+      await sent(from, [a], false);
+      pasted(from, to, [a], false);
+      carryAcross(from, [a], to, { under: PROJECT }, false);
+      expect([
+        from.comments.size,
+        to.comments.size,
+        to.tree().children.get(PROJECT)!.length,
+      ]).toEqual([...[1, 0, 5]]);
+    });
   });
 
   it('are never in neither: a move is not done again here where it cannot be done again there', () => {

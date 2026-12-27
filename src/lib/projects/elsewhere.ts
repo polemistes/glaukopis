@@ -304,6 +304,7 @@ export function makeCarried(
     carried,
     { under: place.under, pos: place.pos, keepFolded: place.keepFolded },
     openProjectId(to),
+    { moved: move },
   );
   if (made.length && place.index !== undefined) {
     made = to.move(made, place.under, place.index, { pos: null, keepFolded: place.keepFolded });

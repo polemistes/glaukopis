@@ -8,8 +8,8 @@
  * they cite. It holds nothing of the project it came from, so it can be
  * made again after that project is closed.
  *
- * What does not cross: comments, which are the conversation of a project,
- * and that a copy is a copy of an original.
+ * The comments on them cross where they are moved, and not where they are
+ * copied. What does not cross is that a copy is a copy of an original.
  * What crosses of where each element came from: its sources, as records,
  * and what is known of it; and, where it is made in another project, a
  * source more, the project and the element it was copied from.
@@ -44,6 +44,7 @@ import {
   namedIn,
   type PagesSaid,
 } from '$lib/project/model/changing/designs';
+import type { ThreadCarried } from '$lib/project/model/changing/comments';
 import { ownPartsOf, takeOwnParts, type CarriedPart } from '$lib/document/levels';
 import type { Project } from '$lib/project/model/project.svelte';
 import { nowIso } from '$lib/project/model/origins';
@@ -77,6 +78,8 @@ export interface PortableElement {
   sources?: Source[];
   /** What it says of its pages: otherwise than its design, and adjusted in it. */
   pages?: PagesSaid;
+  /** The threads of comments on it and on what stands in it, for where it is moved. */
+  comments?: ThreadCarried[];
   /** What is under it, in order. */
   children: PortableElement[];
 }
@@ -161,6 +164,8 @@ export interface Making {
   keepIds?: boolean;
   /** What stands in the texts keeps the ids it had, by which it is pointed to: where it was cut, and is in the project no more. */
   keepThings?: boolean;
+  /** They are moved, and no copy is made: the comments on them go along. */
+  moved?: boolean;
   /** Is told what each element, and what stands in its text and is pointed to, is called here, by the id that it had. */
   ids?: Map<string, string>;
 }
@@ -262,6 +267,7 @@ function carry(p: Project, tops: string[], from?: string | null): Portable {
     if (here?.made && facts.made === undefined) facts.made = here.made;
     const sources = p.sourcesOf(id).map((s) => structuredClone(s));
     const pages = p.pagesCarried(id);
+    const comments = p.threadsCarried(id);
     return {
       id,
       name: readTitle(p.fragment(id, 'title') ?? undefined),
@@ -269,6 +275,7 @@ function carry(p: Project, tops: string[], from?: string | null): Portable {
       facts,
       ...(sources.length ? { sources } : {}),
       ...(pages ? { pages } : {}),
+      ...(comments.length ? { comments } : {}),
       children: (tree.children.get(id) ?? []).map(read),
     };
   };
@@ -619,6 +626,7 @@ export function makePortable(
       if (named && title instanceof Y.XmlFragment) writeName(title, line(e.name));
       if (body instanceof Y.XmlFragment) writeBody(body, blocks);
       if (e.pages) p.takePages(id, e.pages, point, kindOf);
+      if (how.moved && e.comments) p.takeThreads(id, e.comments);
     };
 
     /** The type that an element held, as it holds it here; nothing where it held none. */

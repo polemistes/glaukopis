@@ -150,7 +150,7 @@ function pasteCut(held: Held, project: Project, place: Place): string[] {
   // The two steps are one, as for a drag: undone here, the elements are back where they were cut, and where
   // the project they came from is open beside, undone there they are gone here.
   project.checkpoint();
-  const made = makePortable(project, held.portable, place, openProjectId(project));
+  const made = makePortable(project, held.portable, place, openProjectId(project), { moved: true });
   project.checkpoint();
   if (!made.length || !held.from) return made;
   const step = lastStep(project);

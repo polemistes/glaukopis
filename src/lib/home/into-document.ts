@@ -44,12 +44,12 @@ interface Made {
   as: string;
 }
 
-/** Makes the elements carried at the end of what stands under the place. */
-async function makeIn(to: Into, carried: Portable): Promise<Made> {
+/** Makes the elements carried at the end of what stands under the place: `moved` there, or copied. */
+async function makeIn(to: Into, carried: Portable, moved: boolean): Promise<Made> {
   const made = await writeElsewhere(to.project, (p) => {
     const under = to.at ?? PROJECT;
     if (!p.node(under)) throw new Error(t('project-send-no-element'));
-    const ids = makePortable(p, carried, { under, keepFolded: true }, to.project);
+    const ids = makePortable(p, carried, { under, keepFolded: true }, to.project, { moved });
     return { ids, as: saidOf(portable(p, ids)) };
   });
   // The list shows the tree of a document that is not open as it was read.
@@ -113,7 +113,7 @@ export async function documentInto(sourceId: string, to: Into, copy: boolean): P
   const put = async () => {
     // A copy remembers the document it was copied from; what is moved keeps what it remembered.
     const carried = await readElsewhere(sourceId, (p) => portableWhole(p, copy ? sourceId : null));
-    made = await makeIn(to, carried);
+    made = await makeIn(to, carried, !copy);
     if (copy) return;
     try {
       await trash(sourceId);
@@ -178,14 +178,14 @@ export async function elementsInto(of: ElementsOf, to: Into, copy: boolean): Pro
       );
       return true;
     }
-    let made = await makeIn(to, carried);
+    let made = await makeIn(to, carried, false);
     homeUndo.remember({
       message: message('home-copied-into', 'home-copied-many-into'),
       undo: async () => {
         if (!(await takeOut(to.project, made))) throw new Error('');
       },
       redo: async () => {
-        made = await makeIn(to, carried);
+        made = await makeIn(to, carried, false);
       },
     });
     return true;

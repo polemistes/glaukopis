@@ -14,9 +14,19 @@
 
 import * as Y from 'yjs';
 import { newId } from '$lib/util/id';
+import type { Spot } from '$lib/api/pages';
 import { COMMENTS, nowIso } from '../origins';
 import type { Project } from '../project.svelte';
+import { anchored, sameWay, sharedAt, spotOf, standingsOf } from '../spots';
 import type { Note, Position, Thread } from '../types';
+
+/** A place in the text of an element, or in its name. */
+type Place = Pick<Spot, 'steps' | 'at'>;
+
+/** A thread in a form that another project can take: the ends of its passage as places in the text, none where they are gone. */
+export interface ThreadCarried extends Omit<Thread, 'element' | 'passage'> {
+  passage: { from: Place | null; to: Place | null; text: string } | null;
+}
 
 /** The notes of a thread as the document holds them. */
 type YNotes = Y.Array<Note>;
@@ -137,6 +147,66 @@ export const commentChanges = {
         y?.delete('card');
       }
     });
+  },
+
+  /** The threads on an element, in a form that another project can take. */
+  threadsCarried(this: Project, element: string): ThreadCarried[] {
+    const threads = this.threadsOf(element);
+    if (!threads.length) return [];
+    const parts = { title: this.fragment(element, 'title'), body: this.fragment(element, 'body') };
+    const standings = standingsOf(parts);
+    const placeOf = (encoded: Uint8Array): Place | null => {
+      try {
+        const place = Y.decodeRelativePosition(encoded);
+        const spot = spotOf(this.doc, parts, place, false, standings);
+        return spot && { steps: spot.place, at: spot.at };
+      } catch {
+        // Bytes that are no place in a text.
+        return null;
+      }
+    };
+    return threads.map(({ id, passage, resolved, card, notes }) => ({
+      id,
+      passage: passage && {
+        from: placeOf(passage.from),
+        to: placeOf(passage.to),
+        text: passage.text,
+      },
+      resolved,
+      card,
+      notes: structuredClone(notes),
+    }));
+  },
+
+  /** Gives an element the threads of another (`threadsCarried`), once it has the text of that: part of the change that makes it. */
+  takeThreads(this: Project, element: string, threads: readonly ThreadCarried[]) {
+    const parts = { title: this.fragment(element, 'title'), body: this.fragment(element, 'body') };
+    const placeIn = (place: Place, before: boolean) => {
+      const text = sharedAt(parts, place);
+      return text?.text ? anchored(text.node, place.at, before) : null;
+    };
+    for (const { id, passage, resolved, card, notes } of threads) {
+      const thread = new Y.Map<unknown>();
+      thread.set('element', element);
+      if (passage && parts.body) {
+        const [first, last] = [passage.from, passage.to];
+        const isThere = first && last && !(sameWay(first.steps, last.steps) && first.at >= last.at);
+        const [from, to] = isThere ? [placeIn(first, false), placeIn(last, true)] : [];
+        // Words that are gone are quoted yet, and stand nowhere: both ends are at one place.
+        const nowhere = Y.createRelativePositionFromTypeIndex(parts.body, 0);
+        thread.set('passage', {
+          from: Y.encodeRelativePosition(from && to ? from : nowhere),
+          to: Y.encodeRelativePosition(from && to ? to : nowhere),
+          text: passage.text,
+        });
+      }
+      if (resolved) thread.set('resolved', true);
+      if (card) thread.set('card', { ...card });
+      const said = new Y.Array<Note>();
+      said.push(structuredClone(notes));
+      thread.set('notes', said);
+      this.yComments.set(this.yComments.has(id) ? newId() : id, thread);
+    }
   },
 
   /** Moves the card of a thread in the diagram, from its element; with nothing, puts it back. */

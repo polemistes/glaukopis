@@ -120,6 +120,7 @@ export async function documentOf(from: Project, id: string, to: DocumentTo = {})
       makePortable(made, carried, { under: PROJECT }, info.id, {
         fill: true,
         keepIds: to.keepIds,
+        moved: to.move,
       }),
     );
   } catch (error) {
