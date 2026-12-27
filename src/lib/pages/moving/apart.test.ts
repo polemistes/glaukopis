@@ -147,4 +147,22 @@ describe('Back to the name', () => {
     backFrom(project, PROJECT, 'design-y');
     expect(project.designSaid(PROJECT)).toEqual({});
   });
+
+  it('has the first page come again as it did, and the pages after it be what they were', () => {
+    const project = new Project(null);
+    project.begin('The sea');
+    const was = { design: 'text', repeats: 'one' };
+    const made = (then: unknown) => ({
+      'pages/design-x': { based: 'text', apart: { key: '#one', was, then } },
+      'uses/#one/page': 'design-x',
+      'uses/#one/then': [was, 'page-a'],
+    });
+    project.sayDesign(PROJECT, made(['page-a']));
+    backFrom(project, PROJECT, 'design-x');
+    const row = { 'uses/#one/page': was, 'uses/#one/then': ['page-a'] };
+    expect(project.designSaid(PROJECT)).toEqual(row);
+    project.sayDesign(PROJECT, made([]));
+    backFrom(project, PROJECT, 'design-x');
+    expect(project.designSaid(PROJECT)).toEqual({ 'uses/#one/page': was });
+  });
 });

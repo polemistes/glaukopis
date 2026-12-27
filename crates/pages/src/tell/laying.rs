@@ -767,7 +767,12 @@ pub fn lay(book: &Book, number: usize, laying: &Laying) -> Option<Laid> {
         Laying::Follow { id } => {
             let (there, follows) = last_before(book, n).filter(|_| run.comes_once(0) && !those.again)?;
             out.page = there + 2 + followers(book, there);
-            let name = match list.remove(at).design {
+            let gone = list.remove(at);
+            // None of those that are left is to come again because it is the last.
+            if gone.is_marked() && !list.iter().any(InRow::is_marked) {
+                list.last_mut()?.repeats = Some(Repeats::Not);
+            }
+            let name = match gone.design {
                 own if design.is_own(&own) => own,
                 on => {
                     let own = own_name(id)?;
@@ -819,7 +824,7 @@ pub fn lay(book: &Book, number: usize, laying: &Laying) -> Option<Laid> {
                 return None;
             }
             if *every {
-                return every_page(design, &run, name, number);
+                return Some(every_page(design, &run, name, number));
             }
             let now = run.name().to_owned();
             // One of those that come again has its design with the others, and gets one of its own.
@@ -838,7 +843,7 @@ pub fn lay(book: &Book, number: usize, laying: &Laying) -> Option<Laid> {
                         json!({OWN: true, BASED: name})
                     },
                 );
-                list[at] = own.into();
+                list[at].design = own;
             }
         }
         Laying::Apart { .. } | Laying::PagesOf { .. } | Laying::Stay => return None,
@@ -857,7 +862,7 @@ pub fn lay(book: &Book, number: usize, laying: &Laying) -> Option<Laid> {
                     said[BOXES] = drawn.clone();
                 }
                 page(&own, said);
-                list[at] = own.into();
+                list[at].design = own;
             }
         }
     }
@@ -874,7 +879,7 @@ fn first_page(design: &Design, laying: &Laying) -> Option<Laid> {
     let rest = design.pages_of(None).pop().map(|last| last.design).filter(|last| design.pages.contains_key(last));
     let mut out = Laid { page: 1, ..Laid::default() };
     out.say.insert(format!("pages/{}", step_of(&name)), empty_page(design, rest.as_deref().unwrap_or(TEXT)));
-    keep_the_others(design, &[], &mut out.say);
+    keep_the_others(design, &row, &mut out.say);
     out.say.insert(format!("uses/{ALL}/page"), row_said(&row)[0].take());
     out.say.insert(format!("uses/{ALL}/then"), row_said(&row[1..]));
     out.say.insert(format!("uses/{ALL}/none"), false.into());
@@ -1217,8 +1222,8 @@ fn pages_of_its_own(book: &Book, n: usize, element: &str, id: &str, names: &(Str
 }
 
 /// What a design of pages that was made for the number and the name of a level or an element to stand each by itself
-/// says of that: for which key of `uses` it was made, and the design of the first page that key had before, where it
-/// said one. Nothing else reads it.
+/// says of that: for which key of `uses` it was made, and the first page that key had before, where it said one; and
+/// those after it, where the first came again and does so after this one now. Nothing else reads it.
 pub const APART_OF: &str = "apart";
 
 /// The room between the number and the name of an element each by itself in a box, and about either for the text.
@@ -1246,7 +1251,8 @@ fn apart(book: &Book, number: usize, element: &str, every: bool, id: &str) -> Op
             .unwrap_or_else(|| is.id.to_string()),
         false => format!("#{element}"),
     };
-    apart_on(design, number, (&is.id, every), &first, &key, id)
+    let row = of.pages.as_deref().filter(|_| !every).map(|pages| pages.row.clone());
+    apart_on(design, number, (&is.id, every), &first, (&key, row), id)
 }
 
 /// The same of a level or an other part of which no element is on the pages: its first page is the design that its
@@ -1259,18 +1265,18 @@ fn apart_of_level(book: &Book, number: usize, level: &str, id: &str) -> Option<L
         Some(used) => design.pages_of(Some(used)).first()?.design.clone(),
         None => read_home(design),
     };
-    apart_on(design, number, (level, true), &first, level, id)
+    apart_on(design, number, (level, true), &first, (level, None), id)
 }
 
 /// What makes the number and the name of what is `of` stand each by itself on a first page of the design `first`:
 /// said of it where `every`, and a design of its own for that page by `id`, said for `key` in `uses`, where it has no
-/// box for the number.
+/// box for the number. The row that those pages have is known, or is what is said by that key.
 fn apart_on(
     design: &Design,
     number: usize,
     (of, every): (&str, bool),
     first: &str,
-    key: &str,
+    (key, row): (&str, Option<Vec<InRow>>),
     id: &str,
 ) -> Option<Laid> {
     let mut out = Laid { page: number, ..Laid::default() };
@@ -1300,8 +1306,20 @@ fn apart_on(
         }
         let based = if design.is_own(first) { based_of(design, first) } else { first.to_owned() };
         // What it was made for, so that Back to the name can leave the pages as they were before it.
-        let was = design.uses.get(key).map(|used| used.page.design.trim()).filter(|page| !page.is_empty());
-        let made_for = json!({"key": key, "was": was});
+        let used = design.uses.get(key);
+        let was = used.filter(|used| !used.page.is_none());
+        let mut made_for = json!({"key": key, "was": was.map(|used| &used.page)});
+        // The name stands on the first page alone: where that comes again, it does so after this one.
+        let row = row.or_else(|| was.map(|used| design.pages_of(Some(used)))).unwrap_or_default();
+        let two = match row.first().and_then(|first| first.repeats) {
+            Some(Repeats::Two) => row.get(1),
+            _ => None,
+        };
+        if row.first().is_some_and(|first| matches!(first.repeats, Some(Repeats::One | Repeats::Two))) {
+            let then: Vec<InRow> = two.cloned().into_iter().chain(row.iter().cloned()).collect();
+            made_for["then"] = row_said(used.map_or(&[], |used| &used.then));
+            out.say.insert(format!("uses/{}/then", step_of(key)), row_said(&then));
+        }
         out.say.insert(format!("pages/{}", step_of(&made)), json!({BASED: based, BOXES: boxes, APART_OF: made_for}));
         out.say.insert(format!("uses/{}/page", step_of(key)), made.into());
     }
@@ -1485,71 +1503,81 @@ fn own_based_on(design: &Design, own: &str, on: &str) -> Value {
     said.into()
 }
 
-/// Where `uses` says the design of the first page of some pages, and where those after it.
+/// Where `uses` says the design of the first page of some pages, and where those after it: where nothing is said of
+/// these, with the first.
 fn keys_of(design: &Design, run: &Run) -> (String, String) {
     let Some(element) = run.element else { return (ALL.to_owned(), ALL.to_owned()) };
     let level = format!("level-{}", element.level);
-    let all = [run.key.as_str(), element.like.as_str(), level.as_str()];
+    let kind = [element.like.as_str(), level.as_str()].into_iter().find(|key| design.uses.contains_key(*key));
     let found = |has: &dyn Fn(&Use) -> bool| {
-        all.iter().find(|key| design.uses.get(**key).is_some_and(has)).map(|key| (*key).to_owned())
+        let mut all = [run.key.as_str()].into_iter().chain(kind);
+        all.find(|key| design.uses.get(*key).is_some_and(has)).map(str::to_owned)
     };
     let page = found(&|u| !u.page.is_none()).unwrap_or_else(|| run.key.clone());
-    let then = found(&|u| !u.then.is_empty()).unwrap_or_else(|| ALL.to_owned());
+    let then = found(&|u| !u.then.is_empty()).unwrap_or_else(|| page.clone());
     (page, then)
 }
 
-/// Another design said of every page like one: in what is said of every element
-/// of its kind where the page has its design from there.
-fn every_page(design: &Design, run: &Run, name: &str, number: usize) -> Option<Laid> {
+/// Another design said of every page like one, of those in the same place of their rows: in what is said of every element
+/// of its kind where the page is of one that has its pages from there. That a page comes again is said of it still.
+fn every_page(design: &Design, run: &Run, name: &str, number: usize) -> Laid {
     let (page_key, then_key) = keys_of(design, run);
     let mut out = Laid { page: number, ..Laid::default() };
-    if run.element.is_none() && run.pages.row != design.pages_of(None) {
-        // The row has fewer than are said, where the last of them does not come again.
-        let mut list = run.pages.row.clone();
-        list[run.nth].design = name.to_owned();
+    let used = run.element.and_then(|of| design.use_of(of.id.as_deref(), [of.like.as_str()], Some(of.level)));
+    let said = design.pages_of(used.as_ref());
+    // The row may have fewer than are said, where the last of them does not come again.
+    let is_as_said = said.iter().map(|one| &one.design).eq(run.pages.row.iter().map(|one| &one.design));
+    let mut list = if is_as_said { said } else { run.pages.row.clone() };
+    list[run.nth].design = name.to_owned();
+    if run.element.is_none() && !is_as_said {
         say_list(design, run, &list, &mut out.say);
-        return Some(out);
+    } else if run.nth == 0 {
+        out.say.insert(format!("uses/{}/page", step_of(&page_key)), row_said(&list[..1])[0].take());
+    } else {
+        // Of a row that says which of them come again elements have those, by whatever design.
+        if run.element.is_none() && !list.iter().any(InRow::is_marked) {
+            keep_the_others(design, &list, &mut out.say);
+        }
+        out.say.insert(format!("uses/{}/then", step_of(&then_key)), row_said(&list[1..]));
     }
-    if run.nth == 0 {
-        out.say.insert(format!("uses/{}/page", step_of(&page_key)), name.into());
-        return Some(out);
-    }
-    let used = design.uses.get(&then_key);
-    let mut then = match used {
-        Some(used) if !used.then.is_empty() => used.then.clone(),
-        _ => design.pages_of(None)[1..].to_vec(),
-    };
-    let at = (run.nth - 1).min(then.len() - 1);
-    then[at].design = name.to_owned();
-    if then_key == ALL {
-        keep_the_others(design, &then, &mut out.say);
-    }
-    out.say.insert(format!("uses/{}/then", step_of(&then_key)), row_said(&then));
-    Some(out)
+    out
 }
 
 /// Says the list of designs of some pages.
 fn say_list(design: &Design, run: &Run, list: &[InRow], say: &mut BTreeMap<String, Value>) {
     let key = step_of(&run.key);
+    if run.key == ALL {
+        keep_the_others(design, list, say);
+    }
     say.insert(format!("uses/{key}/page"), row_said(&list[..1])[0].take());
     say.insert(format!("uses/{key}/then"), row_said(&list[1..]));
-    if run.key == ALL {
-        keep_the_others(design, &list[1..], say);
-    }
 }
 
-/// An element that has a first page of its own and says nothing of those after it has those of
-/// the document: where those are another, it is said what it had. One that says only where it begins has none of its own,
-/// and is not to have any for this.
-fn keep_the_others(design: &Design, then: &[InRow], say: &mut BTreeMap<String, Value>) {
-    let had = design.pages_of(None)[1..].to_vec();
-    if had == then || then.iter().any(|one| one.repeats.is_some()) {
-        // Of a row that says which of them come again they have those (`Design::pages_of`).
-        return;
+/// An element that has a first page of its own and says nothing of those after it goes on on those that the text of the
+/// document does: where that is on others in the `row` that the document is to have, with the designs that are said for
+/// it, it is said what it had. One that says only where it begins has none of its own, and is not to have any for this.
+fn keep_the_others(design: &Design, row: &[InRow], say: &mut BTreeMap<String, Value>) {
+    let mut then = design.clone();
+    for one in row {
+        if let Some(Value::Object(said)) = say.get(&format!("pages/{}", step_of(&one.design))) {
+            then.pages.insert(one.design.clone(), said.clone());
+        }
     }
+    then.uses.insert(ALL.to_owned(), Use { page: row[0].clone(), then: row[1..].to_vec(), ..Use::default() });
+    let goes_on = |design: &Design, used: &Use| {
+        let mut row = design.pages_of(Some(used)).split_off(1);
+        // The last comes again where it is said of none of them.
+        if !row.iter().any(InRow::is_marked)
+            && let Some(last) = row.last_mut()
+        {
+            last.repeats = Some(Repeats::One);
+        }
+        row
+    };
     for (key, used) in &design.uses {
-        if key != ALL && !used.page.is_none() && used.then.is_empty() {
-            say.insert(format!("uses/{}/then", step_of(key)), row_said(&had));
+        let says_nothing = key != ALL && !used.page.is_none() && used.then.is_empty();
+        if says_nothing && goes_on(design, used) != goes_on(&then, used) {
+            say.insert(format!("uses/{}/then", step_of(key)), row_said(&design.pages_of(Some(used))[1..]));
         }
     }
 }

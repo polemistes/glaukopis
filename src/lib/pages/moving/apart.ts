@@ -172,18 +172,23 @@ export function writeTogether(
 export function backFrom(project: Project, at: string, design: string, element = at) {
   const read = designReader(project, at, element);
   const made = read(`pages/${asStep(design)}/apart`) as
-    { key?: unknown; was?: unknown } | undefined;
+    { key?: unknown; was?: unknown; then?: unknown[] } | undefined;
   if (!made || typeof made.key !== 'string') {
     const box = boxOf(read(`pages/${asStep(design)}/boxes`), 'number');
     if (box) letBoxGo(project, at, `${designPath(design)}/boxes/${asStep(box)}`, element);
     return;
   }
-  const use = `uses/${asStep(made.key)}/page`;
-  const typed = typedAt(project, at, use);
-  const was = typeof made.was === 'string' ? made.was : undefined;
-  const back = { letGo: [design], say: { [use]: was === typed ? undefined : was }, page: 1 };
-  writeLaid(project, at, back, element);
+  const use = `uses/${asStep(made.key)}`;
+  const as = (path: string, was: unknown) => ({
+    [path]: isSame(was, typedAt(project, at, path)) ? undefined : was,
+  });
+  // The pages after the first are others only where that one came again (`apart_on` in `laying.rs`).
+  const then = made.then && as(`${use}/then`, made.then.length ? made.then : undefined);
+  const say = { ...as(`${use}/page`, made.was ?? undefined), ...then };
+  writeLaid(project, at, { letGo: [design], say, page: 1 }, element);
 }
+
+const isSame = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
 /** What the type held at `at` says at a path of its design. */
 function typedAt(project: Project, at: string, path: string): unknown {

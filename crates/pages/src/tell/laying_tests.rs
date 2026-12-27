@@ -405,6 +405,120 @@ fn the_pages_of_elements_keep_theirs_when_those_of_the_document_are_laid() {
     assert_eq!(of(&after), of(&before));
 }
 
+/// Pages of the text, one more that comes after all of them, and a design to choose for them.
+fn with_a_back_page() -> (Document, Design) {
+    let d = design(json!({"pages": {"wide": {"top": 40}}}));
+    (three(), lay_on(&three(), &d, 1, Laying::AfterRun { id: "x".into() }).0)
+}
+
+fn every(name: &str) -> Laying {
+    Laying::Design { name: name.into(), every: true, id: String::new() }
+}
+
+#[test]
+fn a_page_that_comes_again_does_so_with_another_design_for_every_page_like_it() {
+    let (all, d) = with_a_back_page();
+    for page in [1, 2] {
+        let (_, after, laid) = lay_on(&all, &d, page, every("wide"));
+        assert_eq!(laid.say, [("uses/all/page".to_owned(), json!({"design": "wide", "repeats": "one"}))].into());
+        let made = names(&after);
+        assert!(made.last() == Some(&own("x")) && count(&made, "wide") == made.len() - 1 && made.len() > 3, "{made:?}");
+        assert!(after.pages.iter().all(|page| page.boxless.is_none()));
+    }
+    // So also two that come again together.
+    let two = json!({"page": {"design": "one", "repeats": "two"}, "then": ["other"]});
+    let d = design(json!({"pages": {"one": {}, "other": {}, "wide": {"top": 40}}, "uses": {"all": two}}));
+    let (_, after, _) = lay_on(&all, &d, 2, every("wide"));
+    assert_eq!(names(&after)[1..5], ["wide", "other", "wide", "other"]);
+}
+
+#[test]
+fn a_page_that_is_said_not_to_come_again_does_not_with_a_design_of_its_own_either() {
+    let (long, d) = (doc(vec![told("a", 1, 2000)]), design(json!({"pages": {"wide": {"top": 40}}})));
+    let (d, before, _) = lay_on(&long, &d, 1, repeat_for("text", Repeats::Not));
+    assert_eq!(names(&before), ["text"]);
+    let id = || "x".to_owned();
+    for laying in [
+        Laying::Design { name: "wide".into(), every: false, id: id() },
+        Laying::Make { id: id(), name: "Quiet".into() },
+        every("wide"),
+    ] {
+        let made = if laying == every("wide") { "wide".to_owned() } else { own("x") };
+        assert_eq!(names(&lay_on(&long, &d, 1, laying).1), [made]);
+    }
+}
+
+#[test]
+fn a_page_does_not_come_again_since_the_last_of_the_row_follows_the_text() {
+    let long = doc(vec![told("a", 1, 2000)]);
+    let pages = json!({"page-y": {"own": true}, "page-x": {"own": true, "boxes": {"text": null}}});
+    let row = json!({"page": "page-y", "then": [{"design": "page-x", "repeats": "not"}]});
+    let d = design(json!({"pages": pages, "uses": {"all": row}}));
+    assert_eq!(names(&book(&long, &d)), [own("y"), own("x")]);
+    let laid = lay(&book(&long, &d), 2, &Laying::Follow { id: "n".into() }).unwrap();
+    assert_eq!(names(&book(&long, &written(&d, &laid))), [own("y")]);
+}
+
+#[test]
+fn the_text_of_an_element_goes_on_where_its_first_page_came_again_and_its_number_is_given_a_box() {
+    let row = json!({"page": {"design": "text", "repeats": "one"}, "then": ["last"]});
+    let d = design(json!({
+        "levels": ["chapter"],
+        "pages": {"last": {"boxes": {"text": null}}},
+        "uses": {"chapter": {"page": "text"}, "#a": row}
+    }));
+    let all = doc(vec![told("a", 1, 600)]);
+    let before = book(&all, &d);
+    let laying = Laying::Apart { element: "a".into(), every: false, id: "n".into(), level: String::new() };
+    let (_, after, _) = lay_on(&all, &d, 1, laying);
+    assert!(count(&names(&before), "text") > 2);
+    assert_eq!(names(&after)[..3], ["design-n", "text", "text"]);
+    assert_eq!(names(&after).last(), names(&before).last());
+}
+
+#[test]
+fn chapters_with_a_first_page_of_their_own_go_on_as_they_did_where_a_page_is_put_after_all_or_the_last_goes() {
+    let (all, d) = with_a_back_page();
+    let opening = [("uses/level-1/page".to_owned(), json!("wide"))].into();
+    let d = written(&d, &Laid { say: opening, ..Laid::default() });
+    let before = names(&book(&all, &d));
+    assert!(before.starts_with(&["wide".into(), "text".into()]) && before.last() == Some(&own("x")), "{before:?}");
+    let last = before.len();
+    let (_, after, laid) = lay_on(&all, &d, last, Laying::After { id: "y".into() });
+    let mut asked = before.clone();
+    asked.push(own("y"));
+    assert_eq!(names(&after), asked);
+    assert!(!laid.say.contains_key("uses/level-1/then"), "{laid:?}");
+    // One that is moved, and one that comes again.
+    let (_, away, _) = lay_on(&all, &d, last, Laying::Away);
+    assert_eq!(names(&away), before[..last - 1]);
+}
+
+#[test]
+fn every_later_page_of_a_chapter_is_that_of_all_chapters_and_not_of_the_document() {
+    let uses = |all: Value| json!({"level-1": {"page": "opening"}, "all": all});
+    let pages = json!({"opening": {"top": 90}, "wide": {"top": 40}, "last": {"boxes": {"text": null}}});
+    let again = json!({"design": "text", "repeats": "one"});
+    let rows = [
+        json!({"page": again, "then": []}),
+        json!({"page": again, "then": ["last"]}),
+        json!({"page": "text", "then": ["last", again]}),
+        json!({"page": "text"}),
+    ];
+    for row in rows {
+        let d = design(json!({"pages": pages, "uses": uses(row.clone())}));
+        let before = book(&three(), &d);
+        let page = before.pages.iter().position(|page| page.on.is_some() && !page.opens).unwrap() + 1;
+        let (_, after, _) = lay_on(&three(), &d, page, every("wide"));
+        for (n, page) in after.pages.iter().enumerate().filter(|(_, page)| page.on.is_some()) {
+            let asked = if page.opens { "opening" } else { "wide" };
+            assert_eq!(page.design.as_deref(), Some(asked), "page {} of {row}", n + 1);
+        }
+        let last = |book: &Book| names(book).into_iter().filter(|name| name == "last").count();
+        assert_eq!(last(&after), last(&before), "{row}");
+    }
+}
+
 #[test]
 fn the_words_of_a_page_laid_by_hand_are_printed_though_nothing_else_is_on_it() {
     let number = shows("page-number", json!({"foot": -15, "width": 40}));
