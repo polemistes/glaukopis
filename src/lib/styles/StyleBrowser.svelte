@@ -172,7 +172,8 @@
     border-color: var(--accent);
     box-shadow: 0 0 0 3px var(--focus-ring);
   }
-  input {
+  /* The frame is the field's: the window may stand within the settings, where every input has one. */
+  .field input {
     flex: 1;
     min-width: 0;
     border: none;
@@ -180,6 +181,9 @@
     outline: none;
     font-size: var(--text-lg);
     color: var(--ink);
+  }
+  .field input:focus {
+    box-shadow: none;
   }
   .error {
     margin: 0 var(--space-5) var(--space-3);
