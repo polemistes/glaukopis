@@ -957,6 +957,22 @@ export function madeOf(
     .map(({ one }) => one);
 }
 
+/**
+ * What is taken, with the colours and the fonts that were said of it by hand by a name of the document, `@accent`: told
+ * by that, as the core tells it of what the design says.
+ */
+export function withNames(now: Taken, made: readonly Adjusted[]): Taken {
+  const { told } = now;
+  const isName = (value: unknown): value is string =>
+    typeof value === 'string' && value.includes('@');
+  const said = Object.assign({}, ...made.map((one) => one.said)) as Record<string, unknown>;
+  const named = Object.fromEntries(
+    Object.entries(said).filter((one): one is [string, string] => isName(one[1])),
+  );
+  if (!told || !Object.keys(named).length) return now;
+  return { ...now, told: { ...told, named: { ...told.named, ...named } } };
+}
+
 /** The elements that may keep an adjustment of what is taken: of a page, all that stand on it, and the one whose pages they are. */
 export function keepersOf(target: Target, map: PageMap | undefined, at: string): string[] {
   if (target.on !== 'page' && target.on !== 'box') return [target.element];

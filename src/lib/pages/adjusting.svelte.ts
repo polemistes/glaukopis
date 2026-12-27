@@ -58,6 +58,7 @@ import {
   targetOf,
   withParts,
   within,
+  withNames,
   writtenNames,
   type Dial,
   type DialId,
@@ -307,7 +308,8 @@ export class Adjusting {
   readonly #all = $derived.by((): OneOfAll[] =>
     this.together.map((now) => {
       const one = this.#oneOf(now);
-      const dials = groupsOf(now, this.about).flatMap((group) => group.dials);
+      const groups = groupsOf(withNames(now, one.made), this.about);
+      const dials = groups.flatMap((group) => group.dials);
       return { ...one, dials, place: this.#alone(one) };
     }),
   );
@@ -356,10 +358,11 @@ export class Adjusting {
   });
   /** All that can be adjusted of it, in groups, what is asked for most first. */
   readonly groups = $derived.by((): Group[] => {
-    const isOne = this.#now && !this.#taking.several.length;
+    const isOne = this.#one && !this.#taking.several.length;
+    const of = (one: One) => groupsOf(withNames(one.now, one.made), this.about);
     const groups = isOne
-      ? groupsOf(this.#now, this.about)
-      : sharedBy(this.together.map((one) => groupsOf(one, this.about)));
+      ? of(this.#one)
+      : sharedBy(this.together.map((now) => of(this.#oneOf(now))));
     return groups.map((group) => ({ ...group, dials: group.dials.map(this.#shown) }));
   });
   /** The same without the groups, each once. */

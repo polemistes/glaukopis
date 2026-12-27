@@ -147,6 +147,8 @@ vi.mock('$lib/api/pages', () => ({
         // Of a table and of a cell that nobody has said how wide it is.
         ...(asked.kind === 'table' ? { width: null, columnWidth: null } : {}),
         ...(core.paths['uses/begins'] ? { 'uses/begins': 'text' } : {}),
+        // As the letters are drawn, whatever name they were said by.
+        colour: '#000000',
       },
       paths: core.paths,
       path: `styles/${asked.style}`,
@@ -299,6 +301,20 @@ afterEach(() => {
 });
 
 describe('asking, fixing and letting go', () => {
+  it('a colour said of one paragraph by its name in the document is told by that, and not said again', async () => {
+    const { project, take, paragraph, settled, all, row, to } = await setUp();
+    await take(paragraph);
+    to('Only here');
+    row.turn('colour');
+    row.fix('@text');
+    await settled();
+    expect([row.dial?.value, row.dial?.named]).toEqual(['#000000', '@text']);
+    expect(all().here).toMatchObject([{ said: { colour: '@text' } }]);
+    project.undo();
+    await settled();
+    expect(row.dial?.named).toBeUndefined();
+  });
+
   it('more is so much more than it would be, seen on the pages at once, and undone step by step', async () => {
     const { project, adjusting, taking, take, paragraph, settled, all, row } = await setUp();
     await take(paragraph);
