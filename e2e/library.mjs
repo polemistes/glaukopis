@@ -238,6 +238,14 @@ try {
   );
 
   // --- Collections, in the pane at the left ---
+  await app.press('Escape');
+  await app.click(await app.findByText('.list .item', 'The Singer of Tales'));
+  await app.keys(['Control', 'a']);
+  await app.waitFor('.several button', 3000);
+  check(
+    'several cannot be added to a collection where there is none',
+    await app.exec(`return document.querySelector('.several button').disabled`),
+  );
   await app.list('References');
   await app.click('[data-collections] .heading button');
   await app.waitFor('[data-collections] .naming input');

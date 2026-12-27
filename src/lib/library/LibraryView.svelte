@@ -565,6 +565,7 @@
               onclick={(e) =>
                 openMenu(e.currentTarget as HTMLElement, collectionItems(showing.selection), {
                   align: 'start',
+              disabled={!library.collections.length}
                 })}
             >
               {t('library-add-to-collection')}
