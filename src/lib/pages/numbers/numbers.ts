@@ -21,6 +21,7 @@ import { t } from '$lib/i18n';
 import type { Adjusted } from '$lib/project/model/changing/designs';
 import type { Project } from '$lib/project/model/project.svelte';
 import { isMade, sameWay } from '$lib/project/model/spots';
+import { numberIn } from '$lib/util/number-forms';
 
 /** Where what is said holds, as it is chosen. */
 export type Hold = 'page' | 'on' | 'in' | 'every' | 'levels' | 'all';
@@ -207,46 +208,7 @@ export function written(example: string, n: number): string {
       break;
     }
   if (last < 0) return example;
-  return chars.slice(0, last).join('') + form(chars[last], n) + chars.slice(last + 1).join('');
-}
-
-/** A number in a form: `1`, `i`, `I`, `a`, `A`. */
-function form(of: string, n: number): string {
-  if (of === 'i' || of === 'I') {
-    const roman = romanOf(n);
-    return of === 'I' ? roman.toUpperCase() : roman;
-  }
-  if ((of === 'a' || of === 'A') && n > 0) {
-    const letter = String.fromCharCode(of.charCodeAt(0) + ((n - 1) % 26));
-    return letter.repeat(Math.floor((n - 1) / 26) + 1);
-  }
-  return String(n);
-}
-
-function romanOf(n: number): string {
-  if (n <= 0) return String(n);
-  const marks: [number, string][] = [
-    [1000, 'm'],
-    [900, 'cm'],
-    [500, 'd'],
-    [400, 'cd'],
-    [100, 'c'],
-    [90, 'xc'],
-    [50, 'l'],
-    [40, 'xl'],
-    [10, 'x'],
-    [9, 'ix'],
-    [5, 'v'],
-    [4, 'iv'],
-    [1, 'i'],
-  ];
-  let out = '';
-  for (const [value, mark] of marks)
-    while (n >= value) {
-      out += mark;
-      n -= value;
-    }
-  return out;
+  return chars.slice(0, last).join('') + numberIn(chars[last], n) + chars.slice(last + 1).join('');
 }
 
 /** What is said in a few words, as the list of what is said has it: *not shown*, *i, ii, iii, from 1*. */
