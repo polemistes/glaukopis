@@ -55,6 +55,8 @@ const entries = [
 describe('search', () => {
   it('folds diacritics in the query as in the text', () => {
     expect(fold('Gödel, Søren & Straße')).toBe('godel soren strasse');
+    // As `fold` of the core has them, by which the text of an entry is made.
+    expect(fold('Đorđević Guðrún Þorsteinsson Işık')).toBe('dordevic gudrun thorsteinsson isik');
     expect(search(entries, 'godel').map((e) => e.key)).toEqual(['godel']);
     expect(search(entries, 'GÖDEL satze').map((e) => e.key)).toEqual(['godel']);
     expect(search(entries, 'ιλιας').map((e) => e.key)).toEqual(['anon']);

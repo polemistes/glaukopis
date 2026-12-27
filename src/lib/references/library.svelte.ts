@@ -115,7 +115,7 @@ class LibraryState {
 
 export const library = new LibraryState();
 
-/** Lower case and without diacritics, as the search text of entries is. */
+/** Lower case and without diacritics, as the search text of entries is (`fold` in `crates/document/src/bib/latex.rs`). */
 export function fold(text: string): string {
   return text
     .normalize('NFD')
@@ -126,6 +126,9 @@ export function fold(text: string): string {
     .replace(/æ/g, 'ae')
     .replace(/œ/g, 'oe')
     .replace(/ł/g, 'l')
+    .replace(/[đð]/g, 'd')
+    .replace(/þ/g, 'th')
+    .replace(/ı/g, 'i')
     .replace(/ς/g, 'σ')
     .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .trim();
