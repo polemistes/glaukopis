@@ -42,7 +42,9 @@ function formatted(
   before: Record<string, unknown>,
   by = 'anna',
 ): Piece {
-  return { status: 'same', text, marks, marksBefore: before, by, ...made(1, text.length) };
+  // As the history says it: nobody wrote it, and someone formatted it.
+  const said = { marks, marksBefore: before, by: null, marksBy: by };
+  return { status: 'same', text, ...said, ...made(1, text.length) };
 }
 
 function object(kind: string, status: Piece['status'], by = 'anna'): Piece {
@@ -512,6 +514,22 @@ describe('one’s own changes', () => {
     ]);
     expect(group(branch, { me: 'me' }).map(shown)).toEqual(['The [big ]dog [really ]ran.']);
     expect(group(branch, { me: 'me', own: true })).toHaveLength(2);
+  });
+
+  it('are known where the words are formatted and nothing else', () => {
+    const by = (person: string) =>
+      group(
+        changes([
+          passage(
+            'a',
+            [0],
+            [same('The '), formatted('Iliad', { em: true }, {}, person), same(' is old.')],
+          ),
+        ]),
+        { me: 'me' },
+      ).map((c) => c.by);
+    expect(by('me')).toEqual([]);
+    expect(by('anna')).toEqual([['anna']]);
   });
 });
 

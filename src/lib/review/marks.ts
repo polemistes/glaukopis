@@ -11,8 +11,8 @@
  * (`drawn.ts`) find them where they show the text.
  */
 
-import type { Place } from '$lib/history/types';
-import { changed, type Change } from './grouping';
+import type { Piece, Place } from '$lib/history/types';
+import { changed, changedBy, type Change } from './grouping';
 
 export type MarkKind = 'added' | 'removed' | 'formatted' | 'gone' | 'note' | 'object';
 
@@ -52,6 +52,11 @@ function readAs(text: string, label: string | undefined): string {
 function marksOfChange(c: Change, current: boolean, colour: (by: string | null) => string): Mark[] {
   const out: Mark[] = [];
   const base = { change: c.key, current };
+  /** Who made the first change among some pieces. */
+  const maker = (pieces: Piece[]) => {
+    const first = pieces.find(changed);
+    return first ? changedBy(first) : null;
+  };
   if (c.object && c.object.status !== 'removed' && c.object.place.path.every((s) => s !== 'note'))
     out.push({
       ...base,
@@ -71,7 +76,6 @@ function marksOfChange(c: Change, current: boolean, colour: (by: string | null) 
     const note = place.path.indexOf('note');
     if (note >= 0) {
       // The text of a note is not shown where it stands: its number is marked.
-      const who = s.pieces.find(changed)?.by ?? null;
       out.push({
         ...base,
         kind: 'note',
@@ -80,7 +84,7 @@ function marksOfChange(c: Change, current: boolean, colour: (by: string | null) 
         path: place.path.slice(0, note),
         from: Number(place.path[note + 1]) || 0,
         to: 0,
-        colour: colour(who),
+        colour: colour(maker(s.pieces)),
       });
       continue;
     }
@@ -94,7 +98,7 @@ function marksOfChange(c: Change, current: boolean, colour: (by: string | null) 
         from: 0,
         to: 0,
         text: s.pieces.map((p) => readAs(p.text, p.object?.label)).join(''),
-        colour: colour(s.pieces.find(changed)?.by ?? null),
+        colour: colour(maker(s.pieces)),
       });
       continue;
     }
@@ -141,7 +145,7 @@ function marksOfChange(c: Change, current: boolean, colour: (by: string | null) 
           path: place.path,
           from: at,
           to: at + length,
-          colour: colour(p.by),
+          colour: colour(changedBy(p)),
         });
       at += length;
     }

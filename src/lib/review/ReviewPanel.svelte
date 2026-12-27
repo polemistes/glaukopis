@@ -18,7 +18,7 @@
   import Segmented from '$lib/ui/Segmented.svelte';
   import Spinner from '$lib/ui/Spinner.svelte';
   import { tooltip } from '$lib/ui/tooltip';
-  import type { Change } from './grouping';
+  import { changedBy, type Change } from './grouping';
   import { colour, type Review } from './review.svelte';
   import { sameChoice, type Choice } from './source';
   import { branchText } from '$lib/org/of-project';
@@ -256,7 +256,7 @@
     {#each own as p, i (i)}
       {#if p.status === 'same'}<span
           class:formatted={!was && p.marksBefore !== undefined}
-          style:--by={colour(p.by)}>{shown(p)}</span
+          style:--by={colour(changedBy(p))}>{shown(p)}</span
         >{:else}<span class={was ? 'gone' : 'new'} style:--by={colour(p.by)} use:tooltip={who(p.by)}
           >{shown(p)}</span
         >{/if}

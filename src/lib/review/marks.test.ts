@@ -69,6 +69,14 @@ describe('the marks of the changes', () => {
     ]);
   });
 
+  it('are in the colour of who formatted the words', () => {
+    const iliad = { ...piece('same', 'Iliad'), marks: { em: true }, marksBefore: {} };
+    const compared = changes();
+    compared.passages[0].pieces = [piece('same', 'The '), { ...iliad, marksBy: 'bo' }];
+    const marked = markChanges(group(compared), null, colour);
+    expect(marksIn(marked, 'a')[0]).toMatchObject({ kind: 'formatted', colour: 'blue' });
+  });
+
   it('are the same list where an element’s marks did not change', () => {
     const found = group(changes());
     const first = markChanges(found, null, colour);

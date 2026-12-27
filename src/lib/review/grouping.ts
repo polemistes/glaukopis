@@ -98,6 +98,11 @@ export function changed(piece: Piece): boolean {
   );
 }
 
+/** Who made the change a piece is: of what is in both texts, who formatted it. */
+export function changedBy(piece: Piece): string | null {
+  return piece.status === 'same' ? (piece.marksBy ?? null) : piece.by;
+}
+
 /** Whether a piece is space and nothing else. */
 function blank(piece: Piece): boolean {
   return !piece.object && SPACE.test(piece.text);
@@ -201,7 +206,11 @@ function cut(layout: Layout, from: number, to: number): Piece[] {
 /** Who made the changes among some pieces, each once, in the order they come. */
 function peopleOf(pieces: Piece[]): (string | null)[] {
   const out: (string | null)[] = [];
-  for (const p of pieces) if (changed(p) && !out.includes(p.by)) out.push(p.by);
+  for (const p of pieces) {
+    if (!changed(p)) continue;
+    const by = changedBy(p);
+    if (!out.includes(by)) out.push(by);
+  }
   return out;
 }
 
