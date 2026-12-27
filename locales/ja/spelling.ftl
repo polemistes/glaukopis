@@ -34,8 +34,6 @@ spelling-source-imported = インポート済み
 spelling-source-system = システム
 spelling-source-own = 自分で置いたもの
 spelling-own-words-none = 追加した語はありません。
-spelling-manage-words = 辞書に追加した語を管理
-spelling-manage-words-title = 辞書に追加した語
 spelling-words-language-label = 言語
 # 語が追加された言語の一つと、その数：「英語（12）」。
 spelling-words-language = { $language }（{ $count }）

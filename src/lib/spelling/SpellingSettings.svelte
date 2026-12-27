@@ -4,7 +4,7 @@
    * and whether case is held to, the dictionaries there are, of the system or imported, the importing of
    * more, and the words added to them.
    */
-  import { onMount } from 'svelte';
+  import { onMount, type ComponentProps } from 'svelte';
   import { languagesRemove } from '$lib/api/languages';
   import { spellingLanguages, type Dictionary } from '$lib/api/spelling';
   import { languageName, languages, t } from '$lib/i18n';
@@ -16,6 +16,9 @@
   import { notifyError } from '$lib/ui/toast.svelte';
   import OwnWordsDialog from './OwnWordsDialog.svelte';
   import { spelling } from './spelling.svelte';
+
+  /** The documents that are open, whose ignored words are managed with those of the dictionaries. */
+  let { documents }: Pick<ComponentProps<typeof OwnWordsDialog>, 'documents'> = $props();
 
   let dictionaries = $state.raw<Dictionary[] | null>(null);
   let busy = $state(false);
@@ -125,13 +128,13 @@
 
   <div>
     <Button size="sm" onclick={() => (managing = true)} data-manage-words>
-      {t('spelling-manage-words')}
+      {t('spelling-words-manage')}
     </Button>
   </div>
 </div>
 
 {#if managing}
-  <OwnWordsDialog onclose={() => (managing = false)} />
+  <OwnWordsDialog {documents} onclose={() => (managing = false)} />
 {/if}
 
 <style>

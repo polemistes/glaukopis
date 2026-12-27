@@ -276,6 +276,21 @@ try {
   );
   await until('the list to be read again', async () => !(await app.exists('[data-words="en"] li')));
   check('and can be taken away', true);
+  // The words ignored in the document that is open stand in the same list.
+  const ofDocument = await app.exec(
+    `const select = document.querySelector('[data-own-words] select');
+     const group = select.querySelector('optgroup');
+     select.value = group.querySelector('option').value;
+     select.dispatchEvent(new Event('change', { bubbles: true }));
+     return group.label + ' ' + group.textContent.trim();`,
+  );
+  const ignored = await until('the ignored words', async () =>
+    app.exec(`return document.querySelector('[data-words^="document:"] li')?.textContent.trim()`),
+  );
+  check('a word ignored in the document stands there too', ofDocument === 'Ignored in The wrath (1)' && ignored === 'colour', `${ofDocument}: ${ignored}`);
+  await app.screenshot('spelling-8-ignored');
+  await app.click('[data-words^="document:"] li button');
+  await until('it to be taken back', async () => !(await app.exists('[data-words^="document:"] li')));
   await app.click('[data-close-words]');
   await app.waitGone('[data-own-words]', 3000);
   await app.click(
@@ -297,8 +312,8 @@ try {
     return words.includes('Glaukopis') ? words : null;
   });
   check(
-    'turned on again, it is; and a word taken away from one’s words is wrong again',
-    again.includes('Achilees'),
+    'turned on again, it is; and a word taken away from one’s words, or ignored no more, is wrong again',
+    again.includes('Achilees') && again.includes('colour'),
     again.join(' '),
   );
 

@@ -34,8 +34,6 @@ spelling-source-imported = Importerad
 spelling-source-system = Från systemet
 spelling-source-own = Ditlagd av dig
 spelling-own-words-none = Du har inte lagt till några ord.
-spelling-manage-words = Hantera ord som lagts till i ordlistorna
-spelling-manage-words-title = Ord som lagts till i ordlistorna
 spelling-words-language-label = Språk
 # A language among those with words added, and how many: "English (12)".
 spelling-words-language = { $language } ({ $count })

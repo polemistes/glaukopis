@@ -34,8 +34,6 @@ spelling-source-imported = Importé
 spelling-source-system = Système
 spelling-source-own = Mis là par vous
 spelling-own-words-none = Vous n’avez ajouté aucun mot.
-spelling-manage-words = Gérer les mots ajoutés aux dictionnaires
-spelling-manage-words-title = Mots ajoutés aux dictionnaires
 spelling-words-language-label = Langue
 # A language among those with words added, and how many: "English (12)".
 spelling-words-language = { $language } ({ $count })

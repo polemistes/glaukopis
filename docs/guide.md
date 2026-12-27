@@ -6882,7 +6882,7 @@ after the cursor (**Shift+F7**, to the one before), and its menu has:
   British English alike.
 - **Ignore in this document**: the word is left alone in this document, and
   for those you share it with. One written in small letters is left alone
-  with a capital as well.
+  with a capital as well. It is taken back in the settings, where your own words are (see below).
 
 What is not checked: citations, formulas and the other things in the text
 that are not words; loose citations in a text you brought in, which are
@@ -6915,9 +6915,11 @@ for the language of the text, nothing in it is underlined, and **F7** says
 so.
 
 *Settings* › *Language* › *Spelling* turns the checking off and on, and lists
-the dictionaries there are and where they came from. **Manage words added to
-dictionaries** shows the words you have added, a language at a time, where
-they can be taken away and others added.
+the dictionaries there are and where they came from. **Manage added and
+ignored words** shows the words you have added, a language at a time, where
+they can be taken away and others added. A document that is open and in which
+words are ignored stands in the same list, under **Ignored in**: a word that is
+taken away there is checked in that document again.
 
 The Norwegian dictionaries are made from the word lists of Bokmålsordboka
 and Nynorskordboka (Universitetet i Bergen og Språkrådet, ordbøkene.no,

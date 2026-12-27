@@ -1,7 +1,8 @@
 <script lang="ts">
   /**
-   * The words added to the dictionaries, a language at a time: each can be
-   * taken away, and words can be added here as from the menu of a word.
+   * The words added to the dictionaries, a language at a time, and those that
+   * are ignored in the documents that are open: each can be taken away, and
+   * words can be added here as from the menu of a word.
    */
   import { onMount, untrack } from 'svelte';
   import { changes } from '$lib/state/changes.svelte';
@@ -14,9 +15,15 @@
   import Select from '$lib/ui/Select.svelte';
   import TextField from '$lib/ui/TextField.svelte';
   import { notifyError } from '$lib/ui/toast.svelte';
+  import type { Project } from '$lib/project/model/project.svelte';
   import { spelling } from './spelling.svelte';
 
-  let { onclose }: { onclose: () => void } = $props();
+  interface Props {
+    /** The documents that are open, by their ids. */
+    documents: readonly { id: string; project: Project }[];
+    onclose: () => void;
+  }
+  let { documents, onclose }: Props = $props();
 
   /**
    * The language added words are kept by, as the core keeps them: the first
@@ -27,6 +34,8 @@
   /** The words added, by that language: `en`, `nb`. */
   let words = $state.raw<Record<string, string[]>>({});
   let language = $state('');
+  /** The document whose ignored words are shown, in place of the words of a language. */
+  let ignoredIn = $state<string | null>(null);
   let adding = $state('');
   let busy = $state(false);
 
@@ -50,29 +59,57 @@
     // At first, the first language with words, else that of new texts.
     const have = Object.keys(words).filter((k) => words[k].length);
     language = have[0] ?? keyOf(newTextLanguage());
+    if (!have.length) ignoredIn = ignoring[0]?.id ?? null;
   });
 
+  /** The documents that ignore words, and that whose words are shown, also when the last was taken away. */
+  const ignoring = $derived(
+    documents.filter(({ id, project }) => project.ignored.size || id === ignoredIn),
+  );
+  const document = $derived(ignoring.find(({ id }) => id === ignoredIn)?.project ?? null);
+  /** What stands before the id of a document among the choices, where a language has its tag. */
+  const DOCUMENT = 'document:';
+
+  /** A language or a document, with how many words it has, if any. */
+  const counted = (name: string, count: number) =>
+    count ? t('spelling-words-language', { language: name, count }) : name;
   /** The languages to choose among: those with words, and those texts are written in. */
-  const options = $derived(
+  const languageOptions = $derived(
     [...new Set([...Object.keys(words), ...TEXT_LANGUAGES.map(keyOf), language])]
       .filter(Boolean)
       .map((value) => ({
         value,
-        label: words[value]?.length
-          ? t('spelling-words-language', {
-              language: languageName(value),
-              count: words[value].length,
-            })
-          : languageName(value),
+        label: counted(languageName(value), words[value]?.length ?? 0),
       }))
       .sort((a, b) => a.label.localeCompare(b.label, languages.current)),
   );
 
-  const list = $derived([...(words[language] ?? [])].sort(collator.compare));
+  const options = $derived([
+    ...languageOptions,
+    ...ignoring.map(({ id, project }) => ({
+      value: DOCUMENT + id,
+      label: counted(project.name || t('project-untitled'), project.ignored.size),
+      group: t('spelling-ignored-in'),
+    })),
+  ]);
+
+  function choose(value: string) {
+    ignoredIn = value.startsWith(DOCUMENT) ? value.slice(DOCUMENT.length) : null;
+    if (!ignoredIn) language = value;
+  }
+
+  const list = $derived(
+    [...(document ? document.ignored : (words[language] ?? []))].sort(collator.compare),
+  );
 
   async function add() {
     const word = adding.trim();
     if (!word || !language) return;
+    if (document) {
+      document.ignoreWord(word);
+      adding = '';
+      return;
+    }
     busy = true;
     try {
       await spelling.addWord(language, word);
@@ -86,6 +123,7 @@
   }
 
   async function remove(word: string) {
+    if (document) return document.unignoreWord(word);
     busy = true;
     try {
       await spelling.removeWord(language, word);
@@ -98,13 +136,13 @@
   }
 </script>
 
-<Dialog open title={t('spelling-manage-words-title')} width={480} tall {onclose}>
+<Dialog open title={t('spelling-words-title')} width={480} tall {onclose}>
   <div class="manage" data-own-words>
     <Select
-      value={language}
-      label={t('spelling-words-language-label')}
+      value={ignoredIn ? DOCUMENT + ignoredIn : language}
+      label={t(ignoring.length ? 'spelling-words-choice-label' : 'spelling-words-language-label')}
       {options}
-      onchange={(v) => (language = v)}
+      onchange={choose}
     />
     <form
       class="add"
@@ -126,7 +164,7 @@
         {t('spelling-add-word-here')}
       </Button>
     </form>
-    <ul class="words" data-words={language}>
+    <ul class="words" data-words={ignoredIn ? DOCUMENT + ignoredIn : language}>
       {#each list as word (word)}
         <li>
           <span>{word}</span>
@@ -141,7 +179,7 @@
           </button>
         </li>
       {:else}
-        <p class="none">{t('spelling-own-words-none')}</p>
+        <p class="none">{t(document ? 'spelling-ignored-none' : 'spelling-own-words-none')}</p>
       {/each}
     </ul>
   </div>

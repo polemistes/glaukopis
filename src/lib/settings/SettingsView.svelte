@@ -30,6 +30,7 @@
     type Theme,
   } from '$lib/api/system';
   import { settings, type DiagramNumbers } from '$lib/state/settings.svelte';
+  import { openProjects } from '$lib/opened/open-projects.svelte';
   import { projects } from '$lib/projects/projects.svelte';
   import {
     askIfToldHere,
@@ -76,6 +77,11 @@
   let contact = $state('');
   let orcid = $state('');
   let pandoc = $state('');
+
+  /** The documents that are open: the words ignored in them are managed here. */
+  const openDocuments = $derived(
+    openProjects.all().flatMap(({ id, project }) => (project ? [{ id, project }] : [])),
+  );
 
   const contactProblem = $derived(
     contact.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact.trim())
@@ -442,7 +448,7 @@
         />
       </div>
       <div class="sub">
-        <SpellingSettings />
+        <SpellingSettings documents={openDocuments} />
       </div>
       <div class="sub">
         <OcrLanguageSettings {tools} onlooked={(found) => (tools = found)} />

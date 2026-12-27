@@ -33,8 +33,6 @@ spelling-source-imported = Importert
 spelling-source-system = System
 spelling-source-own = Din egen
 spelling-own-words-none = Du har ikke lagt til noen ord.
-spelling-manage-words = Behandle ord lagt til i ordbøkene
-spelling-manage-words-title = Ord lagt til i ordbøkene
 spelling-words-language-label = Språk
 # A language among those with words added, and how many: "English (12)".
 spelling-words-language = { $language } ({ $count })

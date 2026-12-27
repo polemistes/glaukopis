@@ -34,10 +34,15 @@ spelling-source-imported = Imported
 spelling-source-system = System
 spelling-source-own = Your own
 spelling-own-words-none = You have added no words.
-spelling-manage-words = Manage words added to dictionaries
-spelling-manage-words-title = Words added to dictionaries
+spelling-words-manage = Manage added and ignored words
+spelling-words-title = Added and ignored words
+# Over the names of the documents in which words are ignored, in the list where a language is chosen.
+spelling-ignored-in = Ignored in
+spelling-ignored-none = No words are ignored in the document.
 spelling-words-language-label = Language
-# A language among those with words added, and how many: "English (12)".
+# The same, where the documents in which words are ignored can be chosen too.
+spelling-words-choice-label = Language or document
+# A language among those with words added, or a document in which some are ignored, and how many: "English (12)".
 spelling-words-language = { $language } ({ $count })
 spelling-word-to-add = A word to add
 spelling-add-word-here = Add
