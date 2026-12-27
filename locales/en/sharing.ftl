@@ -123,7 +123,7 @@ sharing-leave-message = You keep the document as it is now. You are no longer gi
 sharing-left = You have left the document
 sharing-untold-title = The server could not be told
 # "error" is what went wrong, as it was told.
-sharing-untold-message = { $error } You can end the sharing on this computer all the same; the document then stays on the server until it can be told.
+sharing-untold-message = You can end the sharing on this computer all the same; the document then stays on the server until it can be told. { $error }
 sharing-end-here = End it here
 sharing-keep = Keep sharing
 sharing-end-failed = The sharing could not be ended
