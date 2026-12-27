@@ -4,8 +4,9 @@
 // Narrowed step by step, the bar keeps its height: the least used go into
 // More one group at a time, the marks of whitespace, spelling, Find, undo
 // and redo, then the menus of kinds show their icon, then the outline's
-// button; each is found in More in its turn. Narrower still, the bar is cut
-// before its end, and Document and More stay in sight. Find chosen from More
+// button, the highlighter, Insert, the marks and the menus of kinds; each is found in More in its
+// turn, and the bar is cut nowhere. What stands in More acts in the text, as Insert › Note does. The
+// outline is put away where the text would have no room beside it, and comes back. Find chosen from More
 // opens the search. Wide again, everything is back in the bar. While the pages are
 // shown the sign that counts the warnings comes and goes without moving anything. No errors in
 // the page. Screenshots in e2e/output/bars-<n>-<what>.png.
@@ -106,15 +107,27 @@ try {
     ['Find', 3],
     ['Undo', 4],
     ['Outline', 6],
+    ['Highlight', 7],
+    ['Insert', 8],
+    ['Marks', 9],
+    ['Paragraph kind', 10],
+    ['Words kind', 10],
   ];
   const seen = new Map();
   let deepest = 0;
   let level = 0;
   let steady = true;
   let moreShown = true;
-  for (let width = 1400; width >= 420; width -= 60) {
+  let whole = true;
+  // The outline, shown while there is room, is put away in between.
+  await app.click(`${BAR} [data-outline-button]`);
+  await app.waitFor('.outline', 3000);
+  const outlines = [];
+  for (let width = 1400; width >= 480; width -= 40) {
     await resize(app, width);
     const now = await barNow(app);
+    outlines.push(await app.exec(`const o = document.querySelector('.outline'); return [document.querySelector('.pane-body').clientWidth, !!o];`));
+    if (!now.fits) whole = false;
     if (now.height !== wide.height) steady = false;
     if (now.level < level) steady = false;
     if (!now.moreShown) moreShown = false;
@@ -123,15 +136,20 @@ try {
     deepest = Math.max(deepest, now.level);
   }
   check('narrowed, the bar keeps its height and folds deeper, never back, as the window narrows', steady, [...seen.keys()].join(' '));
-  check('it comes to fold everything it can', deepest === 6, String(deepest));
+  check('in the narrowest window nothing of it is cut, and all it has no room for is in More', whole && deepest > 6, `level ${deepest}`);
+  check(
+    'the outline is put away where the text has no room beside it, and not before',
+    outlines.some(([, shown]) => shown) && outlines.some(([, shown]) => !shown) && outlines.every(([wide, shown]) => shown === wide >= 400),
+    outlines.map(([wide, shown]) => `${wide}${shown ? '' : ' away'}`).join(', '),
+  );
   check('More stays in sight at every width, the end of the bar whole', moreShown);
   for (const [label, at] of EXPECTED) {
     const first = [...seen.entries()].find(([l]) => l >= at);
     const before = [...seen.entries()].filter(([l]) => l < at);
     check(
       `${label} goes into More at its level, not before`,
-      !!first && first[1].rows.some((r) => r.startsWith(label)) && before.every(([, s]) => !s.rows.some((r) => r.startsWith(label))),
-      first ? `${first[0]} at ${first[1].width}: ${first[1].rows.join(' | ')}` : 'not reached',
+      (first ? first[1].rows.some((r) => r.startsWith(label)) : at > deepest) && before.every(([, s]) => !s.rows.some((r) => r.startsWith(label))),
+      first ? `${first[0]} at ${first[1].width}: ${first[1].rows.join(' | ')}` : 'it has room for it at the narrowest',
     );
   }
   check(
@@ -139,6 +157,17 @@ try {
     await app.exec(`return document.querySelector('${BAR} .tools').classList.contains('narrow')`),
   );
   await app.screenshot('bars-2-narrow');
+
+  // A note, from Insert in More: it goes in where the cursor was.
+  await app.click('.text-view .section .body');
+  await sleep(200);
+  await more(app, 'Insert');
+  await app.waitFor('.menu ~ .menu', 3000);
+  await app.clickText('.menu ~ .menu [role^="menuitem"]', 'Note');
+  check('Insert in More puts a note in the text', await app.waitFor('.note-panel', 5000).then(() => true, () => false));
+  await app.screenshot('bars-2b-a-note-from-more');
+  await app.press('Escape');
+  await sleep(300);
 
   // Find, from More.
   await app.click('.text-view .section .body');
@@ -157,6 +186,9 @@ try {
     again.level === 0 && again.outline && again.undo && again.find && again.spelling && again.breaks,
     JSON.stringify(again),
   );
+  check('and the outline is there again', await app.exists('.outline'));
+  await app.click(`${BAR} [data-outline-button]`);
+  await app.waitGone('.outline', 3000);
   await app.screenshot('bars-3-wide-again');
 
   // ---- on the pages the sign that counts the warnings has a place of its own ----
@@ -193,6 +225,19 @@ try {
     (await barNow(app)).fits && (await more(app)).includes('Keep page breaks') && !(await app.exists('[data-pages-keep]')),
     JSON.stringify(await barNow(app)),
   );
+
+  // ---- and in the narrowest window ----
+  await resize(app, 480);
+  const least = await barNow(app);
+  const rows = await more(app);
+  check(
+    'at the narrowest, Levels, Add, and Actions and settings are in More, and nothing is cut',
+    least.fits && ['Levels', 'Add', 'Actions and settings'].every((one) => rows.includes(one)),
+    `${JSON.stringify(least)} ${rows.join(' | ')}`,
+  );
+  await more(app, 'Actions and settings');
+  check('and are reached there', await app.waitFor('[data-panel-of]', 5000).then(() => true, () => false));
+  await app.screenshot('bars-6-pages-narrowest');
 
   const errors = await app.pageErrors();
   check('no errors in the page', errors.length === 0, errors.join(' | '));

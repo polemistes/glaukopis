@@ -58,6 +58,35 @@ try {
     `return Array.from(document.querySelectorAll('dialog[open] .swatch')).filter((s) => { const c = getComputedStyle(s); return c.backgroundClip !== 'padding-box' || !/, 0\\)$|transparent/.test(c.borderTopColor); }).map((s) => s.getAttribute('aria-label')).join(', ')`,
   );
   check('the colour chosen has a ring, and no other has', ringed === 'Rose', ringed);
+  // A press beside the window throws nothing away, and Escape and the cross ask first.
+  const written = () => app.exec(`return document.querySelector('dialog[open] input')?.value ?? null`);
+  await app.cmd('POST', '/actions', {
+    actions: [
+      {
+        type: 'pointer',
+        id: 'mouse',
+        parameters: { pointerType: 'mouse' },
+        actions: [
+          { type: 'pointerMove', origin: 'viewport', x: 30, y: 600 },
+          { type: 'pointerDown', button: 0 },
+          { type: 'pointerUp', button: 0 },
+        ],
+      },
+    ],
+  });
+  await sleep(200);
+  check('a press beside the window does nothing, once something is written in it', (await written()) === 'Character', String(await written()));
+  for (const [by, way] of [
+    ['Escape', () => app.press('Escape')],
+    ['the cross', () => app.click('dialog[open] header [aria-label="Close"]')],
+  ]) {
+    await way();
+    const asked = await app.waitForText('dialog[open] h2', 'Leave without saving?', 3000).then(() => true, () => false);
+    if (by === 'Escape') await app.screenshot('kinds-0-asked');
+    await app.clickText('dialog[open] footer button', 'Go on editing');
+    await sleep(250);
+    check(`${by} asks first, and one goes on`, asked && (await written()) === 'Character');
+  }
   await app.clickText('dialog[open] footer button', 'Create');
   await app.waitGone('dialog[open]', 3000);
   await sleep(300);

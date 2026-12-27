@@ -80,6 +80,9 @@
       touched = true;
   }
 
+  /** How often one went on writing, asked whether to leave: Back on a phone, which took its step, is told anew. */
+  let goneOn = $state(0);
+
   /** Out by the cross, Escape or the system's Back: asked first, where something written would be lost. */
   async function leave() {
     if (
@@ -91,8 +94,12 @@
         cancel: t('ui-leave-cancel'),
       }))
     )
-      return;
-    if (open) onclose();
+      goneOn++;
+    else if (open) {
+      // As the cross is pressed: a field that keeps what is written in it as it is left has been left.
+      leaveField(el);
+      onclose();
+    }
   }
 
   $effect(() => {
@@ -130,6 +137,7 @@
   // that can be dismissed opens, and told again when it has closed. On a
   // computer nobody listens.
   $effect(() => {
+    void goneOn;
     if (!open || !dismissable || !over.opened) return;
     const closed = over.opened(() => void leave());
     return closed;
@@ -173,10 +181,7 @@
 
   function oncancel(event: Event) {
     event.preventDefault();
-    if (!dismissable) return;
-    // As the cross is pressed: a field that keeps what is written in it as it is left has been left.
-    leaveField(el);
-    void leave();
+    if (dismissable) void leave();
   }
 
   /**

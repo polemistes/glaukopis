@@ -154,7 +154,8 @@ try {
   for (let i = 0; i < 6 && !(await on('[data-paragraph-kind]')); i++) await app.press('Tab');
   await app.press('Enter');
   await app.waitFor('.menu', 3000);
-  await app.press('ArrowDown');
+  const marked = () => app.exec(`return [...document.querySelectorAll('.menu .item')].findIndex((i) => i.classList.contains('active'))`);
+  check('the first line of a menu that a key opened is marked', (await marked()) === 0, String(await marked()));
   await app.press('ArrowDown');
   await app.press('Enter');
   await sleep(400);
@@ -200,6 +201,33 @@ try {
   await sleep(300);
   check('a name that is left as it was gives the focus to the name', await on('[data-crumb-last]'));
   await app.screenshot('keys-4-focus');
+
+  // --- Undo in a plain field, which is of that field alone ---
+  await app.click('.text-view .section .body p');
+  await sleep(300);
+  await app.keys(' A word more.');
+  const body = () => app.exec(`return document.querySelector('.text-view .section .body').textContent.trim()`);
+  await sleep(400);
+  const stood = await body();
+  const field = '[data-projects-pane] input[data-list-field]';
+  const words = () => app.exec(`return document.querySelector(arguments[0]).value`, field);
+  await app.click(field);
+  await app.keys('wrath');
+  await sleep(700);
+  await app.keys(' of');
+  await sleep(200);
+  const steps = [await words()];
+  for (const keys of [['Control', 'z'], ['Control', 'z'], ['Control', 'Shift', 'z'], ['Control', 'y'], ['Control', 'z'], ['Control', 'z'], ['Control', 'z']]) {
+    await app.keys(keys);
+    await sleep(120);
+    steps.push(await words());
+  }
+  check(
+    'Ctrl+Z takes back what was written in a field a step at a time, and Ctrl+Shift+Z and Ctrl+Y write it again',
+    JSON.stringify(steps) === JSON.stringify(['wrath of', 'wrath', '', 'wrath', 'wrath of', 'wrath', '', '']),
+    JSON.stringify(steps),
+  );
+  check('and never undoes in the text behind', (await body()) === stood && stood.endsWith('A word more.'), await body());
 
   const errors = await app.pageErrors();
   check('no errors in the page', errors.length === 0, errors.join(' | '));
