@@ -82,8 +82,13 @@ pub(super) struct Prepared {
 /// where Pandoc would not read all of it as it is.
 pub(super) fn prepare(path: &Path, format: Format, work: &Path) -> Prepared {
     let mut out = Prepared::default();
-    if !matches!(format, Format::Odt | Format::Docx) {
-        return out;
+    match format {
+        Format::Odt | Format::Docx => {}
+        Format::Rtf => {
+            out.copy = rtf_with_notes(path, work);
+            return out;
+        }
+        _ => return out,
     }
     let Ok(file) = fs::File::open(path) else { return out };
     // A file that is not what its name says is left to Pandoc, which says so.
@@ -150,6 +155,30 @@ pub(super) fn prepare(path: &Path, format: Format, work: &Path) -> Prepared {
         }
     }
     out
+}
+
+/// A copy of a file of Rich Text whose notes Pandoc reads. LibreOffice and
+/// Pandoc itself write a note as what a program may pass over that does not
+/// know it, `{\*\footnote`, and Pandoc passes over it, with all its words.
+fn rtf_with_notes(path: &Path, work: &Path) -> Option<PathBuf> {
+    const PASSED_OVER: &[u8] = b"{\\*\\footnote";
+    const READ: &[u8] = b"{\\footnote";
+    let written = fs::read(path).ok()?;
+    let mut out = Vec::with_capacity(written.len());
+    let mut at = 0;
+    while let Some(next) = written[at..].windows(PASSED_OVER.len()).position(|w| w == PASSED_OVER) {
+        out.extend_from_slice(&written[at..at + next]);
+        out.extend_from_slice(READ);
+        at += next + PASSED_OVER.len();
+    }
+    if at == 0 {
+        return None;
+    }
+    out.extend_from_slice(&written[at..]);
+    let copy = work.join("copy").join(path.file_name()?);
+    fs::create_dir_all(work.join("copy")).ok()?;
+    fs::write(&copy, out).ok()?;
+    Some(copy)
 }
 
 /// What is said of a document with changes that are tracked.
@@ -242,6 +271,11 @@ fn docx_properties(core: &str) -> Properties {
     out
 }
 
+/// Those who made a file, where several are said in one line, as Word and Glaukopis say them.
+fn people(said: &str) -> Vec<String> {
+    said.split(';').map(|a| a.trim().to_owned()).filter(|a| !a.is_empty()).collect()
+}
+
 /// Keywords written in one line: Word sets them apart by commas or
 /// semicolons, LibreOffice by commas or by nothing but the room between them.
 fn keywords(said: &str) -> Vec<String> {
@@ -288,11 +322,6 @@ pub(super) fn changed(source: &str, mut changes: Vec<Change>) -> Option<String> 
 
 pub(super) fn parse(source: &str) -> Option<Document<'_>> {
     Document::parse_with_options(source, roxmltree::ParsingOptions { allow_dtd: false, ..Default::default() }).ok()
-}
-
-/// Those who made a file, where several are said in one line, as Word and Glaukopis say them.
-fn people(said: &str) -> Vec<String> {
-    said.split(';').map(|a| a.trim().to_owned()).filter(|a| !a.is_empty()).collect()
 }
 
 pub(super) fn is(node: &Node, space: &str, name: &str) -> bool {
@@ -789,6 +818,13 @@ mod tests {
         assert_eq!(read.title.as_deref(), Some("The shield"));
         assert_eq!(read.authors, vec!["A. Scholar"]);
         assert_eq!(read.keywords, vec!["Homer", "the shield"]);
+
+        // As the files are written that Glaukopis makes for Writer.
+        let read = odt_properties(
+            r#"<office:document-meta xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:meta="urn:oasis:names:tc:opendocument:xmlns:meta:1.0"><office:meta><meta:initial-creator>A. Scholar; B. Other</meta:initial-creator><meta:keyword>Homer, the shield</meta:keyword></office:meta></office:document-meta>"#,
+        );
+        assert_eq!(read.authors, vec!["A. Scholar", "B. Other"]);
+        assert_eq!(read.keywords, vec!["Homer", "the shield"]);
     }
 
     #[test]
@@ -801,10 +837,3 @@ mod tests {
         assert!(changed("0123", vec![change(2..9, "")]).is_none());
     }
 }
-
-        // As the files are written that Glaukopis makes for Writer.
-        let read = odt_properties(
-            r#"<office:document-meta xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:meta="urn:oasis:names:tc:opendocument:xmlns:meta:1.0"><office:meta><meta:initial-creator>A. Scholar; B. Other</meta:initial-creator><meta:keyword>Homer, the shield</meta:keyword></office:meta></office:document-meta>"#,
-        );
-        assert_eq!(read.authors, vec!["A. Scholar", "B. Other"]);
-        assert_eq!(read.keywords, vec!["Homer", "the shield"]);

@@ -1345,6 +1345,9 @@ fn the_other_kinds_are_read() {
             .collect();
         assert!(all.contains("Deeper."), "{ending}: {all}");
         assert!(all.contains("Under two."), "{ending}: {all}");
+        if ending == "rtf" {
+            assert_eq!(read.counts.notes, 1, "a note is written as what may be passed over: {all}");
+        }
     }
 }
 
