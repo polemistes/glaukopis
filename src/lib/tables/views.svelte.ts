@@ -27,6 +27,7 @@ import { t } from '$lib/i18n';
 import { place, type RectLike } from '$lib/ui/floating';
 import { openContextMenu, type MenuItem } from '$lib/ui/menu.svelte';
 import { belongs, Panel } from '$lib/ui/panel';
+import { reached } from '$lib/ui/reached';
 import {
   alignCells,
   headingColumn,
@@ -296,8 +297,8 @@ export class TableTools {
     return !!this.#panel;
   }
 
-  /** Opens the panel of the table. */
-  openPanel() {
+  /** Opens the panel of the table. From the menu, which the keys have too, the focus goes into it: Tab is for the cells. */
+  openPanel(fromMenu = false) {
     if (this.#panel || !this.now) return;
     // Beside the table where there is room, and under it otherwise; the
     // table is found anew each time, since it is drawn anew as it changes.
@@ -334,7 +335,10 @@ export class TableTools {
         },
       },
     });
-    requestAnimationFrame(() => this.#panel?.place());
+    requestAnimationFrame(() => {
+      this.#panel?.place();
+      if (fromMenu) reached(this.#panel?.el)[0]?.focus();
+    });
     window.addEventListener('pointerdown', this.#outside, true);
   }
 
@@ -472,7 +476,7 @@ export class TableTools {
       { kind: 'separator' },
       {
         label: t('tables-the-table'),
-        action: () => this.openPanel(),
+        action: () => this.openPanel(true),
       },
       { label: t('tables-remove'), danger: true, action: () => this.run(removeTable) },
     ];

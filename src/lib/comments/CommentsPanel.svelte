@@ -120,6 +120,8 @@
 
   // ---- a thread being begun ----
   let beginningField = $state<HTMLTextAreaElement>();
+  /** What had the focus as the comment was asked for, the text as a rule: it has it again as that is sent or given up. */
+  let cameFrom: HTMLElement | null = null;
   const beginningOn = $derived(beginning ? project.node(beginning.element) : undefined);
 
   // A thread asked to be begun is kept from then on as what is written of it
@@ -129,6 +131,7 @@
     const asked = commentsUi.composing;
     if (!asked) return;
     untrack(() => {
+      cameFrom = document.activeElement as HTMLElement | null;
       beginning = asked;
       commentsUi.composing = null;
       void tick().then(() => beginningField?.focus());
@@ -145,6 +148,12 @@
   function cancelBeginning() {
     unsent.drop(BEGINNING_FIELD);
     beginning = null;
+    goBack();
+  }
+
+  function goBack() {
+    if (cameFrom?.isConnected && cameFrom !== document.body)
+      cameFrom.focus({ preventScroll: true });
   }
 
   // ---- what was asked to be shown ----
@@ -208,6 +217,7 @@
       send();
     } else if (event.key === 'Escape') {
       (event.currentTarget as HTMLElement).blur();
+      if (event.currentTarget === beginningField) goBack();
     }
   }
 

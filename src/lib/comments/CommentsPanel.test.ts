@@ -142,6 +142,24 @@ describe('what is written in the panel of comments and not yet sent', () => {
     again.hide();
   });
 
+  it('gives the focus back to the text that a comment was begun from, as it is left and as it is sent', async () => {
+    const { target, hide } = show(newProject(), keeper());
+    const text = document.body.appendChild(document.createElement('button'));
+    text.focus();
+    commentsUi.begin(PROJECT);
+    flushSync();
+    await tick();
+    expect(document.activeElement).toBe(beginningOf(target));
+    press(beginningOf(target)!, 'Escape');
+    expect(document.activeElement).toBe(text);
+    beginningOf(target)!.focus();
+    write(beginningOf(target)!, 'A remark');
+    press(beginningOf(target)!, 'Enter');
+    expect(document.activeElement).toBe(text);
+    text.remove();
+    hide();
+  });
+
   it('keeps nothing of a comment whose beginning is cancelled', async () => {
     const project = newProject();
     const kept = keeper();
