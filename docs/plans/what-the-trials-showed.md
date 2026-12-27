@@ -1,5 +1,7 @@
 # What the trials showed
 
+**The owner said yes to all of it, 1 to 32, on 2026-12-27.** How it is built: `chosen-from-the-trials.md`.
+
 Nine publications were made, each twice: from nothing, and from a document type. All eighteen became finished PDFs, and
 what their makers praised most was the pages themselves. Little that they wanted was missing. What cost them time was
 that things were not found, were called something else, or reached further than one saw: above all headers, texts in
