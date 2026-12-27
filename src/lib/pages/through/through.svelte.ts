@@ -364,6 +364,9 @@ export class Through implements BoxesOfText {
 
   /** Images that were let go of are put where they were: one step of undo, and what has them is taken. A box has the first, and the others get boxes of their own beside it. */
   async #dropImages(event: DropEvent, scale: number) {
+    // Let go of at once, or while the pages are made anew, their maps may not be there yet.
+    const { page } = this.#pointOf(event.x, event.y, scale) ?? {};
+    if (page) await this.#pages.maps([page, page + 1]);
     const at = this.#imageAt(event, scale);
     if (!at) return;
     // The images that figures of them would show: themselves, or copies in a kind every document holds. Those from
