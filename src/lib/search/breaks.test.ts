@@ -332,6 +332,21 @@ describe('replacing with breaks', () => {
     expect(readBody(pr.fragment(elements[0], 'body')!)).toEqual(before);
   });
 
+  it('keeps the reference marks where paragraphs are joined and split', () => {
+    const mark = (label: string): Inline => ({ kind: 'refmark', label });
+    const { pr, elements } = project([
+      p(mark('327a'), t('I went down'), mark('b')),
+      p(mark('c')),
+      p(mark('d'), t('to the '), mark('e'), t('Piraeus.')),
+    ]);
+    const read = () => readBody(pr.fragment(elements[0], 'body')!);
+    expect(replaceIn(pr, elements, '\\p\\p', ' ')).toBe(1);
+    const joined = [mark('327a'), t('I went down'), mark('b'), t(' '), mark('c')];
+    expect(read()).toEqual([p(...joined, mark('d'), t('to the '), mark('e'), t('Piraeus.'))]);
+    expect(replaceIn(pr, elements, 'the Piraeus', 'the\\pharbour')).toBe(1);
+    expect(read()).toEqual([p(...joined, mark('d'), t('to the')), p(mark('e'), t('harbour.'))]);
+  });
+
   it('replaces in a note, where a paragraph break is a break within the line', () => {
     const { pr, elements } = project(text);
     expect(replaceIn(pr, elements, 'A note ends\\.', '$&\\pMore.')).toBe(1);

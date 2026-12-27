@@ -13,6 +13,9 @@ and `nodes.ts` reads a passage as the project keeps it.
 
 - **What the two find must be the same.** What stands as one sign in a passage (a citation, a note,
   a formula) stands so in all of them (`signOf`).
+- What is replaced is the words that were found, and nothing else. What the search reads past and says
+  nothing of, as an inline number among them, stands there still, and where something would be lost it is
+  left as it is (`putIn` in `replacing.ts`).
 - The worker has no words of the interface: it is given what a citation or a reference is shown as
   (`project/model/labels.ts`).
 - Nor has it the numbers of chapters, which come of the design (`design_numbers` in the core). Where

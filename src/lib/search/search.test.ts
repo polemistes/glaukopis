@@ -555,6 +555,29 @@ describe('replacing', () => {
     );
   });
 
+  it('keeps a reference mark that stands among the words, before the same words as it did', () => {
+    const verse: Inline = { kind: 'refmark', label: '3:16' };
+    const after = (content: Inline[], words: string, by: string) => {
+      const { pr, elements } = project([p(...content)]);
+      const texts = new Texts(pr);
+      const m = matcher(words);
+      expect(replaceAll(pr, replacing(search(texts, elements, m), m, by, texts))).toBe(1);
+      return readBody(pr.fragment(elements[0], 'body')!);
+    };
+    const john = [t('For God so '), verse, t('loved the world')];
+    expect(after(john, 'so loved', 'thus loved')).toEqual([
+      p(t('For God thus '), verse, t('loved the world')),
+    ]);
+    // In the middle of a word that is spelt otherwise, and before words that are all others.
+    expect(after([t('the col'), verse, t('our')], 'colour', 'color')).toEqual([
+      p(t('the col'), verse, t('or')),
+    ]);
+    expect(after(john, 'so loved', 'pitied')).toEqual([
+      p(t('For God '), verse, t('pitied the world')),
+    ]);
+    expect(after(john, 'so loved ', '')).toEqual([p(t('For God '), verse, t('the world'))]);
+  });
+
   it('leaves what no longer stands where it was found, and empties what is replaced by nothing', () => {
     const { pr, elements } = project([p(t('wrath and wrath'))]);
     const texts = new Texts(pr);

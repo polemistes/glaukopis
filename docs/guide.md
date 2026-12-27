@@ -5968,7 +5968,8 @@ To replace, write what replaces in the second field. **Replace**, or
 **Replace all** replaces all that is found. What is put in has the marks of
 what it replaces: a word in italics stays in italics. Only text is replaced:
 citations, formulas and cross-references are not, and the option to search
-them is not there while you replace. All that one **Replace all** did is
+them is not there while you replace. An inline number that stands among the
+words that are found stays, before the same words as it did. All that one **Replace all** did is
 taken back at once, by **Undo** or by **Ctrl+Z** in the text. With a
 regular expression, `$1` in what replaces stands for what its first group
 found, `$2` for the second, and so on.

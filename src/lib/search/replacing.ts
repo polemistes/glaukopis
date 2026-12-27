@@ -9,7 +9,9 @@
  * What spans a line that was broken within a paragraph is more than one
  * piece: the paragraph is then written anew by the means the editors write
  * with. Only text is replaced: what stands outside it is not searched when
- * text is to be replaced.
+ * text is to be replaced, and what the search reads past, as a reference
+ * mark among the words, stands there still when they have been replaced
+ * (`putIn`).
  *
  * What makes or takes away a break changes more than one
  * paragraph: a paragraph break put in splits the paragraph, and what ran
@@ -17,14 +19,22 @@
  * same means, which leave what is the same as it was.
  */
 
-import type { Attrs, Mark, Node } from 'prosemirror-model';
-import { canSplit, Transform } from 'prosemirror-transform';
+import { Fragment, Slice, type Attrs, type Mark, type Node } from 'prosemirror-model';
+import { ReplaceStep, Transform } from 'prosemirror-transform';
 import { updateYFragment } from 'y-prosemirror';
 import * as Y from 'yjs';
 import { bodySchema } from '$lib/project/model/schema';
-import { nodeOf, markName } from './nodes';
+import { nodeOf } from './nodes';
 import type { Project } from '$lib/project/model/project.svelte';
-import { NO_TEXT, PARAGRAPH, PassageMaker, pieceAt, type Labels, type Passage } from './passages';
+import {
+  NO_TEXT,
+  PARAGRAPH,
+  PassageMaker,
+  pieceAt,
+  signOf,
+  type Labels,
+  type Passage,
+} from './passages';
 import { positionOf, readBodyDoc, readLine } from './prosemirror';
 
 /** Where a piece of a passage is kept in the project. */
@@ -185,16 +195,6 @@ function breaking(change: Replacing): boolean {
   return change.last !== undefined || /[\n\u2029]/.test(change.text);
 }
 
-/** The marks of ProseMirror that attributes of the project stand for. */
-function marksOf(attributes: Record<string, unknown>): readonly Mark[] {
-  let marks: readonly Mark[] = [];
-  for (const [name, value] of Object.entries(attributes)) {
-    const type = bodySchema.marks[markName(name)];
-    if (type && value != null) marks = type.create(value as Attrs).addToSet(marks);
-  }
-  return marks;
-}
-
 /**
  * Writes the changes of one passage by writing what holds it anew, as an
  * editor would: for what spans more than one piece of text.
@@ -220,11 +220,8 @@ function rewrite(
   for (const change of list) {
     const from = positionOf(doc, 0, change.start);
     const to = positionOf(doc, 0, change.end, true);
-    const first = read.refs[passage][pieceAt(read.passages[passage], change.start)];
-    const marks = marksOf(first?.attributes ?? {});
     try {
-      if (change.text) tr.replaceWith(from, to, bodySchema.text(change.text, marks));
-      else tr.delete(from, to);
+      tr.step(putIn(tr.doc, from, to, change.text));
       done++;
     } catch {
       // Not a place where text can stand: it is left as it is.
@@ -234,9 +231,6 @@ function rewrite(
     updateYFragment(project.doc, holder, tr.doc, { mapping: new Map(), isOMark: new Map() });
   return done;
 }
-
-/** The lines that may be split by a paragraph break: paragraphs, of whatever kind. */
-const SPLITS = new Set(['paragraph']);
 
 /** The text from one place of the passages to another, with a paragraph separator where one broke. */
 function stretch(passages: Passage[], change: Replacing): string {
@@ -255,42 +249,170 @@ function stretch(passages: Passage[], change: Replacing): string {
   return out;
 }
 
-/** Puts words in a line at a place, with a break within the line for each `\n`. Where they end. */
-function putWords(tr: Transform, pos: number, words: string, marks: readonly Mark[]): number {
-  const nodes: Node[] = [];
-  words.split('\n').forEach((line, i) => {
-    if (i) nodes.push(bodySchema.nodes.hard_break.create());
-    if (line) nodes.push(bodySchema.text(line, marks));
+/** What was found in a document: its text, as a search reads it, and what stands in it that is no text. */
+interface FoundIn {
+  text: string;
+  /** What the search reads past, and how far into the text each stands. */
+  among: { node: Node; at: number }[];
+  /** The paragraphs it runs across. */
+  paragraphs: Node[];
+}
+
+/** Reads what stands from one place of a document to another. Nothing, where something would be lost by replacing it. */
+function foundIn(doc: Node, from: number, to: number): FoundIn | null {
+  const out: FoundIn = { text: '', among: [], paragraphs: [] };
+  let whole = true;
+  doc.nodesBetween(from, to, (node, pos) => {
+    if (node.isText) {
+      out.text += node.text!.slice(Math.max(0, from - pos), to - pos);
+    } else if (node.isInline) {
+      // The note that the words are in.
+      if (pos < from) return true;
+      const sign = signOf(node.type.name, (key) => node.attrs[key] as unknown);
+      if (sign?.kind === 'break') out.text += sign.text;
+      else if (sign) whole = false;
+      else out.among.push({ node, at: out.text.length });
+      return false;
+    } else if (node.isTextblock) {
+      if (out.paragraphs.length) out.text += PARAGRAPH;
+      out.paragraphs.push(node);
+    } else if (node.isLeaf) whole = false;
+    return true;
   });
-  if (!nodes.length) return pos;
-  tr.insert(pos, nodes);
-  return pos + nodes.reduce((n, node) => n + node.nodeSize, 0);
+  return whole ? out : null;
+}
+
+/** The lines of a text, by where each begins and ends in it. */
+function linesOf(text: string): { start: number; end: number }[] {
+  let start = 0;
+  return text.split(/[\n\u2029]/).map((line) => {
+    const at = { start, end: start + line.length };
+    start = at.end + 1;
+    return at;
+  });
 }
 
 /**
- * What is found replaced in a document, as an editor would replace it: what
- * ran across paragraphs joins them, the first keeping its kind; a paragraph
- * break splits the paragraph, the part after it of the same kind; where a
- * line cannot be split, as the text of a note, a break within the line is put in instead.
+ * Which of as many as there are `now` one of those there were is still: the
+ * first is the first and the last the last, and those between are taken in
+ * their order. None, where it is no more.
  */
-function replaceInDoc(doc: Node, from: number, to: number, text: string): Transform {
-  const tr = new Transform(doc);
-  const $from = doc.resolve(from);
-  const after = $from.nodeAfter;
-  // What is put in has the marks of the first letter of what it replaces.
-  const marks = after?.isText ? after.marks : $from.marks();
-  tr.delete(from, to);
-  let pos = tr.mapping.map(from, -1);
-  text.split(PARAGRAPH).forEach((words, i) => {
-    if (i) {
-      if (SPLITS.has(tr.doc.resolve(pos).parent.type.name) && canSplit(tr.doc, pos)) {
-        tr.split(pos);
-        pos += 2;
-      } else pos = putWords(tr, pos, '\n', []);
+function stillIn(i: number, were: number, now: number): number | null {
+  if (i === 0) return 0;
+  if (i === were - 1) return now > 1 ? now - 1 : null;
+  return i < now - 1 ? i : null;
+}
+
+/**
+ * Where in what is put in something stands that stood at a place of what
+ * was found: before the same words, where what is around it is the same;
+ * else before the first of the words that are others. What is of several
+ * lines in both is taken line by line (`stillIn`).
+ */
+function placedIn(found: string, text: string): (at: number) => number {
+  const was = linesOf(found);
+  const now = linesOf(text);
+  return (at) => {
+    let a = { start: 0, end: found.length };
+    let b = { start: 0, end: text.length };
+    if (was.length > 1 && now.length > 1) {
+      const i = was.findIndex((line) => at <= line.end);
+      const still = stillIn(i, was.length, now.length);
+      // Of a line that is no more: before the last of those there are.
+      if (still === null) return now[now.length - 1].start;
+      a = was[i];
+      b = now[still];
     }
-    pos = putWords(tr, pos, words, marks);
+    const room = Math.min(a.end - a.start, b.end - b.start);
+    let before = 0;
+    while (before < room && found[a.start + before] === text[b.start + before]) before++;
+    let after = 0;
+    while (after < room - before && found[a.end - 1 - after] === text[b.end - 1 - after]) after++;
+    if (at - a.start <= before) return b.start + (at - a.start);
+    if (a.end - at <= after) return b.end - (a.end - at);
+    let place = b.start + before;
+    while (place < b.end - after && /\s/.test(text[place])) place++;
+    return place;
+  };
+}
+
+/**
+ * What is found in a document replaced, as an editor would replace it, in
+ * one step: what ran across paragraphs joins them, the first keeping its
+ * kind; a paragraph break splits the paragraph, the part after it of the
+ * same kind; where a line cannot be split, as the text of a note, a break
+ * within the line is put in instead.
+ *
+ * Only the words that were found are replaced. What stands among them that
+ * the search reads past, as a reference mark, stands among those that are
+ * put in (`placedIn`); the mark of a line goes with its line, and away with
+ * the break that the line began after. It throws where this cannot stand, or
+ * where something would be lost by it: what was found is then left as it is.
+ */
+function putIn(doc: Node, from: number, to: number, words: string): ReplaceStep {
+  const $from = doc.resolve(from);
+  // What is put in has the marks of the first letter of what it replaces.
+  const after = $from.nodeAfter;
+  const marks = after?.isText ? after.marks : $from.marks();
+  // The marks of the lines it begins and ends in are among what is seen to.
+  if ($from.nodeBefore?.type.name === 'linemark') from--;
+  if (doc.resolve(to).nodeAfter?.type.name === 'linemark') to++;
+  const was = foundIn(doc, from, to);
+  if (!was) throw new Error('more than words would be replaced');
+  const splits = $from.parent.type.name === 'paragraph';
+  const text = splits ? words : words.replaceAll(PARAGRAPH, '\n');
+
+  const among: FoundIn['among'] = [];
+  const lines = linesOf(was.text);
+  const now = linesOf(text);
+  // Where the line it begins in is emptied, and goes, the line it ends in is the one that is left.
+  const before = doc.resolve(from).nodeBefore;
+  const emptied = !text && (!before || before.type.name === 'hard_break');
+  for (const { node, at } of was.among) {
+    if (node.type.name !== 'linemark') continue;
+    const i = lines.findIndex((line) => at <= line.end);
+    const left = i === lines.length - 1 ? 0 : null;
+    const still = emptied ? left : stillIn(i, lines.length, now.length);
+    if (still !== null) among.push({ node, at: now[still].start });
+  }
+  const place = placedIn(was.text, text);
+  for (const { node, at } of was.among)
+    if (node.type.name !== 'linemark') among.push({ node, at: place(at) });
+  // The mark of a line first, where a reference mark begins the line.
+  among.sort((a, b) => a.at - b.at);
+
+  /** What is put in from one place of it to another, within a paragraph. */
+  const inline = (start: number, end: number): Fragment => {
+    const nodes: Node[] = [];
+    let at = start;
+    const upTo = (to: number) => {
+      text
+        .slice(at, to)
+        .split('\n')
+        .forEach((line, i) => {
+          if (i) nodes.push(bodySchema.nodes.hard_break.create());
+          if (line) nodes.push(bodySchema.text(line, marks));
+        });
+      at = to;
+    };
+    for (const it of among) {
+      if (it.at < start || it.at > end) continue;
+      upTo(it.at);
+      nodes.push(it.node);
+    }
+    upTo(end);
+    return Fragment.fromArray(nodes);
+  };
+
+  let start = 0;
+  const parts = text.split(PARAGRAPH).map((part) => {
+    const content = inline(start, start + part.length);
+    start += part.length + 1;
+    return content;
   });
-  return tr;
+  if (parts.length === 1) return new ReplaceStep(from, to, new Slice(parts[0], 0, 0));
+  const paragraphs = parts.map((content) => $from.parent.copy(content));
+  return new ReplaceStep(from, to, new Slice(Fragment.fromArray(paragraphs), 1, 1));
 }
 
 /**
@@ -325,8 +447,7 @@ function rewriteText(project: Project, fragment: Y.XmlFragment, list: Replacing[
   let done = 0;
   for (const { change, from, to } of placed) {
     try {
-      const made = replaceInDoc(tr.doc, from, to, change.text);
-      for (const step of made.steps) tr.step(step);
+      tr.step(putIn(tr.doc, from, to, change.text));
       done++;
     } catch {
       // Not a place where this can stand: it is left as it is.
