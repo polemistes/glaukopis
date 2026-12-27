@@ -204,7 +204,8 @@ impl NoteWindow {
 
     /// The folder of this window's note not sent, claimed where it has none
     /// yet: the oldest that no other window has, else a new one. A folder
-    /// taken that holds no note is emptied of the files left in it.
+    /// taken that holds no note is emptied of the files left in it; one whose
+    /// note cannot be read now is left as it is.
     fn unsent_dir(&self) -> Result<PathBuf> {
         let mut claimed = self.claimed.lock().unwrap_or_else(PoisonError::into_inner);
         if let Some(claimed) = claimed.as_ref() {
@@ -223,7 +224,14 @@ impl NoteWindow {
         for id in ids {
             if let Some(lock) = try_claim(&root, &id)? {
                 let dir = root.join(&id);
-                if serde_json::from_slice::<NoteText>(&fs::read(dir.join(TEXT)).unwrap_or_default()).is_err() {
+                let text = match fs::read(dir.join(TEXT)) {
+                    Err(error) if error.kind() != std::io::ErrorKind::NotFound => {
+                        tracing::warn!(%error, dir = %dir.display(), "a note not sent could not be read, and is left as it is");
+                        continue;
+                    }
+                    read => read.unwrap_or_default(),
+                };
+                if serde_json::from_slice::<NoteText>(&text).is_err() {
                     let _ = fs::remove_dir_all(&dir);
                 }
                 *claimed = Some(Claimed { dir: dir.clone(), _lock: lock });
@@ -665,6 +673,24 @@ mod tests {
         let next = NoteWindow::new(data);
         assert_eq!(next.unsent(), None);
         assert!(next.file_path(&picture.hash).is_err());
+    }
+
+    #[test]
+    fn a_note_whose_text_cannot_be_read_now_is_not_taken_away() {
+        let (tmp, window) = window();
+        let root = window.unsent_root();
+        let kept = root.join("0-note");
+        // What stands in the way of the reading is a folder here: it is no missing file, and no note.
+        fs::create_dir_all(kept.join(TEXT)).unwrap();
+        fs::write(kept.join("letter.pdf"), b"%PDF").unwrap();
+        assert!(window.unsent().is_none());
+        assert!(kept.join("letter.pdf").is_file());
+        // The window writes a note of its own beside it.
+        let text = NoteText { words: "Another".into(), ..Default::default() };
+        window.keep(&text).unwrap();
+        assert!(kept.join("letter.pdf").is_file());
+        assert_eq!(window.unsent(), Some(text));
+        drop(tmp);
     }
 
     #[test]
