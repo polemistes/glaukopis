@@ -527,6 +527,9 @@ const BESIDE = 4 * PT_PER.mm;
 const widthSaid = ({ there }: Taken, of: { width: number } | undefined) =>
   there && of ? asSaid(there, of.width) : null;
 
+const heightSaid = ({ there }: Taken, height: number | undefined) =>
+  there && height && Number.isFinite(height) ? asSaid(there, height) : null;
+
 /** What some settings come to that say several things with one choice, or are said otherwise than they are shown. */
 function special(
   id: string,
@@ -704,6 +707,14 @@ function special(
       return numberIn(look.inset);
     case 'columnWidth':
       return { value: look.columnWidth ?? widthSaid(taken, taken.there?.cell) };
+    // As high as it comes: less and more begin there. A row is as high as the lowest of its cells, which others go under.
+    case 'hungHeight':
+      return numberIn(heightSaid(taken, taken.there?.thing?.height));
+    case 'rowHeight': {
+      const { cell, thing } = taken.there ?? {};
+      const row = (thing?.cells ?? []).filter(({ at }) => at[0] === cell?.at[0]);
+      return numberIn(heightSaid(taken, Math.min(...row.map(({ height }) => height))));
+    }
     case 'notesTitle': {
       const title = String(look['notes/title'] ?? '');
       const own = wordOf(title, about);

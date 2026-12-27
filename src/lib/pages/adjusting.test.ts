@@ -18,6 +18,8 @@ import {
   namesAt,
   placeFor,
   placesOf,
+  PT_PER,
+  rounded,
   shortOf,
   targetOf,
   type Dial,
@@ -304,6 +306,25 @@ describe('of a table', () => {
     const over = cell(2, 0);
     expect(placesOf(over, about()).map((place) => place.name)).toEqual(['Only here', 'The row']);
     expect(factsOf(over.way, about(), over.there)).toMatchObject([{ id: 'width' }]);
+  });
+
+  it('is made higher and lower from as high as it comes, a row and an image', () => {
+    const tall = { ...look, look: { ...look.look, height: null } } as LookTold;
+    const first = things.find((one) => one.cells)!.cells!.find(({ at }) => at[0] === 1)!;
+    const row = dialOf(
+      onPage({ ...table, cell: first.at } as Partial<Way>, map, tall),
+      'rowHeight',
+    )!;
+    expect([row.value, row.from]).toEqual([null, first.height]);
+    const said = asked(row, { at: 'here', element: tides, of: 'row-2', name: '' }, { said: {} }, 1);
+    expect(said.said).toEqual({ 'row-2:height': rounded(first.height + PT_PER.mm) });
+    const picture = thing({ kind: 'picture', style: 'figure', height: 90 });
+    const way = { box: table.box, thing: picture } as Partial<Way>;
+    const image = onPage(way, page({ boxes: [box([picture])] }), tall);
+    expect([dialOf(image, 'hungHeight')!.value, dialOf(image, 'hungHeight')!.from]).toEqual([
+      null,
+      90,
+    ]);
   });
 
   it('has the look of a paragraph in a cell adjusted as that of any', () => {
