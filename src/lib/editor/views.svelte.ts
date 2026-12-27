@@ -20,6 +20,7 @@ import {
   type EditorHooks,
   editorUi,
   hooksOf,
+  LEFT,
   OPEN,
   passing,
   SHOW,
@@ -159,6 +160,9 @@ const PLACES = (): [string, string][] => [
 ];
 
 const noteRules = inputRules({ rules: dashes() });
+
+/** What belongs to a note while it is open: what is opened from it, as a citation to be changed or a formula to be written. */
+const OF_NOTE = '.popover, .menu, dialog, .formula-panel';
 
 /** What the fields in an editor, and what points elsewhere in it, say: for what is copied. */
 const wordsIn = (view: EditorView) => ({ field: fieldsShown(view), pointed: pointedIn(view) });
@@ -512,14 +516,13 @@ export class FootnoteView implements NodeView {
         },
         blur: (v, event) => {
           letGoSelected(v);
-          // Leaving for a panel that belongs to the note (a citation being
-          // chosen or changed) is not leaving the note.
+          // Leaving for a panel that belongs to the note is not leaving the note.
           const to = (event as FocusEvent).relatedTarget as HTMLElement | null;
-          if (to && (panel.contains(to) || to.closest('.popover, .menu, dialog'))) return false;
+          if (to && (panel.contains(to) || to.closest(OF_NOTE))) return false;
           setTimeout(() => {
             if (!this.#inner || this.#inner.hasFocus()) return;
             if (editorUi.picking || editorUi.citation) return;
-            if (document.activeElement?.closest('.popover, .menu, dialog')) return;
+            if (document.activeElement?.closest(OF_NOTE)) return;
             this.#leave(false);
           }, 120);
           return false;
@@ -556,7 +559,9 @@ export class FootnoteView implements NodeView {
     if (!target || !this.#panel) return;
     if (this.#panel.contains(target) || this.dom.contains(target)) return;
     // The tools for writing are for what is written in it too.
-    if (target.closest('.popover, .menu, dialog, .backdrop, [data-writing-tools]')) return;
+    if (target.closest(`${OF_NOTE}, .backdrop, [data-writing-tools]`)) return;
+    // A formula in it that is being written goes into it first.
+    this.#inner?.dom.querySelector('.math.selected')?.dispatchEvent(new CustomEvent(LEFT));
     this.#close();
     this.#keep();
   };

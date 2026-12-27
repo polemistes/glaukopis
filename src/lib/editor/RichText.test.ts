@@ -179,6 +179,34 @@ describe('a text that is written in', () => {
     ]);
   });
 
+  it('has a note stay open while a formula in it is written, which is kept in it as both are left by a press elsewhere', async () => {
+    const { insertMath } = await import('./base/commands');
+    const { viewsByDom } = await import('./base/ui.svelte');
+    const { view } = editor();
+    const { schema } = view.state;
+    view.coordsAtPos = () => ({ left: 0, right: 0, top: 0, bottom: 0 });
+    view.dispatch(view.state.tr.insert(1, schema.nodes.footnote.create(null, schema.text('So'))));
+    view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, 1)));
+    const note = viewsByDom.get(document.querySelector<HTMLElement>('.note-panel .prose')!)!;
+    note.setProps({ handleScrollToSelection: () => true });
+    note.focus();
+    insertMath(note.state, note.dispatch);
+    const field = document.querySelector<HTMLTextAreaElement>('.formula-panel textarea')!;
+    field.focus();
+    // Longer than a note waits before it takes itself to be left.
+    await new Promise((done) => setTimeout(done, 200));
+    const press = (on: Element) =>
+      on.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, cancelable: true }));
+    press(document.querySelector('.formula-panel button')!);
+    expect(document.querySelectorAll('.note-panel')).toHaveLength(2);
+    field.value = 'a^2';
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+    press(document.body);
+    expect(document.querySelector('.note-panel')).toBeNull();
+    const kept = view.state.doc.nodeAt(1)!.lastChild!;
+    expect([kept.type.name, kept.attrs.tex]).toEqual(['math', 'a^2']);
+  });
+
   it('is as it was where an equation is put in and left with nothing written in it', async () => {
     const { insertEquation } = await import('./base/commands');
     const { view } = editor();

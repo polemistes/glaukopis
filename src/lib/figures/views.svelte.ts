@@ -19,7 +19,7 @@ import {
 } from '$lib/editor/base/captions';
 import { goOnAfter, textAfter, withoutEquation } from '$lib/editor/base/commands';
 import { figureWidth, flow, stand, tableWidth } from '$lib/project/model/schema';
-import { hooksOf, OPEN, passing, standing } from '$lib/editor/base/ui.svelte';
+import { hooksOf, LEFT, OPEN, passing, standing } from '$lib/editor/base/ui.svelte';
 import type { FigureOf } from '$lib/project/model/picture-width';
 import { t } from '$lib/i18n';
 import { refForm } from '$lib/project/model/text';
@@ -170,6 +170,7 @@ export class FormulaView implements NodeView {
     }
     this.dom.contentEditable = 'false';
     this.dom.addEventListener(OPEN, this.#asked);
+    this.dom.addEventListener(LEFT, this.#left);
     this.dom.addEventListener('click', this.#press);
     if (this.#display) this.dom.addEventListener('contextmenu', this.#menu);
     this.#read();
@@ -293,7 +294,12 @@ export class FormulaView implements NodeView {
   #outside = (event: PointerEvent) => {
     const target = event.target as HTMLElement | null;
     if (!target || !this.#panel || belongs(target, this.#panel.el, this.dom)) return;
-    // What was written is kept; the cursor goes where the pointer puts it.
+    // The cursor goes where the pointer puts it.
+    this.#left();
+  };
+
+  /** What was written is kept, where it is left without having been said to be done. */
+  #left = () => {
     const written = this.#written?.written();
     this.#close();
     if (written !== undefined) this.#keep(written);
@@ -362,6 +368,7 @@ export class FormulaView implements NodeView {
 
   destroy() {
     this.dom.removeEventListener(OPEN, this.#asked);
+    this.dom.removeEventListener(LEFT, this.#left);
     this.dom.removeEventListener('click', this.#press);
     this.dom.removeEventListener('contextmenu', this.#menu);
     this.#close();

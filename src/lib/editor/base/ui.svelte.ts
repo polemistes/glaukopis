@@ -205,6 +205,9 @@ export function quietly(view: EditorView, change: () => void) {
 /** The name of what is said to what is selected, to have it opened: see `openSelected`. */
 export const OPEN = 'glaukopis-open';
 
+/** The name of what is said to a formula in a note, as that is left by a press elsewhere: what is being written in it is kept, and its panel closed. */
+export const LEFT = 'glaukopis-left';
+
 /**
  * The name of what is said to a note to have it opened with a part of its
  * text selected, `{ from, to, focus }` in the note's own positions; with
