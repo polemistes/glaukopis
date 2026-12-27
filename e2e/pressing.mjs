@@ -126,14 +126,15 @@ try {
       `${LETTERS}
        const box = document.querySelector('.text-view .column').getBoundingClientRect();
        const view = document.querySelector('.text-view .scroller').getBoundingClientRect();
-       const x = box.left + 60 + arguments[0] * (box.width - 90), y = view.top + 70 + arguments[1] * (view.height - 150);
+       // As it is pressed, in whole pixels: the next may be a note, which a press opens.
+       const x = Math.round(box.left + 60 + arguments[0] * (box.width - 90)), y = Math.round(view.top + 70 + arguments[1] * (view.height - 150));
        const el = document.elementFromPoint(x, y);
        if (!el?.closest('.prose') || el.closest('.footnote, .citation, figure, button')) return null;
        const r = document.caretRangeFromPoint(x, y);
        const was = r && lettersAt(r.startContainer, r.startOffset);
        if (!was || !was.about.replace('|', '').trim() || Math.abs(was.left - x) > 40 || y < was.top + 1 || y > was.foot - 1) return null;
        const prose = el.closest('.prose');
-       return { ...was, x: Math.round(x), y: Math.round(y), section: section(el), written: prose.isContentEditable, kind: prose.className.includes('title') ? 'name' : 'text' };`,
+       return { ...was, x, y, section: section(el), written: prose.isContentEditable, kind: prose.className.includes('title') ? 'name' : 'text' };`,
       x,
       y,
     );
