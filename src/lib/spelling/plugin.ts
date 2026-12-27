@@ -34,7 +34,7 @@ export interface SpellingOptions {
   /** The words that are ignored in the project. */
   ignored: () => ReadonlySet<string>;
   /** Opens the menu of a misspelt word; see `menu.ts`. */
-  menu?: (view: EditorView, at: Misspelt, where: MouseEvent | null) => void;
+  menu?: (view: EditorView, at: Spoken, where: MouseEvent | null) => void;
   /** Says why nothing is underlined, when the menu is asked for where there is nothing. */
   none?: (view: EditorView, why: Why) => void;
 }
@@ -138,7 +138,7 @@ function merged(ranges: Range[], size: number): Range[] {
 }
 
 /** A word, and the language it is checked in: that of the document, or that of the passage or the foreign words it is among. */
-interface Spoken extends Word {
+export interface Spoken extends Word {
   language: string;
 }
 
@@ -240,14 +240,18 @@ function wordsOf(
   return { words, unknown };
 }
 
-/** Whether two lists of underlines underline the same words in the same places. */
+/** What an underline says of the word it is under. */
+type Marked = Pick<Spoken, 'word' | 'asked' | 'language'>;
+
+/** Whether two lists of underlines underline the same words, of the same languages, in the same places. */
 function same(a: Decoration[], b: Decoration[]): boolean {
   if (a.length !== b.length) return false;
   return a.every(
     (d, i) =>
       d.from === b[i].from &&
       d.to === b[i].to &&
-      (d.spec as { word: string }).word === (b[i].spec as { word: string }).word,
+      (d.spec as Marked).word === (b[i].spec as Marked).word &&
+      (d.spec as Marked).language === (b[i].spec as Marked).language,
   );
 }
 
@@ -262,7 +266,7 @@ export function spellingPlugin(options: SpellingOptions): Plugin<State> {
   }
 
   /** The misspelt word at a place, if there is one; looked for at once. */
-  function misspeltAt(state: EditorState, pos: number): Misspelt | null {
+  function misspeltAt(state: EditorState, pos: number): Spoken | null {
     if (!spelling.on) return null;
     const at = blockOf(state.doc.resolve(pos));
     if (!at) return null;
@@ -288,7 +292,7 @@ export function spellingPlugin(options: SpellingOptions): Plugin<State> {
    * is selected, as F7 leaves the one it found, is gone past, so that F7
    * goes from one to the next.
    */
-  function nextMisspelt(state: EditorState, back: boolean): Misspelt | null {
+  function nextMisspelt(state: EditorState, back: boolean): Spoken | null {
     const { empty, from, to } = state.selection;
     const here = empty ? misspeltAt(state, from) : null;
     if (here) return here;
@@ -299,8 +303,8 @@ export function spellingPlugin(options: SpellingOptions): Plugin<State> {
     const next = back
       ? ([...all].reverse().find((d) => d.to <= from && d.from < from) ?? all[all.length - 1])
       : (all.find((d) => d.from >= to && d.to > to) ?? all[0]);
-    const spec = next.spec as { word: string; asked: string };
-    return { from: next.from, to: next.to, word: spec.word, asked: spec.asked };
+    const { word, asked, language } = next.spec as Marked;
+    return { from: next.from, to: next.to, word, asked, language };
   }
 
   return new Plugin<State>({
@@ -442,7 +446,8 @@ export function spellingPlugin(options: SpellingOptions): Plugin<State> {
                 Decoration.inline(word.from, word.to, DECORATION, {
                   word: word.word,
                   asked: word.asked,
-                }),
+                  language: word.language,
+                } satisfies Marked),
               );
           }
           const had = decorations.find(pos, end).sort((a, b) => a.from - b.from);
@@ -531,5 +536,5 @@ export function lookAgain(view: EditorView) {
 /** The misspelt words an editor shows, for tests. */
 export function misspeltIn(state: EditorState): string[] {
   const set = spellingKey.getState(state)?.decorations;
-  return (set?.find() ?? []).map((d) => (d.spec as { word: string }).word);
+  return (set?.find() ?? []).map((d) => (d.spec as Marked).word);
 }

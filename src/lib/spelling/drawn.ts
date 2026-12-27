@@ -162,13 +162,14 @@ function unmark(el: HTMLElement, s: Shown) {
   s.spans = [];
 }
 
-/** Wraps a part of a node of text in a span that marks it misspelt. */
-function mark(node: Text, from: number, to: number, word: string): HTMLElement {
+/** Wraps a part of a node of text in a span that marks it misspelt, in the language it is checked in. */
+function mark(node: Text, from: number, to: number, word: string, language: string): HTMLElement {
   if (to < node.data.length) node.splitText(to);
   const middle = from > 0 ? node.splitText(from) : node;
   const span = document.createElement('span');
   span.className = 'misspelt';
   span.dataset.word = word;
+  span.dataset.language = language;
   middle.replaceWith(span);
   span.append(middle);
   return span;
@@ -279,7 +280,7 @@ function markAll(el: HTMLElement, s: Shown) {
   parts.sort((a, b) => a.piece - b.piece || a.from - b.from);
   for (let n = parts.length - 1; n >= 0; n--) {
     const { piece, from, to, word } = parts[n];
-    s.spans.push(mark(pieces[piece].node, from, to, word));
+    s.spans.push(mark(pieces[piece].node, from, to, word, pieces[piece].language));
   }
 }
 
@@ -310,12 +311,16 @@ export function spellingMarks(el: HTMLElement, drawn: Drawn) {
   };
 }
 
-/** The misspelt word under a point of the window, in text drawn without an editor. */
-export function drawnWordAt(x: number, y: number): { drawn: Drawn; word: string } | null {
+/** The misspelt word under a point of the window, and its language, in text drawn without an editor. */
+export function drawnWordAt(
+  x: number,
+  y: number,
+): { drawn: Drawn; word: string; language: string } | null {
   const span = document.elementFromPoint(x, y)?.closest<HTMLElement>('.misspelt[data-word]');
   if (!span) return null;
+  const { word = '', language = '' } = span.dataset;
   for (const [el, s] of shown) {
-    if (el.contains(span)) return { drawn: s.drawn, word: span.dataset.word ?? '' };
+    if (el.contains(span)) return { drawn: s.drawn, word, language };
   }
   return null;
 }
@@ -336,7 +341,7 @@ export function openDrawnWordMenu(
   event.stopPropagation();
   const at = { left: event.clientX, top: event.clientY };
   void openWordMenu({
-    language: found.drawn.language,
+    language: found.language,
     word: found.word,
     anchor: pointRect(at.left, at.top),
     replace: (by) => replace(found.drawn, at, found.word, by),

@@ -27,7 +27,7 @@ const WAIT = 80;
 const NOTHING: ReadonlySet<string> = new Set();
 
 export interface WordMenu {
-  /** The language of the text: that of its element's document. */
+  /** The language the word is checked in: that of its passage, else of its element's document. */
   language: string | null | undefined;
   word: string;
   anchor: RectLike;
@@ -228,7 +228,7 @@ export function spellingFor(
         );
       }
       void openWordMenu({
-        language: language(),
+        language: at.language,
         word: at.word,
         anchor: event ? pointRect(event.clientX, event.clientY) : rectOf(view, at.to),
         replace: (by) => replaceIn(view, at, by),
