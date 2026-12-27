@@ -563,12 +563,12 @@ export function makePortable(
   };
   name(carried.elements);
   if (filled) ids.set(filled.id, parent.id);
-  // What stands in the texts has ids of its own here (`changing/copied.ts`), and that of the element it stands in where it had
-  // that, as an image can. In a new document that is made of one element there are no others that it could be taken for.
+  // What stands in the texts has ids of its own here (`changing/copied.ts`). In a new document that is made of one element
+  // there are no others that it could be taken for.
   const rename = (list: PortableElement[]) => {
     for (const e of list) {
       for (const id of [...pointedInLine(e.name), ...pointedIn(e.text), ...namedIn(e.pages)])
-        if (!things.has(id)) things.set(id, ids.get(id) ?? newId());
+        if (!things.has(id)) things.set(id, newId());
       rename(e.children);
     }
   };

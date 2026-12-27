@@ -41,7 +41,7 @@
                 "extension": "jpg",
                 "file": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
                 "flow": "",
-                "id": "thing8-1",
+                "id": "thing8-1-image",
                 "name": "photo.jpg",
                 "width": 100
               }
@@ -75,7 +75,7 @@
                 "extension": "jpg",
                 "file": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
                 "flow": "",
-                "id": "thing8-2",
+                "id": "thing8-2-image",
                 "name": "photo2.jpg",
                 "width": 100
               }

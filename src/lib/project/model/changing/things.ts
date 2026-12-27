@@ -150,11 +150,17 @@ export function writeFacts(n: Y.Map<unknown>, facts: ThingFacts) {
   if (typeof facts.first === 'string' && facts.first) n.set('first', facts.first);
 }
 
-/** The figure of a picture, as the editor makes one. */
-function figureBlock(id: string, picture: ElementPicture) {
+/**
+ * By what the text points to the image of an element that was made of one: not by the id of the element, which is
+ * pointed to by its name. The core gives it the same (`crates/core/src/notebook/into_document.rs`).
+ */
+export const imageIdOf = (element: string) => `${element}-image`;
+
+/** The figure of a picture, as the editor makes one, for an element that is made of it. */
+function figureBlock(element: string, picture: ElementPicture) {
   return {
     kind: 'figure' as const,
-    id,
+    id: imageIdOf(element),
     file: picture.hash,
     extension: picture.extension,
     name: picture.name,
@@ -201,7 +207,7 @@ export const thingChanges = {
     return id;
   },
 
-  /** Makes an element whose text is a picture (its figure has the element's id), and gives its id. */
+  /** Makes an element whose text is a picture, and gives its id. */
   addPicture(this: Project, picture: ElementPicture, place: ThingPlace, facts: ThingFacts): string {
     return this.addThing(place, facts, (body, id) => writeBody(body, [figureBlock(id, picture)]));
   },

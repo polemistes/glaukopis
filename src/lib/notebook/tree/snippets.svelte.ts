@@ -47,7 +47,12 @@ import { writeBody } from '$lib/project/model/blocks';
 import { markUnlisted } from '$lib/projects/elsewhere';
 import { deleteNodes, makeNode } from '$lib/project/model/changing/elements';
 import type { FileToHold } from '$lib/project/model/changing/files';
-import { paragraphWith, pictureIn, type ElementPicture } from '$lib/project/model/changing/things';
+import {
+  imageIdOf,
+  paragraphWith,
+  pictureIn,
+  type ElementPicture,
+} from '$lib/project/model/changing/things';
 import { str } from '$lib/project/model/origins';
 import { Project } from '$lib/project/model/project.svelte';
 import { aboutOf, sameSource, sourcesIn } from '$lib/project/model/sources';
@@ -1016,12 +1021,11 @@ export class SnippetTree {
 
   /** Makes an image snippet: an element whose text is one figure of an image of the store, which Snippets is to hold (`holdFile`). */
   addImageSnippet(image: SnippetImage, options: NewShapedSnippet = {}): string {
-    // The figure has the snippet's id, as a snippet made of the notebook's has.
     return this.#make(options, true, (body, id) =>
       writeBody(body, [
         {
           kind: 'figure',
-          id,
+          id: imageIdOf(id),
           file: image.hash,
           extension: image.extension,
           name: image.name,

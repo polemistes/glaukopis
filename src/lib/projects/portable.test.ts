@@ -352,12 +352,10 @@ describe('elements to another project', () => {
     const wrath = t('wrath', { target: { id: 'w1' } });
     const to = (target: string): Inline => ({ kind: 'crossref', target, form: 'page' });
     write(p, a, [para({ kind: 'field', says: 'count', id: 'c1' }, wrath, to('w1'), to('c1'))]);
-    // An image that a tool made has the id of its element (`addPicture`), and is one with it still.
-    const file = { extension: 'png', name: '', alt: '', width: 50, file: HASH };
-    const b = p.addThing({ under: a }, { name: 'B' }, (body, id) =>
-      writeBody(body, [{ kind: 'figure', id, ...file }]),
-    );
-    p.adjust(b, { on: 'box', box: 'b1', drawn: true, said: { carries: { figure: b } } });
+    const vase = { hash: HASH, extension: 'png', name: '' };
+    const b = p.addPicture(vase, { under: a }, { name: 'B' });
+    const [image] = things(p.blocksOf(b));
+    p.adjust(b, { on: 'box', box: 'b1', drawn: true, said: { carries: { figure: image } } });
     const d = project('Lectures');
     const carried = portable(p, [a]);
     const all = [1, 2].flatMap(() => {
@@ -366,11 +364,11 @@ describe('elements to another project', () => {
       const [count, target] = [set[0].id, targets[0].id];
       expect(bodyFacts(d.p.blocksOf(made)).pointed).toEqual([target, count]);
       const [under] = d.p.tree().children.get(made)!;
-      expect(things(d.p.blocksOf(under))).toEqual([under]);
-      expect(d.p.adjustmentsOf(under)[0].said).toEqual({ carries: { figure: under } });
-      return [count, target];
+      const [shown] = things(d.p.blocksOf(under));
+      expect(d.p.adjustmentsOf(under)[0].said).toEqual({ carries: { figure: shown } });
+      return [count, target, shown];
     });
-    expect(new Set(['c1', 'w1', ...all]).size).toBe(6);
+    expect(new Set(['c1', 'w1', image, ...all]).size).toBe(9);
   });
 
   it('carry the arrow, the colour and the lines of the words of an association', () => {

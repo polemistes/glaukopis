@@ -28,6 +28,7 @@ import { generateNKeysBetween } from 'fractional-indexing';
 import * as Y from 'yjs';
 import { writeBody } from '$lib/project/model/blocks';
 import { makeNode } from '$lib/project/model/changing/elements';
+import { imageIdOf } from '$lib/project/model/changing/things';
 import { TIDY } from '$lib/project/model/origins';
 import type { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
@@ -89,7 +90,7 @@ export function intoElements(nb: Notebook, p: Project, name: string) {
         writeBody(body, [
           {
             kind: 'figure',
-            id: s.id,
+            id: imageIdOf(s.id),
             file: s.image.hash,
             extension: s.image.extension,
             name: s.image.name,

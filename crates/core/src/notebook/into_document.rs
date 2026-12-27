@@ -52,6 +52,11 @@ use crate::projects::{INBOX, MapInfo, Projects};
 /// The id of a document's own element, its top.
 pub const TOP: &str = "project";
 
+/// The id that the image of an element has which is made of one, as the page gives it (`imageIdOf`).
+fn image_of(element: &str) -> String {
+    format!("{element}-image")
+}
+
 /// A thing of the inbox, as the page is given it (`InboxItem` of the shell)
 /// and as much of it as is made a document here.
 #[derive(Debug, Clone, Default, Deserialize)]
@@ -387,7 +392,7 @@ impl Building<'_> {
         let alt = if alt.trim().is_empty() { shown.alt.clone() } else { alt.trim().to_owned() };
         Some(Element {
             blocks: vec![Block::Figure {
-                id: id.clone(),
+                id: image_of(&id),
                 file: shown.hash.clone(),
                 extension: ending(&shown.name),
                 name: shown.name.clone(),
@@ -492,7 +497,7 @@ impl Building<'_> {
             facts.insert("about".into(), Value::Object(self.about("window", about_of_file(&taken.facts))));
             parts.push(Element {
                 blocks: vec![Block::Figure {
-                    id: id.clone(),
+                    id: image_of(&id),
                     file: shown.hash.clone(),
                     extension: ending(&shown.name),
                     name: shown.name.clone(),

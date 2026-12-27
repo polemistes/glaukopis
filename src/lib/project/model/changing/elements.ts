@@ -530,7 +530,7 @@ export const elementChanges = {
       cloneLinks(this, map);
       const things = new Map<string, string>();
       const texts = [...map.values()].flatMap((id) => TEXTS.map((of) => this.fragment(id, of)));
-      for (const text of texts) renewIds(text, things, map);
+      for (const text of texts) renewIds(text, things);
       // The boxes of what was copied show the copies of the elements and images that they showed; and what a document type gave is
       // of the one that has the type, and is the writer's own where that was not copied with it.
       const point = (id: string) => map.get(id) ?? things.get(id) ?? id;
@@ -637,7 +637,7 @@ export const elementChanges = {
           0,
           from.toArray().map((part) => (part as Y.XmlElement | Y.XmlText).clone()),
         );
-        renewIds(to, things, copies);
+        renewIds(to, things);
         return [to];
       });
       for (const text of texts) pointAnew(text, (to) => copies.get(to) ?? things.get(to) ?? to);

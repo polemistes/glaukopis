@@ -121,6 +121,30 @@ describe('choosing what the text points to', () => {
     ]);
   });
 
+  it('has the image of an element that was made of one, beside the element', async () => {
+    const { project, tides } = setUp();
+    const vase = { hash: 'a'.repeat(64), extension: 'jpg', name: 'vase.jpg' };
+    const made = project.addPicture(vase, { under: tides }, { name: 'vase.jpg' });
+    const body = project.fragment(made, 'body')!;
+    const caption = [
+      { kind: 'text' as const, text: 'Figure ', marks: {} },
+      { kind: 'field' as const, says: 'count' as const },
+      { kind: 'text' as const, text: '. A vase', marks: {} },
+    ];
+    writeBody(body, [...project.blocksOf(made), paragraph(caption, 'caption')]);
+    await new Promise((done) => setTimeout(done, 200));
+    flushSync();
+    const kinds = [...document.querySelectorAll<HTMLElement>('[data-index]')].map((row) => [
+      row.dataset.kind,
+      row.textContent?.replace(/\s+/g, ' ').trim(),
+    ]);
+    expect(kinds).toEqual([
+      ['figure', 'Figure A vase'],
+      ['part', 'The tides'],
+      ['part', 'vase.jpg'],
+    ]);
+  });
+
   it('has the words that are made a target by themselves, and points to them by their page', async () => {
     const { project, tides, picked, byPage } = setUp();
     const target = { id: 'moon' };

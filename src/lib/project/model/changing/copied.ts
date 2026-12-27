@@ -31,15 +31,8 @@ function targetRenewed(marks: unknown, ids: Ids): Record<string, unknown> | null
   return { [TARGET]: { ...said, id: ids.get(said.id) } };
 }
 
-/**
- * Gives what stands in a copied text ids of its own, and puts each in `ids`, by the one it had. What had the id of an
- * element, as an image that a tool made one of (`addPicture`), has that of its copy (`elements`).
- */
-export function renewIds(
-  within: Y.XmlFragment | null,
-  ids: Ids,
-  elements: ReadonlyMap<string, string>,
-) {
+/** Gives what stands in a copied text ids of its own, and puts each in `ids`, by the one it had. */
+export function renewIds(within: Y.XmlFragment | null, ids: Ids) {
   for (const one of parts(within)) {
     if (one instanceof Y.XmlText) {
       let at = 0;
@@ -58,16 +51,15 @@ export function renewIds(
     const had = (isField || THINGS.includes(one.nodeName)) && one.getAttribute('id');
     if (had) {
       // Of two that had the same, what pointed to them pointed to the first.
-      const isFirst = !ids.has(had);
-      const id = (isFirst && elements.get(had)) || newId();
-      if (isFirst) ids.set(had, id);
+      const id = newId();
+      if (!ids.has(had)) ids.set(had, id);
       one.setAttribute('id', id);
     }
-    const marks = isField ? (one.getAttribute('marks') as unknown) : null;
+    const marks = one.getAttribute('marks') as unknown;
     const renewed = targetRenewed(marks, ids);
     if (renewed)
       one.setAttribute('marks', { ...(marks as object), ...renewed } as unknown as string);
-    renewIds(one, ids, elements);
+    renewIds(one, ids);
   }
 }
 

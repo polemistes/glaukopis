@@ -69,7 +69,7 @@
                 "extension": "jpg",
                 "file": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
                 "flow": "",
-                "id": "thing5-2",
+                "id": "thing5-2-image",
                 "name": "owl.jpg",
                 "width": 100
               }
@@ -103,7 +103,7 @@
                 "extension": "png",
                 "file": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
                 "flow": "",
-                "id": "thing5-3",
+                "id": "thing5-3-image",
                 "name": "owl2.png",
                 "width": 100
               }
