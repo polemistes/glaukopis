@@ -25,6 +25,9 @@
    */
   let expanded = $state(new Set<Person>());
 
+  /** The parts of the names that were made one field here: one made parts again has them back. */
+  const parts = new Map<string, Person>();
+
   const rows = $derived(people.length ? people : [{ family: '', given: '' }]);
 
   function ensure(): Person[] {
@@ -121,9 +124,15 @@
           checked: !!person.literal,
           action: () => {
             if (person.literal) {
-              people[i] = { ...parseName(person.family), literal: false };
+              people[i] = {
+                ...(parts.get(person.family) ?? parseName(person.family)),
+                literal: false,
+              };
             } else {
-              const whole = [person.given, person.prefix, person.family].filter(Boolean).join(' ');
+              const whole = [person.given, person.prefix, person.family, person.suffix]
+                .filter(Boolean)
+                .join(' ');
+              parts.set(whole, $state.snapshot(person));
               people[i] = { family: whole, given: '', literal: true };
             }
             onchange();

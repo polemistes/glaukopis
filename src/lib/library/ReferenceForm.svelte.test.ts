@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Draft } from '$lib/api/library';
+import type { MenuItem } from '$lib/ui/menu.svelte';
 
 // Mounted and followed, so with the browser's Svelte.
 vi.mock(
@@ -14,6 +15,8 @@ vi.mock(
 );
 
 const { flushSync, mount, tick, unmount } = await import('svelte');
+const { t } = await import('$lib/i18n');
+const { menuState } = await import('$lib/ui/menu.svelte');
 const { default: ReferenceForm } = await import('./ReferenceForm.svelte');
 
 const LONG = 'Concepts of the hero in archaic Greek poetry, in two lines';
@@ -76,5 +79,38 @@ describe('the form of a reference', () => {
     props.keyError = 'The citation key “lord1960” is already in use.';
     await settled();
     expect((into.mock.contexts[0] as HTMLElement).dataset.field).toBe('key');
+  });
+});
+
+describe('a name of a reference', () => {
+  const single = () => {
+    document.querySelector<HTMLButtonElement>('[data-field="author"] .more')!.click();
+    const item = (menuState.current!.items as MenuItem[]).find(
+      (one) => 'label' in one && one.label === t('library-names-kept-whole'),
+    ) as Extract<MenuItem, { action: () => void }>;
+    item.action();
+    flushSync();
+  };
+
+  it('keeps all of its parts in a single field, and has them back', async () => {
+    props.draft = book('Strength to Love', { suffix: 'Jr.', prefix: 'von' });
+    await settled();
+    single();
+    expect(document.querySelector<HTMLInputElement>('.whole')!.value).toBe('Martin von King Jr.');
+    single();
+    expect(props.draft.names.author[0]).toMatchObject({
+      family: 'King',
+      given: 'Martin',
+      prefix: 'von',
+      suffix: 'Jr.',
+      literal: false,
+    });
+  });
+
+  it('is divided where it was one field from the first', async () => {
+    props.draft = book('Homer', { family: 'Gregory Nagy', given: '', literal: true });
+    await settled();
+    single();
+    expect(props.draft.names.author[0]).toMatchObject({ family: 'Nagy', given: 'Gregory' });
   });
 });
