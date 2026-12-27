@@ -27,6 +27,7 @@ const api = vi.hoisted(() => ({
 vi.mock('$lib/api/notebook', async (original) => ({
   ...(await original<typeof import('$lib/api/notebook')>()),
   notebookInboxMade: async (ids: string[]) => void api.gone.push(...ids),
+  notebookDevice: async () => 'Desk',
 }));
 vi.mock('$lib/projects/projects.svelte', () => ({
   projects: api.projects,
@@ -99,6 +100,19 @@ function read(id: string) {
     under: (p.tree().children.get(PROJECT) ?? []).map(of),
   };
 }
+
+it('what is made of a thing says on which computer it was collected, also what is added to a document', async () => {
+  await take(cut('a'), cut('b'));
+  await take(cut('b'));
+  const devices = ['new1', 'new2'].map((id) => {
+    const p = made.get(id)!;
+    return [PROJECT, ...(p.tree().children.get(PROJECT) ?? [])].flatMap((element) => {
+      const about = p.node(element)?.about;
+      return about ? [about.device] : [];
+    });
+  });
+  expect(devices).toEqual([['Desk'], ['Desk', 'Desk', 'Desk']]);
+});
 
 describe('the cuts of one marked area', () => {
   it('are one document, named by the page, also where each is taken in by itself', async () => {

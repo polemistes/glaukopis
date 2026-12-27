@@ -4,11 +4,11 @@
  * snippet*): the way it came, the name of this device, and the writer's name
  * as the settings have it. Never the email.
  *
- * The device's name is asked of the core once (`loadWhence`, when the
- * notebook is opened) and kept for the run: its name among the writer's
- * devices where it has joined a home, else what the system calls it. Until
- * it is known, what is collected says no device: `aboutOf` is asked within
- * a change of the notebook, and does not wait.
+ * The device's name is asked of the core once and kept for the run: its
+ * name among the writer's devices where it has joined a home, else what the
+ * system calls it. `aboutOf` is asked within a change and does not wait, so
+ * the name is asked for as a window opens (`arriving.svelte.ts`), and what
+ * makes documents waits for it first (`into-documents.ts`, `of-inbox.ts`).
  */
 
 import { notebookDevice } from '$lib/api/notebook';

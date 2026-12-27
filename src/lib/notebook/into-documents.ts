@@ -23,6 +23,7 @@ import { settings } from '$lib/state/settings.svelte';
 import { notifyError } from '$lib/ui/toast.svelte';
 import { filesIntoLibrary } from './to-library';
 import { treeKeptNowhere, type SnippetTree } from './tree/snippets.svelte';
+import { loadWhence } from './whence.svelte';
 
 /**
  * Makes documents of what `take` makes in a tree of its own, the snippets
@@ -45,6 +46,8 @@ export async function documentsOf(
   // A thing made without a name is named by the time it came, beginning as the settings say.
   tree.setPrefix(settings.value.inboxPrefix);
   try {
+    // What is made says on which computer it was collected.
+    await loadWhence();
     const tops = tree.wholes(await take(tree));
     if (!tops.length) return [];
     const into =

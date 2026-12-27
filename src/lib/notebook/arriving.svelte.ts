@@ -24,6 +24,7 @@ import { beforeClose } from '$lib/ui/closing';
 import { notifyError, toasts } from '$lib/ui/toast.svelte';
 import { putInFiles } from './collecting';
 import { documentsOfInbox } from './of-inbox';
+import { loadWhence } from './whence.svelte';
 
 /** What is said of what arrived: the page's title where one thing came and has one, else how many. */
 export function arrivedWords(items: InboxItem[], count: number): string {
@@ -104,12 +105,14 @@ export function takeInbox(): Promise<void> {
 /**
  * Watches the inbox, in every window of the application: what comes is taken where the shell says so, which
  * tells one window, the first while it is there and else one of the others. What lies there now is taken
- * by the first window alone, as the application starts. Gives what ends the watching.
+ * by the first window alone, as the application starts. The name of the computer is asked for here, for what is
+ * taken into a document that is open. Gives what ends the watching.
  */
 export function watchInbox(): () => void {
   let stop: (() => void) | null = null;
   let stopped = false;
   closing = false;
+  void loadWhence();
   const release = beforeClose(async () => {
     closing = true;
     await taking;

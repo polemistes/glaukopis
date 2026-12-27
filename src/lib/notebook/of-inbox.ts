@@ -22,6 +22,7 @@ import { documentsOf } from './into-documents';
 import { topIntoPart } from './one-picture';
 import { filesIntoLibrary } from './to-library';
 import { treeKeptNowhere } from './tree/snippets.svelte';
+import { loadWhence } from './whence.svelte';
 
 /** Puts files that are neither text nor image in Files, says what could not be put, and gives how many were. */
 export type PutInFiles = (files: ForFiles[]) => Promise<number>;
@@ -75,6 +76,7 @@ export async function addToDocument(
   const tree = treeKeptNowhere();
   tree.setPrefix(settings.value.inboxPrefix);
   try {
+    await loadWhence();
     const others: ForFiles[] = [];
     const tops = tree.wholes(snippetsOfInbox(tree, items, (files) => others.push(...files)));
     if (others.length && (await put(others)) < others.length) return false;
