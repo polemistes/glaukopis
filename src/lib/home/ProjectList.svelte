@@ -831,8 +831,8 @@
       if (ofSurfaces) return ofSurfaces.rename(key, startingWith);
       const f = folderOfRow(key);
       const p = projectOf(key);
-      if (f) actions.renameFolder(f);
-      else if (p) actions.rename(p);
+      if (f) actions.renameFolder(f, startingWith);
+      else if (p) actions.rename(p, startingWith);
     },
     remove(key) {
       const ofSurfaces = surfacesOf(key);

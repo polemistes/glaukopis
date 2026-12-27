@@ -127,6 +127,15 @@ describe('what is done with a project from a list of them', () => {
     expect(projects.createFolder).not.toHaveBeenCalled();
   });
 
+  it('asks for another name beginning with the one there is, or with the letter that began another', () => {
+    actions.rename(project('1', 'Iliad'));
+    expect(actions.naming).toMatchObject({ purpose: 'rename', value: 'Iliad' });
+    actions.rename(project('1', 'Iliad'), 'O');
+    expect(actions.naming).toMatchObject({ purpose: 'rename', value: 'O' });
+    actions.renameFolder(folder, 'R');
+    expect(actions.naming).toMatchObject({ purpose: 'folder-rename', value: 'R' });
+  });
+
   it('makes a folder inside another, and renames one', async () => {
     projects.createFolder.mockResolvedValue({ id: 'e', name: 'Epic', parent: 'g', order: 'b' });
     actions.newFolder('g');

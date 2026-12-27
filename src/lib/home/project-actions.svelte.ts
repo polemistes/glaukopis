@@ -263,12 +263,13 @@ export class ProjectActions {
     this.naming = { purpose: 'folder', parent, value: '', error: null };
   }
 
-  renameFolder(folder: Folder) {
-    this.naming = { purpose: 'folder-rename', folder, value: folder.name, error: null };
+  /** Asks for another name, beginning with the one it has, or with what was typed to begin another. */
+  renameFolder(folder: Folder, value = folder.name) {
+    this.naming = { purpose: 'folder-rename', folder, value, error: null };
   }
 
-  rename(project: ProjectInfo) {
-    this.naming = { purpose: 'rename', project, value: project.name, error: null };
+  rename(project: ProjectInfo, value = project.name) {
+    this.naming = { purpose: 'rename', project, value, error: null };
   }
 
   duplicate(project: ProjectInfo) {
