@@ -170,6 +170,15 @@ try {
   const sign = await app.exec(`return getComputedStyle(document.querySelector('.text-view .tab-space'), '::after').content`);
   check('it has its sign where such are shown', sign.includes('→'), sign);
   await app.screenshot('writing-in-the-text-2-tab');
+  // The sign of the paragraph's end does not take the place of the parenthesis it ends in.
+  await app.paragraphKind('More…');
+  await sleep(300);
+  await app.clickText('.menu [role="menuitem"]', 'Parenthetical');
+  await sleep(300);
+  const ends = await app.exec(`return getComputedStyle(arguments[0], '::after').content`, await paragraph('Soupwords'));
+  check('a parenthetical ends in its parenthesis while the signs are shown', ends.includes(')'), ends);
+  await app.keys(['Control', 'z']);
+  await sleep(300);
 
   // ---- what the foot says ----
   check('in a paragraph with words the foot says that it is made an element', (await foot()).includes('make the paragraph an element'), await foot());
