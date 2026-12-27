@@ -5408,7 +5408,8 @@ consumed by the writing:
   view, where you clicked. They go with their names, texts and notes, their
   parts, colours and times, and all that is under them; parts the document
   made for itself go with them, unless the other document has parts of the
-  same names. Comments stay behind, and a copy in another document does not
+  same names. A clone is a clone there too where its original goes along, and
+  else a name with nothing under it. Comments stay behind, and a copy in another document does not
   remember its original as a copy within a document does, but it remembers
   where it came from: see *Where an element came from* below. A move to
   another document can be undone here, which brings the elements back, but

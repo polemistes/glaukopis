@@ -9,7 +9,8 @@
  * made again after that project is closed.
  *
  * What does not cross: comments, which are the conversation of a project;
- * that a copy is a copy of an original; and the map an element stands for.
+ * that a copy is a copy of an original; and that a clone is a clone of what
+ * does not go along with it.
  * What crosses of where each element came from: its sources, as records,
  * and what is known of it; and, where it is made in another project, a
  * source more, the project and the element it was copied from.
@@ -73,6 +74,8 @@ export interface PortableElement {
    * stands, whether it is a heading or left out.
    */
   facts: Record<string, unknown>;
+  /** The element that it is a clone of, where that goes along. */
+  cloneOf?: string;
   /** Its sources, in order, as records: they are made again where it arrives. */
   sources?: Source[];
   /** What it says of its pages: otherwise than its design, and adjusted in it. */
@@ -277,6 +280,14 @@ function carry(p: Project, tops: string[], from?: string | null): Portable {
     };
   };
   const elements = tops.map(read);
+  const clones = (list: PortableElement[]) => {
+    for (const e of list) {
+      const original = p.node(e.id)?.include;
+      if (original && carried.has(original)) e.cloneOf = original;
+      clones(e.children);
+    }
+  };
+  clones(elements);
 
   const shown = new Set<string>();
   const look = (list: PortableElement[]) => {
@@ -662,6 +673,8 @@ export function makePortable(
       const held = typeOf(e.facts.heldType);
       if (held) n.set('heldType', held);
       if (typeof e.facts.newTextsIn === 'string') n.set('newTextsIn', point(e.facts.newTextsIn));
+      const original = e.cloneOf && ids.get(e.cloneOf);
+      if (original) n.set('include', original);
       const as = e.facts.as;
       if (typeof as === 'string' && parts.has(as)) n.set('as', parts.get(as));
       const kind = e.facts.kind;

@@ -289,6 +289,36 @@ describe('elements to another project', () => {
     expect(portable(s.p, [PROJECT]).elements).toEqual([]);
   });
 
+  it('are clones of what they were clones of, where that came too, and so in a copy in the same document', () => {
+    const { p, root } = project('Iliad');
+    const book = p.addChild(root, { title: 'Book' })!;
+    const poem = p.addChild(book, { title: 'Poem', body: 'Sing, goddess.' })!;
+    const again = p.addChild(book, { title: 'Again' })!;
+    const elsewhere = p.addChild(book, { title: 'Elsewhere' })!;
+    const outside = p.addChild(root, { title: 'Outside', body: 'Left.' })!;
+    p.setInclude(again, poem);
+    p.setInclude(elsewhere, outside);
+    const d = project('Lectures');
+    const shown = (there: Project, made: string) => {
+      const ids = there.tree().children.get(made)!;
+      return ids.map((id) => [there.node(id)!.title, there.node(id)!.include]);
+    };
+    const [made] = makePortable(d.p, portable(p, [book]), { under: d.root });
+    const [there] = d.p.tree().children.get(made)!;
+    expect(shown(d.p, made)).toEqual([
+      ['Poem', null],
+      ['Again', there],
+      ['Elsewhere', null],
+    ]);
+    // What is copied within a document is a clone still of what was not copied.
+    const [copy] = p.copy([book], root);
+    expect(shown(p, copy)).toEqual([
+      ['Poem', null],
+      ['Again', p.tree().children.get(copy)![0]],
+      ['Elsewhere', outside],
+    ]);
+  });
+
   it('name each other in their times and as lanes of a timeline as they did, here and in a copy in the same document', () => {
     const { p, root } = project('Iliad');
     const hero = p.createKind({ name: 'Hero', colour: 'teal', template: '' })!;

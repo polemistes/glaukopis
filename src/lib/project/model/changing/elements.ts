@@ -545,7 +545,8 @@ export const elementChanges = {
           for (const key of OF_THE_TYPESET) n?.delete(key);
         for (const [key, value] of [...(n ?? [])])
           if (key === HELD_TYPE) n!.set(key, heldPointed(value as HeldType, point));
-          else if (key === 'newTextsIn' && typeof value === 'string') n!.set(key, point(value));
+          else if ((key === 'newTextsIn' || key === 'include') && typeof value === 'string')
+            n!.set(key, map.get(value) ?? value);
           else if (key === 'when') n!.set(key, whenPointed(value as When, point));
           else if (key === 'timeline')
             n!.set(key, timelinePointed(value as TimelineSettings, point));
