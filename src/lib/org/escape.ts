@@ -38,8 +38,15 @@ export const ESCAPABLE = new Set([
 /** Whether a sign is a letter or a digit, of any script: what Org calls a word. */
 export const isWord = (c: string | undefined): boolean => !!c && /^[\p{L}\p{N}]/u.test(c);
 
-/** Whether a sign is a space or a tab. */
+/**
+ * Whether a sign is a space or a tab: the blanks that set a line in and are
+ * trimmed. A hard space, and the wide space that a paragraph of Chinese or
+ * Japanese begins with, are signs like others.
+ */
 export const isSpace = (c: string | undefined): boolean => c === ' ' || c === '\t';
+
+/** A line without the blanks at its start and its end. Not `trim`, which takes the hard spaces too. */
+export const trimLine = (line: string): string => line.replace(/^[ \t\r]+|[ \t\r]+$/g, '');
 
 /**
  * The lines the reader of a body takes for something else than a line of

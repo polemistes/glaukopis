@@ -15,7 +15,7 @@
 import type { Block } from '$lib/api/text';
 import { partSpec } from '$lib/project/model/parts';
 import type { KindRecord, PassageKindRecord, RefRecord } from '$lib/project/model/types';
-import { HEADLINE_WORDS, headlineSign, slug } from './escape';
+import { HEADLINE_WORDS, headlineSign, slug, trimLine } from './escape';
 import { keptAsDraft, readBody, textContext, type TextContext } from './blocks';
 import { readLine } from './inline';
 import {
@@ -53,7 +53,7 @@ function readHeadline(
   let rest = title;
   let excluded = false;
   let tagged = '';
-  const tags = /(^|\s+)(:(?:[\w@#%]+:)+)\s*$/.exec(rest);
+  const tags = /(^|[ \t]+)(:(?:[\w@#%]+:)+)\s*$/.exec(rest);
   if (tags) {
     rest = rest.slice(0, tags.index);
     const names = tags[2].split(':').filter(Boolean);
@@ -137,8 +137,8 @@ function readWhole(text: string, references: RefRecord[]): OrgProject {
   let language: string | null = null;
   const preambleBody: string[] = [];
   for (const line of preamble) {
-    const kw = /^#\+([^:\s]+):\s?(.*)$/.exec(line.trim());
-    if (kw && kw[1].toUpperCase() === 'TITLE') title = kw[2].trim();
+    const kw = /^#\+([^:\s]+):\s?(.*)$/.exec(trimLine(line));
+    if (kw && kw[1].toUpperCase() === 'TITLE') title = trimLine(kw[2]);
     else if (kw && kw[1].toUpperCase() === 'LANGUAGE') language = kw[2].trim() || null;
     else if (!kw) preambleBody.push(line);
   }
@@ -204,9 +204,9 @@ function readWhole(text: string, references: RefRecord[]): OrgProject {
       kept.push([ls[i++].trim()]);
     const commentLines: string[][] = [];
     for (;;) {
-      while (i < ls.length && !ls[i].trim()) i++;
+      while (i < ls.length && !trimLine(ls[i])) i++;
       if (i >= ls.length) break;
-      const t = ls[i].trim();
+      const t = trimLine(ls[i]);
       const drawer = /^:([\w-]+):$/.exec(t);
       if (drawer) {
         const end = drawerEnd(ls, i);

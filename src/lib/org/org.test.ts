@@ -777,6 +777,46 @@ describe('the Org form of a text', () => {
     expect(writeBlocks(verse, plain)).toBe('#+BEGIN_VERSE\n  in verse \n\n next\n#+END_VERSE\n');
   });
 
+  it('reads back the hard spaces, and the wide space of Chinese and Japanese, wherever they stand', () => {
+    for (const blank of ['\u3000', '\u00a0\u00a0', '\u202f']) {
+      const cell = (content: Block[]) => ({ content, colspan: 1, rowspan: 1, header: false });
+      const blocks: Block[] = [
+        p([t(`${blank}第一段`)]),
+        p([t('One'), br, t(`${blank}set in`)]),
+        p([t(`ends in it${blank}`), br, t(`and so${blank}`)]),
+        p([t(blank)]),
+        p([t(`${blank}* no headline`)]),
+        p([t(`${blank}- no point`), br, t(`${blank}#+no: keyword`)]),
+        p([t(`${blank}a point`)], 'item'),
+        p([t(`${blank}[ ] ends so${blank}`)], 'item'),
+        p([t(`${blank}counted`), br, t(`${blank}and on`)], 'numbered'),
+        p([t(`${blank}to do`)], 'todo'),
+        p([t(`${blank}quoted`)], 'quote'),
+        p([t(`${blank}a line`), br, t(`${blank}of verse${blank}`)], 'line'),
+        p([t(`${blank}Nurse${blank}`)], 'speaker'),
+        {
+          kind: 'table',
+          id: '',
+          width: 0,
+          rows: [
+            [cell([p([t(`${blank}in a cell${blank}`)])]), cell([p([t('beside')])])],
+            [cell([p([t('One'), br, t(`${blank}and two${blank}`)])]), cell([])],
+          ],
+        },
+      ];
+      for (const b of blocks) expect(readBlocks(writeBlocks([b]))).toEqual([b]);
+      expect(readBlocks(writeBlocks(blocks))).toEqual(blocks);
+      const project = everything();
+      project.title = `${blank}Argo${blank}`;
+      project.elements[1].name = [t(`${blank}TODO of the crew${blank}`)];
+      project.elements[1].excluded = true;
+      const back = readProject(writeProject(project), project.references);
+      expect(back.title).toBe(project.title);
+      expect(back.elements[1].name).toEqual(project.elements[1].name);
+      expect(back.elements[1].excluded).toBe(true);
+    }
+  });
+
   it('reads back a text made of nothing but words that look like signs', () => {
     const blocks = trapBlocks();
     const text = writeBlocks(blocks);

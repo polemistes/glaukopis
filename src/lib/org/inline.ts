@@ -1331,7 +1331,7 @@ export function readContentLines(
       const lead = /^ */.exec(line)![0].length;
       indent = Math.floor(lead / 2);
       line = line.slice(lead);
-    } else line = line.replace(/^\s+/, '');
+    } else line = line.replace(/^[ \t]+/, '');
     const cut = splitBreak(line);
     line = cut.line;
     const marked = splitMark(line);
@@ -1363,7 +1363,7 @@ export function readContentLines(
 /** Words on one line, as `writeLine` writes them. */
 export function readLine(line: string, ctx: InlineReading): Inline[] {
   return normalInlines(
-    settle(parseItems(unescapeLineStart(line.replace(/^\s+/, '')), ctx), []).filter(
+    settle(parseItems(unescapeLineStart(line.replace(/^[ \t]+/, '')), ctx), []).filter(
       (i) => i.kind !== 'linemark',
     ),
   );

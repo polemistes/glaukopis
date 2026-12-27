@@ -45,7 +45,14 @@ import type {
 import { captioned, captionedOf, captionKind, type Captioned } from '$lib/project/model/captions';
 import { groupingOf, KIND_FACTS, type BasedKind } from '$lib/project/model/families';
 import type { Numbering } from '$lib/api/text';
-import { escapeCodeLine, isConstruct, isEscapedLine, slug, unescapeCodeLine } from './escape';
+import {
+  escapeCodeLine,
+  isConstruct,
+  isEscapedLine,
+  slug,
+  trimLine,
+  unescapeCodeLine,
+} from './escape';
 import { readGrid, writeGrid } from './grid';
 import {
   RESERVED_NAMES,
@@ -396,7 +403,7 @@ function listLines(ps: ParagraphBlock[], ctx: TextContext): string[] {
     const lead = '  '.repeat(depth);
     const hang = ' '.repeat(lead.length + marker.length + 1);
     lines.forEach((l, n) =>
-      out.push(n ? `${hang}${l}` : `${lead}${marker} ${cookie}${l}`.trimEnd()),
+      out.push(n ? `${hang}${l}` : `${lead}${marker} ${cookie}${l}`.replace(/ +$/, '')),
     );
   });
   return out;
@@ -460,7 +467,7 @@ const isPlainCaption = (b: Block | undefined, of: Captioned): b is ParagraphBloc
 const captionLines = (caption: ParagraphBlock | null, ctx: TextContext): string[] =>
   caption
     ? prose(caption.content, ctx).map((l, n) =>
-        `#+CAPTION${caption.short && !n ? `[${caption.short}]` : ''}: ${l}`.trimEnd(),
+        `#+CAPTION${caption.short && !n ? `[${caption.short}]` : ''}: ${l}`.replace(/ +$/, ''),
       )
     : [];
 
@@ -496,7 +503,7 @@ function simpleCell(cell: TableCell, ctx: TextContext): string | null {
     return null;
   if (p.content.some((i) => i.kind === 'break' || i.kind === 'linemark')) return null;
   const lines = prose(p.content, ctx);
-  if (lines.length !== 1 || lines[0].includes('|') || lines[0] !== lines[0].trim()) return null;
+  if (lines.length !== 1 || lines[0].includes('|') || lines[0] !== trimLine(lines[0])) return null;
   return lines[0];
 }
 
@@ -890,7 +897,7 @@ function blockEnd(lines: string[], from: number, name: string): number {
   const begin = new RegExp(`^#\\+begin_${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(\\s|$)`, 'i');
   const end = new RegExp(`^#\\+end_${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*$`, 'i');
   for (let i = from; i < lines.length; i++) {
-    const t = lines[i].trim();
+    const t = trimLine(lines[i]);
     if (begin.test(t)) depth++;
     else if (end.test(t)) {
       depth--;
@@ -910,7 +917,7 @@ export function keptAsDraft(lines: string[]): ParagraphBlock {
   return makeParagraph(content, 'draft');
 }
 
-const ITEM = /^(\s*)([-+]|\*(?=\s)|\d+[.)])(\s+|$)(.*)$/;
+const ITEM = /^([ \t]*)([-+]|\*(?=[ \t])|\d+[.)])([ \t]+|$)(.*)$/;
 const IMAGE = /\.(png|jpe?g|gif|svg|webp|tiff?|bmp|avif)$/i;
 
 function standOf(v: unknown): Stand | undefined {
@@ -970,7 +977,7 @@ function tableOf(lines: string[], grid: boolean, p: Pending, ctx: TextContext): 
   } else {
     let headerRows = 0;
     for (const line of lines) {
-      const t = line.trim();
+      const t = trimLine(line);
       if (/^\|-/.test(t)) {
         if (!headerRows && rows.length) headerRows = rows.length;
         continue;
@@ -978,7 +985,7 @@ function tableOf(lines: string[], grid: boolean, p: Pending, ctx: TextContext): 
       const inner = t.replace(/^\|/, '').replace(/\|$/, '');
       rows.push(
         inner.split('|').map((raw) => {
-          const words = raw.trim();
+          const words = trimLine(raw);
           const content = words ? readContentLines([words], 'prose', ctx.reading) : [];
           return {
             content: content.length ? [makeParagraph(content, 'text')] : [],
@@ -1033,8 +1040,8 @@ function tableOf(lines: string[], grid: boolean, p: Pending, ctx: TextContext): 
 
 /** A speaker or a direction from its lines, the sign at the start of each taken off. */
 function sdOf(lines: string[], ctx: TextContext): ParagraphBlock {
-  const sign = lines[0].trim()[0];
-  const words = lines.map((l) => l.trim().slice(1).replace(/^ /, ''));
+  const sign = trimLine(lines[0])[0];
+  const words = lines.map((l) => trimLine(l).slice(1).replace(/^ /, ''));
   return makeParagraph(
     readContentLines(words, 'prose', ctx.reading),
     sign === '@' ? 'speaker' : 'direction',
@@ -1043,11 +1050,11 @@ function sdOf(lines: string[], ctx: TextContext): ParagraphBlock {
 
 /** How many lines from `i` make one speaker or direction: the next goes on it where this one ends with a line break and the next begins with the same sign. */
 function sdLength(lines: string[], i: number): number {
-  const sign = lines[i].trim()[0];
+  const sign = trimLine(lines[i])[0];
   let n = 1;
   while (i + n < lines.length) {
-    const prev = lines[i + n - 1].trim();
-    const next = lines[i + n].trim();
+    const prev = trimLine(lines[i + n - 1]);
+    const next = trimLine(lines[i + n]);
     const run = /\\+$/.exec(prev)?.[0].length ?? 0;
     const broken = run >= 2 && run % 2 === 0;
     if (!broken || next[0] !== sign || !/^[@>](\s|$)/.test(next)) break;
@@ -1072,7 +1079,7 @@ function verseOf(lines: string[], kind: string, ctx: TextContext): ParagraphBloc
   };
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
-    const t = line.trim();
+    const t = trimLine(line);
     if (!t) {
       close();
       continue;
@@ -1116,7 +1123,7 @@ function listOf(
   let end = from;
   while (i < lines.length) {
     const line = lines[i];
-    const t = line.trim();
+    const t = trimLine(line);
     if (!t) {
       blanks++;
       if (blanks > 1) break;
@@ -1139,37 +1146,37 @@ function listOf(
     let j = i + 1;
     while (j < lines.length) {
       const l = lines[j];
-      if (!l.trim() || ITEM.test(l) || /^\s*#\+/.test(l)) break;
+      if (!trimLine(l) || ITEM.test(l) || /^[ \t]*#\+/.test(l)) break;
       if (/^ */.exec(l)![0].length <= col) break;
-      first.push(l.trim());
+      first.push(trimLine(l));
       j++;
     }
     // Further paragraphs: after a blank line, indented under the item.
     const more: { lines: string[]; said: Map<string, unknown> | null }[] = [];
-    while (j < lines.length && !lines[j].trim()) {
+    while (j < lines.length && !trimLine(lines[j])) {
       let n = j;
-      while (n < lines.length && !lines[n].trim()) n++;
+      while (n < lines.length && !trimLine(lines[n])) n++;
       const l = lines[n];
       if (
         n >= lines.length ||
         /^ */.exec(l)![0].length <= col ||
-        (ITEM.test(l) && !isEscapedLine(l.trim()))
+        (ITEM.test(l) && !isEscapedLine(trimLine(l)))
       )
         break;
       let k = n;
       let saidHere: Map<string, unknown> | null = null;
-      if (/^\s*#\+attr_glaukopis:/i.test(l)) {
-        saidHere = readPlist(l.trim().replace(/^#\+attr_glaukopis:/i, ''));
+      if (/^[ \t]*#\+attr_glaukopis:/i.test(l)) {
+        saidHere = readPlist(trimLine(l).replace(/^#\+attr_glaukopis:/i, ''));
         k++;
       }
       const para: string[] = [];
       while (
         k < lines.length &&
-        lines[k].trim() &&
+        trimLine(lines[k]) &&
         /^ */.exec(lines[k])![0].length > col &&
         !ITEM.test(lines[k])
       ) {
-        para.push(lines[k].trim());
+        para.push(trimLine(lines[k]));
         k++;
       }
       more.push({ lines: para, said: saidHere });
@@ -1208,7 +1215,7 @@ function listOf(
       counters.length = indent + 1;
       if (numbered) {
         const counted = (counters[indent] ?? 0) + 1;
-        const c = /^\[@(\d+)\]\s*/.exec(first[0]);
+        const c = /^\[@(\d+)\][ \t]*/.exec(first[0]);
         if (c) {
           cookie = c[1];
           first[0] = first[0].slice(c[0].length);
@@ -1220,7 +1227,7 @@ function listOf(
       }
       // A box at the head of a point of a bullet list, as Org has it: a point to tick, ticked
       // by an X; `[-]`, which Org gives a point whose points are partly ticked, is not ticked.
-      const box = numbered ? null : /^\[([ xX-])\](?:\s+|$)/.exec(first[0]);
+      const box = numbered ? null : /^\[([ xX-])\](?:[ \t]+|$)/.exec(first[0]);
       if (box) first[0] = first[0].slice(box[0].length);
       let content = readContentLines(first, 'prose', ctx.reading);
       if (cookie) {
@@ -1300,7 +1307,7 @@ export function readBody(lines: readonly string[], ctx: TextContext): Block[] {
 
   while (i < all.length) {
     const line = all[i];
-    const t = line.trim();
+    const t = trimLine(line);
     if (!t) {
       i++;
       continue;
@@ -1349,7 +1356,7 @@ export function readBody(lines: readonly string[], ctx: TextContext): Block[] {
         } else if (lower === 'parallel') {
           const sides: Block[][] = [[], []];
           for (let k = 0; k < inner.length; k++) {
-            const side = /^#\+begin_(left|right)\s*$/i.exec(inner[k].trim());
+            const side = /^#\+begin_(left|right)\s*$/i.exec(trimLine(inner[k]));
             if (!side) continue;
             const e = blockEnd(inner, k, side[1]);
             sides[side[1].toLowerCase() === 'left' ? 0 : 1] = readBody(inner.slice(k + 1, e), ctx);
@@ -1390,7 +1397,7 @@ export function readBody(lines: readonly string[], ctx: TextContext): Block[] {
       if (/^#(\s|$)/.test(t)) {
         // Org's comment lines, kept.
         const kept: string[] = [];
-        while (i < all.length && /^#(\s|$)/.test(all[i].trim())) kept.push(all[i++].trim());
+        while (i < all.length && /^#(\s|$)/.test(trimLine(all[i]))) kept.push(trimLine(all[i++]));
         push([keptAsDraft(kept)]);
         continue;
       }
@@ -1441,7 +1448,7 @@ export function readBody(lines: readonly string[], ctx: TextContext): Block[] {
 
     if (construct && t.startsWith('|')) {
       const rows: string[] = [];
-      while (i < all.length && all[i].trim().startsWith('|')) rows.push(all[i++]);
+      while (i < all.length && trimLine(all[i]).startsWith('|')) rows.push(all[i++]);
       const table = tableOf(rows, false, pending, ctx);
       push(table ? withCaption(table, pending, ctx) : []);
       continue;
@@ -1449,7 +1456,7 @@ export function readBody(lines: readonly string[], ctx: TextContext): Block[] {
 
     if (construct && /^\+[-=]/.test(t)) {
       let j = i;
-      while (j < all.length && /^[+|]/.test(all[j].trim())) j++;
+      while (j < all.length && /^[+|]/.test(trimLine(all[j]))) j++;
       const table = tableOf(all.slice(i, j), true, pending, ctx);
       if (table) {
         push(withCaption(table, pending, ctx));
@@ -1462,15 +1469,15 @@ export function readBody(lines: readonly string[], ctx: TextContext): Block[] {
       const drawer = /^:([\w-]+):\s*$/.exec(t);
       const end = drawer ? all.findIndex((l, k) => k > i && /^\s*:END:\s*$/i.test(l)) : -1;
       if (drawer && end > 0) {
-        push([keptAsDraft(all.slice(i, end + 1).map((l) => l.trim()))]);
+        push([keptAsDraft(all.slice(i, end + 1).map(trimLine))]);
         i = end + 1;
         continue;
       }
       if (/^:(\s|$)/.test(t)) {
         // Org's lines of fixed width: code, as they are.
         const kept: Block[] = [];
-        while (i < all.length && /^:(\s|$)/.test(all[i].trim())) {
-          const text = all[i++].trim().replace(/^: ?/, '');
+        while (i < all.length && /^:(\s|$)/.test(trimLine(all[i]))) {
+          const text = trimLine(all[i++]).replace(/^: ?/, '');
           if (text) kept.push(makeParagraph([{ kind: 'text', text, marks: {} }], 'code'));
         }
         push(kept);
@@ -1522,7 +1529,7 @@ export function readBody(lines: readonly string[], ctx: TextContext): Block[] {
 
     // A figure: a picture's link alone, with something said before it, or a picture by its name.
     const pic = /^\[\[file:((?:\\.|[^\]\\])+)\]\]$/.exec(t);
-    const alone = i + 1 >= all.length || !all[i + 1].trim();
+    const alone = i + 1 >= all.length || !trimLine(all[i + 1]);
     if (
       pic &&
       alone &&
@@ -1540,7 +1547,7 @@ export function readBody(lines: readonly string[], ctx: TextContext): Block[] {
     const para = [line];
     let j = i + 1;
     while (j < all.length) {
-      const n = all[j].trim();
+      const n = trimLine(all[j]);
       if (!n || isConstruct(n)) break;
       para.push(all[j]);
       j++;

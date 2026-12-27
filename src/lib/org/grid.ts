@@ -176,7 +176,7 @@ export function readGrid(lines: string[]): GridCell[] | null {
       let line = rows[y]
         .slice(c.x0 + 1, c.x1)
         .join('')
-        .trimEnd();
+        .replace(/ +$/, '');
       if (line.startsWith(' ')) line = line.slice(1);
       inner.push(line);
     }
