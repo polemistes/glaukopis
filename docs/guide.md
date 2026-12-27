@@ -3518,7 +3518,7 @@ authors are in the paragraph style *Role*, beside *Author*.
 
 #### A PDF for a printing press, an archive or a booklet
 
-When PDF is chosen, the window asks what it is made for: **A screen**, to be read and
+When PDF is chosen, the window asks what it is made for, **Made for**: **A screen**, to be read and
 printed on your own printer, with its pages as they are once they are cut, without the bleed; **A printing
 press**, a file for a printer, of the standard that presses ask for (PDF/X-4);
 **An archive**, a file of the standard for keeping (PDF/A-2b), which holds
@@ -3683,7 +3683,7 @@ a millimetre thick, or by its **Thickness**, where you know it. The window
 says how far the innermost pages are moved. A booklet that is not cut needs
 nothing moved.
 
-The printer prints on both sides of a sheet, or on one:
+**The printer prints** on both sides of a sheet, or on one:
 
 - **On both sides**: **Print…** opens the printing of your computer, with every
   side. Print on both sides there, turned on the short edge: on Linux,

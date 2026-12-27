@@ -137,6 +137,7 @@
         />
       {/if}
       <div class="printer">
+        <span class="what" aria-hidden="true">{t('export-booklet-printer')}</span>
         <Segmented
           label={t('export-booklet-printer')}
           options={printerOptions}
@@ -175,7 +176,17 @@
 
 <style>
   .printer {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
     margin-top: 16px;
+  }
+  /* The name over the buttons, as over the list of papers. */
+  .what {
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--ink-2);
   }
   .how,
   .turn {

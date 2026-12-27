@@ -132,15 +132,18 @@
 </script>
 
 <div class="for" data-pdf-for>
-  <div class="row">
-    <Segmented
-      label={t('export-pdf-for')}
-      options={forOptions}
-      value={asked.for}
-      onchange={(value) => (asked = { ...asked, for: value })}
-    />
-    {#if asked.for === 'print'}<span class="standard">PDF/X-4</span>
-    {:else if asked.for === 'archive'}<span class="standard">PDF/A-2b</span>{/if}
+  <div class="named">
+    <span class="what" aria-hidden="true">{t('export-pdf-for')}</span>
+    <div class="row">
+      <Segmented
+        label={t('export-pdf-for')}
+        options={forOptions}
+        value={asked.for}
+        onchange={(value) => (asked = { ...asked, for: value })}
+      />
+      {#if asked.for === 'print'}<span class="standard">PDF/X-4</span>
+      {:else if asked.for === 'archive'}<span class="standard">PDF/A-2b</span>{/if}
+    </div>
   </div>
 
   {#if asked.for === 'booklet'}
@@ -243,6 +246,17 @@
     display: flex;
     align-items: center;
     gap: 10px;
+  }
+  /* The name over the buttons, as over the lists under them. */
+  .named {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .what {
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--ink-2);
   }
   .press {
     align-items: flex-end;
