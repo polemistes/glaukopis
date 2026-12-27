@@ -183,6 +183,35 @@ try {
   await app.screenshot('windows-3-opened');
 
   await app.switchTo(first);
+  await app.go(`#/project/${encodeURIComponent(id)}`);
+  await toText(app);
+  await app.switchTo(left);
+  await app.click('.text-view .section .body');
+  await app.press('End');
+  await app.keys(' The last of it.');
+  await app.switchTo(first);
+  await app.rightClick(
+    await app.exec(
+      `return Array.from(document.querySelectorAll('${LIST} .row.project[data-project]')).find((r) => r.querySelector('.name')?.textContent.trim() === 'Shared notes')`,
+    ),
+  );
+  await app.waitFor('.menu');
+  await sleep(150);
+  await app.clickText('.menu [role="menuitem"]', 'Delete');
+  await app.waitForText('dialog h2', 'Delete');
+  await app.clickText('dialog footer button', 'Delete document');
+  await app.waitGone('.text-view');
+  await app.switchTo(left);
+  await app.waitGone('.text-view', 5000);
+  check('a document deleted in one window closes in the other', await app.exists('[data-start]'));
+  const trashed = (await invoke(app, 'project_trash')).find((x) => x.info.id === id);
+  await invoke(app, 'project_restore', { entry: trashed.entry });
+  await app.switchTo(first);
+  await app.go(`#/project/${encodeURIComponent(id)}`);
+  await toText(app);
+  const kept = await until(() => textOf(app), (t) => t.includes('The last of it.'));
+  check('and comes back from the trash with what was written there', kept.includes('The last of it.'), kept.slice(0, 120));
+
   const errors = await app.pageErrors();
   check('no errors in the page', errors.length === 0, errors.join(' | '));
 } catch (error) {

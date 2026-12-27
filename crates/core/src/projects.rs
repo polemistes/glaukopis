@@ -334,6 +334,25 @@ impl Projects {
         if dir.join(INFO).is_file() { Ok(dir) } else { Err(Error::not_found(tr!("core-projects-the-project"))) }
     }
 
+    /// The folder to write in what a window has of a project: its own, or, where the project was deleted
+    /// while the window had it open, the one it went to the trash in. What was written in it is then saved
+    /// with it, and comes back with it.
+    fn dir_to_write(&self, id: &str) -> Result<PathBuf> {
+        let gone = match self.existing_dir(id) {
+            Ok(dir) => return Ok(dir),
+            Err(gone) => gone,
+        };
+        let Ok(trash) = fs::read_dir(self.root.join(TRASH)) else { return Err(gone) };
+        trash
+            .flatten()
+            .filter(|e| e.file_name().to_string_lossy().split_once('_').is_some_and(|(_, of)| of == id))
+            .map(|e| e.path())
+            .filter(|dir| dir.join(INFO).is_file())
+            // The last time it was deleted: the names begin with the time.
+            .max()
+            .ok_or(gone)
+    }
+
     fn read_info(dir: &Path) -> Result<ProjectInfo> {
         let path = dir.join(INFO);
         let text = fs::read_to_string(&path).context(|| tr!("io-reading", path = &path))?;
@@ -531,9 +550,12 @@ impl Projects {
 
     /// Changes what is kept about a project. The id and the date of creation stay.
     pub fn update_info(&self, id: &str, change: impl FnOnce(&mut ProjectInfo)) -> Result<ProjectInfo> {
-        let dir = self.existing_dir(id)?;
+        self.update_info_in(&self.existing_dir(id)?, change)
+    }
+
+    fn update_info_in(&self, dir: &Path, change: impl FnOnce(&mut ProjectInfo)) -> Result<ProjectInfo> {
         let _held = INFO_LOCK.lock().unwrap_or_else(|e| e.into_inner());
-        let mut info = Self::read_info(&dir)?;
+        let mut info = Self::read_info(dir)?;
         let before = info.clone();
         change(&mut info);
         info.id = before.id.clone();
@@ -541,7 +563,7 @@ impl Projects {
         info.name = Self::check_name(&info.name)?;
         // What changes nothing is not written, and no window is told that the projects changed.
         if info != before {
-            self.write_info(&dir, &info)?;
+            self.write_info(dir, &info)?;
         }
         Ok(info)
     }
@@ -553,7 +575,7 @@ impl Projects {
     /// taken from `view`: the fields this window has written in, sent or given up, and `commenting` where it
     /// began or ended one. The rest stays as it is kept.
     pub fn save_view(&self, id: &str, mut view: serde_json::Value, written: &[String]) -> Result<()> {
-        self.update_info(id, |info| {
+        self.update_info_in(&self.dir_to_write(id)?, |info| {
             if let Some(now) = view.as_object_mut() {
                 let fields = |view: &serde_json::Value| view["drafts"].as_object().cloned().unwrap_or_default();
                 let mut drafts = fields(&info.view);
@@ -640,7 +662,7 @@ impl Projects {
     /// Keeps where things came from for a project on this computer; null
     /// takes the file away.
     pub fn save_kept(&self, id: &str, kept: &serde_json::Value) -> Result<()> {
-        let path = self.existing_dir(id)?.join(KEPT);
+        let path = self.dir_to_write(id)?.join(KEPT);
         if kept.is_null() {
             return match fs::remove_file(&path) {
                 Err(e) if e.kind() != std::io::ErrorKind::NotFound => {
@@ -677,8 +699,8 @@ impl Projects {
         if update.is_empty() {
             return Ok(());
         }
-        let dir = self.existing_dir(id)?;
         let _held = held();
+        let dir = self.dir_to_write(id)?;
         append_record(&dir.join(LOG), &Record::change(update.to_vec(), here, time))
     }
 
@@ -702,8 +724,8 @@ impl Projects {
         summary: Option<Summary>,
         keep: bool,
     ) -> Result<ProjectInfo> {
-        let dir = self.existing_dir(id)?;
         let _held = held();
+        let dir = self.dir_to_write(id)?;
         let whole = whole::with_what_lies(&dir, state);
         let state = whole.as_ref();
         keep_history(&dir)?;
@@ -712,7 +734,7 @@ impl Projects {
         if keep {
             self.keep_changes(&dir, &dir.join(LOG), state)?;
         } else {
-            self.forget_changes(id)?;
+            history::forget_changes_in(&dir)?;
         }
         // Only now may the log go: the state holds what it held.
         match fs::remove_file(dir.join(LOG)) {
@@ -720,7 +742,7 @@ impl Projects {
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
             Err(e) => return Err(e).context(|| tr!("core-projects-emptying-log")),
         }
-        self.update_info(id, |info| {
+        self.update_info_in(&dir, |info| {
             info.modified = now();
             if let Some(s) = summary {
                 info.maps = s.maps;
@@ -803,6 +825,8 @@ impl Projects {
 
     /// Moves the project to the trash.
     pub fn delete(&self, id: &str) -> Result<()> {
+        // Nothing of it is being saved meanwhile: another window may have it open.
+        let _held = held();
         let dir = self.existing_dir(id)?;
         let trash = self.root.join(TRASH);
         fs::create_dir_all(&trash).context(|| tr!("io-creating", path = &trash))?;
@@ -1773,6 +1797,38 @@ mod tests {
         let back = p.restore(&trash[0].0).unwrap();
         assert_eq!(back.id, a.id);
         assert_eq!(p.list().unwrap().len(), 2);
+    }
+
+    #[test]
+    fn what_a_window_still_writes_in_a_project_that_was_deleted_goes_with_it_into_the_trash() {
+        let (_tmp, p) = projects();
+        let a = p.create("A").unwrap();
+        p.append(&a.id, b"before").unwrap();
+        p.delete(&a.id).unwrap();
+        // Another window has it open yet: what is written there, and its saving as it is closed.
+        p.append(&a.id, b"after").unwrap();
+        p.save_view(&a.id, serde_json::json!({ "at": "chapter" }), &[]).unwrap();
+        let trashed = p.trash().unwrap().remove(0).0;
+        assert!(p.load(&a.id).is_err(), "it is not opened from the trash");
+        let back = p.restore(&trashed).unwrap();
+        assert_eq!(p.load(&back.id).unwrap().updates, [b"before".to_vec(), b"after".to_vec()]);
+        assert_eq!(p.info(&back.id).unwrap().view["at"], "chapter");
+
+        // The state too, in the last one it was deleted as; and nothing of it comes back among the projects.
+        p.delete(&a.id).unwrap();
+        let saved = p.save_state_keeping(&a.id, b"STATE", None, true).unwrap();
+        assert_eq!(saved.id, a.id);
+        assert!(p.list().unwrap().is_empty());
+        let trashed = p.trash().unwrap().remove(0).0;
+        p.restore(&trashed).unwrap();
+        assert_eq!(p.load(&a.id).unwrap().state.as_deref(), Some(&b"STATE"[..]));
+        assert_eq!(p.changes(&a.id).unwrap().len(), 1, "with the history that is kept of it");
+
+        // Removed for good, there is nowhere to write it.
+        p.delete(&a.id).unwrap();
+        let trashed = p.trash().unwrap().remove(0).0;
+        p.purge(&trashed).unwrap();
+        assert!(p.append(&a.id, b"last").is_err());
     }
 
     #[test]

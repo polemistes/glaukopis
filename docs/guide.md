@@ -200,8 +200,9 @@ Glaukopis runs; in a document they undo what was written.
 and to the right of the one you are in. **Open in a new window**, in the
 menu of a document, of a collection or of a folder of files, opens it there. Every window shows the same
 documents, references and files. A document may be open in two windows at once,
-and it is one document: what you write in one is in the other at once. Undo
-in a window undoes what was written in that window. The pane at the left
+and it is one document: what you write in one is in the other at once. Deleted
+in one, it closes in the other, and is in the trash with all that was written
+in it. Undo in a window undoes what was written in that window. The pane at the left
 is each window's own, shown or hidden and as wide as you made it there,
 since what room there is differs from window to window; a new window begins
 with the pane as the window it came from has it, and shows the list of what it

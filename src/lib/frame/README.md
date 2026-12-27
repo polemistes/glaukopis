@@ -25,6 +25,7 @@ every view and knows them all. **No view knows it.** What a view asks of the win
 - A side registers what can be asked of it while it is shown, and takes it away after.
 - Each project is opened once, however many sides show it: taken and given back (`opened/`).
 - An action on a document never requires closing it first.
+- A document that is deleted in another window closes its sides here.
 
 ## Tests
 

@@ -35,6 +35,8 @@ project.
   when it is read again.
 - **What is stored is never written over by something that lacks it.** Two windows may save the same document, and
   one may not have heard yet what the other wrote (`with_what_lies`).
+- What a window still writes of a project that was deleted in another is written in the trash, where the project
+  is (`dir_to_write`): it is saved with it, and comes back with it. Nothing is read or opened from there.
 - A record cut short or damaged ends the reading there. What follows cannot be trusted. So it is taken off the
   end of a log before anything is added after it (`open_to_add`).
 - What a document holds is read, added to and saved by one at a time (`HELD_LOCK`): two windows may have it open.

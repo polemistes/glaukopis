@@ -169,6 +169,26 @@
     const gone = sides.sides.filter((s) => isTabs(s) && s.project && !ids.has(s.project));
     if (gone.length) untrack(() => gone.forEach((s) => closeSideOf(s.key)));
   });
+  // A document that is open and was deleted in another window, or on another computer, is left as where it is
+  // deleted here: what was written in it is saved with it, in the trash. One whose Document properties are open
+  // is left when they are closed, with what was written there. It depends on the list of projects, the sides,
+  // what is open and those properties.
+  $effect(() => {
+    if (!projects.loaded) return;
+    const ids = new Set(projects.list.map((p) => p.id));
+    const asked = aboutDocumentUi.request?.project;
+    const gone = new Set<string>();
+    for (const spec of sides.maps) {
+      if (ids.has(spec.project)) continue;
+      const open = openOf(spec);
+      if (open?.state === 'open' && open.project !== asked) gone.add(spec.project);
+    }
+    for (const id of gone)
+      void projects.gone(id).then(
+        (yes) => yes && closeAllOf(id),
+        (error) => console.warn('Whether a document is there could not be asked', error),
+      );
+  });
   $effect(() => {
     const shown = sides.sides.filter(isSurface);
     if (!shown.length) return;

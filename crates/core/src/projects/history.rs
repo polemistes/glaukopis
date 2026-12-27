@@ -376,6 +376,16 @@ impl Stretch {
     }
 }
 
+/// Deletes the history kept in a project's folder.
+pub(crate) fn forget_changes_in(dir: &Path) -> Result<()> {
+    let _writing = lock();
+    match fs::remove_file(dir.join(CHANGES)) {
+        Ok(()) => Ok(()),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
+        Err(e) => Err(e).context(|| tr!("core-history-deleting")),
+    }
+}
+
 impl Projects {
     /// Moves what the log holds into the history, or begins the history with
     /// the state when there is none. Called while the state is saved, before
@@ -440,13 +450,7 @@ impl Projects {
 
     /// Deletes the history. The project, and its earlier versions, stay.
     pub fn forget_changes(&self, id: &str) -> Result<()> {
-        let dir = self.existing_dir(id)?;
-        let _writing = lock();
-        match fs::remove_file(dir.join(CHANGES)) {
-            Ok(()) => Ok(()),
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
-            Err(e) => Err(e).context(|| tr!("core-history-deleting")),
-        }
+        forget_changes_in(&self.existing_dir(id)?)
     }
 
     /// Replaces a stretch of the history by other records: batches merged

@@ -16,6 +16,8 @@
   that a side has opened meanwhile.
 - What is written into a project that may not be open here goes by `writeElsewhere`, which sees that it is on the
   disk before it says that it is done.
+- A project may be deleted in another window while it is open here. The list is read again, and may be older than one
+  that was just made: whether one is there no more is asked of the disk (`projects.gone`).
 - One that is shown no longer is closed only when it is on the disk (`mayGo`).
 - A project of a later form of the texts is not opened (`project/model/form.ts`).
 - What goes from one project to another goes by `portable.ts`, with its pictures, kinds, parts and

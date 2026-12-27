@@ -102,6 +102,14 @@ class ProjectsState {
     this.loaded = true;
   }
 
+  /**
+   * Whether a project is there no more: deleted in another window, or on another computer. The disk is
+   * asked, since what is listed here may have been read before the project was made.
+   */
+  async gone(id: string): Promise<boolean> {
+    return !(await projectList()).some((p) => p.id === id);
+  }
+
   /** Makes a project, in the folder given or in none; under an id, where one is given. */
   async create(name: string, folder: string | null = null, id?: string): Promise<ProjectInfo> {
     const info = await projectCreate(name, id, folder);
@@ -291,7 +299,8 @@ async function readProject(id: string, heard: Uint8Array[]): Promise<OpenProject
       projectAppend(id, update, here, time, quiet),
     saveState: async (state: Uint8Array, summary: Summary, keep: boolean) => {
       const info = await projectSaveState(id, state, summary, keep);
-      projects.put(info);
+      // One that was deleted in another window is saved where it is, in the trash, and is not listed again.
+      if (projects.list.some((p) => p.id === id)) projects.put(info);
     },
     // The readable copy is a computer's: the phone keeps none (its page is marked so).
     readable:

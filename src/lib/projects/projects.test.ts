@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import * as Y from 'yjs';
 import type { LoadedProject, ProjectInfo } from '$lib/api/projects';
-import { projectLoad } from '$lib/api/projects';
+import { projectLoad, projectSaveState } from '$lib/api/projects';
 import { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
 
@@ -25,10 +25,16 @@ vi.mock('$lib/api/projects', async (original) => ({
   projectLoad: vi.fn(async (id: string) => onDisk(id)),
   projectKept: vi.fn(async () => null),
   projectAppend: vi.fn(async () => {}),
+  projectSaveState: vi.fn(async (id: string) => ({ id, name: id })),
+  projectList: vi.fn(async () => listed.map((id) => ({ id, name: id }))),
+  foldersList: vi.fn(async () => []),
+  favouritesList: vi.fn(async () => []),
   onProjectUpdate: vi.fn(async () => () => {}),
 }));
+/** The projects that lie on the disk. */
+let listed: string[] = [];
 
-const { fromAnotherWindow, openProject } = await import('./projects.svelte');
+const { fromAnotherWindow, openProject, projects } = await import('./projects.svelte');
 
 describe('a project open in two windows', () => {
   it('takes what the other window wrote, where it is open here, and leaves the rest', async () => {
@@ -67,5 +73,21 @@ describe('a project open in two windows', () => {
     // Read again, what came meanwhile then is not applied to it.
     const { project: again } = await openProject('three');
     expect(titles(again)).toEqual([]);
+  });
+
+  it('is listed no more in this one when it was deleted in the other, though it is saved here after', async () => {
+    listed = ['four', 'five'];
+    await projects.load();
+    const { project } = await openProject('four');
+    expect(await projects.gone('four')).toBe(false);
+    // Another one that was made since the list was read is there.
+    listed = ['five', 'six'];
+    expect(await projects.gone('four')).toBe(true);
+    expect(await projects.gone('six')).toBe(false);
+    await projects.load();
+    project.addChild(PROJECT, { title: 'Last words' });
+    await project.close();
+    expect(projectSaveState).toHaveBeenCalled();
+    expect(projects.list.map((p) => p.id)).toEqual(['five', 'six']);
   });
 });
