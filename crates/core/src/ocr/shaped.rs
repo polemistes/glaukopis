@@ -1,5 +1,5 @@
 //! The pieces of a shaped page made into text: paragraphs joined
-//! from their lines with their marks, headings, lines kept with the numbers
+//! from their lines with their marks, headings likewise, lines kept with the numbers
 //! given beside them; and the document's sections made of them.
 
 use std::collections::BTreeMap;
@@ -137,8 +137,8 @@ fn truncate(segments: &mut Vec<(String, Marks)>, keep: usize) {
     }
 }
 
-/// Lines joined into a paragraph as `text::join_lines` joins them, a word
-/// broken at the end of a line made whole, with their marks kept.
+/// Lines joined into a paragraph or a heading as `text::join_lines` joins
+/// them, a word broken at the end of a line made whole, with their marks kept.
 fn joined(lines: &[Line], is_word: Option<&IsWord>, greek: bool) -> Vec<Inline> {
     let mut out: Vec<(String, Marks)> = Vec::new();
     let mut plain = String::new();
@@ -180,16 +180,7 @@ pub fn of(pieces: Vec<Piece>, is_word: Option<&IsWord>, greek: bool) -> Vec<Shap
         .into_iter()
         .filter_map(|piece| {
             let shaped = match piece {
-                Piece::Heading { level, lines } => {
-                    let mut content = Vec::new();
-                    for (i, line) in lines.iter().enumerate() {
-                        if i > 0 {
-                            content.push(text_inline(" ".into(), Marks::default()));
-                        }
-                        content.extend(inlines(segments(line, greek)));
-                    }
-                    Shaped::Heading { level, content: inlines_merged(content) }
-                }
+                Piece::Heading { level, lines } => Shaped::Heading { level, content: joined(&lines, is_word, greek) },
                 Piece::Paragraph { lines, indent, style } => {
                     Shaped::Paragraph { content: joined(&lines, is_word, greek), indent, style }
                 }
@@ -724,6 +715,30 @@ mod tests {
         assert_eq!(plain_of(&content), "The wrath of Achilles is sung.");
         assert!(
             matches!(&content[1], Inline::Text { text, marks } if text.starts_with("wrath") && marks.contains_key("em"))
+        );
+    }
+
+    #[test]
+    fn a_heading_of_several_lines_mends_a_broken_word() {
+        let knows = |w: &str| w == "Entwicklung";
+        let heading = |lines: Vec<Line>| {
+            let shaped = of(vec![Piece::Heading { level: 1, lines }], Some(&knows), false);
+            let [Shaped::Heading { content, .. }] = shaped.as_slice() else { panic!("{shaped:?}") };
+            content.clone()
+        };
+        assert_eq!(
+            plain_of(&heading(vec![line("Die Entwick-"), line("lung der Schrift")])),
+            "Die Entwicklung der Schrift"
+        );
+        assert_eq!(plain_of(&heading(vec![line("The Best"), line("of the Achaeans")])), "The Best of the Achaeans");
+        // Its marks are kept, as those of a paragraph are.
+        let mut second = line("the Iliad");
+        second.runs = vec![Run { from: 0, ..Run::default() }, Run { from: 4, italic: true, ..Run::default() }];
+        let content = heading(vec![line("The Wrath in"), second]);
+        assert_eq!(plain_of(&content), "The Wrath in the Iliad");
+        assert!(
+            matches!(&content[1], Inline::Text { text, marks } if text == "Iliad" && marks.contains_key("em")),
+            "{content:?}"
         );
     }
 

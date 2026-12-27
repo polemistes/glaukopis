@@ -1474,10 +1474,13 @@ fn heading_words(text: &str) -> String {
 }
 
 /// Whether a heading's words and an entry of the outline say the same: the
-/// one the other, or the one the beginning of the other.
+/// one the other, wherever words part in them, since one may be broken with a
+/// hyphen between two lines of the heading; or the one the beginning of the
+/// other.
 fn same_heading(a: &str, b: &str) -> bool {
     let (short, long) = if a.len() <= b.len() { (a, b) } else { (b, a) };
-    short.chars().count() >= 3 && (long == short || long.starts_with(&format!("{short} ")))
+    let letters = |s: &str| s.replace(' ', "");
+    short.chars().count() >= 3 && (letters(long) == letters(short) || long.starts_with(&format!("{short} ")))
 }
 
 /// The levels the file's outline gives the headings it names. Each entry
@@ -2013,6 +2016,22 @@ mod tests {
             .filter_map(|p| if let Piece::Heading { level, .. } = p { Some(*level) } else { None })
             .collect();
         assert_eq!(levels, [1, 1]);
+    }
+
+    #[test]
+    fn the_files_outline_names_a_heading_with_a_broken_word_too() {
+        let mut first = Pen::new();
+        first.lines(&["Die Entwick-", "lung der Schrift"], LEFT, 14.0).space(6.0);
+        first.text(NOVEL[0], 11.0, 0.0, true);
+        let mut second = Pen::new();
+        second.lines(&["Die Druckkunst"], LEFT, 14.0).space(6.0);
+        second.text(NOVEL[3], 11.0, 0.0, true);
+        let entry = |title: &str, page: usize, depth: u8| OutlineEntry { title: title.into(), page: Some(page), depth };
+        // One of two: the outline is of this text, and the depth is its own.
+        let outline = [entry("Die Entwicklung der Schrift", 1, 2), entry("Anhang", 2, 1)];
+        let (pieces, _) = shape_with(vec![first.page(), second.page()], &outline);
+        let Piece::Heading { level, .. } = &pieces[0][0] else { panic!("{:#?}", pieces[0][0]) };
+        assert_eq!(*level, 2);
     }
 
     #[test]
