@@ -112,6 +112,10 @@
     outline: none;
     box-shadow: none;
   }
+  /* What names the field ends in dots where the field is narrower than it. */
+  .field .frame input:placeholder-shown {
+    text-overflow: ellipsis;
+  }
   input.serif {
     font-family: var(--font-text);
     font-size: 1.06em;
