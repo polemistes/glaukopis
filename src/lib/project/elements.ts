@@ -30,9 +30,8 @@ import { languages, t } from '$lib/i18n';
 import { keysFor } from '$lib/shell/keys.svelte';
 import { commentsUi } from '$lib/comments/ui.svelte';
 import { aboutDocumentUi } from '$lib/sides/about-document.svelte';
-import { bringIn, chooseDocument } from '$lib/documents/bringing.svelte';
+import { chooseDocument } from '$lib/documents/bringing.svelte';
 import { numbering } from '$lib/figures/numbering.svelte';
-import { goThrough } from '$lib/sides/found.svelte';
 import { truncate } from '$lib/references/format';
 import { confirm } from '$lib/ui/confirm.svelte';
 import { sayWhen } from './when.svelte';
@@ -97,8 +96,6 @@ export interface ElementActions {
   comment?: (id: string) => void;
   /** The element in view where the menu is opened: the picker of a target opens the way to it. */
   at?: string;
-  /** Brings a document in, as a branch under the element; where the view does not say, the menu does it itself. */
-  documentInto?: (id: string) => void;
   /** The order elements chosen are joined in, as the view reads them; where it is not given, the order of the tree. */
   joinOrder?: (ids: string[]) => string[];
 }
@@ -131,21 +128,17 @@ export function joinChosen(project: Project, ids: string[], actions: ElementActi
 }
 
 /**
- * A document chosen among the files is brought in as a branch under an
- * element, and shown in the text of the side that shows the project, the
- * active one where both do; a document of found citations is gone through.
+ * A document chosen among the files is brought in under an element by the
+ * side that shows the project, the active one where both do, as one that is
+ * let go on the element.
  */
 async function documentInto(project: Project, id: string) {
   const path = await chooseDocument();
   if (!path) return;
-  const brought = await bringIn(path, project, id);
-  if (!brought) return;
-  const spec = [sides.active, ...sides.sides].find((s) => {
-    const api = s ? sideApis.get(s.key) : undefined;
-    return api?.open.project === project;
-  });
-  if (spec) sideApis.get(spec.key)?.goTo(brought.top, { mode: 'text' });
-  if (brought.goThrough) goThrough(brought.top);
+  const side = [sides.active, ...sides.sides]
+    .map((s) => (s ? sideApis.get(s.key) : undefined))
+    .find((api) => api?.open.project === project);
+  await side?.documentsIn([path], id);
 }
 
 // ---- moving an element by the keys, in the diagram and in the text ----
@@ -701,8 +694,7 @@ export function elementMenu(
         label: t('project-document-into'),
         icon: FileInput,
         disabled: clone,
-        action: () =>
-          actions.documentInto ? actions.documentInto(one.id) : void documentInto(project, one.id),
+        action: () => void documentInto(project, one.id),
       },
     );
     if (actions.link)

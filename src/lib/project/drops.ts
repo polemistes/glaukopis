@@ -3,9 +3,10 @@
  * figures and files that hold tables become tables: where they were
  * dropped, in a text that is being written, or else at the end of the
  * element they were dropped on. Documents become trees of their own, under
- * the element in view. The rest is taken into the library, and where it was
- * dropped on an element, what it is is cited at the end of its text. A clone
- * has no text of its own: what is dropped on one is dropped on no element.
+ * the element they were dropped on, or the one in view beside them all. The
+ * rest is taken into the library, and where it was dropped on an element,
+ * what it is is cited at the end of its text. A clone has no text of its own
+ * and nothing under it: what is dropped on one is dropped on no element.
  */
 
 import { isDocumentPath, isPlainTextPath } from '$lib/api/imported';
@@ -26,8 +27,8 @@ import type { Project } from './model/project.svelte';
 /** What the view does with what was dropped. */
 export interface Dropping {
   project: Project | null;
-  /** Makes trees of documents, under the element in view. */
-  documentsIn(paths: string[]): Promise<void>;
+  /** Makes trees of documents, under an element, or the one in view where none is said. */
+  documentsIn(paths: string[], under?: string): Promise<void>;
   /** Keeps a copy of a reference that was cited in the project. */
   keep(id: string): void;
 }
@@ -40,13 +41,32 @@ export interface Dropping {
 export const mapOfIt = (path: string) =>
   isDocumentPath(path) || isPlainTextPath(path) || isReadPath(path);
 
+/** An element where something is held or let go: on its box, on it in the text, or on its row in the outline. */
+export interface ElementUnder {
+  id: string;
+  where: 'diagram' | 'text' | 'outline';
+  /** Whether it is a clone, which takes nothing. */
+  clone: boolean;
+}
+
+/** The element under a point of the window: the one that lights up while files are held there, and takes them. */
+export function elementUnder(project: Project, x: number, y: number): ElementUnder | null {
+  const shown = document
+    .elementFromPoint(x, y)
+    ?.closest<HTMLElement>('[data-node], [data-section], [data-outline]');
+  if (!shown) return null;
+  const { node, section, outline } = shown.dataset;
+  const id = node ?? section ?? outline!;
+  const where = node ? 'diagram' : section ? 'text' : 'outline';
+  return { id, where, clone: !!project.node(id)?.include };
+}
+
 /** Takes in files dropped from the desktop, where they were dropped. */
 export async function filesDropped(event: DropEvent, into: Dropping) {
   const under = document.elementFromPoint(event.x, event.y);
-  const at = under?.closest<HTMLElement>('[data-node], [data-section]');
   const p = into.project;
-  const over = at?.dataset.node ?? at?.dataset.section ?? null;
-  const element = over && p?.node(over)?.include ? null : over;
+  const over = p && elementUnder(p, event.x, event.y);
+  const element = over && !over.clone ? over.id : null;
   const all = event.payload.data as string[];
   const shown = all.filter(isPicturePath);
   if (shown.length && p) {
@@ -89,7 +109,11 @@ export async function filesDropped(event: DropEvent, into: Dropping) {
   );
   // Documents become trees of their own; text without marks is one when nothing else claims it.
   const written = (path: string) => isDocumentPath(path) || isPlainTextPath(path);
-  if (p) await into.documentsIn(rest.filter(written));
+  const texts = rest.filter(written);
+  if (p && texts.length) {
+    if (over?.clone) notify(t('project-drop-document'));
+    else await into.documentsIn(texts, element ?? undefined);
+  }
   const others = rest.filter((path) => !written(path));
   if (!others.length) return;
   const outcome = await importDropped(others);

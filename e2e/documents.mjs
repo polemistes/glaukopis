@@ -171,8 +171,9 @@ try {
        return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) };`,
       selector,
     );
+  /** On the bar of the side, where no element is: it goes under the element in view. */
   const dropOnProject = async (file) => {
-    const at = await middleOf('.project .work .panes');
+    const at = await middleOf('.project .pane .pane-bar');
     await drop([join(desk, file)], at.x, at.y);
   };
   /** The trees under the document, as the bar lists them while the document is in view. */
@@ -265,7 +266,7 @@ try {
   check(
     'a file dropped on the document is read',
     (await app.text('dialog h2, dialog .title, dialog header')).includes(
-      'Import into this element',
+      'Import into “Homer”',
     ),
   );
   const title = await app.exec(`return document.querySelector('dialog input').value`);
@@ -685,6 +686,56 @@ try {
   );
   await app.clickText('dialog footer button', 'Cancel');
   await app.waitGone('dialog[open]');
+
+  // ---- let go on an element, which lights up under it and takes it ----
+  /** Holds a file over a place, and lets it go there where told to. */
+  const hold = (file, at, letGo = false) =>
+    app.execAsync(
+      `const emit = (event, payload) => window.__TAURI_INTERNALS__.invoke('plugin:event|emit', { event, payload });
+       const position = { x: arguments[1] * devicePixelRatio, y: arguments[2] * devicePixelRatio };
+       if (arguments[3]) await emit('tauri://drag-drop', { paths: [arguments[0]], position });
+       else {
+         await emit('tauri://drag-enter', { paths: [arguments[0]], position });
+         await emit('tauri://drag-over', { position });
+       }`,
+      join(desk, file),
+      at.x,
+      at.y,
+      letGo,
+    );
+  /** The middle of what an expression in the page gives. */
+  const placeOf = (what) =>
+    app.exec(`const e = ${what}; e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) };`);
+  const TAKES = 'The hero';
+  const places = [
+    ['text', 'in the text', `(${section(TAKES)}).querySelector('.heading')`, `[...document.querySelectorAll('.section.drop-inside')].map((s) => s.querySelector('.heading .prose.title')?.textContent.trim())`],
+    ['text', 'in the outline', `[...document.querySelectorAll('[data-outline]')].find((r) => r.querySelector('.name').textContent.trim() === '${TAKES}')`, `[...document.querySelectorAll('[data-outline].into')].map((r) => r.querySelector('.name').textContent.trim())`],
+    ['diagram', 'in the diagram', `[...document.querySelectorAll('.diagram .node')].find((n) => n.querySelector('.caption .name')?.textContent.trim() === '${TAKES}')`, `[...document.querySelectorAll('.diagram .node.target')].map((n) => n.querySelector('.caption .name').textContent.trim())`],
+  ];
+  if (!(await app.exists('[data-outline]'))) await app.click('[data-outline-button]');
+  for (const [view, where, what, lit] of places) {
+    await app.view(view);
+    await sleep(700);
+    const at = await placeOf(what);
+    await hold('lines.txt', at);
+    await sleep(200);
+    const lights = await app.exec(`return ${lit}`);
+    check(`${where}, the element that a file is held over lights up, and no other`, JSON.stringify(lights) === JSON.stringify([TAKES]), JSON.stringify(lights));
+    await app.screenshot(`documents-12-held-${where.split(' ').pop()}`);
+    await hold('lines.txt', at, true);
+    await app.waitFor('dialog [data-fact="words"]', 15000);
+    const named = (await app.text('dialog h2')).trim();
+    check('let go, the window names it', named === `Import into “${TAKES}”`, named);
+    await app.clickText('dialog footer button', where === 'in the diagram' ? 'Import' : 'Cancel');
+    await app.waitGone('dialog[open]');
+  }
+  // What was made is shown in the text, right under the element.
+  await app.waitFor('.text-view .section', 8000);
+  await sleep(600);
+  const after = (await parts()).map((one) => one.slice(2));
+  check('and it goes into it', after[after.indexOf(TAKES) + 1] === 'lines', JSON.stringify(after));
+  await app.keys(['Control', 'z']);
+  await sleep(500);
 
   // ---- a long file ----
   const began = Date.now();

@@ -59,8 +59,8 @@ export interface SideApi {
   pages(): PagesOfSide | undefined;
   /** The text of the element in view is searched; from the diagram, the text is turned to first. */
   find(replacing: boolean): void;
-  /** Documents brought in, each a branch under the element in view. */
-  documentsIn(paths: (string | null)[]): Promise<void>;
+  /** Documents brought in, each a branch under an element, the one in view where none is said; the last is shown in the text. */
+  documentsIn(paths: string[], under?: string): Promise<void>;
 }
 
 export const sideApis = new SvelteMap<string, SideApi>();

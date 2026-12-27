@@ -1,12 +1,12 @@
 /**
  * Bringing documents in from files, each to become a tree of elements:
- * under the element in view, or under the project itself.
+ * under an element, or under the project itself.
  *
  * The dialog is `DocumentDialog.svelte`, which is there wherever documents
- * are brought in: in a project, where the tree is made under the element in
- * view, and among the projects, where a project is made of the document. It
- * is opened through the functions here, which give what was made, or
- * nothing.
+ * are brought in: in a project, where the tree is made under the element
+ * that was chosen, and among the projects, where a project is made of the
+ * document. It is opened through the functions here, which give what was
+ * made, or nothing.
  */
 
 import { open } from '@tauri-apps/plugin-dialog';

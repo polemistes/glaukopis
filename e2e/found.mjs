@@ -100,9 +100,10 @@ try {
       x,
       y,
     );
+  /** On the bar of the side, where no element is: it goes under the element in view. */
   const dropOnProject = async (path) => {
     const at = await app.exec(
-      `const r = document.querySelector('.project .work .panes').getBoundingClientRect();
+      `const r = document.querySelector('.project .pane .pane-bar').getBoundingClientRect();
        return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) };`,
     );
     await drop([path], at.x, at.y);

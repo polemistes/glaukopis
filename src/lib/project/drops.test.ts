@@ -13,10 +13,18 @@ vi.mock('$lib/references/references.svelte', async (original) => ({
 
 const { filesDropped } = await import('./drops');
 
-/** Lets files go over an element of the project, as it stands in the diagram. */
-async function dropOn(project: Project, id: string, files: string[]) {
+/** What was asked to be brought in, and the element each was to go under. */
+let brought: [string[], string | undefined][] = [];
+
+/** Lets files go over an element of the project, as it stands in the diagram, or elsewhere. */
+async function dropOn(
+  project: Project,
+  id: string,
+  files: string[],
+  shown: 'node' | 'section' | 'outline' | 'other' = 'node',
+) {
   const box = document.createElement('div');
-  box.dataset.node = id;
+  box.dataset[shown] = id;
   document.body.append(box);
   document.elementFromPoint = () => box;
   const kept: string[] = [];
@@ -24,7 +32,7 @@ async function dropOn(project: Project, id: string, files: string[]) {
   const event: DropEvent = { payload, x: 1, y: 1, copy: true, alone: false, target: box };
   await filesDropped(event, {
     project,
-    documentsIn: async () => {},
+    documentsIn: async (paths, under) => void brought.push([paths, under]),
     keep: (ref) => kept.push(ref),
   });
   return kept;
@@ -37,6 +45,7 @@ beforeEach(() => {
   p.begin('Iliad');
   chapter = p.addChild(PROJECT, { title: 'Chapter' })!;
   p.undoManager.clear();
+  brought = [];
   vi.spyOn(pictures, 'addFile').mockImplementation(async (path) => ({
     ...{ hash: path[1].repeat(64), extension: 'png', name: path, width: 100, height: 50 },
     ...{ size: 1, added: '', alt: '' },
@@ -69,6 +78,28 @@ describe('files let go of on an element', () => {
     expect(kept).toEqual([]);
     expect(toasts.list.map((one) => one.message)).toEqual([
       'Drop an image on the element it belongs to',
+    ]);
+  });
+
+  it('go into it where they are documents, on its box, in the text and on its row, and into the one in view beside them all', async () => {
+    for (const shown of ['node', 'section', 'outline', 'other'] as const)
+      await dropOn(p, chapter, ['/sea.docx', '/lake.md'], shown);
+    const both = ['/sea.docx', '/lake.md'];
+    expect(brought).toEqual([
+      [both, chapter],
+      [both, chapter],
+      [both, chapter],
+      [both, undefined],
+    ]);
+  });
+
+  it('go nowhere where they are documents let go of on a clone', async () => {
+    const clone = p.addChild(PROJECT, { title: 'Clone' })!;
+    p.setInclude(clone, chapter);
+    await dropOn(p, clone, ['/sea.docx']);
+    expect(brought).toEqual([]);
+    expect(toasts.list.map((one) => one.message)).toEqual([
+      'Drop a document on the element it belongs to',
     ]);
   });
 });

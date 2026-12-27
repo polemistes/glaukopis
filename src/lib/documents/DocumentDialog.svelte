@@ -12,6 +12,7 @@
   import { PROJECT } from '$lib/project/model/types';
   import { writeElsewhere } from '$lib/projects/elsewhere';
   import { projects } from '$lib/projects/projects.svelte';
+  import { truncate } from '$lib/references/format';
   import Button from '$lib/ui/Button.svelte';
   import Dialog from '$lib/ui/Dialog.svelte';
   import Spinner from '$lib/ui/Spinner.svelte';
@@ -39,6 +40,9 @@
 
   // svelte-ignore state_referenced_locally
   const file = request.name ?? request.path.split(/[\\/]/).pop() ?? request.path;
+  /** The name of the element that it goes into, as far as there is room for it over the window. */
+  // svelte-ignore state_referenced_locally
+  const into = truncate(request.project?.node(request.under)?.title ?? '', 60);
   const ticket = newId();
   /** A PDF or a picture, whose text is read by Tesseract (`ocr/ReadStep.svelte`). */
   // svelte-ignore state_referenced_locally
@@ -207,7 +211,11 @@
 
 <Dialog
   open
-  title={request.project ? t('documents-title-element') : t('documents-title-project')}
+  title={!request.project
+    ? t('documents-title-project')
+    : into
+      ? t('documents-title-into', { name: into })
+      : t('documents-title-element')}
   subtitle={read ? `${read.file} · ${read.kind}` : file}
   width={showing && !read ? (pages_ ? 1240 : 640) : 560}
   tall={showing && !read && pages_}

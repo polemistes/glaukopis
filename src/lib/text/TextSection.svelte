@@ -925,9 +925,13 @@
   .drop-after::after {
     opacity: 1;
   }
-  .drop-inside::after {
-    opacity: 1;
-    left: 76px;
+  /* What files from the desktop go into: lit whole, since neither its name nor its end may be in view. */
+  .drop-inside {
+    border-radius: var(--radius-s);
+    background: var(--accent-soft);
+    box-shadow:
+      0 0 0 4px var(--accent-soft),
+      0 0 0 5px var(--accent);
   }
 
   .include {

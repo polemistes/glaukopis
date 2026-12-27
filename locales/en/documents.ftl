@@ -4,6 +4,8 @@
 documents-choose = A file to bring in
 documents-filter = Text files
 documents-filter-all = All files
+# Over the window, where a file is brought into an element: by its name, and where it has none.
+documents-title-into = Import into “{ $name }”
 documents-title-element = Import into this element
 documents-title-project = Import a document
 documents-reading = Reading { $file }…

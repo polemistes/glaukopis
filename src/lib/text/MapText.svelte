@@ -141,6 +141,8 @@
      * are carried here, copied, or moved and taken away there.
      */
     besideProject?: Project | null;
+    /** The element that files from the desktop are held over: it lights up, and takes them. */
+    filesOver?: string | null;
   }
 
   let {
@@ -158,6 +160,7 @@
     ontop,
     top = null,
     besideProject = null,
+    filesOver = null,
   }: Props = $props();
 
   /** Whether what is dragged is elements this text takes: its own, or those of the project beside. */
@@ -1687,7 +1690,11 @@
               focus={focus?.id === row.id ? focus : null}
               selected={current === row.id}
               excluded={row.excluded}
-              drop={drop?.id === row.id && drag.payload ? drop.where : null}
+              drop={filesOver === row.id
+                ? 'inside'
+                : drop?.id === row.id && drag.payload
+                  ? drop.where
+                  : null}
               linkable={!!linkFrom && linkFrom !== row.id}
               others={othersAt(row)}
               foldable={row.foldable}

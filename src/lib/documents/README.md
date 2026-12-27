@@ -1,7 +1,7 @@
 # Documents brought in from files
 
 The window *Import a document*: a file of a word processor, a PDF or a picture, made a tree of
-elements, under the element in view or as a document of its own.
+elements, under the element it is brought into, which the window names, or as a document of its own.
 
 | File | What it does |
 | --- | --- |

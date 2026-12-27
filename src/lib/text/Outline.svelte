@@ -89,6 +89,8 @@
     width?: number;
     /** The project of the other side, where it shows another: its elements dragged here are carried across. */
     besideProject?: Project | null;
+    /** The element whose row files from the desktop are held over: it lights up, and takes them. */
+    filesOver?: string | null;
   }
 
   let {
@@ -101,6 +103,7 @@
     onclose,
     width = 240,
     besideProject = null,
+    filesOver = null,
   }: Props = $props();
 
   const folded = $derived(outlineFolds(at));
@@ -493,7 +496,7 @@
           class:away={item.away}
           class:excluded={item.excluded}
           class:lifted={lifted.has(item.id)}
-          class:into={place?.parent === item.id && !!drag.payload}
+          class:into={(place?.parent === item.id && !!drag.payload) || filesOver === item.id}
           style:padding-left="{outlineIndent(item.level)}px"
           aria-current={item.id === current ? 'location' : undefined}
           aria-pressed={isSelected.has(item.id) || undefined}

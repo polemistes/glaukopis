@@ -82,6 +82,8 @@
      * are carried here, copied, or moved and taken away there.
      */
     besideProject?: Project | null;
+    /** The element that files from the desktop are held over: it lights up, and takes them. */
+    filesOver?: string | null;
   }
 
   let {
@@ -95,6 +97,7 @@
     onleave,
     reveal = null,
     besideProject = null,
+    filesOver = null,
   }: Props = $props();
 
   /** Whether what is dragged is elements this map takes: its own, or those of the project beside. */
@@ -1353,7 +1356,7 @@
             numberShown={numberOf(id)}
             placed={p}
             selected={!picturing && selected.has(id)}
-            target={!picturing && (dropOn === id || linking?.over === id)}
+            target={!picturing && (dropOn === id || filesOver === id || linking?.over === id)}
             lifted={!picturing && lifted.has(id) && overThis}
             still={picturing}
             renaming={renaming === id}

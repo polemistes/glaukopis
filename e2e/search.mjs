@@ -467,14 +467,14 @@ $$E = mc^2$$
   await app.exec(`document.querySelector('.search-bar input')?.focus()`);
   await app.press('Escape');
   await sleep(300);
-  const middleOfPanes = await app.exec(
-    `const r = document.querySelector('.project .work .panes').getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }`,
+  const middleOfBar = await app.exec(
+    `const r = document.querySelector('.project .pane .pane-bar').getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }`,
   );
   // Up to the document, so that the file becomes a tree beside the first, and then into it.
   await app.up();
   await until('the document in view', async () => (await app.inView()) === 'Wrath' && (await names()).includes('The wrath'), 8000);
   await sleep(300);
-  await drop([join(desk, 'table.md')], middleOfPanes.x, middleOfPanes.y);
+  await drop([join(desk, 'table.md')], middleOfBar.x, middleOfBar.y);
   await app.waitFor('dialog [data-fact="words"]', 15000);
   await app.clickText('dialog footer button', 'Import');
   await app.waitGone('dialog[open]', 15000);

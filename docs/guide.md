@@ -700,7 +700,7 @@ Put an image in with **Insert** › **Image**, from the images of the document o
 by dropping a file on the text where it is to stand; by pasting an image
 that was copied; or by dragging an image from the images in the document
 pane (see *Images* below). An image dropped
-on an element in the diagram stands at the end of its text.
+on an element in the diagram, or on its row in the outline, stands at the end of its text.
 
 Where the document says what captions begin with, the image has one when it has been
 put in, and the cursor is in it; else the writing goes on after the image. To move
@@ -826,7 +826,7 @@ into a cell fill the cells from there, and the table grows as it must.
 
 **Insert › Table from a file…**, or a file dropped on the text where the
 table is to stand, brings in a table that was made elsewhere. A file
-dropped on an element in the diagram becomes a table at the end of its text.
+dropped on an element in the diagram, or on its row in the outline, becomes a table at the end of its text.
 
 | Kind of file | Endings |
 | --- | --- |
@@ -4079,7 +4079,7 @@ Where the file is dropped decides what becomes of it:
 | --- | --- |
 | The references | A reference is made of it, in the collection in view |
 | A reference that is open | The file is attached to that reference |
-| An element of the diagram | A reference is made of it, and cited at the end of the element's text |
+| An element in the diagram or the outline | A reference is made of it, and cited at the end of the element's text |
 | The references or the images in the document pane | The images are taken in among your files; PDFs become references, and `.bib` files are read. The pane shows where what came now stands, under **All**, with it chosen: an image dropped on the references shows the images, a PDF dropped on the images shows the references; where both came, it stays at the tab you dropped on |
 
 Every file of a reference also stands among your files, which the chapter *Files* is about.
@@ -5524,15 +5524,17 @@ the document on your computer (see *Working together*).
 ### A file brought in
 
 A text that was written elsewhere can be brought in, and becomes a tree of
-elements under the element in view, or a document of its own. The file it came from is read and not
+elements under an element, or a document of its own. The file it came from is read and not
 changed.
 
 - In a document, **A file into it…** in the right-click menu of an
-  element, or drop the file on the bar of a side, or on the side.
+  element, or drop the file on the element, in the text, in the outline or on
+  its box in the diagram: the one that lights up takes it. Dropped on the bar
+  of a side, or beside the elements, it goes into the element in view.
 - Among the documents, **Import a document…**, or drop the file
   there. The document is named by the title in the file, or after the file.
 
-In a document, the title becomes an element under the element in view, the top
+In a document, the title becomes an element under the one it was brought into, the top
 of what is brought in; a file that is made a document of its own is that
 document, and its headings stand right under it. Every heading becomes an element under the heading above it,
 with the text under the heading as its text; what stands before the first

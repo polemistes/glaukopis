@@ -34,7 +34,7 @@
   import EmptyState from '$lib/ui/EmptyState.svelte';
   import Spinner from '$lib/ui/Spinner.svelte';
   import MapDiagram from '$lib/diagram/MapDiagram.svelte';
-  import { filesDropped, mapOfIt } from '$lib/project/drops';
+  import { elementUnder, filesDropped, mapOfIt, type ElementUnder } from '$lib/project/drops';
   import type { ElementsPayload } from '$lib/projects/elements-of';
   import { typesetAt } from '$lib/document/documents.svelte';
   import type { Project } from '$lib/project/model/project.svelte';
@@ -221,16 +221,23 @@
     void tick().then(() => text?.find(replacing));
   }
 
-  /** Documents are brought in one after another, each a branch under the element in view; the last that was made is shown in the text. */
-  async function documentsIn(paths: (string | null)[]) {
+  /**
+   * Documents are brought in one after another, each a branch under an element, the one in view where none is said;
+   * the last that was made is shown in the text.
+   */
+  async function documentsIn(paths: string[], under = at) {
     for (const path of paths) {
       const p = project;
-      if (!path || !p) continue;
-      const brought = await bringIn(path, p, at);
+      if (!p) return;
+      const brought = await bringIn(path, p, under);
       if (brought) goTo(brought.top, { mode: 'text' });
       if (brought?.goThrough) goThrough(brought.top);
     }
   }
+
+  /** The element that files from the desktop are held over, which lights up and takes them. */
+  let filesOver = $state.raw<ElementUnder | null>(null);
+  const lit = (where: ElementUnder['where']) => (filesOver?.where === where ? filesOver.id : null);
 
   const keep = (id: string) => {
     if (project) void keepReference(project, id);
@@ -310,6 +317,10 @@
     ondrop: (e) => {
       if (project) filesDropped(e, { project, documentsIn, keep });
     },
+    onover: (e) => {
+      const over = e && project ? elementUnder(project, e.x, e.y) : null;
+      filesOver = over?.clone ? null : over;
+    },
   }}
 >
   <!-- the bar -->
@@ -365,6 +376,7 @@
           {at}
           {documentAt}
           items={outlineItems(project, at, open.folding)}
+          filesOver={lit('outline')}
           current={spec.mode === 'text' ? top : null}
           ongo={(id) => (spec.mode === 'text' && text ? text.goTo(id) : goTo(id))}
           onclose={() => sides.toggleOutline(key)}
@@ -410,6 +422,7 @@
               {project}
               {at}
               {documentAt}
+              filesOver={lit('diagram')}
               camera={open.cameras[at] ?? null}
               oncamera={(c) => (open.cameras[at] = c)}
               onkeep={keep}
@@ -424,6 +437,7 @@
               {project}
               {at}
               {documentAt}
+              filesOver={lit('text')}
               onkeep={keep}
               onenter={(id) => show(id)}
               onrename={() => pathRenaming.ask(key)}

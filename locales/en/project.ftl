@@ -70,6 +70,7 @@ project-understood = Understood
 ## Files dropped on the document
 
 project-drop-picture = Drop an image on the element it belongs to
+project-drop-document = Drop a document on the element it belongs to
 project-cited-in = { $count ->
     [one] The reference is cited in “{ $name }”
    *[other] { $count } references are cited in “{ $name }”
