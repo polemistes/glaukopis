@@ -15,15 +15,21 @@
  * and taken out of nothing. So the text that the drag began in is kept too, and what was
  * dragged is taken out of it as it is dropped in another, unless a copy is asked for.
  *
- * Something from beside the text that stands by itself in it, as an image or a
- * table, is let go of on a paragraph, or in the space between two (`letGoAt`).
+ * What stands by itself, as an image or a table, is dragged with its captions,
+ * and need not be selected. It is found in the text by what is dragged (`groupOf`),
+ * is taken out with those it has, and never parts another from its own (`dropThing`).
+ *
+ * Something from beside the text that stands by itself in it is let go of on a
+ * paragraph, or in the space between two (`letGoAt`).
  */
 
 import type { Slice } from 'prosemirror-model';
-import { Plugin, PluginKey, TextSelection, type NodeSelection } from 'prosemirror-state';
+import { NodeSelection, Plugin, PluginKey, TextSelection } from 'prosemirror-state';
+import { dropPoint } from 'prosemirror-transform';
 import type { EditorView } from 'prosemirror-view';
 import { ySyncPluginKey } from 'y-prosemirror';
 import type { XmlFragment } from 'yjs';
+import { groupOf, outsideAt, thingIn } from './captions';
 
 /** What is dragged: where it stands. */
 export interface Dragged {
@@ -73,6 +79,8 @@ function takeOut(from: EditorView, slice: Slice) {
   // A thing that was dragged without being selected is told by the editor as `node`, which its types do not say.
   const dragging = from.dragging as { slice: Slice; node?: NodeSelection } | null;
   if (!dragging || !from.editable || contentOf(slice) !== contentOf(dragging.slice)) return;
+  const thing = groupOf(from.state, dragging.slice);
+  if (thing) return from.dispatch(from.state.tr.delete(thing.from, thing.to));
   const { node } = dragging;
   const words = draggedIn(from);
   // The web view may have let the selection go, as within one text.
@@ -83,8 +91,34 @@ function takeOut(from: EditorView, slice: Slice) {
   const { tr } = from.state;
   if (node) node.replace(tr);
   else tr.deleteSelection();
-  // As what is cut: its captions go along with an image (`captions.ts`).
-  if (tr.docChanged) from.dispatch(tr.setMeta('uiEvent', 'cut'));
+  if (tr.docChanged) from.dispatch(tr);
+}
+
+/**
+ * Drops what stands by itself where the editor would, but never between a thing and its captions; and takes it out where
+ * it stood in this text, where it is moved. It is left selected. Returns whether it is something of the kind.
+ */
+function dropThing(view: EditorView, event: DragEvent, slice: Slice, moved: boolean): boolean {
+  const { state } = view;
+  const thing = thingIn(state, slice);
+  const at = thing && view.posAtCoords({ left: event.clientX, top: event.clientY });
+  const place = at && dropPoint(state.doc, at.pos, slice);
+  if (!thing || place == null) return false;
+  const to = outsideAt(state, place);
+  const from = moved && view.dragging ? groupOf(state, view.dragging.slice) : null;
+  // Dropped on itself it stays where it is.
+  if (from && to >= from.from && to <= from.to) return true;
+  const { tr } = state;
+  if (from) tr.delete(from.from, from.to);
+  let pos = tr.mapping.map(to);
+  tr.insert(pos, slice.content);
+  for (const node of slice.content.content) {
+    if (node === thing) break;
+    pos += node.nodeSize;
+  }
+  view.focus();
+  view.dispatch(tr.setSelection(NodeSelection.create(tr.doc, pos)).setMeta('uiEvent', 'drop'));
+  return true;
 }
 
 export function movesDragged(): Plugin<Dragged | null> {
@@ -133,6 +167,7 @@ export function movesDragged(): Plugin<Dragged | null> {
         const [text, from] = [heldBy(view), begunIn && heldBy(begunIn)];
         // Before it is put in here, so that an image is the same one still, and words that are a target.
         if (text && from && text !== from && !isCopied(event)) takeOut(begunIn!, slice);
+        if (dropThing(view, event, slice, moved)) return true;
         const held = draggedIn(view);
         if (!held) return false;
         const tr = view.state.tr.setMeta(key, null);

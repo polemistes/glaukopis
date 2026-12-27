@@ -84,6 +84,30 @@ export function groupAt(state: EditorState, pos: number): Group | null {
   return { from: pos - before, to: pos - before + size, nodes, thing, pos };
 }
 
+/** What a piece of a text is, where that is one thing with its captions or without: what is copied, dragged or dropped. */
+export function thingIn(state: EditorState, { content, openStart, openEnd }: Slice): Node | null {
+  if (openStart || openEnd) return null;
+  const own = ownIn(state);
+  const [thing, ...others] = content.content.filter((node) => !sideOf(node, own));
+  return !others.length && (captionedNode(thing) || thing?.type.name === 'row') ? thing : null;
+}
+
+/**
+ * Where that stands in the text, with the captions it has there. It is known by itself: what is dragged need not be
+ * what is selected, and may stand elsewhere than it did as the drag began.
+ */
+export function groupOf(state: EditorState, slice: Slice): Group | null {
+  const thing = thingIn(state, slice);
+  if (!thing) return null;
+  const { id } = thing.attrs;
+  let at: number | null = null;
+  state.doc.descendants((node, pos) => {
+    if (node === thing || (id && node.type === thing.type && node.attrs.id === id)) at = pos;
+    return at === null && !node.isTextblock;
+  });
+  return at === null ? null : groupAt(state, at);
+}
+
 export const hasCaptionAt = (state: EditorState, pos: number | undefined): boolean =>
   pos !== undefined && (groupAt(state, pos)?.nodes.length ?? 0) > 1;
 
@@ -279,6 +303,15 @@ export function placeOutside(state: EditorState, parent: Node, index: number): n
   return at;
 }
 
+/** The same of a place in a text, or in what a change has made of it. */
+export function outsideAt(state: EditorState, pos: number, doc = state.doc): number {
+  const $at = doc.resolve(pos);
+  if ($at.parent.inlineContent) return pos;
+  const from = $at.index();
+  const to = placeOutside(state, $at.parent, from);
+  return $at.parent.children.slice(from, to).reduce((at, node) => at + node.nodeSize, pos);
+}
+
 /**
  * Enter at the end of a caption in which something is written: the writing goes
  * on after what it is said of, out of the row where that stands in one.
@@ -310,7 +343,7 @@ export const leaveCaption: Command = (state, dispatch) => {
   return true;
 };
 
-/** What was selected and stands no more where it stood, with the captions it had: they went elsewhere, or onto the clipboard. */
+/** What was selected and stands no more where it stood, with the captions it had: they went onto the clipboard. */
 function leftBehind(
   before: EditorState,
   transactions: readonly Transaction[],
@@ -330,29 +363,24 @@ function leftBehind(
     .filter(({ from, to }) => from < to);
 }
 
-/** Has the captions of what is copied, cut and dragged go along with it, and tells the commands here what a caption begins with. */
+/**
+ * Has the captions of what is copied, cut and dragged go along with it, and tells the commands here what a caption
+ * begins with. What is dragged is taken away where it is dropped (`dragged.ts`).
+ */
 export function captions(said: CaptionsSaid): Plugin {
   return new Plugin({
     key,
     said,
     props: {
       transformCopied(slice, { state }) {
-        const { selection } = state;
-        if (!(selection instanceof NodeSelection)) return slice;
-        const group = groupAt(state, selection.from);
-        return group && group.nodes.length > 1
-          ? new Slice(Fragment.from(group.nodes), 0, 0)
-          : slice;
+        const group = groupOf(state, slice);
+        return group ? new Slice(Fragment.from(group.nodes), 0, 0) : slice;
       },
     },
     appendTransaction(transactions, before, state) {
-      const moved = transactions.filter(
-        (tr) =>
-          tr.docChanged &&
-          !tr.getMeta(ySyncPluginKey) &&
-          ['cut', 'drop'].includes(String(tr.getMeta('uiEvent'))),
-      );
-      if (!moved.length) return null;
+      const isCut = (tr: Transaction) =>
+        tr.docChanged && !tr.getMeta(ySyncPluginKey) && tr.getMeta('uiEvent') === 'cut';
+      if (!transactions.some(isCut)) return null;
       const { tr } = state;
       for (const { from, to } of leftBehind(before, transactions).reverse()) tr.delete(from, to);
       return tr.docChanged ? tr : null;

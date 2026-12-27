@@ -181,3 +181,35 @@ export function type(view: EditorView, words: string) {
     if (!taken) view.dispatch(view.state.tr.insertText(sign, from, to));
   }
 }
+
+/** Drags what is selected in a text, or a thing in it, to a place in the same or another, as the web view tells the editors. */
+export function dragOver(
+  a: EditorView,
+  thing: HTMLElement,
+  b: EditorView,
+  to: number,
+  ctrlKey = false,
+) {
+  const held = new Map<string, string>();
+  const dataTransfer = {
+    files: [],
+    clearData: () => held.clear(),
+    setData: (type: string, data: string) => held.set(type, data),
+    getData: (type: string) => held.get(type) ?? '',
+  };
+  const tell = (on: HTMLElement, type: string) => {
+    const more = { clientX: 0, clientY: 0, ctrlKey, dataTransfer };
+    on.dispatchEvent(Object.assign(new Event(type, { bubbles: true, cancelable: true }), more));
+  };
+  // The text that is dropped in would have the focus, for which a table shows its bar.
+  b.focus = () => {};
+  let pressed = a.state.selection.from;
+  a.state.doc.descendants((_node, pos) => {
+    if (a.nodeDOM(pos) === thing && thing.tagName !== 'P') pressed = pos;
+  });
+  a.posAtCoords = () => ({ pos: pressed, inside: -1 });
+  tell(thing, 'dragstart');
+  b.posAtCoords = () => ({ pos: to, inside: -1 });
+  tell(b.dom, 'drop');
+  tell(thing, 'dragend');
+}

@@ -6,6 +6,7 @@ import { field } from '$lib/project/model/text';
 import type { Inline } from '$lib/api/text';
 import { bodySchema } from '$lib/project/model/schema';
 import { bodyPlugins } from '../plugins';
+import { dragOver } from '../testing';
 import {
   captionsAsBegun,
   groupAt,
@@ -236,16 +237,52 @@ describe('the captions of a thing', () => {
     expect(slice.content.content.map((n) => n.textContent)).toEqual(['', 'A vase', 'The museum']);
   });
 
-  it('go with it where it is cut or dragged', () => {
+  it('go with it where it is cut', () => {
     const v = editor(...blocks());
     select(v, 'a');
     v.dispatch(v.state.tr.deleteSelection().setMeta('uiEvent', 'cut'));
     expect(shape(v)).toBe('p:One (Of the next) t p:Two');
+  });
+
+  /** Drags the thing of an id to a place in the text. */
+  const drag = (v: EditorView, id: string, to: number, ctrlKey = false) =>
+    dragOver(v, v.nodeDOM(at(v, id)) as HTMLElement, v, to, ctrlKey);
+  const end = (v: EditorView) => v.state.doc.content.size;
+  const pictures = () => [fig('a'), p('A', 'caption'), fig('b'), p('B', 'caption'), p('Last')];
+
+  it('go with it where it is dragged, whatever is selected', () => {
+    const v = editor(...blocks());
     select(v, 't');
-    const { slice } = v.serializeForClipboard(v.state.selection.content());
-    const tr = v.state.tr.deleteSelection();
-    v.dispatch(tr.insert(0, slice.content).setMeta('uiEvent', 'drop'));
-    expect(shape(v)).toBe('(Of the next) t p:One p:Two');
+    drag(v, 't', 0);
+    expect(shape(v)).toBe('(Of the next) t p:One a (A vase) (The museum) p:Two');
+    cursorAtEnd(v, 'Two');
+    drag(v, 'a', end(v));
+    expect(shape(v)).toBe('(Of the next) t p:One p:Two a (A vase) (The museum)');
+    expect((v.state.selection as NodeSelection).node.attrs.id).toBe('a');
+    // Another is selected than the one that is dragged.
+    const w = editor(...pictures());
+    select(w, 'a');
+    drag(w, 'b', end(w));
+    expect(shape(w)).toBe('a (A) p:Last b (B)');
+  });
+
+  it('are not parted from it by what is dragged there, nor by itself', () => {
+    const v = editor(fig('a'), p('A', 'caption'), p('One'), fig('b'), p('B', 'caption'));
+    select(v, 'b');
+    // The place right after the image, and before its caption.
+    drag(v, 'b', 1);
+    expect(shape(v)).toBe('a (A) b (B) p:One');
+    drag(v, 'a', 1);
+    expect(shape(v)).toBe('a (A) b (B) p:One');
+    const w = editor(p('T', 'table-caption'), tab('t'), p('One'), fig('b'), p('B', 'caption'));
+    drag(w, 'b', at(w, 't'));
+    expect(shape(w)).toBe('(T) t b (B) p:One');
+  });
+
+  it('are copied with it where it is dragged with Ctrl', () => {
+    const v = editor(...pictures());
+    drag(v, 'b', end(v), true);
+    expect(shape(v)).toMatch(/^a \(A\) b \(B\) p:Last \S+ \(B\)$/);
   });
 
   it.each([
@@ -261,10 +298,7 @@ describe('the captions of a thing', () => {
       expect(shape(v)).toBe(cut);
       v.destroy();
       const w = editor(p('One'), two, p('Two'));
-      select(w, id);
-      const { slice } = w.serializeForClipboard(w.state.selection.content());
-      const tr = w.state.tr.deleteSelection();
-      w.dispatch(tr.insert(tr.doc.content.size, slice.content).setMeta('uiEvent', 'drop'));
+      drag(w, id, end(w));
       expect(shape(w)).toBe(dropped);
     },
   );

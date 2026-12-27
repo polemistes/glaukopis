@@ -3,8 +3,8 @@ import { EditorView } from 'prosemirror-view';
 import { ySyncPlugin } from 'y-prosemirror';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { Spot } from '$lib/api/pages';
-import { groupAt } from './base/captions';
 import { bodyPlugins } from './plugins';
+import { dragOver } from './testing';
 import { bodySchema } from '$lib/project/model/schema';
 import { standBeside } from '$lib/figures/placing';
 import { writeBody } from '$lib/project/model/blocks';
@@ -16,6 +16,7 @@ import { PROJECT } from '$lib/project/model/types';
 import { holderOf } from './project-holder';
 import { saidWithin, thingsOf } from '$lib/project/model/things-said';
 import { forgetLeft, thingLeaves, thingsMoved } from './things-moved';
+import { sharedUndo } from './undo';
 
 /** What was said on the pages of a table, an image and a formula, where the thing is moved (`things-moved.ts`). */
 
@@ -85,7 +86,12 @@ function editor(p: Project, element = PROJECT): EditorView {
   });
   const state = EditorState.create({
     schema: bodySchema,
-    plugins: [ySyncPlugin(p.fragment(element, 'body')!), ...plugins, thingsMoved(p)],
+    plugins: [
+      ySyncPlugin(p.fragment(element, 'body')!),
+      sharedUndo(p.undoManager),
+      ...plugins,
+      thingsMoved(p),
+    ],
   });
   const view = new EditorView(place, { state });
   views.push(view);
@@ -112,16 +118,13 @@ const block = (v: EditorView, n: number) => {
   return pos;
 };
 
-/** A thing dragged with its captions to stand before the block of a number, as the editor drops what it moves. */
-function drag(v: EditorView, name: string, to: number) {
+/** A thing dragged to stand at a place, or before the block of a number. */
+function dragTo(v: EditorView, name: string, to: number) {
   const from = where(v, name);
   v.dispatch(v.state.tr.setSelection(NodeSelection.create(v.state.doc, from)));
-  const { nodes, thing } = groupAt(v.state, from)!;
-  const target = block(v, to);
-  const tr = v.state.tr.delete(from, from + thing.nodeSize);
-  tr.insert(tr.mapping.map(target), nodes);
-  v.dispatch(tr.setMeta('uiEvent', 'drop'));
+  dragOver(v, v.nodeDOM(from) as HTMLElement, v, to);
 }
+const drag = (v: EditorView, name: string, to: number) => dragTo(v, name, block(v, to));
 
 /** The HTML a thing is copied as, cut where it is asked. */
 function copy(v: EditorView, name: string, cut = false): string {
@@ -361,13 +364,7 @@ describe('what was said of an image, its caption and a formula on the pages', ()
     p.adjust(PROJECT, { on: 'paragraph', from: at(2), said: { size: 8 } });
     p.adjust(PROJECT, { on: 'table', from: at(3), said: OF_TABLE });
     const v = editor(p);
-    const move = (to: number) => {
-      const from = where(v, 'figure');
-      v.dispatch(v.state.tr.setSelection(NodeSelection.create(v.state.doc, from)));
-      const { nodes, thing } = groupAt(v.state, from)!;
-      const tr = v.state.tr.delete(from, from + thing.nodeSize);
-      v.dispatch(tr.insert(tr.mapping.map(to), nodes).setMeta('uiEvent', 'drop'));
-    };
+    const move = (to: number) => dragTo(v, 'figure', to);
     // Into the first cell, before what is written there.
     move(where(v, 'table_header') + 1);
     await settled();
@@ -406,26 +403,6 @@ describe('what was said of an image, its caption and a formula on the pages', ()
     expect(said(q)).toEqual(saidAt(1, 3));
   });
 });
-
-/** Drags what is selected in a text, or a thing in it, to a place in another, as the web view tells the two editors. */
-function dragOver(a: EditorView, thing: HTMLElement, b: EditorView, to: number, ctrlKey = false) {
-  const held = new Map<string, string>();
-  const dataTransfer = {
-    files: [],
-    clearData: () => held.clear(),
-    setData: (type: string, data: string) => held.set(type, data),
-    getData: (type: string) => held.get(type) ?? '',
-  };
-  const tell = (on: HTMLElement, type: string) => {
-    const more = { clientX: 0, clientY: 0, ctrlKey, dataTransfer };
-    on.dispatchEvent(Object.assign(new Event(type, { bubbles: true, cancelable: true }), more));
-  };
-  a.posAtCoords = () => ({ pos: a.state.selection.from, inside: -1 });
-  b.posAtCoords = () => ({ pos: to, inside: -1 });
-  tell(thing, 'dragstart');
-  tell(b.dom, 'drop');
-  tell(thing, 'dragend');
-}
 
 describe('what is dragged from the text of one element into that of another', () => {
   const texts = () => {
@@ -470,6 +447,22 @@ describe('what is dragged from the text of one element into that of another', ()
     expect(shape()[0]).toEqual(['One word', 'The sea', 'Last']);
     expect(p.node(other)!.set).toEqual([]);
     expect(said(p)).toEqual([{ on: 'picture', from: at(1), said: { width: 90 } }]);
+  });
+
+  it('goes with its caption also where it was not selected, and not between an image and its caption there', async () => {
+    const { p, other, a, b, shape } = texts();
+    const second: Block = { ...figure, id: 'g' };
+    p.transact(() => writeBody(p.fragment(other, 'body')!, [second, caption]));
+    a.dispatch(a.state.tr.setSelection(TextSelection.create(a.state.doc, 2)));
+    dragOver(a, a.dom.querySelector('figure')!, b, 1);
+    await settled();
+    expect(shape()[0]).toEqual(['One word', 'Last']);
+    expect(p.blocksOf(other).map((of) => (of.kind === 'figure' ? of.id : of.kind))).toEqual([
+      'g',
+      'paragraph',
+      'f',
+      'paragraph',
+    ]);
   });
 });
 
