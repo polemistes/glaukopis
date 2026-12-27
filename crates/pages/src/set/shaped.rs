@@ -10,7 +10,6 @@
 //! - the line that a box prints where its text goes on stands where it has room ([`Maker::line_in`]).
 
 use super::around::{LEAST, PART_WITHIN};
-use super::filling::part_of;
 use super::flow::{Called, Filled, Flow, Of, Owed, Put, Space, Stands};
 use super::onward::{Onward, Words};
 use super::paging::{Maker, Measure, Piece};
@@ -54,7 +53,7 @@ pub(super) fn stood<T>(
 ) -> T {
     let further = |(over, under): (f64, f64)| match stands {
         Align::Middle => (under - over) / 2.0,
-        _ => under * part_of(stands),
+        _ => under * stands.part(),
     };
     let (mut best, mut down) = (first, 0.0);
     let mut by = further(best.1);
@@ -115,7 +114,7 @@ pub(crate) fn first_line(
             return there;
         }
     }
-    let from = inner.y + part_of(of.stands).min(0.5) * (last - inner.y);
+    let from = inner.y + of.stands.part().min(0.5) * (last - inner.y);
     first_as_wide(&away, column, (from, inner.foot()), high, least)
 }
 

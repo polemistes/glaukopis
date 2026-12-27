@@ -412,12 +412,7 @@ impl Flow {
         let wall = Wall { width: room, most: most - pad.top - pad.foot, framed, ..Wall::default() };
         let mut out = self.on_its_ground(of, self.one(of, shot, stands, with, &wall, share));
         let free = (width - indents - out.width).max(0.0);
-        let x = look.indent_start
-            + match look.align {
-                Align::Middle => free / 2.0,
-                Align::End => free,
-                Align::Start | Align::Justified => 0.0,
-            };
+        let x = look.indent_start + free * look.align.part();
         out.things.iter_mut().for_each(|put| put.x += x);
         out
     }
@@ -529,11 +524,7 @@ impl Flow {
             things = vec![Put { of: Of::Picture { item, nth }, x: 0.0, y: 0.0, what }];
         }
         // Where what is said of it is wider, it stands in that as it does in the text.
-        let x = match self.look(Of::Item(item)).align {
-            Align::Middle => (wide - table_wide) / 2.0,
-            Align::End => wide - table_wide,
-            Align::Start | Align::Justified => 0.0,
-        };
+        let x = (wide - table_wide) * self.look(Of::Item(item)).align.part();
         things.iter_mut().for_each(|put| (put.x, put.y) = (put.x + x, put.y + above));
         let height = above + high + below;
         for (here, rows, down) in [(begins, over.0, 0.0), (ends, under.0, above + high + stands.caption_room)] {
@@ -672,11 +663,7 @@ impl Flow {
         let own = if turn == 0.0 { (wide, down) } else { (width, width * tall) };
         let [over, aside, under] = rows;
         let all = wide.max(all_of(width));
-        let x = match look.align {
-            Align::Middle => (all - wide) / 2.0,
-            Align::End => all - wide,
-            Align::Start | Align::Justified => 0.0,
-        };
+        let x = (all - wide) * look.align.part();
         let (mut px, py, mut left, mut all_wide, mut high_as) = (x, above, 0.0, all, down);
         let mut said_at: Vec<(Vec<Row>, f64, f64)> = Vec::new();
         if with.on {

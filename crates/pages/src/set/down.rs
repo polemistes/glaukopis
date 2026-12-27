@@ -616,12 +616,8 @@ impl Flow {
         let wall = Wall { width: room.1, most, part: Some((from, to)), only: c.shot, ..Wall::default() };
         let width = self.hung(item, &wall).width;
         let free = (room.1 - sides - width).max(0.0);
-        let by = match look.align {
-            Align::Middle => free / 2.0,
-            Align::End => free,
-            Align::Start | Align::Justified => 0.0,
-        };
-        Strips { from, all, top, x: room.0 + look.indent_start + by, width, column: room, most, end, apart }
+        let x = room.0 + look.indent_start + free * look.align.part();
+        Strips { from, all, top, x, width, column: room, most, end, apart }
     }
 
     /// One strip of a table that is divided.

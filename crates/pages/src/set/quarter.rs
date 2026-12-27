@@ -22,7 +22,6 @@ use super::flow::{APART, At, Flow, Of, Put, Row, Space};
 use super::lines::Carry;
 use super::table::{Cut, Part};
 use crate::read::reading::Lane;
-use crate::read::settings::Align;
 use crate::read::shapes::{Outline, free, in_a_shape, largest};
 use crate::read::sheet::Rect;
 
@@ -173,12 +172,7 @@ impl Flow {
     pub(super) fn in_its_quarter(&self, item: usize, hung: Hung, room: &Rect) -> impl Iterator<Item = Put> + use<> {
         let look = self.look(Of::Item(item));
         let free = (room.height - look.indent_start - look.indent_end - hung.width).max(0.0);
-        let along = look.indent_start
-            + match look.align {
-                Align::Middle => free / 2.0,
-                Align::End => free,
-                Align::Start | Align::Justified => 0.0,
-            };
+        let along = look.indent_start + free * look.align.part();
         // It begins at the foot of the page, and its top is at the left.
         let corner = (room.x, room.foot() - along);
         hung.things.into_iter().map(move |put| {

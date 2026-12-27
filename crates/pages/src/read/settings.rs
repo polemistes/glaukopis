@@ -143,6 +143,17 @@ pub enum Align {
     Justified,
 }
 
+impl Align {
+    /// How much of the room that is over stands before what is in it.
+    pub(crate) fn part(self) -> f64 {
+        match self {
+            Align::Middle => 0.5,
+            Align::End => 1.0,
+            Align::Start | Align::Justified => 0.0,
+        }
+    }
+}
+
 /// Where a paragraph begins.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]

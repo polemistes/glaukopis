@@ -23,7 +23,6 @@ use crate::read::ready::{Came, Ready, THING};
 use crate::read::shapes::turned;
 use crate::read::sheet::Rect;
 use crate::set::book::Book;
-use crate::set::filling::part_of;
 use crate::set::flow::{Flow, Of, Put, Stands};
 use crate::set::lines::Placed;
 use crate::set::paging::{Holds, PageBox, Piece};
@@ -322,7 +321,7 @@ pub fn first_in(book: &Book, page: usize, name: &str) -> Option<LettersLine> {
     let (up, down) = reach(&look);
     let room = of.room.less(&said.pad());
     let (x, width) = said.columns_in(room.width).first().copied()?;
-    let (y, x) = (room.y + part_of(said.stands) * (room.height - up - down).max(0.0), room.x + x);
+    let (y, x) = (room.y + said.stands.part() * (room.height - up - down).max(0.0), room.x + x);
     // In a shape it stands where that has room for it.
     let (y, (x, width)) = match said.shape.is_square() {
         true => (y, (x, width)),

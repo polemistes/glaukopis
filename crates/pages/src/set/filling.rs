@@ -40,7 +40,7 @@ use crate::read::design::{Design, TEXT};
 use crate::read::heads::{Mark, headed};
 use crate::read::picture::Framed;
 use crate::read::reading::{Cargo, Carried, What};
-use crate::read::settings::{Align, Begins, Pad, Said};
+use crate::read::settings::{Begins, Pad, Said};
 use crate::read::shapes::{Around, Outline, Shape, free, in_a_shape, parted, turned};
 use crate::read::sheet::{BASED, BOXES, BoxDesign, By, Carries, Rect, lay_alone};
 
@@ -1374,7 +1374,7 @@ impl Maker<'_> {
         let at = |down: f64| {
             let whole = placed(down);
             let inner = whole.less(&pad);
-            let by = (inner.height - down).max(0.0) * part_of(of.stands);
+            let by = (inner.height - down).max(0.0) * of.stands.part();
             (whole, Rect { y: inner.y + by, height: inner.height - by, ..inner })
         };
         let room = of.place(page, at_left, None).less(&pad);
@@ -1663,7 +1663,7 @@ impl Maker<'_> {
         let (filled, rest) = self.flow.notes_alone(owed, &space, &self.notes);
         let (room, pad) = of.placed(page, left, filled.height);
         let within = room.less(&pad);
-        let y = within.y + part_of(of.stands) * (within.height - filled.height).max(0.0);
+        let y = within.y + of.stands.part() * (within.height - filled.height).max(0.0);
         (there.holding(room, Holds::Carried(vec![Piece::new((within.x, y), space, filled)])), rest)
     }
 
@@ -1750,7 +1750,7 @@ impl Maker<'_> {
                 (poured, stands) =
                     self.settled_in_shape(sheet, there, (&into, &others), &from, (with.room, poured, back));
             } else if ended && poured.needs <= poured.height && !by_itself {
-                let over = part_of(there.of.stands) * (room.height - poured.height).max(0.0);
+                let over = there.of.stands.part() * (room.height - poured.height).max(0.0);
                 let lower = |over: f64| Rect { y: room.y + over, height: room.height - over, ..room };
                 if over > 0.0 && away.iter().any(|o| o.meets(&lower(over))) {
                     // What is in its way there takes more of the height: so it begins as much further up as it must.
@@ -2547,15 +2547,6 @@ fn pad_with(of: &BoxDesign, [top, foot]: [f64; 2]) -> Pad {
 fn too_wide(pieces: &[Piece]) -> usize {
     let is_too_wide = |put: &&Put| matches!(&put.what, Stands::Line(line) if line.too_wide());
     pieces.iter().flat_map(|piece| &piece.filled.things).filter(is_too_wide).count()
-}
-
-/// How much of the room that is over stands before what is in it.
-pub(crate) fn part_of(stands: Align) -> f64 {
-    match stands {
-        Align::Middle => 0.5,
-        Align::End => 1.0,
-        Align::Start | Align::Justified => 0.0,
-    }
 }
 
 /// A box that carries something of an element.

@@ -744,13 +744,7 @@ pub fn place(
     loop {
         let (x, room) = free(away, within, y, y + height);
         if room + 0.01 >= width.min(within.1) {
-            let over = (room - width).max(0.0);
-            let by = match stands {
-                Align::Start | Align::Justified => 0.0,
-                Align::Middle => over / 2.0,
-                Align::End => over,
-            };
-            return (x + by, y);
+            return (x + (room - width).max(0.0) * stands.part(), y);
         }
         match next_foot(away, y) {
             Some(foot) => y = foot,

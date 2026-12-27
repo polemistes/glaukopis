@@ -103,13 +103,7 @@ impl Numbers {
 
     /// How far in a room their signs stand, where the numbers are all together as a text is to stand there.
     pub fn at(&self, room: f64, align: Align) -> f64 {
-        let free = (room - self.width()).max(0.0);
-        self.before
-            + match align {
-                Align::Middle => free / 2.0,
-                Align::End => free,
-                Align::Start | Align::Justified => 0.0,
-            }
+        self.before + (room - self.width()).max(0.0) * align.part()
     }
 }
 
@@ -778,11 +772,7 @@ impl Flow {
                 let takes = all[here.end - 1].foot - begin.top;
                 let [room_over, room_under, start, _] = grid.room(cell);
                 let over = (high - room_over - room_under - takes).max(0.0);
-                let by = match cell.own.as_ref().and_then(|own| own.stands()).unwrap_or(ruled.cell_stands) {
-                    Align::Middle => over / 2.0,
-                    Align::End => over,
-                    Align::Start | Align::Justified => 0.0,
-                };
+                let by = over * cell.own.as_ref().and_then(|own| own.stands()).unwrap_or(ruled.cell_stands).part();
                 let shift = top_of + room_over + if stack.between.is_some() { 0.0 } else { by } - begin.top;
                 let x = x + start;
                 texts.extend(all[here].iter().map(|line| (line, x, line.base + shift)));
