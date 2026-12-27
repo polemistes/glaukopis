@@ -41,7 +41,8 @@
       disabled={disabled || !documents.templates.length}
       onclick={onchoose}
     >
-      <span id="type-chosen" class="truncate">{type.name}</span>
+      <!-- Its name is known once the types are read. -->
+      <span id="type-chosen" class="truncate">{documents.templates.length ? type.name : ''}</span>
       <ChevronRight size={14} aria-hidden="true" />
     </button>
   </div>
