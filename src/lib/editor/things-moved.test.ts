@@ -14,7 +14,8 @@ import type { Block, Inline, TableBlock } from '$lib/api/text';
 import { blocksText, bodyFacts } from '$lib/project/model/text';
 import { PROJECT } from '$lib/project/model/types';
 import { holderOf } from './project-holder';
-import { forgetLeft, thingsMoved } from './things-moved';
+import { saidWithin, thingsOf } from '$lib/project/model/things-said';
+import { forgetLeft, thingLeaves, thingsMoved } from './things-moved';
 
 /** What was said on the pages of a table, an image and a formula, where the thing is moved (`things-moved.ts`). */
 
@@ -238,6 +239,19 @@ describe('what was said of a table on the pages', () => {
     p.undo();
     p.undo();
     expect(said(p)).toEqual(tableAt(1));
+  });
+
+  it('goes with it where it was cut on the pages, and is pasted where one writes', async () => {
+    const p = withTable();
+    const other = p.addChild(PROJECT, { title: 'Chapter' })!;
+    const [a, b] = [editor(p), editor(p, other)];
+    const html = copy(a, 'tabular');
+    const things = thingsOf(p.fragment(PROJECT, 'body')!);
+    thingLeaves(p, PROJECT, 't', saidWithin(p, PROJECT, things).get('t')!);
+    p.removeThing(PROJECT, [{ block: 1 }]);
+    paste(b, html, 0);
+    await settled();
+    expect([said(p), said(p, other)]).toEqual([[], tableAt(0)]);
   });
 
   it('is not said of a copy, which is a table of its own, wherever it is put', async () => {

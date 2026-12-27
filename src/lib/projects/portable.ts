@@ -171,6 +171,8 @@ export interface Making {
   fill?: boolean;
   /** Each element keeps the id it had, where the project has none of that id: two computers then make the same of the same. */
   keepIds?: boolean;
+  /** What stands in the texts keeps the ids it had, by which it is pointed to: where it was cut, and is in the project no more. */
+  keepThings?: boolean;
 }
 
 /** The files the texts show, each hash once. */
@@ -568,7 +570,7 @@ export function makePortable(
       rename(e.children);
     }
   };
-  if (!how.keepIds && !how.fill) rename(carried.elements);
+  if (!how.keepIds && !how.keepThings && !how.fill) rename(carried.elements);
   const thing = (id: string) => things.get(id) ?? id;
   const point = (id: string) => ids.get(id) ?? thing(id);
   const made: string[] = [];

@@ -1323,6 +1323,56 @@ describe('what is held', () => {
     ).toEqual([3, undefined]);
   });
 
+  it('is the same image again where it was cut, with what was said of it, and a copy of it after that', async () => {
+    const there = await setUp();
+    const { take, ways, doing, settled, project, said, two, before } = there;
+    const at = { steps: [{ block: 1 }], at: 0 };
+    const turned = { on: 'picture' as const, from: at, said: { turn: 10 } };
+    before(() => void project.adjust(two, turned));
+    const picture = () => project.adjustmentsOf(two).filter((one) => one.on === 'picture');
+    await take(ways.image);
+    doing.run('cut');
+    await settled();
+    expect([said().text.slice(1), picture()]).toEqual([['t', 'e'], []]);
+    await take(ways.page);
+    await again(there);
+    expect(said().text).toContain('f');
+    expect(drawn(there).map((one) => one.carries)).toEqual([{ figure: 'f' }]);
+    const steps = [{ block: said().text.indexOf('f') }];
+    expect(picture()).toMatchObject([{ from: { steps }, said: { turn: 10 } }]);
+    // What was put there again is a copy, and nothing of what was said of the first is said of it.
+    await again(there);
+    expect(said().text.filter((one) => one === 'f')).toHaveLength(1);
+    expect(said().text).toHaveLength(5);
+    expect(picture()).toHaveLength(1);
+    project.undo();
+    project.undo();
+    expect([said().text.slice(1), picture()]).toEqual([['t', 'e'], []]);
+    project.undo();
+    expect([said().text.slice(1), picture().length]).toEqual([['f', 't', 'e'], 1]);
+  });
+
+  it('is an image that had a place of its own with the look of the box that it had', async () => {
+    const there = await setUp();
+    const { take, ways, doing, settled, project, two, before } = there;
+    const look = { carries: { figure: 'f' }, turn: 10, corners: 4, inner: 3, order: 7 };
+    before(() => void project.adjust(two, { on: 'box', box: 'b1', drawn: true, said: look }));
+    const [, side] = core.boxes;
+    core.boxes.push({ ...side, name: 'b1', carries: 'figure', said: 'f', things: [], drawn: true });
+    await doing.lent.pages.refresh(true);
+    await take({ page: 1, box: { name: 'b1', nth: 0 } });
+    doing.run('cut');
+    await settled();
+    expect(drawn(there)).toEqual([]);
+    await take(ways.page);
+    await again(there);
+    expect(drawn(there)).toMatchObject([{ carries: { figure: 'f' }, turn: 10, corners: 4 }]);
+    await again(there);
+    const [copy, ...more] = drawn(there).filter((one) => !('corners' in one));
+    expect([drawn(there).length, more.length]).toEqual([2, 0]);
+    expect(copy.carries).not.toEqual({ figure: 'f' });
+  });
+
   it('comes on the pages of another document with its text', async () => {
     const from = await setUp();
     await from.take(from.ways.box);

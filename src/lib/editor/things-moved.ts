@@ -71,6 +71,11 @@ function remember(id: string, one: Left) {
   }
 }
 
+/** Remembers a thing that is taken out of its text where no editor does it, as one that is cut on the pages. */
+export function thingLeaves(project: Project, element: string, id: string, said: SaidWithin) {
+  remember(id, { project: new WeakRef(project), element, ...said });
+}
+
 /** Forgets every thing that left its text: for tests. */
 export const forgetLeft = () => left.clear();
 

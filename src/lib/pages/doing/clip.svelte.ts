@@ -8,6 +8,7 @@
 import type { BoxSaid, CarriesSaid } from '$lib/api/pages';
 import type { Portable } from '$lib/projects/portable';
 import type { Project } from '$lib/project/model/project.svelte';
+import type { SaidWithin } from '$lib/project/model/things-said';
 import type { Rect } from '../drawn-boxes';
 
 /** The text that a box had. */
@@ -37,6 +38,13 @@ export interface ThingHeld {
   is: 'thing';
   portable: Portable;
   rect: Rect;
+  /** Its id, by which it is pointed to, and the element that it stood in. */
+  id: string;
+  element: string;
+  /** What was said of it on the pages, which goes with it where it was cut: within it, as it stood in its text. */
+  within: SaidWithin | null;
+  /** The same of the box, where it had one: all but where that stood, and whether its height was said. */
+  box: { said: BoxSaid; high: boolean } | null;
 }
 
 /** A page: its design, and what its boxes contained, by their names. */

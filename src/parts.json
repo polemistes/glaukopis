@@ -217,7 +217,8 @@
       "numbers.ts",
       "own-kinds.svelte.ts",
       "pressed.ts",
-      "project-holder.ts"
+      "project-holder.ts",
+      "things-moved.ts"
     ],
     "review": [
       "ReviewPanel.svelte",
