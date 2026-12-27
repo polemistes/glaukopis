@@ -608,6 +608,8 @@
     font: inherit;
     font-size: var(--text-md);
     line-height: 1.4;
+    /* Its words go on to the next line: with a large interface WebKit had a bar along its foot all the same. */
+    overflow-x: hidden;
     resize: vertical;
   }
   textarea:focus {
