@@ -116,9 +116,8 @@
   );
 
   function keep() {
-    if (!startBound) return;
-    const when: When =
-      span && endBound ? { start: startBound, end: endBound } : { start: startBound };
+    if (!startBound || !complete) return;
+    const when: When = endBound ? { start: startBound, end: endBound } : { start: startBound };
     project.checkpoint();
     project.setWhen(id, when);
     project.checkpoint();
