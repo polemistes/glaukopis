@@ -8,7 +8,8 @@
   import { untrack } from 'svelte';
   import { t } from '$lib/i18n';
   import type { Project } from '$lib/project/model/project.svelte';
-  import type { Lane } from '$lib/project/model/types';
+  import { asOneStep } from '$lib/project/elements';
+  import type { Lane, TimelineSettings } from '$lib/project/model/types';
   import Button from '$lib/ui/Button.svelte';
   import Dialog from '$lib/ui/Dialog.svelte';
   import Segmented from '$lib/ui/Segmented.svelte';
@@ -26,6 +27,9 @@
   let { project, at, onclose }: Props = $props();
 
   const settings = $derived(project.node(at)?.timeline ?? {});
+  /** Changes how the element is shown as a timeline: each press a step of undo of its own. */
+  const say = (patch: Partial<TimelineSettings>) =>
+    asOneStep(project, () => project.setTimeline(at, patch));
   /** The axis and its unit as they are: those of the element in view, or of one over it. */
   const axis = $derived(axisOf(project, at));
   const tree = $derived(project.tree(at));
@@ -49,7 +53,7 @@
 
   function toggleKind(kind: string) {
     const next = kindLane(kind) ? lanes.filter((l) => l.kind !== kind) : [...lanes, { kind }];
-    project.setTimeline(at, { lanes: next });
+    say({ lanes: next });
   }
   /** Whether the lanes are as they are by themselves: each child of the element in view one. */
   const given = $derived(!lanes.length);
@@ -63,12 +67,12 @@
     // In the order of the text.
     const order = new Map(tree.sequence.map((e, i) => [e, i]));
     next.sort((a, b) => (order.get(a.element ?? '') ?? -1) - (order.get(b.element ?? '') ?? -1));
-    project.setTimeline(at, { lanes: next });
+    say({ lanes: next });
   }
 
   let unit = $state(untrack(() => axis.unit));
   function keepUnit() {
-    if (axis.unit !== unit.trim()) project.setTimeline(at, { unit: unit.trim() });
+    if (axis.unit !== unit.trim()) say({ unit: unit.trim() });
     unit = axis.unit;
   }
 </script>
@@ -85,7 +89,7 @@
           { value: 'dates', label: t('timeline-axis-dates') },
           { value: 'units', label: t('timeline-axis-units') },
         ]}
-        onchange={(axis) => project.setTimeline(at, { axis })}
+        onchange={(axis) => say({ axis })}
       />
       {#if axis.axis === 'units'}
         <div class="unit">
@@ -133,7 +137,7 @@
           {/each}
         </ul>
         {#if !given}
-          <Button size="sm" variant="ghost" onclick={() => project.setTimeline(at, { lanes: [] })}>
+          <Button size="sm" variant="ghost" onclick={() => say({ lanes: [] })}>
             {t('timeline-lanes-reset')}
           </Button>
         {/if}
