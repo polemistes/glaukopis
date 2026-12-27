@@ -47,7 +47,9 @@ each, in English and Norwegian, to be looked at.
 `choices` are the few choices a type names for itself, offered where it is
 chosen: each an `id` and `options`, each option an `id` and a piece of design
 laid over the type's, as `design` is (`Templates::design_with`); the first
-option is what the type has. Their words are `type-choice-<choice>` and
+option is what the type has. No two choices of a type say anything at the same place, else one that is chosen
+undoes the other: where a header is to stand otherwise with the number of the page at the top, that is said of the
+style `running`, since the choice of the header says the whole box of that. Their words are `type-choice-<choice>` and
 `type-choice-<choice>-<option>` in `locales/<tag>/type.ftl`. Those that a writer
 makes have a `name` of their own, and an option says also what the design is
 `without` where it is taken, as a box that another option has: a document holds

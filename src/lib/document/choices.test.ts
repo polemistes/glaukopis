@@ -9,7 +9,7 @@ import {
   withOption,
 } from './choices';
 import { laidOver, putAt, takeAt, valueAt, withChanges, type Said } from './laid';
-import { choiceOfType, designOfType, TYPES } from './typed';
+import { choiceOfType, designOfType, TYPES, typeOf } from './typed';
 
 const BOXES = 'pages/text/boxes';
 const said = (design: Said, path: string, value: unknown) => {
@@ -66,6 +66,24 @@ describe('the choices of the types that come with Glaukopis', () => {
         }
       }
     }
+  });
+
+  it('say nothing of the same: whatever is chosen of one, the options of the others are as they were', () => {
+    const undone: string[] = [];
+    // A type without a design of its own has its choices with that of another.
+    for (const id of Object.keys(TYPES).filter((id) => TYPES[id].design)) {
+      const base = designOfType(id);
+      const choices = wholeChoices(typeOf(id).choices ?? [], base);
+      for (const of of choices)
+        for (const option of of.options) {
+          const design = withOption(base, of, option);
+          for (const choice of choices.filter((one) => one !== of))
+            for (const next of choice.options)
+              if (optionIn(of, withOption(design, choice, next))?.id !== option.id)
+                undone.push(`${id}: ${of.id} ${option.id} by ${choice.id} ${next.id}`);
+        }
+    }
+    expect(undone).toEqual([]);
   });
 
   it('give a box back whole that another option has not', () => {

@@ -54,7 +54,7 @@
             "same": true,
             "textStyle": "running",
             "top": -34,
-            "style": {"italic": true, "align": "end"}
+            "style": {"italic": true}
           }
         }
       },
@@ -75,6 +75,7 @@
     },
     "styles": {
       "text": {"size": 12, "lineSpacing": 18, "indentFirst": 24},
+      "running": {"align": "end"},
       "heading-chapter": {"scale": 2, "lineScale": 1.6667, "weight": 700, "sign": "@chapter 1", "before": 70, "after": 42},
       "heading-chapter-sign": {"scale": 0.5, "weight": 400, "after": 6},
       "heading-section": {
@@ -162,14 +163,8 @@
         {
           "id": "top",
           "design": {
-            "pages": {
-              "text": {
-                "boxes": {
-                  "number": {"top": -34, "foot": null, "style": {"align": "end"}},
-                  "head": {"style": {"align": "start"}}
-                }
-              }
-            }
+            "styles": {"running": {"align": "start"}},
+            "pages": {"text": {"boxes": {"number": {"top": -34, "foot": null, "style": {"align": "end"}}}}}
           }
         }
       ]

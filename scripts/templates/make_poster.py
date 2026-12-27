@@ -40,7 +40,8 @@ def looks(s):
     }
 
 
-def title_box(place, s, weight=800):
+def title_box(place, s):
+    """How heavy it is the choice of a font says, and no size: else a size that is chosen after it would take that back."""
     size, spacing = looks(s)["title"]
     return {
         "carries": {"element": "title"}, "same": True, "textStyle": "running",
@@ -50,7 +51,6 @@ def title_box(place, s, weight=800):
         "stands": "end",
         "style": {
             "font": "@title",
-            "weight": weight,
             "size": size,
             "lineSpacing": spacing,
             "tracking": -0.02,
@@ -187,6 +187,9 @@ def design():
         }
     )
     g["styles"]["figure"] = {"before": 6, "after": 6}
+    for name, page in fonts("inter")["pages"].items():
+        style = g["pages"][name]["boxes"]["title"]["style"]
+        style["weight"] = page["boxes"]["title"]["style"]["weight"]
     return g
 
 
