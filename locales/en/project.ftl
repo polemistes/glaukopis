@@ -230,6 +230,7 @@ project-which-pictures = Which images
 project-search-pictures = Search images
 project-a-picture = An image
 project-not-on-computer = Not on this computer
+# An image whose file has no Description (files.ftl): its caption, which stands in the text, is another thing.
 project-nothing-said = No description
 project-no-pictures = No images yet
 project-no-pictures-hint = The images in the texts of the document are listed here. Every image among your files is under All.
