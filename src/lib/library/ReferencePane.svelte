@@ -221,8 +221,20 @@
   /** Files of the library are being chosen for this reference (`FileChooser.svelte`). */
   let addingFiles = $state(false);
 
+  /**
+   * Takes up what was changed of a reference, where the pane shows it still:
+   * a large file is copied while the writer goes on to another reference.
+   */
+  function takeUp(changed: Reference) {
+    library.put(changed);
+    if (reference?.id === changed.id) reference = changed;
+  }
+
   async function attach(paths?: string[]) {
     if (!reference) return;
+    // It is attached to the reference that it was asked for at.
+    const { id: to } = reference;
+    const title = named;
     let chosen = paths;
     if (!chosen) {
       const picked = await open({ title: t('library-pane-attach-title'), multiple: true });
@@ -233,15 +245,14 @@
     // files that are each another work are gone through among the files.
     if (chosen.length > 1) {
       const ok = await confirm({
-        title: t('library-pane-attach-many-title', { count: chosen.length, title: named }),
+        title: t('library-pane-attach-many-title', { count: chosen.length, title }),
         message: t('library-pane-attach-many-message'),
         confirm: t('library-pane-attach-many', { count: chosen.length }),
       });
-      if (!ok || !reference) return;
+      if (!ok) return;
     }
     try {
-      reference = await attachmentAdd(reference.id, chosen);
-      library.put(reference);
+      takeUp(await attachmentAdd(to, chosen));
       if (filesState.loaded) void filesState.reload();
     } catch (e) {
       notifyError(t('library-pane-attach-failed'), e);
@@ -260,6 +271,7 @@
   /** Every file taken from this reference at once; they stay among the files of the library. */
   async function detachAll() {
     if (!reference) return;
+    const { id: from } = reference;
     const count = reference.files.length;
     const ok = await confirm({
       title: t('library-pane-unassign-all-title', { count, title: named }),
@@ -267,10 +279,9 @@
       confirm: t('library-pane-unassign-all-confirm', { count }),
       danger: true,
     });
-    if (!ok || !reference) return;
+    if (!ok) return;
     try {
-      reference = await attachmentRemoveAll(reference.id);
-      library.put(reference);
+      takeUp(await attachmentRemoveAll(from));
       if (filesState.loaded) void filesState.reload();
     } catch (e) {
       notifyError(t('library-pane-detach-failed'), e);
@@ -279,6 +290,7 @@
 
   async function detach(file: StoredFile) {
     if (!reference) return;
+    const { id: from } = reference;
     // The file stays among the files of the library: it is only taken from this reference.
     const ok = await confirm({
       title: t('library-pane-unassign-title', { name: file.name }),
@@ -287,8 +299,7 @@
     });
     if (!ok) return;
     try {
-      reference = await attachmentRemove(reference.id, file.path);
-      library.put(reference);
+      takeUp(await attachmentRemove(from, file.path));
       if (filesState.loaded) void filesState.reload();
     } catch (e) {
       notifyError(t('library-pane-detach-failed'), e);
@@ -304,10 +315,12 @@
 
   async function leaveCollection(collectionId: string) {
     if (!reference) return;
+    const { id: from } = reference;
     try {
-      await collectionRemove(collectionId, [reference.id]);
+      await collectionRemove(collectionId, [from]);
       library.setCollections(await collectionList());
-      reference.collections = reference.collections.filter((c) => c !== collectionId);
+      if (reference?.id === from)
+        reference.collections = reference.collections.filter((c) => c !== collectionId);
     } catch (e) {
       notifyError(t('library-not-done'), e);
     }
