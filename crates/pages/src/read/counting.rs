@@ -295,6 +295,14 @@ mod tests {
         }
     }
 
+    /// The window writes them by the same (`src/lib/util/number-forms.ts`), as those of the notes that stand apart.
+    #[test]
+    fn a_number_is_written_in_its_form_as_the_window_writes_it() {
+        let said = include_str!("../../../../tests/number-forms.json");
+        let said: Vec<(String, u32, String)> = serde_json::from_str(said).unwrap();
+        said.iter().for_each(|(form, n, comes_to)| assert_eq!(&written(form, &[*n]), comes_to));
+    }
+
     #[test]
     fn of_several_numbers_the_nearest_are_taken() {
         assert_eq!(written("1.1", &[4, 2, 3]), "2.3");

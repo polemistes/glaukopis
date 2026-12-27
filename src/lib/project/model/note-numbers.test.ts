@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { blocksHtml } from '$lib/figures/html';
 import { paragraph } from './text';
 import type { Inline } from '$lib/api/text';
-import { letters, NO_NOTES_BEFORE, numberNotes } from './note-numbers';
+import { NO_NOTES_BEFORE, numberNotes } from './note-numbers';
 
 const t = (text: string, marks: Record<string, Record<string, unknown>> = {}): Inline => ({
   kind: 'text',
@@ -47,7 +47,7 @@ describe('the notes of a text, where it is shown', () => {
         ],
         { notes: 4, placed: 26 },
       ).map(([n]) => n),
-    ).toEqual(['5', 'aa', '6', 'ab']);
+    ).toEqual(['5', 'aa', '6', 'bb']);
   });
 
   it('are drawn as one, empty or not', () => {
@@ -76,9 +76,5 @@ describe('the notes of a text, where it is shown', () => {
     // One that has become a draft note has lost its number.
     root.querySelector<HTMLElement>('p')!.dataset.kind = 'draft';
     expect(numbers()).toEqual([none, none, none, ['1', '1'], none, ['a', 'a']]);
-  });
-
-  it('are lettered a to z, then aa', () => {
-    expect([1, 2, 26, 27, 52, 53].map(letters)).toEqual(['a', 'b', 'z', 'aa', 'az', 'ba']);
   });
 });

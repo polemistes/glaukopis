@@ -9,6 +9,7 @@
  * nowhere, and has no number.
  */
 
+import { numberIn } from '$lib/util/number-forms';
 import { isDraft, type BasedKind } from './families';
 
 /** The notes that stand before an element in its document, each kind counted by itself. */
@@ -19,20 +20,9 @@ export interface NotesBefore {
 
 export const NO_NOTES_BEFORE: NotesBefore = { notes: 0, placed: 0 };
 
-/** a, b, … z, aa, ab, … */
-export function letters(n: number): string {
-  let out = '';
-  while (n > 0) {
-    const r = (n - 1) % 26;
-    out = String.fromCharCode(97 + r) + out;
-    n = (n - 1 - r) / 26;
-  }
-  return out;
-}
-
 /** The number of a note as it is shown: lettered, where it has a place of its own. */
 export function noteLabel(n: number, placed: boolean): string {
-  return placed ? letters(n) : String(n);
+  return numberIn(placed ? 'a' : '1', n);
 }
 
 /**
