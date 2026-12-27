@@ -100,6 +100,7 @@ pub fn run() {
             commands::system::reveal_path,
             commands::system::file_write,
             commands::system::file_read,
+            commands::system::file_text,
             commands::system::zip_read,
             commands::system::zip_write,
             commands::system::log_page,

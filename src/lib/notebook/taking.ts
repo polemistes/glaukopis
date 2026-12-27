@@ -10,7 +10,7 @@
 
 import { filePath, type FileView } from '$lib/api/files';
 import { notebookTakeFiles, notebookTakeImage, type NotebookFile } from '$lib/api/notebook';
-import { fileRead } from '$lib/api/system';
+import { fileText } from '$lib/api/system';
 import type { FigureOf } from '$lib/project/model/picture-width';
 import { t } from '$lib/i18n';
 import { nowIso } from '$lib/project/model/origins';
@@ -107,11 +107,10 @@ export function isTextFile(name: string): boolean {
   return TEXT_ENDINGS.has(fileEnding(name));
 }
 
-/** The words of a text file the store keeps, as UTF-8; none where it cannot be read. */
+/** The words of a text file the store keeps, in whatever encoding it is; none where it cannot be read. */
 async function wordsOfFile(hash: string): Promise<string | null> {
   try {
-    const bytes = await fileRead(await filePath(hash));
-    return new TextDecoder('utf-8').decode(bytes).replace(/^\uFEFF/, '');
+    return await fileText(await filePath(hash));
   } catch (error) {
     console.warn('the words of a text file taken in could not be read', error);
     return null;

@@ -7,6 +7,7 @@ use tauri::{AppHandle, Emitter, Manager, State, WebviewWindow};
 use tauri_plugin_opener::OpenerExt;
 
 use glaukopis_core::error::{Error, IoContext};
+use glaukopis_core::import::decoding::decode_text;
 use glaukopis_core::{i18n, paths, tr};
 
 use super::viewer::blocking;
@@ -179,6 +180,16 @@ pub fn file_read(path: String) -> CommandResult<Response> {
     let path = Path::new(&path);
     let file = std::fs::File::open(path).context(|| tr!("io-opening", path = path))?;
     Ok(Response::new(read_bounded(file, MOST_READ, path)?))
+}
+
+/// Reads a file of text as the core reads every file of text that is
+/// brought in, whatever encoding it is in (`import::decoding`). No more than
+/// 50 MB of it.
+#[tauri::command(async)]
+pub fn file_text(path: String) -> CommandResult<String> {
+    let path = Path::new(&path);
+    let file = std::fs::File::open(path).context(|| tr!("io-opening", path = path))?;
+    Ok(decode_text(&read_bounded(file, MOST_READ, path)?).text)
 }
 
 /// A text kept in a zip archive, by its name there.
@@ -374,4 +385,21 @@ pub async fn window_new(
             .map_err(|error| Error::invalid(error.to_string()).into())
     })
     .await
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn a_text_is_read_in_the_encoding_it_is_in() {
+        let tmp = tempfile::tempdir().unwrap();
+        let read = |bytes: &[u8]| {
+            let path = tmp.path().join("notes.txt");
+            std::fs::write(&path, bytes).unwrap();
+            super::file_text(path.display().to_string()).unwrap()
+        };
+        assert_eq!(read("blåbær".as_bytes()), "blåbær");
+        assert_eq!(read(b"bl\xe5b\xe6r"), "blåbær", "Windows-1252");
+        let utf16: Vec<u8> = "\u{feff}blåbær".encode_utf16().flat_map(u16::to_le_bytes).collect();
+        assert_eq!(read(&utf16), "blåbær");
+    }
 }

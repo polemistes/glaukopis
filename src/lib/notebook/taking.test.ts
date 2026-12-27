@@ -22,7 +22,7 @@ const files = vi.hoisted(() => ({
   filesFolderCreate: vi.fn(),
   filesMove: vi.fn(),
 }));
-const system = vi.hoisted(() => ({ fileRead: vi.fn() }));
+const system = vi.hoisted(() => ({ fileText: vi.fn() }));
 vi.mock('$lib/api/notebook', () => api);
 vi.mock('$lib/api/files', () => files);
 vi.mock('$lib/api/system', async (original) => ({
@@ -111,7 +111,7 @@ describe('files taken in as snippets', () => {
     });
     api.notebookToLibrary.mockResolvedValue({ ...letter.file, origin: 'letter.pdf' });
     files.filePath.mockResolvedValue('/store/notes');
-    system.fileRead.mockResolvedValue(new TextEncoder().encode('﻿First line\n\n Second \n'));
+    system.fileText.mockResolvedValue('First line\n\n Second \n');
     const ids = await takeFiles(nb, ['/p/photo.jpg', '/p/letter.pdf', '/p/notes.txt', '/p/x.bin']);
     expect(ids.length).toBe(2);
     expect(api.notebookTakeFiles).toHaveBeenCalledWith([
@@ -191,10 +191,10 @@ describe('files taken in as snippets', () => {
     api.notebookTakeFiles.mockResolvedValue({ files: [notes], problems: [] });
     api.notebookToLibrary.mockResolvedValue(notes.file);
     files.filePath.mockResolvedValue('/store/notes');
-    system.fileRead.mockResolvedValue(new TextEncoder().encode('  \n '));
+    system.fileText.mockResolvedValue('  \n ');
     expect(await takeFiles(nb, ['/p/notes.txt'])).toEqual([]);
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    system.fileRead.mockRejectedValue(new Error('gone'));
+    system.fileText.mockRejectedValue(new Error('gone'));
     expect(await takeFiles(nb, ['/p/notes.txt'])).toEqual([]);
     warn.mockRestore();
     await vi.waitFor(() => expect(api.notebookToLibrary).toHaveBeenCalledTimes(2));
@@ -304,7 +304,7 @@ describe('a paste outside any text', () => {
     const nb = treeKeptNowhere();
     api.notebookTakeFiles.mockResolvedValue({ files: [notes, letter], problems: [] });
     files.filePath.mockResolvedValue('/store/notes.txt');
-    system.fileRead.mockResolvedValue(new TextEncoder().encode('Grey-eyed\nAthena'));
+    system.fileText.mockResolvedValue('Grey-eyed\nAthena');
     api.notebookToLibrary.mockResolvedValue(letter.file);
     const id = await takePasted(
       nb,

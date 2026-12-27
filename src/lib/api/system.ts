@@ -56,6 +56,9 @@ export const fileWrite = (path: string, bytes: Uint8Array) =>
 export const fileRead = async (path: string) =>
   new Uint8Array(await call<ArrayBuffer>('file_read', { path }));
 
+/** Reads a file of text, whatever encoding it is in, as the core reads every file of text: no more than 50 MB of it. */
+export const fileText = (path: string) => call<string>('file_text', { path });
+
 /** A text kept in a zip archive, by its name there. */
 export interface ZipEntry {
   name: string;
