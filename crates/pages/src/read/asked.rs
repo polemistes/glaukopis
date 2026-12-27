@@ -20,12 +20,12 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use super::design::Design;
+use super::fields::walk_printed;
 use super::made::Details;
 use super::order::{Stretch, in_order};
 use glaukopis_document::breaks;
-use glaukopis_document::kinds;
 use glaukopis_document::parts::GeneratedPart;
-use glaukopis_document::{Block, Document, Inline, walk};
+use glaukopis_document::{Block, Document, Inline};
 
 /// What must be asked before a document is read.
 #[derive(Debug, Default)]
@@ -149,22 +149,12 @@ fn through<'a>(s: &Stretch<'a>, doc: &Document, line: &mut dyn FnMut(&'a [Inline
     if let Some(heading) = s.heading {
         line(heading);
     }
-    // A note to oneself is in no document.
-    let draft = std::cell::Cell::new(false);
-    walk(
-        s.blocks,
-        &mut |block| {
-            draft.set(matches!(block, Block::Paragraph { name, .. } if kinds::facts(name, &doc.kinds).base == "draft"));
-            if let Block::Equation { tex: written, .. } = block {
-                tex(written);
-            }
-        },
-        &mut |content| {
-            if !draft.get() {
-                line(content);
-            }
-        },
-    );
+    let mut display = |block: &Block| {
+        if let Block::Equation { tex: written, .. } = block {
+            tex(written);
+        }
+    };
+    walk_printed(s.blocks, &doc.kinds, &mut display, line);
 }
 
 /// All that must be asked of a document before it is read.

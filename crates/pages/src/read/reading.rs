@@ -29,7 +29,7 @@ use super::cleared::Cleared;
 use super::counting::{Counted, Sign, Written};
 use super::design::{After, AuthorsAt, Design, DownTo, Shown as NumberShown, Together};
 use super::ends::{End, Ending};
-use super::fields::{Count, Counts, Late};
+use super::fields::{Count, Counts, Late, walk_printed};
 use super::formula;
 use super::kept::id_of;
 use super::letters::Shaped;
@@ -596,7 +596,7 @@ pub(crate) fn read_counted(
         targets: HashMap::new(),
         counts: Counts::default(),
         astray: 0,
-        noughts: noughts(row, design),
+        noughts: noughts(row, &doc.kinds, design),
         listed: None,
         element: 0,
         text: super::design::TEXT.into(),
@@ -3000,10 +3000,10 @@ const ON_A_PAGE: usize = 1_500;
 /// As many noughts as the number of a page of a document is likely to have
 /// figures: told by how long it is and where its numbers begin, and not by its
 /// pages, of which nothing is known yet.
-fn noughts(row: &[Stretch], design: &Design) -> &'static str {
+fn noughts(row: &[Stretch], own: &[OwnKind], design: &Design) -> &'static str {
     let mut letters = 0;
     for stretch in row {
-        walk(stretch.blocks, &mut |_| {}, &mut |line| {
+        walk_printed(stretch.blocks, own, &mut |_| {}, &mut |line| {
             let of = |i: &Inline| if let Inline::Text { text, .. } = i { text.len() } else { 0 };
             letters += line.iter().map(of).sum::<usize>();
         });

@@ -20,6 +20,7 @@ use std::sync::Arc;
 use super::carried::{AsDeep, Pages, Settled};
 use super::counting::{Sign, Written};
 use super::design::Design;
+use super::fields::walk_printed;
 use super::made::text_of;
 use super::order::Stretch;
 use super::own;
@@ -27,7 +28,7 @@ use super::reading::{Element, Here, Item, Place, Reader, Stands, Step, Text, Wha
 use super::ready::Ready;
 use super::settings::Begins;
 use glaukopis_document::parts::{Place as Where, place_of};
-use glaukopis_document::{Inline, NotePlace, walk};
+use glaukopis_document::{Inline, NotePlace};
 
 /// The style of the words over them, and of the names within them.
 const TITLE: &str = "notes-title";
@@ -95,7 +96,7 @@ impl Reader<'_> {
             let mut found = false;
             let mut look = |line: &[Inline]| found |= line.iter().any(|inline| self.calls_at_end(inline, usual));
             stretch.heading.into_iter().for_each(&mut look);
-            walk(stretch.blocks, &mut |_| {}, &mut look);
+            walk_printed(stretch.blocks, self.own, &mut |_| {}, &mut look);
             found
         };
         let calls = |stretch: &Stretch| calls_with(stretch, self.whole.notes.at);

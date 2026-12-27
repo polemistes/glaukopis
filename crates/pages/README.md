@@ -310,6 +310,10 @@ clicked. *Else* the click falls beside what is seen.
 `corner`, `foot`), and whether it is turned of `Filled::is_turned`. *Else* it is
 wrong in a box whose text is made smaller, and on a page that stands sideways.
 
+**A note to oneself is in nothing** that is printed, counted or asked for. What goes through the blocks of an element does
+it with `walk_printed` (`fields.rs`), which passes by them, or asks `is_draft`. *Else* a contents prints words of one, or
+says that there are notes where none stand.
+
 **What a box names is counted before anything is read** (`settle` in `carried.rs`,
 and `Adjusted::names` for a box drawn on one page), and gets its stops in
 `rows.rs`. Whoever lets something new name an element sees to both. *Else* the

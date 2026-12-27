@@ -33,7 +33,7 @@ use super::reading::{About, Here, Place, Reader, Step, Target, Under, stands_at}
 use super::ready::{Came, Ready, To};
 use super::settings::Look;
 use glaukopis_document::kinds::{self, OwnKind};
-use glaukopis_document::{Block, Inline, Says, plain};
+use glaukopis_document::{Block, Inline, Says, plain, walk};
 
 /// So deep names are known.
 pub(crate) const DEEP: usize = 6;
@@ -544,6 +544,28 @@ impl<'a> Reader<'a> {
 /// A paragraph of a kind is a note to oneself, which is on no page.
 pub(super) fn is_draft(kind: &str, own: &[OwnKind]) -> bool {
     kinds::facts(kind, own).base == "draft"
+}
+
+/// Goes through some blocks as [`walk`] does, but for the notes to oneself, which are in no document.
+pub(super) fn walk_printed<'a>(
+    list: &'a [Block],
+    own: &[OwnKind],
+    block: &mut dyn FnMut(&'a Block),
+    line: &mut dyn FnMut(&'a [Inline]),
+) {
+    let draft = std::cell::Cell::new(false);
+    walk(
+        list,
+        &mut |of| {
+            draft.set(matches!(of, Block::Paragraph { name, .. } if is_draft(name, own)));
+            block(of);
+        },
+        &mut |content| {
+            if !draft.get() {
+                line(content);
+            }
+        },
+    );
 }
 
 /// Words with one space wherever some were written, whichever they are, and none before them.

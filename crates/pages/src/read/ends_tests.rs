@@ -6,6 +6,7 @@ use super::ends::{End, ends};
 use super::order::in_order;
 use super::reading::{Place, Read, Step, What};
 use super::reading_tests::{IN_PARTS, read_in, read_whole, section, shows, tree, with_number};
+use super::ready::To;
 use crate::set::book::Book;
 use crate::set::flow::{Of, Stands};
 use crate::set::flow_tests::{look_at, prose, say, small, with};
@@ -14,7 +15,7 @@ use crate::set::source::{self, Kind, Spot};
 use crate::tell::drawing::pressed;
 use crate::tell::map::{self, Asked, Leads};
 use crate::tell::map_tests::{looks_are_told, maps_are_right};
-use glaukopis_document::fixtures::{cite, para, reference, text};
+use glaukopis_document::fixtures::{cite, kind, para, reference, text};
 use glaukopis_document::{Block, Document, Inline, NotePlace};
 
 const STYLE: &str = "chicago-author-date";
@@ -388,4 +389,33 @@ fn the_title_over_the_notes_is_as_large_as_the_name_it_is_like() {
     // As a heading as deep as it stands, and as the name of the first level where it is said to be as that.
     let first = json!({"notes-title": {"based": "heading-1", "numbered": false}});
     assert_eq!(size(first), size(json!({})));
+}
+
+/// A note that is called in a note to oneself is printed nowhere, and has no notes stand at the end: none are listed.
+#[test]
+fn a_note_in_a_note_to_oneself_has_no_notes_at_the_end() {
+    let draft = |words: &str| {
+        let Block::Paragraph { content, .. } = calls(words, None) else { panic!() };
+        kind("draft", content)
+    };
+    let doc = tree("Contents : contents\nOne\nTwo", |n| match n {
+        1 => vec![draft("Not this."), para(vec![text("The owl")])],
+        2 => vec![calls("This.", None)],
+        _ => vec![],
+    });
+    let listed = |doc: &Document| {
+        let read = read_in(doc, &at_end(json!({})), STYLE);
+        let of = read.items.iter().filter(|item| item.kind == "contents");
+        let to = |item: &super::reading::Item| {
+            let What::Text(text) = &item.what else { panic!() };
+            let To::Element(to) = text.ready.links[0].1 else { panic!() };
+            read.elements.get(to).map(|element| element.name.clone())
+        };
+        of.map(to).collect::<Vec<_>>()
+    };
+    let names = |of: &[&str]| of.iter().map(|name| Some((*name).to_owned())).collect::<Vec<_>>();
+    assert_eq!(listed(&doc), names(&["One", "Two", "Notes"]));
+    let mut none = doc.clone();
+    none.sections[1].blocks.clear();
+    assert_eq!(listed(&none), names(&["One", "Two"]));
 }
