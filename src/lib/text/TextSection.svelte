@@ -912,7 +912,7 @@
   .excluded > .content::before {
     content: '';
     position: absolute;
-    left: 38px;
+    left: -6px;
     top: 0;
     bottom: 0;
     width: 2px;
