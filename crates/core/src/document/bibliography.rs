@@ -115,8 +115,7 @@ fn gathered(document: &Document, library: Option<&Library>) -> Gathered {
             continue;
         }
         let wanted = sanitise_key(&entry.key).unwrap_or_else(|| "reference".into());
-        let key = unique_key(&wanted, &taken);
-        taken.insert(key.clone());
+        let key = unique_key(&wanted, &mut taken);
         by_entry.insert(entry.id.clone(), key.clone());
         cited.push((cited_as, key.clone()));
         let mut e = entry;
@@ -139,8 +138,7 @@ fn gathered(document: &Document, library: Option<&Library>) -> Gathered {
                 renamed.insert(named, key.clone());
                 continue;
             }
-            let key = unique_key(&sanitise_key(&parent.key).unwrap_or_else(|| "reference".into()), &taken);
-            taken.insert(key.clone());
+            let key = unique_key(&sanitise_key(&parent.key).unwrap_or_else(|| "reference".into()), &mut taken);
             by_entry.insert(parent.id.clone(), key.clone());
             renamed.insert(named, key.clone());
             let mut p = parent;

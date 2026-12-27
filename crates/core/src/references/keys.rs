@@ -98,9 +98,11 @@ pub fn base_key(entry: &Entry) -> String {
 }
 
 /// A key not yet in use: the base, or the base with `a`, `b`, … `z`, `aa`, …
-pub fn unique_key(base: &str, taken: &HashSet<String>) -> String {
-    let lower: HashSet<String> = taken.iter().map(|k| k.to_lowercase()).collect();
-    unique_key_where(base, |candidate| lower.contains(&candidate.to_lowercase()))
+/// It is in use from then on: `taken` has them in small letters.
+pub fn unique_key(base: &str, taken: &mut HashSet<String>) -> String {
+    let key = unique_key_where(base, |candidate| taken.contains(&candidate.to_lowercase()));
+    taken.insert(key.to_lowercase());
+    key
 }
 
 /// As [`unique_key`], asking `is_taken` of each key it tries: for a library
@@ -174,12 +176,11 @@ mod tests {
     #[test]
     fn uniqueness() {
         let mut taken: HashSet<String> = ["nagy1979".to_owned()].into();
-        assert_eq!(unique_key("nagy1979", &taken), "nagy1979a");
-        taken.insert("Nagy1979a".into());
-        assert_eq!(unique_key("nagy1979", &taken), "nagy1979b");
-        assert_eq!(unique_key("lord1960", &taken), "lord1960");
-        taken.insert("nagy_hero".into());
-        assert_eq!(unique_key("nagy_hero", &taken), "nagy_hero2");
+        assert_eq!(unique_key("Nagy1979", &mut taken), "Nagy1979a");
+        assert_eq!(unique_key("nagy1979", &mut taken), "nagy1979b");
+        assert_eq!(unique_key("lord1960", &mut taken), "lord1960");
+        assert_eq!(unique_key("nagy_hero", &mut taken), "nagy_hero");
+        assert_eq!(unique_key("nagy_hero", &mut taken), "nagy_hero2");
         assert_eq!(letters(25), "z");
         assert_eq!(letters(26), "aa");
     }

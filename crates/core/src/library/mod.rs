@@ -209,13 +209,12 @@ impl Library {
                 entry.modified = entry.added.clone();
             }
             let wanted = keys::sanitise_key(&entry.key).unwrap_or_else(|| keys::base_key(&entry));
-            let key = keys::unique_key(&wanted, &keys);
+            let key = keys::unique_key(&wanted, &mut keys);
             if key != entry.key {
                 self.warnings.push(tr!("core-library-key-changed", from = &entry.key, to = &key));
                 entry.key = key;
                 needs_saving = true;
             }
-            keys.insert(entry.key.clone());
             self.entries.push(entry);
         }
         self.reindex();
