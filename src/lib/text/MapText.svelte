@@ -1076,7 +1076,7 @@
    */
   async function toUndone({ elements: [element], text, spot }: Undone) {
     if (!project.tree(at).depth.has(element)) {
-      if (spot) wantInText(project, spot, spot.to);
+      if (text && spot) wantInText(project, spot, spot.to);
       return onelsewhere?.(element);
     }
     // The name of the element in view is in the path over the side.

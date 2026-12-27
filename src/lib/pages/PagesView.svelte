@@ -1093,8 +1093,18 @@
   }
 
   /** An undo or a redo goes to where something was undone in the text: with the cursor, where one writes. */
-  async function toUndone({ spot }: Undone) {
+  async function toUndone({ spot, text }: Undone) {
     if (!spot?.element || !project.tree(at).depth.has(spot.element)) return;
+    // A box or a page: the cursor stays, and the page is gone to where nothing of it is seen.
+    if (!text) {
+      if (document.activeElement?.closest('[data-pen]')) return;
+      const mine = ++asking;
+      const found = await pages.find(spot, page);
+      const whole = found && pages.pages[found.page - 1];
+      if (whole && !inView(found.page, { y: 0, height: whole.height }))
+        await showAt(found, mine, false);
+      return;
+    }
     // A box in which the first letter is waited for keeps the cursor.
     if (writing.empty || !document.activeElement?.closest('[data-pen]')) return show(spot, false);
     // In the text that is written in the editor has put the cursor there.
@@ -1112,7 +1122,7 @@
     if (!standing) await new Promise<void>((told) => waiting.push(told));
     if (gone || mine !== asking || !scroller) return;
     flushSync();
-    bringIntoView(found.page, found);
+    bringIntoView(found.page, found, lights);
     if (!lights) return;
     clearTimeout(lighting);
     lit = null;
@@ -1121,8 +1131,12 @@
     lighting = setTimeout(() => (lit = null), LIT);
   }
 
-  /** Scrolls so that a part of a page is seen; what is seen already stays where it is. */
-  function bringIntoView(page: number, area: Pick<Found, 'x' | 'y' | 'width' | 'height'>) {
+  /** Scrolls so that a part of a page is seen; what is seen already stays where it is. `asks` where one has asked for that page, which is then the one in view for as long as any of it is seen. */
+  function bringIntoView(
+    page: number,
+    area: Pick<Found, 'x' | 'y' | 'width' | 'height'>,
+    asks = true,
+  ) {
     if (!scroller || !standing) return;
     const i = Math.min(count, Math.max(1, page)) - 1;
     const top = laid.tops[i] + area.y * scale;
@@ -1137,7 +1151,7 @@
     )
       scroller.scrollLeft = start - Math.max(0, (room.width - wide) / 2);
     scrolled = scroller.scrollTop;
-    asked = i + 1;
+    asked = asks ? i + 1 : 0;
     put = { x: -1, y: -1 };
     place = middle();
     toKeep();

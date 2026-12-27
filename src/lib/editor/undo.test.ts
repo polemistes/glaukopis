@@ -204,4 +204,19 @@ describe('where an undo and a redo go', () => {
     p.checkpoint();
     expect(await told(p, () => p.undo())).toBeNull();
   });
+
+  it('is in the text for what was adjusted there, and only on a page for a box', async () => {
+    const p = project('One', 'Two');
+    const from = { steps: [{ block: 1 }], at: 0 };
+    const undoneOf = async (on: 'box' | 'line') => {
+      const id = p.adjust(PROJECT, { on, from, said: { x: 1 } })!;
+      p.checkpoint();
+      p.adjust(PROJECT, { on, from, said: { x: 2 } }, id);
+      p.checkpoint();
+      return told(p, () => p.undo());
+    };
+    const spot = { element: PROJECT, ...from };
+    expect(await undoneOf('box')).toMatchObject({ elements: [PROJECT], text: null, spot });
+    expect(await undoneOf('line')).toMatchObject({ text: { part: 'body' }, spot });
+  });
 });

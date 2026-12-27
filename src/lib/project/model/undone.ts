@@ -6,12 +6,13 @@
  * Of any other step the place is read out of what was changed as it was
  * undone: the first element in the order of the tree, and in its text the
  * first place there. What is said of the pages alone is at no place, but for
- * what was adjusted at one in the text.
+ * what was adjusted at one in the text. A box or a page that was adjusted has
+ * a letter too, by which its page is found, and is not in the text.
  */
 
 import * as Y from 'yjs';
 import type { Spot } from '$lib/api/pages';
-import { ADJUSTED, isOfPages } from './changing/designs';
+import { ADJUSTED, isOfPages, type Adjustable } from './changing/designs';
 import type { Project } from './project.svelte';
 import { shared, spotOf, standingsOf, type Parts } from './spots';
 
@@ -57,7 +58,7 @@ export function stoodAt(undoManager: Y.UndoManager, { stackItem, type }: Popped)
 export interface Undone {
   /** The elements that were changed and are there, the first of the tree first. */
   elements: string[];
-  /** The text or the name of the first of them, where the change was there, and what to select in it. */
+  /** The text or the name of the first of them, where the change was there, and what to select in it; null where it was at a box or a page, whose page `spot` is on. */
   text: { part: 'title' | 'body'; selected: Selected } | null;
   /** The same as the pages know it: from a letter to another in one text. */
   spot: (Spot & { to: number }) | null;
@@ -68,7 +69,12 @@ export interface Changed {
   elements: string[];
   /** The place in the text of each. */
   places: Map<string, Y.RelativePosition>;
+  /** Those of which the place is only that by which a box or a page is found. */
+  onPages: Set<string>;
 }
+
+/** What is adjusted on a page, and not in the text there. */
+const ON_PAGES: readonly Adjustable[] = ['box', 'page', 'after', 'kept', 'numbers'];
 
 type Text = Y.XmlFragment | Y.XmlElement | Y.XmlText;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -112,7 +118,7 @@ function changedAt(event: Y.YEvent<Text>, after: boolean): number | null {
 /** What a change did, asked for while it is told of: what was put in and taken out is not known afterwards. */
 export function changedBy(p: Project, change: Y.Transaction): Changed {
   const elements = new Set<string>();
-  const found = new Map<string, { way: number[]; at: Y.RelativePosition }>();
+  const found = new Map<string, { way: number[]; at: Y.RelativePosition; onPage?: boolean }>();
   const events = [...(change.changedParentTypes.get(p.yNodes as never) ?? [])];
   // Where paragraphs were put in or taken out too, a text is read from where it was changed on.
   const structure = events.some(
@@ -132,12 +138,15 @@ export function changedBy(p: Project, change: Y.Transaction): Changed {
       if (id && [...event.changes.keys.keys()].some((key) => !isOfPages(key))) elements.add(id);
       const node = target as unknown as Y.Map<unknown>;
       for (const key of of === target ? event.changes.keys.keys() : []) {
-        const from = key.startsWith(ADJUSTED)
-          ? (node.get(key) as { from?: unknown } | undefined)?.from
+        const held = key.startsWith(ADJUSTED)
+          ? (node.get(key) as { on?: Adjustable; from?: unknown } | undefined)
           : null;
-        if (id && from instanceof Uint8Array && !found.has(id)) {
+        const from = held?.from;
+        const onPage = !!held?.on && ON_PAGES.includes(held.on);
+        const before = id && found.get(id);
+        if (id && from instanceof Uint8Array && (!before || (before.onPage && !onPage))) {
           elements.add(id);
-          found.set(id, { way: [Infinity], at: Y.decodeRelativePosition(from) });
+          found.set(id, { way: [Infinity], at: Y.decodeRelativePosition(from), onPage });
         }
       }
       continue;
@@ -158,6 +167,7 @@ export function changedBy(p: Project, change: Y.Transaction): Changed {
   return {
     elements: [...elements],
     places: new Map([...found].map(([id, { at }]) => [id, at])),
+    onPages: new Set([...found].filter(([, { onPage }]) => onPage).map(([id]) => id)),
   };
 }
 
@@ -202,7 +212,8 @@ export function undoneAt(p: Project, stood: Selected | null, changed: Changed): 
   const place = changed.places.get(element);
   const selected: Selected | null =
     of && stood ? stood : place ? { type: 'node', anchor: place, head: place } : null;
-  const part = of?.part ?? (place && partOf(p, place)?.part);
+  const inText = !!of || !changed.onPages.has(element);
+  const part = inText ? (of?.part ?? (place && partOf(p, place)?.part)) : null;
   const from = selected && spotAt(p, element, selected.anchor);
   const head = selected && spotAt(p, element, selected.head);
   const oneText = from && head && JSON.stringify(from.steps) === JSON.stringify(head.steps);
