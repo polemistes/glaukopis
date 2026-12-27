@@ -21,7 +21,7 @@
 //! [`Running::says`]: super::running::Running::says
 
 use std::cell::OnceCell;
-use std::collections::{BTreeMap, HashMap, VecDeque};
+use std::collections::{BTreeMap, HashMap, HashSet, VecDeque};
 use std::ops::Range;
 
 use super::blocks::is_hung;
@@ -66,6 +66,8 @@ struct Within<'a> {
     of: Of,
     letter: usize,
     line: Option<At<'a>>,
+    /// The pages after that of the line on which it is printed again, as what is in the head of a table.
+    again: Vec<usize>,
 }
 
 impl<'a> Where<'a> {
@@ -267,7 +269,7 @@ impl<'a> Where<'a> {
                     if out.contains_key(&to) {
                         continue;
                     }
-                    out.insert(to.clone(), Within { of, letter, line: None });
+                    out.insert(to.clone(), Within { of, letter, line: None, again: Vec::new() });
                     held.entry(of).or_default().push((to, letter));
                 }
             }
@@ -275,12 +277,20 @@ impl<'a> Where<'a> {
                 let Stands::Line(line) = &at.put.what else { continue };
                 for (to, letter) in held.get(&at.put.of).into_iter().flatten() {
                     let Some(within) = out.get_mut(to) else { continue };
+                    if *letter >= line.next {
+                        continue;
+                    }
                     // The first of its lines that does not end before it, which need not come first of them: the text may go
                     // from a box to one that is drawn before it. What stands in the large letters that a paragraph begins
                     // with is in none.
                     let is_later = |of: &At| matches!(&of.put.what, Stands::Line(of) if of.next > line.next);
-                    if *letter < line.next && within.line.as_ref().is_none_or(is_later) {
-                        within.line = Some(at);
+                    match &within.line {
+                        Some(of) if !is_later(of) => {
+                            if at.page > of.page && line.start <= *letter {
+                                within.again.push(at.page);
+                            }
+                        }
+                        _ => within.line = Some(at),
                     }
                 }
             }
@@ -388,16 +398,26 @@ impl Numbers {
 
 /// The numbers of the notes that are counted from 1 on every page: each on the page where it is called, those of a page in
 /// the order that they are read in, which is that in which they stand there. What is in none of the lines of the pages is
-/// in a text that is the same on every page, which has the same notes on each.
+/// in a text that is the same on every page, which has the same notes on each. One that is called in the head of a table
+/// is printed with its number on every page that the table goes on to: none that is called there has that number too.
 fn by_page(notes: &[Note], stands: &Where) -> HashMap<usize, Written> {
+    let called = |n: usize| stands.find(&To::Call(n)).map(|at| at.page);
+    let of_pages = notes.iter().enumerate().filter_map(|(n, note)| Some((called(n), n, note.by_page.as_ref()?)));
+    // Page after page, so that the numbers of those on the pages before are there.
+    let mut all: Vec<(Option<usize>, usize, &ByPage)> = of_pages.collect();
+    all.sort_by_key(|&(page, n, _)| (page, n));
     let mut counted: HashMap<_, u32> = HashMap::new();
+    let mut again: HashSet<_> = HashSet::new();
     let mut out = HashMap::new();
-    for (n, note) in notes.iter().enumerate() {
-        let Some(ByPage { with, sign }) = &note.by_page else { continue };
-        let page = stands.find(&To::Call(n)).map(|at| at.page);
+    for (page, n, ByPage { with, sign }) in all {
         let number = counted.entry((with, page)).or_default();
         *number += 1;
+        while again.contains(&(with, page, *number)) {
+            *number += 1;
+        }
         out.insert(n, sign.write(&[*number]));
+        let pages = stands.within(&To::Call(n)).into_iter().flat_map(|within| &within.again);
+        again.extend(pages.map(|&page| (with, Some(page), *number)));
     }
     out
 }

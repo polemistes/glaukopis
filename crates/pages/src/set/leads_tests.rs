@@ -737,3 +737,30 @@ fn the_page_of_one_beside_another_is_its_own_where_they_are_set_under_each_other
     assert!(listed("figures").ends_with(&format!("\t{owl}")), "{} {owl}", listed("figures"));
     assert!(listed("tables").ends_with(&format!("\t{table}")), "{} {table}", listed("tables"));
 }
+
+/// The head of a table is printed again on the next page with the number that its note has on the page before: none of
+/// the notes that are called there has that number too.
+#[test]
+fn a_note_in_a_head_that_is_printed_again_has_a_number_of_its_own() {
+    let mut long = table(40, 2, |r, c| vec![text(&format!("Row {r}, column {c}"))]);
+    for (row, cell) in [(0, 0), (0, 1), (30, 0), (32, 1), (34, 0)] {
+        let Block::Paragraph { content, .. } = &mut long.rows[row][cell].content[0] else { panic!() };
+        content.push(note(2, row));
+    }
+    let before = para(vec![text("The owl"), note(2, 9), text(" flies.")]);
+    let doc = of(vec![before, Block::Table(long)]);
+    let mut design = small(260.0, 340.0, json!({}));
+    design.notes.again = serde_json::from_value(json!("page")).unwrap();
+    let book = made(&doc, &design);
+    let said = notes_said(&book);
+    let calls = |page: usize| {
+        let mut calls = said[page].0.clone();
+        calls.sort();
+        calls
+    };
+    let numbers = |all: &[(usize, &str)]| all.iter().map(|(n, said)| (*n, (*said).to_owned())).collect::<Vec<_>>();
+    assert_eq!(calls(0), numbers(&[(0, "1"), (1, "2"), (2, "3")]));
+    // Those of the head stand there again, and those of the page have the numbers that these have not.
+    let on = (1..said.len()).find(|&page| calls(page).len() == 5).unwrap();
+    assert_eq!(calls(on), numbers(&[(1, "2"), (2, "3"), (3, "1"), (4, "4"), (5, "5")]));
+}
