@@ -47,6 +47,9 @@ const { menuState } = await import('$lib/ui/menu.svelte');
 const { toasts } = await import('$lib/ui/toast.svelte');
 const { default: ReferencePane } = await import('./ReferencePane.svelte');
 
+// The browser of the tests lays nothing out, and brings nothing into view.
+Element.prototype.scrollIntoView ??= () => {};
+
 const reference = (id: string, ...files: string[]) =>
   ({
     id,
@@ -274,6 +277,38 @@ describe('the source of a reference', () => {
     flushSync();
     escape();
     expect(source()?.value).toBe('@book{a, title = {Another}}');
+    unmount(pane);
+  });
+});
+
+describe('a reference duplicated', () => {
+  it('leaves the keys that the first had before to the first', async () => {
+    vi.clearAllMocks();
+    document.body.innerHTML = '';
+    const first = reference('a');
+    first.fields.ids = 'nagy79,best';
+    api.libraryGet.mockResolvedValue(first);
+    const onduplicate = vi.fn();
+    const pane = mount(ReferencePane, {
+      target: document.body,
+      props: { id: 'a', ondelete: vi.fn(), onduplicate },
+    });
+    const more = await vi.waitFor(() => {
+      flushSync();
+      const button = document.querySelector<HTMLButtonElement>(
+        `.pane button[aria-label="${t('library-pane-more')}"]`,
+      )!;
+      expect(button.disabled).toBe(false);
+      return button;
+    });
+    more.click();
+    (menuState.current!.items as MenuItem[])
+      .find((item) => 'label' in item && item.label === t('library-pane-duplicate'))!
+      // @ts-expect-error: the item found is one that does something.
+      .action();
+    expect(onduplicate).toHaveBeenCalledWith(
+      expect.objectContaining({ key: '', fields: { title: 'The work a' } }),
+    );
     unmount(pane);
   });
 });

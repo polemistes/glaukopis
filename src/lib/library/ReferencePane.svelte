@@ -418,6 +418,8 @@
           action: () => {
             const copy = draftOf(r);
             copy.key = '';
+            // The keys the first had before stay its own: a work is found by them.
+            delete copy.fields.ids;
             onduplicate?.(copy);
           },
         },
