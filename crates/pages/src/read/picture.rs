@@ -49,8 +49,22 @@ pub struct Shown {
     pub tall: f64,
     /// As it is in its file, without a colour that is seen through, whatever colours it was made: that is what it is
     /// seen to be.
-    own: Image,
-    seen: Arc<OnceLock<Seen>>,
+    own: Arc<Made>,
+    /// What `image` is. As long as this is here it is remembered ([`load`]).
+    _of: Arc<Made>,
+}
+
+/// A picture as it was read, or as it was made of one that was.
+#[derive(Debug)]
+struct Made {
+    image: Image,
+    seen: OnceLock<Seen>,
+}
+
+impl Made {
+    fn seen(&self) -> Option<&Vec<(f64, f64)>> {
+        self.seen.get_or_init(|| seen(self.image.kind())).as_ref()
+    }
 }
 
 /// How a picture stands in its room.
@@ -92,7 +106,8 @@ impl PartialEq for Shown {
 /// Reads a picture from the folder it is kept in, without a colour and made of
 /// others where that is said; nothing where there is no such file, or none that can be
 /// shown. A file is what its name says, and so it is read once, and made of
-/// other colours once for each that it is to have.
+/// other colours once for each that it is to have. Of many, those are let go of that nobody has any more, and never one
+/// that a document shows: it would be read again at every change of that.
 pub fn load(
     folder: &Path,
     (hash, extension): (&str, &str),
@@ -100,39 +115,40 @@ pub fn load(
     (cleared, toned): (Option<Cleared>, Option<Toned>),
 ) -> Option<Shown> {
     type Key = (PathBuf, Option<Cleared>, Option<Toned>);
-    type Known = HashMap<Key, Option<(ImageKind, Arc<OnceLock<Seen>>)>>;
+    type Known = HashMap<Key, Option<Arc<Made>>>;
     static READ: OnceLock<Mutex<Known>> = OnceLock::new();
     let file = glaukopis_base::pictures::file_of(folder, hash)?;
     let known = READ.get_or_init(Default::default);
-    let once = |key: Key, make: &dyn Fn() -> Option<(ImageKind, Arc<OnceLock<Seen>>)>| {
+    let once = |key: Key, make: &dyn Fn() -> Option<ImageKind>| {
         let there = known.lock().unwrap_or_else(|e| e.into_inner()).get(&key).cloned();
         there.unwrap_or_else(|| {
-            let made = make();
+            let made = make().map(|kind| Arc::new(Made { image: Image::plain(kind), seen: OnceLock::new() }));
             let mut known = known.lock().unwrap_or_else(|e| e.into_inner());
             if known.len() >= REMEMBERED {
-                known.clear();
+                known.retain(|_, made| made.as_ref().is_none_or(|made| Arc::strong_count(made) > 1));
             }
             known.insert(key, made.clone());
             made
         })
     };
-    let read = once((file.clone(), None, None), &|| {
-        let read = std::fs::read(&file).map_err(|e| e.to_string()).and_then(|bytes| kind_of(bytes, extension));
-        let kind = read.inspect_err(|e| tracing::warn!("a picture could not be read: {e}")).ok();
-        kind.map(|kind| (kind, Arc::default()))
-    })?;
-    let (own, seen) = match cleared {
-        Some(of) => once((file.clone(), cleared, None), &|| Some((of.made(&read.0), Arc::default())))?,
-        None => read,
+    let read = || {
+        once((file.clone(), None, None), &|| {
+            let read = std::fs::read(&file).map_err(|e| e.to_string()).and_then(|bytes| kind_of(bytes, extension));
+            read.inspect_err(|e| tracing::warn!("a picture could not be read: {e}")).ok()
+        })
     };
-    let kind = match toned {
-        Some(toned) => once((file, cleared, Some(toned)), &|| Some((toned.made(&own), seen.clone())))?.0,
+    let own = match cleared {
+        Some(of) => once((file.clone(), cleared, None), &|| Some(of.made(read()?.image.kind())))?,
+        None => read()?,
+    };
+    let made = match toned {
+        Some(toned) => once((file.clone(), cleared, Some(toned)), &|| Some(toned.made(own.image.kind())))?,
         None => own.clone(),
     };
     let alt = Some(alt.trim()).filter(|a| !a.is_empty()).map(Into::into);
-    let (image, own) = (Image::new(kind, alt, Smart::Auto), Image::plain(own));
+    let image = Image::new(made.image.kind().clone(), alt, Smart::Auto);
     let (width, height) = (image.width(), image.height());
-    (width > 0.0 && height > 0.0).then(|| Shown { image, tall: height / width, own, seen })
+    (width > 0.0 && height > 0.0).then(|| Shown { image, tall: height / width, own, _of: made })
 }
 
 fn kind_of(bytes: Vec<u8>, extension: &str) -> Result<ImageKind, String> {
@@ -248,7 +264,7 @@ impl Framed {
     /// what is seen of it.
     pub fn sides(&self, shown: Option<&Shown>, room: &Rect) -> Vec<Side> {
         let seen = shown.filter(|_| self.shape.is_square()).and_then(|shown| {
-            let seen = shown.seen.get_or_init(|| seen(shown.own.kind())).as_ref()?;
+            let seen = shown.own.seen()?;
             let Rect { x, y, width, height } = self.within(shown.tall, room);
             let at = |(a, b): &(f64, f64)| {
                 let (a, b) = (x + a * width, y + b * height);
@@ -263,7 +279,7 @@ impl Framed {
 
     /// It takes all of its room, and nothing beside it.
     pub fn is_square(&self, shown: Option<&Shown>) -> bool {
-        let seen = || shown.and_then(|shown| shown.seen.get_or_init(|| seen(shown.own.kind())).as_ref());
+        let seen = || shown.and_then(|shown| shown.own.seen());
         self.shape.is_square() && self.turn == 0.0 && seen().is_none()
     }
 }
@@ -295,7 +311,7 @@ impl Shown {
 
     /// How many dots to an inch of the page it has in a room; none of a drawing, which has no dots.
     pub fn dots(&self, room: &Rect, framed: &Framed) -> Option<f64> {
-        let ImageKind::Raster(image) = self.own.kind() else { return None };
+        let ImageKind::Raster(image) = self.own.image.kind() else { return None };
         let wide = framed.within(self.tall, room).width;
         (wide > 0.0).then(|| f64::from(image.width()) * 72.0 / wide)
     }
@@ -391,12 +407,14 @@ pub fn push_turned(frame: &mut Frame, (x, y): (f64, f64), of: Frame, turn: f64) 
 #[cfg(test)]
 mod tests {
     use super::super::shapes::Outline;
+    use super::super::standing::Standing;
     use super::*;
 
     const ROOM: Rect = Rect { x: 10.0, y: 20.0, width: 100.0, height: 100.0 };
 
     fn shown(own: ImageKind, tall: f64) -> Shown {
-        Shown { image: Image::plain(own.clone()), tall, own: Image::plain(own), seen: Arc::default() }
+        let own = Arc::new(Made { image: Image::plain(own), seen: OnceLock::new() });
+        Shown { image: own.image.clone(), tall, _of: own.clone(), own }
     }
 
     #[test]
@@ -483,5 +501,37 @@ mod tests {
         assert_eq!(dots(Framed { enlarged: 2.0, ..Framed::default() }), 150.0);
         assert_eq!(picture.dots(&Rect { width: 72.0, ..room }, &Framed::default()).unwrap().round(), 300.0);
         assert_eq!(sun("").dots(&room, &Framed::default()), None);
+    }
+
+    /// Images that a document has are read once, however many there are, and those that none has any more are let go of.
+    #[test]
+    fn an_image_in_use_is_not_read_again() {
+        let folder = tempfile::tempdir().unwrap();
+        let written = |n: usize| {
+            let dots = image::RgbImage::from_pixel(2, 2, image::Rgb([(n % 251) as u8, (n / 251) as u8, 90]));
+            let mut bytes = std::io::Cursor::new(Vec::new());
+            dots.write_to(&mut bytes, image::ImageFormat::Png).unwrap();
+            crate::page_tests::keep(folder.path(), bytes.into_inner(), "png")
+        };
+        let files: Vec<_> = (0..=REMEMBERED).map(written).collect();
+        let cleared = Standing { transparent: Some("#ffffff".into()), ..Standing::default() };
+        for made in [(None, None), (None, Some(Toned::Grey)), (Cleared::of(&cleared), None)] {
+            let all = || -> Vec<Shown> {
+                files.iter().map(|(hash, kind)| load(folder.path(), (hash, kind), "", made).unwrap()).collect()
+            };
+            let before = all();
+            let again = all();
+            let other = before
+                .iter()
+                .zip(&again)
+                .filter(|(a, b)| !Arc::ptr_eq(&a.own, &b.own) || !Arc::ptr_eq(&a._of, &b._of))
+                .count();
+            assert_eq!(other, 0, "{made:?}");
+            let gone = Arc::downgrade(&before[0].own);
+            drop((before, again));
+            let more = [REMEMBERED + 1, REMEMBERED + 2].map(written);
+            let _more = more.map(|(hash, kind)| load(folder.path(), (&hash, kind), "", made).unwrap());
+            assert!(gone.upgrade().is_none(), "{made:?}");
+        }
     }
 }
