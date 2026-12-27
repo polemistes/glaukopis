@@ -1114,6 +1114,20 @@ mod tests {
     }
 
     #[test]
+    fn every_length_of_the_plain_design_can_be_asked_to_be_more() {
+        let of_page =
+            ["width", "height", "inner", "outer", "top", "foot", "past", "boxes/text/gap", "boxes/text/gapLine"];
+        let of_page = of_page.map(|name| format!("pages/text/{name}"));
+        let of_notes = ["before", "line", "lineWidth", "after"].map(|name| format!("notes/{name}"));
+        let left_out = |path: &String| {
+            let changes = Said::from_iter([(path.clone(), json!({"by": 0.5}))]);
+            !Design::changed(Design::plain_said(), &changes).unwrap().1.is_empty()
+        };
+        let all: Vec<String> = of_page.into_iter().chain(of_notes).filter(left_out).collect();
+        assert_eq!(all, Vec::<String>::new());
+    }
+
+    #[test]
     fn a_size_that_is_fixed_is_no_part_of_another() {
         let said = json!({"styles": {
             "text": {"size": 10, "lineSpacing": 14},
