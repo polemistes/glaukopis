@@ -45,7 +45,9 @@
     loneCitation,
     pastedTextSlice,
     seenText,
+    type Seen,
   } from './clipboard';
+  import { imageShown } from '$lib/figures/copied-images';
   import { copyWritten, putWritten } from '$lib/references/copying';
   import type { Cited } from '$lib/api/documents';
   import { keyOf } from '$lib/shell/keys.svelte';
@@ -250,6 +252,16 @@
   /** Text pasted as text. */
   const pastedText = (text: string, $context: ResolvedPos): Slice =>
     pastedTextSlice(text, $context, bodySchema);
+
+  /** What is copied is seen with, beside itself. */
+  const seenIn = (v: EditorView): Seen => ({
+    language,
+    own: holder.passageKinds,
+    pointed: pointedIn(v),
+    field: fieldsShown(v),
+    design: designShown,
+    image: imageShown,
+  });
 
   /** What is pasted or dropped, as it is: the works it cites that the project keeps no copy of are kept. */
   function keepsCited(slice: Slice): Slice {
@@ -636,31 +648,16 @@
           const slice = v.state.selection.content();
           const said = loneCitation(slice);
           if (!said) return false;
-          const usual = () =>
-            copiedOf(slice, language, holder.passageKinds, pointedIn(v), fieldsShown(v));
+          const usual = () => copiedOf(slice, seenIn(v));
           putWritten(holder.citationWritten(element, said).catch(usual)).catch(() => {});
           return true;
         },
-        // Text pasted as text is read as Org where it is, and keeps every line break where it is not (see `clipboard.ts`).
+        // Text pasted as text is what is written there, line by line (see `clipboard.ts`).
         clipboardTextParser: kind === 'body' ? pastedText : undefined,
         transformPasted: keepsCited,
         // What is copied as text is as it is seen; as HTML, it has lists as lists and says all that Glaukopis reads back.
-        clipboardTextSerializer: (slice, v) =>
-          seenText(slice, {
-            language,
-            own: holder.passageKinds,
-            pointed: pointedIn(v),
-            field: fieldsShown(v),
-          }),
-        clipboardSerializer: copiedHtml(
-          schema,
-          () => language,
-          () => holder.passageKinds,
-          {
-            field: (field) => (view ? fieldsShown(view)(field) : ''),
-            pointed: (target, form) => (view ? pointedIn(view)(target, form) : ''),
-          },
-        ),
+        clipboardTextSerializer: (slice, v) => seenText(slice, seenIn(v)),
+        clipboardSerializer: copiedHtml(schema, () => (view ? seenIn(view) : { language })),
         // A citation that was found is gone through where it is pressed; a
         // commented passage shows its thread.
         handleClick: (_v, _pos, event) => {

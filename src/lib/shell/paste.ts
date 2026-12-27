@@ -4,9 +4,10 @@
  * holder does not answer. So every paste is stopped before WebKit reads
  * anything, the clipboard is read by the Rust side through GTK, and the
  * paste is given again to where it was aimed, with what was read: the
- * editors, the tables and the fields take it as they took WebKit's.
+ * editors, the tables and the fields take it as they took WebKit's. What is copied
+ * goes through GTK as well (`guardCopy`).
  */
-import { clipboardRead, type Pasted } from '$lib/api/clipboard';
+import { clipboardRead, clipboardText, type Pasted } from '$lib/api/clipboard';
 import { fromBase64 } from '$lib/util/base64';
 
 /** Whether the page runs in WebKitGTK, which pastes so. */
@@ -41,6 +42,25 @@ export function guardPaste() {
     },
     true,
   );
+}
+
+/**
+ * Puts what an editor copies on the clipboard once more, just as it wrote it. WebKit writes the HTML of a copy anew,
+ * and says of each paragraph that its letters are upright and of the usual weight: LibreOffice then shows none of
+ * its bold and italics.
+ */
+export function guardCopy() {
+  const again = (event: ClipboardEvent) => {
+    const data = event.clipboardData;
+    const html = data?.getData('text/html');
+    // What the page has not written itself is WebKit's own copy.
+    if (!event.isTrusted || !event.defaultPrevented || !data || !html) return;
+    const text = data.getData('text/plain');
+    // After WebKit, which writes the clipboard when this has been answered.
+    setTimeout(() => void clipboardText(text, html).catch(() => {}));
+  };
+  window.addEventListener('copy', again);
+  window.addEventListener('cut', again);
 }
 
 async function pasteAgain(target: EventTarget | null, primary: boolean) {

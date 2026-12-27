@@ -475,10 +475,10 @@ export class FootnoteView implements NodeView {
       // What is copied in it reads as in the text: a citation, a field and what points elsewhere have their words.
       clipboardTextSerializer: (slice, v) =>
         seenText(slice, { language: hooks?.language?.(), ...wordsIn(v) }),
-      clipboardSerializer: copiedHtml(outer.state.schema, () => hooks?.language?.(), undefined, {
-        field: (field) => wordsIn(this.#inner!).field(field),
-        pointed: (target, form) => wordsIn(this.#inner!).pointed(target, form),
-      }),
+      clipboardSerializer: copiedHtml(outer.state.schema, () => ({
+        language: hooks?.language?.(),
+        ...wordsIn(this.#inner!),
+      })),
       // A citation that was found is gone through where it is pressed.
       handleClick: (_v, _pos, event) =>
         event.button === 0 && pressedFound(event.target, viewedAt(hooks)),

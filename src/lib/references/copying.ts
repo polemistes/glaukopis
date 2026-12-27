@@ -7,10 +7,12 @@
  * said only when it was.
  */
 
+import { clipboardText } from '$lib/api/clipboard';
 import { styleWritten, type Cited, type ExportReference } from '$lib/api/documents';
 import { newTextLanguage, t } from '$lib/i18n';
 import { documents } from '$lib/document/documents.svelte';
 import type { Project } from '$lib/project/model/project.svelte';
+import { pastesThroughGtk } from '$lib/shell/paste';
 import { notifyError, notifyOk } from '$lib/ui/toast.svelte';
 import { citationWritten, entriesWritten, type Written } from './written';
 
@@ -36,6 +38,11 @@ export async function copyOut(
  * so, it is given the words when they have come.
  */
 export async function putWritten(written: Promise<Written>) {
+  // Written by the core, it comes to other programs just as it is: see `guardCopy`.
+  if (pastesThroughGtk) {
+    const { text, html } = await written;
+    if (await clipboardText(text, html).catch(() => false)) return;
+  }
   const part = (type: 'text/plain' | 'text/html') => {
     const made = written.then((w) => new Blob([type === 'text/html' ? w.html : w.text], { type }));
     // Where nothing could be written, that is said once, below: not once more for each part.

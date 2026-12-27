@@ -264,7 +264,7 @@ describe('a field in a text', () => {
     expect(seenText(slice, { language: 'en', field })).toBe(
       'Figure 1. An owl.\n\nWaves in The owl, Page number of Author\n\nSee [Figure 2]\n\nFigure 3',
     );
-    const { html } = copiedOf(slice, 'en', [], undefined, field);
+    const { html } = copiedOf(slice, { language: 'en', field });
     expect(html).toContain('<span data-field="count" class="doc-field">1</span>');
   });
 

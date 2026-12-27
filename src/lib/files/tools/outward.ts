@@ -139,7 +139,7 @@ async function pngOf(hash: string, extension: string): Promise<Blob> {
 }
 
 /** The address a picture is shown by, once it has been read. */
-function shownUrl(hash: string, extension: string): Promise<string> {
+export function shownUrl(hash: string, extension: string): Promise<string> {
   return new Promise((resolve, reject) => {
     const began = Date.now();
     const look = () => {

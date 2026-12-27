@@ -32,6 +32,7 @@ const texts: Texts = {
   schema: bodySchema,
   body: (element) => bodies[element] ?? null,
   title: (element) => titles[element] ?? null,
+  depth: () => 1,
   made: async ({ from }) => (from === 0 ? 'Contents' : ''),
 };
 
@@ -54,6 +55,21 @@ const copied = async (...stretches: Stretch[]) => {
 };
 
 describe('what is copied of what is marked on the pages', () => {
+  it('has the words of a note at its sign alone, where that stands within what is selected', async () => {
+    const note = [{ block: 1 }, { note: 9 }] as Stretch['place']['steps'];
+    const got = await copied(at('a', [{ block: 0 }], 0, 13), at('a', [{ block: 1 }], 0, 10));
+    const words = 'One two three\n\nFour five [A note of it]';
+    expect(got?.words).toBe(words);
+    const around = [
+      at('a', [{ block: 1 }], 0, 9),
+      at('a', note, 0, 12),
+      at('a', [{ block: 1 }], 9, 10),
+    ];
+    expect((await copied(at('a', [{ block: 0 }], 0, 13), ...around))?.words).toBe(words);
+    // By themselves they are what is copied.
+    expect((await copied(at('a', note, 2, 6)))?.words).toBe('note');
+  });
+
   it('is half a word where half a word is selected', async () => {
     const got = await copied(at('a', [{ block: 0 }], 5, 11));
     expect(got?.words).toBe('wo thr');

@@ -5,6 +5,10 @@
 //! and does not answer, ends the whole application. GTK's own answer, read
 //! here, says so instead.
 //!
+//! What is copied goes the same way, since WebKit writes the HTML of a copy anew: it says of each
+//! paragraph that its letters are upright and of the usual weight, and LibreOffice then has no
+//! bold and no italics in it.
+//!
 //! And what is copied of the files of the store, from wherever one is seen:
 //! as a file manager copies files, and a picture alone as a picture too, so
 //! that another program pastes it.
@@ -61,6 +65,21 @@ pub fn clipboard_read(app: AppHandle, primary: bool) -> Pasted {
     {
         let _ = (app, primary);
         Pasted::default()
+    }
+}
+
+/// Puts words on the clipboard, as text and as HTML just as it is given. Says whether it was done:
+/// on Linux, through GTK; elsewhere the page copies them itself.
+#[tauri::command(async)]
+pub fn clipboard_text(app: AppHandle, text: String, html: String) -> bool {
+    #[cfg(target_os = "linux")]
+    {
+        linux::put_text(&app, text, html)
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        let _ = (app, text, html);
+        false
     }
 }
 
@@ -150,18 +169,40 @@ mod linux {
     /// The picture as PNG, which every program that pastes a picture takes.
     const PNG: u32 = 3;
 
-    /// Puts these files on the clipboard, on the main thread; whether it was done.
+    /// Puts these files on the clipboard; whether it was done.
     pub fn put(app: &AppHandle, paths: Vec<PathBuf>) -> bool {
+        on_main_thread(app, move || offer(paths))
+    }
+
+    fn on_main_thread(app: &AppHandle, does: impl FnOnce() -> bool + Send + 'static) -> bool {
         let (tx, rx) = mpsc::channel();
-        if app
-            .run_on_main_thread(move || {
-                let _ = tx.send(offer(paths));
+        let asked = app.run_on_main_thread(move || {
+            let _ = tx.send(does());
+        });
+        asked.is_ok() && rx.recv_timeout(WAIT).unwrap_or(false)
+    }
+
+    /// What says to a program that takes HTML in which letters it is, as browsers say it.
+    const IN_UTF8: &str = r#"<meta http-equiv="content-type" content="text/html; charset=utf-8">"#;
+
+    /// Puts words on the clipboard, as text and as HTML; whether it was done.
+    pub fn put_text(app: &AppHandle, text: String, html: String) -> bool {
+        const HTML: u32 = 0;
+        const WORDS: u32 = 1;
+        on_main_thread(app, move || {
+            let words = ["UTF8_STRING", "text/plain;charset=utf-8", "text/plain", "STRING", "TEXT"];
+            let entry = |name: &str, info: u32| gtk::TargetEntry::new(name, gtk::TargetFlags::empty(), info);
+            let mut targets = vec![entry("text/html", HTML)];
+            targets.extend(words.map(|name| entry(name, WORDS)));
+            let clipboard = gtk::Clipboard::get(&gdk::SELECTION_CLIPBOARD);
+            clipboard.set_with_data(&targets, move |_, data, info| {
+                if info == HTML {
+                    data.set(&data.target(), 8, format!("{IN_UTF8}{html}").as_bytes());
+                } else {
+                    data.set_text(&text);
+                }
             })
-            .is_err()
-        {
-            return false;
-        }
-        rx.recv_timeout(WAIT).unwrap_or(false)
+        })
     }
 
     /// Offers the files as GNOME's file manager and every other one copy

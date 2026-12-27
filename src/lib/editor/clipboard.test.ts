@@ -198,7 +198,7 @@ describe('what is copied', () => {
 
   it('as HTML has lists as lists, nested within their points, and quotations as block quotations', () => {
     const holder = document.createElement('div');
-    holder.innerHTML = copiedOf(new Slice(doc().content, 0, 0), 'en').html;
+    holder.innerHTML = copiedOf(new Slice(doc().content, 0, 0), { language: 'en' }).html;
     expect(holder.querySelector('ul > li > p[data-kind="item"]')?.textContent).toBe('One');
     expect([...holder.querySelectorAll('ul > li > ol > li > p')].map((e) => e.textContent)).toEqual(
       ['First', 'Second'],
@@ -217,7 +217,7 @@ describe('what is copied', () => {
       p({ kind: 'numbered' }, nodes.linemark.create({ number: '7' }), 'Seventh'),
     ]);
     const holder = document.createElement('div');
-    holder.innerHTML = copiedOf(new Slice(list.content, 0, 0), 'en').html;
+    holder.innerHTML = copiedOf(new Slice(list.content, 0, 0), { language: 'en' }).html;
     expect(holder.querySelector('ol > li')?.getAttribute('value')).toBe('7');
   });
 
@@ -226,7 +226,7 @@ describe('what is copied', () => {
     const place = document.createElement('div');
     const view = new EditorView(place, {
       state: EditorState.create({ schema: bodySchema }),
-      clipboardSerializer: copiedHtml(bodySchema, () => 'en'),
+      clipboardSerializer: copiedHtml(bodySchema, () => ({ language: 'en' })),
     });
     view.pasteHTML(html, new Event('paste') as ClipboardEvent);
     const doc = view.state.doc;
@@ -238,7 +238,7 @@ describe('what is copied', () => {
     const place = document.createElement('div');
     const view = new EditorView(place, {
       state: EditorState.create({ schema: bodySchema, doc: doc() }),
-      clipboardSerializer: copiedHtml(bodySchema, () => 'en'),
+      clipboardSerializer: copiedHtml(bodySchema, () => ({ language: 'en' })),
     });
     const { dom } = view.serializeForClipboard(new Slice(doc().content, 0, 0));
     view.destroy();
@@ -251,14 +251,16 @@ describe('what is copied', () => {
     const slice = new Slice(text.content, 0, 0);
     const pointed = (target: string, form: string) => `Figure 3 (${target}, ${form})`;
     const holder = document.createElement('div');
-    const { html } = copiedOf(slice, 'en', [], pointed);
+    const { html } = copiedOf(slice, { language: 'en', pointed });
     holder.innerHTML = html;
     expect(holder.textContent).toBe('as Figure 3 (f, number) shows');
     expect(back(html)).toEqual(text.toJSON());
   });
 
   it('pasted back from the HTML that the pages copy, it is the text it was', () => {
-    expect(back(copiedOf(new Slice(doc().content, 0, 0), 'en').html)).toEqual(doc().toJSON());
+    expect(back(copiedOf(new Slice(doc().content, 0, 0), { language: 'en' }).html)).toEqual(
+      doc().toJSON(),
+    );
   });
 
   it('has something in an image that is copied by itself, since the web view puts no HTML on the clipboard that has no letter', () => {
@@ -267,7 +269,7 @@ describe('what is copied', () => {
       ...{ name: 'moon.svg', width: 60 },
     });
     const alone = bodySchema.node('doc', null, [image]);
-    const { html } = copiedOf(new Slice(alone.content, 0, 0), 'en');
+    const { html } = copiedOf(new Slice(alone.content, 0, 0), { language: 'en' });
     const holder = document.createElement('div');
     holder.innerHTML = html;
     expect(holder.textContent).toBe('\u00a0');
@@ -394,7 +396,7 @@ describe('a citation selected alone', () => {
 
   it('is copied as all text is where the style cannot write it: as it is shown, and as HTML that says which citation it is', () => {
     const slice = new Slice(Fragment.from(citation()), 0, 0);
-    const usual = copiedOf(slice, 'en');
+    const usual = copiedOf(slice, { language: 'en' });
     expect(usual.text).toBe(citationLabel(said.items, 'normal', 'en'));
     const holder = document.createElement('div');
     holder.innerHTML = usual.html;

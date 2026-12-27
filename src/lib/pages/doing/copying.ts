@@ -245,7 +245,7 @@ export function copyForTexts({ project, at }: On, way: Way) {
   const blocks = project.thingAt(place.element, place.steps);
   if (!blocks.length) return;
   clip.sign = idOf(blocks);
-  putWritten(Promise.resolve(blocksCopied(project, at, blocks))).catch((error) =>
+  putWritten(blocksCopied(project, at, blocks)).catch((error) =>
     console.warn('it was not put on the clipboard', error),
   );
 }

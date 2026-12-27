@@ -7,7 +7,9 @@
 // of Org and Markdown in text that is pasted stay as they are written.
 
 import { execFileSync } from 'node:child_process';
-import { App, sleep } from './harness.mjs';
+import { writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { App, root, sleep } from './harness.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -158,6 +160,12 @@ try {
 
   // --- The HTML, as Pandoc reads it ---
   const html = held.html;
+  // For whoever wants to see what a word processor makes of it: soffice --infilter="HTML (StarWriter)" --convert-to odt.
+  writeFileSync(join(root, 'e2e/output/copied-as-seen.html'), html);
+  check(
+    'and has a note as a word processor knows one, with its words after the text',
+    /<a[^>]*sdfootnoteanc[^>]*>.*1.*<\/a>/.test(html) && /<div[^>]*id="sdfootnote1".*A note\./s.test(html),
+  );
   let native = '';
   try {
     native = execFileSync('pandoc', ['-f', 'html', '-t', 'native'], { input: html, encoding: 'utf8' });

@@ -25,8 +25,10 @@ import {
   type Schema,
 } from 'prosemirror-model';
 import { groupingOf, renamed, type BasedKind } from '$lib/project/model/families';
+import type { DesignShown } from '$lib/api/design';
 import type { CiteItem, CiteMode } from '$lib/api/text';
 import { citationLabel } from './base/references.svelte';
+import { showToOthers, type Shown } from './copied-looks';
 
 const isBlank = (line: string | undefined) => !line?.trim();
 
@@ -307,6 +309,12 @@ export interface Seen {
   own?: readonly BasedKind[];
   pointed?: (target: string, form: string) => string;
   field?: (field: Node) => string;
+  /** What the text shows of the design of its document: how its kinds look, and its tables. */
+  design?: DesignShown;
+  /** An image as another program can take it. */
+  image?: Shown['image'];
+  /** The paragraphs that are names of elements, and how deep each stands. */
+  headings?: ReadonlyMap<Node, number>;
 }
 
 /** A paragraph as it is seen, or a row of a table, and whether it stands right under the one before it, with no blank line between. */
@@ -584,42 +592,36 @@ function listOf(run: HTMLElement[], doc: Document, own: readonly BasedKind[]): D
 /**
  * The HTML of what is copied, for other programs and for Glaukopis: as the
  * schema writes it, with the points of a list in lists and quotations in
- * block quotations (`grouped`), and a citation, a field and what points elsewhere with
- * their words inside their span, so that what is pasted elsewhere reads as the text does; pasted
+ * block quotations (`grouped`), a citation, a field and what points elsewhere with
+ * their words inside their span, and all with the look that it has where it is written
+ * (`copied-looks.ts`), so that what is pasted elsewhere reads as the text does; pasted
  * back here, all is read by what is said of each paragraph and citation as
- * before.
+ * before. `seen` is asked anew at each copy.
  */
-export function copiedHtml(
-  schema: Schema,
-  language: () => string | null | undefined,
-  own: () => readonly BasedKind[] = () => [],
-  { field = () => '', pointed = () => '' }: Pick<Seen, 'field' | 'pointed'> = {},
-): DOMSerializer {
+export function copiedHtml(schema: Schema, seen: () => Seen): DOMSerializer {
   const base = DOMSerializer.fromSchema(schema);
   const nodes = { ...base.nodes };
-  const citation = schema.nodes.citation;
-  if (citation) {
-    nodes.citation = (node) => [
-      'span',
-      {
-        'data-citation': JSON.stringify(node.attrs.items),
-        'data-mode': node.attrs.mode,
-        class: 'citation',
-      },
-      citationText(node, language()),
-    ];
-    const plain = nodes.field;
-    nodes.field = (node) => [...(plain(node) as [string, object]), field(node)] as DOMOutputSpec;
-    const pointer = nodes.crossref;
+  const { citation, field, crossref, figure, paragraph } = nodes;
+  /** What is written of a node, with its words in it. */
+  const saying = (written: DOMOutputSpec, words: string) =>
+    [...(written as [string, object]), words] as DOMOutputSpec;
+  if (citation)
+    nodes.citation = (node) => saying(citation(node), citationText(node, seen().language));
+  if (field) nodes.field = (node) => saying(field(node), seen().field?.(node) ?? '');
+  if (crossref)
     nodes.crossref = (node) => {
-      const words = pointed(String(node.attrs.target), String(node.attrs.form));
-      return [...(pointer(node) as [string, object]), words] as DOMOutputSpec;
+      const { target, form } = node.attrs as { target: string; form: string };
+      return saying(crossref(node), seen().pointed?.(target, form) ?? '');
     };
-  }
   // What has no letter is nothing to the web view, which puts no HTML on the clipboard where all of it is so: an image
   // that was copied or cut by itself was then gone. A space in it is read back as nothing.
-  const { figure } = nodes;
-  if (figure) nodes.figure = (node) => [...(figure(node) as [string, object]), '\u00a0'];
+  if (figure) nodes.figure = (node) => saying(figure(node), '\u00a0');
+  // The name of an element that is copied with its text is a heading there, and a paragraph where it is pasted here.
+  if (paragraph)
+    nodes.paragraph = (node) => {
+      const level = seen().headings?.get(node);
+      return level ? [`h${Math.min(6, level)}`, 0] : paragraph(node);
+    };
   return new (class extends DOMSerializer {
     // The content of every node is written through here too: the lists of a cell are made in it.
     override serializeFragment(
@@ -628,7 +630,9 @@ export function copiedHtml(
       target?: HTMLElement | DocumentFragment,
     ): HTMLElement | DocumentFragment {
       const out = super.serializeFragment(fragment, options, target);
-      grouped(out, own());
+      const { language, own = [], design, image } = seen();
+      grouped(out, own);
+      if (!target) showToOthers(out, { language, own, design, image });
       return out;
     }
   })(nodes, base.marks);
@@ -639,28 +643,13 @@ export function copiedHtml(
  * seen, for other programs, and its HTML, for them and for Glaukopis,
  * which reads back from it all that there was. The HTML says, as an
  * editor's own copy does, how far the slice is open at its ends, which also
- * tells a text it is pasted into that it comes from Glaukopis. `own` are
- * the kinds of paragraph of the writer's own.
+ * tells a text it is pasted into that it comes from Glaukopis.
  */
-export function copiedOf(
-  slice: Slice,
-  language: string | null | undefined,
-  own: readonly BasedKind[] = [],
-  pointed?: Seen['pointed'],
-  field?: Seen['field'],
-): { text: string; html: string } {
+export function copiedOf(slice: Slice, seen: Seen): { text: string; html: string } {
   const holder = document.createElement('div');
   const schema = slice.content.firstChild?.type.schema;
-  if (schema)
-    holder.appendChild(
-      copiedHtml(
-        schema,
-        () => language,
-        () => own,
-        { field, pointed },
-      ).serializeFragment(slice.content),
-    );
+  if (schema) holder.append(copiedHtml(schema, () => seen).serializeFragment(slice.content));
   const first = holder.firstElementChild;
   if (first) first.setAttribute('data-pm-slice', `${slice.openStart} ${slice.openEnd} []`);
-  return { text: seenText(slice, { language, own, pointed, field }), html: holder.innerHTML };
+  return { text: seenText(slice, seen), html: holder.innerHTML };
 }

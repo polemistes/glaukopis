@@ -86,7 +86,15 @@ const marks: Record<string, MarkSpec> = {
     toDOM: (mark) => ['span', { class: 'crossref-target', 'data-target': mark.attrs.id }, 0],
   },
   em: {
-    parseDOM: [{ tag: 'i' }, { tag: 'em' }, { style: 'font-style=italic' }],
+    parseDOM: [
+      // What a copy has for other programs alone (`editor/copied-looks.ts`): words that are no part of it, which are
+      // left out, and how it looks, which is not read as marks.
+      { tag: '[data-for-others]', ignore: true, priority: 90 },
+      { tag: 'span[data-look]', skip: true, priority: 90 },
+      { tag: 'i' },
+      { tag: 'em' },
+      { style: 'font-style=italic' },
+    ],
     toDOM: () => ['em', 0],
   },
   strong: {
@@ -601,7 +609,14 @@ const bodyNodes: Record<string, NodeSpec> = {
     parseDOM: [
       {
         tag: 'span[data-footnote]',
-        contentElement: 'span',
+        // In a copy other programs have the words elsewhere, and only the number stands here (`editor/copied-looks.ts`).
+        contentElement: (el) => {
+          const said = (el as HTMLElement).getAttribute('data-note');
+          if (said === null)
+            return (el as HTMLElement).querySelector('span') ?? (el as HTMLElement);
+          const read = new DOMParser().parseFromString(said, 'text/html');
+          return read.body;
+        },
         getAttrs: (el) => ({ place: notePlace((el as HTMLElement).getAttribute('data-place')) }),
       },
     ],

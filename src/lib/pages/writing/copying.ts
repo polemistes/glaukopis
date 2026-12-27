@@ -9,7 +9,9 @@ import { Slice, type Node } from 'prosemirror-model';
 import * as Y from 'yjs';
 import type { Block } from '$lib/api/text';
 import { fieldsMarked } from '$lib/editor/base/field-marks';
-import { copiedOf } from '$lib/editor/clipboard';
+import { documents } from '$lib/document/documents.svelte';
+import { copiedOf, type Seen } from '$lib/editor/clipboard';
+import { imagesIn } from '$lib/figures/copied-images';
 import { fieldsOf } from '$lib/figures/field-view.svelte';
 import { numbering, pointerText } from '$lib/figures/numbering.svelte';
 import { writeBody } from '$lib/project/model/blocks';
@@ -60,6 +62,7 @@ function textsOf(project: Project, at: string, pages: Pages, fields: Map<Node, s
     schema: bodySchema,
     body: (element) => of(element, 'body'),
     title: (element) => of(element, 'title'),
+    depth: (element) => Math.max(1, project.tree(at).depth.get(element) ?? 1),
     made: async ({ place, kind, style, from, to }) =>
       // With the numbers of pages that it shows, as a contents does.
       ((told) => told?.printed ?? told?.words ?? '')(
@@ -86,26 +89,36 @@ export async function copiedFrom(
 ): Promise<{ text: string; html: string }> {
   const fields = new Map<Node, string>();
   const stretches = stretchesOf(await portionsOn(pages, mark, over));
-  const slice = await sliceOf(textsOf(project, at, pages, fields), stretches);
+  const headings = new Map<Node, number>();
+  const slice = await sliceOf(textsOf(project, at, pages, fields), stretches, headings);
   if (!slice) return { text: '', html: '' };
-  const { settings } = project.documentOf(at);
   // What points elsewhere reads as it does in the text of the document.
   const numbers = numbering.of(project, at);
   const pointed = (target: string, form: string) =>
     pointerText(numbers.byId.get(target), refForm(form));
   const field = (one: Node) => fields.get(one) ?? '';
-  return copiedOf(slice, settings.language, project.passageKinds, pointed, field);
+  const image = await imagesIn(slice.content.content);
+  return copiedOf(slice, { ...seenIn(project, at), pointed, field, headings, image });
+}
+
+/** What the text of a document is seen with where it is copied: its language and its kinds, as its design has them. */
+function seenIn(project: Project, at: string): Seen {
+  return {
+    language: project.documentOf(at).settings.language,
+    own: project.passageKinds,
+    design: documents.shownAt(project, at),
+  };
 }
 
 /** Some blocks of a text, as words and as HTML, as a copy from the text is made. */
-export function blocksCopied(
+export async function blocksCopied(
   project: Project,
   at: string,
   blocks: readonly Block[],
-): { text: string; html: string } {
+): Promise<{ text: string; html: string }> {
   const body = new Y.Doc().getXmlFragment('body');
   writeBody(body, [...blocks]);
   const doc = yXmlFragmentToProseMirrorRootNode(body, bodySchema);
-  const { settings } = project.documentOf(at);
-  return copiedOf(new Slice(doc.content, 0, 0), settings.language, project.passageKinds);
+  const image = await imagesIn(doc.content.content);
+  return copiedOf(new Slice(doc.content, 0, 0), { ...seenIn(project, at), image });
 }

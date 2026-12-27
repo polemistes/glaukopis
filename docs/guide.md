@@ -604,8 +604,12 @@ point has its bullet, its number or its box and is set in by its depth, a
 citation reads as it is shown, *(Nagy 1979, 73)*, the words of a note stand
 in brackets where the note is, and a row of a table is a line with a tab
 between its cells. Nothing is added for italics or anything else. A program
-that takes more, as a word processor does, is given the lists as lists, the
-quotations as quotations and the italics as italics. Pasted into a text in
+that takes more, as a word processor or a mail does, is given all of it as it
+looks: bold, italics and the rest of *Marks*, highlights in their colour, the kinds
+of paragraph and of words as the document has them, lists with their depth and
+their numbers, tables with their lines and joined cells, links, images, and
+notes, which are notes in LibreOffice Writer and numbers that lead to their words
+elsewhere. On the pages the names of elements come along, as headings. Pasted into a text in
 Glaukopis, what you copied is what it was: its kinds of paragraph, its
 indents and numbers, its citations, its fields and its notes.
 

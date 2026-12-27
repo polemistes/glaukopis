@@ -12,7 +12,7 @@ caption, a note and the text of a snippet are all written in it.
 | `EditorHost.svelte` | The windows that an editor opens, once in the window: a work to cite, a citation, something to point to, the words that go with a field, a language, a line |
 | `holder.ts` | What an editor asks of whatever holds its text. It knows nothing else of where the text is kept |
 | `project-holder.ts`, `things-moved.ts` | A project as what holds the texts of its elements; what was said on the pages of a thing that moves in them |
-| `clipboard.ts` | What is copied and pasted |
+| `clipboard.ts`, `copied-looks.ts` | What is copied and pasted, and how what is copied looks to other programs |
 | `brackets.ts`, `numbers.ts`, `point-numbers.ts`, `continues.ts`, `parallel.ts`, `ticking.ts`, `refmarks.ts`, `ground.ts`, `spaces.ts` | One thing each that a text can have |
 | `continued.ts` | The lines that begin where the one before ended, in a text drawn without an editor |
 | `undo.ts` | Undo by the project's own history: a step remembers where the cursor was before it and after it, and it is put there again. And where the cursor is when what was selected is taken away |
@@ -36,6 +36,10 @@ Commands, kinds and keys are under it, in `editor/base/`. What a text may hold i
   a place in the text asks where that is by `anchorOf` and `standing` (`editor/base/ui.svelte.ts`), and never the DOM itself: they ask
   `seenAt` of the editor where it was given one.
 - A paste on Linux comes from the core and not from WebKit (`shell/paste.ts`).
+- What is copied goes to the clipboard through the core as well on Linux: WebKit writes the HTML of a copy anew, and
+  LibreOffice then loses its bold and italics.
+- How a copy looks to others is never read back: a style that would be a mark stands in a `span[data-look]`, and what is no part of the
+  text has `data-for-others` (the rules at `em` in `project/model/schema.ts`).
 - No sign in pasted text is read: it is not taken for Org or Markdown. Only its lists are found, by a rule of
   `clipboard.ts` alone.
 - A new block or mark in the schema raises `FORM` in `project/model/form.ts`.

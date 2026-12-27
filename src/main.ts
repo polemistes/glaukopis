@@ -11,7 +11,7 @@ import { nameLanguagesBy } from '$lib/project/model/schema';
 import { languageName } from '$lib/i18n';
 import { inTauri } from '$lib/api/backend';
 import { logPage } from '$lib/api/system';
-import { guardPaste, pastesThroughGtk } from '$lib/shell/paste';
+import { guardCopy, guardPaste, pastesThroughGtk } from '$lib/shell/paste';
 import { forwardToLog } from '$lib/util/page-log';
 import { isSnippetWindow } from '$lib/shell/windows/snippet';
 import { isPhone } from '$lib/shell/windows/phone';
@@ -32,7 +32,10 @@ showCatalogueKinds();
 if (inTauri) forwardToLog(logPage);
 
 // WebKitGTK does not paste safely; the Rust side reads the clipboard instead.
-if (inTauri && pastesThroughGtk) guardPaste();
+if (inTauri && pastesThroughGtk) {
+  guardPaste();
+  guardCopy();
+}
 
 // The window is made hidden, and shown by the page once it is drawn where it
 // was left (App.svelte). Should the page never get so far, it is shown all

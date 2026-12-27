@@ -276,6 +276,7 @@
       "HeldFile.svelte",
       "Placing.svelte",
       "TargetPicker.svelte",
+      "copied-images.ts",
       "field-view.svelte.ts",
       "fields.ts",
       "file-view.ts",

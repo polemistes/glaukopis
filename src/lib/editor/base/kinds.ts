@@ -378,7 +378,7 @@ function selectorId(id: string): string | null {
  * they have beyond the cues. A kind of the writer's own starts at what it is
  * based on; a kind of the catalogue starts at itself.
  */
-function screenLook(start: string | null | undefined, own: PassageKindRecord[], self?: string) {
+function screenLook(start: string | null | undefined, own: readonly BasedKind[], self?: string) {
   const cues: Cue[] = [];
   const through = new Set<string>();
   const seen = new Set<string>(self ? [self] : []);
@@ -461,6 +461,61 @@ function kindRules(
     rules.push(`${selector}::after { content: close-quote; }`);
   }
   return rules;
+}
+
+/**
+ * How a kind looks where it is copied to another program, as styles that such a program knows: the room about a
+ * paragraph of it and where it stands (`block`), and its letters (`words`), as the design of the document has them
+ * (`shown`). The size of its letters is left to the text it comes into. `setIn` is how far a paragraph is set in besides,
+ * in points.
+ */
+export function kindLook(
+  id: string,
+  family: KindFamily,
+  own: readonly BasedKind[],
+  shown: Readonly<Record<string, ShownKind>> = {},
+  setIn = 0,
+): { block: string; words: string } {
+  const { look, through } = screenLook(id, own);
+  const block: string[] = [];
+  const room = (name: string, length: string | undefined) => {
+    const pt = points(length);
+    if (pt !== null) block.push(`${name}: ${Math.round(pt * 10) / 10}pt;`);
+  };
+  if (family === 'paragraph') {
+    if (look.align)
+      block.push(`text-align: ${look.align === 'justified' ? 'justify' : look.align};`);
+    if (look.indentLeft || setIn)
+      room('margin-left', `${(points(look.indentLeft) ?? 0) + setIn}pt`);
+    room('margin-right', look.indentRight);
+    room('text-indent', look.firstLine);
+    // The lines of code stand close.
+    room('margin-top', look.monospace ? '0pt' : look.spaceBefore);
+    room('margin-bottom', look.monospace ? '0pt' : look.spaceAfter);
+  }
+  const { italic, bold, caps, colour } = shown[id] ?? {};
+  const words = [
+    look.monospace ? 'font-family: monospace;' : '',
+    through.has('highlight') ? `background-color: ${HIGHLIGHT};` : '',
+    italic ? 'font-style: italic;' : '',
+    bold ? 'font-weight: bold;' : '',
+    caps === 'upper' ? 'text-transform: uppercase;' : '',
+    caps === 'small' ? 'font-variant: small-caps;' : '',
+    colour ? `color: ${colour};` : '',
+  ];
+  return { block: block.join(' '), words: words.filter(Boolean).join(' ') };
+}
+
+/** The colour behind highlighted words on white paper, as `--highlight` of `app.css` comes to there. */
+const HIGHLIGHT = '#fceba6';
+
+/** The quotation marks a mentioned word stands in, in a text of this language. */
+export function quotesIn(language: string | null | undefined): readonly string[] {
+  const tag = (language ?? '').toLowerCase();
+  const is = (known: string) =>
+    tag === known.toLowerCase() || tag.startsWith(`${known.toLowerCase()}-`);
+  // A tag comes after a shorter one of the same.
+  return (quotes.findLast(({ languages }) => languages.some(is)) ?? quotes[0]).marks;
 }
 
 /** The selector of a kind of the writer's own, of paragraphs or of words; nothing for an id that cannot stand in one. */
