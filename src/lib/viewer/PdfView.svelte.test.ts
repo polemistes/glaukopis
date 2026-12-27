@@ -15,6 +15,7 @@ vi.mock(
 const api = vi.hoisted(() => ({
   filePage: vi.fn(async () => new ArrayBuffer(1)),
   filePageLines: vi.fn(),
+  fileFacts: vi.fn(),
 }));
 vi.mock('$lib/api/viewer', async (actual) => ({
   ...(await actual<typeof import('$lib/api/viewer')>()),
@@ -27,6 +28,7 @@ vi.mock('$lib/api/ocr', async (actual) => ({
 
 const { flushSync, mount, tick, unmount } = await import('svelte');
 const { pagesOf, selectedLines } = await import('$lib/notebook/from-file');
+const { viewers } = await import('./viewers.svelte');
 const { default: PdfView } = await import('./PdfView.svelte');
 
 const COUNT = 9;
@@ -152,5 +154,12 @@ describe('the pages of a PDF', () => {
     document.dispatchEvent(new Event('selectionchange'));
     await settled();
     expect(standing()).toEqual([1, 2, 3]);
+  });
+
+  it('have what is known of the file asked for anew where it is gone', async () => {
+    const ask = vi.spyOn(viewers, 'ask').mockResolvedValue();
+    api.filePage.mockRejectedValueOnce({ kind: 'not-found', message: '' });
+    await shown();
+    expect(ask).toHaveBeenCalledWith('H1');
   });
 });

@@ -61,10 +61,14 @@
   const tab = $derived(activeTab(sources));
   const file = $derived(tab?.file ?? '');
 
-  // The facts of the file, once for each file the side shows. It depends on the file alone.
+  /** What the list of the files calls the file; nothing where it has it not. */
+  const listed = $derived(files.get(file)?.name);
+  // The facts of the file, asked for as the side comes to show it, and again
+  // where it is renamed, removed or taken in again. It depends on these alone.
   $effect(() => {
     const key = spec.key;
     const shown = file;
+    void listed;
     // What the fetching reads and writes of what is known is not what this depends on.
     if (shown) untrack(() => void viewers.fetch(key, shown));
   });

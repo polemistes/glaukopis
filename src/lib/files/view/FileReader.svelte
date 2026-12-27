@@ -44,9 +44,13 @@
   /** The reader's own name with what is known of the files shown: it is no side. */
   const key = `reader-${newId()}`;
 
-  // The facts of the file, once for each file read. It depends on the file alone.
+  /** What the list of the files calls the file; nothing where it has it not. */
+  const listed = $derived(files.get(hash)?.name);
+  // The facts of the file, asked for as it comes to be read, and again where
+  // it is renamed, removed or taken in again. It depends on these alone.
   $effect(() => {
     const file = hash;
+    void listed;
     untrack(() => void viewers.fetch(key, file));
   });
   onDestroy(() => viewers.forget(key));

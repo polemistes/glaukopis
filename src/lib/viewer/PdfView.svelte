@@ -56,6 +56,7 @@
   import { pagesOf } from '$lib/notebook/from-file';
   import PageText from './PageText.svelte';
   import { picture } from './picture';
+  import { viewers } from './viewers.svelte';
 
   interface Props {
     file: string;
@@ -188,9 +189,11 @@
       const bytes = await filePage(file, n, width, ticket);
       url = URL.createObjectURL(new Blob([bytes], { type: 'image/png' }));
     } catch (e) {
-      // A file gone from the library is said by the side.
-      if (isNotFound(e)) failed = '';
-      else failed = e instanceof Error ? e.message : ((e as { message?: string })?.message ?? '');
+      // A file gone from the library is said by the side, which has it from what is known of the file.
+      if (isNotFound(e)) {
+        failed = '';
+        void viewers.ask(file);
+      } else failed = e instanceof Error ? e.message : ((e as { message?: string })?.message ?? '');
     } finally {
       asked.delete(n);
     }
