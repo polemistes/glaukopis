@@ -56,7 +56,7 @@ function withBook() {
   const nb = treeKeptNowhere();
   const image = (n: number, name = `Page ${n}`) => {
     nb.holdFile({ hash: hashOf(n), name: `Book ${n}.jpg`, extension: 'jpg' }, null);
-    nb.setFileText(hashOf(n), `Words of page ${n}`);
+    nb.project.setFileText(hashOf(n), `Words of page ${n}`);
     return nb.addImageSnippet(
       { hash: hashOf(n), extension: 'jpg', name: `Book ${n}.jpg` },
       { name },

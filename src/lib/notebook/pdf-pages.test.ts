@@ -105,7 +105,7 @@ describe('the pages made a stack', () => {
     expect(snippets.every((s) => s.seen === false)).toBe(true);
     expect(snippets[0].about).toMatchObject({ way: 'read', pixels: { width: 1200, height: 1600 } });
     // The files are held by the notebook.
-    expect(nb.summary().files).toEqual([hashOf(1), hashOf(2), hashOf(3)].sort());
+    expect([...nb.files.keys()].sort()).toEqual([hashOf(1), hashOf(2), hashOf(3)].sort());
   });
 
   it('a page the file gives no number in print is called Page and its count', () => {

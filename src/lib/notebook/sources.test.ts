@@ -9,43 +9,10 @@ vi.mock('$lib/editor/base/references.svelte', () => ({
   locatorWord: vi.fn((kind: string) => (kind === 'page' ? 'p.' : '')),
 }));
 
-const { draftOf, originOf, sourceLines } = await import('./sources');
+const { originOf, sourceLines } = await import('./sources');
 
 beforeEach(() => {
   languages.current = 'en';
-});
-
-describe('the reference a source is made', () => {
-  it('a page, words and a file; a reference is one', () => {
-    expect(
-      draftOf({
-        id: 's',
-        sort: 'web',
-        url: 'https://a.org/x',
-        title: 'X',
-        read: '2026-11-15T10:00:00Z',
-      }),
-    ).toEqual({
-      key: '',
-      type: 'online',
-      fields: { title: 'X', url: 'https://a.org/x', urldate: '2026-11-15' },
-      names: {},
-    });
-    expect(draftOf({ id: 's', sort: 'words', words: ' A broadcast ' })).toEqual({
-      key: '',
-      type: 'misc',
-      fields: { title: 'A broadcast' },
-      names: {},
-    });
-    expect(
-      draftOf({ id: 's', sort: 'file', name: 'owl.jpg', time: '2026-01-01T10:00:00Z' }),
-    ).toMatchObject({ type: 'misc', fields: { title: 'owl.jpg', date: '2026-01-01' } });
-    expect(
-      draftOf({ id: 's', sort: 'file', name: 'owl.jpg', taken: '2025-06-02T14:03:22' })!.fields
-        .date,
-    ).toBe('2025-06-02');
-    expect(draftOf({ id: 's', sort: 'reference', reference: 'R' })).toBeNull();
-  });
 });
 
 describe('where a file came from, for the library', () => {

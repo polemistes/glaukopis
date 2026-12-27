@@ -162,7 +162,7 @@ describe('files taken in as snippets', () => {
     said.action!.run();
     expect(location.hash).toBe(formatRoute({ view: 'files', file: PDF }));
     expect(notifyError).toHaveBeenCalledWith(expect.any(String), 'x.bin: unreadable');
-    expect(nb.summary().files).toEqual([PHOTO, UPRIGHT].sort());
+    expect([...nb.files.keys()].sort()).toEqual([PHOTO, UPRIGHT].sort());
     // Made together, they stand in the list in the order they were given, over what was there before.
     const before = nb.addSnippet({ made: '2020-01-01T00:00:00.000Z' });
     expect(nb.list.map((n) => n.id)).toEqual([text.id, image.id, before]);
@@ -244,7 +244,6 @@ describe('a paste outside any text', () => {
     expect(snippet.kind).toBe('text');
     expect(snippet.first).toBe('Sing, goddess,\nthe wrath');
     expect(snippet.about).toEqual({ way: 'pasted' });
-    expect(nb.passages.size).toBe(0);
     expect(nb.sources.get(snippet.sources[0]!)).toMatchObject({
       sort: 'web',
       url: 'https://a.org/iliad',

@@ -124,10 +124,10 @@ export async function readSnippets(): Promise<SnippetTree> {
   if (!project.yNodes.size) {
     const old = await notebookLoad();
     if (formOfStored(old.state, old.updates) > FORM) throw new LaterForm(t('notebook-later'));
-    const notebook = new Notebook(null);
+    const notebook = new Notebook();
     notebook.load(old.state, old.updates);
     intoElements(notebook, project, t('notebook-title'));
-    await notebook.close();
+    notebook.close();
   }
   return new SnippetTree(project);
 }

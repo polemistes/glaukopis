@@ -12,7 +12,7 @@ import { formInUpdate, formOf } from '$lib/project/model/form';
 import { LOAD } from '$lib/project/model/origins';
 import { blocksText } from '$lib/project/model/text';
 import { nameFor } from '$lib/project/model/names';
-import { Notebook, SNIPPETS_FORM, type NotebookTold } from './notebook.svelte';
+import { Notebook, SNIPPETS_FORM } from './notebook.svelte';
 import { isOldShape, oldNotes, reshapingOf } from './reshape';
 
 const OWL = { hash: 'a'.repeat(64), name: 'owl.jpg', extension: 'jpg' };
@@ -31,8 +31,8 @@ function old(): Notebook {
 }
 
 /** A notebook loaded from what another holds, as a window loads it from disk. */
-function opened(from: Notebook, told: NotebookTold = {}): Notebook {
-  const nb = new Notebook(null, told);
+function opened(from: Notebook): Notebook {
+  const nb = new Notebook();
   nb.load(Y.encodeStateAsUpdate(from.doc), []);
   return nb;
 }
@@ -269,7 +269,6 @@ describe('the rule of reading, over every shape a note can have', () => {
     expect(n.get('image')).toEqual({ ...OWL, alt: 'A little owl on a branch' });
     expect(nb.fragment(id)).toBeNull();
     expect(nb.snippet(id)!.holds.pictures).toBe(true);
-    expect(nb.summary().files).toEqual([OWL.hash]);
   });
 
   it('puts what was said under a figure into what is known of the image snippet', () => {
@@ -349,7 +348,6 @@ describe('the rule of reading, over every shape a note can have', () => {
     // Its link ends at the stack.
     expect(nb.links).toEqual([expect.objectContaining({ from: id, to: other })]);
     expect(wordsAfter(nb, id)).toEqual(wordsBefore(before, id));
-    expect(nb.summary().files).toEqual([OWL.hash]);
   });
 
   it('puts a file only into the files waiting for Files, and the note goes', () => {
@@ -362,8 +360,6 @@ describe('the rule of reading, over every shape a note can have', () => {
     expect(nb.snippets.has(id)).toBe(false);
     expect(nb.stacks.has(id)).toBe(false);
     expect(nb.toFiles).toEqual([{ ...PDF, source: file }]);
-    // Held while it waits, so that the store keeps it.
-    expect(nb.summary().files).toEqual([PDF.hash]);
     expect(nb.files.get(PDF.hash)).toMatchObject({ source: file });
   });
 
@@ -378,7 +374,6 @@ describe('the rule of reading, over every shape a note can have', () => {
     expect(nb.fragment(id)!.toString()).not.toContain('<file');
     expect(nb.fragment(id)!.toString()).toBe(untaken(before.fragment(id)!.toString()));
     expect(nb.toFiles).toEqual([{ ...PDF, source: null }]);
-    expect(nb.summary().files).toEqual([PDF.hash]);
   });
 
   it('makes a note of a figure, words and a file a stack of the two, the file waiting for Files', () => {
@@ -408,7 +403,6 @@ describe('the rule of reading, over every shape a note can have', () => {
     expect(text).not.toContain('<file');
     expect(nb.toFiles.map((f) => f.hash)).toEqual([PDF.hash]);
     expect(wordsAfter(nb, id)).toEqual(wordsBefore(before, id));
-    expect(nb.summary().files).toEqual([OWL.hash, PDF.hash].sort());
   });
 
   it('makes two figures a stack of two images, each with its own source and caption', () => {
@@ -603,23 +597,20 @@ describe('the rule of reading, run again and apart', () => {
     expect(fields(b, image)).toEqual(fields(alone, image));
   });
 
-  it('brings a note of the old shape that arrives after loading to the new, in a change that is written', async () => {
-    const append = vi.fn(async () => {});
-    const nb = new Notebook({ append, saveState: async () => {} });
+  it('brings a note of the old shape that arrives after loading to the new', () => {
+    const nb = new Notebook();
     nb.load(null, []);
     const elsewhere = old();
     elsewhere.holdFile(OWL, null);
     const id = note(elsewhere);
     elsewhere.addText(id, 'From a device not yet updated.');
     elsewhere.addFigure(id, OWL);
-    nb.applyFromWindow(Y.encodeStateAsUpdate(elsewhere.doc));
+    Y.applyUpdate(nb.doc, Y.encodeStateAsUpdate(elsewhere.doc), 'remote');
     expect(nb.stacks.get(id)!.snippets).toEqual([`${id}-1`, `${id}-2`]);
     expect(nb.snippet(`${id}-1`)!.kind).toBe('text');
     expect(nb.snippet(id)).toBeUndefined();
     expect(formOf(nb.doc)).toBe(SNIPPETS_FORM);
-    await nb.flush();
-    expect(append).toHaveBeenCalled();
-    // And from a round that comes otherwise than through a window.
+    // And once more.
     const later = note(elsewhere);
     elsewhere.addText(later, 'Later.');
     Y.applyUpdate(nb.doc, Y.encodeStateAsUpdate(elsewhere.doc), 'remote');
@@ -646,29 +637,6 @@ describe('the rule of reading, run again and apart', () => {
     elsewhere.addText(note(elsewhere), 'Two.');
     Y.applyUpdate(nb.doc, Y.encodeStateAsUpdate(elsewhere.doc), 'remote');
     expect(kinds).toEqual(['remote', 'record']);
-  });
-
-  it('is not undone', () => {
-    const before = old();
-    before.holdFile(OWL, null);
-    const id = note(before);
-    before.addText(id, 'Words.');
-    before.addFigure(id, OWL);
-    const nb = opened(before);
-    expect(nb.canUndo).toBe(false);
-    const mine = nb.addTextSnippet({ name: 'Mine' });
-    nb.checkpoint();
-    const elsewhere = old();
-    const arrived = note(elsewhere);
-    elsewhere.addText(arrived, 'Arrived.');
-    Y.applyUpdate(nb.doc, Y.encodeStateAsUpdate(elsewhere.doc), 'remote');
-    expect(nb.snippet(arrived)!.kind).toBe('text');
-    nb.undo();
-    expect(nb.snippet(mine)).toBeUndefined();
-    expect(nb.canUndo).toBe(false);
-    expect(nb.stacks.has(id)).toBe(true);
-    expect(nb.ySnippets.get(arrived)!.get('kind')).toBe('text');
-    expect(oldNotes(nb.ySnippets)).toEqual([]);
   });
 
   it('leaves the form as it was where there is nothing of the old shape', () => {
@@ -706,96 +674,6 @@ describe('the rule of reading, run again and apart', () => {
   });
 });
 
-describe('a device in a home of synchronization', () => {
-  /** A round of the synchronization that has not yet reached the server, and what lets it. */
-  function aRound() {
-    let reach!: () => void;
-    const reached = new Promise<void>((resolve) => (reach = resolve));
-    return { synchronized: () => reached, reach };
-  }
-
-  it('reads the notes of the old shape as they are, and reshapes them once a round has reached the server', async () => {
-    const before = old();
-    const id = note(before);
-    before.addText(id, 'Words.');
-    const round = aRound();
-    const keepBefore = vi.fn(async () => {});
-    const nb = opened(before, { synchronized: round.synchronized, keepBefore });
-    await nb.reshaped;
-    expect(isOldShape(nb.ySnippets.get(id))).toBe(true);
-    expect(nb.snippet(id)!.words).toContain('words.');
-    expect(formOf(nb.doc)).toBe(1);
-    expect(keepBefore).not.toHaveBeenCalled();
-    round.reach();
-    await nb.afterRound;
-    expect(keepBefore).toHaveBeenCalledTimes(1);
-    expect(nb.ySnippets.get(id)!.get('kind')).toBe('text');
-    expect(nb.snippet(id)!.name).toBe(BASE);
-  });
-
-  it('reshapes at once where there is nothing to wait for', () => {
-    const before = old();
-    const id = note(before);
-    const nb = opened(before, { synchronized: () => null });
-    expect(nb.ySnippets.get(id)!.get('kind')).toBe('text');
-  });
-
-  it('reshapes what arrives through a round at once, while what it read waits', () => {
-    const before = old();
-    const id = note(before);
-    const nb = opened(before, { synchronized: aRound().synchronized });
-    const elsewhere = old();
-    const arrived = note(elsewhere);
-    Y.applyUpdate(nb.doc, Y.encodeStateAsUpdate(elsewhere.doc), 'remote');
-    expect(nb.ySnippets.get(arrived)!.get('kind')).toBe('text');
-    expect(isOldShape(nb.ySnippets.get(id))).toBe(true);
-  });
-
-  it('keeps what another device wrote into a snippet it reshaped, which reaches this one before it reshapes', async () => {
-    const before = old();
-    before.holdFile(OWL, null);
-    const id = note(before);
-    before.addText(id, 'Words.');
-    before.addFigure(id, OWL);
-    // Device A reshaped first, and the writer wrote into the text it made.
-    const a = opened(before);
-    a.addText(`${id}-1`, 'Written on A after.');
-    a.setName(`${id}-2`, 'The owl');
-    // Device B, behind, waits for its round, which brings A's changes.
-    const round = aRound();
-    const b = opened(before, { synchronized: round.synchronized });
-    expect(isOldShape(b.ySnippets.get(id))).toBe(true);
-    b.applyFromWindow(Y.encodeStateAsUpdate(a.doc, Y.encodeStateVector(b.doc)));
-    round.reach();
-    await b.afterRound;
-    Y.applyUpdate(a.doc, Y.encodeStateAsUpdate(b.doc, Y.encodeStateVector(a.doc)), 'remote');
-    for (const nb of [a, b]) {
-      expect(nb.fragment(`${id}-1`)!.toString()).toContain('Written on A after.');
-      expect(nb.snippet(`${id}-2`)!.name).toBe('The owl');
-      expect(nb.stacks.get(id)!.snippets).toEqual([`${id}-1`, `${id}-2`]);
-    }
-    // B reshaped nothing itself: it had it all from A, the form with it.
-    expect(formOf(b.doc)).toBe(SNIPPETS_FORM);
-    expect(formOf(a.doc)).toBe(SNIPPETS_FORM);
-    expect(b.doc.toJSON()).toEqual(a.doc.toJSON());
-  });
-
-  it('reshapes nothing after the notebook is closed, should the round reach the server then', async () => {
-    const before = old();
-    const id = note(before);
-    const round = aRound();
-    const nb = opened(before, { synchronized: round.synchronized });
-    const kinds: unknown[] = [];
-    nb.doc.on('afterTransaction', (tr: Y.Transaction) => kinds.push(tr.origin));
-    await nb.close();
-    round.reach();
-    await nb.afterRound;
-    expect(nb.closed).toBe(true);
-    expect(kinds).not.toContain('record');
-    expect(id).toBeTruthy();
-  });
-});
-
 describe('the name of a note that says no time', () => {
   it('is the earliest time known of anything of it, and none where nothing says one', () => {
     const before = old();
@@ -818,63 +696,5 @@ describe('the name of a note that says no time', () => {
     expect(nb.snippet(id)!.name).toBe(nameFor('2026-01-02T03:04:05Z'));
     expect(nb.snippet(bare)!.name).toBe('');
     expect(nb.ySnippets.get(bare)!.get('kind')).toBe('text');
-  });
-});
-
-describe('the folder kept from before', () => {
-  it('is asked for before anything is reshaped, and the notes are reshaped once it is kept', async () => {
-    const before = old();
-    const id = note(before);
-    before.addText(id, 'Words.');
-    let kept!: () => void;
-    const keepBefore = vi.fn(() => new Promise<void>((resolve) => (kept = resolve)));
-    const nb = opened(before, { keepBefore });
-    await vi.waitFor(() => expect(keepBefore).toHaveBeenCalledTimes(1));
-    expect(isOldShape(nb.ySnippets.get(id))).toBe(true);
-    expect(formOf(nb.doc)).toBe(1);
-    expect(nb.snippet(id)!.words).toContain('words.');
-    kept();
-    await nb.reshaped;
-    expect(nb.ySnippets.get(id)!.get('kind')).toBe('text');
-    expect(nb.snippet(id)!.name).toBe(BASE);
-    expect(formOf(nb.doc)).toBe(SNIPPETS_FORM);
-    // Once kept, what arrives is reshaped at once, and nothing is asked again.
-    const elsewhere = old();
-    const arrived = note(elsewhere);
-    Y.applyUpdate(nb.doc, Y.encodeStateAsUpdate(elsewhere.doc), 'remote');
-    expect(nb.snippet(arrived)!.kind).toBe('text');
-    expect(keepBefore).toHaveBeenCalledTimes(1);
-  });
-
-  it('reshapes nothing where it could not be kept, and is asked again when a note of the old shape arrives', async () => {
-    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
-    const before = old();
-    const id = note(before);
-    before.addText(id, 'Words.');
-    const keepBefore = vi.fn(async (): Promise<void> => {
-      throw new Error('disk full');
-    });
-    const nb = opened(before, { keepBefore });
-    await nb.reshaped;
-    expect(error).toHaveBeenCalled();
-    expect(isOldShape(nb.ySnippets.get(id))).toBe(true);
-    expect(formOf(nb.doc)).toBe(1);
-    expect(nb.snippet(id)!.words).toContain('words.');
-    // Kept the next time: what waited and what arrived are reshaped together.
-    keepBefore.mockImplementationOnce(async () => {});
-    const elsewhere = old();
-    const arrived = note(elsewhere);
-    Y.applyUpdate(nb.doc, Y.encodeStateAsUpdate(elsewhere.doc), 'remote');
-    await vi.waitFor(() => expect(nb.ySnippets.get(arrived)!.get('kind')).toBe('text'));
-    expect(nb.ySnippets.get(id)!.get('kind')).toBe('text');
-    expect(keepBefore).toHaveBeenCalledTimes(2);
-  });
-
-  it('is not asked for where there is nothing of the old shape', () => {
-    const keepBefore = vi.fn(async () => {});
-    const before = old();
-    before.addTextSnippet();
-    opened(before, { keepBefore });
-    expect(keepBefore).not.toHaveBeenCalled();
   });
 });

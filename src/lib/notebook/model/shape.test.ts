@@ -48,7 +48,7 @@ describe('a snippet of the new shape', () => {
       { ...OWL, alt: 'An owl' },
       { made: MADE, sources: [file], about: { way: 'camera', caption: 'Athene noctua' } },
     );
-    nb.setFileText(HASH, 'Words read in the owl');
+    nb.holdFile({ ...OWL, text: 'Words read in the owl' }, file);
     const s = nb.snippet(id)!;
     expect(s.kind).toBe('image');
     expect(s.image).toEqual({ ...OWL, alt: 'An owl' });
@@ -61,7 +61,6 @@ describe('a snippet of the new shape', () => {
     expect(s.words).toContain('words read in the owl');
     expect(nb.fragment(id)).toBeNull();
     expect(nb.ySnippets.get(id)!.has('body')).toBe(false);
-    expect(nb.summary().files).toEqual([HASH]);
   });
 
   it('keeps what a photograph says of its camera, its size and which way it was held, and nothing that is none of them', () => {
@@ -102,7 +101,7 @@ describe('a snippet of the new shape', () => {
     nb.holdFile(OWL, null);
     const id = nb.addImageSnippet(OWL);
     const other = nb.addSource({ sort: 'words', words: 'A museum' });
-    nb.setFileSource(HASH, other);
+    nb.holdFile(OWL, other);
     expect(nb.snippet(id)!.sources).toEqual([]);
   });
 
@@ -123,15 +122,14 @@ describe('a snippet of the new shape', () => {
     expect(nb.snippet(a)!.name).toBe('2026-11-24 14:32:07');
     expect(nb.snippet(b)!.name).toBe('2026-11-24 14:32:07 2');
     expect(nb.snippet(c)!.name).toBe('Given');
-    nb.setPrefix('  Phone ');
-    expect(nb.prefix).toBe('Phone');
+    nb.ySettings.set('prefix', 'Phone');
     const d = nb.addTextSnippet({ made: MADE });
     expect(nb.snippet(d)!.name).toBe('Phone 2026-11-24 14:32:07');
     expect(nb.snippet(nb.addTextSnippet({ made: MADE, prefix: '' }))!.name).toBe(
       '2026-11-24 14:32:07 3',
     );
     // A name gone is free again; a stack's name is had as a snippet's is.
-    nb.deleteSnippets([b]);
+    nb.ySnippets.delete(b);
     expect(nb.newName(MADE, '')).toBe('2026-11-24 14:32:07 2');
     const stack = nb.stack([a])!;
     nb.renameStack(stack, '2026-11-24 14:32:07 2');
@@ -147,34 +145,23 @@ describe('a snippet of the new shape', () => {
     expect(nb.snippet(a)!.name).toBe('2026-11-24 14:32:07');
     expect(nb.snippet(b)!.name).toBe('2026-11-24 14:32:07 2');
   });
-
-  it('is undone as one step, the form staying as it was said', () => {
-    const nb = fresh();
-    const id = nb.addTextSnippet();
-    nb.undo();
-    expect(nb.snippet(id)).toBeUndefined();
-    expect(formOf(nb.doc)).toBe(SNIPPETS_FORM);
-  });
 });
 
 describe('the settings of Snippets in the document', () => {
   it('says what names begin with on every device, and nothing for none', () => {
     const a = fresh();
-    a.setPrefix('Book');
+    a.ySettings.set('prefix', 'Book');
     const b = new Notebook();
     b.load(Y.encodeStateAsUpdate(a.doc), []);
     expect(b.prefix).toBe('Book');
-    b.setPrefix('');
+    b.ySettings.delete('prefix');
     Y.applyUpdate(a.doc, Y.encodeStateAsUpdate(b.doc));
     expect(a.prefix).toBe('');
-    expect(a.ySettings.has('prefix')).toBe(false);
-    // Not undone with the snippets.
-    expect(a.canUndo).toBe(false);
   });
 });
 
 describe('the files waiting to be put in Files', () => {
-  it('are read as a list, held while they wait, and taken off one by one', () => {
+  it('are read as a list', () => {
     const nb = fresh();
     nb.doc.transact(() => {
       nb.yToFiles.set(PDF, { name: 'thesis', extension: 'pdf', source: 's1' });
@@ -184,14 +171,6 @@ describe('the files waiting to be put in Files', () => {
       { hash: HASH, name: 'Notes', extension: 'odt', source: null },
       { hash: PDF, name: 'thesis', extension: 'pdf', source: 's1' },
     ]);
-    expect(nb.summary().files).toEqual([HASH, PDF]);
-    nb.toFilesDone(PDF);
-    expect(nb.toFiles.map((f) => f.hash)).toEqual([HASH]);
-    expect(nb.summary().files).toEqual([HASH]);
-    expect(nb.canUndo).toBe(false);
-    const again = new Notebook();
-    again.load(Y.encodeStateAsUpdate(nb.doc), []);
-    expect(again.toFiles.map((f) => f.hash)).toEqual([HASH]);
   });
 });
 

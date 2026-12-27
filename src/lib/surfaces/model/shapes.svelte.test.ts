@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { treeKeptNowhere } from '$lib/notebook/tree/snippets.svelte';
-import { sizeIn } from './source';
 import { pictureFileOf, pictureShown, shapeOf } from './shapes.svelte';
 
 const hashOf = (letter: string) => letter.repeat(64);
@@ -43,15 +42,5 @@ describe('the shape of the picture a card is', () => {
       { about: { pixels: { width: 4000, height: 3000 }, turned: 6 } },
     );
     expect(shapeOf(nb.project, photo)).toMatchObject({ ratio: 0.75, wide: 3000 });
-  });
-
-  it('gives the card of a picture the size of its picture wherever cards are laid in lines', () => {
-    const nb = treeKeptNowhere();
-    const wide = nb.addImageSnippet(
-      { hash: hashOf('e'), extension: 'png', name: 'wide.png' },
-      { about: { pixels: { width: 1160, height: 290 } } },
-    );
-    // The usual width, a name over the picture, and the picture a quarter as high as it is wide.
-    expect(sizeIn(nb.project, wide)).toEqual({ width: 240, height: 26 + 8 + 58 });
   });
 });

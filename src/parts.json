@@ -444,7 +444,6 @@
       "changing/things.ts",
       "chat-read.ts",
       "composition.ts",
-      "copying.ts",
       "document.ts",
       "families.ts",
       "files.ts",
@@ -464,7 +463,6 @@
       "project.svelte.ts",
       "rewrite-refs.ts",
       "said-words.ts",
-      "saving.svelte.ts",
       "schema.ts",
       "shared-through.ts",
       "solve.ts",
@@ -522,7 +520,6 @@
       "settings/rows.ts",
       "toast.svelte.ts",
       "tooltip.ts",
-      "top.ts",
       "tree-menu.ts",
       "zoom.ts"
     ],

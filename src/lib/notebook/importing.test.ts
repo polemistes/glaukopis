@@ -170,7 +170,6 @@ describe('notes read from another program, made snippets', () => {
     expect(athena.tags).toHaveLength(2);
     expect(athena.tags).toContain('owls');
     expect(athena.tags.some((t) => t.includes('#'))).toBe(false);
-    expect(nb.tags.map((t) => t.tag)).toEqual(expect.arrayContaining(athena.tags));
     const parts = nb.stacks.get(made.snippets[1])!.snippets.map((s) => nb.snippet(s)!);
     expect(parts.map((p) => p.tags)).toEqual([['birds'], ['birds']]);
   });
@@ -187,7 +186,6 @@ describe('notes read from another program, made snippets', () => {
       url: 'https://example.org/athena',
       title: 'Athena',
     });
-    expect(nb.passages.size).toBe(0);
     docOf(nb, athena.id).descendants((node) => {
       expect(node.marks.some((m) => m.type.name === 'taken')).toBe(false);
     });
@@ -221,7 +219,7 @@ describe('notes read from another program, made snippets', () => {
       [{ hash: PDF, name: 'letter.pdf', origin: 'letter.pdf' }],
       'Vault',
     );
-    expect(nb.summary().files).toEqual([PNG]);
+    expect([...nb.files.keys()].sort()).toEqual([PNG]);
   });
 
   it('a note of one picture alone is an image snippet named as the note, with what was said under it', () => {

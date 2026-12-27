@@ -80,10 +80,6 @@ notebook-way-import = Importiert
 
 # The first folder, where everything lands, until it is given a name.
 notebook-box-unsorted = Unsortiert
-# The field under the name of a snippet, where a tag is added.
-notebook-tag-add = Ein Schlagwort hinzufügen
-notebook-tag-take-away = „{ $tag }“ entfernen
-notebook-tags-offered = Schlagwörter
 
 ## Finding, and starting texts
 

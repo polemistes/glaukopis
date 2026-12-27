@@ -86,9 +86,6 @@ notebook-way-import = Importert
 ## Mapper og merkelapper
 
 notebook-box-unsorted = Usortert
-notebook-tag-add = Legg til en merkelapp
-notebook-tag-take-away = Fjern { $tag }
-notebook-tags-offered = Merkelapper
 
 ## Å finne, og starttekster
 

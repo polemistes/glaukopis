@@ -6,9 +6,7 @@
  * `height`, the most its card is high, none where the card is as high as
  * what it holds, up to the usual. All are whole numbers. A stack
  * (`stacks.ts`) lies on the surface as a snippet does, by its `at` and
- * `width`, and what is said of cards here is said of it where it is to be
- * placed, unplaced and made wide: the ids given are snippets' or stacks'.
- * These are methods of `Notebook`, which takes them in (see there).
+ * `width`.
  */
 
 import type { Notebook } from './notebook.svelte';
@@ -55,53 +53,6 @@ export function heightOf(value: unknown): number | null {
 }
 
 export const placeChanges = {
-  /**
-   * Puts cards (snippets and stacks) where they are to lie, all in one step
-   * of undo; places are made whole numbers. One that lies in a stack is out
-   * of it from then: it lies on the ground where it is put.
-   */
-  place(this: Notebook, moves: { id: string; at: Point }[]) {
-    const changes = moves.flatMap(({ id, at }) => {
-      const n = this.ySnippets.get(id) ?? this.yStacks.get(id);
-      if (!n || !Number.isFinite(at.x) || !Number.isFinite(at.y)) return [];
-      const to = { x: Math.round(at.x), y: Math.round(at.y) };
-      const now = pointOf(n.get('at'));
-      return now && now.x === to.x && now.y === to.y && !n.has('in') ? [] : [{ n, to }];
-    });
-    if (!changes.length) return;
-    this.transact(() => {
-      for (const { n, to } of changes) {
-        n.set('at', to);
-        n.delete('in');
-        n.delete('order');
-      }
-    });
-  },
-
-  /** Takes cards (snippets and stacks) off the surface: they stand in the strip again. */
-  unplace(this: Notebook, ids: string[]) {
-    const cards = ids.flatMap((id) => {
-      const n = this.ySnippets.get(id) ?? this.yStacks.get(id);
-      return n && n.has('at') ? [n] : [];
-    });
-    if (!cards.length) return;
-    this.transact(() => {
-      for (const n of cards) n.delete('at');
-    });
-  },
-
-  /** Makes a card (a snippet's or a stack's) as wide as given, kept between the narrowest and the widest; with none, the usual. */
-  setWidth(this: Notebook, id: string, width: number | null) {
-    const n = this.ySnippets.get(id) ?? this.yStacks.get(id);
-    if (!n) return;
-    const to = width === null || !Number.isFinite(width) ? null : cardWidth(width);
-    if (to === widthOf(n.get('width')) && (to !== null || !n.has('width'))) return;
-    this.transact(() => {
-      if (to === null) n.delete('width');
-      else n.set('width', to);
-    });
-  },
-
   /**
    * Makes a card at most as high as given, kept between the lowest and the
    * highest: it shows the snippet down to there, and is lower where the snippet

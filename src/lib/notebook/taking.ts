@@ -26,7 +26,7 @@ import {
   putInFiles,
   type ForFiles,
 } from './collecting';
-import type { Snippets } from './tree/snippets.svelte';
+import type { SnippetTree } from './tree/snippets.svelte';
 import type { Project } from '$lib/project/model/project.svelte';
 import { intoLibraryOf } from './into-library';
 import type { NewSource, Way } from './model/types';
@@ -61,7 +61,7 @@ export function fileSourceOf(taken: NotebookFile): NewSource {
  * file an image snippet shows.
  */
 export function holdTaken(
-  of: Project | Snippets,
+  of: Project | SnippetTree,
   taken: NotebookFile,
   source: string | null,
   text?: string,
@@ -146,7 +146,7 @@ async function sorted(taken: NotebookFile[]): Promise<Taken[]> {
  * rest is given back, for Files.
  */
 function snippetsOfFiles(
-  notebook: Snippets,
+  notebook: SnippetTree,
   taken: Taken[],
   way: Way,
   box: string | undefined,
@@ -205,7 +205,7 @@ function snippetsOfFiles(
  * of undo. Gives the ids of the snippets, in the order of the files.
  */
 export async function takeFiles(
-  notebook: Snippets,
+  notebook: SnippetTree,
   paths: string[],
   box?: string,
 ): Promise<string[]> {
@@ -365,7 +365,7 @@ function filesOf(data: DataTransfer): { file: File; path: string | null }[] {
  * the first snippet made.
  */
 export async function takePasted(
-  notebook: Snippets,
+  notebook: SnippetTree,
   data: DataTransfer,
   box?: string,
 ): Promise<string | null> {

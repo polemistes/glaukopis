@@ -239,7 +239,7 @@ describe('the new stack', () => {
 
   it('gives the halves the sources, tags and what is known of the image, but not what was of the whole image; and the words are not carried to them', () => {
     const { nb, ids, stack, source } = withBook(2);
-    nb.setFileText(hashOf(1), 'Words read in both pages');
+    nb.project.setFileText(hashOf(1), 'Words read in both pages');
     const results = [answer(1)];
     const cardList = ids.map((id, i) =>
       cardOf(thingOf(nb.project, id)!, found(i + 1, i === 0 ? 2000 : 800, 1000, sure(0.46))),
@@ -265,7 +265,7 @@ describe('the new stack', () => {
 
   it('puts the cover where the old stack had it, as the same image kept with its words', () => {
     const { nb, ids, stack } = withBook(3);
-    nb.setFileText(hashOf(2), 'A cover with words');
+    nb.project.setFileText(hashOf(2), 'A cover with words');
     const cardList = ids.map((id, i) =>
       cardOf(thingOf(nb.project, id)!, found(i + 1, i === 1 ? 800 : 2000, 1000, sure(0.46))),
     );

@@ -17,13 +17,12 @@
  * These are methods of `Notebook`, which takes them in (see there).
  */
 
-import { generateKeyBetween, generateNKeysBetween } from 'fractional-indexing';
+import { generateKeyBetween } from 'fractional-indexing';
 import * as Y from 'yjs';
-import { t } from '$lib/i18n';
 import { str } from '$lib/project/model/origins';
 import { newId } from '$lib/util/id';
 import type { Notebook } from './notebook.svelte';
-import type { BoxRecord, SnippetRecord } from './types';
+import type { BoxRecord } from './types';
 
 /** The id of the first box. */
 export const FIRST_BOX = 'first';
@@ -92,98 +91,4 @@ export const boxChanges = {
     });
     return id;
   },
-
-  /**
-   * Names a box. The first given nothing has no name again, and is named by
-   * the interface; another given nothing keeps the name it has.
-   */
-  renameBox(this: Notebook, id: string, name: string) {
-    const given = cleanBoxName(name);
-    const b = this.yBoxes.get(id);
-    if (id === FIRST_BOX) {
-      if (given === str(b?.get('name'))) return;
-      this.transact(() => {
-        if (b instanceof Y.Map) {
-          if (given) b.set('name', given);
-          else b.delete('name');
-        } else {
-          const made = new Y.Map<unknown>();
-          made.set('name', given);
-          this.yBoxes.set(FIRST_BOX, made);
-        }
-      });
-      return;
-    }
-    if (!(b instanceof Y.Map) || !given || given === str(b.get('name'))) return;
-    this.transact(() => b.set('name', given));
-  },
-
-  /** Moves a box before another, or with none to the end. The first stays first: before it is the first after it. */
-  moveBox(this: Notebook, id: string, before: string | null) {
-    const b = this.yBoxes.get(id);
-    if (id === FIRST_BOX || !(b instanceof Y.Map) || before === id) return;
-    const rest = boxesOf(this.yBoxes)
-      .slice(1)
-      .filter((x) => x.id !== id);
-    const at =
-      before === null
-        ? rest.length
-        : before === FIRST_BOX
-          ? 0
-          : rest.findIndex((x) => x.id === before);
-    if (at < 0) return;
-    const order = orderBetween(rest[at - 1]?.order ?? null, rest[at]?.order ?? null);
-    this.transact(() => {
-      if (order !== null) {
-        b.set('order', order);
-        return;
-      }
-      // Two of one order: all are ordered anew, as they are to stand.
-      const ids = [...rest.slice(0, at).map((x) => x.id), id, ...rest.slice(at).map((x) => x.id)];
-      const orders = generateNKeysBetween(null, null, ids.length);
-      ids.forEach((boxId, i) => this.yBoxes.get(boxId)?.set('order', orders[i]));
-    });
-  },
-
-  /**
-   * Deletes a box, not the first: its snippets and its stacks go to the
-   * first, and are not put anywhere there. What lies in a stack has the box
-   * of the stack written on it (`stacks.ts`), and goes with it.
-   */
-  deleteBox(this: Notebook, id: string) {
-    if (id === FIRST_BOX || !this.yBoxes.has(id)) return;
-    this.transact(() => {
-      for (const part of [...this.ySnippets.values(), ...this.yStacks.values()])
-        if (part.get('box') === id) {
-          part.delete('box');
-          part.delete('at');
-        }
-      this.yBoxes.delete(id);
-    });
-  },
-
-  /**
-   * Makes a box the one that receives what is made outside the notebook's
-   * page. The first receives while no other is made so: given the first,
-   * the mark is taken from the others.
-   */
-  receiveIn(this: Notebook, id: string) {
-    if (id !== FIRST_BOX && !this.yBoxes.has(id)) return;
-    if (receivingOf(this.yBoxes) === id) return;
-    this.transact(() => {
-      for (const [other, b] of this.yBoxes)
-        if (other !== id && b instanceof Y.Map && b.has('receives')) b.delete('receives');
-      if (id !== FIRST_BOX) this.yBoxes.get(id)?.set('receives', true);
-    });
-  },
-
-  /** The snippets of a box, the newest first: those that lie in a stack too, which say which (`in`). */
-  snippetsIn(this: Notebook, box: string): SnippetRecord[] {
-    return this.list.filter((n) => n.box === box);
-  },
 };
-
-/** What a box is called: its name, or for the first while it has none, Unsorted. Reactive, as `t` is. */
-export function boxName(box: Pick<BoxRecord, 'id' | 'name'>): string {
-  return box.name || (box.id === FIRST_BOX ? t('notebook-box-unsorted') : '');
-}

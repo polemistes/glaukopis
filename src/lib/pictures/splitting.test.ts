@@ -19,7 +19,7 @@ function withScan(name = 'Page 12') {
   const nb = treeKeptNowhere();
   const source = nb.addSource({ sort: 'file', name: 'Book.pdf', locator: '12' });
   nb.holdFile({ hash: WHOLE, name: 'Book 12.jpg', extension: 'jpg' }, source);
-  nb.setFileText(WHOLE, 'Words read in both pages');
+  nb.project.setFileText(WHOLE, 'Words read in both pages');
   const id = nb.addImageSnippet(
     { hash: WHOLE, extension: 'jpg', name: 'Book 12.jpg', alt: 'Two pages' },
     {

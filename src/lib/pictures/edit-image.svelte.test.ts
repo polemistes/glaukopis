@@ -63,7 +63,7 @@ const edited = {
 function withImage() {
   const nb = treeKeptNowhere();
   nb.holdFile({ hash: FIRST, name: 'owl.png', extension: 'png' }, 'src-1');
-  nb.setFileText(FIRST, 'Hoo');
+  nb.project.setFileText(FIRST, 'Hoo');
   const id = nb.addImageSnippet({ hash: FIRST, extension: 'png', name: 'owl.png', alt: 'An owl' });
   opened.notebook = nb;
   return { nb, id };
@@ -191,7 +191,7 @@ describe('an image snippet edited', () => {
   it('the snippet gone meanwhile, nothing is changed', async () => {
     const { nb, id } = withImage();
     snippetImageEdit.begin(nb.project, id);
-    nb.deleteSnippets([id]);
+    nb.project.remove([id]);
     await snippetImageEdit.kept(edited);
     expect(nb.files.has(EDITED)).toBe(false);
     expect(said.shown).toEqual([]);
@@ -254,7 +254,7 @@ describe('an image snippet split in two', () => {
   it('the snippet gone meanwhile, nothing is made', async () => {
     const { nb, id } = withImage();
     snippetImageEdit.begin(nb.project, id);
-    nb.deleteSnippets([id]);
+    nb.project.remove([id]);
     await snippetImageEdit.keptSplit([left, right]);
     expect(nb.files.has(left.hash)).toBe(false);
     expect(said.shown).toEqual([]);

@@ -80,10 +80,6 @@ notebook-way-import = Importert
 
 # The first folder, where everything lands, until it is given a name.
 notebook-box-unsorted = Usortert
-# The field under the name of a snippet, where a tag is added.
-notebook-tag-add = Legg til ein merkelapp
-notebook-tag-take-away = Fjern { $tag }
-notebook-tags-offered = Merkelappar
 
 ## Finding, and starting texts
 

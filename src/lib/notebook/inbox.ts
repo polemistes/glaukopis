@@ -33,7 +33,7 @@ import {
   type ForFiles,
 } from './collecting';
 import { PAGE_SAYS } from './model/notebook.svelte';
-import type { Snippets } from './tree/snippets.svelte';
+import type { SnippetTree } from './tree/snippets.svelte';
 import type { About, AboutPage, Way } from './model/types';
 import { inSeries } from './series';
 import { figureOf, fileSourceOf, holdTaken } from './taking';
@@ -393,7 +393,7 @@ type SourceOf = (url: string, title: string, read: string) => string | null;
 
 /** What every snippet made of one thing of the inbox is made with. */
 interface Making {
-  notebook: Snippets;
+  notebook: SnippetTree;
   made: string;
   /**
    * The id of the next thing made of it: the thing's own first, then the
@@ -750,7 +750,7 @@ export interface MadeOfInbox {
  * Gives the ids of what was made: a snippet, or a stack.
  */
 export function snippetsOfInbox(
-  notebook: Snippets,
+  notebook: SnippetTree,
   items: InboxItem[],
   others?: (files: ForFiles[]) => unknown,
 ): string[] {
@@ -764,7 +764,7 @@ export function snippetsOfInbox(
  * are given to `others` after: put in Files where nothing else is said.
  */
 export function madeOfInbox(
-  notebook: Snippets,
+  notebook: SnippetTree,
   items: InboxItem[],
   others: (files: ForFiles[]) => unknown = putInFiles,
 ): MadeOfInbox[] {

@@ -80,10 +80,6 @@ notebook-way-import = Importato
 
 # The first folder, where everything lands, until it is given a name.
 notebook-box-unsorted = Da ordinare
-# The field under the name of a snippet, where a tag is added.
-notebook-tag-add = Aggiungi un tag
-notebook-tag-take-away = Rimuovi «{ $tag }»
-notebook-tags-offered = Tag
 
 ## Finding, and starting texts
 

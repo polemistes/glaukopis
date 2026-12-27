@@ -22,7 +22,6 @@ const shared = import.meta.glob(
     '/src/lib/ui/MenuHost.svelte',
     '/src/lib/ui/MenuList.svelte',
     '/src/lib/editor/WritingTools.svelte',
-    '/src/lib/notebook/TagsField.svelte',
     '/src/lib/figures/HeldFile.svelte',
     '/src/lib/files/Thumb.svelte',
     '/src/lib/sync/SyncSettings.svelte',
@@ -50,7 +49,7 @@ describe('what is shown under a pointer', () => {
 
   it('is shown only where there is a pointer that hovers, in every file the phone draws', () => {
     const files = { ...own, ...shared } as Record<string, string>;
-    expect(Object.keys(shared)).toHaveLength(18);
+    expect(Object.keys(shared)).toHaveLength(17);
     const outside = Object.entries(files).flatMap(([file, source]) =>
       hoverOutside(styleOf(source, file)).map((f) => `${file}:${f.line} ${f.selector}`),
     );

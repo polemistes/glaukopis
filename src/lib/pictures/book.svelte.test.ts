@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SnippetTree } from '$lib/notebook/tree/snippets.svelte';
+import { blocksText } from '$lib/project/model/text';
 
 const HASH = 'a'.repeat(64);
 const OTHER = 'b'.repeat(64);
@@ -77,8 +78,8 @@ function aBook() {
   const note = nb.addTextSnippet({ name: 'A note' });
   const stack = nb.addStack({ name: 'The letter' });
   nb.layInStack(stack, [one, two, note, three]);
-  nb.setFileText(HASH, 'Dear friend,\nthe owls are well.');
-  nb.setFileText(THIRD, 'Yours ever');
+  nb.project.setFileText(HASH, 'Dear friend,\nthe owls are well.');
+  nb.project.setFileText(THIRD, 'Yours ever');
   return { nb, source, one, two, three, note, stack };
 }
 
@@ -116,12 +117,12 @@ describe('text made of the words read in images', () => {
     expect(first.kind).toBe('text');
     expect(first.sources).toEqual([source]);
     expect(first.in).toBe(stack);
-    expect(nb.readsNowPlain(made[0])).toBe('Dear friend,\nthe owls are well.');
+    expect(blocksText(nb.project.blocksOf(made[0]))).toBe('Dear friend,\nthe owls are well.');
     expect(first.first).toBe('Dear friend,\nthe owls are well.');
     expect(first.about.way).toBe('read');
     expect(first.about.readFrom).toBe(one);
     expect(nb.snippet(one)!.kind).toBe('image');
-    expect(nb.readsNowPlain(made[1])).toBe('Yours ever');
+    expect(blocksText(nb.project.blocksOf(made[1]))).toBe('Yours ever');
     expect(nb.snippet(three)!.in).toBe(stack);
   });
 
@@ -141,7 +142,7 @@ describe('text made of the words read in images', () => {
       { hash: HASH, name: 'card.png', extension: 'png' },
       { box, at: { x: 100, y: 40 } },
     );
-    nb.setFileText(HASH, 'Greetings from Athens');
+    nb.project.setFileText(HASH, 'Greetings from Athens');
     const [made] = textOfImages(nb.project, picturesIn(nb.project, [card]));
     const text = nb.snippets.get(made)!;
     expect(text.in).toBeNull();
@@ -187,7 +188,7 @@ describe('Convert to text', () => {
 
   it('says so where every image was read and none had words', async () => {
     const { nb, two } = aBook();
-    nb.setFileText(OTHER, '');
+    nb.project.setFileText(OTHER, '');
     expect(await makeTextOf(nb.project, [two])).toEqual([]);
     expect(reading.read).not.toHaveBeenCalled();
     expect(notify).toHaveBeenCalledWith('No words were read in these images');
@@ -240,7 +241,7 @@ describe('what a PDF of a stack is made of', () => {
   it('keeps a text read from an image that is not among those, and a text of the writer’s own', () => {
     const { nb, stack } = aBook();
     const far = image(nb, 'd'.repeat(64), 'far.png');
-    nb.setFileText('d'.repeat(64), 'Words from far away');
+    nb.project.setFileText('d'.repeat(64), 'Words from far away');
     const [reading] = textOfImages(nb.project, picturesIn(nb.project, [far]));
     nb.putInStack([reading], stack);
     text(nb, 'Typed', 'Typed by the writer', reading);
@@ -264,7 +265,8 @@ describe('the reference a PDF is given to', () => {
   it('is the reference that is a source of every image', () => {
     const { nb, source, stack } = aBook();
     expect(referenceOf(nb.project, picturesIn(nb.project, [stack]))).toBeNull();
-    nb.madeReference(source, 'nagy1979');
+    const was = nb.project.ySources.get(source) as object;
+    nb.transact(() => nb.project.ySources.set(source, { ...was, reference: 'nagy1979' }));
     expect(referenceOf(nb.project, picturesIn(nb.project, [stack]))).toBe('nagy1979');
     const other = image(nb, 'd'.repeat(64), 'loose.png');
     nb.putInStack([other], stack);

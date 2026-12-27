@@ -80,10 +80,6 @@ notebook-way-import = Importerad
 
 # The first folder, where everything lands, until it is given a name.
 notebook-box-unsorted = Osorterat
-# The field under the name of a snippet, where a tag is added.
-notebook-tag-add = Lägg till en tagg
-notebook-tag-take-away = Ta bort { $tag }
-notebook-tags-offered = Taggar
 
 ## Finding, and starting texts
 

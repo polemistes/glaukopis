@@ -1,4 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import * as Y from 'yjs';
+import type { SnippetTree } from '$lib/notebook/tree/snippets.svelte';
 
 const HASH = 'a'.repeat(64);
 const OTHER = 'b'.repeat(64);
@@ -52,14 +54,31 @@ const imported = (...paragraphs: string[]) => ({
 
 const backendError = (kind: string) => ({ kind, message: kind });
 
+/** Puts a figure of an image at the end of a text. */
+function addFigure(
+  nb: SnippetTree,
+  snippet: string,
+  file: { hash: string; name: string; extension: string },
+) {
+  nb.transact(() => {
+    const figure = new Y.XmlElement('figure');
+    figure.setAttribute('id', `${snippet}-${file.hash}`);
+    figure.setAttribute('file', file.hash);
+    figure.setAttribute('name', file.name);
+    figure.setAttribute('extension', file.extension);
+    const fragment = nb.fragment(snippet)!;
+    fragment.insert(fragment.length, [figure]);
+  });
+}
+
 function withImages() {
   const nb = treeKeptNowhere();
   const one = nb.addSnippet();
-  nb.addFigure(one, { hash: HASH, name: 'sign.png', extension: 'png' });
+  addFigure(nb, one, { hash: HASH, name: 'sign.png', extension: 'png' });
   const two = nb.addSnippet();
-  nb.addFigure(two, { hash: OTHER, name: 'board.jpg', extension: 'jpg' });
-  nb.addFigure(two, { hash: HASH, name: 'sign.png', extension: 'png' });
-  nb.addFigure(two, { hash: DRAWING, name: 'plan.svg', extension: 'svg' });
+  addFigure(nb, two, { hash: OTHER, name: 'board.jpg', extension: 'jpg' });
+  addFigure(nb, two, { hash: HASH, name: 'sign.png', extension: 'png' });
+  addFigure(nb, two, { hash: DRAWING, name: 'plan.svg', extension: 'svg' });
   return { nb, one, two };
 }
 
@@ -118,13 +137,8 @@ describe('reading the text of images', () => {
       expect.objectContaining({ languages: ['eng'], text: 'keep', shape: false }),
     );
     expect(nb.files.get(HASH)!.text).toBe('To the\nPnyx');
-    expect(
-      nb
-        .find('pnyx')
-        .map((n) => n.id)
-        .sort(),
-    ).toEqual([one, two].sort());
-    expect(nb.find('agora').map((n) => n.id)).toEqual([two]);
+    expect([one, two].map((id) => nb.snippet(id)!.words.includes('pnyx'))).toEqual([true, true]);
+    expect([one, two].map((id) => nb.snippet(id)!.words.includes('agora'))).toEqual([false, true]);
     expect(notifyOk).toHaveBeenCalled();
     expect(imageReading.busy).toBe(false);
   });

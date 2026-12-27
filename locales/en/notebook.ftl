@@ -93,10 +93,6 @@ notebook-way-import = Imported
 
 # The first folder, where everything lands, until it is given a name.
 notebook-box-unsorted = Unsorted
-# The field under the name of a snippet, where a tag is added.
-notebook-tag-add = Add a tag
-notebook-tag-take-away = Remove { $tag }
-notebook-tags-offered = Tags
 
 ## The words read in pictures, and what is made of them
 

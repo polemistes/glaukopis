@@ -1,8 +1,8 @@
 /**
- * The notebook: one document outside all projects, and its reactive
- * reading (`docs/plans/the-notebook.md`). It follows a
- * project in small (`project/model/project.svelte.ts`): made, read,
- * undone, saved, loaded and passed between windows as a project is.
+ * The notebook that was there before Snippets, one document outside all
+ * projects, and its reading. It is read once, to be converted
+ * (`converting.ts`), and never written: what makes and changes something
+ * here makes the notebooks of the tests, as they lie on the writers' disks.
  *
  * Six parts stand at its top: `notes`, by id, each a map with its text
  * (`body`, written in the editor of the texts), its `name`, when it was
@@ -31,34 +31,20 @@
  * `toFiles`, the files of old notes that wait to be put in Files.
  * `passages` is no longer written for a snippet of the new shape.
  *
- * What changes boxes, places, tags, links and stacks, and joins snippets,
- * stands in modules of its own beside this, as a project's changes stand in
- * `changing/`, and is taken in below.
- *
- * Nothing outside this writes to the document, except the editors, which
- * write the text of snippets through y-prosemirror.
+ * What is known of boxes, places, links and stacks stands in modules of its
+ * own beside this, whose changes are taken in below.
  */
 
-import type { Node as PMNode } from 'prosemirror-model';
 import { SvelteMap } from 'svelte/reactivity';
 import * as Y from 'yjs';
-import { prosemirrorToYXmlFragment, ySyncPluginKey } from 'y-prosemirror';
-import { Awareness } from 'y-protocols/awareness';
-import type { NotebookSummary } from '$lib/api/notebook';
 import { widthFor } from '$lib/project/model/picture-width';
-import { Copying } from '$lib/project/model/copying';
 import { LOAD, LOCAL, WINDOW, nowIso, str } from '$lib/project/model/origins';
 import { aboutOf, PAGE_SAYS, sameSource, sourceOf, sourcesIn } from '$lib/project/model/sources';
-import { Saving, type Persistence, type SaveStatus } from '$lib/project/model/saving.svelte';
 import type { LinkRecord } from '$lib/project/model/types';
 import { newId } from '$lib/util/id';
-import { generateNKeysBetween } from 'fractional-indexing';
 import { raiseForm } from '$lib/project/model/form';
-import { blocksText } from '$lib/project/model/text';
 import { boxChanges, boxesOf, FIRST_BOX, receivingOf } from './boxes';
-import { joinChanges } from './joining';
-import { linksOf, linksTouching, snippetLinkChanges } from './links';
-import { bringBack, readsNow, unmark } from './marks';
+import { linksOf, snippetLinkChanges } from './links';
 import { nameFor, Names } from '$lib/project/model/names';
 import {
   beginsOf,
@@ -82,8 +68,8 @@ import {
   type RawStack,
   type Standing,
 } from './stacks';
-import { startChanges, startsOf } from './starts';
-import { cleanTag, TagCounts, tagChanges, tagsIn } from './tags';
+import { startsOf } from './starts';
+import { cleanTag, TagCounts, tagsIn } from './tags';
 import type {
   About,
   BoxRecord,
@@ -96,7 +82,6 @@ import type {
   Piece,
   Point,
   Source,
-  SourceChange,
   StackRecord,
   StartRecord,
   TagCount,
@@ -112,40 +97,7 @@ import { wentsOf } from './went';
  */
 export const SNIPPETS_FORM = 3;
 
-/** Where the notebook is written: as a project is, and its readable copy (`notebook/org.ts`). */
-export interface NotebookPersistence extends Omit<Persistence<NotebookSummary>, 'readable'> {
-  /**
-   * Writes the readable copy of the notebook into its folder. Where it is
-   * given, it is written a little after the whole is saved.
-   */
-  readable?(notebook: Notebook): Promise<void>;
-}
-
-/** What the notebook tells of itself as it is changed: that its snippets hold files the store is to keep. */
-export interface NotebookTold {
-  hold?(hashes: string[]): void;
-  /**
-   * Keeps the notebook's folder as it is on disk before notes of the old
-   * shape are first brought to the new (`reshape.ts`), and settles when it is
-   * kept, or was kept before; fails where it could not be kept, and then
-   * nothing is brought to the new shape. Where it is not given, as where the
-   * notebook is kept nowhere, they are brought to the new shape at once.
-   */
-  keepBefore?(): Promise<unknown>;
-  /**
-   * Where the device is in a home of synchronization and no round of this
-   * run has yet reached the server, what settles when one has; none where
-   * nothing is to be waited for. Notes of the old shape read on loading are
-   * brought to the new only then, so that a copy that is behind is never
-   * reshaped apart from what another device reshaped and wrote in since.
-   */
-  synchronized?(): Promise<unknown> | null;
-}
-
-/**
- * Origin of what the notebook records of itself, which is saved and not
- * undone: what became of a piece, and a file a snippet was found to hold.
- */
+/** Origin of what the notebook records of itself: what became of a piece, and a file a snippet was found to hold. */
 const RECORD = 'record';
 
 export { aboutOf, PAGE_SAYS };
@@ -285,22 +237,11 @@ export interface NewTextSnippet extends NewShapedSnippet {
 
 type BoxChanges = typeof boxChanges;
 type PlaceChanges = typeof placeChanges;
-type TagChanges = typeof tagChanges;
 type SnippetLinkChanges = typeof snippetLinkChanges;
-type JoinChanges = typeof joinChanges;
-type StartChanges = typeof startChanges;
 type StackChanges = typeof stackChanges;
 
-/** What changes boxes, places, tags, links and stacks, and joins snippets, in modules beside this: its methods, which it takes in below. */
-export interface Notebook
-  extends
-    BoxChanges,
-    PlaceChanges,
-    TagChanges,
-    SnippetLinkChanges,
-    JoinChanges,
-    StartChanges,
-    StackChanges {}
+/** What changes boxes, places, links and stacks, in modules beside this: its methods, which it takes in below. */
+export interface Notebook extends BoxChanges, PlaceChanges, SnippetLinkChanges, StackChanges {}
 
 export class Notebook {
   readonly doc: Y.Doc;
@@ -316,9 +257,6 @@ export class Notebook {
   readonly ySettings: Y.Map<unknown>;
   /** The files of notes of the old shape that are neither text nor image, by hash, waiting to be put in Files. */
   readonly yToFiles: Y.Map<unknown>;
-  readonly undoManager: Y.UndoManager;
-  /** Who is in the texts: nobody else is ever there, but the editor asks. */
-  readonly awareness: Awareness;
 
   // ---- what the interface reads ----
   readonly snippets = new SvelteMap<string, SnippetRecord>();
@@ -341,15 +279,7 @@ export class Notebook {
   toFiles = $state.raw<ToFile[]>([]);
   /** Every tag any snippet has, with how many snippets have it, sorted as words are. */
   tags = $state.raw<TagCount[]>([]);
-  /** Rises with every change to the notebook, whoever made it. */
-  revision = $state(0);
-  canUndo = $state(false);
-  canRedo = $state(false);
 
-  readonly #saving: Saving<NotebookSummary>;
-  /** The readable copy in the notebook's folder, where it has one: see `org/folder.ts`. */
-  readonly #copy: Copying | null;
-  readonly #told: NotebookTold;
   /** For each snippet, what was read of it beside its record. */
   #readings = new Map<string, Reading>();
   /** The stacks as the document says, where each stands by the rules of reading, and which snippets lie in each (`stacks.ts`). */
@@ -365,28 +295,8 @@ export class Notebook {
   #stackNames = new Set<string>();
   /** Names given to snippets being made that have not been read yet: made in one change with others. */
   #naming = new Set<string>();
-  /** Whether notes of the old shape may be brought to the new: once the folder from before is kept, where the notebook is told how. */
-  #kept: boolean;
-  /** Notes of the old shape met before the folder from before was kept, to be brought to the new once it is. */
-  #waiting = new Set<string>();
-  /** The keeping of the folder from before, while it is under way. */
-  #keeping: Promise<void> | null = null;
-  #closed = false;
-  /**
-   * Settled when the notes of the old shape read on loading are brought to
-   * the new, or could not be because the folder from before could not be
-   * kept: never rejected. At once where nothing waited for the folder.
-   */
-  reshaped: Promise<void> = Promise.resolve();
-  /**
-   * Settled when the notes of the old shape read on loading that waited for
-   * a round of the synchronization (`NotebookTold.synchronized`) are brought
-   * to the new, or left as they are: never rejected. At once where none
-   * waited. Nobody waits for it to be given the notebook.
-   */
-  afterRound: Promise<void> = Promise.resolve();
 
-  constructor(persistence: NotebookPersistence | null = null, told: NotebookTold = {}) {
+  constructor() {
     this.doc = new Y.Doc();
     this.ySnippets = this.doc.getMap('notes');
     this.ySources = this.doc.getMap('sources');
@@ -397,48 +307,6 @@ export class Notebook {
     this.yStacks = this.doc.getMap('stacks');
     this.ySettings = this.doc.getMap('settings');
     this.yToFiles = this.doc.getMap('toFiles');
-    this.awareness = new Awareness(this.doc);
-    this.#told = told;
-    this.#kept = !told.keepBefore;
-    const readable = persistence?.readable?.bind(persistence);
-    this.#copy = readable
-      ? new Copying(() => readable(this), 'the readable copy of the notebook')
-      : null;
-    this.#saving = new Saving<NotebookSummary>(
-      persistence && {
-        append: (update, here, time) => persistence.append(update, here, time),
-        saveState: (state, summary, keep) => persistence.saveState(state, summary, keep),
-      },
-      {
-        doc: this.doc,
-        summary: () => this.summary(),
-        keepsHistory: () => false,
-        beforeBatch: () => {},
-        beforeState: () => {},
-        afterState: () => this.#copy?.schedule(),
-      },
-    );
-
-    this.undoManager = new Y.UndoManager(
-      [
-        this.ySnippets,
-        this.ySources,
-        this.yPassages,
-        this.yFiles,
-        this.yBoxes,
-        this.yLinks,
-        this.yStacks,
-      ],
-      { trackedOrigins: new Set<unknown>([LOCAL, ySyncPluginKey]), captureTimeout: 600 },
-    );
-    const stacks = () => {
-      this.canUndo = this.undoManager.undoStack.length > 0;
-      this.canRedo = this.undoManager.redoStack.length > 0;
-    };
-    this.undoManager.on('stack-item-added', stacks);
-    this.undoManager.on('stack-item-popped', stacks);
-    this.undoManager.on('stack-cleared', stacks);
-
     this.ySnippets.observeDeep((events) => {
       const touched = new Set<string>();
       /** The snippets whose text changed, or that came or went: read whole; the rest only for what stands beside their text. */
@@ -475,7 +343,7 @@ export class Notebook {
       if (comeOrGone) this.#readLinks();
       if (local) this.#enterFiles(texts);
       // Brought to the new shape in a change of its own, which is read as any is.
-      if (arrived.length) void this.#meet(arrived);
+      if (arrived.length) this.#reshape(arrived);
     });
     this.yBoxes.observeDeep((events) => {
       this.boxes = boxesOf(this.yBoxes);
@@ -496,7 +364,6 @@ export class Notebook {
     this.yLinks.observeDeep(() => this.#readLinks());
     this.yStacks.observeDeep(() => this.#readStacks());
     this.yStarts = this.doc.getMap('starts');
-    this.undoManager.addToScope(this.yStarts);
     this.yStarts.observeDeep(() => (this.starts = startsOf(this.yStarts)));
     this.ySources.observe((event) => {
       for (const id of event.keysChanged) {
@@ -515,45 +382,11 @@ export class Notebook {
     });
     this.ySettings.observe(() => this.#readSettings());
     this.yToFiles.observe(() => this.#readToFiles());
-
-    this.doc.on(
-      'update',
-      (update: Uint8Array, origin: unknown, _doc: Y.Doc, transaction: Y.Transaction) => {
-        if (origin === LOAD || this.#closed) return;
-        this.revision++;
-        // What another window wrote, that window saved.
-        if (origin === WINDOW) return;
-        this.#saving.change(update, transaction.local);
-      },
-    );
   }
 
   // =====================================================================
-  // Loading and saving
+  // Loading
   // =====================================================================
-
-  get status(): SaveStatus {
-    return this.#saving.status;
-  }
-
-  get saveError(): string | null {
-    return this.#saving.saveError;
-  }
-
-  /** Whether changes are waiting to be written, or could not be: kept to be tried again. */
-  get unwritten(): boolean {
-    return this.#saving.unwritten;
-  }
-
-  /** Writes the changes not yet written to the log. */
-  flush(): Promise<void> {
-    return this.#saving.flush();
-  }
-
-  /** Writes the whole document as one state, and empties the log; with `always`, even when nothing was written since. */
-  snapshot(always = false): Promise<void> {
-    return this.#saving.snapshot(always);
-  }
 
   /** Applies what was read from disk. */
   load(state: Uint8Array | null, updates: Uint8Array[]) {
@@ -567,29 +400,12 @@ export class Notebook {
         }
       }
     }, LOAD);
-    // Notes of the old shape are brought to the new before the notebook is
-    // read, where nothing waits for the folder from before to be kept.
-    const old = oldNotes(this.ySnippets);
-    // Where a round of the synchronization is to come first, they are read as they are until it has.
-    const round = old.length ? (this.#told.synchronized?.() ?? null) : null;
-    if (old.length && !round && this.#kept) this.#reshape(old);
+    // Notes of the old shape are brought to the new before the notebook is read.
+    this.#reshape(oldNotes(this.ySnippets));
     this.#readAll();
     // A file a snippet holds that the notebook does not know of, as where it
     // was left unwritten, is known from now on.
     this.#enterFiles(new Set(this.ySnippets.keys()));
-    this.undoManager.clear();
-    this.#saving.loaded(updates);
-    if (round)
-      this.afterRound = round.then(
-        // What the round brought of the same notes is reshaped already: `#reshape` passes it over.
-        () => (this.#closed ? undefined : this.#meet(old)),
-        (error) =>
-          console.error(
-            'the notes of the old shape are left as they are: the synchronization was not waited for',
-            error,
-          ),
-      );
-    else if (old.length && !this.#kept) this.reshaped = this.#meet(old);
   }
 
   // =====================================================================
@@ -597,53 +413,16 @@ export class Notebook {
   // =====================================================================
 
   /**
-   * Notes of the old shape were met: brought to the new at once where the
-   * folder from before is kept, else once it is. Where it cannot be kept,
-   * they stay as they are, said in the log, and are brought to the new when
-   * notes of the old shape are next met and it is kept then. Never rejected.
-   */
-  #meet(ids: string[]): Promise<void> {
-    if (this.#kept) {
-      this.#reshape(ids);
-      return Promise.resolve();
-    }
-    for (const id of ids) this.#waiting.add(id);
-    const keep = this.#told.keepBefore;
-    if (!keep) return Promise.resolve();
-    // Asked within the promise, so that what fails at once fails as what fails later.
-    this.#keeping ??= Promise.resolve()
-      .then(() => keep())
-      .then(
-        () => {
-          this.#kept = true;
-          this.#keeping = null;
-          const waiting = [...this.#waiting];
-          this.#waiting.clear();
-          if (!this.#closed) this.#reshape(waiting);
-        },
-        (error) => {
-          this.#keeping = null;
-          console.error(
-            'the notes of the old shape are left as they are: the folder of the notebook could not be kept as it was before',
-            error,
-          );
-        },
-      );
-    return this.#keeping;
-  }
-
-  /**
    * Brings notes to the new shape, those that are still of the old: the form
    * of the document raised first, in a change of its own, then all of them
-   * in one change that is saved and not undone. Gives the ids brought.
+   * in one change.
    */
-  #reshape(ids: string[]): string[] {
+  #reshape(ids: string[]) {
     const old = ids.filter((id) => isOldShape(this.ySnippets.get(id)));
-    if (!old.length) return [];
+    if (!old.length) return;
     raiseForm(this.doc, SNIPPETS_FORM);
-    let done: string[] = [];
     this.doc.transact(() => {
-      done = reshapeNotes(old, {
+      reshapeNotes(old, {
         snippets: this.ySnippets,
         stacks: this.yStacks,
         passages: this.yPassages as Y.Map<unknown>,
@@ -651,57 +430,11 @@ export class Notebook {
         toFiles: this.yToFiles,
       });
     }, RECORD);
-    return done;
   }
 
-  /** Applies what another window wrote into the notebook: drawn here, not saved again, not undone here. */
-  applyFromWindow(update: Uint8Array) {
-    if (this.#closed) return;
-    Y.applyUpdate(this.doc, update, WINDOW);
-  }
-
-  /** Whether the notebook is closed, and its document let go. */
-  get closed(): boolean {
-    return this.#closed;
-  }
-
-  /** Writes at once the readable copy that waits to be written, while the document is there. */
-  finishCopy(): Promise<void> {
-    return this.#copy?.finish() ?? Promise.resolve();
-  }
-
-  async close(): Promise<void> {
-    if (this.#closed) return;
-    await this.snapshot();
-    await this.finishCopy();
-    this.#closed = true;
-    this.#saving.stop();
-    this.undoManager.destroy();
-    this.awareness.destroy();
+  /** Lets go of the document. */
+  close() {
     this.doc.destroy();
-  }
-
-  /** What is told of the notebook when it is saved: how many snippets, and the files they hold now. */
-  summary(): NotebookSummary {
-    const files = new Set<string>();
-    for (const [id, snippet] of this.ySnippets) {
-      const reading = this.#readings.get(id);
-      if (reading) for (const h of reading.hashes) files.add(h);
-      else {
-        const body = snippet.get('body');
-        if (body instanceof Y.XmlFragment) hashesIn(body, files);
-        const image = imageOf(snippet.get('image'));
-        if (image) files.add(image.hash);
-      }
-    }
-    // The files of old notes that wait to be put in Files are held until they are.
-    for (const hash of this.yToFiles.keys()) if (hash) files.add(hash);
-    // A copy made to be shown is held with what it was made from.
-    for (const hash of [...files]) {
-      const from = this.files.get(hash)?.madeFrom;
-      if (from) files.add(from);
-    }
-    return { notes: this.ySnippets.size, files: [...files].sort() };
   }
 
   // =====================================================================
@@ -1036,7 +769,6 @@ export class Notebook {
       for (const [hash, f] of found)
         this.yFiles.set(hash, plain({ name: f.name, extension: f.extension, source: null, taken }));
     }, RECORD);
-    this.#told.hold?.([...found.keys()]);
   }
 
   // =====================================================================
@@ -1050,22 +782,6 @@ export class Notebook {
     );
   }
 
-  /**
-   * The snippets whose words hold every word of what is asked, the newest
-   * first; all of them where nothing is. Within a box where one is given,
-   * and having every tag given.
-   */
-  find(query: string, within: { box?: string | null; tags?: string[] } = {}): SnippetRecord[] {
-    const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-    const { box = null, tags = [] } = within;
-    return this.list.filter(
-      (n) =>
-        (box === null || n.box === box) &&
-        tags.every((t) => n.tags.includes(t)) &&
-        words.every((w) => n.words.includes(w)),
-    );
-  }
-
   snippet(id: string): SnippetRecord | undefined {
     return this.snippets.get(id);
   }
@@ -1076,35 +792,6 @@ export class Notebook {
     if (snippet?.get('kind') === 'image') return null;
     const body = snippet?.get('body');
     return body instanceof Y.XmlFragment ? body : null;
-  }
-
-  /** The snippet whose text a part of the document is; none where it is no snippet's text. */
-  snippetOfText(fragment: Y.XmlFragment): string | null {
-    const where = this.#whereIn(fragment as unknown as Y.AbstractType<unknown>);
-    return where?.part === 'body' ? where.snippet : null;
-  }
-
-  /** Whether a snippet is of the new shape, one thing that says its kind (stage 3). */
-  isShaped(id: string): boolean {
-    const n = this.ySnippets.get(id);
-    return n instanceof Y.Map && isShaped(n);
-  }
-
-  /**
-   * Makes the sources of a snippet of the new shape those given, in their
-   * order, each once; none for none. Nothing for a note of the old shape,
-   * whose sources are those of what it holds.
-   */
-  setSources(id: string, sources: readonly string[]) {
-    const n = this.ySnippets.get(id);
-    if (!(n instanceof Y.Map) || !isShaped(n)) return;
-    const given = sourcesIn([...sources]);
-    const now = sourcesIn(n.get('sources'));
-    if (given.length === now.length && given.every((s, i) => s === now[i])) return;
-    this.transact(() => {
-      if (given.length) n.set('sources', given);
-      else n.delete('sources');
-    });
   }
 
   /**
@@ -1228,133 +915,6 @@ export class Notebook {
     });
   }
 
-  /**
-   * Makes an empty stack for what a way in collects as several things at
-   * once (the window's text and its pictures, a note of another program,
-   * several things shared), to be filled in the same change by
-   * `layInStack`; gives its id. Named as given, else as a snippet is named
-   * by its time, before what is made after it in the change, which is
-   * numbered after it. In the box given, the first where none is, not
-   * placed.
-   */
-  addStack(
-    options: { name?: string; made?: string; box?: string; prefix?: string; id?: string } = {},
-  ): string {
-    const id = newId();
-    const made = options.made ?? new Date().toISOString();
-    const name = options.name?.trim() || this.newName(made, options.prefix ?? this.prefix);
-    if (name) this.#naming.add(name);
-    this.transact(() => {
-      const stack = new Y.Map<unknown>();
-      stack.set('made', made);
-      if (name) stack.set('name', name);
-      if (options.box && options.box !== FIRST_BOX && this.yBoxes.has(options.box))
-        stack.set('box', options.box);
-      this.yStacks.set(id, stack);
-    });
-    return id;
-  }
-
-  /**
-   * Lays snippets and stacks made in the same change as a stack made by
-   * `addStack` into it, in the order given: they have no place on the ground
-   * and the stack's box. Not for a stack that holds anything already: what
-   * is laid in is ordered from the start.
-   */
-  layInStack(stack: string, ids: readonly string[]) {
-    const into = this.yStacks.get(stack);
-    if (!into || !ids.length) return;
-    const box = str(into.get('box'));
-    const orders = generateNKeysBetween(null, null, ids.length);
-    this.transact(() =>
-      ids.forEach((id, i) => {
-        const part = this.ySnippets.get(id) ?? this.yStacks.get(id);
-        if (!part || id === stack) return;
-        part.set('in', stack);
-        part.set('order', orders[i]);
-        part.delete('at');
-        if (box) part.set('box', box);
-        else part.delete('box');
-      }),
-    );
-  }
-
-  /** Takes away a stack made in this change that nothing was laid in: it was made first, to be named before its parts. */
-  dropEmptyStack(id: string) {
-    this.transact(() => this.yStacks.delete(id));
-  }
-
-  /** Sets what the names of snippets made without one begin with, on every device; nothing for none. Kept, and not undone. */
-  setPrefix(prefix: string) {
-    const given = prefix.replace(/\s+/g, ' ').trim();
-    if (given === str(this.ySettings.get('prefix'))) return;
-    this.doc.transact(() => {
-      if (given) this.ySettings.set('prefix', given);
-      else this.ySettings.delete('prefix');
-    }, RECORD);
-  }
-
-  /** A file of an old note has been put in Files: it waits no more. Kept, and not undone. */
-  toFilesDone(hash: string) {
-    if (!this.yToFiles.has(hash)) return;
-    this.doc.transact(() => this.yToFiles.delete(hash), RECORD);
-  }
-
-  /** Deletes snippets, and their links with them. (Stacks are deleted by `deleteStacks`.) */
-  deleteSnippets(ids: string[]) {
-    this.transact(() => {
-      for (const link of linksTouching(this.yLinks, new Set(ids))) this.yLinks.delete(link);
-      for (const id of ids) this.ySnippets.delete(id);
-    });
-  }
-
-  /**
-   * Adds to what is known of snippets what was learnt of them after they
-   * were made (on a phone, the app a thing was shared from, which comes
-   * beside what the inbox holds). Kept, and not undone.
-   */
-  addKnown(ids: readonly string[], more: Omit<About, 'way'>) {
-    this.doc.transact(() => {
-      for (const id of ids) {
-        const n = this.ySnippets.get(id);
-        if (n instanceof Y.Map) n.set('about', aboutOf({ ...aboutOf(n.get('about')), ...more }));
-      }
-    }, RECORD);
-  }
-
-  /**
-   * Takes away a text snippet that was made to be written in and was left
-   * with nothing written (*Catching on the phone*: one left empty is not
-   * kept): no words in its text, no tag, no source, no link, nothing in
-   * Snippets that went from it, and its name the one it was made with. Kept,
-   * and not undone: nothing was done to undo. Gives whether it was taken away.
-   */
-  dropUnwritten(id: string, madeAs: string): boolean {
-    const n = this.ySnippets.get(id);
-    const read = this.snippets.get(id);
-    if (!(n instanceof Y.Map) || !read || n.get('kind') !== 'text') return false;
-    const body = n.get('body');
-    if (!(body instanceof Y.XmlFragment) || !holdsNothing(body)) return false;
-    if (read.name !== madeAs || read.tags.length || read.sources.length || read.went.length)
-      return false;
-    if (linksTouching(this.yLinks, new Set([id])).length) return false;
-    this.doc.transact(() => this.ySnippets.delete(id), RECORD);
-    return true;
-  }
-
-  /**
-   * Makes the text of a snippet that is still empty what a document of the
-   * editor of the texts holds, as a snippet divided from another is filled.
-   * Gives whether it was filled: not where the snippet is not there, or holds
-   * something already.
-   */
-  fillFrom(id: string, doc: PMNode): boolean {
-    const fragment = this.fragment(id);
-    if (!fragment || !holdsNothing(fragment)) return false;
-    this.transact(() => prosemirrorToYXmlFragment(doc, fragment));
-    return true;
-  }
-
   /** Names a snippet; with nothing, it has no name, and is shown by how it begins. */
   setName(id: string, name: string) {
     const n = this.ySnippets.get(id);
@@ -1422,13 +982,6 @@ export class Notebook {
     });
   }
 
-  /** A snippet has been looked at: kept, and not undone. */
-  lookedAt(id: string) {
-    const n = this.ySnippets.get(id);
-    if (n?.get('seen') !== false) return;
-    this.doc.transact(() => n.delete('seen'), RECORD);
-  }
-
   /** Records what became of a snippet or a stack: kept, and not undone. */
   went(id: string, went: Omit<Went, 'when'>) {
     this.wentAll([[id, went]]);
@@ -1466,60 +1019,6 @@ export class Notebook {
     return id;
   }
 
-  /** Changes a source: what is given is set, what is given as undefined goes. Its sort stays. */
-  changeSource(id: string, change: SourceChange) {
-    const before = this.ySources.get(id);
-    if (!before || typeof before !== 'object') return;
-    const next: Record<string, unknown> = { ...(before as object) };
-    for (const [key, value] of Object.entries(change)) {
-      if (key === 'id' || key === 'sort') continue;
-      if (value === undefined || value === null || value === '') delete next[key];
-      else next[key] = value;
-    }
-    this.transact(() => this.ySources.set(id, next));
-  }
-
-  /** The source has been made a reference of the library. */
-  madeReference(id: string, reference: string) {
-    this.changeSource(id, { reference });
-  }
-
-  /** Removes a source that nothing uses; gives whether it was removed. */
-  removeSource(id: string): boolean {
-    const uses = this.usesOf(id);
-    if (uses.passages.length || uses.files.length || uses.snippets.length) return false;
-    if (!this.ySources.has(id)) return false;
-    this.transact(() => this.ySources.delete(id));
-    return true;
-  }
-
-  /** What has a source: the passages and the files that came from it, and the snippets of the new shape that keep it. */
-  usesOf(source: string): { passages: string[]; files: string[]; snippets: string[] } {
-    return {
-      passages: [...this.passages.values()].filter((p) => p.source === source).map((p) => p.id),
-      files: [...this.files.values()].filter((f) => f.source === source).map((f) => f.hash),
-      snippets: [...this.ySnippets]
-        .filter(([, n]) => n instanceof Y.Map && sourcesIn(n.get('sources')).includes(source))
-        .map(([id]) => id),
-    };
-  }
-
-  /** The snippets that hold something from a source, the newest first. */
-  snippetsOf(source: string): string[] {
-    return this.list.filter((n) => n.sources.includes(source)).map((n) => n.id);
-  }
-
-  /** The snippets that hold something whose source is, or has been made, a reference of the library, the newest first. */
-  snippetsFrom(reference: string): string[] {
-    const sources = new Set(
-      [...this.sources.values()].filter((s) => s.reference === reference).map((s) => s.id),
-    );
-    if (!sources.size) return [];
-    return this.list
-      .filter((n) => n.sources.some((s) => s !== null && sources.has(s)))
-      .map((n) => n.id);
-  }
-
   // =====================================================================
   // Passages and files
   // =====================================================================
@@ -1529,12 +1028,6 @@ export class Notebook {
     const id = newId();
     this.transact(() => this.yPassages.set(id, { source, text, taken: nowIso() }));
     return id;
-  }
-
-  setPassageSource(passage: string, source: string | null) {
-    const p = this.yPassages.get(passage);
-    if (!p || p.source === source) return;
-    this.transact(() => this.yPassages.set(passage, { ...p, source }));
   }
 
   /**
@@ -1568,145 +1061,13 @@ export class Notebook {
     );
   }
 
-  /**
-   * Shows in an image snippet another image of the store, made from the one
-   * it shows (as a copy without what it says of itself is), which the
-   * notebook then holds with the source and the words read of the one it
-   * was made from: one step of undo. What it shows in words stays. Nothing
-   * for a snippet that is no image.
-   *
-   * Where the other image is the one edited (`words: false`), what was read
-   * in the first is not carried to it: the words belonged to the image as it
-   * was, and are read again where they are wanted. The first image stays in
-   * the store, as the file the new one was made from.
-   */
-  setImage(id: string, image: SnippetImage, { words = true }: { words?: boolean } = {}) {
-    const snippet = this.ySnippets.get(id);
-    const was = imageOf(snippet?.get('image'));
-    const kept = imageOf(image);
-    if (!snippet || snippet.get('kind') !== 'image' || !was || !kept || was.hash === kept.hash)
-      return;
-    const from = this.yFiles.get(was.hash);
-    this.transact(() => {
-      this.holdFile({ ...kept, madeFrom: was.hash }, from?.source ?? null);
-      const held = this.yFiles.get(kept.hash);
-      if (words && held && held.text === undefined && from?.text !== undefined)
-        this.yFiles.set(kept.hash, plain({ ...held, text: from.text }));
-      snippet.set('image', { ...kept, ...(was.alt ? { alt: was.alt } : {}) });
-    });
-  }
-
-  setFileSource(hash: string, source: string | null) {
-    const f = this.yFiles.get(hash);
-    if (!f || (f.source ?? null) === source) return;
-    this.transact(() => this.yFiles.set(hash, plain({ ...f, source })));
-  }
-
-  /** Keeps what was read in an image a snippet holds, in the place of what was read before: kept, and not undone. */
-  setFileText(hash: string, text: string) {
-    const f = this.yFiles.get(hash);
-    if (!f || typeof f !== 'object' || f.text === text) return;
-    this.doc.transact(() => this.yFiles.set(hash, { ...f, text }), RECORD);
-  }
-
-  /** The words of a passage stay, and their mark goes: the passage was no taking. One step of undo. */
-  ownWords(snippet: string, passage: string) {
-    const fragment = this.fragment(snippet);
-    if (fragment) this.transact(() => unmark(fragment, passage));
-  }
-
-  /** How the words of a passage read now in a snippet: runs joined as the text has them, paragraphs by a line break. */
-  readsNow(snippet: string, passage: string): string {
-    const fragment = this.fragment(snippet);
-    return fragment ? readsNow(fragment, passage) : '';
-  }
-
-  /** Whether the words of a passage in a snippet read otherwise than when they were taken, whitespace at the ends apart. */
-  changedSince(snippet: string, passage: string): boolean {
-    const p = this.passages.get(passage);
-    if (!p) return false;
-    return this.readsNow(snippet, passage).trim() !== p.text.trim();
-  }
-
-  /** The words of a passage in a snippet read again as when they were taken. One step of undo; gives whether there were any. */
-  bringBack(snippet: string, passage: string): boolean {
-    const fragment = this.fragment(snippet);
-    const p = this.passages.get(passage);
-    if (!fragment || !p) return false;
-    return this.transact(() => bringBack(fragment, passage, p.text));
-  }
-
-  /**
-   * How the text of a snippet reads now, as a first reading is kept: its
-   * words plain, paragraphs by a line break, empty ones left out.
-   */
-  readsNowPlain(id: string): string {
-    const snippet = this.snippets.get(id);
-    if (!snippet) return '';
-    return snippet.pieces
-      .flatMap((p) => (p.kind === 'file' ? [] : p.blocks.map((b) => blocksText([b]))))
-      .filter((line) => line.trim())
-      .join('\n');
-  }
-
-  /**
-   * Whether a text snippet of the new shape reads otherwise now than when it
-   * was collected (`first`), whitespace at the ends apart. Not where it has
-   * no first reading.
-   */
-  changedFromFirst(id: string): boolean {
-    const first = this.snippets.get(id)?.first;
-    if (first === null || first === undefined || !this.isShaped(id)) return false;
-    return this.readsNowPlain(id).trim() !== first.trim();
-  }
-
-  /**
-   * Bring back: the text of a snippet made the paragraphs of its first
-   * reading again. One step of undo; gives whether it had one.
-   */
-  bringBackFirst(id: string): boolean {
-    const first = this.snippets.get(id)?.first;
-    const fragment = this.fragment(id);
-    if (first === null || first === undefined || !fragment || !this.isShaped(id)) return false;
-    this.checkpoint();
-    this.transact(() => {
-      fragment.delete(0, fragment.length);
-      const lines = first.split(/\r?\n/).filter((line) => line.trim());
-      for (const line of lines.length ? lines : ['']) paragraphWith(fragment, line, null);
-    });
-    this.checkpoint();
-    return true;
-  }
-
   // =====================================================================
-  // Changing and undoing
+  // Changing
   // =====================================================================
 
   transact<T>(change: () => T): T {
     return this.doc.transact(change, LOCAL);
   }
-
-  /** What is changed after this is a step of undo of its own, apart from what was changed before. */
-  checkpoint() {
-    this.undoManager.stopCapturing();
-  }
-
-  undo() {
-    this.undoManager.undo();
-  }
-
-  redo() {
-    this.undoManager.redo();
-  }
 }
 
-Object.assign(
-  Notebook.prototype,
-  boxChanges,
-  placeChanges,
-  tagChanges,
-  snippetLinkChanges,
-  joinChanges,
-  startChanges,
-  stackChanges,
-);
+Object.assign(Notebook.prototype, boxChanges, placeChanges, snippetLinkChanges, stackChanges);

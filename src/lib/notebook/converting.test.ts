@@ -68,10 +68,11 @@ function snippets() {
   const loose = tree.addTextSnippet({ name: 'A page', made: '2026-03-04T05:06:07Z' });
   tree.addText(loose, 'Owls hunt by sound.');
   const stack = tree.addStack({ name: 'Letters' });
-  const parts = ['To Porson', 'To Bentley'].map((name) => tree.addTextSnippet({ name }));
+  const parts = ['To Porson', 'To Bentley'].map((name) =>
+    tree.addTextSnippet({ name, tags: ['greek'] }),
+  );
   tree.layInStack(stack, parts);
-  const night = tree.addTextSnippet({ name: 'Night birds', box: owls });
-  tree.addTag([parts[0], night], 'greek');
+  const night = tree.addTextSnippet({ name: 'Night birds', box: owls, tags: ['greek'] });
   tree.receiveIn(owls);
   tree.setPrefix('Clip');
   return { tree, owls, loose, stack, parts, night };
@@ -130,7 +131,7 @@ describe('what the conversion makes of Snippets', () => {
 
   it('the first folder is a folder too where the writer named it', () => {
     const { tree, loose } = snippets();
-    tree.renameBox('first', 'Loose things');
+    tree.transact(() => tree.project.setTitle('first', 'Loose things'));
     const conversion = conversionOf(tree);
     expect(conversion.folders[0]).toEqual({ id: 'first', name: 'Loose things' });
     expect(conversion.things.find((t) => t.id === loose)?.folder).toBe('first');

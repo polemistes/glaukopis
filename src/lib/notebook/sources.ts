@@ -4,7 +4,6 @@
  * library's record of a file says of where it came from.
  */
 
-import type { Draft } from '$lib/api/library';
 import { itemLabel } from '$lib/editor/base/references.svelte';
 import { languages, newTextLanguage, t } from '$lib/i18n';
 import type { Place } from '$lib/api/notebook';
@@ -94,47 +93,6 @@ export function sourceLines(source: Source): SourceLine[] {
   return lines
     .filter((l): l is [string, string] => !!l[1]?.trim())
     .map(([name, value]) => ({ name: t(name), value: value.trim() }));
-}
-
-/** The day of a time, as BibLaTeX writes dates: `YYYY-MM-DD`. Nothing where it is none. */
-function isoDay(iso: string | undefined): string {
-  const m = /^(\d{4}-\d{2}-\d{2})/.exec(iso ?? '');
-  return m ? m[1] : '';
-}
-
-/** What is said, without what is empty. */
-function fieldsOf(fields: Record<string, string>): Record<string, string> {
-  return Object.fromEntries(Object.entries(fields).filter(([, v]) => v.trim()));
-}
-
-/**
- * The reference a source is made: a page an `online` reference with its
- * title, address and the day it was read; words a `misc` reference titled
- * by them; a file a `misc` reference titled by its name, dated by the day
- * it was taken or its own day. None for a reference, which it is.
- */
-export function draftOf(source: Source): Draft | null {
-  const draft = (type: string, fields: Record<string, string>): Draft => ({
-    key: '',
-    type,
-    fields: fieldsOf(fields),
-    names: {},
-  });
-  switch (source.sort) {
-    case 'web':
-      return draft('online', {
-        title: source.title.trim(),
-        url: source.url.trim(),
-        urldate: isoDay(source.read),
-      });
-    case 'words':
-      return draft('misc', { title: source.words.trim() });
-    case 'file':
-      return draft('misc', { title: source.name, date: isoDay(source.taken ?? source.time) });
-    case 'reference':
-    case 'element':
-      return null;
-  }
 }
 
 /**

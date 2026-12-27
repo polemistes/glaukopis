@@ -1,6 +1,7 @@
 /**
- * Snippets as a tree of elements, and its reading by the page (stage 5 of
- * `docs/plans/a-general-writing-program.md`). The document is a
+ * Snippets as a tree of elements: what comes from outside is made in one that
+ * is kept nowhere, before it is a document (`into-documents.ts`), and what
+ * Snippets held is read as one, to be converted (`converting.ts`). The document is a
  * project's, opened by the project's own code (`Project`), and belongs to no
  * project: its top is Snippets itself; a box is an element directly under
  * it, the first box (`FIRST_BOX`) first; under a box, an element with
@@ -8,26 +9,20 @@
  * one whose text is words and an image snippet one whose text is one
  * figure, its picture.
  *
- * What the page reads is what it read of the notebook before
+ * What is read is what was read of the notebook before
  * (`notebook/model/types.ts`): a record for each snippet and each stack,
  * made from what the project reads of the element (`NodeRecord`: its name,
  * when it was collected, tags, looked at, first reading, the size of its
  * card, sources, what is known of it) and from where it stands in the tree.
  * Where a snippet or a stack lies on the one surface of Snippets is kept with
  * its top (`surface`, `docs/plans/the-surface-without-frames.md`), whatever
- * it is kept in: a move to another folder keeps it, a thing put into a
- * stack lies on the surface no more. The changes the page makes are changes of the tree: a snippet put
- * in a stack is moved under it, a stack taken apart is taken away with what
- * is under it kept in its place, a box deleted gives what it holds to the
- * first. A stack whose last element is taken out has nothing under it, and
- * is a snippet from then on, its text empty.
+ * it is kept in: a thing put into a stack lies on the surface no more.
  *
  * Beside the elements the document keeps, at its top, what Snippets keeps of
  * its own: `files`, by hash, the files its snippets hold, what they are
  * called, where they came from and what was read in them; `settings`, what
  * is the same on every device (what names begin with, `prefix`, and the box
- * that receives, `receiving`); `starts`, the starting texts; and `toFiles`,
- * the files of old notes waiting to be put in Files. Sources are the
+ * that receives, `receiving`). Sources are the
  * project's (`sources`), links its associations (`links`).
  *
  * The records are made anew for the elements a change touched; where the
@@ -41,7 +36,6 @@ import type { Node as PMNode } from 'prosemirror-model';
 import { SvelteMap } from 'svelte/reactivity';
 import { prosemirrorToYXmlFragment } from 'y-prosemirror';
 import * as Y from 'yjs';
-import type { NotebookSummary } from '$lib/api/notebook';
 import { widthFor } from '$lib/project/model/picture-width';
 import { writeBody } from '$lib/project/model/blocks';
 import { markUnlisted } from '$lib/projects/elsewhere';
@@ -56,43 +50,28 @@ import {
 import { str } from '$lib/project/model/origins';
 import { Project } from '$lib/project/model/project.svelte';
 import { aboutOf, sameSource, sourcesIn } from '$lib/project/model/sources';
-import { blocksText, fillTitle } from '$lib/project/model/text';
+import { fillTitle } from '$lib/project/model/text';
 import { PROJECT, type LinkRecord } from '$lib/project/model/types';
 import { newId } from '$lib/util/id';
-import { CARD_HEIGHT, inLines, PER_LINE } from '$lib/surfaces/model/layout';
-import { sizeIn } from '$lib/surfaces/model/source';
 import { placesOf } from '$lib/project/model/changing/surface';
 import { cleanBoxName, FIRST_BOX } from '../model/boxes';
 import { nameFor, Names } from '$lib/project/model/names';
-import type {
-  NewShapedSnippet,
-  NewSnippet,
-  NewTextSnippet,
-  Notebook,
-} from '../model/notebook.svelte';
-import { intoElements } from '../model/to-elements';
+import type { NewShapedSnippet, NewSnippet, NewTextSnippet } from '../model/notebook.svelte';
 import { beginsOf, holdsNothing, holdsOf, piecesOf, pictureOf, wordsOf } from '../model/pieces';
-import { CARD_GAP, CARD_WIDTH, cardHeight, cardWidth, pointOf } from '../model/places';
-import { LONG_STACK, STACK_HEAD } from '../model/stacks';
-import { startChanges, startsOf } from '../model/starts';
+import { CARD_GAP, CARD_WIDTH, cardWidth, pointOf } from '../model/places';
 import { cleanTag, compareWords } from '../model/tags';
 import type {
   About,
   BoxRecord,
   HeldFile,
   NewSource,
-  Passage,
   Piece,
   Point,
   SnippetImage,
   SnippetKind,
   SnippetRecord,
   Source,
-  SourceChange,
   StackRecord,
-  StartRecord,
-  TagCount,
-  ToFile,
   Went,
 } from '../model/types';
 
@@ -102,17 +81,6 @@ import type {
  * was found to hold.
  */
 const RECORD = 'record';
-
-/**
- * What holds snippets: the tree (the notebook a phone held went with stage 6
- * of the plan, when the app that collects took its place).
- */
-export type Snippets = SnippetTree;
-
-/** What the tree tells of itself as it is changed: that its snippets hold files the store is to keep. */
-export interface TreeTold {
-  hold?(hashes: string[]): void;
-}
 
 /** A record as it is kept: without what is not said. */
 function plain<T extends object>(record: T): T {
@@ -204,41 +172,24 @@ function sameStack(a: StackRecord, b: StackRecord): boolean {
 
 const NO_WENT: Went[] = [];
 
-type StartChanges = typeof startChanges;
-
-/** The starting texts of new snippets, kept as the notebook kept them: their changes, taken in below. */
-export interface SnippetTree extends StartChanges {}
-
 export class SnippetTree {
   /** The document, a project's. */
   readonly project: Project;
   readonly yFiles: Y.Map<unknown>;
   /** What is the same on every device: what names begin with (`prefix`), the box that receives (`receiving`). */
   readonly ySettings: Y.Map<unknown>;
-  readonly yStarts: Y.Map<Y.Map<unknown>>;
-  /** The files of notes of the old shape that are neither text nor image, by hash, waiting to be put in Files. */
-  readonly yToFiles: Y.Map<unknown>;
 
   // ---- what the page reads ----
   readonly snippets = new SvelteMap<string, SnippetRecord>();
   /** The stacks: the elements under a box that have elements under them, by their ids. */
   readonly stacks = new SvelteMap<string, StackRecord>();
-  /** Words taken in kept apart from the text, as notes of the old shape had them: none here. */
-  readonly passages = new SvelteMap<string, Passage>();
   /** The boxes: the first, then the rest in their order. */
   boxes = $state.raw<BoxRecord[]>([{ id: FIRST_BOX, name: '', order: '' }]);
   /** The box that receives what is made outside the page of Snippets. */
   receiving = $state<string>(FIRST_BOX);
-  /** The starting texts of new snippets, in their order. */
-  starts = $state.raw<StartRecord[]>([]);
   /** What the names of snippets made without one begin with; empty where nothing is set. */
   prefix = $state('');
-  /** The files of notes of the old shape waiting for a computer to put them in Files, by name. */
-  toFiles = $state.raw<ToFile[]>([]);
-  /** Every tag any snippet has, with how many snippets have it, sorted as words are. */
-  tags = $state.raw<TagCount[]>([]);
 
-  readonly #told: TreeTold;
   /** What was read of each element's text, until it changes. */
   #texts = new Map<string, TextReading>();
   /** The names of the snippets and stacks as they were read, for the numbering of a new one. */
@@ -246,26 +197,21 @@ export class SnippetTree {
   /** Names given to what is being made that have not been read yet: made in one change with others. */
   #naming = new Set<string>();
 
-  constructor(project: Project, told: TreeTold = {}) {
+  constructor(project: Project) {
     this.project = project;
-    this.#told = told;
     // No project of the list: what goes out of it says no project, and what comes into it remembers its project.
     markUnlisted(project);
     const doc = project.doc;
     this.yFiles = project.yFiles;
     this.ySettings = doc.getMap('settings');
-    this.yStarts = doc.getMap('starts');
-    this.yToFiles = doc.getMap('toFiles');
-    // What Snippets keeps of its own is undone with the elements: a source made, a file held, a starting text, the box that receives.
-    project.undoManager.addToScope([project.ySources, this.yFiles, this.yStarts, this.ySettings]);
+    // What Snippets keeps of its own is undone with the elements: a source made, a file held, the box that receives.
+    project.undoManager.addToScope([project.ySources, this.yFiles, this.ySettings]);
 
     project.yNodes.observeDeep((events, transaction) => this.#nodesChanged(events, transaction));
     this.yFiles.observe((event) => {
       this.#filesChanged(event.keysChanged);
     });
     this.ySettings.observe(() => this.#readSettings());
-    this.yStarts.observeDeep(() => (this.starts = startsOf(this.yStarts)));
-    this.yToFiles.observe(() => this.#readToFiles());
     this.#readAll();
   }
 
@@ -282,26 +228,6 @@ export class SnippetTree {
     return this.project.files;
   }
 
-  get undoManager(): Y.UndoManager {
-    return this.project.undoManager;
-  }
-
-  get awareness() {
-    return this.project.awareness;
-  }
-
-  get revision(): number {
-    return this.project.revision;
-  }
-
-  get canUndo(): boolean {
-    return this.project.canUndo;
-  }
-
-  get canRedo(): boolean {
-    return this.project.canRedo;
-  }
-
   get sources(): ReadonlyMap<string, Source> {
     return this.project.sources;
   }
@@ -309,30 +235,6 @@ export class SnippetTree {
   /** The links between snippets and stacks, as associations of the tree. */
   get links(): LinkRecord[] {
     return this.project.links;
-  }
-
-  get closed(): boolean {
-    return this.project.closed;
-  }
-
-  get status() {
-    return this.project.status;
-  }
-
-  get saveError(): string | null {
-    return this.project.saveError;
-  }
-
-  flush(): Promise<void> {
-    return this.project.flush();
-  }
-
-  snapshot(always = false): Promise<void> {
-    return this.project.snapshot(always);
-  }
-
-  applyFromWindow(update: Uint8Array) {
-    this.project.applyFromWindow(update);
   }
 
   close(): Promise<void> {
@@ -353,19 +255,6 @@ export class SnippetTree {
 
   redo() {
     this.project.redo();
-  }
-
-  /** What is told of Snippets when it is saved: how many snippets, and the files they hold now. */
-  summary(): NotebookSummary {
-    const files = new Set<string>();
-    for (const id of this.snippets.keys()) for (const h of this.#textOf(id).hashes) files.add(h);
-    for (const hash of this.yToFiles.keys()) if (hash) files.add(hash);
-    // A copy made to be shown is held with what it was made from.
-    for (const hash of [...files]) {
-      const from = this.files.get(hash)?.madeFrom;
-      if (from) files.add(from);
-    }
-    return { notes: this.snippets.size, files: [...files].sort() };
   }
 
   // =====================================================================
@@ -432,8 +321,6 @@ export class SnippetTree {
 
   #readAll() {
     this.#readSettings();
-    this.#readToFiles();
-    this.starts = startsOf(this.yStarts);
     this.#texts.clear();
     this.#readRecords();
   }
@@ -441,19 +328,6 @@ export class SnippetTree {
   #readSettings() {
     this.prefix = str(this.ySettings.get('prefix'));
     this.#readBoxes();
-  }
-
-  #readToFiles() {
-    const list: ToFile[] = [];
-    for (const [hash, value] of this.yToFiles) {
-      if (!hash || !value || typeof value !== 'object') continue;
-      const v = value as Record<string, unknown>;
-      const source = str(v.source);
-      list.push({ hash, name: str(v.name), extension: str(v.extension), source: source || null });
-    }
-    this.toFiles = list.sort(
-      (a, b) => a.name.localeCompare(b.name) || (a.hash < b.hash ? -1 : a.hash > b.hash ? 1 : 0),
-    );
   }
 
   /** Files were changed: the snippets that hold them say anew the words read in their images. */
@@ -573,7 +447,6 @@ export class SnippetTree {
 
     const ids = only ?? new Set([...under.keys(), ...this.snippets.keys(), ...this.stacks.keys()]);
     const places = p.node(PROJECT)?.surface ?? {};
-    let tagsChanged = false;
     for (const id of ids) {
       const at = under.get(id);
       const n = p.node(id);
@@ -582,7 +455,6 @@ export class SnippetTree {
       if (!at || !n) {
         if (beforeSnippet) {
           this.#names.change(beforeSnippet.name, null);
-          tagsChanged ||= beforeSnippet.tags.length > 0;
           this.snippets.delete(id);
         }
         const beforeStack = this.stacks.get(id);
@@ -597,7 +469,6 @@ export class SnippetTree {
       if (children.length) {
         if (beforeSnippet) {
           this.#names.change(beforeSnippet.name, null);
-          tagsChanged ||= beforeSnippet.tags.length > 0;
           this.snippets.delete(id);
         }
         const record: StackRecord = {
@@ -652,31 +523,14 @@ export class SnippetTree {
       this.#names.change(beforeSnippet?.name ?? null, record.name);
       this.#naming.delete(record.name);
       if (!beforeSnippet || !sameSnippet(beforeSnippet, record)) {
-        tagsChanged ||= !beforeSnippet || !sameList(beforeSnippet.tags, record.tags);
         this.snippets.set(id, record);
       }
     }
-    if (tagsChanged || !only) this.#countTags();
-  }
-
-  #countTags() {
-    const counts = new Map<string, number>();
-    for (const s of this.snippets.values())
-      for (const tag of s.tags) counts.set(tag, (counts.get(tag) ?? 0) + 1);
-    const list = [...counts]
-      .map(([tag, count]) => ({ tag, count }))
-      .sort((a, b) => compareWords(a.tag, b.tag));
-    if (
-      list.length !== this.tags.length ||
-      list.some((t, i) => t.tag !== this.tags[i].tag || t.count !== this.tags[i].count)
-    )
-      this.tags = list;
   }
 
   /**
    * The files snippets hold that Snippets does not know of, as an image of
-   * the library dropped into a snippet: entered with no source, and told, so
-   * that the store keeps them.
+   * the library dropped into a snippet: entered with no source.
    */
   #enterFiles(ids: Set<string>) {
     const found = new Map<string, { name: string; extension: string }>();
@@ -699,8 +553,7 @@ export class SnippetTree {
       };
       visit(fragment);
     }
-    const entered = this.project.enterFiles(found);
-    if (entered.length) this.#told.hold?.(entered);
+    this.project.enterFiles(found);
   }
 
   // =====================================================================
@@ -711,22 +564,6 @@ export class SnippetTree {
   get list(): SnippetRecord[] {
     return [...this.snippets.values()].sort((a, b) =>
       a.made === b.made ? (a.id < b.id ? 1 : -1) : a.made < b.made ? 1 : -1,
-    );
-  }
-
-  /**
-   * The snippets whose words hold every word of what is asked, the newest
-   * first; all of them where nothing is. Within a box where one is given,
-   * and having every tag given.
-   */
-  find(query: string, within: { box?: string | null; tags?: string[] } = {}): SnippetRecord[] {
-    const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-    const { box = null, tags = [] } = within;
-    return this.list.filter(
-      (n) =>
-        (box === null || n.box === box) &&
-        tags.every((t) => n.tags.includes(t)) &&
-        words.every((w) => n.words.includes(w)),
     );
   }
 
@@ -742,34 +579,6 @@ export class SnippetTree {
   fragment(id: string): Y.XmlFragment | null {
     const body = this.project.yNodes.get(id)?.get('body');
     return body instanceof Y.XmlFragment && id !== PROJECT ? body : null;
-  }
-
-  /** The snippet whose text a part of the document is; none where it is no snippet's text. */
-  snippetOfText(fragment: Y.XmlFragment): string | null {
-    const id = this.project.ownerOf(fragment);
-    return id && this.snippets.has(id) ? id : null;
-  }
-
-  /** Every snippet is of the shape of snippets: it says its own sources. */
-  isShaped(id: string): boolean {
-    return this.snippets.has(id);
-  }
-
-  /** The snippets of a box, the newest first: those that lie in a stack too, which say which (`in`). */
-  snippetsIn(box: string): SnippetRecord[] {
-    return this.list.filter((n) => n.box === box);
-  }
-
-  /** The stacks that lie loose in a box, the newest first. */
-  stacksIn(box: string): StackRecord[] {
-    return [...this.stacks.values()]
-      .filter((s) => s.box === box && s.in === null)
-      .sort((a, b) => (a.made === b.made ? (a.id < b.id ? 1 : -1) : a.made < b.made ? 1 : -1));
-  }
-
-  /** The links of a snippet or a stack, either way. */
-  linksAt(id: string): LinkRecord[] {
-    return this.links.filter((l) => l.from === id || l.to === id);
   }
 
   /**
@@ -910,13 +719,6 @@ export class SnippetTree {
   /** Of the snippets and stacks given, those there are, without one that lies in another of them, in the order given. */
   wholes(ids: readonly string[]): string[] {
     return this.#wholes(ids);
-  }
-
-  /** The box what is carried in from a project goes to: the one given, where it is a box, else the box that receives. */
-  boxFor(box: string | null): string {
-    return box && this.project.yNodes.has(box) && this.#isBox(box)
-      ? box
-      : this.#boxOrFirst(this.receiving);
   }
 
   /** Whether `id` lies under `over`, at any depth. */
@@ -1077,22 +879,6 @@ export class SnippetTree {
     }, RECORD);
   }
 
-  /** A file of an old note has been put in Files: it waits no more. Kept, and not undone. */
-  toFilesDone(hash: string) {
-    if (!this.yToFiles.has(hash)) return;
-    this.doc.transact(() => this.yToFiles.delete(hash), RECORD);
-  }
-
-  /** Deletes snippets, with their links. */
-  deleteSnippets(ids: string[]) {
-    const there = ids.filter((id) => this.project.yNodes.has(id));
-    if (!there.length) return;
-    this.transact(() => {
-      for (const id of there) this.#unplaceFrom(id);
-      this.project.remove(there);
-    });
-  }
-
   /** Adds to what is known of snippets what was learnt of them after they were made. Kept, and not undone. */
   addKnown(ids: readonly string[], more: Omit<About, 'way'>) {
     this.doc.transact(() => {
@@ -1103,35 +889,12 @@ export class SnippetTree {
     }, RECORD);
   }
 
-  /**
-   * Takes away a text snippet that was made to be written in and was left
-   * with nothing written: no words, no tag, no source, no link, and its name
-   * the one it was made with. Kept, and not undone. Gives whether it was.
-   */
-  dropUnwritten(id: string, madeAs: string): boolean {
-    const read = this.snippets.get(id);
-    const body = this.project.fragment(id, 'body');
-    if (!read || read.kind !== 'text' || !body || !holdsNothing(body)) return false;
-    if (read.name !== madeAs || read.tags.length || read.sources.length) return false;
-    if (this.linksAt(id).length) return false;
-    this.doc.transact(() => {
-      this.#unplaceFrom(id);
-      this.project.yNodes.delete(id);
-    }, RECORD);
-    return true;
-  }
-
   /** Makes the text of a snippet that is still empty what a document of the editor holds. Gives whether it was filled. */
   fillFrom(id: string, doc: PMNode): boolean {
     const fragment = this.fragment(id);
     if (!fragment || !holdsNothing(fragment)) return false;
     this.transact(() => prosemirrorToYXmlFragment(doc, fragment));
     return true;
-  }
-
-  /** Names a snippet; with nothing, it has no name, and is shown by how it begins. */
-  setName(id: string, name: string) {
-    this.project.setTitle(id, name);
   }
 
   /** The text of a snippet to put something into: one that holds nothing but empty paragraphs is emptied first. */
@@ -1150,56 +913,6 @@ export class SnippetTree {
     });
   }
 
-  /** Puts a figure of a picture at the end of a snippet, as the editor makes one. */
-  addFigure(
-    snippet: string,
-    file: { hash: string; name: string; extension: string; width?: number | null; alt?: string },
-  ) {
-    this.transact(() => {
-      const fragment = this.#into(snippet);
-      if (!fragment) return;
-      const el = new Y.XmlElement('figure');
-      const attrs: Record<string, unknown> = {
-        id: newId(),
-        file: file.hash,
-        extension: file.extension,
-        name: file.name,
-        alt: file.alt ?? '',
-        width: widthFor(file),
-        align: '',
-        flow: '',
-      };
-      for (const [key, value] of Object.entries(attrs))
-        if (value !== null) el.setAttribute(key, value as unknown as string);
-      fragment.insert(fragment.length, [el]);
-    });
-  }
-
-  /** Puts a file that is no picture at the end of a snippet. */
-  addFile(snippet: string, file: { hash: string; name: string; extension: string }) {
-    this.transact(() => {
-      const fragment = this.#into(snippet);
-      if (!fragment) return;
-      const el = new Y.XmlElement('file');
-      el.setAttribute('hash', file.hash);
-      el.setAttribute('name', file.name);
-      el.setAttribute('extension', file.extension);
-      fragment.insert(fragment.length, [el]);
-    });
-  }
-
-  /** A snippet has been looked at: kept, and not undone. */
-  lookedAt(id: string) {
-    const n = this.project.yNodes.get(id);
-    if (n?.get('seen') !== false) return;
-    this.doc.transact(() => n.delete('seen'), RECORD);
-  }
-
-  /** What became of a snippet is no longer kept: a copy says where it came from (proposal 9 of the plan). */
-  went(_id: string, _went: Omit<Went, 'when'>) {}
-
-  wentAll(_list: readonly (readonly [string, Omit<Went, 'when'>])[]) {}
-
   // =====================================================================
   // Sources
   // =====================================================================
@@ -1212,155 +925,18 @@ export class SnippetTree {
     return id;
   }
 
-  /** Changes a source: what is given is set, what is given as undefined goes. Its sort stays. */
-  changeSource(id: string, change: SourceChange) {
-    const before = this.project.ySources.get(id);
-    if (!before || typeof before !== 'object') return;
-    const next: Record<string, unknown> = { ...(before as object) };
-    for (const [key, value] of Object.entries(change)) {
-      if (key === 'id' || key === 'sort') continue;
-      if (value === undefined || value === null || value === '') delete next[key];
-      else next[key] = value;
-    }
-    this.transact(() => this.project.ySources.set(id, next));
-  }
-
-  /** The source has been made a reference of the library. */
-  madeReference(id: string, reference: string) {
-    this.changeSource(id, { reference });
-  }
-
-  /** Removes a source that nothing uses; gives whether it was removed. */
-  removeSource(id: string): boolean {
-    const uses = this.usesOf(id);
-    if (uses.files.length || uses.snippets.length) return false;
-    if (!this.project.ySources.has(id)) return false;
-    this.transact(() => this.project.ySources.delete(id));
-    return true;
-  }
-
-  /** What has a source: the files that came from it, and the snippets that keep it. */
-  usesOf(source: string): { passages: string[]; files: string[]; snippets: string[] } {
-    return {
-      passages: [],
-      files: [...this.files.values()].filter((f) => f.source === source).map((f) => f.hash),
-      snippets: [...this.project.nodes.values()]
-        .filter((n) => n.sources.includes(source))
-        .map((n) => n.id),
-    };
-  }
-
-  /** The snippets that keep a source, the newest first. */
-  snippetsOf(source: string): string[] {
-    return this.list.filter((n) => n.sources.includes(source)).map((n) => n.id);
-  }
-
-  /** The snippets whose source is, or has been made, a reference of the library, the newest first. */
-  snippetsFrom(reference: string): string[] {
-    const sources = new Set(
-      [...this.sources.values()].filter((s) => s.reference === reference).map((s) => s.id),
-    );
-    if (!sources.size) return [];
-    return this.list
-      .filter((n) => n.sources.some((s) => s !== null && sources.has(s)))
-      .map((n) => n.id);
-  }
-
-  /** Makes the sources of a snippet those given, in their order, each once; none for none. */
-  setSources(id: string, sources: readonly string[]) {
-    const n = this.project.yNodes.get(id);
-    if (!n) return;
-    const given = sourcesIn([...sources]);
-    const now = sourcesIn(n.get('sources'));
-    if (sameList(given, now)) return;
-    this.transact(() => {
-      if (given.length) n.set('sources', given);
-      else n.delete('sources');
-    });
-  }
-
   // =====================================================================
   // Files
   // =====================================================================
-
-  /** Words taken in kept apart from the text, as notes of the old shape had them: none are made here. */
-  addPassage(_source: string | null, _text: string): string {
-    return '';
-  }
-
-  setPassageSource(_passage: string, _source: string | null) {}
 
   /** Holds a file in Snippets, with its source (the project's, `changing/files.ts`). */
   holdFile(file: FileToHold, source: string | null) {
     this.project.holdFile(file, source);
   }
 
-  /**
-   * Shows in an image snippet another image of the store, made from the one
-   * it shows, which Snippets then holds with the source and, unless it is
-   * the one edited (`words: false`), the words read of the one it was made
-   * from: one step of undo. Nothing for a snippet that is no image.
-   */
-  setImage(id: string, image: SnippetImage, options: { words?: boolean } = {}) {
-    this.project.setPicture(id, image, options);
-  }
-
-  setFileSource(hash: string, source: string | null) {
-    this.project.setFileSource(hash, source);
-  }
-
-  /** Keeps what was read in an image a snippet holds, in the place of what was read before: kept, and not undone. */
-  setFileText(hash: string, text: string) {
-    this.project.setFileText(hash, text);
-  }
-
   // ---- words taken in, as notes of the old shape kept them: there are none ----
 
-  ownWords(_snippet: string, _passage: string) {}
-
-  readsNow(_snippet: string, _passage: string): string {
-    return '';
-  }
-
-  changedSince(_snippet: string, _passage: string): boolean {
-    return false;
-  }
-
-  bringBack(_snippet: string, _passage: string): boolean {
-    return false;
-  }
-
   // ---- the first reading ----
-
-  /** How the text of a snippet reads now, as a first reading is kept: its words plain, paragraphs by a line break. */
-  readsNowPlain(id: string): string {
-    const snippet = this.snippets.get(id);
-    if (!snippet) return '';
-    return snippet.pieces
-      .flatMap((p) => (p.kind === 'file' ? [] : p.blocks.map((b) => blocksText([b]))))
-      .filter((line) => line.trim())
-      .join('\n');
-  }
-
-  /** Whether a text snippet reads otherwise now than when it was collected, whitespace at the ends apart. */
-  changedFromFirst(id: string): boolean {
-    const first = this.snippets.get(id)?.first;
-    if (first === null || first === undefined) return false;
-    return this.readsNowPlain(id).trim() !== first.trim();
-  }
-
-  /** Bring back: the text of a snippet made the paragraphs of its first reading again. One step of undo. */
-  bringBackFirst(id: string): boolean {
-    const first = this.snippets.get(id)?.first;
-    const fragment = this.fragment(id);
-    if (first === null || first === undefined || !fragment) return false;
-    this.#oneStep(() => {
-      fragment.delete(0, fragment.length);
-      const lines = first.split(/\r?\n/).filter((line) => line.trim());
-      for (const line of lines.length ? lines : ['']) paragraphWith(fragment, line);
-    });
-    return true;
-  }
 
   // =====================================================================
   // Boxes
@@ -1379,29 +955,6 @@ export class SnippetTree {
       });
     });
     return id;
-  }
-
-  /** Names a box. The first given nothing has no name again; another given nothing keeps the name it has. */
-  renameBox(id: string, name: string) {
-    const given = cleanBoxName(name);
-    if (!this.#isBox(id) || (!given && id !== FIRST_BOX)) return;
-    this.transact(() => {
-      this.#firstBox();
-      this.project.setTitle(id, given);
-    });
-  }
-
-  /** Moves a box before another, or with none to the end. The first stays first. */
-  moveBox(id: string, before: string | null) {
-    if (id === FIRST_BOX || !this.#isBox(id) || before === id) return;
-    const rest = this.#childrenNow(PROJECT).filter((x) => x !== id && x !== FIRST_BOX);
-    const at = before === null ? rest.length : before === FIRST_BOX ? 0 : rest.indexOf(before);
-    if (at < 0) return;
-    this.transact(() => {
-      const first = this.#firstBox();
-      const all = [first, ...rest];
-      this.project.yNodes.get(id)!.set('order', this.#keyAt(all, at + 1));
-    });
   }
 
   /** Deletes a box, not the first: what lies in it goes to the first, and lies nowhere on the surface. */
@@ -1456,32 +1009,6 @@ export class SnippetTree {
     });
   }
 
-  /** Takes snippets and stacks off the surface: what is loose waits in the pile again. */
-  unplace(ids: string[]) {
-    this.transact(() => {
-      for (const id of ids) this.#unplaceFrom(id);
-    });
-  }
-
-  /** Makes a card as wide as given, kept between the narrowest and the widest; with none, the usual. */
-  setWidth(id: string, width: number | null) {
-    this.#setCard(id, 'width', width === null || !Number.isFinite(width) ? null : cardWidth(width));
-  }
-
-  /** Makes a card at most as high as given, kept between the lowest and the highest; with none, as high as what it holds. */
-  setHeight(id: string, height: number | null) {
-    if (!this.#isThing(id)) return;
-    this.#setCard(
-      id,
-      'height',
-      height === null || !Number.isFinite(height) ? null : cardHeight(height),
-    );
-  }
-
-  #setCard(id: string, which: 'width' | 'height', to: number | null) {
-    this.project.setCardSize(id, which, to);
-  }
-
   /** Where a snippet cut from this one is put: to the right of its card, at the same height; none where it is not put itself. */
   beside(id: string): Point | null {
     const record = this.snippets.get(id);
@@ -1489,82 +1016,9 @@ export class SnippetTree {
     return { x: record.at.x + (record.width ?? CARD_WIDTH) + CARD_GAP, y: record.at.y };
   }
 
-  /** How high a card is reckoned to stand on the surface where it is not measured. */
-  #reckonedHeight(id: string): number {
-    const stack = this.stacks.get(id);
-    if (!stack) return this.snippets.get(id)?.height ?? CARD_HEIGHT;
-    if (stack.folded || stack.count > LONG_STACK) return STACK_HEAD;
-    let height = STACK_HEAD;
-    for (const s of [...stack.snippets, ...stack.stacks])
-      height += CARD_GAP + this.#reckonedHeight(s);
-    return height;
-  }
-
-  /** Where things lie that are put on the ground from a point, one under another in their order. */
-  #laidUnder(at: Point, ids: readonly string[]): Point[] {
-    const x = Math.round(at.x);
-    let y = Math.round(at.y);
-    return ids.map((id) => {
-      const place = { x, y };
-      y += Math.round(this.#reckonedHeight(id) + CARD_GAP);
-      return place;
-    });
-  }
-
   // =====================================================================
   // Tags
   // =====================================================================
-
-  #setTags(id: string, tags: string[]) {
-    const n = this.project.yNodes.get(id);
-    if (!n) return;
-    const sorted = [...new Set(tags)].sort(compareWords);
-    if (sorted.length) n.set('tags', sorted);
-    else n.delete('tags');
-  }
-
-  /** Gives snippets a tag; nothing where the tag is none. */
-  addTag(ids: string[], tag: string) {
-    const clean = cleanTag(tag);
-    if (!clean) return;
-    const changing = ids.filter((id) => {
-      const n = this.project.node(id);
-      return n && !n.tags.includes(clean);
-    });
-    if (!changing.length) return;
-    this.transact(() => {
-      for (const id of changing) this.#setTags(id, [...this.project.node(id)!.tags, clean]);
-    });
-  }
-
-  /** Takes a tag away from snippets. */
-  removeTag(ids: string[], tag: string) {
-    const changing = ids.filter((id) => this.project.node(id)?.tags.includes(tag));
-    if (!changing.length) return;
-    this.transact(() => {
-      for (const id of changing)
-        this.#setTags(
-          id,
-          this.project.node(id)!.tags.filter((t) => t !== tag),
-        );
-    });
-  }
-
-  /** Renames a tag on every snippet that has it; where a snippet has the new name already, the two are one. */
-  renameTag(from: string, to: string) {
-    const clean = cleanTag(to);
-    if (!clean || clean === from) return;
-    const changing = [...this.project.nodes.values()].filter((n) => n.tags.includes(from));
-    if (!changing.length) return;
-    this.transact(() => {
-      for (const n of changing) this.#setTags(n.id, [...n.tags.filter((t) => t !== from), clean]);
-    });
-  }
-
-  /** Takes a tag away from every snippet. */
-  deleteTag(tag: string) {
-    this.removeTag([...this.project.nodes.keys()], tag);
-  }
 
   // =====================================================================
   // Links: the associations of the tree
@@ -1576,30 +1030,9 @@ export class SnippetTree {
     return this.project.addLink(from, to);
   }
 
-  removeLink(id: string) {
-    this.project.removeLink(id);
-  }
-
-  setLinkLabel(id: string, label: string) {
-    this.project.setLinkLabel(id, label);
-  }
-
-  setLinkArrow(id: string, arrow: Parameters<Project['setLinkArrow']>[1]) {
-    this.project.setLinkArrow(id, arrow);
-  }
-
-  setLinkColour(id: string, colour: string | null) {
-    this.project.setLinkColour(id, colour);
-  }
-
   // =====================================================================
   // Join
   // =====================================================================
-
-  /** Joins snippets, in the order given: as any elements are joined (`Project.joinElements`). Gives the one kept. */
-  join(ids: string[]): string | null {
-    return this.project.joinElements(ids.filter((id) => this.snippets.has(id)));
-  }
 
   // =====================================================================
   // Stacks
@@ -1674,70 +1107,6 @@ export class SnippetTree {
     });
   }
 
-  /**
-   * Takes snippets and stacks out of the stack they lie in, loose in their
-   * box: placed one under another in the order given, the first at `at`, or
-   * left where they lie where `at` is none. Whatever lies loose already is
-   * placed at `at` too.
-   */
-  takeOut(ids: readonly string[], at: Point | null) {
-    const moving = this.#wholes(ids).filter((id) => {
-      const r = this.snippets.get(id) ?? this.stacks.get(id);
-      return at !== null || r?.in !== null;
-    });
-    if (!moving.length) return;
-    const places = at ? this.#laidUnder(at, moving) : null;
-    this.#oneStep(() => {
-      moving.forEach((id, i) => {
-        const box = this.#boxNow(id);
-        if (!box) return;
-        if (this.#parentNow(id) !== box)
-          this.#moveUnder(id, box, generateKeyBetween(null, this.#firstOrderUnder(box)));
-        if (places) this.#setPlace(id, places[i]);
-      });
-    });
-  }
-
-  /**
-   * Takes a stack apart: what lay directly in it is kept where the stack
-   * was, in the order it was in. What already lay on the surface stays where
-   * it lies; the rest lies in lines from where the stack lay, or nowhere
-   * where it lay nowhere. The stack goes, and the links that ended at it.
-   */
-  takeApart(stack: string) {
-    const was = this.stacks.get(stack);
-    if (!was) return;
-    const lying = this.#childrenNow(stack);
-    const placed = placesOf(this.project.yNodes.get(PROJECT)?.get('surface'));
-    const rest = lying.filter((id) => !placed[id]);
-    const places = was.at
-      ? inLines(
-          was.at,
-          rest.map((id) => sizeIn(this.project, id)),
-          PER_LINE,
-        )
-      : null;
-    this.#oneStep(() => {
-      this.#unplaceFrom(stack);
-      this.project.remove([stack], { keepChildren: true });
-      if (places) rest.forEach((id, i) => this.#setPlace(id, places[i]));
-    });
-  }
-
-  /**
-   * Deletes stacks, with all that lies in them at every depth, and the links
-   * that end at any of it. Snippets given with them are deleted in the same
-   * step.
-   */
-  deleteStacks(ids: readonly string[]) {
-    const given = [...new Set(ids)].filter((id) => this.#isThing(id));
-    if (!given.length) return;
-    this.#oneStep(() => {
-      for (const id of given) this.#unplaceFrom(id);
-      this.project.remove(given);
-    });
-  }
-
   /** Names a stack; with nothing it has no name, and the page says what a stack without one is. */
   renameStack(id: string, name: string) {
     if (!this.#isThing(id)) return;
@@ -1747,49 +1116,6 @@ export class SnippetTree {
     if (!title || given === this.project.node(id)?.title) return;
     this.#oneStep(() => fillTitle(title, given));
   }
-
-  /** Folds the head of a stack on the surface, or opens it. */
-  foldStack(id: string, folded: boolean) {
-    const stack = this.stacks.get(id);
-    if (!stack || stack.folded === folded) return;
-    this.#oneStep(() => this.project.setCollapsed(id, folded));
-  }
-
-  /**
-   * Moves snippets and stacks to a box, a stack with all it holds: what lay
-   * in a stack is out of it, and each lies where it lay on the surface; with
-   * `unplace`, as they are dropped on the box's row in the list at the left,
-   * each given lies on the surface no more, also where it was in the box
-   * already. One step of undo.
-   */
-  moveToBox(ids: readonly string[], box: string, options: { unplace?: boolean } = {}) {
-    if (!this.#isBox(box) && box !== FIRST_BOX) return;
-    const given = this.#wholes(ids);
-    const moving = given.filter((id) => {
-      const here = this.snippets.get(id) ?? this.stacks.get(id);
-      return here && (here.box !== box || here.in !== null);
-    });
-    const placed = placesOf(this.project.yNodes.get(PROJECT)?.get('surface'));
-    const unplacing = options.unplace ? given.filter((id) => placed[id]) : [];
-    if (!moving.length && !unplacing.length) return;
-    this.#oneStep(() => {
-      for (const id of unplacing) this.#unplaceFrom(id);
-      if (!moving.length) return;
-      const target = box === FIRST_BOX ? this.#firstBox() : box;
-      const lo = this.#firstOrderUnder(target);
-      const keys = generateNKeysBetween(null, lo, moving.length);
-      moving.forEach((id, i) => this.#moveUnder(id, target, keys[i]));
-    });
-  }
-}
-
-Object.assign(SnippetTree.prototype, startChanges);
-
-/** The tree made of a notebook of before, kept nowhere: as Snippets is first opened, for what is tried without a disk. */
-export function treeOf(notebook: Notebook): SnippetTree {
-  const project = new Project(null);
-  intoElements(notebook, project, 'Snippets');
-  return new SnippetTree(project);
 }
 
 /** A tree of Snippets with nothing in it but its top, kept nowhere: for what is tried without a disk. */

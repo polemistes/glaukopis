@@ -30,16 +30,6 @@ export function linksOf(
   return list.sort((a, b) => (a.id < b.id ? -1 : 1));
 }
 
-/** The ids of the links of the document that end at one of the snippets or stacks, read or not. */
-export function linksTouching(yLinks: Y.Map<Y.Map<unknown>>, ends: Set<string>): string[] {
-  const out: string[] = [];
-  for (const [id, l] of yLinks) {
-    if (!(l instanceof Y.Map)) continue;
-    if (ends.has(l.get('from') as string) || ends.has(l.get('to') as string)) out.push(id);
-  }
-  return out.sort();
-}
-
 export const snippetLinkChanges = {
   /** Links two snippets or stacks. Gives the id of the link, or of the one that was there, whichever way it was drawn; none to itself or to one that is not there. */
   addLink(this: Notebook, from: string, to: string): string | null {
@@ -50,11 +40,6 @@ export const snippetLinkChanges = {
     );
     if (made) return made.id;
     return this.transact(() => makeLink(this, from, to));
-  },
-
-  /** The links of a snippet or a stack, either way. */
-  linksAt(this: Notebook, id: string): LinkRecord[] {
-    return this.links.filter((l) => l.from === id || l.to === id);
   },
 
   ...linkLookChanges,

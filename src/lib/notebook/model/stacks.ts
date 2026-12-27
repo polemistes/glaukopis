@@ -24,28 +24,19 @@
  * 3. The box of whatever lies in a stack is the box of the stack at the top
  *    of it.
  *
- * What is here is the reading (`standingOf`, `Placing`, `recordsOf`) and the
- * changes, which are methods of `Notebook` and take it in (see there). A
- * change reads what the notebook reads now, and writes in one step of undo:
- * it is not to be called inside another change not yet ended.
+ * What is here is the reading (`standingOf`, `Placing`, `recordsOf`), and how
+ * a stack is made, as methods of `Notebook`.
  */
 
 import { generateKeyBetween, generateNKeysBetween } from 'fractional-indexing';
 import * as Y from 'yjs';
 import { str } from '$lib/project/model/origins';
 import { newId } from '$lib/util/id';
-import { CARD_HEIGHT } from '$lib/surfaces/model/layout';
 import { FIRST_BOX } from './boxes';
-import { linksTouching } from './links';
 import type { Notebook } from './notebook.svelte';
-import { CARD_GAP, pointOf, widthOf } from './places';
+import { pointOf, widthOf } from './places';
 import type { Point, StackRecord, Went } from './types';
 import { wentsOf } from './went';
-
-/** The room the head of a stack takes in its column on the surface, in pixels, reckoned before anything is measured. */
-export const STACK_HEAD = 40;
-/** A stack that holds more snippets than this at every depth is drawn folded, never card by card. */
-export const LONG_STACK = 24;
 
 // =====================================================================
 // The reading
@@ -346,16 +337,6 @@ function boxOf(nb: Notebook, id: string): string {
   return nb.snippets.get(id)?.box ?? nb.stacks.get(id)?.box ?? FIRST_BOX;
 }
 
-/** Whether `id` lies in the stack `stack` at any depth. */
-function liesUnder(nb: Notebook, id: string, stack: string): boolean {
-  const seen = new Set<string>();
-  for (let at = inOf(nb, id); at !== null && !seen.has(at); at = inOf(nb, at)) {
-    if (at === stack) return true;
-    seen.add(at);
-  }
-  return false;
-}
-
 /**
  * The snippets and stacks asked for that are there, each once, in the order
  * given, without any that lies in another of them: it goes with the one it
@@ -454,28 +435,6 @@ function setBoxDeep(nb: Notebook, id: string, box: string) {
   for (const s of held.snippets) keepBox(nb.ySnippets.get(s), box);
 }
 
-/** How high a card is reckoned to stand on the surface where it is not measured: its height where it has one, else the usual. */
-function reckonedHeight(nb: Notebook, id: string): number {
-  const stack = nb.stacks.get(id);
-  if (!stack) return nb.snippets.get(id)?.height ?? CARD_HEIGHT;
-  if (stack.folded || stack.count > LONG_STACK) return STACK_HEAD;
-  let height = STACK_HEAD;
-  for (const s of stack.snippets) height += CARD_GAP + reckonedHeight(nb, s);
-  for (const s of stack.stacks) height += CARD_GAP + reckonedHeight(nb, s);
-  return height;
-}
-
-/** Where things lie that are put on the ground from a point, one under another in their order: each as high as it is reckoned, a gap between. */
-function laidUnder(nb: Notebook, at: Point, ids: readonly string[]): Point[] {
-  const x = Math.round(at.x);
-  let y = Math.round(at.y);
-  return ids.map((id) => {
-    const place = { x, y };
-    y += Math.round(reckonedHeight(nb, id) + CARD_GAP);
-    return place;
-  });
-}
-
 /** Puts a snippet or a stack into a stack at a place in its order, with the box of that stack on all of it. It has no place on the ground any more. */
 function putInto(nb: Notebook, id: string, stack: string, order: string, box: string) {
   const part = yOf(nb, id);
@@ -486,22 +445,7 @@ function putInto(nb: Notebook, id: string, stack: string, order: string, box: st
   setBoxDeep(nb, id, box);
 }
 
-/** Makes each change one step of undo of its own, whatever came before and follows. */
-function oneStep<T>(nb: Notebook, change: () => T): T {
-  nb.checkpoint();
-  const done = nb.transact(change);
-  nb.checkpoint();
-  return done;
-}
-
 export const stackChanges = {
-  /** The stacks that lie loose in a box, the newest first. */
-  stacksIn(this: Notebook, box: string): StackRecord[] {
-    return [...this.stacks.values()]
-      .filter((s) => s.box === box && s.in === null)
-      .sort((a, b) => (a.made === b.made ? (a.id < b.id ? 1 : -1) : a.made < b.made ? 1 : -1));
-  },
-
   /**
    * Makes a stack of the snippets and stacks given, in the order given (the
    * caller gives it as the page reads them: on a surface as they are
@@ -520,7 +464,7 @@ export const stackChanges = {
     const at = into === null ? (this.snippets.get(first)?.at ?? this.stacks.get(first)?.at) : null;
     const order = into === null ? '' : orderOf(this, first);
     const id = newId();
-    return oneStep(this, () => {
+    return this.transact(() => {
       const stack = new Y.Map<unknown>();
       stack.set('made', new Date().toISOString());
       if (box !== FIRST_BOX) stack.set('box', box);
@@ -536,193 +480,15 @@ export const stackChanges = {
     });
   },
 
-  /**
-   * Puts snippets and stacks into a stack before the one given of those in
-   * it, or with none at the end, in the order given. A stack is never put
-   * into itself or into one under it: those are left out. What was in
-   * another place is out of it, and has no place on the ground; everything
-   * in what is put has the box of the stack.
-   */
-  putInStack(this: Notebook, ids: readonly string[], stack: string, before: string | null = null) {
-    const target = this.stacks.get(stack);
-    if (!target) return;
-    const moving = wholes(this, ids).filter((id) => id !== stack && !liesUnder(this, stack, id));
-    if (!moving.length) return;
-    const going = new Set(moving);
-    const all = sequenceOf(this, target);
-    // Before one that is itself put: before the next that is not.
-    let to = before;
-    if (to !== null && going.has(to)) {
-      const at = all.findIndex((x) => x.id === to);
-      to = all.slice(at + 1).find((x) => !going.has(x.id))?.id ?? null;
-    }
-    const rest = all.filter((x) => !going.has(x.id));
-    const at = to === null ? rest.length : rest.findIndex((x) => x.id === to);
-    const place = at < 0 ? rest.length : at;
-    const keys = keysBetween(
-      rest[place - 1]?.order ?? null,
-      rest[place]?.order ?? null,
-      moving.length,
-    );
-    oneStep(this, () => {
-      if (keys) {
-        moving.forEach((id, i) => putInto(this, id, stack, keys[i], target.box));
-        return;
-      }
-      // Two of one order: all that lie in the stack are ordered anew, as they are to stand.
-      const standing = [
-        ...rest.slice(0, place),
-        ...moving.map((id) => ({ id })),
-        ...rest.slice(place),
-      ];
-      const orders = generateNKeysBetween(null, null, standing.length);
-      standing.forEach(({ id }, i) => {
-        if (going.has(id)) putInto(this, id, stack, orders[i], target.box);
-        else yOf(this, id)?.set('order', orders[i]);
-      });
-    });
-  },
-
-  /**
-   * Takes snippets and stacks out of the stack they lie in, loose in its
-   * box: placed one under another in the order given, the first at `at`, or
-   * not placed where `at` is none. Whatever lies in none is placed at `at`
-   * too, and left where it lies where `at` is none.
-   */
-  takeOut(this: Notebook, ids: readonly string[], at: Point | null) {
-    const moving = wholes(this, ids).filter((id) => at !== null || inOf(this, id) !== null);
-    if (!moving.length) return;
-    const places = at ? laidUnder(this, at, moving) : null;
-    oneStep(this, () => {
-      moving.forEach((id, i) => {
-        const part = yOf(this, id);
-        if (!part) return;
-        part.delete('in');
-        part.delete('order');
-        keepBox(part, boxOf(this, id));
-        if (places) part.set('at', places[i]);
-        else part.delete('at');
-      });
-    });
-  },
-
-  /**
-   * Takes a stack apart: what lay directly in it lies where it was, in the
-   * order it was in: in the stack it lay in, at its place there; or on the
-   * surface where it lay, one under another; or not placed. The stack goes,
-   * and the links that ended at it.
-   */
-  takeApart(this: Notebook, stack: string) {
-    const was = this.stacks.get(stack);
-    if (!was) return;
-    const lying = [...was.snippets, ...was.stacks];
-    const up = was.in === null ? null : (this.stacks.get(was.in) ?? null);
-    const all = up ? sequenceOf(this, up) : [];
-    const here = all.findIndex((x) => x.id === stack);
-    const keys = up
-      ? keysBetween(all[here - 1]?.order ?? null, all[here + 1]?.order ?? null, lying.length)
-      : null;
-    const places = !up && was.at ? laidUnder(this, was.at, lying) : null;
-    oneStep(this, () => {
-      if (up && keys) {
-        lying.forEach((id, i) => {
-          const part = yOf(this, id);
-          part?.set('in', up.id);
-          part?.set('order', keys[i]);
-        });
-      } else if (up) {
-        // Two of one order: all that lie in the stack are ordered anew, as they are to stand.
-        const standing = [
-          ...all.slice(0, here),
-          ...lying.map((id) => ({ id })),
-          ...all.slice(here + 1),
-        ];
-        const orders = generateNKeysBetween(null, null, standing.length);
-        const moved = new Set(lying);
-        standing.forEach(({ id }, i) => {
-          const part = yOf(this, id);
-          if (moved.has(id)) part?.set('in', up.id);
-          part?.set('order', orders[i]);
-        });
-      } else {
-        lying.forEach((id, i) => {
-          const part = yOf(this, id);
-          if (!part) return;
-          part.delete('in');
-          part.delete('order');
-          if (places) part.set('at', places[i]);
-        });
-      }
-      for (const id of lying) keepBox(yOf(this, id), was.box);
-      for (const link of linksTouching(this.yLinks, new Set([stack]))) this.yLinks.delete(link);
-      this.yStacks.delete(stack);
-    });
-  },
-
-  /**
-   * Deletes stacks, with all that lies in them at every depth, and the links
-   * that end at any of it. Snippets given with them are deleted in the same
-   * step, so that what is selected is deleted and undone as one.
-   */
-  deleteStacks(this: Notebook, ids: readonly string[]) {
-    const given = [...new Set(ids)].filter((id) => isThere(this, id));
-    if (!given.length) return;
-    const held = holding(
-      this,
-      given.filter((id) => this.stacks.has(id)),
-    );
-    const snippets = new Set([...held.snippets, ...given.filter((id) => this.snippets.has(id))]);
-    oneStep(this, () => {
-      for (const link of linksTouching(this.yLinks, new Set([...held.stacks, ...snippets])))
-        this.yLinks.delete(link);
-      for (const id of snippets) this.ySnippets.delete(id);
-      for (const id of held.stacks) this.yStacks.delete(id);
-    });
-  },
-
   /** Names a stack; with nothing it has no name, and the interface says what a stack without one is. */
   renameStack(this: Notebook, id: string, name: string) {
     const stack = this.yStacks.get(id);
     if (!stack) return;
     const given = name.replace(/\s+/g, ' ').trim();
     if (given === str(stack.get('name'))) return;
-    oneStep(this, () => {
+    this.transact(() => {
       if (given) stack.set('name', given);
       else stack.delete('name');
-    });
-  },
-
-  /** Folds the head of a stack on the surface, or opens it. */
-  foldStack(this: Notebook, id: string, folded: boolean) {
-    const stack = this.yStacks.get(id);
-    if (!stack || (stack.get('folded') === true) === folded) return;
-    oneStep(this, () => {
-      if (folded) stack.set('folded', true);
-      else stack.delete('folded');
-    });
-  },
-
-  /**
-   * Moves snippets and stacks to a box, a stack with all it holds: what lay
-   * in a stack is out of it, and what is moved is not put anywhere in the
-   * box. What lies in another of those given goes with it.
-   */
-  moveToBox(this: Notebook, ids: readonly string[], box: string) {
-    if (box !== FIRST_BOX && !this.yBoxes.has(box)) return;
-    const moving = wholes(this, ids).filter((id) => {
-      const here = this.snippets.get(id) ?? this.stacks.get(id);
-      return here && (here.box !== box || here.in !== null);
-    });
-    if (!moving.length) return;
-    oneStep(this, () => {
-      for (const id of moving) {
-        const part = yOf(this, id);
-        if (!part) continue;
-        part.delete('in');
-        part.delete('order');
-        part.delete('at');
-        setBoxDeep(this, id, box);
-      }
     });
   },
 };

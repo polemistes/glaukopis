@@ -80,10 +80,6 @@ notebook-way-import = インポート
 
 # The first folder, where everything lands, until it is given a name.
 notebook-box-unsorted = 未整理
-# The field under the name of a snippet, where a tag is added.
-notebook-tag-add = タグを追加
-notebook-tag-take-away = 「{ $tag }」を外す
-notebook-tags-offered = タグ
 
 ## Finding, and starting texts
 

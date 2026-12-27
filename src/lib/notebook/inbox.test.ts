@@ -101,7 +101,6 @@ describe('things the plugin handed over, made snippets', () => {
     expect(doc.textContent).toBe('The owl was hers.See more.');
     // No word is marked as taken, and no passage is made.
     expect(marksOf(nb, id).has('taken')).toBe(false);
-    expect(nb.passages.size).toBe(0);
     // Emphasis and links stay; a link is a whole address by its page.
     let link = '';
     let emphasis = '';
@@ -278,13 +277,13 @@ describe('things the plugin handed over, made snippets', () => {
     expect(nb.snippet(other)!.in).toBeNull();
   });
 
-  it('a stack of a series taken apart is not gathered again: a later cut begins anew', () => {
+  it('a stack of a series that is gone is not gathered again: a later cut begins anew', () => {
     const nb = treeKeptNowhere();
     const cut = (id: string) =>
       item({ id, kind: 'region', title: 'Plates', image: picture, series: 'area-1' });
     const [, stack] = snippetsOfInbox(nb, [cut('one'), cut('two')]);
     expect(nb.stacks.has(stack)).toBe(true);
-    nb.takeApart(stack);
+    nb.project.remove([stack]);
     const [third] = snippetsOfInbox(nb, [cut('three')]);
     expect(nb.stacks.size).toBe(0);
     expect(nb.snippet(third)!.in).toBeNull();
@@ -574,7 +573,6 @@ describe('a snippet written in a window of its own', () => {
     expect(made.first).toBe(null);
     expect(made.about).toEqual({ way: 'window' });
     expect(nb.sources.size).toBe(0);
-    expect(nb.passages.size).toBe(0);
     expect(nb.stacks.size).toBe(0);
     const doc = docOf(nb, id);
     expect(doc.content.content.map((n) => [n.type.name, n.attrs.kind ?? null])).toEqual([
@@ -949,7 +947,6 @@ describe('what another app handed over on a phone', () => {
     expect(snippet.first).toBe('First line\nSecond line\nThird');
     expect(snippet.sources).toEqual([]);
     expect(nb.sources.size).toBe(0);
-    expect(nb.passages.size).toBe(0);
     expect(snippet.box).toBe(nb.receiving);
   });
 

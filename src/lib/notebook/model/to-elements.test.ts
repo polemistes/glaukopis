@@ -9,7 +9,7 @@ const HASH = 'a'.repeat(64);
 
 /** A notebook of two boxes: in the first a text and an image on the surface, a stack of two in the strip; in the second a text. */
 function sample() {
-  const nb = new Notebook(null);
+  const nb = new Notebook();
   const web = nb.addSource({
     sort: 'web',
     url: 'https://example.org',
@@ -127,7 +127,7 @@ describe('Snippets made elements', () => {
   });
 
   it('makes a stack within a stack an element within an element', () => {
-    const nb = new Notebook(null);
+    const nb = new Notebook();
     const a = nb.addTextSnippet({ name: 'A' });
     const b = nb.addTextSnippet({ name: 'B' });
     const c = nb.addTextSnippet({ name: 'C' });
