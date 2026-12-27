@@ -8,11 +8,14 @@
 
 import { isBackendError } from '$lib/api/backend';
 import { ocrStop } from '$lib/api/ocr';
+import { filePath } from '$lib/api/files';
 import { printPaper } from '$lib/api/printing';
+import { fileRead } from '$lib/api/system';
 import { filePage, type FileFacts } from '$lib/api/viewer';
 import { files } from './store.svelte';
 import { t } from '$lib/i18n';
 import { notifyError, toasts } from '$lib/ui/toast.svelte';
+import { fileEnding } from '$lib/util/file-name';
 import { newId } from '$lib/util/id';
 import { printPages, type PrintablePage } from './print-pages';
 
@@ -72,6 +75,14 @@ export async function printFile(
     },
     0,
   );
+  /** A page as a picture. A drawing is printed as it is: it has no pixels to draw anew. */
+  const drawnPage = async (n: number, width: number): Promise<Blob> => {
+    if (facts.picture && fileEnding(files.get(hash)?.path ?? facts.name) === 'svg')
+      return new Blob([await fileRead(await filePath(hash))], { type: 'image/svg+xml' });
+    // A page of a PDF is measured in points; a picture, in its pixels.
+    const dots = facts.picture ? Math.round(width) : Math.round((width / 72) * PRINT_DPI);
+    return new Blob([await filePage(hash, n, dots, ticket)], { type: 'image/png' });
+  };
   const drawn = new Map<number, PrintablePage>();
   try {
     let next = 0;
@@ -79,10 +90,7 @@ export async function printFile(
       while (!stopped && next < numbers.length) {
         const n = numbers[next++];
         const [w, h] = facts.sizes[n - 1] ?? facts.sizes[0];
-        // A page of a PDF is measured in points; a picture, in its pixels.
-        const dots = facts.picture ? Math.round(w) : Math.round((w / 72) * PRINT_DPI);
-        const bytes = await filePage(hash, n, dots, ticket);
-        const url = URL.createObjectURL(new Blob([bytes], { type: 'image/png' }));
+        const url = URL.createObjectURL(await drawnPage(n, w));
         const size = facts.picture ? [(w * 72) / PRINT_DPI, (h * 72) / PRINT_DPI] : [w, h];
         drawn.set(n, { url, width: size[0], height: size[1] });
       }
