@@ -323,7 +323,7 @@
   }
   .off p {
     margin: 0;
-    color: var(--ink-1);
+    color: var(--ink);
     line-height: 1.5;
   }
   .off p.about {

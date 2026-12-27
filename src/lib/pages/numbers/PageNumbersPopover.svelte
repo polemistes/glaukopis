@@ -193,7 +193,7 @@
   }
   h3 {
     margin: 0 0 4px;
-    font-size: var(--text-m, 14px);
+    font-size: var(--text-md);
   }
   .row {
     display: flex;
@@ -214,7 +214,7 @@
     margin-top: 6px;
     padding-top: 10px;
     border-top: 1px solid var(--line);
-    color: var(--ink-soft);
+    color: var(--ink-2);
     font-size: 0.9em;
   }
   ul {
@@ -240,7 +240,7 @@
     color: var(--accent-strong);
   }
   .told {
-    color: var(--ink-soft);
+    color: var(--ink-2);
   }
   .switch {
     position: relative;

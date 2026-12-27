@@ -41,5 +41,7 @@ export default defineConfig({
     environment: 'jsdom',
     include: ['src/**/*.test.ts'],
     setupFiles: ['src/test-setup.ts'],
+    // Vitest gives nothing for a style sheet, also where it is read as it is written: but for the test that asks so.
+    css: { include: [/\.css\?raw&styles$/] },
   },
 });

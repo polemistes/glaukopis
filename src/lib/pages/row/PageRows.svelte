@@ -77,7 +77,7 @@
   .of {
     overflow: hidden;
     color: var(--ink-2);
-    font-size: var(--text-s);
+    font-size: var(--text-sm);
     text-overflow: ellipsis;
     white-space: nowrap;
   }

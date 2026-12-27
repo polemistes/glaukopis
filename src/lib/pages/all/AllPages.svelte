@@ -799,7 +799,7 @@
     overflow: hidden;
     text-overflow: ellipsis;
     color: var(--ink);
-    font-family: var(--font-serif, serif);
+    font-family: var(--font-text);
     font-size: var(--text-md, 15px);
     font-weight: 600;
   }
@@ -854,7 +854,7 @@
     padding: 2px;
     border-radius: 4px;
     background: var(--paper);
-    color: var(--warning, #b7791f);
+    color: var(--warn);
     pointer-events: none;
   }
   .dots {

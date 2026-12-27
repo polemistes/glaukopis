@@ -268,7 +268,7 @@
   .pictures,
   .failed {
     border: 1px solid var(--line);
-    border-radius: var(--radius-sm, 4px);
+    border-radius: var(--radius-s);
     margin-left: 26px;
   }
   .picture-file {
