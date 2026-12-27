@@ -9,6 +9,7 @@ import { foundSuggest, type Found, type FoundItem, type Suggestion } from '$lib/
 import type { CiteItem, Block, Inline, InlineText } from '$lib/api/text';
 import { foundAttrs } from '$lib/project/model/schema';
 import { withWords } from './change';
+import { looksOf } from './looks';
 import { certain, citeItem } from './works';
 
 /**
@@ -36,7 +37,18 @@ export interface MadeAtOnce {
 }
 
 /** A piece of a line: something that is left as it is, or the pieces of text of one citation that was found. */
-type Piece = { run: Found; text: InlineText[] } | { run: null; inline: Inline };
+type Piece = { run: Found; text: InlineText[]; inline?: undefined } | { run: null; inline: Inline };
+
+/** What a citation has about it: the words before and after its works, and the marks that it has. */
+interface Around {
+  before: string;
+  after: string;
+  marks: InlineText['marks'] | undefined;
+}
+
+/** The marks of words beside a citation. */
+const marksBeside = (piece: Piece | undefined) =>
+  piece?.inline?.kind === 'text' ? piece.inline.marks : undefined;
 
 /** Words and nothing else, or nothing. */
 const nothing = (text: string) => /^[\s.]*$/.test(text);
@@ -143,7 +155,11 @@ export async function citeAtOnce(
 
   let made = 0;
   const cited = new Set<string>();
-  const citation = (run: Found, known: string[], before = '', after = ''): Inline => {
+  const citation = (
+    run: Found,
+    known: string[],
+    { before = '', after = '', marks }: Partial<Around> = {},
+  ): Inline => {
     made++;
     for (const id of known) cited.add(id);
     const items: CiteItem[] = run.items.map((item, i) => citeItem(known[i], item));
@@ -151,15 +167,18 @@ export async function citeAtOnce(
       kind: 'citation',
       items: before || after ? withWords(items, before, after) : items,
       mode: run.mode === 'intext' ? 'intext' : 'normal',
+      ...(marks ? { marks } : {}),
     };
   };
   const inNotes = options.inNotes ?? '';
   const out = texts.map((blocks) =>
     lines(blocks, (line) =>
-      pieces(line).flatMap((piece): Inline[] => {
+      pieces(line).flatMap((piece, i, all): Inline[] => {
         if (piece.run) {
           const known = references.get(piece.run.id);
-          return known ? [citation(piece.run, known)] : piece.text;
+          if (!known) return piece.text;
+          const marks = looksOf(piece.text, [marksBeside(all[i - 1]), marksBeside(all[i + 1])]);
+          return [citation(piece.run, known, { marks })];
         }
         const inline = piece.inline;
         if (inline.kind !== 'footnote' || inNotes === 'within') return [inline];
@@ -171,7 +190,7 @@ export async function citeAtOnce(
         const whole = nothing(note.before) && nothing(note.after);
         if (!whole && inNotes !== 'citation') return [inline];
         const known = references.get(note.run.id);
-        return known ? [citation(note.run, known, note.before, note.after)] : [inline];
+        return known ? [citation(note.run, known, note)] : [inline];
       }),
     ),
   );

@@ -8,6 +8,7 @@ in, they are found by the core and marked, and gone through one at a time in the
 | `gather.ts` | What there is to go through, read from the project |
 | `going.svelte.ts`, `FoundPanel.svelte`, `FoundWork.svelte`, `works.ts` | Going through them |
 | `change.ts` | One made a citation, or left as text |
+| `looks.ts` | How a citation looks that is made of text |
 | `atonce.ts` | Those that Zotero made, of works the library has for certain, made at once as a file is brought in |
 | `reveal.ts` | One shown where it stands |
 

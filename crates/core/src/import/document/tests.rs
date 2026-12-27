@@ -664,6 +664,52 @@ fn an_image_in_a_cell_stays_there_with_its_caption() {
     assert_eq!(document::plain(content), "Figure 1: The shield");
 }
 
+/// A citation has the marks that the words about it have, and words are underlined and highlighted as the file has them.
+#[test]
+fn a_citation_has_the_marks_that_it_has_in_the_file() {
+    let cite = r#"{"t":"Cite","c":[[{"citationId":"nagy1979","citationPrefix":[],"citationSuffix":[],"citationMode":{"t":"NormalCitation"},"citationNoteNum":1,"citationHash":0}],[{"t":"Str","c":"[@nagy1979]"}]]}"#;
+    let marked = |tag: &str| format!(r#"{{"t":"{tag}","c":[{cite},{}]}}"#, words("x"));
+    let span = |attr: &str| format!(r#"{{"t":"Span","c":[["",{attr}],[{cite},{}]]}}"#, words("x"));
+    let link = format!(
+        r#"{{"t":"Link","c":[["",[],[]],[{{"t":"Underline","c":[{}]}}],["https://example.org",""]]}}"#,
+        words("x")
+    );
+    let line = [
+        cite.to_owned(),
+        marked("Emph"),
+        marked("Strong"),
+        marked("Strikeout"),
+        marked("Underline"),
+        span(r#"["mark"],[]"#),
+        span(r#"[],[["custom-style","Highlight A8E6A1"]]"#),
+        span(r#"[],[["lang","de"]]"#),
+        link,
+    ];
+    let read = read_json(&doc("{}", &[format!(r#"{{"t":"Para","c":[{}]}}"#, line.join(","))]), &library);
+    let Block::Paragraph { content, .. } = &read.sections[0].blocks[0] else { panic!() };
+    let of = |inline: &Inline| match inline {
+        Inline::Citation { marks, .. } => ("cited", serde_json::to_value(marks).unwrap()),
+        Inline::Text { marks, .. } => ("words", serde_json::to_value(marks).unwrap()),
+        other => panic!("{other:?}"),
+    };
+    let told: Vec<_> = content.iter().map(of).collect();
+    let mut expected = vec![("cited", json!({}))];
+    for marks in [
+        json!({"em": true}),
+        json!({"strong": true}),
+        json!({"strike": true}),
+        json!({"underline": true}),
+        json!({"ground": {"value": "#ffe066"}}),
+        json!({"ground": {"value": "#a8e6a1"}}),
+    ] {
+        expected.extend([("cited", marks.clone()), ("words", marks)]);
+    }
+    expected.push(("cited", json!({})));
+    expected.push(("words", json!({"lang": {"tag": "de"}})));
+    expected.push(("words", json!({"link": {"href": "https://example.org"}})));
+    assert_eq!(told, expected);
+}
+
 #[test]
 fn citations_by_key() {
     let citation = |key: &str, prefix: &str, suffix: &str, mode: &str| {

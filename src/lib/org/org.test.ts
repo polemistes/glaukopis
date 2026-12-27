@@ -375,6 +375,23 @@ describe('the Org form of a text', () => {
     const content = [t('One '), t('word', { em: true }), t(' of E=mc and '), cited, t('.')];
     const text = writeBlocks([p(content)], { references } as never);
     expect(text).toBe(lines('One /word/ of E=mc and [cite:@nagy1979 73].'));
+    // And one within words in a mark is read with it.
+    expect(
+      readBlocks('One /word and [cite:@nagy1979 73]/, +[cite:@nagy1979]+', { references } as never),
+    ).toEqual([
+      p([
+        t('One '),
+        t('word and ', { em: true }),
+        {
+          kind: 'citation',
+          mode: 'normal',
+          items: [{ id: 'r1', locator: '73' }],
+          marks: { em: true },
+        },
+        t(', '),
+        { kind: 'citation', mode: 'normal', items: [{ id: 'r1' }], marks: { strike: true } },
+      ]),
+    ]);
   });
 
   it('writes citations as org-cite, notes, formulas, reference marks and cross-references', () => {

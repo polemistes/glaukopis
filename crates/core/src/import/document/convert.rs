@@ -7,6 +7,7 @@ use super::pictures::{name_of, width_for};
 use super::plain::{clean, text_of};
 use super::*;
 use crate::document::BreakKind;
+use crate::document::grounds::{GROUND, MARKER};
 use crate::document::kinds;
 
 // =========================================================================
@@ -416,6 +417,23 @@ fn kind_of_style(name: &str) -> Option<&'static kinds::Entry> {
     kinds::CATALOGUE.iter().find(|e| !e.style.is_empty() && e.style.eq_ignore_ascii_case(name))
 }
 
+/// The colour behind some words: in a file that Glaukopis wrote as the style has it that it gave them, and in every other
+/// that of a marker, since Pandoc says only that they are marked.
+fn highlight(attr: &Value) -> Option<String> {
+    let of_style = |name: &str| {
+        let hex = name.trim().strip_prefix("Highlight ")?;
+        (hex.len() == 6 && hex.chars().all(|d| d.is_ascii_hexdigit())).then(|| format!("#{}", hex.to_ascii_lowercase()))
+    };
+    let marked = || classes(attr).contains(&"mark").then(|| MARKER.to_owned());
+    named(attr, "custom-style").and_then(of_style).or_else(marked)
+}
+
+/// The marks of the words about a citation that it has as they do: how they look, and not what language they are in.
+fn looks(marks: &Marks) -> Marks {
+    let looks = ["em", "strong", "smallcaps", "underline", "strike", "sup", "sub", "kind", GROUND];
+    marks.iter().filter(|(name, _)| looks.contains(&name.as_str())).map(|(k, v)| (k.clone(), v.clone())).collect()
+}
+
 /// A width in hundredths, where the file gives one so.
 fn percent(attr: &Value) -> Option<u8> {
     let said = named(attr, "width")?.trim();
@@ -501,7 +519,9 @@ impl Reading<'_, '_> {
                 "Superscript" => self.inlines(list(c), &with(marks, "sup", Value::Bool(true)), out),
                 "Subscript" => self.inlines(list(c), &with(marks, "sub", Value::Bool(true)), out),
                 "SmallCaps" => self.inlines(list(c), &with(marks, "smallcaps", Value::Bool(true)), out),
-                "Underline" => self.inlines(list(c), marks, out),
+                // A link is underlined of itself, in some files.
+                "Underline" if marks.contains_key("link") => self.inlines(list(c), marks, out),
+                "Underline" => self.inlines(list(c), &with(marks, "underline", Value::Bool(true)), out),
                 "Quoted" => {
                     let double = tag(&c[0]) != "SingleQuote";
                     self.push(out, if double { "“" } else { "‘" }, marks);
@@ -527,7 +547,9 @@ impl Reading<'_, '_> {
                     if href.is_empty() || href.starts_with('#') {
                         self.inlines(list(&c[1]), marks, out);
                     } else {
-                        self.inlines(list(&c[1]), &with(marks, "link", json!({ "href": href })), out);
+                        let mut marks = with(marks, "link", json!({ "href": href }));
+                        marks.remove("underline");
+                        self.inlines(list(&c[1]), &marks, out);
                     }
                 }
                 "Span" => {
@@ -540,6 +562,9 @@ impl Reading<'_, '_> {
                         && e.family == kinds::Family::Words
                     {
                         marks = with(&marks, "kind", json!({ "name": e.id }));
+                    }
+                    if let Some(colour) = highlight(&c[0]) {
+                        marks = with(&marks, GROUND, json!({ "value": colour }));
                     }
                     // Words in a language of their own; or in the document's, within a part that is not.
                     match self.language_of(&c[0]) {
@@ -677,7 +702,7 @@ impl Reading<'_, '_> {
                 Some(CiteItem { id: id?, locator, label, prefix, suffix, suppress_author })
             })
             .collect();
-        out.push(Piece::Inline(Inline::cites(items, mode)));
+        out.push(Piece::Inline(Inline::Citation { items, mode, marks: looks(marks) }));
     }
 
     /// A picture of the document as a figure, if it can be taken in.

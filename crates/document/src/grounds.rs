@@ -10,6 +10,9 @@ use super::{Document, Inline};
 /// The mark of the ground of words, as the interface keeps it: `{ "value": "#ffe066" }`.
 pub const GROUND: &str = "ground";
 
+/// The colour of a marker, for words of which it is only known that they are highlighted.
+pub const MARKER: &str = "#ffe066";
+
 fn in_line(line: &[Inline]) -> bool {
     line.iter().any(|inline| match inline {
         Inline::Text { marks, .. } => marks.contains_key(GROUND),

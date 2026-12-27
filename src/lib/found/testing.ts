@@ -5,15 +5,15 @@ import type { Found } from '$lib/api/found';
 import { writeBody } from '$lib/project/model/blocks';
 import { Project } from '$lib/project/model/project.svelte';
 import { fillTitle, paragraph } from '$lib/project/model/text';
-import type { Block, Inline, TableCell } from '$lib/api/text';
+import type { Block, Inline, InlineText, TableCell } from '$lib/api/text';
 import { PROJECT } from '$lib/project/model/types';
 
 export const HASH = 'a'.repeat(64);
 
-export const t = (text: string, marks: Record<string, object> = {}): Inline => ({
+export const t = (text: string, marks: Record<string, object | true> = {}): Inline => ({
   kind: 'text',
   text,
-  marks: marks as Record<string, Record<string, unknown>>,
+  marks: marks as InlineText['marks'],
 });
 export const p = (...content: Inline[]): Block => paragraph(content);
 /** A quote paragraph. */

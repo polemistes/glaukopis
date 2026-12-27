@@ -4061,7 +4061,8 @@ the list of all there is.
 | Take back what was done | **Ctrl+Z**, one step for each |
 
 A citation that is made takes the place of its text, and reads from then
-on as the reference style has it. What is left as text is no longer marked,
+on as the reference style has it. It is in italics, bold, underlined, struck through or highlighted as its text was, but not where the
+reference style that it was written in set it so, as *Ibid.* What is left as text is no longer marked,
 and not asked about again. What is put off stays as it was: the marks are
 kept in the document, so the citations can be gone through a few today and
 the rest another day, and by anyone the document is shared with; the panel
@@ -5757,6 +5758,10 @@ What becomes of what is in the file:
   captions. An image in a cell stays in it.
 - **Captions** are found where the file has them: with the figure or
   the table, or as a paragraph beside it, as Word and LibreOffice write
+- **Bold, italics, small capitals, raised and lowered letters, and what is struck through, underlined
+  or highlighted** are so here, in the words and in the citations. An OpenDocument file is read without
+  its highlights, and has italics for what is underlined; and a highlight is yellow, unless
+  Glaukopis wrote the file.
   them, also where the image stands in a frame. Each becomes a paragraph of the kind
   *Caption* or *Table caption* (see *Captions*), in the words of the file. With **Leave
   out the numbers** checked, the number in *Figure 1:*, *Table 1.*, *Map 3:* or *Plate

@@ -3,7 +3,7 @@ import type { Found, FoundItem, Suggestion } from '$lib/api/found';
 import type { Imported } from '$lib/api/imported';
 import { writeBody } from '$lib/project/model/blocks';
 import { paragraph, readBody } from '$lib/project/model/text';
-import type { Block, Inline } from '$lib/api/text';
+import type { Block, Inline, ParagraphBlock } from '$lib/api/text';
 import * as Y from 'yjs';
 import { citeAtOnce, citeAtOnceIn } from './atonce';
 import { HASH, cell, list, note, p, quote, t, zotero } from './testing';
@@ -183,6 +183,32 @@ describe('citations are made at once of what was read', () => {
       content: [{}, { marks: { found: NAGY } }, {}, {}, {}, {}, {}, {}, {}],
     });
     expect(roundTrip(texts[0])).toEqual(texts[0]);
+  });
+
+  it('with the marks that the writer gave the text, and none that the style of it could have', async () => {
+    const { suggest } = library({ NAGY1979: sure('r-nagy') });
+    const [em, underline] = [{ em: true }, { underline: true }] as const;
+    const marksIn = async (...line: Inline[]) => {
+      const { texts } = await citeAtOnce([[p(...line)]], suggest);
+      const made = (texts[0][0] as ParagraphBlock).content.find((i) => i.kind === 'citation');
+      return made?.marks;
+    };
+    const found = { found: NAGY };
+    // The title in it is upright in a citation that is in italics.
+    const slanted = [
+      t('(', { ...found, ...em }),
+      t('The Iliad', found),
+      t(' 73)', { ...found, ...em }),
+    ];
+    expect(await marksIn(t('See '), ...slanted)).toEqual(em);
+    expect(
+      await marksIn(t('(', found), t('The Iliad', { ...found, ...em }), t(' 73)', found)),
+    ).toBeUndefined();
+    // *Ibid.* is so by the style, and by the writer where the words beside it are too.
+    const ibid = t('Ibid.', { ...found, ...em });
+    expect(await marksIn(t('See '), ibid)).toBeUndefined();
+    expect(await marksIn(t('See ', em), ibid)).toEqual(em);
+    expect(await marksIn(t('Nagy 1979', { ...found, ...underline }))).toEqual(underline);
   });
 
   it('not of what is only likely, nor where one work of several is not certain', async () => {

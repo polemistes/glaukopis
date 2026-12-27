@@ -19,7 +19,8 @@ import { Transform } from 'prosemirror-transform';
 import { updateYFragment } from 'y-prosemirror';
 import * as Y from 'yjs';
 import { bodySchema } from '$lib/project/model/schema';
-import type { CiteItem, CiteMode } from '$lib/api/text';
+import { marksSaid } from '$lib/editor/base/field-marks';
+import type { CiteItem, CiteMode, InlineText } from '$lib/api/text';
 import { t } from '$lib/i18n';
 import type { Project } from '$lib/project/model/project.svelte';
 import { newId } from '$lib/util/id';
@@ -32,6 +33,7 @@ import {
   type Marked,
   type Place,
 } from './gather';
+import { looksOf } from './looks';
 import { nodeOf } from '$lib/search/nodes';
 
 /** What is to be changed: a citation that was found, or text that was proposed as one. */
@@ -222,6 +224,19 @@ function clean(items: CiteItem[]): CiteItem[] {
   });
 }
 
+/** The marks that a citation has which takes the place of the text between two places of a line. */
+function looksIn(line: Node, from: number, to: number) {
+  const marks = (node: Node | null | undefined) =>
+    node?.isText ? (marksSaid(node.marks) ?? {}) : undefined;
+  const pieces: { text: string; marks: InlineText['marks'] }[] = [];
+  line.nodesBetween(from, to, (node, pos) => {
+    if (!node.isText) return;
+    const text = node.text!.slice(Math.max(0, from - pos), to - pos);
+    pieces.push({ text, marks: marks(node)! });
+  });
+  return looksOf(pieces, [marks(line.resolve(from).nodeBefore), marks(line.resolve(to).nodeAfter)]);
+}
+
 function cite(project: Project, making: Making): Outcome {
   const items = clean(making.items);
   if (!items.length || items.some((i) => !i.id)) return { done: false, why: 'cannot' };
@@ -252,9 +267,9 @@ function cite(project: Project, making: Making): Outcome {
       return { done: true };
     }
     const node = nodeOf(at.place.holder);
-    const made = citation.create({ items, mode });
     const from = positionOf(node, at.start);
     const to = positionOf(node, at.end, true);
+    const made = citation.create({ items, mode, marks: looksIn(node, from, to) ?? null });
     write(project, at.place.holder, new Transform(node).replaceWith(from, to, made).doc);
     return { done: true };
   } catch (error) {

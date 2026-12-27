@@ -607,6 +607,21 @@ describe('a citation that was made of a note', () => {
   });
 });
 
+describe('a citation that was made of text in marks', () => {
+  it('has them', () => {
+    const em = { em: true } as const;
+    const found = { found: zotero('a1b2c3d4e5f6') };
+    const { pr, at, elements } = project([
+      p(t('As '), t('(Nagy 1979)', { ...found, ...em }), t(' says', em), t('.')),
+    ]);
+    const [marked] = gather(pr, at).marked;
+    makeCitation(pr, target(marked), [{ id: 'r1' }], 'normal');
+    expect(text(pr, elements[0])[0]).toMatchObject({
+      content: [t('As '), { ...cited('r1'), marks: em }, { text: ' says' }, t('.')],
+    });
+  });
+});
+
 describe('while the text is being written in', () => {
   it('the editor that is bound shows the citation, and the undo of the project takes it back', () => {
     const { pr, at, elements } = project(wrath);
