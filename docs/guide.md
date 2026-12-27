@@ -6987,7 +6987,8 @@ if you change it or delete it. To have it somewhere else, right-click a
 document in the list of documents, and choose **Export as
 Org…**, and choose a folder: the same three are written into it, without
 sources and metadata unless **Include sources and metadata** is
-ticked, as for a document file.
+ticked, as for a document file. Where the folder has a `project.org` or a
+`references.bib` already, you are asked before it is replaced.
 
 **Import an Org file…**, in the **+** at the head of the list of documents, makes a new document of an Org file,
 or of a folder that holds `project.org`, as a document file does: its works

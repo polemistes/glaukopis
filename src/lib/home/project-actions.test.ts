@@ -4,36 +4,55 @@ import { t } from '$lib/i18n';
 import type { MapMode } from '$lib/api/arrangement';
 import type { MenuItem } from '$lib/ui/menu.svelte';
 
-const { projects, sharingRename, confirm, notifyOk, notifyError, writeElsewhere } = vi.hoisted(
-  () => ({
-    projects: {
-      list: [] as ProjectInfo[],
-      folders: [] as Folder[],
-      folder: vi.fn(),
-      create: vi.fn(),
-      createFolder: vi.fn(),
-      renameFolder: vi.fn(),
-      rename: vi.fn(),
-      duplicate: vi.fn(),
-      remove: vi.fn(),
-      closed: vi.fn(),
-      favourites: [] as string[],
-      isFavourite: vi.fn(),
-      setFavourite: vi.fn(),
-    },
-    sharingRename: vi.fn(),
-    confirm: vi.fn(),
-    notifyOk: vi.fn(),
-    notifyError: vi.fn(),
-    writeElsewhere: vi.fn(),
-  }),
-);
+const {
+  projects,
+  sharingRename,
+  confirm,
+  notifyOk,
+  notifyError,
+  writeElsewhere,
+  writeOrgFolder,
+  chosen,
+} = vi.hoisted(() => ({
+  projects: {
+    list: [] as ProjectInfo[],
+    folders: [] as Folder[],
+    folder: vi.fn(),
+    create: vi.fn(),
+    createFolder: vi.fn(),
+    renameFolder: vi.fn(),
+    rename: vi.fn(),
+    duplicate: vi.fn(),
+    remove: vi.fn(),
+    closed: vi.fn(),
+    favourites: [] as string[],
+    isFavourite: vi.fn(),
+    setFavourite: vi.fn(),
+  },
+  sharingRename: vi.fn(),
+  confirm: vi.fn(),
+  notifyOk: vi.fn(),
+  notifyError: vi.fn(),
+  writeElsewhere: vi.fn(),
+  writeOrgFolder: vi.fn(),
+  chosen: vi.fn(),
+}));
 
 vi.mock('$lib/projects/projects.svelte', () => ({ projects }));
 vi.mock('$lib/projects/elsewhere', async (original) => ({
   ...(await original<typeof import('$lib/projects/elsewhere')>()),
   writeElsewhere,
 }));
+vi.mock('./org-file', async (original) => ({
+  ...(await original<typeof import('./org-file')>()),
+  writeOrgFolder,
+}));
+vi.mock('./project-file', async (original) => ({
+  ...(await original<typeof import('./project-file')>()),
+  read: async () => ({ close: async () => {} }),
+  hasWhence: () => false,
+}));
+vi.mock('@tauri-apps/plugin-dialog', () => ({ open: chosen, save: vi.fn() }));
 vi.mock('$lib/api/sharing', () => ({ sharingRename }));
 vi.mock('$lib/ui/confirm.svelte', () => ({ confirm }));
 vi.mock('$lib/ui/toast.svelte', async (original) => ({
@@ -334,6 +353,28 @@ describe('what is done with a project from a list of them', () => {
       t('home-enter'),
       t('home-enter-beside'),
     ]);
+  });
+
+  it('exports as Org into a folder that has files of those names only where the writer says so', async () => {
+    const p = project('p', 'Odyssey');
+    chosen.mockResolvedValue('/home/a/papers');
+    const there = { kind: 'there-already', message: 'references.bib' };
+    writeOrgFolder.mockRejectedValueOnce(there);
+    confirm.mockResolvedValueOnce(false);
+    await actions.saveAsOrg(p);
+    expect(confirm.mock.calls[0][0].title).toBe(
+      t('home-org-replace-title', { files: 'references.bib' }),
+    );
+    expect(writeOrgFolder.mock.calls.map((call) => call[4])).toEqual([false]);
+    expect(notifyOk).not.toHaveBeenCalled();
+    expect(notifyError).not.toHaveBeenCalled();
+
+    writeOrgFolder.mockReset().mockRejectedValueOnce(there).mockResolvedValue(undefined);
+    confirm.mockResolvedValueOnce(true);
+    await actions.saveAsOrg(p);
+    expect(writeOrgFolder.mock.calls.map((call) => call[4])).toEqual([false, true]);
+    expect(notifyOk).toHaveBeenCalledWith(t('home-org-saved', { name: 'Odyssey' }));
+    expect(actions.filing).toBe(false);
   });
 
   it('names the dialog and its button by what it asks', () => {

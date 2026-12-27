@@ -176,6 +176,7 @@ mod tests {
         ];
         let picture = store.add_image("dot.png", &png, None, None).unwrap().0;
         let dir = tmp.path().join("project");
+        assert!(there(&dir).is_empty());
         let records = [record()];
         let readable = Readable {
             org: "* Medea\nThe text.\n",
@@ -184,6 +185,7 @@ mod tests {
             given: false,
         };
         write(&dir, &readable, &store, None).unwrap();
+        assert_eq!(there(&dir), [ORG, BIB]);
         assert_eq!(fs::read_to_string(dir.join(ORG)).unwrap(), "* Medea\nThe text.\n");
         assert!(fs::read_to_string(dir.join(BIB)).unwrap().contains("@book{nagy1979,"));
         let name = format!("{}.png", picture.hash);

@@ -349,10 +349,11 @@ export async function projectFileRead(path: string): Promise<ProjectFile> {
 /**
  * Writes the readable copy of a project: its Org form, the works
  * it cites as BibLaTeX and the pictures it shows. Into the project's own
- * folder, by its id, or into a folder the writer chose.
+ * folder, by its id, or into a folder the writer chose. Where files of the same names stand in
+ * that already and are not to be replaced, it fails with the kind `there-already` and their names.
  */
 export const projectReadableWrite = (
-  place: { id: string } | { path: string },
+  place: { id: string } | { path: string; replace?: boolean },
   readable: { pictures: string[]; records: ProjectFileWriting['records'] },
   org: string,
 ) =>

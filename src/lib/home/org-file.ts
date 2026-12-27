@@ -39,13 +39,16 @@ export const ORG_ENDING = 'org';
  * the works it cites and the pictures it shows. What is written is the
  * project as it is on disk: one that is open is written there first
  * (`flush`). The works are written as the library has them. Where things
- * came from goes with it where `whence`, and not else (`forOthers`).
+ * came from goes with it where `whence`, and not else (`forOthers`). Files
+ * of the same names that stand there already are replaced only with
+ * `replace`; else it fails with the kind `there-already`.
  */
 export async function writeOrgFolder(
   info: ProjectInfo,
   path: string,
   flush?: () => Promise<void>,
   whence = false,
+  replace = false,
 ): Promise<void> {
   await flush?.();
   const project = await read(info);
@@ -53,7 +56,7 @@ export async function writeOrgFolder(
     await forOthers(project, whence);
     await withLibraryRecords(project);
     const { org, beside } = gather(project);
-    await projectReadableWrite({ path }, beside, writeProject(org));
+    await projectReadableWrite({ path, replace }, beside, writeProject(org));
   } finally {
     await project.close();
   }

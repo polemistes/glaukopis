@@ -36,6 +36,7 @@ import Trash2 from '@lucide/svelte/icons/trash-2';
 import Users from '@lucide/svelte/icons/users';
 import Waypoints from '@lucide/svelte/icons/waypoints';
 import X from '@lucide/svelte/icons/x';
+import { isBackendError } from '$lib/api/backend';
 import { isDocumentPath, isPlainTextPath } from '$lib/api/imported';
 import { isReadPath } from '$lib/api/ocr';
 import {
@@ -60,7 +61,7 @@ import { settings } from '$lib/state/settings.svelte';
 import { surfaces } from '$lib/projects/surfaces.svelte';
 import { formatRoute, router } from '$lib/state/router.svelte';
 import type { MapMode } from '$lib/api/arrangement';
-import { askTicked } from '$lib/ui/confirm.svelte';
+import { askTicked, confirm } from '$lib/ui/confirm.svelte';
 import { openMenu, type MenuItem } from '$lib/ui/menu.svelte';
 import { describeError, notify, notifyError, notifyOk } from '$lib/ui/toast.svelte';
 import { safeFileName } from '$lib/util/file-name';
@@ -534,7 +535,8 @@ export class ProjectActions {
   /**
    * Saves a project as Org into a folder the user chooses: its
    * Org form, the works it cites and its pictures. The project that is
-   * open (`here`) is written to disk first.
+   * open (`here`) is written to disk first. Files of the same names that are
+   * in the folder already are replaced only where the writer says so.
    */
   async saveAsOrg(p: ProjectInfo, here = false) {
     const open = here ? currentProject() : null;
@@ -547,8 +549,22 @@ export class ProjectActions {
     });
     if (typeof path !== 'string') return;
     this.filing = true;
+    const write = (replace: boolean) =>
+      writeOrgFolder(p, path, open ? () => open.flush() : undefined, whence, replace);
     try {
-      await writeOrgFolder(p, path, open ? () => open.flush() : undefined, whence);
+      try {
+        await write(false);
+      } catch (error) {
+        if (!isBackendError(error) || error.kind !== 'there-already') throw error;
+        const replaced = await confirm({
+          title: t('home-org-replace-title', { files: error.message }),
+          message: t('home-org-replace-message'),
+          confirm: t('home-org-replace'),
+          danger: true,
+        });
+        if (!replaced) return;
+        await write(true);
+      }
       notifyOk(t('home-org-saved', { name: p.name }));
     } catch (error) {
       notifyError(t('home-org-save-failed'), error);

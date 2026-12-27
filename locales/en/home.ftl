@@ -216,6 +216,10 @@ home-org-open-title = Import an Org file
 home-org-filter = Org file
 home-org-open-failed = The Org file could not be imported
 home-org-save-title = Choose the folder to export the document as Org in
+# Asked where the folder has files of the same names; $files: project.org, references.bib.
+home-org-replace-title = Replace { $files }?
+home-org-replace-message = The folder has this already, and it will be lost.
+home-org-replace = Replace
 home-org-saved = “{ $name }” was exported as Org
 home-org-save-failed = The document could not be exported as Org
 

@@ -16,7 +16,7 @@ use glaukopis_core::readable::{self, Readable};
 use glaukopis_core::references::entry::Draft;
 
 use super::projects::with_head;
-use crate::error::CommandResult;
+use crate::error::{CommandError, CommandResult};
 use crate::state::AppState;
 
 #[derive(Deserialize)]
@@ -26,6 +26,9 @@ struct WriteHead {
     id: Option<String>,
     /// a folder the writer chose.
     path: Option<String>,
+    /// Whether what stands in that folder already by the same names is to be replaced.
+    #[serde(default)]
+    replace: bool,
     /// The pictures the figures show, by their hash.
     #[serde(default)]
     pictures: Vec<String>,
@@ -45,6 +48,11 @@ pub fn project_readable_write(state: State<'_, AppState>, request: Request<'_>) 
         (None, Some(path)) => PathBuf::from(path),
         (None, None) => return Err(glaukopis_core::Error::invalid("no place for the readable copy").into()),
     };
+    let there = readable::there(&dir);
+    if head.id.is_none() && !head.replace && !there.is_empty() {
+        // The writer is asked first: they are named in what is said.
+        return Err(CommandError { kind: "there-already", message: there.join(", ") });
+    }
     // The library is not held while the folder is written: a copy of it is enough.
     let library = state.library().clone();
     let given = head.id.is_none();
