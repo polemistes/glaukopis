@@ -12,6 +12,7 @@
   import RichText from '$lib/editor/RichText.svelte';
   import { holderOf } from '$lib/editor/project-holder';
   import type { Project } from '$lib/project/model/project.svelte';
+  import { keyOf } from '$lib/shell/keys.svelte';
   import type { EditorView } from 'prosemirror-view';
   import { isLine } from './flow';
   import Line from './Line.svelte';
@@ -62,7 +63,7 @@
     writing.first(text);
   }
   function onfieldkey(event: KeyboardEvent) {
-    const key = event.key.toLowerCase();
+    const key = keyOf(event);
     if ((event.ctrlKey || event.metaKey) && !event.altKey && (key === 'z' || key === 'y')) {
       // The undo of the project, as in a text: what was done last may be that the box was drawn.
       event.preventDefault();

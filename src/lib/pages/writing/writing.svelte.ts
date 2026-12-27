@@ -40,6 +40,7 @@ import { quietly, type KeyAction } from '$lib/editor/base/ui.svelte';
 import { putWritten } from '$lib/references/copying';
 import { walkBoxed, walkDocument } from '$lib/project/model/document';
 import type { Project } from '$lib/project/model/project.svelte';
+import { keyOf as letterOf } from '$lib/shell/keys.svelte';
 import type { RectLike } from '$lib/ui/floating';
 import { FROM_OUTSIDE, wordsWritten } from '../fields/fields-text';
 import type { Pages, Writer } from '../pages.svelte';
@@ -1122,7 +1123,7 @@ export class Writing implements Writer, Follows {
     if (event.isComposing || altKey || !this.part) return false;
     const command = ctrlKey || metaKey;
     // What goes over several texts is in no editor, which would copy its own part alone.
-    if (command && !more && key.toLowerCase() === 'c' && this.across) {
+    if (command && !more && letterOf(event) === 'c' && this.across) {
       this.copy();
       return true;
     }

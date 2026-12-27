@@ -1706,6 +1706,12 @@ describe('the points of a shape on the page', () => {
     project.undo();
     project.undo();
     expect(JSON.stringify(said())).toBe(before);
+    // All are chosen with the key of an A, whatever letter the keyboard writes with it.
+    const all = { key: 'α', code: 'KeyA', ctrlKey: true };
+    expect(points.key(new KeyboardEvent('keydown', all))).toBe(true);
+    expect(points.chosen.size).toBe(4);
+    points.edit(false);
+    points.edit(true);
     // With none chosen the key is for the points all the same, and never for the box.
     expect([key('Delete'), JSON.stringify(said())]).toEqual([true, before]);
     expect([key('Escape'), points.on, key('Delete')]).toEqual([true, false, false]);

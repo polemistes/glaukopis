@@ -14,6 +14,7 @@
 
 import type { Shape, ShapeAt, ShapePoint } from '$lib/api/pages';
 import type { Project } from '$lib/project/model/project.svelte';
+import { keyOf as letterOf } from '$lib/shell/keys.svelte';
 import type { Taken } from '../adjusting';
 import type { Adjusting } from '../adjusting.svelte';
 import { STEPS_OF_LINE } from '../adding/adding';
@@ -296,7 +297,7 @@ export class EditingPoints {
     if (!this.on) return false;
     if (event.key === 'Escape' || event.key === 'Enter') this.edit(false);
     else if (event.key === 'Delete' || event.key === 'Backspace') this.#takeAway();
-    else if (event.key === 'a' && (event.ctrlKey || event.metaKey))
+    else if ((event.ctrlKey || event.metaKey) && letterOf(event) === 'a')
       this.#chosen = new Set(
         this.runs.flatMap((one, run) => one.points.map((_, nth) => keyOf({ run, nth }))),
       );

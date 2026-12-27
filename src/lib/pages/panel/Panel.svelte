@@ -24,7 +24,7 @@
   import { specOf } from '$lib/editor/base/kinds';
   import ParagraphKind from '$lib/editor/ParagraphKind.svelte';
   import { t } from '$lib/i18n';
-  import { keyLabel, kindKeys } from '$lib/shell/keys.svelte';
+  import { keyLabel, keyOf as letterOf, kindKeys } from '$lib/shell/keys.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';
   import { openMenu } from '$lib/ui/menu.svelte';
   import { keyOf } from '../adjusting';
@@ -309,8 +309,8 @@
    * what was written in it is said; but while something is written there they are of that.
    */
   function undoes(event: KeyboardEvent): boolean {
-    const { key, ctrlKey, metaKey, altKey, shiftKey, target } = event;
-    const letter = key.toLowerCase();
+    const { ctrlKey, metaKey, altKey, shiftKey, target } = event;
+    const letter = letterOf(event);
     if (!(ctrlKey || metaKey) || altKey || !['z', 'y'].includes(letter)) return false;
     if (event.defaultPrevented) return false;
     if (!(target as Element).matches('input, select, [contenteditable]')) return false;

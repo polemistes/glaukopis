@@ -369,6 +369,11 @@ describe('writing on the pages', () => {
     ]);
     expect((await selected()).text).toBe('e.\n\nWin');
     expect([at()?.at.element, panel().at(-1)]).toEqual([two, 'Words']);
+    // It is copied with the key of a C, whatever letter the keyboard writes with it.
+    const writeText = vi.fn(async () => {});
+    vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText } });
+    await key('ψ', { code: 'KeyC', ctrlKey: true });
+    expect(writeText).toHaveBeenCalledWith('e.\n\nWin');
     // Without Shift the cursor is at the end that is gone towards.
     await key('ArrowLeft');
     expect(at()?.at).toMatchObject({ element: one, at: 20 });
@@ -602,7 +607,16 @@ describe('a box that has no text', () => {
     // Before anything is there the keys undo what was done last, as in a text.
     project.setTitle(PROJECT, 'The land');
     project.checkpoint();
-    pen.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', ctrlKey: true, bubbles: true }));
+    const press = (key: string, more: KeyboardEventInit = {}) =>
+      pen.dispatchEvent(
+        new KeyboardEvent('keydown', { key, code: 'KeyZ', ctrlKey: true, bubbles: true, ...more }),
+      );
+    press('z');
+    expect(project.node(PROJECT)?.title).toBe('The sea');
+    // Also where the keyboard writes another letter with them.
+    press('Ζ', { shiftKey: true });
+    expect(project.node(PROJECT)?.title).toBe('The land');
+    press('ζ');
     expect(project.node(PROJECT)?.title).toBe('The sea');
     core.boxes = [box];
     pen.value = 'O';
