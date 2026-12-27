@@ -12,6 +12,7 @@ import { askForTable } from './ask';
 import {
   PASTED_COLUMNS,
   PASTED_ROWS,
+  cellsOfHtml,
   leaveByArrow,
   pasteText,
   removeBlankTable,
@@ -61,7 +62,8 @@ export function tablePlugins(): Plugin[] {
         tabular: (node, view) => new TabularView(node, view),
       },
       // A table that is pasted among cells fills the cells; elsewhere it is a table of its own.
-      transformPastedHTML: (html, view) => (isInTable(view.state) ? html : tablesOfHtml(html)),
+      transformPastedHTML: (html, view) =>
+        isInTable(view.state) ? cellsOfHtml(html) : tablesOfHtml(html),
       handlePaste(view, event) {
         const data = event.clipboardData;
         if (!data || !isInTable(view.state) || data.getData('text/html')) return false;

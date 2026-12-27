@@ -606,6 +606,12 @@ export function tablesOfHtml(html: string): string {
   return read.body.innerHTML;
 }
 
+/** What is pasted among the cells of a table, as it is but for its spans. */
+export function cellsOfHtml(html: string): string {
+  const read = new DOMParser().parseFromString(html, 'text/html');
+  return saneSpans(read) ? read.body.innerHTML : html;
+}
+
 /** The most columns and rows a cell may span, as HTML has it. */
 const MOST_SPANNED_COLUMNS = 1000;
 const MOST_SPANNED_ROWS = 65534;

@@ -606,6 +606,17 @@ describe('what is pasted', () => {
     ).toContain('colspan="2" rowspan="65534"');
   });
 
+  it('such a cell is pasted into the cells of a table as one, too', () => {
+    const v = editor();
+    insertTable(emptyTable(3, 3, false))(v.state, v.dispatch);
+    cursorIn(v, 0);
+    const odd =
+      '<table><tr><td rowspan="0">a</td><td>b</td></tr><tr><td>c</td><td>d</td></tr></table>';
+    v.pasteHTML(odd, new Event('paste') as ClipboardEvent);
+    expect(rows(tableIn(v))).toBe('c:a,c:b,c: / c:c,c:d,c: / c:,c:,c:');
+    expect(() => tableNow(v.state)).not.toThrow();
+  });
+
   it('cells that were copied by themselves become a table of their own', () => {
     const cells =
       '<table data-pm-slice="1 1 -2 [&quot;tabular&quot;,{},&quot;table&quot;,null]"><tbody><tr><th><p>Work</p></th><th><p>Lines</p></th></tr><tr><td><p>Iliad</p></td><td><p>15693</p></td></tr></tbody></table>';
