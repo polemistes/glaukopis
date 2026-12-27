@@ -526,7 +526,7 @@
               }}
             >
               <KindIcon size={15} strokeWidth={1.6} />
-              <span class="name truncate">{file.name}</span>
+              <span class="name truncate" title={file.name}>{file.name}</span>
               <span class="size"
                 >{file.exists ? fileSize(file.size) : t('library-pane-missing')}</span
               >
