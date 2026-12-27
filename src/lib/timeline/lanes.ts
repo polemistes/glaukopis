@@ -13,7 +13,6 @@
  */
 
 import type { Project } from '$lib/project/model/project.svelte';
-import { subtree } from '$lib/project/model/tree';
 import type { Lane, NodeRecord } from '$lib/project/model/types';
 import { solve, type Placed, type Solved, type When } from '$lib/project/model/solve';
 import type { Axis } from '$lib/project/model/time';
@@ -69,32 +68,22 @@ export interface Timeline {
 }
 
 /**
- * An element, all under it, and the branches those stand for, in the order
- * of the text, each element once.
+ * The branch of an element: itself, all under it, and the branches those
+ * stand for, in the order of the text, each element once. Without the
+ * branches of `apart`, but its own.
  */
-function elementsOf(project: Project, at: string, seen = new Set<string>()): string[] {
-  const out: string[] = [];
-  for (const id of project.tree(at).sequence) {
-    if (seen.has(id)) continue;
-    seen.add(id);
-    out.push(id);
+function branchOf(project: Project, top: string, apart: ReadonlySet<string> = new Set()): string[] {
+  const { children } = project.tree();
+  const out = new Set<string>();
+  const walk = (id: string) => {
     const node = project.node(id);
-    if (node?.include) out.push(...elementsOf(project, node.include, seen));
-  }
-  return out;
-}
-
-/** The branch of an element: itself, what is under it, and the branches those stand for. */
-function branchOf(project: Project, id: string, seen = new Set<string>()): string[] {
-  const node = project.node(id);
-  if (!node) return [];
-  const out: string[] = [];
-  for (const d of subtree(project.tree(), id)) {
-    out.push(d);
-    const include = project.node(d)?.include;
-    if (include) out.push(...elementsOf(project, include, seen));
-  }
-  return out;
+    if (!node || out.has(id) || (id !== top && apart.has(id))) return;
+    out.add(id);
+    if (node.include) walk(node.include);
+    for (const child of children.get(id) ?? []) walk(child);
+  };
+  walk(top);
+  return [...out];
 }
 
 /**
@@ -126,7 +115,7 @@ export function timelineOf(
 ): Timeline {
   const settings = project.node(at)?.timeline ?? {};
   const { axis } = axisOf(project, at);
-  const all = elementsOf(project, at);
+  const all = branchOf(project, at);
   const items: { id: string; when: When }[] = [];
   for (const id of all) {
     const node = project.node(id);
@@ -214,6 +203,8 @@ export function timelineOf(
   // the lane, and is not elsewhere, whatever is over it there.
   const claimed = new Set<string>();
   const lanes: TimelineLane[] = [];
+  // Of lanes that were chosen, one that stands within another is a lane of its own, and what is under it is in that alone.
+  const apart = new Set(settings.lanes?.length ? laneElements : []);
   for (const id of laneElements) {
     const node = project.node(id);
     if (!node || taken.has(id)) continue;
@@ -221,7 +212,7 @@ export function timelineOf(
     const waits: Waiting[] = [];
     // The placed elements of the lane so far, as they are met, each before what is under it.
     const here = new Set<string>();
-    for (const d of branchOf(project, id)) {
+    for (const d of branchOf(project, id, apart)) {
       if (taken.has(d)) continue;
       claimed.add(d);
       const e = d === id ? null : event(d);

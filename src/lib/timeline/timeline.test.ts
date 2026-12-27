@@ -434,6 +434,42 @@ describe('where elements stand in time', () => {
     expect(timelineOf(p, PROJECT, () => null).axis).toBe('units');
   });
 
+  it('shows a chosen lane that stands within another as a lane of its own, and what is under it there alone', () => {
+    const { p, root } = cities();
+    const athens = p.addChild(root, { title: 'Athens' })!;
+    const war = p.addChild(athens, { title: 'The war' })!;
+    const peace = p.addChild(war, { title: 'The peace' })!;
+    const plague = p.addChild(athens, { title: 'The plague' })!;
+    p.setWhen(war, { start: { at: '431 BC' }, end: { at: '404 BC' } });
+    p.setWhen(peace, { start: { at: '421 BC' } });
+    p.setWhen(plague, { start: { at: '430 BC' } });
+    const lanes = () =>
+      timelineOf(p, root, () => null).lanes.map((l) => [l.name, l.events.map((e) => e.name)]);
+    p.setTimeline(root, { lanes: [{ element: athens }, { element: war }] });
+    const parted = [
+      ['Athens', ['The plague']],
+      ['The war', ['The peace']],
+    ];
+    expect(lanes()).toEqual(parted);
+    // By a label that both have, and where the inner one says nothing of its time.
+    const place = p.createKind({ name: 'Place', colour: 'rose', template: '' })!;
+    p.setKind([athens, war], place);
+    p.setTimeline(root, { lanes: [{ kind: place }] });
+    p.setWhen(war, null);
+    expect(lanes()).toEqual(parted);
+    // A clone of the war in Sparta brings nothing there of what has a lane.
+    const sparta = p.addChild(root, { title: 'Sparta' })!;
+    p.setInclude(p.addChild(sparta, { title: 'Clone' })!, war);
+    p.move([sparta], root, 0);
+    p.setTimeline(root, { lanes: [{ element: sparta }, { element: athens }, { element: war }] });
+    expect(lanes()).toEqual(parted);
+    p.setTimeline(root, { lanes: [{ element: sparta }, { element: athens }] });
+    expect(lanes()).toEqual([
+      ['Sparta', ['The peace']],
+      ['Athens', ['The plague']],
+    ]);
+  });
+
   it('forgets a chosen lane whose element is deleted, and the choice when none is left', () => {
     const { p, root } = cities();
     const athens = p.addChild(root, { title: 'Athens' })!;

@@ -5174,7 +5174,8 @@ city's years. A lane in which nothing says when it is, its own element
 included, is not shown: what says nothing of its time stays out of the
 timeline. The button with the rows among the timeline's controls chooses the
 lanes: any branch can be one lane, or each of its children a lane of their
-own. A clone of another element brings that element's placed elements with
+own; a lane chosen within another holds what is under it, and the other the
+rest. A clone of another element brings that element's placed elements with
 it. Elements that are in no lane stand in a lane of
 their own at the foot. Where you have chosen the lanes, a new child of the
 element in view is not a lane until you choose it, and stands at the foot
