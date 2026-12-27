@@ -1278,7 +1278,7 @@ fn capitals_are_of_the_numbers_and_of_what_is_made_too() {
     let upper = with(json!({
         "styles": {"heading-1": {"numbered": true, "sign": "Chapter 1", "caps": "upper"}, "text": {"caps": "upper"}}
     }));
-    let refers = |target: &str| Inline::CrossRef { target: target.into(), form: RefForm::Full };
+    let refers = |target: &str| Inline::refers(target, RefForm::Full);
     let figure = Block::Equation { id: "q".into(), tex: "a^2 + b^2 = c^2".into(), align: None };
     let doc = of(vec![
         para(vec![text("As in "), refers("q"), text(" of "), refers("e1"), text(".")]),

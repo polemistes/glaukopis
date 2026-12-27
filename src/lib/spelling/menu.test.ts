@@ -182,6 +182,8 @@ describe('a misspelt word in a passage of another language', () => {
     marks.destroy();
     el.remove();
     vi.unstubAllGlobals();
+  });
+});
 
 describe('a word put in place of a misspelt one', () => {
   it('has the marks that the word had, also where it is all of a target or of a link', () => {
