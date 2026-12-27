@@ -5,11 +5,13 @@ import {
   continueLine,
   continuesAt,
   giveNumber,
+  LAYOUT_GAPS,
   lineAsked,
   lineAt,
   lineBefore,
   markLine,
   numberingAsked,
+  numbersLayoutOf,
   numberStretch,
   paragraphsFromHere,
   redrawShape,
@@ -18,6 +20,7 @@ import {
   type LineMarks,
 } from './numbers';
 import type { NumbersLayout } from './base/ui.svelte';
+import { designShown } from '$lib/api/contract.generated';
 import { editorOf, shapeOf, text } from './testing';
 
 const views: EditorView[] = [];
@@ -264,6 +267,11 @@ describe('what is said of a line', () => {
 });
 
 describe('the numbers in the margin', () => {
+  it('stand as the core tells of the plain design, and a step is as long, until the design has been told', () => {
+    expect(numbersLayoutOf(undefined)).toEqual(numbersLayoutOf(designShown));
+    expect(designShown.verse).toMatchObject(LAYOUT_GAPS);
+  });
+
   it('are drawn at the start of every line of a stretch, counted through a speaker and across stanzas', () => {
     const v = at(
       [

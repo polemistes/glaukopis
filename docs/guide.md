@@ -866,7 +866,8 @@ each of its lines a line. Enter within a line parts the stanza there, the line
 break becoming the break between the two. Tab sets the line the cursor is in
 in a step, for the shorter lines of lyric, and Shift+Tab takes it back; over
 several lines selected, each of them. In any other kind of paragraph Tab sets
-the whole paragraph in. The step is 0.6 cm, and the steps stand where you
+the whole paragraph in. The step is 14 points, half a centimetre, unless **For
+each step in** says another on the pages, and the steps stand where you
 write and in every kind of file: in the PDF, in LaTeX, on a page of the web,
 and in Word and Writer as four spaces that do not break for each step. A
 **Speaker** or a **Stage direction** is a paragraph of its own kind among the

@@ -528,8 +528,8 @@ export function lineAsked(
 
 // ---- the numbers in the margin ----
 
-/** 0.6 cm, the step of the layouts that ship, in points. */
-export const LAYOUT_STEP = (0.6 * 72) / 2.54;
+/** How far each step sets in, in points, until the design is known: as the plain design has it (`indent_step` in `crates/pages/src/read/settings.rs`). */
+export const LAYOUT_STEP = 14;
 
 export const LAYOUT_NUMBERS: NumbersLayout = {
   every: 5,
