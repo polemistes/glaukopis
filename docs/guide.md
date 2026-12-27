@@ -3248,7 +3248,8 @@ one to go to it in the text; the details are kept as you go. A name is found
 whole, the first name first or last, and the last name alone where it has a
 capital, as a word of its own: *Berge* is not found in *Bergen*. Looked
 through is everything that is printed: names of elements, titles, text, notes,
-captions, tables. The works you cite are passed over, your own too. The
+captions, tables, the words about a citation, the keywords and the other details, and what the
+boxes on the pages show, as a header, also where that is *Not printed* in the text. The works you cite are passed over, your own too. The
 checklist says the same of a document that is anonymized; nothing is said when
 you export or print.
 

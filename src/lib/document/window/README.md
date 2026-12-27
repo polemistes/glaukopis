@@ -21,6 +21,9 @@ reference style, limits. `AboutDocumentWindow.svelte` is the window, opened by
 - What an element does not say, it takes from the nearest over it that does.
 - What was written under *Details* is let go of by *Cancel* and the cross alone. Whatever else closes the
   window keeps it (`save`).
+- What `names-in-text.ts` goes through is all that `buildDocument` hands over (`project/model/document.ts`), and the
+  words that the design prints. *Else* the writer is told that nobody is named where a header does it. What comes
+  to be printed besides is put in there too.
 - The checklist informs. Nothing is refused for it.
 - What an element is, is told by the core and never worked out here.
 

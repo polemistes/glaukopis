@@ -164,20 +164,29 @@
       }))
       .filter((c) => c.name);
 
+  /** What the fields say, as it is kept. */
+  function details() {
+    const named: Record<string, string> = {};
+    for (const i of identifiers) if (i.value.trim()) named[i.key.trim()] = i.value.trim();
+    return {
+      title: draft.title?.trim(),
+      subtitle: draft.subtitle?.trim(),
+      contributors: contributorsNamed(),
+      date: draft.date?.trim(),
+      keywords: keywords
+        .split(/[,;\n]/)
+        .map((k) => k.trim())
+        .filter(Boolean),
+      identifiers: Object.keys(named).length ? named : undefined,
+    };
+  }
+
   // ---- the names of the contributors in the text ----
 
   /** Where the contributors, as the window names them, stand in an anonymized document. */
   let places = $state.raw<string[]>([]);
-  /** What the names are looked for by, in few signs. */
-  const lookedFor = $derived(
-    anonymized
-      ? JSON.stringify([
-          (draft.contributors ?? []).map((c) => c.name.trim()).filter(Boolean),
-          draft.title?.trim() ?? '',
-          draft.subtitle?.trim() ?? '',
-        ])
-      : null,
-  );
+  /** What the names are looked for by, and in of the details, in few signs. */
+  const lookedFor = $derived(anonymized ? JSON.stringify(details()) : null);
   let lookedOnce = false;
   $effect(() => {
     if (lookedFor === null) {
@@ -190,11 +199,13 @@
       untrack(() => {
         const way = project.pathTo(at);
         const over = way.length > 1 ? project.documentOf(way[way.length - 2]).settings : {};
-        const own = contributorsNamed();
+        const own = details();
         places = namesInText(project, at, {
-          contributors: own.length ? own : (over.contributors ?? []),
-          title: draft.title,
-          subtitle: draft.subtitle,
+          ...own,
+          contributors: own.contributors.length ? own.contributors : (over.contributors ?? []),
+          date: own.date || over.date,
+          keywords: own.keywords.length ? own.keywords : over.keywords,
+          identifiers: own.identifiers ?? over.identifiers,
         });
       });
     if (!lookedOnce) {
@@ -212,7 +223,8 @@
 
   /** Keeps the details, where any was changed, and closes. */
   function save() {
-    if (written() !== opened) writeDetails();
+    if (written() !== opened)
+      write({ ...details(), lineNumbers: draft.lineNumbers, anonymous: draft.anonymous });
     onclose();
   }
 
@@ -220,25 +232,6 @@
   function keepAndGo(element: string) {
     save();
     ongo(element);
-  }
-
-  function writeDetails() {
-    const contributors = contributorsNamed();
-    const named: Record<string, string> = {};
-    for (const i of identifiers) if (i.value.trim()) named[i.key.trim()] = i.value.trim();
-    write({
-      title: draft.title?.trim(),
-      subtitle: draft.subtitle?.trim(),
-      contributors,
-      keywords: keywords
-        .split(/[,;\n]/)
-        .map((k) => k.trim())
-        .filter(Boolean),
-      date: draft.date?.trim(),
-      identifiers: Object.keys(named).length ? named : undefined,
-      lineNumbers: draft.lineNumbers,
-      anonymous: draft.anonymous,
-    });
   }
 
   // ---- the language ----

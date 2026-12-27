@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { Project } from '$lib/project/model/project.svelte';
 import type { Block, Inline } from '$lib/api/text';
 import { PROJECT } from '$lib/project/model/types';
+import { newForBox } from '../boxes';
 import { namedIn, namesInText } from './names-in-text';
 
 const said = (text: string): Inline => ({ kind: 'text', text, marks: {} });
@@ -120,6 +121,62 @@ describe('where the contributors are named in a document', () => {
     expect(names(namesInText(p, PROJECT))).toEqual(['Out']);
     p.setExcluded(ids.Out, true);
     expect(namesInText(p, PROJECT)).toEqual([]);
+  });
+
+  it('goes through what boxes on the pages show, though it is not printed in the text', () => {
+    const { p } = written({});
+    vi.mocked(p.blocksOf).mockRestore();
+    const boxed = (words: string) => newForBox(p, PROJECT, { blocks: [paragraph(said(words))] });
+    const [head, unused, drawn] = ['Berge: Wrath', 'Berge', 'By Anna Berge'].map(boxed);
+    const under = p.addChild(head, { title: 'Anna Berge' })!;
+    expect(namesInText(p, PROJECT)).toEqual([]);
+    const shows = (element: string) => ({ carries: { element }, same: true });
+    p.sayDesign(PROJECT, { 'pages/text/boxes/head': shows(head) });
+    expect(namesInText(p, PROJECT)).toEqual([head, under]);
+    p.setDocument(PROJECT, { anonymous: true });
+    p.sayWithin(p.addChild(PROJECT, { title: 'One' })!, { 'pages/text/boxes/left': shows(drawn) });
+    expect(namesInText(p, PROJECT)).toEqual([head, under, drawn]);
+    expect(unused).toBeTruthy();
+    // The name of what a box shows is printed where that is said.
+    const named = newForBox(p, PROJECT, { name: 'Of Anna Berge' });
+    p.sayDesign(PROJECT, { 'pages/text/boxes/name': shows(named) });
+    expect(namesInText(p, PROJECT)).not.toContain(named);
+    p.sayDesign(PROJECT, { 'pages/text/boxes/name/heading': true });
+    expect(namesInText(p, PROJECT)).toContain(named);
+  });
+
+  it('goes through what is printed of a text beside its lines, and what a list or a header has of it', () => {
+    const cite = {
+      kind: 'citation',
+      items: [{ id: 'x', prefix: 'so Berge, and' }],
+      mode: 'normal',
+    };
+    const field = { kind: 'field', says: 'date', before: 'Berge, ' };
+    const { p, ids, names } = written({
+      Short: [
+        { ...paragraph(said('An owl')), name: 'caption', short: 'The owl of Berge' } as Block,
+      ],
+      Cited: [paragraph({ kind: 'footnote', content: [cite as Inline] })],
+      Field: [paragraph(field as Inline)],
+      'On Berge': [],
+      Nothing: [],
+    });
+    const all = ['Short', 'Cited', 'Field'];
+    expect(names(namesInText(p, PROJECT))).toEqual([...all, 'On Berge']);
+    // A name that is not printed over its text is printed where something says it.
+    p.setPrinted([ids['On Berge']], false);
+    expect(names(namesInText(p, PROJECT))).toEqual(all);
+    const name = { kind: 'crossref', target: ids['On Berge'], form: 'name' } as Inline;
+    vi.mocked(p.blocksOf).mockImplementation((id) => (id === ids.Nothing ? [paragraph(name)] : []));
+    expect(names(namesInText(p, PROJECT))).toEqual(['On Berge']);
+    // What the design prints is said by the document.
+    p.sayDesign(PROJECT, { 'notes/title': 'The notes of Berge', 'fonts/text': 'Berge' });
+    expect(names(namesInText(p, PROJECT))).toEqual([PROJECT, 'On Berge']);
+    p.sayDesign(PROJECT, { 'notes/title': undefined });
+    expect(names(namesInText(p, PROJECT, { keywords: ['Anna Berge'] }))).toEqual([
+      PROJECT,
+      'On Berge',
+    ]);
   });
 
   it('looks for the contributor of a chapter too, and of a chapter alone for those over it', () => {
