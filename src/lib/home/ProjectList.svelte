@@ -38,6 +38,7 @@
   import { PROJECT } from '$lib/project/model/types';
   import { projects } from '$lib/projects/projects.svelte';
   import { settings } from '$lib/state/settings.svelte';
+  import { keyOf } from '$lib/shell/keys.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';
   import { dropTarget, startDrag, type DragPayload, type DropEvent } from '$lib/ui/drag.svelte';
   import { openContextMenu, openMenu, type MenuItem } from '$lib/ui/menu.svelte';
@@ -889,7 +890,7 @@
       return;
     // The changes of folders and projects are undone here, not those of the
     // project beside.
-    if (!choose && (event.ctrlKey || event.metaKey) && !event.altKey && event.code === 'KeyZ') {
+    if (!choose && (event.ctrlKey || event.metaKey) && !event.altKey && keyOf(event) === 'z') {
       event.preventDefault();
       event.stopPropagation();
       if (undoneOfElement(event.shiftKey)) return;
