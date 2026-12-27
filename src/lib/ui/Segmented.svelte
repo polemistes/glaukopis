@@ -1,5 +1,5 @@
 <script lang="ts" generics="T extends string">
-  import type { Component } from 'svelte';
+  import { tick, type Component } from 'svelte';
   import { tooltip } from './tooltip';
 
   interface Option {
@@ -33,10 +33,22 @@
     const open = options.filter((o) => !o.disabled);
     if (!open.length) return;
     const i = open.findIndex((o) => o.value === value);
-    if (event.key === 'ArrowRight') choose(open[(i + 1) % open.length].value);
-    else if (event.key === 'ArrowLeft') choose(open[(i - 1 + open.length) % open.length].value);
-    else return;
+    const to = {
+      ArrowRight: (i + 1) % open.length,
+      ArrowDown: (i + 1) % open.length,
+      ArrowLeft: (Math.max(i, 0) - 1 + open.length) % open.length,
+      ArrowUp: (Math.max(i, 0) - 1 + open.length) % open.length,
+      Home: 0,
+      End: open.length - 1,
+    }[event.key];
+    if (to === undefined || event.ctrlKey || event.metaKey || event.altKey) return;
     event.preventDefault();
+    choose(open[to].value);
+    // The focus goes along to the one that is chosen.
+    const group = event.currentTarget as HTMLElement;
+    void tick().then(() =>
+      group.querySelector<HTMLElement>('[role="radio"][aria-checked="true"]')?.focus(),
+    );
   }
 
   // When none of the options is the value, as when the ones it stands for differ,

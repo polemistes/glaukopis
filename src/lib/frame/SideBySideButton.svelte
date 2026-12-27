@@ -39,7 +39,6 @@
     shortcut={keysFor('side-by-side')}
     size="sm"
     aria-haspopup="menu"
-    aria-pressed={undefined}
     data-side-by-side
     onclick={(e) => onopen(e.currentTarget)}
   >

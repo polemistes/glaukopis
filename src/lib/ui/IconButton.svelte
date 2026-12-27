@@ -7,6 +7,7 @@
     /** What the button does. Shown as a tooltip and read by screen readers. */
     label: string;
     shortcut?: string;
+    /** Whether it is on, of a button that turns something on and off: not given, it is no such button. */
     active?: boolean;
     size?: 'sm' | 'md';
     side?: 'top' | 'bottom' | 'left' | 'right';
@@ -17,7 +18,7 @@
   let {
     label,
     shortcut,
-    active = false,
+    active,
     size = 'md',
     side = 'bottom',
     children,
