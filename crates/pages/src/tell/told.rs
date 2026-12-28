@@ -599,8 +599,13 @@ fn fonts_of(book: &Book) -> (Vec<FontUsed>, Vec<Trouble>) {
     book.flow.texts(&mut |text| {
         for (n, face) in text.shaped.faces.iter().enumerate() {
             let clusters = text.shaped.clusters.iter().filter(|cluster| usize::from(cluster.face) == n);
+            let look = clusters.clone().next().map(|of| &text.ready.pieces[usize::from(of.piece)].look);
             let letters = clusters.flat_map(|of| text.ready.text.get(of.start..of.end).unwrap_or_default().chars());
-            all.add(face.font.font(), face.asked.as_deref(), letters);
+            // Nothing is asked of those that are of the font itself, which are the most.
+            let borrowed: BTreeSet<char> = letters.filter(|_| face.asked.is_some()).collect();
+            // A letter may be of another font for an accent over it: that alone is what the font has not.
+            let lacking = borrowed.into_iter().filter(|letter| look.is_some_and(|look| there.lacks(look, *letter)));
+            all.add(face.font.font(), face.asked.as_deref(), lacking);
         }
     });
     book.flow.formulas(&mut |InFonts { asked, faces }| {

@@ -148,16 +148,18 @@ pub fn drawing(written: Vec<u8>) -> Result<SvgImage, String> {
     read.or_else(|_| SvgImage::new(written)).map_err(|e| format!("{e:?}"))
 }
 
-/// What of a family a look asks for.
-fn variant(look: &Look) -> FontVariant {
-    let style = if look.italic { FontStyle::Italic } else { FontStyle::Normal };
-    let width = FontStretch::from_ratio(Ratio::new(look.width.clamp(0.5, 2.0)));
-    FontVariant::new(style, FontWeight::from_number(look.weight), width)
+impl Look {
+    /// What of its family it asks for.
+    pub fn variant(&self) -> FontVariant {
+        let style = if self.italic { FontStyle::Italic } else { FontStyle::Normal };
+        let width = FontStretch::from_ratio(Ratio::new(self.width.clamp(0.5, 2.0)));
+        FontVariant::new(style, FontWeight::from_number(self.weight), width)
+    }
 }
 
 /// A text in a look, for Typst, set in some families, with its mark: on the text itself, not on what dresses it.
 fn dressed(text: &str, look: &Look, families: FontList, mark: Span) -> Content {
-    let of = variant(look);
+    let of = look.variant();
     let mut c = TextElem::packed(text)
         .spanned(mark)
         .set(TextElem::font, families)
@@ -471,7 +473,7 @@ impl Shaped {
             let here = p.range.start.max(range.start)..p.range.end.min(range.end);
             let text = &ready.text[here.clone()];
             let set_in = fonts().set_in(&p.look.font);
-            for (range, passed) in fonts().whole(&set_in.families, variant(&p.look), text) {
+            for (range, passed) in fonts().whole(&set_in.families, p.look.variant(), text) {
                 let families = FontList(set_in.families.0[passed..].to_vec());
                 contents.push(dressed(&text[range.clone()], &p.look, families, mark(parts.len())));
                 parts.push((n, here.start + range.start));
@@ -627,7 +629,7 @@ fn metrics(look: &Look) -> Metrics {
     let name = (look.font.clone(), look.weight, look.italic);
     let mut known = known.lock().unwrap_or_else(|p| p.into_inner());
     *known.entry(name).or_insert_with(|| {
-        let variant = FontVariant { stretch: FontStretch::NORMAL, ..variant(look) };
+        let variant = FontVariant { stretch: FontStretch::NORMAL, ..look.variant() };
         let family = fonts().set_in(&look.font).first.to_lowercase();
         let font = fonts().book().select(&family, variant).and_then(|i| fonts().font(i));
         let Some(font) = font else { return Metrics { up: 0.75, down: 0.25, capital: 0.66 } };

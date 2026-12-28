@@ -25,6 +25,8 @@ use unicode_normalization::UnicodeNormalization;
 use unicode_normalization::char::{canonical_combining_class, compose, decompose_canonical, is_combining_mark};
 use unicode_segmentation::UnicodeSegmentation;
 
+use super::settings::Look;
+
 /// The folder of the fonts that come with Glaukopis, in its resources.
 const FOLDER: &str = "fonts";
 
@@ -257,6 +259,12 @@ impl Fonts {
             }
         }
         out
+    }
+
+    /// Whether the letters of a family that a look asks for have no sign for a letter; nor has a family that is not there.
+    pub fn lacks(&self, look: &Look, letter: char) -> bool {
+        let face = self.book().select(&look.font.trim().to_lowercase(), look.variant());
+        !has_whole(face.and_then(|index| self.book().info(index)), letter)
     }
 
     /// Those of a family that are made for formulas, which have what these are laid out by in the table `MATH`.

@@ -74,11 +74,17 @@ fn a_letter_that_was_typed_with_its_accent_after_it_is_of_one_font_with_that() {
 }
 
 #[test]
-fn a_letter_that_would_be_put_together_is_told_of_with_the_font_it_is_of() {
-    let design = small(300.0, 200.0, json!({"text": {"font": "Andika"}}));
-    let doc = of(vec![para(vec![text("ἄρα Ὦ ὥρα")])]);
-    let book = Book::new(read_in(&doc, &design, "chicago-author-date"), design);
-    let said = told(&book, &[]).trouble;
-    let [Trouble::Letters { family, letters, set_in }] = &said[..] else { panic!("{said:?}") };
-    assert_eq!((family.as_str(), letters.as_str(), &set_in[..]), ("Andika", "ἄὥὮ", &["Inter".to_owned()][..]));
+fn what_a_font_has_not_is_told_of_with_the_font_it_is_of() {
+    for (words, lacking) in [
+        // What would be put together of what it has.
+        ("ἄρα Ὦ ὥρα", "ἄὥὮ"),
+        // It has the accent of the one, and the letter of the other.
+        ("ο\u{301} α\u{342}", "\u{342}ο"),
+    ] {
+        let design = small(300.0, 200.0, json!({"text": {"font": "Andika"}}));
+        let book = Book::new(read_in(&of(vec![para(vec![text(words)])]), &design, "chicago-author-date"), design);
+        let said = told(&book, &[]).trouble;
+        let [Trouble::Letters { family, letters, set_in }] = &said[..] else { panic!("{said:?}") };
+        assert_eq!((family.as_str(), letters.as_str(), &set_in[..]), ("Andika", lacking, &["Inter".to_owned()][..]));
+    }
 }
