@@ -36,7 +36,7 @@ export interface FolderShown {
  * for then is `shareWanted`, which the view opens once it is there.
  */
 class Viewing {
-  /** Whether the window has sides, beside which something can be opened: not on the start screen. */
+  /** Whether the window has sides, beside which something can be opened, and the dialogs of a project over them: not on the start screen. */
   there = $state(false);
   sides = $state.raw<ShownSide[]>([]);
   /** The same for the other two lists of the pane. */

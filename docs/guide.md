@@ -1387,7 +1387,10 @@ Two texts side by side are counted each by itself, and the text around them by i
 
 A numbering holds for the element that it was added to and for everything under it, and the count
 goes on from one element to the next. For the whole document add it in **Document properties**, and
-for a chapter in **Properties…** in the right-click menu of the chapter.
+for a chapter in **Properties…** in the right-click menu of the chapter. From the text you come to the
+same list in the right-click menu, or in that of a bracket: **Numbering** › **This element…** is the
+list of the element whose text it is. In the text of the topmost element it is called **The whole
+document…**.
 
 To turn it off further down, open **Properties…** of an element there. The numbering stands in the
 list under **From** and the name of the element that has it. Uncheck it, and it is off for this
@@ -1422,7 +1425,8 @@ holds for all paragraphs of the kinds that are checked in **Kinds of paragraph**
 that you write later is numbered as you write it, and how they all look is changed in one place.
 
 The same menu has every numbering that holds there. Uncheck one, and it is off for the paragraphs
-that are selected, as for one of two texts side by side.
+that are selected, as for one of two texts side by side. For all of the element instead, and what is
+under it, choose **This element…** there (see *Where a numbering holds*).
 
 **Which paragraphs are counted.** The menu says where a numbering holds. Of the paragraphs there,
 those are counted whose kind is checked in **Kinds of paragraph**, under **More** in the settings. To

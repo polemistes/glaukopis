@@ -21,6 +21,9 @@ import {
 import { keyOf, numberingsReaching, type Reached } from '$lib/project/model/numberings-reach';
 import type { Project } from '$lib/project/model/project.svelte';
 import { sameWay } from '$lib/project/model/spots';
+import { PROJECT } from '$lib/project/model/types';
+import { aboutDocumentUi } from '$lib/sides/about-document.svelte';
+import { viewing } from '$lib/sides/viewing.svelte';
 import type { MenuItem } from '$lib/ui/menu.svelte';
 import { askNewNumbering, askNumbering } from './asking.svelte';
 import { namesAt } from './changing';
@@ -197,10 +200,11 @@ export interface ParagraphAt {
 }
 
 /**
- * *Numbering* in the menu of some paragraphs: the numberings that reach them, each ticked where it holds for all of them, and
- * *New…*. Where it holds is said of the paragraphs, and which of them it counts there by its kinds. `kinds` are those that
- * the paragraphs have: a new one counts those of them that are counted where nothing is said of a kind, and the others where the
- * writer ticks them. Nothing where there is no paragraph.
+ * *Numbering* in the menu of some paragraphs: the numberings that reach them, each ticked where it holds for all of them,
+ * *New…*, and the list of those of the element whose text it is, among its properties. Where a numbering holds is said of the
+ * paragraphs, and which of them it counts there by its kinds. `kinds` are those that the paragraphs have: a new one counts those
+ * of them that are counted where nothing is said of a kind, and the others where the writer ticks them. Nothing where there is
+ * no paragraph.
  */
 export function numberingItem({
   project,
@@ -260,6 +264,15 @@ export function numberingItem({
             ],
           }),
       },
+      // Its properties are shown where the view of a project is: not over the pages in a window of their own, nor on the phone.
+      ...(viewing.there
+        ? [
+            {
+              label: t(element === PROJECT ? 'number-of-document' : 'number-of-element'),
+              action: () => aboutDocumentUi.open({ project, at: element, section: 'numbering' }),
+            },
+          ]
+        : []),
     ],
   };
 }

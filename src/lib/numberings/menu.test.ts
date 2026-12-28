@@ -1,11 +1,14 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { TABLES, type Numbering, type NumberSaid } from '$lib/api/numberings';
 import type { Step } from '$lib/api/pages';
 import type { Block, TableCell } from '$lib/api/text';
 import { t } from '$lib/i18n';
+import { writeBody } from '$lib/project/model/blocks';
 import type { Project } from '$lib/project/model/project.svelte';
 import { linemark, paragraph } from '$lib/project/model/text';
 import { PROJECT } from '$lib/project/model/types';
+import { aboutDocumentUi } from '$lib/sides/about-document.svelte';
+import { viewing } from '$lib/sides/viewing.svelte';
 import type { MenuItem } from '$lib/ui/menu.svelte';
 import { sayTyped } from './field.svelte';
 import { makeNumbers, typedLike } from './making';
@@ -383,6 +386,23 @@ describe('Numbering, in the menu of some paragraphs', () => {
     expect(
       numberingItem({ project: p, at: PROJECT, paragraphs: at(ids[0], 9), kinds: [] }),
     ).toBeNull();
+  });
+
+  it('has the list of the element whose text it is, where the window has its properties', () => {
+    const { p, ids } = projectOf([verse('a')]);
+    writeBody(p.fragment(PROJECT, 'body')!, [verse('b')]);
+    p.addNumberings(PROJECT, [L]);
+    expect(stands(itemsOf(p, at(ids[0], 0)))).toEqual(['+Verse', 'New…']);
+    viewing.there = true;
+    onTestFinished(() => {
+      viewing.there = false;
+      aboutDocumentUi.close();
+    });
+    expect(stands(itemsOf(p, at(ids[0], 0)))).toEqual(['+Verse', 'New…', 'This element…']);
+    press(itemsOf(p, at(ids[0], 0)), 'This element…');
+    expect(aboutDocumentUi.request).toEqual({ project: p, at: ids[0], section: 'numbering' });
+    press(itemsOf(p, at(PROJECT, 0)), 'The whole document…');
+    expect(aboutDocumentUi.request).toEqual({ project: p, at: PROJECT, section: 'numbering' });
   });
 });
 

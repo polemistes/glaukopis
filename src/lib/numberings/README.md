@@ -24,7 +24,7 @@ numberings as the writer wants, and each is made of the same settings (`api/numb
 | `standing.ts`, `aside.ts` | Where they stand beside a text and in it: a room in the margin for each numbering, and, once the text is laid out, the numbers of places beside the lines that these fall in |
 | `drawn.svelte.ts` | The numbers put into a text that is drawn without an editor. In an editor `editor/numbered.ts` does it |
 | `pressing.ts` | What a press on a number does, in both: the field, a drag, the menu. On the pages it is `pages/numberings/` that has them pressed, with the same field, drag and menu |
-| `menu.ts` | The menu of a number, or of the lines that are selected; and *Numbering* in the menu of some paragraphs |
+| `menu.ts` | The menu of a number, or of the lines that are selected; and *Numbering* in the menu of some paragraphs, with the way to the list of the element whose text it is, where the window has its properties |
 | `field.svelte.ts`, `dragging.svelte.ts`, `NumberField.svelte` | The field in which another number is typed, and the sign of where one that is dragged would land. `NumberField` is once in each window |
 | `moving.ts` | What a drag to another line does |
 | `numbers.ts` | A number and the text it is in: which numbering it is of, what is counted before it, and which numbers the menu of some lines is about |
