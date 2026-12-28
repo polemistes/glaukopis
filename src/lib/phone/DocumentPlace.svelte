@@ -55,8 +55,6 @@
   let failed = $state<string | null>(null);
   /** Rises with every change of the document: what is read of it is read again. */
   let changed = $state(0);
-  let canUndo = $state(false);
-  let canRedo = $state(false);
 
   const info = $derived<ProjectInfo | undefined>(projects.list.find((p) => p.id === id));
   const name = $derived(info?.name ?? '');
@@ -89,10 +87,6 @@
     let opened: Project | null = null;
     let stopped = false;
     let unlisten: (() => void) | null = null;
-    const undoable = () => {
-      canUndo = (opened?.undoManager.undoStack.length ?? 0) > 0;
-      canRedo = (opened?.undoManager.redoStack.length ?? 0) > 0;
-    };
     // Closed by what deletes it: the place gives way to the folder it was in.
     closesHere((closing) => {
       if (closing === itsId) places.replace({ at: 'inbox', folder: folderOfIt() });
@@ -102,9 +96,6 @@
       project = p;
       openHere(itsId, p);
       unlisten = p.onChange(() => changed++);
-      p.undoManager.on('stack-item-added', undoable);
-      p.undoManager.on('stack-item-popped', undoable);
-      undoable();
     };
     const there = openedHere(itsId);
     if (there) show(there);
@@ -315,8 +306,8 @@
       {/each}
     </div>
     <ToolRow
-      {canUndo}
-      {canRedo}
+      canUndo={project.canUndo}
+      canRedo={project.canRedo}
       {taking}
       onundo={() => holder.undo()}
       onredo={() => holder.redo()}

@@ -52,7 +52,10 @@
     canRedo = holder.undoManager.redoStack.length > 0;
   };
   holder.undoManager.on('stack-item-added', undoable);
-  holder.undoManager.on('stack-item-popped', undoable);
+  // After each undo and redo: a step that found nothing to do is gone, and is told by no `stack-item-popped`.
+  doc.on('afterTransaction', ({ origin }: Y.Transaction) => {
+    if (origin === holder.undoManager) undoable();
+  });
 
   /** A text kept before, as the editor shows it: as it was, else its words line by line. */
   function shownOf(kept: NoteText): Node | null {
