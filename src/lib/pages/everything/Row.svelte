@@ -251,6 +251,7 @@
         none={dial.none}
         from={dial.from}
         mixed={dial.mixed}
+        each={stands.each}
         onask={(way) => adjusting.ask(way, dial)}
         onchange={fix}
       />
@@ -269,6 +270,7 @@
             ? (n) => t('adjust-grams', { grams: n })
             : undefined}
         mixed={dial.mixed}
+        each={stands.each}
         onask={(way) => adjusting.ask(way, dial)}
         onchange={fix}
       />

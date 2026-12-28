@@ -22,6 +22,8 @@
     from?: number;
     /** It is not the same of all that it is of: nothing is told, and less and more are asked of each. */
     mixed?: boolean;
+    /** Less and more are asked of each of those that it is of, also where a number is told: that of one of them. */
+    each?: boolean;
     onask?: (way: -1 | 1) => void;
   }
 
@@ -36,6 +38,7 @@
     none,
     from = 1,
     mixed = false,
+    each = false,
     onask,
   }: Props = $props();
 
@@ -85,5 +88,5 @@
   canLess={now === null || now > least}
   canMore={now === null || now < most}
   {onsay}
-  onstep={mixed && now === null && onask ? onask : onstep}
+  onstep={onask && (each || (mixed && now === null)) ? onask : onstep}
 />

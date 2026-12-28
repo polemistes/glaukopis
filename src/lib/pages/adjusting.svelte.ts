@@ -481,8 +481,9 @@ export class Adjusting {
   /**
    * How a dial stands: where what is asked of it holds, which is another place
    * than that shown where it cannot be said there; whether something is said of
-   * it there, so that it can be let go, and whether that is fixed; and whether
-   * it can be fixed there, and asked to be less.
+   * it there, so that it can be let go, and whether that is fixed; whether
+   * it can be fixed there, and asked to be less; and whether less and more are
+   * asked of each box of a text there.
    */
   stands(dial: Dial) {
     if (this.#all.length) return this.#standsOfAll(dial);
@@ -494,6 +495,7 @@ export class Adjusting {
       fixed: !isChosen(dial) && !dial.steps && isFixed(saying),
       canFix: !!place && canFix(dial, place),
       canLess: !!place && canLess(dial, place, this.#now?.told),
+      each: !!place && this.#isOfEach(dial, place),
     };
   }
 
@@ -511,6 +513,7 @@ export class Adjusting {
     const all = (what: 'said' | 'fixed' | 'canFix' | 'canLess') => each.every((one) => one[what]);
     return {
       place: undefined,
+      each: false,
       ...{ said: all('said'), fixed: all('fixed'), canFix: all('canFix'), canLess: all('canLess') },
     };
   }

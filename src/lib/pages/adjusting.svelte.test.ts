@@ -206,6 +206,8 @@ const { Adjusting } = await import('./adjusting.svelte');
 const { Pages } = await import('./pages.svelte');
 const { Taking } = await import('./taking.svelte');
 const { PT_PER } = await import('./adjusting');
+const { default: Row } = await import('./everything/Row.svelte');
+const { clear, one, say, show } = await import('./fields/testing');
 type Way = import('./ways').Way;
 
 let close = () => {};
@@ -315,6 +317,7 @@ beforeEach(() => {
   });
 });
 afterEach(() => {
+  clear();
   close();
   vi.useRealTimers();
 });
@@ -695,28 +698,22 @@ describe('where a box is placed from', () => {
 });
 
 describe('all boxes that a text runs through', () => {
-  /** Two boxes with one text, the one wider than the other and further from the inner margin; the first is taken. */
-  async function both() {
+  /** Two boxes with one text, the one wider than the other and further from the inner margin, each with what else it says; the first is taken. */
+  async function both(b1: Record<string, number> = {}, b2: Record<string, number> = {}) {
     const set = await setUp();
     const { project, tides, take, to, adjusting, settled } = set;
     const carries = { element: tides };
-    const of = (box: string, inner: number, width: number) =>
-      project.adjust(PROJECT, {
-        on: 'box',
-        box,
-        drawn: true,
-        said: { carries, inner, top: 100, width },
-      });
-    of('b1', 0, 90);
-    of('b2', 100, 200);
+    const own = {
+      b1: { inner: 0, top: 100, width: 90, ...b1 },
+      b2: { inner: 100, top: 100, width: 200, ...b2 },
+    };
+    for (const [box, said] of Object.entries(own))
+      project.adjust(PROJECT, { on: 'box', box, drawn: true, said: { carries, ...said } });
     const box = { carries: 'element' as const, said: tides, drawn: true, things: [] };
     const at = (name: string, x: number, width: number) =>
       ({ ...box, name, path: `pages/text/boxes/${name}`, x, y: 150, width, height: 12 }) as const;
     core.more = [at('b1', 50, 90), at('b2', 150, 200)];
-    core.sides = {
-      b1: { inner: 0, top: 100, width: 90, turn: 0 },
-      b2: { inner: 100, top: 100, width: 200, turn: 0 },
-    };
+    core.sides = { b1: { turn: 0, ...own.b1 }, b2: { turn: 0, ...own.b2 } };
     await settled();
     await take({ box: { name: 'b1', nth: 0 } });
     adjusting.through = {
@@ -746,6 +743,38 @@ describe('all boxes that a text runs through', () => {
     expect(said('inner')).toEqual({ b1: 0, b2: 100 });
     adjusting.fix(30, adjusting.dialOf('fromInner')!);
     expect(said('inner')).toEqual({ b1: 30, b2: 30 });
+  });
+
+  it('come each before others, stand turned and are as high as they have it themselves, a little less or more', async () => {
+    const { adjusting, project, settled, said } = await both(
+      { order: 1, textOrder: 1, turn: 0, most: 0.5 },
+      { order: 5, textOrder: 4, turn: 30, most: 0.8 },
+    );
+    /** Presses − or + at a setting as it stands in the panel. */
+    const press = async (id: string, way: 'less' | 'more') => {
+      const { target } = show(Row, { adjusting, dial: adjusting.dialOf(id)! });
+      target.querySelector<HTMLButtonElement>(`[data-${way}]`)!.click();
+      await settled();
+      clear();
+    };
+    await press('order', 'more');
+    expect(said('order')).toEqual({ b1: 2, b2: 6 });
+    await press('textOrder', 'more');
+    expect(said('textOrder')).toEqual({ b1: 2, b2: 5 });
+    await press('turn', 'less');
+    expect(said('turn')).toEqual({ b1: -1, b2: 29 });
+    await press('boxMost', 'less');
+    expect(said('most')).toEqual({ b1: 0.45, b2: 0.75 });
+    // Each is one step of undo.
+    project.undo();
+    expect([said('most'), said('turn')]).toEqual([
+      { b1: 0.5, b2: 0.8 },
+      { b1: -1, b2: 29 },
+    ]);
+    // A number that is written goes for all.
+    show(Row, { adjusting, dial: adjusting.dialOf('order')! });
+    say(one<HTMLInputElement>('[data-setting="order"] input'), '7');
+    expect(said('order')).toEqual({ b1: 7, b2: 7 });
   });
 
   it('stay each where it is, placed from other edges', async () => {
